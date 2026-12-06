@@ -3131,8 +3131,11 @@ test('debug status page omits duplicate report and rescue buttons and keeps rema
   Object.defineProperty(f.app,'gm',{value:gm,configurable:true});f.menu.show('debug');
   assert.equal(f.scene.buttons('上报当前状态').length,0);
   assert.equal(f.scene.buttons('脱困').length,0);
-  const quest=f.scene.button('立刻完成当前任务'),wall=f.scene.button('穿墙'),speed=f.scene.button('2倍速度'),tab=f.scene.button('调试页 人物');
-  assert.equal(quest.y,180);assert.equal(wall.y,180);assert.equal(speed.y,180);
+  assert.equal(f.scene.buttons('立刻完成当前任务').length,0);
+  assert.equal(f.scene.nodes.filter(node=>node.shown&&node.getData('uiAction')&&String(node.getData('label')??'').startsWith('完成任务 ')).length,0);
+  assert.equal(f.internals.scrollNames.has('gm-status-quests'),false);
+  const wall=f.scene.button('穿墙'),speed=f.scene.button('2倍速度'),tab=f.scene.button('调试页 人物');
+  assert.equal(wall.x,60);assert.equal(wall.y,180);assert.equal(speed.x,300);assert.equal(speed.y,180);
   f.scene.click(wall);
   assert.equal(f.scene.button('穿墙'),wall);assert.equal(f.scene.button('2倍速度'),speed);
   assert.equal(wall.getData('selected'),true);
@@ -3142,7 +3145,79 @@ test('debug status page omits duplicate report and rescue buttons and keeps rema
   assert.equal(f.scene.button('调试页 人物'),tab);
   assert.equal(f.scene.buttons('上报当前状态').length,0);
   assert.equal(f.scene.buttons('脱困').length,0);
+  assert.equal(f.scene.buttons('立刻完成当前任务').length,0);
   assert.equal(f.scene.button('穿墙').y,180);
+});
+
+test('debug status page lists active and ready journal quests below toggles, completes the chosen quest, and scrolls overflow',t=>{
+  const f=fixture();t.after(f.cleanup);
+  const gm=createGmActions({session:f.session,campaign});
+  Object.defineProperty(f.app,'gm',{value:gm,configurable:true});
+  const installQuests=(entries:readonly (readonly [string,'active'|'ready'])[])=>{
+    const snapshot=f.session.questBook.captureState();
+    for(const [id,status] of entries){
+      const pair=snapshot.quests.find(([questId])=>questId===id);
+      assert.ok(pair,`战役存在任务 ${id}`);
+      pair[1]={...pair[1],status};
+      if(!snapshot.runningQuestIds.includes(id))snapshot.runningQuestIds.push(id);
+    }
+    f.session.questBook.installTrustedState(snapshot);
+    f.session.emit();
+  };
+
+  installQuests([
+    ['quest-180','active'],
+    ['quest-222','active'],
+    ['quest-188','active'],
+    ['quest-236','ready'],
+  ]);
+  f.menu.show('debug');
+  const questScroll=f.internals.scrollNames.get('gm-status-quests');
+  assert.ok(questScroll,'注册状态页任务滚动区');
+  assert.equal(questScroll!.y,266);
+  assert.ok(domLabel(f,'完成任务（3）'));
+  assert.equal(f.scene.buttons('完成任务 第1章路障').length,0,'日志外任务不显示在完成列表');
+  assert.equal(domLabel(f,'完成：第1章路障'),undefined);
+  for(const title of ['黑帽盗贼团根据地的战斗','精灵之树','消灭盗贼团']){
+    assert.ok(f.scene.button(`完成任务 ${title}`),`存在任务按钮：${title}`);
+    const label=domLabel(f,`完成：${title}`);
+    assert.ok(label,`显示完整任务名：${title}`);
+    assert.equal(label!.text.includes('…'),false);
+  }
+  assert.ok(f.scene.button('完成任务 黑帽盗贼团根据地的战斗').getWorldTransformMatrix().transformPoint(0,0).y>f.scene.button('穿墙').getWorldTransformMatrix().transformPoint(0,0).y);
+
+  f.scene.click(f.scene.button('完成任务 消灭盗贼团'));
+  assert.equal(f.session.status('quest-222'),'completed','只完成被点击的任务');
+  assert.equal(f.session.status('quest-188'),'active');
+  assert.equal(f.session.status('quest-236'),'ready');
+  assert.equal(f.menu.menuOpen,false);
+
+  installQuests([
+    ['quest-235','active'],
+    ['quest-237','active'],
+    ['quest-238','active'],
+    ['quest-239','ready'],
+    ['quest-223','active'],
+    ['quest-225','active'],
+    ['quest-226','active'],
+    ['quest-157','active'],
+  ]);
+  f.menu.show('debug');
+  const overflowScroll=f.internals.scrollNames.get('gm-status-quests');
+  assert.ok(overflowScroll,'超过 6 个任务时仍使用 gm-status-quests 滚动区');
+  assert.ok(domLabel(f,'完成任务（10）'));
+  assert.ok(domLabel(f,'完成：黑帽盗贼团根据地的战斗'),'未滚动时首行任务可见');
+  assert.equal(domLabel(f,'完成：巴文迪猎人-哈怒恩丛林'),undefined,'未滚动时底部任务被裁剪隐藏');
+
+  overflowScroll!.scrollTop=999;
+  overflowScroll!.onScroll?.();
+  assert.ok(overflowScroll!.scrollTop>0,'超过 6 个任务可以向下滚动');
+  assert.ok(domLabel(f,'完成：巴文迪猎人-哈怒恩丛林'),'滚动到底后尾部任务可见');
+  assert.equal(domLabel(f,'完成：黑帽盗贼团根据地的战斗'),undefined,'滚动到底后首行任务裁出视口');
+
+  f.scene.click(f.scene.button('完成任务 巴文迪猎人-哈怒恩丛林'));
+  assert.equal(f.session.status('quest-157'),'completed','滚动后点击尾部任务正常结算');
+  assert.equal(f.session.status('quest-188'),'active');
 });
 
 test('system page status report is available to all players, deduplicates clicks in flight, and reports errors',async t=>{

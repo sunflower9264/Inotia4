@@ -6,7 +6,7 @@ import { GOLD, type ScrollArea, type UiSurface } from '../widgets.ts';
 import { MENU_BODY_HEIGHT } from '../menu-layout.ts';
 import type { MenuTextClip, MenuTextSpec, MenuTextWriter } from '../dom/menu-text.ts';
 import type { UiNode } from '../dom/node.ts';
-import { GmQuestTabController, clipText, nextAvailableMainQuest, readableStoryText } from './gm-panel-quests.ts';
+import { GmQuestTabController, clipText, statusCompletableQuests, type StatusQuestEntry } from './gm-panel-quests.ts';
 
 interface GmPanelHooks {
   close(): void;
@@ -48,6 +48,18 @@ export const GM_MONEY_BAR_Y = MENU_BODY_HEIGHT - 45;
 const ITEM_GRID_HEIGHT = GM_MONEY_BAR_Y - ITEM_GRID_Y - 4;
 const ITEM_POOL_ROWS = Math.ceil(ITEM_GRID_HEIGHT / ITEM_STRIDE) + 1;
 const ITEM_MAX = 999;
+const STATUS_QUEST_SCROLL = 'gm-status-quests';
+const STATUS_QUEST_VIEWPORT = { x: 60, y: 266, width: 852, height: 164 } as const;
+const STATUS_QUEST_BUTTON = { width: 412, height: 48, gapX: 16, gapY: 10 } as const;
+const STATUS_QUEST_STRIDE_X = STATUS_QUEST_BUTTON.width + STATUS_QUEST_BUTTON.gapX;
+const STATUS_QUEST_STRIDE_Y = STATUS_QUEST_BUTTON.height + STATUS_QUEST_BUTTON.gapY;
+const STATUS_QUEST_CLIP: MenuTextClip = {
+  top: STATUS_QUEST_VIEWPORT.y,
+  bottom: STATUS_QUEST_VIEWPORT.y + STATUS_QUEST_VIEWPORT.height,
+};
+
+const statusQuestSignature = (entries: readonly StatusQuestEntry[]): string =>
+  entries.map(entry => `${entry.id}:${entry.status}`).join('|');
 
 export class GmPanel {
   private page: GmPage = 'status';
@@ -78,16 +90,15 @@ export class GmPanel {
   };
   private textSerial = 0;
   private resultTextKey?: string;
-  private nextQuestId?: string;
+  private statusQuestScroll = 0;
 
   private readonly gm: GmActions;
-  private readonly campaign: Campaign;
   private readonly hooks: GmPanelHooks;
   private readonly references: GmReferences;
   private readonly questTab: GmQuestTabController;
 
   constructor(gm: GmActions, campaign: Campaign, hooks: GmPanelHooks, references: GmReferences = {}) {
-    this.gm = gm; this.campaign = campaign; this.hooks = hooks; this.references = references;
+    this.gm = gm; this.hooks = hooks; this.references = references;
     this.questTab = new GmQuestTabController({
       gm, campaign, hooks, references,
       text: (value, x, y, width, size, color, scroll, clip) => this.text(value, x, y, width, size, color, scroll, clip),
@@ -181,41 +192,82 @@ export class GmPanel {
 
   private renderStatus(body: UiSurface): string {
     const text = (value: string, y: number, size: number, width = 0) => { const key = `gm-text-${this.textSerial}`; this.text(value, 60, y, width, size); return key; };
-    const button = (label: string, x: number, y: number, width: number, height: number, action: () => void, options: Parameters<UiSurface['button']>[6] = {}) => {
-      const key = `gm-text-${this.textSerial}`; return { key, button: this.button(body, label, x, y, width, height, action, options) };
+    const button = (label: string, x: number, y: number, width: number, height: number, action: () => void, options: Parameters<UiSurface['button']>[6] = {}, dataLabel = label) => {
+      const key = `gm-text-${this.textSerial}`; return { key, button: this.button(body, label, x, y, width, height, action, options, dataLabel) };
     };
-    const digest = this.gm.digest(), quests = digest.quests as { active: { id: string; title: string }[]; ready: unknown[]; current?: string };
+    const digest = this.gm.digest(), quests = digest.quests as { active: unknown[]; ready: unknown[] };
     const location = digest.location as { map: string; x: number; y: number } | null, story = digest.story as { completedEvents: number; runs: unknown[] };
     const locationKey = text(`地图 ${location ? `${location.map} (${location.x},${location.y})` : '还没进图'}`, 70, 20);
     const questKey = text(`任务 进行中 ${quests.active.length} · 待交付 ${quests.ready.length}`, 102, 20);
     const storyKey = text(`剧情 已完成 ${story.completedEvents} 个事件 · 在跑 ${story.runs.length} 段`, 134, 20);
-    const currentId = quests.current ?? quests.active[0]?.id, current = currentId ? this.campaign.quests.find(q => q.id === currentId) : undefined;
-    const next = nextAvailableMainQuest(this.gm.questCatalog());
-    this.nextQuestId = next?.quest.id;
-    const quest = button(current ? `完成任务：「${clipText(readableStoryText(current.title), 8)}」`
-      : next ? `跳到下一个任务：「${clipText(readableStoryText(next.quest.title), 8)}」` : '立刻完成当前任务',
-    60, 180, 360, 48, () => this.onCompleteCurrentQuest(), { disabled: !current && !next }); quest.button.setData('label', '立刻完成当前任务');
-    const noclip = button(`穿墙：${this.gm.isNoclip() ? '开' : '关'}`, 440, 180, 220, 48, () => this.onToggleNoclip(), { selected: this.gm.isNoclip() }); noclip.button.setData('label', '穿墙');
-    const speed = button(`2倍速度：${this.gm.isDoubleSpeed() ? '开' : '关'}`, 680, 180, 220, 48, () => this.onToggleDoubleSpeed(), { selected: this.gm.isDoubleSpeed() }); speed.button.setData('label', '2倍速度');
-    const actionsKey = text(`最近操作：${this.gm.actions().slice(-3).map(entry => entry.call).join(' → ') || '（还没有）'}`, 252, 16, 900);
+    const noclip = button(`穿墙：${this.gm.isNoclip() ? '开' : '关'}`, 60, 180, 220, 48, () => this.onToggleNoclip(), { selected: this.gm.isNoclip() }, '穿墙');
+    const speed = button(`2倍速度：${this.gm.isDoubleSpeed() ? '开' : '关'}`, 300, 180, 220, 48, () => this.onToggleDoubleSpeed(), { selected: this.gm.isDoubleSpeed() }, '2倍速度');
+    const completable = statusCompletableQuests(this.gm.questCatalog());
+    const renderedSignature = statusQuestSignature(completable);
+    if (completable.length > 0) {
+      this.text(`完成任务（${completable.length}）`, 60, 240, 840, 16, '#c8bda6');
+      const list = body.scroll(STATUS_QUEST_VIEWPORT.x, STATUS_QUEST_VIEWPORT.y, STATUS_QUEST_VIEWPORT.width, STATUS_QUEST_VIEWPORT.height);
+      this.references.registerScroll?.(STATUS_QUEST_SCROLL, list);
+      completable.forEach((entry, index) => {
+        const col = index % 2;
+        const row = Math.floor(index / 2);
+        const bx = col * STATUS_QUEST_STRIDE_X;
+        const by = row * STATUS_QUEST_STRIDE_Y;
+        body.button('', bx, by, STATUS_QUEST_BUTTON.width, STATUS_QUEST_BUTTON.height, () => this.onCompleteQuest(entry.id), {
+          parent: list.content,
+          guard: list.guard,
+        }).setData('label', `完成任务 ${entry.title}`);
+        this.writer?.add({
+          key: `gm-text-${this.textSerial++}`,
+          text: `完成：${entry.title}`,
+          x: STATUS_QUEST_VIEWPORT.x + bx + STATUS_QUEST_BUTTON.width / 2,
+          y: STATUS_QUEST_VIEWPORT.y + by + STATUS_QUEST_BUTTON.height / 2,
+          scroll: STATUS_QUEST_SCROLL,
+          clip: STATUS_QUEST_CLIP,
+          style: {
+            size: 18,
+            color: GOLD,
+            anchorX: 0.5,
+            anchorY: 0.5,
+            width: 388,
+            lineHeight: 20,
+            align: 'center',
+            wrap: 'word',
+          },
+        });
+      });
+      const rows = Math.ceil(completable.length / 2);
+      const contentHeight = Math.max(0, rows * STATUS_QUEST_STRIDE_Y - STATUS_QUEST_BUTTON.gapY);
+      list.setHeight(contentHeight);
+      list.scrollTop = this.statusQuestScroll;
+      this.statusQuestScroll = list.scrollTop;
+      list.onScroll = () => {
+        this.statusQuestScroll = list.scrollTop;
+        this.references.refresh?.();
+      };
+    } else {
+      this.statusQuestScroll = 0;
+    }
+    const actionsKey = text(`最近操作：${this.gm.actions().slice(-3).map(entry => entry.call).join(' → ') || '（还没有）'}`, completable.length ? 442 : 252, 16, 840);
+    const hint = completable.length > 0
+      ? '提示：穿墙开启后可自由穿越障碍与NPC；2倍速度提升移动跑图效率；点击下方任务按钮可直接完成对应任务。'
+      : '提示：穿墙开启后可自由穿越障碍与NPC；2倍速度提升移动跑图效率。';
     this.refreshStatusPage = () => {
       const set = this.references.setText; if (!set) { this.hooks.render(); return; }
-      const data = this.gm.digest(), q = data.quests as { active: { id: string; title: string }[]; ready: unknown[]; current?: string };
+      if (statusQuestSignature(statusCompletableQuests(this.gm.questCatalog())) !== renderedSignature) {
+        this.hooks.render();
+        return;
+      }
+      const data = this.gm.digest(), q = data.quests as { active: unknown[]; ready: unknown[] };
       const place = data.location as { map: string; x: number; y: number } | null, storyState = data.story as { completedEvents: number; runs: unknown[] };
       set(locationKey, `地图 ${place ? `${place.map} (${place.x},${place.y})` : '还没进图'}`);
       set(questKey, `任务 进行中 ${q.active.length} · 待交付 ${q.ready.length}`); set(storyKey, `剧情 已完成 ${storyState.completedEvents} 个事件 · 在跑 ${storyState.runs.length} 段`);
       set(actionsKey, `最近操作：${this.gm.actions().slice(-3).map(entry => entry.call).join(' → ') || '（还没有）'}`);
-      const id = q.current ?? q.active[0]?.id, task = id ? this.campaign.quests.find(item => item.id === id) : undefined;
-      const next = nextAvailableMainQuest(this.gm.questCatalog());
-      this.nextQuestId = next?.quest.id;
-      set(quest.key, task ? `完成任务：「${clipText(readableStoryText(task.title), 8)}」`
-        : next ? `跳到下一个任务：「${clipText(readableStoryText(next.quest.title), 8)}」` : '立刻完成当前任务');
-      quest.button.getData('setEnabled')?.(!!task || !!next);
       const wall = this.gm.isNoclip(), fast = this.gm.isDoubleSpeed(); set(noclip.key, `穿墙：${wall ? '开' : '关'}`); set(speed.key, `2倍速度：${fast ? '开' : '关'}`);
       noclip.button.getData('setSelected')?.(wall); speed.button.getData('setSelected')?.(fast);
-      if (this.resultTextKey) set(this.resultTextKey, this.result);
+      if (this.resultTextKey) set(this.resultTextKey, this.result || hint);
     };
-    return '提示：穿墙开启后可自由穿越障碍与NPC；2倍速度提升移动跑图效率；完成当前任务可直接结算奖励。';
+    return hint;
   }
   private renderCharacter(body: UiSurface): string {
     const characters = this.gm.characters();
@@ -458,13 +510,9 @@ export class GmPanel {
     if (this.refreshItemPage) this.refreshItemPage(); else this.hooks.render();
   }
 
-  private onCompleteCurrentQuest(): void {
-    const result = this.perform(() => this.gm.completeCurrentQuest());
+  private onCompleteQuest(questId: string): void {
+    const result = this.perform(() => this.gm.completeCurrentQuest(questId));
     if (result.ok) { this.result = result.reason ?? '任务已完成'; this.hooks.close(); return; }
-    if (result.reason === '当前没有进行中的任务' && this.nextQuestId && this.hooks.requestStoryJump) {
-      const preview = this.gm.previewQuestDebug(this.nextQuestId, 'available');
-      if (preview.ok && preview.plan) { this.hooks.requestStoryJump(preview.plan); return; }
-    }
     this.result = result.reason ?? '完成任务失败';
     if (this.refreshStatusPage) this.refreshStatusPage(); else this.hooks.render();
   }

@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-06] fix | 调试状态页按当前任务逐个展示完整任务名按钮并在空列表时隐藏
+
+- **状态页多任务完成与滚动区（`src/ui/panels/gm-panel-quests.ts`、`src/ui/panels/gm-panel.ts`）**：删除 `nextAvailableMainQuest` 与无进行中任务时自动“跳到下一个任务”的回退分支；新增 `statusCompletableQuests` 提取日志内进行中/待交付任务（主线在前、支线在后，保留完整可读任务名）。状态页在 `[穿墙]`/`[2 倍速度]` 下方渲染 2 列可滚动区域 `gm-status-quests`，为每条任务提供独立完成按钮并调用 `completeCurrentQuest(questId)`；当前任务列表为空时隐藏整个完成区域。
+- **测试与文档**：更新 `tests/gm-quest-panel.test.ts`、`tests/story-menu-interactions.test.ts` 与 [debugging-and-diagnostics.md](debugging-and-diagnostics.md)。
+
+---
+
 ## [2026-12-06] fix | 逐演出核查全战役舞台地图、还原走位坐标并修复跨图保留位退回旧图
 
 - **舞台收尾落位与全局触发保活（`src/domain/story-commit.ts`、`src/domain/story-director.ts`）**：移除 `736381d8` 引入的 `sameMapAsWorld` 临时限制；无论舞台是否声明 `retainPlayerPosition: true`，只要演出实际切到另一张地图或产生位移，交还控制权时统一 `travel` 到该舞台的 `stage.map`，解决调试面板跨图点击「完成任务」后演出结束退回旧地图的问题。同时 `StoryDirector.observeChanges` 仅对候选事件声明了 `event.map` 的触发才绑定 `map`/`mapVisit`，避免中间节点完成任务后被尾节点跨图 `travel` 冲掉排队的全局 `source: 'quest'` 后续事件（`event-400`、`event-299`、`event-430`、`event-577`）。

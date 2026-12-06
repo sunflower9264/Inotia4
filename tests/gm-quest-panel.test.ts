@@ -11,8 +11,9 @@ import type { MenuTextSpec } from '../src/ui/dom/menu-text.ts';
 import { UiNode } from '../src/ui/dom/node.ts';
 import { domAssets } from '../src/ui/dom/assets.ts';
 import { COMMON_BUTTON_IMAGES } from '../src/ui/common-button.ts';
-import { UiSurface } from '../src/ui/widgets.ts';
+import { UiSurface, type ScrollArea } from '../src/ui/widgets.ts';
 import { GmPanel } from '../src/ui/panels/gm-panel.ts';
+import { statusCompletableQuests } from '../src/ui/panels/gm-panel-quests.ts';
 
 class Events {
   private readonly listeners = new Map<string, { callback: (...args: any[]) => void; context?: unknown; once: boolean }[]>();
@@ -126,7 +127,13 @@ function catalogGroup(
   };
 }
 
-function fixture(options: { unsatisfied?: boolean; ready?: boolean; scrollGroups?: boolean; rescue?: boolean } = {}) {
+function fixture(options: {
+  unsatisfied?: boolean;
+  ready?: boolean;
+  scrollGroups?: boolean;
+  rescue?: boolean;
+  completeResult?: (questId?: string) => { ok: boolean; reason?: string };
+} = {}) {
   created.length = 0;
   const quests: Record<string, CampaignQuest> = {
     'q-main-1': quest('q-main-1', '主线甲01'),
@@ -169,12 +176,23 @@ function fixture(options: { unsatisfied?: boolean; ready?: boolean; scrollGroups
 
   const jumpCalls: string[] = [];
   const jumpModes: (string | undefined)[] = [];
+  const completeCalls: (string | undefined)[] = [];
+  let noclip = false;
+  let doubleSpeed = false;
+  let closeCalls = 0;
+  let refreshCalls = 0;
+  const scrolls = new Map<string, ScrollArea>();
   const gm = {
     digest: () => ({ quests: { active: [], ready: [] }, location: null, story: { completedEvents: 0, runs: [] } }),
     actions: () => [],
-    isNoclip: () => false,
-    isDoubleSpeed: () => false,
-    completeCurrentQuest: () => ({ ok: false, reason: '当前没有进行中的任务' }),
+    isNoclip: () => noclip,
+    setNoclip: (enabled: boolean) => { noclip = enabled; return { ok: true }; },
+    isDoubleSpeed: () => doubleSpeed,
+    setDoubleSpeed: (enabled: boolean) => { doubleSpeed = enabled; return { ok: true }; },
+    completeCurrentQuest: (questId?: string) => {
+      completeCalls.push(questId);
+      return options.completeResult ? options.completeResult(questId) : { ok: true, reason: `已完成任务「${questId}」` };
+    },
     questCatalog: () => groups,
     previewQuestDebug: (questId: string, mode: QuestStartPlan['mode']) => ({
       ok: true,
@@ -203,9 +221,13 @@ function fixture(options: { unsatisfied?: boolean; ready?: boolean; scrollGroups
   const writer = { add: (spec: MenuTextSpec) => { specs.push(spec); } };
   let panel: GmPanel;
   const render = () => { specs = []; panel.update(body, writer); };
-  panel = new GmPanel(gm, campaign, { close: () => {}, render,
+  panel = new GmPanel(gm, campaign, { close: () => { closeCalls += 1; }, render,
     requestStoryJump: plan => { jumpCalls.push(plan.questId); jumpModes.push(plan.mode); } }, {
     active: () => true,
+    registerScroll: (name, scroll) => { scrolls.set(name, scroll); },
+    removeScroll: scroll => {
+      for (const [name, value] of scrolls) if (value === scroll) scrolls.delete(name);
+    },
     setText: (key, text) => {
       const spec = specs.find(value => value.key === key);
       if (spec) spec.text = text;
@@ -214,12 +236,14 @@ function fixture(options: { unsatisfied?: boolean; ready?: boolean; scrollGroups
       const spec = specs.find(value => value.key === key);
       if (spec) { spec.text = text; spec.y = y; }
     },
-    refresh: () => {},
+    refresh: () => { refreshCalls += 1; },
   });
   panel.render(body, writer);
 
   const shown = (label: string) => created.find(node =>
     node.active && node.shown && node.getData('uiAction') && node.getData('label') === label);
+  const shownButtons = () => created.filter(node =>
+    node.active && node.shown && node.getData('uiAction'));
   const button = (label: string) => {
     const node = shown(label);
     assert.ok(node, `按钮存在：${label}`);
@@ -228,7 +252,10 @@ function fixture(options: { unsatisfied?: boolean; ready?: boolean; scrollGroups
   const click = (label: string) => (button(label).getData('action') as () => void)();
   const texts = () => specs.map(spec => spec.text);
   return {
-    panel, body, scene, groups, campaign, texts, specs: () => specs, button, shown, click, jumpCalls, jumpModes,
+    panel, body, scene, groups, campaign, texts, specs: () => specs, button, shown, shownButtons, click,
+    jumpCalls, jumpModes, completeCalls, scrolls,
+    closeCalls: () => closeCalls,
+    refreshCalls: () => refreshCalls,
     render,
     cleanup: () => { panel.dispose(); scene.events.emit('shutdown'); },
   };
@@ -268,14 +295,168 @@ test('the GM quest tab follows the current kind again after leaving and reopenin
   assert.equal(f.shown('任务组 支线乙'), undefined, '不保留上次停留时的手动筛选');
 });
 
-test('the status complete button jumps to the next available main quest when nothing is active', t => {
+test('the status tab hides quest completion controls when no journal quests are active or ready', t => {
   const f = fixture(); t.after(f.cleanup);
   const mainA = f.groups.find(group => group.definition.id === 'group-main-a')!;
   for (const entry of mainA.entries) entry.status = 'completed';
+  const hiddenEntry: QuestCatalogEntry = {
+    quest: quest('q-hidden-active', '隐藏主线'),
+    progress: progress('active'),
+    status: 'active',
+    hidden: true,
+    internal: false,
+  };
+  const internalEntry: QuestCatalogEntry = {
+    quest: quest('q-internal-active', '内部路障'),
+    progress: progress('ready'),
+    status: 'ready',
+    hidden: false,
+    internal: true,
+  };
+  mainA.entries.push(hiddenEntry, internalEntry);
   f.render();
-  assert.ok(f.texts().some(text => text.includes('跳到下一个任务')), '没有进行中任务时显示下一个任务');
-  f.click('立刻完成当前任务');
-  assert.deepEqual(f.jumpCalls, ['q-main-3']);
+
+  assert.deepEqual(statusCompletableQuests(f.groups), []);
+  assert.equal(f.shown('立刻完成当前任务'), undefined);
+  assert.equal(f.shownButtons().filter(node => String(node.getData('label') ?? '').startsWith('完成任务 ')).length, 0);
+  assert.equal(f.texts().some(text => text.includes('完成任务（')), false);
+  assert.equal(f.texts().some(text => text.includes('跳到下一个任务')), false);
+  assert.equal(f.scrolls.has('gm-status-quests'), false);
+  assert.equal(f.button('穿墙').x, 60);
+  assert.equal(f.button('穿墙').y, 180);
+  assert.equal(f.button('2倍速度').x, 300);
+  assert.equal(f.button('2倍速度').y, 180);
+  assert.equal(f.specs().find(spec => spec.text.startsWith('最近操作：'))?.y, 252);
+  assert.ok(f.texts().includes('提示：穿墙开启后可自由穿越障碍与NPC；2倍速度提升移动跑图效率。'));
+});
+
+test('the status tab lists every active or ready journal quest with full titles ordered main before side', t => {
+  const f = fixture(); t.after(f.cleanup);
+  const sideLong = quest('q-side-long', '巴文迪猎人：哈怒恩丛林2');
+  const sideRaw = quest('q-side-raw', '支线_测试_BOSS战');
+  const mainLong = quest('q-main-long', '黑帽盗贼团根据地的战斗');
+  const mainReady = quest('q-main-ready', '单独潜入');
+  const hiddenActive = quest('q-hidden', '日志外进行中');
+  const internalActive = quest('q-internal', '内部推进');
+  f.groups.splice(0, f.groups.length,
+    catalogGroup(definition('g-side', '支线组', 'side', ['q-side-long', 'q-side-raw']), [
+      { quest: sideLong, progress: progress('active'), status: 'active', hidden: false, internal: false },
+      { quest: sideRaw, progress: progress('ready'), status: 'ready', hidden: false, internal: false },
+    ]),
+    catalogGroup(definition('g-main', '主线组', 'main', ['q-main-long', 'q-main-ready', 'q-hidden', 'q-internal']), [
+      { quest: mainLong, progress: progress('active'), status: 'active', hidden: false, internal: false },
+      { quest: mainReady, progress: progress('ready'), status: 'ready', hidden: false, internal: false },
+      { quest: hiddenActive, progress: progress('active'), status: 'active', hidden: true, internal: false },
+      { quest: internalActive, progress: progress('ready'), status: 'ready', hidden: false, internal: true },
+    ]),
+  );
+  f.render();
+
+  assert.deepEqual(
+    statusCompletableQuests(f.groups).map(entry => [entry.id, entry.kind, entry.status, entry.title]),
+    [
+      ['q-main-long', 'main', 'active', '黑帽盗贼团根据地的战斗'],
+      ['q-main-ready', 'main', 'ready', '单独潜入'],
+      ['q-side-long', 'side', 'active', '巴文迪猎人：哈怒恩丛林2'],
+      ['q-side-raw', 'side', 'ready', '支线 · 测试：首领战'],
+    ],
+  );
+  const header = f.specs().find(spec => spec.text === '完成任务（4）');
+  assert.equal(header?.x, 60);
+  assert.equal(header?.y, 240);
+  const questSpecs = f.specs().filter(spec => spec.scroll === 'gm-status-quests');
+  assert.deepEqual(questSpecs.map(spec => spec.text), [
+    '完成：黑帽盗贼团根据地的战斗',
+    '完成：单独潜入',
+    '完成：巴文迪猎人：哈怒恩丛林2',
+    '完成：支线 · 测试：首领战',
+  ]);
+  for (const spec of questSpecs) {
+    assert.equal(spec.text.includes('…'), false, `完整任务名不能截断：${spec.text}`);
+    assert.equal(spec.style.align, 'center');
+    assert.equal(spec.style.anchorX, 0.5);
+    assert.equal(spec.style.anchorY, 0.5);
+    assert.deepEqual(spec.clip, { top: 266, bottom: 430 });
+  }
+  assert.equal(f.shown('完成任务 日志外进行中'), undefined);
+  assert.equal(f.shown('完成任务 内部推进'), undefined);
+  assert.equal(f.button('完成任务 黑帽盗贼团根据地的战斗').x, 0);
+  assert.equal(f.button('完成任务 黑帽盗贼团根据地的战斗').y, 0);
+  assert.equal(f.button('完成任务 单独潜入').x, 428);
+  assert.equal(f.button('完成任务 单独潜入').y, 0);
+  assert.equal(f.button('完成任务 巴文迪猎人：哈怒恩丛林2').x, 0);
+  assert.equal(f.button('完成任务 巴文迪猎人：哈怒恩丛林2').y, 58);
+  assert.equal(f.button('完成任务 支线 · 测试：首领战').x, 428);
+  assert.equal(f.button('完成任务 支线 · 测试：首领战').y, 58);
+  assert.equal(f.specs().find(spec => spec.text.startsWith('最近操作：'))?.y, 442);
+
+  const sideButton = f.button('完成任务 巴文迪猎人：哈怒恩丛林2');
+  f.click('穿墙');
+  assert.equal(f.button('完成任务 巴文迪猎人：哈怒恩丛林2'), sideButton, '切换开关时原地刷新并保留任务按钮');
+
+  f.click('完成任务 巴文迪猎人：哈怒恩丛林2');
+  assert.deepEqual(f.completeCalls, ['q-side-long']);
+  assert.equal(f.closeCalls(), 1);
+  assert.deepEqual(f.jumpCalls, []);
+});
+
+test('the status tab scrolls quest buttons when more than six journal quests are active or ready', t => {
+  const f = fixture(); t.after(f.cleanup);
+  const manyEntries: QuestCatalogEntry[] = Array.from({ length: 10 }, (_, index) => {
+    const id = `q-many-${index + 1}`;
+    const status = index % 2 === 0 ? 'active' : 'ready';
+    return {
+      quest: quest(id, `长列表任务第${index + 1}号`),
+      progress: progress(status),
+      status,
+      hidden: false,
+      internal: false,
+    };
+  });
+  f.groups.splice(0, f.groups.length, catalogGroup(
+    definition('g-many', '多任务组', 'main', manyEntries.map(entry => entry.quest.id)),
+    manyEntries,
+  ));
+  f.render();
+
+  assert.ok(f.texts().includes('完成任务（10）'));
+  const scroll = f.scrolls.get('gm-status-quests');
+  assert.ok(scroll, '注册 gm-status-quests 滚动区');
+  assert.equal(scroll!.x, 60);
+  assert.equal(scroll!.y, 266);
+  assert.equal(scroll!.width, 852);
+  assert.equal(scroll!.height, 164);
+  const questSpecs = f.specs().filter(spec => spec.scroll === 'gm-status-quests');
+  assert.equal(questSpecs.length, 10);
+  for (const spec of questSpecs) assert.deepEqual(spec.clip, { top: 266, bottom: 430 });
+
+  scroll!.scrollTop = 999;
+  assert.equal(scroll!.scrollTop, 5 * 58 - 10 - 164, '10 个任务 5 行高度超出 164 视口并可滚动到底');
+  const refreshesBefore = f.refreshCalls();
+  scroll!.scrollTop = 58;
+  scroll!.onScroll?.();
+  assert.equal(f.refreshCalls(), refreshesBefore + 1, '滚动触发文字层刷新');
+
+  f.render();
+  assert.equal(f.scrolls.get('gm-status-quests')?.scrollTop, 58, '仍有任务时重绘保留滚动位置');
+
+  for (const entry of manyEntries) entry.status = 'completed';
+  f.render();
+  assert.equal(f.scrolls.has('gm-status-quests'), false);
+
+  for (const entry of manyEntries) entry.status = 'active';
+  f.render();
+  assert.equal(f.scrolls.get('gm-status-quests')?.scrollTop, 0, '清空任务列表后重置滚动位置');
+});
+
+test('the status tab stays open and displays the reason when quest completion fails', t => {
+  const f = fixture({ completeResult: () => ({ ok: false, reason: '结算剧情暂不可触发' }) });
+  t.after(f.cleanup);
+  f.click('完成任务 主线甲01');
+  assert.deepEqual(f.completeCalls, ['q-main-1']);
+  assert.equal(f.closeCalls(), 0);
+  assert.ok(f.texts().includes('结算剧情暂不可触发'));
+  assert.deepEqual(f.jumpCalls, []);
 });
 
 test('selecting a group shows its quests and selecting a quest shows the jump detail', t => {

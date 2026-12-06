@@ -47,20 +47,30 @@ export const readableStoryText = (value: string): string => {
 const plainQuestText = (value: string): string =>
   questTextParts(readableStoryText(value)).map(part => 'break' in part ? ' ' : part.text).join('');
 
-/** 任务目录里最后一个已完成主线之后，第一条可接的日志内主线。 */
-export function nextAvailableMainQuest(groups: readonly QuestCatalogGroup[]): QuestCatalogEntry | undefined {
-  const entries = groups.flatMap(group => group.entries.map(entry => ({ group, entry })));
-  let lastCompleted = -1;
-  for (let index = 0; index < entries.length; index++) {
-    const { group, entry } = entries[index]!;
-    if (!entry.hidden && !entry.internal && group.kind === 'main' && entry.status === 'completed') lastCompleted = index;
+export interface StatusQuestEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly kind: QuestCatalogGroup['kind'];
+  readonly status: 'active' | 'ready';
+}
+
+export function statusCompletableQuests(groups: readonly QuestCatalogGroup[]): StatusQuestEntry[] {
+  const main: StatusQuestEntry[] = [];
+  const side: StatusQuestEntry[] = [];
+  for (const group of groups) {
+    const target = group.kind === 'main' ? main : side;
+    for (const entry of group.entries) {
+      if (entry.hidden || entry.internal) continue;
+      if (entry.status !== 'active' && entry.status !== 'ready') continue;
+      target.push({
+        id: entry.quest.id,
+        title: readableStoryText(entry.quest.title),
+        kind: group.kind,
+        status: entry.status,
+      });
+    }
   }
-  for (let index = lastCompleted + 1; index < entries.length; index++) {
-    const { group, entry } = entries[index]!;
-    if (!entry.hidden && !entry.internal && group.kind === 'main' && entry.status === 'available') return entry;
-  }
-  return entries.find(({ group, entry }) =>
-    !entry.hidden && !entry.internal && group.kind === 'main' && entry.status === 'available')?.entry;
+  return [...main, ...side];
 }
 
 const normalizeQuestQuery = (value: string): string => value.replace(/\s+/g, '').toLowerCase();
