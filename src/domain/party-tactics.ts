@@ -1,4 +1,4 @@
-import { attackDistance, PIXELS_PER_DISTANCE_UNIT, targetDistance } from './basic-attack.ts';
+import { attackDistance, faceTarget, PIXELS_PER_DISTANCE_UNIT, targetDistance } from './basic-attack.ts';
 import type { CombatUnit, EnemyPlayableSkill, SkillAction, SkillEffectCue } from './battle.ts';
 import { areaShapeMaxReachPx, canTargetCombatant, chargeLanding, rearLanding, resolveCueTargets, type SkillMovementPort, type Combatant, type CombatController } from './combat.ts';
 import { attackRangeQueryRadius, awarenessRangeQueryRadius } from './combat-spatial-index.ts';
@@ -74,14 +74,18 @@ function enemySkillOutOfPosition(
 }
 
 function impactCaster(actor: Combatant, target: Combatant | undefined, action: SkillAction, port: SkillMovementPort): Combatant | undefined {
-  if (!action.charge && !action.rearTeleport) return actor;
+  if (!action.charge && !action.rearTeleport) {
+    if (!target) return actor;
+    const facing = faceTarget(actor.position, target.position);
+    return actor.facing === facing ? actor : { ...actor, facing };
+  }
   if (!target) return;
   if (action.charge) {
     const plan = chargeLanding(actor, target, action.charge, port);
-    return plan && { ...actor, position: plan.destination };
+    return plan && { ...actor, position: plan.destination, facing: faceTarget(plan.destination, target.position) };
   }
   const position = rearLanding(actor, target, port);
-  if (position) return { ...actor, position };
+  if (position) return { ...actor, position, facing: faceTarget(position, target.position) };
 }
 
 function attackValue(actorId: string, uses: readonly PartySkillUse[], effect: Effect, hostiles: Combatant[], port: TacticsPort, boss: boolean, level: number): number {
@@ -281,9 +285,10 @@ export function choosePartyAction(actor: Combatant, target: Combatant | undefine
     const self = port.vitals(actor.id);
     if (profile.costsHealth && (!self || healthFraction(port, actor.id) < 0.6 ||
       self.mana === undefined || !self.maxMana || self.mana > self.maxMana * 0.5)) continue;
-    const caster = impactCaster(actor, target, action, port);
+    const castTarget = profile.enemyRequired ? target : undefined;
+    const caster = impactCaster(actor, castTarget, action, port);
     if (!caster) continue;
-    const tauntPolicy = evaluateTauntPolicy(actor, profile, caster, target, nearby, slots, bonus, enemyIds, port);
+    const tauntPolicy = evaluateTauntPolicy(actor, profile, caster, castTarget, nearby, slots, bonus, enemyIds, port);
     if (tauntPolicy.skip) continue;
     let offense = 0, support = 0, defense = tauntPolicy.rescueDefense, healing = 0;
     for (const { cue, unit } of profile.effects) {
@@ -293,7 +298,7 @@ export function choosePartyAction(actor: Combatant, target: Combatant | undefine
           ...slot, score: port.healScore?.(slot.actor.id) ?? Math.round(100 * healthFraction(port, slot.actor.id)),
         }] : []);
       }
-      const affected = resolveCueTargets(cue, caster, target, nearby, slots, cue.target === 'target-area' ? 0 : bonus,
+      const affected = resolveCueTargets(cue, caster, castTarget, nearby, slots, cue.target === 'target-area' ? 0 : bonus,
         port.healScore, healCandidates, lineOfAttack).slice(0, MAX_SKILL_TARGETS);
       const periodicHeal = unit.effect === 'buff' && unit.ranks[(skill.level ?? 1) - 1]?.effect.periodic.some(p => p.kind === 'healing');
       if ((unit.effect === 'heal' || periodicHeal) && uses.includes('heal')) {

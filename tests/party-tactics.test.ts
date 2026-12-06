@@ -6,7 +6,7 @@ import { choosePartyAction } from '../src/domain/party-tactics.ts';
 import type { PartyPort } from '../src/domain/party-ai.ts';
 import { CombatCooldownStore } from '../src/domain/combat-cooldowns.ts';
 import { CombatController, type Combatant } from '../src/domain/combat.ts';
-import type { BattleCatalog } from '../src/domain/battle.ts';
+import type { BattleCatalog, SkillAction } from '../src/domain/battle.ts';
 import type { CompanionCatalog } from '../src/domain/party.ts';
 
 const read=(name:string)=>JSON.parse(readFileSync(new URL('../public/content/'+name+'.json',import.meta.url),'utf8'));
@@ -236,4 +236,171 @@ test('AI taunt discipline: non-tanks skip direct taunts, main tank AI uses hybri
     dk.attackers.set('enemy','leader');
     assert.equal(dk.skill(),undefined,`${skillId} 在玩家主坦扛 Boss 时绝不抢仇恨`);
   }
+});
+
+function runSkillUnitsOnce(
+  h: ReturnType<typeof fixture>,
+  skillIndex: number,
+  targetId: string,
+  unitFrame: number,
+  extraPort: Partial<ConstructorParameters<typeof CombatController>[2]> = {},
+): string[] {
+  const hits: string[] = [];
+  let advance: (index: number) => void = () => assert.fail('missing playback');
+  const combat = new CombatController(h.actor.id, null, {
+    ...h.port,
+    canPlaceBody: () => true,
+    canStand: () => true,
+    canSelectSkill: () => true,
+    cooldowns: new CombatCooldownStore(() => 0).forActor(h.actor.id),
+    facing: () => h.actor.facing ?? 'south',
+    face: direction => { h.actor.facing = direction; },
+    moveToward() {},
+    stop() {},
+    clearEffects() {},
+    relocate: position => { h.actor.position = position; },
+    play: (_action, frame) => { advance = frame; return () => {}; },
+    frame: (action, index, _contact, ready) => {
+      for (const event of action.skill!.action.events) {
+        if (event.kind === 'units' && event.frame === index) {
+          ready({ batchId: Symbol('batch'), event, selectedTargetId: action.target?.id });
+        }
+      }
+    },
+    unit: hit => { if (hit.cueIndex === 0) hits.push(hit.targetId); return 'success'; },
+    ...extraPort,
+  });
+  assert.equal(combat.request(h.skills[skillIndex]!, targetId), 'started');
+  advance(unitFrame);
+  return hits;
+}
+
+test('directional lancer areaShape skills score against the cast-start facing toward target rather than stale actor.facing', () => {
+  for (const skillId of ['dragon-pierce', 'dragon-slam', 'flurry-thrust', 'whirl-sweep'] as const) {
+    const h = fixture(skillId);
+    h.actor.position = { x: 100, y: 100 };
+    h.actor.facing = 'south';
+    h.enemy.position = { x: 100, y: 48 }; // 52px north: attackDistance=6 (in approach for all 4; >46px so whirl-sweep relies on cue #3 sector)
+    h.bosses.add(h.enemy.id);
+    assert.equal(h.skill(), skillId, `${skillId} should select when facing south with in-range enemy to the north`);
+
+    // Out of approach range to the north stays skipped
+    h.enemy.position = { x: 100, y: 20 }; // 80px north: attackDistance=10 > max approach 7
+    assert.equal(h.skill(), undefined, `${skillId} should stay skipped when enemy is out of approach range`);
+
+    // Blocked line of attack stays skipped even when in range
+    h.enemy.position = { x: 100, y: 48 };
+    Object.assign(h.port, { hasLineOfAttack: () => false });
+    assert.equal(h.skill(), undefined, `${skillId} should stay skipped when line of attack is blocked`);
+  }
+
+  // whirl-sweep cue #3 (190° sector r=68) lifts a 2-enemy north pack above basic-attack baseline even at frequency 1 (non-boss)
+  const sweepPack = fixture('whirl-sweep');
+  sweepPack.actor.position = { x: 100, y: 100 };
+  sweepPack.actor.facing = 'south';
+  sweepPack.enemy.position = { x: 100, y: 60 }; // 40px north (in 46px circle & 68px sector)
+  sweepPack.second.position = { x: 100, y: 44 }; // 56px north (outside 46px circle, inside 68px sector)
+  sweepPack.attackers.set('second', 'leader');
+  assert.equal(sweepPack.skill(), 'whirl-sweep');
+});
+
+test('charge and rearTeleport directional skills align impact facing from their landing point toward target', () => {
+  const directionalSector = { kind: 'sector' as const, radiusPx: 48, angleDeg: 90, backSlackPx: 4 };
+  const withDirectionalCue = (base: SkillAction): SkillAction => ({
+    ...base,
+    events: base.events.map(event =>
+      event.kind === 'units'
+        ? { ...event, cues: event.cues.map((cue, index) => index === 0 ? { ...cue, areaShape: directionalSector } : cue) }
+        : event,
+    ),
+  });
+
+  // Charge forced to land north of target (392, 56): both stale 'west' and start-to-target 'east' would miss;
+  // only landing-to-target 'south' hits, matching CombatController.
+  const chargeFixture = fixture('shield-bash');
+  chargeFixture.skills[0].action = withDirectionalCue(battle.skills['shield-bash'].companion!.action!);
+  chargeFixture.actor.position = { x: 320, y: 80 };
+  chargeFixture.actor.facing = 'west';
+  chargeFixture.enemy.position = { x: 392, y: 80 };
+  chargeFixture.bosses.add(chargeFixture.enemy.id);
+  const northLandingOnly = (point: { x: number; y: number }) => point.x < 368 || point.y <= 56;
+  Object.assign(chargeFixture.port, { canPlaceBody: northLandingOnly });
+  assert.equal(chargeFixture.skill(), 'shield-bash');
+  assert.deepEqual(
+    runSkillUnitsOnce(chargeFixture, 0, chargeFixture.enemy.id, 3, { canPlaceBody: northLandingOnly }),
+    [chargeFixture.enemy.id],
+  );
+  assert.equal(chargeFixture.actor.position.x, 392);
+  assert.equal(chargeFixture.actor.position.y, 56);
+
+  // Rear teleport lands behind west-facing enemy (east of enemy at x=408): pre-teleport 'east' points away from enemy;
+  // only post-teleport facing 'west' hits, matching CombatController.
+  const rearFixture = fixture('dark-attack');
+  rearFixture.skills[0].action = withDirectionalCue(battle.skills['dark-attack'].companion!.action!);
+  rearFixture.actor.position = { x: 320, y: 80 };
+  rearFixture.actor.facing = 'east';
+  rearFixture.enemy.position = { x: 392, y: 80 };
+  rearFixture.enemy.facing = 'west';
+  rearFixture.bosses.add(rearFixture.enemy.id);
+  Object.assign(rearFixture.port, { canPlaceBody: () => true });
+  assert.equal(rearFixture.skill(), 'dark-attack');
+  assert.deepEqual(
+    runSkillUnitsOnce(rearFixture, 0, rearFixture.enemy.id, 8, { canPlaceBody: () => true }),
+    [rearFixture.enemy.id],
+  );
+  assert.ok(rearFixture.actor.position.x > rearFixture.enemy.position.x);
+  assert.equal(rearFixture.actor.facing, 'west');
+});
+
+test('non-targeted directional skills keep actor.facing without turning, and zero-distance targeted casts match CombatController', () => {
+  // Real requiresTarget:false Lancer skills remain selectable regardless of facing
+  for (const skillId of ['spin-storm', 'sovereign-pierce'] as const) {
+    const h = fixture(skillId);
+    h.actor.position = { x: 100, y: 100 };
+    h.actor.facing = 'south';
+    h.enemy.position = { x: 100, y: 48 };
+    h.bosses.add(h.enemy.id);
+    assert.equal(h.skill(), skillId, `${skillId} (requiresTarget:false) should remain unaffected`);
+  }
+
+  // Synthetic requiresTarget:false directional line skill must NOT turn to face enemy or aim-assist toward enemy
+  const noTarget = fixture('dragon-pierce');
+  noTarget.skills[0].action = { ...battle.skills['dragon-pierce'].action!, requiresTarget: false };
+  noTarget.actor.position = { x: 100, y: 100 };
+  noTarget.actor.facing = 'south';
+  noTarget.enemy.position = { x: 100, y: 48 }; // north of south-facing caster
+  noTarget.bosses.add(noTarget.enemy.id);
+  assert.deepEqual(runSkillUnitsOnce(noTarget, 0, noTarget.enemy.id, 5), []);
+  assert.equal(noTarget.skill(), undefined, 'requiresTarget:false directional skill must not turn toward target behind actor.facing');
+
+  // Diagonal enemy in front of south-facing caster has no selected target in CombatController (no diagonal aim-assist)
+  noTarget.enemy.position = { x: 130, y: 130 };
+  assert.deepEqual(runSkillUnitsOnce(noTarget, 0, noTarget.enemy.id, 5), []);
+  assert.equal(noTarget.skill(), undefined, 'requiresTarget:false directional skill must not use selected target diagonal aim-assist');
+
+  // Enemy straight south (aligned with actor.facing) is hit and selected
+  noTarget.enemy.position = { x: 100, y: 148 };
+  assert.deepEqual(runSkillUnitsOnce(noTarget, 0, noTarget.enemy.id, 5), [noTarget.enemy.id]);
+  assert.equal(noTarget.skill(), 'dragon-pierce');
+
+  // Zero-distance targeted directional skill: CombatController calls faceTarget(pos, pos) -> 'south'
+  const zeroDistSouth = fixture('dragon-pierce');
+  zeroDistSouth.actor.position = { x: 100, y: 100 };
+  zeroDistSouth.actor.facing = 'north';
+  zeroDistSouth.enemy.position = { x: 100, y: 100 };
+  zeroDistSouth.second.position = { x: 100, y: 144 }; // south
+  zeroDistSouth.attackers.set('second', 'leader');
+  assert.deepEqual(runSkillUnitsOnce(zeroDistSouth, 0, zeroDistSouth.enemy.id, 5), ['enemy', 'second']);
+  zeroDistSouth.actor.facing = 'north';
+  assert.equal(zeroDistSouth.skill(), 'dragon-pierce');
+
+  const zeroDistNorth = fixture('dragon-pierce');
+  zeroDistNorth.actor.position = { x: 100, y: 100 };
+  zeroDistNorth.actor.facing = 'north';
+  zeroDistNorth.enemy.position = { x: 100, y: 100 };
+  zeroDistNorth.second.position = { x: 100, y: 56 }; // north: missed by faceTarget(pos, pos)='south'
+  zeroDistNorth.attackers.set('second', 'leader');
+  assert.deepEqual(runSkillUnitsOnce(zeroDistNorth, 0, zeroDistNorth.enemy.id, 5), ['enemy']);
+  zeroDistNorth.actor.facing = 'north';
+  assert.equal(zeroDistNorth.skill(), undefined);
 });
