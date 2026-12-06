@@ -405,3 +405,12 @@
 - **调用点（`domain/story-npc-interactions.ts`、`domain/interaction.ts`、`scenes/world-interactions.ts`、`scenes/world-story-projection.ts`）**：把实体 id 传给任务槽/图标查询，让正式交互能区分原生复制实例与剧情实例。
 - **回归测试（`tests/quest-ready-map-gate.test.ts`）**：覆盖剧情放置实例原地交付，同时地图原生实例仍被门禁。
 - 487 任务闭环 E2E 231/231 通过（修复了移动 NPC `quest-107` 在非 `places.ready` 地图交付的问题）。
+
+---
+
+## [2026-12-07] feat | 同人任务奖励冒险家礼盒
+
+- **内容（`public/content/campaign.json`）**：`quest-489「亲~我需要你的评论~」` 的 `rewards.items` 增加 1 个 `adventurer-set`（冒险家礼盒，开启后获得战神斗篷）。礼包仍在 `items.json.reservedItems` 与 `drops.json.reservedDrops` 中，精英/Boss 保留掉落通道不变。
+- **校验（`src/application/world-campaign-validation.ts`）**：新增 `QUEST_RESERVED_REWARDS` 白名单，按「任务 + 物品」放行该保留礼包作为完成奖励，不再要求把它从保留道具池移走。
+- **回归测试（`tests/gm-complete-rewards.test.ts`）**：断言同人任务完成后收据包含冒险家礼盒且背包实际持有 1 个。
+- 同步更新 [items-and-economy.md](items-and-economy.md)。验证：`npm run validate:content` 通过。

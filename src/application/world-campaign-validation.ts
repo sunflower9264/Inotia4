@@ -149,6 +149,14 @@ export function validateCompanions(
   }
 }
 
+/**
+ * 少数任务明确把原版付费礼包作为完成奖励。礼包仍在 `reservedItems` 与
+ * `reservedDrops` 里，所以在这里按「任务 + 物品」放行，而不是把它从保留掉落池移走。
+ */
+const QUEST_RESERVED_REWARDS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['quest-489', new Set(['adventurer-set'])],
+]);
+
 export function validateStoryItems(campaign: Campaign, content: ItemCatalog): void {
   const reserved = reservedAcquisitionIds(content);
   const blockedNormal = blockedNormalAcquisitionIds(content);
@@ -158,7 +166,8 @@ export function validateStoryItems(campaign: Campaign, content: ItemCatalog): vo
     for (const reward of quest.rewards?.items ?? []) {
       const definition = content.items[reward.item];
       requireValue(!!definition, quest.id, `奖励物品不存在 ${reward.item}`);
-      requireValue(!blockedNormal.has(reward.item) || definition?.use?.kind === 'recipe', quest.id, `任务奖励不能是不可正常获取的物品 ${reward.item}`);
+      const questException = QUEST_RESERVED_REWARDS.get(quest.id)?.has(reward.item) ?? false;
+      requireValue(!blockedNormal.has(reward.item) || definition?.use?.kind === 'recipe' || questException, quest.id, `任务奖励不能是不可正常获取的物品 ${reward.item}`);
       for (const classId of reward.classIds ?? []) requireValue(!!content.classSkills[classId], quest.id, `奖励职业不存在 ${classId}`);
     }
   }

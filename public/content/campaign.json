@@ -343608,7 +343608,12 @@
       "rewards": {
         "experience": 0,
         "money": 0,
-        "items": []
+        "items": [
+          {
+            "item": "adventurer-set",
+            "quantity": 1
+          }
+        ]
       },
       "offerScript": "offer:quest-489",
       "completeScript": "complete:quest-489",

@@ -24,6 +24,9 @@ test('GM 完成任务执行正式完成脚本，并播放对白与完成弹窗',
   try {
     await complete(h, 'quest-489');
     assert.equal(h.session.status('quest-489'), 'completed');
+    assert.deepEqual(h.session.rewardReceiptFor('quest-489'),
+      { experience: 0, money: 0, items: [{ item: 'adventurer-set', quantity: 1 }] });
+    assert.equal(h.session.bag.count('adventurer-set'), 1);
     assert.ok(h.popups.includes('complete:quest-489'), `完成弹窗应出现：${h.popups.join(',')}`);
     assert.ok(h.lines.some(line => line.includes('谢谢你喜欢这个同人作品')), `完成对白应出现：${h.lines.join(' | ')}`);
   } finally {
