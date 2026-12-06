@@ -100,6 +100,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 | `interactionEvent` | 确认门任务显式指定承接点击/靠近的近身事件；由 `script-complete` 结算，取消确认后保留再次进入资格 |
 | `itemCompletion: "equipped-item-shortcut"` | 有序目标的穿戴快捷满足例外；常规物品目标随背包真实数量动态升降（数量减少可从 `ready` 退回 `active`） |
 | `handoverItems` / `onAcceptItems` | 交付扣除（固定 `quantity` 或 `all-matching`）与接取发放；奖励按主角职业分支选择 |
+| `rewards.items[].classIds` | 职业分支奖励必须覆盖该装备 `equipment.classes` 里的所有可玩职业；新增职业时逐条补齐按职业分支发装备的任务，测试见 `tests/quest-lancer-rewards.test.ts` |
 | `places.ready` | 待交付任务允许出现的地图；任务槽与头顶图标按此门禁，同款 NPC 的复制图不会串任务 |
 
 - **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id` 均写入存档恢复引用，正式内容只新增不改名；若改写标识或恢复口径必须递增 `SAVE_FORMAT`（见 [本地存档与云存档](save-and-cloud.md)）。

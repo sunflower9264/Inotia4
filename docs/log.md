@@ -414,3 +414,13 @@
 - **校验（`src/application/world-campaign-validation.ts`）**：新增 `QUEST_RESERVED_REWARDS` 白名单，按「任务 + 物品」放行该保留礼包作为完成奖励，不再要求把它从保留道具池移走。
 - **回归测试（`tests/gm-complete-rewards.test.ts`）**：断言同人任务完成后收据包含冒险家礼盒且背包实际持有 1 个。
 - 同步更新 [items-and-economy.md](items-and-economy.md)。验证：`npm run validate:content` 通过。
+
+---
+
+## [2026-12-07] fix | 全量任务校对后的完成弹窗、兄弟任务交付物与职业奖励
+
+- **调试完成（`src/debug/gm-actions.ts`、`src/domain/story-director.ts`）**：`session` 通道同步结算后补播正式完成弹窗；完成事件/脚本会同时结算兄弟任务时，按全部待结算任务的总量补齐 `handoverItems`；没有交付 NPC 的任务优先走正式完成事件，避免执行只在调试/跳转里可达的完成脚本。
+- **任务链（`public/content/campaign.json`）**：`complete:quest-138` 补接取 `quest-139`，与正式区域事件 `event-167` 保持一致。
+- **职业奖励（`public/content/campaign.json`、`tests/quest-lancer-rewards.test.ts`）**：`knight-uniform`、`quest-86/124/135/142/169/253/318` 补齐 `lancer` 分支；三个武器任务分别补 `serpent-spear`、`armor-piercer-spear`、`sky-piercer-spear`。
+- **内容措辞（`public/content/campaign.json`）**：两个任务组标题由“第7章隐藏任务/第12章隐藏任务”改为“第7章战斗任务/第12章战斗任务”。本项目没有传统隐藏或彩蛋任务，`journal: false` 统一叫日志外任务。
+- **验证**：五段逐条校对覆盖 487 条任务；487 闭环 E2E 231/231；GM/任务测试 154 条、菜单/任务机制 201 条、新增回归 11 条通过；typecheck、lint:code、lint:wiki、validate:content 通过。
