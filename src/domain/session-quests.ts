@@ -3,7 +3,16 @@ import type { QuestRewardReceipt, QuestStatus } from './content.ts';
 import type { QuestDropRequirement } from './drops.ts';
 import type { QuestBook, QuestFact, QuestGoal, QuestProgress, QuestSettlement } from './quest-book.ts';
 import { storyConditionReferences, type StoryConditionContext, type StoryWorldValue } from './story-condition.ts';
+import type { StoryPlace } from './story-graph.ts';
 import type { StoryWorldState } from './story-world.ts';
+
+/** 任务阶段声明的地图；`current` / `unavailable` 没有固定地图，不参与门禁。 */
+function placeMaps(place: StoryPlace | undefined): ReadonlySet<string> | undefined {
+  if (!place) return undefined;
+  if (place.type === 'fixed') return new Set([place.map]);
+  if (place.type === 'alternatives') return new Set(place.spots.map(spot => spot.map));
+  return undefined;
+}
 
 export type WaitingGoalEntry = {
   kind: 'talk' | 'interact';
@@ -31,6 +40,7 @@ export class SessionQuestCoordinator {
   private questSlotProjection?: { version: number; values: Map<string, CampaignQuest | undefined> };
   private markerActorProjection?: { version: number; values: Map<string, boolean> };
   private goalMarkerProjection?: { version: number; values: Map<string, boolean> };
+  private readonly readyPlaceMaps: ReadonlyMap<string, ReadonlySet<string>>;
 
   constructor(campaign: Campaign) {
     this.campaign = campaign;
@@ -38,6 +48,10 @@ export class SessionQuestCoordinator {
     this.questGroupKinds = new Map(
       campaign.questGroups.flatMap(group => group.questIds.map(id => [id, group.kind] as const)),
     );
+    this.readyPlaceMaps = new Map(campaign.quests.flatMap(quest => {
+      const maps = placeMaps(quest.places?.ready);
+      return maps ? [[quest.id, maps] as const] : [];
+    }));
     const inputs = { events: new Set<string>(), choices: new Set<string>(), flags: new Set<string>(), world: new Set<string>() };
     for (const quest of campaign.quests) {
       const references = storyConditionReferences(quest.availableWhen);
@@ -313,13 +327,22 @@ export class SessionQuestCoordinator {
   }
 
   /**
-   * 声明了 `interactionEvent` 的任务只能在这个事件所在地图交互。
-   * 同名复制图可能共用同一个 NPC，但没有那条近身事件，图标不能亮在那里。
+   * 任务只能在它声明的交互地点亮起。
+   * 声明了 `interactionEvent` 的任务跟事件地图走；待交付任务跟 `places.ready`
+   * 声明的交付地图走。同名复制图会共用同一个 NPC（例如每座城都摆着的路障），
+   * 没有那条交付剧情的图不能出现任务提示，否则交互后会被剧情带到另一张图。
    */
-  private interactionAllowed(quest: CampaignQuest, map: string | undefined): boolean {
-    if (!map || !quest.interactionEvent) return true;
-    const eventMap = this.campaign.events.find(event => event.id === quest.interactionEvent)?.map;
-    return eventMap === undefined || eventMap === map;
+  private interactionAllowed(quest: CampaignQuest, map: string | undefined, status: QuestStatus): boolean {
+    if (!map) return true;
+    if (quest.interactionEvent) {
+      const eventMap = this.campaign.events.find(event => event.id === quest.interactionEvent)?.map;
+      if (eventMap !== undefined && eventMap !== map) return false;
+    }
+    if (status === 'ready') {
+      const readyMaps = this.readyPlaceMaps.get(quest.id);
+      if (readyMaps && !readyMaps.has(map)) return false;
+    }
+    return true;
   }
 
   forActor(questBook: QuestBook, actor: string, characterId?: string): CampaignQuest[] {
@@ -340,21 +363,21 @@ export class SessionQuestCoordinator {
 
   private computeQuestSlot(questBook: QuestBook, actor: string, characterId?: string,
     map?: string): CampaignQuest | undefined {
-    const allowed = (quest: CampaignQuest) => this.interactionAllowed(quest, map);
+    const allowed = (quest: CampaignQuest, status: QuestStatus) => this.interactionAllowed(quest, map, status);
     for (const id of questBook.runningQuestIds) {
       if (this.status(questBook, id) !== 'ready') continue;
       const quest = this.definition(id);
-      if (quest && allowed(quest) && this.matchesQuestActor(quest, actor, characterId, true)) return quest;
+      if (quest && allowed(quest, 'ready') && this.matchesQuestActor(quest, actor, characterId, true)) return quest;
     }
     const available = this.campaign.quests.filter(quest => this.status(questBook, quest.id) === 'available'
-      && allowed(quest) && this.matchesQuestActor(quest, actor, characterId, false));
+      && allowed(quest, 'available') && this.matchesQuestActor(quest, actor, characterId, false));
     const main = available.find(quest => this.questGroupKinds.get(quest.id) === 'main');
     if (main) return main;
     if (available.length) return available[0];
     for (const id of questBook.runningQuestIds) {
       if (this.status(questBook, id) !== 'active') continue;
       const quest = this.definition(id);
-      if (quest && allowed(quest) && this.matchesQuestActor(quest, actor, characterId, true)) return quest;
+      if (quest && allowed(quest, 'active') && this.matchesQuestActor(quest, actor, characterId, true)) return quest;
     }
     return undefined;
   }
@@ -380,7 +403,7 @@ export class SessionQuestCoordinator {
       values.set(key, this.campaign.quests.some(quest => {
         const status = this.status(questBook, quest.id);
         if (!['available', 'active', 'ready'].includes(status)) return false;
-        return this.interactionAllowed(quest, map) && this.matchesQuestActor(quest, actor, characterId, status !== 'available');
+        return this.interactionAllowed(quest, map, status) && this.matchesQuestActor(quest, actor, characterId, status !== 'available');
       }));
     }
     return values.get(key)! || this.activeGoalMarker(questBook, actor, characterId, map);
@@ -392,7 +415,7 @@ export class SessionQuestCoordinator {
     const values = this.goalMarkerProjection!.values, key = actor + '\0' + (characterId ?? '') + '\0' + (map ?? '');
     if (!values.has(key)) {
       values.set(key, this.campaign.quests.some(quest => {
-        if (this.status(questBook, quest.id) !== 'active' || !this.interactionAllowed(quest, map)) return false;
+        if (this.status(questBook, quest.id) !== 'active' || !this.interactionAllowed(quest, map, 'active')) return false;
         const progress = questBook.state(quest.id)?.goals;
         return quest.goals.some(goal => (goal.kind === 'talk' || goal.kind === 'interact')
           && (characterId !== undefined && goal.characterId !== undefined ? goal.characterId === characterId : goal.target === actor)
