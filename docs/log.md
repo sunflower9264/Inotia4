@@ -378,3 +378,21 @@
 - **长枪主动增益表现（`tools/warrior-viewer/prototypes/spear/effects-source.ts`、`export.ts`、`tools/build-spear-class.ts`、`public/content/battle.json`）**：移除凝锋、游龙步、疾风枪势的 `appearanceColors` 人物染色；凝锋移除原 `starburst-gold` 竖枪拖影与 `flash-gold`，替换为 10 帧双层循环金芒特效 `spear-focus-edge-back`（地层）+ `spear-focus-edge`（顶层）；三项主动增益全部接入 `loopEffects`，在增益持续期内无缝循环播放施放特效。
 - **回归测试**：`tests/buff-loop-renderer.test.ts`、`tests/warrior-viewer.test.ts` 与 `tests/spear-class-integration.test.ts` 覆盖地层/顶层循环排序、附着特效层序、凝锋像素质量、无变色校验与运行时循环衔接。
 - 同步更新 [ui-and-rendering.md](ui-and-rendering.md)。
+
+---
+
+## [2026-12-06] fix | 待交付任务只在 places.ready 声明的地图亮起
+
+- **任务槽门禁（`src/domain/session-quests.ts`）**：`ready` 状态的任务按 `places.ready` 过滤地图；声明了 `interactionEvent` 的任务仍以事件地图为准。每座城都摆着的同款 NPC（如路障）只在交付剧情所在地图出现任务图标，交互后不会再被后续剧情拉回原地图。
+- **内容（`public/content/campaign.json`）**：`quest-381/467/474` 的 `places.active/ready` 从全部原生摆放收敛到各自交付剧情地图（`shadow-forest-east` / `blackhoods-hideout-86afa206` / `drow-s-soul-district-1-0a15bce1`）。
+- **回归测试（`tests/quest-ready-map-gate.test.ts`）**：覆盖首都路障不接丛林任务、三张交付地图各自命中，以及多地图合法交付（`quest-115`）不被误伤。
+- 同步更新 [story-and-quests.md](story-and-quests.md)。验证：`npm run validate:content`；相关任务、菜单与跳转测试 342 条通过。
+
+---
+
+## [2026-12-06] fix | GM 完成任务改走正式完成脚本与事件
+
+- **完成通道（`src/debug/gm-actions.ts`）**：删除 `questCompletionEvents`、`installQuestReady`、`armReadyStoryEvent`。完成任务按正式 NPC 交付顺序解析 `interactionEvent` → `completeScript` → `quest-jump-index.ts` 的 `completers`（已排除任务完成后的后续事件），只补接取、交付物和目标条件；结算、扣交付物、发奖励、接取下一任务全部由正式代码执行。
+- **条件补入**：`all` 任务用 `QuestBook.forceProgress` 只钉住当前任务，避免全局 `fact` 同时推进共享同类目标的任务；完成剧情启动失败时撤回临时补入的交付物；等待中的事件级 `waitEncounter` 也纳入优先结算。
+- **回归测试（`tests/gm-complete-rewards.test.ts`）**：覆盖同人任务完成对白与弹窗、首次点击发奖、交付物扣除与下一任务接取、共享触发条件不误完成、章节选择分支、完成事件条件未满足时仍能结算。
+- 全量核对 354 条有奖励任务，奖励收据 0 条不一致。同步更新 [debugging-and-diagnostics.md](debugging-and-diagnostics.md) 与 `src/debug/AGENTS.md`。

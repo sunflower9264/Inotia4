@@ -100,11 +100,13 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 | `interactionEvent` | 确认门任务显式指定承接点击/靠近的近身事件；由 `script-complete` 结算，取消确认后保留再次进入资格 |
 | `itemCompletion: "equipped-item-shortcut"` | 有序目标的穿戴快捷满足例外；常规物品目标随背包真实数量动态升降（数量减少可从 `ready` 退回 `active`） |
 | `handoverItems` / `onAcceptItems` | 交付扣除（固定 `quantity` 或 `all-matching`）与接取发放；奖励按主角职业分支选择 |
+| `places.ready` | 待交付任务允许出现的地图；任务槽与头顶图标按此门禁，同款 NPC 的复制图不会串任务 |
 
 - **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id` 均写入存档恢复引用，正式内容只新增不改名；若改写标识或恢复口径必须递增 `SAVE_FORMAT`（见 [本地存档与云存档](save-and-cloud.md)）。
 - **角色摆放条件必填**：`campaign.json` 中角色摆放的 `condition` 不得省略，常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问（如 489 号露娜评价任务），离图清理。
 - **选择事件计数**：`choice` 事件按选择标识的**写入次数**（`choiceWriteRevision`）触发，同一选项再次选中仍产生新发生；一次选择只消费一条选择事件。
 - **待交付人缺席释放**：任务进入待交付时自动解除交付人在本次进图的临时缺席并推进 `visitorReleaseRevision`，导演在交还操作权后补做一次世界投影把人物重建回场景（拾取触发任务就绪与事务回滚同步联动）。
+- **待交付地图门禁**：`session-quests.ts` 对 `ready` 状态的任务按 `places.ready` 过滤地图；声明了 `interactionEvent` 的任务仍以事件地图为准。每座城都摆着的同款 NPC（如路障）只会在交付剧情所在地图亮任务图标，避免在别处交付后被后续剧情拉回原地图。多地图合法交付的任务必须把每个交付点都写进 `places.ready`。
 
 ### 任务组故事顺序与任务日志/筛选
 
