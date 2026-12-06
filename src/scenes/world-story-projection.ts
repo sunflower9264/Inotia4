@@ -172,8 +172,8 @@ export class WorldStoryProjectionSync {
       const visible = present && session.visible(character.entity) && (!opened || host.chestFades.has(character.entity.id)) && !consumed;
       character.container.setVisible(visible);
       host.movement?.setEnabled(character, visible && !opened && !consumed);
-      const status = session.marker(character.entity.actor, character.entity.characterId);
-      const marked = session.markerActor(character.entity.actor, character.entity.characterId);
+      const status = session.marker(character.entity.actor, character.entity.characterId, character.entity.id);
+      const marked = session.markerActor(character.entity.actor, character.entity.characterId, character.entity.id);
       const nearTalk =
         character.entity.id !== 'player' &&
         visible &&

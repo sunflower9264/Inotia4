@@ -157,8 +157,8 @@ export class WorldInteractionCoordinator {
     const session = host.app.session;
     const markers: MinimapInteraction[] = [];
     for (const character of host.characters) {
-      const status = session.marker(character.entity.actor, character.entity.characterId);
-      const marked = session.markerActor(character.entity.actor, character.entity.characterId);
+      const status = session.marker(character.entity.actor, character.entity.characterId, character.entity.id);
+      const marked = session.markerActor(character.entity.actor, character.entity.characterId, character.entity.id);
       if (this.showsInteractionMarker(character, status, marked)) {
         markers.push({ id: character.entity.id, x: character.container.x, y: character.container.y });
       }
@@ -229,7 +229,7 @@ export class WorldInteractionCoordinator {
   }
 
   private takesQuestSlot(entity: EntityPlacement): boolean {
-    const quest = this.host.app.session.npcQuestSlot(entity.actor, entity.characterId);
+    const quest = this.host.app.session.npcQuestSlot(entity.actor, entity.characterId, entity.id);
     return !!quest && ['available', 'ready'].includes(this.host.app.session.status(quest.id));
   }
 

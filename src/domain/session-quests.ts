@@ -37,9 +37,9 @@ export class SessionQuestCoordinator {
   private questProjection?: { questVersion: number; bagVersion: number; owner: string; conditions: (StoryWorldValue | undefined)[] };
   private waitingGoalProjection?: { version: number; entries: readonly WaitingGoalEntry[] };
   private questsProjection?: { questVersion: number; value: ReadonlyMap<string, Readonly<QuestProgress & { count: number }>> };
-  private questSlotProjection?: { version: number; values: Map<string, CampaignQuest | undefined> };
-  private markerActorProjection?: { version: number; values: Map<string, boolean> };
-  private goalMarkerProjection?: { version: number; values: Map<string, boolean> };
+  private questSlotProjection?: { version: number; worldRevision: number; values: Map<string, CampaignQuest | undefined> };
+  private markerActorProjection?: { version: number; worldRevision: number; values: Map<string, boolean> };
+  private goalMarkerProjection?: { version: number; worldRevision: number; values: Map<string, boolean> };
   private readonly readyPlaceMaps: ReadonlyMap<string, ReadonlySet<string>>;
 
   constructor(campaign: Campaign) {
@@ -332,13 +332,15 @@ export class SessionQuestCoordinator {
    * 声明的交付地图走。同名复制图会共用同一个 NPC（例如每座城都摆着的路障），
    * 没有那条交付剧情的图不能出现任务提示，否则交互后会被剧情带到另一张图。
    */
-  private interactionAllowed(quest: CampaignQuest, map: string | undefined, status: QuestStatus): boolean {
+  private interactionAllowed(quest: CampaignQuest, map: string | undefined, status: QuestStatus, storyPlaced = false): boolean {
     if (!map) return true;
     if (quest.interactionEvent) {
       const eventMap = this.campaign.events.find(event => event.id === quest.interactionEvent)?.map;
       if (eventMap !== undefined && eventMap !== map) return false;
     }
-    if (status === 'ready') {
+    // 剧情亲手放进来的实例（如移动中的雷顿）按剧情位置交付；地图原生复制实例
+    // （每座城都摆着的路障）才受 places.ready 门禁，避免在无交付剧情的图亮图标。
+    if (status === 'ready' && !storyPlaced) {
       const readyMaps = this.readyPlaceMaps.get(quest.id);
       if (readyMaps && !readyMaps.has(map)) return false;
     }
@@ -353,17 +355,20 @@ export class SessionQuestCoordinator {
       .sort((a, b) => priority[this.status(questBook, a.id)] - priority[this.status(questBook, b.id)]);
   }
 
-  npcQuestSlot(questBook: QuestBook, actor: string, characterId?: string, map?: string): CampaignQuest | undefined {
+  npcQuestSlot(questBook: QuestBook, actor: string, characterId?: string, map?: string,
+    storyPlaced = false, worldRevision = 0): CampaignQuest | undefined {
     const version = questBook.version, cached = this.questSlotProjection;
-    if (!cached || cached.version !== version) this.questSlotProjection = { version, values: new Map() };
-    const values = this.questSlotProjection!.values, key = actor + '\0' + (characterId ?? '') + '\0' + (map ?? '');
-    if (!values.has(key)) values.set(key, this.computeQuestSlot(questBook, actor, characterId, map));
+    if (!cached || cached.version !== version || cached.worldRevision !== worldRevision)
+      this.questSlotProjection = { version, worldRevision, values: new Map() };
+    const values = this.questSlotProjection!.values;
+    const key = `${actor}\0${characterId ?? ''}\0${map ?? ''}\0${storyPlaced ? 1 : 0}`;
+    if (!values.has(key)) values.set(key, this.computeQuestSlot(questBook, actor, characterId, map, storyPlaced));
     return values.get(key);
   }
 
-  private computeQuestSlot(questBook: QuestBook, actor: string, characterId?: string,
-    map?: string): CampaignQuest | undefined {
-    const allowed = (quest: CampaignQuest, status: QuestStatus) => this.interactionAllowed(quest, map, status);
+  private computeQuestSlot(questBook: QuestBook, actor: string, characterId: string | undefined,
+    map: string | undefined, storyPlaced: boolean): CampaignQuest | undefined {
+    const allowed = (quest: CampaignQuest, status: QuestStatus) => this.interactionAllowed(quest, map, status, storyPlaced);
     for (const id of questBook.runningQuestIds) {
       if (this.status(questBook, id) !== 'ready') continue;
       const quest = this.definition(id);
@@ -389,33 +394,40 @@ export class SessionQuestCoordinator {
       && !questBook.journalVisible(quest.id));
   }
 
-  marker(questBook: QuestBook, actor: string, characterId?: string, map?: string): QuestStatus | null {
-    const quest = this.npcQuestSlot(questBook, actor, characterId, map);
+  marker(questBook: QuestBook, actor: string, characterId?: string, map?: string,
+    storyPlaced = false, worldRevision = 0): QuestStatus | null {
+    const quest = this.npcQuestSlot(questBook, actor, characterId, map, storyPlaced, worldRevision);
     return quest ? this.status(questBook, quest.id)
-      : (this.activeGoalMarker(questBook, actor, characterId, map) ? 'active' : null);
+      : (this.activeGoalMarker(questBook, actor, characterId, map, storyPlaced, worldRevision) ? 'active' : null);
   }
 
-  markerActor(questBook: QuestBook, actor: string, characterId?: string, map?: string): boolean {
+  markerActor(questBook: QuestBook, actor: string, characterId?: string, map?: string,
+    storyPlaced = false, worldRevision = 0): boolean {
     const version = questBook.version, cached = this.markerActorProjection;
-    if (!cached || cached.version !== version) this.markerActorProjection = { version, values: new Map() };
-    const values = this.markerActorProjection!.values, key = actor + '\0' + (characterId ?? '') + '\0' + (map ?? '');
+    if (!cached || cached.version !== version || cached.worldRevision !== worldRevision)
+      this.markerActorProjection = { version, worldRevision, values: new Map() };
+    const values = this.markerActorProjection!.values;
+    const key = `${actor}\0${characterId ?? ''}\0${map ?? ''}\0${storyPlaced ? 1 : 0}`;
     if (!values.has(key)) {
       values.set(key, this.campaign.quests.some(quest => {
         const status = this.status(questBook, quest.id);
         if (!['available', 'active', 'ready'].includes(status)) return false;
-        return this.interactionAllowed(quest, map, status) && this.matchesQuestActor(quest, actor, characterId, status !== 'available');
+        return this.interactionAllowed(quest, map, status, storyPlaced) && this.matchesQuestActor(quest, actor, characterId, status !== 'available');
       }));
     }
-    return values.get(key)! || this.activeGoalMarker(questBook, actor, characterId, map);
+    return values.get(key)! || this.activeGoalMarker(questBook, actor, characterId, map, storyPlaced, worldRevision);
   }
 
-  private activeGoalMarker(questBook: QuestBook, actor: string, characterId?: string, map?: string): boolean {
+  private activeGoalMarker(questBook: QuestBook, actor: string, characterId?: string, map?: string,
+    storyPlaced = false, worldRevision = 0): boolean {
     const version = questBook.version, cached = this.goalMarkerProjection;
-    if (!cached || cached.version !== version) this.goalMarkerProjection = { version, values: new Map() };
-    const values = this.goalMarkerProjection!.values, key = actor + '\0' + (characterId ?? '') + '\0' + (map ?? '');
+    if (!cached || cached.version !== version || cached.worldRevision !== worldRevision)
+      this.goalMarkerProjection = { version, worldRevision, values: new Map() };
+    const values = this.goalMarkerProjection!.values;
+    const key = `${actor}\0${characterId ?? ''}\0${map ?? ''}\0${storyPlaced ? 1 : 0}`;
     if (!values.has(key)) {
       values.set(key, this.campaign.quests.some(quest => {
-        if (this.status(questBook, quest.id) !== 'active' || !this.interactionAllowed(quest, map, 'active')) return false;
+        if (this.status(questBook, quest.id) !== 'active' || !this.interactionAllowed(quest, map, 'active', storyPlaced)) return false;
         const progress = questBook.state(quest.id)?.goals;
         return quest.goals.some(goal => (goal.kind === 'talk' || goal.kind === 'interact')
           && (characterId !== undefined && goal.characterId !== undefined ? goal.characterId === characterId : goal.target === actor)

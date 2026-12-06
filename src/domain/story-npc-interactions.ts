@@ -87,7 +87,7 @@ export async function runEntityInteraction(
 }
 
 async function talkToNpc(host: StoryNpcInteractionHost, entity: EntityPlacement, actor: ActorDefinition): Promise<void> {
-  const quest = host.session.npcQuestSlot(entity.actor, entity.characterId);
+  const quest = host.session.npcQuestSlot(entity.actor, entity.characterId, entity.id);
   if (!quest) {
     const text = entity.hint || actor.description;
     if (!text) return;

@@ -396,3 +396,12 @@
 - **条件补入**：`all` 任务用 `QuestBook.forceProgress` 只钉住当前任务，避免全局 `fact` 同时推进共享同类目标的任务；完成剧情启动失败时撤回临时补入的交付物；等待中的事件级 `waitEncounter` 也纳入优先结算。
 - **回归测试（`tests/gm-complete-rewards.test.ts`）**：覆盖同人任务完成对白与弹窗、首次点击发奖、交付物扣除与下一任务接取、共享触发条件不误完成、章节选择分支、完成事件条件未满足时仍能结算。
 - 全量核对 354 条有奖励任务，奖励收据 0 条不一致。同步更新 [debugging-and-diagnostics.md](debugging-and-diagnostics.md) 与 `src/debug/AGENTS.md`。
+
+---
+
+## [2026-12-07] fix | 剧情放置实例不受 places.ready 交付门禁
+
+- **任务槽门禁（`src/domain/session-quests.ts`、`src/domain/session.ts`）**：`ready` 任务的 `places.ready` 门禁只作用于地图原生实例；剧情亲手放置的实例（`storyWorld.isPlaced`，含移动 NPC 与捕获目标）按剧情所在位置交付。缓存键加入实例来源与 `storyWorld.revision`，剧情放置/移除后立即重算。
+- **调用点（`domain/story-npc-interactions.ts`、`domain/interaction.ts`、`scenes/world-interactions.ts`、`scenes/world-story-projection.ts`）**：把实体 id 传给任务槽/图标查询，让正式交互能区分原生复制实例与剧情实例。
+- **回归测试（`tests/quest-ready-map-gate.test.ts`）**：覆盖剧情放置实例原地交付，同时地图原生实例仍被门禁。
+- 487 任务闭环 E2E 231/231 通过（修复了移动 NPC `quest-107` 在非 `places.ready` 地图交付的问题）。

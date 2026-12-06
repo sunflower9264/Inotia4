@@ -48,6 +48,28 @@ test('每座城都摆着的路障，只在任务声明的交付地图亮起', ()
   }
 });
 
+test('剧情亲手放置的实例按剧情位置交付，不受 places.ready 门禁', () => {
+  const h = playthrough();
+  try {
+    acceptReady(h, 'quest-381');
+    atMap(h, 'berkel-capital');
+    h.session.storyWorld.apply({
+      kind: 'place',
+      scope: 'visit',
+      entity: {
+        id: 'story-barricade-test', actor: 'barricade-a1eb664e', characterId: 'npc-120',
+        map: 'berkel-capital', x: 40, y: 696, visible: true, authority: 'story',
+      },
+    });
+    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120', 'story-barricade-test')?.id, 'quest-381',
+      '剧情放置的实例允许在原地交付');
+    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120', 'native-barricade-elsewhere'), undefined,
+      '地图原生实例仍受 places.ready 门禁');
+  } finally {
+    h.director.dispose();
+  }
+});
+
 test('places.ready 列出多张地图的任务，在每张声明地图都能交付', () => {
   const h = playthrough();
   try {
