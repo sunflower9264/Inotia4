@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 音频管理、五类无损 WebP 图集与内容构建管线
-updated: 2026-12-02
+updated: 2026-12-06
 sources:
   - public/content/audio.json
   - src/application/game-audio.ts
@@ -74,5 +74,5 @@ related:
 
 ## 5. 角色动画工作台与像素工坊技能
 
-- 浏览器访问开发服 `http://localhost:4003/tools/warrior-viewer/index.html` 可打开独立动作与切片工作台（源码见 `tools/warrior-viewer/`），支持逐帧检查纸娃娃 12 部位切片、刀光/枪芒事件帧、状态染色与全职业素材账本。
+- 浏览器访问开发服 `http://localhost:4003/tools/warrior-viewer/index.html` 可打开龙枪武士专属调试工作台（源码见 `tools/warrior-viewer/`），支持逐帧检查 7 部位纸娃娃切片、14 把长枪武器资产、四向动作与枪芒特效事件帧、外观兼容预设与龙枪全量素材规格导出。
 - 修改或新建职业纸娃娃握点、遮挡层序、像素刀光特效与几何防回归检查时，必须先阅读项目内置技能 `.agents/skills/character-animation-craft/SKILL.md` 并运行其 `inspect-animation-quality.ts` 像素体检脚本。

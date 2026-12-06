@@ -84,7 +84,7 @@
   - [tests/helpers/AGENTS.md](../tests/helpers/AGENTS.md) — 确定性无头剧情跑图与舞台快照测试驱动。
   - [tests/support/AGENTS.md](../tests/support/AGENTS.md) — 战斗/场景/DOM 测试替身与 487 任务零兜底 E2E 底座。
 - [tools/AGENTS.md](../tools/AGENTS.md) — 构建、内容编译、五类无损 WebP 图集、静态服务、热更新、APK 与 `lint-wiki` 脚本护栏。
-  - [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md) — 独立角色动作、纸娃娃切片、刀光事件帧与长枪样板开发工作台。
+  - [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md) — 龙枪武士专属调试工作台（7 部位、14 把长枪、四向动作与特效、原型实时导出）。
 
 ### 项目内置 Agent 技能（`.agents/skills/`）
 - [角色动画与特效工坊（character-animation-craft）](../.agents/skills/character-animation-craft/SKILL.md) — 2.5D 像素角色纸娃娃握把、遮挡层序、刀光/枪芒特效制作与 `inspect-animation-quality.ts` 自动化几何验收（改角色动作或新做武器样板前必读）。

@@ -700,6 +700,61 @@ select{
   padding:4px 9px;
   white-space:nowrap
 }
+.weapon-spec-table td{
+  vertical-align:middle
+}
+.weapon-level-cell{
+  font:600 12px ViewerMono,monospace;
+  white-space:nowrap;
+  color:var(--green)
+}
+.weapon-icon-box{
+  width:68px;
+  height:68px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line);
+  border-radius:4px;
+  background-image:conic-gradient(#848986 25%,#7b807d 0 50%,#848986 0 75%,#7b807d 0);
+  background-size:14px 14px
+}
+.weapon-icon-box img{
+  display:block;
+  width:64px;
+  height:64px;
+  image-rendering:pixelated
+}
+.weapon-ground-pair{
+  display:inline-flex;
+  align-items:flex-end;
+  gap:10px
+}
+.weapon-ground-item{
+  display:grid;
+  justify-items:center;
+  gap:3px
+}
+.weapon-ground-stage{
+  min-width:28px;
+  min-height:28px;
+  padding:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line);
+  border-radius:4px;
+  background-image:conic-gradient(#848986 25%,#7b807d 0 50%,#848986 0 75%,#7b807d 0);
+  background-size:12px 12px
+}
+.weapon-ground-stage img{
+  display:block;
+  image-rendering:pixelated
+}
+.weapon-ground-item span{
+  font:10px ViewerMono,monospace;
+  color:var(--muted)
+}
 .notice-strip{
   margin:12px 0;
   padding:10px 12px;

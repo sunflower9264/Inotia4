@@ -21,11 +21,12 @@ import {
   validatePixelGrid,
 } from '../tools/warrior-viewer/prototypes/spear/weapons.ts';
 import {
-  actionChoices, actionNotices, actionTimeline, activeEffectsAtFrame, armorChoices,
-  compatibleOffhands, effectOverlayBounds, formatInventoryMarkdown, framePieces,
+  LANCER_BUFF_ICONS, LANCER_PARTS, actionChoices, actionNotices, actionTimeline,
+  activeEffectsAtFrame, armorChoices, compatibleOffhands, effectOverlayBounds,
+  formatInventoryMarkdown, framePieces, lancerAssetInventory, lancerPartSpecs,
+  lancerPoseIds, lancerPoseMatrix, lancerPresets, lancerWeaponCatalog,
   mergePrototypeBattle, mergePrototypeWeapon, Playback, PoseRepository, poseBounds,
-  variantChoices, viewerRecipe, warriorAssetInventory, warriorPartSpecs, warriorPoseIds,
-  warriorPoseMatrix, warriorPresets, weaponChoices,
+  variantChoices, viewerRecipe, weaponChoices,
 } from '../tools/warrior-viewer/model.ts';
 import type {
   AudioCatalogLite, CompanionCatalogLite, EquipmentSelection, MenuPanelsLite,
@@ -42,22 +43,27 @@ const menuPanels = readJson<MenuPanelsLite>('content/menu-panels.json');
 const statusHud = readJson<StatusHudLite>('content/status-hud.json');
 const companions = readJson<CompanionCatalogLite>('content/companions.json');
 const audio = readJson<AudioCatalogLite>('content/audio.json');
-const defaults = items.startingEquipment.warrior;
+const defaults = items.startingEquipment.lancer;
 const directions: Facing[] = ['south', 'west', 'north', 'east'];
 const skillNames = Object.fromEntries(Object.entries(battle.skills).map(([id, value]) => [id, value.name]));
 
-test('viewer includes all warrior skills, combo, frenzy, town movement and shared die pose without altering main costumeRecipe', () => {
-  const mainRecipe = costumeRecipe(catalog, items, defaults, 'warrior');
+test('viewer includes all lancer skills, combo, frenzy, spear back-carry town movement and shared die pose without altering main costumeRecipe', () => {
+  const mainRecipe = costumeRecipe(catalog, items, defaults, 'lancer');
   assert.equal(mainRecipe.poses['die-south'], undefined);
   for (const facing of directions) {
     const choices = actionChoices(catalog, items, defaults, facing, skillNames);
     assert.equal(choices.filter(choice => choice.group === '主动技能').length, 9);
+    assert.ok(choices.some(choice => choice.key === 'attack-2'));
     assert.ok(choices.some(choice => choice.key === 'attack-3'));
-    assert.ok(choices.some(choice => choice.key === 'frenzy-two-handed'));
+    assert.ok(choices.some(choice => choice.key === 'frenzy-spear' && choice.group === '狂暴攻击'));
     assert.equal(new Set(choices.map(choice => choice.key)).size, choices.length);
-    const town = choices.find(choice => choice.key === 'town-walk')!;
-    assert.equal(town.poseId, catalog.stances['unarmed:empty'][`walk-${facing}`]);
-    assert.notEqual(town.poseId, choices.find(choice => choice.key === 'walk')!.poseId);
+    const townIdle = choices.find(choice => choice.key === 'town-idle')!;
+    const townWalk = choices.find(choice => choice.key === 'town-walk')!;
+    assert.equal(townIdle.label, '脱战待机（背枪）');
+    assert.equal(townWalk.label, '脱战行走（背枪）');
+    assert.equal(townIdle.poseId, catalog.stances['spear:empty'][`town-idle-${facing}`]);
+    assert.equal(townWalk.poseId, catalog.stances['spear:empty'][`town-walk-${facing}`]);
+    assert.notEqual(townWalk.poseId, choices.find(choice => choice.key === 'walk')!.poseId);
     const die = choices.find(choice => choice.key === 'die')!;
     assert.equal(die.group, '阵亡动作');
     assert.equal(die.poseId, catalog.sharedPoses?.[`die-${facing}`]);
@@ -65,32 +71,46 @@ test('viewer includes all warrior skills, combo, frenzy, town movement and share
   }
 });
 
-test('weapons, armor and presets offer unique warrior appearances and valid offhand combinations', () => {
+test('weapons, armor and presets list all 14 lancer spears sorted by level, unique armor styles, valid offhands and QA presets', () => {
   const main = weaponChoices(catalog, items);
-  const signatures = main.map(choice => JSON.stringify([choice.kind, catalog.equipment[choice.id].main]));
-  assert.equal(signatures.length, new Set(signatures).size);
-  assert.ok(main.every(choice => items.items[choice.id].equipment!.classes.includes('warrior')));
-  assert.deepEqual(compatibleOffhands(catalog, items, 'greatsword'), []);
-  assert.ok(compatibleOffhands(catalog, items, 'dagger').some(choice => choice.kind === 'shield'));
-  assert.ok(compatibleOffhands(catalog, items, 'dagger').some(choice => choice.kind === 'longsword'));
-  assert.ok(compatibleOffhands(catalog, items).every(choice => choice.kind === 'shield'));
+  assert.equal(main.length, 14);
+  assert.equal(main[0].id, 'basic-spear');
+  assert.equal(main[0].label, 'Lv.1 红缨铁枪');
+  assert.equal(main.at(-1)!.id, 'sovereign-dragon-spear');
+  assert.equal(main.at(-1)!.label, 'Lv.105 苍龙破渊枪');
+  assert.ok(main.every(choice =>
+    items.items[choice.id].equipment!.classes.includes('lancer')
+    && choice.kind === 'spear'
+    && choice.styleId === 'spear-style-1'
+    && !choice.isPrototype,
+  ));
+  for (let i = 1; i < main.length; i++) {
+    assert.ok((main[i].level ?? 0) >= (main[i - 1].level ?? 0));
+  }
+  assert.deepEqual(compatibleOffhands(catalog, items, 'basic-spear'), []);
+  assert.deepEqual(compatibleOffhands(catalog, items, 'sovereign-dragon-spear'), []);
+  const unarmedOffhands = compatibleOffhands(catalog, items);
+  assert.ok(unarmedOffhands.length > 0 && unarmedOffhands.every(choice => choice.kind === 'shield'));
 
   assert.ok(armorChoices(catalog, items, 'body').length >= 50);
   assert.ok(armorChoices(catalog, items, 'head').length >= 50);
   assert.equal(armorChoices(catalog, items, 'back').length, 4);
 
-  const presets = warriorPresets(catalog, companions);
+  const presets = lancerPresets(catalog, companions);
   assert.equal(presets[0].id, 'hero');
-  assert.ok(presets.some(p => p.appearanceId === 'mercenary-warrior'));
-  assert.ok(presets.some(p => p.appearanceId === 'mercenary-olaf'));
+  assert.equal(presets[0].label, '主角 · 凯恩（龙枪武士）');
+  const olaf = presets.find(p => p.appearanceId === 'mercenary-olaf');
+  assert.ok(olaf);
+  assert.equal(olaf.label, '外观测试 · 沃尔达克（无披风检裆）');
   assert.ok(presets.some(p => p.appearanceId === 'mercenary-shin'));
+  assert.ok(presets.some(p => p.appearanceId === 'mercenary-warrior'));
   const olafRecipe = viewerRecipe(catalog, items, defaults, {}, 'mercenary-olaf');
   assert.equal(olafRecipe.variants.body, catalog.companions!['mercenary-olaf'].variants.body);
 });
 
-test('every available weapon stance and die pose resolves all four directions and every frame to valid atlas pieces', () => {
+test('every lancer weapon stance and die pose resolves all four directions and every frame to valid atlas pieces', () => {
   const representatives = new Map<string, string | undefined>([['unarmed', undefined]]);
-  for (const choice of weaponChoices(catalog, items)) representatives.set(choice.kind, choice.id);
+  for (const choice of weaponChoices(catalog, items)) if (!representatives.has(choice.kind)) representatives.set(choice.kind, choice.id);
   const sheets = new Map(catalog.textures.map(texture => {
     const bytes = fs.readFileSync(new URL(texture.file, root));
     return [texture.key, [bytes.readUInt32BE(16), bytes.readUInt32BE(20)]];
@@ -122,39 +142,54 @@ test('every available weapon stance and die pose resolves all four directions an
       }
     }
   }
-  assert.equal(seen.size, 27);
+  assert.equal(seen.size, 3);
 });
 
-test('action timelines resolve swings, skill effects, buff tints, sounds and atlas frames across stances', () => {
-  for (const [key, expectedFx] of [['attack', 'heavy-swing'], ['attack-2', 'heavy-swing-2'], ['attack-3', 'heavy-swing-3']] as const) {
+test('lancer formal action timelines resolve 3-hit combo, frenzy, all 9 active skills, sounds and runtime effect atlas frames', () => {
+  for (const [key, expectedFx] of [['attack', 'spear-basic-thrust'], ['attack-2', 'spear-basic-flick'], ['attack-3', 'spear-basic-lift']] as const) {
     const tl = actionTimeline(catalog, items, battle, defaults, key, 'south', audio);
     assert.ok(tl.effects.some(cue => cue.effect === expectedFx && cue.variant === 'south'), key);
+    assert.ok(tl.sounds.includes('Weapon_Sword_Attack'));
     assert.ok(tl.sounds.includes('Weapon_TwoHand_Sword_Attack'));
     assert.ok(tl.cycleFrames && tl.cycleFrames > 0);
   }
-  const gb2h = actionTimeline(catalog, items, battle, defaults, 'skill-giant-blow', 'west', audio);
-  assert.ok(gb2h.effects.some(cue => cue.effect === 'giant-blow' && cue.variant === 'west'));
-  assert.ok(gb2h.sounds.includes('Wa_Titan_Attack'));
-  const activeMid = activeEffectsAtFrame(gb2h, battle, 14);
-  assert.equal(activeMid.length, 1);
-  assert.equal(activeMid[0].effectFrame, 2);
-  assert.ok(effectOverlayBounds(battle, gb2h, 'west'));
+  const frenzyTl = actionTimeline(catalog, items, battle, defaults, 'frenzy-spear', 'west', audio);
+  assert.ok(frenzyTl.effects.some(cue => cue.effect === 'spear-basic-flick' && cue.variant === 'west'));
+  assert.equal(frenzyTl.cycleFrames, 12);
 
-  const longswordId = weaponChoices(catalog, items).find(w => w.kind === 'longsword')!.id;
-  const gb1h = actionTimeline(catalog, items, battle, { 'main-hand': longswordId }, 'skill-giant-blow', 'west', audio);
-  assert.ok(gb1h.effects.some(cue => cue.effect === 'giant-blow-swing' && cue.variant === 'west'));
+  const focusTl = actionTimeline(catalog, items, battle, defaults, 'skill-focus-edge', 'south', audio);
+  assert.equal(focusTl.appearanceColors, undefined);
+  assert.ok(focusTl.effects.some(cue => cue.effect === 'spear-focus-edge-back' && cue.placement === 'ground' && cue.startFrame === 2));
+  assert.ok(focusTl.effects.some(cue => cue.effect === 'spear-focus-edge' && cue.placement === 'above-characters' && cue.startFrame === 2));
+  assert.ok(focusTl.sounds.includes('Wa_Defense'));
 
-  const enrageTl = actionTimeline(catalog, items, battle, defaults, 'skill-enrage', 'south', audio);
-  assert.equal(enrageTl.appearanceColors?.length, 7);
-  assert.ok(enrageTl.effects.some(cue => cue.effect === 'armor-ember'));
-  assert.ok(enrageTl.effects.some(cue => cue.effect === 'aura-ring'));
+  const slamTl = actionTimeline(catalog, items, battle, defaults, 'skill-dragon-slam', 'west', audio);
+  assert.ok(slamTl.effects.some(cue => cue.effect === 'spear-slam-arc' && cue.variant === 'west'));
+  assert.deepEqual(slamTl.shakeFrames, [4]);
+  assert.ok(slamTl.sounds.includes('Wa_Boom'));
+  assert.ok(slamTl.sounds.includes('Wa_Titan_Attack'));
 
-  const warriorClass = battle.classes.find(c => c.id === 'warrior')!;
-  for (const skillId of warriorClass.skills) {
+  const sovTl = actionTimeline(catalog, items, battle, defaults, 'skill-sovereign-pierce', 'south', audio);
+  assert.ok(sovTl.effects.some(cue => cue.effect === 'spear-sovereign-dome-back' && cue.placement === 'ground' && cue.startFrame === 0));
+  assert.ok(sovTl.effects.some(cue => cue.effect === 'spear-sovereign-dome' && cue.placement === 'above-characters' && cue.startFrame === 0));
+  assert.ok(sovTl.effects.some(cue => cue.effect === 'spear-sovereign-charge' && cue.startFrame === 12));
+  for (const beamDir of ['west', 'east', 'south', 'north'] as const) {
+    assert.ok(sovTl.effects.some(cue => cue.effect === 'spear-sovereign-beam' && cue.variant === beamDir && cue.startFrame === 16));
+  }
+  assert.deepEqual(sovTl.shakeFrames, [17]);
+  assert.ok(sovTl.sounds.includes('Wa_Defense'));
+  assert.ok(sovTl.sounds.includes('Wa_Storm'));
+  assert.ok(sovTl.sounds.includes('Wa_Titan_Attack'));
+  const activeBeamFrame = activeEffectsAtFrame(sovTl, battle, 17);
+  assert.ok(activeBeamFrame.some(layer => layer.cue.effect === 'spear-sovereign-beam' && layer.effectFrame === 1));
+  assert.ok(effectOverlayBounds(battle, sovTl, 'south'));
+
+  const lancerClass = battle.classes.find(c => c.id === 'lancer')!;
+  for (const skillId of lancerClass.skills) {
     if (battle.skills[skillId].kind !== 'active') continue;
-    for (const eq of [defaults, { 'main-hand': longswordId }]) {
-      const tl = actionTimeline(catalog, items, battle, eq, `skill-${skillId}`, 'south', audio);
-      assert.ok(tl.markers.length > 0, skillId);
+    for (const facing of directions) {
+      const tl = actionTimeline(catalog, items, battle, defaults, `skill-${skillId}`, facing, audio);
+      assert.ok(tl.markers.length > 0, `${skillId}-${facing}`);
       for (const cue of tl.effects) {
         const clip = battle.attackEffects[cue.effect]?.clips[cue.variant];
         assert.ok(clip, `${skillId}:${cue.effect}/${cue.variant}`);
@@ -170,44 +205,64 @@ test('action timelines resolve swings, skill effects, buff tints, sounds and atl
   }
 });
 
-test('boundary notices warn about unarmed+shield frenzy wait and weapon-less original skill poses', () => {
+test('boundary notices warn about unarmed+shield frenzy wait and weapon-less shared die pose', () => {
   const shieldId = weaponChoices(catalog, items, true).find(w => w.kind === 'shield')!.id;
   const unarmedShieldPose = catalog.poses[catalog.stances['unarmed:shield']['idle-south']!];
   const shieldNotices = actionNotices(catalog, items, { 'off-hand': shieldId }, 'idle', unarmedShieldPose);
   assert.ok(shieldNotices.some(msg => msg.includes('128 帧等待')));
 
-  const armorPenPose = catalog.poses[catalog.skills.warrior['skill-armor-penetration-south']!];
-  const twoHandedNotices = actionNotices(catalog, items, defaults, 'skill-armor-penetration', armorPenPose);
-  assert.ok(twoHandedNotices.some(msg => msg.includes('双手武器')));
+  const diePose = catalog.poses[catalog.sharedPoses!['die-south']!];
+  const spearDieNotices = actionNotices(catalog, items, defaults, 'die', diePose);
+  assert.ok(spearDieNotices.some(msg => msg.includes('长枪')));
+
+  const piercePose = catalog.poses[catalog.skills.lancer['skill-dragon-pierce-south']!];
+  assert.deepEqual(actionNotices(catalog, items, defaults, 'skill-dragon-pierce', piercePose), []);
 });
 
-test('asset inventory covers all 30 pose templates, 12 warrior parts (with die-only weapon slices) and supplemental assets', () => {
-  assert.equal(warriorPoseIds(catalog, items).length, 117);
-  const templates = warriorPoseMatrix(catalog, items, skillNames);
-  assert.equal(templates.length, 30);
+test('lancer asset inventory covers all 14 weapons, pose templates, 7 parts (30 spear slices) and supplemental assets', () => {
+  const weapons = lancerWeaponCatalog(catalog, items);
+  assert.equal(weapons.length, 14);
+  assert.equal(weapons[0].id, 'basic-spear');
+  assert.equal(weapons[0].level, 1);
+  assert.equal(weapons.at(-1)!.id, 'sovereign-dragon-spear');
+  assert.equal(weapons.at(-1)!.level, 105);
+
+  assert.equal(lancerPoseIds(catalog, items).length, 85);
+  const templates = lancerPoseMatrix(catalog, items, skillNames);
+  assert.equal(templates.length, 22);
   assert.ok(templates.some(t => t.category === '阵亡动作' && t.frames.south === 23));
+  const townTemplate = templates.find(t => t.id === 'spear-town-idle-south')!;
+  assert.equal(townTemplate.category, '地图动作');
+  assert.deepEqual(townTemplate.stances, ['长枪']);
+  const skillTemplate = templates.find(t => t.id === 'spear-skill-dragon-pierce-south')!;
+  assert.equal(skillTemplate.sampleEquipment['main-hand'], 'basic-spear');
 
-  const parts = warriorPartSpecs(catalog, items);
-  assert.equal(parts.length, 12);
+  const parts = lancerPartSpecs(catalog, items);
+  assert.deepEqual(parts.map(p => p.part), [...LANCER_PARTS]);
+  assert.equal(parts.length, 7);
   assert.ok(!parts.some(p => p.part === 'cast-prop-1'));
-  const twoHanded = parts.find(p => p.part === 'two-handed')!;
-  assert.equal(twoHanded.sliceCount, 11);
-  assert.equal(twoHanded.dieOnlyCount, 2);
-  assert.equal(twoHanded.slices[8].dieUsed && !twoHanded.slices[8].combatUsed, true);
-  assert.equal(twoHanded.slices[10].dieUsed && !twoHanded.slices[10].combatUsed, true);
-  const mainBlade = parts.find(p => p.part === 'main-blade')!;
-  assert.equal(mainBlade.dieOnlyCount, 1);
+  const spearPart = parts.find(p => p.part === 'spear')!;
+  assert.equal(spearPart.label, '长枪');
+  assert.equal(spearPart.sliceCount, 30);
+  assert.equal(spearPart.combatUsedCount, 29);
+  assert.equal(spearPart.lancerVariantCount, 1);
 
-  const inventory = warriorAssetInventory(catalog, items, battle, storyClasses, menuPanels, statusHud, audio);
-  assert.equal(inventory.stanceCount, 27);
+  const inventory = lancerAssetInventory(catalog, items, battle, storyClasses, menuPanels, statusHud, audio);
+  assert.equal(inventory.weapons.length, 14);
+  assert.equal(inventory.stanceCount, 3);
   assert.equal(inventory.supplemental.skills.length, 15);
-  assert.equal(inventory.supplemental.buffIcons.length, 8);
+  assert.equal(inventory.supplemental.buffIcons.length, LANCER_BUFF_ICONS.length);
+  assert.equal(inventory.supplemental.buffIcons.length, 3);
   assert.equal(inventory.supplemental.identity.length, 4);
-  assert.ok(inventory.supplemental.effects.length >= 30);
-  assert.ok(inventory.supplemental.sounds.length >= 10);
+  assert.ok(inventory.supplemental.effects.length >= 25);
+  assert.ok(inventory.supplemental.sounds.length >= 15);
 
   const assetResolvable = (file: string) =>
     Boolean(UI_ICON_FRAMES[file] || UI_ATLAS_FRAMES[file] || fs.existsSync(new URL(file, root)));
+  for (const w of inventory.weapons) {
+    assert.ok(assetResolvable(w.icon), `missing spear icon: ${w.id} -> ${w.icon}`);
+    assert.ok(fs.existsSync(new URL(w.groundSprite.file, root)), `missing spear ground sprite: ${w.id} -> ${w.groundSprite.file}`);
+  }
   for (const item of inventory.supplemental.identity) assert.ok(assetResolvable(item.file), `missing identity asset: ${item.file}`);
   for (const s of inventory.supplemental.skills) assert.ok(assetResolvable(s.icon), `missing skill icon: ${s.icon}`);
   for (const b of inventory.supplemental.buffIcons) assert.ok(assetResolvable(b.file), `missing buff icon: ${b.file}`);
@@ -219,7 +274,10 @@ test('asset inventory covers all 30 pose templates, 12 warrior parts (with die-o
   }
 
   const md = formatInventoryMarkdown(inventory);
-  assert.ok(md.includes('# 狂战士完整动作与素材规格清单'));
+  assert.ok(md.includes('# 龙枪武士完整动作、武器与素材规格清单'));
+  assert.ok(md.includes('红缨铁枪'));
+  assert.ok(md.includes('苍龙破渊枪'));
+  assert.ok(md.includes('spear-style-1'));
   assert.ok(md.includes('战斗阵亡'));
   assert.ok(md.includes('无外观切片的装备槽'));
 });
@@ -234,10 +292,14 @@ test('independent appearance overrides keep pose selection and original catalog 
   const entries = framePieces(catalog, recipe.variants, pose.frames[0]);
   assert.ok(!entries.some(piece => piece.part.part === 'head-front'));
   assert.ok(entries.some(piece => piece.part.part === 'coat-front'));
-  const options = variantChoices(catalog, items, 'two-handed');
-  assert.equal(options.length, 13);
-  assert.ok(options.every(choice => choice.warrior));
-  assert.equal(new Set(options.map(choice => choice.id)).size, options.length);
+  const spearOptions = variantChoices(catalog, items, 'spear');
+  assert.equal(spearOptions.length, 1);
+  assert.equal(spearOptions[0].id, 'spear-style-1');
+  assert.equal(spearOptions[0].lancer, true);
+  const cloakOptions = variantChoices(catalog, items, 'cloak');
+  assert.equal(cloakOptions.length, 4);
+  assert.ok(cloakOptions.every(choice => choice.lancer));
+  assert.equal(new Set(cloakOptions.map(choice => choice.id)).size, cloakOptions.length);
   assert.throws(() => framePieces(catalog, { body: 'missing' }, pose.frames[0]), /外观款式缺失/);
 });
 
@@ -297,7 +359,7 @@ test('split pose loading shares requests, supports full catalogs and retries fai
   assert.equal(await full.get(Object.keys(catalog.poses)[0]), sample);
 });
 
-test('spear prototype integrates cleanly with existing wardrobe outfits across all four directions without polluting warrior inventory', () => {
+test('spear prototype integrates cleanly with existing wardrobe outfits across all four directions without polluting lancer inventory', () => {
   const repoRoot = new URL('../', import.meta.url);
   const proto = JSON.parse(fs.readFileSync(new URL('tools/warrior-viewer/prototypes/spear/spear-prototype.json', repoRoot), 'utf8')) as PrototypeWeaponBundle;
   const pngBytes = fs.readFileSync(new URL(proto.texture.file, repoRoot));
@@ -332,8 +394,14 @@ test('spear prototype integrates cleanly with existing wardrobe outfits across a
   assert.equal(mergedCatalog.attacks['spear:empty'], catalog.attacks['spear:empty']);
   assert.equal(mergedCatalog.variants['spear-style-1'], catalog.variants['spear-style-1']);
   assert.equal(battle.attackEffects['spear-thrust-beam'], undefined);
-  assert.equal(warriorPoseIds(mergedCatalog, mergedItems).length, 117);
-  assert.equal(warriorPoseMatrix(mergedCatalog, mergedItems, skillNames).length, 30);
+  assert.deepEqual(mergedItems.items[proto.weaponId].equipment?.classes, ['lancer']);
+  const mergedWeaponOpts = weaponChoices(mergedCatalog, mergedItems);
+  assert.equal(mergedWeaponOpts[0].id, proto.weaponId);
+  assert.equal(mergedWeaponOpts[0].isPrototype, true);
+  assert.equal(mergedWeaponOpts.length, 15);
+  assert.equal(lancerWeaponCatalog(mergedCatalog, mergedItems).length, 14);
+  assert.equal(lancerPoseIds(mergedCatalog, mergedItems).length, 85);
+  assert.equal(lancerPoseMatrix(mergedCatalog, mergedItems, skillNames).length, 22);
 
   const bodyArmor = armorChoices(mergedCatalog, mergedItems, 'body')[3].id;
   const headArmor = armorChoices(mergedCatalog, mergedItems, 'head')[3].id;
