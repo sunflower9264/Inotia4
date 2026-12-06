@@ -317,7 +317,7 @@ test('spear prototype integrates cleanly with existing wardrobe outfits across a
   const effWidth = effBytes.readUInt32BE(16);
   const effHeight = effBytes.readUInt32BE(20);
   assert.ok(effWidth <= 4096 && effHeight <= 4096, `spear effect sheet ${effWidth}x${effHeight} exceeds 4096px WebGL limit`);
-  assert.equal(Object.keys(proto.effectSheet.frames).length, 504);
+  assert.equal(Object.keys(proto.effectSheet.frames).length, 552);
   for (const rect of Object.values(proto.effectSheet.frames)) {
     assert.ok(rect.x >= 0 && rect.y >= 0);
     assert.ok(rect.x + rect.width <= effWidth && rect.y + rect.height <= effHeight);
@@ -567,6 +567,11 @@ test('spear prototype integrates cleanly with existing wardrobe outfits across a
           assert.ok(buffTl.effects.some(e => e.effect === 'spear-focus-edge-back' && e.variant === 'default' && e.placement === 'ground' && e.startFrame === 2));
           assert.ok(buffTl.effects.some(e => e.effect === 'spear-focus-edge' && e.variant === 'default' && e.placement === 'above-characters' && e.startFrame === 2));
           assert.ok(!buffTl.effects.some(e => e.effect === 'starburst-gold' || e.effect === 'flash-gold'));
+        }
+        if (buffKey === 'skill-dragon-step') {
+          assert.ok(buffTl.effects.some(e => e.effect === 'spear-dragon-step-back' && e.variant === 'default' && e.placement === 'ground' && e.startFrame === 2));
+          assert.ok(buffTl.effects.some(e => e.effect === 'spear-dragon-step' && e.variant === 'default' && e.placement === 'above-characters' && e.startFrame === 2));
+          assert.ok(!buffTl.effects.some(e => e.effect === 'curse-wind-ring'));
         }
       }
     }
@@ -889,6 +894,59 @@ test('spear prototype integrates cleanly with existing wardrobe outfits across a
       assert.ok(
         spanDropRatio <= 0.30,
         `${focusEffectId} f${fi} -> f${(fi + 1) % metrics.length} 水平跨度突变过大（${cur.spanX} -> ${next.spanX}）`,
+      );
+    }
+  }
+  for (const stepEffectId of ['spear-dragon-step-back', 'spear-dragon-step'] as const) {
+    const stepClip = proto.attackEffects?.[stepEffectId]?.clips.default;
+    assert.ok(stepClip, `missing ${stepEffectId} default clip`);
+    assert.equal(stepClip.frames, 12, `${stepEffectId} should have 12 loop frames`);
+    const baseFile = stepClip.layers[0]!.file;
+    const addFile = stepClip.layers[1]!.file;
+    const metrics: { spanX: number; sumAddAlpha: number }[] = [];
+    for (let fi = 0; fi < stepClip.frames; fi++) {
+      const baseRect = proto.effectSheet!.frames[proto.effectSheet!.byFile[baseFile]![fi]!]!;
+      const addRect = proto.effectSheet!.frames[proto.effectSheet!.byFile[addFile]![fi]!]!;
+      let minX = Infinity, maxX = -Infinity, sumAddAlpha = 0;
+      for (let y = 0; y < addRect.height; y++) {
+        for (let x = 0; x < addRect.width; x++) {
+          const bIdx = ((baseRect.y + y) * effPng.width + (baseRect.x + x)) * 4;
+          const bAlpha = effPng.data[bIdx + 3]!;
+          if (bAlpha > 0) {
+            assert.ok(
+              effPng.data[bIdx + 1]! >= 210 && effPng.data[bIdx + 2]! >= 210,
+              `${stepEffectId} f${fi} base 存在暗色像素 rgb(${effPng.data[bIdx]},${effPng.data[bIdx + 1]},${effPng.data[bIdx + 2]})`,
+            );
+            assert.ok(bAlpha <= 95, `${stepEffectId} f${fi} base 不透明度过高（${bAlpha}），会产生硬边暗框`);
+          }
+          const aAlpha = effPng.data[((addRect.y + y) * effPng.width + (addRect.x + x)) * 4 + 3]!;
+          if (aAlpha >= 8) {
+            minX = Math.min(minX, x);
+            maxX = Math.max(maxX, x);
+            sumAddAlpha += aAlpha;
+          }
+          if (stepEffectId === 'spear-dragon-step' && x >= 35 && x <= 49 && y >= 17 && y <= 28) {
+            assert.ok(bAlpha <= 20, `spear-dragon-step f${fi} 遮挡角色脸部窗口 (${x},${y}) base alpha=${bAlpha}`);
+            assert.ok(aAlpha <= 40, `spear-dragon-step f${fi} 遮挡角色脸部窗口 (${x},${y}) add alpha=${aAlpha}`);
+          }
+        }
+      }
+      const spanX = maxX - minX;
+      assert.ok(spanX >= 40 && sumAddAlpha > 0, `${stepEffectId} f${fi} 帧跨度或辉光不足（spanX=${spanX}, sumAddAlpha=${sumAddAlpha}）`);
+      metrics.push({ spanX, sumAddAlpha });
+    }
+    for (let fi = 0; fi < metrics.length; fi++) {
+      const cur = metrics[fi]!;
+      const next = metrics[(fi + 1) % metrics.length]!;
+      const dropRatio = Math.abs(next.sumAddAlpha - cur.sumAddAlpha) / cur.sumAddAlpha;
+      assert.ok(
+        dropRatio <= 0.35,
+        `${stepEffectId} f${fi} -> f${(fi + 1) % metrics.length} 辉光突变过大（${(dropRatio * 100).toFixed(1)}%）`,
+      );
+      const spanDropRatio = Math.abs(next.spanX - cur.spanX) / Math.max(1, cur.spanX);
+      assert.ok(
+        spanDropRatio <= 0.35,
+        `${stepEffectId} f${fi} -> f${(fi + 1) % metrics.length} 水平跨度突变过大（${cur.spanX} -> ${next.spanX}）`,
       );
     }
   }

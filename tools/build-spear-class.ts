@@ -85,6 +85,8 @@ const ACTIVE_SPEAR_EFFECT_IDS = new Set([
   'spear-sovereign-beam',
   'spear-focus-edge-back',
   'spear-focus-edge',
+  'spear-dragon-step-back',
+  'spear-dragon-step',
   'spear-spin-storm',
 ]);
 
@@ -1778,7 +1780,10 @@ function buildSpearSkills(): { skillIds: string[]; definitions: Record<string, S
             target: 'self',
             targetRangePx: 0,
             targetSelection: 'search',
-            effects: [{ effect: 'curse-wind-ring', recipient: 'caster', placement: 'ground' }],
+            effects: [
+              { effect: 'spear-dragon-step-back', recipient: 'caster', placement: 'ground' },
+              { effect: 'spear-dragon-step', recipient: 'caster', placement: 'above-characters' },
+            ],
           }],
           dispatch: { breaksStealth: false, sound: 'Wa_Wheel_Wind' },
         },
@@ -1799,7 +1804,10 @@ function buildSpearSkills(): { skillIds: string[]; definitions: Record<string, S
             tickMs: 0,
             simulationFrames: { lastActiveFrame: stepFrames[i]! },
             maxStacks: 1,
-            loopEffects: [{ effect: 'curse-wind-ring', firstFrameAge: 5, placement: 'ground' }],
+            loopEffects: [
+              { effect: 'spear-dragon-step-back', firstFrameAge: 12, placement: 'ground' },
+              { effect: 'spear-dragon-step', firstFrameAge: 12, placement: 'above-characters' },
+            ],
             modifiers: [
               { attribute: 'moveSpeed', operation: { kind: 'increase-thousandth', ratePerThousand: spd } },
               { attribute: 'evasionBonus', operation: { kind: 'add', amount: stepEvade[i]! } },

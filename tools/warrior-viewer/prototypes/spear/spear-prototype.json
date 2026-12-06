@@ -933,18 +933,18 @@
       "cycleFrames": 12,
       "cues": [
         {
-          "effect": "curse-wind-ring",
+          "effect": "spear-dragon-step-back",
           "startFrame": 2,
           "variant": "default",
           "placement": "ground",
-          "source": "游龙疾风足环"
+          "source": "游龙踏风涟漪"
         },
         {
-          "effect": "curse-wind-ring",
-          "startFrame": 7,
+          "effect": "spear-dragon-step",
+          "startFrame": 2,
           "variant": "default",
-          "placement": "ground",
-          "source": "游龙疾风循环"
+          "placement": "above-characters",
+          "source": "游龙绕身青风"
         }
       ],
       "markers": [
@@ -3245,783 +3245,1071 @@
         "width": 22,
         "height": 70
       },
-      "spear-basic-flick-west-base-0": {
+      "spear-dragon-step-back-default-base-0": {
         "x": 2902,
         "y": 1142,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-base-1": {
+        "x": 2988,
+        "y": 1142,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-base-2": {
+        "x": 3074,
+        "y": 1142,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-base-3": {
+        "x": 3160,
+        "y": 1142,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-base-4": {
+        "x": 3246,
+        "y": 1142,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-base-5": {
+        "x": 3332,
+        "y": 1142,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-base-6": {
+        "x": 3418,
+        "y": 1142,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-base-7": {
+        "x": 3504,
+        "y": 1142,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-base-8": {
+        "x": 3590,
+        "y": 1142,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-base-9": {
+        "x": 3676,
+        "y": 1142,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-base-10": {
+        "x": 2,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-base-11": {
+        "x": 88,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-0": {
+        "x": 174,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-1": {
+        "x": 260,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-2": {
+        "x": 346,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-3": {
+        "x": 432,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-4": {
+        "x": 518,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-5": {
+        "x": 604,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-6": {
+        "x": 690,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-7": {
+        "x": 776,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-8": {
+        "x": 862,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-9": {
+        "x": 948,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-10": {
+        "x": 1034,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-back-default-add-11": {
+        "x": 1120,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-0": {
+        "x": 1206,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-1": {
+        "x": 1292,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-2": {
+        "x": 1378,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-3": {
+        "x": 1464,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-4": {
+        "x": 1550,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-5": {
+        "x": 1636,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-6": {
+        "x": 1722,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-7": {
+        "x": 1808,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-8": {
+        "x": 1894,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-9": {
+        "x": 1980,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-10": {
+        "x": 2066,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-base-11": {
+        "x": 2152,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-0": {
+        "x": 2238,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-1": {
+        "x": 2324,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-2": {
+        "x": 2410,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-3": {
+        "x": 2496,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-4": {
+        "x": 2582,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-5": {
+        "x": 2668,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-6": {
+        "x": 2754,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-7": {
+        "x": 2840,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-8": {
+        "x": 2926,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-9": {
+        "x": 3012,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-10": {
+        "x": 3098,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-dragon-step-default-add-11": {
+        "x": 3184,
+        "y": 1220,
+        "width": 84,
+        "height": 68
+      },
+      "spear-basic-flick-west-base-0": {
+        "x": 3270,
+        "y": 1220,
         "width": 66,
         "height": 68
       },
       "spear-basic-flick-west-base-1": {
-        "x": 2970,
-        "y": 1142,
+        "x": 3338,
+        "y": 1220,
         "width": 66,
         "height": 68
       },
       "spear-basic-flick-west-base-2": {
-        "x": 3038,
-        "y": 1142,
+        "x": 3406,
+        "y": 1220,
         "width": 66,
         "height": 68
       },
       "spear-basic-flick-west-add-0": {
-        "x": 3106,
-        "y": 1142,
+        "x": 3474,
+        "y": 1220,
         "width": 66,
         "height": 68
       },
       "spear-basic-flick-west-add-1": {
-        "x": 3174,
-        "y": 1142,
+        "x": 3542,
+        "y": 1220,
         "width": 66,
         "height": 68
       },
       "spear-basic-flick-west-add-2": {
-        "x": 3242,
-        "y": 1142,
+        "x": 3610,
+        "y": 1220,
         "width": 66,
         "height": 68
       },
       "spear-flurry-needles-west-base-0": {
-        "x": 3310,
-        "y": 1142,
+        "x": 3678,
+        "y": 1220,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-base-1": {
-        "x": 3414,
-        "y": 1142,
+        "x": 2,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-base-2": {
-        "x": 3518,
-        "y": 1142,
+        "x": 106,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-base-3": {
-        "x": 3622,
-        "y": 1142,
+        "x": 210,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-base-4": {
-        "x": 3726,
-        "y": 1142,
+        "x": 314,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-base-5": {
-        "x": 2,
-        "y": 1220,
+        "x": 418,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-base-6": {
-        "x": 106,
-        "y": 1220,
+        "x": 522,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-base-7": {
-        "x": 210,
-        "y": 1220,
+        "x": 626,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-add-0": {
-        "x": 314,
-        "y": 1220,
+        "x": 730,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-add-1": {
-        "x": 418,
-        "y": 1220,
+        "x": 834,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-add-2": {
-        "x": 522,
-        "y": 1220,
+        "x": 938,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-add-3": {
-        "x": 626,
-        "y": 1220,
+        "x": 1042,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-add-4": {
-        "x": 730,
-        "y": 1220,
+        "x": 1146,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-add-5": {
-        "x": 834,
-        "y": 1220,
+        "x": 1250,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-add-6": {
-        "x": 938,
-        "y": 1220,
+        "x": 1354,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-flurry-needles-west-add-7": {
-        "x": 1042,
-        "y": 1220,
+        "x": 1458,
+        "y": 1290,
         "width": 102,
         "height": 66
       },
       "spear-sovereign-beam-west-base-0": {
-        "x": 1146,
-        "y": 1220,
+        "x": 1562,
+        "y": 1290,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-base-1": {
-        "x": 1492,
-        "y": 1220,
+        "x": 1908,
+        "y": 1290,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-base-2": {
-        "x": 1838,
-        "y": 1220,
+        "x": 2254,
+        "y": 1290,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-base-3": {
-        "x": 2184,
-        "y": 1220,
+        "x": 2600,
+        "y": 1290,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-base-4": {
-        "x": 2530,
-        "y": 1220,
+        "x": 2946,
+        "y": 1290,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-base-5": {
-        "x": 2876,
-        "y": 1220,
+        "x": 3292,
+        "y": 1290,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-base-6": {
-        "x": 3222,
-        "y": 1220,
+        "x": 2,
+        "y": 1358,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-base-7": {
-        "x": 2,
-        "y": 1288,
+        "x": 348,
+        "y": 1358,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-base-8": {
-        "x": 348,
-        "y": 1288,
+        "x": 694,
+        "y": 1358,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-base-9": {
-        "x": 694,
-        "y": 1288,
+        "x": 1040,
+        "y": 1358,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-add-0": {
-        "x": 1040,
-        "y": 1288,
+        "x": 1386,
+        "y": 1358,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-add-1": {
-        "x": 1386,
-        "y": 1288,
+        "x": 1732,
+        "y": 1358,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-add-2": {
-        "x": 1732,
-        "y": 1288,
+        "x": 2078,
+        "y": 1358,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-add-3": {
-        "x": 2078,
-        "y": 1288,
+        "x": 2424,
+        "y": 1358,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-add-4": {
-        "x": 2424,
-        "y": 1288,
+        "x": 2770,
+        "y": 1358,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-add-5": {
-        "x": 2770,
-        "y": 1288,
+        "x": 3116,
+        "y": 1358,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-add-6": {
-        "x": 3116,
-        "y": 1288,
+        "x": 3462,
+        "y": 1358,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-add-7": {
-        "x": 3462,
-        "y": 1288,
+        "x": 2,
+        "y": 1424,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-add-8": {
-        "x": 2,
-        "y": 1354,
+        "x": 348,
+        "y": 1424,
         "width": 344,
         "height": 64
       },
       "spear-sovereign-beam-west-add-9": {
-        "x": 348,
-        "y": 1354,
+        "x": 694,
+        "y": 1424,
         "width": 344,
         "height": 64
       },
       "spear-focus-edge-back-default-base-0": {
-        "x": 694,
-        "y": 1354,
+        "x": 1040,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-base-1": {
-        "x": 772,
-        "y": 1354,
+        "x": 1118,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-base-2": {
-        "x": 850,
-        "y": 1354,
+        "x": 1196,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-base-3": {
-        "x": 928,
-        "y": 1354,
+        "x": 1274,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-base-4": {
-        "x": 1006,
-        "y": 1354,
+        "x": 1352,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-base-5": {
-        "x": 1084,
-        "y": 1354,
+        "x": 1430,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-base-6": {
-        "x": 1162,
-        "y": 1354,
+        "x": 1508,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-base-7": {
-        "x": 1240,
-        "y": 1354,
+        "x": 1586,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-base-8": {
-        "x": 1318,
-        "y": 1354,
+        "x": 1664,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-base-9": {
-        "x": 1396,
-        "y": 1354,
+        "x": 1742,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-add-0": {
-        "x": 1474,
-        "y": 1354,
+        "x": 1820,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-add-1": {
-        "x": 1552,
-        "y": 1354,
+        "x": 1898,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-add-2": {
-        "x": 1630,
-        "y": 1354,
+        "x": 1976,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-add-3": {
-        "x": 1708,
-        "y": 1354,
+        "x": 2054,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-add-4": {
-        "x": 1786,
-        "y": 1354,
+        "x": 2132,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-add-5": {
-        "x": 1864,
-        "y": 1354,
+        "x": 2210,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-add-6": {
-        "x": 1942,
-        "y": 1354,
+        "x": 2288,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-add-7": {
-        "x": 2020,
-        "y": 1354,
+        "x": 2366,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-add-8": {
-        "x": 2098,
-        "y": 1354,
+        "x": 2444,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-back-default-add-9": {
-        "x": 2176,
-        "y": 1354,
+        "x": 2522,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-base-0": {
-        "x": 2254,
-        "y": 1354,
+        "x": 2600,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-base-1": {
-        "x": 2332,
-        "y": 1354,
+        "x": 2678,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-base-2": {
-        "x": 2410,
-        "y": 1354,
+        "x": 2756,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-base-3": {
-        "x": 2488,
-        "y": 1354,
+        "x": 2834,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-base-4": {
-        "x": 2566,
-        "y": 1354,
+        "x": 2912,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-base-5": {
-        "x": 2644,
-        "y": 1354,
+        "x": 2990,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-base-6": {
-        "x": 2722,
-        "y": 1354,
+        "x": 3068,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-base-7": {
-        "x": 2800,
-        "y": 1354,
+        "x": 3146,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-base-8": {
-        "x": 2878,
-        "y": 1354,
+        "x": 3224,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-base-9": {
-        "x": 2956,
-        "y": 1354,
+        "x": 3302,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-add-0": {
-        "x": 3034,
-        "y": 1354,
+        "x": 3380,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-add-1": {
-        "x": 3112,
-        "y": 1354,
+        "x": 3458,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-add-2": {
-        "x": 3190,
-        "y": 1354,
+        "x": 3536,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-add-3": {
-        "x": 3268,
-        "y": 1354,
+        "x": 3614,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-add-4": {
-        "x": 3346,
-        "y": 1354,
+        "x": 3692,
+        "y": 1424,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-add-5": {
-        "x": 3424,
-        "y": 1354,
+        "x": 2,
+        "y": 1490,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-add-6": {
-        "x": 3502,
-        "y": 1354,
+        "x": 80,
+        "y": 1490,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-add-7": {
-        "x": 3580,
-        "y": 1354,
+        "x": 158,
+        "y": 1490,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-add-8": {
-        "x": 3658,
-        "y": 1354,
+        "x": 236,
+        "y": 1490,
         "width": 76,
         "height": 64
       },
       "spear-focus-edge-default-add-9": {
-        "x": 3736,
-        "y": 1354,
+        "x": 314,
+        "y": 1490,
         "width": 76,
         "height": 64
       },
       "spear-basic-flick-south-base-0": {
-        "x": 2,
-        "y": 1420,
+        "x": 392,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-basic-flick-south-base-1": {
-        "x": 88,
-        "y": 1420,
+        "x": 478,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-basic-flick-south-base-2": {
-        "x": 174,
-        "y": 1420,
+        "x": 564,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-basic-flick-south-add-0": {
-        "x": 260,
-        "y": 1420,
+        "x": 650,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-basic-flick-south-add-1": {
-        "x": 346,
-        "y": 1420,
+        "x": 736,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-basic-flick-south-add-2": {
-        "x": 432,
-        "y": 1420,
+        "x": 822,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-basic-flick-north-base-0": {
-        "x": 518,
-        "y": 1420,
+        "x": 908,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-basic-flick-north-base-1": {
-        "x": 604,
-        "y": 1420,
+        "x": 994,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-basic-flick-north-base-2": {
-        "x": 690,
-        "y": 1420,
+        "x": 1080,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-basic-flick-north-add-0": {
-        "x": 776,
-        "y": 1420,
+        "x": 1166,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-basic-flick-north-add-1": {
-        "x": 862,
-        "y": 1420,
+        "x": 1252,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-basic-flick-north-add-2": {
-        "x": 948,
-        "y": 1420,
+        "x": 1338,
+        "y": 1490,
         "width": 84,
         "height": 52
       },
       "spear-heavy-pierce-west-base-0": {
-        "x": 1034,
-        "y": 1420,
+        "x": 1424,
+        "y": 1490,
         "width": 104,
         "height": 42
       },
       "spear-heavy-pierce-west-base-1": {
-        "x": 1140,
-        "y": 1420,
+        "x": 1530,
+        "y": 1490,
         "width": 104,
         "height": 42
       },
       "spear-heavy-pierce-west-base-2": {
-        "x": 1246,
-        "y": 1420,
+        "x": 1636,
+        "y": 1490,
         "width": 104,
         "height": 42
       },
       "spear-heavy-pierce-west-base-3": {
-        "x": 1352,
-        "y": 1420,
+        "x": 1742,
+        "y": 1490,
         "width": 104,
         "height": 42
       },
       "spear-heavy-pierce-west-base-4": {
-        "x": 1458,
-        "y": 1420,
+        "x": 1848,
+        "y": 1490,
         "width": 104,
         "height": 42
       },
       "spear-heavy-pierce-west-add-0": {
-        "x": 1564,
-        "y": 1420,
+        "x": 1954,
+        "y": 1490,
         "width": 104,
         "height": 42
       },
       "spear-heavy-pierce-west-add-1": {
-        "x": 1670,
-        "y": 1420,
+        "x": 2060,
+        "y": 1490,
         "width": 104,
         "height": 42
       },
       "spear-heavy-pierce-west-add-2": {
-        "x": 1776,
-        "y": 1420,
+        "x": 2166,
+        "y": 1490,
         "width": 104,
         "height": 42
       },
       "spear-heavy-pierce-west-add-3": {
-        "x": 1882,
-        "y": 1420,
+        "x": 2272,
+        "y": 1490,
         "width": 104,
         "height": 42
       },
       "spear-heavy-pierce-west-add-4": {
-        "x": 1988,
-        "y": 1420,
+        "x": 2378,
+        "y": 1490,
         "width": 104,
         "height": 42
       },
       "spear-flurry-finisher-west-base-0": {
-        "x": 2094,
-        "y": 1420,
+        "x": 2484,
+        "y": 1490,
         "width": 98,
         "height": 40
       },
       "spear-flurry-finisher-west-base-1": {
-        "x": 2194,
-        "y": 1420,
+        "x": 2584,
+        "y": 1490,
         "width": 98,
         "height": 40
       },
       "spear-flurry-finisher-west-base-2": {
-        "x": 2294,
-        "y": 1420,
+        "x": 2684,
+        "y": 1490,
         "width": 98,
         "height": 40
       },
       "spear-flurry-finisher-west-base-3": {
-        "x": 2394,
-        "y": 1420,
+        "x": 2784,
+        "y": 1490,
         "width": 98,
         "height": 40
       },
       "spear-flurry-finisher-west-add-0": {
-        "x": 2494,
-        "y": 1420,
+        "x": 2884,
+        "y": 1490,
         "width": 98,
         "height": 40
       },
       "spear-flurry-finisher-west-add-1": {
-        "x": 2594,
-        "y": 1420,
+        "x": 2984,
+        "y": 1490,
         "width": 98,
         "height": 40
       },
       "spear-flurry-finisher-west-add-2": {
-        "x": 2694,
-        "y": 1420,
+        "x": 3084,
+        "y": 1490,
         "width": 98,
         "height": 40
       },
       "spear-flurry-finisher-west-add-3": {
-        "x": 2794,
-        "y": 1420,
+        "x": 3184,
+        "y": 1490,
         "width": 98,
         "height": 40
       },
       "spear-thrust-beam-west-base-0": {
-        "x": 2894,
-        "y": 1420,
+        "x": 3284,
+        "y": 1490,
         "width": 110,
         "height": 36
       },
       "spear-thrust-beam-west-base-1": {
-        "x": 3006,
-        "y": 1420,
+        "x": 3396,
+        "y": 1490,
         "width": 110,
         "height": 36
       },
       "spear-thrust-beam-west-base-2": {
-        "x": 3118,
-        "y": 1420,
+        "x": 3508,
+        "y": 1490,
         "width": 110,
         "height": 36
       },
       "spear-thrust-beam-west-base-3": {
-        "x": 3230,
-        "y": 1420,
+        "x": 3620,
+        "y": 1490,
         "width": 110,
         "height": 36
       },
       "spear-thrust-beam-west-base-4": {
-        "x": 3342,
-        "y": 1420,
+        "x": 2,
+        "y": 1556,
         "width": 110,
         "height": 36
       },
       "spear-thrust-beam-west-base-5": {
-        "x": 3454,
-        "y": 1420,
+        "x": 114,
+        "y": 1556,
         "width": 110,
         "height": 36
       },
       "spear-thrust-beam-west-add-0": {
-        "x": 3566,
-        "y": 1420,
+        "x": 226,
+        "y": 1556,
         "width": 110,
         "height": 36
       },
       "spear-thrust-beam-west-add-1": {
-        "x": 3678,
-        "y": 1420,
+        "x": 338,
+        "y": 1556,
         "width": 110,
         "height": 36
       },
       "spear-thrust-beam-west-add-2": {
-        "x": 2,
-        "y": 1474,
+        "x": 450,
+        "y": 1556,
         "width": 110,
         "height": 36
       },
       "spear-thrust-beam-west-add-3": {
-        "x": 114,
-        "y": 1474,
+        "x": 562,
+        "y": 1556,
         "width": 110,
         "height": 36
       },
       "spear-thrust-beam-west-add-4": {
-        "x": 226,
-        "y": 1474,
+        "x": 674,
+        "y": 1556,
         "width": 110,
         "height": 36
       },
       "spear-thrust-beam-west-add-5": {
-        "x": 338,
-        "y": 1474,
+        "x": 786,
+        "y": 1556,
         "width": 110,
         "height": 36
       },
       "spear-basic-thrust-west-base-0": {
-        "x": 450,
-        "y": 1474,
+        "x": 898,
+        "y": 1556,
         "width": 72,
         "height": 22
       },
       "spear-basic-thrust-west-base-1": {
-        "x": 524,
-        "y": 1474,
+        "x": 972,
+        "y": 1556,
         "width": 72,
         "height": 22
       },
       "spear-basic-thrust-west-base-2": {
-        "x": 598,
-        "y": 1474,
+        "x": 1046,
+        "y": 1556,
         "width": 72,
         "height": 22
       },
       "spear-basic-thrust-west-add-0": {
-        "x": 672,
-        "y": 1474,
+        "x": 1120,
+        "y": 1556,
         "width": 72,
         "height": 22
       },
       "spear-basic-thrust-west-add-1": {
-        "x": 746,
-        "y": 1474,
+        "x": 1194,
+        "y": 1556,
         "width": 72,
         "height": 22
       },
       "spear-basic-thrust-west-add-2": {
-        "x": 820,
-        "y": 1474,
+        "x": 1268,
+        "y": 1556,
         "width": 72,
         "height": 22
       }
@@ -4506,6 +4794,62 @@
         "spear-focus-edge-default-add-7",
         "spear-focus-edge-default-add-8",
         "spear-focus-edge-default-add-9"
+      ],
+      "prototype/spear-dragon-step-back/default-base.png": [
+        "spear-dragon-step-back-default-base-0",
+        "spear-dragon-step-back-default-base-1",
+        "spear-dragon-step-back-default-base-2",
+        "spear-dragon-step-back-default-base-3",
+        "spear-dragon-step-back-default-base-4",
+        "spear-dragon-step-back-default-base-5",
+        "spear-dragon-step-back-default-base-6",
+        "spear-dragon-step-back-default-base-7",
+        "spear-dragon-step-back-default-base-8",
+        "spear-dragon-step-back-default-base-9",
+        "spear-dragon-step-back-default-base-10",
+        "spear-dragon-step-back-default-base-11"
+      ],
+      "prototype/spear-dragon-step-back/default-add.png": [
+        "spear-dragon-step-back-default-add-0",
+        "spear-dragon-step-back-default-add-1",
+        "spear-dragon-step-back-default-add-2",
+        "spear-dragon-step-back-default-add-3",
+        "spear-dragon-step-back-default-add-4",
+        "spear-dragon-step-back-default-add-5",
+        "spear-dragon-step-back-default-add-6",
+        "spear-dragon-step-back-default-add-7",
+        "spear-dragon-step-back-default-add-8",
+        "spear-dragon-step-back-default-add-9",
+        "spear-dragon-step-back-default-add-10",
+        "spear-dragon-step-back-default-add-11"
+      ],
+      "prototype/spear-dragon-step/default-base.png": [
+        "spear-dragon-step-default-base-0",
+        "spear-dragon-step-default-base-1",
+        "spear-dragon-step-default-base-2",
+        "spear-dragon-step-default-base-3",
+        "spear-dragon-step-default-base-4",
+        "spear-dragon-step-default-base-5",
+        "spear-dragon-step-default-base-6",
+        "spear-dragon-step-default-base-7",
+        "spear-dragon-step-default-base-8",
+        "spear-dragon-step-default-base-9",
+        "spear-dragon-step-default-base-10",
+        "spear-dragon-step-default-base-11"
+      ],
+      "prototype/spear-dragon-step/default-add.png": [
+        "spear-dragon-step-default-add-0",
+        "spear-dragon-step-default-add-1",
+        "spear-dragon-step-default-add-2",
+        "spear-dragon-step-default-add-3",
+        "spear-dragon-step-default-add-4",
+        "spear-dragon-step-default-add-5",
+        "spear-dragon-step-default-add-6",
+        "spear-dragon-step-default-add-7",
+        "spear-dragon-step-default-add-8",
+        "spear-dragon-step-default-add-9",
+        "spear-dragon-step-default-add-10",
+        "spear-dragon-step-default-add-11"
       ],
       "prototype/spear-sovereign-charge/default-base.png": [
         "spear-sovereign-charge-default-base-0",
@@ -5881,6 +6225,66 @@
             {
               "key": "spear-focus-edge-default-add",
               "file": "prototype/spear-focus-edge/default-add.png",
+              "blend": "add",
+              "operations": [
+                "add"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "spear-dragon-step-back": {
+      "clips": {
+        "default": {
+          "version": 1,
+          "frameWidth": 84,
+          "frameHeight": 68,
+          "frames": 12,
+          "originX": 0.5,
+          "originY": 0.7352941176470589,
+          "frameRate": 16.666666666666668,
+          "mirrorX": false,
+          "layers": [
+            {
+              "key": "spear-dragon-step-back-default-base",
+              "file": "prototype/spear-dragon-step-back/default-base.png",
+              "blend": "normal",
+              "operations": []
+            },
+            {
+              "key": "spear-dragon-step-back-default-add",
+              "file": "prototype/spear-dragon-step-back/default-add.png",
+              "blend": "add",
+              "operations": [
+                "add"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "spear-dragon-step": {
+      "clips": {
+        "default": {
+          "version": 1,
+          "frameWidth": 84,
+          "frameHeight": 68,
+          "frames": 12,
+          "originX": 0.5,
+          "originY": 0.7352941176470589,
+          "frameRate": 16.666666666666668,
+          "mirrorX": false,
+          "layers": [
+            {
+              "key": "spear-dragon-step-default-base",
+              "file": "prototype/spear-dragon-step/default-base.png",
+              "blend": "normal",
+              "operations": []
+            },
+            {
+              "key": "spear-dragon-step-default-add",
+              "file": "prototype/spear-dragon-step/default-add.png",
               "blend": "add",
               "operations": [
                 "add"

@@ -918,8 +918,8 @@ function run(): void {
       'skill-dragon-step': {
         cycleFrames: 12,
         cues: [
-          { effect: 'curse-wind-ring', startFrame: 2, variant: 'default', placement: 'ground', source: '游龙疾风足环' },
-          { effect: 'curse-wind-ring', startFrame: 7, variant: 'default', placement: 'ground', source: '游龙疾风循环' },
+          { effect: 'spear-dragon-step-back', startFrame: 2, variant: 'default', placement: 'ground', source: '游龙踏风涟漪' },
+          { effect: 'spear-dragon-step', startFrame: 2, variant: 'default', placement: 'above-characters', source: '游龙绕身青风' },
         ],
         markers: [
           { frame: 2, kind: 'buff', label: '游龙步生效（4 秒移速提升）' },

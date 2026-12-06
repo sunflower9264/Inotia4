@@ -1969,6 +1969,398 @@ function buildFocusEdgePair(): readonly [DirectionalEffectSource, DirectionalEff
 
 const [FOCUS_EDGE_BACK_SOURCE, FOCUS_EDGE_FRONT_SOURCE] = buildFocusEdgePair();
 
+const DRAGON_STEP_WIND_CHARS = 'abcdefghijklmnop';
+const DRAGON_STEP_CREST_CHARS = 'ABCDEFGH';
+
+export const DRAGON_STEP_BASE_PALETTE: RgbaPalette = {
+  '.': [0, 0, 0, 0],
+  ...Object.fromEntries(
+    Array.from(DRAGON_STEP_WIND_CHARS, (ch, idx) => [
+      ch,
+      [92, 232, 240, Math.round(6 + (idx / 15) * 78)] as const,
+    ]),
+  ),
+  ...Object.fromEntries(
+    Array.from(DRAGON_STEP_CREST_CHARS, (ch, idx) => [
+      ch,
+      [172, 255, 242, Math.round(12 + (idx / 7) * 78)] as const,
+    ]),
+  ),
+};
+
+export const DRAGON_STEP_ADD_PALETTE: RgbaPalette = {
+  '.': [0, 0, 0, 0],
+  ...Object.fromEntries(
+    Array.from(DRAGON_STEP_WIND_CHARS, (ch, idx) => [
+      ch,
+      [48, 224, 248, Math.round(10 + (idx / 15) * 185)] as const,
+    ]),
+  ),
+  ...Object.fromEntries(
+    Array.from(DRAGON_STEP_CREST_CHARS, (ch, idx) => [
+      ch,
+      [204, 255, 248, Math.round(24 + (idx / 7) * 218)] as const,
+    ]),
+  ),
+};
+
+function quantizeDragonStepBuffers(
+  w: number,
+  h: number,
+  baseBuf: Float32Array,
+  addBuf: Float32Array,
+  crestBuf: Float32Array,
+): { baseRows: string[]; addRows: string[] } {
+  const baseRows: string[] = [];
+  const addRows: string[] = [];
+  for (let y = 0; y < h; y++) {
+    let bRow = '';
+    let aRow = '';
+    for (let x = 0; x < w; x++) {
+      const idx = y * w + x;
+      const bVal = baseBuf[idx]!;
+      const aVal = addBuf[idx]!;
+      const cVal = crestBuf[idx]!;
+      if (cVal >= 24 && cVal >= aVal * 0.78) {
+        const ci = Math.min(7, Math.max(0, Math.round(((cVal - 24) / 218) * 7)));
+        aRow += DRAGON_STEP_CREST_CHARS[ci]!;
+        bRow += bVal >= 8
+          ? DRAGON_STEP_CREST_CHARS[Math.min(7, Math.max(0, Math.round(((bVal - 12) / 78) * 7)))]!
+          : '.';
+      } else {
+        bRow += bVal < 5 ? '.' : DRAGON_STEP_WIND_CHARS[Math.min(15, Math.max(0, Math.round(((bVal - 6) / 78) * 15)))]!;
+        aRow += aVal < 8 ? '.' : DRAGON_STEP_WIND_CHARS[Math.min(15, Math.max(0, Math.round(((aVal - 10) / 185) * 15)))]!;
+      }
+    }
+    baseRows.push(bRow);
+    addRows.push(aRow);
+  }
+  return { baseRows, addRows };
+}
+
+function sampleDragonSerpentPoint(
+  cx: number,
+  groundY: number,
+  phase: number,
+  s: number,
+): { lon: number; sLon: number; r: number; z: number; sx: number; sy: number } {
+  const lon = phase - s * 3.9;
+  const r = 21.5 + 2.5 * Math.sin(s * Math.PI * 2 + phase);
+  const waveAmp = 3.2 * (0.55 + 0.45 * Math.min(1, s / 0.22));
+  const rawZ = 14.2 - 4.8 * Math.sin(lon - 0.30) + waveAmp * Math.sin(s * Math.PI * 2.0 - phase) - s * 4.2;
+  const dz = rawZ - 2.5;
+  const z = 2.5 + 0.5 * (dz + Math.hypot(dz, 1.0));
+  const cLon = Math.cos(lon);
+  const sLon = Math.sin(lon);
+  return {
+    lon,
+    sLon,
+    r,
+    z,
+    sx: cx + r * cLon,
+    sy: groundY + r * sLon * 0.36 - z,
+  };
+}
+
+function buildDragonStepPair(): readonly [DirectionalEffectSource, DirectionalEffectSource] {
+  const w = 84;
+  const h = 68;
+  const ox = 42;
+  const oy = 50;
+  const cx = 42;
+  const groundY = 50;
+
+  const backBaseFrames: EffectFrameGrid[] = [];
+  const backAddFrames: EffectFrameGrid[] = [];
+  const frontBaseFrames: EffectFrameGrid[] = [];
+  const frontAddFrames: EffectFrameGrid[] = [];
+
+  const breezeWisps: readonly {
+    side: -1 | 1;
+    baseDx: number;
+    driftDx: number;
+    yStart: number;
+    ySpan: number;
+    offset: number;
+    curveDir: -1 | 1;
+  }[] = [
+    { side: -1, baseDx: 22.5, driftDx: 4.5, yStart: 39, ySpan: 21, offset: 0.05, curveDir: 1 },
+    { side: 1, baseDx: 24, driftDx: 4.0, yStart: 38, ySpan: 20, offset: 0.30, curveDir: -1 },
+    { side: 1, baseDx: 21.5, driftDx: 4.8, yStart: 40, ySpan: 22, offset: 0.55, curveDir: 1 },
+    { side: -1, baseDx: 24.5, driftDx: 3.8, yStart: 37, ySpan: 19, offset: 0.80, curveDir: -1 },
+  ];
+
+  for (let i = 0; i < 12; i++) {
+    const backBase = new Float32Array(w * h);
+    const backAdd = new Float32Array(w * h);
+    const backCrest = new Float32Array(w * h);
+    const frontBase = new Float32Array(w * h);
+    const frontAdd = new Float32Array(w * h);
+    const frontCrest = new Float32Array(w * h);
+
+    const phase = (i / 12) * Math.PI * 2;
+
+    const sheenRx = 16;
+    const sheenRy = 6.5;
+    for (let dy = -Math.ceil(sheenRy); dy <= Math.ceil(sheenRy); dy++) {
+      for (let dx = -Math.ceil(sheenRx); dx <= Math.ceil(sheenRx); dx++) {
+        const ell = Math.hypot(dx / sheenRx, dy / sheenRy);
+        if (ell > 1.0) continue;
+        const ang = Math.atan2(dy / sheenRy, dx / sheenRx);
+        const radial = 0.28 + 0.72 * Math.pow(ell, 1.45);
+        const edgeSoft = ell > 0.74 ? (1 - ell) / 0.26 : 1;
+        const swirl = 0.80 + 0.20 * Math.cos(3 * (ang - phase));
+        setBufMax(backBase, w, h, cx + dx, groundY + dy, 16 * radial * edgeSoft * swirl);
+        setBufMax(backAdd, w, h, cx + dx, groundY + dy, 30 * radial * edgeSoft * swirl);
+      }
+    }
+
+    for (let k = 0; k < 2; k++) {
+      const u = ((i / 12) + k * 0.5) % 1;
+      const ripEnv = Math.sin(Math.PI * u);
+      if (ripEnv <= 0.02) continue;
+      const rx = 12 + u * 17;
+      const ry = rx * 0.38;
+      for (let deg = 0; deg < 360; deg += 1.5) {
+        const rad = (deg * Math.PI) / 180;
+        const ca = Math.cos(rad);
+        const sa = Math.sin(rad);
+        const depthMul = 0.84 + 0.16 * sa;
+        const windWave = 0.58 + 0.42 * Math.sin(rad * 3 - phase * 2 + k * Math.PI);
+        const px = cx + rx * ca;
+        const py = groundY + ry * sa;
+        splatSoft(backBase, w, h, px, py, 1.25, 58 * ripEnv * depthMul * windWave);
+        splatSoft(backAdd, w, h, px, py, 1.7, 142 * ripEnv * depthMul * windWave);
+        if (windWave > 0.76) {
+          splatSoft(backCrest, w, h, px, py, 0.95, 152 * ripEnv * depthMul * ((windWave - 0.76) / 0.24));
+        }
+      }
+      for (let fIdx = 0; fIdx < 3; fIdx++) {
+        const baseAng = fIdx * ((Math.PI * 2) / 3) + k * (Math.PI / 3) + u * 0.85;
+        for (let stF = 0; stF <= 30; stF++) {
+          const t = stF / 30;
+          const ang = baseAng - t * 0.66;
+          const peelR = rx + 0.6 + 4.8 * Math.pow(t, 1.28);
+          const fx = cx + peelR * Math.cos(ang);
+          const fy = groundY + peelR * 0.38 * Math.sin(ang) - t * 2.8;
+          const fEnv = ripEnv * Math.sin(Math.pow(t, 0.62) * Math.PI);
+          splatSoft(backBase, w, h, fx, fy, 1.15, 50 * fEnv);
+          splatSoft(backAdd, w, h, fx, fy, 1.55, 142 * fEnv);
+          if (t < 0.58) {
+            splatSoft(backCrest, w, h, fx, fy, 0.95, 158 * fEnv * (1 - t * 0.75));
+          }
+        }
+      }
+    }
+
+    const headPt = sampleDragonSerpentPoint(cx, groundY, phase, 0);
+    const neckPt = sampleDragonSerpentPoint(cx, groundY, phase, 0.025);
+    const fwdX = headPt.sx - neckPt.sx;
+    const fwdY = headPt.sy - neckPt.sy;
+    const fwdLen = Math.hypot(fwdX, fwdY) || 1;
+    const fux = fwdX / fwdLen;
+    const fuy = fwdY / fwdLen;
+
+    for (let st = 0; st <= 210; st++) {
+      const s = st / 210;
+      const pt = sampleDragonSerpentPoint(cx, groundY, phase, s);
+      const headWeight = s <= 0.14 ? Math.cos((s / 0.14) * (Math.PI * 0.5)) : 0;
+      const bodyT = Math.max(0, (s - 0.10) / 0.90);
+      const radAdd = s <= 0.10
+        ? 2.35 + 0.50 * Math.sin((s / 0.10) * Math.PI)
+        : 2.35 - 1.40 * Math.pow(bodyT, 0.86);
+      const radBase = radAdd * 0.80;
+      const radCrest = s <= 0.14 ? 1.65 + 0.32 * headWeight : Math.max(0.80, radAdd * 0.58);
+      const tailEnv = s < 0.68 ? 1.0 : Math.pow(Math.max(0, 1 - (s - 0.68) / 0.32), 0.78);
+      const scaleWave = Math.sin(s * 24 - phase * 2);
+      const scaleShimmer = 0.80 + 0.20 * scaleWave;
+      const nodeBoost = scaleWave > 0.25 ? (scaleWave - 0.25) / 0.75 : 0;
+      const energy = tailEnv * scaleShimmer;
+      const basePeak = (68 + 22 * headWeight) * energy;
+      const addPeak = (176 + 19 * headWeight) * energy;
+      const crestPeak = (156 + 86 * headWeight + 42 * nodeBoost * (1 - headWeight)) * tailEnv;
+
+      if (pt.sLon <= 0.14) {
+        const backFade = pt.sLon <= -0.14 ? 1 : (0.14 - pt.sLon) / 0.28;
+        const wBack = backFade * 0.88;
+        splatSoft(backBase, w, h, pt.sx, pt.sy, radBase, basePeak * wBack);
+        splatSoft(backAdd, w, h, pt.sx, pt.sy, radAdd, addPeak * wBack);
+        splatSoft(backCrest, w, h, pt.sx, pt.sy, radCrest, crestPeak * wBack);
+      }
+      if (pt.sLon >= -0.14) {
+        const frontFade = pt.sLon >= 0.14 ? 1 : (pt.sLon + 0.14) / 0.28;
+        splatSoft(frontBase, w, h, pt.sx, pt.sy, radBase, basePeak * frontFade);
+        splatSoft(frontAdd, w, h, pt.sx, pt.sy, radAdd, addPeak * frontFade);
+        splatSoft(frontCrest, w, h, pt.sx, pt.sy, radCrest, crestPeak * frontFade);
+      }
+    }
+
+    for (const step of [0.7, 1.5]) {
+      const att = step < 1.1 ? 0.92 : 0.68;
+      const tipX = headPt.sx + fux * step;
+      const tipY = headPt.sy + fuy * step;
+      if (headPt.sLon <= 0.14) {
+        const backFade = (headPt.sLon <= -0.14 ? 1 : (0.14 - headPt.sLon) / 0.28) * 0.90;
+        splatSoft(backBase, w, h, tipX, tipY, 1.3 * att + 0.45, 86 * att * backFade);
+        splatSoft(backAdd, w, h, tipX, tipY, 1.65 * att + 0.45, 192 * att * backFade);
+        splatSoft(backCrest, w, h, tipX, tipY, 1.2 * att + 0.35, 240 * att * backFade);
+      }
+      if (headPt.sLon >= -0.14) {
+        const frontFade = headPt.sLon >= 0.14 ? 1 : (headPt.sLon + 0.14) / 0.28;
+        splatSoft(frontBase, w, h, tipX, tipY, 1.3 * att + 0.45, 88 * att * frontFade);
+        splatSoft(frontAdd, w, h, tipX, tipY, 1.65 * att + 0.45, 195 * att * frontFade);
+        splatSoft(frontCrest, w, h, tipX, tipY, 1.2 * att + 0.35, 242 * att * frontFade);
+      }
+    }
+
+    for (const side of [-1, 1] as const) {
+      for (let stW = 0; stW <= 44; stW++) {
+        const wf = stW / 44;
+        const sw = 0.04 + wf * 0.18;
+        const pt = sampleDragonSerpentPoint(cx, groundY, phase, sw);
+        const ptNext = sampleDragonSerpentPoint(cx, groundY, phase, sw + 0.015);
+        const tx = pt.sx - ptNext.sx;
+        const ty = pt.sy - ptNext.sy;
+        const tLen = Math.hypot(tx, ty) || 1;
+        const nx = -ty / tLen;
+        const ny = tx / tLen;
+        const spread = side * (1.2 + 2.2 * Math.pow(wf, 0.80)) + 0.45 * Math.sin(wf * Math.PI * 1.6 - phase);
+        const wx = pt.sx + nx * spread;
+        const wy = pt.sy + ny * spread;
+        const wEnv = Math.sin(Math.pow(wf, 0.58) * Math.PI);
+        if (pt.sLon <= 0.14) {
+          const backFade = (pt.sLon <= -0.14 ? 1 : (0.14 - pt.sLon) / 0.28) * 0.88;
+          splatSoft(backBase, w, h, wx, wy, 0.95, 62 * wEnv * backFade);
+          splatSoft(backAdd, w, h, wx, wy, 1.25, 170 * wEnv * backFade);
+          splatSoft(backCrest, w, h, wx, wy, 0.88, 214 * wEnv * backFade);
+        }
+        if (pt.sLon >= -0.14) {
+          const frontFade = pt.sLon >= 0.14 ? 1 : (pt.sLon + 0.14) / 0.28;
+          splatSoft(frontBase, w, h, wx, wy, 0.95, 66 * wEnv * frontFade);
+          splatSoft(frontAdd, w, h, wx, wy, 1.25, 180 * wEnv * frontFade);
+          splatSoft(frontCrest, w, h, wx, wy, 0.88, 226 * wEnv * frontFade);
+        }
+      }
+    }
+
+    for (let st = 0; st <= 120; st++) {
+      const s = st / 120;
+      const lon2 = phase + Math.PI - s * 2.5;
+      const r2 = 24 + 1.0 * Math.sin(s * Math.PI);
+      const z2 = 2.5 + 4.5 * Math.sin(s * Math.PI);
+      const sLon2 = Math.sin(lon2);
+      const cLon2 = Math.cos(lon2);
+      const sx2 = cx + r2 * cLon2;
+      const sy2 = groundY + r2 * sLon2 * 0.36 - z2;
+      const env2 = Math.sin(Math.pow(s, 0.70) * Math.PI);
+      const shimmer2 = 0.85 + 0.15 * Math.sin(s * 16 - phase * 2);
+      const energy2 = env2 * shimmer2;
+      const rad2 = 1.95 - 0.85 * s;
+      const leadBoost = s < 0.25 ? 1 - s / 0.25 : 0;
+
+      const r2b = r2 - 2.2;
+      const z2b = z2 + 3.2 + 0.8 * Math.sin(s * Math.PI * 2 - phase);
+      const sx2b = cx + r2b * cLon2;
+      const sy2b = groundY + r2b * sLon2 * 0.36 - z2b;
+      const env2b = Math.sin(Math.pow(s, 0.82) * Math.PI) * 0.78;
+
+      if (sLon2 <= 0.14) {
+        const backFade2 = (sLon2 <= -0.14 ? 1 : (0.14 - sLon2) / 0.28) * 0.88;
+        splatSoft(backBase, w, h, sx2, sy2, rad2 * 0.80, (66 + 20 * leadBoost) * energy2 * backFade2);
+        splatSoft(backAdd, w, h, sx2, sy2, rad2, (176 + 19 * leadBoost) * energy2 * backFade2);
+        splatSoft(backCrest, w, h, sx2, sy2, Math.max(0.84, rad2 * 0.60), (178 + 56 * leadBoost) * energy2 * backFade2);
+        splatSoft(backBase, w, h, sx2b, sy2b, 1.0, 44 * env2b * backFade2);
+        splatSoft(backAdd, w, h, sx2b, sy2b, 1.3, 132 * env2b * backFade2);
+      }
+      if (sLon2 >= -0.14) {
+        const frontFade2 = sLon2 >= 0.14 ? 1 : (sLon2 + 0.14) / 0.28;
+        splatSoft(frontBase, w, h, sx2, sy2, rad2 * 0.80, (72 + 18 * leadBoost) * energy2 * frontFade2);
+        splatSoft(frontAdd, w, h, sx2, sy2, rad2, (186 + 9 * leadBoost) * energy2 * frontFade2);
+        splatSoft(frontCrest, w, h, sx2, sy2, Math.max(0.86, rad2 * 0.62), (194 + 44 * leadBoost) * energy2 * frontFade2);
+        splatSoft(frontBase, w, h, sx2b, sy2b, 1.05, 50 * env2b * frontFade2);
+        splatSoft(frontAdd, w, h, sx2b, sy2b, 1.35, 148 * env2b * frontFade2);
+        splatSoft(frontCrest, w, h, sx2b, sy2b, 0.82, 162 * env2b * frontFade2);
+      }
+    }
+
+    for (const wisp of breezeWisps) {
+      const u = ((i / 12) + wisp.offset) % 1;
+      const env = Math.sin(Math.PI * u);
+      if (env <= 0.04) continue;
+      const wx0 = cx + wisp.side * (wisp.baseDx + wisp.driftDx * Math.sin(u * Math.PI * 0.85));
+      const wy0 = wisp.yStart - u * wisp.ySpan;
+      for (let st = 0; st <= 26; st++) {
+        const t = st / 26;
+        const arcX = wx0 + wisp.side * ((t - 0.5) * 4.5 + 1.6 * Math.sin(t * Math.PI) * wisp.curveDir);
+        const arcY = wy0 - (t - 0.5) * 7.4;
+        const streakEnv = env * Math.sin(Math.pow(t, 0.68) * Math.PI);
+        splatSoft(frontBase, w, h, arcX, arcY, 1.15, 64 * streakEnv);
+        splatSoft(frontAdd, w, h, arcX, arcY, 1.52, 182 * streakEnv);
+        if (t >= 0.26 && t <= 0.88) {
+          splatSoft(frontCrest, w, h, arcX, arcY, 0.94, 214 * streakEnv);
+        }
+      }
+      const mx = wx0 + wisp.side * 2.5;
+      const my = wy0 + 3.0;
+      splatSoft(frontBase, w, h, mx, my, 0.96, 52 * env);
+      splatSoft(frontAdd, w, h, mx, my, 1.3, 158 * env);
+      splatSoft(frontCrest, w, h, mx, my, 0.86, 194 * env);
+    }
+
+    for (let y = 14; y <= 31; y++) {
+      for (let x = 32; x <= 52; x++) {
+        const dxBox = x < 35 ? 35 - x : x > 49 ? x - 49 : 0;
+        const dyBox = y < 17 ? 17 - y : y > 28 ? y - 28 : 0;
+        const dist = Math.hypot(dxBox, dyBox);
+        if (dist < 3) {
+          const t = dist / 3;
+          const keep = t * t * (3 - 2 * t);
+          const idx = y * w + x;
+          frontBase[idx] = frontBase[idx]! * keep;
+          frontAdd[idx] = frontAdd[idx]! * keep;
+          frontCrest[idx] = frontCrest[idx]! * keep;
+        }
+      }
+    }
+
+    const backQ = quantizeDragonStepBuffers(w, h, backBase, backAdd, backCrest);
+    const frontQ = quantizeDragonStepBuffers(w, h, frontBase, frontAdd, frontCrest);
+    backBaseFrames.push({ id: `spear-dragon-step-back-default-base-${i}`, rows: backQ.baseRows });
+    backAddFrames.push({ id: `spear-dragon-step-back-default-add-${i}`, rows: backQ.addRows });
+    frontBaseFrames.push({ id: `spear-dragon-step-default-base-${i}`, rows: frontQ.baseRows });
+    frontAddFrames.push({ id: `spear-dragon-step-default-add-${i}`, rows: frontQ.addRows });
+  }
+
+  return [
+    {
+      effectId: 'spear-dragon-step-back',
+      direction: 'default',
+      frameWidth: w,
+      frameHeight: h,
+      originX: ox / w,
+      originY: oy / h,
+      basePalette: DRAGON_STEP_BASE_PALETTE,
+      addPalette: DRAGON_STEP_ADD_PALETTE,
+      baseFrames: backBaseFrames,
+      addFrames: backAddFrames,
+    },
+    {
+      effectId: 'spear-dragon-step',
+      direction: 'default',
+      frameWidth: w,
+      frameHeight: h,
+      originX: ox / w,
+      originY: oy / h,
+      basePalette: DRAGON_STEP_BASE_PALETTE,
+      addPalette: DRAGON_STEP_ADD_PALETTE,
+      baseFrames: frontBaseFrames,
+      addFrames: frontAddFrames,
+    },
+  ];
+}
+
+const [DRAGON_STEP_BACK_SOURCE, DRAGON_STEP_FRONT_SOURCE] = buildDragonStepPair();
+
 function buildSovereignCharge(): DirectionalEffectSource {
   const w = 96;
   const h = 96;
@@ -2580,6 +2972,9 @@ export const SPEAR_EFFECT_SOURCES: readonly DirectionalEffectSource[] = [
 
   FOCUS_EDGE_BACK_SOURCE,
   FOCUS_EDGE_FRONT_SOURCE,
+
+  DRAGON_STEP_BACK_SOURCE,
+  DRAGON_STEP_FRONT_SOURCE,
 
   buildSovereignCharge(),
 

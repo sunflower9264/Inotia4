@@ -726,9 +726,11 @@ test('wardrobe spear stance excludes die poses and lancer preview wears dragon-s
   assert.equal(previewPng.equals(battlePng), false, '龙枪选职预览应身着龙鳞板甲，与无甲战斗默认图不同');
 });
 
-test('lancer active buffs keep character untinted, swap focus-edge VFX, and loop cast effects throughout duration', () => {
+test('lancer active buffs keep character untinted, swap focus-edge and dragon-step VFX, and loop cast effects throughout duration', () => {
   assert.equal(battle.attackEffects['spear-focus-edge-back']?.clips.default?.frames, 10);
   assert.equal(battle.attackEffects['spear-focus-edge']?.clips.default?.frames, 10);
+  assert.equal(battle.attackEffects['spear-dragon-step-back']?.clips.default?.frames, 12);
+  assert.equal(battle.attackEffects['spear-dragon-step']?.clips.default?.frames, 12);
 
   const expected = [
     {
@@ -745,10 +747,12 @@ test('lancer active buffs keep character untinted, swap focus-edge VFX, and loop
     {
       skillId: 'dragon-step' as const,
       castEffects: [
-        { effect: 'curse-wind-ring', recipient: 'caster', placement: 'ground' },
+        { effect: 'spear-dragon-step-back', recipient: 'caster', placement: 'ground' },
+        { effect: 'spear-dragon-step', recipient: 'caster', placement: 'above-characters' },
       ],
       loopEffects: [
-        { effect: 'curse-wind-ring', firstFrameAge: 5, placement: 'ground' },
+        { effect: 'spear-dragon-step-back', firstFrameAge: 12, placement: 'ground' },
+        { effect: 'spear-dragon-step', firstFrameAge: 12, placement: 'above-characters' },
       ],
     },
     {
@@ -768,6 +772,7 @@ test('lancer active buffs keep character untinted, swap focus-edge VFX, and loop
   assert.equal(focusJson.includes('starburst-gold'), false, '凝锋不应再使用 starburst-gold 竖枪拖影');
   assert.equal(focusJson.includes('flash-gold'), false, '凝锋不应再使用 flash-gold');
   assert.equal(battle.skills['focus-edge']!.action!.afterimages, undefined);
+  assert.equal(JSON.stringify(battle.skills['dragon-step']).includes('curse-wind-ring'), false, '游龙步不应与疾风枪势共用 curse-wind-ring');
 
   for (const spec of expected) {
     const skill = battle.skills[spec.skillId]!;
