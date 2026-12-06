@@ -63,13 +63,17 @@ function resolveShapedAreaTargets(
   if (shape.kind === 'line') {
     const length = shape.lengthPx + bonusPx;
     const backSlack = shape.backSlackPx ?? 6;
+    const rearRankBase = length + shape.halfWidthPx * 0.25 + 1;
     for (const actor of pool) {
       const dx = actor.position.x - center.x;
       const dy = actor.position.y - center.y;
       const forward = dx * axis.x + dy * axis.y;
       const perp = Math.abs(dx * axis.y - dy * axis.x);
       if (forward >= -backSlack && forward <= length && perp <= shape.halfWidthPx) {
-        hits.push({ actor, distance: Math.max(0, forward) + perp * 0.25 });
+        const distance = forward >= 0
+          ? forward + perp * 0.25
+          : rearRankBase + Math.abs(forward) + perp * 0.25;
+        hits.push({ actor, distance });
       }
     }
     return hits;

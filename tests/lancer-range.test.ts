@@ -1374,3 +1374,114 @@ test('polearm-reach UI skill detail lines match +8px (L1-L3) / +16px (L4-L8) ran
     { from: '+16像素', to: '+16像素' },
   );
 });
+
+test('line areaShape ranks rear-slack targets strictly after forward targets on dragon-pierce and flurry-thrust', () => {
+  const origin = { x: 250, y: 250 };
+  const pierceCue = skillUnitCues('dragon-pierce')[0]!.cue;
+  const flurryLineCue = skillUnitCues('flurry-thrust')[2]!.cue;
+
+  for (const facing of CARDINALS) {
+    const caster = actorAt('player', origin.x, origin.y, 'party', facing);
+
+    // dragon-pierce (cap 2): rear-slack enemy (-8, 0) must not steal a slot from 2 front enemies (+20, 0) & (+50, 0)
+    const pierceFullFront = [
+      caster,
+      relativeActor(origin, facing, 'rear-8', -8, 0),
+      relativeActor(origin, facing, 'front-50', 50, 0),
+      relativeActor(origin, facing, 'front-20', 20, 0),
+    ];
+    assert.deepEqual(
+      resolveCueTargets(pierceCue, caster, undefined, pierceFullFront).map(a => a.id),
+      ['front-20', 'front-50'],
+      `dragon-pierce cap=2 keeps both front enemies ahead of rear slack (${facing})`,
+    );
+
+    // dragon-pierce (cap 2): with only 1 front enemy (+20, 0) and 1 rear-slack enemy (-8, 0), both are still hit (front first)
+    const pierceSpareSlot = [
+      caster,
+      relativeActor(origin, facing, 'rear-8', -8, 0),
+      relativeActor(origin, facing, 'front-20', 20, 0),
+    ];
+    assert.deepEqual(
+      resolveCueTargets(pierceCue, caster, undefined, pierceSpareSlot).map(a => a.id),
+      ['front-20', 'rear-8'],
+      `dragon-pierce still hits rear slack when a slot remains (${facing})`,
+    );
+
+    // dragon-pierce (cap 2): closer rear-slack target beats farther rear-slack target for remaining slot,
+    // and extreme forward corner (+72, 18) still outranks closest rear-slack target (-1, 0)
+    const pierceRearOrder = [
+      caster,
+      relativeActor(origin, facing, 'rear-8', -8, 0),
+      relativeActor(origin, facing, 'rear-3', -3, 0),
+      relativeActor(origin, facing, 'front-20', 20, 0),
+    ];
+    assert.deepEqual(
+      resolveCueTargets(pierceCue, caster, undefined, pierceRearOrder).map(a => a.id),
+      ['front-20', 'rear-3'],
+      `dragon-pierce ranks closer rear target ahead of farther rear target (${facing})`,
+    );
+    const pierceCornerVsNearRear = [
+      caster,
+      relativeActor(origin, facing, 'rear-1', -1, 0),
+      relativeActor(origin, facing, 'front-corner', 72, 18),
+      relativeActor(origin, facing, 'front-20', 20, 0),
+    ];
+    assert.deepEqual(
+      resolveCueTargets(pierceCue, caster, undefined, pierceCornerVsNearRear).map(a => a.id),
+      ['front-20', 'front-corner'],
+      `dragon-pierce farthest forward corner still beats closest rear slack (${facing})`,
+    );
+
+    // dragon-pierce with polearm-reach L4 (+16px -> length 88): extended forward corner still beats rear slack
+    const pierceExtended = [
+      caster,
+      relativeActor(origin, facing, 'rear-1', -1, 0),
+      relativeActor(origin, facing, 'front-ext-corner', 88, 18),
+      relativeActor(origin, facing, 'front-20', 20, 0),
+    ];
+    assert.deepEqual(
+      resolveCueTargets(pierceCue, caster, undefined, pierceExtended, [], 2).map(a => a.id),
+      ['front-20', 'front-ext-corner'],
+      `dragon-pierce extended forward corner (+16px) still beats rear slack (${facing})`,
+    );
+
+    // flurry-thrust frame 12 (cap 3): rear-slack enemy (-8, 0) must not steal a slot from 3 front enemies
+    const flurryFullFront = [
+      caster,
+      relativeActor(origin, facing, 'rear-8', -8, 0),
+      relativeActor(origin, facing, 'front-70', 70, 0),
+      relativeActor(origin, facing, 'front-45', 45, 0),
+      relativeActor(origin, facing, 'front-20', 20, 0),
+    ];
+    assert.deepEqual(
+      resolveCueTargets(flurryLineCue, caster, undefined, flurryFullFront).map(a => a.id),
+      ['front-20', 'front-45', 'front-70'],
+      `flurry-thrust frame 12 cap=3 keeps all 3 front enemies ahead of rear slack (${facing})`,
+    );
+
+    // flurry-thrust frame 12 (cap 3): spare slots still hit rear slack, ordered front-first then closer-rear-first
+    const flurrySpareSlot = [
+      caster,
+      relativeActor(origin, facing, 'rear-8', -8, 0),
+      relativeActor(origin, facing, 'front-20', 20, 0),
+    ];
+    assert.deepEqual(
+      resolveCueTargets(flurryLineCue, caster, undefined, flurrySpareSlot).map(a => a.id),
+      ['front-20', 'rear-8'],
+      `flurry-thrust frame 12 still hits rear slack when slots remain (${facing})`,
+    );
+    const flurryTwoFrontTwoRear = [
+      caster,
+      relativeActor(origin, facing, 'rear-8', -8, 0),
+      relativeActor(origin, facing, 'rear-2', -2, 0),
+      relativeActor(origin, facing, 'front-50', 50, 0),
+      relativeActor(origin, facing, 'front-20', 20, 0),
+    ];
+    assert.deepEqual(
+      resolveCueTargets(flurryLineCue, caster, undefined, flurryTwoFrontTwoRear).map(a => a.id),
+      ['front-20', 'front-50', 'rear-2'],
+      `flurry-thrust frame 12 fills remaining slot with closer rear target (${facing})`,
+    );
+  }
+});
