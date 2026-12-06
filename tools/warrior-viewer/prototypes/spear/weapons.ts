@@ -20,12 +20,33 @@ export interface SpearGroundSpec extends PixelArtGrid {
   readonly anchorY: number;
 }
 
-export type SpearBladeShape = 'leaf';
-export type SpearTasselStyle = 'classic-red' | 'none';
+export type SpearBladeShape =
+  | 'leaf'
+  | 'broad-leaf'
+  | 'ridged-diamond'
+  | 'barbed'
+  | 'cross-lug'
+  | 'serpent'
+  | 'dragon-fang'
+  | 'cavalry-cone'
+  | 'bodkin'
+  | 'crescent-moon'
+  | 'dragon-flame'
+  | 'sky-trident'
+  | 'abyss-bone'
+  | 'sovereign-dragon';
+
+export type SpearCollarStyle = 'ring' | 'leather-bind' | 'iron-bands' | 'vamplate' | 'dragon-jaw';
+export type SpearTasselStyle = 'classic-red' | 'none' | 'pennant' | 'ribbon';
+export type SpearShaftStyle = 'wood' | 'wrapped' | 'banded' | 'striped' | 'metallic' | 'bone-ribbed';
+export type SpearButtStyle = 'ferrule' | 'heavy-flanged' | 'spike';
 
 export interface SpearHeldProfile {
   readonly bladeShape: SpearBladeShape;
   readonly tasselStyle: SpearTasselStyle;
+  readonly collarStyle?: SpearCollarStyle;
+  readonly shaftStyle?: SpearShaftStyle;
+  readonly buttStyle?: SpearButtStyle;
   readonly bladeWidthMultiplier?: number;
   readonly collarLengthMultiplier?: number;
   readonly tasselScaleMultiplier?: number;

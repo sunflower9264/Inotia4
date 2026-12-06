@@ -19,9 +19,12 @@ import type {
   PixelPalette,
   RgbaColor,
   SpearBladeShape,
+  SpearButtStyle,
+  SpearCollarStyle,
   SpearGroundSpec,
   SpearHeldProfile,
   SpearIconSpec,
+  SpearShaftStyle,
   SpearTasselStyle,
   SpearWeaponStyle,
 } from './weapons.ts';
@@ -39,9 +42,12 @@ export type {
   PixelPalette,
   RgbaColor,
   SpearBladeShape,
+  SpearButtStyle,
+  SpearCollarStyle,
   SpearGroundSpec,
   SpearHeldProfile,
   SpearIconSpec,
+  SpearShaftStyle,
   SpearTasselStyle,
   SpearWeaponStyle,
 };
@@ -106,7 +112,10 @@ interface AngledSpearOptions {
   tasselBehindBlade?: boolean;
   tasselScale?: number;
   bladeShape?: SpearBladeShape;
+  collarStyle?: SpearCollarStyle;
   tasselStyle?: SpearTasselStyle;
+  shaftStyle?: SpearShaftStyle;
+  buttStyle?: SpearButtStyle;
 }
 
 function bladeHalfWidth(shape: SpearBladeShape, f: number): number {
@@ -117,8 +126,196 @@ function bladeHalfWidth(shape: SpearBladeShape, f: number): number {
         : f < 0.66
           ? 0.28 + ((f - 0.18) / 0.48) * 1.82
           : 2.1 - ((f - 0.66) / 0.34) * 1.25;
+    case 'broad-leaf':
+      return f < 0.16
+        ? 0.25
+        : f < 0.62
+          ? 0.35 + ((f - 0.16) / 0.46) * 2.15
+          : 2.5 - ((f - 0.62) / 0.38) * 1.55;
+    case 'ridged-diamond':
+      return f < 0.62
+        ? 0.22 + (f / 0.62) * 2.18
+        : 2.4 - ((f - 0.62) / 0.38) * 1.55;
+    case 'barbed':
+      return f < 0.72
+        ? 0.2 + (f / 0.72) * 1.65
+        : 1.85 - ((f - 0.72) / 0.28) * 1.05;
+    case 'cross-lug':
+      return f < 0.22
+        ? 0.2
+        : f < 0.76
+          ? 0.25 + ((f - 0.22) / 0.54) * 1.6
+          : 1.85 - ((f - 0.76) / 0.24) * 0.9;
+    case 'serpent':
+      return f < 0.15
+        ? 0.22
+        : f < 0.85
+          ? 1.35 + Math.sin(f * Math.PI) * 0.35
+          : 1.35 - ((f - 0.85) / 0.15) * 0.55;
+    case 'dragon-fang':
+      return f < 0.2
+        ? 0.24
+        : f < 0.74
+          ? 0.3 + ((f - 0.2) / 0.54) * 1.95
+          : 2.25 - ((f - 0.74) / 0.26) * 1.2;
+    case 'cavalry-cone':
+      return 0.2 + f * 2.05;
+    case 'bodkin':
+      return f < 0.78
+        ? 0.18 + (f / 0.78) * 1.05
+        : 1.23 - ((f - 0.78) / 0.22) * 0.35;
+    case 'crescent-moon':
+      return f < 0.2
+        ? 0.2
+        : f < 0.7
+          ? 0.25 + ((f - 0.2) / 0.5) * 1.45
+          : 1.7 - ((f - 0.7) / 0.3) * 0.85;
+    case 'dragon-flame':
+      return f < 0.16
+        ? 0.25
+        : f < 0.64
+          ? 0.35 + ((f - 0.16) / 0.48) * 2.15 + Math.sin(f * Math.PI * 5) * 0.25
+          : 2.5 - ((f - 0.64) / 0.36) * 1.45;
+    case 'sky-trident':
+      return f < 0.2
+        ? 0.22
+        : f < 0.72
+          ? 0.28 + ((f - 0.2) / 0.52) * 1.47
+          : 1.75 - ((f - 0.72) / 0.28) * 0.85;
+    case 'abyss-bone': {
+      const base = f < 0.18 ? 0.25 : f < 0.74 ? 0.35 + ((f - 0.18) / 0.56) * 1.75 : 2.1 - ((f - 0.74) / 0.26) * 1.1;
+      const tooth = f > 0.25 && f < 0.88 ? Math.max(0, Math.sin((f - 0.25) * Math.PI * 6)) * 0.85 : 0;
+      return base + tooth;
+    }
+    case 'sovereign-dragon':
+      return f < 0.18
+        ? 0.25
+        : f < 0.68
+          ? 0.32 + ((f - 0.18) / 0.5) * 1.95
+          : 2.27 - ((f - 0.68) / 0.32) * 1.15;
     default: {
       const _exhaustive: never = shape;
+      return _exhaustive;
+    }
+  }
+}
+
+function bladeCenterOffset(shape: SpearBladeShape, f: number): number {
+  if (shape === 'serpent') return Math.sin(f * Math.PI * 3.0) * 0.95 * Math.sin(f * Math.PI);
+  if (shape === 'dragon-fang') return Math.sin(f * Math.PI) * 0.65;
+  return 0;
+}
+
+function drawBladeAccents(
+  grid: string[][],
+  sampleAt: (t: number, off: number) => [number, number],
+  bladeShape: SpearBladeShape,
+  bladeLen: number,
+  collarLen: number,
+): void {
+  const drawSidePoint = (t: number, off: number, ch: string) => {
+    const [px, py] = sampleAt(t, off);
+    put(grid, px, py, ch);
+  };
+  switch (bladeShape) {
+    case 'barbed': {
+      for (const side of [-1, 1] as const) {
+        for (let step = 0; step <= 8; step++) {
+          const frac = step / 8;
+          const t = bladeLen * (0.64 + frac * 0.34);
+          const off = side * (1.2 + frac * 1.85);
+          drawSidePoint(t, off, side > 0 ? (frac < 0.5 ? 'L' : 'M') : 'S');
+        }
+      }
+      break;
+    }
+    case 'cross-lug': {
+      for (let o = -3.0; o <= 3.0; o += 0.35) {
+        const ch = Math.abs(o) > 2.2 ? 'G' : o > 0 ? 'L' : 'M';
+        drawSidePoint(bladeLen * 0.94, o, ch);
+        drawSidePoint(bladeLen * 1.01, o * 0.85, o > 0 ? 'M' : 'S');
+      }
+      break;
+    }
+    case 'dragon-fang': {
+      for (let step = 0; step <= 6; step++) {
+        const frac = step / 6;
+        drawSidePoint(bladeLen * (0.58 + frac * 0.32), -(1.3 + frac * 1.6), frac < 0.5 ? 'L' : 'S');
+      }
+      break;
+    }
+    case 'crescent-moon': {
+      for (let step = 0; step <= 18; step++) {
+        const frac = step / 18;
+        const arc = Math.sin(frac * Math.PI);
+        const t = bladeLen * (0.24 + frac * 0.68);
+        const outer = 1.35 + arc * 2.05;
+        const inner = Math.max(1.1, outer - (0.6 + arc * 0.7));
+        for (let o = inner; o <= outer; o += 0.32) {
+          drawSidePoint(t, o, o >= outer - 0.42 ? 'H' : o >= outer - 0.85 ? 'L' : 'M');
+        }
+      }
+      drawSidePoint(bladeLen * 0.58, 1.25, 'G');
+      drawSidePoint(bladeLen * 0.62, 1.65, 'G');
+      break;
+    }
+    case 'dragon-flame': {
+      for (const side of [-1, 1] as const) {
+        for (let step = 0; step <= 12; step++) {
+          const frac = step / 12;
+          const t = bladeLen * (0.42 + frac * 0.56);
+          const off = side * (1.7 + Math.sin(frac * Math.PI) * 1.75);
+          drawSidePoint(t, off, frac < 0.45 ? 'G' : side > 0 ? 'P' : 'R');
+        }
+      }
+      for (let s = bladeLen * 0.25 * 3; s <= bladeLen * 0.86 * 3; s++) {
+        const t = s / 3;
+        drawSidePoint(t, 0, t < bladeLen * 0.55 ? 'P' : 'R');
+      }
+      break;
+    }
+    case 'sky-trident': {
+      for (const side of [-1, 1] as const) {
+        for (let step = 0; step <= 14; step++) {
+          const frac = step / 14;
+          const t = bladeLen * (0.34 + frac * 0.64);
+          const off = side * (1.7 + Math.sin(frac * Math.PI * 0.85) * 1.55);
+          drawSidePoint(t, off, frac < 0.35 ? 'H' : side > 0 ? 'G' : 'M');
+          if (frac > 0.6) {
+            drawSidePoint(t, side * (off * side - 0.6), 'G');
+          }
+        }
+      }
+      break;
+    }
+    case 'abyss-bone': {
+      for (let s = bladeLen * 0.26 * 3; s <= bladeLen * 0.88 * 3; s++) {
+        const t = s / 3;
+        drawSidePoint(t, 0, Math.floor(t) % 2 === 0 ? 'P' : 'R');
+      }
+      break;
+    }
+    case 'sovereign-dragon': {
+      for (const side of [-1, 1] as const) {
+        for (let step = 0; step <= 14; step++) {
+          const frac = step / 14;
+          const t = bladeLen * (0.48 + frac * 0.58) + collarLen * 0.15 * frac;
+          const off = side * (1.75 + Math.sin(frac * Math.PI * 0.9) * 2.05);
+          drawSidePoint(t, off, frac < 0.4 ? 'G' : side > 0 ? 'P' : 'g');
+          drawSidePoint(t, side * Math.max(1.2, Math.abs(off) - 0.65), side > 0 ? 'G' : 'g');
+        }
+      }
+      break;
+    }
+    case 'leaf':
+    case 'broad-leaf':
+    case 'ridged-diamond':
+    case 'serpent':
+    case 'cavalry-cone':
+    case 'bodkin':
+      break;
+    default: {
+      const _exhaustive: never = bladeShape;
       return _exhaustive;
     }
   }
@@ -129,7 +326,8 @@ function buildAngledSpear(options: AngledSpearOptions): string[] {
     width, height, tipX, tipY, buttX, buttY, bladeLen, collarLen, buttLen,
     sway, upright, tasselMode = 'hang', bladeWidthScale = 1,
     tasselBehindBlade = false, tasselScale = 1,
-    bladeShape = 'leaf', tasselStyle = 'classic-red',
+    bladeShape = 'leaf', collarStyle = 'ring', tasselStyle = 'classic-red',
+    shaftStyle = 'wood', buttStyle = 'ferrule',
   } = options;
   const grid = blankGrid(width, height);
   const dx = buttX - tipX;
@@ -149,6 +347,60 @@ function buildAngledSpear(options: AngledSpearOptions): string[] {
   const drawTassel = (): void => {
     if (tasselStyle === 'none') return;
     const [collarX, collarY] = sampleAt(bladeLen + collarLen * 0.55, 0);
+    if (tasselStyle === 'pennant') {
+      const length = Math.max(4, Math.round(7 * tasselScale));
+      if (tasselMode === 'trail' || tasselMode === 'sweep') {
+        for (let step = 0; step < length; step++) {
+          const frac = step / length;
+          const maxOff = (1 - frac) * 2.6 + 0.8;
+          for (let o = 0.8; o <= maxOff; o += 0.5) {
+            const [sx, sy] = sampleAt(bladeLen + collarLen + step * 1.15, o);
+            put(grid, sx, sy, step === 0 ? 'G' : o > maxOff - 0.55 ? 'P' : 'R');
+          }
+        }
+      } else {
+        const bx = Math.round(collarX);
+        const by = Math.round(collarY);
+        for (let step = 0; step < length; step++) {
+          const span = Math.max(1, Math.round((1 - step / length) * 3.2));
+          const drift = step >= 3 ? Math.round((step - 2) * 0.35 * sway) : 0;
+          for (let ox = -1; ox < span - 1; ox++) {
+            const ch = step === 0 ? 'G' : ox === -1 ? 'P' : step < length - 2 ? 'R' : 'r';
+            put(grid, bx + ox + drift, by + 1 + step, ch);
+          }
+        }
+      }
+      return;
+    }
+    if (tasselStyle === 'ribbon') {
+      const length = Math.max(5, Math.round(8 * tasselScale));
+      if (tasselMode === 'trail' || tasselMode === 'sweep') {
+        const strands = tasselMode === 'sweep'
+          ? [{ off: 1.5, curve: 0.45 }, { off: 2.4, curve: 0.35 }]
+          : [{ off: -1.4, curve: -0.22 }, { off: 1.5, curve: 0.24 }];
+        for (const strand of strands) {
+          for (let step = 0; step < length; step++) {
+            const [sx, sy] = sampleAt(bladeLen + collarLen + step * 1.15, strand.off + step * strand.curve);
+            put(grid, sx, sy, step < 2 ? 'P' : step < length - 2 ? 'R' : 'r');
+          }
+        }
+      } else {
+        const bx = Math.round(collarX);
+        const by = Math.round(collarY);
+        const dirY = tasselMode === 'whip-up' ? -1 : 1;
+        const strands = [
+          { ox: -1, len: length, drift: sway },
+          { ox: 1, len: Math.max(4, length - 2), drift: 1 + sway },
+        ];
+        for (const strand of strands) {
+          for (let step = 0; step < strand.len; step++) {
+            const wave = step >= 2 ? Math.round(Math.sin((step + sway) * 0.7) * 0.9 + (step - 1) * 0.28 * strand.drift) : 0;
+            put(grid, bx + strand.ox + wave, by + dirY * (step + 1), step < 2 ? 'P' : step < strand.len - 2 ? 'R' : 'r');
+          }
+        }
+      }
+      return;
+    }
     if (tasselMode === 'trail') {
       const trailStrands = [
         { off: -1.8, len: 8, spread: -0.25 },
@@ -241,19 +493,46 @@ function buildAngledSpear(options: AngledSpearOptions): string[] {
   const shaftEnd = totalLen - buttLen;
   for (let s = shaftStart * 3; s <= shaftEnd * 3; s++) {
     const t = s / 3;
+    const ti = Math.floor(t);
     const [bx, by] = sampleAt(t, -0.45);
     const [tx, ty] = sampleAt(t, 0.45);
-    put(grid, bx, by, Math.floor(t) % 6 === 0 ? 'w' : 'W');
-    put(grid, tx, ty, Math.floor(t) % 5 === 0 ? 'W' : 'u');
+    if (shaftStyle === 'wood') {
+      put(grid, bx, by, ti % 6 === 0 ? 'w' : 'W');
+      put(grid, tx, ty, ti % 5 === 0 ? 'W' : 'u');
+    } else if (shaftStyle === 'wrapped') {
+      const wrap = ti % 5 === 0;
+      put(grid, bx, by, wrap ? 'g' : ti % 6 === 0 ? 'w' : 'W');
+      put(grid, tx, ty, wrap ? 'G' : 'u');
+    } else if (shaftStyle === 'banded') {
+      const band = ti % 7 === 0;
+      put(grid, bx, by, band ? 'g' : ti % 5 === 0 ? 'w' : 'W');
+      put(grid, tx, ty, band ? 'G' : 'u');
+    } else if (shaftStyle === 'striped') {
+      put(grid, bx, by, ti % 4 === 0 ? 'g' : ti % 4 === 2 ? 'w' : 'W');
+      put(grid, tx, ty, ti % 4 === 1 ? 'G' : 'u');
+    } else if (shaftStyle === 'metallic') {
+      put(grid, bx, by, ti % 6 === 0 ? 'w' : 'W');
+      put(grid, tx, ty, ti % 4 === 0 ? 'H' : 'u');
+    } else {
+      const knuckle = ti % 5 === 0;
+      put(grid, bx, by, knuckle ? 'W' : 'w');
+      put(grid, tx, ty, knuckle ? 'L' : 'u');
+    }
   }
 
   for (let s = shaftEnd * 3; s <= totalLen * 3; s++) {
     const t = s / 3;
     const frac = (t - shaftEnd) / Math.max(1, buttLen);
-    const halfW = frac < 0.35 ? 0.85 : frac < 0.72 ? 0.5 : 0.15;
+    const halfW = buttStyle === 'heavy-flanged'
+      ? (frac < 0.25 ? 0.9 : frac < 0.65 ? 1.25 : 0.45)
+      : buttStyle === 'spike'
+        ? (frac < 0.3 ? 0.8 : Math.max(0.12, 0.8 * (1 - (frac - 0.3) / 0.7)))
+        : (frac < 0.35 ? 0.85 : frac < 0.72 ? 0.5 : 0.15);
     for (let o = -halfW; o <= halfW; o += 0.35) {
       const [px, py] = sampleAt(t, o);
-      const ch = o > 0.25 ? 'L' : o >= -0.15 ? 'M' : 'S';
+      const ch = buttStyle === 'heavy-flanged' && frac < 0.25
+        ? (o > 0 ? 'G' : 'g')
+        : (o > 0.25 ? 'L' : o >= -0.15 ? 'M' : 'S');
       put(grid, px, py, ch);
     }
   }
@@ -265,8 +544,9 @@ function buildAngledSpear(options: AngledSpearOptions): string[] {
     const f = t / bladeLen;
     const baseHalfW = bladeHalfWidth(bladeShape, f);
     const halfW = baseHalfW * bladeWidthScale;
+    const centerOff = bladeCenterOffset(bladeShape, f);
     for (let o = -halfW; o <= halfW; o += 0.28) {
-      const [px, py] = sampleAt(t, o);
+      const [px, py] = sampleAt(t, o + centerOff);
       let ch: string;
       if (Math.abs(o) <= 0.38) ch = f < 0.86 ? 'H' : 'L';
       else if (o > 0) ch = o < halfW * 0.62 ? 'L' : 'M';
@@ -275,11 +555,38 @@ function buildAngledSpear(options: AngledSpearOptions): string[] {
     }
   }
 
+  drawBladeAccents(grid, sampleAt, bladeShape, bladeLen, collarLen);
+
   for (let s = bladeLen * 3; s <= (bladeLen + collarLen) * 3; s++) {
     const t = s / 3;
-    for (let o = -1.15; o <= 1.15; o += 0.38) {
-      const [px, py] = sampleAt(t, o);
-      put(grid, px, py, o > 0.05 ? 'G' : 'g');
+    const cFrac = (t - bladeLen) / Math.max(0.1, collarLen);
+    if (collarStyle === 'vamplate') {
+      const halfW = 1.4 + cFrac * 2.1;
+      for (let o = -halfW; o <= halfW; o += 0.35) {
+        const [px, py] = sampleAt(t, o);
+        put(grid, px, py, cFrac > 0.72 ? (o > 0 ? 'G' : 'g') : (o > 0.2 ? 'L' : o > -0.3 ? 'M' : 'S'));
+      }
+    } else if (collarStyle === 'dragon-jaw') {
+      const halfW = 2.4 - Math.abs(cFrac - 0.45) * 1.1;
+      for (let o = -halfW; o <= halfW; o += 0.35) {
+        const [px, py] = sampleAt(t, o);
+        put(grid, px, py, Math.abs(o) > 1.7 ? 'G' : o > 0.05 ? 'G' : 'g');
+      }
+    } else if (collarStyle === 'iron-bands') {
+      for (let o = -1.35; o <= 1.35; o += 0.38) {
+        const [px, py] = sampleAt(t, o);
+        put(grid, px, py, cFrac > 0.35 && cFrac < 0.65 ? (o > 0 ? 'G' : 'g') : (o > 0 ? 'L' : 'S'));
+      }
+    } else if (collarStyle === 'leather-bind') {
+      for (let o = -1.2; o <= 1.2; o += 0.38) {
+        const [px, py] = sampleAt(t, o);
+        put(grid, px, py, Math.round(t) % 2 === 0 ? (o > 0 ? 'G' : 'g') : 'w');
+      }
+    } else {
+      for (let o = -1.15; o <= 1.15; o += 0.38) {
+        const [px, py] = sampleAt(t, o);
+        put(grid, px, py, o > 0.05 ? 'G' : 'g');
+      }
     }
   }
 
@@ -296,7 +603,7 @@ interface SpearSliceSpec {
   readonly label: string;
   readonly anchorX: number;
   readonly anchorY: number;
-  readonly options: Omit<AngledSpearOptions, 'bladeShape' | 'tasselStyle'>;
+  readonly options: Omit<AngledSpearOptions, 'bladeShape' | 'collarStyle' | 'tasselStyle' | 'shaftStyle' | 'buttStyle'>;
 }
 
 const SPEAR_SLICE_SPECS: readonly SpearSliceSpec[] = [
@@ -677,7 +984,10 @@ export function buildSpearSlices(profile: SpearHeldProfile): readonly PixelSlice
       bladeWidthScale: (spec.options.bladeWidthScale ?? 1) * bladeWidthMul,
       tasselScale: (spec.options.tasselScale ?? 1) * tasselScaleMul,
       bladeShape: profile.bladeShape,
+      collarStyle: profile.collarStyle,
       tasselStyle: profile.tasselStyle,
+      shaftStyle: profile.shaftStyle,
+      buttStyle: profile.buttStyle,
     }),
   }));
 }

@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 龙枪武士数值审计与输出定位
-updated: 2026-12-05
+updated: 2026-12-06
 sources:
   - public/content/story-classes.json
   - public/content/character-stats.json
@@ -110,7 +110,7 @@ H = trunc((1000 × 命中基数 + 20000) ÷ (命中基数 + 敌人闪避基数 +
 | 武器 | 等级 | 标准档攻击 | 品级区间 | 获取 |
 |---|---:|---:|---|---|
 | 红缨铁枪 `basic-spear` | 1 | 10 | 1 到 35 | 龙枪初始装备 |
-| 民兵长枪 `militia-spear` | 5 | 16 | 7 到 42 | 商店 |
+| 青铜战矛 `militia-spear` | 5 | 16 | 7 到 42 | 商店 |
 | 精铁长枪 `iron-spear` | 10 | 29 | 18 到 58 | 商店 |
 | 猎手长枪 `hunter-spear` | 17 | 45 | 32 到 78 | 商店 |
 | 精钢长枪 `steel-spear` | 24 | 57 | 44 到 93 | 商店 |
