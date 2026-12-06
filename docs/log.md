@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-06] feat | 补齐龙枪武士全部 14 把长枪独立像素图标、地面掉落图与手持外观并校对文案
+
+- **武器命名与文案校对（`tools/build-spear-class.ts`、`public/content/items.json`）**：将 5 级「民兵长枪」更名为「青铜战矛」（保留内部 ID `militia-spear`），清理「龙牙长枪」测试标注与重复句及「蛇形长枪」开发备注，统一润色 1–105 级全部 14 把长枪描述使其与材质、刃型及视觉特征一致。
+- **14 套独立像素武器资产与手持几何引擎（`tools/warrior-viewer/prototypes/spear/weapons.ts`、`weapon-styles-{early,mid,endgame}.ts`、`source.ts`）**：以代码像素网格与 14 套独立调色板为其余 13 把长枪补齐 32×32（@2× = 64×64）背包图标、16×16（带 `#181c18` 落地投影）地面掉落图与 30 切片手持外观（`spear-style-1` 至 `spear-style-14`，共 420 切片打包为单张 `1022×607` 的 `parts-2.png`，`menu-icons.webp` 更新为 464 帧）；同步完成 14 把武器的全量视觉复核与高阶刃型镂空/边缘防裁切修正。
+- **测试与文档**：更新 `tests/spear-class-integration.test.ts`、`tests/warrior-viewer.test.ts`、[lancer-balance.md](lancer-balance.md)、[audio-and-assets.md](audio-and-assets.md) 与 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)。
+
+---
+
 ## [2026-12-06] fix | 调试状态页按当前任务逐个展示完整任务名按钮并在空列表时隐藏
 
 - **状态页多任务完成与滚动区（`src/ui/panels/gm-panel-quests.ts`、`src/ui/panels/gm-panel.ts`）**：删除 `nextAvailableMainQuest` 与无进行中任务时自动“跳到下一个任务”的回退分支；新增 `statusCompletableQuests` 提取日志内进行中/待交付任务（主线在前、支线在后，保留完整可读任务名）。状态页在 `[穿墙]`/`[2 倍速度]` 下方渲染 2 列可滚动区域 `gm-status-quests`，为每条任务提供独立完成按钮并调用 `completeCurrentQuest(questId)`；当前任务列表为空时隐藏整个完成区域。

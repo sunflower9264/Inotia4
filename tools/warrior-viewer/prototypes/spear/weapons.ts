@@ -1,3 +1,7 @@
+import { EARLY_SPEAR_STYLES } from './weapon-styles-early.ts';
+import { MID_SPEAR_STYLES } from './weapon-styles-mid.ts';
+import { ENDGAME_SPEAR_STYLES } from './weapon-styles-endgame.ts';
+
 export type RgbaColor = readonly [number, number, number, number];
 export type PixelPalette = Readonly<Record<string, RgbaColor>>;
 
@@ -165,6 +169,9 @@ export const SPEAR_WEAPON_STYLES: readonly [SpearWeaponStyle, ...SpearWeaponStyl
       tasselStyle: 'classic-red',
     },
   },
+  ...EARLY_SPEAR_STYLES,
+  ...MID_SPEAR_STYLES,
+  ...ENDGAME_SPEAR_STYLES,
 ];
 
 export const DEFAULT_SPEAR_STYLE: SpearWeaponStyle = SPEAR_WEAPON_STYLES[0];

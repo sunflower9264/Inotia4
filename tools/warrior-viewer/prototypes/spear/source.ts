@@ -166,22 +166,22 @@ function bladeHalfWidth(shape: SpearBladeShape, f: number): number {
         : 1.23 - ((f - 0.78) / 0.22) * 0.35;
     case 'crescent-moon':
       return f < 0.2
-        ? 0.2
-        : f < 0.7
-          ? 0.25 + ((f - 0.2) / 0.5) * 1.45
-          : 1.7 - ((f - 0.7) / 0.3) * 0.85;
+        ? 0.18
+        : f < 0.72
+          ? 0.22 + ((f - 0.2) / 0.52) * 0.78
+          : 1.0 - ((f - 0.72) / 0.28) * 0.35;
     case 'dragon-flame':
       return f < 0.16
-        ? 0.25
-        : f < 0.64
-          ? 0.35 + ((f - 0.16) / 0.48) * 2.15 + Math.sin(f * Math.PI * 5) * 0.25
-          : 2.5 - ((f - 0.64) / 0.36) * 1.45;
+        ? 0.22
+        : f < 0.66
+          ? 0.3 + ((f - 0.16) / 0.5) * 1.35 + Math.sin(f * Math.PI * 5) * 0.2
+          : 1.65 - ((f - 0.66) / 0.34) * 0.85;
     case 'sky-trident':
       return f < 0.2
-        ? 0.22
-        : f < 0.72
-          ? 0.28 + ((f - 0.2) / 0.52) * 1.47
-          : 1.75 - ((f - 0.72) / 0.28) * 0.85;
+        ? 0.18
+        : f < 0.74
+          ? 0.24 + ((f - 0.2) / 0.54) * 0.74
+          : 0.98 - ((f - 0.74) / 0.26) * 0.35;
     case 'abyss-bone': {
       const base = f < 0.18 ? 0.25 : f < 0.74 ? 0.35 + ((f - 0.18) / 0.56) * 1.75 : 2.1 - ((f - 0.74) / 0.26) * 1.1;
       const tooth = f > 0.25 && f < 0.88 ? Math.max(0, Math.sin((f - 0.25) * Math.PI * 6)) * 0.85 : 0;
@@ -189,10 +189,10 @@ function bladeHalfWidth(shape: SpearBladeShape, f: number): number {
     }
     case 'sovereign-dragon':
       return f < 0.18
-        ? 0.25
+        ? 0.22
         : f < 0.68
-          ? 0.32 + ((f - 0.18) / 0.5) * 1.95
-          : 2.27 - ((f - 0.68) / 0.32) * 1.15;
+          ? 0.28 + ((f - 0.18) / 0.5) * 1.12
+          : 1.4 - ((f - 0.68) / 0.32) * 0.55;
     default: {
       const _exhaustive: never = shape;
       return _exhaustive;
@@ -222,8 +222,8 @@ function drawBladeAccents(
       for (const side of [-1, 1] as const) {
         for (let step = 0; step <= 8; step++) {
           const frac = step / 8;
-          const t = bladeLen * (0.64 + frac * 0.34);
-          const off = side * (1.2 + frac * 1.85);
+          const t = bladeLen * (0.64 + frac * 0.35);
+          const off = side * (1.2 + frac * 2.15);
           drawSidePoint(t, off, side > 0 ? (frac < 0.5 ? 'L' : 'M') : 'S');
         }
       }
@@ -248,27 +248,33 @@ function drawBladeAccents(
       for (let step = 0; step <= 18; step++) {
         const frac = step / 18;
         const arc = Math.sin(frac * Math.PI);
-        const t = bladeLen * (0.24 + frac * 0.68);
-        const outer = 1.35 + arc * 2.05;
-        const inner = Math.max(1.1, outer - (0.6 + arc * 0.7));
-        for (let o = inner; o <= outer; o += 0.32) {
-          drawSidePoint(t, o, o >= outer - 0.42 ? 'H' : o >= outer - 0.85 ? 'L' : 'M');
+        const t = bladeLen * (0.18 + frac * 0.74);
+        const outer = 1.9 + arc * 1.65;
+        const inner = outer - (0.38 + arc * 0.45);
+        for (let o = inner; o <= outer; o += 0.3) {
+          drawSidePoint(t, o, o >= outer - 0.35 ? 'H' : 'L');
         }
       }
-      drawSidePoint(bladeLen * 0.58, 1.25, 'G');
-      drawSidePoint(bladeLen * 0.62, 1.65, 'G');
+      for (const strutT of [0.54, 0.76]) {
+        for (let o = 1.0; o <= 2.4; o += 0.45) {
+          drawSidePoint(bladeLen * strutT, o, 'G');
+        }
+      }
       break;
     }
     case 'dragon-flame': {
       for (const side of [-1, 1] as const) {
         for (let step = 0; step <= 12; step++) {
           const frac = step / 12;
-          const t = bladeLen * (0.42 + frac * 0.56);
-          const off = side * (1.7 + Math.sin(frac * Math.PI) * 1.75);
-          drawSidePoint(t, off, frac < 0.45 ? 'G' : side > 0 ? 'P' : 'R');
+          const t = bladeLen * (0.98 - frac * 0.52);
+          const off = side * (1.35 + frac * 1.85 + Math.sin(frac * Math.PI) * 0.55);
+          drawSidePoint(t, off, frac > 0.65 ? 'P' : side > 0 ? 'G' : 'R');
+          if (frac < 0.65) {
+            drawSidePoint(t + bladeLen * 0.05, side * (Math.abs(off) - 0.55), 'R');
+          }
         }
       }
-      for (let s = bladeLen * 0.25 * 3; s <= bladeLen * 0.86 * 3; s++) {
+      for (let s = bladeLen * 0.24 * 3; s <= bladeLen * 0.88 * 3; s++) {
         const t = s / 3;
         drawSidePoint(t, 0, t < bladeLen * 0.55 ? 'P' : 'R');
       }
@@ -276,14 +282,17 @@ function drawBladeAccents(
     }
     case 'sky-trident': {
       for (const side of [-1, 1] as const) {
-        for (let step = 0; step <= 14; step++) {
-          const frac = step / 14;
-          const t = bladeLen * (0.34 + frac * 0.64);
-          const off = side * (1.7 + Math.sin(frac * Math.PI * 0.85) * 1.55);
-          drawSidePoint(t, off, frac < 0.35 ? 'H' : side > 0 ? 'G' : 'M');
-          if (frac > 0.6) {
-            drawSidePoint(t, side * (off * side - 0.6), 'G');
-          }
+        for (let step = 0; step <= 6; step++) {
+          const frac = step / 6;
+          const t = bladeLen * (0.94 - frac * 0.16);
+          const off = side * (1.0 + frac * 2.0);
+          drawSidePoint(t, off, side > 0 ? 'G' : 'g');
+        }
+        for (let step = 0; step <= 12; step++) {
+          const frac = step / 12;
+          const t = bladeLen * (0.78 - frac * 0.54);
+          const off = side * (3.0 - frac * 0.45);
+          drawSidePoint(t, off, frac > 0.7 ? 'H' : side > 0 ? 'G' : 'g');
         }
       }
       break;
@@ -297,12 +306,18 @@ function drawBladeAccents(
     }
     case 'sovereign-dragon': {
       for (const side of [-1, 1] as const) {
-        for (let step = 0; step <= 14; step++) {
-          const frac = step / 14;
-          const t = bladeLen * (0.48 + frac * 0.58) + collarLen * 0.15 * frac;
-          const off = side * (1.75 + Math.sin(frac * Math.PI * 0.9) * 2.05);
-          drawSidePoint(t, off, frac < 0.4 ? 'G' : side > 0 ? 'P' : 'g');
-          drawSidePoint(t, side * Math.max(1.2, Math.abs(off) - 0.65), side > 0 ? 'G' : 'g');
+        for (let step = 0; step <= 8; step++) {
+          const frac = step / 8;
+          const t = bladeLen * (0.96 - frac * 0.2) + collarLen * 0.12 * (1 - frac);
+          const off = side * (1.2 + frac * 2.15);
+          drawSidePoint(t, off, side > 0 ? 'G' : 'g');
+          drawSidePoint(t + 0.6, side * (Math.abs(off) - 0.5), 'g');
+        }
+        for (let step = 0; step <= 10; step++) {
+          const frac = step / 10;
+          const t = bladeLen * (0.76 - frac * 0.36);
+          const off = side * (3.35 - frac * 0.35);
+          drawSidePoint(t, off, frac > 0.72 ? 'P' : side > 0 ? 'G' : 'g');
         }
       }
       break;
@@ -348,12 +363,12 @@ function buildAngledSpear(options: AngledSpearOptions): string[] {
     if (tasselStyle === 'none') return;
     const [collarX, collarY] = sampleAt(bladeLen + collarLen * 0.55, 0);
     if (tasselStyle === 'pennant') {
-      const length = Math.max(4, Math.round(7 * tasselScale));
+      const length = Math.max(4, Math.round(6 * tasselScale));
       if (tasselMode === 'trail' || tasselMode === 'sweep') {
         for (let step = 0; step < length; step++) {
           const frac = step / length;
-          const maxOff = (1 - frac) * 2.6 + 0.8;
-          for (let o = 0.8; o <= maxOff; o += 0.5) {
+          const maxOff = (1 - frac) * 1.9 + 0.7;
+          for (let o = 0.7; o <= maxOff; o += 0.5) {
             const [sx, sy] = sampleAt(bladeLen + collarLen + step * 1.15, o);
             put(grid, sx, sy, step === 0 ? 'G' : o > maxOff - 0.55 ? 'P' : 'R');
           }
@@ -361,12 +376,13 @@ function buildAngledSpear(options: AngledSpearOptions): string[] {
       } else {
         const bx = Math.round(collarX);
         const by = Math.round(collarY);
+        const dirY = tasselMode === 'whip-up' ? -1 : 1;
         for (let step = 0; step < length; step++) {
           const span = Math.max(1, Math.round((1 - step / length) * 3.2));
           const drift = step >= 3 ? Math.round((step - 2) * 0.35 * sway) : 0;
           for (let ox = -1; ox < span - 1; ox++) {
             const ch = step === 0 ? 'G' : ox === -1 ? 'P' : step < length - 2 ? 'R' : 'r';
-            put(grid, bx + ox + drift, by + 1 + step, ch);
+            put(grid, bx + ox + drift, by + dirY * (1 + step), ch);
           }
         }
       }

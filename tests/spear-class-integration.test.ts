@@ -116,9 +116,14 @@ test('lancer class is visible in normal mode and its current spear entries stay 
   assert.ok(menuPanels.assets['party-class-lancer']);
 });
 
-test('spear ladder keeps 1-105 weapons on the same 15-grade curve and reuses basic-spear visuals', () => {
+test('spear ladder keeps 1-105 weapons on the same 15-grade curve with 14 unique visuals and polished copy', () => {
   const spearIds = Object.keys(items.items).filter(id => items.items[id]!.kind === 'spear');
   assert.equal(spearIds.length, SPEAR_LADDER.length);
+  assert.equal(SPEAR_WEAPON_STYLES.length, SPEAR_LADDER.length);
+
+  const seenStyles = new Set<string>();
+  const seenIcons = new Set<string>();
+  const seenGrounds = new Set<string>();
 
   const references: Record<number, string> = {
     5: 'greatsword',
@@ -164,7 +169,12 @@ test('spear ladder keeps 1-105 weapons on the same 15-grade curve and reuses bas
     const appearance = wardrobe.equipment[entry.id];
     assert.ok(appearance, entry.id);
     assert.deepEqual(appearance.main, { spear: style.styleId }, entry.id);
-    assert.ok(wardrobe.variants[style.styleId]?.length, entry.id);
+    assert.equal(wardrobe.variants[style.styleId]?.length, 30, entry.id);
+    seenStyles.add(style.styleId);
+    seenIcons.add(style.icon.file);
+    seenGrounds.add(style.ground.file);
+    assert.equal(item.description.includes('调试模式'), false, `${entry.id} 不应含调试备注`);
+    assert.equal(item.description.includes('过渡武器'), false, `${entry.id} 不应含开发备注`);
 
     const reference = references[entry.level];
     if (reference) {
@@ -173,8 +183,13 @@ test('spear ladder keeps 1-105 weapons on the same 15-grade curve and reuses bas
     }
   }
 
-  assert.equal(wardrobe.variants['spear-style-2'], undefined);
-  assert.equal(Object.keys(wardrobe.sprites).some(key => key.startsWith('spear-s2-')), false);
+  assert.equal(items.items['militia-spear']!.name, '青铜战矛');
+  assert.equal(seenStyles.size, SPEAR_LADDER.length, '14 把长枪应各自对应独立手持款式');
+  assert.equal(seenIcons.size, SPEAR_LADDER.length, '14 把长枪应各自对应独立背包图标');
+  assert.equal(seenGrounds.size, SPEAR_LADDER.length, '14 把长枪应各自对应独立地面掉落图');
+  for (let i = 1; i <= SPEAR_LADDER.length; i++) {
+    assert.equal(wardrobe.variants[`spear-style-${i}`]?.length, 30, `spear-style-${i}`);
+  }
   assert.equal(stats.equipment['sovereign-dragon-spear']!.gradeVariants![14]!.attack, 310);
 });
 
@@ -234,7 +249,10 @@ test('wardrobe composes spear combat carry, town back-slung carry and multi-styl
   assert.equal(townRecipe.poses['walk-north'], 'spear-town-walk-north');
 
   const dragonRecipe = costumeRecipe(wardrobe, items, { 'main-hand': 'dragon-fang-spear' }, 'lancer', undefined, undefined, false);
-  assert.equal(dragonRecipe.variants.spear, 'spear-style-1');
+  assert.equal(dragonRecipe.variants.spear, 'spear-style-7');
+
+  const sovereignRecipe = costumeRecipe(wardrobe, items, { 'main-hand': 'sovereign-dragon-spear' }, 'lancer', undefined, undefined, false);
+  assert.equal(sovereignRecipe.variants.spear, 'spear-style-14');
 
   // 原版职业在城镇仍保持徒手城镇姿态不变
   const warriorTown = costumeRecipe(wardrobe, items, { 'main-hand': 'basic-greatsword' }, 'warrior', undefined, undefined, true);

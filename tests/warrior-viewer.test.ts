@@ -81,9 +81,10 @@ test('weapons, armor and presets list all 14 lancer spears sorted by level, uniq
   assert.ok(main.every(choice =>
     items.items[choice.id].equipment!.classes.includes('lancer')
     && choice.kind === 'spear'
-    && choice.styleId === 'spear-style-1'
+    && choice.styleId === resolveSpearWeaponStyle(choice.id).styleId
     && !choice.isPrototype,
   ));
+  assert.equal(new Set(main.map(choice => choice.styleId)).size, 14);
   for (let i = 1; i < main.length; i++) {
     assert.ok((main[i].level ?? 0) >= (main[i - 1].level ?? 0));
   }
@@ -245,7 +246,7 @@ test('lancer asset inventory covers all 14 weapons, pose templates, 7 parts (30 
   assert.equal(spearPart.label, '长枪');
   assert.equal(spearPart.sliceCount, 30);
   assert.equal(spearPart.combatUsedCount, 29);
-  assert.equal(spearPart.lancerVariantCount, 1);
+  assert.equal(spearPart.lancerVariantCount, 14);
 
   const inventory = lancerAssetInventory(catalog, items, battle, storyClasses, menuPanels, statusHud, audio);
   assert.equal(inventory.weapons.length, 14);
@@ -293,9 +294,10 @@ test('independent appearance overrides keep pose selection and original catalog 
   assert.ok(!entries.some(piece => piece.part.part === 'head-front'));
   assert.ok(entries.some(piece => piece.part.part === 'coat-front'));
   const spearOptions = variantChoices(catalog, items, 'spear');
-  assert.equal(spearOptions.length, 1);
+  assert.equal(spearOptions.length, 14);
   assert.equal(spearOptions[0].id, 'spear-style-1');
-  assert.equal(spearOptions[0].lancer, true);
+  assert.equal(spearOptions[13].id, 'spear-style-14');
+  assert.ok(spearOptions.every(choice => choice.lancer));
   const cloakOptions = variantChoices(catalog, items, 'cloak');
   assert.equal(cloakOptions.length, 4);
   assert.ok(cloakOptions.every(choice => choice.lancer));
@@ -365,7 +367,7 @@ test('spear prototype integrates cleanly with existing wardrobe outfits across a
   const pngBytes = fs.readFileSync(new URL(proto.texture.file, repoRoot));
   const pngWidth = pngBytes.readUInt32BE(16);
   const pngHeight = pngBytes.readUInt32BE(20);
-  assert.equal(Object.keys(proto.sprites).length, 30);
+  assert.equal(Object.keys(proto.sprites).length, SPEAR_WEAPON_STYLES.length * 30);
   for (const sprite of Object.values(proto.sprites)) {
     assert.equal(sprite.texture, proto.texture.key);
     assert.ok(sprite.x >= 0 && sprite.y >= 0);
@@ -1496,6 +1498,7 @@ test('spear prototype integrates cleanly with existing wardrobe outfits across a
 });
 
 test('spear weapon style registry validates grids, resolves styles, preserves 30-slice geometry and merges prototype icon + groundSprite', () => {
+  assert.equal(SPEAR_WEAPON_STYLES.length, 14);
   for (const style of SPEAR_WEAPON_STYLES) {
     assert.doesNotThrow(() => validatePixelGrid(style.icon, style.palette, `${style.styleId} icon`));
     assert.doesNotThrow(() => validatePixelGrid(style.ground, style.palette, `${style.styleId} ground`));
@@ -1505,6 +1508,29 @@ test('spear weapon style registry validates grids, resolves styles, preserves 30
     const groundRaster = rasterizePixelGrid(style.ground, style.palette, 1);
     assert.equal(groundRaster.width, style.ground.width);
     assert.equal(groundRaster.height, style.ground.height);
+
+    const slices = buildSpearSlices(style.held);
+    assert.equal(slices.length, 30, `${style.styleId} 应生成 30 个手持切片`);
+    for (const slice of slices) {
+      const h = slice.rows.length;
+      const w = slice.rows[0]!.length;
+      let nonEmpty = 0;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const ch = slice.rows[y]![x]!;
+          if (ch === '.') continue;
+          nonEmpty++;
+          if (ch !== 'K' && ch !== 'D') {
+            assert.equal(
+              x === 0 || y === 0 || x === w - 1 || y === h - 1,
+              false,
+              `${style.styleId} ${slice.id} 内部像素 '${ch}' 在 (${x},${y}) 贴边裁切`,
+            );
+          }
+        }
+      }
+      assert.ok(nonEmpty > 0, `${style.styleId} ${slice.id} 切片不能为空`);
+    }
   }
 
   assert.throws(
