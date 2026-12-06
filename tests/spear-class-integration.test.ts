@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { PNG } from 'pngjs';
+import {
+  SPEAR_WEAPON_STYLES,
+  resolveSpearWeaponStyle,
+} from '../tools/warrior-viewer/prototypes/spear/weapons.ts';
 import {
   parseBattle,
   parseCampaign,
@@ -134,9 +139,16 @@ test('spear ladder keeps 1-105 weapons on the same 15-grade curve and reuses bas
   for (const entry of SPEAR_LADDER) {
     const item = items.items[entry.id]!;
     const numbers = stats.equipment[entry.id]!;
+    const style = resolveSpearWeaponStyle(entry.id);
     assert.equal(item.level, entry.level, entry.id);
-    assert.equal(item.icon, 'assets/ui/items/spear-basic.png', entry.id);
-    assert.equal(item.groundSprite.file, 'assets/items/ground/spear.png', entry.id);
+    assert.equal(item.icon, style.icon.file, entry.id);
+    assert.deepEqual(item.groundSprite, {
+      file: style.ground.file,
+      width: style.ground.width,
+      height: style.ground.height,
+      anchorX: style.ground.anchorX,
+      anchorY: style.ground.anchorY,
+    }, entry.id);
     assert.deepEqual(item.equipment?.classes, ['lancer'], entry.id);
     assert.equal(item.equipment?.twoHanded, true, entry.id);
     assert.equal(numbers.gradeVariants?.length, 15, entry.id);
@@ -151,8 +163,8 @@ test('spear ladder keeps 1-105 weapons on the same 15-grade curve and reuses bas
 
     const appearance = wardrobe.equipment[entry.id];
     assert.ok(appearance, entry.id);
-    assert.deepEqual(appearance.main, { spear: 'spear-style-1' }, entry.id);
-    assert.ok(wardrobe.variants['spear-style-1']?.length, entry.id);
+    assert.deepEqual(appearance.main, { spear: style.styleId }, entry.id);
+    assert.ok(wardrobe.variants[style.styleId]?.length, entry.id);
 
     const reference = references[entry.level];
     if (reference) {
@@ -807,5 +819,68 @@ test('lancer active buffs keep character untinted, swap focus-edge VFX, and loop
 
     conditions.update(60);
     assert.deepEqual(conditions.buffLoopFrames('player'), [], `${spec.skillId} 结束后循环特效自动回收`);
+  }
+});
+
+test('spear weapon style icons and ground drop sprites satisfy crisp pixel-art QA invariants', () => {
+  const repoRoot = new URL('../', import.meta.url);
+  assert.equal(fs.existsSync(new URL('asset-source/assets/items/ground/spear.png', repoRoot)), false);
+  assert.equal(fs.existsSync(new URL('public/assets/items/ground/spear.png', repoRoot)), false);
+
+  for (const style of SPEAR_WEAPON_STYLES) {
+    const iconBytes = fs.readFileSync(new URL(`asset-source/${style.icon.file}`, repoRoot));
+    const icon = PNG.sync.read(iconBytes);
+    assert.equal(icon.width, 64, `${style.styleId} icon width`);
+    assert.equal(icon.height, 64, `${style.styleId} icon height`);
+
+    let iconSemi = 0;
+    const iconColors = new Set<string>();
+    for (let i = 0; i < icon.data.length; i += 4) {
+      const a = icon.data[i + 3]!;
+      if (a === 0) continue;
+      if (a < 255) iconSemi++;
+      iconColors.add(`${icon.data[i]},${icon.data[i + 1]},${icon.data[i + 2]}`);
+    }
+    assert.equal(iconSemi, 0, `${style.styleId} icon must have zero semi-transparent pixels`);
+    assert.ok(iconColors.size > 0 && iconColors.size <= 16, `${style.styleId} icon color count ${iconColors.size}`);
+
+    const iconWidth: number = icon.width;
+    const iconHeight: number = icon.height;
+    for (let y = 0; y < iconHeight; y += 2) {
+      for (let x = 0; x < iconWidth; x += 2) {
+        const i0: number = (y * iconWidth + x) * 4;
+        for (const [dx, dy] of [[1, 0], [0, 1], [1, 1]] as const) {
+          const i1: number = ((y + dy) * iconWidth + (x + dx)) * 4;
+          for (let c = 0; c < 4; c++) {
+            assert.equal(icon.data[i1 + c], icon.data[i0 + c], `${style.styleId} icon must use exact 2x2 blocks at (${x},${y})`);
+          }
+        }
+      }
+    }
+
+    const groundSrcBytes = fs.readFileSync(new URL(`asset-source/${style.ground.file}`, repoRoot));
+    const groundPubBytes = fs.readFileSync(new URL(`public/${style.ground.file}`, repoRoot));
+    assert.equal(groundSrcBytes.equals(groundPubBytes), true, `${style.styleId} ground asset-source/public parity`);
+
+    const ground = PNG.sync.read(groundSrcBytes);
+    assert.equal(ground.width, 16, `${style.styleId} ground width`);
+    assert.equal(ground.height, 16, `${style.styleId} ground height`);
+
+    let groundSemi = 0;
+    let shadowCount = 0;
+    const groundColors = new Set<string>();
+    for (let i = 0; i < ground.data.length; i += 4) {
+      const r = ground.data[i]!;
+      const g = ground.data[i + 1]!;
+      const b = ground.data[i + 2]!;
+      const a = ground.data[i + 3]!;
+      if (a === 0) continue;
+      if (a < 255) groundSemi++;
+      groundColors.add(`${r},${g},${b}`);
+      if (r === 0x18 && g === 0x1c && b === 0x18 && a === 255) shadowCount++;
+    }
+    assert.equal(groundSemi, 0, `${style.styleId} ground must have zero semi-transparent pixels`);
+    assert.ok(groundColors.size > 0 && groundColors.size <= 16, `${style.styleId} ground color count ${groundColors.size}`);
+    assert.ok(shadowCount > 0, `${style.styleId} ground must include #181c18 cast shadow pixels`);
   }
 });

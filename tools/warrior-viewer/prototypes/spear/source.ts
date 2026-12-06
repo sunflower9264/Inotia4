@@ -6,6 +6,46 @@
  * 即可重新导出透明 PNG（spear-parts.png / spear-effects.png）与全套姿态/特效配置（spear-prototype.json）。
  */
 
+import {
+  DEFAULT_SPEAR_STYLE,
+  SPEAR_PALETTE,
+  SPEAR_WEAPON_STYLES,
+  rasterizePixelGrid,
+  resolveSpearWeaponStyle,
+  validatePixelGrid,
+} from './weapons.ts';
+import type {
+  PixelArtGrid,
+  PixelPalette,
+  RgbaColor,
+  SpearBladeShape,
+  SpearGroundSpec,
+  SpearHeldProfile,
+  SpearIconSpec,
+  SpearTasselStyle,
+  SpearWeaponStyle,
+} from './weapons.ts';
+
+export {
+  DEFAULT_SPEAR_STYLE,
+  SPEAR_PALETTE,
+  SPEAR_WEAPON_STYLES,
+  rasterizePixelGrid,
+  resolveSpearWeaponStyle,
+  validatePixelGrid,
+};
+export type {
+  PixelArtGrid,
+  PixelPalette,
+  RgbaColor,
+  SpearBladeShape,
+  SpearGroundSpec,
+  SpearHeldProfile,
+  SpearIconSpec,
+  SpearTasselStyle,
+  SpearWeaponStyle,
+};
+
 export interface PixelSliceSource {
   id: string;
   label: string;
@@ -13,24 +53,6 @@ export interface PixelSliceSource {
   anchorY: number;
   rows: readonly string[];
 }
-
-export const SPEAR_PALETTE: Readonly<Record<string, readonly [number, number, number, number]>> = {
-  '.': [0, 0, 0, 0],
-  K: [0x18, 0x0c, 0x08, 255],
-  D: [0x31, 0x24, 0x29, 255],
-  S: [0x52, 0x5d, 0x6b, 255],
-  M: [0x84, 0x92, 0xa5, 255],
-  L: [0xad, 0xba, 0xc6, 255],
-  H: [0xee, 0xf4, 0xf8, 255],
-  w: [0x3b, 0x25, 0x1e, 255],
-  W: [0x6b, 0x47, 0x32, 255],
-  u: [0x9b, 0x6e, 0x4a, 255],
-  g: [0x8c, 0x62, 0x28, 255],
-  G: [0xdf, 0xb4, 0x54, 255],
-  r: [0x6b, 0x14, 0x14, 255],
-  R: [0xc4, 0x29, 0x24, 255],
-  P: [0xf2, 0x62, 0x4e, 255],
-};
 
 function blankGrid(width: number, height: number): string[][] {
   return Array.from({ length: height }, () => Array.from({ length: width }, () => '.'));
@@ -67,7 +89,7 @@ function applyOutline(grid: string[][], outlineColor: string, predicate?: (ch: s
   for (const [x, y] of marks) grid[y][x] = outlineColor;
 }
 
-function buildAngledSpear(options: {
+interface AngledSpearOptions {
   width: number;
   height: number;
   tipX: number;
@@ -83,11 +105,31 @@ function buildAngledSpear(options: {
   bladeWidthScale?: number;
   tasselBehindBlade?: boolean;
   tasselScale?: number;
-}): string[] {
+  bladeShape?: SpearBladeShape;
+  tasselStyle?: SpearTasselStyle;
+}
+
+function bladeHalfWidth(shape: SpearBladeShape, f: number): number {
+  switch (shape) {
+    case 'leaf':
+      return f < 0.18
+        ? 0.2
+        : f < 0.66
+          ? 0.28 + ((f - 0.18) / 0.48) * 1.82
+          : 2.1 - ((f - 0.66) / 0.34) * 1.25;
+    default: {
+      const _exhaustive: never = shape;
+      return _exhaustive;
+    }
+  }
+}
+
+function buildAngledSpear(options: AngledSpearOptions): string[] {
   const {
     width, height, tipX, tipY, buttX, buttY, bladeLen, collarLen, buttLen,
     sway, upright, tasselMode = 'hang', bladeWidthScale = 1,
     tasselBehindBlade = false, tasselScale = 1,
+    bladeShape = 'leaf', tasselStyle = 'classic-red',
   } = options;
   const grid = blankGrid(width, height);
   const dx = buttX - tipX;
@@ -105,6 +147,7 @@ function buildAngledSpear(options: {
   ];
 
   const drawTassel = (): void => {
+    if (tasselStyle === 'none') return;
     const [collarX, collarY] = sampleAt(bladeLen + collarLen * 0.55, 0);
     if (tasselMode === 'trail') {
       const trailStrands = [
@@ -220,11 +263,7 @@ function buildAngledSpear(options: {
   for (let s = 0; s <= bladeLen * 4; s++) {
     const t = s / 4;
     const f = t / bladeLen;
-    const baseHalfW = f < 0.18
-      ? 0.2
-      : f < 0.66
-        ? 0.28 + ((f - 0.18) / 0.48) * 1.82
-        : 2.1 - ((f - 0.66) / 0.34) * 1.25;
+    const baseHalfW = bladeHalfWidth(bladeShape, f);
     const halfW = baseHalfW * bladeWidthScale;
     for (let o = -halfW; o <= halfW; o += 0.28) {
       const [px, py] = sampleAt(t, o);
@@ -252,368 +291,398 @@ function buildAngledSpear(options: {
   return toRows(grid);
 }
 
-export const SPEAR_SLICES: readonly PixelSliceSource[] = [
+interface SpearSliceSpec {
+  readonly id: string;
+  readonly label: string;
+  readonly anchorX: number;
+  readonly anchorY: number;
+  readonly options: Omit<AngledSpearOptions, 'bladeShape' | 'tasselStyle'>;
+}
+
+const SPEAR_SLICE_SPECS: readonly SpearSliceSpec[] = [
   {
     id: 'spear-diag-0',
     label: '斜持长枪（红缨帧 1）',
     anchorX: 35,
     anchorY: 20,
-    rows: buildAngledSpear({
+    options: {
       width: 48, height: 29,
       tipX: 2, tipY: 2, buttX: 45, buttY: 26,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0,
-    }),
+    },
   },
   {
     id: 'spear-diag-1',
     label: '斜持长枪（红缨帧 2）',
     anchorX: 35,
     anchorY: 20,
-    rows: buildAngledSpear({
+    options: {
       width: 48, height: 29,
       tipX: 2, tipY: 2, buttX: 45, buttY: 26,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 1,
-    }),
+    },
   },
   {
     id: 'spear-side-0',
     label: '侧身前指长枪（红缨帧 1）',
     anchorX: 36,
     anchorY: 12,
-    rows: buildAngledSpear({
+    options: {
       width: 53, height: 22,
       tipX: 2, tipY: 3, buttX: 50, buttY: 16,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0,
-    }),
+    },
   },
   {
     id: 'spear-side-1',
     label: '侧身前指长枪（红缨帧 2）',
     anchorX: 36,
     anchorY: 12,
-    rows: buildAngledSpear({
+    options: {
       width: 53, height: 22,
       tipX: 2, tipY: 3, buttX: 50, buttY: 16,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 1,
-    }),
+    },
   },
   {
     id: 'spear-upright-0',
     label: '直立长枪（红缨帧 1）',
     anchorX: 9,
     anchorY: 39,
-    rows: buildAngledSpear({
+    options: {
       width: 16, height: 54,
       tipX: 5, tipY: 2, buttX: 11, buttY: 51,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, upright: true,
-    }),
+    },
   },
   {
     id: 'spear-upright-1',
     label: '直立长枪（红缨帧 2）',
     anchorX: 9,
     anchorY: 39,
-    rows: buildAngledSpear({
+    options: {
       width: 16, height: 54,
       tipX: 5, tipY: 2, buttX: 11, buttY: 51,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 1, upright: true,
-    }),
+    },
   },
   {
     id: 'spear-thrust-west',
     label: '水平直刺长枪（西/东向）',
     anchorX: 37,
     anchorY: 7,
-    rows: buildAngledSpear({
+    options: {
       width: 55, height: 15,
       tipX: 2, tipY: 7, buttX: 52, buttY: 7,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, tasselMode: 'trail', bladeWidthScale: 1.05,
-    }),
+    },
   },
   {
     id: 'spear-thrust-south',
     label: '南向直刺长枪（朝镜头突刺）',
     anchorX: 7,
     anchorY: 19,
-    rows: buildAngledSpear({
+    options: {
       width: 15, height: 54,
       tipX: 7, tipY: 51, buttX: 7, buttY: 2,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, upright: true, tasselMode: 'trail', bladeWidthScale: 1.08,
-    }),
+    },
   },
   {
     id: 'spear-thrust-north',
     label: '北向直刺长枪（右肋透视向北突刺）',
     anchorX: 12,
     anchorY: 32,
-    rows: buildAngledSpear({
+    options: {
       width: 20, height: 46,
       tipX: 6, tipY: 2, buttX: 15, buttY: 42,
       bladeLen: 14, collarLen: 2.0, buttLen: 4.2,
       sway: 0, upright: true, tasselMode: 'trail', bladeWidthScale: 1.0,
-    }),
+    },
   },
   {
     id: 'spear-sweep-down-diag',
     label: '低斜横扫长枪（下斜锋）',
     anchorX: 34,
     anchorY: 9,
-    rows: buildAngledSpear({
+    options: {
       width: 48, height: 29,
       tipX: 2, tipY: 26, buttX: 45, buttY: 2,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, tasselMode: 'trail',
-    }),
+    },
   },
   {
     id: 'spear-sweep-flat',
     label: '水平横扫长枪（红缨甩尾）',
     anchorX: 37,
     anchorY: 7,
-    rows: buildAngledSpear({
+    options: {
       width: 55, height: 17,
       tipX: 2, tipY: 7, buttX: 52, buttY: 7,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, tasselMode: 'sweep',
-    }),
+    },
   },
   {
     id: 'spear-sweep-high-diag',
     label: '高斜蓄势长枪（上斜锋）',
     anchorX: 31,
     anchorY: 27,
-    rows: buildAngledSpear({
+    options: {
       width: 45, height: 39,
       tipX: 3, tipY: 2, buttX: 40, buttY: 35,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, tasselMode: 'trail',
-    }),
+    },
   },
   {
     id: 'spear-overhead-raise',
     label: '过顶高举长枪（下劈蓄势）',
     anchorX: 18,
     anchorY: 12,
-    rows: buildAngledSpear({
+    options: {
       width: 54, height: 24,
       tipX: 50, tipY: 3, buttX: 2, buttY: 15,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, tasselMode: 'hang',
-    }),
+    },
   },
   {
     id: 'spear-slam-low',
     label: '砸地低横长枪（红缨上扬）',
     anchorX: 38,
     anchorY: 13,
-    rows: buildAngledSpear({
+    options: {
       width: 54, height: 24,
       tipX: 2, tipY: 20, buttX: 51, buttY: 11,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, tasselMode: 'whip-up',
-    }),
+    },
   },
   {
     id: 'spear-windmill-horiz',
     label: '双侧枪花（居中水平 · 标准 52px）',
     anchorX: 30,
     anchorY: 9,
-    rows: buildAngledSpear({
+    options: {
       width: 55, height: 18,
       tipX: 2, tipY: 9, buttX: 52, buttY: 9,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, tasselMode: 'sweep', bladeWidthScale: 1.0,
-    }),
+    },
   },
   {
     id: 'spear-windmill-diag-low',
     label: '双侧枪花（居中左上斜 · 标准 52px 顶光）',
     anchorX: 29,
     anchorY: 14,
-    rows: buildAngledSpear({
+    options: {
       width: 52, height: 26,
       tipX: 2, tipY: 4, buttX: 49, buttY: 21,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, tasselMode: 'trail', bladeWidthScale: 1.0,
-    }),
+    },
   },
   {
     id: 'spear-lift-south-scoop',
     label: '南向上挑低蓄（正南脚前 ~19° 透视下探）',
     anchorX: 12,
     anchorY: 14,
-    rows: buildAngledSpear({
+    options: {
       width: 24, height: 50,
       tipX: 4, tipY: 46, buttX: 19, buttY: 3,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, upright: true, tasselMode: 'trail', bladeWidthScale: 1.0,
-    }),
+    },
   },
   {
     id: 'spear-lift-steep-up',
     label: '南北向上挑高点（~19° 窄透视陡角冲顶）',
     anchorX: 10,
     anchorY: 34,
-    rows: buildAngledSpear({
+    options: {
       width: 24, height: 50,
       tipX: 19, tipY: 2, buttX: 4, buttY: 47,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, upright: true, tasselMode: 'trail', bladeWidthScale: 1.02,
-    }),
+    },
   },
   {
     id: 'spear-carry-side-0',
     label: '单手持枪（西/东朝前微仰 · 红缨帧 1）',
     anchorX: 37,
     anchorY: 11,
-    rows: buildAngledSpear({
+    options: {
       width: 54, height: 22,
       tipX: 2, tipY: 3, buttX: 51, buttY: 14,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0,
-    }),
+    },
   },
   {
     id: 'spear-carry-side-1',
     label: '单手持枪（西/东朝前微仰 · 红缨帧 2）',
     anchorX: 37,
     anchorY: 11,
-    rows: buildAngledSpear({
+    options: {
       width: 54, height: 22,
       tipX: 2, tipY: 3, buttX: 51, buttY: 14,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 1,
-    }),
+    },
   },
   {
     id: 'spear-carry-south-0',
     label: '单手持枪（南向 3D 俯视重心平提 · 红缨帧 1）',
     anchorX: 14,
     anchorY: 14,
-    rows: buildAngledSpear({
+    options: {
       width: 24, height: 43,
       tipX: 4, tipY: 39, buttX: 19, buttY: 2,
       bladeLen: 12, collarLen: 2.0, buttLen: 4.2,
       sway: 0, upright: true, tasselBehindBlade: true, tasselScale: 0.85,
-    }),
+    },
   },
   {
     id: 'spear-carry-south-1',
     label: '单手持枪（南向 3D 俯视重心平提 · 红缨帧 2）',
     anchorX: 14,
     anchorY: 14,
-    rows: buildAngledSpear({
+    options: {
       width: 24, height: 43,
       tipX: 4, tipY: 39, buttX: 19, buttY: 2,
       bladeLen: 12, collarLen: 2.0, buttLen: 4.2,
       sway: 1, upright: true, tasselBehindBlade: true, tasselScale: 0.85,
-    }),
+    },
   },
   {
     id: 'spear-carry-north-0',
     label: '单手持枪（北向 3D 俯视重心平提 · 红缨帧 1）',
     anchorX: 11,
     anchorY: 28,
-    rows: buildAngledSpear({
+    options: {
       width: 24, height: 42,
       tipX: 19, tipY: 2, buttX: 8, buttY: 39,
       bladeLen: 12, collarLen: 2.0, buttLen: 4.0,
       sway: 0, upright: true, tasselScale: 0.82,
-    }),
+    },
   },
   {
     id: 'spear-carry-north-1',
     label: '单手持枪（北向 3D 俯视重心平提 · 红缨帧 2）',
     anchorX: 11,
     anchorY: 28,
-    rows: buildAngledSpear({
+    options: {
       width: 24, height: 42,
       tipX: 19, tipY: 2, buttX: 8, buttY: 39,
       bladeLen: 12, collarLen: 2.0, buttLen: 4.0,
       sway: 1, upright: true, tasselScale: 0.82,
-    }),
+    },
   },
   {
     id: 'spear-back-diag-0',
     label: '脱战斜背长枪（南/北斜跨 · 红缨帧 1）',
     anchorX: 18,
     anchorY: 22,
-    rows: buildAngledSpear({
+    options: {
       width: 38, height: 44,
       tipX: 34, tipY: 2, buttX: 3, buttY: 41,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0,
-    }),
+    },
   },
   {
     id: 'spear-back-diag-1',
     label: '脱战斜背长枪（南/北斜跨 · 红缨帧 2）',
     anchorX: 18,
     anchorY: 22,
-    rows: buildAngledSpear({
+    options: {
       width: 38, height: 44,
       tipX: 34, tipY: 2, buttX: 3, buttY: 41,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 1,
-    }),
+    },
   },
   {
     id: 'spear-back-side-0',
     label: '脱战斜背长枪（西/东贴背 · 红缨帧 1）',
     anchorX: 17,
     anchorY: 23,
-    rows: buildAngledSpear({
+    options: {
       width: 34, height: 47,
       tipX: 30, tipY: 2, buttX: 4, buttY: 44,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0,
-    }),
+    },
   },
   {
     id: 'spear-back-side-1',
     label: '脱战斜背长枪（西/东贴背 · 红缨帧 2）',
     anchorX: 17,
     anchorY: 23,
-    rows: buildAngledSpear({
+    options: {
       width: 34, height: 47,
       tipX: 30, tipY: 2, buttX: 4, buttY: 44,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 1,
-    }),
+    },
   },
   {
     id: 'spear-lift-mid-up',
     label: '南北向上挑中段（~32° 透视仰起过渡）',
     anchorX: 11,
     anchorY: 27,
-    rows: buildAngledSpear({
+    options: {
       width: 32, height: 40,
       tipX: 27, tipY: 3, buttX: 3, buttY: 37,
       bladeLen: 14, collarLen: 2.2, buttLen: 4.5,
       sway: 0, tasselMode: 'trail',
-    }),
+    },
   },
   {
     id: 'spear-windmill-diag-up',
     label: '双侧枪花（居中左下斜 · 标准 52px 顶光）',
     anchorX: 29,
     anchorY: 12,
-    rows: buildAngledSpear({
+    options: {
       width: 52, height: 26,
       tipX: 2, tipY: 21, buttX: 49, buttY: 4,
       bladeLen: 15, collarLen: 2.2, buttLen: 4.5,
       sway: 0, tasselMode: 'trail', bladeWidthScale: 1.0,
-    }),
+    },
   },
 ];
+
+export function buildSpearSlices(profile: SpearHeldProfile): readonly PixelSliceSource[] {
+  const bladeWidthMul = profile.bladeWidthMultiplier ?? 1;
+  const collarLenMul = profile.collarLengthMultiplier ?? 1;
+  const tasselScaleMul = profile.tasselScaleMultiplier ?? 1;
+  return SPEAR_SLICE_SPECS.map(spec => ({
+    id: spec.id,
+    label: spec.label,
+    anchorX: spec.anchorX,
+    anchorY: spec.anchorY,
+    rows: buildAngledSpear({
+      ...spec.options,
+      collarLen: spec.options.collarLen * collarLenMul,
+      bladeWidthScale: (spec.options.bladeWidthScale ?? 1) * bladeWidthMul,
+      tasselScale: (spec.options.tasselScale ?? 1) * tasselScaleMul,
+      bladeShape: profile.bladeShape,
+      tasselStyle: profile.tasselStyle,
+    }),
+  }));
+}
+
+export const SPEAR_SLICES: readonly PixelSliceSource[] = buildSpearSlices(DEFAULT_SPEAR_STYLE.held);
 
 export type SpearInsertMode =
   | 'front'

@@ -7,8 +7,10 @@ import type { EffectClip } from '../../../../src/domain/content.ts';
 import type { CostumePart, CostumePiece, CostumePose, WardrobeCatalog } from '../../../../src/domain/wardrobe.ts';
 import { SPEAR_EFFECT_SOURCES } from './effects-source.ts';
 import type { EffectFrameGrid, RgbaPalette } from './effects-source.ts';
-import { SPEAR_ACTION_RECIPES, SPEAR_ARMS_PRESETS, SPEAR_CYCLE_RECIPES, SPEAR_PALETTE, SPEAR_SLICES, WEST_LEGS_PRESETS } from './source.ts';
+import { SPEAR_ACTION_RECIPES, SPEAR_ARMS_PRESETS, SPEAR_CYCLE_RECIPES, WEST_LEGS_PRESETS, buildSpearSlices } from './source.ts';
 import type { SpearArmsPreset, SpearHeadPose, SpearHeadView, SpearInsertMode, SpearKeyframedPoseRecipe, SpearLegsPreset, SpearPoseRecipe } from './source.ts';
+import { DEFAULT_SPEAR_STYLE, SPEAR_WEAPON_STYLES } from './weapons.ts';
+import type { PixelPalette } from './weapons.ts';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(dir, '../../../..');
@@ -21,60 +23,106 @@ const TEXTURE_KEY = 'prototype-spear-parts';
 const TEXTURE_URL = 'tools/warrior-viewer/prototypes/spear/spear-parts.png';
 const EFFECT_TEXTURE_KEY = 'prototype-spear-effects';
 const EFFECT_TEXTURE_URL = 'tools/warrior-viewer/prototypes/spear/spear-effects.png';
+const MAX_PARTS_WIDTH = 1024;
 const PADDING = 2;
 const EFFECT_FPS = 50 / 3;
 
 const REMOVED_WEAPON_PARTS = new Set(['two-handed', 'staff', 'orb', 'main-blade', 'off-blade', 'main-dagger', 'off-dagger', 'shield', 'bow', 'crossbow']);
 
-function packSlices(): { png: PNG; sprites: Record<string, CostumePiece>; variantKeys: string[] } {
-  let cursorX = PADDING;
-  let maxHeight = 0;
-  for (const slice of SPEAR_SLICES) {
-    const w = slice.rows[0].length;
-    const h = slice.rows.length;
-    cursorX += w + PADDING;
-    maxHeight = Math.max(maxHeight, h);
+function packSlices(): { png: PNG; sprites: Record<string, CostumePiece>; variants: Record<string, string[]> } {
+  interface UnplacedSlice {
+    key: string;
+    palette: PixelPalette;
+    rows: readonly string[];
+    width: number;
+    height: number;
+    anchorX: number;
+    anchorY: number;
   }
-  const sheetWidth = cursorX;
-  const sheetHeight = maxHeight + PADDING * 2;
+
+  interface PlacedSlice extends UnplacedSlice {
+    x: number;
+    y: number;
+  }
+
+  const unplaced: UnplacedSlice[] = [];
+  const variants: Record<string, string[]> = {};
+
+  for (const style of SPEAR_WEAPON_STYLES) {
+    const slices = buildSpearSlices(style.held);
+    const keys: string[] = [];
+    for (const slice of slices) {
+      const key = style.styleId === DEFAULT_SPEAR_STYLE.styleId ? slice.id : `${style.spritePrefix}-${slice.id}`;
+      const width = slice.rows[0].length;
+      const height = slice.rows.length;
+      keys.push(key);
+      unplaced.push({
+        key,
+        palette: style.palette,
+        rows: slice.rows,
+        width,
+        height,
+        anchorX: slice.anchorX,
+        anchorY: slice.anchorY,
+      });
+    }
+    variants[style.styleId] = keys;
+  }
+
+  unplaced.sort((a, b) =>
+    b.height - a.height || b.width - a.width || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+
+  const placed: PlacedSlice[] = [];
+  let cursorX = PADDING;
+  let cursorY = PADDING;
+  let shelfHeight = 0;
+  let maxRight = PADDING;
+
+  for (const slice of unplaced) {
+    if (cursorX > PADDING && cursorX + slice.width + PADDING > MAX_PARTS_WIDTH) {
+      cursorX = PADDING;
+      cursorY += shelfHeight + PADDING;
+      shelfHeight = 0;
+    }
+    placed.push({ ...slice, x: cursorX, y: cursorY });
+    cursorX += slice.width + PADDING;
+    maxRight = Math.max(maxRight, cursorX);
+    shelfHeight = Math.max(shelfHeight, slice.height);
+  }
+
+  const sheetWidth = Math.min(MAX_PARTS_WIDTH, Math.max(64, maxRight));
+  const sheetHeight = cursorY + shelfHeight + PADDING;
   const png = new PNG({ width: sheetWidth, height: sheetHeight });
   png.data.fill(0);
 
   const sprites: Record<string, CostumePiece> = {};
-  const variantKeys: string[] = [];
-  let xOffset = PADDING;
-
-  for (const slice of SPEAR_SLICES) {
-    const width = slice.rows[0].length;
-    const height = slice.rows.length;
-    for (let y = 0; y < height; y++) {
-      const row = slice.rows[y];
-      if (row.length !== width) throw new Error(`切片行宽不一致：${slice.id} 第 ${y} 行`);
-      for (let x = 0; x < width; x++) {
+  for (const item of placed) {
+    for (let y = 0; y < item.height; y++) {
+      const row = item.rows[y];
+      if (row.length !== item.width) throw new Error(`切片行宽不一致：${item.key} 第 ${y} 行`);
+      for (let x = 0; x < item.width; x++) {
         const ch = row[x];
-        const rgba = SPEAR_PALETTE[ch];
-        if (!rgba) throw new Error(`未知色板字符 '${ch}'：${slice.id} (${x}, ${y})`);
-        const dst = ((PADDING + y) * sheetWidth + (xOffset + x)) * 4;
+        const rgba = item.palette[ch];
+        if (!rgba) throw new Error(`未知色板字符 '${ch}'：${item.key} (${x}, ${y})`);
+        const dst = ((item.y + y) * sheetWidth + (item.x + x)) * 4;
         png.data[dst] = rgba[0];
         png.data[dst + 1] = rgba[1];
         png.data[dst + 2] = rgba[2];
         png.data[dst + 3] = rgba[3];
       }
     }
-    sprites[slice.id] = {
+    sprites[item.key] = {
       texture: TEXTURE_KEY,
-      x: xOffset,
-      y: PADDING,
-      width,
-      height,
-      anchorX: slice.anchorX,
-      anchorY: slice.anchorY,
+      x: item.x,
+      y: item.y,
+      width: item.width,
+      height: item.height,
+      anchorX: item.anchorX,
+      anchorY: item.anchorY,
     };
-    variantKeys.push(slice.id);
-    xOffset += width + PADDING;
   }
 
-  return { png, sprites, variantKeys };
+  return { png, sprites, variants };
 }
 
 function packEffects(): {
@@ -634,7 +682,7 @@ function buildKeyframedPose(wardrobe: WardrobeCatalog, recipe: SpearKeyframedPos
 
 function run(): void {
   const wardrobe = JSON.parse(fs.readFileSync(wardrobePath, 'utf8')) as WardrobeCatalog;
-  const { png, sprites, variantKeys } = packSlices();
+  const { png, sprites, variants } = packSlices();
   const { png: effectPng, effectSheet, attackEffects } = packEffects();
   fs.writeFileSync(pngOutPath, PNG.sync.write(png));
   fs.writeFileSync(effectsPngOutPath, PNG.sync.write(effectPng));
@@ -670,10 +718,18 @@ function run(): void {
     weaponName: '基础长枪（样板）',
     weaponKind: 'spear',
     partName: 'spear',
-    variantId: 'spear-style-1',
+    variantId: DEFAULT_SPEAR_STYLE.styleId,
+    icon: DEFAULT_SPEAR_STYLE.icon.file,
+    groundSprite: {
+      file: DEFAULT_SPEAR_STYLE.ground.file,
+      width: DEFAULT_SPEAR_STYLE.ground.width,
+      height: DEFAULT_SPEAR_STYLE.ground.height,
+      anchorX: DEFAULT_SPEAR_STYLE.ground.anchorX,
+      anchorY: DEFAULT_SPEAR_STYLE.ground.anchorY,
+    },
     texture: { key: TEXTURE_KEY, file: TEXTURE_URL },
     sprites,
-    variants: { 'spear-style-1': variantKeys },
+    variants,
     stancePoses,
     actionLabels: {
       idle: '持枪待机',
@@ -889,7 +945,7 @@ function run(): void {
   };
 
   fs.writeFileSync(jsonOutPath, JSON.stringify(bundle, null, 2) + '\n');
-  console.log(`Exported ${SPEAR_SLICES.length} spear slices (${png.width}x${png.height}) -> ${path.relative(repoRoot, pngOutPath)}`);
+  console.log(`Exported ${Object.keys(sprites).length} spear slices across ${SPEAR_WEAPON_STYLES.length} style(s) (${png.width}x${png.height}) -> ${path.relative(repoRoot, pngOutPath)}`);
   console.log(`Exported ${Object.keys(effectSheet.frames).length} spear effect frames (${effectPng.width}x${effectPng.height}) -> ${path.relative(repoRoot, effectsPngOutPath)}`);
   console.log(`Exported ${Object.keys(poses).length} spear poses -> ${path.relative(repoRoot, jsonOutPath)}`);
 }

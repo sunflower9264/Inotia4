@@ -11,6 +11,15 @@ import { UI_ICON_FRAMES } from '../src/generated/icon-atlas.ts';
 import { UI_ATLAS_FRAMES } from '../src/generated/ui-atlas.ts';
 import { effectProblems } from '../src/domain/effect-colors.ts';
 import { getSpearEffectClippedPixels, SPEAR_EFFECT_SOURCES } from '../tools/warrior-viewer/prototypes/spear/effects-source.ts';
+import { SPEAR_SLICES, buildSpearSlices } from '../tools/warrior-viewer/prototypes/spear/source.ts';
+import {
+  DEFAULT_SPEAR_STYLE,
+  SPEAR_PALETTE,
+  SPEAR_WEAPON_STYLES,
+  rasterizePixelGrid,
+  resolveSpearWeaponStyle,
+  validatePixelGrid,
+} from '../tools/warrior-viewer/prototypes/spear/weapons.ts';
 import {
   actionChoices, actionNotices, actionTimeline, activeEffectsAtFrame, armorChoices,
   compatibleOffhands, effectOverlayBounds, formatInventoryMarkdown, framePieces,
@@ -1358,4 +1367,70 @@ test('spear prototype integrates cleanly with existing wardrobe outfits across a
       });
     }
   }
+});
+
+test('spear weapon style registry validates grids, resolves styles, preserves 30-slice geometry and merges prototype icon + groundSprite', () => {
+  for (const style of SPEAR_WEAPON_STYLES) {
+    assert.doesNotThrow(() => validatePixelGrid(style.icon, style.palette, `${style.styleId} icon`));
+    assert.doesNotThrow(() => validatePixelGrid(style.ground, style.palette, `${style.styleId} ground`));
+    const iconRaster = rasterizePixelGrid(style.icon, style.palette, style.icon.scale);
+    assert.equal(iconRaster.width, 64);
+    assert.equal(iconRaster.height, 64);
+    const groundRaster = rasterizePixelGrid(style.ground, style.palette, 1);
+    assert.equal(groundRaster.width, style.ground.width);
+    assert.equal(groundRaster.height, style.ground.height);
+  }
+
+  assert.throws(
+    () => validatePixelGrid({ width: 2, height: 2, rows: ['..', '.'] }, SPEAR_PALETTE, 'bad-width'),
+    /宽度不匹配/,
+  );
+  assert.throws(
+    () => validatePixelGrid({ width: 2, height: 2, rows: ['..'] }, SPEAR_PALETTE, 'bad-height'),
+    /行数不匹配/,
+  );
+  assert.throws(
+    () => validatePixelGrid({ width: 2, height: 1, rows: ['.?'] }, SPEAR_PALETTE, 'bad-char'),
+    /未知色板字符/,
+  );
+  assert.throws(
+    () => validatePixelGrid({ width: 1, height: 1, rows: ['A'] }, { A: [255, 0, 0, 128] }, 'bad-alpha'),
+    /半透明/,
+  );
+
+  assert.equal(resolveSpearWeaponStyle('basic-spear'), DEFAULT_SPEAR_STYLE);
+  assert.equal(resolveSpearWeaponStyle('unregistered-spear'), DEFAULT_SPEAR_STYLE);
+
+  const builtDefault = buildSpearSlices(DEFAULT_SPEAR_STYLE.held);
+  assert.equal(builtDefault.length, 30);
+  assert.deepEqual(builtDefault, SPEAR_SLICES);
+
+  const withoutTassel = buildSpearSlices({ bladeShape: 'leaf', tasselStyle: 'none' });
+  assert.equal(withoutTassel.length, 30);
+  for (const slice of withoutTassel) {
+    assert.equal(slice.rows.some(row => /[PRr]/.test(row)), false, `${slice.id} with tasselStyle=none must not draw tassel pixels`);
+  }
+
+  const repoRoot = new URL('../', import.meta.url);
+  const proto = JSON.parse(fs.readFileSync(new URL('tools/warrior-viewer/prototypes/spear/spear-prototype.json', repoRoot), 'utf8')) as PrototypeWeaponBundle;
+  assert.equal(proto.icon, DEFAULT_SPEAR_STYLE.icon.file);
+  assert.deepEqual(proto.groundSprite, {
+    file: DEFAULT_SPEAR_STYLE.ground.file,
+    width: DEFAULT_SPEAR_STYLE.ground.width,
+    height: DEFAULT_SPEAR_STYLE.ground.height,
+    anchorX: DEFAULT_SPEAR_STYLE.ground.anchorX,
+    anchorY: DEFAULT_SPEAR_STYLE.ground.anchorY,
+  });
+
+  const { catalog: mergedCatalog, items: mergedItems } = mergePrototypeWeapon(catalog, items, proto);
+  const mergedWeapon = mergedItems.items[proto.weaponId];
+  assert.ok(mergedWeapon);
+  assert.equal(mergedWeapon.icon, proto.icon);
+  assert.deepEqual(mergedWeapon.groundSprite, proto.groundSprite);
+
+  const spearVariants = variantChoices(mergedCatalog, mergedItems, 'spear');
+  assert.ok(
+    spearVariants.some(choice => choice.id === `prototype-${proto.variantId}`),
+    'variantChoices should recognize prototype-<part>-style-* variants',
+  );
 });

@@ -33,9 +33,8 @@ import {
   SPEAR_ACTION_RECIPES,
   SPEAR_ARMS_PRESETS,
   SPEAR_CYCLE_RECIPES,
-  SPEAR_PALETTE,
-  SPEAR_SLICES,
   WEST_LEGS_PRESETS,
+  buildSpearSlices,
   type SpearArmsPreset,
   type SpearHeadPose,
   type SpearHeadView,
@@ -44,6 +43,13 @@ import {
   type SpearLegsPreset,
   type SpearPoseRecipe,
 } from './warrior-viewer/prototypes/spear/source.ts';
+import {
+  DEFAULT_SPEAR_STYLE,
+  SPEAR_WEAPON_STYLES,
+  rasterizePixelGrid,
+  resolveSpearWeaponStyle,
+  type PixelPalette,
+} from './warrior-viewer/prototypes/spear/weapons.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -116,59 +122,65 @@ function buildWardrobePartsSheet(): {
   sprites: Record<string, CostumePiece>;
   variants: Record<string, string[]>;
 } {
-  const styleDefs: { styleId: string; prefix: string; palette: RgbaPalette }[] = [
-    { styleId: 'spear-style-1', prefix: 'spear-s1', palette: SPEAR_PALETTE },
-  ];
-
-  interface PlacedSlice {
+  interface UnplacedSlice {
     key: string;
-    styleId: string;
-    palette: RgbaPalette;
+    palette: PixelPalette;
     rows: readonly string[];
     width: number;
     height: number;
     anchorX: number;
     anchorY: number;
+  }
+
+  interface PlacedSlice extends UnplacedSlice {
     x: number;
     y: number;
   }
 
-  const placed: PlacedSlice[] = [];
+  const unplaced: UnplacedSlice[] = [];
   const variants: Record<string, string[]> = {};
-  let cursorX = PADDING;
-  let cursorY = PADDING;
-  let rowHeight = 0;
-  let maxRight = PADDING;
 
-  for (const style of styleDefs) {
-    variants[style.styleId] = [];
-    for (let idx = 0; idx < SPEAR_SLICES.length; idx++) {
-      const slice = SPEAR_SLICES[idx]!;
+  for (const style of SPEAR_WEAPON_STYLES) {
+    const slices = buildSpearSlices(style.held);
+    const keys: string[] = [];
+    for (let idx = 0; idx < slices.length; idx++) {
+      const slice = slices[idx]!;
       const width = slice.rows[0]!.length;
       const height = slice.rows.length;
-      if (cursorX + width + PADDING > MAX_WARDROBE_WIDTH) {
-        cursorX = PADDING;
-        cursorY += rowHeight + PADDING;
-        rowHeight = 0;
-      }
-      const key = `${style.prefix}-${idx}`;
-      placed.push({
+      const key = `${style.spritePrefix}-${idx}`;
+      keys.push(key);
+      unplaced.push({
         key,
-        styleId: style.styleId,
         palette: style.palette,
         rows: slice.rows,
         width,
         height,
         anchorX: slice.anchorX,
         anchorY: slice.anchorY,
-        x: cursorX,
-        y: cursorY,
       });
-      variants[style.styleId]!.push(key);
-      cursorX += width + PADDING;
-      maxRight = Math.max(maxRight, cursorX);
-      rowHeight = Math.max(rowHeight, height);
     }
+    variants[style.styleId] = keys;
+  }
+
+  unplaced.sort((a, b) =>
+    b.height - a.height || b.width - a.width || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+
+  const placed: PlacedSlice[] = [];
+  let cursorX = PADDING;
+  let cursorY = PADDING;
+  let rowHeight = 0;
+  let maxRight = PADDING;
+
+  for (const slice of unplaced) {
+    if (cursorX > PADDING && cursorX + slice.width + PADDING > MAX_WARDROBE_WIDTH) {
+      cursorX = PADDING;
+      cursorY += rowHeight + PADDING;
+      rowHeight = 0;
+    }
+    placed.push({ ...slice, x: cursorX, y: cursorY });
+    cursorX += slice.width + PADDING;
+    maxRight = Math.max(maxRight, cursorX);
+    rowHeight = Math.max(rowHeight, slice.height);
   }
 
   const sheetWidth = Math.min(MAX_WARDROBE_WIDTH, Math.max(64, maxRight));
@@ -731,11 +743,11 @@ function buildCharacterActors(
   const previewVariants: Record<string, string> = {
     ...wardrobe.defaults,
     ...previewArmor.main,
-    spear: 'spear-style-1',
+    spear: DEFAULT_SPEAR_STYLE.styleId,
   };
   const battleVariants: Record<string, string> = {
     ...wardrobe.defaults,
-    spear: 'spear-style-1',
+    spear: DEFAULT_SPEAR_STYLE.styleId,
   };
 
   const previewIdlePose = wardrobe.poses[weaponStance['idle-south']!]!;
@@ -940,36 +952,24 @@ function buildClassBadgeAndPortraits(): void {
 }
 
 function buildWeaponIcons(): void {
-  const drawSpearItemIcon = (palette: RgbaPalette): PNG => {
-    const png = new PNG({ width: 64, height: 64 });
-    png.data.fill(0);
-    drawCapsule(png, 25, 25, 53, 53, 2.4, palette.K!);
-    drawCapsule(png, 25, 25, 52, 52, 1.4, palette.W!);
-    drawCapsule(png, 24, 25, 51, 52, 0.8, palette.u!);
-    drawCapsule(png, 51, 51, 56, 56, 2.0, palette.K!);
-    drawCapsule(png, 51, 51, 55, 55, 1.1, palette.M!);
-    drawCapsule(png, 25, 26, 17, 36, 2.3, palette.K!);
-    drawCapsule(png, 25, 26, 17, 36, 1.4, palette.R!);
-    drawCapsule(png, 26, 25, 35, 19, 2.1, palette.K!);
-    drawCapsule(png, 26, 25, 35, 19, 1.2, palette.P!);
-    drawCapsule(png, 23, 27, 27, 23, 2.4, palette.K!);
-    drawCapsule(png, 23, 27, 27, 23, 1.5, palette.G!);
-    drawPolygon(png, [[8, 8], [21, 27], [27, 21]], () => palette.K!);
-    drawPolygon(png, [[10, 10], [21, 25], [25, 21]], (x, y) => (x >= y ? palette.L! : palette.S!));
-    drawCapsule(png, 10, 10, 24, 24, 0.9, palette.H!);
+  const toPng = (raster: { width: number; height: number; data: Uint8Array }): PNG => {
+    const png = new PNG({ width: raster.width, height: raster.height });
+    png.data.set(raster.data);
     return png;
   };
 
-  writePng(path.join(ASSET_SOURCE, 'assets/ui/items/spear-basic.png'), drawSpearItemIcon(SPEAR_PALETTE));
+  for (const style of SPEAR_WEAPON_STYLES) {
+    const iconPng = toPng(rasterizePixelGrid(style.icon, style.palette, style.icon.scale, `${style.styleId} icon (${style.icon.file})`));
+    writePng(path.join(ASSET_SOURCE, style.icon.file), iconPng);
 
-  const ground = new PNG({ width: 14, height: 14 });
-  ground.data.fill(0);
-  drawCapsule(ground, 2, 2, 12, 12, 1.4, SPEAR_PALETTE.K!);
-  drawCapsule(ground, 5, 5, 11, 11, 0.7, SPEAR_PALETTE.u!);
-  drawCapsule(ground, 5, 5, 3, 8, 0.8, SPEAR_PALETTE.R!);
-  drawCapsule(ground, 2, 2, 5, 5, 1.0, SPEAR_PALETTE.H!);
-  writePng(path.join(ASSET_SOURCE, 'assets/items/ground/spear.png'), ground);
-  writePng(path.join(PUBLIC, 'assets/items/ground/spear.png'), ground);
+    const groundPng = toPng(rasterizePixelGrid(style.ground, style.palette, 1, `${style.styleId} ground (${style.ground.file})`));
+    writePng(path.join(ASSET_SOURCE, style.ground.file), groundPng);
+    writePng(path.join(PUBLIC, style.ground.file), groundPng);
+  }
+
+  for (const rootDir of [ASSET_SOURCE, PUBLIC]) {
+    fs.rmSync(path.join(rootDir, 'assets/items/ground/spear.png'), { force: true });
+  }
 }
 
 const SKILL_ICON_IDS = [
@@ -2158,12 +2158,18 @@ function buildWeaponItemsAndStats(statsCatalog: CharacterStatsCatalog): {
     },
   ];
 
-  const groundSprite = {
-    file: 'assets/items/ground/spear.png',
-    width: 14,
-    height: 14,
-    anchorX: 7,
-    anchorY: 7,
+  const weaponVisuals = (itemId: string): Pick<ItemDefinition, 'icon' | 'groundSprite'> => {
+    const style = resolveSpearWeaponStyle(itemId);
+    return {
+      icon: style.icon.file,
+      groundSprite: {
+        file: style.ground.file,
+        width: style.ground.width,
+        height: style.ground.height,
+        anchorX: style.ground.anchorX,
+        anchorY: style.ground.anchorY,
+      },
+    };
   };
 
   const critAt = (level: number) => level <= 30
@@ -2181,8 +2187,7 @@ function buildWeaponItemsAndStats(statsCatalog: CharacterStatsCatalog): {
       category: 'equipment',
       kind: 'spear',
       typeName: '长枪',
-      icon: 'assets/ui/items/spear-basic.png',
-      groundSprite,
+      ...weaponVisuals('basic-spear'),
       stackable: false,
       discardable: true,
       sellable: true,
@@ -2267,8 +2272,7 @@ function buildWeaponItemsAndStats(statsCatalog: CharacterStatsCatalog): {
       category: 'equipment',
       kind: 'spear',
       typeName: '长枪',
-      icon: 'assets/ui/items/spear-basic.png',
-      groundSprite,
+      ...weaponVisuals(plan.id),
       stackable: false,
       discardable: true,
       sellable: true,
@@ -2329,7 +2333,7 @@ async function main(): Promise<void> {
   wardrobe.textures = wardrobe.textures.filter(t => t.key !== WARDROBE_TEXTURE_KEY);
   wardrobe.textures.push({ key: WARDROBE_TEXTURE_KEY, file: WARDROBE_TEXTURE_FILE });
   for (const key of Object.keys(wardrobe.sprites)) {
-    if (key.startsWith('spear-s1-') || key.startsWith('spear-s2-')) delete wardrobe.sprites[key];
+    if (/^spear-s\d+-/.test(key)) delete wardrobe.sprites[key];
   }
   for (const key of Object.keys(wardrobe.variants)) {
     if (key.startsWith('spear-style-')) delete wardrobe.variants[key];
@@ -2425,7 +2429,8 @@ async function main(): Promise<void> {
   const weaponData = buildWeaponItemsAndStats(stats);
   Object.assign(items.items, weaponData.items);
   for (const id of Object.keys(weaponData.items)) {
-    wardrobe.equipment[id] = { main: { spear: 'spear-style-1' }, offHand: {} };
+    const style = resolveSpearWeaponStyle(id);
+    wardrobe.equipment[id] = { main: { spear: style.styleId }, offHand: {} };
   }
 
   for (const item of Object.values(items.items)) {

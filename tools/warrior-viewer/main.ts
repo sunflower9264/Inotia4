@@ -83,6 +83,15 @@ const zoomSelect = element<HTMLSelectElement>('zoom');
 const backgroundSelect = element<HTMLSelectElement>('background');
 const stage = element('stage');
 const showAll = element<HTMLButtonElement>('show-all');
+const weaponArtName = element('weapon-art-name');
+const weaponArtEmpty = element('weapon-art-empty');
+const weaponArtGrid = element('weapon-art-grid');
+const weaponIconImg = element<HTMLImageElement>('weapon-icon-img');
+const weaponGround1x = element<HTMLImageElement>('weapon-ground-1x');
+const weaponGround4x = element<HTMLImageElement>('weapon-ground-4x');
+const weaponGround1xLabel = element('weapon-ground-1x-label');
+const weaponArtMeta = element('weapon-art-meta');
+const weaponArtBackdrops = Array.from(document.querySelectorAll<HTMLElement>('[data-weapon-backdrop]'));
 
 /**
  * 画布背景由 Phaser 内部作为最底层不透明图层绘制（与 style.css 的 .stage.* 保持同色）。
@@ -128,6 +137,7 @@ let variants: Record<string, string> = {};
 let currentPieces: FramePiece[] = [];
 let soloOrder: number | undefined;
 let revision = 0;
+let weaponArtRevision = 0;
 let ready = false;
 let currentView: 'inspector' | 'inventory' = 'inspector';
 let inventoryBuilt = false;
@@ -721,6 +731,58 @@ function renderActions(): void {
   element('action-count').textContent = `${choices.length} 组`;
 }
 
+function syncWeaponArtBackdrop(mode: string): void {
+  for (const box of weaponArtBackdrops) {
+    box.className = `weapon-art-stage ${mode}`;
+  }
+}
+
+async function renderWeaponArt(): Promise<void> {
+  const request = ++weaponArtRevision;
+  const mainId = equipment['main-hand'];
+  const item = mainId ? items.items[mainId] : undefined;
+  if (!item) {
+    weaponArtName.textContent = '空手';
+    weaponArtEmpty.hidden = false;
+    weaponArtGrid.hidden = true;
+    weaponArtMeta.hidden = true;
+    weaponArtMeta.textContent = '';
+    return;
+  }
+  weaponArtName.textContent = item.name;
+  weaponArtEmpty.hidden = true;
+  weaponArtGrid.hidden = false;
+  weaponArtMeta.hidden = false;
+
+  const ground = item.groundSprite;
+  const groundUrl = `/${ground.file}`;
+  weaponGround1x.src = groundUrl;
+  weaponGround1x.width = ground.width;
+  weaponGround1x.height = ground.height;
+  weaponGround1x.alt = `${item.name} 地面掉落 1×`;
+  weaponGround1xLabel.textContent = `地面 1× (${ground.width}×${ground.height})`;
+
+  weaponGround4x.src = groundUrl;
+  weaponGround4x.width = ground.width * 4;
+  weaponGround4x.height = ground.height * 4;
+  weaponGround4x.alt = `${item.name} 地面掉落 4×`;
+
+  weaponArtMeta.textContent = `${item.icon}\n${ground.file} · 锚点 (${ground.anchorX}, ${ground.anchorY})`;
+
+  weaponIconImg.width = 64;
+  weaponIconImg.height = 64;
+  weaponIconImg.alt = `${item.name} 背包图标`;
+
+  try {
+    const iconUrl = await resolveUiThumb(item.icon);
+    if (request !== weaponArtRevision) return;
+    weaponIconImg.src = iconUrl;
+  } catch {
+    if (request !== weaponArtRevision) return;
+    weaponIconImg.src = `/${item.icon}`;
+  }
+}
+
 function renderVariants(): void {
   variantUseLabels.clear();
   const baseVariants = viewerRecipe(catalog, items, equipment, {}, appearanceId).variants;
@@ -812,6 +874,7 @@ async function refresh(rebuildActions = true): Promise<void> {
     timeline.max = String(pose.frames.length - 1);
     resetSolo();
     renderVariants();
+    void renderWeaponArt();
     renderKeyframesAndSounds();
     const notices = actionNotices(catalog, items, equipment, selected.key, pose);
     noticesElement.hidden = !notices.length;
@@ -1211,6 +1274,7 @@ function wireControls(): void {
   backgroundSelect.onchange = () => {
     stage.className = `stage ${backgroundSelect.value}`;
     scene?.setBackdrop(backgroundSelect.value);
+    syncWeaponArtBackdrop(backgroundSelect.value);
   };
   showAll.onclick = () => { resetSolo(); renderFrame(); };
 
@@ -1351,6 +1415,7 @@ async function boot(): Promise<void> {
   populateArmor(backArmorSelect, 'back', '无披风');
 
   wireControls();
+  syncWeaponArtBackdrop(backgroundSelect.value);
   const texturesToLoad = [...catalog.textures];
   if (prototypeEffectSheet) texturesToLoad.push(prototypeEffectSheet.texture);
   await Promise.all(texturesToLoad.map(async texture => { images.set(texture.key, await readImage(texture.file)); }));

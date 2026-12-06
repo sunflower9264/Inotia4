@@ -79,6 +79,34 @@
         <label>头盔 / 头饰<select id="armor-head"></select></label>
         <label>披风<select id="armor-back"></select></label>
       </div>
+      <section id="weapon-art-preview" class="weapon-art-preview" aria-label="武器图标与地面掉落">
+        <div class="weapon-art-header">
+          <h3>武器图标与地面掉落</h3>
+          <span id="weapon-art-name"></span>
+        </div>
+        <p id="weapon-art-empty" class="hint" hidden>当前主手空手，选择主手武器可查看背包图标与地面掉落。</p>
+        <div id="weapon-art-grid" class="weapon-art-grid">
+          <figure class="weapon-art-cell">
+            <div class="weapon-art-stage checker" data-weapon-backdrop>
+              <img id="weapon-icon-img" width="64" height="64" alt="">
+            </div>
+            <figcaption>背包图标</figcaption>
+          </figure>
+          <figure class="weapon-art-cell">
+            <div class="weapon-art-stage checker" data-weapon-backdrop>
+              <img id="weapon-ground-1x" alt="">
+            </div>
+            <figcaption id="weapon-ground-1x-label">地面 1×</figcaption>
+          </figure>
+          <figure class="weapon-art-cell">
+            <div class="weapon-art-stage checker" data-weapon-backdrop>
+              <img id="weapon-ground-4x" alt="">
+            </div>
+            <figcaption>地面 4×</figcaption>
+          </figure>
+        </div>
+        <code id="weapon-art-meta" class="weapon-art-meta"></code>
+      </section>
       <p class="hint">武器决定动作架势与特效。下方可逐部位独立覆盖外观款式（按狂战士可用与其他款式分组）。</p>
       <div id="variants" class="variants"></div>
       <p class="hint legend">「未使用」表示当前帧没有绘制这个部位。上衣包含手臂与手套，下装包含腿脚；护手、鞋子、戒指、项链无纸娃娃外观。</p>

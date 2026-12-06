@@ -4,50 +4,22 @@
   "weaponKind": "spear",
   "partName": "spear",
   "variantId": "spear-style-1",
+  "icon": "assets/ui/items/spear-basic.png",
+  "groundSprite": {
+    "file": "assets/items/ground/spear-basic.png",
+    "width": 16,
+    "height": 16,
+    "anchorX": 7,
+    "anchorY": 7
+  },
   "texture": {
     "key": "prototype-spear-parts",
     "file": "tools/warrior-viewer/prototypes/spear/spear-parts.png"
   },
   "sprites": {
-    "spear-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 2,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 52,
-      "y": 2,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 102,
-      "y": 2,
-      "width": 53,
-      "height": 22,
-      "anchorX": 36,
-      "anchorY": 12
-    },
-    "spear-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 157,
-      "y": 2,
-      "width": 53,
-      "height": 22,
-      "anchorX": 36,
-      "anchorY": 12
-    },
     "spear-upright-0": {
       "texture": "prototype-spear-parts",
-      "x": 212,
+      "x": 2,
       "y": 2,
       "width": 16,
       "height": 54,
@@ -56,106 +28,25 @@
     },
     "spear-upright-1": {
       "texture": "prototype-spear-parts",
-      "x": 230,
+      "x": 20,
       "y": 2,
       "width": 16,
       "height": 54,
       "anchorX": 9,
       "anchorY": 39
     },
-    "spear-thrust-west": {
-      "texture": "prototype-spear-parts",
-      "x": 248,
-      "y": 2,
-      "width": 55,
-      "height": 15,
-      "anchorX": 37,
-      "anchorY": 7
-    },
     "spear-thrust-south": {
       "texture": "prototype-spear-parts",
-      "x": 305,
+      "x": 38,
       "y": 2,
       "width": 15,
       "height": 54,
       "anchorX": 7,
       "anchorY": 19
     },
-    "spear-thrust-north": {
-      "texture": "prototype-spear-parts",
-      "x": 322,
-      "y": 2,
-      "width": 20,
-      "height": 46,
-      "anchorX": 12,
-      "anchorY": 32
-    },
-    "spear-sweep-down-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 344,
-      "y": 2,
-      "width": 48,
-      "height": 29,
-      "anchorX": 34,
-      "anchorY": 9
-    },
-    "spear-sweep-flat": {
-      "texture": "prototype-spear-parts",
-      "x": 394,
-      "y": 2,
-      "width": 55,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 7
-    },
-    "spear-sweep-high-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 451,
-      "y": 2,
-      "width": 45,
-      "height": 39,
-      "anchorX": 31,
-      "anchorY": 27
-    },
-    "spear-overhead-raise": {
-      "texture": "prototype-spear-parts",
-      "x": 498,
-      "y": 2,
-      "width": 54,
-      "height": 24,
-      "anchorX": 18,
-      "anchorY": 12
-    },
-    "spear-slam-low": {
-      "texture": "prototype-spear-parts",
-      "x": 554,
-      "y": 2,
-      "width": 54,
-      "height": 24,
-      "anchorX": 38,
-      "anchorY": 13
-    },
-    "spear-windmill-horiz": {
-      "texture": "prototype-spear-parts",
-      "x": 610,
-      "y": 2,
-      "width": 55,
-      "height": 18,
-      "anchorX": 30,
-      "anchorY": 9
-    },
-    "spear-windmill-diag-low": {
-      "texture": "prototype-spear-parts",
-      "x": 667,
-      "y": 2,
-      "width": 52,
-      "height": 26,
-      "anchorX": 29,
-      "anchorY": 14
-    },
     "spear-lift-south-scoop": {
       "texture": "prototype-spear-parts",
-      "x": 721,
+      "x": 55,
       "y": 2,
       "width": 24,
       "height": 50,
@@ -164,88 +55,16 @@
     },
     "spear-lift-steep-up": {
       "texture": "prototype-spear-parts",
-      "x": 747,
+      "x": 81,
       "y": 2,
       "width": 24,
       "height": 50,
       "anchorX": 10,
       "anchorY": 34
     },
-    "spear-carry-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 773,
-      "y": 2,
-      "width": 54,
-      "height": 22,
-      "anchorX": 37,
-      "anchorY": 11
-    },
-    "spear-carry-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 829,
-      "y": 2,
-      "width": 54,
-      "height": 22,
-      "anchorX": 37,
-      "anchorY": 11
-    },
-    "spear-carry-south-0": {
-      "texture": "prototype-spear-parts",
-      "x": 885,
-      "y": 2,
-      "width": 24,
-      "height": 43,
-      "anchorX": 14,
-      "anchorY": 14
-    },
-    "spear-carry-south-1": {
-      "texture": "prototype-spear-parts",
-      "x": 911,
-      "y": 2,
-      "width": 24,
-      "height": 43,
-      "anchorX": 14,
-      "anchorY": 14
-    },
-    "spear-carry-north-0": {
-      "texture": "prototype-spear-parts",
-      "x": 937,
-      "y": 2,
-      "width": 24,
-      "height": 42,
-      "anchorX": 11,
-      "anchorY": 28
-    },
-    "spear-carry-north-1": {
-      "texture": "prototype-spear-parts",
-      "x": 963,
-      "y": 2,
-      "width": 24,
-      "height": 42,
-      "anchorX": 11,
-      "anchorY": 28
-    },
-    "spear-back-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 989,
-      "y": 2,
-      "width": 38,
-      "height": 44,
-      "anchorX": 18,
-      "anchorY": 22
-    },
-    "spear-back-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 1029,
-      "y": 2,
-      "width": 38,
-      "height": 44,
-      "anchorX": 18,
-      "anchorY": 22
-    },
     "spear-back-side-0": {
       "texture": "prototype-spear-parts",
-      "x": 1069,
+      "x": 107,
       "y": 2,
       "width": 34,
       "height": 47,
@@ -254,30 +73,219 @@
     },
     "spear-back-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 1105,
+      "x": 143,
       "y": 2,
       "width": 34,
       "height": 47,
       "anchorX": 17,
       "anchorY": 23
     },
+    "spear-thrust-north": {
+      "texture": "prototype-spear-parts",
+      "x": 179,
+      "y": 2,
+      "width": 20,
+      "height": 46,
+      "anchorX": 12,
+      "anchorY": 32
+    },
+    "spear-back-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 201,
+      "y": 2,
+      "width": 38,
+      "height": 44,
+      "anchorX": 18,
+      "anchorY": 22
+    },
+    "spear-back-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 241,
+      "y": 2,
+      "width": 38,
+      "height": 44,
+      "anchorX": 18,
+      "anchorY": 22
+    },
+    "spear-carry-south-0": {
+      "texture": "prototype-spear-parts",
+      "x": 281,
+      "y": 2,
+      "width": 24,
+      "height": 43,
+      "anchorX": 14,
+      "anchorY": 14
+    },
+    "spear-carry-south-1": {
+      "texture": "prototype-spear-parts",
+      "x": 307,
+      "y": 2,
+      "width": 24,
+      "height": 43,
+      "anchorX": 14,
+      "anchorY": 14
+    },
+    "spear-carry-north-0": {
+      "texture": "prototype-spear-parts",
+      "x": 333,
+      "y": 2,
+      "width": 24,
+      "height": 42,
+      "anchorX": 11,
+      "anchorY": 28
+    },
+    "spear-carry-north-1": {
+      "texture": "prototype-spear-parts",
+      "x": 359,
+      "y": 2,
+      "width": 24,
+      "height": 42,
+      "anchorX": 11,
+      "anchorY": 28
+    },
     "spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 1141,
+      "x": 385,
       "y": 2,
       "width": 32,
       "height": 40,
       "anchorX": 11,
       "anchorY": 27
     },
+    "spear-sweep-high-diag": {
+      "texture": "prototype-spear-parts",
+      "x": 419,
+      "y": 2,
+      "width": 45,
+      "height": 39,
+      "anchorX": 31,
+      "anchorY": 27
+    },
+    "spear-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 466,
+      "y": 2,
+      "width": 48,
+      "height": 29,
+      "anchorX": 35,
+      "anchorY": 20
+    },
+    "spear-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 516,
+      "y": 2,
+      "width": 48,
+      "height": 29,
+      "anchorX": 35,
+      "anchorY": 20
+    },
+    "spear-sweep-down-diag": {
+      "texture": "prototype-spear-parts",
+      "x": 566,
+      "y": 2,
+      "width": 48,
+      "height": 29,
+      "anchorX": 34,
+      "anchorY": 9
+    },
+    "spear-windmill-diag-low": {
+      "texture": "prototype-spear-parts",
+      "x": 616,
+      "y": 2,
+      "width": 52,
+      "height": 26,
+      "anchorX": 29,
+      "anchorY": 14
+    },
     "spear-windmill-diag-up": {
       "texture": "prototype-spear-parts",
-      "x": 1175,
+      "x": 670,
       "y": 2,
       "width": 52,
       "height": 26,
       "anchorX": 29,
       "anchorY": 12
+    },
+    "spear-overhead-raise": {
+      "texture": "prototype-spear-parts",
+      "x": 724,
+      "y": 2,
+      "width": 54,
+      "height": 24,
+      "anchorX": 18,
+      "anchorY": 12
+    },
+    "spear-slam-low": {
+      "texture": "prototype-spear-parts",
+      "x": 780,
+      "y": 2,
+      "width": 54,
+      "height": 24,
+      "anchorX": 38,
+      "anchorY": 13
+    },
+    "spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 836,
+      "y": 2,
+      "width": 54,
+      "height": 22,
+      "anchorX": 37,
+      "anchorY": 11
+    },
+    "spear-carry-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 892,
+      "y": 2,
+      "width": 54,
+      "height": 22,
+      "anchorX": 37,
+      "anchorY": 11
+    },
+    "spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 948,
+      "y": 2,
+      "width": 53,
+      "height": 22,
+      "anchorX": 36,
+      "anchorY": 12
+    },
+    "spear-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 2,
+      "y": 58,
+      "width": 53,
+      "height": 22,
+      "anchorX": 36,
+      "anchorY": 12
+    },
+    "spear-windmill-horiz": {
+      "texture": "prototype-spear-parts",
+      "x": 57,
+      "y": 58,
+      "width": 55,
+      "height": 18,
+      "anchorX": 30,
+      "anchorY": 9
+    },
+    "spear-sweep-flat": {
+      "texture": "prototype-spear-parts",
+      "x": 114,
+      "y": 58,
+      "width": 55,
+      "height": 17,
+      "anchorX": 37,
+      "anchorY": 7
+    },
+    "spear-thrust-west": {
+      "texture": "prototype-spear-parts",
+      "x": 171,
+      "y": 58,
+      "width": 55,
+      "height": 15,
+      "anchorX": 37,
+      "anchorY": 7
     }
   },
   "variants": {

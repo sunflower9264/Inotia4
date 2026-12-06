@@ -123,6 +123,8 @@ export interface PrototypeWeaponBundle {
   weaponKind: string;
   partName: string;
   variantId: string;
+  icon?: string;
+  groundSprite?: { file: string; width: number; height: number; anchorX: number; anchorY: number };
   texture: { key: string; file: string };
   sprites: Record<string, CostumePiece>;
   variants: Record<string, (string | null)[]>;
@@ -363,6 +365,8 @@ export function mergePrototypeWeapon(catalog: WardrobeCatalog, items: ItemCatalo
         ...sampleItem,
         name: prototype.weaponName,
         kind: mergedKind as ItemCatalog['items'][string]['kind'],
+        icon: prototype.icon ?? sampleItem.icon,
+        groundSprite: prototype.groundSprite ?? sampleItem.groundSprite,
         equipment: {
           ...sampleItem.equipment!,
           slot: 'main-hand',
@@ -484,7 +488,8 @@ export function variantChoices(catalog: WardrobeCatalog, items: ItemCatalog, par
       names.get(variant)!.add(name);
     }
   }
-  return Object.keys(catalog.variants).filter(id => id === part || id.startsWith(`${part}-style-`))
+  return Object.keys(catalog.variants)
+    .filter(id => id === part || id.startsWith(`${part}-style-`) || id.startsWith(`prototype-${part}-style-`))
     .map(id => ({
       id,
       label: [...(names.get(id) ?? [])].slice(0, 2).join(' / ') ||

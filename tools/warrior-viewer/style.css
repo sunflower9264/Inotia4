@@ -478,6 +478,83 @@ select{
   font-size:12px;
   margin-top:10px
 }
+.weapon-art-preview{
+  padding:0 0 14px;
+  margin-bottom:13px;
+  border-bottom:1px solid var(--line)
+}
+.weapon-art-header{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px
+}
+.weapon-art-header h3{
+  font-size:12px;
+  font-weight:600;
+  margin:0
+}
+.weapon-art-header span{
+  font-size:11px;
+  color:var(--muted);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.weapon-art-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px
+}
+.weapon-art-cell{
+  margin:0;
+  display:grid;
+  gap:4px;
+  text-align:center
+}
+.weapon-art-cell figcaption{
+  font:10px ViewerMono,"PingFang SC",sans-serif;
+  color:var(--muted)
+}
+.weapon-art-stage{
+  height:74px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line);
+  border-radius:4px;
+  overflow:hidden;
+  background-color:#7a7e7b
+}
+.weapon-art-stage.checker{
+  background-image:conic-gradient(#848986 25%,#7b807d 0 50%,#848986 0 75%,#7b807d 0);
+  background-size:16px 16px
+}
+.weapon-art-stage.gray{
+  background:#777c79
+}
+.weapon-art-stage.dark{
+  background:#252d29
+}
+.weapon-art-stage.light{
+  background:#eeeadd
+}
+.weapon-art-stage img{
+  display:block;
+  image-rendering:pixelated;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain
+}
+.weapon-art-meta{
+  display:block;
+  margin-top:7px;
+  font:9.5px/1.5 ViewerMono,monospace;
+  color:var(--muted);
+  white-space:pre-line;
+  overflow-wrap:anywhere
+}
 .variants{
   margin-top:16px
 }

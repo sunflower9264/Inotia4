@@ -6,7 +6,7 @@
 
 - `index.html`、`style.css`：提供「动作与切片检查」与「职业素材总清单」双视图界面。
 - `main.ts`、`model.ts`、`tsconfig.json`：复用领域层 `costumeRecipe` / `townMovementPoses` / `sharedWardrobePoses`，加载拆包或完整内容并驱动 Phaser 不透明底（`transparent: false`，保证 `add/screen/multiply` 黑底特效混合正确）逐帧预览与规格导出。
-- `prototypes/spear/`：龙枪武士可编辑像素与骨骼源数据（`source.ts` 武器切片与动态握把/头披风联动预设、`effects-source.ts` 15 套像素特效、`export.ts` 导出脚本及生成的 `spear-prototype.json` / 透明 PNG）。
+- `prototypes/spear/`：龙枪武士可编辑像素与骨骼源数据（`weapons.ts` 长枪武器款式注册表及 32×32 图标 / 16×16 地面掉落像素网格、`source.ts` 参数化武器切片与动态握把/头披风联动预设、`effects-source.ts` 15 套像素特效、`export.ts` 导出脚本及生成的 `spear-prototype.json` / 透明 PNG）。
 
 ## 红线与不变量
 
