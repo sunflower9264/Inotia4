@@ -63,7 +63,6 @@ const ACTION_NAMES: Record<string, string> = {
   die: '战斗阵亡',
   thrust: '直刺',
   sweep: '横扫',
-  'spear-upright-idle': '立枪待机（单手直立）',
 };
 
 const WEAPON_PART_BY_KIND: Record<string, { main?: string; off?: string }> = {

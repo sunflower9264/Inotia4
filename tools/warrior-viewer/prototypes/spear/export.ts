@@ -708,11 +708,6 @@ function run(): void {
   stancePoses['spear-die-west'] = 'prototype-spear-die-south';
   stancePoses['spear-die-north'] = 'prototype-spear-die-south';
 
-  for (const recipe of SPEAR_CYCLE_RECIPES.filter(r => r.clip.startsWith('spear-upright-idle-'))) {
-    poses[recipe.id] = buildCyclePose(wardrobe, recipe);
-    stancePoses[recipe.clip] = recipe.id;
-  }
-
   const bundle = {
     weaponId: 'prototype-spear-basic',
     weaponName: '基础长枪（样板）',
@@ -738,7 +733,6 @@ function run(): void {
       'town-walk': '脱战行走（背枪）',
       thrust: '基础直刺',
       sweep: '基础横扫',
-      'spear-upright-idle': '立枪待机',
       attack: '普攻 · 轻刺',
       'attack-2': '普攻 · 横扫',
       'attack-3': '普攻 · 上挑',

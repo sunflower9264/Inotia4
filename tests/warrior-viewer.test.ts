@@ -421,7 +421,6 @@ test('spear prototype integrates cleanly with existing wardrobe outfits across a
     walk: 8,
     thrust: 10,
     sweep: 12,
-    'spear-upright-idle': 14,
     attack: 8,
     'attack-2': 7,
     'attack-3': 8,

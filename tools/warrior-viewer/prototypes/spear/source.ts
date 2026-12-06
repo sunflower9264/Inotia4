@@ -1344,8 +1344,6 @@ export interface SpearKeyframedPoseRecipe {
   frames: readonly SpearKeyframeSpec[];
 }
 
-const IDLE_BREATH_DY: readonly number[] = [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0];
-
 export const SPEAR_CYCLE_RECIPES: readonly SpearPoseRecipe[] = [
   {
     id: 'prototype-spear-idle-south', clip: 'idle-south', basePoseId: 'pose-3986-south-ticks-0',
@@ -1420,26 +1418,6 @@ export const SPEAR_CYCLE_RECIPES: readonly SpearPoseRecipe[] = [
   {
     id: 'prototype-spear-town-walk-east', clip: 'town-walk-east', basePoseId: 'pose-3984-east-ticks-0',
     mirrorX: true, insertMode: 'back', pieceEven: 26, pieceOdd: 27, swayPeriod: 2, baseX: 5, baseY: -19, scaleX: 1, scaleY: 1, angle: 0,
-  },
-  {
-    id: 'prototype-spear-upright-idle-south', clip: 'spear-upright-idle-south', basePoseId: 'pose-4067-south-ticks-0',
-    mirrorX: false, insertMode: 'between-south-arms', armsPreset: 'south-buff-upright', stepTorsoDy: IDLE_BREATH_DY,
-    pieceEven: 4, pieceOdd: 5, baseX: -5, baseY: -10, scaleX: 1, scaleY: 1, angle: 0,
-  },
-  {
-    id: 'prototype-spear-upright-idle-west', clip: 'spear-upright-idle-west', basePoseId: 'pose-4068-west-ticks-0',
-    mirrorX: false, insertMode: 'between-west-arms', armsPreset: 'buff-upright', stepTorsoDy: IDLE_BREATH_DY,
-    pieceEven: 4, pieceOdd: 5, baseX: -6, baseY: -10, scaleX: 1, scaleY: 1, angle: 0,
-  },
-  {
-    id: 'prototype-spear-upright-idle-north', clip: 'spear-upright-idle-north', basePoseId: 'pose-4069-north-ticks-0',
-    mirrorX: false, insertMode: 'back', armsPreset: 'north-buff-upright', headPose: { view: 'north', scaleX: 1, dx: -1, dy: 0 },
-    pieceEven: 4, pieceOdd: 5, baseX: 8, baseY: -10, scaleX: -1, scaleY: 1, angle: 0,
-  },
-  {
-    id: 'prototype-spear-upright-idle-east', clip: 'spear-upright-idle-east', basePoseId: 'pose-4068-east-ticks-0',
-    mirrorX: true, insertMode: 'between-west-arms', armsPreset: 'buff-upright', stepTorsoDy: IDLE_BREATH_DY,
-    pieceEven: 4, pieceOdd: 5, baseX: -6, baseY: -10, scaleX: 1, scaleY: 1, angle: 0,
   },
 ];
 

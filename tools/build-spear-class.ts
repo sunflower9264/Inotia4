@@ -516,7 +516,6 @@ function buildFormalSpearPoses(wardrobe: WardrobeCatalog): {
   const rawMap: Record<string, string> = {};
 
   for (const recipe of SPEAR_CYCLE_RECIPES) {
-    if (recipe.clip.startsWith('spear-upright-idle-')) continue;
     const id = formalPoseId(recipe.id);
     poses[id] = buildCyclePose(wardrobe, recipe);
     rawMap[recipe.clip] = id;
