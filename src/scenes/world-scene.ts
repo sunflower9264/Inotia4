@@ -6,6 +6,7 @@ import type { SaveWorldResult, StoryWorldViewSnapshot } from '../application/wor
 import { BasicAttackRepeat } from '../domain/basic-attack-repeat.ts';
 import type { BattleStatKey } from '../domain/battle-semantics.ts';
 import type { Cooldown } from '../domain/combat.ts';
+import { applyAttributeModifiers } from '../domain/combat-operation.ts';
 import type { ActorDefinition, ClipName, EntityPlacement, Facing, MapExit, TravelDestination, WorldMap } from '../domain/content.ts';
 import type { DropCatalog, DropReward } from '../domain/drops.ts';
 import type { EquipmentSlot, ItemResult } from '../domain/items.ts';
@@ -540,7 +541,7 @@ export class WorldScene extends Phaser.Scene implements CombatWorldHost {
   get canCombatControl(): boolean { return this.canControl; }
   get inCombat(): boolean { return this.combat?.inCombat ?? false; }
   combatAttribute(id: string, attribute: BattleStatKey, base: number, passives: readonly PassiveModifier[]): number {
-    return this.combat?.effectiveAttribute(id, attribute, base, passives) ?? base;
+    return this.combat?.effectiveAttribute(id, attribute, base, passives) ?? applyAttributeModifiers(attribute, base, passives);
   }
   combatStealthed(id: string): boolean { return this.combat?.stealthed(id) ?? false; }
 

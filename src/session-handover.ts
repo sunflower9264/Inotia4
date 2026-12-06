@@ -5,6 +5,7 @@ import { prepareCheckpointGame, prepareSavedGame } from './application/saved-gam
 import { SaveMapLoadError } from './application/save-map-error.ts';
 import { SCENE_KEYS } from './application/scene-keys.ts';
 import type { StoryWorldViewSnapshot } from './application/world-snapshot.ts';
+import { applyAttributeModifiers } from './domain/combat-operation.ts';
 import { AUTO_SAVE_SLOT, type SaveGame, type SaveSlotRef } from './domain/save-game.ts';
 import type { Session } from './domain/session.ts';
 import { hasLivingParty } from './domain/session-checkpoint.ts';
@@ -113,7 +114,7 @@ export function installSessionRuntime(
   };
   app.releasePartyPreview = () => worldScene()?.releasePartyPreview();
   app.combatAttribute = (id, attribute, base, passives) =>
-    worldScene()?.combatAttribute(id, attribute, base, passives) ?? base;
+    worldScene()?.combatAttribute(id, attribute, base, passives) ?? applyAttributeModifiers(attribute, base, passives);
   app.combatStealthed = id => worldScene()?.combatStealthed(id) ?? false;
   app.revivePartyMember = (id, item) => requireWorldScene().revivePartyMember(id, item);
   ui.playerActor = campaign.start.actor;

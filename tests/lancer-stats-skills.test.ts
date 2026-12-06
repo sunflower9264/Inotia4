@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import type { StoryApp } from '../src/app.ts';
 import {
   parseBattle,
   parseCharacterStats,
@@ -9,7 +10,9 @@ import {
   parseWardrobe,
 } from '../src/application/content-validation.ts';
 import { resolveBasicAttack } from '../src/domain/basic-attack.ts';
+import type { BattleStatKey } from '../src/domain/battle-semantics.ts';
 import { LOGIC_FRAME_MS, type BattleCatalog, type EnemyDefinition, type SkillAction } from '../src/domain/battle.ts';
+import type { Campaign } from '../src/domain/campaign.ts';
 import {
   BattleCharacter,
   calculateCharacter,
@@ -33,12 +36,15 @@ import { plainDescription } from '../src/domain/description-text.ts';
 import { baseOffhandAttackChance, chooseDualWield } from '../src/domain/dual-wield.ts';
 import { calculateEnemy, type EnemySnapshot } from '../src/domain/enemy-stats.ts';
 import type { ItemInstance } from '../src/domain/items.ts';
-import { partyCombatModifiers } from '../src/domain/party-combat.ts';
+import { memberCombatModifiers, partyCombatModifiers } from '../src/domain/party-combat.ts';
 import { passiveModifiers } from '../src/domain/passive-skills.ts';
 import { rollPhysicalHit, type PhysicalFighter } from '../src/domain/physical-hit.ts';
+import { Session } from '../src/domain/session.ts';
 import { compileSkillDisplay, formatSkillDetail, skillDetailEntries } from '../src/domain/skill-display.ts';
 import { learnedSkillReactions, resolveSkillReactions } from '../src/domain/skill-reactions.ts';
 import { StorySkillProgression } from '../src/domain/story-skills.ts';
+import { installSessionRuntime } from '../src/session-handover.ts';
+import type { LifecycleWorldScene, SessionRuntimeContext } from '../src/session-lifecycle-types.ts';
 import { skillDescriptionParts, skillNextLevelPreview } from '../src/ui/skill-detail-lines.ts';
 import {
   createCombatTestHarness,
@@ -46,6 +52,7 @@ import {
   createTestMember,
   type TestEnemyState,
 } from './support/combat-test-harness.ts';
+import { createTestWorldScene } from './support/world-scene-fixture.ts';
 
 const readJson = (file: string): unknown =>
   JSON.parse(fs.readFileSync(new URL(`../public/content/${file}`, import.meta.url), 'utf8'));
@@ -1818,4 +1825,167 @@ test('CombatActorStats.actorAttribute resolves attackSpeedRate from base 1000 ac
   );
   assert.equal(harness.stats.actorAttribute('player', 'attackSpeedRate'), -500);
   assert.equal(attackCycleFrames(8, harness.stats.actorAttribute('player', 'attackSpeedRate'), 3), 16);
+});
+
+test('WorldScene.combatAttribute and session handover app.combatAttribute preserve passive bonuses when combat or scene is unavailable', async () => {
+  const { hero, skills } = createLancerProgression(105);
+  hero.bag.add('basic-spear');
+  const spearEntry = hero.bag.entries.find(e => e.item === 'basic-spear')!;
+  hero.bag.equip(spearEntry.id, 'main-hand');
+  for (const pid of [
+    'spear-mastery',
+    'polearm-reach',
+    'shaft-parry',
+    'piercing-momentum',
+    'coiling-dragon-footwork',
+    'dragon-spirit',
+  ]) {
+    advanceSkillToLevel(skills, pid, 8);
+  }
+
+  const modifiers = memberCombatModifiers({
+    catalog: battleCatalog,
+    classId: hero.classId,
+    loadout: skills.draft(battleCatalog, hero.classId),
+    weaponKind: 'spear',
+    armorKind: '',
+    health: hero.player.health,
+    maxHealth: hero.player.maxHealth,
+    groupEffects: {},
+    growth: 'hero',
+    stealthed: false,
+  });
+  const expectedPanel = effectiveCharacterPanel(hero.panel, hero.level, modifiers);
+  // Sanity check: passives materially change physicalAttack, hitBonus, criticalRate, criticalDamage, weaponBlock, evasionBonus
+  assert.ok(expectedPanel.physicalAttack > hero.panel.physicalAttack);
+  assert.equal(expectedPanel.hitBonus, hero.panel.hitBonus + 125);
+  assert.equal(expectedPanel.criticalRate, hero.panel.criticalRate + 120);
+  assert.equal(expectedPanel.criticalDamage, hero.panel.criticalDamage + 580);
+  assert.equal(expectedPanel.weaponBlock, hero.panel.weaponBlock + 170);
+  assert.equal(expectedPanel.evasionBonus, hero.panel.evasionBonus + 165);
+
+  // 1. WorldScene.combatAttribute fallback when this.combat is undefined
+  const worldScene = await createTestWorldScene({ combat: undefined });
+  const sceneFallbackPanel = effectiveCharacterPanel(
+    hero.panel,
+    hero.level,
+    modifiers,
+    (key, base) => worldScene.combatAttribute('player', key as BattleStatKey, base, modifiers),
+  );
+  assert.deepEqual(sceneFallbackPanel, expectedPanel);
+
+  // 2. session-handover app.combatAttribute fallback when rawWorldScene() is undefined
+  let currentWorld: LifecycleWorldScene | undefined;
+  const campaign: Campaign = {
+    version: 2,
+    contentVersion: 1,
+    start: { actor: 'kiyan', map: 'start', x: 0, y: 0, facing: 'south', script: '' },
+    quests: [],
+    questGroups: [],
+    placements: [],
+    scripts: {},
+    events: [],
+  };
+  const session = new Session(campaign, undefined, undefined, itemCatalog, hero, battleCatalog, statsCatalog);
+  const app = {
+    mode: 'game',
+    pressureMode: false,
+    campaign,
+    world: { maps: [], actors: {} },
+    items: itemCatalog,
+    storyInterface: { assets: {}, portraits: {} },
+    content: { clearSessionCaches() {} },
+    checkpoint: { clear() {} },
+    storyAssetPreparation: { clear() {} },
+    releaseResidentCombat() {},
+    clearMapHistory() {},
+    clearStoryPrefetch() {},
+    resetGmSessionOverrides() {},
+    storyUI: { bind() {} },
+    ui: {
+      playerActor: '',
+      questItemName: () => '',
+      lock() {},
+      error() {},
+      loaded() {},
+      closeDialogue() {},
+      skipDialogue() {},
+    },
+  } as unknown as StoryApp;
+  const ctx: SessionRuntimeContext = {
+    app,
+    hooks: {
+      lifetime: { current: new AbortController() },
+      worldScene: () => currentWorld,
+      currentScene: () => undefined,
+      gmOn: () => false,
+      runtimeDiagnostics: () => ({}),
+      prepareStory: async () => {},
+      prepareMenuCore: async () => {},
+      refreshMenuWhenReady() {},
+      cancelCommonPreload() {},
+      clearMenuPreparations() {},
+      recordSceneChange() {},
+      remeasureRefreshAfterStart() {},
+      startAutoSave() {},
+      stopAutoSave() {},
+      autoSaver: () => undefined,
+    },
+    savedGameLoader: {} as SessionRuntimeContext['savedGameLoader'],
+    lifetime: { current: new AbortController() },
+    rawWorldScene: () => currentWorld,
+    currentScene: () => undefined,
+    beginEntry: () => new AbortController().signal,
+    stopStoryStage() {},
+    stopCurrentWork() {},
+    installSession() {},
+    returnToMenu() {},
+    applyScenePaused() {},
+  };
+
+  try {
+    installSessionRuntime(ctx, session);
+    assert.ok(app.combatAttribute);
+
+    // No worldScene mounted yet: must still apply passives instead of returning raw base
+    const noScenePanel = effectiveCharacterPanel(
+      hero.panel,
+      hero.level,
+      modifiers,
+      (key, base) => app.combatAttribute!('player', key as BattleStatKey, base, modifiers),
+    );
+    assert.deepEqual(noScenePanel, expectedPanel);
+
+    // WorldScene mounted without combat: delegates to worldScene.combatAttribute and preserves passives
+    currentWorld = worldScene as unknown as LifecycleWorldScene;
+    const mountedNoCombatPanel = effectiveCharacterPanel(
+      hero.panel,
+      hero.level,
+      modifiers,
+      (key, base) => app.combatAttribute!('player', key as BattleStatKey, base, modifiers),
+    );
+    assert.deepEqual(mountedNoCombatPanel, expectedPanel);
+
+    // WorldScene mounted WITH live combat: delegates to combat.effectiveAttribute (includes active buffs)
+    const conditions = new CombatConditions();
+    const focusUnit = battleCatalog.skills['focus-edge']!.action!.combatUnits![0]!;
+    assert.equal(focusUnit.effect, 'buff');
+    const focusL8 = focusUnit.ranks[7]!;
+    conditions.applyBuff('player', focusUnit.buff, focusL8.strength, focusL8.effect, 'player');
+    worldScene.combat = {
+      effectiveAttribute: (id: string, attribute: BattleStatKey, base: number, passives: readonly { attribute: BattleStatKey; operation: unknown }[]) =>
+        conditions.attribute(id, attribute, base, passives as typeof modifiers),
+    } as unknown as typeof worldScene.combat;
+
+    const liveCombatPanel = effectiveCharacterPanel(
+      hero.panel,
+      hero.level,
+      modifiers,
+      (key, base) => app.combatAttribute!('player', key as BattleStatKey, base, modifiers),
+    );
+    assert.equal(liveCombatPanel.criticalRate, expectedPanel.criticalRate + 205);
+    assert.equal(liveCombatPanel.physicalAttack, expectedPanel.physicalAttack);
+  } finally {
+    app.director?.dispose();
+  }
 });
