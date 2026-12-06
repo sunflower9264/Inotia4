@@ -1664,6 +1664,311 @@ function buildSovereignDomePair(): readonly [DirectionalEffectSource, Directiona
 
 const [SOVEREIGN_DOME_BACK_SOURCE, SOVEREIGN_DOME_FRONT_SOURCE] = buildSovereignDomePair();
 
+const FOCUS_EDGE_WARM_CHARS = 'abcdefghijklmnop';
+const FOCUS_EDGE_CORE_CHARS = 'ABCDEFGH';
+
+export const FOCUS_EDGE_BASE_PALETTE: RgbaPalette = {
+  '.': [0, 0, 0, 0],
+  ...Object.fromEntries(
+    Array.from(FOCUS_EDGE_WARM_CHARS, (ch, idx) => [
+      ch,
+      [255, 212, 108, Math.round(6 + (idx / 15) * 78)] as const,
+    ]),
+  ),
+  ...Object.fromEntries(
+    Array.from(FOCUS_EDGE_CORE_CHARS, (ch, idx) => [
+      ch,
+      [255, 240, 182, Math.round(12 + (idx / 7) * 78)] as const,
+    ]),
+  ),
+};
+
+export const FOCUS_EDGE_ADD_PALETTE: RgbaPalette = {
+  '.': [0, 0, 0, 0],
+  ...Object.fromEntries(
+    Array.from(FOCUS_EDGE_WARM_CHARS, (ch, idx) => [
+      ch,
+      [255, 192, 68, Math.round(10 + (idx / 15) * 185)] as const,
+    ]),
+  ),
+  ...Object.fromEntries(
+    Array.from(FOCUS_EDGE_CORE_CHARS, (ch, idx) => [
+      ch,
+      [255, 248, 212, Math.round(24 + (idx / 7) * 214)] as const,
+    ]),
+  ),
+};
+
+function setBufMax(buf: Float32Array, w: number, h: number, x: number, y: number, val: number): void {
+  if (val <= 0 || x < 0 || x >= w || y < 0 || y >= h) return;
+  const idx = y * w + x;
+  if (val > buf[idx]!) buf[idx] = val;
+}
+
+function quantizeFocusEdgeBuffers(
+  w: number,
+  h: number,
+  baseBuf: Float32Array,
+  addBuf: Float32Array,
+  coreBuf: Float32Array,
+): { baseRows: string[]; addRows: string[] } {
+  const baseRows: string[] = [];
+  const addRows: string[] = [];
+  for (let y = 0; y < h; y++) {
+    let bRow = '';
+    let aRow = '';
+    for (let x = 0; x < w; x++) {
+      const idx = y * w + x;
+      const bVal = baseBuf[idx]!;
+      const aVal = addBuf[idx]!;
+      const cVal = coreBuf[idx]!;
+      if (cVal >= 24 && cVal >= aVal * 0.80) {
+        const ci = Math.min(7, Math.max(0, Math.round(((cVal - 24) / 214) * 7)));
+        aRow += FOCUS_EDGE_CORE_CHARS[ci]!;
+        bRow += bVal >= 8
+          ? FOCUS_EDGE_CORE_CHARS[Math.min(7, Math.max(0, Math.round(((bVal - 12) / 78) * 7)))]!
+          : '.';
+      } else {
+        bRow += bVal < 5 ? '.' : FOCUS_EDGE_WARM_CHARS[Math.min(15, Math.max(0, Math.round(((bVal - 6) / 78) * 15)))]!;
+        aRow += aVal < 8 ? '.' : FOCUS_EDGE_WARM_CHARS[Math.min(15, Math.max(0, Math.round(((aVal - 10) / 185) * 15)))]!;
+      }
+    }
+    baseRows.push(bRow);
+    addRows.push(aRow);
+  }
+  return { baseRows, addRows };
+}
+
+function buildFocusEdgePair(): readonly [DirectionalEffectSource, DirectionalEffectSource] {
+  const w = 76;
+  const h = 64;
+  const ox = 38;
+  const oy = 48;
+  const cx = 38;
+  const groundY = 48;
+
+  const backBaseFrames: EffectFrameGrid[] = [];
+  const backAddFrames: EffectFrameGrid[] = [];
+  const frontBaseFrames: EffectFrameGrid[] = [];
+  const frontAddFrames: EffectFrameGrid[] = [];
+
+  const sparks: readonly { side: -1 | 1; baseDx: number; driftDx: number; offset: number; armLen: number }[] = [
+    { side: -1, baseDx: 16, driftDx: 2.5, offset: 0.05, armLen: 3 },
+    { side: 1, baseDx: 21, driftDx: 2.0, offset: 0.30, armLen: 2 },
+    { side: 1, baseDx: 15, driftDx: 2.5, offset: 0.55, armLen: 3 },
+    { side: -1, baseDx: 20, driftDx: 2.0, offset: 0.80, armLen: 2 },
+  ];
+  const glints: readonly { side: -1 | 1; dx: number; baseY: number; phaseShift: number }[] = [
+    { side: -1, dx: 20, baseY: 33, phaseShift: 0 },
+    { side: 1, dx: 20, baseY: 34, phaseShift: Math.PI },
+  ];
+
+  for (let i = 0; i < 10; i++) {
+    const backBase = new Float32Array(w * h);
+    const backAdd = new Float32Array(w * h);
+    const backCore = new Float32Array(w * h);
+    const frontBase = new Float32Array(w * h);
+    const frontAdd = new Float32Array(w * h);
+    const frontCore = new Float32Array(w * h);
+
+    const phase = (i / 10) * Math.PI * 2;
+    const breathe = Math.sin(phase);
+    const rx = 24 + 0.6 * breathe;
+    const ry = 9.5 + 0.25 * breathe;
+
+    for (let dy = -Math.ceil(ry); dy <= Math.ceil(ry); dy++) {
+      for (let dx = -Math.ceil(rx); dx <= Math.ceil(rx); dx++) {
+        const ell = Math.hypot(dx / rx, dy / ry);
+        if (ell > 1.0) continue;
+        const ang = Math.atan2(dy / ry, dx / rx);
+        const radial = 0.25 + 0.75 * Math.pow(ell, 1.8);
+        const edgeSoft = ell > 0.86 ? (1 - ell) / 0.14 : 1;
+        const sheen = 0.78 + 0.22 * Math.cos(4 * (ang - phase));
+        setBufMax(backBase, w, h, cx + dx, groundY + dy, 16 * radial * edgeSoft * sheen);
+        setBufMax(backAdd, w, h, cx + dx, groundY + dy, 30 * radial * edgeSoft * sheen);
+      }
+    }
+
+    for (let deg = 0; deg < 360; deg += 1.5) {
+      const rad = (deg * Math.PI) / 180;
+      const ca = Math.cos(rad);
+      const sa = Math.sin(rad);
+      const depthMul = 0.82 + 0.18 * sa;
+      const ripple = 0.74 + 0.26 * Math.sin(rad * 4 - phase * 4);
+      splatSoft(backBase, w, h, cx + rx * 0.74 * ca, groundY + ry * 0.74 * sa, 1.1, 28 * depthMul * ripple);
+      splatSoft(backAdd, w, h, cx + rx * 0.74 * ca, groundY + ry * 0.74 * sa, 1.4, 58 * depthMul * ripple);
+      splatSoft(backBase, w, h, cx + rx * ca, groundY + ry * sa, 1.15, 28 * depthMul);
+      splatSoft(backAdd, w, h, cx + rx * ca, groundY + ry * sa, 1.55, 56 * depthMul);
+      splatSoft(backBase, w, h, cx + (rx + 3.2) * ca, groundY + (ry + 1.3) * sa, 1.6, 14 * depthMul);
+      splatSoft(backAdd, w, h, cx + (rx + 3.2) * ca, groundY + (ry + 1.3) * sa, 1.95, 30 * depthMul);
+    }
+
+    const bladeSpan = 0.96;
+    for (let k = 0; k < 4; k++) {
+      const headAngle = phase + k * (Math.PI / 2);
+      for (let st = 0; st <= 52; st++) {
+        const f = st / 52;
+        const ang = headAngle - (1 - f) * bladeSpan;
+        const ca = Math.cos(ang);
+        const sa = Math.sin(ang);
+        const depthMul = 0.82 + 0.18 * sa;
+        const flare = 3.2 * Math.pow(f, 1.45);
+        const brx = rx + flare;
+        const bry = ry + flare * (ry / rx);
+        const bx = cx + brx * ca;
+        const by = groundY + bry * sa;
+        const belly = f < 0.80 ? Math.pow(f / 0.80, 0.78) : 1 - ((f - 0.80) / 0.20) * 0.50;
+        splatSoft(backBase, w, h, bx, by, 0.9 + 0.75 * belly, (22 + 60 * belly) * depthMul);
+        splatSoft(backAdd, w, h, bx, by, 1.1 + 1.25 * belly, (48 + 147 * belly) * depthMul);
+        if (f >= 0.48) {
+          const edgeF = (f - 0.48) / 0.52;
+          const edgeX = cx + (brx + 0.55) * ca;
+          const edgeY = groundY + (bry + 0.22) * sa;
+          splatSoft(backCore, w, h, edgeX, edgeY, 0.85 + 0.35 * (1 - edgeF * 0.35), (80 + 158 * Math.pow(edgeF, 0.72)) * depthMul);
+          splatSoft(backBase, w, h, edgeX, edgeY, 0.9, (46 + 42 * edgeF) * depthMul);
+        }
+      }
+      const tipCa = Math.cos(headAngle);
+      const tipSa = Math.sin(headAngle);
+      const tipDepth = 0.82 + 0.18 * tipSa;
+      const tipRx = rx + 3.4;
+      const tipRy = ry + 3.4 * (ry / rx);
+      const tx = cx + tipRx * tipCa;
+      const ty = groundY + tipRy * tipSa;
+      const tanX = -tipRx * tipSa;
+      const tanY = tipRy * tipCa;
+      const tanLen = Math.hypot(tanX, tanY) || 1;
+      for (const step of [0, 1.0, 2.0, 2.9]) {
+        const px = Math.round(tx + (tanX / tanLen) * step);
+        const py = Math.round(ty + (tanY / tanLen) * step);
+        const att = step === 0 ? 1.0 : step < 1.5 ? 0.84 : step < 2.5 ? 0.58 : 0.32;
+        setBufMax(backCore, w, h, px, py, 238 * att * tipDepth);
+        setBufMax(backAdd, w, h, px, py, 195 * att * tipDepth);
+        setBufMax(backBase, w, h, px, py, 86 * att * tipDepth);
+      }
+    }
+
+    const twist = Math.PI * 1.45;
+    for (let k = 0; k < 2; k++) {
+      const baseLon = phase + k * Math.PI;
+      for (let st = 0; st <= 140; st++) {
+        const t = st / 140;
+        const r = 16.8 + 1.4 * Math.sin(t * Math.PI);
+        const lon = baseLon - t * twist;
+        const cLon = Math.cos(lon);
+        const sLon = Math.sin(lon);
+        const baseY = (groundY - 4.0) - t * 21.6;
+        const ryHelix = 5.4 + 1.6 * t;
+        const sx = cx + r * cLon;
+        const sy = baseY + ryHelix * sLon;
+        const env = Math.sin(Math.pow(t, 0.78) * Math.PI);
+        const shimmer = 0.72 + 0.28 * Math.sin(t * Math.PI * 2 - phase * 2);
+        const energy = env * shimmer;
+        if (sLon <= 0.12) {
+          const backFade = sLon <= -0.12 ? 1 : (0.12 - sLon) / 0.24;
+          const wBack = energy * backFade;
+          splatSoft(backBase, w, h, sx, sy, 1.3, 40 * wBack);
+          splatSoft(backAdd, w, h, sx, sy, 1.8, 134 * wBack);
+          splatSoft(backCore, w, h, sx, sy, 0.85, 118 * wBack);
+        }
+        if (sLon >= -0.12) {
+          const frontFade = sLon >= 0.12 ? 1 : (sLon + 0.12) / 0.24;
+          const wFront = energy * frontFade;
+          splatSoft(frontBase, w, h, sx, sy, 1.4, 58 * wFront);
+          splatSoft(frontAdd, w, h, sx, sy, 1.9, 186 * wFront);
+          splatSoft(frontCore, w, h, sx, sy, 0.92, 188 * wFront);
+        }
+      }
+    }
+
+    for (const sp of sparks) {
+      const u = ((i / 10) + sp.offset) % 1;
+      const env = Math.sin(Math.PI * u);
+      if (env <= 0.05) continue;
+      const sx = Math.round(cx + sp.side * (sp.baseDx + sp.driftDx * Math.sin(u * Math.PI)));
+      const sy = Math.round((groundY - 5) - u * 33);
+      setBufMax(frontCore, w, h, sx, sy, 238 * env);
+      setBufMax(frontAdd, w, h, sx, sy, 195 * env);
+      setBufMax(frontBase, w, h, sx, sy, 86 * env);
+      for (let d = 1; d <= sp.armLen; d++) {
+        const armF = 1 - d / (sp.armLen + 0.6);
+        const coreV = d === 1 ? 196 * env : d === 2 ? 115 * env : 0;
+        const addV = 175 * armF * env;
+        const baseV = 68 * armF * env;
+        for (const [oxP, oyP] of [[d, 0], [-d, 0], [0, d], [0, -d]] as const) {
+          setBufMax(frontCore, w, h, sx + oxP, sy + oyP, coreV);
+          setBufMax(frontAdd, w, h, sx + oxP, sy + oyP, addV);
+          setBufMax(frontBase, w, h, sx + oxP, sy + oyP, baseV);
+        }
+      }
+      if (sp.armLen >= 3 && env > 0.42) {
+        for (const [oxP, oyP] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+          setBufMax(frontAdd, w, h, sx + oxP, sy + oyP, 96 * env);
+          setBufMax(frontBase, w, h, sx + oxP, sy + oyP, 32 * env);
+        }
+      }
+    }
+
+    for (const gl of glints) {
+      const pulse = Math.pow(0.5 + 0.5 * Math.cos(phase + gl.phaseShift), 1.5);
+      if (pulse <= 0.08) continue;
+      const gx = cx + gl.side * gl.dx;
+      const gy = Math.round(gl.baseY + Math.sin(phase + gl.phaseShift) * 1.5);
+      const halfLen = Math.round(2 + 4 * pulse);
+      for (let d = -halfLen; d <= halfLen; d++) {
+        const falloff = 1 - Math.abs(d) / (halfLen + 0.7);
+        const sharp = Math.pow(falloff, 1.15);
+        setBufMax(frontAdd, w, h, gx + d, gy, 185 * pulse * sharp);
+        setBufMax(frontBase, w, h, gx + d, gy, 68 * pulse * sharp);
+        if (Math.abs(d) <= Math.max(1, Math.floor(halfLen * 0.45))) {
+          setBufMax(frontCore, w, h, gx + d, gy, 236 * pulse * sharp);
+        }
+      }
+      for (const dyOff of [-1, 1] as const) {
+        setBufMax(frontCore, w, h, gx, gy + dyOff, 148 * pulse);
+        setBufMax(frontAdd, w, h, gx, gy + dyOff, 130 * pulse);
+        setBufMax(frontBase, w, h, gx, gy + dyOff, 42 * pulse);
+      }
+    }
+
+    const backQ = quantizeFocusEdgeBuffers(w, h, backBase, backAdd, backCore);
+    const frontQ = quantizeFocusEdgeBuffers(w, h, frontBase, frontAdd, frontCore);
+    backBaseFrames.push({ id: `spear-focus-edge-back-default-base-${i}`, rows: backQ.baseRows });
+    backAddFrames.push({ id: `spear-focus-edge-back-default-add-${i}`, rows: backQ.addRows });
+    frontBaseFrames.push({ id: `spear-focus-edge-default-base-${i}`, rows: frontQ.baseRows });
+    frontAddFrames.push({ id: `spear-focus-edge-default-add-${i}`, rows: frontQ.addRows });
+  }
+
+  return [
+    {
+      effectId: 'spear-focus-edge-back',
+      direction: 'default',
+      frameWidth: w,
+      frameHeight: h,
+      originX: ox / w,
+      originY: oy / h,
+      basePalette: FOCUS_EDGE_BASE_PALETTE,
+      addPalette: FOCUS_EDGE_ADD_PALETTE,
+      baseFrames: backBaseFrames,
+      addFrames: backAddFrames,
+    },
+    {
+      effectId: 'spear-focus-edge',
+      direction: 'default',
+      frameWidth: w,
+      frameHeight: h,
+      originX: ox / w,
+      originY: oy / h,
+      basePalette: FOCUS_EDGE_BASE_PALETTE,
+      addPalette: FOCUS_EDGE_ADD_PALETTE,
+      baseFrames: frontBaseFrames,
+      addFrames: frontAddFrames,
+    },
+  ];
+}
+
+const [FOCUS_EDGE_BACK_SOURCE, FOCUS_EDGE_FRONT_SOURCE] = buildFocusEdgePair();
+
 function buildSovereignCharge(): DirectionalEffectSource {
   const w = 96;
   const h = 96;
@@ -2272,6 +2577,9 @@ export const SPEAR_EFFECT_SOURCES: readonly DirectionalEffectSource[] = [
 
   SOVEREIGN_DOME_BACK_SOURCE,
   SOVEREIGN_DOME_FRONT_SOURCE,
+
+  FOCUS_EDGE_BACK_SOURCE,
+  FOCUS_EDGE_FRONT_SOURCE,
 
   buildSovereignCharge(),
 

@@ -307,7 +307,8 @@ test('spear prototype integrates cleanly with existing wardrobe outfits across a
   const effBytes = fs.readFileSync(new URL(proto.effectSheet.texture.file, repoRoot));
   const effWidth = effBytes.readUInt32BE(16);
   const effHeight = effBytes.readUInt32BE(20);
-  assert.equal(Object.keys(proto.effectSheet.frames).length, 464);
+  assert.ok(effWidth <= 4096 && effHeight <= 4096, `spear effect sheet ${effWidth}x${effHeight} exceeds 4096px WebGL limit`);
+  assert.equal(Object.keys(proto.effectSheet.frames).length, 504);
   for (const rect of Object.values(proto.effectSheet.frames)) {
     assert.ok(rect.x >= 0 && rect.y >= 0);
     assert.ok(rect.x + rect.width <= effWidth && rect.y + rect.height <= effHeight);
@@ -549,8 +550,16 @@ test('spear prototype integrates cleanly with existing wardrobe outfits across a
       assert.ok(sovWestClip && sovWestClip.frameWidth >= 320, '东西向全屏冲击波单臂宽度应达到全屏跨度 (>= 320px)');
       assert.ok(sovSouthClip && sovSouthClip.frameHeight >= 220, '南北向全屏冲击波单臂高度应达到全屏跨度 (>= 220px)');
 
-      const focusTl = actionTimeline(mergedCatalog, mergedItems, mergedBattle, spearEquipment, 'skill-focus-edge', facing, audio, proto.actionTimelines);
-      assert.ok(focusTl.appearanceColors && focusTl.appearanceColors.length > 0);
+      for (const buffKey of ['skill-focus-edge', 'skill-dragon-step', 'skill-gale-stance'] as const) {
+        const buffTl = actionTimeline(mergedCatalog, mergedItems, mergedBattle, spearEquipment, buffKey, facing, audio, proto.actionTimelines);
+        assert.equal(buffTl.appearanceColors, undefined, `${buffKey} 不应挂人物染色 appearanceColors`);
+        assert.equal(buffTl.afterimages, undefined, `${buffKey} 不应画残影 afterimages`);
+        if (buffKey === 'skill-focus-edge') {
+          assert.ok(buffTl.effects.some(e => e.effect === 'spear-focus-edge-back' && e.variant === 'default' && e.placement === 'ground' && e.startFrame === 2));
+          assert.ok(buffTl.effects.some(e => e.effect === 'spear-focus-edge' && e.variant === 'default' && e.placement === 'above-characters' && e.startFrame === 2));
+          assert.ok(!buffTl.effects.some(e => e.effect === 'starburst-gold' || e.effect === 'flash-gold'));
+        }
+      }
     }
   }
 
@@ -820,6 +829,59 @@ test('spear prototype integrates cleanly with existing wardrobe outfits across a
     assert.ok(Math.abs(f10.spanX - f8.spanX) <= maxSpanDrop, `${domeEffectId} f10 不应向内收缩（f8=${f8.spanX}, f10=${f10.spanX}）`);
     assert.ok(Math.abs(f11.spanX - f8.spanX) <= maxSpanDrop, `${domeEffectId} f11 不应向内收缩（f8=${f8.spanX}, f11=${f11.spanX}）`);
     assert.ok(f8.sumAddAlpha > f10.sumAddAlpha && f10.sumAddAlpha > f11.sumAddAlpha, `${domeEffectId} f8 -> f10 -> f11 应平滑渐隐消失`);
+  }
+  for (const focusEffectId of ['spear-focus-edge-back', 'spear-focus-edge'] as const) {
+    const focusClip = proto.attackEffects?.[focusEffectId]?.clips.default;
+    assert.ok(focusClip, `missing ${focusEffectId} default clip`);
+    assert.equal(focusClip.frames, 10, `${focusEffectId} should have 10 loop frames`);
+    const baseFile = focusClip.layers[0]!.file;
+    const addFile = focusClip.layers[1]!.file;
+    const metrics: { spanX: number; sumAddAlpha: number }[] = [];
+    for (let fi = 0; fi < focusClip.frames; fi++) {
+      const baseRect = proto.effectSheet!.frames[proto.effectSheet!.byFile[baseFile]![fi]!]!;
+      const addRect = proto.effectSheet!.frames[proto.effectSheet!.byFile[addFile]![fi]!]!;
+      let minX = Infinity, maxX = -Infinity, sumAddAlpha = 0;
+      for (let y = 0; y < addRect.height; y++) {
+        for (let x = 0; x < addRect.width; x++) {
+          const bIdx = ((baseRect.y + y) * effPng.width + (baseRect.x + x)) * 4;
+          const bAlpha = effPng.data[bIdx + 3]!;
+          if (bAlpha > 0) {
+            assert.ok(
+              effPng.data[bIdx]! >= 210 && effPng.data[bIdx + 1]! >= 165,
+              `${focusEffectId} f${fi} base 存在暗色像素 rgb(${effPng.data[bIdx]},${effPng.data[bIdx + 1]},${effPng.data[bIdx + 2]})`,
+            );
+            assert.ok(bAlpha <= 95, `${focusEffectId} f${fi} base 不透明度过高（${bAlpha}），会产生硬边暗框`);
+          }
+          const aAlpha = effPng.data[((addRect.y + y) * effPng.width + (addRect.x + x)) * 4 + 3]!;
+          if (aAlpha >= 8) {
+            minX = Math.min(minX, x);
+            maxX = Math.max(maxX, x);
+            sumAddAlpha += aAlpha;
+          }
+          if (focusEffectId === 'spear-focus-edge' && x >= 31 && x <= 45 && y >= 15 && y <= 26) {
+            assert.ok(bAlpha <= 20, `spear-focus-edge f${fi} 遮挡角色脸部窗口 (${x},${y}) base alpha=${bAlpha}`);
+            assert.ok(aAlpha <= 40, `spear-focus-edge f${fi} 遮挡角色脸部窗口 (${x},${y}) add alpha=${aAlpha}`);
+          }
+        }
+      }
+      const spanX = maxX - minX;
+      assert.ok(spanX >= 36 && sumAddAlpha > 0, `${focusEffectId} f${fi} 帧跨度或辉光不足（spanX=${spanX}, sumAddAlpha=${sumAddAlpha}）`);
+      metrics.push({ spanX, sumAddAlpha });
+    }
+    for (let fi = 0; fi < metrics.length; fi++) {
+      const cur = metrics[fi]!;
+      const next = metrics[(fi + 1) % metrics.length]!;
+      const dropRatio = Math.abs(next.sumAddAlpha - cur.sumAddAlpha) / cur.sumAddAlpha;
+      assert.ok(
+        dropRatio <= 0.30,
+        `${focusEffectId} f${fi} -> f${(fi + 1) % metrics.length} 辉光突变过大（${(dropRatio * 100).toFixed(1)}%）`,
+      );
+      const spanDropRatio = Math.abs(next.spanX - cur.spanX) / Math.max(1, cur.spanX);
+      assert.ok(
+        spanDropRatio <= 0.30,
+        `${focusEffectId} f${fi} -> f${(fi + 1) % metrics.length} 水平跨度突变过大（${cur.spanX} -> ${next.spanX}）`,
+      );
+    }
   }
   const expectedCardinalDeg: Record<Facing, number> = { south: 90, west: 180, north: -90, east: 0 };
   for (const facing of directions) {

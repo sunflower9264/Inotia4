@@ -347,3 +347,12 @@
 - **文档（`docs/items-and-economy.md`、`docs/progression-and-economy-numbers.md`）**：写明 `pools` 权重总和小于 10000 时差值为空位；写明 `chest-quality` 只升级可破坏木箱，地图宝箱不受影响；补记紫装通道按来源等级和 15 级窗口判定，每个配置的紫装条目至少有一个来源等级能掉落。
 - **清理（`src/domain/drops.ts`、`public/content/drops.json`）**：删除未参与计算的 `ChapterBand.maxItemLevel` 及 `specialDropEligibility` / `rollEnemyLoot` 的多余参数，来源等级仍决定掉落上限。
 - **测试（`tests/drops-reachability.test.ts`、`tests/drops-epic.test.ts` 等）**：新增紫装可达性回归，确认普通池和保留池的每个紫装条目都有来源等级；同步更新删除参数后的调用和当前 201 条紫装池基线。
+
+---
+
+## [2026-12-06] feat | 持续增益循环地层放置与长枪三项主动增益表现更新
+
+- **领域与渲染契约（`src/domain/battle-buff-types.ts`、`src/application/battle-schema-validation.ts`、`src/domain/combat-conditions.ts`、`src/rendering/buff-loop-renderer.ts`、`src/rendering/characters.ts`）**：`BattleBuffEffect.loopEffects` 新增可选 `placement`（`'above-characters'` | `'ground'`）；`BuffLoopRenderer` 将 `'ground'` 循环置于角色容器前段、`'above-characters'` 置于末尾；`characters.ts` 导出 `groundBuffLoopCount` 与 `characterTopLayerIndex`，`replaceLayers`、后像与附着战斗特效统一按地层前缀偏移插入，确保地层光环始终位于人物背后且无单帧闪烁。
+- **长枪主动增益表现（`tools/warrior-viewer/prototypes/spear/effects-source.ts`、`export.ts`、`tools/build-spear-class.ts`、`public/content/battle.json`）**：移除凝锋、游龙步、疾风枪势的 `appearanceColors` 人物染色；凝锋移除原 `starburst-gold` 竖枪拖影与 `flash-gold`，替换为 10 帧双层循环金芒特效 `spear-focus-edge-back`（地层）+ `spear-focus-edge`（顶层）；三项主动增益全部接入 `loopEffects`，在增益持续期内无缝循环播放施放特效。
+- **回归测试**：`tests/buff-loop-renderer.test.ts`、`tests/warrior-viewer.test.ts` 与 `tests/spear-class-integration.test.ts` 覆盖地层/顶层循环排序、附着特效层序、凝锋像素质量、无变色校验与运行时循环衔接。
+- 同步更新 [ui-and-rendering.md](ui-and-rendering.md)。

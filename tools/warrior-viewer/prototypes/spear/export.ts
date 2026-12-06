@@ -851,17 +851,11 @@ function run(): void {
       'skill-focus-edge': {
         cycleFrames: 12,
         cues: [
-          { effect: 'starburst-gold', startFrame: 2, variant: 'default', placement: 'above-characters', source: '凝锋金芒聚能' },
-          { effect: 'flash-gold', startFrame: 3, variant: 'default', placement: 'above-characters', source: '枪锋增伤闪光' },
+          { effect: 'spear-focus-edge-back', startFrame: 2, variant: 'default', placement: 'ground', source: '凝锋淬刃地环' },
+          { effect: 'spear-focus-edge', startFrame: 2, variant: 'default', placement: 'above-characters', source: '凝锋金芒锋息' },
         ],
         markers: [
           { frame: 2, kind: 'buff', label: '凝锋生效（6 秒内强化穿心）' },
-        ],
-        appearanceColors: [
-          { red: 255, green: 232, blue: 168 },
-          { red: 255, green: 214, blue: 122 },
-          { red: 255, green: 236, blue: 184 },
-          { red: 255, green: 250, blue: 232 },
         ],
         sounds: ['Wa_Defense'],
       },
@@ -869,16 +863,10 @@ function run(): void {
         cycleFrames: 12,
         cues: [
           { effect: 'curse-wind-ring', startFrame: 2, variant: 'default', placement: 'ground', source: '游龙疾风足环' },
-          { effect: 'curse-wind-ring', startFrame: 6, variant: 'default', placement: 'ground', source: '步法余风' },
+          { effect: 'curse-wind-ring', startFrame: 7, variant: 'default', placement: 'ground', source: '游龙疾风循环' },
         ],
         markers: [
           { frame: 2, kind: 'buff', label: '游龙步生效（4 秒移速提升）' },
-        ],
-        appearanceColors: [
-          { red: 176, green: 242, blue: 255 },
-          { red: 138, green: 224, blue: 255 },
-          { red: 196, green: 248, blue: 255 },
-          { red: 236, green: 252, blue: 255 },
         ],
         sounds: ['Wa_Wheel_Wind'],
       },
@@ -886,16 +874,11 @@ function run(): void {
         cycleFrames: 12,
         cues: [
           { effect: 'aura-ring', startFrame: 2, variant: 'default', placement: 'ground', source: '疾风枪势光环' },
-          { effect: 'curse-wind-ring', startFrame: 4, variant: 'default', placement: 'above-characters', source: '高速风气环绕' },
+          { effect: 'curse-wind-ring', startFrame: 2, variant: 'default', placement: 'above-characters', source: '高速风气环绕' },
+          { effect: 'curse-wind-ring', startFrame: 7, variant: 'default', placement: 'above-characters', source: '高速风气循环' },
         ],
         markers: [
           { frame: 2, kind: 'buff', label: '疾风枪势生效（6 秒攻速提升）' },
-        ],
-        appearanceColors: [
-          { red: 198, green: 236, blue: 255 },
-          { red: 164, green: 220, blue: 255 },
-          { red: 218, green: 244, blue: 255 },
-          { red: 242, green: 250, blue: 255 },
         ],
         sounds: ['Wa_Storm'],
       },

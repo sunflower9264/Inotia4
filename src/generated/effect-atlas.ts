@@ -25,8 +25,8 @@ export const EFFECT_ATLAS_PAGES: readonly EffectAtlasPage[] = ([
   ["c4c485458892-0",2044,2027],
   ["0b7c57ece62b-0",2046,1956],
   ["4cd06887b2d8-0",2045,1939],
-  ["b3dab5ba9e93-0",2046,1947],
-  ["faf7d9219195-0",2046,433]
+  ["b3dab5ba9e93-0",2046,1982],
+  ["475a0ae6c033-0",2046,528]
 ] as readonly (readonly [string, number, number])[]).map((row, i) => ({ key: `effects-atlas:${i}`, file: `assets/effect-atlas/effects-${i}.webp`, data: `assets/effect-atlas/effects-${i}.json`, frame: row[0], width: row[1], height: row[2] }));
 export interface EffectAtlasFrame { page: number; frame: string }
 const runs = (text: string): number[] => {
@@ -78,12 +78,12 @@ const BY_FILE_ROWS: readonly string[] = [
   "assets/battle-effects/critical-rays-white|default-screen,198f5c5068c8,17*3",
   "assets/battle-effects/critical-ring|default-screen,cdbd75230b1c,18*4",
   "assets/battle-effects/curse-shockwave|default-screen,0b7c57ece62b,22*6",
-  "assets/battle-effects/curse-wind-ring|default-add,4871b1ed8150,24*5",
+  "assets/battle-effects/curse-wind-ring|default-add,4871b1ed8150,25*5",
   "assets/battle-effects/cyan-gems|default-add-part0,b09ae667ca82,23*12|default-add-part1,232df37c4107,23*12|default-add-part2,79816d4976cb,23*12|default-add-part3,bb67102e018e,23*12",
   "assets/battle-effects/dagger-slash|default-add,eae6b4b5fed0,20*12|south-add,eae6b4b5fed0,20*12|west-add,47302187e259,20*12|north-add,0aedc9ec4cff,20*12|east-add,47302187e259,20*12",
   "assets/battle-effects/dagger-swing|south-add-part0,ec7de81d4a16,25*3|west-add-part0,a0f6355c55fc,25*3|north-add-part0,8f5366426f27,25*3|east-add-part0,a0f6355c55fc,25*3",
   "assets/battle-effects/dagger-swing-2|south-add,673c03d156da,24*2|west-add,90189d38541e,24*2|north-add,0b5f17418f6d,24*2|east-add,90189d38541e,24*2",
-  "assets/battle-effects/dagger-swing-3|south-add,40627070d160,24*2|west-add,0a96ce447307,24*2|north-add,475a0ae6c033,24*2|east-add,0a96ce447307,24*2",
+  "assets/battle-effects/dagger-swing-3|south-add,40627070d160,25*2|west-add,0a96ce447307,25*2|north-add,475a0ae6c033,25*2|east-add,0a96ce447307,25*2",
   "assets/battle-effects/damage-enemy-0|0-,7dc563ec4d56,24*9|1-,42a578350b1a,24*9|2-,ff06f7901e8c,24*9|3-,88e352d9f4da,24*9|4-,6f4f6c220323,24*9|5-,c6219dd5bd33,24*9|6-,65b69ec5f19a,24*9|7-,c38ad0507100,24*9|8-,c5cc03718e81,24*9|9-,b2141e4e81cf,24*9",
   "assets/battle-effects/damage-enemy-1|0-,f7d1689cf3a3,24*9|1-,a54b31e1cba5,24*9|2-,081eddab379d,24*9|3-,4b0508126e7b,24*9|4-,9aeec7580f56,24*9|5-,253245898137,24*9|6-,238ea07cf002,24*9|7-,58c9a65ff07f,24*9|8-,35afe955ed8e,24*9|9-,d5cfa5d7544b,24*9",
   "assets/battle-effects/damage-enemy-2|0-,0dfa05cbfc58,24*9|1-,14c79de535ea,24*9|2-,9a0b0e0d5d37,24*9|3-,efa1d09054f7,24*9|4-,9dc636b17b0b,24*9|5-,dd59fde6ac74,24*9|6-,282d02f4909f,24*9|7-,2f734fd33f93,24*9|8-,0e53ec8fb237,24*9|9-,70ec5f1a258a,24*9",
@@ -118,7 +118,7 @@ const BY_FILE_ROWS: readonly string[] = [
   "assets/battle-effects/giant-blow-swing|default-0-hard-light-multiply,c599de3e4d1d,16*8|default-0-hard-light-add,de6cefa96d6e,16*8|default-0-screen,2304bb89ab15,16*8|default-1-hard-light-multiply,491414149cfd,16*8|default-1-hard-light-add,64d8953b6ad4,16*8|default-1-screen,f08987704354,16*8|south-0-hard-light-multiply,c599de3e4d1d,16*8|south-0-hard-light-add,de6cefa96d6e,16*8|south-0-screen,2304bb89ab15,16*8|south-1-hard-light-multiply,491414149cfd,16*8|south-1-hard-light-add,64d8953b6ad4,16*8|south-1-screen,f08987704354,16*8|west-0-hard-light-multiply,c599de3e4d1d,16*8|west-0-hard-light-add,de6cefa96d6e,16*8|west-0-screen,0f6aeae24142,16*8|west-1-hard-light-multiply,491414149cfd,16*8|west-1-hard-light-add,64d8953b6ad4,16*8|west-1-screen,f08987704354,16*8|north-0-hard-light-multiply,c599de3e4d1d,16*8|north-0-hard-light-add,de6cefa96d6e,16*8|north-0-screen,405dbdbd8834,16*8|north-1-hard-light-multiply,491414149cfd,16*8|north-1-hard-light-add,64d8953b6ad4,16*8|north-1-screen,f08987704354,16*8|east-0-hard-light-multiply,c599de3e4d1d,16*8|east-0-hard-light-add,de6cefa96d6e,16*8|east-0-screen,0f6aeae24142,16*8|east-1-hard-light-multiply,491414149cfd,16*8|east-1-hard-light-add,64d8953b6ad4,16*8|east-1-screen,f08987704354,16*8",
   "assets/battle-effects/gold-crosses|default-add-part0,095c685e8480,25*11",
   "assets/battle-effects/gold-dust|default-screen,dcb5ada71cc9,22*20",
-  "assets/battle-effects/golem-stone|heading-0-,ea2e51122208,17|heading-23-,04006e12b31f,24|heading-45-,ac5c5e90d20c,24|heading-68-,af038175df09,24|heading-90-,80d7b04a304f,24|heading-112-,6ed1f00d8644,24|heading-135-,04540e5eeb20,24|heading-157-,9ef27c7612cc,24|heading-180-,a66ed75196b5,24|heading-203-,47f1f59e4bdf,24|heading-225-,cfb1ed0bbf19,24|heading-248-,157c96d77c84,24|heading-270-,a7cb2030de17,24|heading-292-,5319e6d2feeb,24|heading-315-,30ec071bd30a,24|heading-337-,ca5523811839,24",
+  "assets/battle-effects/golem-stone|heading-0-,ea2e51122208,17|heading-23-,04006e12b31f,25|heading-45-,ac5c5e90d20c,25|heading-68-,af038175df09,25|heading-90-,80d7b04a304f,25|heading-112-,6ed1f00d8644,25|heading-135-,04540e5eeb20,25|heading-157-,9ef27c7612cc,25|heading-180-,a66ed75196b5,25|heading-203-,47f1f59e4bdf,25|heading-225-,cfb1ed0bbf19,25|heading-248-,157c96d77c84,25|heading-270-,a7cb2030de17,25|heading-292-,5319e6d2feeb,25|heading-315-,30ec071bd30a,25|heading-337-,ca5523811839,25",
   "assets/battle-effects/green-leaves|default-screen,94fd0fb9052c,24*11",
   "assets/battle-effects/green-sparks|default-screen,d76ec3569e9a,24*10",
   "assets/battle-effects/heavy-dark-slash|default-screen,b40f03ac3a19,23*5|south-screen,b40f03ac3a19,23*5|west-screen,9cccb365cad1,23*5|north-screen,b9079eac12a5,23*5|east-screen,9cccb365cad1,23*5",
@@ -148,10 +148,10 @@ const BY_FILE_ROWS: readonly string[] = [
   "assets/battle-effects/miss-ripple|default-screen,e5611a0f0a63,25*4",
   "assets/battle-effects/molten-armor-aura|default-screen,133f9d5b6a0e,24*15",
   "assets/battle-effects/monster-blow|default-0-hard-light-multiply,815bc7004e5c,19*6|default-0-hard-light-add,47e7a7a92d44,19*6|default-0-screen,d869d95097de,19*6|default-1-hard-light-multiply,0c191467782c,19*6|default-1-hard-light-add,07d6d2cdeaec,19*6|default-1-screen,92a03c327360,19*6|south-0-hard-light-multiply,815bc7004e5c,19*6|south-0-hard-light-add,47e7a7a92d44,19*6|south-0-screen,d869d95097de,19*6|south-1-hard-light-multiply,0c191467782c,19*6|south-1-hard-light-add,07d6d2cdeaec,19*6|south-1-screen,92a03c327360,19*6|west-,ea2e51122208,17|north-add,5e4a4089c28d,17|east-,ea2e51122208,17",
-  "assets/battle-effects/monster-cast-ring|default-screen,290b7f42709b,24*5",
+  "assets/battle-effects/monster-cast-ring|default-screen,290b7f42709b,25*5",
   "assets/battle-effects/monster-dark-projectile|default-add-part0,3d9806705eae,21*7|heading-0-add-part0,3d9806705eae,21*7|heading-23-add-part0,7df26105b402,21*7|heading-45-add-part0,6220e6e6e710,21*7|heading-68-add-part0,26078cadfd27,21*7|heading-90-add-part0,e81577b1adf1,21*7|heading-112-add-part0,20de8c9484bd,21*7|heading-135-add-part0,1621a3141fe3,21*7|heading-157-add-part0,11f23b288e26,21*7|heading-180-add-part0,26ef3730a074,21*7|heading-203-add-part0,2a8692f438ef,21*7|heading-225-add-part0,99bb4020bac6,21*7|heading-248-add-part0,d02ee88a425c,21*7|heading-270-add-part0,7433101e7c19,21*7|heading-292-add-part0,774f1259ae83,21*7|heading-315-add-part0,30067ee7ef06,21*7|heading-337-add-part0,0e8ba4195bff,21*7",
   "assets/battle-effects/monster-enrage-aura|default-screen,8a166525a20c,23*6",
-  "assets/battle-effects/monster-flame-projectile|default-screen,06a15314162d,24*4",
+  "assets/battle-effects/monster-flame-projectile|default-screen,06a15314162d,25*4",
   "assets/battle-effects/monster-guard-aura|default-screen,95a6708d38cc,23*6",
   "assets/battle-effects/monster-haste-aura|default-add-part0,eeabf79f0bcc,25*11",
   "assets/battle-effects/monster-poison-aura|default-add-part0,13d0040d645f,25*13|default-add-part1,04df6bea7fe1,25*13|default-add-part2,08e2dc036f19,25*13|default-add-part3,1cf89b1f344e,25*13|default-add-part4,087f4e239ec8,25*13|default-add-part5,12dc98f3973a,25*13|default-add-part6,eae514bc904a,25*13|default-add-part7,04007261c8ca,25*13|default-add-part8,1350ce6b7ca0,25*13|default-add-part9,5e50b72b1341,25*13|default-add-part10,15b19cf2ed7e,25*13|default-add-part11,0fd8340c6329,25*13",
@@ -200,11 +200,13 @@ const BY_FILE_ROWS: readonly string[] = [
   "assets/battle-effects/spear/spear-flower-spin|west-base,0b1b3693af2c,24*6|west-add,bc22f957df03,24*6",
   "assets/battle-effects/spear/spear-flurry-finisher|west-base,bae8546a3995,24*4|west-add,542ef17c859a,24*4|south-base,ce28f9377557,24*4|south-add,00bd1475f25a,24*4|north-base,8b9cf69a7a48,24*4|north-add,9fa1c30d169b,24*4",
   "assets/battle-effects/spear/spear-flurry-needles|west-base,0eda376eda3d,23*8|west-add,ef210c6bc8a8,23*8|south-base,1d9b9817fa7a,23*8|south-add,ff3cb292a2c2,23*8|north-base,1cfa0eafd468,23*8|north-add,43cebcad1e40,23*8",
+  "assets/battle-effects/spear/spear-focus-edge|default-base,25691961b665,24*10|default-add,3a4bd3321b7f,24*10",
+  "assets/battle-effects/spear/spear-focus-edge-back|default-base,5a24f6cc1cfb,24*10|default-add,40829786d0ce,24*10",
   "assets/battle-effects/spear/spear-gale-sweep|west-base,d84ec3f93ea1,23*6|west-add,6e9b46753e38,23*6|south-base,5e3d81e9d3ca,23*6|south-add,f8ea94cda963,23*6|north-base,a8a33329b337,23*6|north-add,3eff52a78d48,23*6",
   "assets/battle-effects/spear/spear-heavy-pierce|west-base,d772dd71712e,24*5|west-add,270c083c51c4,24*5|south-base,9cdcfd822817,24*5|south-add,99f935d4a332,24*5|north-base,9908039520b5,24*5|north-add,d24e8d8e6586,24*5",
   "assets/battle-effects/spear/spear-slam-arc|west-base,c7b4aaf8d7b3,24*4|west-add,e78ee84ecae3,24*4|south-base,5cd529b7cfbd,24*4|south-add,c7633be03cd5,24*4|north-base,3425a4a38686,24*4|north-add,737a0868c11e,24*4",
   "assets/battle-effects/spear/spear-sovereign-beam|west-base,1dffd453ee89,20*10|west-add,951a9bb53153,20*10|south-base,9c00d7099e9c,20*10|south-add,8931e9618034,20*10|north-base,03cfefa32e87,20*10|north-add,118c3723f129,20*10",
-  "assets/battle-effects/spear/spear-sovereign-charge|default-base,f69e10968b32,24*4|default-add,ff82188fa453,24*4",
+  "assets/battle-effects/spear/spear-sovereign-charge|default-base,f69e10968b32,25*4|default-add,ff82188fa453,25*4",
   "assets/battle-effects/spear/spear-sovereign-dome|default-base,877c72ec283a,22*12|default-add,c5264f4b1958,22*12",
   "assets/battle-effects/spear/spear-sovereign-dome-back|default-base,4d6c9e2fb97f,23*12|default-add,907d99c0ad88,23*12",
   "assets/battle-effects/spear/spear-spin-storm|west-base,071f93519f39,19*14|west-add,3d886575af65,19*14|south-base,81c63ca27e66,19*14|south-add,6aef815d4bbc,19*14|north-base,9223d76bb6ad,19*14|north-add,31558f101d79,19*14",
@@ -253,4 +255,4 @@ eachRow(BY_FILE_ROWS, (file, [base, pages]) => {
   byFile[file] = runs(pages!).map((page, index) => ({ page, frame: `${base}-${index}` }));
 });
 export const EFFECT_ATLAS_BY_FILE: Readonly<Record<string, readonly EffectAtlasFrame[]>> = byFile;
-export const EFFECT_ATLAS_SOURCE_DIGEST = "4fb5b4050c6406ec7bcd65fc467fee26104c01c44f6f6cd99e0489b2eb8a868e";
+export const EFFECT_ATLAS_SOURCE_DIGEST = "a21efad28eb7f68ab3bd880361ad70fcabc446329aa2e37c9195f1d52a4237f1";

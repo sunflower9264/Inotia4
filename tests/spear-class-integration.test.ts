@@ -713,3 +713,99 @@ test('wardrobe spear stance excludes die poses and lancer preview wears dragon-s
   const battlePng = fs.readFileSync(new URL('../asset-source/assets/characters/battle-lancer/idle-south-normal.png', import.meta.url));
   assert.equal(previewPng.equals(battlePng), false, '龙枪选职预览应身着龙鳞板甲，与无甲战斗默认图不同');
 });
+
+test('lancer active buffs keep character untinted, swap focus-edge VFX, and loop cast effects throughout duration', () => {
+  assert.equal(battle.attackEffects['spear-focus-edge-back']?.clips.default?.frames, 10);
+  assert.equal(battle.attackEffects['spear-focus-edge']?.clips.default?.frames, 10);
+
+  const expected = [
+    {
+      skillId: 'focus-edge' as const,
+      castEffects: [
+        { effect: 'spear-focus-edge-back', recipient: 'caster', placement: 'ground' },
+        { effect: 'spear-focus-edge', recipient: 'caster', placement: 'above-characters' },
+      ],
+      loopEffects: [
+        { effect: 'spear-focus-edge-back', firstFrameAge: 10, placement: 'ground' },
+        { effect: 'spear-focus-edge', firstFrameAge: 10, placement: 'above-characters' },
+      ],
+    },
+    {
+      skillId: 'dragon-step' as const,
+      castEffects: [
+        { effect: 'curse-wind-ring', recipient: 'caster', placement: 'ground' },
+      ],
+      loopEffects: [
+        { effect: 'curse-wind-ring', firstFrameAge: 5, placement: 'ground' },
+      ],
+    },
+    {
+      skillId: 'gale-stance' as const,
+      castEffects: [
+        { effect: 'aura-ring', recipient: 'caster', placement: 'ground' },
+        { effect: 'curse-wind-ring', recipient: 'caster', placement: 'above-characters' },
+      ],
+      loopEffects: [
+        { effect: 'aura-ring', firstFrameAge: 8, placement: 'ground' },
+        { effect: 'curse-wind-ring', firstFrameAge: 5, placement: 'above-characters' },
+      ],
+    },
+  ] as const;
+
+  const focusJson = JSON.stringify(battle.skills['focus-edge']);
+  assert.equal(focusJson.includes('starburst-gold'), false, '凝锋不应再使用 starburst-gold 竖枪拖影');
+  assert.equal(focusJson.includes('flash-gold'), false, '凝锋不应再使用 flash-gold');
+  assert.equal(battle.skills['focus-edge']!.action!.afterimages, undefined);
+
+  for (const spec of expected) {
+    const skill = battle.skills[spec.skillId]!;
+    const action = skill.action!;
+    assert.equal(action.events.length, 1, `${spec.skillId} 只需 F2 统一触发施放特效与增益`);
+    const unitEvent = action.events[0]!;
+    assert.equal(unitEvent.kind, 'units');
+    assert.equal(unitEvent.frame, 2);
+    assert.deepEqual(unitEvent.cues[0]!.effects, spec.castEffects, `${spec.skillId} F2 施放特效`);
+
+    const buffUnit = action.combatUnits!.find(u => u.effect === 'buff');
+    assert.ok(buffUnit && buffUnit.effect === 'buff', `${spec.skillId} 缺少增益单元`);
+    for (const rank of buffUnit.ranks) {
+      assert.equal(rank.effect.appearanceColors, undefined, `${spec.skillId} 不应改变人物颜色`);
+      assert.deepEqual(rank.effect.loopEffects, spec.loopEffects, `${spec.skillId} 持续循环特效`);
+    }
+
+    const buffKey = buffUnit.buff;
+    const rank1 = buffUnit.ranks[0]!;
+    const lastActiveFrame = rank1.effect.simulationFrames!.lastActiveFrame;
+    const conditions = new CombatConditions();
+    conditions.applyBuff('player', buffKey, rank1.strength, rank1.effect, 'player');
+    assert.equal(conditions.appearanceColors('player'), undefined, `${spec.skillId} 生效时不应产出染色数组`);
+    assert.equal(conditions.activeAppearances().get('player')?.loops, true, `${spec.skillId} 生效时应标记存在持续循环表现`);
+
+    const minFirstAge = Math.min(...spec.loopEffects.map(loop => loop.firstFrameAge));
+    const maxFirstAge = Math.max(...spec.loopEffects.map(loop => loop.firstFrameAge));
+    for (let age = 1; age < minFirstAge; age++) {
+      conditions.update(60);
+      assert.deepEqual(conditions.buffLoopFrames('player'), [], `${spec.skillId} age=${age} 仍在首轮施放期内`);
+    }
+    for (let age = minFirstAge; age <= maxFirstAge; age++) {
+      conditions.update(60);
+      const active = conditions.buffLoopFrames('player');
+      const expectedAtAge = spec.loopEffects
+        .filter(loop => age >= loop.firstFrameAge)
+        .map(loop => ({ buff: buffKey, effect: loop.effect, frameAge: age, placement: loop.placement }));
+      assert.deepEqual(active, expectedAtAge, `${spec.skillId} age=${age} 循环衔接`);
+      for (const loop of spec.loopEffects) {
+        if (age === loop.firstFrameAge) {
+          const clipFrames = battle.attackEffects[loop.effect]!.clips.default!.frames;
+          assert.equal(age % clipFrames, 0, `${spec.skillId} ${loop.effect} 接棒帧应对齐第 0 帧`);
+        }
+      }
+    }
+
+    for (let age = maxFirstAge + 1; age <= lastActiveFrame + 1; age++) conditions.update(60);
+    assert.equal(conditions.buffLoopFrames('player').length, spec.loopEffects.length, `${spec.skillId} 末尾帧仍保持循环`);
+
+    conditions.update(60);
+    assert.deepEqual(conditions.buffLoopFrames('player'), [], `${spec.skillId} 结束后循环特效自动回收`);
+  }
+});

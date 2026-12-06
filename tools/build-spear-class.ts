@@ -1,16 +1,3 @@
-/**
- * 将角色查看器定稿的长枪样板（`tools/warrior-viewer/prototypes/spear/`）构建为正式游戏资源与内容配置：
- *
- * 1. 生成换装部件图集页 `asset-source/assets/wardrobe/parts-2.png` 与 `public/assets/wardrobe/parts-2.png`
- *    （只含 `spear-style-1` 红缨铁枪一套 30 切片样式，页宽 <= 1024）；
- * 2. 生成 14 套战斗特效源网格图至 `asset-source/assets/battle-effects/spear/<id>/<dir>-base|add.png`；
- * 3. 生成武器图标、15 枚技能图标、选职徽章、状态栏增益小图标、队伍/状态立绘与地面掉落贴图至 `asset-source/assets/`；
- * 4. 离线合成 `story-preview-lancer` 与 `battle-lancer` 角色长条图至 `asset-source/assets/characters/`；
- * 5. 幂等更新 `public/content/` 下的 `wardrobe.json`、`battle.json`、`items.json`、`character-stats.json`、
- *    `story-classes.json`、`menu-panels.json`、`status-hud.json`、`companions.json`、`audio.json`。
- *
- * 运行本脚本后接着执行 `npm run atlas:all`，即可把全部新增图标、UI、特效与角色帧打入正式无损 WebP 图集。
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -90,6 +77,8 @@ const ACTIVE_SPEAR_EFFECT_IDS = new Set([
   'spear-sovereign-dome',
   'spear-sovereign-charge',
   'spear-sovereign-beam',
+  'spear-focus-edge-back',
+  'spear-focus-edge',
   'spear-spin-storm',
 ]);
 
@@ -1723,11 +1712,13 @@ function buildSpearSkills(): { skillIds: string[]; definitions: Record<string, S
             target: 'self',
             targetRangePx: 0,
             targetSelection: 'search',
-            effects: [{ effect: 'starburst-gold', recipient: 'caster', placement: 'above-characters' }],
+            effects: [
+              { effect: 'spear-focus-edge-back', recipient: 'caster', placement: 'ground' },
+              { effect: 'spear-focus-edge', recipient: 'caster', placement: 'above-characters' },
+            ],
           }],
           dispatch: { breaksStealth: false, sound: 'Wa_Defense' },
         },
-        { kind: 'caster', frame: 3, effects: [{ effect: 'flash-gold', recipient: 'caster', placement: 'above-characters' }] },
       ],
       cooldownFrames: 250,
       approachDistanceUnits: 0,
@@ -1745,11 +1736,9 @@ function buildSpearSkills(): { skillIds: string[]; definitions: Record<string, S
             tickMs: 0,
             simulationFrames: { lastActiveFrame: 99 },
             maxStacks: 1,
-            appearanceColors: [
-              { red: 255, green: 232, blue: 168 },
-              { red: 255, green: 214, blue: 122 },
-              { red: 255, green: 236, blue: 184 },
-              { red: 255, green: 250, blue: 232 },
+            loopEffects: [
+              { effect: 'spear-focus-edge-back', firstFrameAge: 10, placement: 'ground' },
+              { effect: 'spear-focus-edge', firstFrameAge: 10, placement: 'above-characters' },
             ],
             modifiers: [
               { attribute: 'skillDamageBonus', operation: { kind: 'add', amount: dmg } },
@@ -1793,7 +1782,6 @@ function buildSpearSkills(): { skillIds: string[]; definitions: Record<string, S
           }],
           dispatch: { breaksStealth: false, sound: 'Wa_Wheel_Wind' },
         },
-        { kind: 'caster', frame: 6, effects: [{ effect: 'curse-wind-ring', recipient: 'caster', placement: 'ground' }] },
       ],
       cooldownFrames: 240,
       approachDistanceUnits: 0,
@@ -1811,12 +1799,7 @@ function buildSpearSkills(): { skillIds: string[]; definitions: Record<string, S
             tickMs: 0,
             simulationFrames: { lastActiveFrame: stepFrames[i]! },
             maxStacks: 1,
-            appearanceColors: [
-              { red: 176, green: 242, blue: 255 },
-              { red: 138, green: 224, blue: 255 },
-              { red: 196, green: 248, blue: 255 },
-              { red: 236, green: 252, blue: 255 },
-            ],
+            loopEffects: [{ effect: 'curse-wind-ring', firstFrameAge: 5, placement: 'ground' }],
             modifiers: [
               { attribute: 'moveSpeed', operation: { kind: 'increase-thousandth', ratePerThousand: spd } },
               { attribute: 'evasionBonus', operation: { kind: 'add', amount: stepEvade[i]! } },
@@ -1855,11 +1838,13 @@ function buildSpearSkills(): { skillIds: string[]; definitions: Record<string, S
             target: 'self',
             targetRangePx: 0,
             targetSelection: 'search',
-            effects: [{ effect: 'aura-ring', recipient: 'caster', placement: 'ground' }],
+            effects: [
+              { effect: 'aura-ring', recipient: 'caster', placement: 'ground' },
+              { effect: 'curse-wind-ring', recipient: 'caster', placement: 'above-characters' },
+            ],
           }],
           dispatch: { breaksStealth: false, sound: 'Wa_Storm' },
         },
-        { kind: 'caster', frame: 4, effects: [{ effect: 'curse-wind-ring', recipient: 'caster', placement: 'above-characters' }] },
       ],
       cooldownFrames: 300,
       approachDistanceUnits: 0,
@@ -1877,11 +1862,9 @@ function buildSpearSkills(): { skillIds: string[]; definitions: Record<string, S
             tickMs: 0,
             simulationFrames: { lastActiveFrame: galeFrames[i]! },
             maxStacks: 1,
-            appearanceColors: [
-              { red: 198, green: 236, blue: 255 },
-              { red: 164, green: 220, blue: 255 },
-              { red: 218, green: 244, blue: 255 },
-              { red: 242, green: 250, blue: 255 },
+            loopEffects: [
+              { effect: 'aura-ring', firstFrameAge: 8, placement: 'ground' },
+              { effect: 'curse-wind-ring', firstFrameAge: 5, placement: 'above-characters' },
             ],
             modifiers: [
               { attribute: 'attackSpeedRate', operation: { kind: 'add', amount: spd } },
