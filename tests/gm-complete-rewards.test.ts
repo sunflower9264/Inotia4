@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createGmActions } from '../src/debug/gm-actions.ts';
+import { moneyGain } from '../src/domain/economy.ts';
 import { playthrough } from './helpers/story-playthrough.ts';
 
 function gmFor(h: ReturnType<typeof playthrough>) {
@@ -98,6 +99,60 @@ test('GM 完成任务在完成事件条件尚未满足时也能首次结算并�
     await complete(h, 'quest-242');
     assert.equal(h.session.status('quest-242'), 'completed');
     assert.deepEqual(h.session.rewardReceiptFor('quest-242'), { experience: 13390, money: 1200, items: [] });
+  } finally {
+    h.director.dispose();
+  }
+});
+
+test('GM 完成任务同步结算后补播正式完成弹窗', async () => {
+  const h = playthrough();
+  try {
+    await complete(h, 'quest-157');
+    assert.equal(h.session.status('quest-157'), 'completed');
+    assert.ok(h.popups.includes('complete:quest-157'), `完成弹窗应出现：${h.popups.join(',')}`);
+    await complete(h, 'quest-212');
+    assert.ok(h.popups.includes('complete:quest-212'), `完成弹窗应出现：${h.popups.join(',')}`);
+  } finally {
+    h.director.dispose();
+  }
+});
+
+test('GM 完成任务补齐同一完成事件里兄弟任务的交付物', async () => {
+  const h = playthrough();
+  try {
+    await complete(h, 'quest-374');
+    assert.equal(h.session.status('quest-374'), 'completed');
+    assert.equal(h.session.status('quest-373'), 'completed', '同一事件结算的兄弟任务也应完成');
+    const sibling = h.session.definition('quest-373')!;
+    assert.deepEqual(h.session.rewardReceiptFor('quest-373'), {
+      experience: sibling.rewards?.experience ?? 0,
+      money: moneyGain(sibling.rewards?.money ?? 0),
+      items: [],
+    });
+    assert.equal(h.session.bag.count('memory-pieces'), 0, '兄弟任务的记忆碎片应被结算扣掉');
+    assert.ok(['active', 'ready'].includes(h.session.status('quest-386')), `下一任务应激活：${h.session.status('quest-386')}`);
+  } finally {
+    h.director.dispose();
+  }
+});
+
+test('GM 完成任务在没有交付 NPC 时走正式完成事件并接取下一任务', async () => {
+  const h = playthrough();
+  try {
+    await complete(h, 'quest-208');
+    assert.equal(h.session.status('quest-208'), 'completed');
+    assert.ok(['active', 'ready'].includes(h.session.status('quest-209')), `quest-209=${h.session.status('quest-209')}`);
+  } finally {
+    h.director.dispose();
+  }
+});
+
+test('GM 完成任务交付 quest-138 时接取 quest-139', async () => {
+  const h = playthrough();
+  try {
+    await complete(h, 'quest-138');
+    assert.equal(h.session.status('quest-138'), 'completed');
+    assert.ok(['active', 'ready'].includes(h.session.status('quest-139')), `quest-139=${h.session.status('quest-139')}`);
   } finally {
     h.director.dispose();
   }

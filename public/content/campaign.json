@@ -3517,6 +3517,13 @@
                 "type": "script-complete",
                 "quest": "quest-138"
               }
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-139"
+              }
             }
           ],
           "exit": {
@@ -295124,7 +295131,8 @@
             "quantity": 1,
             "classIds": [
               "dark-knight",
-              "warrior"
+              "warrior",
+              "lancer"
             ]
           },
           {
@@ -302012,7 +302020,8 @@
             "item": "brass-plated-armor",
             "quantity": 1,
             "classIds": [
-              "warrior"
+              "warrior",
+              "lancer"
             ]
           },
           {
@@ -305418,6 +305427,13 @@
             "classIds": [
               "warrior"
             ]
+          },
+          {
+            "item": "serpent-spear",
+            "quantity": 1,
+            "classIds": [
+              "lancer"
+            ]
           }
         ]
       },
@@ -306490,7 +306506,8 @@
               "assassin",
               "warlock",
               "ranger",
-              "warrior"
+              "warrior",
+              "lancer"
             ]
           },
           {
@@ -307203,6 +307220,13 @@
             "classIds": [
               "warlock",
               "priest"
+            ]
+          },
+          {
+            "item": "armor-piercer-spear",
+            "quantity": 1,
+            "classIds": [
+              "lancer"
             ]
           }
         ]
@@ -310097,7 +310121,8 @@
             "quantity": 1,
             "classIds": [
               "dark-knight",
-              "warrior"
+              "warrior",
+              "lancer"
             ]
           },
           {
@@ -318975,7 +319000,8 @@
             "quantity": 1,
             "classIds": [
               "dark-knight",
-              "warrior"
+              "warrior",
+              "lancer"
             ]
           },
           {
@@ -325478,6 +325504,13 @@
             "quantity": 1,
             "classIds": [
               "ranger"
+            ]
+          },
+          {
+            "item": "sky-piercer-spear",
+            "quantity": 1,
+            "classIds": [
+              "lancer"
             ]
           }
         ]
@@ -347168,7 +347201,7 @@
     },
     {
       "id": "native-group-245",
-      "title": "第7章隐藏任务",
+      "title": "第7章战斗任务",
       "kind": "main",
       "questIds": [
         "quest-194",
@@ -347241,7 +347274,7 @@
     },
     {
       "id": "native-group-252",
-      "title": "第12章隐藏任务",
+      "title": "第12章战斗任务",
       "kind": "main",
       "questIds": [
         "quest-291",

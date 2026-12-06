@@ -1,4 +1,4 @@
-import type { Campaign } from './campaign.ts';
+import type { Campaign, CampaignQuest } from './campaign.ts';
 import type { ActorDefinition, EntityPlacement, StoryTrigger, TravelDestination } from './content.ts';
 import { reportDomainError } from './domain-diagnostics.ts';
 import type { InnRestQuote } from './inns.ts';
@@ -567,6 +567,11 @@ export class StoryDirector {
 
   async script(name?: string | null): Promise<boolean> {
     return name ? this.request(this.runtime.start(name)) : false;
+  }
+
+  /** 调试入口在同步结算后补播正式完成提示；日志外任务由展示驱动跳过。 */
+  questNotice(kind: 'start' | 'complete', quest: CampaignQuest): Promise<void> {
+    return this.npcHost().questNotice(kind, quest);
   }
 
   async run(work: () => Promise<unknown>): Promise<boolean> {

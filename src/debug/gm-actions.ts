@@ -10,7 +10,7 @@ import type { ItemCategory } from '../domain/story-interface.ts';
 import { buildQuestCatalog, projectQuestCatalog, type QuestCatalogGroup } from './quest-catalog.ts';
 import { applyQuestStartPlan, planQuestStart, type QuestAcceptCandidate, type QuestStartMode, type QuestStartPlan } from './quest-jump.ts';
 import { organizedDebugInventory } from '../domain/inventory.ts';
-import type { StoryEvent } from '../domain/story-graph.ts';
+import type { StoryCommand, StoryEvent } from '../domain/story-graph.ts';
 import { indexFor } from './quest-jump-index.ts';
 import { encounterSpawnId } from '../domain/world-enemies.ts';
 import { buildStatusDigest, sendStatusReport } from '../application/status-report.ts';
@@ -215,21 +215,40 @@ function completionChannel(campaign: Campaign, quest: CampaignQuest): Completion
     const event = campaign.events.find(candidate => candidate.id === quest.interactionEvent);
     if (event) return { kind: 'event', event };
   }
-  if (quest.completeScript) return { kind: 'script', script: quest.completeScript };
+  // 完成脚本只在有交付 NPC 时是正式可达路径；没有交付人的剧情任务，
+  // 完成脚本往往只在调试/跳转里存在，真正接取下一任务的是完成事件。
+  const hasDelivery = !!quest.delivery || !!quest.deliveryCharacterId;
+  if (hasDelivery && quest.completeScript) return { kind: 'script', script: quest.completeScript };
   for (const producer of indexFor(campaign).completers.get(quest.id) ?? []) {
     if (producer.kind === 'event' && producer.event) return { kind: 'event', event: producer.event };
     if (producer.kind === 'script' && producer.script) return { kind: 'script', script: producer.script };
   }
+  if (quest.completeScript) return { kind: 'script', script: quest.completeScript };
   if (quest.completion === 'talk' || quest.completion === 'all') return { kind: 'session' };
   if (quest.completion === 'internal') return { kind: 'internal' };
   return undefined;
+}
+
+/** 完成事件/脚本会同时结算哪些任务；它们的交付物也要在触发前补齐。 */
+function channelCompletedQuests(campaign: Campaign, channel: CompletionChannel): string[] {
+  if (channel.kind !== 'event' && channel.kind !== 'script') return [];
+  const commands: readonly StoryCommand[] = channel.kind === 'event'
+    ? indexFor(campaign).events.get(channel.event.id)?.commands ?? []
+    : indexFor(campaign).commandsByScript.get(channel.script) ?? [];
+  const quests = new Set<string>();
+  for (const command of commands) {
+    if (command.type !== 'quest' || !('quest' in command.command)) continue;
+    if (command.command.type === 'complete' || command.command.type === 'script-complete')
+      quests.add(command.command.quest);
+  }
+  return [...quests];
 }
 
 interface QuestSupplement { item: string; quantity: number }
 
 /** 只补条件：接取、物品和目标进度都走正式命令，不再直接改任务快照。 */
 function supplementQuest(
-  session: Session, quest: CampaignQuest,
+  session: Session, quest: CampaignQuest, siblings: readonly CampaignQuest[] = [],
 ): { ok: true; items: QuestSupplement[] } | { ok: false; reason: string; items: QuestSupplement[] } {
   const items: QuestSupplement[] = [];
   let status = session.status(quest.id);
@@ -241,11 +260,17 @@ function supplementQuest(
     if (status === 'available' && quest.completion !== 'internal') {
       if (!session.accept(quest.id)) return { ok: false, reason: `任务「${quest.title}」尚不可接取`, items };
     }
-    for (const item of quest.handoverItems ?? []) {
-      const missing = item.quantity - session.bag.count(item.item);
+    // 同一个完成事件会按顺序结算多条任务，交付物要按全部待结算任务的总量补，
+    // 否则先结算的任务会把后结算兄弟任务的份额扣走。
+    const pendingSiblings = siblings.filter(other => other.id !== quest.id && session.status(other.id) !== 'completed');
+    const required = new Map<string, number>();
+    for (const handover of [...quest.handoverItems ?? [], ...pendingSiblings.flatMap(other => other.handoverItems ?? [])])
+      required.set(handover.item, (required.get(handover.item) ?? 0) + handover.quantity);
+    for (const [item, quantity] of required) {
+      const missing = quantity - session.bag.count(item);
       if (missing <= 0) continue;
-      session.applyStoryCommands([{ type: 'item-give', item: item.item, quantity: missing }]);
-      items.push({ item: item.item, quantity: missing });
+      session.applyStoryCommands([{ type: 'item-give', item, quantity: missing }]);
+      items.push({ item, quantity: missing });
     }
     // 目标进度是调试补的条件，只钉住当前任务。用全局 fact 补进度会同时推进
     // 所有同类目标的任务（四间封印室共享同一个石魔目标），所以这里走强制进度。
@@ -610,11 +635,15 @@ function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<
       if (session.status(targetId) === 'completed') return { ok: false, reason: `任务「${quest.title}」已完成` };
 
       const channel = completionChannel(campaign, quest);
+      const siblings = (channel ? channelCompletedQuests(campaign, channel) : []).flatMap(id => {
+        const other = id === targetId ? undefined : session.definition(id);
+        return other ? [other] : [];
+      });
       const storyCombats = waitingStoryCombats(targetId);
       if (storyCombats.length && !director) return { ok: false, reason: '当前环境没有剧情导演，无法结算剧情战斗' };
       const settled = storyCombats.length ? settleStoryCombats(storyCombats) : { driven: new Set<string>(), count: 0 };
 
-      const prepared = supplementQuest(session, quest);
+      const prepared = supplementQuest(session, quest, siblings);
       if (!prepared.ok) {
         restoreSupplement(session, prepared.items);
         return { ok: false, reason: prepared.reason };
@@ -657,6 +686,7 @@ function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<
             restoreSupplement(session, prepared.items);
             return { ok: false, reason: `任务「${quest.title}」未进入可结算状态` };
           }
+          if (director) void director.questNotice('complete', quest).catch(error => console.error('GM 完成提示失败', error));
           return { ok: true, reason: completionRewardText(session, quest) };
         }
         session.applyStoryCommands([{
