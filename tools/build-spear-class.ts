@@ -143,7 +143,7 @@ function buildWardrobePartsSheet(): {
   const variants: Record<string, string[]> = {};
 
   for (const style of SPEAR_WEAPON_STYLES) {
-    const slices = buildSpearSlices(style.held);
+    const slices = buildSpearSlices(style.held, style.icon);
     const keys: string[] = [];
     for (let idx = 0; idx < slices.length; idx++) {
       const slice = slices[idx]!;

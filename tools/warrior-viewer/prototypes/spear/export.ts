@@ -49,7 +49,7 @@ function packSlices(): { png: PNG; sprites: Record<string, CostumePiece>; varian
   const variants: Record<string, string[]> = {};
 
   for (const style of SPEAR_WEAPON_STYLES) {
-    const slices = buildSpearSlices(style.held);
+    const slices = buildSpearSlices(style.held, style.icon);
     const keys: string[] = [];
     for (const slice of slices) {
       const key = style.styleId === DEFAULT_SPEAR_STYLE.styleId ? slice.id : `${style.spritePrefix}-${slice.id}`;

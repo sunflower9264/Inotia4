@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-07] fix | 将 5–105 级长枪手持切片改为基于 32×32 背包图标的逆映射投影
+
+- **背包图标单一真源驱动手持切片（`tools/warrior-viewer/prototypes/spear/source.ts`、`export.ts`、`tools/build-spear-class.ts`）**：移除原先用参数化 `Math.sin` 近似绘制进阶刃型的分支，改为对 5–105 级全部 13 把长枪直接从各自已通过验收的 32×32 背包图标网格做带 45° 细线保连的逆映射投影（投射枪头、吞口、倒钩/横挡/月牙/风翼/龙翼与尾锤），中间衔接无锯齿直杆，吞口处叠加随动作飘摆的动态红缨/飘带/三角旗，并按实际像素包围盒留 1px 安全边紧裁并同步调整锚点（握点零偏移且 `parts-2.png` 保持单张紧凑图集）。1 级红缨铁枪 `spear-style-1` 保持像素级完全一致。
+- **地面掉落图收窄对齐（`weapon-styles-{early,mid,endgame}.ts`）**：同步收窄其余 13 枚 16×16 地面掉落图的枪头与杆身比例，并完成全部 14 把长枪的背包/掉落/南向/西向/北向/城镇背枪/平刺视觉复核。
+
+---
+
 ## [2026-12-06] update | 按狂战士对应等级原版武器色阶重绘全部 14 把长枪配色
 
 - **全线 14 套调色板对齐原版狂战士双手武器（`tools/warrior-viewer/prototypes/spear/weapons.ts`、`weapon-styles-{early,mid,endgame}.ts`、`source.ts`）**：从原版狂战士对应等级双手武器（`basic-greatsword`、`angurvadel`、`bulova`、`double-crescent-blade`、`zwei-hander`、`dragon-tooth-2`、`great-sword`、`giant-extreme-sword`、`silver-sword`、`giant-genocide-sword`、`lance-of-longinus`、`destruction-scepter`、`giant-sword-of-truth`）采样真实像素 RGB 重建全部 14 套调色板，收敛高饱和度色彩为《艾诺迪亚4》暗调冷金属与古旧材质基调，并保留小面积宝石/旗帜点缀。

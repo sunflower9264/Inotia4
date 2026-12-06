@@ -118,393 +118,52 @@ interface AngledSpearOptions {
   buttStyle?: SpearButtStyle;
 }
 
-function bladeHalfWidth(shape: SpearBladeShape, f: number): number {
-  switch (shape) {
-    case 'leaf':
-      return f < 0.18
-        ? 0.2
-        : f < 0.66
-          ? 0.28 + ((f - 0.18) / 0.48) * 1.82
-          : 2.1 - ((f - 0.66) / 0.34) * 1.25;
-    case 'broad-leaf':
-      return f < 0.24
-        ? 0.18
-        : f < 0.68
-          ? 0.24 + ((f - 0.24) / 0.44) * 1.56
-          : 1.8 - ((f - 0.68) / 0.32) * 1.05;
-    case 'ridged-diamond':
-      return f < 0.2
-        ? 0.16
-        : f < 0.66
-          ? 0.2 + ((f - 0.2) / 0.46) * 1.5
-          : 1.7 - ((f - 0.66) / 0.34) * 1.0;
-    case 'barbed':
-      return f < 0.24
-        ? 0.16
-        : f < 0.72
-          ? 0.2 + ((f - 0.24) / 0.48) * 1.15
-          : 1.35 - ((f - 0.72) / 0.28) * 0.65;
-    case 'cross-lug':
-      return f < 0.26
-        ? 0.16
-        : f < 0.76
-          ? 0.2 + ((f - 0.26) / 0.5) * 1.18
-          : 1.38 - ((f - 0.76) / 0.24) * 0.62;
-    case 'serpent':
-      return f < 0.24
-        ? 0.16 + (f / 0.24) * 0.42
-        : f < 0.82
-          ? 0.65 + Math.sin(((f - 0.24) / 0.58) * Math.PI) * 0.55
-          : 0.9 - ((f - 0.82) / 0.18) * 0.28;
-    case 'dragon-fang':
-      return f < 0.24
-        ? 0.18
-        : f < 0.72
-          ? 0.24 + ((f - 0.24) / 0.48) * 1.3
-          : 1.54 - ((f - 0.72) / 0.28) * 0.82;
-    case 'cavalry-cone':
-      return 0.15 + f * 1.4;
-    case 'bodkin':
-      return f < 0.78
-        ? 0.16 + (f / 0.78) * 0.9
-        : 1.06 - ((f - 0.78) / 0.22) * 0.32;
-    case 'crescent-moon':
-      return f < 0.24
-        ? 0.16
-        : f < 0.72
-          ? 0.2 + ((f - 0.24) / 0.48) * 0.95
-          : 1.15 - ((f - 0.72) / 0.28) * 0.45;
-    case 'dragon-flame':
-      return f < 0.24
-        ? 0.18
-        : f < 0.7
-          ? 0.24 + ((f - 0.24) / 0.46) * 1.2
-          : 1.44 - ((f - 0.7) / 0.3) * 0.72;
-    case 'sky-trident':
-      return f < 0.26
-        ? 0.16
-        : f < 0.74
-          ? 0.2 + ((f - 0.26) / 0.48) * 0.88
-          : 1.08 - ((f - 0.74) / 0.26) * 0.4;
-    case 'abyss-bone': {
-      const base = f < 0.24 ? 0.18 : f < 0.74 ? 0.24 + ((f - 0.24) / 0.5) * 1.08 : 1.32 - ((f - 0.74) / 0.26) * 0.62;
-      const tooth = f > 0.38 && f < 0.88 ? Math.max(0, Math.sin((f - 0.38) * Math.PI * 4.5)) * 0.52 : 0;
-      return base + tooth;
-    }
-    case 'sovereign-dragon':
-      return f < 0.26
-        ? 0.18
-        : f < 0.72
-          ? 0.22 + ((f - 0.26) / 0.46) * 1.08
-          : 1.3 - ((f - 0.72) / 0.28) * 0.55;
-    default: {
-      const _exhaustive: never = shape;
-      return _exhaustive;
+function trimSliceWithMargin(
+  rows: readonly string[],
+  anchorX: number,
+  anchorY: number,
+  margin = 1,
+): { rows: string[]; anchorX: number; anchorY: number } {
+  const h = rows.length;
+  const w = rows[0]!.length;
+  let minX = w;
+  let minY = h;
+  let maxX = -1;
+  let maxY = -1;
+  for (let y = 0; y < h; y++) {
+    const row = rows[y]!;
+    for (let x = 0; x < w; x++) {
+      if (row[x] !== '.') {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
     }
   }
+  if (maxX < minX) return { rows: [...rows], anchorX, anchorY };
+  const cropX0 = Math.max(0, minX - margin);
+  const cropY0 = Math.max(0, minY - margin);
+  const cropX1 = Math.min(w - 1, maxX + margin);
+  const cropY1 = Math.min(h - 1, maxY + margin);
+  const trimmed: string[] = [];
+  for (let y = cropY0; y <= cropY1; y++) {
+    trimmed.push(rows[y]!.slice(cropX0, cropX1 + 1));
+  }
+  return {
+    rows: trimmed,
+    anchorX: anchorX - cropX0,
+    anchorY: anchorY - cropY0,
+  };
 }
 
-function bladeCenterOffset(shape: SpearBladeShape, f: number): number {
-  if (shape === 'serpent') return f > 0.14 ? Math.sin((f - 0.14) * Math.PI * 3.1) * 0.72 * Math.sin(f * Math.PI) : 0;
-  if (shape === 'dragon-fang') return Math.sin(f * Math.PI) * 0.45;
-  return 0;
-}
-
-function drawBladeAccents(
+function drawSpearShaft(
   grid: string[][],
   sampleAt: (t: number, off: number) => [number, number],
-  bladeShape: SpearBladeShape,
-  bladeLen: number,
-  collarLen: number,
+  shaftStart: number,
+  shaftEnd: number,
+  shaftStyle: SpearShaftStyle,
 ): void {
-  const drawSidePoint = (t: number, off: number, ch: string) => {
-    const [px, py] = sampleAt(t, off);
-    put(grid, px, py, ch);
-  };
-  switch (bladeShape) {
-    case 'barbed': {
-      for (const side of [-1, 1] as const) {
-        for (let step = 0; step <= 7; step++) {
-          const frac = step / 7;
-          const t = bladeLen * (0.68 + frac * 0.3);
-          const off = side * (0.95 + frac * 1.45);
-          drawSidePoint(t, off, side > 0 ? (frac < 0.5 ? 'L' : 'M') : 'S');
-        }
-      }
-      break;
-    }
-    case 'cross-lug': {
-      for (let o = -2.4; o <= 2.4; o += 0.35) {
-        const ch = Math.abs(o) > 1.75 ? 'G' : o > 0 ? 'L' : 'M';
-        drawSidePoint(bladeLen * 0.94, o, ch);
-      }
-      break;
-    }
-    case 'dragon-fang': {
-      for (let step = 0; step <= 5; step++) {
-        const frac = step / 5;
-        drawSidePoint(bladeLen * (0.64 + frac * 0.3), -(1.0 + frac * 1.25), frac < 0.5 ? 'L' : 'S');
-      }
-      break;
-    }
-    case 'crescent-moon': {
-      for (let step = 0; step <= 14; step++) {
-        const frac = step / 14;
-        const arc = Math.sin(frac * Math.PI);
-        const t = bladeLen * (0.34 + frac * 0.58);
-        const outer = 1.55 + arc * 1.35;
-        drawSidePoint(t, outer, arc > 0.35 ? 'H' : 'L');
-      }
-      for (let o = 0.95; o <= 2.1; o += 0.45) {
-        drawSidePoint(bladeLen * 0.68, o, 'G');
-      }
-      break;
-    }
-    case 'dragon-flame': {
-      for (const side of [-1, 1] as const) {
-        for (let step = 0; step <= 8; step++) {
-          const frac = step / 8;
-          const t = bladeLen * (0.98 - frac * 0.36);
-          const off = side * (1.0 + frac * 1.4);
-          drawSidePoint(t, off, frac > 0.65 ? 'P' : side > 0 ? 'G' : 'R');
-        }
-      }
-      for (let s = bladeLen * 0.32 * 3; s <= bladeLen * 0.88 * 3; s++) {
-        const t = s / 3;
-        drawSidePoint(t, 0, t < bladeLen * 0.6 ? 'P' : 'R');
-      }
-      break;
-    }
-    case 'sky-trident': {
-      for (const side of [-1, 1] as const) {
-        for (let step = 0; step <= 5; step++) {
-          const frac = step / 5;
-          const t = bladeLen * (0.94 - frac * 0.14);
-          const off = side * (0.85 + frac * 1.35);
-          drawSidePoint(t, off, side > 0 ? 'G' : 'g');
-        }
-        for (let step = 0; step <= 9; step++) {
-          const frac = step / 9;
-          const t = bladeLen * (0.8 - frac * 0.34);
-          const off = side * (2.2 - frac * 0.25);
-          drawSidePoint(t, off, frac > 0.72 ? 'H' : side > 0 ? 'G' : 'g');
-        }
-      }
-      break;
-    }
-    case 'abyss-bone': {
-      for (let s = bladeLen * 0.32 * 3; s <= bladeLen * 0.88 * 3; s++) {
-        const t = s / 3;
-        drawSidePoint(t, 0, Math.floor(t) % 2 === 0 ? 'P' : 'R');
-      }
-      break;
-    }
-    case 'sovereign-dragon': {
-      for (const side of [-1, 1] as const) {
-        for (let step = 0; step <= 6; step++) {
-          const frac = step / 6;
-          const t = bladeLen * (0.98 - frac * 0.16) + collarLen * 0.1 * (1 - frac);
-          const off = side * (0.95 + frac * 1.5);
-          drawSidePoint(t, off, side > 0 ? 'G' : 'g');
-        }
-        for (let step = 0; step <= 8; step++) {
-          const frac = step / 8;
-          const t = bladeLen * (0.82 - frac * 0.28);
-          const off = side * (2.45 - frac * 0.2);
-          drawSidePoint(t, off, frac > 0.74 ? 'P' : side > 0 ? 'G' : 'g');
-        }
-      }
-      for (let s = bladeLen * 0.56 * 3; s <= bladeLen * 0.88 * 3; s++) {
-        const t = s / 3;
-        drawSidePoint(t, 0, t < bladeLen * 0.72 ? 'P' : 'R');
-      }
-      break;
-    }
-    case 'leaf':
-    case 'broad-leaf':
-    case 'ridged-diamond':
-    case 'serpent':
-    case 'cavalry-cone':
-    case 'bodkin':
-      break;
-    default: {
-      const _exhaustive: never = bladeShape;
-      return _exhaustive;
-    }
-  }
-}
-
-function buildAngledSpear(options: AngledSpearOptions): string[] {
-  const {
-    width, height, tipX, tipY, buttX, buttY, bladeLen, collarLen, buttLen,
-    sway, upright, tasselMode = 'hang', bladeWidthScale = 1,
-    tasselBehindBlade = false, tasselScale = 1,
-    bladeShape = 'leaf', collarStyle = 'ring', tasselStyle = 'classic-red',
-    shaftStyle = 'wood', buttStyle = 'ferrule',
-  } = options;
-  const grid = blankGrid(width, height);
-  const dx = buttX - tipX;
-  const dy = buttY - tipY;
-  const totalLen = Math.hypot(dx, dy);
-  const ux = dx / totalLen;
-  const uy = dy / totalLen;
-  let nx = -uy;
-  let ny = ux;
-  if (upright ? nx > 0 : ny > 0) { nx = -nx; ny = -ny; }
-
-  const sampleAt = (t: number, off: number): [number, number] => [
-    tipX + ux * t + nx * off,
-    tipY + uy * t + ny * off,
-  ];
-
-  const drawTassel = (): void => {
-    if (tasselStyle === 'none') return;
-    const [collarX, collarY] = sampleAt(bladeLen + collarLen * 0.55, 0);
-    if (tasselStyle === 'pennant') {
-      const length = Math.max(4, Math.round(6 * tasselScale));
-      if (tasselMode === 'trail' || tasselMode === 'sweep') {
-        for (let step = 0; step < length; step++) {
-          const frac = step / length;
-          const maxOff = (1 - frac) * 1.9 + 0.7;
-          for (let o = 0.7; o <= maxOff; o += 0.5) {
-            const [sx, sy] = sampleAt(bladeLen + collarLen + step * 1.15, o);
-            put(grid, sx, sy, step === 0 ? 'G' : o > maxOff - 0.55 ? 'P' : 'R');
-          }
-        }
-      } else {
-        const bx = Math.round(collarX);
-        const by = Math.round(collarY);
-        const dirY = tasselMode === 'whip-up' ? -1 : 1;
-        for (let step = 0; step < length; step++) {
-          const span = Math.max(1, Math.round((1 - step / length) * 3.2));
-          const drift = step >= 3 ? Math.round((step - 2) * 0.35 * sway) : 0;
-          for (let ox = -1; ox < span - 1; ox++) {
-            const ch = step === 0 ? 'G' : ox === -1 ? 'P' : step < length - 2 ? 'R' : 'r';
-            put(grid, bx + ox + drift, by + dirY * (1 + step), ch);
-          }
-        }
-      }
-      return;
-    }
-    if (tasselStyle === 'ribbon') {
-      const length = Math.max(5, Math.round(8 * tasselScale));
-      if (tasselMode === 'trail' || tasselMode === 'sweep') {
-        const strands = tasselMode === 'sweep'
-          ? [{ off: 1.5, curve: 0.45 }, { off: 2.4, curve: 0.35 }]
-          : [{ off: -1.4, curve: -0.22 }, { off: 1.5, curve: 0.24 }];
-        for (const strand of strands) {
-          for (let step = 0; step < length; step++) {
-            const [sx, sy] = sampleAt(bladeLen + collarLen + step * 1.15, strand.off + step * strand.curve);
-            put(grid, sx, sy, step < 2 ? 'P' : step < length - 2 ? 'R' : 'r');
-          }
-        }
-      } else {
-        const bx = Math.round(collarX);
-        const by = Math.round(collarY);
-        const dirY = tasselMode === 'whip-up' ? -1 : 1;
-        const strands = [
-          { ox: -1, len: length, drift: sway },
-          { ox: 1, len: Math.max(4, length - 2), drift: 1 + sway },
-        ];
-        for (const strand of strands) {
-          for (let step = 0; step < strand.len; step++) {
-            const wave = step >= 2 ? Math.round(Math.sin((step + sway) * 0.7) * 0.9 + (step - 1) * 0.28 * strand.drift) : 0;
-            put(grid, bx + strand.ox + wave, by + dirY * (step + 1), step < 2 ? 'P' : step < strand.len - 2 ? 'R' : 'r');
-          }
-        }
-      }
-      return;
-    }
-    if (tasselMode === 'trail') {
-      const trailStrands = [
-        { off: -1.8, len: 8, spread: -0.25 },
-        { off: 1.8, len: 9, spread: 0.28 },
-        { off: -0.9, len: 6, spread: -0.15 },
-        { off: 0.9, len: 7, spread: 0.15 },
-      ];
-      for (const strand of trailStrands) {
-        for (let step = 0; step < strand.len; step++) {
-          const [sx, sy] = sampleAt(bladeLen + collarLen + step * 1.15, strand.off + step * strand.spread);
-          const ch = step < 2 ? 'P' : step < strand.len - 2 ? 'R' : 'r';
-          put(grid, sx, sy, ch);
-        }
-      }
-    } else if (tasselMode === 'sweep') {
-      const sweepStrands = [
-        { off: 1.4, len: 7, curve: 0.55 },
-        { off: 2.3, len: 9, curve: 0.45 },
-        { off: 3.1, len: 6, curve: 0.35 },
-      ];
-      for (const strand of sweepStrands) {
-        for (let step = 0; step < strand.len; step++) {
-          const [sx, sy] = sampleAt(bladeLen + collarLen + step * 0.95, strand.off + step * strand.curve);
-          const ch = step < 2 ? 'P' : step < strand.len - 2 ? 'R' : 'r';
-          put(grid, sx, sy, ch);
-        }
-      }
-    } else if (tasselMode === 'whip-up') {
-      const bx = Math.round(collarX);
-      const by = Math.round(collarY);
-      const strands = [
-        { ox: -1, oy: -1, len: 6, drift: 1 },
-        { ox: 0, oy: -1, len: 8, drift: 1.5 },
-        { ox: 1, oy: -1, len: 7, drift: 2 },
-      ];
-      for (const strand of strands) {
-        for (let step = 0; step < strand.len; step++) {
-          const sx = bx + strand.ox + Math.round(step * 0.45 * strand.drift);
-          const sy = by + strand.oy - step;
-          const ch = step < 2 ? 'P' : step < strand.len - 1 ? 'R' : 'r';
-          put(grid, sx, sy, ch);
-        }
-      }
-    } else if (tasselBehindBlade) {
-      const bx = Math.round(collarX);
-      const by = Math.round(collarY);
-      const strands = [
-        { ox: -2, oy: 0, len: Math.max(1, Math.round(5 * tasselScale)), drift: -1 + sway },
-        { ox: -1, oy: 1, len: Math.max(1, Math.round(6 * tasselScale)), drift: -1 + sway },
-        { ox: 1, oy: 1, len: Math.max(1, Math.round(6 * tasselScale)), drift: 1 + sway },
-        { ox: 2, oy: 0, len: Math.max(1, Math.round(5 * tasselScale)), drift: 1 + sway },
-      ];
-      for (const strand of strands) {
-        for (let step = 0; step < strand.len; step++) {
-          const bend = step >= 2 ? Math.round((step - 1) * 0.35 * strand.drift) : 0;
-          const sx = bx + strand.ox + bend;
-          const sy = by + strand.oy + step;
-          const ch = step === 0 ? 'P' : step < 3 ? 'R' : 'r';
-          put(grid, sx, sy, ch);
-        }
-      }
-    } else {
-      const bx = Math.round(collarX);
-      const by = Math.round(collarY);
-      const strands = upright
-        ? [
-            { ox: -2, oy: 1, len: Math.max(1, Math.round(6 * tasselScale)), drift: -1 + sway },
-            { ox: -1, oy: 1, len: Math.max(1, Math.round(8 * tasselScale)), drift: sway },
-            { ox: 1, oy: 1, len: Math.max(1, Math.round(7 * tasselScale)), drift: sway },
-            { ox: 2, oy: 2, len: Math.max(1, Math.round(5 * tasselScale)), drift: 1 },
-          ]
-        : [
-            { ox: -1, oy: 1, len: Math.max(1, Math.round(5 * tasselScale)), drift: sway },
-            { ox: 0, oy: 1, len: Math.max(1, Math.round(8 * tasselScale)), drift: sway },
-            { ox: 1, oy: 1, len: Math.max(1, Math.round(6 * tasselScale)), drift: 1 + sway },
-          ];
-      for (const strand of strands) {
-        for (let step = 0; step < strand.len; step++) {
-          const bend = step >= 3 ? Math.round((step - 2) * 0.4 * strand.drift) : 0;
-          const sx = bx + strand.ox + bend;
-          const sy = by + strand.oy + step;
-          const ch = step === 0 ? 'P' : step < 3 ? (strand.ox <= 0 ? 'P' : 'R') : step < strand.len - 1 ? 'R' : 'r';
-          put(grid, sx, sy, ch);
-        }
-      }
-    }
-  };
-
-  const shaftStart = bladeLen + collarLen;
-  const shaftEnd = totalLen - buttLen;
   for (let s = shaftStart * 3; s <= shaftEnd * 3; s++) {
     const t = s / 3;
     const ti = Math.floor(t);
@@ -533,7 +192,344 @@ function buildAngledSpear(options: AngledSpearOptions): string[] {
       put(grid, tx, ty, knuckle ? 'L' : 'u');
     }
   }
+}
 
+function drawSpearTassel(
+  grid: string[][],
+  sampleAt: (t: number, off: number) => [number, number],
+  bladeLen: number,
+  collarLen: number,
+  options: {
+    tasselStyle: SpearTasselStyle;
+    tasselMode: 'hang' | 'trail' | 'sweep' | 'whip-up';
+    tasselBehindBlade: boolean;
+    tasselScale: number;
+    sway: 0 | 1;
+    upright: boolean;
+  },
+): void {
+  const { tasselStyle, tasselMode, tasselBehindBlade, tasselScale, sway, upright } = options;
+  if (tasselStyle === 'none') return;
+  const [collarX, collarY] = sampleAt(bladeLen + collarLen * 0.55, 0);
+  if (tasselStyle === 'pennant') {
+    const length = Math.max(5, Math.round(7 * tasselScale));
+    if (tasselMode === 'trail' || tasselMode === 'sweep') {
+      for (let step = 0; step < length; step++) {
+        const frac = step / length;
+        const maxOff = (1 - frac) * 2.4 + 0.8;
+        for (let o = 0.7; o <= maxOff; o += 0.48) {
+          const [sx, sy] = sampleAt(bladeLen + collarLen + step * 1.15, o);
+          put(grid, sx, sy, step === 0 || o >= maxOff - 0.5 ? 'G' : o > maxOff - 1.05 ? 'P' : 'R');
+        }
+      }
+    } else {
+      const bx = Math.round(collarX);
+      const by = Math.round(collarY);
+      const dirY = tasselMode === 'whip-up' ? -1 : 1;
+      for (let step = 0; step < length; step++) {
+        const span = Math.max(1, Math.round((1 - step / length) * 4.0));
+        const drift = step >= 3 ? Math.round((step - 2) * 0.35 * sway) : 0;
+        for (let ox = -1; ox < span - 1; ox++) {
+          const ch = step === 0 || ox === -1 ? 'G' : ox === 0 ? 'P' : step < length - 2 ? 'R' : 'r';
+          put(grid, bx + ox + drift, by + dirY * (1 + step), ch);
+        }
+      }
+    }
+    return;
+  }
+  if (tasselStyle === 'ribbon') {
+    const length = Math.max(5, Math.round(8 * tasselScale));
+    if (tasselMode === 'trail' || tasselMode === 'sweep') {
+      const strands = tasselMode === 'sweep'
+        ? [{ off: 1.5, curve: 0.45 }, { off: 2.4, curve: 0.35 }]
+        : [{ off: -1.4, curve: -0.22 }, { off: 1.5, curve: 0.24 }];
+      for (const strand of strands) {
+        for (let step = 0; step < length; step++) {
+          const [sx, sy] = sampleAt(bladeLen + collarLen + step * 1.15, strand.off + step * strand.curve);
+          put(grid, sx, sy, step < 2 ? 'P' : step < length - 2 ? 'R' : 'r');
+        }
+      }
+    } else {
+      const bx = Math.round(collarX);
+      const by = Math.round(collarY);
+      const dirY = tasselMode === 'whip-up' ? -1 : 1;
+      const strands = [
+        { ox: -1, len: length, drift: sway },
+        { ox: 1, len: Math.max(4, length - 2), drift: 1 + sway },
+      ];
+      for (const strand of strands) {
+        for (let step = 0; step < strand.len; step++) {
+          const wave = step >= 2 ? Math.round(Math.sin((step + sway) * 0.7) * 0.9 + (step - 1) * 0.28 * strand.drift) : 0;
+          put(grid, bx + strand.ox + wave, by + dirY * (step + 1), step < 2 ? 'P' : step < strand.len - 2 ? 'R' : 'r');
+        }
+      }
+    }
+    return;
+  }
+  if (tasselMode === 'trail') {
+    const trailStrands = [
+      { off: -1.8, len: 8, spread: -0.25 },
+      { off: 1.8, len: 9, spread: 0.28 },
+      { off: -0.9, len: 6, spread: -0.15 },
+      { off: 0.9, len: 7, spread: 0.15 },
+    ];
+    for (const strand of trailStrands) {
+      for (let step = 0; step < strand.len; step++) {
+        const [sx, sy] = sampleAt(bladeLen + collarLen + step * 1.15, strand.off + step * strand.spread);
+        const ch = step < 2 ? 'P' : step < strand.len - 2 ? 'R' : 'r';
+        put(grid, sx, sy, ch);
+      }
+    }
+  } else if (tasselMode === 'sweep') {
+    const sweepStrands = [
+      { off: 1.4, len: 7, curve: 0.55 },
+      { off: 2.3, len: 9, curve: 0.45 },
+      { off: 3.1, len: 6, curve: 0.35 },
+    ];
+    for (const strand of sweepStrands) {
+      for (let step = 0; step < strand.len; step++) {
+        const [sx, sy] = sampleAt(bladeLen + collarLen + step * 0.95, strand.off + step * strand.curve);
+        const ch = step < 2 ? 'P' : step < strand.len - 2 ? 'R' : 'r';
+        put(grid, sx, sy, ch);
+      }
+    }
+  } else if (tasselMode === 'whip-up') {
+    const bx = Math.round(collarX);
+    const by = Math.round(collarY);
+    const strands = [
+      { ox: -1, oy: -1, len: 6, drift: 1 },
+      { ox: 0, oy: -1, len: 8, drift: 1.5 },
+      { ox: 1, oy: -1, len: 7, drift: 2 },
+    ];
+    for (const strand of strands) {
+      for (let step = 0; step < strand.len; step++) {
+        const sx = bx + strand.ox + Math.round(step * 0.45 * strand.drift);
+        const sy = by + strand.oy - step;
+        const ch = step < 2 ? 'P' : step < strand.len - 1 ? 'R' : 'r';
+        put(grid, sx, sy, ch);
+      }
+    }
+  } else if (tasselBehindBlade) {
+    const bx = Math.round(collarX);
+    const by = Math.round(collarY);
+    const strands = [
+      { ox: -2, oy: 0, len: Math.max(1, Math.round(5 * tasselScale)), drift: -1 + sway },
+      { ox: -1, oy: 1, len: Math.max(1, Math.round(6 * tasselScale)), drift: -1 + sway },
+      { ox: 1, oy: 1, len: Math.max(1, Math.round(6 * tasselScale)), drift: 1 + sway },
+      { ox: 2, oy: 0, len: Math.max(1, Math.round(5 * tasselScale)), drift: 1 + sway },
+    ];
+    for (const strand of strands) {
+      for (let step = 0; step < strand.len; step++) {
+        const bend = step >= 2 ? Math.round((step - 1) * 0.35 * strand.drift) : 0;
+        const sx = bx + strand.ox + bend;
+        const sy = by + strand.oy + step;
+        const ch = step === 0 ? 'P' : step < 3 ? 'R' : 'r';
+        put(grid, sx, sy, ch);
+      }
+    }
+  } else {
+    const bx = Math.round(collarX);
+    const by = Math.round(collarY);
+    const strands = upright
+      ? [
+          { ox: -2, oy: 1, len: Math.max(1, Math.round(6 * tasselScale)), drift: -1 + sway },
+          { ox: -1, oy: 1, len: Math.max(1, Math.round(8 * tasselScale)), drift: sway },
+          { ox: 1, oy: 1, len: Math.max(1, Math.round(7 * tasselScale)), drift: sway },
+          { ox: 2, oy: 2, len: Math.max(1, Math.round(5 * tasselScale)), drift: 1 },
+        ]
+      : [
+          { ox: -1, oy: 1, len: Math.max(1, Math.round(5 * tasselScale)), drift: sway },
+          { ox: 0, oy: 1, len: Math.max(1, Math.round(8 * tasselScale)), drift: sway },
+          { ox: 1, oy: 1, len: Math.max(1, Math.round(6 * tasselScale)), drift: 1 + sway },
+        ];
+    for (const strand of strands) {
+      for (let step = 0; step < strand.len; step++) {
+        const bend = step >= 3 ? Math.round((step - 2) * 0.4 * strand.drift) : 0;
+        const sx = bx + strand.ox + bend;
+        const sy = by + strand.oy + step;
+        const ch = step === 0 ? 'P' : step < 3 ? (strand.ox <= 0 ? 'P' : 'R') : step < strand.len - 1 ? 'R' : 'r';
+        put(grid, sx, sy, ch);
+      }
+    }
+  }
+}
+
+function sampleProjectedIconPixel(
+  rows: readonly string[],
+  width: number,
+  height: number,
+  ix: number,
+  iy: number,
+  allow: (px: number, py: number, ch: string) => boolean,
+): string | null {
+  const readAt = (px: number, py: number): string | null => {
+    if (px < 0 || px >= width || py < 0 || py >= height) return null;
+    const ch = rows[py]![px]!;
+    if (ch === '.' || !allow(px, py, ch)) return null;
+    return ch;
+  };
+  const direct = readAt(Math.round(ix), Math.round(iy));
+  if (direct) return direct;
+
+  const x0 = Math.floor(ix);
+  const y0 = Math.floor(iy);
+  const fx = ix - x0;
+  const fy = iy - y0;
+  if (Math.abs(fx - fy) < 0.42) {
+    const a = readAt(x0, y0);
+    const b = readAt(x0 + 1, y0 + 1);
+    if (a && b) return fx + fy < 1 ? a : b;
+  }
+  if (Math.abs(fx + fy - 1) < 0.42) {
+    const a = readAt(x0 + 1, y0);
+    const b = readAt(x0, y0 + 1);
+    if (a && b) return fx - fy > 0 ? a : b;
+  }
+  return null;
+}
+
+const ICON_PROJECTION_PAD = 6;
+
+function buildIconProjectedSpear(options: AngledSpearOptions, icon: PixelArtGrid): string[] {
+  const {
+    width, height, tipX, tipY, buttX, buttY, collarLen,
+    sway, upright = false, tasselMode = 'hang',
+    tasselBehindBlade = false, tasselScale = 1,
+    tasselStyle = 'classic-red', shaftStyle = 'wood',
+  } = options;
+  const grid = blankGrid(width, height);
+  const dx = buttX - tipX;
+  const dy = buttY - tipY;
+  const totalLen = Math.hypot(dx, dy);
+  const ux = dx / totalLen;
+  const uy = dy / totalLen;
+  let nx = -uy;
+  let ny = ux;
+  if (upright ? nx > 0 : ny > 0) { nx = -nx; ny = -ny; }
+
+  const sampleAt = (t: number, off: number): [number, number] => [
+    tipX + ux * t + nx * off,
+    tipY + uy * t + ny * off,
+  ];
+
+  const rows = icon.rows;
+  let minS = Infinity;
+  let maxS = -Infinity;
+  for (let iy = 0; iy < icon.height; iy++) {
+    for (let ix = 0; ix < icon.width; ix++) {
+      if (rows[iy]![ix] === '.') continue;
+      const s = (ix + iy) / Math.SQRT2;
+      const p = (ix - iy) / Math.SQRT2;
+      if (Math.abs(p) <= 1.5) {
+        if (s < minS) minS = s;
+        if (s > maxS) maxS = s;
+      }
+    }
+  }
+  const iconLen = Math.max(1, maxS - minS);
+  const scaleAlong = totalLen / iconLen;
+  const scalePerp = 0.92;
+  const headIconEnd = 17.2;
+  const buttIconStart = iconLen - 8.2;
+  const headSliceEnd = headIconEnd * scaleAlong;
+  const buttSliceStart = buttIconStart * scaleAlong;
+  const collarT = 15.0 * scaleAlong;
+
+  const tasselOpts = {
+    tasselStyle,
+    tasselMode,
+    tasselBehindBlade,
+    tasselScale,
+    sway,
+    upright,
+  };
+
+  drawSpearShaft(grid, sampleAt, 14.5 * scaleAlong, (iconLen - 6.8) * scaleAlong, shaftStyle);
+
+  if (tasselBehindBlade) {
+    drawSpearTassel(grid, sampleAt, collarT - collarLen * 0.55, collarLen, tasselOpts);
+  }
+
+  const allowHeadPixel = (px: number, py: number, ch: string): boolean => {
+    const sRel = (px + py) / Math.SQRT2 - minS;
+    const pIcon = (px - py) / Math.SQRT2;
+    if (sRel > headIconEnd) return false;
+    if (tasselStyle !== 'none' && sRel > 15.2 && pIcon < -1.4) return false;
+    return ch !== '.';
+  };
+
+  const allowButtPixel = (px: number, py: number, ch: string): boolean => {
+    const sRel = (px + py) / Math.SQRT2 - minS;
+    return sRel >= buttIconStart && ch !== '.';
+  };
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const rx = x - tipX;
+      const ry = y - tipY;
+      const t = rx * ux + ry * uy;
+      const off = rx * nx + ry * ny;
+
+      let ch: string | null = null;
+      if (t >= -1.2 && t <= headSliceEnd + 1.0 && Math.abs(off) <= 12.5) {
+        const sIcon = minS + t / scaleAlong;
+        const pIcon = off / scalePerp;
+        const ix = (sIcon + pIcon) / Math.SQRT2;
+        const iy = (sIcon - pIcon) / Math.SQRT2;
+        ch = sampleProjectedIconPixel(rows, icon.width, icon.height, ix, iy, allowHeadPixel);
+      } else if (t >= buttSliceStart - 1.0 && t <= totalLen + 1.5 && Math.abs(off) <= 6.5) {
+        const sIcon = maxS - (totalLen - t) / scaleAlong;
+        const pIcon = off / scalePerp;
+        const ix = (sIcon + pIcon) / Math.SQRT2;
+        const iy = (sIcon - pIcon) / Math.SQRT2;
+        ch = sampleProjectedIconPixel(rows, icon.width, icon.height, ix, iy, allowButtPixel);
+      }
+      if (ch) grid[y]![x] = ch;
+    }
+  }
+
+  if (!tasselBehindBlade) {
+    drawSpearTassel(grid, sampleAt, collarT - collarLen * 0.55, collarLen, tasselOpts);
+  }
+
+  applyOutline(grid, 'K');
+  return toRows(grid);
+}
+
+function buildAngledSpear(options: AngledSpearOptions): string[] {
+  const {
+    width, height, tipX, tipY, buttX, buttY, bladeLen, collarLen, buttLen,
+    sway, upright = false, tasselMode = 'hang', bladeWidthScale = 1,
+    tasselBehindBlade = false, tasselScale = 1,
+    tasselStyle = 'classic-red', shaftStyle = 'wood', buttStyle = 'ferrule',
+  } = options;
+  const grid = blankGrid(width, height);
+  const dx = buttX - tipX;
+  const dy = buttY - tipY;
+  const totalLen = Math.hypot(dx, dy);
+  const ux = dx / totalLen;
+  const uy = dy / totalLen;
+  let nx = -uy;
+  let ny = ux;
+  if (upright ? nx > 0 : ny > 0) { nx = -nx; ny = -ny; }
+
+  const sampleAt = (t: number, off: number): [number, number] => [
+    tipX + ux * t + nx * off,
+    tipY + uy * t + ny * off,
+  ];
+
+  const tasselOpts = {
+    tasselStyle,
+    tasselMode,
+    tasselBehindBlade,
+    tasselScale,
+    sway,
+    upright,
+  };
+
+  drawSpearShaft(grid, sampleAt, bladeLen + collarLen, totalLen - buttLen, shaftStyle);
+
+  const shaftEnd = totalLen - buttLen;
   for (let s = shaftEnd * 3; s <= totalLen * 3; s++) {
     const t = s / 3;
     const frac = (t - shaftEnd) / Math.max(1, buttLen);
@@ -551,16 +547,19 @@ function buildAngledSpear(options: AngledSpearOptions): string[] {
     }
   }
 
-  if (tasselBehindBlade) drawTassel();
+  if (tasselBehindBlade) drawSpearTassel(grid, sampleAt, bladeLen, collarLen, tasselOpts);
 
   for (let s = 0; s <= bladeLen * 4; s++) {
     const t = s / 4;
     const f = t / bladeLen;
-    const baseHalfW = bladeHalfWidth(bladeShape, f);
+    const baseHalfW = f < 0.18
+      ? 0.2
+      : f < 0.66
+        ? 0.28 + ((f - 0.18) / 0.48) * 1.82
+        : 2.1 - ((f - 0.66) / 0.34) * 1.25;
     const halfW = baseHalfW * bladeWidthScale;
-    const centerOff = bladeCenterOffset(bladeShape, f);
     for (let o = -halfW; o <= halfW; o += 0.28) {
-      const [px, py] = sampleAt(t, o + centerOff);
+      const [px, py] = sampleAt(t, o);
       let ch: string;
       if (Math.abs(o) <= 0.38) ch = f < 0.86 ? 'H' : 'L';
       else if (o > 0) ch = o < halfW * 0.62 ? 'L' : 'M';
@@ -569,42 +568,15 @@ function buildAngledSpear(options: AngledSpearOptions): string[] {
     }
   }
 
-  drawBladeAccents(grid, sampleAt, bladeShape, bladeLen, collarLen);
-
   for (let s = bladeLen * 3; s <= (bladeLen + collarLen) * 3; s++) {
     const t = s / 3;
-    const cFrac = (t - bladeLen) / Math.max(0.1, collarLen);
-    if (collarStyle === 'vamplate') {
-      const halfW = 1.0 + cFrac * 1.25;
-      for (let o = -halfW; o <= halfW; o += 0.35) {
-        const [px, py] = sampleAt(t, o);
-        put(grid, px, py, cFrac > 0.72 ? (o > 0 ? 'G' : 'g') : (o > 0.2 ? 'L' : o > -0.3 ? 'M' : 'S'));
-      }
-    } else if (collarStyle === 'dragon-jaw') {
-      const halfW = 1.65 - Math.abs(cFrac - 0.45) * 0.65;
-      for (let o = -halfW; o <= halfW; o += 0.35) {
-        const [px, py] = sampleAt(t, o);
-        put(grid, px, py, Math.abs(o) > 1.25 ? 'G' : o > 0.05 ? 'G' : 'g');
-      }
-    } else if (collarStyle === 'iron-bands') {
-      for (let o = -1.35; o <= 1.35; o += 0.38) {
-        const [px, py] = sampleAt(t, o);
-        put(grid, px, py, cFrac > 0.35 && cFrac < 0.65 ? (o > 0 ? 'G' : 'g') : (o > 0 ? 'L' : 'S'));
-      }
-    } else if (collarStyle === 'leather-bind') {
-      for (let o = -1.2; o <= 1.2; o += 0.38) {
-        const [px, py] = sampleAt(t, o);
-        put(grid, px, py, Math.round(t) % 2 === 0 ? (o > 0 ? 'G' : 'g') : 'w');
-      }
-    } else {
-      for (let o = -1.15; o <= 1.15; o += 0.38) {
-        const [px, py] = sampleAt(t, o);
-        put(grid, px, py, o > 0.05 ? 'G' : 'g');
-      }
+    for (let o = -1.15; o <= 1.15; o += 0.38) {
+      const [px, py] = sampleAt(t, o);
+      put(grid, px, py, o > 0.05 ? 'G' : 'g');
     }
   }
 
-  if (!tasselBehindBlade) drawTassel();
+  if (!tasselBehindBlade) drawSpearTassel(grid, sampleAt, bladeLen, collarLen, tasselOpts);
 
   applyOutline(grid, 'D', ch => ch === 'H' || ch === 'L' || ch === 'M' || ch === 'S');
   applyOutline(grid, 'K', ch => ch !== 'D');
@@ -983,17 +955,21 @@ const SPEAR_SLICE_SPECS: readonly SpearSliceSpec[] = [
   },
 ];
 
-export function buildSpearSlices(profile: SpearHeldProfile): readonly PixelSliceSource[] {
+export function buildSpearSlices(profile: SpearHeldProfile, icon?: PixelArtGrid): readonly PixelSliceSource[] {
   const bladeWidthMul = profile.bladeWidthMultiplier ?? 1;
   const collarLenMul = profile.collarLengthMultiplier ?? 1;
   const tasselScaleMul = profile.tasselScaleMultiplier ?? 1;
-  return SPEAR_SLICE_SPECS.map(spec => ({
-    id: spec.id,
-    label: spec.label,
-    anchorX: spec.anchorX,
-    anchorY: spec.anchorY,
-    rows: buildAngledSpear({
+  const useIconProjection = Boolean(icon && profile.bladeShape !== 'leaf');
+  const pad = useIconProjection ? ICON_PROJECTION_PAD : 0;
+  return SPEAR_SLICE_SPECS.map(spec => {
+    const sliceOptions: AngledSpearOptions = {
       ...spec.options,
+      width: spec.options.width + pad * 2,
+      height: spec.options.height + pad * 2,
+      tipX: spec.options.tipX + pad,
+      tipY: spec.options.tipY + pad,
+      buttX: spec.options.buttX + pad,
+      buttY: spec.options.buttY + pad,
       collarLen: spec.options.collarLen * collarLenMul,
       bladeWidthScale: (spec.options.bladeWidthScale ?? 1) * bladeWidthMul,
       tasselScale: (spec.options.tasselScale ?? 1) * tasselScaleMul,
@@ -1002,8 +978,26 @@ export function buildSpearSlices(profile: SpearHeldProfile): readonly PixelSlice
       tasselStyle: profile.tasselStyle,
       shaftStyle: profile.shaftStyle,
       buttStyle: profile.buttStyle,
-    }),
-  }));
+    };
+    if (useIconProjection) {
+      const projected = buildIconProjectedSpear(sliceOptions, icon!);
+      const trimmed = trimSliceWithMargin(projected, spec.anchorX + pad, spec.anchorY + pad, 1);
+      return {
+        id: spec.id,
+        label: spec.label,
+        anchorX: trimmed.anchorX,
+        anchorY: trimmed.anchorY,
+        rows: trimmed.rows,
+      };
+    }
+    return {
+      id: spec.id,
+      label: spec.label,
+      anchorX: spec.anchorX,
+      anchorY: spec.anchorY,
+      rows: buildAngledSpear(sliceOptions),
+    };
+  });
 }
 
 export const SPEAR_SLICES: readonly PixelSliceSource[] = buildSpearSlices(DEFAULT_SPEAR_STYLE.held);

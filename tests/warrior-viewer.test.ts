@@ -1508,7 +1508,7 @@ test('spear weapon style registry validates grids, resolves styles, preserves 30
     assert.equal(groundRaster.width, style.ground.width);
     assert.equal(groundRaster.height, style.ground.height);
 
-    const slices = buildSpearSlices(style.held);
+    const slices = buildSpearSlices(style.held, style.icon);
     assert.equal(slices.length, 30, `${style.styleId} 应生成 30 个手持切片`);
     for (const slice of slices) {
       const h = slice.rows.length;
