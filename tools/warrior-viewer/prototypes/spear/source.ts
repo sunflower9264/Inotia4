@@ -320,6 +320,10 @@ function drawBladeAccents(
           drawSidePoint(t, off, frac > 0.72 ? 'P' : side > 0 ? 'G' : 'g');
         }
       }
+      for (let s = bladeLen * 0.62 * 3; s <= bladeLen * 0.88 * 3; s++) {
+        const t = s / 3;
+        drawSidePoint(t, 0, t < bladeLen * 0.74 ? 'P' : 'R');
+      }
       break;
     }
     case 'leaf':

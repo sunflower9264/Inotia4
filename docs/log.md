@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-06] update | 按狂战士对应等级原版武器色阶重绘全部 14 把长枪配色
+
+- **全线 14 套调色板对齐原版狂战士双手武器（`tools/warrior-viewer/prototypes/spear/weapons.ts`、`weapon-styles-{early,mid,endgame}.ts`、`source.ts`）**：从原版狂战士对应等级双手武器（`basic-greatsword`、`angurvadel`、`bulova`、`double-crescent-blade`、`zwei-hander`、`dragon-tooth-2`、`great-sword`、`giant-extreme-sword`、`silver-sword`、`giant-genocide-sword`、`lance-of-longinus`、`destruction-scepter`、`giant-sword-of-truth`）采样真实像素 RGB 重建全部 14 套调色板，收敛高饱和度色彩为《艾诺迪亚4》暗调冷金属与古旧材质基调，并保留小面积宝石/旗帜点缀。
+- **文案与产物同步（`tools/build-spear-class.ts`、`public/content/items.json`、`public/assets/wardrobe/parts-2.png`、`public/assets/ui/menu-icons.webp`）**：同步 8 处武器描述中的颜色词使其与新配色一一对应，重新导出 420 张手持切片与 464 帧图标图集，并完成 14 把长枪与对应狂战士原版武器的逐行视觉对照复核。
+
+---
+
 ## [2026-12-06] feat | 补齐龙枪武士全部 14 把长枪独立像素图标、地面掉落图与手持外观并校对文案
 
 - **武器命名与文案校对（`tools/build-spear-class.ts`、`public/content/items.json`）**：将 5 级「民兵长枪」更名为「青铜战矛」（保留内部 ID `militia-spear`），清理「龙牙长枪」测试标注与重复句及「蛇形长枪」开发备注，统一润色 1–105 级全部 14 把长枪描述使其与材质、刃型及视觉特征一致。

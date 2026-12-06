@@ -2,7 +2,7 @@
 export const UI_ICON_ATLAS_FILE = "assets/ui/menu-icons.webp";
 export const UI_ICON_ATLAS_DATA = "assets/ui/menu-icons.json";
 export const UI_ICON_ATLAS_KEY = "interface:assets/ui/menu-icons.webp";
-export const UI_ICON_SOURCE_DIGEST = "00e0c371b8120436dcf1e4cebe6f093f32aa1494d7afb2110fa23bfebc5f43d8";
+export const UI_ICON_SOURCE_DIGEST = "16865fd617ae38ec947bf2059852ed9c2731562eebf22272f0d196f2d597111b";
 const eachRow = (groups: readonly string[], visit: (file: string, fields: string[]) => void): void => {
   for (const group of groups) {
     const [dir, ...rows] = group.split('|');
