@@ -127,72 +127,76 @@ function bladeHalfWidth(shape: SpearBladeShape, f: number): number {
           ? 0.28 + ((f - 0.18) / 0.48) * 1.82
           : 2.1 - ((f - 0.66) / 0.34) * 1.25;
     case 'broad-leaf':
-      return f < 0.16
-        ? 0.25
-        : f < 0.62
-          ? 0.35 + ((f - 0.16) / 0.46) * 2.15
-          : 2.5 - ((f - 0.62) / 0.38) * 1.55;
+      return f < 0.24
+        ? 0.18
+        : f < 0.68
+          ? 0.24 + ((f - 0.24) / 0.44) * 1.56
+          : 1.8 - ((f - 0.68) / 0.32) * 1.05;
     case 'ridged-diamond':
-      return f < 0.62
-        ? 0.22 + (f / 0.62) * 2.18
-        : 2.4 - ((f - 0.62) / 0.38) * 1.55;
+      return f < 0.2
+        ? 0.16
+        : f < 0.66
+          ? 0.2 + ((f - 0.2) / 0.46) * 1.5
+          : 1.7 - ((f - 0.66) / 0.34) * 1.0;
     case 'barbed':
-      return f < 0.72
-        ? 0.2 + (f / 0.72) * 1.65
-        : 1.85 - ((f - 0.72) / 0.28) * 1.05;
+      return f < 0.24
+        ? 0.16
+        : f < 0.72
+          ? 0.2 + ((f - 0.24) / 0.48) * 1.15
+          : 1.35 - ((f - 0.72) / 0.28) * 0.65;
     case 'cross-lug':
-      return f < 0.22
-        ? 0.2
+      return f < 0.26
+        ? 0.16
         : f < 0.76
-          ? 0.25 + ((f - 0.22) / 0.54) * 1.6
-          : 1.85 - ((f - 0.76) / 0.24) * 0.9;
+          ? 0.2 + ((f - 0.26) / 0.5) * 1.18
+          : 1.38 - ((f - 0.76) / 0.24) * 0.62;
     case 'serpent':
-      return f < 0.15
-        ? 0.22
-        : f < 0.85
-          ? 1.35 + Math.sin(f * Math.PI) * 0.35
-          : 1.35 - ((f - 0.85) / 0.15) * 0.55;
+      return f < 0.24
+        ? 0.16 + (f / 0.24) * 0.42
+        : f < 0.82
+          ? 0.65 + Math.sin(((f - 0.24) / 0.58) * Math.PI) * 0.55
+          : 0.9 - ((f - 0.82) / 0.18) * 0.28;
     case 'dragon-fang':
-      return f < 0.2
-        ? 0.24
-        : f < 0.74
-          ? 0.3 + ((f - 0.2) / 0.54) * 1.95
-          : 2.25 - ((f - 0.74) / 0.26) * 1.2;
-    case 'cavalry-cone':
-      return 0.2 + f * 2.05;
-    case 'bodkin':
-      return f < 0.78
-        ? 0.18 + (f / 0.78) * 1.05
-        : 1.23 - ((f - 0.78) / 0.22) * 0.35;
-    case 'crescent-moon':
-      return f < 0.2
+      return f < 0.24
         ? 0.18
         : f < 0.72
-          ? 0.22 + ((f - 0.2) / 0.52) * 0.78
-          : 1.0 - ((f - 0.72) / 0.28) * 0.35;
+          ? 0.24 + ((f - 0.24) / 0.48) * 1.3
+          : 1.54 - ((f - 0.72) / 0.28) * 0.82;
+    case 'cavalry-cone':
+      return 0.15 + f * 1.4;
+    case 'bodkin':
+      return f < 0.78
+        ? 0.16 + (f / 0.78) * 0.9
+        : 1.06 - ((f - 0.78) / 0.22) * 0.32;
+    case 'crescent-moon':
+      return f < 0.24
+        ? 0.16
+        : f < 0.72
+          ? 0.2 + ((f - 0.24) / 0.48) * 0.95
+          : 1.15 - ((f - 0.72) / 0.28) * 0.45;
     case 'dragon-flame':
-      return f < 0.16
-        ? 0.22
-        : f < 0.66
-          ? 0.3 + ((f - 0.16) / 0.5) * 1.35 + Math.sin(f * Math.PI * 5) * 0.2
-          : 1.65 - ((f - 0.66) / 0.34) * 0.85;
-    case 'sky-trident':
-      return f < 0.2
+      return f < 0.24
         ? 0.18
+        : f < 0.7
+          ? 0.24 + ((f - 0.24) / 0.46) * 1.2
+          : 1.44 - ((f - 0.7) / 0.3) * 0.72;
+    case 'sky-trident':
+      return f < 0.26
+        ? 0.16
         : f < 0.74
-          ? 0.24 + ((f - 0.2) / 0.54) * 0.74
-          : 0.98 - ((f - 0.74) / 0.26) * 0.35;
+          ? 0.2 + ((f - 0.26) / 0.48) * 0.88
+          : 1.08 - ((f - 0.74) / 0.26) * 0.4;
     case 'abyss-bone': {
-      const base = f < 0.18 ? 0.25 : f < 0.74 ? 0.35 + ((f - 0.18) / 0.56) * 1.75 : 2.1 - ((f - 0.74) / 0.26) * 1.1;
-      const tooth = f > 0.25 && f < 0.88 ? Math.max(0, Math.sin((f - 0.25) * Math.PI * 6)) * 0.85 : 0;
+      const base = f < 0.24 ? 0.18 : f < 0.74 ? 0.24 + ((f - 0.24) / 0.5) * 1.08 : 1.32 - ((f - 0.74) / 0.26) * 0.62;
+      const tooth = f > 0.38 && f < 0.88 ? Math.max(0, Math.sin((f - 0.38) * Math.PI * 4.5)) * 0.52 : 0;
       return base + tooth;
     }
     case 'sovereign-dragon':
-      return f < 0.18
-        ? 0.22
-        : f < 0.68
-          ? 0.28 + ((f - 0.18) / 0.5) * 1.12
-          : 1.4 - ((f - 0.68) / 0.32) * 0.55;
+      return f < 0.26
+        ? 0.18
+        : f < 0.72
+          ? 0.22 + ((f - 0.26) / 0.46) * 1.08
+          : 1.3 - ((f - 0.72) / 0.28) * 0.55;
     default: {
       const _exhaustive: never = shape;
       return _exhaustive;
@@ -201,8 +205,8 @@ function bladeHalfWidth(shape: SpearBladeShape, f: number): number {
 }
 
 function bladeCenterOffset(shape: SpearBladeShape, f: number): number {
-  if (shape === 'serpent') return Math.sin(f * Math.PI * 3.0) * 0.95 * Math.sin(f * Math.PI);
-  if (shape === 'dragon-fang') return Math.sin(f * Math.PI) * 0.65;
+  if (shape === 'serpent') return f > 0.14 ? Math.sin((f - 0.14) * Math.PI * 3.1) * 0.72 * Math.sin(f * Math.PI) : 0;
+  if (shape === 'dragon-fang') return Math.sin(f * Math.PI) * 0.45;
   return 0;
 }
 
@@ -220,85 +224,76 @@ function drawBladeAccents(
   switch (bladeShape) {
     case 'barbed': {
       for (const side of [-1, 1] as const) {
-        for (let step = 0; step <= 8; step++) {
-          const frac = step / 8;
-          const t = bladeLen * (0.64 + frac * 0.35);
-          const off = side * (1.2 + frac * 2.15);
+        for (let step = 0; step <= 7; step++) {
+          const frac = step / 7;
+          const t = bladeLen * (0.68 + frac * 0.3);
+          const off = side * (0.95 + frac * 1.45);
           drawSidePoint(t, off, side > 0 ? (frac < 0.5 ? 'L' : 'M') : 'S');
         }
       }
       break;
     }
     case 'cross-lug': {
-      for (let o = -3.0; o <= 3.0; o += 0.35) {
-        const ch = Math.abs(o) > 2.2 ? 'G' : o > 0 ? 'L' : 'M';
+      for (let o = -2.4; o <= 2.4; o += 0.35) {
+        const ch = Math.abs(o) > 1.75 ? 'G' : o > 0 ? 'L' : 'M';
         drawSidePoint(bladeLen * 0.94, o, ch);
-        drawSidePoint(bladeLen * 1.01, o * 0.85, o > 0 ? 'M' : 'S');
       }
       break;
     }
     case 'dragon-fang': {
-      for (let step = 0; step <= 6; step++) {
-        const frac = step / 6;
-        drawSidePoint(bladeLen * (0.58 + frac * 0.32), -(1.3 + frac * 1.6), frac < 0.5 ? 'L' : 'S');
+      for (let step = 0; step <= 5; step++) {
+        const frac = step / 5;
+        drawSidePoint(bladeLen * (0.64 + frac * 0.3), -(1.0 + frac * 1.25), frac < 0.5 ? 'L' : 'S');
       }
       break;
     }
     case 'crescent-moon': {
-      for (let step = 0; step <= 18; step++) {
-        const frac = step / 18;
+      for (let step = 0; step <= 14; step++) {
+        const frac = step / 14;
         const arc = Math.sin(frac * Math.PI);
-        const t = bladeLen * (0.18 + frac * 0.74);
-        const outer = 1.9 + arc * 1.65;
-        const inner = outer - (0.38 + arc * 0.45);
-        for (let o = inner; o <= outer; o += 0.3) {
-          drawSidePoint(t, o, o >= outer - 0.35 ? 'H' : 'L');
-        }
+        const t = bladeLen * (0.34 + frac * 0.58);
+        const outer = 1.55 + arc * 1.35;
+        drawSidePoint(t, outer, arc > 0.35 ? 'H' : 'L');
       }
-      for (const strutT of [0.54, 0.76]) {
-        for (let o = 1.0; o <= 2.4; o += 0.45) {
-          drawSidePoint(bladeLen * strutT, o, 'G');
-        }
+      for (let o = 0.95; o <= 2.1; o += 0.45) {
+        drawSidePoint(bladeLen * 0.68, o, 'G');
       }
       break;
     }
     case 'dragon-flame': {
       for (const side of [-1, 1] as const) {
-        for (let step = 0; step <= 12; step++) {
-          const frac = step / 12;
-          const t = bladeLen * (0.98 - frac * 0.52);
-          const off = side * (1.35 + frac * 1.85 + Math.sin(frac * Math.PI) * 0.55);
+        for (let step = 0; step <= 8; step++) {
+          const frac = step / 8;
+          const t = bladeLen * (0.98 - frac * 0.36);
+          const off = side * (1.0 + frac * 1.4);
           drawSidePoint(t, off, frac > 0.65 ? 'P' : side > 0 ? 'G' : 'R');
-          if (frac < 0.65) {
-            drawSidePoint(t + bladeLen * 0.05, side * (Math.abs(off) - 0.55), 'R');
-          }
         }
       }
-      for (let s = bladeLen * 0.24 * 3; s <= bladeLen * 0.88 * 3; s++) {
+      for (let s = bladeLen * 0.32 * 3; s <= bladeLen * 0.88 * 3; s++) {
         const t = s / 3;
-        drawSidePoint(t, 0, t < bladeLen * 0.55 ? 'P' : 'R');
+        drawSidePoint(t, 0, t < bladeLen * 0.6 ? 'P' : 'R');
       }
       break;
     }
     case 'sky-trident': {
       for (const side of [-1, 1] as const) {
-        for (let step = 0; step <= 6; step++) {
-          const frac = step / 6;
-          const t = bladeLen * (0.94 - frac * 0.16);
-          const off = side * (1.0 + frac * 2.0);
+        for (let step = 0; step <= 5; step++) {
+          const frac = step / 5;
+          const t = bladeLen * (0.94 - frac * 0.14);
+          const off = side * (0.85 + frac * 1.35);
           drawSidePoint(t, off, side > 0 ? 'G' : 'g');
         }
-        for (let step = 0; step <= 12; step++) {
-          const frac = step / 12;
-          const t = bladeLen * (0.78 - frac * 0.54);
-          const off = side * (3.0 - frac * 0.45);
-          drawSidePoint(t, off, frac > 0.7 ? 'H' : side > 0 ? 'G' : 'g');
+        for (let step = 0; step <= 9; step++) {
+          const frac = step / 9;
+          const t = bladeLen * (0.8 - frac * 0.34);
+          const off = side * (2.2 - frac * 0.25);
+          drawSidePoint(t, off, frac > 0.72 ? 'H' : side > 0 ? 'G' : 'g');
         }
       }
       break;
     }
     case 'abyss-bone': {
-      for (let s = bladeLen * 0.26 * 3; s <= bladeLen * 0.88 * 3; s++) {
+      for (let s = bladeLen * 0.32 * 3; s <= bladeLen * 0.88 * 3; s++) {
         const t = s / 3;
         drawSidePoint(t, 0, Math.floor(t) % 2 === 0 ? 'P' : 'R');
       }
@@ -306,23 +301,22 @@ function drawBladeAccents(
     }
     case 'sovereign-dragon': {
       for (const side of [-1, 1] as const) {
+        for (let step = 0; step <= 6; step++) {
+          const frac = step / 6;
+          const t = bladeLen * (0.98 - frac * 0.16) + collarLen * 0.1 * (1 - frac);
+          const off = side * (0.95 + frac * 1.5);
+          drawSidePoint(t, off, side > 0 ? 'G' : 'g');
+        }
         for (let step = 0; step <= 8; step++) {
           const frac = step / 8;
-          const t = bladeLen * (0.96 - frac * 0.2) + collarLen * 0.12 * (1 - frac);
-          const off = side * (1.2 + frac * 2.15);
-          drawSidePoint(t, off, side > 0 ? 'G' : 'g');
-          drawSidePoint(t + 0.6, side * (Math.abs(off) - 0.5), 'g');
-        }
-        for (let step = 0; step <= 10; step++) {
-          const frac = step / 10;
-          const t = bladeLen * (0.76 - frac * 0.36);
-          const off = side * (3.35 - frac * 0.35);
-          drawSidePoint(t, off, frac > 0.72 ? 'P' : side > 0 ? 'G' : 'g');
+          const t = bladeLen * (0.82 - frac * 0.28);
+          const off = side * (2.45 - frac * 0.2);
+          drawSidePoint(t, off, frac > 0.74 ? 'P' : side > 0 ? 'G' : 'g');
         }
       }
-      for (let s = bladeLen * 0.62 * 3; s <= bladeLen * 0.88 * 3; s++) {
+      for (let s = bladeLen * 0.56 * 3; s <= bladeLen * 0.88 * 3; s++) {
         const t = s / 3;
-        drawSidePoint(t, 0, t < bladeLen * 0.74 ? 'P' : 'R');
+        drawSidePoint(t, 0, t < bladeLen * 0.72 ? 'P' : 'R');
       }
       break;
     }
@@ -581,16 +575,16 @@ function buildAngledSpear(options: AngledSpearOptions): string[] {
     const t = s / 3;
     const cFrac = (t - bladeLen) / Math.max(0.1, collarLen);
     if (collarStyle === 'vamplate') {
-      const halfW = 1.4 + cFrac * 2.1;
+      const halfW = 1.0 + cFrac * 1.25;
       for (let o = -halfW; o <= halfW; o += 0.35) {
         const [px, py] = sampleAt(t, o);
         put(grid, px, py, cFrac > 0.72 ? (o > 0 ? 'G' : 'g') : (o > 0.2 ? 'L' : o > -0.3 ? 'M' : 'S'));
       }
     } else if (collarStyle === 'dragon-jaw') {
-      const halfW = 2.4 - Math.abs(cFrac - 0.45) * 1.1;
+      const halfW = 1.65 - Math.abs(cFrac - 0.45) * 0.65;
       for (let o = -halfW; o <= halfW; o += 0.35) {
         const [px, py] = sampleAt(t, o);
-        put(grid, px, py, Math.abs(o) > 1.7 ? 'G' : o > 0.05 ? 'G' : 'g');
+        put(grid, px, py, Math.abs(o) > 1.25 ? 'G' : o > 0.05 ? 'G' : 'g');
       }
     } else if (collarStyle === 'iron-bands') {
       for (let o = -1.35; o <= 1.35; o += 0.38) {
