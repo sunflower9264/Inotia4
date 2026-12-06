@@ -306,7 +306,7 @@ export class WorldCombatEnemyManager implements WorldCombatEnemyOwner {
       },
       play: (action, frame, complete) => {
         enemy.facing = action.facing;
-        action.getAttackSpeedRate = () => host.conditions.attribute(enemy.key, 'attackSpeedRate', 1000);
+        action.getAttackSpeedRate = () => host.stats.actorAttribute(enemy.key, 'attackSpeedRate');
         return host.actions.playAction(presenter, action, frame, complete);
       },
       frame: (action, index, contact, unitsReady, areaContact) =>

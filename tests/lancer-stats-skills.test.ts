@@ -23,6 +23,7 @@ import { CombatResourceRecovery, RESOURCE_RECOVERY_INTERVAL_MS } from '../src/do
 import { CombatRuntime } from '../src/domain/combat-runtime.ts';
 import {
   FULL_ATTACK_SPEED_RATE,
+  attackCycleFrames,
   basicAttackFrames,
   combatMovementSpeed,
 } from '../src/domain/combat-tempo.ts';
@@ -988,6 +989,7 @@ test('all 3 lancer self-buffs deliver exact L1/L8 deltas, mana/cooldowns, coexis
   const baseHitBonus = harness.stats.partyFighter('player')!.hitBonus;
   assert.equal(harness.stats.actorAttribute('player', 'skillDamageBonus'), 270);
   assert.equal(harness.stats.actorAttribute('player', 'moveSpeed'), 1000);
+  assert.equal(harness.stats.actorAttribute('player', 'attackSpeedRate'), 1000);
   assert.equal(
     harness.conditions.attribute('player', 'attackSpeedRate', FULL_ATTACK_SPEED_RATE, harness.stats.partyPassives('player')),
     1000,
@@ -1052,6 +1054,7 @@ test('all 3 lancer self-buffs deliver exact L1/L8 deltas, mana/cooldowns, coexis
 
   // 3. gale-stance L1 (100 active ticks, 6.0s) & L8 (150 active ticks, 9.0s) stacking with spear-mastery
   dispatchSkillAction(harness, casterActor, undefined, combatants, 'gale-stance', 1);
+  assert.equal(harness.stats.actorAttribute('player', 'attackSpeedRate'), 1240);
   assert.equal(
     harness.conditions.attribute('player', 'attackSpeedRate', FULL_ATTACK_SPEED_RATE, harness.stats.partyPassives('player')),
     1240,
@@ -1073,6 +1076,7 @@ test('all 3 lancer self-buffs deliver exact L1/L8 deltas, mana/cooldowns, coexis
   assert.equal(harness.stats.partyFighter('player')!.criticalRate, baseCrit + 205);
   assert.equal(harness.stats.actorAttribute('player', 'moveSpeed'), 1400);
   assert.equal(harness.stats.partyFighter('player')!.evasionBonus, 425);
+  assert.equal(harness.stats.actorAttribute('player', 'attackSpeedRate'), 1470);
   assert.equal(
     harness.conditions.attribute('player', 'attackSpeedRate', FULL_ATTACK_SPEED_RATE, harness.stats.partyPassives('player')),
     1470,
@@ -1093,6 +1097,7 @@ test('all 3 lancer self-buffs deliver exact L1/L8 deltas, mana/cooldowns, coexis
   assert.equal(harness.conditions.hasBuff('player', 'gale-stance'), true);
   harness.conditions.update(LOGIC_FRAME_MS);
   assert.equal(harness.conditions.hasBuff('player', 'gale-stance'), false);
+  assert.equal(harness.stats.actorAttribute('player', 'attackSpeedRate'), 1000);
   assert.equal(
     harness.conditions.attribute('player', 'attackSpeedRate', FULL_ATTACK_SPEED_RATE, harness.stats.partyPassives('player')),
     1000,
@@ -1690,4 +1695,127 @@ test('all 15 lancer skills detail lines, compileSkillDisplay round-trip and prev
     const descL8 = plainDescription(skillDescriptionParts(skill, 8));
     assert.ok(descL8.includes(`${skill.name} (LV 8)`));
   }
+});
+
+test('CombatActorStats.actorAttribute resolves attackSpeedRate from base 1000 across gale-stance, attack-slow, enemies, and live swings', () => {
+  const { hero, skills } = createLancerProgression(40);
+  const lancerClass = battleCatalog.classes.find(c => c.id === 'lancer')!;
+  const comboSteps = [0, 1, 2].map(step => resolveBasicAttack(battleCatalog, lancerClass, undefined, step));
+  const enemyDef = battleCatalog.enemies.find(e => e.id === 'enemy-maggot-1')!;
+  const enemy = createTestEnemy({ key: 'dummy', definition: enemyDef, health: 50_000, maxHealth: 50_000, level: 40 });
+  const casterActor: Combatant = { id: 'player', team: 'party', position: { x: 100, y: 100 }, bounds: BOX, facing: 'east' };
+  const dummyActor: Combatant = { id: 'dummy', team: 'hostile', position: { x: 140, y: 100 }, bounds: BOX, facing: 'west' };
+  const combatants = [casterActor, dummyActor];
+
+  const harness = createCombatTestHarness({
+    battleCatalog,
+    items: itemCatalog,
+    wardrobe: wardrobeCatalog,
+    characterStats: statsCatalog,
+    hero,
+    members: new Map([['player', hero]]),
+    enemies: new Map([['dummy', enemy]]),
+    activeParty: () => ['player'],
+    combatant: id => combatants.find(c => c.id === id),
+    combatants: () => combatants,
+    sessionSkills: () => skills,
+  });
+
+  // Base rate is 1000 for both party members and enemies
+  assert.equal(harness.stats.actorAttribute('player', 'attackSpeedRate'), FULL_ATTACK_SPEED_RATE);
+  assert.equal(harness.stats.actorAttribute('dummy', 'attackSpeedRate'), FULL_ATTACK_SPEED_RATE);
+  assert.deepEqual(
+    comboSteps.map(step => basicAttackFrames(step, harness.stats.actorAttribute('player', 'attackSpeedRate'))),
+    [8, 7, 8],
+  );
+  assert.equal(attackCycleFrames(8, harness.stats.actorAttribute('player', 'attackSpeedRate'), 3), 8);
+
+  // gale-stance L1 (+240 -> 1240) and L8 (+470 -> 1470)
+  dispatchSkillAction(harness, casterActor, undefined, combatants, 'gale-stance', 1);
+  assert.equal(harness.stats.actorAttribute('player', 'attackSpeedRate'), 1240);
+  assert.deepEqual(
+    comboSteps.map(step => basicAttackFrames(step, harness.stats.actorAttribute('player', 'attackSpeedRate'))),
+    [7, 6, 7],
+  );
+  assert.equal(attackCycleFrames(8, harness.stats.actorAttribute('player', 'attackSpeedRate'), 3), 7);
+
+  dispatchSkillAction(harness, casterActor, undefined, combatants, 'gale-stance', 8);
+  assert.equal(harness.stats.actorAttribute('player', 'attackSpeedRate'), 1470);
+  assert.deepEqual(
+    comboSteps.map(step => basicAttackFrames(step, harness.stats.actorAttribute('player', 'attackSpeedRate'))),
+    [5, 4, 5],
+  );
+  assert.equal(attackCycleFrames(8, harness.stats.actorAttribute('player', 'attackSpeedRate'), 3), 5);
+
+  // Live CombatController swing cadence reads stats.actorAttribute('player', 'attackSpeedRate') directly
+  let nowFrame = 0;
+  let onComplete: (() => void) | undefined;
+  const cooldowns = new CombatCooldownStore(() => nowFrame);
+  const controller = new CombatController('player', comboSteps[0]!, {
+    cooldowns: cooldowns.forActor('player'),
+    actor: id => combatants.find(c => c.id === id),
+    candidates: () => combatants,
+    facing: () => 'east',
+    moveToward: () => {
+      throw new Error('target already within spear reach');
+    },
+    stop: () => {},
+    canStand: () => true,
+    relocate: () => {},
+    selectBasicAttack: (_normal, step) => resolveBasicAttack(battleCatalog, lancerClass, undefined, step),
+    play: (action, _onFrame, done) => {
+      action.getAttackSpeedRate = () => harness.stats.actorAttribute('player', 'attackSpeedRate');
+      onComplete = done;
+      return () => {};
+    },
+    frame: () => {},
+    clearEffects: () => {},
+  });
+  controller.useClock(() => nowFrame);
+  assert.equal(controller.requestTarget('dummy'), 'started');
+  nowFrame = 4;
+  onComplete!();
+  assert.equal(controller.requestTarget('dummy'), 'busy');
+  nowFrame = 5;
+  assert.equal(controller.requestTarget('dummy'), 'started');
+  nowFrame = 8;
+  onComplete!();
+  assert.equal(controller.requestTarget('dummy'), 'busy');
+  nowFrame = 9;
+  assert.equal(controller.requestTarget('dummy'), 'started');
+
+  // attack-slow (multiply-thousandth: 500) halves base 1000 -> 500 for both player and enemy
+  harness.conditions.removeBuff('player', 'gale-stance');
+  const attackSlow = battleCatalog.statusAttackBuffs!['attack-slow']!;
+  assert.equal(harness.conditions.applyBuff('player', 'attack-slow', 0, attackSlow, 'dummy'), true);
+  assert.equal(harness.conditions.applyBuff('dummy', 'attack-slow', 0, attackSlow, 'player'), true);
+  assert.equal(harness.stats.actorAttribute('player', 'attackSpeedRate'), 500);
+  assert.equal(harness.stats.actorAttribute('dummy', 'attackSpeedRate'), 500);
+  assert.deepEqual(
+    comboSteps.map(step => basicAttackFrames(step, harness.stats.actorAttribute('player', 'attackSpeedRate'))),
+    [12, 10, 12],
+  );
+  assert.equal(attackCycleFrames(8, harness.stats.actorAttribute('player', 'attackSpeedRate'), 3), 12);
+
+  // Unclamped match with conditions.attribute when heavy debuff subtracts past 1000 (attackCycleFrames clamps at 0)
+  harness.conditions.removeBuff('player', 'attack-slow');
+  harness.conditions.applyBuff(
+    'player',
+    'shouts-of-threat',
+    1,
+    {
+      durationMs: 1000,
+      tickMs: 0,
+      states: [],
+      periodic: [],
+      modifiers: [{ attribute: 'attackSpeedRate', operation: { kind: 'subtract', amount: 1500 } }],
+    },
+    'dummy',
+  );
+  assert.equal(
+    harness.stats.actorAttribute('player', 'attackSpeedRate'),
+    harness.conditions.attribute('player', 'attackSpeedRate', FULL_ATTACK_SPEED_RATE, harness.stats.partyPassives('player')),
+  );
+  assert.equal(harness.stats.actorAttribute('player', 'attackSpeedRate'), -500);
+  assert.equal(attackCycleFrames(8, harness.stats.actorAttribute('player', 'attackSpeedRate'), 3), 16);
 });

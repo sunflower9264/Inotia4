@@ -310,7 +310,7 @@ export class WorldCombatPartyCoordinator implements WorldCombatPartyOwner {
       face: setFacing,
       play: (action, frame, complete) => {
         setFacing(action.facing);
-        action.getAttackSpeedRate = () => host.conditions.attribute(id, 'attackSpeedRate', 1000, host.stats.partyPassives(id));
+        action.getAttackSpeedRate = () => host.stats.actorAttribute(id, 'attackSpeedRate');
         return host.actions.playAction(presenter, action, frame, complete);
       },
       frame: (action, index, contact, unitsReady, areaContact) => {

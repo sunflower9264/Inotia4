@@ -31,6 +31,7 @@ import {
 } from './combat-damage-source.ts';
 import type { CombatHitResolution } from './combat-hit-resolution.ts';
 import { calculateManaCost, defaultResourceAttributes } from './combat-resources.ts';
+import { FULL_ATTACK_SPEED_RATE } from './combat-tempo.ts';
 import { TANK_THREAT_RATE_THRESHOLD, baseMemberThreatGenerationRate } from './combat-threat.ts';
 import type { CompanionSkillProgression } from './companion-progression.ts';
 import type { ActorDefinition } from './content.ts';
@@ -56,6 +57,7 @@ import { memberSkillGrowth } from './battle.ts';
 import type { PlaybackSkillSelection } from './combatant.ts';
 
 const UNEQUIPPED_EFFECTS = combatEquipmentEffects([]);
+const EMPTY_PASSIVES: readonly PassiveModifier[] = [];
 const LOW_HEALTH_THRESHOLD_PERCENT = 30;
 const SELF_TANK_STANCE_BUFFS: readonly BattleBuffKey[] = [
   'demon-s-shield',
@@ -310,6 +312,10 @@ export class CombatActorStats {
     if (key === 'maxHealth' || key === 'maxMana') return this.readResourceCapacity(id, key);
     const cached = this.port.conditions.cachedAttribute(id, key);
     if (cached !== undefined) return cached;
+    if (key === 'attackSpeedRate') {
+      const member = this.port.memberOf(id);
+      return this.port.conditions.attribute(id, key, FULL_ATTACK_SPEED_RATE, member ? this.partyPassives(id) : EMPTY_PASSIVES);
+    }
     if (key === 'bestNormalDamage') {
       const attributes = this.actorAttributes(id);
       return attributes ? bestNormalDamage(attributes) : 0;
