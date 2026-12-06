@@ -13,8 +13,10 @@ const catalog=JSON.parse(readFileSync(new URL('../public/content/battle.json',im
 const {autoSkills}=JSON.parse(readFileSync(new URL('../public/content/companions.json',import.meta.url),'utf8')) as CompanionCatalog;
 const box={x:-8,y:-8,width:16,height:16};
 
-function setup(){
+function setup(classId?:string){
   const time={frame:0};
+  const character=classId?catalog.classes.find(entry=>entry.id===classId)!:catalog.classes[0];
+  const basic=resolveBasicAttack(catalog,character);
   const member:Combatant={id:'member',team:'party',position:{x:32,y:32},bounds:box};
   const leader:Combatant={id:'player',team:'party',position:{x:128,y:128},bounds:box};
   const enemy:Combatant={id:'enemy',team:'enemy',position:{x:360,y:360},bounds:box};
@@ -24,7 +26,7 @@ function setup(){
   const plays:ActionPlayback[]=[];let completed:(()=>void)|undefined,path:(()=>Point|undefined)|undefined;
   const vitals=new Map([[member.id,{health:100,maxHealth:100}],[leader.id,{health:100,maxHealth:100}]]);
   const attacking=new Set<string>();let focus:string|undefined,mana=1000,skills:EnemyPlayableSkill[]=[],fighting=false;
-  let sharedTarget:string|undefined,sharedCalls=0,facing:'north'|'south'|'east'|'west'='east',slot:0|1=0,range=4;
+  let sharedTarget:string|undefined,sharedCalls=0,facing:'north'|'south'|'east'|'west'='east',slot:0|1=0,range=basic.approachDistanceUnits;
   let boundsCalls=0;
   const port:PartyPort={cooldowns:new CombatCooldownStore(()=>time.frame).forActor(member.id),actor:id=>actors.get(id),candidates:()=>[...actors.values()],leader:()=>leader,
     leaderFacing:()=>facing,followSlot:()=>slot,
@@ -36,7 +38,7 @@ function setup(){
     skills:()=>skills,skillUses:id=>autoSkills[id]?.uses??[],vitals:id=>vitals.get(id),attacking:id=>attacking.has(id),attackRange:()=>range,
     canSpendMana:cost=>cost<=mana,spendMana:cost=>{if(cost>mana)return false;mana-=cost;return true;},
     play:(action,_frame,complete)=>{plays.push(action);completed=complete;return ()=>{};},frame:()=>{},clearEffects:()=>{}};
-  const combat=new CombatController(member.id,resolveBasicAttack(catalog,catalog.classes[0]),port);
+  const combat=new CombatController(member.id,basic,port);
   const ai=new PartyController(member.id,port,combat);
   const installSkill=(id:string,frequency=1)=>{
     const entry=catalog.skills[id];
@@ -102,7 +104,7 @@ test('target stickiness keeps the current enemy briefly after focus clears',()=>
 test('follow stance uses the leader facing and companion role',()=>{
   const run=setup();run.ai.update(60);
   assert.deepEqual(run.ai.captureState().destination,{x:run.leader.position.x+followOffset('east','front',0).x,y:run.leader.position.y+followOffset('east','front',0).y});
-  run.setAttackRange(8);run.ai.update(180);
+  run.setAttackRange(12);run.ai.update(180);
   assert.deepEqual(run.ai.captureState().destination,{x:run.leader.position.x+followOffset('east','back',0).x,y:run.leader.position.y+followOffset('east','back',0).y});
   const support=setup();support.skill('prayer-of-recovery');support.ai.update(60);
   assert.deepEqual(support.ai.captureState().destination,{x:support.leader.position.x+followOffset('east','support',0).x,y:support.leader.position.y+followOffset('east','support',0).y});
@@ -328,4 +330,69 @@ test('an immobilized companion during forced return still heals wounded allies a
   run.skill('prayer-of-recovery',1);
   run.ai.update(60);
   assert.equal(run.plays.at(-1)?.skill?.id,'prayer-of-recovery','被定身无法归队时仍须原地施放治疗救援队友');
+});
+
+test('lancer with spear and polearm-reach L0/L1/L8 stays in front follow stance while ranged attackers take back stance',()=>{
+  const frontGoal=(leader:Point)=>({
+    x:leader.x+followOffset('east','front',0).x,
+    y:leader.y+followOffset('east','front',0).y,
+  });
+  const backGoal=(leader:Point)=>({
+    x:leader.x+followOffset('east','back',0).x,
+    y:leader.y+followOffset('east','back',0).y,
+  });
+  for(const [label,range] of [['L0',6],['L1',7],['L8',8]] as const){
+    const lancer=setup('lancer');
+    lancer.setAttackRange(range);
+    lancer.ai.update(60);
+    assert.deepEqual(lancer.ai.captureState().destination,frontGoal(lancer.leader.position),
+      `龙枪武士 一寸长 ${label}（range=${range}）应保持前排站位`);
+  }
+  for(const classId of ['ranger','warlock'] as const){
+    const ranged=setup(classId);
+    ranged.ai.update(60);
+    assert.deepEqual(ranged.ai.captureState().destination,backGoal(ranged.leader.position),
+      `${classId} 远程普攻（range=12）应保持后排站位`);
+  }
+  const rangeOnly=setup();
+  rangeOnly.setAttackRange(10);
+  rangeOnly.ai.update(60);
+  assert.deepEqual(rangeOnly.ai.captureState().destination,backGoal(rangeOnly.leader.position),
+    '仅通过高射程（10..12）配置的远程伙伴仍应取后排站位');
+});
+
+test('lancer with spear and polearm-reach L1/L8 never kites via retreatFromThreat while ranged companions still kite',()=>{
+  for(const [label,range] of [['L0',6],['L1',7],['L8',8]] as const){
+    const lancer=setup('lancer');
+    lancer.leader.position={x:46,y:100};
+    lancer.member.position={x:100,y:100};
+    lancer.enemy.position={x:116,y:100};
+    lancer.setAttackRange(range);
+    lancer.focus('enemy');
+    lancer.setTarget('enemy','member');
+    lancer.fighting(true);
+    assert.ok(attackDistance(lancer.member.position,box,lancer.enemy.position,box)<=4);
+    lancer.ai.step();
+    assert.equal(lancer.waypoint(),undefined,`龙枪武士 一寸长 ${label}（range=${range}）近身受袭不得后撤风筝`);
+    assert.equal(lancer.plays.length,1,`龙枪武士 一寸长 ${label}（range=${range}）近身受袭应立即原地还击`);
+    assert.equal(lancer.plays[0]?.target?.id,'enemy');
+  }
+  for(const [label,build] of [
+    ['ranger bow-shot',()=>setup('ranger')],
+    ['warlock staff-cast',()=>setup('warlock')],
+    ['range-12 fake',()=>{const r=setup();r.setAttackRange(12);return r;}],
+  ] as const){
+    const ranged=build();
+    ranged.leader.position={x:46,y:100};
+    ranged.member.position={x:100,y:100};
+    ranged.enemy.position={x:116,y:100};
+    ranged.focus('enemy');
+    ranged.setTarget('enemy','member');
+    ranged.fighting(true);
+    assert.ok(attackDistance(ranged.member.position,box,ranged.enemy.position,box)<=4);
+    ranged.ai.step();
+    const goal=ranged.waypoint();
+    assert.ok(goal&&goal.x<ranged.member.position.x,`${label} 近身受袭仍应向队长方向撤步风筝`);
+    assert.equal(ranged.plays.length,0,`${label} 撤步当帧应先拉开距离而非站桩对撸`);
+  }
 });

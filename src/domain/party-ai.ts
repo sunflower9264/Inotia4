@@ -35,7 +35,7 @@ const PARTY_CHASE_STUCK_MS = 2000;
 const PARTY_ALLY_CLEAR_PX = 12;
 const PARTY_FLANK_SIDE_PX = 4;
 const PARTY_FLANK_RETRY_MS = 2000;
-const PARTY_RANGED_RANGE_UNITS = 6;
+const PARTY_RANGED_MIN_RANGE_UNITS = 10;
 const TACTIC_INTERVAL_MS = 2 * LOGIC_FRAME_MS;
 
 function hasFlankLanding(goal: Point, start: Point, bounds: GameRectangle, canStand: (point: Point) => boolean): boolean {
@@ -331,7 +331,7 @@ export class PartyController {
   private retreatFromThreat(actor: Combatant, target: Combatant | undefined): boolean {
     const range = this.port.attackRange();
     const capabilities = combatStateCapabilities(actor.states ?? []);
-    if (!target || range <= PARTY_RANGED_RANGE_UNITS || !capabilities.canMove || !capabilities.canAutoApproach) return false;
+    if (!target || !this.isRanged(range) || !capabilities.canMove || !capabilities.canAutoApproach) return false;
     if (this.retreatTarget) {
       const next = this.nextWaypoint();
       if (this.retreatTarget === target.id && next && attackDistance(next, actor.bounds, target.position, target.bounds) <= range && this.canAttackFrom(next, target.position)) {
@@ -444,9 +444,12 @@ export class PartyController {
   private hasHealingSkill(): boolean {
     return this.port.skills().some(skill => skill.frequency !== 0 && this.port.skillUses(skill.id).includes('heal'));
   }
+  private isRanged(range = this.port.attackRange()): boolean {
+    return this.combatController.isRangedBasicAttack || range >= PARTY_RANGED_MIN_RANGE_UNITS;
+  }
   private stance(): CompanionStance {
     if (this.hasHealingSkill()) return 'support';
-    return this.port.attackRange() > PARTY_RANGED_RANGE_UNITS ? 'back' : 'front';
+    return this.isRanged() ? 'back' : 'front';
   }
   private followToTarget(actor: Combatant, target: Combatant, range: number): void {
     if (this.destinationTarget !== target.id || this.destinationRange !== range) {

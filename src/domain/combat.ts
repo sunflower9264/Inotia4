@@ -140,6 +140,7 @@ export class CombatController {
   isBasicLocked(): boolean { return this.basicLocked(); }
   setBasicAttack(basic: ResolvedBasicAttack): void { this.cancel(); this.basic = basic; }
   get basicAttackRange(): number { return this.basic?.approachDistanceUnits ?? 0; }
+  get isRangedBasicAttack(): boolean { return this.basic?.projectile != null; }
   snapshot(): CombatSnapshot {
     return { ...(this.selectedId ? { targetId: this.selectedId } : {}), state: this.state, cooldowns: this.port.cooldowns.snapshot() };
   }
