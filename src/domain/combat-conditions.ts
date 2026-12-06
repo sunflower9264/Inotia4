@@ -1,5 +1,5 @@
 import { applyAttributeModifiers, applyCombatOperation } from './combat-operation.ts';
-import { LOGIC_FRAME_MS, type CombatOperation, type BattleBuffEffect } from './battle.ts';
+import { LOGIC_FRAME_MS, type CombatOperation, type BattleBuffEffect, type BuffLoopPlacement } from './battle.ts';
 import { calculateEffectiveDefense, physicalResistanceFor, calculateMagicResistance, eligibleShieldBlock, type PhysicalFighter } from './physical-hit.ts';
 import type { PassiveModifier } from './passive-skills.ts';
 import type { BattleBuffKey, BattleStateKey, BattleStatKey } from './battle-semantics.ts';
@@ -28,7 +28,7 @@ function isHarmfulPeriodicEffect(item: BuffEffect['periodic'][number]): boolean 
   }
 }
 export interface ConditionAppearance { states: readonly BattleStateKey[]; colors: Readonly<BuffEffect['appearanceColors']>; loops: boolean }
-export interface BuffLoopFrame { buff: BattleBuffKey; effect: string; frameAge: number }
+export interface BuffLoopFrame { buff: BattleBuffKey; effect: string; frameAge: number; placement?: BuffLoopPlacement }
 export interface PeriodicTick { sourceId: string; targetId: string; buffId: BattleBuffKey; stackCount: number; effect: BuffEffect['periodic'][number] }
 type InitializeBuffState = (state: BattleStateKey) => { lastActiveFrame: number } | false | 'clear';
 interface FighterEquipment { offhandShield?: boolean }
@@ -440,7 +440,7 @@ export class CombatConditions {
     const frames = [...this.buffs.get(actorId)!.values()].reverse().flatMap(buff => {
       const frameAge = buff.nextFrameAge ?? Math.floor(buff.elapsedMs / LOGIC_FRAME_MS);
       return (buff.effect.loopEffects ?? []).filter(loop => frameAge >= loop.firstFrameAge)
-        .map(loop => ({ buff: buff.id, effect: loop.effect, frameAge }));
+        .map(loop => ({ buff: buff.id, effect: loop.effect, frameAge, ...(loop.placement ? { placement: loop.placement } : {}) }));
     });
     this.loopFrames.set(actorId, { clock: this.clockRevision, frames }); return frames;
   }

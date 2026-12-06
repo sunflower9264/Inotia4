@@ -4,7 +4,8 @@ import {registerHooks} from 'node:module';
 import test from 'node:test';
 import {EventEmitter} from 'node:events';
 import type Phaser from 'phaser';
-import type {BattleCatalog} from '../src/domain/battle.ts';
+import type {BattleBuffEffect,BattleCatalog} from '../src/domain/battle.ts';
+import type {ActorDefinition} from '../src/domain/content.ts';
 import type {CharacterVisual} from '../src/rendering/characters.ts';
 import {CombatConditions} from '../src/domain/combat-conditions.ts';
 import {parseBattle} from '../src/application/content-validation.ts';
@@ -13,7 +14,9 @@ const hook=registerHooks({resolve(specifier,context,next){return specifier==='ph
   ?{url:'data:text/javascript,export default {BlendModes:{NORMAL:0,MULTIPLY:1,SCREEN:2,ADD:3}}',shortCircuit:true}
   :next(specifier,context);}});
 const {BuffLoopRenderer}=await import('../src/rendering/buff-loop-renderer.ts');
-const {CombatStatusVisuals}=await import('../src/rendering/combat-status-visuals.ts');hook.deregister();
+const {CombatEffects}=await import('../src/rendering/combat-effects.ts');
+const {CombatStatusVisuals}=await import('../src/rendering/combat-status-visuals.ts');
+const {BUFF_LOOP_GROUND_PREFIX,characterTopLayerIndex,groundBuffLoopCount,setCharacterClip}=await import('../src/rendering/characters.ts');hook.deregister();
 const catalog=JSON.parse(readFileSync(new URL('../public/content/battle.json',import.meta.url),'utf8')) as BattleCatalog;
 const unit=catalog.skills['dark-strike'].action!.combatUnits!.find(unit=>unit.effect==='buff')!;
 assert.equal(unit.effect,'buff');if(unit.effect!=='buff')throw new Error('Dark Strike buff missing');
@@ -201,4 +204,176 @@ test('a loop missing on its first frame is created after textures arrive',()=>{
   assert.equal(f.nodes.length,2,'同一Buff后续刷新会重试');
   assert.ok(f.nodes.every(effect=>effect.list.length>0));
   f.renderer.clear();
+});
+
+class LayerSprite extends EventEmitter {
+  scene:object|undefined={};alpha=1;scaleX=1;repeat=0;origin={x:0,y:0};name='';
+  private onDestroy?:()=>void;
+  anims={accumulator:0,timeScale:1,currentFrame:{index:1},currentAnim:{frames:Array.from({length:6},(_,frame)=>({index:frame+1}))},
+    paused:false,pause(){this.paused=true;},stop(){this.paused=false;},setCurrentFrame(frame:{index:number}){this.currentFrame=frame;}};
+  setOrigin(x:number,y:number){this.origin={x,y};return this;}
+  setPosition(){return this;}
+  setAlpha(alpha:number){this.alpha=alpha;return this;}
+  setScale(x:number){this.scaleX=x;return this;}setBlendMode(){return this;}setTexture(){return this;}setVisible(){return this;}
+  play(config:{repeat?:number}){if(config.repeat!==undefined)this.repeat=config.repeat;return this;}
+  bindDestroy(fn:()=>void){this.onDestroy=fn;}
+  destroy(){if(!this.scene)return;this.scene=undefined;this.onDestroy?.();this.emit('destroy');}
+}
+
+function layeredFixture(){
+  type Child=Effect|LayerSprite;
+  const list:Child[]=[],moves:{node:Child;index:number}[]=[],topMoves:Child[]=[];
+  const removeFromList=(child:Child)=>{const index=list.indexOf(child);if(index>=0)list.splice(index,1);};
+  const container={
+    active:true,x:100,y:200,list,
+    once(){return this;},
+    add(child:Child){
+      list.push(child);
+      if(child instanceof Effect)child.once('destroy',()=>removeFromList(child));
+      else child.bindDestroy(()=>removeFromList(child));
+      return this;
+    },
+    addAt(child:Child,index:number){
+      list.splice(index,0,child);
+      if(child instanceof Effect)child.once('destroy',()=>removeFromList(child));
+      else child.bindDestroy(()=>removeFromList(child));
+      return this;
+    },
+    getIndex(child:Child){return list.indexOf(child);},
+    moveTo(child:Child,index:number){
+      const current=list.indexOf(child);
+      if(current===-1||index<0||index>=list.length)throw new Error('Supplied index out of bounds');
+      if(current!==index){list.splice(current,1);list.splice(index,0,child);}
+      moves.push({node:child,index});
+      return this;
+    },
+    bringToTop(child:Child){
+      const current=list.indexOf(child);if(current<0)return this;
+      list.splice(current,1);list.push(child);topMoves.push(child);
+      return this;
+    },
+    destroy(){this.active=false;},
+  };
+  const actor={
+    id:'hero',name:'hero',description:'',portrait:null,
+    clips:{
+      'idle-south':{frameWidth:32,frameHeight:32,frames:2,originX:0.5,originY:1,frameRate:6,mirrorX:false,
+        layers:[{key:'hero-idle-0',blend:'normal'}]},
+      'walk-east':{frameWidth:32,frameHeight:32,frames:2,originX:0.5,originY:1,frameRate:6,mirrorX:false,
+        layers:[{key:'hero-walk-0',blend:'normal'},{key:'hero-walk-1',blend:'normal'}]},
+    },
+  } as unknown as ActorDefinition;
+  const scene={
+    add:{container:(x:number,y:number)=>new Effect(x,y),sprite:()=>new LayerSprite()},
+    anims:{exists:()=>false,create:()=>{},generateFrameNumbers:()=>[0,1]},
+  } as unknown as Phaser.Scene;
+  const target={
+    entity:{id:'hero',actor:'hero',x:100,y:200,facing:'south',flip:false},
+    actor,container,layers:[],clipName:null,facing:null,
+  } as unknown as CharacterVisual;
+  setCharacterClip(scene,target,'idle-south');
+  const renderer=new BuffLoopRenderer(scene,catalog),conditions=new CombatConditions();
+  const sync=()=>renderer.sync('actor',target,conditions.buffLoopFrames('actor'));
+  return {scene,container,list,moves,topMoves,target,renderer,conditions,sync};
+}
+
+test('ground placement renders behind character layers and skips redundant moveTo once ordered',()=>{
+  const f=layeredFixture();
+  const groundEffect:BattleBuffEffect={
+    ...rank.effect,
+    loopEffects:[{effect:'soul-sword-magic',firstFrameAge:1,placement:'ground'}],
+  };
+  f.conditions.applyBuff('actor','dark-strike',rank.strength,groundEffect);
+  f.conditions.update(60);
+  const frames=f.conditions.buffLoopFrames('actor');
+  assert.equal(frames.length,1);
+  assert.equal(frames[0].placement,'ground');
+  f.sync();
+  assert.equal(f.list.length,2);
+  assert.equal(f.list[0].name,`${BUFF_LOOP_GROUND_PREFIX}soul-sword-magic`);
+  assert.equal(f.list[1],f.target.layers[0]);
+  assert.equal(f.moves.length,1);
+  assert.equal(f.moves[0].index,0);
+  assert.equal(f.topMoves.length,0);
+  const groundNode=f.list[0] as Effect;
+  f.sync();
+  assert.equal(f.moves.length,1,'层序正确时不重复调用 moveTo');
+  assert.equal(f.topMoves.length,0);
+  f.conditions.update(60);f.sync();
+  assert.equal(f.list[0],groundNode);
+  assert.equal(f.moves.length,1,'帧龄推进时保持层序不重排');
+  assert.equal(groundNode.list[0].anims.currentFrame.index,3);
+});
+
+test('mixed ground and above-characters loops survive clip switches and placement changes',()=>{
+  const f=layeredFixture();
+  const mixedEffect:BattleBuffEffect={
+    ...rank.effect,
+    loopEffects:[
+      {effect:'soul-sword-magic',firstFrameAge:1,placement:'ground'},
+      {effect:'soul-sword',firstFrameAge:1,placement:'above-characters'},
+    ],
+  };
+  f.conditions.applyBuff('actor','dark-strike',rank.strength,mixedEffect);
+  f.conditions.update(60);f.sync();
+  assert.equal(f.list.length,3);
+  const groundNode=f.list[0] as Effect,aboveNode=f.list[2] as Effect;
+  assert.equal(groundNode.name,`${BUFF_LOOP_GROUND_PREFIX}soul-sword-magic`);
+  assert.equal(f.list[1],f.target.layers[0]);
+  assert.equal(aboveNode.name,'buff-loop:soul-sword');
+  const movesBeforeSwitch=f.moves.length,topBeforeSwitch=f.topMoves.length;
+
+  setCharacterClip(f.scene,f.target,'walk-east');
+  assert.deepEqual(f.list,[groundNode,f.target.layers[0],f.target.layers[1],aboveNode]);
+  f.sync();
+  assert.equal(f.moves.length,movesBeforeSwitch,'切动作后地层顺序未乱，不触发 moveTo');
+  assert.equal(f.topMoves.length,topBeforeSwitch,'切动作后顶层顺序未乱，不触发 bringToTop');
+
+  setCharacterClip(f.scene,f.target,'idle-south');
+  assert.deepEqual(f.list,[groundNode,f.target.layers[0],aboveNode]);
+  f.sync();
+  assert.equal(f.moves.length,movesBeforeSwitch);
+  assert.equal(f.topMoves.length,topBeforeSwitch);
+
+  f.renderer.sync('actor',f.target,[{buff:'dark-strike',effect:'soul-sword-magic',frameAge:2,placement:'above-characters'}]);
+  assert.equal(groundNode.active,false,'切换放置层后旧地层特效被销毁');
+  assert.equal(aboveNode.active,false);
+  assert.equal(f.list.length,2);
+  assert.equal(f.list[0],f.target.layers[0]);
+  assert.equal(f.list[1].name,'buff-loop:soul-sword-magic');
+});
+
+test('parseBattle validates loopEffects placement values',()=>{
+  const data=structuredClone(catalog),buff=data.skills['dark-strike'].action!.combatUnits!.find(unit=>unit.effect==='buff')!;
+  assert.equal(buff.effect,'buff');if(buff.effect!=='buff')return;
+  buff.ranks[0].effect.loopEffects![0].placement='ground';
+  assert.doesNotThrow(()=>parseBattle(data));
+  buff.ranks[0].effect.loopEffects![0].placement='above-characters';
+  assert.doesNotThrow(()=>parseBattle(data));
+  delete buff.ranks[0].effect.loopEffects![0].placement;
+  assert.doesNotThrow(()=>parseBattle(data));
+  (buff.ranks[0].effect.loopEffects![0] as {placement?:unknown}).placement='attached';
+  assert.throws(()=>parseBattle(data),/placement/);
+  (buff.ranks[0].effect.loopEffects![0] as {placement?:unknown}).placement='world';
+  assert.throws(()=>parseBattle(data),/placement/);
+});
+
+test('attached effects land above character layers when ground buff loops occupy leading indices',()=>{
+  const f=layeredFixture();
+  assert.equal(groundBuffLoopCount(f.target.container),0);
+  assert.equal(characterTopLayerIndex(f.target),1);
+  f.renderer.sync('actor',f.target,[
+    {buff:'dark-strike',effect:'soul-sword-magic',frameAge:1,placement:'ground'},
+    {buff:'dark-strike',effect:'soul-sword',frameAge:1,placement:'ground'},
+  ]);
+  assert.equal(groundBuffLoopCount(f.target.container),2);
+  assert.equal(characterTopLayerIndex(f.target),3);
+  const effects=new CombatEffects({...f.scene,textures:{}} as unknown as Phaser.Scene);
+  const attached=new Effect(0,0).setName('impact-slash');
+  effects.addToCharacter(attached as unknown as Phaser.GameObjects.Container,f.target,[]);
+  assert.equal(f.list[0].name,`${BUFF_LOOP_GROUND_PREFIX}soul-sword-magic`);
+  assert.equal(f.list[1].name,`${BUFF_LOOP_GROUND_PREFIX}soul-sword`);
+  assert.equal(f.list[2],f.target.layers[0]);
+  assert.equal(f.list[3],attached,'附着特效必须位于角色图层之上而非被地层循环挤到角色背后');
+  effects.clear();
 });

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { BattleCatalog } from '../domain/battle.ts';
 import { COMBAT_OUTCOME_EFFECTS, ENEMY_DEFEAT_FADE_MS, ENEMY_DEFEAT_HOLD_MS } from '../domain/combat-outcomes.ts';
-import type { CharacterVisual } from './characters.ts';
+import { characterTopLayerIndex, type CharacterVisual } from './characters.ts';
 import { EffectPool } from './effects.ts';
 
 /** Scene-owned recovery, death and level-up visuals, independent of attack cancellation. */
@@ -59,14 +59,14 @@ export class CombatOutcomes {
     if (!anchor) throw new Error(`人物缺少升级特效锚点：${character.actor.id}`);
     for (const name of ['level-up-aura', 'level-up-light'] as const) {
       const effect = this.effect(name, anchor.x, anchor.y);
-      character.container.addAt(effect, character.layers.length);
+      character.container.addAt(effect, characterTopLayerIndex(character));
     }
     this.effect('level-up-burst', character.container.x, character.container.y).setDepth(Number.MAX_SAFE_INTEGER);
   }
   recover(character: CharacterVisual): void {
     const anchor = character.actor.effectAnchor;
     if (!anchor) throw new Error(`人物缺少恢复特效锚点：${character.actor.id}`);
-    character.container.addAt(this.effect('energy-column', anchor.x, anchor.y), character.layers.length);
+    character.container.addAt(this.effect('energy-column', anchor.x, anchor.y), characterTopLayerIndex(character));
   }
   setPaused(paused: boolean): void {
     if (paused === this.paused) return;

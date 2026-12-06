@@ -13,6 +13,7 @@ import { CHARACTER_FOOT_DEPTH_OFFSET } from './depths.ts';
 import type { AssetLease } from '../application/assets.ts';
 import { retainLoadedSceneAssets } from './scene-assets.ts';
 export const PLAYER_MOVE_SPEED = 8 * 1000 / 60;
+export const BUFF_LOOP_GROUND_PREFIX = 'buff-loop-ground:';
 
 export interface CharacterVisual {
   entity: EntityPlacement;
@@ -146,6 +147,20 @@ export function createCharacter(scene: Phaser.Scene, actor: ActorDefinition, ent
   catch (error) { character.container.destroy(); throw error; }
 }
 
+export function groundBuffLoopCount(container: Phaser.GameObjects.Container): number {
+  const list = container.list;
+  if (!Array.isArray(list)) return 0;
+  let count = 0;
+  while (count < list.length && typeof list[count]?.name === 'string' && list[count].name.startsWith(BUFF_LOOP_GROUND_PREFIX)) {
+    count++;
+  }
+  return count;
+}
+
+export function characterTopLayerIndex(character: Pick<CharacterVisual, 'container' | 'layers'>): number {
+  return groundBuffLoopCount(character.container) + character.layers.length;
+}
+
 /**
  * 按新动作更新图层：复用仍存在的 Sprite，数量变化时才增删，返回该动作的定义。
  * 每次都换一个新的 `character.layers` 数组：数组身份就是这批图层的身份，动作表现收尾时
@@ -169,21 +184,23 @@ function replaceLayers(scene: Phaser.Scene, character: CharacterVisual, name: Cl
     character.clipName = name;
     character.facing = facingFromClip(name);
     character.flipped = flipped;
+    const baseIndex = groundBuffLoopCount(character.container);
     const previous = character.layers, layers: Phaser.GameObjects.Sprite[] = [];
     for (let index = 0; index < clip.layers.length; index++) {
       const layer = clip.layers[index];
       let sprite = previous[index];
       const first = layerFrame(layer, 0);
+      const targetIndex = baseIndex + index;
       if (sprite?.scene && sprite.anims) {
         if (characterSequences.get(sprite)?.actor !== character.actor) releaseCharacterSequence(sprite);
         sprite.removeAllListeners('animationcomplete');
         sprite.anims.stop();
         sprite.setTexture(first.key, first.frame).setPosition(0, 0).setVisible(true);
-        if (character.container.getIndex(sprite) !== index) character.container.moveTo(sprite, index);
+        if (character.container.getIndex(sprite) !== targetIndex) character.container.moveTo(sprite, targetIndex);
       } else {
         sprite?.destroy();
         sprite = scene.add.sprite(0, 0, first.key, first.frame);
-        character.container.addAt(sprite, index);
+        character.container.addAt(sprite, targetIndex);
       }
       sprite.setOrigin(clip.originX, clip.originY).setBlendMode(blendModeOf(layer.blend)).setScale(flipped ? -1 : 1, 1);
       sprite.anims.timeScale = 1;

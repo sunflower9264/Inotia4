@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import type { AttackPlacement } from '../domain/battle.ts';
-import type { CharacterVisual } from './characters.ts';
+import { characterTopLayerIndex, type CharacterVisual } from './characters.ts';
 import { retainLoadedSceneAssets } from './scene-assets.ts';
 
 const GROUND_DEPTH = 0.4;
@@ -28,7 +28,7 @@ export class CombatEffects {
     }
   }
   addToCharacter(effect: Phaser.GameObjects.Container, character: CharacterVisual, textureKeys: Iterable<string>): void {
-    character.container.addAt(effect, character.layers.length);
+    character.container.addAt(effect, characterTopLayerIndex(character));
     this.retain(effect, textureKeys);
   }
   setPaused(paused: boolean): void {

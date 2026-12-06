@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { BattleCatalog } from '../domain/battle.ts';
 import type { EffectClip, EffectLayer } from '../domain/content.ts';
 import { damageDigits, digitSequence, feedbackImpactEffects, feedbackPlan, type CombatHitFeedback, type CombatFeedbackSelection } from '../domain/combat-feedback.ts';
-import type { CharacterVisual } from './characters.ts';
+import { characterTopLayerIndex, type CharacterVisual } from './characters.ts';
 import { EffectPool, effectLayerBlendMode } from './effects.ts';
 import { rememberEffectAnimation } from './effect-animations.ts';
 import { hasStaleAnimationFrames } from './phaser-internals.ts';
@@ -236,7 +236,7 @@ export class CombatFeedback {
     const anchor = target.actor.effectAnchor ?? { x: 0, y: 0 };
     const position = attached ? anchor : target.container;
     const effect = this.pool.acquire(this.catalog.attackEffects[name].clips.default, position.x, position.y);
-    if (attached) target.container.addAt(effect, target.layers.length);
+    if (attached) target.container.addAt(effect, characterTopLayerIndex(target));
     else effect.setDepth(Number.MAX_SAFE_INTEGER);
     this.track(effect);
   }

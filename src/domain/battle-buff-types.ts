@@ -22,6 +22,14 @@ export type BuffReaction =
   | { kind: 'weapon-block-stun'; state: BattleStateKey; durationAttribute: BattleStatKey }
   | { kind: 'physical-success-threat' };
 
+export type BuffLoopPlacement = 'above-characters' | 'ground';
+
+export interface BuffLoopEffect {
+  effect: string;
+  firstFrameAge: number;
+  placement?: BuffLoopPlacement;
+}
+
 export interface BattleBuffEffect {
   durationMs: number;
   tickMs: number;
@@ -31,7 +39,7 @@ export interface BattleBuffEffect {
   onApply?: ({ kind: 'restore-health-from-max-health'; operation: CombatOperation }
     | { kind: 'add-mana'; value: number })[];
   onAccepted?: { kind: 'apply-learned-buff'; skill: AcceptedLearnedBuffSkillId; target: 'source' | 'target' }[];
-  loopEffects?: { effect: string; firstFrameAge: number }[];
+  loopEffects?: BuffLoopEffect[];
   reactions?: BuffReaction[];
   maxStacks?: number;
   modifiers: { attribute: BattleStatKey; operation: CombatOperation }[];

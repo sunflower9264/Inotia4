@@ -8,7 +8,7 @@ import { skillClipName, skillRepeatSkippedFrames, skillSequence } from '../domai
 import { attackSequence } from '../domain/basic-attack.ts';
 import { attackCycleFrames } from '../domain/combat-tempo.ts';
 import type { Point } from '../domain/navigation.ts';
-import { clipMirrored, isCurrentLayers, playCharacterLayerSequence, playCharacterSequence, setCharacterClip, showIdlePose, type CharacterVisual } from './characters.ts';
+import { characterTopLayerIndex, clipMirrored, groundBuffLoopCount, isCurrentLayers, playCharacterLayerSequence, playCharacterSequence, setCharacterClip, showIdlePose, type CharacterVisual } from './characters.ts';
 import { createEffect, setEffectClip } from './effects.ts';
 import { EFFECT_DEPTH_OFFSET } from './depths.ts';
 import { currentAnimationFrame } from './effect-animations.ts';
@@ -136,7 +136,7 @@ export class CombatPresenter {
     if (trail?.frame !== index) return;
     const container = this.scene.add.container(0, 0).setName('action-afterimages');
     this.afterimages = container;
-    character.container.addAt(container, facing === 'south' ? character.layers.length : 0);
+    character.container.addAt(container, facing === 'south' ? characterTopLayerIndex(character) : groundBuffLoopCount(character.container));
     const distances = facing === 'south' ? [...trail.distancesPx].reverse() : trail.distancesPx;
     for (const distance of distances) for (const sprite of character.layers) {
       const frames = sprite.anims.currentAnim?.frames;
@@ -177,7 +177,7 @@ export class CombatPresenter {
     if (!clip) throw new Error(`增益特效资源缺失：${name}`);
     const effect = createEffect(this.scene, clip, followTarget ? 0 : character.container.x, followTarget ? 0 : character.container.y).setName(name);
     this.buffEffects.add(effect); effect.once('destroy', () => this.buffEffects.delete(effect));
-    if (followTarget) character.container.addAt(effect, character.layers.length);
+    if (followTarget) character.container.addAt(effect, characterTopLayerIndex(character));
     else effect.setDepth(Number.MAX_SAFE_INTEGER);
   }
   private placedEffect(name: string, variant: string, worldPosition: Point, placement: AttackPlacement, character: CharacterVisual): void {
@@ -192,7 +192,7 @@ export class CombatPresenter {
       if (definition.attachedLifetime === 'character') {
         this.effects.delete(effect);
         this.combatEffects.addToCharacter(effect, character, textureKeys);
-      } else character.container.addAt(effect, character.layers.length);
+      } else character.container.addAt(effect, characterTopLayerIndex(character));
     } else {
       this.effects.delete(effect);
       this.combatEffects.addWorld(effect, placement, textureKeys);

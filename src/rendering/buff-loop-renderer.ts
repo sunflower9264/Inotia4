@@ -1,12 +1,19 @@
 import type Phaser from 'phaser';
-import type { BattleCatalog } from '../domain/battle.ts';
+import type { BattleCatalog, BuffLoopPlacement } from '../domain/battle.ts';
 import type { BuffLoopFrame } from '../domain/combat-conditions.ts';
-import type { CharacterVisual } from './characters.ts';
+import { BUFF_LOOP_GROUND_PREFIX, type CharacterVisual } from './characters.ts';
 import { createEffect } from './effects.ts';
 import { effectAssets } from './combat-asset-descriptors.ts';
 import { missingSceneAssets } from './scene-assets.ts';
 
-interface BuffLoopVisual { node: Phaser.GameObjects.Container; layers: number; frames: number }
+const BUFF_LOOP_ABOVE_PREFIX = 'buff-loop:';
+
+interface BuffLoopVisual {
+  node: Phaser.GameObjects.Container;
+  layers: number;
+  frames: number;
+  placement: BuffLoopPlacement;
+}
 
 interface ActorBuffLoops {
   container: Phaser.GameObjects.Container;
@@ -20,9 +27,11 @@ export class BuffLoopRenderer {
   private catalog: BattleCatalog;
   private actors = new Map<string, ActorBuffLoops>();
   private readonly frameAges = new WeakMap<Phaser.GameObjects.Container, number>();
-  private readonly effectIds = new Map<BuffLoopFrame['buff'], Map<string, number>>();
+  private readonly aboveEffectIds = new Map<BuffLoopFrame['buff'], Map<string, number>>();
+  private readonly groundEffectIds = new Map<BuffLoopFrame['buff'], Map<string, number>>();
   private nextEffectId = 1;
   private readonly retained = new Set<number>();
+  private readonly expectedGround: Phaser.GameObjects.Container[] = [];
   private readonly expected: Phaser.GameObjects.Container[] = [];
   constructor(scene: Phaser.Scene, catalog: BattleCatalog) { this.scene = scene; this.catalog = catalog; }
   sync(id: string, visual: CharacterVisual | undefined, frames: readonly BuffLoopFrame[]): void {
@@ -38,11 +47,16 @@ export class BuffLoopRenderer {
     } else if (!this.membershipCurrent(state, frames)) {
       this.rebuild(state, visual, frames);
     }
+    const expectedGround = this.expectedGround; expectedGround.length = 0;
     const expected = this.expected; expected.length = 0;
     for (let index = 0; index < frames.length; index++) {
       const loop = state.visuals.get(state.order[index]);
       if (!loop) continue;
-      expected.push(loop.node);
+      if (loop.placement === 'ground') {
+        if (!expectedGround.includes(loop.node)) expectedGround.push(loop.node);
+      } else if (!expected.includes(loop.node)) {
+        expected.push(loop.node);
+      }
       // setCurrentFrame 会重置纹理/尺寸/原点；帧龄没变时跳过。
       if (this.frameAges.get(loop.node) !== frames[index].frameAge) {
         this.frameAges.set(loop.node, frames[index].frameAge);
@@ -54,12 +68,29 @@ export class BuffLoopRenderer {
       }
     }
     const list = container.list;
-    let ordered = false;
-    if (list) {
-      const start = list.length - expected.length; ordered = start >= 0;
-      if (ordered) for (let index = 0; index < expected.length; index++)if (list[start + index] !== expected[index]) { ordered = false; break; }
+    if (expectedGround.length > 0) {
+      let groundOrdered = false;
+      if (list && list.length >= expectedGround.length) {
+        groundOrdered = true;
+        for (let index = 0; index < expectedGround.length; index++) {
+          if (list[index] !== expectedGround[index]) { groundOrdered = false; break; }
+        }
+      }
+      if (!groundOrdered) {
+        for (let index = 0; index < expectedGround.length; index++) {
+          if (!list || list[index] !== expectedGround[index]) container.moveTo(expectedGround[index], index);
+        }
+      }
     }
-    if (!ordered) for (const effect of expected) container.bringToTop(effect);
+    if (expected.length > 0) {
+      let ordered = false;
+      if (list) {
+        const start = list.length - expected.length; ordered = start >= 0;
+        if (ordered) for (let index = 0; index < expected.length; index++) if (list[start + index] !== expected[index]) { ordered = false; break; }
+      }
+      if (!ordered) for (const effect of expected) container.bringToTop(effect);
+    }
+    expectedGround.length = 0;
     expected.length = 0;
   }
   remove(id: string): void {
@@ -75,9 +106,10 @@ export class BuffLoopRenderer {
     if (order.length !== frames.length) return false;
     for (let index = 0; index < frames.length; index++) {
       const frame = frames[index];
-      if (order[index] !== this.effectId(frame.buff, frame.effect)) return false;
+      const placement: BuffLoopPlacement = frame.placement ?? 'above-characters';
+      if (order[index] !== this.effectId(frame.buff, frame.effect, placement)) return false;
       const loop = state.visuals.get(order[index]);
-      if (!loop || !loop.node.active || loop.node.length !== loop.layers) return false;
+      if (!loop || !loop.node.active || loop.node.length !== loop.layers || loop.placement !== placement) return false;
     }
     return true;
   }
@@ -85,15 +117,17 @@ export class BuffLoopRenderer {
     const retained = this.retained; retained.clear();
     const order = state.order; order.length = 0;
     for (const frame of frames) {
-      const effect = this.effectId(frame.buff, frame.effect);
+      const placement: BuffLoopPlacement = frame.placement ?? 'above-characters';
+      const effect = this.effectId(frame.buff, frame.effect, placement);
       retained.add(effect); order.push(effect);
     }
     for (let index = 0; index < frames.length; index++) {
       const frame = frames[index], effect = order[index];
+      const placement: BuffLoopPlacement = frame.placement ?? 'above-characters';
       const clip = this.catalog.attackEffects[frame.effect]?.clips.default;
       if (!clip) throw new Error(`持续增益特效资源缺失：${frame.effect}`);
       const current = state.visuals.get(effect);
-      if (current?.node.active && current.node.length === clip.layers.length) {
+      if (current?.node.active && current.node.length === clip.layers.length && current.placement === placement) {
         current.layers = clip.layers.length; current.frames = clip.frames;
         continue;
       }
@@ -101,16 +135,18 @@ export class BuffLoopRenderer {
         current?.node.destroy(); state.visuals.delete(effect); continue;
       }
       current?.node.destroy();
-      const node = createEffect(this.scene, clip, 0, 0, true).setName(`buff-loop:${frame.effect}`);
+      const prefix = placement === 'ground' ? BUFF_LOOP_GROUND_PREFIX : BUFF_LOOP_ABOVE_PREFIX;
+      const node = createEffect(this.scene, clip, 0, 0, true).setName(`${prefix}${frame.effect}`);
       visual.container.add(node);
-      state.visuals.set(effect, { node, layers: clip.layers.length, frames: clip.frames });
+      state.visuals.set(effect, { node, layers: clip.layers.length, frames: clip.frames, placement });
     }
     for (const [effect, loop] of state.visuals) if (!retained.has(effect)) { loop.node.destroy(); state.visuals.delete(effect); }
     retained.clear();
   }
-  private effectId(buff: BuffLoopFrame['buff'], effect: string): number {
-    let ids = this.effectIds.get(buff);
-    if (!ids) { ids = new Map(); this.effectIds.set(buff, ids); }
+  private effectId(buff: BuffLoopFrame['buff'], effect: string, placement: BuffLoopPlacement): number {
+    const table = placement === 'ground' ? this.groundEffectIds : this.aboveEffectIds;
+    let ids = table.get(buff);
+    if (!ids) { ids = new Map(); table.set(buff, ids); }
     let id = ids.get(effect);
     if (id === undefined) { id = this.nextEffectId++; ids.set(effect, id); }
     return id;

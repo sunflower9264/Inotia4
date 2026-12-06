@@ -10,6 +10,8 @@ import {
   LEARNED_REACTION_SKILLS,
   memberSkillGrowth,
   type BattleBuffEffect,
+  type BuffLoopEffect,
+  type BuffLoopPlacement,
   type LearnedReactionSkillId,
   type SkillGrowthProfile,
   type SkillLoadout,
@@ -21,6 +23,8 @@ import type { Point } from './navigation.ts';
 export { ACCEPTED_LEARNED_BUFF_SKILLS, LEARNED_REACTION_SKILLS, memberSkillGrowth };
 export type {
   BattleBuffEffect,
+  BuffLoopEffect,
+  BuffLoopPlacement,
   CombatOperation,
   LearnedReactionSkillId,
   SkillGrowthProfile,
