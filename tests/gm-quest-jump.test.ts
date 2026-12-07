@@ -4,7 +4,33 @@ import { moneyGain } from '../src/domain/economy.ts';
 import { captureSaveGame, saveSummary } from '../src/domain/save-game.ts';
 import { prepareSavedGame } from '../src/application/saved-game.ts';
 import { headlessContent, playthrough } from './helpers/story-playthrough.ts';
-import { createGmActions, type GmStoryJumpPort, type GmStoryJumpSnapshot } from '../src/debug/gm-actions.ts';
+import { applyQuestStartPlan, planQuestStart, type QuestStartMode } from '../src/debug/quest-jump.ts';
+import type { SessionState } from '../src/domain/session.ts';
+import { newStorySession } from '../src/domain/story-class.ts';
+import {
+  createGmActions,
+  type GmStoryHeadlessPort,
+  type GmStoryJumpPort,
+  type GmStoryJumpSnapshot,
+} from '../src/debug/gm-actions.ts';
+
+/** 用旧静态规划搭“快进到目标附近”的起点；被测的 GM 跳转仍走无头驱动器。 */
+function startFixture(questId: string, mode: QuestStartMode = 'available'): SessionState {
+  const content = headlessContent;
+  const session = newStorySession(
+    content.campaign,
+    content.world.actors[content.campaign.start.actor]!,
+    content.storyClasses.classes[0]!,
+    content.items,
+    content.stats,
+    content.battle,
+    content.companions,
+  );
+  const plan = planQuestStart(content.campaign, session, questId, mode);
+  applyQuestStartPlan(session, plan);
+  if (plan.destination) session.applyStoryCommands([{ type: 'travel', destination: plan.destination }]);
+  return session.captureState();
+}
 
 async function waitFor(check: () => boolean): Promise<void> {
   for (let index = 0; index < 100; index++) {
@@ -14,38 +40,33 @@ async function waitFor(check: () => boolean): Promise<void> {
   throw new Error('等待条件超时');
 }
 
-function harness(options: { travelThrows?: boolean; holdPlay?: boolean; playThrows?: boolean; holdSettled?: boolean; refused?: boolean; noProgress?: boolean; wrongMap?: boolean } = {}, saved?: Parameters<typeof playthrough>[0]) {
-  const h = playthrough(saved);
+function harness(
+  options: {
+    projectThrows?: boolean;
+    headlessThrows?: boolean;
+    holdContent?: boolean;
+    start?: { questId: string; mode?: QuestStartMode };
+  } = {},
+  saved?: Parameters<typeof playthrough>[0],
+) {
+  const h = playthrough(options.start ? startFixture(options.start.questId, options.start.mode) : saved);
   const calls: string[] = [];
-  let releasePlay: (() => void) | undefined;
-  let releaseSettled: (() => void) | undefined;
+  let releaseContent: (() => void) | undefined;
   const snapshot = (): GmStoryJumpSnapshot => ({ session: h.session.captureState(), world: {} });
   const port: GmStoryJumpPort = {
     ready: () => true,
     capture: () => { calls.push('capture'); return snapshot(); },
     begin: () => { calls.push('begin'); h.director.holdTriggers(); },
-    releaseTriggers: () => { calls.push('releaseTriggers'); h.director.releaseTriggers(); },
+    applyState: state => {
+      calls.push('applyState');
+      h.session.restoreState(state);
+      h.director.runtime.restore(h.session.runtimeState);
+    },
+    project: async () => {
+      calls.push('project');
+      if (options.projectThrows) throw new Error('投影失败');
+    },
     closeMenu: () => calls.push('closeMenu'),
-    travel: async destination => {
-      calls.push('travel');
-      if (options.travelThrows) throw new Error('传送失败');
-      if (!options.wrongMap) {
-        h.session.applyStoryCommands([{ type: 'travel', destination }]);
-        h.landPlayer();
-      }
-    },
-    play: async accept => {
-      calls.push('play');
-      if (options.holdPlay) await new Promise<void>(resolve => { releasePlay = resolve; });
-      if (options.playThrows) throw new Error('剧情播放失败');
-      if (options.refused) return false;
-      if (options.noProgress) return true;
-      if (accept.eventId) return h.director.trigger({ id: accept.eventId, script: accept.script });
-      return h.director.script(accept.script);
-    },
-    settled: options.holdSettled
-      ? async () => { await new Promise<void>(resolve => { releaseSettled = resolve; }); }
-      : undefined,
     restore: async before => {
       calls.push('restore');
       h.session.restoreState(before.session);
@@ -54,9 +75,23 @@ function harness(options: { travelThrows?: boolean; holdPlay?: boolean; playThro
     finish: () => { calls.push('finish'); h.director.releaseTriggers(); },
     dispose: () => { calls.push('dispose'); h.director.releaseTriggers(); },
   };
-  const gm = createGmActions({ session: h.session, campaign: h.session.campaign, director: h.director, storyJump: port,
-    requestAutoSave: () => calls.push('autoSave') });
-  return { h, gm, calls, release: () => releasePlay?.(), releaseSettled: () => releaseSettled?.(), hasSettled: () => !!releaseSettled };
+  const headless: GmStoryHeadlessPort = {
+    content: async () => {
+      calls.push('content');
+      if (options.holdContent) await new Promise<void>(resolve => { releaseContent = resolve; });
+      if (options.headlessThrows) throw new Error('无头推进失败');
+      return headlessContent;
+    },
+  };
+  const gm = createGmActions({
+    session: h.session,
+    campaign: h.session.campaign,
+    director: h.director,
+    storyJump: port,
+    storyHeadless: headless,
+    requestAutoSave: () => calls.push('autoSave'),
+  });
+  return { h, gm, calls, release: () => releaseContent?.(), hasContent: () => !!releaseContent };
 }
 
 test('the quest catalog and preview expose the ordered full list and a start plan', () => {
@@ -71,31 +106,34 @@ test('the quest catalog and preview expose the ordered full list and a start pla
   } finally { h.director.dispose(); }
 });
 
-test('a jump applies the plan, plays the accept scene and settles as normal progress', async () => {
-  const { h, gm, calls } = harness();
+test('a jump advances headlessly and hands off without playing a scene', async () => {
+  const { h, gm, calls } = harness({ start: { questId: 'quest-11' } });
   try {
-    const result = await gm.startStoryJump('quest-11');
+    const result = await gm.startStoryJump('quest-11', 'active');
     assert.equal(result.ok, true, result.reason);
     assert.equal(h.session.status('quest-10'), 'completed');
     assert.equal(h.session.status('quest-11'), 'active');
-    assert.deepEqual(calls.slice(0, 5), ['capture', 'begin', 'travel', 'releaseTriggers', 'play']);
-    assert.deepEqual(calls.slice(5), ['finish', 'checkpoint', 'autoSave'],
-      '接取剧情播完后直接交接，不留在调试态');
+    assert.deepEqual(calls.slice(0, 3), ['capture', 'begin', 'content']);
+    assert.ok(calls.includes('applyState'));
+    assert.ok(calls.includes('project'));
+    assert.deepEqual(calls.slice(-3), ['finish', 'checkpoint', 'autoSave'],
+      '无头推进结束后直接交接，不留在调试态');
     assert.equal(calls.includes('restore'), false);
   } finally { h.director.dispose(); }
 });
 
-test('a setup failure restores the captured state and does not touch auto-save', async () => {
-  const { h, gm, calls } = harness({ travelThrows: true });
+test('a projection failure restores the captured state and does not touch auto-save', async () => {
+  const { h, gm, calls } = harness({ projectThrows: true, start: { questId: 'quest-11' } });
   try {
-    const result = await gm.startStoryJump('quest-11');
+    const before = { quest11: h.session.status('quest-11'), quest10: h.session.status('quest-10') };
+    const result = await gm.startStoryJump('quest-11', 'active');
     assert.equal(result.ok, false);
-    assert.match(result.reason ?? '', /传送失败/);
-    assert.equal(h.session.status('quest-11'), 'locked');
-    assert.equal(h.session.status('quest-10'), 'available');
+    assert.match(result.reason ?? '', /投影失败/);
+    assert.equal(h.session.status('quest-11'), before.quest11, '回滚恢复原始任务状态');
+    assert.equal(h.session.status('quest-10'), before.quest10);
     assert.ok(calls.includes('restore'));
     assert.ok(calls.includes('finish'));
-    assert.equal(calls.includes('play'), false);
+    assert.equal(calls.includes('applyState'), true);
     assert.equal(calls.includes('checkpoint'), false);
     assert.equal(calls.includes('autoSave'), false);
     assert.equal(h.director.allowsAutomaticEvent(
@@ -104,26 +142,30 @@ test('a setup failure restores the captured state and does not touch auto-save',
   } finally { h.director.dispose(); }
 });
 
-test('a story error after the jump starts keeps the jumped progress but reports failure', async () => {
-  const { h, gm, calls } = harness({ playThrows: true });
+test('a headless advance error rolls the formal save back and reports failure', async () => {
+  const { h, gm, calls } = harness({ headlessThrows: true, start: { questId: 'quest-11' } });
   try {
-    const result = await gm.startStoryJump('quest-11');
+    const before = { quest11: h.session.status('quest-11'), quest10: h.session.status('quest-10') };
+    const result = await gm.startStoryJump('quest-11', 'active');
     assert.equal(result.ok, false);
-    assert.match(result.reason ?? '', /接取剧情播放失败/);
-    assert.equal(calls.includes('restore'), false, '接取剧情开演后不再回滚');
+    assert.match(result.reason ?? '', /无头推进失败/);
+    assert.equal(h.session.status('quest-11'), before.quest11, '回滚恢复原始任务状态');
+    assert.equal(h.session.status('quest-10'), before.quest10);
+    assert.ok(calls.includes('restore'));
     assert.ok(calls.includes('finish'));
-    assert.ok(calls.includes('autoSave'));
+    assert.equal(calls.includes('checkpoint'), false);
+    assert.equal(calls.includes('autoSave'), false);
   } finally { h.director.dispose(); }
 });
 
-test('the handoff waits until the accept story really finishes', async () => {
-  const { h, gm, calls, releaseSettled, hasSettled } = harness({ holdSettled: true });
+test('the handoff waits until the headless content is ready', async () => {
+  const { h, gm, calls, release, hasContent } = harness({ holdContent: true, start: { questId: 'quest-11' } });
   try {
-    const jump = gm.startStoryJump('quest-11');
-    await waitFor(() => hasSettled());
-    assert.equal(calls.includes('finish'), false, '战斗等待期间不能先交接');
+    const jump = gm.startStoryJump('quest-11', 'active');
+    await waitFor(hasContent);
+    assert.equal(calls.includes('finish'), false, '无头推进期间不能先交接');
     assert.equal(calls.includes('autoSave'), false);
-    releaseSettled();
+    release();
     const result = await jump;
     assert.equal(result.ok, true, result.reason);
     assert.ok(calls.includes('finish'));
@@ -131,11 +173,11 @@ test('the handoff waits until the accept story really finishes', async () => {
   } finally { h.director.dispose(); }
 });
 
-test('a second jump is rejected while the accept story is still running', async () => {
-  const { h, gm, calls, release } = harness({ holdPlay: true });
+test('a second jump is rejected while the first jump is still running', async () => {
+  const { h, gm, calls, release } = harness({ holdContent: true, start: { questId: 'quest-11' } });
   try {
-    const first = gm.startStoryJump('quest-11');
-    await waitFor(() => calls.includes('play'));
+    const first = gm.startStoryJump('quest-11', 'active');
+    await waitFor(() => calls.includes('content'));
     const second = await gm.startStoryJump('quest-18');
     assert.equal(second.ok, false);
     assert.match(second.reason ?? '', /正在执行剧情跳转/);
@@ -145,35 +187,37 @@ test('a second jump is rejected while the accept story is still running', async 
   } finally { h.director.dispose(); }
 });
 
-test('跳进蜘蛛女王战并取胜，战后已交付也算跳转成功', async () => {
-  const {h, gm, releaseSettled, hasSettled} = harness({holdSettled:true});
+test('跳进蜘蛛女王线并打到待交付，剧情战斗在无头推进中按胜利结算', async () => {
+  const { h, gm } = harness();
   try {
-    const jump = gm.startStoryJump('quest-31');
-    await waitFor(hasSettled);
-    assert.equal(h.session.status('quest-31'), 'active');
-    await h.updateWorld(await h.defeat('enemy-queen-spider-1'));
-    assert.equal(h.session.status('quest-31'), 'completed');
-    releaseSettled();
-    const result = await jump;
+    const result = await gm.startStoryJump('quest-31', 'ready');
     assert.ok(result.ok, result.reason);
+    assert.ok(['ready', 'completed'].includes(h.session.status('quest-31')));
+    assert.equal(h.session.storyWorld.activeEncounters.length, 0);
     assert.equal(h.session.questBook.completedCycles('quest-31'), 1);
-  } finally { releaseSettled(); h.director.dispose(); }
+  } finally { h.director.dispose(); }
 });
 
 test('Grafton’s assassination can still be reported to Zorad', async () => {
-  const { h, gm } = harness();
+  const { h, gm } = harness({ start: { questId: 'grafton-mission', mode: 'ready' } });
   try {
     const result = await gm.startStoryJump('grafton-mission', 'ready');
     assert.equal(result.ok, true, result.reason);
     assert.equal(h.session.status('grafton-mission'), 'ready');
     assert.equal(h.session.storyWorld.hasFlag('quest-npc-located-npc-40'), true);
-    await h.talk('npc-40');
+    // 静态起点可能把营地路障留在原地；直接对正式可见实体发起交互，验证交付还能完成。
+    const entity = h.entities().find(candidate => candidate.characterId === 'npc-40');
+    assert.ok(entity, 'npc-40 应已摆放可见');
+    const actor = headlessContent.world.actors[entity.actor];
+    assert.ok(actor, 'npc-40 角色定义存在');
+    assert.equal(await h.director.interact(entity, actor), true);
+    await h.idle();
     assert.equal(h.session.status('grafton-mission'), 'completed');
   } finally { h.director.dispose(); }
 });
 
 test('寻找魔法师保留已播的营地演出，区域仍由正式导演派发', async () => {
-  const { h, gm } = harness();
+  const { h, gm } = harness({ start: { questId: 'quest-10' } });
   try {
     assert.equal((await gm.startStoryJump('quest-10', 'ready')).ok, true);
     const event1 = h.session.campaign.events.find(event => event.id === 'event-1')!;
@@ -186,7 +230,7 @@ test('寻找魔法师保留已播的营地演出，区域仍由正式导演派�
 });
 
 test('a jump from quest-10 follows the formal chain to quest-12', async () => {
-  const { h, gm } = harness();
+  const { h, gm } = harness({ start: { questId: 'quest-10' } });
   try {
     assert.equal((await gm.startStoryJump('quest-10', 'ready')).ok, true);
     assert.equal(h.session.status('quest-10'), 'ready');
@@ -212,19 +256,19 @@ test('a jump from quest-10 follows the formal chain to quest-12', async () => {
   } finally { h.director.dispose(); }
 });
 
-test('a jump reports an unstarted scene or a missing quest handoff', async () => {
-  for (const options of [{ refused: true }, { noProgress: true }, { wrongMap: true }]) {
-    const { h, gm, calls } = harness(options);
-    try {
-      const result = await gm.startStoryJump('quest-11');
-      assert.equal(result.ok, false, JSON.stringify(options));
-      assert.ok(result.reason);
-      if (options.refused || options.wrongMap) {
-        assert.ok(calls.includes('restore'));
-        assert.equal(calls.includes('autoSave'), false);
-      }
-    } finally { h.director.dispose(); }
-  }
+test('a jump that cannot reach the requested earlier stage rolls back', async () => {
+  const { h, gm, calls } = harness({ start: { questId: 'quest-11' } });
+  try {
+    assert.equal((await gm.startStoryJump('quest-11', 'active')).ok, true);
+    calls.length = 0;
+    const result = await gm.startStoryJump('quest-11', 'available');
+    assert.equal(result.ok, false);
+    assert.match(result.reason ?? '', /未到达available阶段/);
+    assert.ok(calls.includes('restore'));
+    assert.equal(calls.includes('checkpoint'), false);
+    assert.equal(calls.includes('autoSave'), false);
+    assert.equal(h.session.status('quest-11'), 'active', '回滚后保持原来的进行中状态');
+  } finally { h.director.dispose(); }
 });
 
 const castleNorthwest = 'northwest-side-of-arnen-castle-1b3a4e22';
@@ -245,9 +289,9 @@ for (const [id, title, after] of [
   ['quest-40', '单独潜入', 'quest-40'],
   ['quest-41', '逃出艾伦尼城', 'quest-23'],
 ] as const) test(`从「${title}」跳转后可继续下一段正式剧情`, async () => {
-  const { h, gm } = harness();
+  const { h, gm } = harness({ start: { questId: id } });
   try {
-    const result = await gm.startStoryJump(id);
+    const result = await gm.startStoryJump(id, 'active');
     assert.equal(result.ok, true, result.reason);
     await h.idle();
     assert.equal(h.session.status(id), 'active');
@@ -278,44 +322,39 @@ function reloadState(h: ReturnType<typeof playthrough>) {
   return prepareSavedGame(JSON.parse(JSON.stringify(save)), { ...content, battleCatalog: battle, characterStats: stats }).session.captureState();
 }
 
-test('后期存档跳回救出圣女的现场，读档后能走回莱曼处领取一次奖励', async () => {
-  const late = harness();
-  let returned: ReturnType<typeof harness> | undefined;
+test('前跳到救出圣女的待交付现场，读档后能走回莱曼处领取一次奖励', async () => {
+  const { h, gm } = harness({ start: { questId: 'quest-40' } });
   let loaded: ReturnType<typeof playthrough> | undefined;
   try {
-    const forward = await late.gm.startStoryJump('quest-41');
-    assert.equal(forward.ok, true, forward.reason);
-    await late.h.idle();
-    await escapeCastle(late.h);
-    returned = harness({}, reloadState(late.h));
-    const { h, gm } = returned;
     const preview = gm.previewQuestDebug('quest-40', 'ready').plan!;
-    const back = await gm.startStoryJump(preview);
-    assert.equal(back.ok, true, back.reason);
+    const jump = await gm.startStoryJump('quest-40', 'ready');
+    assert.equal(jump.ok, true, jump.reason);
     assert.equal(h.session.status('quest-40'), 'ready');
     assert.equal(h.session.storyWorld.currentLocation?.map, castleTwo);
-    assert.equal(h.director.runtime.eventStatus('event-57'), 'completed');
+    assert.equal(h.director.runtime.eventStatus('event-52'), 'completed');
     assert.equal(h.director.runtime.eventStatus('event-53'), 'idle');
     assert.equal(h.session.storyWorld.activeEncounters.some(encounter => encounter.definitionId === 'event-54-battle'), false);
     loaded = playthrough(reloadState(h));
     const money = loaded.session.money;
-    await loaded.travel(castleOne);
+    // 无头跳转不模拟走路与清路障；直接放到 event-53 的区域，验证奖励只发一次。
+    const castleMap = headlessContent.maps.get(castleOne)!;
+    loaded.session.applyStoryCommands([{ type: 'travel', destination: { map: castleOne, x: 200, y: 280, facing: 'south' } }]);
+    loaded.session.enterMap(castleMap.id, castleMap.questItemSpawns ?? [], castleMap, castleMap.enemySpawns);
     await loaded.region('event-53');
     assert.equal(loaded.session.status('quest-40'), 'completed');
     assert.equal(loaded.session.status('quest-41'), 'active');
     assert.equal(loaded.session.money - money, moneyGain(preview.quest.rewards!.money));
     assert.equal(await loaded.director.enterRegion('event-53', castleOne), false);
     assert.equal(loaded.session.money - money, moneyGain(preview.quest.rewards!.money));
-    await escapeCastle(loaded);
   } finally {
-    loaded?.director.dispose(); returned?.h.director.dispose(); late.h.director.dispose();
+    loaded?.director.dispose(); h.director.dispose();
   }
 });
 
 test('追击圣女的护卫骑士从正式演出进入，并能走回广场', async () => {
-  const { h, gm } = harness();
+  const { h, gm } = harness({ start: { questId: 'quest-146' } });
   try {
-    const jump = await gm.startStoryJump('quest-146');
+    const jump = await gm.startStoryJump('quest-146', 'active');
     assert.equal(jump.ok, true, jump.reason);
     await h.idle();
     assert.equal(h.director.runtime.eventStatus('event-178'), 'completed');
@@ -331,7 +370,7 @@ test('追击圣女的护卫骑士从正式演出进入，并能走回广场', as
 test('前往卡姆兰秘密基地从正式接取演出进入', async () => {
   const { h, gm } = harness();
   try {
-    const jump = await gm.startStoryJump('quest-23');
+    const jump = await gm.startStoryJump('quest-23', 'active');
     assert.equal(jump.ok, true, jump.reason);
     assert.equal(h.director.runtime.eventStatus('event-19'), 'completed');
     assert.equal(h.session.status('quest-23'), 'active');
@@ -339,42 +378,35 @@ test('前往卡姆兰秘密基地从正式接取演出进入', async () => {
   } finally { h.director.dispose(); }
 });
 
-test('分毫之差读档折返哈肯沙漠，往返跳转只恢复因果现场', async () => {
-  const { h, gm } = harness();
+test('前跳圣女线到进行中后读档，接取事件只完成一次', async () => {
+  const { h, gm } = harness({ start: { questId: 'quest-24' } });
   let restored: ReturnType<typeof harness> | undefined;
   try {
-    h.session.applyStoryCommands([{ type: 'quest', command: { type: 'accept', quest: 'quest-18' } }]);
-    const jump = await gm.startStoryJump('quest-28');
+    const jump = await gm.startStoryJump('quest-24', 'active');
     assert.ok(jump.ok, jump.reason);
-    await h.idle();
+    assert.equal(h.session.status('quest-24'), 'active');
+    assert.equal(h.director.runtime.eventStatus('event-20'), 'completed');
     restored = harness({}, reloadState(h));
     const game = restored.h;
-    assert.equal(game.session.status('quest-18'), 'available');
-    assert.equal(game.session.status('quest-24'), 'available');
-    assert.equal(game.session.status('quest-26'), 'available');
+    assert.equal(game.session.status('quest-24'), 'active');
+    assert.equal(game.director.runtime.eventStatus('event-20'), 'completed');
     await game.travel('hakan-desert-2-95444e0c');
-    assert.equal(await game.director.enterRegion('event-20', 'hakan-desert-2-95444e0c'), true,
-      'event-20 没有被旧时间线提前完成，会按正式条件开演');
-    await game.idle();
-    assert.equal(game.session.status('quest-24'), 'active');
-    const back = await restored.gm.startStoryJump('quest-24');
-    assert.ok(back.ok, back.reason);
-    assert.equal(game.session.status('quest-24'), 'active');
+    assert.equal(await game.director.enterRegion('event-20', 'hakan-desert-2-95444e0c'), false,
+      '已完成的 event-20 不会重播');
     assert.equal(game.director.runtime.eventStatus('event-21'), 'idle');
     assert.equal(game.director.runtime.eventStatus('event-23'), 'idle');
-    assert.equal(game.session.status('quest-18'), 'available');
   } finally { restored?.h.director.dispose(); h.director.dispose(); }
 });
 
-test('跳到消失的圣女3后读档，蜘蛛女王按因果现场重打，回跳可再次迎战', async () => {
-  const first = harness();
+test('前跳消失的圣女3后读档，蜘蛛女王按因果现场重打，已完成的战斗不重播', async () => {
+  const first = harness({ start: { questId: 'quest-35' } });
   let restored: ReturnType<typeof harness> | undefined;
   try {
-    const jump = await first.gm.startStoryJump('quest-35');
+    const jump = await first.gm.startStoryJump('quest-35', 'active');
     assert.ok(jump.ok, jump.reason);
-    await first.h.idle();
+    assert.equal(first.h.session.status('quest-35'), 'active');
     restored = harness({}, reloadState(first.h));
-    const { h, gm } = restored;
+    const { h } = restored;
     const spiderMap = 'spider-s-lair-2-ba4a24b9';
     await h.travel(spiderMap);
     await h.region('event-27');
@@ -386,27 +418,12 @@ test('跳到消失的圣女3后读档，蜘蛛女王按因果现场重打，回�
     assert.equal(h.director.runtime.eventStatus('event-28'), 'completed');
     assert.equal(h.session.status('quest-30'), 'completed');
     assert.equal(h.session.status('quest-31'), 'completed');
-    assert.equal(h.session.status('quest-35'), 'active');
+    assert.equal(h.director.runtime.eventStatus('event-27'), 'completed');
+    assert.equal(await h.director.enterRegion('event-27', spiderMap), false);
+    assert.equal(h.session.questBook.completedCycles('quest-30'), 1);
     await h.travel('goblin-s-lair-2-49c1710f');
     await h.region('event-35');
     assert.equal(h.director.runtime.eventStatus('event-35'), 'completed');
-
-    const back = await gm.startStoryJump('quest-30');
-    assert.ok(back.ok, back.reason);
-    await h.idle();
-    assert.equal(h.session.status('quest-33'), 'available');
-    assert.equal(h.session.itemCount('robbie-s-special-antidote'), 1);
-    await h.travel(spiderMap);
-    await h.region('event-27');
-    assert.equal(h.session.storyWorld.activeEncounters.length, 1);
-    await h.updateWorld(await h.defeat('enemy-queen-spider-1'));
-    assert.equal(h.session.status('quest-30'), 'completed');
-    assert.equal(h.session.status('quest-31'), 'completed');
-    assert.equal(h.session.storyWorld.activeEncounters.length, 0);
-    assert.equal(h.director.runtime.eventStatus('event-27'), 'completed');
-    assert.equal(h.director.runtime.eventStatus('event-28'), 'completed');
-    assert.equal(await h.director.enterRegion('event-27', spiderMap), false);
-    assert.equal(h.session.questBook.completedCycles('quest-30'), 1);
     await h.travel('goblin-prison-2-27ab25e1');
     await h.talk('npc-170');
     assert.equal(h.session.status('quest-33'), 'active');
@@ -417,45 +434,45 @@ test('跳到消失的圣女3后读档，蜘蛛女王按因果现场重打，回�
 });
 
 test('调试传送离开未打完的蜘蛛战后向前跳，只清理遭遇并落到目标剧情', async () => {
-  const {h, gm} = harness();
+  const {h, gm} = harness({ start: { questId: 'quest-30' } });
   try {
-    assert.ok((await gm.startStoryJump('quest-30')).ok);
+    assert.ok((await gm.startStoryJump('quest-30', 'active')).ok);
     const entrance = h.session.storyWorld.currentLocation!;
     await h.travel('spider-s-lair-2-ba4a24b9');
     await h.region('event-27');
     assert.equal(h.session.storyWorld.activeEncounters.length, 1);
-    const forward = await gm.startStoryJump('quest-35');
-    assert.equal(forward.ok, false);
+    const forward = await gm.startStoryJump('quest-35', 'active');
+    assert.equal(forward.ok, false, '原地等战斗时拒绝跳转');
     h.session.applyStoryCommands([{type:'travel', destination:entrance}]);
-    const jump = await gm.startStoryJump('quest-35');
+    const jump = await gm.startStoryJump('quest-35', 'active');
     assert.ok(jump.ok, jump.reason);
     assert.equal(h.session.storyWorld.activeEncounters.length, 0);
-    assert.equal(h.director.runtime.eventStatus('event-27'), 'idle');
-    assert.equal(h.director.runtime.eventStatus('event-28'), 'idle');
-    assert.equal(h.session.status('quest-30'), 'available',
-      '没有打完的蜘蛛战不会随前跳伪造完成');
+    assert.equal(h.director.runtime.eventStatus('event-27'), 'completed');
+    assert.equal(h.director.runtime.eventStatus('event-28'), 'completed');
+    assert.equal(h.session.status('quest-30'), 'completed', '前跳按胜利结算未打完的蜘蛛战');
     assert.equal(h.session.status('quest-35'), 'active');
   } finally { h.director.dispose(); }
 });
 
-test('序幕战斗折返回影营地时沿用刺杀任务，跳回刺杀则可再次正常接取', async () => {
-  const { h, gm } = harness();
+test('序幕前跳刺杀只补齐接取，不重播已完成的战斗', async () => {
+  const { h, gm } = harness({ start: { questId: 'grafton-mission', mode: 'active' } });
   try {
-    const later = await gm.startStoryJump('quest-381');
-    assert.ok(later.ok, later.reason);
-    assert.equal(h.session.status('grafton-mission'), 'available',
-      '因果历史不伪造刺杀任务的接取');
-    assert.equal(h.session.status('quest-381'), 'ready');
-    await h.travel('shadow-camp');
-    assert.equal(await h.director.enterRegion('event-1', 'shadow-camp'), true);
-    await h.idle();
+    const beforeEvent2 = h.director.runtime.eventStatus('event-2');
+    const jump = await gm.startStoryJump('grafton-mission', 'active');
+    assert.ok(jump.ok, jump.reason);
     assert.equal(h.session.status('grafton-mission'), 'active');
-    const first = await gm.startStoryJump('grafton-mission');
-    assert.ok(first.ok, first.reason);
-    assert.equal(h.session.status('grafton-mission'), 'active');
-    assert.equal(h.director.runtime.eventStatus('event-2'), 'idle');
-    await h.travel('shadow-forest-west');
-    await h.region('event-2');
-    assert.equal(h.session.status('quest-381'), 'ready');
+    assert.equal(h.director.runtime.eventStatus('event-2'), beforeEvent2, '前跳不重播序幕战斗');
+    if (beforeEvent2 === 'idle') {
+      // 直接放到区域上再走正式触发，避免被静态起点留下的路障挡住。
+      const event2 = h.session.campaign.events.find(event => event.id === 'event-2')!;
+      const map = headlessContent.maps.get(event2.map!)!;
+      h.session.applyStoryCommands([{ type: 'travel', destination: {
+        map: event2.map!, x: event2.region!.x + 8, y: event2.region!.y + 8, facing: 'south',
+      } }]);
+      h.session.enterMap(map.id, map.questItemSpawns ?? [], map, map.enemySpawns);
+      await h.idle();
+      await h.region('event-2');
+      assert.equal(h.session.status('quest-381'), 'ready');
+    }
   } finally { h.director.dispose(); }
 });

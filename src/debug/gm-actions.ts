@@ -8,9 +8,9 @@ import type { StoryDirector } from '../domain/story-director.ts';
 import type { TravelDestination } from '../domain/content.ts';
 import type { ItemCategory } from '../domain/story-interface.ts';
 import { buildQuestCatalog, projectQuestCatalog, type QuestCatalogGroup } from './quest-catalog.ts';
-import { applyQuestStartPlan, planQuestStart, type QuestAcceptCandidate, type QuestStartMode, type QuestStartPlan } from './quest-jump.ts';
+import { planQuestStart, type QuestStartMode, type QuestStartPlan } from './quest-jump.ts';
+import { advanceStoryHeadless, type HeadlessStoryContent, type HeadlessStoryResult } from './story-headless.ts';
 import { organizedDebugInventory } from '../domain/inventory.ts';
-import { indexFor } from './quest-jump-index.ts';
 import { completeCurrentQuestAction } from './gm-quest-completion.ts';
 import { buildStatusDigest, sendStatusReport } from '../application/status-report.ts';
 
@@ -29,20 +29,22 @@ export interface GmStoryJumpPort {
   capture(): GmStoryJumpSnapshot;
   /** 挡住设置阶段的自动触发，并标记跳转事务进行中（暂停自动存档）。 */
   begin(): void;
-  /** 状态设置和传送完成后恢复普通触发，让接取剧情能真正开演。 */
-  releaseTriggers(): void;
+  /** 把无头推进出的存档安装回正式会话，并让正式导演恢复运行态；不切图。 */
+  applyState(state: SessionState): void;
+  /** 只把正式场景投影到目标地图，不再写 travel 命令，避免重复 bump mapVisit 与清掉 visit 作用域实体。 */
+  project(destination: TravelDestination): Promise<void>;
   closeMenu(): void;
-  travel(destination: TravelDestination): Promise<void>;
-  /** 播放接取剧情；遇到剧情战斗等待时 Promise 会先 resolve，返回是否真的开始播放。 */
-  play(accept: QuestAcceptCandidate): Promise<boolean>;
-  /** 等这段接取剧情真正结束（含战斗等待后的续播）；没有这个方法时视为 play 返回即结束。 */
-  settled?(accept: QuestAcceptCandidate): Promise<void>;
   restore(snapshot: GmStoryJumpSnapshot): Promise<void>;
   /** 交接后把当前现场记为新的回滚检查点。 */
   checkpoint?(): void;
   /** 结束跳转事务，恢复自动存档与触发。 */
   finish(): void;
   dispose(): void;
+}
+
+/** 无头推进需要的内容装配端口；由装配方按目标任务链加载地图，动作层不直接读内容文件。 */
+export interface GmStoryHeadlessPort {
+  content(questId: string): Promise<HeadlessStoryContent>;
 }
 
 interface GmRescueResult extends GmResult { from?: unknown; to?: unknown; moved?: boolean }
@@ -126,6 +128,8 @@ interface GmPorts {
   ui?: () => unknown;
   /** 剧情跳转的场景侧能力；headless/纯 Node 测试可以省略。 */
   storyJump?: GmStoryJumpPort;
+  /** 剧情跳转的无头内容装配；缺少时跳转明确失败，不回退到旧静态写档。 */
+  storyHeadless?: GmStoryHeadlessPort;
   /** 跳转交接后补一次自动存档请求；装配方接现有的 AutoSaver。 */
   requestAutoSave?: () => void;
 }
@@ -391,60 +395,42 @@ async function performStoryJump(
 ): Promise<GmResult & { plan?: QuestStartPlan }> {
   const { ports, session, campaign, director } = ctx;
   const storyJump = ports.storyJump;
+  const headless = ports.storyHeadless;
   if (!storyJump) return { ok: false, reason: '当前环境没有剧情跳转能力' };
+  if (!headless) return { ok: false, reason: '当前环境没有剧情无头推进能力' };
   if (!storyJump.ready()) return { ok: false, reason: '请等待地图加载完成' };
   if (director?.busy) return { ok: false, reason: '剧情正在播放，请先结束当前剧情' };
   let plan: QuestStartPlan;
   try { plan = typeof target === 'string' ? planQuestStart(campaign, session, target, mode) : target; }
   catch (error) { return { ok: false, reason: error instanceof Error ? error.message : String(error) }; }
   if (hasUnfinishedJumpRun(session, director)) return { ok: false, reason: '当前有未结束的剧情运行，请先处理', plan };
-  if (plan.mode === 'available' && plan.conditionPatch.unsatisfied.length) {
-    const fallback = plan.quest.completion === 'talk' ? '从待交付开始' : '从进行中开始';
-    return { ok: false, reason: `接取剧情条件无法自动补齐：${plan.conditionPatch.unsatisfied.join('；')}；可改用“${fallback}”`, plan };
-  }
-  if (!plan.destination) return { ok: false, reason: '找不到所选阶段的地点', plan };
   let before: GmStoryJumpSnapshot;
   try { before = storyJump.capture(); }
   catch (error) { return { ok: false, reason: error instanceof Error ? error.message : String(error), plan }; }
   const questId = typeof target === 'string' ? target : target.questId;
-  const accept = plan.accept;
+  let result: HeadlessStoryResult;
   try {
     director?.setAutomaticEventFilter(() => false);
     storyJump.begin();
-    applyQuestStartPlan(session, plan);
-    director?.runtime.restore(session.runtimeState);
-    await storyJump.travel(plan.destination);
-    if (session.storyWorld.currentLocation?.map !== plan.destination.map) throw new Error('未到达所选阶段的地图');
-    const event = accept?.eventId && indexFor(campaign).events.get(accept.eventId)?.event;
-    if (event && event.condition && !session.evaluateCondition(event.condition)) throw new Error('到达现场后仍未满足接取剧情的条件');
+    const content = await headless.content(questId);
+    result = await advanceStoryHeadless({ content, state: session.captureState(), questId, stopAt: plan.mode });
+    if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭', plan };
+    if (!result.reached) {
+      const detail = result.warnings.length ? `：${result.warnings.join('；')}` : '';
+      return await rollbackStoryJump(ctx, before, plan, `「${plan.quest.title}」未到达${plan.mode}阶段${detail}`);
+    }
+    storyJump.applyState(result.state);
+    if (result.destination) await storyJump.project(result.destination);
   } catch (error) {
     return await rollbackStoryJump(ctx, before, plan, error instanceof Error ? error.message : String(error));
   } finally {
     director?.setAutomaticEventFilter(undefined);
   }
   if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭', plan };
-  const cyclesBeforeIntake = session.questBook.completedCycles(questId);
-  storyJump.releaseTriggers();
-  let playError: string | undefined;
-  if (accept) {
-    try {
-      if (!await storyJump.play(accept)) return rollbackStoryJump(ctx, before, plan, '接取剧情未开始');
-      await storyJump.settled?.(accept);
-      if (accept.eventId && director && director.runtime.eventStatus(accept.eventId) !== 'completed') throw new Error('接取剧情未完成');
-    } catch (error) {
-      playError = error instanceof Error ? error.message : String(error);
-      globalThis.storyDiagnostics?.record('story-jump-play-failed', { quest: questId, message: playError }, false);
-    }
-  } else storyJump.closeMenu();
-  if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭', plan };
+  storyJump.closeMenu();
   settleJumpSession(ctx);
-  if (playError) return { ok: false, reason: `接取剧情播放失败：${playError}`, plan };
-  const status = session.status(questId);
-  const reached = accept
-    ? status === 'ready' || (status === 'active' && plan.quest.completion !== 'talk') || session.questBook.completedCycles(questId) > cyclesBeforeIntake
-    : status === plan.mode;
-  if (!reached) return { ok: false, reason: `「${plan.quest.title}」未进入所选阶段`, plan };
-  return { ok: true, reason: plan.warnings.join('；') || undefined, plan };
+  const warnings = [...plan.warnings, ...result.warnings].filter(Boolean);
+  return { ok: true, reason: warnings.join('；') || undefined, plan };
 }
 
 function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<

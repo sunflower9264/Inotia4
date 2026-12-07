@@ -132,10 +132,8 @@ test('多阶段主线：quest-40 ready 由真实前置击杀、接取与 ready �
   assert.ok(result.state.storyWorld.flags.includes('quest-npc-located-npc-63'), 'ready 事件摆出的 NPC 记录保留');
   assert.ok(running(result.state).has('quest-40'));
   assert.ok(result.destination, '返回了跳转落点');
-  assert.ok(
-    ['channel-s-room-7b015862', 'inside-arnen-castle01-8b6ce276'].includes(result.destination.map),
-    `落点应来自 ready 阶段位置，实际 ${result.destination.map}`,
-  );
+  // 落点跟随 ready 事件真正的收尾舞台（scene-5 把玩家放回城堡二层），而不是静态规划的阶段地点。
+  assert.equal(result.destination.map, 'inside-arnen-castle02-9a1430d7', `落点应来自 ready 事件收尾现场，实际 ${result.destination.map}`);
 });
 
 test('多阶段主线：圣女线 quest-24 从 available 推进到 active', async () => {

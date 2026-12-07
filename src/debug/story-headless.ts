@@ -16,7 +16,6 @@ import type { ItemCatalog } from '../domain/items.ts';
 import { authoredPlacements } from '../domain/map-placement.ts';
 import type { CompanionCatalog } from '../domain/party.ts';
 import { QuestEnemyWatch } from '../domain/quest-enemies.ts';
-import type { QuestCommand } from '../domain/quest-book.ts';
 import type { Session } from '../domain/session.ts';
 import type { SessionState } from '../domain/session-state-snapshot.ts';
 import type { SpringCatalog } from '../domain/springs.ts';
@@ -26,6 +25,9 @@ import { StoryDirector, type StoryUI } from '../domain/story-director.ts';
 import type { StoryEvent } from '../domain/story-graph.ts';
 import type { PerformanceAction, StoryPresentationPort, StoryStage, StoryStageSnapshot } from '../domain/story-performance.ts';
 import { encounterSpawnId, WorldEnemyRoster } from '../domain/world-enemies.ts';
+import { buildHeadlessIndexes, type HeadlessIndexes } from './story-headless-content.ts';
+
+export { collectStoryHeadlessMapIds } from './story-headless-content.ts';
 
 /** 无头推进需要的全部正式内容；调用方负责从 `public/content` 解析后传入。 */
 export interface HeadlessStoryContent {
@@ -75,26 +77,6 @@ interface EnemyLocation {
   roster: WorldEnemyRoster;
 }
 
-interface HeadlessIndexes {
-  questById: Map<string, CampaignQuest>;
-  eventById: Map<string, StoryEvent>;
-  eventsAcceptingQuest: Map<string, StoryEvent[]>;
-  eventsReadyingQuest: Map<string, StoryEvent[]>;
-  eventsCompletingQuest: Map<string, StoryEvent[]>;
-  eventsSettingFlag: Map<string, StoryEvent[]>;
-  eventsGivingItem: Map<string, StoryEvent[]>;
-  eventsSpawningEnemy: Map<string, StoryEvent[]>;
-  droppersByQuestItem: Map<string, string[]>;
-  mapsByEnemy: Map<string, string[]>;
-  entrances: Map<string, { x: number; y: number }>;
-}
-
-function pushUnique<T>(map: Map<string, T[]>, key: string, value: T): void {
-  const list = map.get(key) ?? [];
-  if (!list.includes(value)) list.push(value);
-  map.set(key, list);
-}
-
 function walkCondition(cond: StoryCondition | undefined, visit: (node: StoryCondition, negated: boolean) => void, negated = false): void {
   if (!cond) return;
   visit(cond, negated);
@@ -119,72 +101,6 @@ function extractQuestStatuses(cond: StoryCondition | undefined): Map<string, Set
     result.set(node.quest, set);
   });
   return result;
-}
-
-function buildHeadlessIndexes(content: HeadlessStoryContent): HeadlessIndexes {
-  const { campaign, maps } = content;
-  const questById = new Map(campaign.quests.map(quest => [quest.id, quest]));
-  const eventById = new Map(campaign.events.map(event => [event.id, event]));
-  const eventsAcceptingQuest = new Map<string, StoryEvent[]>();
-  const eventsReadyingQuest = new Map<string, StoryEvent[]>();
-  const eventsCompletingQuest = new Map<string, StoryEvent[]>();
-  const eventsSettingFlag = new Map<string, StoryEvent[]>();
-  const eventsGivingItem = new Map<string, StoryEvent[]>();
-  const eventsSpawningEnemy = new Map<string, StoryEvent[]>();
-  const scriptCommands = new Map<string, QuestCommand[]>();
-  for (const [scriptId, script] of Object.entries(campaign.scripts)) {
-    scriptCommands.set(scriptId, script.nodes.flatMap(node => node.commands.flatMap(command => command.type === 'quest' ? [command.command] : [])));
-  }
-  for (const event of campaign.events) {
-    const commands = [...(scriptCommands.get(event.script) ?? [])];
-    for (const node of campaign.scripts[event.script]?.nodes ?? []) {
-      if (node.exit.type === 'choice') {
-        for (const target of Object.values(node.exit.cases)) commands.push(...(scriptCommands.get(target.script) ?? []));
-      }
-      if (node.exit.type === 'waitEncounter') {
-        for (const spawn of node.exit.encounter.spawns) pushUnique(eventsSpawningEnemy, spawn.enemyId, event);
-      }
-      for (const command of node.commands) {
-        if (command.type === 'item-give' || command.type === 'item-drop') pushUnique(eventsGivingItem, command.item, event);
-        if (command.type === 'encounter') for (const spawn of command.encounter.spawns) pushUnique(eventsSpawningEnemy, spawn.enemyId, event);
-        if (command.type === 'flag') pushUnique(eventsSettingFlag, `${command.flag}=${command.value ?? true}`, event);
-        if (command.type === 'world' && command.command.kind === 'flag') pushUnique(eventsSettingFlag, `${command.command.id}=${command.command.value}`, event);
-        if (command.type === 'world' && command.command.kind === 'enemy-location') pushUnique(eventsSpawningEnemy, command.command.enemyId, event);
-        if (command.type === 'world' && command.command.kind === 'enemy-availability' && command.command.available) pushUnique(eventsSpawningEnemy, command.command.enemyId, event);
-      }
-    }
-    for (const command of commands) {
-      if (command.type === 'accept') pushUnique(eventsAcceptingQuest, command.quest, event);
-      else if (command.type === 'script-ready') pushUnique(eventsReadyingQuest, command.quest, event);
-      else if (command.type === 'complete' || command.type === 'script-complete') pushUnique(eventsCompletingQuest, command.quest, event);
-    }
-  }
-  const mapsByEnemy = new Map<string, string[]>();
-  const entrances = new Map<string, { x: number; y: number }>([[campaign.start.map, { x: campaign.start.x, y: campaign.start.y }]]);
-  for (const map of maps.values()) {
-    for (const spawn of map.enemySpawns ?? []) pushUnique(mapsByEnemy, spawn.enemyId, map.id);
-    for (const exit of map.exits) {
-      if (!entrances.has(exit.destination) && maps.has(exit.destination)) entrances.set(exit.destination, { x: exit.spawn.x, y: exit.spawn.y });
-    }
-  }
-  for (const placement of campaign.enemyPlacements ?? []) pushUnique(mapsByEnemy, placement.enemyId, placement.map);
-  const droppersByQuestItem = new Map<string, string[]>();
-  for (const [enemyId, rules] of Object.entries(content.drops.questItems)) {
-    for (const rule of rules) pushUnique(droppersByQuestItem, rule.item, enemyId);
-  }
-  return {
-    questById,
-    eventById,
-    eventsAcceptingQuest,
-    eventsReadyingQuest,
-    eventsCompletingQuest,
-    eventsSettingFlag,
-    eventsGivingItem,
-    eventsSpawningEnemy,
-    droppersByQuestItem,
-    mapsByEnemy,
-    entrances,
-  };
 }
 
 /** 忽略表现动作的舞台端口：只维护逻辑舞台坐标，供导演的基线位置判断使用。 */
@@ -263,6 +179,8 @@ class HeadlessStoryDriver {
   private readonly errors: unknown[] = [];
   private readonly triggerSources = new Map<string, Set<string>>();
   private readonly choiceFallbacks = new Set<string>();
+  /** 本趟是否真的驱动过正式剧情；驱动过就保留剧情交接后的现场，不另按阶段地点覆盖。 */
+  private droveStory = false;
 
   constructor(request: HeadlessStoryRequest) {
     this.content = request.content;
@@ -311,9 +229,15 @@ class HeadlessStoryDriver {
     } finally {
       await this.settle();
     }
-    const destination = this.stageDestination(quest);
-    if (destination) this.placeAt(destination);
     const status = this.session.status(this.targetQuestId);
+    const current = this.session.storyWorld.currentLocation;
+    const alreadyAtTarget = this.stopAt !== 'available' && status === this.stopAt && !!current;
+    // 驱动过剧情就跟真实收尾现场；本来就在目标阶段（如已在进行中/待交付）则原地不动，
+    // 只有 available 停点仍按任务地点定位，方便玩家到场触发接取。
+    const destination = (this.droveStory || alreadyAtTarget) && current
+      ? { ...current }
+      : this.stageDestination(quest);
+    if (destination && !this.droveStory && !alreadyAtTarget) this.placeAt(destination);
     const reached = this.isReached(status, cycles);
     if (!reached) this.warnings.push(`任务 ${this.targetQuestId} 停在 ${status}，未到达 ${this.stopAt}（向前快进不回头）。`);
     return {
@@ -430,6 +354,7 @@ class HeadlessStoryDriver {
     this.travelTo(location.mapId);
     await this.settle();
     const played = await this.director.interact(location.entity, location.actor);
+    if (played) this.droveStory = true;
     await this.settle();
     await this.settleActiveEncounters();
     return played;
@@ -556,6 +481,7 @@ class HeadlessStoryDriver {
     if (mapId) this.travelTo(mapId);
     await this.settle();
     const fired = await this.triggerEvent(event, mapId);
+    if (fired) this.droveStory = true;
     await this.settle();
     await this.settleActiveEncounters();
     this.session.refresh();

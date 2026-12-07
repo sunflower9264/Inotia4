@@ -1,0 +1,218 @@
+import type { Campaign, CampaignQuest } from '../domain/campaign.ts';
+import type { WorldMap } from '../domain/content.ts';
+import type { DropCatalog } from '../domain/drops.ts';
+import type { QuestCommand } from '../domain/quest-book.ts';
+import type { StoryCondition } from '../domain/story-condition.ts';
+import { storyConditionReferences } from '../domain/story-condition.ts';
+import { storyExitTargets, type StoryEvent, type StoryPlace } from '../domain/story-graph.ts';
+
+export interface HeadlessIndexes {
+  questById: Map<string, CampaignQuest>;
+  eventById: Map<string, StoryEvent>;
+  eventsAcceptingQuest: Map<string, StoryEvent[]>;
+  eventsReadyingQuest: Map<string, StoryEvent[]>;
+  eventsCompletingQuest: Map<string, StoryEvent[]>;
+  eventsSettingFlag: Map<string, StoryEvent[]>;
+  eventsGivingItem: Map<string, StoryEvent[]>;
+  eventsSpawningEnemy: Map<string, StoryEvent[]>;
+  droppersByQuestItem: Map<string, string[]>;
+  mapsByEnemy: Map<string, string[]>;
+  entrances: Map<string, { x: number; y: number }>;
+}
+
+export interface HeadlessIndexContent {
+  campaign: Campaign;
+  maps: ReadonlyMap<string, WorldMap>;
+  drops: DropCatalog;
+}
+
+function pushUnique<T>(map: Map<string, T[]>, key: string, value: T): void {
+  const list = map.get(key) ?? [];
+  if (!list.includes(value)) list.push(value);
+  map.set(key, list);
+}
+
+export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessIndexes {
+  const { campaign, maps } = content;
+  const questById = new Map(campaign.quests.map(quest => [quest.id, quest]));
+  const eventById = new Map(campaign.events.map(event => [event.id, event]));
+  const eventsAcceptingQuest = new Map<string, StoryEvent[]>();
+  const eventsReadyingQuest = new Map<string, StoryEvent[]>();
+  const eventsCompletingQuest = new Map<string, StoryEvent[]>();
+  const eventsSettingFlag = new Map<string, StoryEvent[]>();
+  const eventsGivingItem = new Map<string, StoryEvent[]>();
+  const eventsSpawningEnemy = new Map<string, StoryEvent[]>();
+  const scriptCommands = new Map<string, QuestCommand[]>();
+  for (const [scriptId, script] of Object.entries(campaign.scripts)) {
+    scriptCommands.set(scriptId, script.nodes.flatMap(node => node.commands.flatMap(command => command.type === 'quest' ? [command.command] : [])));
+  }
+  for (const event of campaign.events) {
+    const commands = [...(scriptCommands.get(event.script) ?? [])];
+    for (const node of campaign.scripts[event.script]?.nodes ?? []) {
+      if (node.exit.type === 'choice') {
+        for (const target of Object.values(node.exit.cases)) commands.push(...(scriptCommands.get(target.script) ?? []));
+      }
+      if (node.exit.type === 'waitEncounter') {
+        for (const spawn of node.exit.encounter.spawns) pushUnique(eventsSpawningEnemy, spawn.enemyId, event);
+      }
+      for (const command of node.commands) {
+        if (command.type === 'item-give' || command.type === 'item-drop') pushUnique(eventsGivingItem, command.item, event);
+        if (command.type === 'encounter') for (const spawn of command.encounter.spawns) pushUnique(eventsSpawningEnemy, spawn.enemyId, event);
+        if (command.type === 'flag') pushUnique(eventsSettingFlag, `${command.flag}=${command.value ?? true}`, event);
+        if (command.type === 'world' && command.command.kind === 'flag') pushUnique(eventsSettingFlag, `${command.command.id}=${command.command.value}`, event);
+        if (command.type === 'world' && command.command.kind === 'enemy-location') pushUnique(eventsSpawningEnemy, command.command.enemyId, event);
+        if (command.type === 'world' && command.command.kind === 'enemy-availability' && command.command.available) pushUnique(eventsSpawningEnemy, command.command.enemyId, event);
+      }
+    }
+    for (const command of commands) {
+      if (command.type === 'accept') pushUnique(eventsAcceptingQuest, command.quest, event);
+      else if (command.type === 'script-ready') pushUnique(eventsReadyingQuest, command.quest, event);
+      else if (command.type === 'complete' || command.type === 'script-complete') pushUnique(eventsCompletingQuest, command.quest, event);
+    }
+  }
+  const mapsByEnemy = new Map<string, string[]>();
+  const entrances = new Map<string, { x: number; y: number }>([[campaign.start.map, { x: campaign.start.x, y: campaign.start.y }]]);
+  for (const map of maps.values()) {
+    for (const spawn of map.enemySpawns ?? []) pushUnique(mapsByEnemy, spawn.enemyId, map.id);
+    for (const exit of map.exits) {
+      if (!entrances.has(exit.destination) && maps.has(exit.destination)) entrances.set(exit.destination, { x: exit.spawn.x, y: exit.spawn.y });
+    }
+  }
+  for (const placement of campaign.enemyPlacements ?? []) pushUnique(mapsByEnemy, placement.enemyId, placement.map);
+  const droppersByQuestItem = new Map<string, string[]>();
+  for (const [enemyId, rules] of Object.entries(content.drops.questItems)) {
+    for (const rule of rules) pushUnique(droppersByQuestItem, rule.item, enemyId);
+  }
+  return {
+    questById,
+    eventById,
+    eventsAcceptingQuest,
+    eventsReadyingQuest,
+    eventsCompletingQuest,
+    eventsSettingFlag,
+    eventsGivingItem,
+    eventsSpawningEnemy,
+    droppersByQuestItem,
+    mapsByEnemy,
+    entrances,
+  };
+}
+
+/**
+ * 收集无头推进目标任务链时会用到的地图 id，供 GM 桥接按任务链加载地图，避免每次载入全部 416 张。
+ * 收集范围是任务地点、接取/待交付/完成事件、脚本舞台与切图命令、发布人/交付人摆放，
+ * 以及条件引用到的事件与任务。敌人采集点的地图只覆盖 `campaign.enemyPlacements` 明确给出的落点；
+ * 纯地图刷怪与掉落表引出的地图仍可能不在此集合内，调用方需接受这一保守上限。
+ */
+export function collectStoryHeadlessMapIds(campaign: Campaign, questId: string): string[] {
+  const maps = new Set<string>([campaign.start.map]);
+  const questById = new Map(campaign.quests.map(quest => [quest.id, quest]));
+  const eventById = new Map(campaign.events.map(event => [event.id, event]));
+  const eventsAcceptingQuest = new Map<string, StoryEvent[]>();
+  const eventsReadyingQuest = new Map<string, StoryEvent[]>();
+  const eventsCompletingQuest = new Map<string, StoryEvent[]>();
+  const scriptQuestCommands = new Map<string, QuestCommand[]>();
+  for (const [scriptId, script] of Object.entries(campaign.scripts)) {
+    scriptQuestCommands.set(scriptId, script.nodes.flatMap(node =>
+      node.commands.flatMap(command => command.type === 'quest' ? [command.command] : [])));
+  }
+  for (const event of campaign.events) {
+    const commands = [...(scriptQuestCommands.get(event.script) ?? [])];
+    for (const node of campaign.scripts[event.script]?.nodes ?? []) {
+      if (node.exit.type === 'choice') {
+        for (const target of Object.values(node.exit.cases)) commands.push(...(scriptQuestCommands.get(target.script) ?? []));
+      }
+    }
+    for (const command of commands) {
+      if (command.type === 'accept') pushUnique(eventsAcceptingQuest, command.quest, event);
+      else if (command.type === 'script-ready') pushUnique(eventsReadyingQuest, command.quest, event);
+      else if (command.type === 'complete' || command.type === 'script-complete') pushUnique(eventsCompletingQuest, command.quest, event);
+    }
+  }
+
+  const questQueue: string[] = [];
+  const eventQueue: string[] = [];
+  const scriptQueue: string[] = [];
+  const seenQuests = new Set<string>();
+  const seenEvents = new Set<string>();
+  const seenScripts = new Set<string>();
+
+  const enqueueQuest = (id: string): void => {
+    if (seenQuests.has(id) || !questById.has(id)) return;
+    seenQuests.add(id);
+    questQueue.push(id);
+  };
+  const enqueueEvent = (event: StoryEvent | undefined): void => {
+    if (!event || seenEvents.has(event.id)) return;
+    seenEvents.add(event.id);
+    eventQueue.push(event.id);
+  };
+  const enqueueScript = (scriptId: string | undefined): void => {
+    if (!scriptId || seenScripts.has(scriptId) || !campaign.scripts[scriptId]) return;
+    seenScripts.add(scriptId);
+    scriptQueue.push(scriptId);
+  };
+  const enqueueCondition = (condition: StoryCondition | undefined): void => {
+    if (!condition) return;
+    const references = storyConditionReferences(condition);
+    for (const eventId of references.events) enqueueEvent(eventById.get(eventId));
+    for (const referencedQuest of references.quests) enqueueQuest(referencedQuest);
+  };
+  const addPlace = (place: StoryPlace | undefined): void => {
+    if (!place) return;
+    if (place.type === 'fixed') maps.add(place.map);
+    else if (place.type === 'alternatives') for (const spot of place.spots) maps.add(spot.map);
+  };
+
+  enqueueQuest(questId);
+  while (questQueue.length > 0 || eventQueue.length > 0 || scriptQueue.length > 0) {
+    while (questQueue.length > 0) {
+      const quest = questById.get(questQueue.pop()!)!;
+      addPlace(quest.places?.available);
+      addPlace(quest.places?.active);
+      addPlace(quest.places?.ready);
+      enqueueCondition(quest.availableWhen);
+      for (const event of eventsAcceptingQuest.get(quest.id) ?? []) enqueueEvent(event);
+      for (const event of eventsReadyingQuest.get(quest.id) ?? []) enqueueEvent(event);
+      for (const event of eventsCompletingQuest.get(quest.id) ?? []) enqueueEvent(event);
+      const identities = new Set([quest.giver, quest.giverCharacterId, quest.delivery, quest.deliveryCharacterId]
+        .filter((value): value is string => !!value));
+      for (const placement of [...campaign.placements, ...(campaign.mapEntryPlacements ?? [])]) {
+        if (identities.has(placement.characterId ?? '') || identities.has(placement.actor ?? '')) maps.add(placement.map);
+      }
+      for (const goal of quest.goals) {
+        if (goal.kind !== 'defeat') continue;
+        for (const placement of campaign.enemyPlacements ?? []) {
+          if (placement.enemyId === goal.target) maps.add(placement.map);
+        }
+      }
+    }
+    while (eventQueue.length > 0) {
+      const event = eventById.get(eventQueue.pop()!)!;
+      if (event.map) maps.add(event.map);
+      addPlace(event.place);
+      enqueueCondition(event.condition);
+      enqueueScript(event.script);
+    }
+    while (scriptQueue.length > 0) {
+      const script = campaign.scripts[scriptQueue.pop()!]!;
+      for (const node of script.nodes) {
+        if (node.stage) maps.add(node.stage.map);
+        for (const action of node.presentation) if (action.type === 'stage') maps.add(action.map);
+        for (const command of node.commands) {
+          if (command.type === 'travel') maps.add(command.destination.map);
+          else if (command.type === 'world') {
+            if (command.command.kind === 'travel') maps.add(command.command.destination.map);
+            else if (command.command.kind === 'place') maps.add(command.command.entity.map);
+            else if (command.command.kind === 'enemy-location' && command.command.location) maps.add(command.command.location.map);
+          } else if (command.type === 'quest') {
+            const questCommand = command.command;
+            if ('quest' in questCommand) enqueueQuest(questCommand.quest);
+          }
+        }
+        for (const target of storyExitTargets(node.exit)) enqueueScript(target.script);
+      }
+    }
+  }
+  return [...maps];
+}

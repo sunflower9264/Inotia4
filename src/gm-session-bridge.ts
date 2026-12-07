@@ -1,10 +1,17 @@
+import type { ContentLoader } from './application/content-loader.ts';
+import type { BattleCatalog } from './domain/battle.ts';
 import type { Campaign } from './domain/campaign.ts';
-import type { TravelDestination } from './domain/content.ts';
+import type { CharacterStatsCatalog } from './domain/character-stats.ts';
+import type { TravelDestination, WorldIndex, WorldMap } from './domain/content.ts';
+import type { ItemCatalog } from './domain/items.ts';
+import type { CompanionCatalog } from './domain/party.ts';
 import type { Session } from './domain/session.ts';
 import type { CheckpointSnapshot, SessionCheckpoint } from './domain/session-checkpoint.ts';
+import type { StoryClassCatalog } from './domain/story-class.ts';
 import type { StoryDirector } from './domain/story-director.ts';
 import type { StoryStageSnapshot } from './domain/story-performance.ts';
-import type { QuestAcceptCandidate } from './debug/quest-jump.ts';
+import { parseDrops } from './domain/drops.ts';
+import { collectStoryHeadlessMapIds, type HeadlessStoryContent } from './debug/story-headless.ts';
 import {
   createGmActions,
   type GmActions,
@@ -20,8 +27,6 @@ declare global {
   /** GM 打开时才挂上的调试动作层，agent 经 CDP 驱动它（与游戏内面板同一份实现）。 */
   var gm: GmActions | undefined;
 }
-
-const STORY_JUMP_SETTLE_POLL_MS = 200;
 
 /** GM 与剧情跳转访问正式世界场景时的最小能力接口；与 Phaser 场景实现解耦。 */
 export interface GmWorldScenePort {
@@ -48,6 +53,14 @@ export interface GmSessionBridgeApp {
   readonly session: Session;
   readonly director: StoryDirector;
   readonly checkpoint: SessionCheckpoint<StoryWorldViewSnapshot>;
+  /** 正式内容装配；缺少这些目录时剧情跳转明确失败，不退回旧静态写档。 */
+  readonly content?: ContentLoader;
+  readonly world?: WorldIndex;
+  readonly items?: ItemCatalog;
+  readonly characterStats?: CharacterStatsCatalog;
+  readonly battleCatalog?: BattleCatalog;
+  readonly storyClasses?: StoryClassCatalog;
+  readonly companions?: CompanionCatalog;
   readonly storyUI?: {
     close(): void;
     diagnosticState(): unknown;
@@ -87,6 +100,29 @@ export function attachGmSessionBridge(input: GmSessionBridgeInput): GmActions | 
   const { app, session, campaign, director, signal, gmOn, worldScene, runtimeDiagnostics } = input;
   const activeSession = (): boolean => app.session === session && !signal.aborted && app.director === director;
 
+  const loadStoryHeadlessContent = async (questId: string): Promise<HeadlessStoryContent> => {
+    const { content, world, items, characterStats, battleCatalog, storyClasses, companions } = app;
+    if (!content || !world || !items || !characterStats || !battleCatalog || !storyClasses || !companions) {
+      throw new Error('剧情无头推进所需内容尚未装配');
+    }
+    const [dropsRaw, springs] = await Promise.all([content.drops(signal), content.springs(signal)]);
+    const drops = parseDrops(dropsRaw, items, battleCatalog.enemies.map(enemy => enemy.id));
+    const maps = new Map<string, WorldMap>();
+    const references = new Map(world.maps.map(entry => [entry.id, entry] as const));
+    const mapIds = new Set(collectStoryHeadlessMapIds(campaign, questId));
+    const currentMap = session.storyWorld.currentLocation?.map;
+    if (currentMap) mapIds.add(currentMap);
+    await Promise.all([...mapIds].map(async mapId => {
+      const reference = references.get(mapId);
+      if (reference) maps.set(mapId, await content.map(reference.file, signal));
+    }));
+    return {
+      campaign, world, maps, items, stats: characterStats, battle: battleCatalog, storyClasses, companions, drops, springs,
+    };
+  };
+  const storyHeadlessReady = !!(app.content && app.world && app.items && app.characterStats
+    && app.battleCatalog && app.storyClasses && app.companions);
+
   const storyJump: GmStoryJumpPort = {
     ready: () => !!worldScene()?.worldReady(),
     capture: (): GmStoryJumpSnapshot => {
@@ -98,37 +134,22 @@ export function attachGmSessionBridge(input: GmSessionBridgeInput): GmActions | 
       director.holdTriggers();
       app.storyJumpActive = true;
     },
-    releaseTriggers: () => {
-      director.releaseTriggers();
+    applyState: state => {
+      if (!activeSession()) throw new Error('会话已经关闭');
+      session.restoreState(state);
+      director.runtime.restore(session.runtimeState);
+      director.acknowledgeWorldRestored();
     },
-    closeMenu: () => {
-      app.storyUI?.close();
-    },
-    travel: async destination => {
+    project: async destination => {
       if (!activeSession()) throw new Error('会话已经关闭');
       const scene = worldScene();
       if (!scene) throw new Error('不在游戏场景里');
-      if (destination.map === session.storyWorld.currentLocation?.map) session.movePlayer(destination);
-      else session.applyStoryCommands([{ type: 'travel', destination }]);
       await scene.projectStoryWorld(undefined, signal, destination);
       if (!activeSession()) throw new Error('会话已经关闭');
       if (!scene.worldReady() || scene.map?.id !== destination.map) throw new Error('所选阶段的地图尚未就绪');
     },
-    play: async (accept: QuestAcceptCandidate) => {
+    closeMenu: () => {
       app.storyUI?.close();
-      if (!activeSession()) return false;
-      if (accept.eventId) return director.trigger({ id: accept.eventId, script: accept.script });
-      return director.script(accept.script);
-    },
-    settled: async (accept: QuestAcceptCandidate) => {
-      while (activeSession()) {
-        const active = director.runtime.snapshot().runs.some(run =>
-          (run.status === 'running' || run.status === 'waiting') &&
-          (accept.eventId ? run.eventId === accept.eventId
-            : run.script === accept.script || run.cursor.script === accept.script));
-        if (!active) return;
-        await new Promise<void>(resolve => setTimeout(resolve, STORY_JUMP_SETTLE_POLL_MS));
-      }
     },
     restore: async (snapshot: GmStoryJumpSnapshot) => {
       const scene = worldScene();
@@ -164,6 +185,7 @@ export function attachGmSessionBridge(input: GmSessionBridgeInput): GmActions | 
     campaign,
     director,
     storyJump,
+    storyHeadless: storyHeadlessReady ? { content: loadStoryHeadlessContent } : undefined,
     requestAutoSave: () => app.autoSave?.(),
     status: () => runtimeDiagnostics(),
     rescue: () => {

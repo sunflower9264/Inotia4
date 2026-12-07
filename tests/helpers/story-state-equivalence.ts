@@ -145,18 +145,23 @@ function stableValue(value: unknown): ComparableValue {
 }
 
 function comparableEntity(entity: StoryEntityState): ComparableEntity {
-  return {
+  const base: ComparableEntity = {
     map: entity.map,
     actor: entity.actor,
     characterId: entity.characterId,
     authority: entity.authority,
-    x: entity.x,
-    y: entity.y,
-    facing: entity.facing,
-    flip: entity.flip,
-    visible: entity.visible,
     removed: entity.removed,
     hint: entity.hint,
+  };
+  // 已永久/本次离场的实体是墓碑，玩家看不见它的坐标；只保留 id、地图与移除事实。
+  if (entity.removed) return base;
+  // 朝向只影响贴图方向，交互范围由 flip 与碰撞盒决定；不把朝向当成剧情进度差异。
+  return {
+    ...base,
+    x: entity.x,
+    y: entity.y,
+    flip: entity.flip,
+    visible: entity.visible,
   };
 }
 
