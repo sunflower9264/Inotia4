@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-07] feat | 建立剧情与任务三层自动化校对门禁与可读行为契约快照
+
+- **单一真源世界变更提取（`src/domain/scene-delta.ts`、`src/rendering/story-presenter.ts`、`tests/support/quest-e2e-stage.ts`、`tests/helpers/story-playthrough.ts`）**：提取共享纯函数 `collectStoryWorldChanges`，消除演出器与两处无头测试替身各自抄写 `getWorldChanges` 导致的参数漂移（同步消除替身漏滤 `actor.removed` 隐患）。
+- **可读行为契约快照（`tools/audit-story-contract.ts`、`tests/fixtures/story-contract-snapshot.json`、`tests/story-contract.test.ts`）**：锁定全部 487 任务、592 事件、678 脚本与 727 舞台的行为契约（前置条件、交付图、分职业奖励、`script:`/`event:` 后续接取链、舞台地图与坐标、走位终点及关键命令），纯对白文本润色零噪音，意外改歪任一项立即输出精确字段级差异。
+- **全量行为矩阵与演出不变式（`tests/story-{quest,gm,negative,jump}-matrix.test.ts`、`tests/story-playback-invariants.test.ts`、`package.json`）**：固化 487×7 职业奖励矩阵、487 条 GM 完成通道与交付物回滚矩阵、跨图负向门禁/取消重入/缺前置早点交互保护矩阵、678 脚本跳过终态等价与跨图落图契约及 487×3 跳转无旧章残留矩阵（每套均带历史缺陷种子反作弊自证），并按 `audit:story:fast` / `audit:story:matrix` / `audit:story:full` 分层接入 [story-and-quests.md](story-and-quests.md)。
+
+---
+
 ## [2026-12-07] fix | 任务与剧情演出全量代码审查、精简去冗与 487 任务根源性修复
 
 - **任务核心与世界交互根因修复（`src/domain/{quest-book,quest-groups,story-world,session-quests,session,session-story-commands,interaction,story-npc-interactions,scene-visit,session-settlement}.ts`、`src/scenes/{world-interactions,world-story-projection}.ts`）**：修复 `QuestBook.forceProgress` 遗漏 `runningQuestIds` / 周期字段与无变化命令未清除覆写的问题并新增 `clearForcedProgress`，`plan()` 改为固定点刷新避免 `active ↔ ready` 漏解锁依赖任务；将 `StoryWorldState.isPlaced(id, map)` 严格按地图、非静态 `authority`、未移除与本轮访问计数收敛，修复 203 处跨图同名静态 ID 穿透 `places.ready` 的问题；`interactionEvent` 非事件地图直接拦截不再回落 `places.ready`；`Session.npcQuestSlot`/`marker`/`markerActor` 统一支持显式 `mapId` 与 `nearEvent` 对齐；修复 `SessionQuestCoordinator.refresh` 漏释放待交付人缺席、`releaseReadyActors` 遗漏原生 NPC 与误复活非交付发布人，并清理重复缓存键与冗余遍历。

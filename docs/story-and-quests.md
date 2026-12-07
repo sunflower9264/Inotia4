@@ -47,10 +47,17 @@ sources:
   - tests/quest-e2e-quests.test.ts
   - tests/quest-e2e-continuous.test.ts
   - tests/quest-e2e-mechanisms.test.ts
+  - tests/story-contract.test.ts
+  - tests/story-quest-matrix.test.ts
+  - tests/story-gm-matrix.test.ts
+  - tests/story-negative-matrix.test.ts
+  - tests/story-playback-invariants.test.ts
+  - tests/story-jump-matrix.test.ts
   - tests/story-director.test.ts
   - tests/story-presenter.test.ts
   - tests/story-stage-scene.test.ts
   - tests/story-wardrobe-poses.test.ts
+  - tools/audit-story-contract.ts
 related:
   - architecture.md
   - combat-and-ai.md
@@ -156,19 +163,25 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
   - 常规舞台收尾交还控制权时默认归还 `'player'`（主角倒地时前置 10% 生命复苏命令，实现在 `domain/story-commit.ts` 的 `storyCommitCommands`），并由 `story-presenter.ts` 捕获的 `baselineLocation` 交 `WorldScene.projectStoryWorld` 判定阻拦回退点；
   - **首领战挂起结清**：含 `waitEncounter` 的首领战若被后续残血/击败/切图事件（如 `health-below-30:`、`defeat:`）接手收尾，`findSupersededWaitingEncounters`（`domain/story-runtime.ts`，由 `session.ts` 调用）在同一提交内按不动点自动以 `won` 结清挂起运行，防止残留 `waiting` 阻塞后续检查点。
 
-## 5. 三层内容校验与 487 任务全闭环门禁
+## 5. 三层内容校验、自动化校对矩阵与 487 任务全闭环门禁
 
 内容校验分三层递进（开发服务、测试与构建共用）：
 1. `content-validation.ts`（统一编排门面，协同 `validation-primitives.ts`、`battle-schema-validation.ts`、`battle-validation.ts`、`item-catalog-validation.ts`、`ui-skin-validation.ts`、`world-campaign-validation.ts` 与 `domain/drops.ts` 的 `parseDrops`）：按领域分组完成单文件字段类型/枚举/数值范围（含安全整数奖励上限与 `QuestBook` 对齐）、角色摆放必填 `condition`、锁定装备与 `storyEquipment` 精确相等、`interactionEvent`、职业分支任务奖励全职业覆盖与装备职业匹配、物品/商店/衣柜/伙伴与掉落等基础跨表校验；
 2. `content-relations.ts` + `story-reference-validation.ts`：跨文件地图、出口、人物、敌人、音效、剧情脚本引用一致性，`storyActions` 递归展开 `parallel`，校验 `event.near`、`scope: 'visit'` / `mapFromStage` 多图近身作用域、`mapFromStage` 遭遇舞台地图匹配与生成坐标，以及 `item-drop`/`remove-enemy` 地图与坐标；
 3. `story-performance-validation.ts`：全分支舞台演员可达性、不可达脚本节点检测、未定位世界绑定演员多候选起点走位路径校验、`travel`/`waitEncounter` 后舞台重置、`world-object place` 地图与边界校验及并行动作汇合校验（调用深度上限同为 32 层）。
 
-修改剧情或任务规则后按范围执行验证：
+行为契约与全量自动化校对分三档执行（全部仓库自包含，不依赖外部目录）：
+- **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 487×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互保护矩阵（`story-negative-matrix.test.ts`）+ 678 脚本 / 727 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。
+- **Tier 2 全量调试与跳转矩阵（`npm run audit:story:matrix`，约 3 分钟）**：在 Tier 1 矩阵基础上叠加 487 条 GM 完成通道全扫与交付物阻断回滚（`story-gm-matrix.test.ts`）及 487×3 跳转无旧章自动事件残留矩阵（`story-jump-matrix.test.ts`）。
+- **Tier 3 全量 E2E 与发版门禁（`npm run audit:story:full` / `npm run release:story`）**：叠加 487 任务逐一独立闭环 E2E、487 任务一镜到底连续通关 E2E、机制与存读档回归及生产构建。
+
+修改剧情或任务规则后按档位执行验证：
 ```bash
-npm run validate:content                          # 静态三层内容与引用校验
-npm run audit:story                               # 演员身份台账、舞台 cast 与全部舞台动作审计
+npm run audit:story:fast                          # Tier 1：日常改剧情/任务约 40 秒全项校对
+npm run audit:story:contract -- --update          # 审阅行为契约差异确认无误后更新快照基线
+npm run audit:story:matrix                        # Tier 2：487 GM 通道 + 487×3 跳转 + 全量矩阵
 npm run test:e2e:quests                           # 487 任务逐一独立闭环 E2E
 npm run test:e2e:continuous                       # 487 任务一镜到底连续通关 E2E
-npm run audit:story:full                          # 审计 + 上述两条 E2E 与 mechanisms 串行回归
-npm run release:story                             # 发版门禁：校验 + 全闭环审计 + 存读档回归 + 生产构建
+npm run audit:story:full                          # Tier 1–3 全量审计与 E2E 串行回归
+npm run release:story                             # 发版门禁：全闭环审计 + 存读档回归 + 生产构建
 ```

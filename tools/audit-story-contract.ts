@@ -1,0 +1,387 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import type { Campaign, CampaignQuest } from '../src/domain/campaign.ts';
+import type { StoryCondition } from '../src/domain/story-condition.ts';
+import type { StoryCommand, StoryEvent, StoryNode, StoryNodeRef, StoryPlace } from '../src/domain/story-graph.ts';
+import type { StoryStage } from '../src/domain/story-performance.ts';
+import { flattenStoryActions } from '../src/domain/story-script.ts';
+import { indexFor } from '../src/debug/quest-jump-index.ts';
+
+export interface QuestContractEntry {
+  title: string;
+  journal: boolean;
+  completion: CampaignQuest['completion'];
+  repeat: boolean;
+  availableWhen: string;
+  giver: string | null;
+  delivery: string | null;
+  interactionEvent: string | null;
+  offerScript: string | null;
+  completeScript: string | null;
+  places: { available: string[]; active: string[]; ready: string[] };
+  goals: string[];
+  handoverItems: string[];
+  onAcceptItems: string[];
+  rewards: { exp: number; money: number; items: string[] };
+  completerEvents: string[];
+  nextAccepted: string[];
+}
+
+export interface EventContractEntry {
+  source: StoryEvent['source'];
+  map: string | null;
+  key: string | null;
+  near: string | null;
+  nearCharacterId: string | null;
+  entity: string | null;
+  region: string | null;
+  repeat: boolean;
+  condition: string;
+  script: string;
+}
+
+export interface NodeContractEntry {
+  stages?: string[];
+  walks?: string[];
+  appears?: string[];
+  leaves?: string[];
+  worldObjects?: string[];
+  commands?: string[];
+  exit: string;
+}
+
+export interface ScriptContractEntry {
+  entry: string;
+  nodes: Record<string, NodeContractEntry>;
+}
+
+export interface StoryContractSnapshot {
+  version: 1;
+  summary: { quests: number; events: number; scripts: number; stages: number };
+  quests: Record<string, QuestContractEntry>;
+  events: Record<string, EventContractEntry>;
+  scripts: Record<string, ScriptContractEntry>;
+}
+
+export interface StoryContractDiff {
+  section: 'summary' | 'quests' | 'events' | 'scripts';
+  id: string;
+  field: string;
+  expected: unknown;
+  actual: unknown;
+}
+
+const DEFAULT_CAMPAIGN = fileURLToPath(new URL('../public/content/campaign.json', import.meta.url));
+const DEFAULT_SNAPSHOT = fileURLToPath(new URL('../tests/fixtures/story-contract-snapshot.json', import.meta.url));
+
+function sortedUnique(values: Iterable<string>): string[] {
+  return [...new Set(values)].sort();
+}
+
+function placeMaps(place: StoryPlace | undefined): string[] {
+  if (!place) return [];
+  if (place.type === 'fixed') return [place.map];
+  if (place.type === 'alternatives') return sortedUnique(place.spots.map(spot => spot.map));
+  return [place.type];
+}
+
+function formatCondition(condition: StoryCondition | undefined): string {
+  if (!condition) return 'always';
+  switch (condition.type) {
+    case 'always': return `always:${condition.value}`;
+    case 'flag': return `flag:${condition.flag}=${condition.value ?? true}`;
+    case 'quest': return `quest:${condition.quest}:${condition.status}`;
+    case 'choice': return `choice:${condition.choice}=${condition.value}`;
+    case 'event': return `event:${condition.event}:${condition.status}`;
+    case 'world': return `world:${condition.key}=${String(condition.value)}`;
+    case 'not': return `!(${formatCondition(condition.condition)})`;
+    case 'all': return condition.conditions.length ? `(${condition.conditions.map(formatCondition).join('&')})` : 'always';
+    case 'any': return condition.conditions.length ? `(${condition.conditions.map(formatCondition).join('|')})` : 'never';
+  }
+}
+
+function formatRef(ref: StoryNodeRef): string {
+  return `${ref.script}/${ref.node}`;
+}
+
+function formatStage(stage: StoryStage): string {
+  const flags = [
+    stage.playerVisible ? 'pv' : 'ph',
+    ...(stage.retainPlayerPosition ? ['retain'] : []),
+    ...(stage.resetActors ? ['reset'] : []),
+  ].join(',');
+  const cast = (stage.cast ?? [])
+    .map(member => {
+      const bind = member.worldEntityId ? `/w:${member.worldEntityId}`
+        : member.memberId ? `/m:${member.memberId}`
+        : member.enemyId ? `/e:${member.enemyId}` : '';
+      const cid = member.characterId ? `(${member.characterId})` : '';
+      const pos = member.unpositioned ? '@?' : `@${member.x},${member.y}`;
+      return `${member.id}:${member.actor}${cid}${pos}:${member.visible ? 'v' : 'h'}${bind}`;
+    })
+    .join(';');
+  return `${stage.map}@${stage.x},${stage.y}:${stage.facing}[${flags}]${cast ? `{${cast}}` : ''}`;
+}
+
+function formatCommand(command: StoryCommand): string {
+  switch (command.type) {
+    case 'quest': {
+      const q = command.command;
+      if (q.type === 'reset-side-quests' || q.type === 'refresh') return `quest:${q.type}`;
+      if (q.type === 'fact') return `quest:fact:${q.fact.kind}:${q.fact.target}`;
+      return `quest:${q.type}:${q.quest}`;
+    }
+    case 'travel':
+      return `travel:${command.destination.map}@${command.destination.x},${command.destination.y}:${command.destination.facing}`;
+    case 'flag':
+      return `flag:${command.flag}=${command.value ?? true}`;
+    case 'choice':
+      return `choice:${command.choice}=${command.value}`;
+    case 'item-give':
+    case 'item-take':
+      return `${command.type}:${command.item}x${command.quantity}`;
+    case 'item-drop':
+      return `item-drop:${command.item}@${command.map ?? 'current'}:${command.x},${command.y}`;
+    case 'money-give':
+    case 'money-take':
+      return `${command.type}:${command.amount}`;
+    case 'party-join':
+    case 'party-leave':
+      return `${command.type}:${command.companion}`;
+    case 'party-control':
+      return `party-control:${command.member}`;
+    case 'equip':
+      return `equip:${command.member}:${command.slot}=${command.item}`;
+    case 'unequip-destroy':
+      return `unequip-destroy:${command.member}:${command.item}`;
+    case 'encounter':
+      return `encounter:${command.encounter.id}@${command.encounter.map}(${command.encounter.spawns.length})`;
+    case 'world': {
+      const w = command.command;
+      switch (w.kind) {
+        case 'place':
+          return `world:place:${w.entity.id}:${w.entity.actor}@${w.entity.map}:${w.entity.x},${w.entity.y}${w.scope ? `[${w.scope}]` : ''}`;
+        case 'remove':
+          return `world:remove:${w.id}`;
+        case 'remove-character':
+          return `world:remove-character:${w.characterId}@${w.map ?? '*'}${w.all ? '[all]' : ''}`;
+        case 'actor-visibility':
+          return `world:actor-vis:${w.actor}${w.characterId ? `(${w.characterId})` : ''}@${w.map}=${w.visible}`;
+        case 'actor-appearance':
+          return `world:actor-app:${w.actor}->${w.appearance}`;
+        case 'enemy-availability':
+          return `world:enemy-avail:${w.enemyId}@${w.map}=${w.available}`;
+        case 'remove-enemy':
+          return `world:remove-enemy:${w.enemyId}@${w.map ?? '*'}`;
+        case 'travel':
+          return `world:travel:${w.destination.map}@${w.destination.x},${w.destination.y}:${w.destination.facing}`;
+        case 'encounter-result':
+          return `world:encounter-result:${w.id}=${w.result}`;
+        case 'exit':
+          return `world:exit:${w.id}=${w.enabled}`;
+        default:
+          return `world:${w.kind}`;
+      }
+    }
+    case 'interaction':
+      return `interaction:${command.target}:${command.instance}`;
+    case 'talk':
+      return `talk:${command.target}`;
+    case 'health':
+    case 'mana':
+      return `${command.type}:${command.member}=${command.value}`;
+  }
+}
+
+function formatExit(exit: StoryNode['exit']): string {
+  switch (exit.type) {
+    case 'end':
+    case 'defer':
+      return exit.type;
+    case 'next':
+      return `next:${formatRef(exit.target)}`;
+    case 'call':
+      return `call:${formatRef(exit.target)}->${formatRef(exit.then)}`;
+    case 'branch':
+      return `branch:${formatCondition(exit.condition)}?${formatRef(exit.then)}:${formatRef(exit.otherwise)}`;
+    case 'choice': {
+      const cases = Object.entries(exit.cases).sort(([a], [b]) => a.localeCompare(b))
+        .map(([option, target]) => `${option}->${formatRef(target)}`).join(',');
+      return `choice:${exit.choice}{${cases}${exit.otherwise ? `|*->${formatRef(exit.otherwise)}` : ''}}`;
+    }
+    case 'waitEncounter': {
+      const outcomes = Object.entries(exit.outcomes).sort(([a], [b]) => a.localeCompare(b))
+        .map(([outcome, target]) => `${outcome}->${formatRef(target)}`).join(',');
+      return `waitEncounter:${exit.encounter.id}@${exit.encounter.map}${exit.encounter.mapFromStage ? '[stage]' : ''}{${outcomes}}`;
+    }
+  }
+}
+
+export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSnapshot {
+  const index = indexFor(campaign);
+  const quests: Record<string, QuestContractEntry> = {};
+  for (const quest of [...campaign.quests].sort((a, b) => a.id.localeCompare(b.id))) {
+    const completers = index.completers.get(quest.id) ?? [];
+    const completerEvents = sortedUnique(completers.flatMap(entry => entry.kind === 'event' && entry.event ? [entry.event.id] : []));
+    const scriptAccepts = (quest.completeScript ? index.commandsByScript.get(quest.completeScript) ?? [] : [])
+      .flatMap(command => command.type === 'quest' && command.command.type === 'accept' && command.command.quest !== quest.id
+        ? [`script:${command.command.quest}`] : []);
+    const eventAccepts = completerEvents.flatMap(eventId => (index.events.get(eventId)?.commands ?? [])
+      .flatMap(command => command.type === 'quest' && command.command.type === 'accept' && command.command.quest !== quest.id
+        ? [`event:${command.command.quest}`] : []));
+    const nextAccepted = sortedUnique([...scriptAccepts, ...eventAccepts]);
+    const rewardItems = [...(quest.rewards?.items ?? [])]
+      .map(entry => `${entry.item}x${entry.quantity}[${entry.classIds ? [...entry.classIds].sort().join(',') : '*'}]`)
+      .sort();
+    quests[quest.id] = {
+      title: quest.title,
+      journal: quest.journal !== false,
+      completion: quest.completion,
+      repeat: !!quest.repeat,
+      availableWhen: formatCondition(quest.availableWhen),
+      giver: quest.giverCharacterId ?? quest.giver ?? null,
+      delivery: quest.deliveryCharacterId ?? quest.delivery ?? null,
+      interactionEvent: quest.interactionEvent ?? null,
+      offerScript: quest.offerScript ?? null,
+      completeScript: quest.completeScript ?? null,
+      places: {
+        available: placeMaps(quest.places?.available),
+        active: placeMaps(quest.places?.active),
+        ready: placeMaps(quest.places?.ready),
+      },
+      goals: quest.goals.map(goal => `${goal.kind}:${goal.characterId ?? goal.target}x${goal.quantity}`),
+      handoverItems: (quest.handoverItems ?? []).map(item => `${item.item}x${item.quantity}:${item.removal ?? 'quantity'}`).sort(),
+      onAcceptItems: (quest.onAcceptItems ?? []).map(item => `${item.item}x${item.quantity}`).sort(),
+      rewards: { exp: quest.rewards?.experience ?? 0, money: quest.rewards?.money ?? 0, items: rewardItems },
+      completerEvents,
+      nextAccepted,
+    };
+  }
+
+  const events: Record<string, EventContractEntry> = {};
+  for (const event of [...campaign.events].sort((a, b) => a.id.localeCompare(b.id))) {
+    events[event.id] = {
+      source: event.source,
+      map: event.map ?? null,
+      key: event.key ?? null,
+      near: event.near ?? null,
+      nearCharacterId: event.nearCharacterId ?? null,
+      entity: event.entity ?? null,
+      region: event.region ? `${event.region.x},${event.region.y},${event.region.width}x${event.region.height}` : null,
+      repeat: !!event.repeat,
+      condition: formatCondition(event.condition),
+      script: event.script,
+    };
+  }
+
+  let stageCount = 0;
+  const scripts: Record<string, ScriptContractEntry> = {};
+  for (const [scriptId, script] of Object.entries(campaign.scripts).sort(([a], [b]) => a.localeCompare(b))) {
+    const nodes: Record<string, NodeContractEntry> = {};
+    for (const node of [...script.nodes].sort((a, b) => a.id.localeCompare(b.id))) {
+      const actions = flattenStoryActions(node.presentation ?? []);
+      const stages = [
+        ...(node.stage ? [formatStage(node.stage)] : []),
+        ...actions.filter(action => action.type === 'stage').map(action => formatStage(action)),
+      ];
+      stageCount += stages.length;
+      const walks = actions.filter(action => action.type === 'walk').map(action => `${action.target}->${action.x},${action.y}`);
+      const appears = actions.filter(action => action.type === 'appear').map(action => `${action.target}:${action.mode}@${action.x},${action.y}`);
+      const leaves = actions.filter(action => action.type === 'leave').map(action => action.target);
+      const worldObjects = actions.filter(action => action.type === 'world-object').map(action => {
+        const w = action.command;
+        if (w.kind === 'place') return `place:${w.entity.id}@${w.entity.map}:${w.entity.x},${w.entity.y}`;
+        if (w.kind === 'remove-character') return `remove-character:${w.characterId}@${w.map}`;
+        return `${w.kind}:${w.id}`;
+      });
+      const commands = (node.commands ?? []).map(formatCommand);
+      const entry: NodeContractEntry = {
+        ...(stages.length ? { stages } : {}),
+        ...(walks.length ? { walks } : {}),
+        ...(appears.length ? { appears } : {}),
+        ...(leaves.length ? { leaves } : {}),
+        ...(worldObjects.length ? { worldObjects } : {}),
+        ...(commands.length ? { commands } : {}),
+        exit: formatExit(node.exit),
+      };
+      nodes[node.id] = entry;
+    }
+    scripts[scriptId] = { entry: script.entry, nodes };
+  }
+
+  return {
+    version: 1,
+    summary: { quests: Object.keys(quests).length, events: Object.keys(events).length, scripts: Object.keys(scripts).length, stages: stageCount },
+    quests,
+    events,
+    scripts,
+  };
+}
+
+function diffRecord<T extends object>(
+  section: StoryContractDiff['section'],
+  expected: Record<string, T>,
+  actual: Record<string, T>,
+): StoryContractDiff[] {
+  const diffs: StoryContractDiff[] = [];
+  const ids = sortedUnique([...Object.keys(expected), ...Object.keys(actual)]);
+  for (const id of ids) {
+    const left = expected[id];
+    const right = actual[id];
+    if (!left || !right) {
+      diffs.push({ section, id, field: '<entry>', expected: left ?? null, actual: right ?? null });
+      continue;
+    }
+    const fields = sortedUnique([...Object.keys(left), ...Object.keys(right)]);
+    for (const field of fields) {
+      const a = (left as Record<string, unknown>)[field];
+      const b = (right as Record<string, unknown>)[field];
+      if (JSON.stringify(a) !== JSON.stringify(b)) {
+        diffs.push({ section, id, field, expected: a, actual: b });
+      }
+    }
+  }
+  return diffs;
+}
+
+export function diffStoryContractSnapshots(
+  expected: StoryContractSnapshot,
+  actual: StoryContractSnapshot,
+): StoryContractDiff[] {
+  const diffs: StoryContractDiff[] = [];
+  if (JSON.stringify(expected.summary) !== JSON.stringify(actual.summary)) {
+    diffs.push({ section: 'summary', id: 'summary', field: 'counts', expected: expected.summary, actual: actual.summary });
+  }
+  diffs.push(...diffRecord('quests', expected.quests, actual.quests));
+  diffs.push(...diffRecord('events', expected.events, actual.events));
+  diffs.push(...diffRecord('scripts', expected.scripts, actual.scripts));
+  return diffs;
+}
+
+export function formatStoryContractDiffs(diffs: readonly StoryContractDiff[], limit = 40): string {
+  const lines = diffs.slice(0, limit).map(diff =>
+    `  [${diff.section}] ${diff.id}.${diff.field}: ${JSON.stringify(diff.expected)} -> ${JSON.stringify(diff.actual)}`);
+  if (diffs.length > limit) lines.push(`  ... 其余 ${diffs.length - limit} 处差异已省略`);
+  return lines.join('\n');
+}
+
+function main(): void {
+  const update = process.argv.includes('--update');
+  const campaign = JSON.parse(readFileSync(DEFAULT_CAMPAIGN, 'utf8')) as Campaign;
+  const actual = buildStoryContractSnapshot(campaign);
+  if (update) {
+    writeFileSync(DEFAULT_SNAPSHOT, `${JSON.stringify(actual, null, 2)}\n`, 'utf8');
+    console.log(`已更新剧情行为契约基线：quests=${actual.summary.quests}, events=${actual.summary.events}, scripts=${actual.summary.scripts}, stages=${actual.summary.stages}`);
+    return;
+  }
+  const expected = JSON.parse(readFileSync(DEFAULT_SNAPSHOT, 'utf8')) as StoryContractSnapshot;
+  const diffs = diffStoryContractSnapshots(expected, actual);
+  if (!diffs.length) {
+    console.log(`剧情行为契约核对通过：quests=${actual.summary.quests}, events=${actual.summary.events}, scripts=${actual.summary.scripts}, stages=${actual.summary.stages}`);
+    return;
+  }
+  console.error(`发现 ${diffs.length} 处剧情/任务行为契约变化（确认有意改动后请运行 npm run audit:story:contract -- --update）：\n${formatStoryContractDiffs(diffs)}`);
+  process.exitCode = 1;
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main();

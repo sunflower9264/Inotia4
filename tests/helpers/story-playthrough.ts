@@ -16,7 +16,8 @@ import { assertScenePlan, planScene } from '../../src/domain/scene-plan.ts';
 import { prepareSceneVisit } from '../../src/domain/scene-visit.ts';
 import { authoredPlacements, baseMapEntities } from '../../src/domain/map-placement.ts';
 import { parseSprings } from '../../src/domain/springs.ts';
-import { actorWorldPlacement, type SceneSnapshot } from '../../src/domain/scene-snapshot.ts';
+import { collectStoryWorldChanges } from '../../src/domain/scene-delta.ts';
+import type { SceneSnapshot } from '../../src/domain/scene-snapshot.ts';
 import { WorldEnemyRoster } from '../../src/domain/world-enemies.ts';
 import { QuestEnemyWatch } from '../../src/domain/quest-enemies.ts';
 import { parseDrops, rollQuestDrops } from '../../src/domain/drops.ts';
@@ -99,19 +100,7 @@ export function playthrough(saved?:SessionState){
       assertScenePlan(planScene(stage.scene,stage.bindings));
     },
     getStageState(){return stage?structuredClone(stage):undefined;},
-    getWorldChanges(){
-      remember();
-      return [...scenes].flatMap(([map,scene])=>scene.actors.flatMap(actor=>{
-        const placement=actorWorldPlacement(actor);
-        if(!placement||actor.unpositioned||actor.stageHidden)return [];
-        const previous=committedScenes.get(map)?.actors.find(value=>value.id===actor.id);
-        const previousPlacement=previous?actorWorldPlacement(previous):undefined;
-        if(previous&&previousPlacement?.map===placement.map&&previousPlacement.entityId===placement.entityId&&previous.actor===actor.actor
-          &&previous.x===actor.x&&previous.y===actor.y&&previous.facing===actor.facing&&previous.visible===actor.visible)return [];
-        return [{id:placement.entityId,map:placement.map,actor:actor.actor,characterId:actor.characterId,
-          x:actor.x,y:actor.y,facing:actor.facing,visible:actor.visible}];
-      }));
-    },
+    getWorldChanges(){remember();return collectStoryWorldChanges(scenes,committedScenes);},
     committed(){remember();committedScenes.clear();for(const [map,scene] of scenes)committedScenes.set(map,structuredClone(scene));},
     async finish(){},release(){worldNeedsLanding=!!stage;stage=undefined;scenes.clear();committedScenes.clear();}
   };

@@ -2,9 +2,9 @@ import { applyStorySceneAction, boundSceneActor, hidePendingEntrances, hideUnbou
 import { mirroredCollision, NavigationWorld } from '../domain/navigation-world.ts';
 import { prepareSceneVisit } from '../domain/scene-visit.ts';
 import { assertScenePlan, planScene } from '../domain/scene-plan.ts';
-import { diffSceneActors } from '../domain/scene-delta.ts';
+import { collectStoryWorldChanges } from '../domain/scene-delta.ts';
 import { cachedDropCatalog } from '../domain/drops.ts';
-import { actorWorldPlacement, type SceneSnapshot } from '../domain/scene-snapshot.ts';
+import type { SceneSnapshot } from '../domain/scene-snapshot.ts';
 import { SCENE_KEYS } from '../application/scene-keys.ts';
 import Phaser from 'phaser';
 import type { StoryContext } from '../application/ports.ts';
@@ -216,26 +216,7 @@ export class StoryPresenter implements StoryPresentationPort {
   getWorldChanges(): readonly StoryEntityState[] {
     const current = this.captureStage();
     if (current) this.scenes.set(current.map, current.scene);
-    const changes: StoryEntityState[] = [];
-    for (const [map, scene] of this.scenes) {
-      const before = this.committedScenes.get(map);
-      for (const change of diffSceneActors(before, scene).changes) {
-        if (change.kind === 'remove' || !change.after) continue;
-        const actor = change.after;
-        const placement = actorWorldPlacement(actor);
-        if (!placement || actor.unpositioned || actor.stageHidden || actor.removed) continue;
-        const beforePlacement = change.before ? actorWorldPlacement(change.before) : undefined;
-        if (change.before && beforePlacement?.map === placement.map && beforePlacement.entityId === placement.entityId
-          && change.before.characterId === actor.characterId && change.before.authority === actor.authority
-          && change.before.actor === actor.actor && change.before.x === actor.x && change.before.y === actor.y
-          && change.before.facing === actor.facing && change.before.visible === actor.visible) continue;
-        changes.push({ id: placement.entityId, map: placement.map, actor: actor.actor,
-          ...(actor.characterId ? { characterId: actor.characterId } : {}),
-          ...(actor.authority ? { authority: actor.authority } : {}),
-          x: actor.x, y: actor.y, facing: actor.facing, visible: actor.visible });
-      }
-    }
-    return changes;
+    return collectStoryWorldChanges(this.scenes, this.committedScenes);
   }
   committed(): void {
     const current = this.captureStage();

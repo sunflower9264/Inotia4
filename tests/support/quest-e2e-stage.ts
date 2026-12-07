@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { assertUniqueActorInstances } from '../../src/domain/actor-census.ts';
 import { assertScenePlan, planScene } from '../../src/domain/scene-plan.ts';
-import { actorWorldPlacement, type SceneSnapshot } from '../../src/domain/scene-snapshot.ts';
+import { collectStoryWorldChanges } from '../../src/domain/scene-delta.ts';
+import type { SceneSnapshot } from '../../src/domain/scene-snapshot.ts';
 import { prepareSceneVisit } from '../../src/domain/scene-visit.ts';
 import type { Session } from '../../src/domain/session.ts';
 import type { PerformanceAction, StoryPresentationPort, StoryStage, StoryStageSnapshot } from '../../src/domain/story-performance.ts';
@@ -224,38 +225,7 @@ export function createStoryPresentationPorts(params: {
     },
     getWorldChanges() {
       remember();
-      return [...scenes].flatMap(([map, scene]) =>
-        scene.actors.flatMap(actor => {
-          const placement = actorWorldPlacement(actor);
-          if (!placement || actor.unpositioned || actor.stageHidden) return [];
-          const previous = committedScenes.get(map)?.actors.find(value => value.id === actor.id);
-          const previousPlacement = previous ? actorWorldPlacement(previous) : undefined;
-          if (
-            previous &&
-            previousPlacement?.map === placement.map &&
-            previousPlacement.entityId === placement.entityId &&
-            previous.actor === actor.actor &&
-            previous.x === actor.x &&
-            previous.y === actor.y &&
-            previous.facing === actor.facing &&
-            previous.visible === actor.visible
-          ) {
-            return [];
-          }
-          return [
-            {
-              id: placement.entityId,
-              map: placement.map,
-              actor: actor.actor,
-              characterId: actor.characterId,
-              x: actor.x,
-              y: actor.y,
-              facing: actor.facing,
-              visible: actor.visible,
-            },
-          ];
-        }),
-      );
+      return collectStoryWorldChanges(scenes, committedScenes);
     },
     committed() {
       remember();
