@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-07] update | 全量 416 张地图无损 WebP 转换与 Web 端 INPK 资源包本地缓存体系
+
+- **416 张地图底图无损 WebP 转换（`tools/convert-maps-webp.ts`、`public/content/maps/`、`tests/asset-keep.test.ts`）**：以确定性 `sharp` 参数（`lossless: true, exact: true, effort: 6`）转换全部 416 张地图共 832 张 `ground`/`canopy` 图并逐像素断言 RGBA 一致，总大小从 60.78 MiB 降至 16.13 MiB（节省 44.65 MiB / -73.46%），同步更新地图 JSON 路径并提供 `--check` 校验模式。
+- **Web 端 INPK v1 资源包构建、Service Worker 拦截与主线程启动同步（`src/application/{web-pack-format,web-pack-sw,web-asset-cache,content-loader}.ts`、`tools/{build-web-packs,build}.ts`、`src/main.ts`、`src/ui/{game-ui,formal-modal-view,title-menu-controller}.ts`）**：新增零依赖 INPK v1 二进制封装与确定性分包器（`build.ts` 在写完 Android 热更清单后编译独立 IIFE `dist/sw.js` 与 `dist/_packs/`，动态拆桶控制单包 `<= 5.5 MiB`）；主线程仅在 Web 生产构建执行 3 并发流式预下载、SHA-256 校验、逐包断点写 IndexedDB、离线复启、失败「重试 / 在线模式继续」双按钮兜底及标题设置页缓存清理；SW 同步加载 `active-index` 与 `previous-index` 支持多标签页旧版 `?v=` 零断链读取与异常透明回退网络。
+- **静态服务缓存头、部署验收与 Android 隔离（`tools/{serve-built,deploy,update-manifest,verify-apk}.ts`、`tests/{serve-built,update-manifest,web-pack-format,build-web-packs,web-pack-sw,web-asset-cache}.test.ts`）**：`serve-built.ts` 补齐 `.inpk` 的 `application/octet-stream` 非压缩输出与 `/_packs/manifest.json`（`no-store`）、`/_packs/<id>-<hex16>.inpk`（`immutable`）、`/content-manifest.json?v=`（`immutable`）、`/sw.js`（`no-cache`）策略；`deploy.ts` 扩展资源包与 SW 验收；`update-manifest.ts` 与 `verify-apk.ts` 确保 Android OTA 与 APK 零泄漏 `_packs/`，同步更新 [audio-and-assets.md](audio-and-assets.md)、[deployment-and-endpoints.md](deployment-and-endpoints.md)、[android-and-update.md](android-and-update.md)、[src/application/AGENTS.md](../src/application/AGENTS.md) 与 [tools/AGENTS.md](../tools/AGENTS.md)。
+
+---
+
 ## [2026-12-07] feat | 按背包图标选择性描边与锐度比例收细全部 14 把长枪 420 张手持切片
 
 - **方案 1A 选择性描边与全线收细重绘（`tools/warrior-viewer/prototypes/spear/held-slices/style-01-basic.ts` 至 `style-14-sovereign-dragon.ts`）**：移除自动 4 邻域全周暗边包裹导致的 `+2px` 钝化膨胀，改为与 32×32 背包图标一致的选择性描边（受光面与枪尖前段纯亮锋直接切背景、仅在背光侧与根部保留 `D`/`w` 暗边），杆身统一由 `4px` 收窄为 `2–3px`，全部 14 把长枪枪头宽度严格对齐图标 `1.0×~1.2×` 比例（细针/红缨/骑兵/破甲 `3–4px`、柳叶/曲刃 `4–5px`、终局神枪主锋 `3–4px` 叠加镂空翼/月牙/三叉 `8–11px`），正式纸娃娃图集 `parts-2.png` 进一步紧凑至 `1017×495` 并同步重编无损 WebP 图集。

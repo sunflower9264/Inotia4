@@ -1,7 +1,7 @@
 ---
 type: operations
 title: 本地端口、服务地址注入、静态服务与部署缓存
-updated: 2026-11-30
+updated: 2026-12-07
 sources:
   - config/endpoints.json
   - src/application/endpoints.ts
@@ -12,6 +12,7 @@ sources:
   - deploy/nginx/catgo.online-web.conf
   - tests/endpoints.test.ts
   - tests/serve-built.test.ts
+  - tests/deploy.test.ts
 related:
   - architecture.md
   - save-and-cloud.md
@@ -59,10 +60,10 @@ related:
 
 - **加载边界拼版本与缓存分级（`build-version.ts`、`serve-built.ts`）**：
   - 构建对 `public/assets` 与 `public/content` 计算内容哈希并通过 Vite `define` 注入 `__STORY_ASSET_VERSION__` / `__STORY_CONTENT_VERSION__`；仅在加载边界（`content-loader.ts`、`audio-scene.ts`、`scene-assets.ts`、`game-audio.ts`、`ui/dom/assets.ts` 及构建期 `index.html` 静态资源地址）追加 `?v=`，不污染内容字段或纹理键。
-  - **一年 `immutable`**：Vite 带哈希的 `/bundles/*`、热更清单 `/update/<buildId>.json(.sig)`，以及 `?v=` 与当前 `dist/.build-meta.json` 完全匹配的 `/assets/*`、`/content/*`。
-  - **`no-cache` + ETag / `no-store`**：`index.html`、`diagnostics.js`、`manifest.webmanifest` 及无版本/旧版本静态文件返回 `no-cache`；`/update/latest*.json(.sig)` 与全部 `/__cloud/*` 接口返回 `no-store`。
-  - 文本资源按需 gzip，图片与 MP3 不重复压缩，MP3 支持单段 `Range`（iOS 音频拖动必需）；构建替换 `dist/` 缺失的极短窗口内所有静态请求经 75ms 重试后返回 `503`（`dist/` 存在仅 `index.html` 缺失时 `/` 返回 `503`，其余缺失路径返回 `404`）。
+  - **一年 `immutable`**：Vite 带哈希的 `/bundles/*`、热更清单 `/update/<buildId>.json(.sig)`、带内容指纹的 Web 资源分包 `/_packs/<id>-<hex16>.inpk`，以及 `?v=` 与当前 `dist/.build-meta.json` 完全匹配的 `/assets/*`、`/content/*` 与 `/content-manifest.json`。
+  - **`no-cache` + ETag / `no-store`**：`index.html`、`diagnostics.js`、`manifest.webmanifest`、`/sw.js` 及无版本/旧版本静态文件返回带 ETag 的 `no-cache`；`/_packs/manifest.json`、`/update/latest*.json(.sig)` 与全部 `/__cloud/*` 接口返回 `no-store`。
+  - 文本资源按需 gzip，图片、MP3 与 `.inpk` 二进制资源包（`application/octet-stream`）不触发服务端压缩，MP3 支持单段 `Range`（iOS 音频拖动必需）；构建替换 `dist/` 缺失的极短窗口内所有静态请求经 75ms 重试后返回 `503`（`dist/` 存在仅 `index.html` 缺失时 `/` 返回 `503`，其余缺失路径返回 `404`）。
 - **构建生效与进程重启边界**：
-  - **只改前端代码、内容或素材**：运行 `npm run deploy`（依次执行 `typecheck` → `lint:wiki` → `build` → 请求 `https://catgo.online/__build` 比对 `builtAt`/`assetVersion`/`contentVersion`、确认首页与入口 `bundles/*.js` 返回 2xx、经 `HEAD /assets/ui/app-icon.png?v=<assetVersion>` 核验 `immutable` 缓存头，并同时拉取 `/update/latest.json` 与 `/update/latest-staging.json` 及对应清单和 `.sig` 验签核对 `buildId`）。`4014` 静态服务直接读磁盘，**构建完立即生效，无需重启 Node 服务或 nginx**。
+  - **只改前端代码、内容或素材**：运行 `npm run deploy`（依次执行 `typecheck` → `typecheck:tools` → `lint:code` → `lint:wiki` → `build` → 请求 `https://catgo.online/__build` 比对 `builtAt`/`assetVersion`/`contentVersion`、确认首页与入口 `bundles/*.js` 返回 2xx、经 `HEAD /assets/ui/app-icon.png?v=<assetVersion>` 核验 `immutable` 缓存头，同时核验 Web 资源包链路的 `GET /_packs/manifest.json`（200、`no-store`、`schema === 1`、版本一致且 `packs` 非空）、`HEAD /<首个 pack.file>`（200、`immutable`、`application/octet-stream`）与 `HEAD /sw.js`（200、`no-cache`），并拉取 `/update/latest.json` 与 `/update/latest-staging.json` 及对应清单和 `.sig` 验签核对 `buildId`）。`4014` 静态服务直接读磁盘，**构建完立即生效，无需重启 Node 服务或 nginx**。
   - **改动服务端代码**：修改 `tools/serve-built.ts`、`cloud-save-*.ts`、`diagnostic-collector.mjs` 或 `build-version.ts` 后，必须重启常驻进程（`systemctl --user restart inoita-game-v2`）；修改 nginx 配置后执行 `nginx -t` 并 reload。
 - **回滚约束**：`dist/` 不进 Git，网页与内容回滚通过 `git revert` 对应提交后重新运行 `npm run deploy` 生成新构建（Android 热更新不支持降级旧时间戳构建，详见 [Android 宿主与热更新](android-and-update.md)）。

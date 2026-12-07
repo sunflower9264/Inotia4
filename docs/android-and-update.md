@@ -1,7 +1,7 @@
 ---
 type: operations
 title: Android Cefrium 宿主壳与增量热更新
-updated: 2026-12-02
+updated: 2026-12-07
 sources:
   - android/build.gradle
   - android/app/build.gradle
@@ -47,6 +47,7 @@ Android 安装包（`android/`）采用 `com.cefrium:cefrium-sdk`（基线 `0.21
 每次 `npm run build` 自动在 `dist/update/` 生成并签名热更新指针与逐文件清单（ECDSA P-256，公钥随仓库提交于 `android/update-public-key.txt`）：
 - `latest.json(.sig)` / `latest-staging.json(.sig)`：携带 `buildId`（纯文件内容哈希）、`builtAt`、`manifestSha256` 与 `minShell: 2`（对应当前 `SHELL_VERSION = 2`）；
 - `<buildId>.json(.sig)`：逐文件哈希清单（上限 16 MB，字节稳定，`immutable` 长缓存）。
+- **与 Web 离线资源包彻底隔离**：`tools/update-manifest.ts` 在扫描 `dist/` 根目录时显式排除 `_packs` 与 `sw.js`（且 `tools/build.ts` 在生成热更新清单之后才编译 `dist/sw.js` 与 `dist/_packs/`），防止 Android OTA 误下发网页资源包；打包 APK 时 `android/app/build.gradle` 的 `ignoreAssetsPattern`（含 `.*` 与 `<dir>_*`）自动排除 `dist/_packs/`，`tools/verify-apk.ts` 同步对齐排除 `_packs/` 并显式断言 APK 内零 `_packs/` 泄漏（根目录 `sw.js` 未被 `<dir>_*` 排除，会随 `dist/` 进 APK 参与一致性比对，但在 Android 宿主内被 `webPackCacheSupported()` 严格禁用）。
 
 **客户端更新与安全回退闭环（`Update*.java`）**：
 1. **非阻塞检查**：冷启动先直接进本地当前版本，后台检查更新（网络等异常 30 秒重试最多 3 次，耗尽后弹提示可手动重试；签名、哈希或 `buildId` 校验不一致则每 30 秒静默重查，不弹出失败框；回前台距上次超 6 小时再查）。
