@@ -477,6 +477,19 @@ test('parseCampaign aligns reward bounds, talk/shortcut rules, and giverCharacte
   assert.throws(() => parseCampaign(copy), /非负整数/);
  }
 
+ // 金币奖励按基础铜币存储，结算时经 moneyGain 乘倍率
+ const unsafeMoney = structuredClone(synthCampaign);
+ unsafeMoney.quests[0]!.rewards = { experience: 0, money: Number.MAX_SAFE_INTEGER, items: [] };
+ assert.throws(() => parseCampaign(unsafeMoney), /金币奖励换算后需要安全整数/);
+
+ const safeMax = structuredClone(synthCampaign);
+ safeMax.quests[0]!.rewards = {
+  experience: Number.MAX_SAFE_INTEGER,
+  money: Math.floor(Number.MAX_SAFE_INTEGER / 10),
+  items: [],
+ };
+ assert.doesNotThrow(() => parseCampaign(safeMax));
+
  // completion === 'talk' with non-empty goals rejected
  const talkGoals = structuredClone(synthCampaign);
  talkGoals.quests[0]!.goals = [{ id: 'g1', kind: 'talk', target: 'darius', quantity: 1 }];
@@ -602,4 +615,31 @@ test('storyActions recurses into parallel and validateStoryReferences closes par
   { type: 'parallel', actions: [{ type: 'appear', target: 'd', x: 48, y: 32, facing: 'south', worldEntityId: 'placed-on-a' }] },
  ];
  assert.throws(() => validateStoryReferences(midNodeSwitch, synthWorld, battle, maps, items), /出场实体跨越地图：placed-on-a/);
+});
+
+test('map entity conditions participate in story reference validation', () => {
+ const { synthWorld, battle, synthCampaign, maps, items } = syntheticReferenceFixture();
+ const entity = maps.get('map-a')!.entities[0]!;
+ const invalid: [string, NonNullable<typeof entity.condition>][] = [
+  ['条件任务不存在 missing-quest', { type: 'quest', quest: 'missing-quest', status: 'active' }],
+  ['条件事件不存在 missing-event', { type: 'event', event: 'missing-event', status: 'running' }],
+  ['条件选择不存在 missing-choice', { type: 'choice', choice: 'missing-choice', value: 'x' }],
+  ['条件标记没有来源 missing-flag', { type: 'flag', flag: 'missing-flag' }],
+  ['条件物品不存在 missing-item', { type: 'item', item: 'missing-item', atLeast: 1 }],
+  ['世界条件没有来源 missing-world', { type: 'world', key: 'missing-world', value: true }],
+ ];
+ for (const [message, condition] of invalid) {
+  entity.condition = condition;
+  assert.throws(() => validateStoryReferences(synthCampaign, synthWorld, battle, maps, items), new RegExp(message));
+ }
+
+ entity.condition = {
+  type: 'all',
+  conditions: [
+   { type: 'quest', quest: 'q1', status: 'active' },
+   { type: 'item', item: 'healing-potion-s', atLeast: 1 },
+   { type: 'world', key: 'map', value: 'map-a' },
+  ],
+ };
+ assert.doesNotThrow(() => validateStoryReferences(synthCampaign, synthWorld, battle, maps, items));
 });

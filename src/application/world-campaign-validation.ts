@@ -4,6 +4,7 @@ import type { Campaign } from '../domain/campaign.ts';
 import { PRIMARY_STATS, type CharacterStatsCatalog } from '../domain/character-stats.ts';
 import type { CompanionGenerationRules } from '../domain/companion-progression.ts';
 import { STORY_POSE_NAMES, type ActorDefinition, type AnimationClip, type DialogueAction, type MapWeatherPlacement, type PlacementAuthority, type WorldIndex, type WorldMap } from '../domain/content.ts';
+import { moneyGain } from '../domain/economy.ts';
 import { blockedNormalAcquisitionIds, EQUIPMENT_SLOTS, reservedAcquisitionIds, type ItemCatalog } from '../domain/items.ts';
 import { PARTY_SKILL_USES, type CompanionCatalog, type CompanionDefinition } from '../domain/party.ts';
 import { questInJournal, type QuestFact } from '../domain/quest-book.ts';
@@ -13,6 +14,7 @@ import { performanceTargets, type PerformanceAction, type StoryCastMember } from
 import type { StoryEncounter } from '../domain/story-world.ts';
 import { WEATHER_KINDS, WEATHER_MAX_COUNT } from '../domain/weather.ts';
 import { resolvePlacementAuthority } from './placement-authority.ts';
+import { scriptChoiceAndFlagSources, validateConditionReferences } from './story-reference-validation.ts';
 import {
   actor,
   array,
@@ -466,6 +468,10 @@ const rewardAmount: Check = (v, p) => {
   integer(v, p);
   requireValue(Number.isSafeInteger(v), p, '需要安全非负整数');
 };
+const moneyRewardAmount: Check = (v, p) => {
+  rewardAmount(v, p);
+  requireValue(Number.isSafeInteger(moneyGain(v as number)), p, '金币奖励换算后需要安全整数');
+};
 const campaignSchema = shape<Campaign>({
   version: (v, p) => requireValue(v === 2, p, '剧情内容需要版本 2'),
   contentVersion: count,
@@ -494,7 +500,7 @@ const campaignSchema = shape<Campaign>({
     itemCompletion: optional(oneOf('all', 'equipped-item-shortcut')),
     acceptance: optional(oneOf('automatic', 'optional')),
     interactionEvent: optional(nonEmptyText),
-    rewards: optional(object({ experience: rewardAmount, money: rewardAmount, items: array(object({ item: text, quantity: count, classIds: optional(strings) })) })),
+    rewards: optional(object({ experience: rewardAmount, money: moneyRewardAmount, items: array(object({ item: text, quantity: count, classIds: optional(strings) })) })),
     offerScript: optional(nullable(text)),
     completeScript: optional(nullable(text)),
     progressText: text,
@@ -580,23 +586,16 @@ export function parseMap(value: unknown): WorldMap {
 }
 
 function validateCampaignReferences(result: Campaign, questIds: Set<string>, eventIds: Set<string>): void {
-  const choices = new Set<string>();
-  const flags = new Set(eventIds);
   const conditions: { owner: string; value: StoryCondition | undefined }[] = [];
   const commands: StoryCommand[] = [];
   for (const [name, script] of Object.entries(result.scripts)) {
     for (const node of script.nodes) {
       commands.push(...node.commands);
-      if (node.exit.type === 'choice') choices.add(node.exit.choice);
       if (node.exit.type === 'branch') conditions.push({ owner: name + '/' + node.id, value: node.exit.condition });
       for (const nodeAction of node.presentation) if (nodeAction.type === 'quest-popup') requireValue(questIds.has(nodeAction.quest), name, '提示任务不存在');
     }
   }
   for (const command of commands) {
-    if (command.type === 'flag') flags.add(command.flag);
-    if (command.type === 'choice') choices.add(command.choice);
-    if (command.type === 'world' && command.command.kind === 'flag') flags.add(command.command.id);
-    if (command.type === 'world' && command.command.kind === 'choice') choices.add(command.command.id);
     if (command.type === 'quest' && 'quest' in command.command) requireValue(questIds.has(command.command.quest), 'story.command', '命令任务不存在');
   }
   for (const quest of result.quests) {
@@ -624,14 +623,15 @@ function validateCampaignReferences(result: Campaign, questIds: Set<string>, eve
     if (placement.afterInteractScript) requireValue(result.scripts[placement.afterInteractScript], placement.id, '交互剧情缺失');
   }
   for (const exit of result.exitRules ?? []) conditions.push({ owner: exit.id, value: exit.condition });
-  for (const { owner, value } of conditions) {
-    const refs = storyConditionReferences(value);
-    for (const id of refs.quests) requireValue(questIds.has(id), owner, `条件任务不存在 ${id}`);
-    for (const id of refs.events) requireValue(eventIds.has(id), owner, `条件事件不存在 ${id}`);
-    for (const id of refs.choices) requireValue(choices.has(id), owner, `条件选择不存在 ${id}`);
-    for (const id of refs.flags) requireValue(flags.has(id), owner, `条件标记没有来源 ${id}`);
-    for (const key of refs.world) requireValue(['map', 'near-actor', 'near-entity', 'interaction'].includes(key) || (key.startsWith('region:') && eventIds.has(key.slice('region:'.length))), owner, `世界条件没有来源 ${key}`);
-  }
+  const { choices, flags } = scriptChoiceAndFlagSources(result);
+  validateConditionReferences(conditions, {
+    quests: questIds,
+    events: eventIds,
+    choices,
+    flags,
+    worldKey: key => ['map', 'near-actor', 'near-entity', 'interaction'].includes(key)
+      || (key.startsWith('region:') && eventIds.has(key.slice('region:'.length))),
+  }, (owner, message) => requireValue(false, owner, message));
 }
 
 function validateQuestDependencies(result: Campaign, questIds: Set<string>): void {

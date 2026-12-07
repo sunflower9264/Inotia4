@@ -2,12 +2,63 @@ import type { WorldIndex, WorldMap } from '../domain/content.ts';
 import type { Campaign } from '../domain/campaign.ts';
 import type { BattleCatalog } from '../domain/battle.ts';
 import type { ItemCatalog } from '../domain/items.ts';
-import type { StoryCondition } from '../domain/story-condition.ts';
+import { storyConditionReferences, type StoryCondition } from '../domain/story-condition.ts';
 import type { StoryEncounter } from '../domain/story-world.ts';
 import { storyExitId } from '../domain/story-world.ts';
 import { flattenStoryActions, storyActions } from '../domain/story-script.ts';
 import { MAX_STORY_CALL_DEPTH, storyExitTargets, type StoryCommand, type StoryNode, type StoryNodeRef } from '../domain/story-graph.ts';
 import type { StoryStage } from '../domain/story-performance.ts';
+
+interface ConditionReference {
+  owner: string;
+  value: StoryCondition | undefined;
+}
+
+export interface ConditionReferenceVocabulary {
+  quests: ReadonlySet<string>;
+  events: ReadonlySet<string>;
+  choices: ReadonlySet<string>;
+  flags: ReadonlySet<string>;
+  /** Item ids a condition may reference; omit when the caller has no item catalog. */
+  items?: ReadonlySet<string>;
+  /** Whether a `world` condition key has a producer. */
+  worldKey: (key: string) => boolean;
+}
+
+/** Campaign and world-map validation share this rule so both reject the same dangling references. */
+export function validateConditionReferences(
+  conditions: readonly ConditionReference[],
+  vocabulary: ConditionReferenceVocabulary,
+  fail: (owner: string, message: string) => void,
+): void {
+  for (const { owner, value } of conditions) {
+    const refs = storyConditionReferences(value);
+    for (const id of refs.quests) if (!vocabulary.quests.has(id)) fail(owner, `条件任务不存在 ${id}`);
+    for (const id of refs.events) if (!vocabulary.events.has(id)) fail(owner, `条件事件不存在 ${id}`);
+    for (const id of refs.choices) if (!vocabulary.choices.has(id)) fail(owner, `条件选择不存在 ${id}`);
+    for (const id of refs.flags) if (!vocabulary.flags.has(id)) fail(owner, `条件标记没有来源 ${id}`);
+    if (vocabulary.items) for (const id of refs.items) if (!vocabulary.items.has(id)) fail(owner, `条件物品不存在 ${id}`);
+    for (const key of refs.world) if (!vocabulary.worldKey(key)) fail(owner, `世界条件没有来源 ${key}`);
+  }
+}
+
+/** Choice ids authored by scripts and flag ids authored by scripts or events. */
+export function scriptChoiceAndFlagSources(campaign: Campaign): { choices: Set<string>; flags: Set<string> } {
+  const choices = new Set<string>();
+  const flags = new Set(campaign.events.map(event => event.id));
+  for (const script of Object.values(campaign.scripts)) {
+    for (const node of script.nodes) {
+      if (node.exit.type === 'choice') choices.add(node.exit.choice);
+      for (const command of node.commands) {
+        if (command.type === 'flag') flags.add(command.flag);
+        if (command.type === 'choice') choices.add(command.choice);
+        if (command.type === 'world' && command.command.kind === 'flag') flags.add(command.command.id);
+        if (command.type === 'world' && command.command.kind === 'choice') choices.add(command.command.id);
+      }
+    }
+  }
+  return { choices, flags };
+}
 
 function allCampaignPlacements(campaign: Campaign) {
   return [...campaign.placements, ...(campaign.mapEntryPlacements ?? [])];
@@ -234,31 +285,34 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
       for (const mapId of targetMaps) point(mapId, spawn.x, spawn.y, value.id + '/' + spawn.id);
     }
   };
-  const condition = (value: StoryCondition | undefined): void => {
-    if (!value) return;
-    if (value.type === 'all' || value.type === 'any') { value.conditions.forEach(condition); return; }
-    if (value.type === 'not') { condition(value.condition); return; }
-    if (value.type === 'item') { ensure(items.items[value.item], '条件物品不存在 ' + value.item); return; }
-    if (value.type === 'world') {
-      if (value.key === 'map') ensure(worldMapIds.has(String(value.value)), '条件地图不存在 ' + value.value);
-      if (value.key === 'near-actor') ensure(actors.has(String(value.value)), '条件人物不存在 ' + value.value);
-      if (value.key === 'near-entity') ensure(entities.has(String(value.value)), '条件实体不存在 ' + value.value);
-      if (value.key.startsWith('region:')) ensure(regionEventIds.has(value.key.slice('region:'.length)), '条件区域不存在 ' + value.key);
-    }
+  const conditionChecks: ConditionReference[] = [];
+  const addCondition = (owner: string, value: StoryCondition | undefined): void => {
+    conditionChecks.push({ owner, value });
   };
+  const checkWorldCondition = (value: StoryCondition | undefined): void => {
+    if (!value) return;
+    if (value.type === 'all' || value.type === 'any') { value.conditions.forEach(checkWorldCondition); return; }
+    if (value.type === 'not') { checkWorldCondition(value.condition); return; }
+    if (value.type !== 'world') return;
+    if (value.key === 'map') ensure(worldMapIds.has(String(value.value)), '条件地图不存在 ' + value.value);
+    if (value.key === 'near-actor') ensure(actors.has(String(value.value)), '条件人物不存在 ' + value.value);
+    if (value.key === 'near-entity') ensure(entities.has(String(value.value)), '条件实体不存在 ' + value.value);
+    if (value.key.startsWith('region:')) ensure(regionEventIds.has(value.key.slice('region:'.length)), '条件区域不存在 ' + value.key);
+  };
+  for (const map of maps.values()) for (const entity of map.entities) addCondition(entity.id, entity.condition);
   ensure(actors.has(campaign.start.actor), '主角不存在 ' + campaign.start.actor);
   point(campaign.start.map, campaign.start.x, campaign.start.y, 'start');
   for (const placement of allPlacements) {
     ensure(actors.has(placement.actor), '人物不存在 ' + placement.actor);
     point(placement.map, placement.x, placement.y, placement.id);
-    condition(placement.condition);
+    addCondition(placement.id, placement.condition);
   }
   for (const quest of campaign.quests) {
     if (quest.giver) ensure(actors.has(quest.giver), '任务交付人物不存在 ' + quest.giver);
     if (quest.delivery) ensure(actors.has(quest.delivery), '任务交付对象不存在 ' + quest.delivery);
     if (quest.giverCharacterId) ensure(characters.has(quest.giverCharacterId), '任务发布人物身份不存在 ' + quest.giverCharacterId);
     if (quest.deliveryCharacterId) ensure(characters.has(quest.deliveryCharacterId), '任务交付人物身份不存在 ' + quest.deliveryCharacterId);
-    condition(quest.availableWhen);
+    addCondition(quest.id, quest.availableWhen);
     for (const change of quest.targetChanges ?? []) {
       ensure(enemies.has(change.enemyId), '任务变身敌人不存在 ' + change.enemyId);
       ensure(actors.has(change.actor), '任务变身人物不存在 ' + change.actor);
@@ -277,7 +331,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
   for (const event of campaign.events) {
     if (event.near) ensure(actors.has(event.near), '近身人物不存在 ' + event.near);
     if (event.nearCharacterId) ensure(characters.has(event.nearCharacterId), '近身人物身份不存在 ' + event.nearCharacterId);
-    condition(event.condition);
+    addCondition(event.id, event.condition);
     if (event.entity) ensure(entities.has(event.entity), '事件实体不存在 ' + event.entity);
     if (event.region && event.map) {
       const map = maps.get(event.map);
@@ -290,7 +344,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
       ensure(nearMaps.size <= 1, `多图共用目标的近身事件缺少地图限定 ${event.id}（${[...nearMaps].sort().join('/')}）`);
     }
   }
-  for (const rule of campaign.exitRules ?? []) { ensure(exits.get(rule.id) === rule.map, '出口不存在 ' + rule.id); condition(rule.condition); }
+  for (const rule of campaign.exitRules ?? []) { ensure(exits.get(rule.id) === rule.map, '出口不存在 ' + rule.id); addCondition(rule.id, rule.condition); }
   const validateStage = (stage: StoryStage, nodeId: string): void => {
     for (const member of stage.cast) if (member.enemyId) ensure(enemies.has(member.enemyId), '舞台敌人不存在 ' + member.enemyId);
     const bindings = stage.cast.flatMap(member => member.worldEntityId ? [member.worldEntityId] : []);
@@ -302,7 +356,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
   };
   for (const [scriptName, script] of Object.entries(campaign.scripts)) for (const node of script.nodes) {
     const nodeKey = `${scriptName}/${node.id}`;
-    if (node.exit.type === 'branch') condition(node.exit.condition);
+    if (node.exit.type === 'branch') addCondition(nodeKey, node.exit.condition);
     if (node.stage) validateStage(node.stage, node.id);
     let activeMaps: readonly string[] = node.stage ? [node.stage.map] : [...(nodeStageMaps.entry.get(nodeKey) ?? [])];
     for (const action of flattenStoryActions(node.presentation)) {
@@ -335,6 +389,16 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
       }
     }
   }
+  const { choices, flags } = scriptChoiceAndFlagSources(campaign);
+  validateConditionReferences(conditionChecks, {
+    quests,
+    events: new Set(campaign.events.map(event => event.id)),
+    choices,
+    flags,
+    items: new Set(Object.keys(items.items)),
+    worldKey: key => ['map', 'near-actor', 'near-entity', 'interaction'].includes(key) || key.startsWith('region:'),
+  }, (_owner, message) => ensure(false, message));
+  for (const { value } of conditionChecks) checkWorldCondition(value);
   for (const command of commands) {
     if (command.type === 'talk') ensure(actors.has(command.target) || entities.has(command.target), '对话命令人物不存在 ' + command.target);
     if (command.type === 'item-drop' && command.map) point(command.map, command.x, command.y, command.item);
