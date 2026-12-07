@@ -388,6 +388,8 @@ class Planner {
       case 'event': if (condition.status === 'completed') this.ensureEvent(condition.event, false, consumerNodeId); return;
       case 'choice': this.ensureChoice(condition.choice, condition.value, consumerNodeId, consumerEventId); return;
       case 'flag': this.flagPins.set(condition.flag, condition.value ?? true); return;
+      case 'item': return;
+      case 'money': this.warnings.push('不支持金币条件：>= ' + condition.atLeast); return;
       case 'world': this.warnings.push('不支持世界条件：' + condition.key); return;
     }
   }
@@ -414,9 +416,9 @@ class Planner {
       case 'always': return condition.value;
       case 'all': return condition.conditions.every(child => this.satisfiable(child));
       case 'any': return condition.conditions.some(child => this.satisfiable(child));
-      case 'not': case 'quest': case 'choice': case 'flag': return true;
+      case 'not': case 'quest': case 'choice': case 'flag': case 'item': return true;
       case 'event': return this.index.events.has(condition.event);
-      case 'world': return false;
+      case 'money': case 'world': return false;
     }
     return false;
   }

@@ -59,3 +59,40 @@ test('契约快照反作弊自证：注入历史逃逸缺陷种子时必报出�
   assert.ok(diffs.some(d => d.section === 'events' && d.id === 'event-175' && d.field === 'repeat'), '必须抓出 repeat 丢失');
   assert.equal(diffs.some(d => d.section === 'scripts' && d.id === 'event-0'), false, '纯对白润色不应触发行为契约噪音');
 });
+
+test('契约快照锁定世界命令的完整字段：party-buff 强度与 enemy-location 坐标变化必须报出差异', () => {
+  const before = buildStoryContractSnapshot(campaign);
+  const mutated = structuredClone(campaign);
+  let buffScript = '';
+  let buffNode = '';
+  let enemyScript = '';
+  let enemyNode = '';
+  for (const [scriptId, script] of Object.entries(mutated.scripts)) {
+    for (const node of script.nodes) {
+      for (const command of node.commands ?? []) {
+        if (command.type !== 'world') continue;
+        if (!buffScript && command.command.kind === 'party-buff') {
+          command.command.strength += 1;
+          buffScript = scriptId;
+          buffNode = node.id;
+        } else if (!enemyScript && command.command.kind === 'enemy-location' && command.command.location) {
+          command.command.location.x += 1;
+          enemyScript = scriptId;
+          enemyNode = node.id;
+        }
+      }
+    }
+  }
+  assert.ok(buffScript, '内容里应存在 party-buff 世界命令');
+  assert.ok(enemyScript, '内容里应存在带坐标的 enemy-location 世界命令');
+
+  const diffs = diffStoryContractSnapshots(before, buildStoryContractSnapshot(mutated));
+  assert.ok(
+    diffs.some(diff => diff.section === 'scripts' && diff.id === buffScript),
+    `party-buff 强度变化必须被抓出（${buffScript}/${buffNode}）`,
+  );
+  assert.ok(
+    diffs.some(diff => diff.section === 'scripts' && diff.id === enemyScript),
+    `enemy-location 坐标变化必须被抓出（${enemyScript}/${enemyNode}）`,
+  );
+});

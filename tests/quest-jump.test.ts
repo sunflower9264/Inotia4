@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { headlessContent, playthrough } from './helpers/story-playthrough.ts';
 import { applyQuestStartPlan, planQuestStart } from '../src/debug/quest-jump.ts';
-import { conditionRequiresQuest } from '../src/debug/quest-jump-index.ts';
+import { conditionHolds, conditionRequiresQuest, type HistoryState } from '../src/debug/quest-jump-index.ts';
 import { questJumpHistory } from '../src/debug/quest-jump-history.ts';
 import { parseCampaign } from '../src/application/content-validation.ts';
 import { parseDrops } from '../src/domain/drops.ts';
@@ -660,6 +660,42 @@ test('conditionRequiresQuest ignores quest references nested under not', () => {
       { type: 'quest', quest: 'q-pos', status: 'completed' },
     ],
   }, 'q-pos'), true);
+});
+
+test('conditionHolds 读取历史背包里的物品数量', () => {
+  const state: HistoryState = {
+    status: new Map(),
+    opened: new Set(),
+    ready: new Set(),
+    delivered: new Set(),
+    completedEvents: new Set(),
+    choices: new Map(),
+    flags: new Map(),
+    items: new Map([['powder', 5]]),
+    equipment: new Map(),
+    inParty: new Set(),
+    world: [],
+    currentMap: headlessContent.campaign.start.map,
+    placements: new Map(),
+    warnings: [],
+  };
+  assert.equal(conditionHolds({ type: 'item', item: 'powder', atLeast: 1 }, state), true, '背包有 5 个 powder 时 item>=1');
+  assert.equal(conditionHolds({ type: 'item', item: 'powder', atLeast: 6 }, state), false, '5 个 powder 不满足 item>=6');
+  assert.equal(conditionHolds({ type: 'item', item: 'firecracker', atLeast: 1 }, state), false, '未持有的物品按 0 计');
+});
+
+test('deriveQuestJumpHistory 对无法建模的金币条件给出明确警告', () => {
+  const campaign = {
+    ...headlessContent.campaign,
+    quests: headlessContent.campaign.quests.map(quest => quest.id === 'quest-18'
+      ? { ...quest, availableWhen: { type: 'money' as const, atLeast: 100 } }
+      : quest),
+  };
+  const history = questJumpHistory(campaign, 'quest-18', 'available');
+  assert.ok(
+    history.warnings.some(warning => warning.includes('不支持金币条件')),
+    `金币条件应进入 warnings，实际：${history.warnings.join('；')}`,
+  );
 });
 
 test('questJumpHistory resets side quests on reset-side-quests while keeping main quests intact', () => {

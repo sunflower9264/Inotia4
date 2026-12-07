@@ -491,6 +491,7 @@ export function conditionHolds(condition: StoryCondition | undefined, state: His
     eventStatus: id => state.completedEvents.has(id) ? 'completed' : 'idle',
     choice: id => state.choices.get(id),
     flag: id => state.flags.get(id) ?? false,
+    itemCount: id => state.items.get(id) ?? 0,
     world: () => undefined,
   });
 }

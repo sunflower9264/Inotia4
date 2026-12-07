@@ -163,27 +163,40 @@ function formatCommand(command: StoryCommand): string {
       const w = command.command;
       switch (w.kind) {
         case 'place':
-          return `world:place:${w.entity.id}:${w.entity.actor}@${w.entity.map}:${w.entity.x},${w.entity.y}${w.scope ? `[${w.scope}]` : ''}`;
+          return `world:place:${w.entity.id}:${w.entity.actor}@${w.entity.map}:${w.entity.x},${w.entity.y}:visible=${w.entity.visible !== false}${w.scope ? `[${w.scope}]` : ''}${w.mapFromStage ? '[stage]' : ''}`;
         case 'remove':
           return `world:remove:${w.id}`;
         case 'remove-character':
-          return `world:remove-character:${w.characterId}@${w.map ?? '*'}${w.all ? '[all]' : ''}`;
+          return `world:remove-character:${w.characterId}@${w.map ?? '*'}${w.all ? '[all]' : ''}${w.mapFromStage ? '[stage]' : ''}`;
         case 'actor-visibility':
           return `world:actor-vis:${w.actor}${w.characterId ? `(${w.characterId})` : ''}@${w.map}=${w.visible}`;
         case 'actor-appearance':
           return `world:actor-app:${w.actor}->${w.appearance}`;
         case 'enemy-availability':
           return `world:enemy-avail:${w.enemyId}@${w.map}=${w.available}`;
+        case 'enemy-location':
+          return `world:enemy-location:${w.enemyId}@${w.location ? `${w.location.map}:${w.location.x},${w.location.y}` : 'none'}${w.scope ? `[${w.scope}]` : ''}${w.mapFromStage ? '[stage]' : ''}${w.respawn === false ? '[once]' : ''}`;
         case 'remove-enemy':
           return `world:remove-enemy:${w.enemyId}@${w.map ?? '*'}`;
+        case 'party-buff':
+          return `world:party-buff:${w.buff}=${w.strength}`;
+        case 'show':
+        case 'hide':
+          return `world:${w.kind}:${w.id}`;
+        case 'flag':
+          return `world:flag:${w.id}=${w.value}`;
+        case 'choice':
+          return `world:choice:${w.id}=${w.value}`;
         case 'travel':
           return `world:travel:${w.destination.map}@${w.destination.x},${w.destination.y}:${w.destination.facing}`;
+        case 'encounter':
+          return `world:encounter:${w.encounter.id}@${w.encounter.map}:${w.encounter.status}(${w.encounter.spawns.length})`;
         case 'encounter-result':
           return `world:encounter-result:${w.id}=${w.result}`;
         case 'exit':
           return `world:exit:${w.id}=${w.enabled}`;
         default:
-          return `world:${w.kind}`;
+          return `world:${(w as { kind: string }).kind}`;
       }
     }
     case 'interaction':
@@ -293,8 +306,12 @@ export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSna
       const leaves = actions.filter(action => action.type === 'leave').map(action => action.target);
       const worldObjects = actions.filter(action => action.type === 'world-object').map(action => {
         const w = action.command;
-        if (w.kind === 'place') return `place:${w.entity.id}@${w.entity.map}:${w.entity.x},${w.entity.y}`;
-        if (w.kind === 'remove-character') return `remove-character:${w.characterId}@${w.map}`;
+        if (w.kind === 'place') {
+          return `place:${w.entity.id}@${w.entity.map}:${w.entity.x},${w.entity.y}:visible=${w.entity.visible !== false}${w.scope ? `[${w.scope}]` : ''}${w.mapFromStage ? '[stage]' : ''}`;
+        }
+        if (w.kind === 'remove-character') {
+          return `remove-character:${w.characterId}@${w.map}${w.all ? '[all]' : ''}${w.mapFromStage ? '[stage]' : ''}`;
+        }
         return `${w.kind}:${w.id}`;
       });
       const commands = (node.commands ?? []).map(formatCommand);
@@ -368,11 +385,31 @@ export function formatStoryContractDiffs(diffs: readonly StoryContractDiff[], li
   return lines.join('\n');
 }
 
+function readSnapshotIfPresent(path: string): StoryContractSnapshot | undefined {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as StoryContractSnapshot;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw error;
+  }
+}
+
 function main(): void {
   const update = process.argv.includes('--update');
   const campaign = JSON.parse(readFileSync(DEFAULT_CAMPAIGN, 'utf8')) as Campaign;
   const actual = buildStoryContractSnapshot(campaign);
   if (update) {
+    const previous = readSnapshotIfPresent(DEFAULT_SNAPSHOT);
+    if (!previous) {
+      console.log('未找到旧快照，首次生成剧情行为契约基线。');
+    } else {
+      const diffs = diffStoryContractSnapshots(previous, actual);
+      if (diffs.length) {
+        console.log(`旧基线与当前内容有 ${diffs.length} 处差异，确认后写入新基线：\n${formatStoryContractDiffs(diffs)}`);
+      } else {
+        console.log('旧基线与当前内容一致，重写基线文件。');
+      }
+    }
     writeFileSync(DEFAULT_SNAPSHOT, `${JSON.stringify(actual, null, 2)}\n`, 'utf8');
     console.log(`已更新剧情行为契约基线：quests=${actual.summary.quests}, events=${actual.summary.events}, scripts=${actual.summary.scripts}, stages=${actual.summary.stages}`);
     return;
