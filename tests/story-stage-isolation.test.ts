@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { installTextureLoader } from '../src/rendering/scene-assets.ts';
+import { EFFECT_ATLAS_BY_FILE, EFFECT_ATLAS_PAGES } from '../src/generated/effect-atlas.ts';
 import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -759,11 +760,16 @@ test('scene reconstruction restores held animation frames on every character lay
 test('stage loads only requested poses and effects and reuses its ownership until release', async () => {
   const frames = new Set<string>(), queued: string[] = [];
   const load = Object.assign(new EventEmitter(), { image: (key: string) => queued.push(key),
-    spritesheet: (key: string) => queued.push(key), start() {} });
+    spritesheet: (key: string) => queued.push(key), atlas: (key: string) => queued.push(key), start() {} });
   const clip = (key: string) => ({ frameWidth: 8, frameHeight: 8, frames: 1, originX: 0, originY: 0,
     frameRate: 10, mirrorX: false, layers: [{ key, file: key + '.png', blend: 'normal' }] });
+  // 特效走生成图集，测试用真实映射里的一帧，避免假装有原图回退。
+  const [effectFile, effectFrames] = Object.entries(EFFECT_ATLAS_BY_FILE)[0]!;
+  assert.ok(effectFrames.length);
+  const effectPageKey = EFFECT_ATLAS_PAGES[effectFrames[0]!.page]!.key;
+  const flash = { ...clip('flash'), layers: [{ key: 'flash', file: effectFile, blend: 'normal' as const }] };
   const actor = { id: 'boss', name: 'Boss', description: '', portrait: null, clips: { 'idle-south': clip('idle'), 'skill-monster-meteor-south': clip('meteor') } } as ActorDefinition;
-  const app = { world: { actors: { boss: actor }, storyEffects: { flash: { clips: { default: clip('flash') } } } },
+  const app = { world: { actors: { boss: actor }, storyEffects: { flash: { clips: { default: flash } } } },
     session: { storyWorld: { actorAppearance: (id: string) => id } } } as unknown as StoryContext;
   const scene = new StoryStageScene(app);
   Object.assign(scene, { events: new EventEmitter(), load, sys: { isActive: () => true },
@@ -782,7 +788,7 @@ test('stage loads only requested poses and effects and reuses its ownership unti
   assert.deepEqual(queued, ['idle', 'meteor']);
   await scene.prepareClipAssets(actor, 'skill-monster-meteor-south', signal);
   await finish(scene.prepareEffectAssets('flash', signal));
-  assert.deepEqual(queued, ['idle', 'meteor', 'flash']);
+  assert.deepEqual(queued, ['idle', 'meteor', effectPageKey]);
   scene.releaseStage(); assert.equal(frames.size, 0);
 });
 
@@ -1177,9 +1183,11 @@ for (const end of ['跳过', '取消整段剧情'] as const) {
       activate() { activations++; }
     } satisfies Pick<Wardrobe, 'prepare' | 'activate'>;
     Object.assign(run.stage, {
-      app: { session: { bag: { equipmentItems: () => ({}) } } },
+      // 主角外观由正式会话角色提供，衣柜合成才知道要处理谁的姿态。
+      app: { session: { bag: { equipmentItems: () => ({}) }, character: { appearance } } },
       wardrobes: new Map([['player', wardrobe]]),
-      refreshActorAppearance: StoryStageScene.prototype.refreshActorAppearance
+      refreshActorAppearance: StoryStageScene.prototype.refreshActorAppearance,
+      prepareMemberOutfit: (StoryStageScene.prototype as unknown as Record<string, unknown>).prepareMemberOutfit
     });
     const reason = new DOMException(end, 'AbortError');
     let settled = false;
