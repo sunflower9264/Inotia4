@@ -8,6 +8,7 @@ import { buildContent } from './content-build.ts';
 import { writeContentManifest } from './content-manifest.ts';
 import { writeUpdateArtifacts } from './update-manifest.ts';
 import { pruneAssets } from './prune-assets.ts';
+import { buildWebPacks } from './build-web-packs.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -57,6 +58,29 @@ try {
     keepAll: noPrune,
   });
   const update = await writeUpdateArtifacts(output, { builtAt, assetVersion: versions.assetVersion, contentVersion: versions.contentVersion });
+  await build({
+    root,
+    configFile: false,
+    publicDir: false,
+    logLevel: 'warn',
+    build: {
+      outDir: output,
+      emptyOutDir: false,
+      target: 'es2020',
+      sourcemap: false,
+      lib: {
+        entry: path.join(root, 'src', 'application', 'web-pack-sw.ts'),
+        name: 'InoitaWebPackSw',
+        formats: ['iife'],
+        fileName: () => 'sw.js',
+      },
+    },
+  });
+  const webPacks = await buildWebPacks(output, {
+    buildId: update.buildId,
+    assetVersion: versions.assetVersion,
+    contentVersion: versions.contentVersion,
+  });
   try {
     await fs.rename(dist, previous);
     moved = true;
@@ -77,6 +101,7 @@ try {
     }
   }
   console.log(`Update: update/${update.buildId}.json, ${update.fileCount} files${update.signed ? '，已签名' : '，未签名（缺少私钥）'}`);
+  console.log(`Web packs: ${webPacks.packs.length} packs, ${webPacks.totalFiles} files, ${(webPacks.totalBytes / 1048576).toFixed(1)} MB (shell ${webPacks.shell.length} files)`);
 } finally {
   await fs.rm(staging, { recursive: true, force: true });
 }
