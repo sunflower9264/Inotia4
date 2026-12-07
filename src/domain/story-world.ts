@@ -33,6 +33,23 @@ const isCompletedEncounter = (encounter: Readonly<StoryEncounter>): boolean =>
 function mergedAuthority(entity: StoryEntityState, previous: StoryEntityState | undefined): PlacementAuthority | undefined {
   return entity.authority ?? previous?.authority;
 }
+/**
+ * 一次摆放的结构指纹：同一个标识、造型和坐标就是同一条摆放命令。
+ * 永久移除时把被移除的摆放记进标记表；之后重播更早的事件提交完全相同的命令，
+ * 不能覆盖更晚的移除事实。换了标识或位置的摆放属于新的剧情事实，指纹不同，照常生效。
+ */
+function placementKey(entity: Pick<StoryEntityState, 'id' | 'map' | 'actor' | 'characterId' | 'x' | 'y'>): string | undefined {
+  if (!entity.id || !entity.map || !entity.actor || entity.x === undefined || entity.y === undefined) return undefined;
+  return JSON.stringify(['removed-placement', entity.map, entity.id, entity.actor, entity.characterId ?? '', entity.x, entity.y]);
+}
+/** 永久移除过的实体标识；重播更早事件的 show 不能把它设回可见。 */
+function removedEntityKey(id: string): string {
+  return JSON.stringify(['removed-entity', id]);
+}
+/** 永久清场过的角色/地图；重播更早事件的 actor-visibility 不能清掉这次清场。 */
+function clearedActorKey(map: string, target: string): string {
+  return JSON.stringify(['permanently-cleared', map, target]);
+}
 
 export interface StoryWorldSnapshot {
   entities: StoryEntityState[];
@@ -248,6 +265,41 @@ export class StoryWorldState {
       && (entity.mapVisit === undefined || entity.mapVisit === this.mapVisit),
     );
   }
+  /** 永久移除一条摆放后，记下它的指纹和标识，重播旧的 place / show 都不再生效。 */
+  private rememberPermanentRemoval(entity: StoryEntityState): void {
+    const key = placementKey(entity);
+    if (key) this.flags.add(key);
+    this.flags.add(removedEntityKey(entity.id));
+  }
+  /** 这个标识是否已被永久移除，且之后没有被新的摆放恢复。 */
+  private isPermanentlyRemoved(id: string): boolean {
+    return this.entities.get(id)?.removed !== false && this.flags.has(removedEntityKey(id));
+  }
+  /** 这个角色/地图是否被永久清场，且之后没有新的摆放把它恢复。 */
+  private isPermanentlyCleared(map: string, target: string): boolean {
+    return this.flags.has(clearedActorKey(map, target));
+  }
+  /** 摆放一条剧情物件；被永久移除过的同一条摆放直接忽略。 */
+  private applyPlacement(command: Extract<StoryWorldCommand, { kind: 'place' }>): void {
+    const entity = command.entity;
+    if (!entity.id || !entity.map || !entity.actor || !Number.isFinite(entity.x) || !Number.isFinite(entity.y)) throw new Error('剧情角色位置无效');
+    const removedPlacement = placementKey(entity);
+    if (removedPlacement && this.flags.has(removedPlacement)) return;
+    if (entity.authority === 'registered' && entity.characterId)
+      for (const [id, other] of this.entities)
+        if (other.authority === 'story' && other.characterId === entity.characterId && other.map === entity.map && !other.removed) this.entities.delete(id);
+    const previous = this.entities.get(entity.id);
+    this.entities.set(entity.id, {
+      ...previous, ...entity, authority: mergedAuthority(entity, previous), removed: false,
+      mapVisit: command.scope === 'visit' ? this.mapVisit + (entity.map !== this.location?.map ? 1 : 0) : undefined
+    });
+    if (entity.visible !== false && entity.characterId) {
+      // 一条新的可见摆放就是新的剧情事实：它可以把角色重新带回这张图，并允许之后的可见性命令。
+      this.flags.delete(clearedActorKey(entity.map, entity.characterId));
+      this.flags.delete(this.absentKey(entity.map, entity.actor, entity.characterId));
+      this.flags.delete(this.absentVisitKey(entity.map, entity.actor, entity.characterId, this.mapVisit));
+    }
+  }
   apply(command: StoryWorldCommand): void {
     this.revisionValue++;
     switch (command.kind) {
@@ -262,42 +314,36 @@ export class StoryWorldState {
       }
       case 'actor-appearance': this.appearances.set(command.actor, command.appearance); return;
       case 'party-buff': this.partyBuffs.push({ buff: command.buff, strength: command.strength }); return;
-      case 'place': {
-        const entity = command.entity;
-        if (!entity.id || !entity.map || !entity.actor || !Number.isFinite(entity.x) || !Number.isFinite(entity.y)) throw new Error('剧情角色位置无效');
-        if (entity.authority === 'registered' && entity.characterId)
-          for (const [id, other] of this.entities)
-            if (other.authority === 'story' && other.characterId === entity.characterId && other.map === entity.map && !other.removed) this.entities.delete(id);
-        const previous = this.entities.get(entity.id);
-        this.entities.set(entity.id, {
-          ...previous, ...entity, authority: mergedAuthority(entity, previous), removed: false,
-          mapVisit: command.scope === 'visit' ? this.mapVisit + (entity.map !== this.location?.map ? 1 : 0) : undefined
-        });
-        if (entity.visible !== false && entity.characterId) {
-          this.flags.delete(this.absentKey(entity.map, entity.actor, entity.characterId));
-          this.flags.delete(this.absentVisitKey(entity.map, entity.actor, entity.characterId, this.mapVisit));
-        }
-        return;
-      }
+      case 'place': this.applyPlacement(command); return;
       case 'remove-character': {
         const registered = [...this.entities.values()].some(entity => entity.authority === 'registered'
           && entity.characterId === command.characterId && entity.map === command.map && !entity.removed);
         for (const entity of this.entities.values()) if (entity.characterId === command.characterId && entity.map === command.map && !entity.removed) {
+          // all:true 是按 ID 的永久清场，被清掉的那条摆放从此不能被重播复活。
+          // all:false 只是本次进图的离场，后续事件会原样重新摆放同一角色，不能记成永久事实。
+          if (command.all) this.rememberPermanentRemoval(entity);
           entity.removed = true; if (!command.all && !registered) break;
         }
+        if (command.all && command.characterId) this.flags.add(clearedActorKey(command.map, command.characterId));
         this.recordCharacterAbsence(command);
         return;
       }
       case 'show': case 'hide': case 'remove': {
+        if (command.kind === 'show' && this.isPermanentlyRemoved(command.id)) return;
+        const previous = this.entities.get(command.id);
+        if (command.kind === 'remove' && previous) this.rememberPermanentRemoval(previous);
         this.entities.set(command.id, {
-          ...this.entities.get(command.id), id: command.id,
-          ...(command.kind === 'remove' ? { removed: true } : { visible: command.kind === 'show', removed: false })
+          ...previous, id: command.id,
+          ...(command.kind === 'remove' ? { removed: true }
+            : command.kind === 'show' ? { visible: true, removed: false }
+            : { visible: false })
         }); return;
       }
       case 'actor-visibility': case 'enemy-availability': {
         const key = command.kind === 'actor-visibility' ? JSON.stringify(['absent-actor', command.map, command.characterId ?? command.actor]) : JSON.stringify(['absent-enemy', command.map, command.enemyId]);
         const available = command.kind === 'actor-visibility' ? command.visible : command.available;
         if (available) {
+          if (command.kind === 'actor-visibility' && this.isPermanentlyCleared(command.map, command.characterId ?? command.actor)) return;
           this.flags.delete(key);
           if (command.kind === 'actor-visibility')
             this.flags.delete(this.absentVisitKey(command.map, command.actor, command.characterId, this.mapVisit));
