@@ -66,6 +66,8 @@ interface FakeIdbHarness {
   packs: Map<string, StoredWebPackRecord>;
   meta: Map<string, unknown>;
   failPutError?: Error;
+  failMetaPutError?: Error;
+  failDeleteError?: Error;
   failOpenError?: Error;
 }
 
@@ -134,18 +136,28 @@ function createMemoryIdb(): FakeIdbHarness {
                 getAllKeys: () => makeReq(() => [...target.keys()]),
                 getAll: () => makeReq(() => [...target.values()]),
                 put: (value: Record<string, unknown>) => {
-                  if (name === PACK_STORE_NAME && harness.failPutError) {
-                    const err = harness.failPutError;
+                  const putErr = name === PACK_STORE_NAME
+                    ? harness.failPutError
+                    : (name === META_STORE_NAME ? harness.failMetaPutError : undefined);
+                  if (putErr) {
+                    tx.error = putErr;
                     queueMicrotask(() => {
-                      tx.error = err;
                       tx.onerror?.({} as Event);
                     });
-                    return makeReq(() => { throw err; });
+                    return makeReq(() => { throw putErr; });
                   }
                   target.set(String(value[keyField]), value);
                   return makeReq(() => value[keyField]);
                 },
                 delete: (key: string) => {
+                  if (name === PACK_STORE_NAME && harness.failDeleteError) {
+                    const err = harness.failDeleteError;
+                    tx.error = err;
+                    queueMicrotask(() => {
+                      tx.onerror?.({} as Event);
+                    });
+                    return makeReq(() => { throw err; });
+                  }
                   target.delete(key);
                   return makeReq(() => undefined);
                 },
@@ -226,7 +238,7 @@ function createFakeSw(options: { clientCount?: number; failRegister?: boolean } 
     postMessage(msg) { messages.push(msg); },
   };
   const container: SwContainerLike = {
-    controller: worker,
+    controller: options.failRegister ? null : worker,
     async register() {
       if (options.failRegister) throw new Error('SW blocked');
       return { active: worker };
@@ -569,7 +581,82 @@ test('syncWebAssetPacks degrades gracefully on quota, version mismatch, SW timeo
   assert.ok(diagnostics.includes('web-pack-version-mismatch'));
 });
 
-test('GameUI.error exposes optional secondary fallback action without affecting single-button callers', async () => {
+test('syncWebAssetPacks messages live updated SW controller, supports offline register failure, and degrades cleanly on post-open IDB errors', async () => {
+  const idb = createMemoryIdb();
+  const { caches } = createMemoryCaches();
+  const pack = makePack('core-content', 'core', [{ path: 'content/a.json', body: '{"a":1}', gzip: 1 }]);
+  const manifest: WebPackManifest = {
+    schema: 1, buildId: 'aaaa111122223333', assetVersion: ASSET_VER, contentVersion: CONTENT_VER,
+    shell: ['index.html'], packs: [pack.descriptor],
+  };
+
+  // 1. SW controller swaps mid-download -> reload-index must target the NEW live controller
+  const oldWorker: SwWorkerLike = { state: 'activated', postMessage() {} };
+  const newWorker: SwWorkerLike = { state: 'activated', postMessage() {} };
+  let currentController: SwWorkerLike = oldWorker;
+  const swContainer: SwContainerLike = {
+    get controller() { return currentController; },
+    async register() { return { active: oldWorker }; },
+  };
+  const messagedWorkers: SwWorkerLike[] = [];
+  const diagnostics: string[] = [];
+
+  // Seed an obsolete hash and make GC delete fail transiently -> sync must still succeed
+  idb.packs.set('deadbeef00000000', {
+    hash: 'deadbeef00000000', id: 'old', bytes: 16, headerLen: 2, blob: new Blob([new Uint8Array(16)]),
+  });
+  idb.failDeleteError = new Error('transient GC error');
+
+  const res = await syncWebAssetPacks({
+    env: baseEnv(idb, { container: swContainer, messages: [] }, caches, async url => {
+      if (url === '/_packs/manifest.json') return Response.json(manifest);
+      if (url === `/${pack.descriptor.file}`) {
+        // Simulate new sw.js activating & claiming while pack downloads
+        currentController = newWorker;
+        return chunkedStreamResponse(pack.bytes);
+      }
+      return new Response('<html></html>', { status: 200 });
+    }, {
+      sendSwMessage: async worker => { messagedWorkers.push(worker); return { ok: true, clientCount: 1 }; },
+      recordDiagnostic: kind => diagnostics.push(kind),
+    }),
+  });
+  assert.equal(res.status, 'synced');
+  assert.equal(messagedWorkers.at(-1), newWorker, '下载期间 SW 升级后必须通知新的实时 controller');
+  assert.ok(diagnostics.includes('web-pack-gc-failed'), 'GC 失败只记诊断，不打断已完成同步');
+  idb.failDeleteError = undefined;
+
+  // 2. Offline repeat visit where BOTH register('/sw.js') AND manifest fetch fail while controller is active
+  const offlineSw: SwContainerLike = {
+    controller: newWorker,
+    async register() { throw new TypeError('Failed to fetch sw.js'); },
+  };
+  const offlineRes = await syncWebAssetPacks({
+    env: baseEnv(idb, { container: offlineSw, messages: [] }, caches, async () => {
+      throw new TypeError('offline');
+    }),
+  });
+  assert.equal(offlineRes.status, 'up-to-date');
+  assert.equal(offlineRes.buildId, manifest.buildId);
+
+  // 3. QuotaExceededError during commitActiveIndex degrades cleanly to 'quota' instead of rejecting
+  const idbQuota = createMemoryIdb();
+  const quotaErr = new Error('Quota exceeded');
+  quotaErr.name = 'QuotaExceededError';
+  idbQuota.failMetaPutError = quotaErr;
+  const swSimple = createFakeSw();
+  const commitQuotaRes = await syncWebAssetPacks({
+    env: baseEnv(idbQuota, swSimple, caches, async url => {
+      if (url === '/_packs/manifest.json') return Response.json(manifest);
+      if (url === `/${pack.descriptor.file}`) return chunkedStreamResponse(pack.bytes);
+      return new Response('<html></html>', { status: 200 });
+    }),
+  });
+  assert.equal(commitQuotaRes.status, 'degraded');
+  assert.equal(commitQuotaRes.reason, 'quota');
+});
+
+test('GameUI.error exposes optional secondary fallback action and prevents double-trigger races', async () => {
   const { GameUI } = await import('../src/ui/game-ui.ts');
   const ui = new GameUI();
   let retries = 0;
@@ -582,15 +669,30 @@ test('GameUI.error exposes optional secondary fallback action without affecting 
   assert.equal(ui.failed, true);
   assert.equal(ui.loadingState?.actionLabel, '重试');
   assert.equal(ui.loadingState?.secondaryLabel, '在线模式继续');
-  ui.loadingState?.secondaryAction?.();
+  const capturedRetry = ui.loadingState?.retry;
+  const capturedSecondary = ui.loadingState?.secondaryAction;
+
+  capturedSecondary?.();
   assert.equal(fallbacks, 1);
+  assert.equal(ui.failed, false, '触发次按钮后应立即退出失败态防止二次触发');
+  assert.equal(ui.loadingState?.retry, undefined);
+  assert.equal(ui.loadingState?.secondaryAction, undefined);
+  // Rapid subsequent clicks on stale button closures must be ignored
+  capturedRetry?.();
+  capturedSecondary?.();
   assert.equal(retries, 0);
+  assert.equal(fallbacks, 1);
 
-  ui.loadingState?.retry?.();
+  const ui2 = new GameUI();
+  ui2.error('再次失败', () => { retries += 1; }, '重试', {
+    label: '在线模式继续',
+    action: () => { fallbacks += 1; },
+  });
+  ui2.loadingState?.retry?.();
   assert.equal(retries, 1);
-  assert.equal(ui.loadingState?.secondaryAction, undefined);
+  assert.equal(ui2.loadingState?.secondaryAction, undefined);
 
-  ui.error('普通错误', () => { retries += 1; });
-  assert.equal(ui.loadingState?.actionLabel, '重新加载');
-  assert.equal(ui.loadingState?.secondaryAction, undefined);
+  ui2.error('普通错误', () => { retries += 1; });
+  assert.equal(ui2.loadingState?.actionLabel, '重新加载');
+  assert.equal(ui2.loadingState?.secondaryAction, undefined);
 });

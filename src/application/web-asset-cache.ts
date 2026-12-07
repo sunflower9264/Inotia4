@@ -31,46 +31,26 @@ export type WebPackDegradeReason = 'unsupported' | 'sw-timeout' | 'version-misma
 
 export interface WebPackSyncProgress {
   phase: 'registering' | 'checking' | 'downloading' | 'committing';
-  loadedBytes: number;
-  totalBytes: number;
-  completedPacks: number;
-  totalPacks: number;
-  ratio: number;
+  loadedBytes: number; totalBytes: number; completedPacks: number; totalPacks: number; ratio: number;
 }
-
 export interface WebPackSyncResult {
   status: 'synced' | 'up-to-date' | 'unsupported' | 'degraded';
-  reason?: WebPackDegradeReason;
-  buildId?: string;
-  downloadedPacks: number;
-  downloadedBytes: number;
-  totalPacks: number;
-  totalBytes: number;
+  reason?: WebPackDegradeReason; buildId?: string;
+  downloadedPacks: number; downloadedBytes: number; totalPacks: number; totalBytes: number;
   background?: Promise<void>;
 }
-
-export interface WebPackCacheStatus {
-  supported: boolean;
-  packCount: number;
-  totalBytes: number;
-  buildId: string | null;
-}
-
+export interface WebPackCacheStatus { supported: boolean; packCount: number; totalBytes: number; buildId: string | null }
 export interface SwWorkerLike {
   readonly state?: string;
   postMessage(message: unknown, transfer?: Transferable[]): void;
   addEventListener?(type: string, listener: () => void, options?: { once?: boolean }): void;
   removeEventListener?(type: string, listener: () => void): void;
 }
-
 export interface SwRegistrationLike {
-  readonly active?: SwWorkerLike | null;
-  readonly waiting?: SwWorkerLike | null;
-  readonly installing?: SwWorkerLike | null;
+  readonly active?: SwWorkerLike | null; readonly waiting?: SwWorkerLike | null; readonly installing?: SwWorkerLike | null;
   addEventListener?(type: string, listener: () => void, options?: { once?: boolean }): void;
   removeEventListener?(type: string, listener: () => void): void;
 }
-
 export interface SwContainerLike {
   readonly controller?: SwWorkerLike | null;
   readonly ready?: Promise<SwRegistrationLike>;
@@ -78,24 +58,14 @@ export interface SwContainerLike {
   addEventListener?(type: string, listener: () => void, options?: { once?: boolean }): void;
   removeEventListener?(type: string, listener: () => void): void;
 }
-
-export interface StorageManagerLike {
-  persist?(): Promise<boolean>;
-  estimate?(): Promise<{ quota?: number; usage?: number }>;
-}
-
+export interface StorageManagerLike { persist?(): Promise<boolean>; estimate?(): Promise<{ quota?: number; usage?: number }> }
 export interface CacheBucketLike {
   match(request: Request | string): Promise<Response | undefined>;
   put(request: Request | string, response: Response): Promise<void>;
   delete?(request: Request | string): Promise<boolean>;
   keys?(): Promise<readonly Request[]>;
 }
-
-export interface CacheStorageLike {
-  open(name: string): Promise<CacheBucketLike>;
-  keys(): Promise<string[]>;
-  delete(name: string): Promise<boolean>;
-}
+export interface CacheStorageLike { open(name: string): Promise<CacheBucketLike>; keys(): Promise<string[]>; delete(name: string): Promise<boolean> }
 
 export interface WebPackCacheEnv {
   readonly buildMode: string;
@@ -363,7 +333,13 @@ async function ensureServiceWorker(env: WebPackCacheEnv, signal?: AbortSignal): 
   const container = env.serviceWorker;
   if (!container) throw new Error('Service Worker 不可用');
   const work = (async (): Promise<SwWorkerLike> => {
-    const reg = await container.register('/sw.js', { updateViaCache: 'none' });
+    let reg: SwRegistrationLike;
+    try {
+      reg = await container.register('/sw.js', { updateViaCache: 'none' });
+    } catch (error) {
+      if (container.controller) return container.controller;
+      throw error;
+    }
     if (reg.active && !reg.installing && !reg.waiting && !container.controller) {
       throw new Error('当前页面已绕过 Service Worker（如强制刷新）');
     }
@@ -388,9 +364,10 @@ async function ensureServiceWorker(env: WebPackCacheEnv, signal?: AbortSignal): 
 }
 
 async function reloadSwIndex(env: WebPackCacheEnv, worker: SwWorkerLike | undefined): Promise<{ ok: boolean; clientCount: number }> {
-  if (!worker) return { ok: false, clientCount: 1 };
+  const target = env.serviceWorker?.controller ?? worker;
+  if (!target) return { ok: false, clientCount: 1 };
   try {
-    const reply = await env.sendSwMessage!(worker, { type: 'reload-index' }, env.swMessageTimeoutMs ?? DEFAULT_SW_MESSAGE_TIMEOUT_MS) as {
+    const reply = await env.sendSwMessage!(target, { type: 'reload-index' }, env.swMessageTimeoutMs ?? DEFAULT_SW_MESSAGE_TIMEOUT_MS) as {
       ok?: unknown; clientCount?: unknown;
     } | undefined;
     const count = typeof reply?.clientCount === 'number' && Number.isSafeInteger(reply.clientCount) && reply.clientCount >= 1 ? reply.clientCount : 1;
@@ -646,22 +623,27 @@ async function warmShellCache(env: WebPackCacheEnv, shellPaths: readonly string[
 }
 
 async function runPackGc(
+  env: WebPackCacheEnv,
   db: IDBDatabase,
   activeHashes: readonly string[],
   extraKeepHashes: readonly string[],
   clientCount: number,
 ): Promise<void> {
-  const keep = new Set<string>([...activeHashes, ...extraKeepHashes]);
-  if (clientCount > 1) {
-    const previous = await idbGet<unknown>(db, META_STORE_NAME, PREVIOUS_INDEX_KEY);
-    if (isValidActivePackIndex(previous)) {
-      for (const hash of previous.packHashes) keep.add(hash);
+  try {
+    const keep = new Set<string>([...activeHashes, ...extraKeepHashes]);
+    if (clientCount > 1) {
+      const previous = await idbGet<unknown>(db, META_STORE_NAME, PREVIOUS_INDEX_KEY);
+      if (isValidActivePackIndex(previous)) {
+        for (const hash of previous.packHashes) keep.add(hash);
+      }
+    } else {
+      try { await idbDeleteKeys(db, META_STORE_NAME, [PREVIOUS_INDEX_KEY]); } catch { /* 忽略单标签页清理旧快照失败 */ }
     }
-  } else {
-    try { await idbDeleteKeys(db, META_STORE_NAME, [PREVIOUS_INDEX_KEY]); } catch { /* 忽略单标签页清理旧快照失败 */ }
+    const allHashes = await idbKeys(db, PACK_STORE_NAME);
+    await idbDeleteKeys(db, PACK_STORE_NAME, allHashes.filter(hash => !keep.has(hash)));
+  } catch (error) {
+    env.recordDiagnostic?.('web-pack-gc-failed', { reason: formatError(error) });
   }
-  const allHashes = await idbKeys(db, PACK_STORE_NAME);
-  await idbDeleteKeys(db, PACK_STORE_NAME, allHashes.filter(hash => !keep.has(hash)));
 }
 
 async function tryOfflineFallback(env: WebPackCacheEnv, swWorker: SwWorkerLike | undefined): Promise<WebPackSyncResult | undefined> {
@@ -707,7 +689,7 @@ async function syncDeferredWorldPacks(
     for (const [hash, list] of batch.entriesByPack) entriesByPack.set(hash, list);
     const committed = await commitActiveIndex(db, manifest, manifest.packs, entriesByPack, existingActive);
     const { clientCount } = await reloadSwIndex(env, swWorker);
-    await runPackGc(db, committed.packHashes, [], clientCount);
+    await runPackGc(env, db, committed.packHashes, [], clientCount);
   } catch (error) {
     env.recordDiagnostic?.('web-pack-background-failed', { reason: formatError(error) });
   } finally {
@@ -761,39 +743,52 @@ export async function syncWebAssetPacks(options: WebPackSyncOptions = {}): Promi
   const deferredPacks = mode === 'core' ? manifest.packs.filter(pack => pack.tier === 'world') : [];
   const totalRequiredBytes = requiredPacks.reduce((sum, pack) => sum + pack.bytes, 0);
 
+  const degradeIdb = (error: unknown): WebPackSyncResult => {
+    const reason: WebPackDegradeReason = isQuotaError(error) ? 'quota' : 'idb-error';
+    env.recordDiagnostic?.('web-pack-degraded', { reason, error: formatError(error) });
+    return degradedResult(reason, requiredPacks.length, totalRequiredBytes);
+  };
+
   let db: IDBDatabase | undefined;
   try {
     db = await openPackDb(env.indexedDB!);
   } catch (error) {
-    env.recordDiagnostic?.('web-pack-degraded', { reason: 'idb-error', error: formatError(error) });
-    return degradedResult('idb-error', requiredPacks.length, totalRequiredBytes);
+    return degradeIdb(error);
   }
 
   try {
-    const stored = new Set(await idbKeys(db, PACK_STORE_NAME));
-    const existingRaw = await idbGet<unknown>(db, META_STORE_NAME, ACTIVE_INDEX_KEY);
-    const existingActive = isValidActivePackIndex(existingRaw) ? existingRaw : undefined;
-
-    const warmMatch = existingActive
-      && existingActive.buildId === manifest.buildId
-      && existingActive.assetVersion === manifest.assetVersion
-      && existingActive.contentVersion === manifest.contentVersion
-      && requiredPacks.every(pack => stored.has(pack.hash) && existingActive.packHashes.includes(pack.hash));
-
-    if (warmMatch) {
-      const { clientCount } = await reloadSwIndex(env, swWorker);
-      await runPackGc(db, existingActive.packHashes, deferredPacks.filter(p => stored.has(p.hash)).map(p => p.hash), clientCount);
-      const needsBg = deferredPacks.some(pack => !stored.has(pack.hash) || !existingActive.packHashes.includes(pack.hash));
-      return {
-        status: 'up-to-date', buildId: manifest.buildId, downloadedPacks: 0, downloadedBytes: 0,
-        totalPacks: requiredPacks.length, totalBytes: totalRequiredBytes,
-        ...(needsBg ? { background: syncDeferredWorldPacks(env, manifest, swWorker, options.signal) } : {}),
-      };
+    let stored: Set<string>;
+    let existingActive: ActivePackIndex | undefined;
+    let entriesByPack: Map<string, [string, ActivePackFileLocation][]>;
+    let missing: WebPackDescriptor[];
+    try {
+      stored = new Set(await idbKeys(db, PACK_STORE_NAME));
+      const existingRaw = await idbGet<unknown>(db, META_STORE_NAME, ACTIVE_INDEX_KEY);
+      existingActive = isValidActivePackIndex(existingRaw) ? existingRaw : undefined;
+      const warmMatch = existingActive
+        && existingActive.buildId === manifest.buildId
+        && existingActive.assetVersion === manifest.assetVersion
+        && existingActive.contentVersion === manifest.contentVersion
+        && requiredPacks.every(pack => stored.has(pack.hash) && existingActive!.packHashes.includes(pack.hash));
+      if (warmMatch && existingActive) {
+        const { clientCount } = await reloadSwIndex(env, swWorker);
+        await runPackGc(env, db, existingActive.packHashes, deferredPacks.filter(p => stored.has(p.hash)).map(p => p.hash), clientCount);
+        const needsBg = deferredPacks.some(pack => !stored.has(pack.hash) || !existingActive!.packHashes.includes(pack.hash));
+        return {
+          status: 'up-to-date', buildId: manifest.buildId, downloadedPacks: 0, downloadedBytes: 0,
+          totalPacks: requiredPacks.length, totalBytes: totalRequiredBytes,
+          ...(needsBg ? { background: syncDeferredWorldPacks(env, manifest, swWorker, options.signal) } : {}),
+        };
+      }
+      const collected = await collectStoredPackEntries(db, requiredPacks, stored, existingActive);
+      entriesByPack = collected.entriesByPack;
+      missing = collected.missing;
+      const cachedDeferred = await collectStoredPackEntries(db, deferredPacks.filter(p => stored.has(p.hash)), stored, existingActive);
+      for (const [hash, entries] of cachedDeferred.entriesByPack) entriesByPack.set(hash, entries);
+    } catch (error) {
+      if (isAbortError(error)) throw error;
+      return degradeIdb(error);
     }
-
-    const { entriesByPack, missing } = await collectStoredPackEntries(db, requiredPacks, stored, existingActive);
-    const cachedDeferred = await collectStoredPackEntries(db, deferredPacks.filter(p => stored.has(p.hash)), stored, existingActive);
-    for (const [hash, entries] of cachedDeferred.entriesByPack) entriesByPack.set(hash, entries);
 
     let downloadedPacks = 0;
     let downloadedBytes = 0;
@@ -807,9 +802,7 @@ export async function syncWebAssetPacks(options: WebPackSyncOptions = {}): Promi
           env.recordDiagnostic?.('web-pack-degraded', { reason: 'quota', available: estimate.quota - estimate.usage, required: missingBytes });
           return degradedResult('quota', requiredPacks.length, totalRequiredBytes);
         }
-      } catch {
-        /* 配额估算不可用时继续尝试写入 */
-      }
+      } catch { /* 配额估算不可用时继续尝试写入 */ }
       const batch = await downloadMissingPacks(db, env, missing, options.onProgress, options.signal);
       if (batch.quotaDegraded) {
         env.recordDiagnostic?.('web-pack-degraded', { reason: 'quota', required: missingBytes });
@@ -824,10 +817,16 @@ export async function syncWebAssetPacks(options: WebPackSyncOptions = {}): Promi
       options.onProgress?.({ phase: 'committing', loadedBytes: downloadedBytes, totalBytes: downloadedBytes, completedPacks: downloadedPacks, totalPacks: missing.length, ratio: 1 });
     }
 
-    const committed = await commitActiveIndex(db, manifest, manifest.packs.filter(p => entriesByPack.has(p.hash)), entriesByPack, existingActive);
+    let committed: ActivePackIndex;
+    try {
+      committed = await commitActiveIndex(db, manifest, manifest.packs.filter(p => entriesByPack.has(p.hash)), entriesByPack, existingActive);
+    } catch (error) {
+      if (isAbortError(error)) throw error;
+      return degradeIdb(error);
+    }
     await warmShellCache(env, manifest.shell, options.signal);
     const { clientCount } = await reloadSwIndex(env, swWorker);
-    await runPackGc(db, committed.packHashes, [], clientCount);
+    await runPackGc(env, db, committed.packHashes, [], clientCount);
 
     const needsBg = deferredPacks.some(pack => !entriesByPack.has(pack.hash));
     return {

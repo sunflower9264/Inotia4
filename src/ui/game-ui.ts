@@ -120,7 +120,11 @@ export class GameUI {
     this.loadingState!.actionLabel = actionLabel;
     if (secondary) {
       this.loadingState!.secondaryLabel = secondary.label;
-      this.loadingState!.secondaryAction = () => { if (!this.failed || this.suspended) return; secondary.action(); };
+      this.loadingState!.secondaryAction = () => {
+        if (!this.failed || this.suspended) return;
+        this.loading('正在继续…');
+        secondary.action();
+      };
     }
     this.updateControls();
   }

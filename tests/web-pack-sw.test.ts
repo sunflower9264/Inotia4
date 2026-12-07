@@ -5,6 +5,7 @@ import {
   ACTIVE_INDEX_KEY,
   META_STORE_NAME,
   PACK_STORE_NAME,
+  PREVIOUS_INDEX_KEY,
   SHELL_CACHE_NAME,
   decodeInpkHeader,
   encodeInpk,
@@ -393,4 +394,77 @@ test('SW handles navigation network-first with offline fallback, shell cache-fir
   await waitPromise;
   assert.deepEqual(replies.at(-1), { ok: true });
   assert.equal(caches.buckets.has(SHELL_CACHE_NAME), false);
+});
+
+test('SW serves older tab requests from previous-index while active-index holds the newer build', async () => {
+  const v1AssetVer = '1111000011110000';
+  const v1ContentVer = '2222000022220000';
+  const v2AssetVer = '3333000033330000';
+  const v2ContentVer = '4444000044440000';
+  const v1Img = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x01, 0x01]);
+  const v2Img = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x02, 0x02]);
+  const v1Json = JSON.stringify({ build: 1 });
+  const v2Json = JSON.stringify({ build: 2 });
+
+  const packV1 = encodeInpk([
+    { path: 'assets/maps/town/ground.webp', bytes: v1Img, gzip: 0 },
+    { path: 'content/battle.json', bytes: new Uint8Array(gzipSync(Buffer.from(v1Json, 'utf8'))), gzip: 1 },
+  ]);
+  const packV2 = encodeInpk([
+    { path: 'assets/maps/town/ground.webp', bytes: v2Img, gzip: 0 },
+    { path: 'content/battle.json', bytes: new Uint8Array(gzipSync(Buffer.from(v2Json, 'utf8'))), gzip: 1 },
+  ]);
+  const d1 = decodeInpkHeader(packV1, packV1.byteLength);
+  const d2 = decodeInpkHeader(packV2, packV2.byteLength);
+  const h1 = 'aaaa000000000001';
+  const h2 = 'bbbb000000000002';
+
+  const packs = new Map<string, StoredWebPackRecord>([
+    [h1, { hash: h1, id: 'p1', bytes: packV1.byteLength, headerLen: d1.headerLen, blob: new Blob([packV1]) }],
+    [h2, { hash: h2, id: 'p2', bytes: packV2.byteLength, headerLen: d2.headerLen, blob: new Blob([packV2]) }],
+  ]);
+  const toFiles = (hash: string, entries: typeof d1.entries): ActivePackIndex['files'] =>
+    Object.fromEntries(entries.map(([p, off, len, mime, gz]) => [p, [hash, off, len, mime, gz]]));
+  const meta = new Map<string, unknown>([
+    [PREVIOUS_INDEX_KEY, {
+      key: PREVIOUS_INDEX_KEY, buildId: '0000000000000001',
+      assetVersion: v1AssetVer, contentVersion: v1ContentVer,
+      packHashes: [h1], files: toFiles(h1, d1.entries),
+    }],
+    [ACTIVE_INDEX_KEY, {
+      key: ACTIVE_INDEX_KEY, buildId: '0000000000000002',
+      assetVersion: v2AssetVer, contentVersion: v2ContentVer,
+      packHashes: [h2], files: toFiles(h2, d2.entries),
+    }],
+  ]);
+
+  let networkHits = 0;
+  const handlers = createWebPackSwHandlers({
+    origin: ORIGIN,
+    isOnline: () => true,
+    indexedDB: createFakeIdb({ packs, meta }),
+    skipWaiting: async () => {},
+    claimClients: async () => {},
+    clientCount: async () => 2,
+    fetch: async () => { networkHits += 1; return new Response('net', { status: 200, headers: { 'X-Source': 'network' } }); },
+  });
+
+  // Tab B (newer active build) gets v2
+  const r2Img = await handlers.resolveFetch(new Request(`${ORIGIN}/assets/maps/town/ground.webp?v=${v2AssetVer}`))!;
+  assert.deepEqual(new Uint8Array(await r2Img.arrayBuffer()), v2Img);
+  const r2Json = await handlers.resolveFetch(new Request(`${ORIGIN}/content/battle.json?v=${v2ContentVer}`))!;
+  assert.equal(await r2Json.text(), v2Json);
+
+  // Tab A (older mid-session build) gets v1 from previous-index with 0 network calls
+  const r1Img = await handlers.resolveFetch(new Request(`${ORIGIN}/assets/maps/town/ground.webp?v=${v1AssetVer}`))!;
+  assert.equal(r1Img.headers.get('X-Inoita-Cache'), 'pack');
+  assert.deepEqual(new Uint8Array(await r1Img.arrayBuffer()), v1Img);
+  const r1Json = await handlers.resolveFetch(new Request(`${ORIGIN}/content/battle.json?v=${v1ContentVer}`))!;
+  assert.equal(await r1Json.text(), v1Json);
+  assert.equal(networkHits, 0);
+
+  // Unknown version still falls through to network
+  const rUnknown = await handlers.resolveFetch(new Request(`${ORIGIN}/assets/maps/town/ground.webp?v=9999999999999999`))!;
+  assert.equal(rUnknown.headers.get('X-Source'), 'network');
+  assert.equal(networkHits, 1);
 });

@@ -12,6 +12,7 @@ import {
   PACK_DB_NAME,
   PACK_DB_VERSION,
   PACK_STORE_NAME,
+  PREVIOUS_INDEX_KEY,
   SHELL_CACHE_NAME,
   SHELL_CACHE_PREFIX,
   isValidActivePackIndex,
@@ -198,11 +199,16 @@ function decodeRelPath(pathname: string): string {
   }
 }
 
+interface PackIndexPair {
+  active: ActivePackIndex | null;
+  previous: ActivePackIndex | null;
+}
+
 class SwPackStore {
   private readonly indexedDB?: IDBFactory;
   private dbPromise?: Promise<IDBDatabase>;
-  private activeIndex: ActivePackIndex | null | undefined;
-  private indexLoadPromise?: Promise<ActivePackIndex | null>;
+  private indices?: PackIndexPair;
+  private indexLoadPromise?: Promise<PackIndexPair>;
   private readonly packLru = new Map<string, StoredWebPackRecord>();
 
   constructor(indexedDB?: IDBFactory) {
@@ -221,7 +227,7 @@ class SwPackStore {
   }
 
   clearAll(): void {
-    this.activeIndex = null;
+    this.indices = { active: null, previous: null };
     this.indexLoadPromise = undefined;
     this.packLru.clear();
     this.close();
@@ -260,19 +266,25 @@ class SwPackStore {
     }
   }
 
-  loadActiveIndex(forceReload = false): Promise<ActivePackIndex | null> {
+  loadIndices(forceReload = false): Promise<PackIndexPair> {
     if (forceReload) {
-      this.activeIndex = undefined;
+      this.indices = undefined;
       this.indexLoadPromise = undefined;
       this.packLru.clear();
     }
-    if (this.activeIndex !== undefined) return Promise.resolve(this.activeIndex);
+    if (this.indices !== undefined) return Promise.resolve(this.indices);
     if (!this.indexLoadPromise) {
-      const loading = this.readRecord<unknown>(META_STORE_NAME, ACTIVE_INDEX_KEY)
-        .then(record => {
-          const valid = isValidActivePackIndex(record) ? record : null;
-          this.activeIndex = valid;
-          return valid;
+      const loading = Promise.all([
+        this.readRecord<unknown>(META_STORE_NAME, ACTIVE_INDEX_KEY),
+        this.readRecord<unknown>(META_STORE_NAME, PREVIOUS_INDEX_KEY),
+      ])
+        .then(([activeRaw, previousRaw]) => {
+          const pair: PackIndexPair = {
+            active: isValidActivePackIndex(activeRaw) ? activeRaw : null,
+            previous: isValidActivePackIndex(previousRaw) ? previousRaw : null,
+          };
+          this.indices = pair;
+          return pair;
         })
         .finally(() => {
           if (this.indexLoadPromise === loading) this.indexLoadPromise = undefined;
@@ -362,6 +374,29 @@ async function handleShellAssetRequest(env: SwRuntimeEnv, request: Request, path
   return response;
 }
 
+function findMatchingEntry(
+  indices: PackIndexPair,
+  relPath: string,
+  requestedVersion: string | null,
+  online: boolean,
+): ActivePackIndex['files'][string] | undefined {
+  const isAsset = relPath.startsWith('assets/');
+  const matches = (index: ActivePackIndex | null, allowUnversionedOffline: boolean): boolean => {
+    if (!index) return false;
+    const expected = isAsset ? index.assetVersion : index.contentVersion;
+    if (requestedVersion !== null) return requestedVersion === expected;
+    return allowUnversionedOffline && !online;
+  };
+  if (matches(indices.active, true)) {
+    const hit = indices.active?.files[relPath];
+    if (hit) return hit;
+  }
+  if (requestedVersion !== null && matches(indices.previous, false)) {
+    return indices.previous?.files[relPath];
+  }
+  return undefined;
+}
+
 async function handlePackResourceRequest(
   env: SwRuntimeEnv,
   store: SwPackStore,
@@ -371,18 +406,11 @@ async function handlePackResourceRequest(
   const relPath = decodeRelPath(url.pathname);
   let activePackHash: string | undefined;
   try {
-    const index = await store.loadActiveIndex();
-    if (!index) return env.fetch(request);
+    const indices = await store.loadIndices();
+    if (!indices.active && !indices.previous) return env.fetch(request);
 
-    const expectedVersion = relPath.startsWith('assets/') ? index.assetVersion : index.contentVersion;
     const requestedVersion = url.searchParams.get('v');
-    if (requestedVersion !== null) {
-      if (requestedVersion !== expectedVersion) return env.fetch(request);
-    } else if (env.isOnline()) {
-      return env.fetch(request);
-    }
-
-    const entry = index.files[relPath];
+    const entry = findMatchingEntry(indices, relPath, requestedVersion, env.isOnline());
     if (!entry) return env.fetch(request);
 
     const [packHash, offset, length, mimeCode, gzip] = entry;
@@ -472,9 +500,9 @@ export function createWebPackSwHandlers(env: SwRuntimeEnv): WebPackSwHandlers {
     if (!message || typeof message !== 'object') return;
     if (message.type === 'reload-index') {
       try {
-        const index = await store.loadActiveIndex(true);
+        const { active } = await store.loadIndices(true);
         const clientCount = await env.clientCount().catch(() => 1);
-        port?.postMessage({ ok: true, buildId: index?.buildId ?? null, clientCount });
+        port?.postMessage({ ok: true, buildId: active?.buildId ?? null, clientCount });
       } catch (error) {
         port?.postMessage({ ok: false, error: formatError(error) });
       }
