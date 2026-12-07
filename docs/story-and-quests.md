@@ -166,14 +166,15 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
   - 区域触发用闭线段扫掠脚底碰撞盒（`segmentOverlapsFootRect`，定义在 `domain/navigation.ts`），防掉帧大步长漏判 16px 窄条带；重叠区域中新剧情优先于已播过的可重复剧情；正式世界进图出口经 `ExitTrigger`（`domain/navigation.ts`，开启 `arrivalGuard`）累计走过 `80px` 重新武装，且 `WorldScene` 的 `entryInputGate` 要求方向键回中一次才触发；
   - `WorldScene.activeStoryRegions` 由 `world-scene.ts` 与 `world-combat.ts` 联合约束非受控队友与友方召唤物的跟随、追击、冲锋/背刺位移、召唤生成与复活落点，**严禁非受控单位提前踩入待触发剧情区或越过阻拦带**；
   - 常规舞台收尾交还控制权时默认归还 `'player'`（主角倒地时前置 10% 生命复苏命令，实现在 `domain/story-commit.ts` 的 `storyCommitCommands`），并由 `story-presenter.ts` 捕获的 `baselineLocation` 交 `WorldScene.projectStoryWorld` 判定阻拦回退点；
-  - **首领战挂起结清**：含 `waitEncounter` 的首领战若被后续残血/击败/切图事件（如 `health-below-30:`、`defeat:`）接手收尾，`findSupersededWaitingEncounters`（`domain/story-runtime.ts`，由 `session.ts` 调用）在同一提交内按不动点自动以 `won` 结清挂起运行，防止残留 `waiting` 阻塞后续检查点。
+  - **首领战挂起结清**：含 `waitEncounter` 的首领战若被后续残血/击败/切图事件（如 `health-below-30:`、`defeat:`）接手收尾，`findSupersededWaitingEncounters`（`domain/story-runtime.ts`，由 `session.ts` 调用）在同一提交内按不动点自动以 `won` 结清挂起运行，防止残留 `waiting` 阻塞后续检查点；
+  - **战斗后的舞台重新声明**：`waitEncounter` 节点结算后，下一段演出节点必须显式声明 `stage` 和本幕所需的 `cast`。`story-performance-validation.ts` 把战斗视为本次舞台结束；运行时在等待期间保留旧舞台只是实现细节，不作为内容复用契约。
 
 ## 5. 三层内容校验、自动化校对矩阵与 487 任务全闭环门禁
 
 内容校验分三层递进（开发服务、测试与构建共用）：
 1. `content-validation.ts`（统一编排门面，协同 `validation-primitives.ts`、`battle-schema-validation.ts`、`battle-validation.ts`、`item-catalog-validation.ts`、`ui-skin-validation.ts`、`world-campaign-validation.ts` 与 `domain/drops.ts` 的 `parseDrops`）：按领域分组完成单文件字段类型/枚举/数值范围（含安全整数奖励上限与 `QuestBook` 对齐）、角色摆放必填 `condition`、锁定装备与 `storyEquipment` 精确相等、`interactionEvent`、职业分支任务奖励全职业覆盖与装备职业匹配、物品/商店/衣柜/伙伴与掉落等基础跨表校验；
 2. `content-relations.ts` + `story-reference-validation.ts`：跨文件地图、出口、人物、敌人、音效、剧情脚本引用一致性，`storyActions` 递归展开 `parallel`，校验 `event.near`、`scope: 'visit'` / `mapFromStage` 多图近身作用域、`mapFromStage` 遭遇舞台地图匹配与生成坐标，以及 `item-drop`/`remove-enemy` 地图与坐标；
-3. `story-performance-validation.ts`：全分支舞台演员可达性、不可达脚本节点检测、未定位世界绑定演员多候选起点走位路径校验、`travel`/`waitEncounter` 后舞台重置、`world-object place` 地图与边界校验及并行动作汇合校验（调用深度上限同为 32 层）。
+3. `story-performance-validation.ts`：全分支舞台演员可达性、不可达脚本节点检测、未定位世界绑定演员多候选起点走位路径校验、`travel`/`waitEncounter` 后舞台重置并要求后续节点重新声明舞台、`world-object place` 地图与边界校验及并行动作汇合校验（调用深度上限同为 32 层）。
 
 行为契约与全量自动化校对分三档执行（全部仓库自包含，不依赖外部目录）：
 - **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 487×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互保护矩阵（`story-negative-matrix.test.ts`）+ 703 脚本 / 745 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。

@@ -485,3 +485,9 @@
 - **任务结算（`src/domain/quest-book.ts`、`src/application/world-campaign-validation.ts`）**：`script-complete` 的 `skipHandover` 只允许非重复任务；内容校验和运行时同时拒绝可重复任务，避免每周期不扣交付物反复领奖。
 - **回归测试（`tests/quest-condition-and-handover.test.ts`）**：正常 `skipHandover` 仍发放奖励；可重复任务使用 `skipHandover` 在内容校验和运行时都抛错。
 - 同步更新 [story-and-quests.md](story-and-quests.md)。
+
+---
+
+## [2026-12-07] docs | 写清 waitEncounter 后的舞台重声明契约
+
+- **剧情文档（`docs/story-and-quests.md`）**：明确 `waitEncounter` 节点结算后，下一段演出必须重新声明 `stage` 与 `cast`；运行时在等待期间保留旧舞台只是实现细节，不作为内容复用契约。校验器继续按舞台重置处理，不依赖战斗期间舞台未被释放。
