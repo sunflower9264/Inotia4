@@ -135,8 +135,11 @@ try {
   check('只打包 arm64 ABI', nativeLibs.length > 0 && nativeLibs.every(name => name.startsWith('lib/arm64-v8a/')));
   check('原生库解压到磁盘', /extractNativeLibs[^=]*=true/.test(xmltree));
   check('未打包 .build-meta.json', !apkAssets.includes('.build-meta.json'));
+  check('未打包 _packs 网页资源包', !apkAssets.some(name => name.startsWith('_packs/')));
 
-  const distFiles = walk(dist).filter(name => name !== '.build-meta.json');
+  // android/app/build.gradle 的 ignoreAssetsPattern 排除了点文件（.*）与下划线目录（<dir>_*，含 _packs/）；
+  // 根目录 sw.js 未被 ignoreAssetsPattern 排除，会随 dist 进入 APK，因此保留在 distFiles 参与一致性比对。
+  const distFiles = walk(dist).filter(name => name !== '.build-meta.json' && !name.startsWith('_packs/'));
   const apkSet = new Set(apkAssets);
 
   const updateTemp = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-verify-apk-'));

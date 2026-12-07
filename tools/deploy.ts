@@ -72,7 +72,58 @@ function parseArgs(argv: string[]): { base: string; skipBuild: boolean } {
   return { base: base.replace(/\/+$/, ''), skipBuild };
 }
 
-async function verifyServed(base: string, meta: BuildMeta): Promise<void> {
+async function verifyWebPacksServed(base: string, meta: BuildMeta): Promise<void> {
+  const manifestRes = await fetch(`${base}/_packs/manifest.json`, {
+    signal: AbortSignal.timeout(VERIFY_REQUEST_TIMEOUT_MS),
+  });
+  if (manifestRes.status !== 200) throw new Error(`/_packs/manifest.json 返回 HTTP ${manifestRes.status}`);
+  if (!(manifestRes.headers.get('cache-control') ?? '').includes('no-store'))
+    throw new Error('/_packs/manifest.json 的 Cache-Control 不是 no-store');
+
+  let manifestRaw: unknown;
+  try { manifestRaw = await manifestRes.json(); }
+  catch { throw new Error('/_packs/manifest.json 不是有效 JSON'); }
+
+  if (!manifestRaw || typeof manifestRaw !== 'object' || Array.isArray(manifestRaw))
+    throw new Error('/_packs/manifest.json 必须是对象');
+  const manifest = manifestRaw as Record<string, unknown>;
+  if (manifest.schema !== 1)
+    throw new Error(`/_packs/manifest.json schema 无效：${String(manifest.schema)}`);
+  if (manifest.assetVersion !== meta.assetVersion)
+    throw new Error(`/_packs/manifest.json assetVersion 不一致：本地 ${meta.assetVersion}，服务 ${String(manifest.assetVersion)}`);
+  if (manifest.contentVersion !== meta.contentVersion)
+    throw new Error(`/_packs/manifest.json contentVersion 不一致：本地 ${meta.contentVersion}，服务 ${String(manifest.contentVersion)}`);
+  if (!Array.isArray(manifest.packs) || manifest.packs.length === 0)
+    throw new Error('/_packs/manifest.json 缺少非空 packs 列表');
+
+  const firstPack = manifest.packs[0];
+  if (!firstPack || typeof firstPack !== 'object' || Array.isArray(firstPack))
+    throw new Error('/_packs/manifest.json 首项 pack 格式无效');
+  const firstPackFile = (firstPack as Record<string, unknown>).file;
+  if (typeof firstPackFile !== 'string' || !firstPackFile || firstPackFile.startsWith('/'))
+    throw new Error('/_packs/manifest.json 首项 pack 缺少有效 file 路径');
+
+  const packHead = await fetch(`${base}/${firstPackFile}`, {
+    method: 'HEAD',
+    signal: AbortSignal.timeout(VERIFY_REQUEST_TIMEOUT_MS),
+  });
+  if (packHead.status !== 200) throw new Error(`资源包 /${firstPackFile} 返回 HTTP ${packHead.status}`);
+  if (!(packHead.headers.get('cache-control') ?? '').includes('immutable'))
+    throw new Error(`资源包 /${firstPackFile} 的 Cache-Control 不是 immutable`);
+  const packType = (packHead.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase();
+  if (packType !== 'application/octet-stream')
+    throw new Error(`资源包 /${firstPackFile} 的 Content-Type 不是 application/octet-stream（实际：${packType || '空'}）`);
+
+  const swHead = await fetch(`${base}/sw.js`, {
+    method: 'HEAD',
+    signal: AbortSignal.timeout(VERIFY_REQUEST_TIMEOUT_MS),
+  });
+  if (swHead.status !== 200) throw new Error(`/sw.js 返回 HTTP ${swHead.status}`);
+  if (!(swHead.headers.get('cache-control') ?? '').includes('no-cache'))
+    throw new Error('/sw.js 的 Cache-Control 不是 no-cache');
+}
+
+export async function verifyServed(base: string, meta: BuildMeta): Promise<void> {
   const page = await fetch(`${base}/`, { signal: AbortSignal.timeout(VERIFY_REQUEST_TIMEOUT_MS) });
   if (!page.ok) throw new Error(`首页返回 HTTP ${page.status}`);
   const html = await page.text();
@@ -85,6 +136,7 @@ async function verifyServed(base: string, meta: BuildMeta): Promise<void> {
   if (!asset.ok) throw new Error(`版本化资源返回 HTTP ${asset.status}`);
   if (!(asset.headers.get('cache-control') ?? '').includes('immutable'))
     throw new Error('版本化资源的 Cache-Control 不是 immutable');
+  await verifyWebPacksServed(base, meta);
 }
 
 async function fetchUpdateBytes(url: string): Promise<Buffer> {

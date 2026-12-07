@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
+import { verifyServed } from '../tools/deploy.ts';
 import { createCompressionCache, createGameServer, parseRange } from '../tools/serve-built.ts';
 import { sha256Hex } from '../tools/update-manifest.ts';
 
@@ -303,4 +304,249 @@ test('parseRange handles single, suffix and multi ranges', () => {
   assert.equal(parseRange('bytes=0-1,3-4', 100), 'multiple');
   assert.equal(parseRange(undefined, 100), undefined);
   assert.equal(parseRange('bytes=-10', 0), 'invalid');
+});
+
+test('web pack manifest is no-store and hashed .inpk files are immutable binary without gzip', async () => {
+  const f = await fixture();
+  try {
+    const packsDir = path.join(f.dist, '_packs');
+    await mkdir(packsDir, { recursive: true });
+    const packPayload = Buffer.concat([Buffer.from('INPK'), Buffer.alloc(4092, 0x41)]);
+    const packFile = 'core-content-0123456789abcdef.inpk';
+    const worldPackFile = 'maps-art-0-fedcba9876543210.inpk';
+    const manifestJson = JSON.stringify({
+      schema: 1,
+      buildId: f.updateBuildId,
+      assetVersion: f.meta.assetVersion,
+      contentVersion: f.meta.contentVersion,
+      shell: ['index.html', 'bundles/app-abc.js'],
+      packs: [{
+        id: 'core-content',
+        tier: 'core',
+        file: `_packs/${packFile}`,
+        hash: '0123456789abcdef',
+        sha256: sha256Hex(packPayload),
+        bytes: packPayload.length,
+        fileCount: 2,
+      }],
+    });
+    await writeFile(path.join(packsDir, 'manifest.json'), manifestJson);
+    await writeFile(path.join(packsDir, packFile), packPayload);
+    await writeFile(path.join(packsDir, worldPackFile), packPayload);
+    await writeFile(path.join(packsDir, 'unhashed.inpk'), packPayload);
+    await writeFile(path.join(packsDir, 'bad-0123456789ABCDEF.inpk'), packPayload);
+    await writeFile(path.join(packsDir, 'other.json'), '{}');
+
+    const manifest = await request(f.port, '/_packs/manifest.json');
+    assert.equal(manifest.status, 200);
+    assert.equal(manifest.headers['cache-control'], 'no-store');
+    assert.equal(manifest.headers.etag, undefined);
+    assert.match(String(manifest.headers['content-type']), /application\/json/);
+
+    const pack = await request(f.port, `/_packs/${packFile}`, { headers: { 'accept-encoding': 'gzip' } });
+    assert.equal(pack.status, 200);
+    assert.equal(pack.headers['cache-control'], 'public, max-age=31536000, immutable');
+    assert.equal(pack.headers['content-type'], 'application/octet-stream');
+    assert.equal(pack.headers['content-encoding'], undefined, '.inpk 是已打包二进制，不能再被服务端 gzip');
+    assert.equal(pack.headers.vary, undefined);
+    assert.equal(Number(pack.headers['content-length']), packPayload.length);
+    assert.deepEqual(pack.body, packPayload);
+
+    const worldHead = await request(f.port, `/_packs/${worldPackFile}`, { method: 'HEAD' });
+    assert.equal(worldHead.status, 200);
+    assert.equal(worldHead.headers['cache-control'], 'public, max-age=31536000, immutable');
+    assert.equal(worldHead.headers['content-type'], 'application/octet-stream');
+    assert.equal(worldHead.body.length, 0);
+
+    const ranged = await request(f.port, `/_packs/${packFile}`, { headers: { range: 'bytes=0-3' } });
+    assert.equal(ranged.status, 206);
+    assert.equal(ranged.headers['content-type'], 'application/octet-stream');
+    assert.equal(ranged.body.toString('ascii'), 'INPK');
+
+    for (const nonImmutable of ['/_packs/unhashed.inpk', '/_packs/bad-0123456789ABCDEF.inpk', '/_packs/other.json']) {
+      const response = await request(f.port, nonImmutable);
+      assert.equal(response.status, 200, nonImmutable);
+      assert.equal(response.headers['cache-control'], 'no-cache', nonImmutable);
+    }
+  } finally { await f.close(); }
+});
+
+test('content-manifest.json is immutable only with current contentVersion and sw.js stays no-cache with ETag', async () => {
+  const f = await fixture();
+  try {
+    await writeFile(path.join(f.dist, 'content-manifest.json'), JSON.stringify({ contentVersion: f.meta.contentVersion }));
+    await writeFile(path.join(f.dist, 'sw.js'), 'self.addEventListener("install", () => {});\n');
+
+    const versioned = await request(f.port, `/content-manifest.json?v=${f.meta.contentVersion}`);
+    assert.equal(versioned.status, 200);
+    assert.equal(versioned.headers['cache-control'], 'public, max-age=31536000, immutable');
+
+    const wrongVersion = await request(f.port, `/content-manifest.json?v=${f.meta.assetVersion}`);
+    assert.equal(wrongVersion.headers['cache-control'], 'no-cache');
+    const unversioned = await request(f.port, '/content-manifest.json');
+    assert.equal(unversioned.headers['cache-control'], 'no-cache');
+
+    const sw = await request(f.port, '/sw.js');
+    assert.equal(sw.status, 200);
+    assert.match(String(sw.headers['content-type']), /text\/javascript/);
+    assert.equal(sw.headers['cache-control'], 'no-cache');
+    assert.ok(sw.headers.etag);
+    const swNotModified = await request(f.port, '/sw.js', { headers: { 'if-none-match': String(sw.headers.etag) } });
+    assert.equal(swNotModified.status, 304);
+    assert.equal(swNotModified.body.length, 0);
+
+    const swHead = await request(f.port, '/sw.js', { method: 'HEAD' });
+    assert.equal(swHead.status, 200);
+    assert.equal(swHead.headers['cache-control'], 'no-cache');
+    assert.ok(swHead.headers.etag);
+    assert.equal(swHead.body.length, 0);
+
+    await unlink(path.join(f.dist, '.build-meta.json'));
+    f.advance(1000);
+    const withoutMeta = await request(f.port, `/content-manifest.json?v=${f.meta.contentVersion}`);
+    assert.equal(withoutMeta.headers['cache-control'], 'no-cache');
+  } finally { await f.close(); }
+});
+
+test('verifyServed validates /_packs/manifest.json, first .inpk pack and /sw.js against static server', async () => {
+  const f = await fixture();
+  try {
+    const base = `http://127.0.0.1:${f.port}`;
+    await mkdir(path.join(f.dist, 'assets', 'ui'), { recursive: true });
+    await writeFile(path.join(f.dist, 'assets', 'ui', 'app-icon.png'), Buffer.from([137, 80, 78, 71]));
+    const packsDir = path.join(f.dist, '_packs');
+    await mkdir(packsDir, { recursive: true });
+    const packPayload = Buffer.from('INPK-test-bytes');
+    const packName = 'core-content-0123456789abcdef.inpk';
+    const validManifest = {
+      schema: 1,
+      buildId: f.updateBuildId,
+      assetVersion: f.meta.assetVersion,
+      contentVersion: f.meta.contentVersion,
+      shell: ['index.html', 'bundles/app-abc.js'],
+      packs: [{
+        id: 'core-content',
+        tier: 'core',
+        file: `_packs/${packName}`,
+        hash: '0123456789abcdef',
+        sha256: sha256Hex(packPayload),
+        bytes: packPayload.length,
+        fileCount: 1,
+      }],
+    };
+    const manifestPath = path.join(packsDir, 'manifest.json');
+    await writeFile(manifestPath, JSON.stringify(validManifest));
+    await writeFile(path.join(packsDir, packName), packPayload);
+    await writeFile(path.join(f.dist, 'sw.js'), 'self.skipWaiting();\n');
+
+    await verifyServed(base, f.meta);
+
+    await writeFile(manifestPath, JSON.stringify({ ...validManifest, schema: 2 }));
+    await assert.rejects(() => verifyServed(base, f.meta), /schema/);
+
+    await writeFile(manifestPath, JSON.stringify({ ...validManifest, assetVersion: 'stale' }));
+    await assert.rejects(() => verifyServed(base, f.meta), /assetVersion/);
+
+    await writeFile(manifestPath, JSON.stringify({ ...validManifest, contentVersion: 'stale' }));
+    await assert.rejects(() => verifyServed(base, f.meta), /contentVersion/);
+
+    await writeFile(manifestPath, JSON.stringify({ ...validManifest, packs: [] }));
+    await assert.rejects(() => verifyServed(base, f.meta), /packs/);
+
+    await writeFile(path.join(packsDir, 'unhashed.inpk'), packPayload);
+    await writeFile(manifestPath, JSON.stringify({
+      ...validManifest,
+      packs: [{ ...validManifest.packs[0]!, file: '_packs/unhashed.inpk' }],
+    }));
+    await assert.rejects(() => verifyServed(base, f.meta), /immutable/);
+
+    await writeFile(manifestPath, JSON.stringify({
+      ...validManifest,
+      packs: [{ ...validManifest.packs[0]!, file: '_packs/missing-0123456789abcdef.inpk' }],
+    }));
+    await assert.rejects(() => verifyServed(base, f.meta), /HTTP 404/);
+
+    await writeFile(manifestPath, JSON.stringify(validManifest));
+    await unlink(path.join(f.dist, 'sw.js'));
+    await assert.rejects(() => verifyServed(base, f.meta), /\/sw\.js.*HTTP 404/);
+
+    await writeFile(path.join(f.dist, 'sw.js'), 'self.skipWaiting();\n');
+    await unlink(manifestPath);
+    await assert.rejects(() => verifyServed(base, f.meta), /\/_packs\/manifest\.json.*HTTP 404/);
+  } finally { await f.close(); }
+});
+
+test('verifyServed rejects wrong cache-control and content-type headers on pack endpoints', async () => {
+  const meta = { schema: 1 as const, builtAt: '2026-10-22T00:00:00.000Z', assetVersion: 'asset123', contentVersion: 'content456' };
+  const overrides: { manifestCache?: string; packType?: string; swCache?: string } = {};
+  const server = http.createServer((req, res) => {
+    const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
+    if (pathname === '/') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end('<script src="./bundles/app.js"></script>');
+      return;
+    }
+    if (pathname === '/bundles/app.js') {
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+      res.end('');
+      return;
+    }
+    if (pathname === '/assets/ui/app-icon.png') {
+      res.writeHead(200, { 'Cache-Control': 'public, max-age=31536000, immutable' });
+      res.end();
+      return;
+    }
+    if (pathname === '/_packs/manifest.json') {
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': overrides.manifestCache ?? 'no-store',
+      });
+      res.end(JSON.stringify({
+        schema: 1,
+        buildId: '0123456789abcdef',
+        assetVersion: meta.assetVersion,
+        contentVersion: meta.contentVersion,
+        shell: ['index.html'],
+        packs: [{ id: 'core', tier: 'core', file: '_packs/core-0123456789abcdef.inpk', hash: '0123456789abcdef', sha256: '0'.repeat(64), bytes: 4, fileCount: 1 }],
+      }));
+      return;
+    }
+    if (pathname === '/_packs/core-0123456789abcdef.inpk') {
+      res.writeHead(200, {
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Content-Type': overrides.packType ?? 'application/octet-stream',
+      });
+      res.end();
+      return;
+    }
+    if (pathname === '/sw.js') {
+      res.writeHead(200, {
+        'Content-Type': 'text/javascript; charset=utf-8',
+        'Cache-Control': overrides.swCache ?? 'no-cache',
+      });
+      res.end();
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise<void>((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  try {
+    await verifyServed(base, meta);
+
+    overrides.manifestCache = 'no-cache';
+    await assert.rejects(() => verifyServed(base, meta), /no-store/);
+    overrides.manifestCache = undefined;
+
+    overrides.packType = 'text/plain';
+    await assert.rejects(() => verifyServed(base, meta), /application\/octet-stream/);
+    overrides.packType = undefined;
+
+    overrides.swCache = 'public, max-age=3600';
+    await assert.rejects(() => verifyServed(base, meta), /\/sw\.js.*no-cache/);
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>(resolve => server.close(() => resolve()));
+  }
 });

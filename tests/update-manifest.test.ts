@@ -101,3 +101,37 @@ test('diff counts added, changed and removed files', async () => {
     await rm(remoteRoot, { recursive: true, force: true });
   }
 });
+
+test('excludes root _packs directory and sw.js from Android OTA manifests', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'inoita-update-packs-'));
+  try {
+    await mkdir(path.join(root, 'content'), { recursive: true });
+    await mkdir(path.join(root, 'bundles'), { recursive: true });
+    await writeFile(path.join(root, 'index.html'), '<!doctype html>');
+    await writeFile(path.join(root, 'content', 'a.json'), '{"a":1}');
+    await writeFile(path.join(root, 'bundles', 'sw.js'), 'console.log("nested");');
+
+    const baseline = await manifestFromDirectory(root, ASSET_VERSION, CONTENT_VERSION);
+
+    await mkdir(path.join(root, '_packs', 'nested'), { recursive: true });
+    await writeFile(path.join(root, '_packs', 'manifest.json'), '{"schema":1,"packs":[]}');
+    await writeFile(path.join(root, '_packs', 'core-content-0123456789abcdef.inpk'), Buffer.from('INPK'));
+    await writeFile(path.join(root, '_packs', 'nested', 'extra.inpk'), Buffer.from('INPK'));
+    await writeFile(path.join(root, 'sw.js'), 'self.addEventListener("fetch", () => {});');
+
+    const withWebPacks = await manifestFromDirectory(root, ASSET_VERSION, CONTENT_VERSION);
+    assert.deepEqual(
+      withWebPacks.files.map(file => file.p),
+      ['bundles/sw.js', 'content/a.json', 'index.html'],
+    );
+    assert.equal(withWebPacks.buildId, baseline.buildId);
+    assert.equal(serialize(withWebPacks), serialize(baseline));
+
+    await writeFile(path.join(root, 'sw.js'), 'self.skipWaiting(); // mutated');
+    await writeFile(path.join(root, '_packs', 'manifest.json'), '{"schema":1,"packs":[1]}');
+    const afterMutation = await manifestFromDirectory(root, ASSET_VERSION, CONTENT_VERSION);
+    assert.equal(afterMutation.buildId, baseline.buildId);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

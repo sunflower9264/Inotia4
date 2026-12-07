@@ -11,6 +11,9 @@ const SHORT_HASH_HEX_LENGTH = 16;
 const HEX16 = /^[0-9a-f]{16}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const UPDATE_DIR = 'update';
+const WEB_PACKS_DIR = '_packs';
+const SERVICE_WORKER_FILE = 'sw.js';
+const ROOT_EXCLUDED_ENTRIES = new Set([BUILD_META_FILENAME, UPDATE_DIR, WEB_PACKS_DIR, SERVICE_WORKER_FILE]);
 const MAX_REPORTED_PROBLEMS = 5;
 
 /** 热更清单的逐文件记录；字段名是线上格式：p=相对路径，h=内容指纹，s=字节数。 */
@@ -114,14 +117,14 @@ export function buildManifest(files: UpdateFile[], assetVersion: string, content
   return { schema: 1, buildId: buildIdOf(normalized), assetVersion, contentVersion, files: normalized };
 }
 
-/** 遍历产物目录；.build-meta.json 和 update/** 不是热更新内容，避免清单引用自己。 */
+/** 遍历产物目录；.build-meta.json、update/** 与网页离线包产物（_packs/**、sw.js）不进热更新清单。 */
 export async function manifestFromDirectory(
   rootDir: string, assetVersion: string, contentVersion: string,
 ): Promise<UpdateManifest> {
   const files: UpdateFile[] = [];
   async function walk(directory: string, relative: string): Promise<void> {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
-      if (!relative && (entry.name === BUILD_META_FILENAME || entry.name === UPDATE_DIR)) continue;
+      if (!relative && ROOT_EXCLUDED_ENTRIES.has(entry.name)) continue;
       const childRelative = relative ? `${relative}/${entry.name}` : entry.name;
       const childAbsolute = path.join(directory, entry.name);
       if (entry.isDirectory()) await walk(childAbsolute, childRelative);

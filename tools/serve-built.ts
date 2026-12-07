@@ -27,6 +27,7 @@ const MIME: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.inpk': 'application/octet-stream',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -69,10 +70,18 @@ function cachePolicyFor(pathname: string, search: URLSearchParams, meta: BuildMe
       return `public, max-age=${IMMUTABLE_CACHE_SECONDS}, immutable`;
     return 'no-cache';
   }
+  if (pathname.startsWith('/_packs/')) {
+    // 网页资源包清单每次都向源站核对当前构建；带内容指纹的 .inpk 分包永久缓存。
+    if (pathname === '/_packs/manifest.json') return 'no-store';
+    if (/^\/_packs\/[a-z0-9-]+-[0-9a-f]{16}\.inpk$/.test(pathname))
+      return `public, max-age=${IMMUTABLE_CACHE_SECONDS}, immutable`;
+    return 'no-cache';
+  }
   if (pathname.startsWith('/bundles/')) return `public, max-age=${IMMUTABLE_CACHE_SECONDS}, immutable`;
   if (meta && pathname.startsWith('/assets/') && search.get('v') === meta.assetVersion)
     return `public, max-age=${IMMUTABLE_CACHE_SECONDS}, immutable`;
-  if (meta && pathname.startsWith('/content/') && search.get('v') === meta.contentVersion)
+  if (meta && (pathname.startsWith('/content/') || pathname === '/content-manifest.json')
+    && search.get('v') === meta.contentVersion)
     return `public, max-age=${IMMUTABLE_CACHE_SECONDS}, immutable`;
   return 'no-cache';
 }
