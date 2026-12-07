@@ -4,6 +4,8 @@ import { AutoSaver } from '../src/application/auto-save.ts';
 import { SAVE_FORMAT, type SaveGame } from '../src/domain/save-game.ts';
 
 const wait=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
+/** 全量测试并行时 30ms 可能不够一次定时器回调，按结果轮询，超时才判失败。 */
+const waitFor=async(check:()=>boolean,timeoutMs=1000)=>{const start=Date.now();while(!check()){if(Date.now()-start>timeoutMs)return false;await wait(5);}return true;};
 const save=(id:string)=>({ format:SAVE_FORMAT, summary:{ classId:'x', className:'x', portrait:'x', level:1, mapId:'m', mapName:'m' },
   session:{} as never, world:{ id } }) as SaveGame<{ id:string }>;
 
@@ -108,8 +110,7 @@ test('pause cancels a pending write without saving',async()=>{
 test('resume restarts the timer from the moment the page returns',async t=>{
   const f=harness();t.after(()=>f.saver.stop());
   f.saver.start(10);
-  await wait(30);
-  assert.ok(f.writes.length>=1,'定时存档正常触发');
+  assert.ok(await waitFor(()=>f.writes.length>=1),'定时存档正常触发');
   f.saver.pause();
   const count=f.writes.length;
   await wait(20);

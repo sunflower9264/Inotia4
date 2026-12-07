@@ -19,7 +19,7 @@ const withDemo = (...actions: PerformanceAction[]): Campaign => {
 
 test('the authored performances carry every native location effect and map switch', () => {
   const actions = Object.keys(campaign.scripts).flatMap(name => storyScriptActions(campaign, name));
-  assert.equal(actions.filter(action => action.type === 'location-effect').length, 21);
+  assert.equal(actions.filter(action => action.type === 'location-effect').length, 24);
   assert.equal(actions.filter(action => action.type === 'map-effect').length, 8);
   // 事件 64 的第 12 条命令是 `0x4b`：效果 52、地图像素 (56,88)。打包坐标拆出来就是格中心。
   const event64 = storyScriptActions(campaign, 'event-64').filter(action => action.type === 'location-effect');
