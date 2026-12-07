@@ -139,7 +139,9 @@ export type StoryCondition =
   | { type: 'event'; event: string; status: StoryEventConditionStatus }
   | { type: 'choice'; choice: string; value: string }
   | { type: 'flag'; flag: string; value?: boolean }
-  | { type: 'world'; key: string; value: StoryWorldValue };
+  | { type: 'world'; key: string; value: StoryWorldValue }
+  | { type: 'money'; atLeast: number }
+  | { type: 'item'; item: string; atLeast: number };
 
 export interface VisibilityRules {
   id: string;

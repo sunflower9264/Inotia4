@@ -226,6 +226,8 @@ const storyCondition: Check = (v, p) => {
     choice: object({ type: oneOf('choice'), choice: text, value: text }),
     flag: object({ type: oneOf('flag'), flag: text, value: optional(boolean) }),
     world: object({ type: oneOf('world'), key: text, value: (value, path) => requireValue(typeof value === 'string' || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)), path, '世界条件值无效') }),
+    money: object({ type: oneOf('money'), atLeast: count }),
+    item: object({ type: oneOf('item'), item: nonEmptyText, atLeast: count }),
   };
   requireValue(checks[type], p, '未定义剧情条件');
   checks[type](v, p);
@@ -315,7 +317,13 @@ const questCommand: Check = (v, p) => {
   if (type === 'refresh') object({ type: oneOf('refresh') })(v, p);
   else if (type === 'fact') object({ type: oneOf('fact'), fact: questFact })(v, p);
   else if (type === 'reset-side-quests') object({ type: oneOf('reset-side-quests') })(v, p);
-  else object({ type: oneOf('accept', 'complete', 'script-ready', 'script-complete', 'reset'), quest: text, cycle: optional(integer), ...(type === 'accept' ? { source: optional(oneOf('interaction', 'script')) } : {}) })(v, p);
+  else object({
+    type: oneOf('accept', 'complete', 'script-ready', 'script-complete', 'reset'),
+    quest: text,
+    cycle: optional(integer),
+    ...(type === 'accept' ? { source: optional(oneOf('interaction', 'script')) } : {}),
+    ...(type === 'script-complete' ? { skipHandover: optional(boolean) } : {}),
+  })(v, p);
 };
 const encounter = shape<StoryEncounter>({ id: text, definitionId: optional(text), map: text, mapFromStage: optional(boolean), status: oneOf('prepared', 'active', 'won', 'lost'), spawns: array(object({ id: text, enemyId: text, x: number, y: number })) });
 const worldCommand: Check = (v, p) => {

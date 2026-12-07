@@ -67,7 +67,8 @@ export interface QuestFact {
 }
 export type QuestCommand =
   | { type: 'accept'; quest: string; cycle?: number; source?: 'interaction' | 'script' }
-  | { type: 'complete' | 'script-ready' | 'script-complete' | 'reset'; quest: string; cycle?: number }
+  | { type: 'complete' | 'script-ready' | 'reset'; quest: string; cycle?: number }
+  | { type: 'script-complete'; quest: string; cycle?: number; skipHandover?: boolean }
   | { type: 'fact'; fact: QuestFact }
   /** 重置所有已接取的支线任务，收回其交付物。 */
   | { type: 'reset-side-quests' }
@@ -102,7 +103,7 @@ interface QuestPlanContext {
   readonly refreshAll: () => void;
   readonly refreshAffected: (seed: Iterable<string>, flags?: QuestRefreshFlags) => void;
   readonly refreshQuest: (id: string, flags?: QuestRefreshFlags) => void;
-  readonly settle: (quest: QuestRules, state: QuestProgress) => void;
+  readonly settle: (quest: QuestRules, state: QuestProgress, options?: { skipHandover?: boolean }) => void;
 }
 
 function applyFactCommand(ctx: QuestPlanContext, fact: QuestFact): void {
@@ -191,7 +192,7 @@ function runSingleQuestCommand(
     }
     case 'script-complete':
       if (state.status === 'completed') break;
-      ctx.settle(quest, state); break;
+      ctx.settle(quest, state, { skipHandover: action.skipHandover }); break;
     case 'reset': integer(state.cycle + 1, 0, '任务周期');
       ctx.write(quest.id, { cycle: state.cycle + 1, status: 'locked', goals: initialProgress(quest).goals });
       break;
@@ -357,6 +358,11 @@ function preparedDefinitions(definitions: readonly QuestRules[]): PreparedDefini
     for (const id of references.choices) addUser(`choice:${id}`, quest.id);
     for (const id of references.flags) addUser(`flag:${id}`, quest.id);
     for (const key of references.world) addUser(`world:${key}`, quest.id);
+    if (references.items.size) {
+      addUser('item', quest.id);
+      for (const id of references.items) addUser(`item:${id}`, quest.id);
+    }
+    if (references.money) addUser('money', quest.id);
   }
   const result: PreparedDefinitions = { definitions: prepared, conditionUsers, dependents };
   definitionCache.set(definitions, result);
@@ -442,6 +448,7 @@ export class QuestBook {
   refreshChanges(changes: QuestRefreshChanges): void {
     const seed = new Set<string>();
     for (const key of changes.keys ?? []) for (const id of this.conditionUsersFor(key)) seed.add(id);
+    if (changes.bagChanged) for (const id of this.conditionUsersFor('item')) seed.add(id);
     if (changes.bagChanged || changes.ownerChanged) for (const id of this.runningIds) seed.add(id);
     if (seed.size) this.refreshAffected(seed, { items: changes.bagChanged, equipped: changes.ownerChanged });
   }
@@ -449,14 +456,16 @@ export class QuestBook {
   refreshAffected(seed: Iterable<string>, flags: QuestRefreshFlags = {}): void {
     const queue = [...seed];
     if (flags.items || flags.equipped) for (const id of this.runningIds) if (!queue.includes(id)) queue.push(id);
+    if (flags.items) for (const id of this.conditionUsersFor('item')) if (!queue.includes(id)) queue.push(id);
     const queued = new Set(queue);
     const context = this.context();
     let next: Map<string, QuestProgress> | undefined;
     let nextRunning: string[] | undefined;
     const current = (id: string): QuestProgress | undefined => next?.get(id) ?? this.states.get(id);
+    const readItemCount = (item: string): number => { const value = context.itemCount(item); integer(value, 0, '背包物品数量'); return value; };
     const view: QuestEvaluationView = {
-      conditionContext: this.conditionContextFor(context, { get: current }),
-      itemCount: item => { const value = context.itemCount(item); integer(value, 0, '背包物品数量'); return value; },
+      conditionContext: this.conditionContextFor(context, { get: current }, readItemCount),
+      itemCount: readItemCount,
       equippedItemCount: context.equippedItemCount, forcedAvailable: this.forcedAvailable,
       forcedProgress: this.forcedProgress
     };
@@ -482,10 +491,15 @@ export class QuestBook {
       this.progressRevision++;
     }
   }
-  private conditionContextFor(context: QuestContext, states: { get(id: string): QuestProgress | undefined }): StoryConditionContext {
+  private conditionContextFor(
+    context: QuestContext,
+    states: { get(id: string): QuestProgress | undefined },
+    itemCount: (item: string) => number = id => context.itemCount(id),
+  ): StoryConditionContext {
     return {
       questStatus: id => states.get(id)?.status ?? 'locked', questCompletedCycles: id => states.get(id)?.completedCycles ?? 0,
-      eventStatus: id => context.eventStatus(id), choice: id => context.choice(id), flag: id => context.flag(id), world: key => context.world(key)
+      eventStatus: id => context.eventStatus(id), choice: id => context.choice(id), flag: id => context.flag(id), world: key => context.world(key),
+      money: context.money ? () => context.money!() : undefined, itemCount,
     };
   }
 
@@ -512,7 +526,7 @@ export class QuestBook {
       integer(value, 0, '物品总量'); map.set(item, value);
     };
     const grant = (item: string, quantity: number): void => { add(grants, item, quantity); const value = count(item) + quantity; integer(value, 0, '物品总量'); balances.set(item, value); };
-    const conditionContext: StoryConditionContext = this.conditionContextFor(context, states);
+    const conditionContext: StoryConditionContext = this.conditionContextFor(context, states, count);
     const forcedProgress = new Map(this.forcedProgress);
     const view: QuestEvaluationView = {
       conditionContext, itemCount: count, equippedItemCount: context.equippedItemCount,
@@ -534,6 +548,7 @@ export class QuestBook {
     const refreshAffected = (seed: Iterable<string>, flags: QuestRefreshFlags = {}): void => {
       const queue = [...seed];
       if (flags.items || flags.equipped) for (const id of runningIds) if (!queue.includes(id)) queue.push(id);
+      if (flags.items) for (const id of this.conditionUsersFor('item')) if (!queue.includes(id)) queue.push(id);
       const queued = new Set(queue);
       let steps = 0;
       while (queue.length && steps++ < this.definitions.size * 2) {
@@ -551,14 +566,16 @@ export class QuestBook {
     const refreshQuest = (id: string, flags: QuestRefreshFlags = {}): void => {
       refreshAffected(withQuestDependents(this.questDependents, [id]), flags);
     };
-    const settle = (quest: QuestRules, state: QuestProgress): void => {
-      const required = new Map<string, number>();
-      for (const item of quest.handoverItems ?? []) {
-        const amount = item.removal === 'all-matching' ? count(item.item) : item.quantity;
-        add(required, item.item, amount);
+    const settle = (quest: QuestRules, state: QuestProgress, options?: { skipHandover?: boolean }): void => {
+      if (!options?.skipHandover) {
+        const required = new Map<string, number>();
+        for (const item of quest.handoverItems ?? []) {
+          const amount = item.removal === 'all-matching' ? count(item.item) : item.quantity;
+          add(required, item.item, amount);
+        }
+        for (const [item, quantity] of required) if (count(item) < quantity) throw new Error(`交付物品 ${item} 不足`);
+        for (const [item, quantity] of required) { balances.set(item, count(item) - quantity); add(removals, item, quantity); }
       }
-      for (const [item, quantity] of required) if (count(item) < quantity) throw new Error(`交付物品 ${item} 不足`);
-      for (const [item, quantity] of required) { balances.set(item, count(item) - quantity); add(removals, item, quantity); }
       const reward = quest.rewards;
       const receipt: QuestRewardReceipt = {
         experience: reward?.experience ?? 0, money: moneyGain(reward?.money ?? 0),

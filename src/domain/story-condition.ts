@@ -9,6 +9,8 @@ export interface StoryConditionContext {
   choice(id: string): string | undefined;
   flag(id: string): boolean;
   world(key: string): StoryWorldValue | undefined;
+  money?(): number;
+  itemCount?(item: string): number;
 }
 
 export function evaluateStoryCondition(condition: StoryCondition | undefined, context: StoryConditionContext): boolean {
@@ -28,6 +30,8 @@ export function evaluateStoryCondition(condition: StoryCondition | undefined, co
     case 'choice': return context.choice(condition.choice) === condition.value;
     case 'flag': return context.flag(condition.flag) === (condition.value ?? true);
     case 'world': return context.world(condition.key) === condition.value;
+    case 'money': return (context.money?.() ?? 0) >= condition.atLeast;
+    case 'item': return (context.itemCount?.(condition.item) ?? 0) >= condition.atLeast;
   }
 }
 
@@ -37,11 +41,16 @@ interface StoryConditionReferences {
   choices: Set<string>;
   flags: Set<string>;
   world: Set<string>;
+  items: Set<string>;
+  money: boolean;
 }
 
 /** Used by content validation and indexing, without evaluating a player's state. */
 export function storyConditionReferences(condition: StoryCondition | undefined): StoryConditionReferences {
-  const result: StoryConditionReferences = { quests: new Set(), events: new Set(), choices: new Set(), flags: new Set(), world: new Set() };
+  const result: StoryConditionReferences = {
+    quests: new Set(), events: new Set(), choices: new Set(), flags: new Set(), world: new Set(),
+    items: new Set(), money: false,
+  };
   const visit = (value: StoryCondition): void => {
     switch (value.type) {
       case 'all': case 'any': value.conditions.forEach(visit); break;
@@ -51,6 +60,8 @@ export function storyConditionReferences(condition: StoryCondition | undefined):
       case 'choice': result.choices.add(value.choice); break;
       case 'flag': result.flags.add(value.flag); break;
       case 'world': result.world.add(value.key); break;
+      case 'item': result.items.add(value.item); break;
+      case 'money': result.money = true; break;
       case 'always': break;
     }
   };

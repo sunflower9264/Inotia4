@@ -255,6 +255,12 @@ function satisfyCondition(condition: StoryCondition | undefined, session: Sessio
     case 'world':
       patch.unsatisfied.push(`不支持世界条件：${condition.key}`);
       return false;
+    case 'money':
+      patch.unsatisfied.push(`金币不足：至少需要 ${condition.atLeast}`);
+      return false;
+    case 'item':
+      patch.unsatisfied.push(`物品不足：需要 ${condition.item} x${condition.atLeast}`);
+      return false;
   }
 }
 

@@ -381,12 +381,14 @@ export class Session {
     if (!Number.isSafeInteger(amount) || amount < 0 || !Number.isSafeInteger(this.coins + amount)) throw new Error('金币数量无效');
     this.transactions.recordPerformance(['coins']);
     this.coins += amount;
+    if (this.questBook.conditionUsersFor('money').size) this.questCoordinator.invalidateQuestProjection();
     this.emit();
   }
   spendMoney(amount: number): void {
     if (!Number.isSafeInteger(amount) || amount < 0 || amount > this.coins) throw new Error('金币不足');
     this.transactions.recordPerformance(['coins']);
     this.coins -= amount;
+    if (this.questBook.conditionUsersFor('money').size) this.questCoordinator.invalidateQuestProjection();
     this.emit();
   }
 
@@ -444,6 +446,8 @@ export class Session {
       choice: id => this.storyWorld.choice(id),
       flag: id => this.storyWorld.hasFlag(id),
       world: key => this.worldValue(this.storyWorld, key),
+      money: () => this.money,
+      itemCount: id => this.itemCount(id),
     };
   }
 
@@ -846,6 +850,9 @@ export class Session {
       });
     }
     this.questBook.commit(plan);
+    if (this.questBook.conditionUsersFor('money').size && plan.rewards.some(receipt => receipt.reward.money > 0)) {
+      this.questBook.refreshChanges({ keys: ['money'] });
+    }
     this.questCoordinator.recordProjection(this.questBook, this.bag.revision, this.party?.controlledId ?? 'player', () => this.questContext());
   }
 

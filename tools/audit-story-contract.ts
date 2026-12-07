@@ -94,6 +94,8 @@ function formatCondition(condition: StoryCondition | undefined): string {
     case 'choice': return `choice:${condition.choice}=${condition.value}`;
     case 'event': return `event:${condition.event}:${condition.status}`;
     case 'world': return `world:${condition.key}=${String(condition.value)}`;
+    case 'money': return `money>=${condition.atLeast}`;
+    case 'item': return `item:${condition.item}>=${condition.atLeast}`;
     case 'not': return `!(${formatCondition(condition.condition)})`;
     case 'all': return condition.conditions.length ? `(${condition.conditions.map(formatCondition).join('&')})` : 'always';
     case 'any': return condition.conditions.length ? `(${condition.conditions.map(formatCondition).join('|')})` : 'never';
@@ -129,6 +131,7 @@ function formatCommand(command: StoryCommand): string {
       const q = command.command;
       if (q.type === 'reset-side-quests' || q.type === 'refresh') return `quest:${q.type}`;
       if (q.type === 'fact') return `quest:fact:${q.fact.kind}:${q.fact.target}`;
+      if (q.type === 'script-complete' && q.skipHandover) return `quest:${q.type}:${q.quest}[skipHandover]`;
       return `quest:${q.type}:${q.quest}`;
     }
     case 'travel':

@@ -238,6 +238,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
     if (!value) return;
     if (value.type === 'all' || value.type === 'any') { value.conditions.forEach(condition); return; }
     if (value.type === 'not') { condition(value.condition); return; }
+    if (value.type === 'item') { ensure(items.items[value.item], '条件物品不存在 ' + value.item); return; }
     if (value.type === 'world') {
       if (value.key === 'map') ensure(worldMapIds.has(String(value.value)), '条件地图不存在 ' + value.value);
       if (value.key === 'near-actor') ensure(actors.has(String(value.value)), '条件人物不存在 ' + value.value);
