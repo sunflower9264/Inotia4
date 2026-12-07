@@ -446,24 +446,71 @@ class Planner {
     return this.eventPresupposesTargetCompletion(event, this.mode !== 'ready');
   }
 
+  /** 接取脚本自己会做的选择不需要重放前置；只有事件入口条件里的选择才由前置事件写出。 */
+  private acceptScriptWritesChoice(choice: string): boolean {
+    const accept = this.targetAccept;
+    const script = accept?.kind === 'event' ? accept.event?.script : accept?.script;
+    if (!script) return false;
+    for (const node of reachableNodes(this.campaign.scripts, this.index.nodes, script)) {
+      if (node.exit.type === 'choice' && node.exit.choice === choice) return true;
+      if (node.commands.some(command => command.type === 'choice' && command.choice === choice)) return true;
+    }
+    return false;
+  }
+
+  /**
+   * 接取首幕有依赖世界现有实例的演员（unpositioned / inheritPosition），
+   * 且脚本后面不会用 appear / world-object place 重新定位他们时，前置事件必须重放。
+   */
+  private acceptNeedsWorldCast(): boolean {
+    const accept = this.targetAccept;
+    const script = accept?.kind === 'event' ? accept.event?.script : accept?.script;
+    if (!script) return false;
+    const nodes = reachableNodes(this.campaign.scripts, this.index.nodes, script);
+    const needing = new Set<string>();
+    for (const node of nodes) {
+      for (const action of node.presentation) {
+        if (action.type !== 'stage') continue;
+        for (const member of action.cast) {
+          if (member.binding === 'world' && (member.unpositioned || member.inheritPosition)) needing.add(member.id);
+        }
+      }
+    }
+    if (!needing.size) return false;
+    for (const node of nodes) {
+      for (const action of node.presentation) {
+        if (action.type === 'appear' && needing.has(action.target)) needing.delete(action.target);
+        if (action.type === 'world-object' && action.command.kind === 'place'
+          && action.target && needing.has(action.target)) needing.delete(action.target);
+      }
+    }
+    return needing.size > 0;
+  }
+
   private ensureChoice(
     choice: string,
     value: string,
     consumerNodeId: string | undefined,
     consumerEventId: string | undefined,
   ): void {
+    const acceptCondition = consumerEventId !== undefined && consumerEventId === this.targetAccept?.event?.id;
+    const madeByAcceptScript = acceptCondition && this.acceptScriptWritesChoice(choice);
+    // 只有接取现场真的缺人时才去找写这个选择的前置事件，避免把大量无关历史带进跳转。
+    const needsWriter = acceptCondition && !madeByAcceptScript && this.acceptNeedsWorldCast();
     const targetValue = this.targetChoiceValues.get(choice);
-    if (targetValue !== undefined) {
+    if (targetValue !== undefined && (madeByAcceptScript || !needsWriter || targetValue !== value)) {
       if (targetValue !== value) this.warnings.push('选择值冲突：' + choice + ' 目标要求 ' + targetValue + '，前置要求 ' + value);
       return;
     }
     const pinned = this.choicePins.get(choice);
     if (pinned && pinned !== value) this.warnings.push('选择值冲突：' + choice + ' 需要 ' + pinned + ' 和 ' + value);
     this.choicePins.set(choice, value);
-    if (consumerEventId && consumerEventId === this.targetAccept?.event?.id) {
-      this.targetChoiceNames.add(choice);
+    if (acceptCondition) {
       this.targetChoiceValues.set(choice, value);
-      return;
+      if (!needsWriter) {
+        this.targetChoiceNames.add(choice);
+        return;
+      }
     }
     this.prerequisiteChoiceNames.add(choice);
     if (this.choiceResolving.has(choice)) return;

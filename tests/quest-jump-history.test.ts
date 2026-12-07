@@ -805,3 +805,30 @@ test('记忆层分翼跳转不把当层通关结算拉进前置历史，跨层�
     assert.equal(layer2.progress.get(flagId), 'active', `event-452 重放后应把 ${flagId} 重置回 active`);
   }
 });
+
+test('quest-75 可接取时重放接取前的摆放，并落到迎宾员现场', () => {
+  const h = playthrough();
+  try {
+    const plan = planQuestStart(campaign, h.session, 'quest-75');
+    assert.equal(plan.accept?.eventId, 'event-126');
+    assert.deepEqual(plan.destination, { map: 'border-gateway-67e044a2', x: 72, y: 232, facing: 'south' },
+      '落到 event-125 演出交给接取剧情时的位置');
+    assert.ok(plan.conditionPatch.completedEvents.includes('event-125'), '接取前必须重放放人的前置演出');
+    const tout = plan.worldCommands.find(command => command.type === 'world'
+      && command.command.kind === 'place' && command.command.entity.characterId === 'npc-240');
+    assert.ok(tout, '迎宾员要有摆放命令');
+    assert.deepEqual(
+      { map: tout.command.entity.map, x: tout.command.entity.x, y: tout.command.entity.y },
+      { map: 'border-gateway-67e044a2', x: 216, y: 152 },
+    );
+    assert.ok(plan.worldCommands.some(command => command.type === 'world'
+      && command.command.kind === 'place' && command.command.entity.characterId === 'npc-223'), '警卫也要在场');
+
+    applyQuestStartPlan(h.session, plan);
+    const placed = h.session.storyWorld.entity('quest-npc-located-npc-240');
+    assert.deepEqual(
+      { map: placed?.map, x: placed?.x, y: placed?.y, removed: placed?.removed },
+      { map: 'border-gateway-67e044a2', x: 216, y: 152, removed: false },
+    );
+  } finally { h.director.dispose(); }
+});

@@ -304938,8 +304938,8 @@
         "available": {
           "type": "fixed",
           "map": "border-gateway-67e044a2",
-          "x": 328,
-          "y": 296,
+          "x": 72,
+          "y": 232,
           "source": "quest-available-event"
         },
         "active": {
