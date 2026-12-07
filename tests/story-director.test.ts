@@ -403,3 +403,21 @@ test('settling a superseded waiting encounter records both completedEvents and i
     director.dispose();
   }
 });
+
+test('manual run errors release deferred triggers and idle waiters', async () => {
+  const campaign = makeCampaign();
+  const session = new Session(campaign);
+  const director = new StoryDirector(campaign, session, silentUi(), () => {}, noopPresentation());
+  try {
+    await assert.rejects(director.run(async () => { throw new Error('boom'); }), /boom/);
+    assert.equal(director.busy, false, '失败后导演必须回到空闲');
+    const idle = await Promise.race([
+      director.whenIdle().then(() => 'idle'),
+      new Promise<string>(resolve => setTimeout(() => resolve('timeout'), 200)),
+    ]);
+    assert.equal(idle, 'idle', '失败后 whenIdle 不能永久挂起');
+    assert.equal(await director.run(async () => {}), true, '失败后下一次手动演出仍应能开始');
+  } finally {
+    director.dispose();
+  }
+});

@@ -657,10 +657,8 @@ export class StoryDirector {
     } catch (error) {
       this.manualPlayed = false;
       this.manualCheckpoint = false;
-      if (manual.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
-        this.flushDeferredTriggers();
-        return false;
-      }
+      this.flushDeferredTriggers();
+      if (manual.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return false;
       throw error;
     }
     const played = this.manualPlayed;
