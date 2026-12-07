@@ -263,6 +263,20 @@ function chunkedStreamResponse(bytes: Uint8Array<ArrayBuffer>, chunkSize = 32): 
   return new Response(stream, { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
 }
 
+/** 给同步流程加一道硬上限：真正挂住时以「未结束」失败，而不是一直 pending。 */
+async function settleWithin<T>(work: Promise<T>, timeoutMs: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const guard = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`同步在 ${timeoutMs}ms 内未结束`)), timeoutMs);
+    (timer as { unref?: () => void }).unref?.();
+  });
+  try {
+    return await Promise.race([work, guard]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 function baseEnv(
   idb: FakeIdbHarness,
   sw: { container: SwContainerLike; messages: unknown[] },
@@ -844,4 +858,108 @@ test('GameUI.error exposes optional secondary fallback action and prevents doubl
   ui2.error('普通错误', () => { retries += 1; });
   assert.equal(ui2.loadingState?.actionLabel, '重新加载');
   assert.equal(ui2.loadingState?.secondaryAction, undefined);
+});
+
+test('manifest response body that stalls after headers times out, cancels the stream, and aborts the request', { timeout: 5_000 }, async () => {
+  const idb = createMemoryIdb();
+  const sw = createFakeSw();
+  const { caches } = createMemoryCaches();
+  let manifestSignal: AbortSignal | undefined;
+  let streamCancels = 0;
+
+  const env = baseEnv(idb, sw, caches, async (url, init) => {
+    if (url === '/_packs/manifest.json') {
+      manifestSignal = init?.signal ?? undefined;
+      // 响应头已到，但响应体永远不 enqueue / close。
+      return new Response(new ReadableStream<Uint8Array>({
+        start() { /* 停在响应体阶段 */ },
+        cancel() { streamCancels += 1; },
+      }), { status: 200 });
+    }
+    return new Response('not found', { status: 404 });
+  }, { fetchTimeoutMs: 1_000, streamIdleTimeoutMs: 25 });
+
+  await assert.rejects(settleWithin(syncWebAssetPacks({ env }), 1_000), /超时/);
+  assert.equal(manifestSignal?.aborted, true, '清单响应体超时必须 abort 底层请求');
+  assert.equal(streamCancels, 1, '清单响应体超时必须 cancel 读流');
+});
+
+test('shell cache put that stalls consuming the body is bounded and does not hang sync', { timeout: 5_000 }, async () => {
+  const idb = createMemoryIdb();
+  const sw = createFakeSw();
+  const pack = makePack('core-content', 'core', [{ path: 'content/a.json', body: '{"a":1}', gzip: 1 }]);
+  const manifest: WebPackManifest = {
+    schema: 1, buildId: 'aaaabbbbccccdddd', assetVersion: ASSET_VER, contentVersion: CONTENT_VER,
+    shell: ['index.html'], packs: [pack.descriptor],
+  };
+
+  let shellSignal: AbortSignal | undefined;
+  let putCalls = 0;
+  const stalledCaches: CacheStorageLike = {
+    async open() {
+      return {
+        async match() { return undefined; },
+        async put() {
+          putCalls += 1;
+          // 模拟 Cache.put 消费响应体时卡住，永远不 resolve。
+          return new Promise<void>(() => {});
+        },
+        async delete() { return false; },
+        async keys() { return []; },
+      };
+    },
+    async keys() { return []; },
+    async delete() { return false; },
+  };
+
+  const env = baseEnv(idb, sw, stalledCaches, async (url, init) => {
+    if (url === '/_packs/manifest.json') return Response.json(manifest);
+    if (url === `/${pack.descriptor.file}`) return chunkedStreamResponse(pack.bytes);
+    if (url === '/index.html') {
+      shellSignal = init?.signal ?? undefined;
+      return new Response('<html></html>', { status: 200 });
+    }
+    return new Response('not found', { status: 404 });
+  }, { fetchTimeoutMs: 1_000, shellCacheTimeoutMs: 25 });
+
+  const result = await settleWithin(syncWebAssetPacks({ env }), 1_000);
+  assert.equal(result.status, 'synced', '壳缓存失败属于最佳努力，不能打断已完成的分包同步');
+  assert.equal(putCalls, 1);
+  assert.equal(shellSignal?.aborted, true, '壳缓存超时必须 abort 底层响应体，而不是把连接晾着');
+});
+
+test('pack response without a reader and a stalled arrayBuffer times out, aborts the request, and retries', { timeout: 5_000 }, async () => {
+  const idb = createMemoryIdb();
+  const sw = createFakeSw();
+  const { caches } = createMemoryCaches();
+  const pack = makePack('core-content', 'core', [{ path: 'content/a.json', body: '{"a":1}', gzip: 1 }]);
+  const manifest: WebPackManifest = {
+    schema: 1, buildId: 'ddddccccbbbbaaaa', assetVersion: ASSET_VER, contentVersion: CONTENT_VER,
+    shell: [], packs: [pack.descriptor],
+  };
+
+  let packAttempts = 0;
+  const packSignals: AbortSignal[] = [];
+
+  const env = baseEnv(idb, sw, caches, async (url, init) => {
+    if (url === '/_packs/manifest.json') return Response.json(manifest);
+    if (url === `/${pack.descriptor.file}`) {
+      packAttempts += 1;
+      if (init?.signal) packSignals.push(init.signal);
+      // 模拟没有 body reader、且 arrayBuffer 永远不结束的响应实现。
+      return {
+        ok: true,
+        status: 200,
+        body: null,
+        arrayBuffer: () => new Promise<ArrayBuffer>(() => {}),
+      } as unknown as Response;
+    }
+    return new Response('not found', { status: 404 });
+  }, { streamIdleTimeoutMs: 25, retryDelaysMs: [0, 0] });
+
+  await assert.rejects(settleWithin(syncWebAssetPacks({ env }), 1_000), /超时/);
+  assert.equal(packAttempts, 3, '无 reader 的响应体超时按下载失败走现有重试');
+  assert.equal(packSignals.length, 3);
+  assert.ok(packSignals.every(signal => signal.aborted), '每次超时都必须 abort 底层请求');
+  assert.equal(idb.packs.size, 0, '超时的分包不能落盘');
 });

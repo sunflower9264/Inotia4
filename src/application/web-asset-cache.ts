@@ -13,6 +13,7 @@ import {
   type ActivePackFileLocation, type ActivePackIndex, type StoredWebPackRecord,
   type WebPackDescriptor, type WebPackManifest,
 } from './web-pack-format.ts';
+import { fetchWithTimeout, readResponseJson, streamResponseBytes, withTimeout } from './web-network.ts';
 
 declare const __STORY_ASSET_VERSION__: string;
 declare const __STORY_CONTENT_VERSION__: string;
@@ -21,7 +22,9 @@ const ANDROID_PACKAGED_HOSTS = new Set(['inoita.invalid', 'appassets.androidplat
 const DEFAULT_SW_TIMEOUT_MS = 5_000;
 const DEFAULT_SW_MESSAGE_TIMEOUT_MS = 3_000;
 const DEFAULT_IDB_TIMEOUT_MS = 10_000;
-const DEFAULT_FETCH_TIMEOUT_MS = 30_000; const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 30_000;
+const DEFAULT_FETCH_TIMEOUT_MS = 30_000;
+const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 30_000;
+const DEFAULT_SHELL_CACHE_TIMEOUT_MS = 30_000;
 const DEFAULT_CONCURRENCY = 3;
 const DEFAULT_RETRY_DELAYS_MS = [500, 1_500] as const;
 const DEFAULT_PROGRESS_THROTTLE_MS = 100;
@@ -32,15 +35,28 @@ export type WebPackDegradeReason = 'unsupported' | 'sw-timeout' | 'version-misma
 
 export interface WebPackSyncProgress {
   phase: 'registering' | 'checking' | 'downloading' | 'committing';
-  loadedBytes: number; totalBytes: number; completedPacks: number; totalPacks: number; ratio: number;
+  loadedBytes: number;
+  totalBytes: number;
+  completedPacks: number;
+  totalPacks: number;
+  ratio: number;
 }
 export interface WebPackSyncResult {
   status: 'synced' | 'up-to-date' | 'unsupported' | 'degraded';
-  reason?: WebPackDegradeReason; buildId?: string;
-  downloadedPacks: number; downloadedBytes: number; totalPacks: number; totalBytes: number;
+  reason?: WebPackDegradeReason;
+  buildId?: string;
+  downloadedPacks: number;
+  downloadedBytes: number;
+  totalPacks: number;
+  totalBytes: number;
   background?: Promise<void>;
 }
-export interface WebPackCacheStatus { supported: boolean; packCount: number; totalBytes: number; buildId: string | null }
+export interface WebPackCacheStatus {
+  supported: boolean;
+  packCount: number;
+  totalBytes: number;
+  buildId: string | null;
+}
 export interface SwWorkerLike {
   readonly state?: string;
   postMessage(message: unknown, transfer?: Transferable[]): void;
@@ -48,7 +64,9 @@ export interface SwWorkerLike {
   removeEventListener?(type: string, listener: () => void): void;
 }
 export interface SwRegistrationLike {
-  readonly active?: SwWorkerLike | null; readonly waiting?: SwWorkerLike | null; readonly installing?: SwWorkerLike | null;
+  readonly active?: SwWorkerLike | null;
+  readonly waiting?: SwWorkerLike | null;
+  readonly installing?: SwWorkerLike | null;
   addEventListener?(type: string, listener: () => void, options?: { once?: boolean }): void;
   removeEventListener?(type: string, listener: () => void): void;
 }
@@ -59,14 +77,21 @@ export interface SwContainerLike {
   addEventListener?(type: string, listener: () => void, options?: { once?: boolean }): void;
   removeEventListener?(type: string, listener: () => void): void;
 }
-export interface StorageManagerLike { persist?(): Promise<boolean>; estimate?(): Promise<{ quota?: number; usage?: number }> }
+export interface StorageManagerLike {
+  persist?(): Promise<boolean>;
+  estimate?(): Promise<{ quota?: number; usage?: number }>;
+}
 export interface CacheBucketLike {
   match(request: Request | string): Promise<Response | undefined>;
   put(request: Request | string, response: Response): Promise<void>;
   delete?(request: Request | string): Promise<boolean>;
   keys?(): Promise<readonly Request[]>;
 }
-export interface CacheStorageLike { open(name: string): Promise<CacheBucketLike>; keys(): Promise<string[]>; delete(name: string): Promise<boolean> }
+export interface CacheStorageLike {
+  open(name: string): Promise<CacheBucketLike>;
+  keys(): Promise<string[]>;
+  delete(name: string): Promise<boolean>;
+}
 
 export interface WebPackCacheEnv {
   readonly buildMode: string;
@@ -87,8 +112,11 @@ export interface WebPackCacheEnv {
   readonly recordDiagnostic?: (kind: string, details: Record<string, unknown>) => void;
   readonly now?: () => number;
   readonly sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
-  readonly swTimeoutMs?: number; readonly swMessageTimeoutMs?: number;
-  readonly fetchTimeoutMs?: number; readonly streamIdleTimeoutMs?: number;
+  readonly swTimeoutMs?: number;
+  readonly swMessageTimeoutMs?: number;
+  readonly fetchTimeoutMs?: number;
+  readonly streamIdleTimeoutMs?: number;
+  readonly shellCacheTimeoutMs?: number;
   readonly maxConcurrency?: number;
   readonly retryDelaysMs?: readonly number[];
   readonly progressThrottleMs?: number;
@@ -192,6 +220,7 @@ function resolveEnv(overrides?: Partial<WebPackCacheEnv>): WebPackCacheEnv {
     swMessageTimeoutMs: overrides?.swMessageTimeoutMs ?? DEFAULT_SW_MESSAGE_TIMEOUT_MS,
     fetchTimeoutMs: overrides?.fetchTimeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS,
     streamIdleTimeoutMs: overrides?.streamIdleTimeoutMs ?? DEFAULT_STREAM_IDLE_TIMEOUT_MS,
+    shellCacheTimeoutMs: overrides?.shellCacheTimeoutMs ?? DEFAULT_SHELL_CACHE_TIMEOUT_MS,
     maxConcurrency: overrides?.maxConcurrency ?? DEFAULT_CONCURRENCY,
     retryDelaysMs: overrides?.retryDelaysMs ?? DEFAULT_RETRY_DELAYS_MS,
     progressThrottleMs: overrides?.progressThrottleMs ?? DEFAULT_PROGRESS_THROTTLE_MS,
@@ -305,31 +334,6 @@ async function idbDeleteKeys(db: IDBDatabase, store: string, keys: readonly stri
   await txDone(tx);
 }
 
-function withTimeout<T>(work: Promise<T>, timeoutMs: number, label: string, signal?: AbortSignal): Promise<T> {
-  if (signal?.aborted) return Promise.reject(signal.reason ?? new DOMException('已取消', 'AbortError'));
-  return new Promise<T>((resolve, reject) => {
-    let settled = false;
-    const cleanup = () => { clearTimeout(timer); signal?.removeEventListener('abort', onAbort); };
-    const onAbort = () => { if (!settled) { settled = true; cleanup(); reject(signal?.reason ?? new DOMException('已取消', 'AbortError')); } };
-    const timer = setTimeout(() => { if (!settled) { settled = true; cleanup(); reject(new Error(`${label}超时`)); } }, timeoutMs);
-    (timer as { unref?: () => void }).unref?.();
-    signal?.addEventListener('abort', onAbort, { once: true });
-    work.then(
-      value => { if (!settled) { settled = true; cleanup(); resolve(value); } },
-      error => { if (!settled) { settled = true; cleanup(); reject(error); } },
-    );
-  });
-}
-
-function fetchWithTimeout(env: WebPackCacheEnv, input: string, init: RequestInit, timeoutMs: number, signal: AbortSignal | undefined, label: string): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(new DOMException(`${label}超时`, 'TimeoutError')), timeoutMs);
-  (timer as { unref?: () => void }).unref?.();
-  const onAbort = (): void => controller.abort(signal?.reason);
-  signal?.addEventListener('abort', onAbort, { once: true });
-  return withTimeout(env.fetch(input, { ...init, signal: controller.signal }), timeoutMs, label, signal).finally(() => { clearTimeout(timer); signal?.removeEventListener('abort', onAbort); });
-}
-
 function waitForWorkerActivated(worker: SwWorkerLike): Promise<void> {
   if (worker.state === 'activated' || !worker.addEventListener) return Promise.resolve();
   return new Promise<void>((resolve, reject) => {
@@ -390,39 +394,6 @@ async function reloadSwIndex(env: WebPackCacheEnv, worker: SwWorkerLike | undefi
   }
 }
 
-async function streamResponseBytes(
-  response: Response, expectedBytes: number, onChunk: (loaded: number) => void, signal?: AbortSignal, idleTimeoutMs = DEFAULT_STREAM_IDLE_TIMEOUT_MS,
-): Promise<Uint8Array<ArrayBuffer>> {
-  const reader = response.body?.getReader();
-  if (!reader) {
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    onChunk(bytes.byteLength);
-    return bytes;
-  }
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  try {
-    while (true) {
-      signal?.throwIfAborted();
-      const { done, value } = await withTimeout(reader.read(), idleTimeoutMs, '下载资源包响应体', signal);
-      if (done) break;
-      if (value && value.byteLength > 0) {
-        chunks.push(value);
-        received += value.byteLength;
-        if (received > expectedBytes) throw new Error(`资源包体积超出清单声明（期望 ${expectedBytes}，已收 ${received}）`);
-        onChunk(received);
-      }
-    }
-  } finally {
-    try { await reader.cancel(); } catch { /* 流已关闭或已出错时忽略 */ }
-    try { reader.releaseLock(); } catch { /* 读请求尚未清空时忽略 */ }
-  }
-  const combined = new Uint8Array(received);
-  let cursor = 0;
-  for (const chunk of chunks) { combined.set(chunk, cursor); cursor += chunk.byteLength; }
-  return combined;
-}
-
 async function collectStoredPackEntries(
   db: IDBDatabase,
   packs: readonly WebPackDescriptor[],
@@ -473,23 +444,32 @@ async function downloadAndStoreOnePack(
     signal.throwIfAborted();
     onLoadedBytes(0);
     try {
-      const response = await fetchWithTimeout(env, `/${pack.file}`, {}, env.fetchTimeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS, signal, `下载资源包 ${pack.id}`);
-      if (!response.ok) throw new Error(`下载资源包失败（HTTP ${response.status}）：${pack.id}`);
-      const bytes = await streamResponseBytes(response, pack.bytes, onLoadedBytes, signal, env.streamIdleTimeoutMs ?? DEFAULT_STREAM_IDLE_TIMEOUT_MS);
-      if (bytes.byteLength !== pack.bytes) throw new Error(`资源包长度不匹配：${pack.id}`);
-      if (await env.sha256!(bytes) !== pack.sha256) throw new Error(`资源包校验失败：${pack.id}`);
-      const decoded = decodeInpkHeader(bytes, pack.bytes);
-      if (decoded.entries.length !== pack.fileCount) throw new Error(`资源包条目数不匹配：${pack.id}`);
-      const record: StoredWebPackRecord = {
-        hash: pack.hash,
-        id: pack.id,
-        bytes: pack.bytes,
-        headerLen: decoded.headerLen,
-        blob: new Blob([bytes], { type: 'application/octet-stream' }),
-      };
-      await idbPut(db, PACK_STORE_NAME, record);
-      onLoadedBytes(pack.bytes);
-      return decoded.entries.map(([p, off, len, mime, gz]) => [p, [pack.hash, off, len, mime, gz]]);
+      const timed = await fetchWithTimeout(
+        env.fetch, `/${pack.file}`, {}, env.fetchTimeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS, signal, `下载资源包 ${pack.id}`,
+      );
+      try {
+        if (!timed.response.ok) throw new Error(`下载资源包失败（HTTP ${timed.response.status}）：${pack.id}`);
+        const bytes = await streamResponseBytes(timed.response, {
+          expectedBytes: pack.bytes, idleTimeoutMs: env.streamIdleTimeoutMs ?? DEFAULT_STREAM_IDLE_TIMEOUT_MS,
+          label: '下载资源包响应体', signal, onChunk: onLoadedBytes, onStall: timed.abort,
+        });
+        if (bytes.byteLength !== pack.bytes) throw new Error(`资源包长度不匹配：${pack.id}`);
+        if (await env.sha256!(bytes) !== pack.sha256) throw new Error(`资源包校验失败：${pack.id}`);
+        const decoded = decodeInpkHeader(bytes, pack.bytes);
+        if (decoded.entries.length !== pack.fileCount) throw new Error(`资源包条目数不匹配：${pack.id}`);
+        const record: StoredWebPackRecord = {
+          hash: pack.hash,
+          id: pack.id,
+          bytes: pack.bytes,
+          headerLen: decoded.headerLen,
+          blob: new Blob([bytes], { type: 'application/octet-stream' }),
+        };
+        await idbPut(db, PACK_STORE_NAME, record);
+        onLoadedBytes(pack.bytes);
+        return decoded.entries.map(([p, off, len, mime, gz]) => [p, [pack.hash, off, len, mime, gz]]);
+      } finally {
+        timed.release();
+      }
     } catch (error) {
       lastError = error;
       if (isAbortError(error) || isQuotaError(error) || signal.aborted) throw error;
@@ -617,8 +597,18 @@ async function warmShellCache(env: WebPackCacheEnv, shellPaths: readonly string[
       const urlPath = `/${rel}`;
       const isHashed = rel.startsWith('bundles/');
       if (isHashed && await cache.match(urlPath)) continue;
-      const response = await fetchWithTimeout(env, urlPath, { cache: isHashed ? 'default' : 'no-cache' }, env.fetchTimeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS, signal, '离线壳资源下载');
-      if (response.ok) await cache.put(urlPath, response);
+      const timed = await fetchWithTimeout(env.fetch, urlPath, { cache: isHashed ? 'default' : 'no-cache' }, env.fetchTimeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS, signal, '离线壳资源下载');
+      try {
+        if (timed.response.ok) {
+          // cache.put 会消费响应体；响应体卡住时 abort 底层请求，不能把同步一直挂住。
+          await withTimeout(
+            cache.put(urlPath, timed.response), env.shellCacheTimeoutMs ?? DEFAULT_SHELL_CACHE_TIMEOUT_MS,
+            '离线壳资源缓存', signal, timed.abort,
+          );
+        }
+      } finally {
+        timed.release();
+      }
     }
     if (cache.keys && cache.delete) {
       for (const req of await cache.keys()) {
@@ -730,9 +720,16 @@ export async function syncWebAssetPacks(options: WebPackSyncOptions = {}): Promi
 
   let manifest: WebPackManifest;
   try {
-    const response = await fetchWithTimeout(env, '/_packs/manifest.json', { cache: 'no-store' }, env.fetchTimeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS, options.signal, '资源包清单请求');
-    if (!response.ok) throw new Error(`资源包清单请求失败（HTTP ${response.status}）`);
-    manifest = parseWebPackManifest(await response.json());
+    const timed = await fetchWithTimeout(env.fetch, '/_packs/manifest.json', { cache: 'no-store' }, env.fetchTimeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS, options.signal, '资源包清单请求');
+    try {
+      if (!timed.response.ok) throw new Error(`资源包清单请求失败（HTTP ${timed.response.status}）`);
+      manifest = parseWebPackManifest(await readResponseJson(timed.response, {
+        idleTimeoutMs: env.streamIdleTimeoutMs ?? DEFAULT_STREAM_IDLE_TIMEOUT_MS, label: '资源包清单响应体',
+        signal: options.signal, onStall: timed.abort,
+      }));
+    } finally {
+      timed.release();
+    }
   } catch (error) {
     if (isAbortError(error)) throw error;
     const offline = await tryOfflineFallback(env, swWorker);
