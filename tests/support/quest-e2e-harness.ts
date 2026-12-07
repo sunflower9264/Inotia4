@@ -32,7 +32,8 @@ import { buildStoryTriggerIndex } from '../../src/domain/story-trigger-index.ts'
 import { claimStoryTrigger } from '../../src/domain/story-trigger-occupancy.ts';
 import { storyExitId } from '../../src/domain/story-world.ts';
 import { applyStoryEnemyRemovals, encounterSpawnId, WorldEnemyRoster } from '../../src/domain/world-enemies.ts';
-import { applyQuestStartPlan, planQuestStart } from '../../src/debug/quest-jump.ts';
+import { planQuestStart } from '../../src/debug/quest-jump.ts';
+import { applyQuestStartPlan } from '../helpers/quest-jump-fixture.ts';
 import { GameUI } from '../../src/ui/game-ui.ts';
 import { questNotices, type QuestNoticeState } from '../../src/ui/quest-progress.ts';
 import {

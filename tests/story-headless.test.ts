@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { advanceStoryHeadless } from '../src/debug/story-headless.ts';
-import { applyQuestStartPlan, planQuestStart, type QuestStartMode } from '../src/debug/quest-jump.ts';
+import { planQuestStart, type QuestStartMode } from '../src/debug/quest-jump.ts';
+import { applyQuestStartPlan } from './helpers/quest-jump-fixture.ts';
 import type { QuestStatus } from '../src/domain/content.ts';
 import type { SessionState } from '../src/domain/session-state-snapshot.ts';
 import { newStorySession } from '../src/domain/story-class.ts';

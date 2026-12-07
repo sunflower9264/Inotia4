@@ -4,7 +4,8 @@ import { moneyGain } from '../src/domain/economy.ts';
 import { captureSaveGame, saveSummary } from '../src/domain/save-game.ts';
 import { prepareSavedGame } from '../src/application/saved-game.ts';
 import { headlessContent, playthrough } from './helpers/story-playthrough.ts';
-import { applyQuestStartPlan, planQuestStart, type QuestStartMode } from '../src/debug/quest-jump.ts';
+import { planQuestStart, type QuestStartMode } from '../src/debug/quest-jump.ts';
+import { applyQuestStartPlan } from './helpers/quest-jump-fixture.ts';
 import type { SessionState } from '../src/domain/session.ts';
 import { newStorySession } from '../src/domain/story-class.ts';
 import {

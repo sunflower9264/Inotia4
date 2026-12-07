@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { headlessContent, playthrough } from './helpers/story-playthrough.ts';
-import { applyQuestStartPlan, planQuestStart } from '../src/debug/quest-jump.ts';
+import { planQuestStart } from '../src/debug/quest-jump.ts';
+import { applyQuestStartPlan } from './helpers/quest-jump-fixture.ts';
 import { questJumpHistory } from '../src/debug/quest-jump-history.ts';
 import { newStorySession } from '../src/domain/story-class.ts';
 import { WorldEnemyRoster } from '../src/domain/world-enemies.ts';

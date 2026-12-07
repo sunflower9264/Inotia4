@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import process from 'node:process';
-import { applyQuestStartPlan, planQuestStart } from '../src/debug/quest-jump.ts';
+import { advanceStoryHeadless } from '../src/debug/story-headless.ts';
 import {
   buildCampaignIndexes,
   createQuestE2EHarness,
@@ -59,13 +59,21 @@ async function run(questId: string, phase: Phase): Promise<void> {
   const harness = createQuestE2EHarness(official, { targetQuestId: questId, validateStages: true });
   try {
     if (phase === 'available') {
-      const plan = planQuestStart(campaign, harness.session, questId, 'available');
-      assert.deepEqual(plan.conditionPatch.unsatisfied, [], `任务 ${questId} 接取条件无法满足`);
-      applyQuestStartPlan(harness.session, plan);
-      if (plan.destination) harness.placeAtDestination(plan.destination);
-      if (plan.mode !== 'available') {
-        console.warn(`提示：${questId} 没有可接取入口，跳转按 ${plan.mode} 阶段进入`);
-      }
+      // 和 GM 跳转一致：从当前会话快照经正式无头驱动器推进到 available，再按落点放人。
+      const result = await advanceStoryHeadless({
+        content: official,
+        state: harness.session.captureState(),
+        questId,
+        stopAt: 'available',
+      });
+      assert.equal(
+        result.reached,
+        true,
+        `任务 ${questId} 无头推进未到达 available，停在 ${result.status}：${result.warnings.join('；')}`,
+      );
+      harness.session.restoreState(result.state);
+      harness.director.runtime.restore(harness.session.runtimeState);
+      if (result.destination) harness.placeAtDestination(result.destination);
     } else {
       await harness.prepareAndAdmitQuest(questId);
       if (phase === 'ready') await driveToReady(harness, questId, indexes, quest);

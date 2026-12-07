@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-08] refactor | 生产层只剩一个剧情推进引擎
+
+- **调试代码（`src/debug/quest-jump.ts`）**：`applyQuestStartPlan` 及其 `zeroGoals` / `fullGoals` / `patchedProgress` 移出生产代码；`planQuestStart` 保留为只读预览和 GM 跳转阶段判定。
+- **测试夹具（`tests/helpers/quest-jump-fixture.ts`）**：旧静态写入原样迁入测试 helper，仅用于单测搭起点；`tools/test-quest.ts` 的 available 阶段改走 `advanceStoryHeadless`。
+- **矩阵门禁（`tests/story-jump-matrix.test.ts`、`package.json`）**：删除只验证旧静态写入的 487×3 矩阵，`audit:story:matrix` 移除对应条目；跳转等价性由 `tests/story-jump-equivalence.test.ts` 覆盖。
+- 同步更新 [story-and-quests.md](story-and-quests.md)、`src/debug/AGENTS.md` 与 `tests/helpers/AGENTS.md`。
+- **验证**：`npm run typecheck`、`npm run typecheck:tools`、`npm run lint:code` 通过；剧情跳转/无头相关 5 个测试文件 92 条用例通过；`npm run test:quest -- quest-40 available` 与 `quest-477` 通过。
+
+---
+
 ## [2026-12-07] fix | 跨图调试演出黑幕、任务跳转现场重放与可接取任务地图门禁
 
 - **跨图演出黑幕（`src/domain/{story-performance,story-presentation-driver}.ts`、`src/rendering/story-presenter.ts`、`tests/{story-presenter,story-director-core}.test.ts`）**：跨图开场自动生成的加载黑幕不再一律留到演出结束。导演检查首幕后同一节点是否还有显式 `fade 0`：有则黑幕归脚本节奏，保留到淡入；没有则只当加载遮罩，首幕画完即抬起。脚本显式要求的 `initialCurtain` 不变，正常跨图区域事件的延迟揭示不受影响。
