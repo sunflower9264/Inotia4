@@ -1,3 +1,7 @@
+import { SERPENT_SPEAR_HELD_SLICES } from './held-slices/style-06-serpent.ts';
+import { DRAGON_FANG_SPEAR_HELD_SLICES } from './held-slices/style-07-dragon-fang.ts';
+import { CAVALRY_SPEAR_HELD_SLICES } from './held-slices/style-08-cavalry.ts';
+import { ARMOR_PIERCER_SPEAR_HELD_SLICES } from './held-slices/style-09-armor-piercer.ts';
 import type { PixelPalette, SpearWeaponStyle } from './weapons.ts';
 
 const SERPENT_SPEAR_PALETTE: PixelPalette = {
@@ -322,13 +326,7 @@ export const MID_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: SERPENT_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'serpent',
-      collarStyle: 'ring',
-      tasselStyle: 'none',
-      shaftStyle: 'wrapped',
-      buttStyle: 'spike',
-    },
+    heldSlices: SERPENT_SPEAR_HELD_SLICES,
   },
   {
     styleId: 'spear-style-7',
@@ -351,13 +349,7 @@ export const MID_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: DRAGON_FANG_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'dragon-fang',
-      collarStyle: 'dragon-jaw',
-      tasselStyle: 'ribbon',
-      shaftStyle: 'banded',
-      buttStyle: 'spike',
-    },
+    heldSlices: DRAGON_FANG_SPEAR_HELD_SLICES,
   },
   {
     styleId: 'spear-style-8',
@@ -380,13 +372,7 @@ export const MID_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: CAVALRY_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'cavalry-cone',
-      collarStyle: 'vamplate',
-      tasselStyle: 'pennant',
-      shaftStyle: 'striped',
-      buttStyle: 'ferrule',
-    },
+    heldSlices: CAVALRY_SPEAR_HELD_SLICES,
   },
   {
     styleId: 'spear-style-9',
@@ -409,12 +395,6 @@ export const MID_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: ARMOR_PIERCER_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'bodkin',
-      collarStyle: 'iron-bands',
-      tasselStyle: 'none',
-      shaftStyle: 'wood',
-      buttStyle: 'heavy-flanged',
-    },
+    heldSlices: ARMOR_PIERCER_SPEAR_HELD_SLICES,
   },
 ];

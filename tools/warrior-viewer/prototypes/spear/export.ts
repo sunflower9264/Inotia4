@@ -7,7 +7,7 @@ import type { EffectClip } from '../../../../src/domain/content.ts';
 import type { CostumePart, CostumePiece, CostumePose, WardrobeCatalog } from '../../../../src/domain/wardrobe.ts';
 import { SPEAR_EFFECT_SOURCES } from './effects-source.ts';
 import type { EffectFrameGrid, RgbaPalette } from './effects-source.ts';
-import { SPEAR_ACTION_RECIPES, SPEAR_ARMS_PRESETS, SPEAR_CYCLE_RECIPES, WEST_LEGS_PRESETS, buildSpearSlices } from './source.ts';
+import { SPEAR_ACTION_RECIPES, SPEAR_ARMS_PRESETS, SPEAR_CYCLE_RECIPES, WEST_LEGS_PRESETS, getSpearSlicesForStyle } from './source.ts';
 import type { SpearArmsPreset, SpearHeadPose, SpearHeadView, SpearInsertMode, SpearKeyframedPoseRecipe, SpearLegsPreset, SpearPoseRecipe } from './source.ts';
 import { DEFAULT_SPEAR_STYLE, SPEAR_WEAPON_STYLES } from './weapons.ts';
 import type { PixelPalette } from './weapons.ts';
@@ -49,7 +49,7 @@ function packSlices(): { png: PNG; sprites: Record<string, CostumePiece>; varian
   const variants: Record<string, string[]> = {};
 
   for (const style of SPEAR_WEAPON_STYLES) {
-    const slices = buildSpearSlices(style.held, style.icon);
+    const slices = getSpearSlicesForStyle(style);
     const keys: string[] = [];
     for (const slice of slices) {
       const key = style.styleId === DEFAULT_SPEAR_STYLE.styleId ? slice.id : `${style.spritePrefix}-${slice.id}`;
@@ -159,7 +159,6 @@ function packEffects(): {
     });
   }
 
-  // 货架式矩形装箱（限制单行最大宽 <= 3840px），避免单列堆叠撑爆 4096px WebGL 纹理高度上限
   const MAX_SHEET_WIDTH = 3840;
   interface PlacedFrame {
     grid: EffectFrameGrid;

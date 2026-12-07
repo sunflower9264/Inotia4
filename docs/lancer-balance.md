@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 龙枪武士数值审计与输出定位
-updated: 2026-12-06
+updated: 2026-12-07
 sources:
   - public/content/story-classes.json
   - public/content/character-stats.json
@@ -11,6 +11,8 @@ sources:
   - public/content/drops.json
   - public/content/wardrobe.json
   - tools/build-spear-class.ts
+  - tools/warrior-viewer/prototypes/spear/weapons.ts
+  - tools/warrior-viewer/prototypes/spear/slice-contract.ts
   - src/domain/character-stats.ts
   - src/domain/action-damage.ts
   - src/domain/basic-attack.ts
@@ -131,7 +133,7 @@ H = trunc((1000 × 命中基数 + 20000) ÷ (命中基数 + 敌人闪避基数 +
 
 货架用滚动区展示全部商品，48 格容量内不再截断。10 把商店双手武器加 9 把商店长枪共 19 条，47 / 61 / 70 级三把长枪也在同一个双手武器页签里，向下滚动即可购买。
 
-龙牙长枪的品级已经改成 51 到 105，标准档 66，与其他 30 级武器同曲线。全线 14 把长枪均拥有独立像素背包图标（32×32 逻辑网格 @2×）、独立 16×16 地面掉落图与独立 30 切片手持外观（`spear-style-1` 至 `spear-style-14`，共 420 切片打包进单张 `parts-2.png`）。
+龙牙长枪的品级已经改成 51 到 105，标准档 66，与其他 30 级武器同曲线。全线 14 把长枪均拥有独立像素背包图标（32×32 逻辑网格 @2×）、独立 16×16 地面掉落图与独立 30 张手绘多角度像素图章组装的静态动作像素切片（`tools/warrior-viewer/prototypes/spear/held-slices/` 下 `spear-style-1` 至 `spear-style-14`，共 420 张静态像素网格打包进单张 `parts-2.png`）。
 
 ### 3.1 武器类型折算
 

@@ -1,4 +1,9 @@
 import type { PixelPalette, SpearWeaponStyle } from './weapons.ts';
+import { MOONLIGHT_SPEAR_HELD_SLICES } from './held-slices/style-10-moonlight.ts';
+import { DRAGON_BLOOD_SPEAR_HELD_SLICES } from './held-slices/style-11-dragon-blood.ts';
+import { SKY_PIERCER_SPEAR_HELD_SLICES } from './held-slices/style-12-sky-piercer.ts';
+import { ABYSS_DRAGON_SPEAR_HELD_SLICES } from './held-slices/style-13-abyss-dragon.ts';
+import { SOVEREIGN_DRAGON_SPEAR_HELD_SLICES } from './held-slices/style-14-sovereign-dragon.ts';
 
 const MOONLIGHT_SPEAR_PALETTE: PixelPalette = {
   '.': [0, 0, 0, 0],
@@ -397,13 +402,7 @@ export const ENDGAME_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: MOONLIGHT_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'crescent-moon',
-      collarStyle: 'ring',
-      tasselStyle: 'ribbon',
-      shaftStyle: 'metallic',
-      buttStyle: 'ferrule',
-    },
+    heldSlices: MOONLIGHT_SPEAR_HELD_SLICES,
   },
   {
     styleId: 'spear-style-11',
@@ -426,13 +425,7 @@ export const ENDGAME_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: DRAGON_BLOOD_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'dragon-flame',
-      collarStyle: 'dragon-jaw',
-      tasselStyle: 'classic-red',
-      shaftStyle: 'banded',
-      buttStyle: 'heavy-flanged',
-    },
+    heldSlices: DRAGON_BLOOD_SPEAR_HELD_SLICES,
   },
   {
     styleId: 'spear-style-12',
@@ -455,13 +448,7 @@ export const ENDGAME_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: SKY_PIERCER_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'sky-trident',
-      collarStyle: 'ring',
-      tasselStyle: 'ribbon',
-      shaftStyle: 'striped',
-      buttStyle: 'spike',
-    },
+    heldSlices: SKY_PIERCER_SPEAR_HELD_SLICES,
   },
   {
     styleId: 'spear-style-13',
@@ -484,13 +471,7 @@ export const ENDGAME_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: ABYSS_DRAGON_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'abyss-bone',
-      collarStyle: 'dragon-jaw',
-      tasselStyle: 'ribbon',
-      shaftStyle: 'bone-ribbed',
-      buttStyle: 'spike',
-    },
+    heldSlices: ABYSS_DRAGON_SPEAR_HELD_SLICES,
   },
   {
     styleId: 'spear-style-14',
@@ -513,12 +494,6 @@ export const ENDGAME_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: SOVEREIGN_DRAGON_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'sovereign-dragon',
-      collarStyle: 'dragon-jaw',
-      tasselStyle: 'classic-red',
-      shaftStyle: 'striped',
-      buttStyle: 'heavy-flanged',
-    },
+    heldSlices: SOVEREIGN_DRAGON_SPEAR_HELD_SLICES,
   },
 ];

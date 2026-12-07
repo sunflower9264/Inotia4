@@ -11,7 +11,9 @@ import { UI_ICON_FRAMES } from '../src/generated/icon-atlas.ts';
 import { UI_ATLAS_FRAMES } from '../src/generated/ui-atlas.ts';
 import { effectProblems } from '../src/domain/effect-colors.ts';
 import { getSpearEffectClippedPixels, SPEAR_EFFECT_SOURCES } from '../tools/warrior-viewer/prototypes/spear/effects-source.ts';
-import { SPEAR_SLICES, buildSpearSlices } from '../tools/warrior-viewer/prototypes/spear/source.ts';
+import { SPEAR_SLICE_LAYOUTS } from '../tools/warrior-viewer/prototypes/spear/slice-contract.ts';
+import { SPEAR_SLICES, getSpearSlicesForStyle } from '../tools/warrior-viewer/prototypes/spear/source.ts';
+import { analyzeSlice, verifySpearSlices } from '../tools/warrior-viewer/prototypes/spear/verify-spear-slices.ts';
 import {
   DEFAULT_SPEAR_STYLE,
   SPEAR_PALETTE,
@@ -1508,9 +1510,12 @@ test('spear weapon style registry validates grids, resolves styles, preserves 30
     assert.equal(groundRaster.width, style.ground.width);
     assert.equal(groundRaster.height, style.ground.height);
 
-    const slices = buildSpearSlices(style.held, style.icon);
-    assert.equal(slices.length, 30, `${style.styleId} 应生成 30 个手持切片`);
-    for (const slice of slices) {
+    const slices = getSpearSlicesForStyle(style);
+    assert.equal(slices.length, 30, `${style.styleId} 应包含 30 个纯手绘手持切片`);
+    for (let idx = 0; idx < slices.length; idx++) {
+      const slice = slices[idx]!;
+      const layout = SPEAR_SLICE_LAYOUTS[idx]!;
+      assert.equal(slice.id, layout.id, `${style.styleId}[${idx}] 切片 ID 应对齐标准槽位`);
       const h = slice.rows.length;
       const w = slice.rows[0]!.length;
       let nonEmpty = 0;
@@ -1529,8 +1534,23 @@ test('spear weapon style registry validates grids, resolves styles, preserves 30
         }
       }
       assert.ok(nonEmpty > 0, `${style.styleId} ${slice.id} 切片不能为空`);
+      const metrics = analyzeSlice(slice, layout.tipRel, layout.buttRel);
+      assert.equal(metrics.components, 1, `${style.styleId} ${slice.id} 必须为单一 8 连通像素块`);
+      assert.equal(metrics.deadOutlinePixels, 0, `${style.styleId} ${slice.id} 不得含无材质相邻的死黑描边`);
+      assert.equal(metrics.enclosedPinholes, 0, `${style.styleId} ${slice.id} 不得含 1x1 封闭针孔噪点`);
+      assert.ok(
+        metrics.maxPairSpan >= layout.spanRange[0] && metrics.maxPairSpan <= layout.spanRange[1],
+        `${style.styleId} ${slice.id} 总跨度 ${metrics.maxPairSpan.toFixed(1)}px 应在 [${layout.spanRange[0]}, ${layout.spanRange[1]}]`,
+      );
     }
   }
+
+  const fullReport = verifySpearSlices();
+  assert.equal(fullReport.checkedStyles, 14);
+  assert.equal(fullReport.totalPinholes, 0);
+  assert.equal(fullReport.totalDeadOutline, 0);
+  assert.equal(fullReport.totalExtraComponents, 0);
+  assert.deepEqual(fullReport.failures, []);
 
   assert.throws(
     () => validatePixelGrid({ width: 2, height: 2, rows: ['..', '.'] }, SPEAR_PALETTE, 'bad-width'),
@@ -1552,14 +1572,15 @@ test('spear weapon style registry validates grids, resolves styles, preserves 30
   assert.equal(resolveSpearWeaponStyle('basic-spear'), DEFAULT_SPEAR_STYLE);
   assert.equal(resolveSpearWeaponStyle('unregistered-spear'), DEFAULT_SPEAR_STYLE);
 
-  const builtDefault = buildSpearSlices(DEFAULT_SPEAR_STYLE.held);
+  const builtDefault = getSpearSlicesForStyle(DEFAULT_SPEAR_STYLE);
   assert.equal(builtDefault.length, 30);
   assert.deepEqual(builtDefault, SPEAR_SLICES);
 
-  const withoutTassel = buildSpearSlices({ bladeShape: 'leaf', tasselStyle: 'none' });
-  assert.equal(withoutTassel.length, 30);
-  for (const slice of withoutTassel) {
-    assert.equal(slice.rows.some(row => /[PRr]/.test(row)), false, `${slice.id} with tasselStyle=none must not draw tassel pixels`);
+  for (const untasseledId of ['militia-spear', 'iron-spear', 'hunter-spear', 'steel-spear', 'serpent-spear', 'armor-piercer-spear']) {
+    const untasseled = resolveSpearWeaponStyle(untasseledId);
+    for (const slice of untasseled.heldSlices) {
+      assert.equal(slice.rows.some(row => /[PRr]/.test(row)), false, `${untasseled.styleId} ${slice.id} must not draw tassel pixels`);
+    }
   }
 
   const repoRoot = new URL('../', import.meta.url);

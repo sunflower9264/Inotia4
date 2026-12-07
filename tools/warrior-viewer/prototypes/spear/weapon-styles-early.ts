@@ -1,3 +1,7 @@
+import { MILITIA_SPEAR_HELD_SLICES } from './held-slices/style-02-militia.ts';
+import { IRON_SPEAR_HELD_SLICES } from './held-slices/style-03-iron.ts';
+import { HUNTER_SPEAR_HELD_SLICES } from './held-slices/style-04-hunter.ts';
+import { STEEL_SPEAR_HELD_SLICES } from './held-slices/style-05-steel.ts';
 import type { PixelPalette, SpearWeaponStyle } from './weapons.ts';
 
 const MILITIA_SPEAR_PALETTE: PixelPalette = {
@@ -322,13 +326,7 @@ export const EARLY_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: MILITIA_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'broad-leaf',
-      collarStyle: 'leather-bind',
-      tasselStyle: 'none',
-      shaftStyle: 'wrapped',
-      buttStyle: 'ferrule',
-    },
+    heldSlices: MILITIA_SPEAR_HELD_SLICES,
   },
   {
     styleId: 'spear-style-3',
@@ -351,13 +349,7 @@ export const EARLY_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: IRON_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'ridged-diamond',
-      collarStyle: 'iron-bands',
-      tasselStyle: 'none',
-      shaftStyle: 'banded',
-      buttStyle: 'ferrule',
-    },
+    heldSlices: IRON_SPEAR_HELD_SLICES,
   },
   {
     styleId: 'spear-style-4',
@@ -380,13 +372,7 @@ export const EARLY_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: HUNTER_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'barbed',
-      collarStyle: 'leather-bind',
-      tasselStyle: 'none',
-      shaftStyle: 'wrapped',
-      buttStyle: 'spike',
-    },
+    heldSlices: HUNTER_SPEAR_HELD_SLICES,
   },
   {
     styleId: 'spear-style-5',
@@ -409,12 +395,6 @@ export const EARLY_SPEAR_STYLES: readonly SpearWeaponStyle[] = [
       anchorY: 7,
       rows: STEEL_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'cross-lug',
-      collarStyle: 'iron-bands',
-      tasselStyle: 'none',
-      shaftStyle: 'banded',
-      buttStyle: 'ferrule',
-    },
+    heldSlices: STEEL_SPEAR_HELD_SLICES,
   },
 ];

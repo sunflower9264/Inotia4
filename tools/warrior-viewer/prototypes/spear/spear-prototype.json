@@ -17,315 +17,279 @@
     "file": "tools/warrior-viewer/prototypes/spear/spear-parts.png"
   },
   "sprites": {
-    "spear-s14-spear-thrust-south": {
+    "spear-s14-spear-upright-1": {
       "texture": "prototype-spear-parts",
       "x": 2,
       "y": 2,
-      "width": 21,
-      "height": 54,
-      "anchorX": 8,
-      "anchorY": 19
-    },
-    "spear-s14-spear-upright-0": {
-      "texture": "prototype-spear-parts",
-      "x": 25,
-      "y": 2,
-      "width": 21,
-      "height": 54,
-      "anchorX": 10,
-      "anchorY": 39
-    },
-    "spear-s14-spear-upright-1": {
-      "texture": "prototype-spear-parts",
-      "x": 48,
-      "y": 2,
-      "width": 21,
-      "height": 54,
-      "anchorX": 10,
-      "anchorY": 39
-    },
-    "spear-s10-spear-upright-0": {
-      "texture": "prototype-spear-parts",
-      "x": 71,
-      "y": 2,
-      "width": 20,
+      "width": 19,
       "height": 54,
       "anchorX": 11,
       "anchorY": 39
     },
     "spear-s10-spear-upright-1": {
       "texture": "prototype-spear-parts",
-      "x": 93,
+      "x": 23,
       "y": 2,
-      "width": 20,
+      "width": 18,
       "height": 54,
       "anchorX": 11,
       "anchorY": 39
     },
-    "spear-s10-spear-thrust-south": {
+    "spear-s12-spear-upright-1": {
       "texture": "prototype-spear-parts",
-      "x": 115,
+      "x": 43,
       "y": 2,
-      "width": 19,
+      "width": 18,
+      "height": 54,
+      "anchorX": 11,
+      "anchorY": 39
+    },
+    "spear-s14-spear-upright-0": {
+      "texture": "prototype-spear-parts",
+      "x": 63,
+      "y": 2,
+      "width": 18,
+      "height": 54,
+      "anchorX": 11,
+      "anchorY": 39
+    },
+    "spear-s8-spear-upright-1": {
+      "texture": "prototype-spear-parts",
+      "x": 83,
+      "y": 2,
+      "width": 18,
       "height": 54,
       "anchorX": 8,
-      "anchorY": 19
+      "anchorY": 39
     },
-    "spear-s11-spear-thrust-south": {
+    "spear-s10-spear-upright-0": {
       "texture": "prototype-spear-parts",
-      "x": 136,
+      "x": 103,
       "y": 2,
-      "width": 19,
+      "width": 17,
       "height": 54,
-      "anchorX": 8,
-      "anchorY": 19
-    },
-    "spear-s11-spear-upright-0": {
-      "texture": "prototype-spear-parts",
-      "x": 157,
-      "y": 2,
-      "width": 19,
-      "height": 54,
-      "anchorX": 10,
+      "anchorX": 11,
       "anchorY": 39
     },
     "spear-s11-spear-upright-1": {
       "texture": "prototype-spear-parts",
-      "x": 178,
+      "x": 122,
       "y": 2,
-      "width": 19,
+      "width": 17,
+      "height": 54,
+      "anchorX": 11,
+      "anchorY": 39
+    },
+    "spear-s12-spear-upright-0": {
+      "texture": "prototype-spear-parts",
+      "x": 141,
+      "y": 2,
+      "width": 17,
+      "height": 54,
+      "anchorX": 11,
+      "anchorY": 39
+    },
+    "spear-s13-spear-upright-1": {
+      "texture": "prototype-spear-parts",
+      "x": 160,
+      "y": 2,
+      "width": 17,
       "height": 54,
       "anchorX": 10,
       "anchorY": 39
     },
-    "spear-s12-spear-thrust-south": {
+    "spear-s14-spear-thrust-south": {
       "texture": "prototype-spear-parts",
-      "x": 199,
-      "y": 2,
-      "width": 19,
-      "height": 54,
-      "anchorX": 7,
-      "anchorY": 19
-    },
-    "spear-s12-spear-upright-0": {
-      "texture": "prototype-spear-parts",
-      "x": 220,
-      "y": 2,
-      "width": 19,
-      "height": 54,
-      "anchorX": 9,
-      "anchorY": 39
-    },
-    "spear-s12-spear-upright-1": {
-      "texture": "prototype-spear-parts",
-      "x": 241,
-      "y": 2,
-      "width": 19,
-      "height": 54,
-      "anchorX": 9,
-      "anchorY": 39
-    },
-    "spear-s7-spear-thrust-south": {
-      "texture": "prototype-spear-parts",
-      "x": 262,
+      "x": 179,
       "y": 2,
       "width": 17,
       "height": 54,
-      "anchorX": 5,
+      "anchorX": 8,
       "anchorY": 19
-    },
-    "spear-s7-spear-upright-0": {
-      "texture": "prototype-spear-parts",
-      "x": 281,
-      "y": 2,
-      "width": 17,
-      "height": 54,
-      "anchorX": 7,
-      "anchorY": 39
     },
     "spear-s7-spear-upright-1": {
       "texture": "prototype-spear-parts",
-      "x": 300,
+      "x": 198,
       "y": 2,
       "width": 17,
       "height": 54,
-      "anchorX": 7,
-      "anchorY": 39
-    },
-    "spear-upright-0": {
-      "texture": "prototype-spear-parts",
-      "x": 319,
-      "y": 2,
-      "width": 16,
-      "height": 54,
       "anchorX": 9,
       "anchorY": 39
     },
-    "spear-upright-1": {
+    "spear-s11-spear-upright-0": {
       "texture": "prototype-spear-parts",
-      "x": 337,
+      "x": 217,
       "y": 2,
       "width": 16,
       "height": 54,
-      "anchorX": 9,
+      "anchorX": 11,
       "anchorY": 39
     },
-    "spear-thrust-south": {
+    "spear-s13-spear-upright-0": {
       "texture": "prototype-spear-parts",
-      "x": 355,
+      "x": 235,
+      "y": 2,
+      "width": 16,
+      "height": 54,
+      "anchorX": 10,
+      "anchorY": 39
+    },
+    "spear-s8-spear-thrust-south": {
+      "texture": "prototype-spear-parts",
+      "x": 253,
+      "y": 2,
+      "width": 16,
+      "height": 54,
+      "anchorX": 6,
+      "anchorY": 19
+    },
+    "spear-s8-spear-upright-0": {
+      "texture": "prototype-spear-parts",
+      "x": 271,
+      "y": 2,
+      "width": 16,
+      "height": 54,
+      "anchorX": 8,
+      "anchorY": 39
+    },
+    "spear-s11-spear-thrust-south": {
+      "texture": "prototype-spear-parts",
+      "x": 289,
       "y": 2,
       "width": 15,
       "height": 54,
       "anchorX": 7,
       "anchorY": 19
     },
-    "spear-s13-spear-thrust-south": {
+    "spear-s12-spear-thrust-south": {
       "texture": "prototype-spear-parts",
-      "x": 372,
+      "x": 306,
       "y": 2,
-      "width": 14,
+      "width": 15,
       "height": 54,
-      "anchorX": 5,
+      "anchorX": 7,
       "anchorY": 19
     },
-    "spear-s13-spear-upright-0": {
+    "spear-s10-spear-thrust-south": {
       "texture": "prototype-spear-parts",
-      "x": 388,
-      "y": 2,
-      "width": 14,
-      "height": 54,
-      "anchorX": 7,
-      "anchorY": 39
-    },
-    "spear-s13-spear-upright-1": {
-      "texture": "prototype-spear-parts",
-      "x": 404,
-      "y": 2,
-      "width": 14,
-      "height": 54,
-      "anchorX": 7,
-      "anchorY": 39
-    },
-    "spear-s5-spear-upright-0": {
-      "texture": "prototype-spear-parts",
-      "x": 420,
+      "x": 323,
       "y": 2,
       "width": 14,
       "height": 54,
       "anchorX": 8,
+      "anchorY": 19
+    },
+    "spear-s5-spear-upright-0": {
+      "texture": "prototype-spear-parts",
+      "x": 339,
+      "y": 2,
+      "width": 14,
+      "height": 54,
+      "anchorX": 9,
       "anchorY": 39
     },
     "spear-s5-spear-upright-1": {
       "texture": "prototype-spear-parts",
-      "x": 436,
+      "x": 355,
+      "y": 2,
+      "width": 14,
+      "height": 54,
+      "anchorX": 9,
+      "anchorY": 39
+    },
+    "spear-s6-spear-upright-0": {
+      "texture": "prototype-spear-parts",
+      "x": 371,
+      "y": 2,
+      "width": 14,
+      "height": 54,
+      "anchorX": 9,
+      "anchorY": 39
+    },
+    "spear-s6-spear-upright-1": {
+      "texture": "prototype-spear-parts",
+      "x": 387,
+      "y": 2,
+      "width": 14,
+      "height": 54,
+      "anchorX": 9,
+      "anchorY": 39
+    },
+    "spear-s7-spear-upright-0": {
+      "texture": "prototype-spear-parts",
+      "x": 403,
+      "y": 2,
+      "width": 14,
+      "height": 54,
+      "anchorX": 9,
+      "anchorY": 39
+    },
+    "spear-upright-1": {
+      "texture": "prototype-spear-parts",
+      "x": 419,
       "y": 2,
       "width": 14,
       "height": 54,
       "anchorX": 8,
       "anchorY": 39
     },
-    "spear-s8-spear-upright-0": {
+    "spear-s13-spear-thrust-south": {
       "texture": "prototype-spear-parts",
-      "x": 452,
-      "y": 2,
-      "width": 14,
-      "height": 54,
-      "anchorX": 8,
-      "anchorY": 39
-    },
-    "spear-s8-spear-upright-1": {
-      "texture": "prototype-spear-parts",
-      "x": 468,
-      "y": 2,
-      "width": 14,
-      "height": 54,
-      "anchorX": 8,
-      "anchorY": 39
-    },
-    "spear-s2-spear-upright-0": {
-      "texture": "prototype-spear-parts",
-      "x": 484,
+      "x": 435,
       "y": 2,
       "width": 13,
       "height": 54,
       "anchorX": 7,
+      "anchorY": 19
+    },
+    "spear-s2-spear-upright-0": {
+      "texture": "prototype-spear-parts",
+      "x": 450,
+      "y": 2,
+      "width": 13,
+      "height": 54,
+      "anchorX": 8,
       "anchorY": 39
     },
     "spear-s2-spear-upright-1": {
       "texture": "prototype-spear-parts",
-      "x": 499,
+      "x": 465,
       "y": 2,
       "width": 13,
       "height": 54,
-      "anchorX": 7,
+      "anchorX": 8,
       "anchorY": 39
     },
     "spear-s3-spear-upright-0": {
       "texture": "prototype-spear-parts",
-      "x": 514,
+      "x": 480,
       "y": 2,
       "width": 13,
       "height": 54,
-      "anchorX": 7,
+      "anchorX": 8,
       "anchorY": 39
     },
     "spear-s3-spear-upright-1": {
       "texture": "prototype-spear-parts",
-      "x": 529,
+      "x": 495,
       "y": 2,
       "width": 13,
       "height": 54,
-      "anchorX": 7,
+      "anchorX": 8,
       "anchorY": 39
     },
-    "spear-s4-spear-upright-0": {
+    "spear-s4-spear-thrust-south": {
       "texture": "prototype-spear-parts",
-      "x": 544,
-      "y": 2,
-      "width": 13,
-      "height": 54,
-      "anchorX": 7,
-      "anchorY": 39
-    },
-    "spear-s4-spear-upright-1": {
-      "texture": "prototype-spear-parts",
-      "x": 559,
-      "y": 2,
-      "width": 13,
-      "height": 54,
-      "anchorX": 7,
-      "anchorY": 39
-    },
-    "spear-s5-spear-thrust-south": {
-      "texture": "prototype-spear-parts",
-      "x": 574,
+      "x": 510,
       "y": 2,
       "width": 13,
       "height": 54,
       "anchorX": 6,
       "anchorY": 19
     },
-    "spear-s6-spear-upright-0": {
+    "spear-s5-spear-thrust-south": {
       "texture": "prototype-spear-parts",
-      "x": 589,
-      "y": 2,
-      "width": 13,
-      "height": 54,
-      "anchorX": 7,
-      "anchorY": 39
-    },
-    "spear-s6-spear-upright-1": {
-      "texture": "prototype-spear-parts",
-      "x": 604,
-      "y": 2,
-      "width": 13,
-      "height": 54,
-      "anchorX": 7,
-      "anchorY": 39
-    },
-    "spear-s8-spear-thrust-south": {
-      "texture": "prototype-spear-parts",
-      "x": 619,
+      "x": 525,
       "y": 2,
       "width": 13,
       "height": 54,
@@ -334,88 +298,115 @@
     },
     "spear-s9-spear-upright-0": {
       "texture": "prototype-spear-parts",
-      "x": 634,
+      "x": 540,
       "y": 2,
-      "width": 12,
+      "width": 13,
       "height": 54,
-      "anchorX": 6,
+      "anchorX": 8,
       "anchorY": 39
     },
     "spear-s9-spear-upright-1": {
       "texture": "prototype-spear-parts",
-      "x": 648,
+      "x": 555,
       "y": 2,
-      "width": 12,
+      "width": 13,
       "height": 54,
-      "anchorX": 6,
+      "anchorX": 8,
       "anchorY": 39
     },
-    "spear-s3-spear-thrust-south": {
+    "spear-upright-0": {
       "texture": "prototype-spear-parts",
-      "x": 662,
+      "x": 570,
       "y": 2,
-      "width": 11,
+      "width": 13,
+      "height": 54,
+      "anchorX": 8,
+      "anchorY": 39
+    },
+    "spear-s6-spear-thrust-south": {
+      "texture": "prototype-spear-parts",
+      "x": 585,
+      "y": 2,
+      "width": 12,
       "height": 54,
       "anchorX": 5,
       "anchorY": 19
     },
-    "spear-s4-spear-thrust-south": {
+    "spear-s7-spear-thrust-south": {
       "texture": "prototype-spear-parts",
-      "x": 675,
+      "x": 599,
       "y": 2,
-      "width": 11,
+      "width": 12,
       "height": 54,
       "anchorX": 5,
       "anchorY": 19
     },
     "spear-s2-spear-thrust-south": {
       "texture": "prototype-spear-parts",
-      "x": 688,
+      "x": 613,
       "y": 2,
-      "width": 10,
+      "width": 11,
       "height": 54,
       "anchorX": 5,
       "anchorY": 19
     },
-    "spear-s6-spear-thrust-south": {
+    "spear-s3-spear-thrust-south": {
       "texture": "prototype-spear-parts",
-      "x": 700,
+      "x": 626,
       "y": 2,
-      "width": 9,
+      "width": 11,
       "height": 54,
-      "anchorX": 4,
+      "anchorX": 5,
       "anchorY": 19
     },
     "spear-s9-spear-thrust-south": {
       "texture": "prototype-spear-parts",
-      "x": 711,
+      "x": 639,
       "y": 2,
-      "width": 9,
+      "width": 11,
+      "height": 54,
+      "anchorX": 5,
+      "anchorY": 19
+    },
+    "spear-thrust-south": {
+      "texture": "prototype-spear-parts",
+      "x": 652,
+      "y": 2,
+      "width": 10,
       "height": 54,
       "anchorX": 4,
       "anchorY": 19
     },
-    "spear-lift-south-scoop": {
+    "spear-s4-spear-upright-0": {
       "texture": "prototype-spear-parts",
-      "x": 722,
+      "x": 664,
       "y": 2,
-      "width": 24,
-      "height": 50,
-      "anchorX": 12,
-      "anchorY": 14
+      "width": 14,
+      "height": 53,
+      "anchorX": 9,
+      "anchorY": 39
     },
-    "spear-lift-steep-up": {
+    "spear-s4-spear-upright-1": {
       "texture": "prototype-spear-parts",
-      "x": 748,
+      "x": 680,
       "y": 2,
-      "width": 24,
-      "height": 50,
-      "anchorX": 10,
-      "anchorY": 34
+      "width": 14,
+      "height": 53,
+      "anchorX": 9,
+      "anchorY": 39
     },
     "spear-s11-spear-lift-steep-up": {
       "texture": "prototype-spear-parts",
-      "x": 774,
+      "x": 696,
+      "y": 2,
+      "width": 24,
+      "height": 50,
+      "anchorX": 9,
+      "anchorY": 34
+    },
+    "spear-s12-spear-lift-steep-up": {
+      "texture": "prototype-spear-parts",
+      "x": 722,
       "y": 2,
       "width": 24,
       "height": 50,
@@ -424,412 +415,421 @@
     },
     "spear-s14-spear-lift-steep-up": {
       "texture": "prototype-spear-parts",
-      "x": 800,
+      "x": 748,
       "y": 2,
       "width": 24,
       "height": 50,
-      "anchorX": 8,
-      "anchorY": 34
-    },
-    "spear-s10-spear-lift-steep-up": {
-      "texture": "prototype-spear-parts",
-      "x": 826,
-      "y": 2,
-      "width": 23,
-      "height": 50,
-      "anchorX": 8,
-      "anchorY": 34
-    },
-    "spear-s7-spear-lift-steep-up": {
-      "texture": "prototype-spear-parts",
-      "x": 851,
-      "y": 2,
-      "width": 23,
-      "height": 50,
-      "anchorX": 8,
-      "anchorY": 34
-    },
-    "spear-s12-spear-lift-steep-up": {
-      "texture": "prototype-spear-parts",
-      "x": 876,
-      "y": 2,
-      "width": 22,
-      "height": 50,
-      "anchorX": 8,
-      "anchorY": 34
-    },
-    "spear-s13-spear-lift-steep-up": {
-      "texture": "prototype-spear-parts",
-      "x": 900,
-      "y": 2,
-      "width": 21,
-      "height": 50,
-      "anchorX": 8,
-      "anchorY": 34
-    },
-    "spear-s6-spear-lift-steep-up": {
-      "texture": "prototype-spear-parts",
-      "x": 923,
-      "y": 2,
-      "width": 21,
-      "height": 50,
-      "anchorX": 8,
-      "anchorY": 34
-    },
-    "spear-s2-spear-lift-steep-up": {
-      "texture": "prototype-spear-parts",
-      "x": 946,
-      "y": 2,
-      "width": 20,
-      "height": 50,
-      "anchorX": 8,
-      "anchorY": 34
-    },
-    "spear-s3-spear-lift-steep-up": {
-      "texture": "prototype-spear-parts",
-      "x": 968,
-      "y": 2,
-      "width": 20,
-      "height": 50,
-      "anchorX": 8,
+      "anchorX": 9,
       "anchorY": 34
     },
     "spear-s4-spear-lift-steep-up": {
       "texture": "prototype-spear-parts",
-      "x": 990,
+      "x": 774,
       "y": 2,
-      "width": 20,
-      "height": 50,
-      "anchorX": 8,
-      "anchorY": 34
-    },
-    "spear-s5-spear-lift-steep-up": {
-      "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 58,
-      "width": 20,
-      "height": 50,
-      "anchorX": 8,
-      "anchorY": 34
-    },
-    "spear-s8-spear-lift-steep-up": {
-      "texture": "prototype-spear-parts",
-      "x": 24,
-      "y": 58,
-      "width": 20,
+      "width": 23,
       "height": 50,
       "anchorX": 8,
       "anchorY": 34
     },
     "spear-s9-spear-lift-steep-up": {
       "texture": "prototype-spear-parts",
-      "x": 46,
-      "y": 58,
-      "width": 20,
+      "x": 799,
+      "y": 2,
+      "width": 23,
+      "height": 50,
+      "anchorX": 10,
+      "anchorY": 34
+    },
+    "spear-s2-spear-lift-steep-up": {
+      "texture": "prototype-spear-parts",
+      "x": 824,
+      "y": 2,
+      "width": 22,
       "height": 50,
       "anchorX": 8,
       "anchorY": 34
     },
-    "spear-s12-spear-lift-south-scoop": {
+    "spear-s3-spear-lift-steep-up": {
       "texture": "prototype-spear-parts",
-      "x": 68,
+      "x": 848,
+      "y": 2,
+      "width": 22,
+      "height": 50,
+      "anchorX": 8,
+      "anchorY": 34
+    },
+    "spear-s5-spear-lift-steep-up": {
+      "texture": "prototype-spear-parts",
+      "x": 872,
+      "y": 2,
+      "width": 22,
+      "height": 50,
+      "anchorX": 8,
+      "anchorY": 34
+    },
+    "spear-s6-spear-lift-steep-up": {
+      "texture": "prototype-spear-parts",
+      "x": 896,
+      "y": 2,
+      "width": 22,
+      "height": 50,
+      "anchorX": 8,
+      "anchorY": 34
+    },
+    "spear-s7-spear-lift-steep-up": {
+      "texture": "prototype-spear-parts",
+      "x": 920,
+      "y": 2,
+      "width": 22,
+      "height": 50,
+      "anchorX": 8,
+      "anchorY": 34
+    },
+    "spear-s8-spear-lift-steep-up": {
+      "texture": "prototype-spear-parts",
+      "x": 944,
+      "y": 2,
+      "width": 22,
+      "height": 50,
+      "anchorX": 9,
+      "anchorY": 34
+    },
+    "spear-lift-steep-up": {
+      "texture": "prototype-spear-parts",
+      "x": 968,
+      "y": 2,
+      "width": 21,
+      "height": 50,
+      "anchorX": 8,
+      "anchorY": 34
+    },
+    "spear-s10-spear-lift-steep-up": {
+      "texture": "prototype-spear-parts",
+      "x": 991,
+      "y": 2,
+      "width": 21,
+      "height": 50,
+      "anchorX": 8,
+      "anchorY": 34
+    },
+    "spear-s13-spear-lift-steep-up": {
+      "texture": "prototype-spear-parts",
+      "x": 2,
       "y": 58,
-      "width": 23,
-      "height": 48,
-      "anchorX": 12,
+      "width": 21,
+      "height": 50,
+      "anchorX": 8,
+      "anchorY": 34
+    },
+    "spear-back-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 25,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-back-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 56,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s10-spear-back-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 87,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s10-spear-back-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 118,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s11-spear-back-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 149,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s11-spear-back-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 180,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s12-spear-back-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 211,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s12-spear-back-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 242,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s13-spear-back-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 273,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s13-spear-back-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 304,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s14-spear-back-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 335,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s14-spear-back-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 366,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s2-spear-back-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 397,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s2-spear-back-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 428,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s3-spear-back-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 459,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s3-spear-back-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 490,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s4-spear-back-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 521,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s4-spear-back-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 552,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s5-spear-back-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 583,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s5-spear-back-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 614,
+      "y": 58,
+      "width": 29,
+      "height": 49,
+      "anchorX": 14,
+      "anchorY": 24
+    },
+    "spear-s8-spear-lift-south-scoop": {
+      "texture": "prototype-spear-parts",
+      "x": 645,
+      "y": 58,
+      "width": 21,
+      "height": 49,
+      "anchorX": 10,
       "anchorY": 13
     },
     "spear-s10-spear-lift-south-scoop": {
       "texture": "prototype-spear-parts",
-      "x": 93,
+      "x": 668,
       "y": 58,
-      "width": 22,
+      "width": 25,
       "height": 48,
-      "anchorX": 12,
+      "anchorX": 14,
       "anchorY": 13
     },
     "spear-s11-spear-lift-south-scoop": {
       "texture": "prototype-spear-parts",
-      "x": 117,
+      "x": 695,
       "y": 58,
-      "width": 22,
+      "width": 25,
       "height": 48,
-      "anchorX": 11,
+      "anchorX": 14,
       "anchorY": 13
     },
     "spear-s14-spear-lift-south-scoop": {
       "texture": "prototype-spear-parts",
-      "x": 141,
+      "x": 722,
       "y": 58,
-      "width": 22,
+      "width": 25,
+      "height": 48,
+      "anchorX": 14,
+      "anchorY": 13
+    },
+    "spear-s12-spear-lift-south-scoop": {
+      "texture": "prototype-spear-parts",
+      "x": 749,
+      "y": 58,
+      "width": 24,
+      "height": 48,
+      "anchorX": 14,
+      "anchorY": 13
+    },
+    "spear-s13-spear-lift-south-scoop": {
+      "texture": "prototype-spear-parts",
+      "x": 775,
+      "y": 58,
+      "width": 24,
+      "height": 48,
+      "anchorX": 13,
+      "anchorY": 13
+    },
+    "spear-lift-south-scoop": {
+      "texture": "prototype-spear-parts",
+      "x": 801,
+      "y": 58,
+      "width": 23,
+      "height": 48,
+      "anchorX": 11,
+      "anchorY": 13
+    },
+    "spear-s2-spear-lift-south-scoop": {
+      "texture": "prototype-spear-parts",
+      "x": 826,
+      "y": 58,
+      "width": 23,
+      "height": 48,
+      "anchorX": 11,
+      "anchorY": 13
+    },
+    "spear-s3-spear-lift-south-scoop": {
+      "texture": "prototype-spear-parts",
+      "x": 851,
+      "y": 58,
+      "width": 23,
       "height": 48,
       "anchorX": 11,
       "anchorY": 13
     },
     "spear-s4-spear-lift-south-scoop": {
       "texture": "prototype-spear-parts",
-      "x": 165,
+      "x": 876,
       "y": 58,
-      "width": 21,
+      "width": 23,
       "height": 48,
-      "anchorX": 10,
-      "anchorY": 13
-    },
-    "spear-s9-spear-lift-south-scoop": {
-      "texture": "prototype-spear-parts",
-      "x": 188,
-      "y": 58,
-      "width": 21,
-      "height": 48,
-      "anchorX": 10,
-      "anchorY": 13
-    },
-    "spear-s13-spear-lift-south-scoop": {
-      "texture": "prototype-spear-parts",
-      "x": 211,
-      "y": 58,
-      "width": 20,
-      "height": 48,
-      "anchorX": 10,
-      "anchorY": 13
-    },
-    "spear-s2-spear-lift-south-scoop": {
-      "texture": "prototype-spear-parts",
-      "x": 233,
-      "y": 58,
-      "width": 20,
-      "height": 48,
-      "anchorX": 10,
-      "anchorY": 13
-    },
-    "spear-s3-spear-lift-south-scoop": {
-      "texture": "prototype-spear-parts",
-      "x": 255,
-      "y": 58,
-      "width": 20,
-      "height": 48,
-      "anchorX": 10,
+      "anchorX": 12,
       "anchorY": 13
     },
     "spear-s5-spear-lift-south-scoop": {
       "texture": "prototype-spear-parts",
-      "x": 277,
+      "x": 901,
       "y": 58,
-      "width": 20,
+      "width": 23,
       "height": 48,
-      "anchorX": 10,
+      "anchorX": 11,
       "anchorY": 13
     },
     "spear-s6-spear-lift-south-scoop": {
       "texture": "prototype-spear-parts",
-      "x": 299,
+      "x": 926,
       "y": 58,
-      "width": 20,
+      "width": 22,
       "height": 48,
-      "anchorX": 10,
+      "anchorX": 12,
       "anchorY": 13
     },
     "spear-s7-spear-lift-south-scoop": {
       "texture": "prototype-spear-parts",
-      "x": 321,
+      "x": 950,
       "y": 58,
-      "width": 20,
+      "width": 22,
+      "height": 48,
+      "anchorX": 12,
+      "anchorY": 13
+    },
+    "spear-s9-spear-lift-south-scoop": {
+      "texture": "prototype-spear-parts",
+      "x": 974,
+      "y": 58,
+      "width": 22,
       "height": 48,
       "anchorX": 10,
       "anchorY": 13
-    },
-    "spear-s8-spear-lift-south-scoop": {
-      "texture": "prototype-spear-parts",
-      "x": 343,
-      "y": 58,
-      "width": 20,
-      "height": 48,
-      "anchorX": 10,
-      "anchorY": 13
-    },
-    "spear-back-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 365,
-      "y": 58,
-      "width": 34,
-      "height": 47,
-      "anchorX": 17,
-      "anchorY": 23
-    },
-    "spear-back-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 401,
-      "y": 58,
-      "width": 34,
-      "height": 47,
-      "anchorX": 17,
-      "anchorY": 23
-    },
-    "spear-s10-spear-back-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 437,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s10-spear-back-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 470,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s11-spear-back-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 503,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s11-spear-back-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 536,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s12-spear-back-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 569,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s12-spear-back-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 602,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s13-spear-back-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 635,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s13-spear-back-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 668,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s14-spear-back-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 701,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s14-spear-back-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 734,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s2-spear-back-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 767,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s2-spear-back-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 800,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s3-spear-back-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 833,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s3-spear-back-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 866,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s4-spear-back-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 899,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s4-spear-back-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 932,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s5-spear-back-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 965,
-      "y": 58,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
-    },
-    "spear-s5-spear-back-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 110,
-      "width": 31,
-      "height": 47,
-      "anchorX": 15,
-      "anchorY": 23
     },
     "spear-s6-spear-back-side-0": {
       "texture": "prototype-spear-parts",
-      "x": 35,
+      "x": 2,
       "y": 110,
       "width": 31,
       "height": 47,
@@ -838,7 +838,7 @@
     },
     "spear-s6-spear-back-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 68,
+      "x": 35,
       "y": 110,
       "width": 31,
       "height": 47,
@@ -847,7 +847,7 @@
     },
     "spear-s7-spear-back-side-0": {
       "texture": "prototype-spear-parts",
-      "x": 101,
+      "x": 68,
       "y": 110,
       "width": 31,
       "height": 47,
@@ -856,7 +856,7 @@
     },
     "spear-s7-spear-back-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 134,
+      "x": 101,
       "y": 110,
       "width": 31,
       "height": 47,
@@ -865,7 +865,7 @@
     },
     "spear-s8-spear-back-side-0": {
       "texture": "prototype-spear-parts",
-      "x": 167,
+      "x": 134,
       "y": 110,
       "width": 31,
       "height": 47,
@@ -874,7 +874,7 @@
     },
     "spear-s8-spear-back-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 200,
+      "x": 167,
       "y": 110,
       "width": 31,
       "height": 47,
@@ -883,7 +883,7 @@
     },
     "spear-s9-spear-back-side-0": {
       "texture": "prototype-spear-parts",
-      "x": 233,
+      "x": 200,
       "y": 110,
       "width": 31,
       "height": 47,
@@ -892,322 +892,322 @@
     },
     "spear-s9-spear-back-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 266,
+      "x": 233,
       "y": 110,
       "width": 31,
       "height": 47,
       "anchorX": 15,
       "anchorY": 23
     },
-    "spear-thrust-north": {
+    "spear-back-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 299,
+      "x": 266,
       "y": 110,
-      "width": 20,
+      "width": 34,
       "height": 46,
-      "anchorX": 12,
-      "anchorY": 32
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-back-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 302,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s10-spear-back-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 338,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s10-spear-back-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 374,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s11-spear-back-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 410,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s11-spear-back-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 446,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
     },
     "spear-s12-spear-back-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 321,
+      "x": 482,
       "y": 110,
-      "width": 36,
-      "height": 45,
-      "anchorX": 17,
-      "anchorY": 22
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
     },
     "spear-s12-spear-back-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 359,
+      "x": 518,
       "y": 110,
-      "width": 36,
-      "height": 45,
-      "anchorX": 17,
-      "anchorY": 22
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s13-spear-back-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 554,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s13-spear-back-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 590,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s14-spear-back-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 626,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s14-spear-back-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 662,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s2-spear-back-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 698,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s2-spear-back-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 734,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s3-spear-back-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 770,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s3-spear-back-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 806,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
     },
     "spear-s4-spear-back-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 397,
+      "x": 842,
       "y": 110,
-      "width": 36,
-      "height": 45,
-      "anchorX": 17,
-      "anchorY": 22
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
     },
     "spear-s4-spear-back-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 435,
+      "x": 878,
       "y": 110,
-      "width": 36,
-      "height": 45,
-      "anchorX": 17,
-      "anchorY": 22
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s5-spear-back-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 914,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
+    },
+    "spear-s5-spear-back-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 950,
+      "y": 110,
+      "width": 34,
+      "height": 46,
+      "anchorX": 16,
+      "anchorY": 23
     },
     "spear-s14-spear-thrust-north": {
       "texture": "prototype-spear-parts",
-      "x": 473,
+      "x": 986,
       "y": 110,
       "width": 21,
       "height": 45,
-      "anchorX": 11,
+      "anchorX": 13,
       "anchorY": 32
     },
     "spear-s10-spear-thrust-north": {
       "texture": "prototype-spear-parts",
-      "x": 496,
-      "y": 110,
+      "x": 2,
+      "y": 159,
       "width": 20,
       "height": 45,
-      "anchorX": 12,
-      "anchorY": 32
-    },
-    "spear-s12-spear-thrust-north": {
-      "texture": "prototype-spear-parts",
-      "x": 518,
-      "y": 110,
-      "width": 20,
-      "height": 45,
-      "anchorX": 11,
+      "anchorX": 13,
       "anchorY": 32
     },
     "spear-s11-spear-thrust-north": {
       "texture": "prototype-spear-parts",
-      "x": 540,
-      "y": 110,
+      "x": 24,
+      "y": 159,
       "width": 19,
+      "height": 45,
+      "anchorX": 12,
+      "anchorY": 32
+    },
+    "spear-s13-spear-thrust-north": {
+      "texture": "prototype-spear-parts",
+      "x": 45,
+      "y": 159,
+      "width": 19,
+      "height": 45,
+      "anchorX": 12,
+      "anchorY": 32
+    },
+    "spear-s4-spear-thrust-north": {
+      "texture": "prototype-spear-parts",
+      "x": 66,
+      "y": 159,
+      "width": 19,
+      "height": 45,
+      "anchorX": 11,
+      "anchorY": 32
+    },
+    "spear-s12-spear-thrust-north": {
+      "texture": "prototype-spear-parts",
+      "x": 87,
+      "y": 159,
+      "width": 18,
+      "height": 45,
+      "anchorX": 12,
+      "anchorY": 32
+    },
+    "spear-s2-spear-thrust-north": {
+      "texture": "prototype-spear-parts",
+      "x": 107,
+      "y": 159,
+      "width": 18,
+      "height": 45,
+      "anchorX": 10,
+      "anchorY": 32
+    },
+    "spear-s3-spear-thrust-north": {
+      "texture": "prototype-spear-parts",
+      "x": 127,
+      "y": 159,
+      "width": 18,
+      "height": 45,
+      "anchorX": 10,
+      "anchorY": 32
+    },
+    "spear-s5-spear-thrust-north": {
+      "texture": "prototype-spear-parts",
+      "x": 147,
+      "y": 159,
+      "width": 18,
+      "height": 45,
+      "anchorX": 10,
+      "anchorY": 32
+    },
+    "spear-s6-spear-thrust-north": {
+      "texture": "prototype-spear-parts",
+      "x": 167,
+      "y": 159,
+      "width": 18,
       "height": 45,
       "anchorX": 11,
       "anchorY": 32
     },
     "spear-s7-spear-thrust-north": {
       "texture": "prototype-spear-parts",
-      "x": 561,
-      "y": 110,
-      "width": 18,
+      "x": 187,
+      "y": 159,
+      "width": 17,
       "height": 45,
-      "anchorX": 9,
-      "anchorY": 32
-    },
-    "spear-s13-spear-thrust-north": {
-      "texture": "prototype-spear-parts",
-      "x": 581,
-      "y": 110,
-      "width": 16,
-      "height": 45,
-      "anchorX": 9,
-      "anchorY": 32
-    },
-    "spear-s2-spear-thrust-north": {
-      "texture": "prototype-spear-parts",
-      "x": 599,
-      "y": 110,
-      "width": 16,
-      "height": 45,
-      "anchorX": 9,
-      "anchorY": 32
-    },
-    "spear-s3-spear-thrust-north": {
-      "texture": "prototype-spear-parts",
-      "x": 617,
-      "y": 110,
-      "width": 16,
-      "height": 45,
-      "anchorX": 9,
-      "anchorY": 32
-    },
-    "spear-s4-spear-thrust-north": {
-      "texture": "prototype-spear-parts",
-      "x": 635,
-      "y": 110,
-      "width": 16,
-      "height": 45,
-      "anchorX": 9,
-      "anchorY": 32
-    },
-    "spear-s5-spear-thrust-north": {
-      "texture": "prototype-spear-parts",
-      "x": 653,
-      "y": 110,
-      "width": 16,
-      "height": 45,
-      "anchorX": 9,
+      "anchorX": 10,
       "anchorY": 32
     },
     "spear-s8-spear-thrust-north": {
       "texture": "prototype-spear-parts",
-      "x": 671,
-      "y": 110,
-      "width": 16,
+      "x": 206,
+      "y": 159,
+      "width": 17,
       "height": 45,
-      "anchorX": 9,
-      "anchorY": 32
-    },
-    "spear-s6-spear-thrust-north": {
-      "texture": "prototype-spear-parts",
-      "x": 689,
-      "y": 110,
-      "width": 15,
-      "height": 45,
-      "anchorX": 8,
+      "anchorX": 10,
       "anchorY": 32
     },
     "spear-s9-spear-thrust-north": {
       "texture": "prototype-spear-parts",
-      "x": 706,
-      "y": 110,
-      "width": 15,
+      "x": 225,
+      "y": 159,
+      "width": 17,
       "height": 45,
-      "anchorX": 8,
+      "anchorX": 10,
       "anchorY": 32
     },
-    "spear-back-diag-0": {
+    "spear-thrust-north": {
       "texture": "prototype-spear-parts",
-      "x": 723,
-      "y": 110,
-      "width": 38,
-      "height": 44,
-      "anchorX": 18,
-      "anchorY": 22
-    },
-    "spear-back-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 763,
-      "y": 110,
-      "width": 38,
-      "height": 44,
-      "anchorX": 18,
-      "anchorY": 22
-    },
-    "spear-s10-spear-back-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 803,
-      "y": 110,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s10-spear-back-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 841,
-      "y": 110,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s11-spear-back-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 879,
-      "y": 110,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s11-spear-back-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 917,
-      "y": 110,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s13-spear-back-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 955,
-      "y": 110,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s13-spear-back-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 2,
+      "x": 244,
       "y": 159,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s14-spear-back-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 40,
-      "y": 159,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s14-spear-back-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 78,
-      "y": 159,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s2-spear-back-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 116,
-      "y": 159,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s2-spear-back-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 154,
-      "y": 159,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s3-spear-back-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 192,
-      "y": 159,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s3-spear-back-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 230,
-      "y": 159,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s5-spear-back-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 268,
-      "y": 159,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
-    },
-    "spear-s5-spear-back-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 306,
-      "y": 159,
-      "width": 36,
-      "height": 44,
-      "anchorX": 17,
-      "anchorY": 22
+      "width": 17,
+      "height": 45,
+      "anchorX": 9,
+      "anchorY": 32
     },
     "spear-s6-spear-back-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 344,
+      "x": 263,
       "y": 159,
       "width": 36,
       "height": 44,
@@ -1216,7 +1216,7 @@
     },
     "spear-s6-spear-back-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 382,
+      "x": 301,
       "y": 159,
       "width": 36,
       "height": 44,
@@ -1225,7 +1225,7 @@
     },
     "spear-s7-spear-back-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 420,
+      "x": 339,
       "y": 159,
       "width": 36,
       "height": 44,
@@ -1234,7 +1234,7 @@
     },
     "spear-s7-spear-back-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 458,
+      "x": 377,
       "y": 159,
       "width": 36,
       "height": 44,
@@ -1243,7 +1243,7 @@
     },
     "spear-s8-spear-back-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 496,
+      "x": 415,
       "y": 159,
       "width": 36,
       "height": 44,
@@ -1252,7 +1252,7 @@
     },
     "spear-s8-spear-back-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 534,
+      "x": 453,
       "y": 159,
       "width": 36,
       "height": 44,
@@ -1261,7 +1261,7 @@
     },
     "spear-s9-spear-back-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 572,
+      "x": 491,
       "y": 159,
       "width": 36,
       "height": 44,
@@ -1270,107 +1270,215 @@
     },
     "spear-s9-spear-back-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 610,
+      "x": 529,
       "y": 159,
       "width": 36,
       "height": 44,
       "anchorX": 17,
       "anchorY": 22
     },
-    "spear-carry-south-0": {
-      "texture": "prototype-spear-parts",
-      "x": 648,
-      "y": 159,
-      "width": 24,
-      "height": 43,
-      "anchorX": 14,
-      "anchorY": 14
-    },
-    "spear-carry-south-1": {
-      "texture": "prototype-spear-parts",
-      "x": 674,
-      "y": 159,
-      "width": 24,
-      "height": 43,
-      "anchorX": 14,
-      "anchorY": 14
-    },
-    "spear-carry-north-0": {
-      "texture": "prototype-spear-parts",
-      "x": 700,
-      "y": 159,
-      "width": 24,
-      "height": 42,
-      "anchorX": 11,
-      "anchorY": 28
-    },
-    "spear-carry-north-1": {
-      "texture": "prototype-spear-parts",
-      "x": 726,
-      "y": 159,
-      "width": 24,
-      "height": 42,
-      "anchorX": 11,
-      "anchorY": 28
-    },
     "spear-s10-spear-carry-south-0": {
       "texture": "prototype-spear-parts",
-      "x": 752,
+      "x": 567,
       "y": 159,
-      "width": 22,
+      "width": 25,
       "height": 42,
-      "anchorX": 14,
+      "anchorX": 16,
       "anchorY": 14
     },
     "spear-s10-spear-carry-south-1": {
       "texture": "prototype-spear-parts",
-      "x": 776,
+      "x": 594,
       "y": 159,
-      "width": 22,
+      "width": 25,
       "height": 42,
-      "anchorX": 14,
+      "anchorX": 16,
       "anchorY": 14
     },
     "spear-s11-spear-carry-south-0": {
       "texture": "prototype-spear-parts",
-      "x": 800,
+      "x": 621,
       "y": 159,
-      "width": 22,
+      "width": 25,
       "height": 42,
-      "anchorX": 13,
+      "anchorX": 16,
       "anchorY": 14
     },
     "spear-s11-spear-carry-south-1": {
       "texture": "prototype-spear-parts",
-      "x": 824,
+      "x": 648,
       "y": 159,
-      "width": 22,
+      "width": 25,
       "height": 42,
-      "anchorX": 13,
+      "anchorX": 16,
+      "anchorY": 14
+    },
+    "spear-s14-spear-carry-south-0": {
+      "texture": "prototype-spear-parts",
+      "x": 675,
+      "y": 159,
+      "width": 25,
+      "height": 42,
+      "anchorX": 16,
+      "anchorY": 14
+    },
+    "spear-s14-spear-carry-south-1": {
+      "texture": "prototype-spear-parts",
+      "x": 702,
+      "y": 159,
+      "width": 25,
+      "height": 42,
+      "anchorX": 16,
       "anchorY": 14
     },
     "spear-s12-spear-carry-south-0": {
       "texture": "prototype-spear-parts",
-      "x": 848,
+      "x": 729,
       "y": 159,
-      "width": 22,
+      "width": 24,
       "height": 42,
-      "anchorX": 13,
+      "anchorX": 16,
       "anchorY": 14
     },
     "spear-s12-spear-carry-south-1": {
       "texture": "prototype-spear-parts",
-      "x": 872,
+      "x": 755,
       "y": 159,
-      "width": 22,
+      "width": 24,
+      "height": 42,
+      "anchorX": 16,
+      "anchorY": 14
+    },
+    "spear-s13-spear-carry-south-0": {
+      "texture": "prototype-spear-parts",
+      "x": 781,
+      "y": 159,
+      "width": 24,
+      "height": 42,
+      "anchorX": 15,
+      "anchorY": 14
+    },
+    "spear-s13-spear-carry-south-1": {
+      "texture": "prototype-spear-parts",
+      "x": 807,
+      "y": 159,
+      "width": 24,
+      "height": 42,
+      "anchorX": 15,
+      "anchorY": 14
+    },
+    "spear-s3-spear-carry-south-0": {
+      "texture": "prototype-spear-parts",
+      "x": 833,
+      "y": 159,
+      "width": 24,
+      "height": 42,
+      "anchorX": 14,
+      "anchorY": 14
+    },
+    "spear-s3-spear-carry-south-1": {
+      "texture": "prototype-spear-parts",
+      "x": 859,
+      "y": 159,
+      "width": 24,
+      "height": 42,
+      "anchorX": 14,
+      "anchorY": 14
+    },
+    "spear-carry-south-0": {
+      "texture": "prototype-spear-parts",
+      "x": 885,
+      "y": 159,
+      "width": 23,
+      "height": 42,
+      "anchorX": 13,
+      "anchorY": 14
+    },
+    "spear-carry-south-1": {
+      "texture": "prototype-spear-parts",
+      "x": 910,
+      "y": 159,
+      "width": 23,
+      "height": 42,
+      "anchorX": 13,
+      "anchorY": 14
+    },
+    "spear-s2-spear-carry-south-0": {
+      "texture": "prototype-spear-parts",
+      "x": 935,
+      "y": 159,
+      "width": 23,
+      "height": 42,
+      "anchorX": 13,
+      "anchorY": 14
+    },
+    "spear-s2-spear-carry-south-1": {
+      "texture": "prototype-spear-parts",
+      "x": 960,
+      "y": 159,
+      "width": 23,
+      "height": 42,
+      "anchorX": 13,
+      "anchorY": 14
+    },
+    "spear-s4-spear-carry-south-0": {
+      "texture": "prototype-spear-parts",
+      "x": 985,
+      "y": 159,
+      "width": 23,
+      "height": 42,
+      "anchorX": 14,
+      "anchorY": 14
+    },
+    "spear-s4-spear-carry-south-1": {
+      "texture": "prototype-spear-parts",
+      "x": 2,
+      "y": 206,
+      "width": 23,
+      "height": 42,
+      "anchorX": 14,
+      "anchorY": 14
+    },
+    "spear-s5-spear-carry-south-0": {
+      "texture": "prototype-spear-parts",
+      "x": 27,
+      "y": 206,
+      "width": 23,
+      "height": 42,
+      "anchorX": 13,
+      "anchorY": 14
+    },
+    "spear-s5-spear-carry-south-1": {
+      "texture": "prototype-spear-parts",
+      "x": 52,
+      "y": 206,
+      "width": 23,
+      "height": 42,
+      "anchorX": 13,
+      "anchorY": 14
+    },
+    "spear-s9-spear-carry-south-0": {
+      "texture": "prototype-spear-parts",
+      "x": 77,
+      "y": 206,
+      "width": 23,
+      "height": 42,
+      "anchorX": 13,
+      "anchorY": 14
+    },
+    "spear-s9-spear-carry-south-1": {
+      "texture": "prototype-spear-parts",
+      "x": 102,
+      "y": 206,
+      "width": 23,
       "height": 42,
       "anchorX": 13,
       "anchorY": 14
     },
     "spear-s14-spear-carry-north-0": {
       "texture": "prototype-spear-parts",
-      "x": 896,
-      "y": 159,
+      "x": 127,
+      "y": 206,
       "width": 22,
       "height": 42,
       "anchorX": 6,
@@ -1378,53 +1486,80 @@
     },
     "spear-s14-spear-carry-north-1": {
       "texture": "prototype-spear-parts",
-      "x": 920,
-      "y": 159,
+      "x": 151,
+      "y": 206,
       "width": 22,
       "height": 42,
       "anchorX": 6,
       "anchorY": 28
     },
-    "spear-s14-spear-carry-south-0": {
+    "spear-s6-spear-carry-south-0": {
       "texture": "prototype-spear-parts",
-      "x": 944,
-      "y": 159,
+      "x": 175,
+      "y": 206,
+      "width": 22,
+      "height": 42,
+      "anchorX": 14,
+      "anchorY": 14
+    },
+    "spear-s6-spear-carry-south-1": {
+      "texture": "prototype-spear-parts",
+      "x": 199,
+      "y": 206,
+      "width": 22,
+      "height": 42,
+      "anchorX": 14,
+      "anchorY": 14
+    },
+    "spear-s7-spear-carry-south-0": {
+      "texture": "prototype-spear-parts",
+      "x": 223,
+      "y": 206,
+      "width": 22,
+      "height": 42,
+      "anchorX": 14,
+      "anchorY": 14
+    },
+    "spear-s7-spear-carry-south-1": {
+      "texture": "prototype-spear-parts",
+      "x": 247,
+      "y": 206,
+      "width": 22,
+      "height": 42,
+      "anchorX": 14,
+      "anchorY": 14
+    },
+    "spear-s8-spear-carry-north-1": {
+      "texture": "prototype-spear-parts",
+      "x": 271,
+      "y": 206,
+      "width": 22,
+      "height": 42,
+      "anchorX": 6,
+      "anchorY": 28
+    },
+    "spear-s8-spear-carry-south-0": {
+      "texture": "prototype-spear-parts",
+      "x": 295,
+      "y": 206,
       "width": 22,
       "height": 42,
       "anchorX": 13,
       "anchorY": 14
     },
-    "spear-s14-spear-carry-south-1": {
+    "spear-s8-spear-carry-south-1": {
       "texture": "prototype-spear-parts",
-      "x": 968,
-      "y": 159,
+      "x": 319,
+      "y": 206,
       "width": 22,
       "height": 42,
       "anchorX": 13,
       "anchorY": 14
-    },
-    "spear-s10-spear-carry-north-0": {
-      "texture": "prototype-spear-parts",
-      "x": 992,
-      "y": 159,
-      "width": 21,
-      "height": 42,
-      "anchorX": 6,
-      "anchorY": 28
-    },
-    "spear-s10-spear-carry-north-1": {
-      "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 205,
-      "width": 21,
-      "height": 42,
-      "anchorX": 6,
-      "anchorY": 28
     },
     "spear-s11-spear-carry-north-0": {
       "texture": "prototype-spear-parts",
-      "x": 25,
-      "y": 205,
+      "x": 343,
+      "y": 206,
       "width": 21,
       "height": 42,
       "anchorX": 6,
@@ -1432,350 +1567,215 @@
     },
     "spear-s11-spear-carry-north-1": {
       "texture": "prototype-spear-parts",
-      "x": 48,
-      "y": 205,
+      "x": 366,
+      "y": 206,
       "width": 21,
       "height": 42,
       "anchorX": 6,
       "anchorY": 28
     },
-    "spear-s4-spear-carry-south-0": {
-      "texture": "prototype-spear-parts",
-      "x": 71,
-      "y": 205,
-      "width": 21,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s4-spear-carry-south-1": {
-      "texture": "prototype-spear-parts",
-      "x": 94,
-      "y": 205,
-      "width": 21,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s7-spear-carry-north-0": {
-      "texture": "prototype-spear-parts",
-      "x": 117,
-      "y": 205,
-      "width": 21,
-      "height": 42,
-      "anchorX": 5,
-      "anchorY": 28
-    },
-    "spear-s7-spear-carry-north-1": {
-      "texture": "prototype-spear-parts",
-      "x": 140,
-      "y": 205,
-      "width": 21,
-      "height": 42,
-      "anchorX": 5,
-      "anchorY": 28
-    },
-    "spear-s9-spear-carry-south-0": {
-      "texture": "prototype-spear-parts",
-      "x": 163,
-      "y": 205,
-      "width": 21,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s9-spear-carry-south-1": {
-      "texture": "prototype-spear-parts",
-      "x": 186,
-      "y": 205,
-      "width": 21,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
     "spear-s12-spear-carry-north-0": {
       "texture": "prototype-spear-parts",
-      "x": 209,
-      "y": 205,
-      "width": 20,
+      "x": 389,
+      "y": 206,
+      "width": 21,
       "height": 42,
-      "anchorX": 5,
+      "anchorX": 6,
       "anchorY": 28
     },
     "spear-s12-spear-carry-north-1": {
       "texture": "prototype-spear-parts",
-      "x": 231,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 5,
-      "anchorY": 28
-    },
-    "spear-s13-spear-carry-south-0": {
-      "texture": "prototype-spear-parts",
-      "x": 253,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s13-spear-carry-south-1": {
-      "texture": "prototype-spear-parts",
-      "x": 275,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s2-spear-carry-south-0": {
-      "texture": "prototype-spear-parts",
-      "x": 297,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s2-spear-carry-south-1": {
-      "texture": "prototype-spear-parts",
-      "x": 319,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s3-spear-carry-south-0": {
-      "texture": "prototype-spear-parts",
-      "x": 341,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s3-spear-carry-south-1": {
-      "texture": "prototype-spear-parts",
-      "x": 363,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s5-spear-carry-south-0": {
-      "texture": "prototype-spear-parts",
-      "x": 385,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s5-spear-carry-south-1": {
-      "texture": "prototype-spear-parts",
-      "x": 407,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s6-spear-carry-south-0": {
-      "texture": "prototype-spear-parts",
-      "x": 429,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s6-spear-carry-south-1": {
-      "texture": "prototype-spear-parts",
-      "x": 451,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s7-spear-carry-south-0": {
-      "texture": "prototype-spear-parts",
-      "x": 473,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s7-spear-carry-south-1": {
-      "texture": "prototype-spear-parts",
-      "x": 495,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s8-spear-carry-south-0": {
-      "texture": "prototype-spear-parts",
-      "x": 517,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s8-spear-carry-south-1": {
-      "texture": "prototype-spear-parts",
-      "x": 539,
-      "y": 205,
-      "width": 20,
-      "height": 42,
-      "anchorX": 12,
-      "anchorY": 14
-    },
-    "spear-s13-spear-carry-north-0": {
-      "texture": "prototype-spear-parts",
-      "x": 561,
-      "y": 205,
-      "width": 19,
-      "height": 42,
-      "anchorX": 6,
-      "anchorY": 28
-    },
-    "spear-s13-spear-carry-north-1": {
-      "texture": "prototype-spear-parts",
-      "x": 582,
-      "y": 205,
-      "width": 19,
-      "height": 42,
-      "anchorX": 6,
-      "anchorY": 28
-    },
-    "spear-s2-spear-carry-north-0": {
-      "texture": "prototype-spear-parts",
-      "x": 603,
-      "y": 205,
-      "width": 18,
-      "height": 42,
-      "anchorX": 6,
-      "anchorY": 28
-    },
-    "spear-s2-spear-carry-north-1": {
-      "texture": "prototype-spear-parts",
-      "x": 623,
-      "y": 205,
-      "width": 18,
-      "height": 42,
-      "anchorX": 6,
-      "anchorY": 28
-    },
-    "spear-s3-spear-carry-north-0": {
-      "texture": "prototype-spear-parts",
-      "x": 643,
-      "y": 205,
-      "width": 18,
-      "height": 42,
-      "anchorX": 6,
-      "anchorY": 28
-    },
-    "spear-s3-spear-carry-north-1": {
-      "texture": "prototype-spear-parts",
-      "x": 663,
-      "y": 205,
-      "width": 18,
-      "height": 42,
-      "anchorX": 6,
-      "anchorY": 28
-    },
-    "spear-s5-spear-carry-north-0": {
-      "texture": "prototype-spear-parts",
-      "x": 683,
-      "y": 205,
-      "width": 18,
-      "height": 42,
-      "anchorX": 6,
-      "anchorY": 28
-    },
-    "spear-s5-spear-carry-north-1": {
-      "texture": "prototype-spear-parts",
-      "x": 703,
-      "y": 205,
-      "width": 18,
+      "x": 412,
+      "y": 206,
+      "width": 21,
       "height": 42,
       "anchorX": 6,
       "anchorY": 28
     },
     "spear-s8-spear-carry-north-0": {
       "texture": "prototype-spear-parts",
-      "x": 723,
-      "y": 205,
-      "width": 18,
-      "height": 42,
-      "anchorX": 6,
-      "anchorY": 28
-    },
-    "spear-s8-spear-carry-north-1": {
-      "texture": "prototype-spear-parts",
-      "x": 743,
-      "y": 205,
-      "width": 18,
+      "x": 435,
+      "y": 206,
+      "width": 20,
       "height": 42,
       "anchorX": 6,
       "anchorY": 28
     },
     "spear-s9-spear-carry-north-0": {
       "texture": "prototype-spear-parts",
-      "x": 763,
-      "y": 205,
-      "width": 18,
+      "x": 457,
+      "y": 206,
+      "width": 20,
       "height": 42,
-      "anchorX": 6,
+      "anchorX": 7,
       "anchorY": 28
     },
     "spear-s9-spear-carry-north-1": {
       "texture": "prototype-spear-parts",
-      "x": 783,
-      "y": 205,
-      "width": 18,
+      "x": 479,
+      "y": 206,
+      "width": 20,
       "height": 42,
-      "anchorX": 6,
+      "anchorX": 7,
+      "anchorY": 28
+    },
+    "spear-s10-spear-carry-north-1": {
+      "texture": "prototype-spear-parts",
+      "x": 501,
+      "y": 206,
+      "width": 19,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-s13-spear-carry-north-1": {
+      "texture": "prototype-spear-parts",
+      "x": 522,
+      "y": 206,
+      "width": 19,
+      "height": 42,
+      "anchorX": 5,
       "anchorY": 28
     },
     "spear-s4-spear-carry-north-0": {
       "texture": "prototype-spear-parts",
-      "x": 803,
-      "y": 205,
-      "width": 17,
+      "x": 543,
+      "y": 206,
+      "width": 19,
       "height": 42,
       "anchorX": 5,
       "anchorY": 28
     },
     "spear-s4-spear-carry-north-1": {
       "texture": "prototype-spear-parts",
-      "x": 822,
-      "y": 205,
-      "width": 17,
+      "x": 564,
+      "y": 206,
+      "width": 19,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-s7-spear-carry-north-0": {
+      "texture": "prototype-spear-parts",
+      "x": 585,
+      "y": 206,
+      "width": 19,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-s7-spear-carry-north-1": {
+      "texture": "prototype-spear-parts",
+      "x": 606,
+      "y": 206,
+      "width": 19,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-carry-north-1": {
+      "texture": "prototype-spear-parts",
+      "x": 627,
+      "y": 206,
+      "width": 18,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-s10-spear-carry-north-0": {
+      "texture": "prototype-spear-parts",
+      "x": 647,
+      "y": 206,
+      "width": 18,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-s13-spear-carry-north-0": {
+      "texture": "prototype-spear-parts",
+      "x": 667,
+      "y": 206,
+      "width": 18,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-s2-spear-carry-north-0": {
+      "texture": "prototype-spear-parts",
+      "x": 687,
+      "y": 206,
+      "width": 18,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-s2-spear-carry-north-1": {
+      "texture": "prototype-spear-parts",
+      "x": 707,
+      "y": 206,
+      "width": 18,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-s3-spear-carry-north-0": {
+      "texture": "prototype-spear-parts",
+      "x": 727,
+      "y": 206,
+      "width": 18,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-s3-spear-carry-north-1": {
+      "texture": "prototype-spear-parts",
+      "x": 747,
+      "y": 206,
+      "width": 18,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-s5-spear-carry-north-0": {
+      "texture": "prototype-spear-parts",
+      "x": 767,
+      "y": 206,
+      "width": 18,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-s5-spear-carry-north-1": {
+      "texture": "prototype-spear-parts",
+      "x": 787,
+      "y": 206,
+      "width": 18,
       "height": 42,
       "anchorX": 5,
       "anchorY": 28
     },
     "spear-s6-spear-carry-north-0": {
       "texture": "prototype-spear-parts",
-      "x": 841,
-      "y": 205,
-      "width": 17,
+      "x": 807,
+      "y": 206,
+      "width": 18,
       "height": 42,
       "anchorX": 5,
       "anchorY": 28
     },
     "spear-s6-spear-carry-north-1": {
       "texture": "prototype-spear-parts",
-      "x": 860,
-      "y": 205,
+      "x": 827,
+      "y": 206,
+      "width": 18,
+      "height": 42,
+      "anchorX": 5,
+      "anchorY": 28
+    },
+    "spear-carry-north-0": {
+      "texture": "prototype-spear-parts",
+      "x": 847,
+      "y": 206,
       "width": 17,
       "height": 42,
       "anchorX": 5,
@@ -1783,125 +1783,98 @@
     },
     "spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 879,
-      "y": 205,
-      "width": 32,
-      "height": 40,
-      "anchorX": 11,
-      "anchorY": 27
-    },
-    "spear-sweep-high-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 913,
-      "y": 205,
-      "width": 45,
-      "height": 39,
-      "anchorX": 31,
-      "anchorY": 27
-    },
-    "spear-s12-spear-sweep-high-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 960,
-      "y": 205,
-      "width": 42,
-      "height": 39,
-      "anchorX": 30,
-      "anchorY": 27
-    },
-    "spear-s4-spear-sweep-high-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 249,
-      "width": 42,
-      "height": 39,
-      "anchorX": 30,
+      "x": 866,
+      "y": 206,
+      "width": 27,
+      "height": 41,
+      "anchorX": 9,
       "anchorY": 27
     },
     "spear-s10-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 46,
-      "y": 249,
-      "width": 29,
-      "height": 39,
-      "anchorX": 10,
-      "anchorY": 26
+      "x": 895,
+      "y": 206,
+      "width": 27,
+      "height": 41,
+      "anchorX": 9,
+      "anchorY": 27
     },
     "spear-s11-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 77,
-      "y": 249,
-      "width": 29,
-      "height": 39,
-      "anchorX": 10,
-      "anchorY": 26
+      "x": 924,
+      "y": 206,
+      "width": 27,
+      "height": 41,
+      "anchorX": 9,
+      "anchorY": 27
     },
     "spear-s12-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 108,
-      "y": 249,
-      "width": 29,
-      "height": 39,
-      "anchorX": 10,
-      "anchorY": 26
+      "x": 953,
+      "y": 206,
+      "width": 27,
+      "height": 41,
+      "anchorX": 9,
+      "anchorY": 27
     },
     "spear-s13-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 139,
-      "y": 249,
-      "width": 29,
-      "height": 39,
-      "anchorX": 10,
-      "anchorY": 26
+      "x": 982,
+      "y": 206,
+      "width": 27,
+      "height": 41,
+      "anchorX": 9,
+      "anchorY": 27
     },
     "spear-s14-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 170,
-      "y": 249,
-      "width": 29,
-      "height": 39,
-      "anchorX": 10,
-      "anchorY": 26
+      "x": 2,
+      "y": 250,
+      "width": 27,
+      "height": 41,
+      "anchorX": 9,
+      "anchorY": 27
     },
     "spear-s2-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 201,
-      "y": 249,
-      "width": 29,
-      "height": 39,
-      "anchorX": 10,
-      "anchorY": 26
+      "x": 31,
+      "y": 250,
+      "width": 27,
+      "height": 41,
+      "anchorX": 9,
+      "anchorY": 27
     },
     "spear-s3-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 232,
-      "y": 249,
-      "width": 29,
-      "height": 39,
-      "anchorX": 10,
-      "anchorY": 26
+      "x": 60,
+      "y": 250,
+      "width": 27,
+      "height": 41,
+      "anchorX": 9,
+      "anchorY": 27
     },
     "spear-s4-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 263,
-      "y": 249,
-      "width": 29,
-      "height": 39,
-      "anchorX": 10,
-      "anchorY": 26
+      "x": 89,
+      "y": 250,
+      "width": 27,
+      "height": 41,
+      "anchorX": 9,
+      "anchorY": 27
     },
     "spear-s5-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 294,
-      "y": 249,
-      "width": 29,
-      "height": 39,
-      "anchorX": 10,
-      "anchorY": 26
+      "x": 118,
+      "y": 250,
+      "width": 27,
+      "height": 41,
+      "anchorX": 9,
+      "anchorY": 27
     },
     "spear-s6-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 325,
-      "y": 249,
+      "x": 147,
+      "y": 250,
       "width": 29,
       "height": 39,
       "anchorX": 10,
@@ -1909,8 +1882,8 @@
     },
     "spear-s7-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 356,
-      "y": 249,
+      "x": 178,
+      "y": 250,
       "width": 29,
       "height": 39,
       "anchorX": 10,
@@ -1918,8 +1891,8 @@
     },
     "spear-s8-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 387,
-      "y": 249,
+      "x": 209,
+      "y": 250,
       "width": 29,
       "height": 39,
       "anchorX": 10,
@@ -1927,8 +1900,8 @@
     },
     "spear-s9-spear-lift-mid-up": {
       "texture": "prototype-spear-parts",
-      "x": 418,
-      "y": 249,
+      "x": 240,
+      "y": 250,
       "width": 29,
       "height": 39,
       "anchorX": 10,
@@ -1936,8 +1909,8 @@
     },
     "spear-s10-spear-sweep-high-diag": {
       "texture": "prototype-spear-parts",
-      "x": 449,
-      "y": 249,
+      "x": 271,
+      "y": 250,
       "width": 42,
       "height": 38,
       "anchorX": 30,
@@ -1945,8 +1918,17 @@
     },
     "spear-s11-spear-sweep-high-diag": {
       "texture": "prototype-spear-parts",
-      "x": 493,
-      "y": 249,
+      "x": 315,
+      "y": 250,
+      "width": 42,
+      "height": 38,
+      "anchorX": 30,
+      "anchorY": 27
+    },
+    "spear-s12-spear-sweep-high-diag": {
+      "texture": "prototype-spear-parts",
+      "x": 359,
+      "y": 250,
       "width": 42,
       "height": 38,
       "anchorX": 30,
@@ -1954,8 +1936,8 @@
     },
     "spear-s13-spear-sweep-high-diag": {
       "texture": "prototype-spear-parts",
-      "x": 537,
-      "y": 249,
+      "x": 403,
+      "y": 250,
       "width": 42,
       "height": 38,
       "anchorX": 30,
@@ -1963,8 +1945,8 @@
     },
     "spear-s14-spear-sweep-high-diag": {
       "texture": "prototype-spear-parts",
-      "x": 581,
-      "y": 249,
+      "x": 447,
+      "y": 250,
       "width": 42,
       "height": 38,
       "anchorX": 30,
@@ -1972,8 +1954,8 @@
     },
     "spear-s2-spear-sweep-high-diag": {
       "texture": "prototype-spear-parts",
-      "x": 625,
-      "y": 249,
+      "x": 491,
+      "y": 250,
       "width": 42,
       "height": 38,
       "anchorX": 30,
@@ -1981,8 +1963,17 @@
     },
     "spear-s3-spear-sweep-high-diag": {
       "texture": "prototype-spear-parts",
-      "x": 669,
-      "y": 249,
+      "x": 535,
+      "y": 250,
+      "width": 42,
+      "height": 38,
+      "anchorX": 30,
+      "anchorY": 27
+    },
+    "spear-s4-spear-sweep-high-diag": {
+      "texture": "prototype-spear-parts",
+      "x": 579,
+      "y": 250,
       "width": 42,
       "height": 38,
       "anchorX": 30,
@@ -1990,8 +1981,17 @@
     },
     "spear-s5-spear-sweep-high-diag": {
       "texture": "prototype-spear-parts",
-      "x": 713,
-      "y": 249,
+      "x": 623,
+      "y": 250,
+      "width": 42,
+      "height": 38,
+      "anchorX": 30,
+      "anchorY": 27
+    },
+    "spear-sweep-high-diag": {
+      "texture": "prototype-spear-parts",
+      "x": 667,
+      "y": 250,
       "width": 42,
       "height": 38,
       "anchorX": 30,
@@ -1999,98 +1999,251 @@
     },
     "spear-s6-spear-sweep-high-diag": {
       "texture": "prototype-spear-parts",
-      "x": 757,
-      "y": 249,
-      "width": 42,
-      "height": 38,
-      "anchorX": 30,
-      "anchorY": 27
+      "x": 711,
+      "y": 250,
+      "width": 44,
+      "height": 36,
+      "anchorX": 31,
+      "anchorY": 26
     },
     "spear-s7-spear-sweep-high-diag": {
       "texture": "prototype-spear-parts",
-      "x": 801,
-      "y": 249,
-      "width": 42,
-      "height": 38,
-      "anchorX": 30,
-      "anchorY": 27
+      "x": 757,
+      "y": 250,
+      "width": 44,
+      "height": 36,
+      "anchorX": 31,
+      "anchorY": 26
     },
     "spear-s8-spear-sweep-high-diag": {
       "texture": "prototype-spear-parts",
-      "x": 845,
-      "y": 249,
-      "width": 42,
-      "height": 38,
-      "anchorX": 30,
-      "anchorY": 27
+      "x": 803,
+      "y": 250,
+      "width": 44,
+      "height": 36,
+      "anchorX": 31,
+      "anchorY": 26
     },
     "spear-s9-spear-sweep-high-diag": {
       "texture": "prototype-spear-parts",
-      "x": 889,
-      "y": 249,
-      "width": 42,
-      "height": 38,
-      "anchorX": 30,
-      "anchorY": 27
+      "x": 849,
+      "y": 250,
+      "width": 44,
+      "height": 36,
+      "anchorX": 31,
+      "anchorY": 26
     },
     "spear-s10-spear-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 933,
-      "y": 249,
+      "x": 895,
+      "y": 250,
       "width": 48,
-      "height": 30,
+      "height": 31,
       "anchorX": 35,
-      "anchorY": 21
+      "anchorY": 22
     },
     "spear-s10-spear-diag-1": {
       "texture": "prototype-spear-parts",
+      "x": 945,
+      "y": 250,
+      "width": 48,
+      "height": 31,
+      "anchorX": 35,
+      "anchorY": 22
+    },
+    "spear-s12-spear-diag-0": {
+      "texture": "prototype-spear-parts",
       "x": 2,
-      "y": 290,
+      "y": 293,
+      "width": 48,
+      "height": 31,
+      "anchorX": 35,
+      "anchorY": 22
+    },
+    "spear-s12-spear-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 52,
+      "y": 293,
+      "width": 48,
+      "height": 31,
+      "anchorX": 35,
+      "anchorY": 22
+    },
+    "spear-s12-spear-sweep-down-diag": {
+      "texture": "prototype-spear-parts",
+      "x": 102,
+      "y": 293,
+      "width": 48,
+      "height": 31,
+      "anchorX": 34,
+      "anchorY": 9
+    },
+    "spear-s13-spear-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 152,
+      "y": 293,
+      "width": 48,
+      "height": 31,
+      "anchorX": 35,
+      "anchorY": 22
+    },
+    "spear-s13-spear-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 202,
+      "y": 293,
+      "width": 48,
+      "height": 31,
+      "anchorX": 35,
+      "anchorY": 22
+    },
+    "spear-s14-spear-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 252,
+      "y": 293,
+      "width": 48,
+      "height": 31,
+      "anchorX": 35,
+      "anchorY": 22
+    },
+    "spear-s14-spear-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 302,
+      "y": 293,
+      "width": 48,
+      "height": 31,
+      "anchorX": 35,
+      "anchorY": 22
+    },
+    "spear-s14-spear-sweep-down-diag": {
+      "texture": "prototype-spear-parts",
+      "x": 352,
+      "y": 293,
+      "width": 48,
+      "height": 31,
+      "anchorX": 34,
+      "anchorY": 9
+    },
+    "spear-s6-spear-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 402,
+      "y": 293,
+      "width": 48,
+      "height": 31,
+      "anchorX": 35,
+      "anchorY": 22
+    },
+    "spear-s6-spear-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 452,
+      "y": 293,
+      "width": 48,
+      "height": 31,
+      "anchorX": 35,
+      "anchorY": 22
+    },
+    "spear-s11-spear-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 502,
+      "y": 293,
       "width": 48,
       "height": 30,
       "anchorX": 35,
       "anchorY": 21
     },
-    "spear-s12-spear-diag-0": {
+    "spear-s11-spear-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 52,
-      "y": 290,
+      "x": 552,
+      "y": 293,
+      "width": 48,
+      "height": 30,
+      "anchorX": 35,
+      "anchorY": 21
+    },
+    "spear-s11-spear-sweep-down-diag": {
+      "texture": "prototype-spear-parts",
+      "x": 602,
+      "y": 293,
+      "width": 48,
+      "height": 30,
+      "anchorX": 34,
+      "anchorY": 9
+    },
+    "spear-s6-spear-sweep-down-diag": {
+      "texture": "prototype-spear-parts",
+      "x": 652,
+      "y": 293,
+      "width": 48,
+      "height": 30,
+      "anchorX": 34,
+      "anchorY": 10
+    },
+    "spear-s7-spear-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 702,
+      "y": 293,
+      "width": 48,
+      "height": 30,
+      "anchorX": 35,
+      "anchorY": 21
+    },
+    "spear-s7-spear-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 752,
+      "y": 293,
+      "width": 48,
+      "height": 30,
+      "anchorX": 35,
+      "anchorY": 21
+    },
+    "spear-s7-spear-sweep-down-diag": {
+      "texture": "prototype-spear-parts",
+      "x": 802,
+      "y": 293,
+      "width": 48,
+      "height": 30,
+      "anchorX": 34,
+      "anchorY": 10
+    },
+    "spear-s8-spear-sweep-down-diag": {
+      "texture": "prototype-spear-parts",
+      "x": 852,
+      "y": 293,
+      "width": 48,
+      "height": 30,
+      "anchorX": 34,
+      "anchorY": 10
+    },
+    "spear-s9-spear-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 902,
+      "y": 293,
       "width": 48,
       "height": 30,
       "anchorX": 35,
       "anchorY": 20
     },
-    "spear-s12-spear-diag-1": {
+    "spear-s9-spear-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 102,
-      "y": 290,
+      "x": 952,
+      "y": 293,
       "width": 48,
       "height": 30,
       "anchorX": 35,
       "anchorY": 20
     },
-    "spear-s4-spear-diag-0": {
+    "spear-s9-spear-sweep-down-diag": {
       "texture": "prototype-spear-parts",
-      "x": 152,
-      "y": 290,
+      "x": 2,
+      "y": 326,
       "width": 48,
       "height": 30,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s4-spear-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 202,
-      "y": 290,
-      "width": 48,
-      "height": 30,
-      "anchorX": 35,
-      "anchorY": 20
+      "anchorX": 34,
+      "anchorY": 10
     },
     "spear-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 252,
-      "y": 290,
+      "x": 52,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 35,
@@ -2098,8 +2251,8 @@
     },
     "spear-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 302,
-      "y": 290,
+      "x": 102,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 35,
@@ -2107,98 +2260,17 @@
     },
     "spear-s10-spear-sweep-down-diag": {
       "texture": "prototype-spear-parts",
-      "x": 352,
-      "y": 290,
+      "x": 152,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 34,
       "anchorY": 9
-    },
-    "spear-s11-spear-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 402,
-      "y": 290,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s11-spear-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 452,
-      "y": 290,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s11-spear-sweep-down-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 502,
-      "y": 290,
-      "width": 48,
-      "height": 29,
-      "anchorX": 34,
-      "anchorY": 9
-    },
-    "spear-s12-spear-sweep-down-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 552,
-      "y": 290,
-      "width": 48,
-      "height": 29,
-      "anchorX": 34,
-      "anchorY": 9
-    },
-    "spear-s13-spear-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 602,
-      "y": 290,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s13-spear-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 652,
-      "y": 290,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
     },
     "spear-s13-spear-sweep-down-diag": {
       "texture": "prototype-spear-parts",
-      "x": 702,
-      "y": 290,
-      "width": 48,
-      "height": 29,
-      "anchorX": 34,
-      "anchorY": 9
-    },
-    "spear-s14-spear-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 752,
-      "y": 290,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s14-spear-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 802,
-      "y": 290,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s14-spear-sweep-down-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 852,
-      "y": 290,
+      "x": 202,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 34,
@@ -2206,8 +2278,8 @@
     },
     "spear-s2-spear-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 902,
-      "y": 290,
+      "x": 252,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 35,
@@ -2215,8 +2287,8 @@
     },
     "spear-s2-spear-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 952,
-      "y": 290,
+      "x": 302,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 35,
@@ -2224,8 +2296,8 @@
     },
     "spear-s2-spear-sweep-down-diag": {
       "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 322,
+      "x": 352,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 34,
@@ -2233,8 +2305,8 @@
     },
     "spear-s3-spear-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 52,
-      "y": 322,
+      "x": 402,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 35,
@@ -2242,8 +2314,8 @@
     },
     "spear-s3-spear-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 102,
-      "y": 322,
+      "x": 452,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 35,
@@ -2251,17 +2323,35 @@
     },
     "spear-s3-spear-sweep-down-diag": {
       "texture": "prototype-spear-parts",
-      "x": 152,
-      "y": 322,
+      "x": 502,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 34,
       "anchorY": 9
     },
+    "spear-s4-spear-diag-0": {
+      "texture": "prototype-spear-parts",
+      "x": 552,
+      "y": 326,
+      "width": 48,
+      "height": 29,
+      "anchorX": 35,
+      "anchorY": 20
+    },
+    "spear-s4-spear-diag-1": {
+      "texture": "prototype-spear-parts",
+      "x": 602,
+      "y": 326,
+      "width": 48,
+      "height": 29,
+      "anchorX": 35,
+      "anchorY": 20
+    },
     "spear-s4-spear-sweep-down-diag": {
       "texture": "prototype-spear-parts",
-      "x": 202,
-      "y": 322,
+      "x": 652,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 34,
@@ -2269,8 +2359,8 @@
     },
     "spear-s5-spear-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 252,
-      "y": 322,
+      "x": 702,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 35,
@@ -2278,8 +2368,8 @@
     },
     "spear-s5-spear-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 302,
-      "y": 322,
+      "x": 752,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 35,
@@ -2287,62 +2377,8 @@
     },
     "spear-s5-spear-sweep-down-diag": {
       "texture": "prototype-spear-parts",
-      "x": 352,
-      "y": 322,
-      "width": 48,
-      "height": 29,
-      "anchorX": 34,
-      "anchorY": 9
-    },
-    "spear-s6-spear-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 402,
-      "y": 322,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s6-spear-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 452,
-      "y": 322,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s6-spear-sweep-down-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 502,
-      "y": 322,
-      "width": 48,
-      "height": 29,
-      "anchorX": 34,
-      "anchorY": 9
-    },
-    "spear-s7-spear-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 552,
-      "y": 322,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s7-spear-diag-1": {
-      "texture": "prototype-spear-parts",
-      "x": 602,
-      "y": 322,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s7-spear-sweep-down-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 652,
-      "y": 322,
+      "x": 802,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 34,
@@ -2350,8 +2386,8 @@
     },
     "spear-s8-spear-diag-0": {
       "texture": "prototype-spear-parts",
-      "x": 702,
-      "y": 322,
+      "x": 852,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 35,
@@ -2359,737 +2395,854 @@
     },
     "spear-s8-spear-diag-1": {
       "texture": "prototype-spear-parts",
-      "x": 752,
-      "y": 322,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s8-spear-sweep-down-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 802,
-      "y": 322,
-      "width": 48,
-      "height": 29,
-      "anchorX": 34,
-      "anchorY": 9
-    },
-    "spear-s9-spear-diag-0": {
-      "texture": "prototype-spear-parts",
-      "x": 852,
-      "y": 322,
-      "width": 48,
-      "height": 29,
-      "anchorX": 35,
-      "anchorY": 20
-    },
-    "spear-s9-spear-diag-1": {
-      "texture": "prototype-spear-parts",
       "x": 902,
-      "y": 322,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 35,
       "anchorY": 20
-    },
-    "spear-s9-spear-sweep-down-diag": {
-      "texture": "prototype-spear-parts",
-      "x": 952,
-      "y": 322,
-      "width": 48,
-      "height": 29,
-      "anchorX": 34,
-      "anchorY": 9
     },
     "spear-sweep-down-diag": {
       "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 353,
+      "x": 952,
+      "y": 326,
       "width": 48,
       "height": 29,
       "anchorX": 34,
       "anchorY": 9
     },
-    "spear-windmill-diag-low": {
+    "spear-s14-spear-windmill-diag-low": {
       "texture": "prototype-spear-parts",
-      "x": 52,
-      "y": 353,
+      "x": 2,
+      "y": 358,
       "width": 52,
-      "height": 26,
+      "height": 28,
       "anchorX": 29,
-      "anchorY": 14
-    },
-    "spear-windmill-diag-up": {
-      "texture": "prototype-spear-parts",
-      "x": 106,
-      "y": 353,
-      "width": 52,
-      "height": 26,
-      "anchorX": 29,
-      "anchorY": 12
-    },
-    "spear-s11-spear-windmill-diag-up": {
-      "texture": "prototype-spear-parts",
-      "x": 160,
-      "y": 353,
-      "width": 52,
-      "height": 25,
-      "anchorX": 29,
-      "anchorY": 11
+      "anchorY": 17
     },
     "spear-s14-spear-windmill-diag-up": {
       "texture": "prototype-spear-parts",
-      "x": 214,
-      "y": 353,
+      "x": 56,
+      "y": 358,
       "width": 52,
-      "height": 25,
+      "height": 28,
       "anchorX": 29,
-      "anchorY": 10
-    },
-    "spear-s7-spear-windmill-diag-up": {
-      "texture": "prototype-spear-parts",
-      "x": 268,
-      "y": 353,
-      "width": 52,
-      "height": 25,
-      "anchorX": 29,
-      "anchorY": 10
-    },
-    "spear-overhead-raise": {
-      "texture": "prototype-spear-parts",
-      "x": 322,
-      "y": 353,
-      "width": 54,
-      "height": 24,
-      "anchorX": 18,
       "anchorY": 12
-    },
-    "spear-slam-low": {
-      "texture": "prototype-spear-parts",
-      "x": 378,
-      "y": 353,
-      "width": 54,
-      "height": 24,
-      "anchorX": 38,
-      "anchorY": 13
     },
     "spear-s10-spear-windmill-diag-low": {
       "texture": "prototype-spear-parts",
-      "x": 434,
-      "y": 353,
+      "x": 110,
+      "y": 358,
       "width": 52,
-      "height": 24,
+      "height": 27,
       "anchorX": 29,
-      "anchorY": 14
-    },
-    "spear-s10-spear-windmill-diag-up": {
-      "texture": "prototype-spear-parts",
-      "x": 488,
-      "y": 353,
-      "width": 52,
-      "height": 24,
-      "anchorX": 29,
-      "anchorY": 10
-    },
-    "spear-s11-spear-windmill-diag-low": {
-      "texture": "prototype-spear-parts",
-      "x": 542,
-      "y": 353,
-      "width": 52,
-      "height": 24,
-      "anchorX": 29,
-      "anchorY": 13
+      "anchorY": 16
     },
     "spear-s12-spear-windmill-diag-low": {
       "texture": "prototype-spear-parts",
-      "x": 596,
-      "y": 353,
+      "x": 164,
+      "y": 358,
       "width": 52,
-      "height": 24,
+      "height": 26,
       "anchorX": 29,
-      "anchorY": 13
+      "anchorY": 15
     },
     "spear-s12-spear-windmill-diag-up": {
       "texture": "prototype-spear-parts",
-      "x": 650,
-      "y": 353,
+      "x": 218,
+      "y": 358,
+      "width": 52,
+      "height": 26,
+      "anchorX": 29,
+      "anchorY": 11
+    },
+    "spear-s11-spear-windmill-diag-low": {
+      "texture": "prototype-spear-parts",
+      "x": 272,
+      "y": 358,
+      "width": 52,
+      "height": 25,
+      "anchorX": 29,
+      "anchorY": 14
+    },
+    "spear-s11-spear-windmill-diag-up": {
+      "texture": "prototype-spear-parts",
+      "x": 326,
+      "y": 358,
+      "width": 52,
+      "height": 25,
+      "anchorX": 29,
+      "anchorY": 11
+    },
+    "spear-s13-spear-windmill-diag-low": {
+      "texture": "prototype-spear-parts",
+      "x": 380,
+      "y": 358,
+      "width": 52,
+      "height": 25,
+      "anchorX": 29,
+      "anchorY": 14
+    },
+    "spear-s6-spear-windmill-diag-low": {
+      "texture": "prototype-spear-parts",
+      "x": 434,
+      "y": 358,
+      "width": 52,
+      "height": 25,
+      "anchorX": 29,
+      "anchorY": 15
+    },
+    "spear-s14-spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 488,
+      "y": 358,
+      "width": 53,
+      "height": 24,
+      "anchorX": 36,
+      "anchorY": 16
+    },
+    "spear-s14-spear-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 543,
+      "y": 358,
+      "width": 53,
+      "height": 24,
+      "anchorX": 36,
+      "anchorY": 16
+    },
+    "spear-s13-spear-windmill-diag-up": {
+      "texture": "prototype-spear-parts",
+      "x": 598,
+      "y": 358,
       "width": 52,
       "height": 24,
       "anchorX": 29,
-      "anchorY": 10
+      "anchorY": 11
     },
-    "spear-s14-spear-windmill-diag-low": {
+    "spear-s2-spear-windmill-diag-low": {
       "texture": "prototype-spear-parts",
-      "x": 704,
-      "y": 353,
+      "x": 652,
+      "y": 358,
       "width": 52,
       "height": 24,
       "anchorX": 29,
       "anchorY": 13
     },
-    "spear-s13-spear-windmill-diag-up": {
-      "texture": "prototype-spear-parts",
-      "x": 758,
-      "y": 353,
-      "width": 52,
-      "height": 23,
-      "anchorX": 29,
-      "anchorY": 10
-    },
-    "spear-s4-spear-windmill-diag-low": {
-      "texture": "prototype-spear-parts",
-      "x": 812,
-      "y": 353,
-      "width": 52,
-      "height": 23,
-      "anchorX": 29,
-      "anchorY": 12
-    },
-    "spear-s6-spear-windmill-diag-up": {
-      "texture": "prototype-spear-parts",
-      "x": 866,
-      "y": 353,
-      "width": 52,
-      "height": 23,
-      "anchorX": 29,
-      "anchorY": 10
-    },
-    "spear-s9-spear-windmill-diag-low": {
-      "texture": "prototype-spear-parts",
-      "x": 920,
-      "y": 353,
-      "width": 52,
-      "height": 23,
-      "anchorX": 29,
-      "anchorY": 12
-    },
-    "spear-s14-spear-sweep-flat": {
-      "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 384,
-      "width": 55,
-      "height": 22,
-      "anchorX": 37,
-      "anchorY": 9
-    },
-    "spear-s14-spear-thrust-west": {
-      "texture": "prototype-spear-parts",
-      "x": 59,
-      "y": 384,
-      "width": 55,
-      "height": 22,
-      "anchorX": 37,
-      "anchorY": 9
-    },
-    "spear-s14-spear-windmill-horiz": {
-      "texture": "prototype-spear-parts",
-      "x": 116,
-      "y": 384,
-      "width": 55,
-      "height": 22,
-      "anchorX": 30,
-      "anchorY": 9
-    },
-    "spear-carry-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 173,
-      "y": 384,
-      "width": 54,
-      "height": 22,
-      "anchorX": 37,
-      "anchorY": 11
-    },
-    "spear-carry-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 229,
-      "y": 384,
-      "width": 54,
-      "height": 22,
-      "anchorX": 37,
-      "anchorY": 11
-    },
-    "spear-s7-spear-slam-low": {
-      "texture": "prototype-spear-parts",
-      "x": 285,
-      "y": 384,
-      "width": 54,
-      "height": 22,
-      "anchorX": 38,
-      "anchorY": 6
-    },
-    "spear-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 341,
-      "y": 384,
-      "width": 53,
-      "height": 22,
-      "anchorX": 36,
-      "anchorY": 12
-    },
-    "spear-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 396,
-      "y": 384,
-      "width": 53,
-      "height": 22,
-      "anchorX": 36,
-      "anchorY": 12
-    },
-    "spear-s13-spear-windmill-diag-low": {
-      "texture": "prototype-spear-parts",
-      "x": 451,
-      "y": 384,
-      "width": 52,
-      "height": 22,
-      "anchorX": 29,
-      "anchorY": 12
-    },
-    "spear-s2-spear-windmill-diag-low": {
-      "texture": "prototype-spear-parts",
-      "x": 505,
-      "y": 384,
-      "width": 52,
-      "height": 22,
-      "anchorX": 29,
-      "anchorY": 12
-    },
     "spear-s2-spear-windmill-diag-up": {
       "texture": "prototype-spear-parts",
-      "x": 559,
-      "y": 384,
+      "x": 706,
+      "y": 358,
       "width": 52,
-      "height": 22,
+      "height": 24,
       "anchorX": 29,
-      "anchorY": 10
+      "anchorY": 11
     },
     "spear-s3-spear-windmill-diag-low": {
       "texture": "prototype-spear-parts",
-      "x": 613,
-      "y": 384,
+      "x": 760,
+      "y": 358,
       "width": 52,
-      "height": 22,
+      "height": 24,
       "anchorX": 29,
-      "anchorY": 12
+      "anchorY": 13
     },
     "spear-s3-spear-windmill-diag-up": {
       "texture": "prototype-spear-parts",
-      "x": 667,
-      "y": 384,
+      "x": 814,
+      "y": 358,
       "width": 52,
-      "height": 22,
+      "height": 24,
       "anchorX": 29,
-      "anchorY": 10
+      "anchorY": 11
+    },
+    "spear-s4-spear-windmill-diag-low": {
+      "texture": "prototype-spear-parts",
+      "x": 868,
+      "y": 358,
+      "width": 52,
+      "height": 24,
+      "anchorX": 29,
+      "anchorY": 13
     },
     "spear-s4-spear-windmill-diag-up": {
       "texture": "prototype-spear-parts",
-      "x": 721,
-      "y": 384,
+      "x": 922,
+      "y": 358,
       "width": 52,
-      "height": 22,
+      "height": 24,
       "anchorX": 29,
-      "anchorY": 10
+      "anchorY": 11
+    },
+    "spear-s6-spear-windmill-diag-up": {
+      "texture": "prototype-spear-parts",
+      "x": 2,
+      "y": 388,
+      "width": 52,
+      "height": 24,
+      "anchorX": 29,
+      "anchorY": 11
+    },
+    "spear-windmill-diag-low": {
+      "texture": "prototype-spear-parts",
+      "x": 56,
+      "y": 388,
+      "width": 52,
+      "height": 24,
+      "anchorX": 29,
+      "anchorY": 13
+    },
+    "spear-s10-spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 110,
+      "y": 388,
+      "width": 53,
+      "height": 23,
+      "anchorX": 36,
+      "anchorY": 15
+    },
+    "spear-s10-spear-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 165,
+      "y": 388,
+      "width": 53,
+      "height": 23,
+      "anchorX": 36,
+      "anchorY": 15
+    },
+    "spear-s12-spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 220,
+      "y": 388,
+      "width": 53,
+      "height": 23,
+      "anchorX": 36,
+      "anchorY": 15
+    },
+    "spear-s12-spear-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 275,
+      "y": 388,
+      "width": 53,
+      "height": 23,
+      "anchorX": 36,
+      "anchorY": 15
+    },
+    "spear-s14-spear-overhead-raise": {
+      "texture": "prototype-spear-parts",
+      "x": 330,
+      "y": 388,
+      "width": 53,
+      "height": 23,
+      "anchorX": 18,
+      "anchorY": 16
+    },
+    "spear-s10-spear-windmill-diag-up": {
+      "texture": "prototype-spear-parts",
+      "x": 385,
+      "y": 388,
+      "width": 52,
+      "height": 23,
+      "anchorX": 29,
+      "anchorY": 11
     },
     "spear-s5-spear-windmill-diag-low": {
       "texture": "prototype-spear-parts",
-      "x": 775,
-      "y": 384,
+      "x": 439,
+      "y": 388,
       "width": 52,
-      "height": 22,
+      "height": 23,
       "anchorX": 29,
       "anchorY": 12
     },
     "spear-s5-spear-windmill-diag-up": {
       "texture": "prototype-spear-parts",
-      "x": 829,
-      "y": 384,
+      "x": 493,
+      "y": 388,
       "width": 52,
-      "height": 22,
+      "height": 23,
       "anchorX": 29,
-      "anchorY": 10
-    },
-    "spear-s6-spear-windmill-diag-low": {
-      "texture": "prototype-spear-parts",
-      "x": 883,
-      "y": 384,
-      "width": 52,
-      "height": 22,
-      "anchorX": 29,
-      "anchorY": 12
+      "anchorY": 11
     },
     "spear-s7-spear-windmill-diag-low": {
       "texture": "prototype-spear-parts",
-      "x": 937,
-      "y": 384,
+      "x": 547,
+      "y": 388,
       "width": 52,
-      "height": 22,
+      "height": 23,
       "anchorX": 29,
-      "anchorY": 12
+      "anchorY": 13
     },
-    "spear-s8-spear-windmill-diag-low": {
+    "spear-s7-spear-windmill-diag-up": {
       "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 408,
+      "x": 601,
+      "y": 388,
       "width": 52,
-      "height": 22,
+      "height": 23,
       "anchorX": 29,
-      "anchorY": 12
+      "anchorY": 11
     },
     "spear-s8-spear-windmill-diag-up": {
       "texture": "prototype-spear-parts",
-      "x": 56,
-      "y": 408,
+      "x": 655,
+      "y": 388,
       "width": 52,
-      "height": 22,
+      "height": 23,
       "anchorX": 29,
-      "anchorY": 10
+      "anchorY": 11
+    },
+    "spear-s9-spear-windmill-diag-low": {
+      "texture": "prototype-spear-parts",
+      "x": 709,
+      "y": 388,
+      "width": 52,
+      "height": 23,
+      "anchorX": 29,
+      "anchorY": 12
     },
     "spear-s9-spear-windmill-diag-up": {
       "texture": "prototype-spear-parts",
-      "x": 110,
-      "y": 408,
+      "x": 763,
+      "y": 388,
       "width": 52,
-      "height": 22,
+      "height": 23,
       "anchorX": 29,
-      "anchorY": 10
-    },
-    "spear-s10-spear-slam-low": {
-      "texture": "prototype-spear-parts",
-      "x": 164,
-      "y": 408,
-      "width": 54,
-      "height": 21,
-      "anchorX": 38,
-      "anchorY": 6
-    },
-    "spear-s11-spear-slam-low": {
-      "texture": "prototype-spear-parts",
-      "x": 220,
-      "y": 408,
-      "width": 54,
-      "height": 21,
-      "anchorX": 38,
-      "anchorY": 6
-    },
-    "spear-s12-spear-slam-low": {
-      "texture": "prototype-spear-parts",
-      "x": 276,
-      "y": 408,
-      "width": 54,
-      "height": 21,
-      "anchorX": 38,
-      "anchorY": 6
-    },
-    "spear-s14-spear-slam-low": {
-      "texture": "prototype-spear-parts",
-      "x": 332,
-      "y": 408,
-      "width": 54,
-      "height": 21,
-      "anchorX": 38,
-      "anchorY": 6
-    },
-    "spear-s10-spear-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 388,
-      "y": 408,
-      "width": 53,
-      "height": 21,
-      "anchorX": 36,
-      "anchorY": 14
-    },
-    "spear-s10-spear-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 443,
-      "y": 408,
-      "width": 53,
-      "height": 21,
-      "anchorX": 36,
-      "anchorY": 14
-    },
-    "spear-s11-spear-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 498,
-      "y": 408,
-      "width": 53,
-      "height": 21,
-      "anchorX": 36,
-      "anchorY": 13
-    },
-    "spear-s11-spear-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 553,
-      "y": 408,
-      "width": 53,
-      "height": 21,
-      "anchorX": 36,
-      "anchorY": 13
-    },
-    "spear-s12-spear-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 608,
-      "y": 408,
-      "width": 53,
-      "height": 21,
-      "anchorX": 36,
-      "anchorY": 13
-    },
-    "spear-s12-spear-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 663,
-      "y": 408,
-      "width": 53,
-      "height": 21,
-      "anchorX": 36,
-      "anchorY": 13
-    },
-    "spear-s14-spear-overhead-raise": {
-      "texture": "prototype-spear-parts",
-      "x": 718,
-      "y": 408,
-      "width": 53,
-      "height": 21,
-      "anchorX": 18,
-      "anchorY": 13
-    },
-    "spear-s14-spear-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 773,
-      "y": 408,
-      "width": 53,
-      "height": 21,
-      "anchorX": 36,
-      "anchorY": 13
-    },
-    "spear-s14-spear-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 828,
-      "y": 408,
-      "width": 53,
-      "height": 21,
-      "anchorX": 36,
-      "anchorY": 13
-    },
-    "spear-s10-spear-sweep-flat": {
-      "texture": "prototype-spear-parts",
-      "x": 883,
-      "y": 408,
-      "width": 55,
-      "height": 20,
-      "anchorX": 37,
-      "anchorY": 8
-    },
-    "spear-s10-spear-thrust-west": {
-      "texture": "prototype-spear-parts",
-      "x": 940,
-      "y": 408,
-      "width": 55,
-      "height": 20,
-      "anchorX": 37,
-      "anchorY": 8
-    },
-    "spear-s10-spear-windmill-horiz": {
-      "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 432,
-      "width": 55,
-      "height": 20,
-      "anchorX": 30,
-      "anchorY": 8
-    },
-    "spear-s11-spear-sweep-flat": {
-      "texture": "prototype-spear-parts",
-      "x": 59,
-      "y": 432,
-      "width": 55,
-      "height": 20,
-      "anchorX": 37,
-      "anchorY": 8
-    },
-    "spear-s11-spear-thrust-west": {
-      "texture": "prototype-spear-parts",
-      "x": 116,
-      "y": 432,
-      "width": 55,
-      "height": 20,
-      "anchorX": 37,
-      "anchorY": 8
-    },
-    "spear-s11-spear-windmill-horiz": {
-      "texture": "prototype-spear-parts",
-      "x": 173,
-      "y": 432,
-      "width": 55,
-      "height": 20,
-      "anchorX": 30,
-      "anchorY": 8
+      "anchorY": 11
     },
     "spear-s10-spear-carry-side-0": {
       "texture": "prototype-spear-parts",
-      "x": 230,
-      "y": 432,
+      "x": 817,
+      "y": 388,
       "width": 54,
-      "height": 20,
+      "height": 22,
       "anchorX": 37,
-      "anchorY": 13
+      "anchorY": 15
     },
     "spear-s10-spear-carry-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 286,
-      "y": 432,
+      "x": 873,
+      "y": 388,
       "width": 54,
-      "height": 20,
+      "height": 22,
       "anchorX": 37,
-      "anchorY": 13
+      "anchorY": 15
     },
     "spear-s14-spear-carry-side-0": {
       "texture": "prototype-spear-parts",
-      "x": 342,
-      "y": 432,
+      "x": 929,
+      "y": 388,
       "width": 54,
-      "height": 20,
+      "height": 22,
       "anchorX": 37,
-      "anchorY": 12
+      "anchorY": 15
     },
     "spear-s14-spear-carry-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 398,
-      "y": 432,
+      "x": 2,
+      "y": 414,
       "width": 54,
-      "height": 20,
+      "height": 22,
       "anchorX": 37,
-      "anchorY": 12
+      "anchorY": 15
     },
     "spear-s10-spear-overhead-raise": {
       "texture": "prototype-spear-parts",
-      "x": 454,
-      "y": 432,
+      "x": 58,
+      "y": 414,
       "width": 53,
-      "height": 20,
+      "height": 22,
       "anchorX": 18,
+      "anchorY": 15
+    },
+    "spear-s11-spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 113,
+      "y": 414,
+      "width": 53,
+      "height": 22,
+      "anchorX": 36,
       "anchorY": 14
     },
-    "spear-s11-spear-overhead-raise": {
+    "spear-s11-spear-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 509,
-      "y": 432,
+      "x": 168,
+      "y": 414,
       "width": 53,
-      "height": 20,
-      "anchorX": 18,
-      "anchorY": 13
+      "height": 22,
+      "anchorX": 36,
+      "anchorY": 14
     },
     "spear-s12-spear-overhead-raise": {
       "texture": "prototype-spear-parts",
-      "x": 564,
-      "y": 432,
+      "x": 223,
+      "y": 414,
+      "width": 53,
+      "height": 22,
+      "anchorX": 18,
+      "anchorY": 15
+    },
+    "spear-s8-spear-windmill-diag-low": {
+      "texture": "prototype-spear-parts",
+      "x": 278,
+      "y": 414,
+      "width": 52,
+      "height": 22,
+      "anchorX": 29,
+      "anchorY": 12
+    },
+    "spear-windmill-diag-up": {
+      "texture": "prototype-spear-parts",
+      "x": 332,
+      "y": 414,
+      "width": 52,
+      "height": 22,
+      "anchorX": 29,
+      "anchorY": 11
+    },
+    "spear-s12-spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 386,
+      "y": 414,
+      "width": 54,
+      "height": 21,
+      "anchorX": 37,
+      "anchorY": 14
+    },
+    "spear-s12-spear-carry-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 442,
+      "y": 414,
+      "width": 54,
+      "height": 21,
+      "anchorX": 37,
+      "anchorY": 14
+    },
+    "spear-s14-spear-slam-low": {
+      "texture": "prototype-spear-parts",
+      "x": 498,
+      "y": 414,
+      "width": 54,
+      "height": 21,
+      "anchorX": 38,
+      "anchorY": 7
+    },
+    "spear-s11-spear-overhead-raise": {
+      "texture": "prototype-spear-parts",
+      "x": 554,
+      "y": 414,
+      "width": 53,
+      "height": 21,
+      "anchorX": 18,
+      "anchorY": 14
+    },
+    "spear-s13-spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 609,
+      "y": 414,
+      "width": 53,
+      "height": 21,
+      "anchorX": 36,
+      "anchorY": 13
+    },
+    "spear-s13-spear-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 664,
+      "y": 414,
+      "width": 53,
+      "height": 21,
+      "anchorX": 36,
+      "anchorY": 13
+    },
+    "spear-s4-spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 719,
+      "y": 414,
+      "width": 53,
+      "height": 21,
+      "anchorX": 36,
+      "anchorY": 13
+    },
+    "spear-s4-spear-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 774,
+      "y": 414,
+      "width": 53,
+      "height": 21,
+      "anchorX": 36,
+      "anchorY": 13
+    },
+    "spear-s6-spear-overhead-raise": {
+      "texture": "prototype-spear-parts",
+      "x": 829,
+      "y": 414,
+      "width": 53,
+      "height": 21,
+      "anchorX": 18,
+      "anchorY": 14
+    },
+    "spear-s6-spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 884,
+      "y": 414,
+      "width": 53,
+      "height": 21,
+      "anchorX": 36,
+      "anchorY": 14
+    },
+    "spear-s6-spear-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 939,
+      "y": 414,
+      "width": 53,
+      "height": 21,
+      "anchorX": 36,
+      "anchorY": 14
+    },
+    "spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 2,
+      "y": 438,
+      "width": 53,
+      "height": 21,
+      "anchorX": 36,
+      "anchorY": 13
+    },
+    "spear-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 57,
+      "y": 438,
+      "width": 53,
+      "height": 21,
+      "anchorX": 36,
+      "anchorY": 13
+    },
+    "spear-s11-spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 112,
+      "y": 438,
+      "width": 54,
+      "height": 20,
+      "anchorX": 37,
+      "anchorY": 13
+    },
+    "spear-s11-spear-carry-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 168,
+      "y": 438,
+      "width": 54,
+      "height": 20,
+      "anchorX": 37,
+      "anchorY": 13
+    },
+    "spear-s12-spear-slam-low": {
+      "texture": "prototype-spear-parts",
+      "x": 224,
+      "y": 438,
+      "width": 54,
+      "height": 20,
+      "anchorX": 38,
+      "anchorY": 6
+    },
+    "spear-s6-spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 280,
+      "y": 438,
+      "width": 54,
+      "height": 20,
+      "anchorX": 37,
+      "anchorY": 13
+    },
+    "spear-s6-spear-carry-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 336,
+      "y": 438,
+      "width": 54,
+      "height": 20,
+      "anchorX": 37,
+      "anchorY": 13
+    },
+    "spear-overhead-raise": {
+      "texture": "prototype-spear-parts",
+      "x": 392,
+      "y": 438,
       "width": 53,
       "height": 20,
       "anchorX": 18,
       "anchorY": 13
     },
-    "spear-s7-spear-sweep-flat": {
+    "spear-s13-spear-overhead-raise": {
       "texture": "prototype-spear-parts",
-      "x": 619,
-      "y": 432,
-      "width": 55,
-      "height": 19,
-      "anchorX": 37,
-      "anchorY": 7
+      "x": 447,
+      "y": 438,
+      "width": 53,
+      "height": 20,
+      "anchorX": 18,
+      "anchorY": 13
     },
-    "spear-s7-spear-windmill-horiz": {
+    "spear-s2-spear-side-0": {
       "texture": "prototype-spear-parts",
-      "x": 676,
-      "y": 432,
-      "width": 55,
-      "height": 19,
-      "anchorX": 30,
-      "anchorY": 7
+      "x": 502,
+      "y": 438,
+      "width": 53,
+      "height": 20,
+      "anchorX": 36,
+      "anchorY": 12
     },
-    "spear-s11-spear-carry-side-0": {
+    "spear-s2-spear-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 733,
-      "y": 432,
+      "x": 557,
+      "y": 438,
+      "width": 53,
+      "height": 20,
+      "anchorX": 36,
+      "anchorY": 12
+    },
+    "spear-s3-spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 612,
+      "y": 438,
+      "width": 53,
+      "height": 20,
+      "anchorX": 36,
+      "anchorY": 12
+    },
+    "spear-s3-spear-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 667,
+      "y": 438,
+      "width": 53,
+      "height": 20,
+      "anchorX": 36,
+      "anchorY": 12
+    },
+    "spear-s4-spear-overhead-raise": {
+      "texture": "prototype-spear-parts",
+      "x": 722,
+      "y": 438,
+      "width": 53,
+      "height": 20,
+      "anchorX": 18,
+      "anchorY": 13
+    },
+    "spear-s5-spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 777,
+      "y": 438,
+      "width": 53,
+      "height": 20,
+      "anchorX": 36,
+      "anchorY": 12
+    },
+    "spear-s5-spear-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 832,
+      "y": 438,
+      "width": 53,
+      "height": 20,
+      "anchorX": 36,
+      "anchorY": 12
+    },
+    "spear-s7-spear-overhead-raise": {
+      "texture": "prototype-spear-parts",
+      "x": 887,
+      "y": 438,
+      "width": 53,
+      "height": 20,
+      "anchorX": 18,
+      "anchorY": 13
+    },
+    "spear-s7-spear-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 942,
+      "y": 438,
+      "width": 53,
+      "height": 20,
+      "anchorX": 36,
+      "anchorY": 13
+    },
+    "spear-s7-spear-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 2,
+      "y": 461,
+      "width": 53,
+      "height": 20,
+      "anchorX": 36,
+      "anchorY": 13
+    },
+    "spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 57,
+      "y": 461,
       "width": 54,
       "height": 19,
       "anchorX": 37,
       "anchorY": 12
     },
-    "spear-s11-spear-carry-side-1": {
+    "spear-carry-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 789,
-      "y": 432,
+      "x": 113,
+      "y": 461,
       "width": 54,
       "height": 19,
       "anchorX": 37,
       "anchorY": 12
     },
-    "spear-s12-spear-carry-side-0": {
+    "spear-s11-spear-slam-low": {
       "texture": "prototype-spear-parts",
-      "x": 845,
-      "y": 432,
-      "width": 54,
-      "height": 19,
-      "anchorX": 37,
-      "anchorY": 12
-    },
-    "spear-s12-spear-carry-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 901,
-      "y": 432,
-      "width": 54,
-      "height": 19,
-      "anchorX": 37,
-      "anchorY": 12
-    },
-    "spear-s13-spear-slam-low": {
-      "texture": "prototype-spear-parts",
-      "x": 957,
-      "y": 432,
+      "x": 169,
+      "y": 461,
       "width": 54,
       "height": 19,
       "anchorX": 38,
-      "anchorY": 6
+      "anchorY": 5
+    },
+    "spear-s13-spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 225,
+      "y": 461,
+      "width": 54,
+      "height": 19,
+      "anchorX": 37,
+      "anchorY": 12
+    },
+    "spear-s13-spear-carry-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 281,
+      "y": 461,
+      "width": 54,
+      "height": 19,
+      "anchorX": 37,
+      "anchorY": 12
+    },
+    "spear-s2-spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 337,
+      "y": 461,
+      "width": 54,
+      "height": 19,
+      "anchorX": 37,
+      "anchorY": 12
+    },
+    "spear-s2-spear-carry-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 393,
+      "y": 461,
+      "width": 54,
+      "height": 19,
+      "anchorX": 37,
+      "anchorY": 12
+    },
+    "spear-s4-spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 449,
+      "y": 461,
+      "width": 54,
+      "height": 19,
+      "anchorX": 37,
+      "anchorY": 12
+    },
+    "spear-s4-spear-carry-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 505,
+      "y": 461,
+      "width": 54,
+      "height": 19,
+      "anchorX": 37,
+      "anchorY": 12
+    },
+    "spear-s5-spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 561,
+      "y": 461,
+      "width": 54,
+      "height": 19,
+      "anchorX": 37,
+      "anchorY": 12
+    },
+    "spear-s5-spear-carry-side-1": {
+      "texture": "prototype-spear-parts",
+      "x": 617,
+      "y": 461,
+      "width": 54,
+      "height": 19,
+      "anchorX": 37,
+      "anchorY": 12
     },
     "spear-s7-spear-carry-side-0": {
       "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 454,
+      "x": 673,
+      "y": 461,
       "width": 54,
       "height": 19,
       "anchorX": 37,
-      "anchorY": 11
+      "anchorY": 12
     },
     "spear-s7-spear-carry-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 58,
-      "y": 454,
+      "x": 729,
+      "y": 461,
+      "width": 54,
+      "height": 19,
+      "anchorX": 37,
+      "anchorY": 12
+    },
+    "spear-s9-spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 785,
+      "y": 461,
       "width": 54,
       "height": 19,
       "anchorX": 37,
       "anchorY": 11
     },
-    "spear-s4-spear-side-0": {
+    "spear-s9-spear-carry-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 114,
-      "y": 454,
-      "width": 53,
+      "x": 841,
+      "y": 461,
+      "width": 54,
       "height": 19,
-      "anchorX": 36,
+      "anchorX": 37,
       "anchorY": 11
     },
-    "spear-s4-spear-side-1": {
+    "spear-s2-spear-overhead-raise": {
       "texture": "prototype-spear-parts",
-      "x": 169,
-      "y": 454,
+      "x": 897,
+      "y": 461,
       "width": 53,
       "height": 19,
-      "anchorX": 36,
+      "anchorX": 18,
+      "anchorY": 12
+    },
+    "spear-s3-spear-overhead-raise": {
+      "texture": "prototype-spear-parts",
+      "x": 952,
+      "y": 461,
+      "width": 53,
+      "height": 19,
+      "anchorX": 18,
+      "anchorY": 12
+    },
+    "spear-s5-spear-overhead-raise": {
+      "texture": "prototype-spear-parts",
+      "x": 2,
+      "y": 483,
+      "width": 53,
+      "height": 19,
+      "anchorX": 18,
+      "anchorY": 12
+    },
+    "spear-s9-spear-overhead-raise": {
+      "texture": "prototype-spear-parts",
+      "x": 57,
+      "y": 483,
+      "width": 53,
+      "height": 19,
+      "anchorX": 18,
       "anchorY": 11
     },
     "spear-s9-spear-side-0": {
       "texture": "prototype-spear-parts",
-      "x": 224,
-      "y": 454,
+      "x": 112,
+      "y": 483,
       "width": 53,
       "height": 19,
       "anchorX": 36,
@@ -3097,152 +3250,98 @@
     },
     "spear-s9-spear-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 279,
-      "y": 454,
+      "x": 167,
+      "y": 483,
       "width": 53,
       "height": 19,
       "anchorX": 36,
       "anchorY": 11
     },
-    "spear-windmill-horiz": {
+    "spear-s14-spear-sweep-flat": {
       "texture": "prototype-spear-parts",
-      "x": 334,
-      "y": 454,
+      "x": 222,
+      "y": 483,
+      "width": 55,
+      "height": 18,
+      "anchorX": 37,
+      "anchorY": 10
+    },
+    "spear-s14-spear-windmill-horiz": {
+      "texture": "prototype-spear-parts",
+      "x": 279,
+      "y": 483,
       "width": 55,
       "height": 18,
       "anchorX": 30,
-      "anchorY": 9
+      "anchorY": 10
     },
-    "spear-s13-spear-side-0": {
+    "spear-s13-spear-slam-low": {
       "texture": "prototype-spear-parts",
-      "x": 391,
-      "y": 454,
-      "width": 53,
+      "x": 336,
+      "y": 483,
+      "width": 54,
       "height": 18,
-      "anchorX": 36,
+      "anchorX": 38,
+      "anchorY": 5
+    },
+    "spear-s3-spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 392,
+      "y": 483,
+      "width": 54,
+      "height": 18,
+      "anchorX": 37,
       "anchorY": 11
     },
-    "spear-s13-spear-side-1": {
+    "spear-s3-spear-carry-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 446,
-      "y": 454,
-      "width": 53,
+      "x": 448,
+      "y": 483,
+      "width": 54,
       "height": 18,
-      "anchorX": 36,
+      "anchorX": 37,
       "anchorY": 11
     },
-    "spear-s2-spear-side-0": {
+    "spear-s4-spear-slam-low": {
       "texture": "prototype-spear-parts",
-      "x": 501,
-      "y": 454,
-      "width": 53,
+      "x": 504,
+      "y": 483,
+      "width": 54,
       "height": 18,
-      "anchorX": 36,
+      "anchorX": 38,
+      "anchorY": 5
+    },
+    "spear-s8-spear-carry-side-0": {
+      "texture": "prototype-spear-parts",
+      "x": 560,
+      "y": 483,
+      "width": 54,
+      "height": 18,
+      "anchorX": 37,
       "anchorY": 11
     },
-    "spear-s2-spear-side-1": {
+    "spear-s8-spear-carry-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 556,
-      "y": 454,
-      "width": 53,
+      "x": 616,
+      "y": 483,
+      "width": 54,
       "height": 18,
-      "anchorX": 36,
+      "anchorX": 37,
       "anchorY": 11
     },
-    "spear-s3-spear-side-0": {
+    "spear-s8-spear-overhead-raise": {
       "texture": "prototype-spear-parts",
-      "x": 611,
-      "y": 454,
-      "width": 53,
-      "height": 18,
-      "anchorX": 36,
-      "anchorY": 11
-    },
-    "spear-s3-spear-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 666,
-      "y": 454,
-      "width": 53,
-      "height": 18,
-      "anchorX": 36,
-      "anchorY": 11
-    },
-    "spear-s4-spear-overhead-raise": {
-      "texture": "prototype-spear-parts",
-      "x": 721,
-      "y": 454,
+      "x": 672,
+      "y": 483,
       "width": 53,
       "height": 18,
       "anchorX": 18,
-      "anchorY": 11
-    },
-    "spear-s5-spear-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 776,
-      "y": 454,
-      "width": 53,
-      "height": 18,
-      "anchorX": 36,
-      "anchorY": 11
-    },
-    "spear-s5-spear-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 831,
-      "y": 454,
-      "width": 53,
-      "height": 18,
-      "anchorX": 36,
-      "anchorY": 11
-    },
-    "spear-s6-spear-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 886,
-      "y": 454,
-      "width": 53,
-      "height": 18,
-      "anchorX": 36,
-      "anchorY": 11
-    },
-    "spear-s6-spear-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 941,
-      "y": 454,
-      "width": 53,
-      "height": 18,
-      "anchorX": 36,
-      "anchorY": 11
-    },
-    "spear-s7-spear-overhead-raise": {
-      "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 475,
-      "width": 53,
-      "height": 18,
-      "anchorX": 18,
-      "anchorY": 11
-    },
-    "spear-s7-spear-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 57,
-      "y": 475,
-      "width": 53,
-      "height": 18,
-      "anchorX": 36,
-      "anchorY": 11
-    },
-    "spear-s7-spear-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 112,
-      "y": 475,
-      "width": 53,
-      "height": 18,
-      "anchorX": 36,
       "anchorY": 11
     },
     "spear-s8-spear-side-0": {
       "texture": "prototype-spear-parts",
-      "x": 167,
-      "y": 475,
+      "x": 727,
+      "y": 483,
       "width": 53,
       "height": 18,
       "anchorX": 36,
@@ -3250,305 +3349,134 @@
     },
     "spear-s8-spear-side-1": {
       "texture": "prototype-spear-parts",
-      "x": 222,
-      "y": 475,
+      "x": 782,
+      "y": 483,
       "width": 53,
       "height": 18,
       "anchorX": 36,
       "anchorY": 11
     },
-    "spear-s9-spear-overhead-raise": {
+    "spear-s11-spear-sweep-flat": {
       "texture": "prototype-spear-parts",
-      "x": 277,
-      "y": 475,
-      "width": 53,
-      "height": 18,
-      "anchorX": 18,
-      "anchorY": 11
+      "x": 837,
+      "y": 483,
+      "width": 55,
+      "height": 17,
+      "anchorX": 37,
+      "anchorY": 9
+    },
+    "spear-s11-spear-windmill-horiz": {
+      "texture": "prototype-spear-parts",
+      "x": 894,
+      "y": 483,
+      "width": 55,
+      "height": 17,
+      "anchorX": 30,
+      "anchorY": 9
     },
     "spear-s12-spear-sweep-flat": {
       "texture": "prototype-spear-parts",
-      "x": 332,
-      "y": 475,
+      "x": 951,
+      "y": 483,
       "width": 55,
       "height": 17,
       "anchorX": 37,
-      "anchorY": 7
-    },
-    "spear-s12-spear-thrust-west": {
-      "texture": "prototype-spear-parts",
-      "x": 389,
-      "y": 475,
-      "width": 55,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 7
+      "anchorY": 9
     },
     "spear-s12-spear-windmill-horiz": {
       "texture": "prototype-spear-parts",
-      "x": 446,
-      "y": 475,
-      "width": 55,
-      "height": 17,
-      "anchorX": 30,
-      "anchorY": 7
-    },
-    "spear-s7-spear-thrust-west": {
-      "texture": "prototype-spear-parts",
-      "x": 503,
-      "y": 475,
-      "width": 55,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 5
-    },
-    "spear-sweep-flat": {
-      "texture": "prototype-spear-parts",
-      "x": 560,
-      "y": 475,
-      "width": 55,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 7
-    },
-    "spear-s13-spear-carry-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 617,
-      "y": 475,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s13-spear-carry-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 673,
-      "y": 475,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s2-spear-carry-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 729,
-      "y": 475,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s2-spear-carry-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 785,
-      "y": 475,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s3-spear-carry-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 841,
-      "y": 475,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s3-spear-carry-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 897,
-      "y": 475,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s4-spear-carry-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 953,
-      "y": 475,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s4-spear-carry-side-1": {
-      "texture": "prototype-spear-parts",
       "x": 2,
-      "y": 495,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s5-spear-carry-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 58,
-      "y": 495,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s5-spear-carry-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 114,
-      "y": 495,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s6-spear-carry-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 170,
-      "y": 495,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s6-spear-carry-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 226,
-      "y": 495,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s8-spear-carry-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 282,
-      "y": 495,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s8-spear-carry-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 338,
-      "y": 495,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s9-spear-carry-side-0": {
-      "texture": "prototype-spear-parts",
-      "x": 394,
-      "y": 495,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s9-spear-carry-side-1": {
-      "texture": "prototype-spear-parts",
-      "x": 450,
-      "y": 495,
-      "width": 54,
-      "height": 17,
-      "anchorX": 37,
-      "anchorY": 10
-    },
-    "spear-s13-spear-overhead-raise": {
-      "texture": "prototype-spear-parts",
-      "x": 506,
-      "y": 495,
-      "width": 53,
-      "height": 17,
-      "anchorX": 18,
-      "anchorY": 11
-    },
-    "spear-s2-spear-overhead-raise": {
-      "texture": "prototype-spear-parts",
-      "x": 561,
-      "y": 495,
-      "width": 53,
-      "height": 17,
-      "anchorX": 18,
-      "anchorY": 11
-    },
-    "spear-s3-spear-overhead-raise": {
-      "texture": "prototype-spear-parts",
-      "x": 616,
-      "y": 495,
-      "width": 53,
-      "height": 17,
-      "anchorX": 18,
-      "anchorY": 11
-    },
-    "spear-s5-spear-overhead-raise": {
-      "texture": "prototype-spear-parts",
-      "x": 671,
-      "y": 495,
-      "width": 53,
-      "height": 17,
-      "anchorX": 18,
-      "anchorY": 11
-    },
-    "spear-s6-spear-overhead-raise": {
-      "texture": "prototype-spear-parts",
-      "x": 726,
-      "y": 495,
-      "width": 53,
-      "height": 17,
-      "anchorX": 18,
-      "anchorY": 11
-    },
-    "spear-s8-spear-overhead-raise": {
-      "texture": "prototype-spear-parts",
-      "x": 781,
-      "y": 495,
-      "width": 53,
-      "height": 17,
-      "anchorX": 18,
-      "anchorY": 11
-    },
-    "spear-s13-spear-sweep-flat": {
-      "texture": "prototype-spear-parts",
-      "x": 836,
-      "y": 495,
+      "y": 504,
       "width": 55,
-      "height": 16,
-      "anchorX": 37,
-      "anchorY": 7
-    },
-    "spear-s13-spear-windmill-horiz": {
-      "texture": "prototype-spear-parts",
-      "x": 893,
-      "y": 495,
-      "width": 55,
-      "height": 16,
+      "height": 17,
       "anchorX": 30,
-      "anchorY": 7
+      "anchorY": 9
+    },
+    "spear-s10-spear-slam-low": {
+      "texture": "prototype-spear-parts",
+      "x": 59,
+      "y": 504,
+      "width": 54,
+      "height": 17,
+      "anchorX": 38,
+      "anchorY": 6
     },
     "spear-s2-spear-slam-low": {
       "texture": "prototype-spear-parts",
-      "x": 950,
-      "y": 495,
+      "x": 115,
+      "y": 504,
       "width": 54,
-      "height": 16,
+      "height": 17,
       "anchorX": 38,
       "anchorY": 5
     },
     "spear-s3-spear-slam-low": {
       "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 514,
+      "x": 171,
+      "y": 504,
       "width": 54,
-      "height": 16,
+      "height": 17,
       "anchorX": 38,
       "anchorY": 5
     },
     "spear-s5-spear-slam-low": {
       "texture": "prototype-spear-parts",
-      "x": 58,
-      "y": 514,
+      "x": 227,
+      "y": 504,
+      "width": 54,
+      "height": 17,
+      "anchorX": 38,
+      "anchorY": 5
+    },
+    "spear-s7-spear-slam-low": {
+      "texture": "prototype-spear-parts",
+      "x": 283,
+      "y": 504,
+      "width": 54,
+      "height": 17,
+      "anchorX": 38,
+      "anchorY": 5
+    },
+    "spear-s9-spear-slam-low": {
+      "texture": "prototype-spear-parts",
+      "x": 339,
+      "y": 504,
+      "width": 54,
+      "height": 17,
+      "anchorX": 38,
+      "anchorY": 6
+    },
+    "spear-s13-spear-sweep-flat": {
+      "texture": "prototype-spear-parts",
+      "x": 395,
+      "y": 504,
+      "width": 55,
+      "height": 16,
+      "anchorX": 37,
+      "anchorY": 9
+    },
+    "spear-s13-spear-windmill-horiz": {
+      "texture": "prototype-spear-parts",
+      "x": 452,
+      "y": 504,
+      "width": 55,
+      "height": 16,
+      "anchorX": 30,
+      "anchorY": 9
+    },
+    "spear-s14-spear-thrust-west": {
+      "texture": "prototype-spear-parts",
+      "x": 509,
+      "y": 504,
+      "width": 55,
+      "height": 16,
+      "anchorX": 37,
+      "anchorY": 8
+    },
+    "spear-s6-spear-slam-low": {
+      "texture": "prototype-spear-parts",
+      "x": 566,
+      "y": 504,
       "width": 54,
       "height": 16,
       "anchorX": 38,
@@ -3556,62 +3484,152 @@
     },
     "spear-s8-spear-slam-low": {
       "texture": "prototype-spear-parts",
-      "x": 114,
-      "y": 514,
+      "x": 622,
+      "y": 504,
       "width": 54,
       "height": 16,
       "anchorX": 38,
       "anchorY": 5
     },
-    "spear-s9-spear-slam-low": {
+    "spear-s11-spear-thrust-west": {
       "texture": "prototype-spear-parts",
-      "x": 170,
-      "y": 514,
-      "width": 54,
-      "height": 16,
-      "anchorX": 38,
-      "anchorY": 5
-    },
-    "spear-thrust-west": {
-      "texture": "prototype-spear-parts",
-      "x": 226,
-      "y": 514,
+      "x": 678,
+      "y": 504,
       "width": 55,
       "height": 15,
       "anchorX": 37,
       "anchorY": 7
     },
-    "spear-s4-spear-slam-low": {
+    "spear-s12-spear-thrust-west": {
       "texture": "prototype-spear-parts",
-      "x": 283,
-      "y": 514,
+      "x": 735,
+      "y": 504,
+      "width": 55,
+      "height": 15,
+      "anchorX": 37,
+      "anchorY": 7
+    },
+    "spear-s7-spear-sweep-flat": {
+      "texture": "prototype-spear-parts",
+      "x": 792,
+      "y": 504,
+      "width": 55,
+      "height": 15,
+      "anchorX": 37,
+      "anchorY": 8
+    },
+    "spear-s7-spear-windmill-horiz": {
+      "texture": "prototype-spear-parts",
+      "x": 849,
+      "y": 504,
+      "width": 55,
+      "height": 15,
+      "anchorX": 30,
+      "anchorY": 8
+    },
+    "spear-slam-low": {
+      "texture": "prototype-spear-parts",
+      "x": 906,
+      "y": 504,
       "width": 54,
       "height": 15,
       "anchorX": 38,
-      "anchorY": 4
+      "anchorY": 5
     },
-    "spear-s6-spear-slam-low": {
+    "spear-s10-spear-thrust-west": {
       "texture": "prototype-spear-parts",
-      "x": 339,
-      "y": 514,
-      "width": 54,
-      "height": 15,
-      "anchorX": 38,
-      "anchorY": 4
-    },
-    "spear-s13-spear-thrust-west": {
-      "texture": "prototype-spear-parts",
-      "x": 395,
-      "y": 514,
+      "x": 962,
+      "y": 504,
       "width": 55,
       "height": 14,
       "anchorX": 37,
-      "anchorY": 5
+      "anchorY": 8
+    },
+    "spear-s13-spear-thrust-west": {
+      "texture": "prototype-spear-parts",
+      "x": 2,
+      "y": 523,
+      "width": 55,
+      "height": 14,
+      "anchorX": 37,
+      "anchorY": 7
+    },
+    "spear-s8-spear-sweep-flat": {
+      "texture": "prototype-spear-parts",
+      "x": 59,
+      "y": 523,
+      "width": 55,
+      "height": 14,
+      "anchorX": 37,
+      "anchorY": 7
+    },
+    "spear-s8-spear-thrust-west": {
+      "texture": "prototype-spear-parts",
+      "x": 116,
+      "y": 523,
+      "width": 55,
+      "height": 14,
+      "anchorX": 37,
+      "anchorY": 6
+    },
+    "spear-s8-spear-windmill-horiz": {
+      "texture": "prototype-spear-parts",
+      "x": 173,
+      "y": 523,
+      "width": 55,
+      "height": 14,
+      "anchorX": 30,
+      "anchorY": 7
+    },
+    "spear-s10-spear-sweep-flat": {
+      "texture": "prototype-spear-parts",
+      "x": 230,
+      "y": 523,
+      "width": 55,
+      "height": 13,
+      "anchorX": 37,
+      "anchorY": 9
+    },
+    "spear-s10-spear-windmill-horiz": {
+      "texture": "prototype-spear-parts",
+      "x": 287,
+      "y": 523,
+      "width": 55,
+      "height": 13,
+      "anchorX": 30,
+      "anchorY": 9
+    },
+    "spear-s4-spear-sweep-flat": {
+      "texture": "prototype-spear-parts",
+      "x": 344,
+      "y": 523,
+      "width": 55,
+      "height": 13,
+      "anchorX": 37,
+      "anchorY": 6
+    },
+    "spear-s4-spear-thrust-west": {
+      "texture": "prototype-spear-parts",
+      "x": 401,
+      "y": 523,
+      "width": 55,
+      "height": 13,
+      "anchorX": 37,
+      "anchorY": 6
+    },
+    "spear-s4-spear-windmill-horiz": {
+      "texture": "prototype-spear-parts",
+      "x": 458,
+      "y": 523,
+      "width": 55,
+      "height": 13,
+      "anchorX": 30,
+      "anchorY": 6
     },
     "spear-s5-spear-sweep-flat": {
       "texture": "prototype-spear-parts",
-      "x": 452,
-      "y": 514,
+      "x": 515,
+      "y": 523,
       "width": 55,
       "height": 13,
       "anchorX": 37,
@@ -3619,8 +3637,8 @@
     },
     "spear-s5-spear-thrust-west": {
       "texture": "prototype-spear-parts",
-      "x": 509,
-      "y": 514,
+      "x": 572,
+      "y": 523,
       "width": 55,
       "height": 13,
       "anchorX": 37,
@@ -3628,174 +3646,156 @@
     },
     "spear-s5-spear-windmill-horiz": {
       "texture": "prototype-spear-parts",
-      "x": 566,
-      "y": 514,
+      "x": 629,
+      "y": 523,
       "width": 55,
       "height": 13,
       "anchorX": 30,
       "anchorY": 6
     },
-    "spear-s8-spear-sweep-flat": {
+    "spear-sweep-flat": {
       "texture": "prototype-spear-parts",
-      "x": 623,
-      "y": 514,
+      "x": 686,
+      "y": 523,
       "width": 55,
       "height": 13,
       "anchorX": 37,
-      "anchorY": 6
+      "anchorY": 9
     },
-    "spear-s8-spear-thrust-west": {
+    "spear-windmill-horiz": {
       "texture": "prototype-spear-parts",
-      "x": 680,
-      "y": 514,
-      "width": 55,
-      "height": 13,
-      "anchorX": 37,
-      "anchorY": 6
-    },
-    "spear-s8-spear-windmill-horiz": {
-      "texture": "prototype-spear-parts",
-      "x": 737,
-      "y": 514,
+      "x": 743,
+      "y": 523,
       "width": 55,
       "height": 13,
       "anchorX": 30,
+      "anchorY": 9
+    },
+    "spear-s6-spear-sweep-flat": {
+      "texture": "prototype-spear-parts",
+      "x": 800,
+      "y": 523,
+      "width": 55,
+      "height": 12,
+      "anchorX": 37,
       "anchorY": 6
     },
-    "spear-s4-spear-sweep-flat": {
+    "spear-s6-spear-thrust-west": {
       "texture": "prototype-spear-parts",
-      "x": 794,
-      "y": 514,
+      "x": 857,
+      "y": 523,
       "width": 55,
-      "height": 11,
+      "height": 12,
       "anchorX": 37,
-      "anchorY": 5
+      "anchorY": 6
     },
-    "spear-s4-spear-thrust-west": {
+    "spear-s6-spear-windmill-horiz": {
       "texture": "prototype-spear-parts",
-      "x": 851,
-      "y": 514,
+      "x": 914,
+      "y": 523,
       "width": 55,
-      "height": 11,
-      "anchorX": 37,
-      "anchorY": 5
-    },
-    "spear-s4-spear-windmill-horiz": {
-      "texture": "prototype-spear-parts",
-      "x": 908,
-      "y": 514,
-      "width": 55,
-      "height": 11,
+      "height": 12,
       "anchorX": 30,
+      "anchorY": 6
+    },
+    "spear-s7-spear-thrust-west": {
+      "texture": "prototype-spear-parts",
+      "x": 2,
+      "y": 539,
+      "width": 55,
+      "height": 12,
+      "anchorX": 37,
       "anchorY": 5
     },
     "spear-s2-spear-sweep-flat": {
       "texture": "prototype-spear-parts",
-      "x": 965,
-      "y": 514,
+      "x": 59,
+      "y": 539,
       "width": 55,
-      "height": 10,
+      "height": 11,
       "anchorX": 37,
       "anchorY": 5
     },
     "spear-s2-spear-thrust-west": {
       "texture": "prototype-spear-parts",
-      "x": 2,
-      "y": 532,
+      "x": 116,
+      "y": 539,
       "width": 55,
-      "height": 10,
+      "height": 11,
       "anchorX": 37,
       "anchorY": 5
     },
     "spear-s2-spear-windmill-horiz": {
       "texture": "prototype-spear-parts",
-      "x": 59,
-      "y": 532,
+      "x": 173,
+      "y": 539,
       "width": 55,
-      "height": 10,
+      "height": 11,
       "anchorX": 30,
       "anchorY": 5
     },
     "spear-s3-spear-sweep-flat": {
       "texture": "prototype-spear-parts",
-      "x": 116,
-      "y": 532,
+      "x": 230,
+      "y": 539,
       "width": 55,
-      "height": 9,
+      "height": 11,
       "anchorX": 37,
-      "anchorY": 4
+      "anchorY": 5
     },
     "spear-s3-spear-thrust-west": {
       "texture": "prototype-spear-parts",
-      "x": 173,
-      "y": 532,
+      "x": 287,
+      "y": 539,
       "width": 55,
-      "height": 9,
+      "height": 11,
       "anchorX": 37,
-      "anchorY": 4
+      "anchorY": 5
     },
     "spear-s3-spear-windmill-horiz": {
       "texture": "prototype-spear-parts",
-      "x": 230,
-      "y": 532,
-      "width": 55,
-      "height": 9,
-      "anchorX": 30,
-      "anchorY": 4
-    },
-    "spear-s6-spear-sweep-flat": {
-      "texture": "prototype-spear-parts",
-      "x": 287,
-      "y": 532,
-      "width": 55,
-      "height": 9,
-      "anchorX": 37,
-      "anchorY": 4
-    },
-    "spear-s6-spear-thrust-west": {
-      "texture": "prototype-spear-parts",
       "x": 344,
-      "y": 532,
+      "y": 539,
       "width": 55,
-      "height": 9,
-      "anchorX": 37,
-      "anchorY": 4
-    },
-    "spear-s6-spear-windmill-horiz": {
-      "texture": "prototype-spear-parts",
-      "x": 401,
-      "y": 532,
-      "width": 55,
-      "height": 9,
+      "height": 11,
       "anchorX": 30,
-      "anchorY": 4
+      "anchorY": 5
     },
     "spear-s9-spear-sweep-flat": {
       "texture": "prototype-spear-parts",
-      "x": 458,
-      "y": 532,
+      "x": 401,
+      "y": 539,
       "width": 55,
-      "height": 9,
+      "height": 11,
       "anchorX": 37,
-      "anchorY": 4
+      "anchorY": 5
     },
     "spear-s9-spear-thrust-west": {
       "texture": "prototype-spear-parts",
-      "x": 515,
-      "y": 532,
+      "x": 458,
+      "y": 539,
       "width": 55,
-      "height": 9,
+      "height": 11,
       "anchorX": 37,
-      "anchorY": 4
+      "anchorY": 5
     },
     "spear-s9-spear-windmill-horiz": {
       "texture": "prototype-spear-parts",
-      "x": 572,
-      "y": 532,
+      "x": 515,
+      "y": 539,
       "width": 55,
-      "height": 9,
+      "height": 11,
       "anchorX": 30,
-      "anchorY": 4
+      "anchorY": 5
+    },
+    "spear-thrust-west": {
+      "texture": "prototype-spear-parts",
+      "x": 572,
+      "y": 539,
+      "width": 55,
+      "height": 11,
+      "anchorX": 37,
+      "anchorY": 5
     }
   },
   "variants": {

@@ -34,7 +34,7 @@ import {
   SPEAR_ARMS_PRESETS,
   SPEAR_CYCLE_RECIPES,
   WEST_LEGS_PRESETS,
-  buildSpearSlices,
+  getSpearSlicesForStyle,
   type SpearArmsPreset,
   type SpearHeadPose,
   type SpearHeadView,
@@ -143,7 +143,7 @@ function buildWardrobePartsSheet(): {
   const variants: Record<string, string[]> = {};
 
   for (const style of SPEAR_WEAPON_STYLES) {
-    const slices = buildSpearSlices(style.held, style.icon);
+    const slices = getSpearSlicesForStyle(style);
     const keys: string[] = [];
     for (let idx = 0; idx < slices.length; idx++) {
       const slice = slices[idx]!;

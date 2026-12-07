@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-07] feat | 重绘全部 14 把长枪共 420 张人物动作手持像素切片并移除运行时算法生成
+
+- **废除浮点投影与参数采样、切换手绘多角度像素图章组装的静态网格（`tools/warrior-viewer/prototypes/spear/held-slices/style-01-basic.ts` 至 `style-14-sovereign-dragon.ts`、`weapons.ts`、`weapon-styles-{early,mid,endgame}.ts`、`source.ts`）**：删除 `buildAngledSpear`、`buildIconProjectedSpear`、`sampleProjectedIconPixel` 与自动描边函数，保留 14 枚 32×32 背包图标不变，按 4 组手绘方向像素图章（水平、垂直、2:1 等轴、45° 对角）配合整数阶梯微倾移位组装 14 把长枪的枪头、吞口、尾铁与软饰，固化为 420 张静态 ASCII 像素切片（叶形红缨、尖叶青铜、四棱精铁、双倒钩猎矛、十字横耳精钢、双波丈八蛇矛、弯钩蓝绶龙牙、护手圆盘三角旗骑枪、四棱破甲锥配重锤、镂空月牙青绶银月、血槽双翼龙血、三叉紫绶破天、三齿骨节深渊、青核金翼苍龙），统一打包进单张 `parts-2.png` 并同步重编角色无损图集。
+- **像素质量与握持校验门禁（`tools/warrior-viewer/prototypes/spear/{slice-contract,verify-spear-slices}.ts`、`tests/warrior-viewer.test.ts`）**：固化 420 张切片的单连通块、零 1×1 封闭针孔、零死黑描边、2.5D 左上顶光截面明暗受光法则、摆动帧软饰动态差异、91 组两两剪影唯一性、全动作手掌握杆距离与北向裆部零漏像素断言，更新 [lancer-balance.md](lancer-balance.md) 与 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)。
+
+---
+
 ## [2026-12-07] feat | 建立剧情与任务三层自动化校对门禁与可读行为契约快照
 
 - **单一真源世界变更提取（`src/domain/scene-delta.ts`、`src/rendering/story-presenter.ts`、`tests/support/quest-e2e-stage.ts`、`tests/helpers/story-playthrough.ts`）**：提取共享纯函数 `collectStoryWorldChanges`，消除演出器与两处无头测试替身各自抄写 `getWorldChanges` 导致的参数漂移（同步消除替身漏滤 `actor.removed` 隐患）。

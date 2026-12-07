@@ -1,6 +1,10 @@
 import { EARLY_SPEAR_STYLES } from './weapon-styles-early.ts';
 import { MID_SPEAR_STYLES } from './weapon-styles-mid.ts';
 import { ENDGAME_SPEAR_STYLES } from './weapon-styles-endgame.ts';
+import { BASIC_SPEAR_HELD_SLICES } from './held-slices/style-01-basic.ts';
+import type { PixelSliceSource } from './slice-contract.ts';
+
+export type { PixelSliceSource };
 
 export type RgbaColor = readonly [number, number, number, number];
 export type PixelPalette = Readonly<Record<string, RgbaColor>>;
@@ -24,38 +28,6 @@ export interface SpearGroundSpec extends PixelArtGrid {
   readonly anchorY: number;
 }
 
-export type SpearBladeShape =
-  | 'leaf'
-  | 'broad-leaf'
-  | 'ridged-diamond'
-  | 'barbed'
-  | 'cross-lug'
-  | 'serpent'
-  | 'dragon-fang'
-  | 'cavalry-cone'
-  | 'bodkin'
-  | 'crescent-moon'
-  | 'dragon-flame'
-  | 'sky-trident'
-  | 'abyss-bone'
-  | 'sovereign-dragon';
-
-export type SpearCollarStyle = 'ring' | 'leather-bind' | 'iron-bands' | 'vamplate' | 'dragon-jaw';
-export type SpearTasselStyle = 'classic-red' | 'none' | 'pennant' | 'ribbon';
-export type SpearShaftStyle = 'wood' | 'wrapped' | 'banded' | 'striped' | 'metallic' | 'bone-ribbed';
-export type SpearButtStyle = 'ferrule' | 'heavy-flanged' | 'spike';
-
-export interface SpearHeldProfile {
-  readonly bladeShape: SpearBladeShape;
-  readonly tasselStyle: SpearTasselStyle;
-  readonly collarStyle?: SpearCollarStyle;
-  readonly shaftStyle?: SpearShaftStyle;
-  readonly buttStyle?: SpearButtStyle;
-  readonly bladeWidthMultiplier?: number;
-  readonly collarLengthMultiplier?: number;
-  readonly tasselScaleMultiplier?: number;
-}
-
 export interface SpearWeaponStyle {
   readonly styleId: string;
   readonly spritePrefix: string;
@@ -64,7 +36,7 @@ export interface SpearWeaponStyle {
   readonly palette: PixelPalette;
   readonly icon: SpearIconSpec;
   readonly ground: SpearGroundSpec;
-  readonly held: SpearHeldProfile;
+  readonly heldSlices: readonly PixelSliceSource[];
 }
 
 export const SPEAR_PALETTE: PixelPalette = {
@@ -164,10 +136,7 @@ export const SPEAR_WEAPON_STYLES: readonly [SpearWeaponStyle, ...SpearWeaponStyl
       anchorY: 7,
       rows: BASIC_SPEAR_GROUND_ROWS,
     },
-    held: {
-      bladeShape: 'leaf',
-      tasselStyle: 'classic-red',
-    },
+    heldSlices: BASIC_SPEAR_HELD_SLICES,
   },
   ...EARLY_SPEAR_STYLES,
   ...MID_SPEAR_STYLES,
