@@ -3,8 +3,8 @@
   "summary": {
     "quests": 487,
     "events": 601,
-    "scripts": 697,
-    "stages": 742
+    "scripts": 703,
+    "stages": 745
   },
   "quests": {
     "cardinal-summons": {
@@ -11351,8 +11351,8 @@
       "giver": "npc-163",
       "delivery": "npc-163",
       "interactionEvent": null,
-      "offerScript": null,
-      "completeScript": null,
+      "offerScript": "offer:quest-37",
+      "completeScript": "complete:quest-37",
       "places": {
         "available": [
           "goblin-s-lair-3-82cc1474"
@@ -15956,7 +15956,7 @@
       "delivery": "npc-626",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-476",
       "places": {
         "available": [
           "berkel-capital-square-3807c990"
@@ -15972,11 +15972,9 @@
         ]
       },
       "goals": [
-        "item:roderick-s-goldx5"
+        "interact:story-collapsed-berkel-soldier-0112e6b6x5"
       ],
-      "handoverItems": [
-        "roderick-s-goldx5:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 8970,
@@ -16037,8 +16035,8 @@
       "giver": "npc-628",
       "delivery": "npc-628",
       "interactionEvent": null,
-      "offerScript": null,
-      "completeScript": null,
+      "offerScript": "offer:quest-478",
+      "completeScript": "complete:quest-478",
       "places": {
         "available": [
           "beacon-hill-floor-1-7f80ae24"
@@ -18812,7 +18810,8 @@
       },
       "completerEvents": [],
       "nextAccepted": [
-        "script:quest-94"
+        "script:quest-94",
+        "script:quest-95"
       ]
     },
     "quest-94": {
@@ -18863,7 +18862,7 @@
       "delivery": "npc-271",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-95",
       "places": {
         "available": [
           "ben-s-mansion-6cab4760"
@@ -26901,6 +26900,22 @@
         }
       }
     },
+    "complete:quest-37": {
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-37",
+            "money-give:120",
+            "item-give:healing-potion-mx1"
+          ],
+          "exit": "next:complete:quest-37/reward-popup"
+        }
+      }
+    },
     "complete:quest-44": {
       "entry": "settle",
       "nodes": {
@@ -26969,6 +26984,59 @@
             "quest:complete:quest-47"
           ],
           "exit": "next:complete:quest-47/reward-popup"
+        }
+      }
+    },
+    "complete:quest-476": {
+      "entry": "intro",
+      "nodes": {
+        "intro": {
+          "exit": "choice:q476-reply{accept->complete:quest-476/settle-standard,tease->complete:quest-476/settle-tease}"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle-standard": {
+          "commands": [
+            "choice:q476-choice=standard",
+            "quest:complete:quest-476"
+          ],
+          "exit": "next:complete:quest-476/reward-popup"
+        },
+        "settle-tease": {
+          "commands": [
+            "choice:q476-choice=tease",
+            "quest:complete:quest-476",
+            "money-give:150"
+          ],
+          "exit": "next:complete:quest-476/reward-popup"
+        }
+      }
+    },
+    "complete:quest-478": {
+      "entry": "intro",
+      "nodes": {
+        "intro": {
+          "exit": "choice:q478-reply{hilt->complete:quest-478/settle-hilt,salute->complete:quest-478/settle-salute}"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle-hilt": {
+          "commands": [
+            "choice:q478-choice=hilt",
+            "quest:complete:quest-478",
+            "money-give:300"
+          ],
+          "exit": "next:complete:quest-478/reward-popup"
+        },
+        "settle-salute": {
+          "commands": [
+            "choice:q478-choice=salute",
+            "quest:complete:quest-478",
+            "item-give:life-potion-mx2"
+          ],
+          "exit": "next:complete:quest-478/reward-popup"
         }
       }
     },
@@ -27425,22 +27493,102 @@
       }
     },
     "complete:quest-93": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": {
+        "check-force": {
+          "exit": "branch:flag:q93-guards-cleared=true?complete:quest-93/force-after-cleared:complete:quest-93/force-ambush"
+        },
+        "check-ransom": {
+          "exit": "branch:money>=2000?complete:quest-93/ransom-settle-93:complete:quest-93/ransom-short"
+        },
         "done": {
           "exit": "end"
+        },
+        "force-after-cleared": {
+          "commands": [
+            "choice:q93-method=force",
+            "quest:complete:quest-93"
+          ],
+          "exit": "next:complete:quest-93/force-popup-93"
+        },
+        "force-ambush": {
+          "stages": [
+            "ben-s-mansion-6cab4760@296,216:north[pv,retain]{guard-left:story-ben-s-men-61d2f618@232,200:h;guard-right:story-ben-s-men-61d2f618@360,200:h}"
+          ],
+          "appears": [
+            "guard-left:reuse@232,200",
+            "guard-right:reuse@360,200"
+          ],
+          "leaves": [
+            "guard-left",
+            "guard-right"
+          ],
+          "exit": "waitEncounter:q93-mansion-guards@ben-s-mansion-6cab4760{lost->complete:quest-93/force-lost,won->complete:quest-93/force-won}"
+        },
+        "force-lost": {
+          "stages": [
+            "ben-s-mansion-6cab4760@296,216:north[pv,retain]"
+          ],
+          "exit": "end"
+        },
+        "force-popup-93": {
+          "exit": "next:complete:quest-93/skip-94-check"
+        },
+        "force-won": {
+          "stages": [
+            "ben-s-mansion-6cab4760@296,216:north[pv,retain]"
+          ],
+          "commands": [
+            "flag:q93-guards-cleared=true",
+            "choice:q93-method=force",
+            "quest:complete:quest-93"
+          ],
+          "exit": "next:complete:quest-93/force-popup-93"
+        },
+        "intro": {
+          "exit": "choice:q93-offer{exchange->complete:quest-93/settle-exchange,force->complete:quest-93/check-force,ransom->complete:quest-93/check-ransom}"
         },
         "link-0": {
           "exit": "branch:quest:quest-94:available?next:quest-93:quest-94/accept:complete:quest-93/done"
         },
-        "reward-popup": {
-          "exit": "next:complete:quest-93/link-0"
+        "link-95": {
+          "exit": "branch:quest:quest-95:available?next:quest-94:quest-95/accept:complete:quest-93/done"
         },
-        "settle": {
+        "ransom-popup-93": {
+          "exit": "next:complete:quest-93/skip-94-check"
+        },
+        "ransom-settle-93": {
           "commands": [
+            "money-take:2000",
+            "choice:q93-method=ransom",
             "quest:complete:quest-93"
           ],
-          "exit": "next:complete:quest-93/reward-popup"
+          "exit": "next:complete:quest-93/ransom-popup-93"
+        },
+        "ransom-short": {
+          "exit": "end"
+        },
+        "reward-popup-exchange": {
+          "exit": "next:complete:quest-93/link-0"
+        },
+        "settle-exchange": {
+          "commands": [
+            "choice:q93-method=exchange",
+            "quest:complete:quest-93"
+          ],
+          "exit": "next:complete:quest-93/reward-popup-exchange"
+        },
+        "skip-94-check": {
+          "exit": "branch:quest:quest-94:available?complete:quest-93/skip-94-settle:complete:quest-93/link-95"
+        },
+        "skip-94-popup": {
+          "exit": "next:complete:quest-93/link-95"
+        },
+        "skip-94-settle": {
+          "commands": [
+            "quest:script-complete:quest-94"
+          ],
+          "exit": "next:complete:quest-93/skip-94-popup"
         }
       }
     },
@@ -27461,6 +27609,35 @@
             "quest:complete:quest-94"
           ],
           "exit": "next:complete:quest-94/reward-popup"
+        }
+      }
+    },
+    "complete:quest-95": {
+      "entry": "check-ransom",
+      "nodes": {
+        "check-force": {
+          "exit": "branch:choice:q93-method=force?complete:quest-95/dialogue-force:complete:quest-95/dialogue-exchange"
+        },
+        "check-ransom": {
+          "exit": "branch:choice:q93-method=ransom?complete:quest-95/dialogue-ransom:complete:quest-95/check-force"
+        },
+        "dialogue-exchange": {
+          "exit": "next:complete:quest-95/settle"
+        },
+        "dialogue-force": {
+          "exit": "next:complete:quest-95/settle"
+        },
+        "dialogue-ransom": {
+          "exit": "next:complete:quest-95/settle"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-95"
+          ],
+          "exit": "next:complete:quest-95/reward-popup"
         }
       }
     },
@@ -58147,6 +58324,41 @@
         }
       }
     },
+    "offer:quest-37": {
+      "entry": "intro",
+      "nodes": {
+        "accept-hunt": {
+          "commands": [
+            "choice:q37-path=hunt",
+            "quest:accept:quest-37"
+          ],
+          "exit": "next:offer:quest-37/start-popup"
+        },
+        "check-potion": {
+          "exit": "branch:item:healing-potion-s>=2?offer:quest-37/give-potion:offer:quest-37/lack-potion"
+        },
+        "complete-popup": {
+          "exit": "end"
+        },
+        "give-potion": {
+          "commands": [
+            "item-take:healing-potion-sx2",
+            "choice:q37-path=potion",
+            "quest:script-complete:quest-37[skipHandover]"
+          ],
+          "exit": "next:offer:quest-37/complete-popup"
+        },
+        "intro": {
+          "exit": "choice:q37-offer{hunt->offer:quest-37/accept-hunt,potion->offer:quest-37/check-potion}"
+        },
+        "lack-potion": {
+          "exit": "end"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
     "offer:quest-42": {
       "entry": "briefing",
       "nodes": {
@@ -58155,6 +58367,20 @@
             "quest:accept:quest-42"
           ],
           "exit": "next:offer:quest-42/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-478": {
+      "entry": "intro",
+      "nodes": {
+        "intro": {
+          "commands": [
+            "quest:accept:quest-478"
+          ],
+          "exit": "next:offer:quest-478/start-popup"
         },
         "start-popup": {
           "exit": "end"

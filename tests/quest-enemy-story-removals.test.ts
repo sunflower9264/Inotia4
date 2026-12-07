@@ -12,6 +12,7 @@ const drops = read<{ questItems: Record<string, { item: string }[]> }>('drops');
 const KNOWN_REMOVALS = [
   'knight-uniform|shadow-training-dungeon-2-a6b8293b|enemy-reagents-1|disabled',
   'quest-11|training-dungeon-two|enemy-wild-wolf-1|disabled',
+  'quest-18|training-dungeon-two|enemy-shaggy-grayfang-1|disabled',
   'quest-102|closed-dungeon-1-61475d35|enemy-black-giant-maggots-1|disabled',
   'quest-102|closed-dungeon-2-563efc16|enemy-ghost-2|disabled',
   'quest-109|hanun-forest-3-3a1017a4|enemy-red-snake-1|disabled',
@@ -37,6 +38,8 @@ const KNOWN_REMOVALS = [
   'quest-476|empire-capital-alley-5-30743650|enemy-berkelen-castle-guards-1|disabled',
   'quest-476|empire-capital-alley-5-30743650|enemy-berkel-wizard-guards-1|disabled',
   'quest-477|piolren-meadows-2-3af4c9e5|enemy-blue-wingslime-1|remove-all',
+  'quest-94|south-pendrik-6312caf9|enemy-black-rattlesnake-1|remove-all',
+  'quest-94|south-pendrik-6312caf9|enemy-red-flower-cactus-1|remove-all',
 ];
 
 test('剧情永久清场的任务目标怪组合保持登记状态', () => {
@@ -83,6 +86,7 @@ test('剧情永久清场的任务目标怪组合保持登记状态', () => {
       else if (goal.kind === 'item') for (const [enemyId, rules] of Object.entries(drops.questItems))
         if (rules.some(rule => rule.item === goal.target)) enemies.add(enemyId);
     }
+    for (const change of quest.targetChanges ?? []) enemies.add(change.enemyId);
     for (const enemyId of enemies) for (const mapId of staticSources.get(enemyId) ?? []) {
       const key = `${mapId}|${enemyId}`;
       if (removedAll.has(key)) actual.push(`${quest.id}|${mapId}|${enemyId}|remove-all`);

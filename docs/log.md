@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-07] update | 剧情条件扩展（金币/物品门槛与免交付结算）及 18 条支线任务交互重制
+
+- **Wave 0 领域与校验契约扩展（`src/domain/{story-condition,quest-book,session-quests,session}.ts`、`src/application/{world-campaign-validation,story-reference-validation}.ts`、`src/debug/quest-jump.ts`、`tools/audit-story-contract.ts`、`tests/quest-condition-and-handover.test.ts`）**：为 `StoryCondition` 新增 `money`（原始铜币 `atLeast`）与 `item`（物品持有数 `atLeast`）两类条件及依赖增量刷新；为 `QuestCommand` 的 `script-complete` 新增可选 `skipHandover?: boolean` 跳过常规 `handoverItems` 扣除（保持 `SAVE_FORMAT = 1` 不变），同步接入静态校验、行为契约快照格式化与调试跳转，并更新 [story-and-quests.md](story-and-quests.md)。
+- **Waves 1–4 共 18 条支线任务玩法与演出重制（`public/content/{campaign,drops}.json`、`public/content/maps/{mine-undergrounds-b4-c02a1615,redhoods-hideout-basement-6ad1e625,sealed-dungeon-3-2-c961dc79}.json`、`tests/fixtures/{story-contract-snapshot,story-actor-ledger}.json`、`tests/{quest-redesign-variants,quest-redesign-wave3,quest-redesign-wave4,quest-enemy-story-removals}.test.ts`）**：分四波升级多分支交付与世界增益（`quest-71/131/89/169/483`）、战场自动结算与就地超度（`quest-42/226/477`）、环境调查/伏击/对决及 `reset-side-quests` 恢复与遭遇去重（`quest-65/74/87/360`）、多路线解法与残血逼供（`quest-37/93/94/95/476/478`，`quest-476` 改为 `interact` + `targetChanges` 并同步 `tests/quest-enemy-story-removals.test.ts` 覆盖 `targetChanges` 目标怪）；全战役扩展至 601 事件、703 脚本、745 舞台。
+
+---
+
 ## [2026-12-07] update | 全量 416 张地图无损 WebP 转换与 Web 端 INPK 资源包本地缓存体系
 
 - **416 张地图底图无损 WebP 转换（`tools/convert-maps-webp.ts`、`public/content/maps/`、`tests/asset-keep.test.ts`）**：以确定性 `sharp` 参数（`lossless: true, exact: true, effort: 6`）转换全部 416 张地图共 832 张 `ground`/`canopy` 图并逐像素断言 RGBA 一致，总大小从 60.78 MiB 降至 16.13 MiB（节省 44.65 MiB / -73.46%），同步更新地图 JSON 路径并提供 `--check` 校验模式。

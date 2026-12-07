@@ -871,12 +871,81 @@
       ]
     },
     "complete:quest-93": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": [
         {
-          "id": "settle",
-          "presentation": [],
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "ben-s-butler-4af2836d",
+              "speaker": "贝恩的管家",
+              "portrait": null,
+              "text": "嗯？不是来找主人的？找我的？哦——你是替霍斯那个穷酸老农来说情的吧。农具就锁在库房里，想拿回去？可以，按规矩等价交换，替我办趟差事就行。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "（这家伙摆明了想趁火打劫……是照他的条件跑腿交换，直接掏20银币替霍斯赎回农具，还是当场动手教训他们？）"
+            },
+            {
+              "type": "choice",
+              "prompt": "如何向贝恩的管家讨回农具？",
+              "options": [
+                {
+                  "label": "答应等价交换，听听他的条件",
+                  "value": "exchange"
+                },
+                {
+                  "label": "直接掏20银币替霍斯赎回农具",
+                  "value": "ransom"
+                },
+                {
+                  "label": "拔出武器，让管家立刻交出农具",
+                  "value": "force"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "q93-offer",
+            "cases": {
+              "exchange": {
+                "script": "complete:quest-93",
+                "node": "settle-exchange"
+              },
+              "ransom": {
+                "script": "complete:quest-93",
+                "node": "check-ransom"
+              },
+              "force": {
+                "script": "complete:quest-93",
+                "node": "check-force"
+              }
+            }
+          }
+        },
+        {
+          "id": "settle-exchange",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "ben-s-butler-4af2836d",
+              "speaker": "贝恩的管家",
+              "portrait": null,
+              "text": "呵呵，识时务就好。潘德利南部正好缺人手去抓黑色响尾蛇、采红花仙人掌，你替我办妥这趟差事，农具自然双手奉还。"
+            }
+          ],
           "commands": [
+            {
+              "type": "choice",
+              "choice": "q93-method",
+              "value": "exchange"
+            },
             {
               "type": "quest",
               "command": {
@@ -889,12 +958,12 @@
             "type": "next",
             "target": {
               "script": "complete:quest-93",
-              "node": "reward-popup"
+              "node": "reward-popup-exchange"
             }
           }
         },
         {
-          "id": "reward-popup",
+          "id": "reward-popup-exchange",
           "presentation": [
             {
               "type": "quest-popup",
@@ -924,6 +993,465 @@
             },
             "then": {
               "script": "next:quest-93:quest-94",
+              "node": "accept"
+            },
+            "otherwise": {
+              "script": "complete:quest-93",
+              "node": "done"
+            }
+          }
+        },
+        {
+          "id": "check-ransom",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "money",
+              "atLeast": 2000
+            },
+            "then": {
+              "script": "complete:quest-93",
+              "node": "ransom-settle-93"
+            },
+            "otherwise": {
+              "script": "complete:quest-93",
+              "node": "ransom-short"
+            }
+          }
+        },
+        {
+          "id": "ransom-short",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "ben-s-butler-4af2836d",
+              "speaker": "贝恩的管家",
+              "portrait": null,
+              "text": "哼，连20银币都拿不出来，也敢在这儿替人出头？凑够钱再来说话，或者老老实实替我跑腿去。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "ransom-settle-93",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "UI_Item_Looting"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "废话少说。这20银币足够抵霍斯欠的债了，立刻把他的农具拿出来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "ben-s-butler-4af2836d",
+              "speaker": "贝恩的管家",
+              "portrait": null,
+              "text": "哟，出手倒挺阔绰！掂量掂量……没错，分文不少。既然银货两讫，我也省得费口舌了，霍斯的农具就在这儿，拿去吧！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "money-take",
+              "amount": 2000
+            },
+            {
+              "type": "choice",
+              "choice": "q93-method",
+              "value": "ransom"
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-93"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-93",
+              "node": "ransom-popup-93"
+            }
+          }
+        },
+        {
+          "id": "ransom-popup-93",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-93"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-93",
+              "node": "skip-94-check"
+            }
+          }
+        },
+        {
+          "id": "check-force",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "q93-guards-cleared",
+              "value": true
+            },
+            "then": {
+              "script": "complete:quest-93",
+              "node": "force-after-cleared"
+            },
+            "otherwise": {
+              "script": "complete:quest-93",
+              "node": "force-ambush"
+            }
+          }
+        },
+        {
+          "id": "force-ambush",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "ben-s-mansion-6cab4760",
+              "x": 296,
+              "y": 216,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": [
+                {
+                  "id": "guard-left",
+                  "actor": "story-ben-s-men-61d2f618",
+                  "x": 232,
+                  "y": 200,
+                  "facing": "east",
+                  "visible": false
+                },
+                {
+                  "id": "guard-right",
+                  "actor": "story-ben-s-men-61d2f618",
+                  "x": 360,
+                  "y": 200,
+                  "facing": "west",
+                  "visible": false
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "趁人危难放高利贷、抢走农夫谋生的农具，还想拿我当苦力使唤？把农具交出来，别逼我拆了这间宅子。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "ben-s-butler-4af2836d",
+              "speaker": "贝恩的管家",
+              "portrait": null,
+              "text": "放肆！竟敢在贝恩大人的宅邸撒野！来人呐，把这个不知死活的小子给我轰出去！"
+            },
+            {
+              "type": "sound",
+              "sound": "Wa_Anger_Rush"
+            },
+            {
+              "type": "appear",
+              "target": "guard-left",
+              "mode": "reuse",
+              "x": 232,
+              "y": 200,
+              "facing": "east"
+            },
+            {
+              "type": "appear",
+              "target": "guard-right",
+              "mode": "reuse",
+              "x": 360,
+              "y": 200,
+              "facing": "west"
+            },
+            {
+              "type": "effect",
+              "target": "guard-left",
+              "effect": "story-anger"
+            },
+            {
+              "type": "effect",
+              "target": "guard-right",
+              "effect": "story-anger"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-ben-s-men-61d2f618",
+              "speaker": "贝恩的士兵",
+              "portrait": null,
+              "text": "哪来的狂徒，敢在老爷家里动粗！兄弟们，一起上！"
+            },
+            {
+              "type": "leave",
+              "target": "guard-left"
+            },
+            {
+              "type": "leave",
+              "target": "guard-right"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "q93-mansion-guards",
+              "map": "ben-s-mansion-6cab4760",
+              "spawns": [
+                {
+                  "id": "guard-1",
+                  "enemyId": "enemy-ben-s-men-1",
+                  "x": 232,
+                  "y": 200
+                },
+                {
+                  "id": "guard-2",
+                  "enemyId": "enemy-ben-s-men-2",
+                  "x": 360,
+                  "y": 200
+                }
+              ],
+              "status": "prepared"
+            },
+            "outcomes": {
+              "won": {
+                "script": "complete:quest-93",
+                "node": "force-won"
+              },
+              "lost": {
+                "script": "complete:quest-93",
+                "node": "force-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "force-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "ben-s-mansion-6cab4760",
+              "x": 296,
+              "y": 216,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "ben-s-butler-4af2836d",
+              "speaker": "贝恩的管家",
+              "portrait": null,
+              "text": "哎哟别打了别打了！我认栽！我这就去把霍斯的农具搬出来，千万别拆了主人的客厅……"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "早痛快交出来不就省事了？以后少打霍斯一家的主意。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "q93-guards-cleared",
+              "value": true
+            },
+            {
+              "type": "choice",
+              "choice": "q93-method",
+              "value": "force"
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-93"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-93",
+              "node": "force-popup-93"
+            }
+          }
+        },
+        {
+          "id": "force-after-cleared",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "ben-s-butler-4af2836d",
+              "speaker": "贝恩的管家",
+              "portrait": null,
+              "text": "别、别再动手了！外头的护卫还没缓过气呢，霍斯的农具我这就双手奉上，您快请便吧！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "choice",
+              "choice": "q93-method",
+              "value": "force"
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-93"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-93",
+              "node": "force-popup-93"
+            }
+          }
+        },
+        {
+          "id": "force-popup-93",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-93"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-93",
+              "node": "skip-94-check"
+            }
+          }
+        },
+        {
+          "id": "force-lost",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "ben-s-mansion-6cab4760",
+              "x": 296,
+              "y": 216,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "ben-s-butler-4af2836d",
+              "speaker": "贝恩的管家",
+              "portrait": null,
+              "text": "哼，就这点本事还想在贝恩大人的宅子里撒野？想拿回农具，要么按规矩跑腿，要么拿钱赎人！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "skip-94-check",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-94",
+              "status": "available"
+            },
+            "then": {
+              "script": "complete:quest-93",
+              "node": "skip-94-settle"
+            },
+            "otherwise": {
+              "script": "complete:quest-93",
+              "node": "link-95"
+            }
+          }
+        },
+        {
+          "id": "skip-94-settle",
+          "presentation": [],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-complete",
+                "quest": "quest-94"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-93",
+              "node": "skip-94-popup"
+            }
+          }
+        },
+        {
+          "id": "skip-94-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-94"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-93",
+              "node": "link-95"
+            }
+          }
+        },
+        {
+          "id": "link-95",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-95",
+              "status": "available"
+            },
+            "then": {
+              "script": "next:quest-94:quest-95",
               "node": "accept"
             },
             "otherwise": {
@@ -284189,6 +284717,776 @@
           }
         }
       ]
+    },
+    "offer:quest-37": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "blind-kinkan-4eec25f6",
+              "speaker": "瞎眼的鲸肯",
+              "portrait": null,
+              "text": "唔……那边是不是有人走过来了？求求你，行行好……我眼睛看不见，困在这洞里快饿晕了。只要能给我找来4份洞穴老鼠的肉，我就把藏了一辈子的宝物送给你……"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "（这老人虚弱得很……是先去洞窟里打4份洞穴老鼠的肉，还是直接分两瓶恢复药水给他救急？）"
+            },
+            {
+              "type": "choice",
+              "prompt": "怎么帮瞎眼的鲸肯？",
+              "options": [
+                {
+                  "label": "答应去洞窟找4份洞穴老鼠的肉",
+                  "value": "hunt"
+                },
+                {
+                  "label": "直接分给他2瓶恢复药水（小）救急",
+                  "value": "potion"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "q37-offer",
+            "cases": {
+              "hunt": {
+                "script": "offer:quest-37",
+                "node": "accept-hunt"
+              },
+              "potion": {
+                "script": "offer:quest-37",
+                "node": "check-potion"
+              }
+            }
+          }
+        },
+        {
+          "id": "accept-hunt",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "blind-kinkan-4eec25f6",
+              "speaker": "瞎眼的鲸肯",
+              "portrait": null,
+              "text": "太好了……愿光之神保佑你。洞穴老鼠就在这几层四处乱窜，千万当心脚下，我就在这儿等你回来……"
+            }
+          ],
+          "commands": [
+            {
+              "type": "choice",
+              "choice": "q37-path",
+              "value": "hunt"
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-37"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-37",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-37"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "check-potion",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "item",
+              "item": "healing-potion-s",
+              "atLeast": 2
+            },
+            "then": {
+              "script": "offer:quest-37",
+              "node": "give-potion"
+            },
+            "otherwise": {
+              "script": "offer:quest-37",
+              "node": "lack-potion"
+            }
+          }
+        },
+        {
+          "id": "lack-potion",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "（翻了翻背包，手头的恢复药水（小）不够2瓶……还是备齐再来，或者先替他去打洞穴老鼠肉吧。）"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "give-potion",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "UI_Health"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "老人家，别硬撑了。我包里刚好带着两瓶恢复药水，你先喝下去垫垫气力。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "blind-kinkan-4eec25f6",
+              "speaker": "瞎眼的鲸肯",
+              "portrait": null,
+              "text": "咕咚……咕咚……啊，暖流一下就散开了！真是救命的恩人哪！说话算数，我这辈子的宝贝——这张复活卷轴，就交给你了！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "item-take",
+              "item": "healing-potion-s",
+              "quantity": 2
+            },
+            {
+              "type": "choice",
+              "choice": "q37-path",
+              "value": "potion"
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-complete",
+                "quest": "quest-37",
+                "skipHandover": true
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-37",
+              "node": "complete-popup"
+            }
+          }
+        },
+        {
+          "id": "complete-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-37"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-37": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "blind-kinkan-4eec25f6",
+              "speaker": "瞎眼的鲸肯",
+              "portrait": null,
+              "text": "闻这味儿……是肉，真的是新鲜的洞穴老鼠肉？！哈哈，太好了！我终于能吃上一顿饱饭了！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "blind-kinkan-4eec25f6",
+              "speaker": "瞎眼的鲸肯",
+              "portrait": null,
+              "text": "说话算数，我的宝物就送给你了！另外我摸索着攒了点零钱和一瓶中号恢复药水，也一并拿着防身吧！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-37"
+              }
+            },
+            {
+              "type": "money-give",
+              "amount": 120
+            },
+            {
+              "type": "item-give",
+              "item": "healing-potion-m",
+              "quantity": 1
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-37",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-37"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-95": {
+      "entry": "check-ransom",
+      "nodes": [
+        {
+          "id": "check-ransom",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "choice",
+              "choice": "q93-method",
+              "value": "ransom"
+            },
+            "then": {
+              "script": "complete:quest-95",
+              "node": "dialogue-ransom"
+            },
+            "otherwise": {
+              "script": "complete:quest-95",
+              "node": "check-force"
+            }
+          }
+        },
+        {
+          "id": "check-force",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "choice",
+              "choice": "q93-method",
+              "value": "force"
+            },
+            "then": {
+              "script": "complete:quest-95",
+              "node": "dialogue-force"
+            },
+            "otherwise": {
+              "script": "complete:quest-95",
+              "node": "dialogue-exchange"
+            }
+          }
+        },
+        {
+          "id": "dialogue-ransom",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "farmer-jose-c5f09630",
+              "speaker": "农夫 霍斯",
+              "portrait": null,
+              "text": "什么？！你居然自掏腰包帮我还清了贝恩家的高利贷？！我这辈子哪见过那么多银币……真不知道该怎么谢你！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "farmer-jose-c5f09630",
+              "speaker": "农夫 霍斯",
+              "portrait": null,
+              "text": "请稍等……这枚戒指你务必收下！这是很久以前平息艾诺迪亚战乱的英雄哈尔迪特赐给我祖先的传家之宝，再穷我都没拿去抵押过。这份恩情，唯有它能表达万一！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-95",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "dialogue-force",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "farmer-jose-c5f09630",
+              "speaker": "农夫 霍斯",
+              "portrait": null,
+              "text": "天哪，你真的把贝恩府上的打手全撂倒了？！那些家伙平时在村里耀武扬威，这下总算有人替大家出了一口恶气！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "farmer-jose-c5f09630",
+              "speaker": "农夫 霍斯",
+              "portrait": null,
+              "text": "请稍等……这枚戒指就送给你吧！这是很久以前平息艾诺迪亚战乱的英雄哈尔迪特赐给我祖先的传家之宝，只有像你这样仗义的勇士才配戴着它！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-95",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "dialogue-exchange",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "farmer-jose-c5f09630",
+              "speaker": "农夫 霍斯",
+              "portrait": null,
+              "text": "哇塞！你真的帮我把农具要回来了？！那个吸血管家肯定刁难了你不少吧……真不知道该怎么谢你！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "farmer-jose-c5f09630",
+              "speaker": "农夫 霍斯",
+              "portrait": null,
+              "text": "请稍等……这枚戒指就送给你吧！这是很久以前平息艾诺迪亚战乱的英雄哈尔迪特赐给我祖先的传家之宝，再穷也没抵押过，现在就把它送给你吧。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-95",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "settle",
+          "presentation": [],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-95"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-95",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-95"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-476": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "rich-roderick-f77d4714",
+              "speaker": "大富豪 罗德利",
+              "portrait": null,
+              "text": "哎呀呀，太谢谢你了！连帝国的警卫兵都这么猖狂，光天化日抢起钱来，我们这些老百姓还怎么过日子……别这么瞪着我，我只是稍微有点家底罢了，爵位上说到底还是个平民嘛！"
+            },
+            {
+              "type": "choice",
+              "prompt": "如何回应大富豪罗德利？",
+              "options": [
+                {
+                  "label": "痛快收下谢礼，告辞离开",
+                  "value": "accept"
+                },
+                {
+                  "label": "调侃堂堂大富豪还哭穷，多讨一笔跑腿费",
+                  "value": "tease"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "q476-reply",
+            "cases": {
+              "accept": {
+                "script": "complete:quest-476",
+                "node": "settle-standard"
+              },
+              "tease": {
+                "script": "complete:quest-476",
+                "node": "settle-tease"
+              }
+            }
+          }
+        },
+        {
+          "id": "settle-standard",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "rich-roderick-f77d4714",
+              "speaker": "大富豪 罗德利",
+              "portrait": null,
+              "text": "哈哈，我就喜欢跟爽快的佣兵打交道！这是说好的谢礼，请收好！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "choice",
+              "choice": "q476-choice",
+              "value": "standard"
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-476"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-476",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "settle-tease",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "站着说话不腰疼啊，罗德利先生。满广场谁不知道你金库堆得快关不上门了，让我在小巷里挨个把帝国警卫揍趴下审问，光这点谢礼可不够跑腿费。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "rich-roderick-f77d4714",
+              "speaker": "大富豪 罗德利",
+              "portrait": null,
+              "text": "咳、咳咳！小声点！这年头财不露白懂不懂？行行行，算你嘴利——我再多贴你1银50铜当辛苦费，这总行了吧！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "choice",
+              "choice": "q476-choice",
+              "value": "tease"
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-476"
+              }
+            },
+            {
+              "type": "money-give",
+              "amount": 150
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-476",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-476"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "offer:quest-478": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kernaks-1891ef9c",
+              "speaker": "格尔尼斯",
+              "portrait": null,
+              "text": "喂，那边那个路过的人类！过来过来——别紧张，本大爷可是哥布林族里最有远见的领袖候补，格尔尼斯！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kernaks-1891ef9c",
+              "speaker": "格尔尼斯",
+              "portrait": null,
+              "text": "上面烽火台2层那群不知天高地厚的白发哥布林战士老挡着本大爷的道。你替我去收拾掉4个，等我发动政变坐上队长宝座，保证少不了你的好处！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-478"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-478",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-478"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-478": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kernaks-1891ef9c",
+              "speaker": "格尔尼斯",
+              "portrait": null,
+              "text": "咳咳！人类，干得漂亮！那些碍眼的白发蠢货一倒，队长的位置迟早是我的！作为奖赏，等我当上全族队长，特许你成为我的直属奴隶……"
+            },
+            {
+              "type": "choice",
+              "prompt": "面对洋洋得意的格尔尼斯，你要怎么回应？",
+              "options": [
+                {
+                  "label": "缓缓按住刀柄，冷笑着盯住他",
+                  "value": "hilt"
+                },
+                {
+                  "label": "忍住笑意，装模作样朝他行个大礼",
+                  "value": "salute"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "q478-reply",
+            "cases": {
+              "hilt": {
+                "script": "complete:quest-478",
+                "node": "settle-hilt"
+              },
+              "salute": {
+                "script": "complete:quest-478",
+                "node": "settle-salute"
+              }
+            }
+          }
+        },
+        {
+          "id": "settle-hilt",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "Weapon_Sword_Attack"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "直属奴隶？……格尔尼斯，要不要我顺手帮你们哥布林再换一任队长？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kernaks-1891ef9c",
+              "speaker": "格尔尼斯",
+              "portrait": null,
+              "text": "咿呀——！开玩笑的，当然是在开玩笑！快把刀收回去，咳咳！除了说好的药水，我攒的这3银币私房钱也全归你，英雄饶命啊！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "choice",
+              "choice": "q478-choice",
+              "value": "hilt"
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-478"
+              }
+            },
+            {
+              "type": "money-give",
+              "amount": 300
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-478",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "settle-salute",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "遵命，伟大的格尔尼斯队长大人。那请问您的直属奴隶，今天能领到多少军饷？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kernaks-1891ef9c",
+              "speaker": "格尔尼斯",
+              "portrait": null,
+              "text": "哇哈哈哈哈！算你小子懂礼数！本大爷心情大好，赏你的药水之外再多扔你两瓶中号再生药水，拿去用吧，别丢了本队长的脸！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "choice",
+              "choice": "q478-choice",
+              "value": "salute"
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-478"
+              }
+            },
+            {
+              "type": "item-give",
+              "item": "life-potion-m",
+              "quantity": 2
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-478",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-478"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
     }
   },
   "events": [
@@ -300427,8 +301725,8 @@
           }
         ]
       },
-      "offerScript": null,
-      "completeScript": null,
+      "offerScript": "offer:quest-37",
+      "completeScript": "complete:quest-37",
       "progressText": "$S瞎眼的鲸肯$B说，只要把$R4份洞穴老鼠的肉$B带给他，他就会把$R自己的宝物$B送给你。",
       "completeText": "肉，是肉？！哈哈！谢谢你！宝物，我的宝物就送给你了...",
       "places": {
@@ -305590,7 +306888,7 @@
         ]
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-95",
       "progressText": "$S贝恩的管家$B将$R霍斯的农具$B给你了。&N现在就去还给$S霍斯$B吧。",
       "completeText": "哇塞!你帮我还清债务了？！真不知道该怎么谢你...请稍等..&N这$R戒指$B就送你吧。很久以前平息艾诺迪亚战乱英雄之一$S哈尔迪特$B的戒指，我们的祖先是他的侍从，是他将戒指赐给祖先的。&N这是我们的传家之宝，再穷也没抵押过，现在就把它送给你吧。",
       "places": {
@@ -344692,7 +345990,7 @@
     {
       "id": "quest-476",
       "title": "缺德的士兵",
-      "description": "$R帝国首都广场$B的$S大富豪罗德利$B让你替他去找$R贝勒塞警卫兵$B和$R贝勒塞警卫弓手$B要回$R5个家族的金币$B。他们一般在$R帝国首都小巷$B一带活动。",
+      "description": "$R帝国首都广场$B的$S大富豪罗德利$B让你去$R帝国首都小巷$B教训$R贝勒塞警卫$B，趁他们残血求饶时上前逼出$R5份罗德里克家族的金币$B。",
       "guidance": {
         "available": "缺德的士兵",
         "active": "缺德的士兵"
@@ -344706,14 +346004,14 @@
       "goals": [
         {
           "id": "objective",
-          "kind": "item",
-          "target": "roderick-s-gold",
+          "kind": "interact",
+          "target": "story-collapsed-berkel-soldier-0112e6b6",
           "quantity": 5,
-          "label": "罗德里克家族的金币"
+          "label": "求饶的贝勒塞警卫"
         }
       ],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": [
@@ -344724,21 +346022,15 @@
           }
         ]
       },
-      "handoverItems": [
-        {
-          "item": "roderick-s-gold",
-          "quantity": 5,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 8970,
         "money": 500,
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
-      "progressText": "$R帝国首都广场$B的$S大富豪罗德利$B让你替他去找$R贝勒塞警卫兵$B和$R贝勒塞警卫弓手$B要回$R5个家族的金币$B。他们一般在$R帝国首都小巷$B一带活动。",
+      "completeScript": "complete:quest-476",
+      "progressText": "$R帝国首都广场$B的$S大富豪罗德利$B让你去$R帝国首都小巷$B教训$R贝勒塞警卫$B，趁他们残血求饶时上前逼出$R5份罗德里克家族的金币$B。",
       "completeText": "谢谢！现在连帝国士兵也这么猖狂，我们市民该怎么过日子...&N别瞪我，我只是有点钱而已，最终等级不是贵族，是平民。",
       "places": {
         "available": {
@@ -344755,109 +346047,109 @@
               "map": "empire-capital-alley-1-81ac0655",
               "x": 88,
               "y": 344,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-1-81ac0655",
               "x": 104,
               "y": 216,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-1-81ac0655",
               "x": 280,
               "y": 216,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-1-81ac0655",
               "x": 328,
               "y": 136,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-1-81ac0655",
               "x": 344,
               "y": 376,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-2-fedba5da",
               "x": 152,
               "y": 248,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-2-fedba5da",
               "x": 216,
               "y": 328,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-2-fedba5da",
               "x": 328,
               "y": 392,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-2-fedba5da",
               "x": 344,
               "y": 136,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-3-b7bc4d6b",
               "x": 88,
               "y": 344,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-3-b7bc4d6b",
               "x": 232,
               "y": 152,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-3-b7bc4d6b",
               "x": 312,
               "y": 232,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-3-b7bc4d6b",
               "x": 408,
               "y": 104,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-3-b7bc4d6b",
               "x": 424,
               "y": 328,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-5-30743650",
               "x": 56,
               "y": 344,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-5-30743650",
               "x": 120,
               "y": 168,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-5-30743650",
               "x": 200,
               "y": 216,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             },
             {
               "map": "empire-capital-alley-5-30743650",
               "x": 328,
               "y": 120,
-              "source": "item-spawn"
+              "source": "enemy-spawn"
             }
           ]
         },
@@ -344868,7 +346160,33 @@
           "y": 424,
           "source": "quest-delivery"
         }
-      }
+      },
+      "targetChanges": [
+        {
+          "goal": "objective",
+          "enemyId": "enemy-berkelen-guards-1",
+          "actor": "story-collapsed-berkel-soldier-0112e6b6",
+          "removeAfterInteraction": true,
+          "changedText": "饶命！别打了，罗德里克的金币我这就交出来！",
+          "interactText": "逼着求饶的贝勒塞警卫兵交出了罗德里克家族的金币。"
+        },
+        {
+          "goal": "objective",
+          "enemyId": "enemy-berkelen-castle-guards-1",
+          "actor": "story-collapsed-berkel-soldier-0112e6b6",
+          "removeAfterInteraction": true,
+          "changedText": "住手、住手！钱袋还你，饶我一命吧！",
+          "interactText": "逼着求饶的贝勒塞城卫兵交出了罗德里克家族的金币。"
+        },
+        {
+          "goal": "objective",
+          "enemyId": "enemy-berkel-wizard-guards-1",
+          "actor": "story-collapsed-berkel-soldier-0112e6b6",
+          "removeAfterInteraction": true,
+          "changedText": "别再砍了！金币全都在这儿，拿去拿去！",
+          "interactText": "逼着求饶的贝勒塞魔法警卫交出了罗德里克家族的金币。"
+        }
+      ]
     },
     {
       "id": "quest-477",
@@ -345121,8 +346439,8 @@
           }
         ]
       },
-      "offerScript": null,
-      "completeScript": null,
+      "offerScript": "offer:quest-478",
+      "completeScript": "complete:quest-478",
       "progressText": "$S野心家哥布尔格尔尼斯$B让你在$R烽火台2层$B消灭$R4名勇猛的白发哥布尔战士$B。",
       "completeText": "咳咳！人类，非常感谢你！只要我成为我们种族的队长，特许你称我我的直属奴隶...&N当然是在开玩笑了，把刀拿开吧。咳咳！",
       "places": {
