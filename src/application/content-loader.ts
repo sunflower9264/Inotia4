@@ -210,7 +210,7 @@ export class ContentLoader {
     if (!this.manifestRequest) {
       const controller = new AbortController();
       const request = (async (): Promise<ContentManifest> => {
-        const response = await fetch('content-manifest.json', { signal: controller.signal });
+        const response = await fetch(versionedContent('content-manifest.json'), { signal: controller.signal });
         if (!response.ok) throw new Error('生产内容清单缺失，请刷新页面或更新客户端');
         const manifest = await response.json() as ContentManifest;
         if (manifest?.schema !== 1 || typeof manifest.contentVersion !== 'string' || !manifest.required || typeof manifest.required !== 'object' || Array.isArray(manifest.required))

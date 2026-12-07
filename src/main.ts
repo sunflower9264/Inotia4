@@ -22,6 +22,7 @@ import { RuntimeDiagnosticsController } from './application/runtime-diagnostics.
 import { SCENE_KEYS } from './application/scene-keys.ts';
 import { SessionAutoSaveController } from './application/session-auto-save.ts';
 import { UI_EVENTS } from './application/ui-events.ts';
+import { formatPackBytes, syncWebAssetPacks, webPackCacheSupported } from './application/web-asset-cache.ts';
 import type { GmActions } from './debug/gm-actions.ts';
 import { loadSceneAssets } from './rendering/scene-assets.ts';
 import { OutfitPool } from './rendering/outfit-pool.ts';
@@ -187,6 +188,40 @@ const disposeViewportLayout = installViewportLayoutScheduler(({ keepSize }) => {
   domUi.layout();
 });
 
+function prepareWebPackCache(signal: AbortSignal, onReady: () => void): void {
+  let downloadedAny = false;
+  void syncWebAssetPacks({
+    mode: 'all',
+    signal,
+    onProgress: progress => {
+      if (signal.aborted) return;
+      if (progress.phase === 'downloading' && progress.totalBytes > 0) {
+        downloadedAny = true;
+        const loaded = formatPackBytes(progress.loadedBytes);
+        const total = formatPackBytes(progress.totalBytes);
+        ui.loading(`正在下载游戏资源包 (${loaded} / ${total})…`, progress.ratio);
+      } else if (progress.phase === 'committing' && downloadedAny) {
+        ui.loading('正在校验本地资源包…', 1);
+      }
+    },
+  }).then(
+    () => {
+      if (!signal.aborted) onReady();
+    },
+    error => {
+      if (signal.aborted) return;
+      console.error(error);
+      const reason = error instanceof Error ? error.message : String(error);
+      ui.error(
+        `资源包下载失败：${reason}`,
+        () => prepareWebPackCache(signal, onReady),
+        '重试',
+        { label: '在线模式继续', action: () => { if (!signal.aborted) onReady(); } },
+      );
+    },
+  );
+}
+
 function boot(): void {
   app.domUi = domUi;
   domUi.attach();
@@ -310,13 +345,27 @@ function boot(): void {
     });
 
     game.events.on(UI_EVENTS.select, () => app.audio?.ui('select'));
+    const useWebPackCache = webPackCacheSupported();
     game.scene.add(SCENE_KEYS.textureLoader, new TextureLoaderScene(), true);
-    game.scene.add(SCENE_KEYS.audio, new AudioScene(app), true);
+    game.scene.add(SCENE_KEYS.audio, new AudioScene(app), !useWebPackCache);
     game.scene.add(SCENE_KEYS.world, new WorldScene(app), false);
     game.scene.add(SCENE_KEYS.storyStage, new StoryStageScene(app), false);
     game.scene.add(SCENE_KEYS.classSelect, new StoryClassScene(app), false);
-    game.scene.add(SCENE_KEYS.menu, new MenuScene(app), true);
+    game.scene.add(SCENE_KEYS.menu, new MenuScene(app), !useWebPackCache);
     game.scene.add(SCENE_KEYS.formalUi, new FormalUiScene(app), true);
+
+    if (useWebPackCache) {
+      const packAbort = new AbortController();
+      let started = false;
+      const startTitleScenes = (): void => {
+        if (started || packAbort.signal.aborted) return;
+        started = true;
+        game.scene.start(SCENE_KEYS.audio);
+        game.scene.start(SCENE_KEYS.menu);
+      };
+      game.events.once(Phaser.Core.Events.DESTROY, () => packAbort.abort());
+      prepareWebPackCache(packAbort.signal, startTitleScenes);
+    }
 
     const suspension = installPageSuspensionLifecycle({
       isAlreadySuspended: () => app.suspended,

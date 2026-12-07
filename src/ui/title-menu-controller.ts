@@ -1,6 +1,13 @@
 import { UiNode, UiImage, type UiSceneHost } from './dom/node.ts';
 import { notifyBootReady } from '../application/live-update.ts';
 import { fullscreenActive, fullscreenStatus, onFullscreenChange, setFullscreen } from '../application/fullscreen.ts';
+import {
+  clearWebPackCache,
+  formatPackBytes,
+  readWebPackCacheStatus,
+  webPackCacheSupported,
+  type WebPackCacheStatus,
+} from '../application/web-asset-cache.ts';
 import type { MenuContext } from '../application/ports.ts';
 import { TITLE_MESSAGE_ASSETS, titleMenuImages } from '../application/menu-images.ts';
 import { GOLD, UiSurface, type ScrollArea } from './widgets.ts';
@@ -91,6 +98,9 @@ export class TitleMenuController {
   private slotsScroll?: ScrollArea;
   private settingsList?: ScrollArea;
   private settingsFullscreenButton?: UiNode;
+  private packCacheStatus?: WebPackCacheStatus;
+  private packCacheRequest = 0;
+  private packCacheClearing = false;
   private readonly retry: () => void;
   private readonly views?: TitleMenuViewFactory;
   private readonly changelog: TitleChangelogView;
@@ -228,6 +238,7 @@ export class TitleMenuController {
     this.unregisterInput?.();
     this.unregisterInput = undefined;
     this.request.abort();
+    this.packCacheRequest += 1;
     this.settleConfirm(false, false);
     this.slotRequest?.abort();
     this.changelog.dispose();
@@ -414,7 +425,7 @@ export class TitleMenuController {
       return button;
     };
     menuButton('home-start', '开始游戏', 416, 457, 369, 124, () => this.openSlots());
-    menuButton('home-settings', '环境设置', 65, 472, 300, 92, () => { this.resetChallengeClicks(); this.page = 'settings'; this.render(); });
+    menuButton('home-settings', '环境设置', 65, 472, 300, 92, () => this.openSettings());
     const challenge = menuButton('home-challenge', '挑战模式', 835, 472, 300, 92, () => {}, true);
     const challengeElement = (challenge as { element?: HTMLElement }).element;
     if (challengeElement) {
@@ -498,9 +509,107 @@ export class TitleMenuController {
       if (row.label === '全屏') this.settingsFullscreenButton = button;
       rowText(`settings-value-${index}`, row.value, 270 + 95, top + 33.5, size, GOLD, .5, .5);
     });
-    list.setHeight(20 + (2 + rows.length - 1) * 100 + 67 + 20);
+    const showPackCache = webPackCacheSupported();
+    if (showPackCache) {
+      const top = rowTop + rows.length * 100;
+      const status = this.packCacheStatus;
+      const sizeText = this.packCacheClearing
+        ? '清理中…'
+        : status
+          ? formatPackBytes(status.totalBytes)
+          : '读取中…';
+      const clearDisabled = this.packCacheClearing || !status || (status.totalBytes === 0 && status.packCount === 0);
+      rowText('settings-pack-cache-label', '本地资源缓存', 38, top + 12, 32);
+      rowText('settings-pack-cache-size', sizeText, 270, top + 33.5, 30, GOLD, 0, .5);
+      view.button('', 460, top, 190, 67, () => this.requestClearPackCache(), {
+        fontSize: 34,
+        disabled: clearDisabled,
+        guard,
+        parent: content,
+      }).setData('label', '清理本地资源缓存');
+      rowText(
+        'settings-pack-cache-action',
+        '清理',
+        460 + 95,
+        top + 33.5,
+        34,
+        clearDisabled ? 'rgba(243,222,176,.4)' : GOLD,
+        .5,
+        .5,
+      );
+    }
+    const totalRows = rows.length + (showPackCache ? 1 : 0);
+    list.setHeight(20 + (2 + totalRows - 1) * 100 + 67 + 20);
     list.onScroll = () => { this.settingsScroll = list.scrollTop; this.menuText?.refresh(); };
     list.scrollTop = this.settingsScroll;
+  }
+
+  private openSettings(): void {
+    this.resetChallengeClicks();
+    this.page = 'settings';
+    this.render();
+    if (webPackCacheSupported()) this.refreshPackCacheStatus();
+  }
+
+  private refreshPackCacheStatus(): void {
+    if (this.packCacheClearing) return;
+    const token = ++this.packCacheRequest;
+    void readWebPackCacheStatus().then(status => {
+      if (this.disposed || this.packCacheClearing || token !== this.packCacheRequest || !this.scene.sys.isActive()) return;
+      this.packCacheStatus = status;
+      if (this.page === 'settings' && this.confirmAction === undefined && !this.changelog.openFlag) {
+        this.render();
+      }
+    }, () => {
+      /* 状态读取失败时保留当前显示 */
+    });
+  }
+
+  private requestClearPackCache(): void {
+    if (this.packCacheClearing) return;
+    let accepted = false;
+    this.confirmAction = {
+      message: '确定清理本地资源缓存？清理后下次刷新页面将重新下载资源包。',
+      accept: () => {
+        if (accepted) return;
+        accepted = true;
+        this.settleConfirm(true);
+        this.executeClearPackCache();
+      },
+      cancel: () => { if (!accepted) this.settleConfirm(false); },
+    };
+    this.showConfirmation();
+  }
+
+  private executeClearPackCache(): void {
+    const token = ++this.packCacheRequest;
+    this.packCacheClearing = true;
+    if (this.page === 'settings') this.render();
+    void clearWebPackCache().then(
+      () => {
+        if (this.disposed || token !== this.packCacheRequest) return;
+        this.packCacheClearing = false;
+        this.packCacheStatus = { supported: true, packCount: 0, totalBytes: 0, buildId: null };
+        if (!this.scene.sys.isActive()) return;
+        if (this.page === 'settings') this.render();
+        this.confirmAction = {
+          message: '本地资源缓存已清理，是否立即刷新页面？',
+          accept: () => {
+            this.settleConfirm(true);
+            if (typeof location !== 'undefined' && typeof location.reload === 'function') location.reload();
+          },
+          cancel: () => this.settleConfirm(false),
+        };
+        this.showConfirmation();
+      },
+      error => {
+        if (this.disposed || token !== this.packCacheRequest) return;
+        console.warn('清理本地资源缓存失败', error);
+        this.packCacheClearing = false;
+        if (this.page === 'settings' && this.scene.sys.isActive()) this.render();
+        this.showFailure('清理本地资源缓存失败，请稍后重试。');
+      },
+    );
   }
 
   private clearModalLabels(): void {

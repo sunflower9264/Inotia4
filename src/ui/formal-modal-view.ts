@@ -29,6 +29,7 @@ export class FormalModalView {
   private domLoadingTitle?: DomLabel;
   private domLoading?: DomLabel;
   private domLoadingAction?: DomLabel;
+  private domLoadingSecondary?: DomLabel;
   private domLoadingMenu?: DomLabel;
   private domPortraitIcon?: DomLabel;
   private domPortraitTitle?: DomLabel;
@@ -46,6 +47,7 @@ export class FormalModalView {
       this.domLoadingTitle = domUi.label('overlay', 'dom-loading-title', { x: .5, y: 0 }).setVisible(false);
       this.domLoading = domUi.label('overlay', 'dom-loading', { x: .5, y: 0 }).setVisible(false);
       this.domLoadingAction = domUi.label('overlay', 'dom-loading-action', { x: .5, y: .5 }).setVisible(false);
+      this.domLoadingSecondary = domUi.label('overlay', 'dom-loading-action', { x: .5, y: .5 }).setVisible(false);
       this.domLoadingMenu = domUi.label('overlay', 'dom-loading-menu', { x: .5, y: .5 }).setVisible(false);
       this.domPortraitIcon = domUi.label('overlay', 'dom-portrait-icon', { x: .5, y: 0 }).setVisible(false);
       this.domPortraitTitle = domUi.label('overlay', 'dom-portrait-title', { x: .5, y: 0 }).setVisible(false);
@@ -63,7 +65,7 @@ export class FormalModalView {
     this.surface.enabled = () => !ui.suspended;
     this.surface.visible(visible);
     const checkpointSummary = this.app.checkpoint?.summary;
-    const signature = JSON.stringify([portrait, cover, ui.loadingState?.label, !!ui.loadingState?.retry, ui.canReturn, ui.defeatState, !!this.app.checkpoint?.available, checkpointSummary?.mapName ?? null, checkpointSummary?.savedAt ?? null, !!this.app.resumeSlot]);
+    const signature = JSON.stringify([portrait, cover, !!ui.loadingState, !!ui.loadingState?.retry, !!ui.loadingState?.secondaryAction, ui.loadingState?.secondaryLabel ?? null, ui.canReturn, ui.defeatState, !!this.app.checkpoint?.available, checkpointSummary?.mapName ?? null, checkpointSummary?.savedAt ?? null, !!this.app.resumeSlot]);
     const progress = Math.max(0, Math.min(1, ui.loadingState?.progress ?? 0));
     if (signature !== this.signature) {
       this.signature = signature; this.surface.clear(); this.surface.layout(0); this.progressBar = undefined;
@@ -73,7 +75,15 @@ export class FormalModalView {
       else if (ui.loadingState) {
         const file = '/assets/ui/loading-background.webp'; this.cover = new UiImage(this.scene, uiMount(this.scene, 'overlay'), file).setDisplaySize(width, height).fitting().setDepth(998).setTint(0xaaaaaa);
         v.rect(200, 531, 560, 5, 0xeee2cc, .3); this.progressBar = v.rect(200, 531, 560 * progress, 5, 0xe2c88d, 1);
-        if (ui.loadingState.retry) { v.button('', 380, 552, 200, 48, () => ui.loadingState?.retry?.()); if (ui.canReturn) v.button('', 26, 20, 180, 48, () => ui.onMenu?.()); }
+        if (ui.loadingState.retry) {
+          if (ui.loadingState.secondaryAction) {
+            v.button('', 255, 552, 200, 48, () => ui.loadingState?.retry?.());
+            v.button('', 485, 552, 220, 48, () => ui.loadingState?.secondaryAction?.());
+          } else {
+            v.button('', 380, 552, 200, 48, () => ui.loadingState?.retry?.());
+          }
+          if (ui.canReturn) v.button('', 26, 20, 180, 48, () => ui.onMenu?.());
+        }
       } else if (defeat) {
         v.frame(this.app.storyInterface?.assets ?? {}, 142, 142, 676, 356);
         const guard = () => !ui.suspended && !ui.defeatState?.busy;
@@ -96,7 +106,7 @@ export class FormalModalView {
   key(event: KeyboardEvent): boolean { return this.surface.key(event); }
   destroy(): void {
     this.cover?.destroy(); this.cover = undefined; this.surface.destroy();
-    for (const label of [this.domLoadingTitle, this.domLoading, this.domLoadingAction, this.domLoadingMenu, this.domPortraitIcon, this.domPortraitTitle, this.domPortraitHint, this.domDefeatTitle, this.domDefeatMessage, this.domDefeatCancel, this.domDefeatConfirm, this.domDefeatCheckpoint, this.domDefeatLoad]) label?.remove();
+    for (const label of [this.domLoadingTitle, this.domLoading, this.domLoadingAction, this.domLoadingSecondary, this.domLoadingMenu, this.domPortraitIcon, this.domPortraitTitle, this.domPortraitHint, this.domDefeatTitle, this.domDefeatMessage, this.domDefeatCancel, this.domDefeatConfirm, this.domDefeatCheckpoint, this.domDefeatLoad]) label?.remove();
   }
   private surfacePoint(x: number, y: number): { x: number; y: number; scale: number } {
     return surfaceScreenPoint(this.surface, x, y);
@@ -170,6 +180,7 @@ export class FormalModalView {
     this.domLoadingTitle?.setVisible(show);
     this.domLoading?.setVisible(show);
     this.domLoadingAction?.setVisible(show && !!state?.retry);
+    this.domLoadingSecondary?.setVisible(show && !!state?.retry && !!state?.secondaryAction);
     this.domLoadingMenu?.setVisible(show && !!state?.retry && ui.canReturn);
     if (!show || !state) return;
     const scale = this.surfacePoint(0, 0).scale, title = this.surfacePoint(480, 410), label = this.surfacePoint(480, 476);
@@ -180,9 +191,14 @@ export class FormalModalView {
         fontSize: `${22 * scale}px`, color: GOLD, width: `${820 * scale}px`, whiteSpace: 'pre-wrap',
         overflowWrap: 'break-word', textAlign: 'center', lineHeight: `${27 * scale}px`
       });
-    const action = this.surfacePoint(480, 576);
+    const action = this.surfacePoint(state.secondaryAction ? 355 : 480, 576);
     this.domLoadingAction?.setText(state.actionLabel ?? '重新加载').setPosition(action.x, action.y)
       .setStyle({ fontSize: `${20 * scale}px`, color: GOLD });
+    if (state.secondaryAction) {
+      const secondary = this.surfacePoint(595, 576);
+      this.domLoadingSecondary?.setText(state.secondaryLabel ?? '继续').setPosition(secondary.x, secondary.y)
+        .setStyle({ fontSize: `${20 * scale}px`, color: GOLD });
+    }
     const menu = this.surfacePoint(116, 44);
     this.domLoadingMenu?.setText('返回主菜单').setPosition(menu.x, menu.y)
       .setStyle({ fontSize: `${20 * scale}px`, color: GOLD });

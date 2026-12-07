@@ -377,3 +377,32 @@ test('content timeout pauses while the page is hidden and resumes with a recover
     else Object.defineProperty(globalThis, 'document', { configurable: true, value: prevDoc });
   }
 });
+
+test('trusted loader fetches content-manifest.json with contentVersion query param when injected', async () => {
+  const originalFetch = globalThis.fetch;
+  const globals = globalThis as { __STORY_CONTENT_VERSION__?: string };
+  const prevVersion = globals.__STORY_CONTENT_VERSION__;
+  const urls: string[] = [];
+  globals.__STORY_CONTENT_VERSION__ = 'abcd1234ef567890';
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = String(input);
+    urls.push(url);
+    if (url.startsWith('content-manifest.json')) {
+      return { ok: true, json: async () => ({ schema: 1, contentVersion: 'abcd1234ef567890', required: {} }) } as Response;
+    }
+    return { ok: true, json: async () => ({}) } as Response;
+  }) as typeof fetch;
+  try {
+    const loader = new ContentLoader();
+    loader.trusted = true;
+    await loader.statusHud();
+    assert.deepEqual(urls, [
+      'content/status-hud.json?v=abcd1234ef567890',
+      'content-manifest.json?v=abcd1234ef567890',
+    ]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (prevVersion === undefined) delete globals.__STORY_CONTENT_VERSION__;
+    else globals.__STORY_CONTENT_VERSION__ = prevVersion;
+  }
+});

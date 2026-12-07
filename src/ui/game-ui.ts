@@ -46,7 +46,14 @@ export class GameUI {
   onMenu?: () => void; onResetInput?: () => void; onStateChange?: () => void;
   onQuestPopup?: (kind: 'start' | 'complete') => void; questItemName?: (id: string) => string;
   view?: GameUiView;
-  loadingState?: { label: string; progress: number; retry?: () => void; actionLabel?: string };
+  loadingState?: {
+    label: string;
+    progress: number;
+    retry?: () => void;
+    actionLabel?: string;
+    secondaryAction?: () => void;
+    secondaryLabel?: string;
+  };
   private rebuildCover = false;
   get worldRebuildCover(): boolean { return this.rebuildCover; }
   setWorldRebuildCover(covered: boolean): void {
@@ -101,11 +108,21 @@ export class GameUI {
     await this.view?.preloadPortraits?.(files, signal, progress);
   }
   menuLoaded(): void { this.loaded(); }
-  error(message: string, retry: () => void, actionLabel = '重新加载'): void {
+  error(
+    message: string,
+    retry: () => void,
+    actionLabel = '重新加载',
+    secondary?: { label: string; action: () => void },
+  ): void {
     globalThis.storyDiagnostics?.record('ui-error', { message });
     this.loading(message); this.failed = true;
     this.loadingState!.retry = () => { if (!this.failed || this.suspended) return; this.loading('正在重新加载…'); retry(); };
-    this.loadingState!.actionLabel = actionLabel; this.updateControls();
+    this.loadingState!.actionLabel = actionLabel;
+    if (secondary) {
+      this.loadingState!.secondaryLabel = secondary.label;
+      this.loadingState!.secondaryAction = () => { if (!this.failed || this.suspended) return; secondary.action(); };
+    }
+    this.updateControls();
   }
   showDefeat(actions: DefeatActions): void {
     if (this.defeatFlow) globalThis.storyDiagnostics?.record('defeat-flow-replaced', {
