@@ -27,7 +27,7 @@ function source(stage:StoryStage,actors:SceneActorState[]):SceneSnapshot{
 function worldCopy(stage:StoryStage,alias:string,x:number,y:number):SceneActorState{
   const member=stage.cast.find(candidate=>candidate.id===alias);
   if(!member)throw new Error(`舞台没有演员：${alias}`);
-  return {id:`entity:${alias}`,ref:{source:'world',map:stage.map,entityId:`${alias}-world`},authority:'static',
+  return {id:`entity:${alias}`,ref:{source:'world',map:stage.map,entityId:member.worldEntityId ?? `${alias}-world`},authority:'static',
     actor:member.actor,characterId:member.characterId,enemyId:member.enemyId,x,y,facing:'south',visible:true};
 }
 
@@ -66,12 +66,6 @@ test('event-4 keeps the saint visible because she has no entrance in this act',(
   assert.equal(result.scene.actors.find(actor=>actor.id===`entity:${alias}`)!.stageHidden,undefined);
 });
 
-test('event-8 keeps Janus visible in the act before his appearance',()=>{
-  const {node,index,stage}=firstStage('event-8','cardinal-study');
-  const alias='janus',member=stage.cast.find(candidate=>candidate.characterId==='npc-55')!;
-  const snapshot=resolveStoryScene(stage,source(stage,[worldCopy(stage,member.id,408,168)]));
-  const pending=pendingEntranceAliases(node.presentation.slice(index+1));
-  assert.equal(pending.includes(alias),false,'雅努斯的 appear 在下一节点');
-  const result=hidePendingEntrances(snapshot,stage,pending);
-  assert.equal(boundSceneActor(result,alias)!.visible,true);
+test('event-8 hides Janus until his scripted appearance in the same act',()=>{
+  assertHiddenUntilAppearance('event-8','cardinal-study','janus',408,168);
 });

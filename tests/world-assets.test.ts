@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import test from 'node:test';
+import { PROP_ATLAS_BY_KEY } from '../src/generated/prop-atlas.ts';
 
 const hook = registerHooks({
   resolve(specifier, context, next) {
@@ -11,6 +12,9 @@ const hook = registerHooks({
 });
 const { planMapVisuals, potentialMapEnemyIds, sharedEntryAssets } = await import('../src/rendering/map-assets.ts');
 hook.deregister();
+
+const propKey = Object.keys(PROP_ATLAS_BY_KEY)[0]!;
+const propPageKey = PROP_ATLAS_BY_KEY[propKey]!.key;
 
 function actor(id: string, extra: Record<string, unknown> = {}) {
   return {
@@ -24,7 +28,7 @@ function inputs() {
   return {
     world: {
       version: 1, maps: [], portraits: {}, storyEffects: { effect: { clips: {} } },
-      props: [{ key: 'prop-a', file: 'assets/props/prop-a.png' }],
+      props: [{ key: propKey, file: `assets/props/${propKey}.png` }],
       actors: {
         'start-actor': actor('start-actor'), 'player-base': actor('player-base'),
         base: actor('base'), downgraded: actor('downgraded'),
@@ -83,7 +87,7 @@ function inputs() {
 
 const map = {
   id: 'map-a', name: 'A', width: 100, height: 100, ground: 'assets/map-a-ground.png', canopy: 'assets/map-a-canopy.png',
-  features: [{ texture: 'prop-a', x: 0, y: 0 }],
+  features: [{ texture: propKey, x: 0, y: 0 }],
   entities: [
     { id: 'e', actor: 'base', x: 0, y: 0, spring: true, downgrade: { atLeast: 1, actor: 'downgraded' } },
     { id: 'chest', actor: 'chest-actor', x: 0, y: 0 }
@@ -95,7 +99,7 @@ test('visual plan includes conservative actors, springs, stage cast, placements 
   const plan = planMapVisuals(map, inputs());
   const keys = new Set(plan.assets.map(asset => asset.key));
   for (const key of ['start-actor-idle', 'player-base-idle', 'base-idle', 'downgraded-idle', 'spring-a-idle', 'spring-empty-idle',
-    'placement-idle', 'map-entry-actor-idle', 'stage-actor-idle', 'placed-actor-idle', 'mapped-idle', 'prop-a', 'map-a-ground', 'map-a-canopy'])
+    'placement-idle', 'map-entry-actor-idle', 'stage-actor-idle', 'placed-actor-idle', 'mapped-idle', propPageKey, 'map-a-ground', 'map-a-canopy'])
     assert.ok(keys.has(key), `missing ${key}`);
   assert.ok(plan.actorIds.has('mapped'));
 });

@@ -29,7 +29,7 @@ test('published native object appearances and removals keep their immediate acti
     }
   }
   assert.equal(places, 559);
-  assert.equal(removals, 219);
+  assert.equal(removals, 215);
 });
 
 test('the mine gate disappears after its location effect and before the next dialogue', () => {

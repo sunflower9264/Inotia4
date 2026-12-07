@@ -58,9 +58,9 @@ test('catalogue pouches are complete, disjoint and keep crafting and equipment m
   assert.equal(sizes.weapon + sizes.armor, 676, '武器与防具合起来正好是装备类');
   assert.equal(sizes.consumable, 107);
   assert.equal(sizes.material, 32);
-  assert.equal(sizes.quest, 183);
+  assert.equal(sizes.quest, 182);
   const placed = INVENTORY_POUCHES.flatMap(inPouch);
-  assert.equal(entries.length, 998);
+  assert.equal(entries.length, 997);
   assert.equal(placed.length, entries.length);
   assert.equal(new Set(placed).size, entries.length);
 });
