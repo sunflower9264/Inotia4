@@ -286,7 +286,6 @@ export function bindSessionPages(h: StoryUiPagesHost, session: Session, world: W
   );
 
   pages.partyPanel?.close();
-  pages.partyPanel?.destroyPreview();
   pages.partyPanel = new PartyPanel(
     session, world, h.app, () => h.render(), (id, page) => h.selectMember(id, page),
     (view, name, x, y, width, height) => overlays.scroll(name, x, y, width, height, view),
@@ -311,7 +310,6 @@ export function renderMenuNow(h: StoryUiPagesHost, overlays: StoryUiOverlayContr
   overlays.scrollNames.clear();
   surfaces.surface.clear(surfaces.body.root);
   surfaces.bagPortrait?.detach();
-  pages.partyPanel?.detachPreview();
   surfaces.body.clear();
   surfaces.description?.clear();
   surfaces.modal!.clear();

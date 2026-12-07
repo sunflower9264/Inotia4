@@ -14,7 +14,7 @@ import { UiNode } from '../src/ui/dom/node.ts';
 import type { StoryUIContext } from '../src/application/ports.ts';
 import type { BattleCatalog } from '../src/domain/battle.ts';
 import { BattleCharacter, type CharacterStatsCatalog } from '../src/domain/character-stats.ts';
-import type { WorldIndex } from '../src/domain/content.ts';
+import type { ActorDefinition, WorldIndex } from '../src/domain/content.ts';
 import type { Campaign } from '../src/domain/campaign.ts';
 import { USE_LABELS, type ItemCatalog, type EquipmentSlot } from '../src/domain/items.ts';
 import type { CompanionCatalog } from '../src/domain/party.ts';
@@ -38,6 +38,8 @@ import { MENU_BODY_HEIGHT, MENU_CANVAS_HEIGHT, MENU_CANVAS_WIDTH } from '../src/
 import { createGmActions } from '../src/debug/gm-actions.ts';
 import type { ForgePanel } from '../src/ui/panels/forge-panel.ts';
 import { InputRouter } from '../src/application/input-router.ts';
+import type { CharacterPreviewFactory } from '../src/ui/character-preview-port.ts';
+import { LiveCharacterPreview } from '../src/ui/phaser/live-character-preview.ts';
 
 class Events {
   private listeners = new Map<string, { callback: (...args: any[]) => void; context?: unknown; once: boolean }[]>();
@@ -183,6 +185,7 @@ interface MenuInternals {
   surface: UiSurface;
   description: UiSurface;
   modal: UiSurface;
+  backdrop?: UiNode;
   popupMask: UiNode;
   modalBox: { width: number; height: number };
   busy: boolean;
@@ -193,7 +196,7 @@ interface MenuInternals {
   savePage?: { isSaving: boolean; isBusy: boolean; flushPendingSave(): void };
   confirmOperation(): void;
 }
-function fixture(classId = 'dark-knight', options: { lazyShopEquipment?: () => Promise<ShopCatalog['equipment']> } = {}) {
+function fixture(classId = 'dark-knight', options: { lazyShopEquipment?: () => Promise<ShopCatalog['equipment']>; createPreview?: (scene: MenuScene) => CharacterPreviewFactory } = {}) {
   Object.assign(menuFrame,{left:0,top:0,width:1024,height:640});
   const hero = new BattleCharacter(classId, stats, items), session = new Session(campaign, undefined, undefined, items, hero, battle, stats, companions);
   const controls = new GameUI(); controls.mode = 'game'; controls.ready = true;
@@ -237,7 +240,7 @@ function fixture(classId = 'dark-knight', options: { lazyShopEquipment?: () => P
     }else if(name==='gameout')domWindow.dispatchEvent(new Event('blur'));
     else scene.native(domWindow,name,pointer);
     return emit(name,...args);
-  }; scene.router = inputRouter; menu.attach(scene as unknown as Phaser.Scene); menu.bind(session, world, content);  controls.view = {
+  }; scene.router = inputRouter; menu.attach(scene as unknown as Phaser.Scene, options.createPreview?.(scene)); menu.bind(session, world, content);  controls.view = {
     sync: () => menu.sync(), resetInput: () => scene.game.events.emit(UI_EVENTS.cancelInput),
     renderText() {}, paginate: (_ui, text) => [{ text, end: text.length }], async portrait() {}
   };
@@ -4346,4 +4349,217 @@ test('a shop load that finishes under a story lock does not build or leak the sh
   assert.equal(f.menu.menuOpen, false);
   assert.equal(f.internals.shopPanel, undefined, '过场锁定期间预建的面板被丢弃');
   f.controls.lock(false, 'game');
+});
+
+function previewActor(id: string, textureKey = `outfit-${id}`): ActorDefinition {
+  return {
+    id,
+    name: id,
+    clips: {
+      'idle-south': {
+        frameWidth: 40,
+        frameHeight: 80,
+        frames: 1,
+        originX: .5,
+        originY: 1,
+        frameRate: 6,
+        mirrorX: false,
+        layers: [{ key: textureKey, file: '', blend: 'normal' }],
+      },
+    },
+  } as unknown as ActorDefinition;
+}
+
+function livePreviewFixture(classId = 'dark-knight') {
+  const availableTextures = new Set<string>();
+  const state = {
+    created: 0,
+    destroyed: 0,
+    visual: undefined as { actor: ActorDefinition; visible: boolean } | undefined,
+    background: undefined as { visible: boolean; destroyed: boolean } | undefined,
+  };
+  const f = fixture(classId, {
+    createPreview: scene => {
+      const hostScene = {
+        scale: scene.scale,
+        game: scene.game,
+        textures: { exists: (key: string) => availableTextures.has(key) },
+        add: {
+          rectangle: () => {
+            const rect = {
+              visible: true,
+              destroyed: false,
+              setOrigin() { return this; },
+              setScrollFactor() { return this; },
+              setDepth() { return this; },
+              setVisible(v: boolean) { this.visible = v; return this; },
+              setPosition() { return this; },
+              setSize() { return this; },
+              destroy() { this.destroyed = true; this.visible = false; if (state.background === rect) state.background = undefined; },
+            };
+            state.background = rect;
+            return rect;
+          },
+        },
+      };
+      return (hole, backgroundAlpha) => new LiveCharacterPreview(
+        hostScene as unknown as Phaser.Scene,
+        hole,
+        actor => {
+          state.created++;
+          const visual = { actor, visible: true };
+          state.visual = visual;
+          const container = {
+            setDepth() { return this; },
+            setScrollFactor() { return this; },
+            setVisible(v: boolean) { visual.visible = v; return this; },
+            setScale() { return this; },
+            setPosition() { return this; },
+            destroy() {
+              state.destroyed++;
+              visual.visible = false;
+              if (state.visual === visual) state.visual = undefined;
+            },
+          };
+          return { actor, container } as never;
+        },
+        backgroundAlpha,
+      );
+    },
+  });
+  const registerActor = (id: string, textureKey = `outfit-${id}`) => {
+    availableTextures.add(textureKey);
+    return previewActor(id, textureKey);
+  };
+  const backdropHoleOpen = () => {
+    const backdrop = f.internals.backdrop;
+    return !!backdrop?.visible && backdrop.list.length === 4 && backdrop.list.every(piece => piece.visible);
+  };
+  return { ...f, previewState: state, registerActor, backdropHoleOpen };
+}
+
+test('closing and reopening the bag keeps the equipped character preview visible', t => {
+  const f = livePreviewFixture(); t.after(f.cleanup);
+  const playerActor = f.registerActor('player-a');
+  f.app.equipmentAppearance = id => id === 'player' ? playerActor : undefined;
+
+  f.scene.click(f.scene.button('菜单'));
+  assert.equal(f.previewState.visual?.actor, playerActor, '首次点击菜单按钮打开背包应显示装备中的角色');
+  assert.equal(f.previewState.visual?.visible, true);
+  assert.equal(f.previewState.background?.visible, true);
+  assert.equal(f.backdropHoleOpen(), true, '遮罩应为角色预览留出可视区');
+
+  f.menu.close();
+  assert.equal(f.backdropHoleOpen(), false);
+
+  f.scene.click(f.scene.button('菜单'));
+  assert.equal(f.previewState.visual?.actor, playerActor, '关闭后同数据重开背包仍应显示装备中的角色');
+  assert.equal(f.previewState.visual?.visible, true);
+  assert.equal(f.previewState.background?.visible, true);
+  assert.equal(f.backdropHoleOpen(), true);
+  assert.equal(f.previewState.created, 1, '缓存的背包角色预览应直接复用而非销毁重建');
+
+  f.menu.close();
+  f.session.gainMoney(10);
+  f.scene.click(f.scene.button('菜单'));
+  assert.equal(f.previewState.visual?.actor, playerActor, '关闭期间金钱或物品变化后重开背包仍应显示装备中的角色');
+  assert.equal(f.previewState.visual?.visible, true);
+  assert.equal(f.previewState.background?.visible, true);
+  assert.equal(f.backdropHoleOpen(), true);
+});
+
+test('closing while already closed does not wipe a prewarmed bag character preview', t => {
+  const f = livePreviewFixture(); t.after(f.cleanup);
+  const playerActor = f.registerActor('player-prewarm');
+  f.app.equipmentAppearance = id => id === 'player' ? playerActor : undefined;
+
+  f.menu.prewarmBag();
+  f.menu.close();
+  f.scene.click(f.scene.button('菜单'));
+  assert.equal(f.previewState.visual?.actor, playerActor, '预热后在关闭态触发 close 不应破坏首次打开的角色预览');
+  assert.equal(f.previewState.visual?.visible, true);
+  assert.equal(f.previewState.background?.visible, true);
+  assert.equal(f.backdropHoleOpen(), true);
+});
+
+test('reopening a cached bag updates the character preview when the equipped appearance changes', t => {
+  const f = livePreviewFixture(); t.after(f.cleanup);
+  const fieldActor = f.registerActor('player-field');
+  const townActor = f.registerActor('player-town');
+  const battleActor = f.registerActor('player-battle');
+  let current = fieldActor;
+  f.app.equipmentAppearance = id => id === 'player' ? current : undefined;
+
+  f.scene.click(f.scene.button('菜单'));
+  assert.equal(f.previewState.visual?.actor, fieldActor);
+  f.menu.close();
+
+  current = townActor;
+  f.scene.click(f.scene.button('菜单'));
+  assert.equal(f.previewState.visual?.actor, townActor, '同签名重开背包时应同步最新的角色外观');
+  assert.equal(f.previewState.visual?.visible, true);
+  assert.equal(f.backdropHoleOpen(), true);
+
+  f.menu.close();
+  f.session.gainMoney(5);
+  current = battleActor;
+  f.scene.click(f.scene.button('菜单'));
+  assert.equal(f.previewState.visual?.actor, battleActor, '增量更新重开背包时应同步最新的角色外观');
+  assert.equal(f.previewState.visual?.visible, true);
+  assert.equal(f.backdropHoleOpen(), true);
+});
+
+test('inspecting or reopening a reserve companion in the bag upgrades to the live equipped preview once prepared', async t => {
+  const f = livePreviewFixture(); t.after(f.cleanup);
+  const playerActor = f.registerActor('player-main');
+  const reserveActor = f.registerActor('reserve-ally');
+  const badge = f.add('mercenary-emblem-warlock');
+  const reserve = f.session.party!.recruit(badge.id, () => 0).member;
+  const previews = new Map<string, ActorDefinition>();
+  const pending: { id: string; resolve: () => void }[] = [];
+  f.app.equipmentAppearance = id => id === 'player' ? playerActor : undefined;
+  f.app.previewAppearance = id => id === 'player' ? playerActor : previews.get(id);
+  f.app.releasePartyPreview = () => { previews.clear(); };
+  f.app.preparePartyMember = id => new Promise<void>(resolve => {
+    pending.push({ id, resolve: () => { if (id === reserve.id) previews.set(id, reserveActor); resolve(); } });
+  });
+
+  f.menu.show('party');
+  f.scene.click(f.scene.button(reserve.definition.name));
+  f.scene.click(f.scene.button('装备'));
+  f.scene.click(f.scene.button('更换装备'));
+  assert.equal(f.internals.page, 'bag');
+  assert.equal(f.internals.selectedMemberId, reserve.id);
+  const inspectRequest = pending.filter(item => item.id === reserve.id).at(-1);
+  assert.ok(inspectRequest, '从队伍页切入候补伙伴背包应触发外观准备');
+  inspectRequest.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(f.previewState.visual?.actor, reserveActor, '候补伙伴外观就绪后应升级为装备中的动态角色预览');
+  assert.equal(f.previewState.visual?.visible, true);
+  assert.equal(f.backdropHoleOpen(), true);
+
+  pending.length = 0;
+  f.menu.close();
+  f.menu.show('bag');
+  const reopenRequest = pending.filter(item => item.id === reserve.id).at(-1);
+  assert.ok(reopenRequest, '关闭释放候补预览后重开背包应重新准备当前候补伙伴外观');
+  reopenRequest.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(f.previewState.visual?.actor, reserveActor, '重开背包后候补伙伴外观就绪应恢复显示动态角色');
+  assert.equal(f.previewState.visual?.visible, true);
+  assert.equal(f.backdropHoleOpen(), true);
+
+  pending.length = 0;
+  f.menu.show('party');
+  f.menu.show('bag');
+  const tabReturnRequest = pending.filter(item => item.id === reserve.id).at(-1);
+  assert.ok(tabReturnRequest, '从队伍页直接切回背包页签时也应重新准备当前候补伙伴外观');
+  tabReturnRequest.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(f.previewState.visual?.actor, reserveActor, '切回背包页签后候补伙伴外观就绪应显示动态角色');
+  assert.equal(f.previewState.visual?.visible, true);
+  assert.equal(f.backdropHoleOpen(), true);
 });

@@ -19,7 +19,7 @@ import { TEXT_COLORS } from '../text-style.ts';
 import { wrapText } from '../text-layout.ts';
 import type { MenuTextSpec, MenuTextWriter } from '../dom/menu-text.ts';
 import type { UiImage, UiNode } from '../dom/node.ts';
-import type { CharacterPreviewPort } from '../character-preview-port.ts';
+import type { BorrowedCharacterPreview } from '../character-preview-port.ts';
 
 type DetailTab = 'info' | 'equipment' | 'skills';
 type PartyModal = { kind: 'dismiss'; id: string; error?: string } | { kind: 'skill'; id: string; skill: string } | { kind: 'group-skill'; id: string; skill: CompanionGroupEffect };
@@ -39,7 +39,7 @@ function storyRoleLabel(id: string, active: readonly string[]): string {
   return id === 'player' ? '主角' : active.includes(id) ? '上阵' : '候补';
 }
 
-export type PartyCharacterPreview = Pick<CharacterPreviewPort, 'available' | 'show' | 'detach' | 'destroy'>;
+export type PartyCharacterPreview = BorrowedCharacterPreview;
 
 export class PartyPanel {
   private readonly session: Session;
@@ -87,8 +87,6 @@ export class PartyPanel {
     this.updateSelection = updateSelection; this.removeScroll = removeScroll; this.modalChanged = modalChanged; this.runAction = runAction;
   }
   get modalOpen(): boolean { return !!this.modal; }
-  detachPreview(): void { this.preview?.detach(); }
-  destroyPreview(): void { this.preview?.destroy(); }
   close(): void { this.modal = undefined; this.preparation?.abort(); }
   cancel(): void { this.modal = undefined; this.modalChanged(); }
   captureScroll(): void { this.skillsOffset = this.skillsScroll?.scrollTop ?? this.skillsOffset; }

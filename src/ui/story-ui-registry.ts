@@ -160,14 +160,12 @@ export class StoryUiPageRegistry {
     this.craftingActor = undefined;
     this.forge = undefined;
     this.skillBook = undefined;
-    this.partyPanel?.destroyPreview();
     releasePartyPreview?.();
   }
 
   releaseSessionPages(): void {
     this.debugPage?.release();
     this.questPanel = undefined;
-    this.partyPanel?.destroyPreview();
     this.partyPanel = undefined;
     this.bagPage?.destroy();
     this.bagPage = undefined;

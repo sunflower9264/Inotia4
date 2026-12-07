@@ -17,6 +17,8 @@ export interface CharacterPreviewPort {
   destroy(): void;
 }
 
+export type BorrowedCharacterPreview = Pick<CharacterPreviewPort, 'available' | 'show' | 'detach'>;
+
 export type CharacterPreviewFactory = (
   hole: (rect?: PreviewRect) => void,
   backgroundAlpha?: number | null,

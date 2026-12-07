@@ -299,7 +299,6 @@ function disposeAttachedMenuViews(h: StoryUiInputHost): void {
   h.closePressureDebug();
   pages.debugPage?.release();
   pages.partyPanel?.close();
-  pages.partyPanel?.destroyPreview();
   h.unregisterKeyboard?.();
   h.unsubscribe?.();
   h.unsubscribeFullscreen?.();

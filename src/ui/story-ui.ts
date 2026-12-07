@@ -250,6 +250,7 @@ export class StoryUI {
     this.pendingStoryJump = undefined;
     this.close();
     this.discardBagPage();
+    this.surfaces.bagPortrait?.destroy();
     this.surfaces.hudButtons?.clear();
     this.unsubscribe?.();
     this.pages.bagPage?.destroy();
@@ -311,8 +312,14 @@ export class StoryUI {
       if (reuseBag) pages.bagPage?.resetScroll();
     }
     if (reopening || previousPage !== page) globalThis.storyDiagnostics?.record('menu-page', { page, open: true }, false);
-    if (reuseBag) { this.sync(); return; }
+    if (reuseBag) {
+      pages.bagPage?.renderBagPreview();
+      this.ensureBagMemberPreview();
+      this.sync();
+      return;
+    }
     this.render();
+    if (page === 'bag' && (reopening || previousPage !== 'bag')) this.ensureBagMemberPreview();
     if (page === 'save' || page === 'load') {
       const refreshSession = this.session;
       const subscribed = !!this.unsubscribeSaves;
@@ -477,6 +484,7 @@ export class StoryUI {
     if (this.session !== expected) return;
     this.closePressureDebug(false); this.pages.statusPage?.discardAllocation();
     this.close(); this.discardBagPage();
+    this.surfaces.bagPortrait?.destroy();
     this.unsubscribe?.(); this.unsubscribe = undefined;
     this.pages.releaseSessionPages();
     this.drops = [];
@@ -686,10 +694,26 @@ export class StoryUI {
       if (updateStatus) pages.statusPage?.updateStatusMember(); else pages.skillsPage?.updateSkillsMember();
       this.sessionSignature = this.sessionDataSignature() ?? this.sessionSignature;
     } else this.show(page);
+    if (page !== 'bag') this.prepareMemberPreview(id);
+  }
+
+  private ensureBagMemberPreview(): void {
+    const id = this.selectedMemberId;
+    if (id === 'player' || !this.member()) return;
+    if (this.app.previewAppearance?.(id) ?? this.app.equipmentAppearance?.(id)) return;
+    this.prepareMemberPreview(id);
+  }
+
+  private prepareMemberPreview(id: string): void {
     const signal = this.request.signal;
-    void this.app.preparePartyMember?.(id, signal).catch(error => {
+    void this.app.preparePartyMember?.(id, signal).then(() => {
+      if (!signal.aborted && this.open && this.page === 'bag' && !this.pages.shortcutEditor?.active && this.selectedMemberId === id) {
+        this.pages.bagPage?.renderBagPreview();
+      }
+    }).catch(error => {
       if (!signal.aborted && this.open && this.selectedMemberId === id) {
-        this.overlays.notice = (error as Error).message; this.surfaces.menuText?.renderPage(this.page);
+        this.overlays.notice = (error as Error).message;
+        this.surfaces.menuText?.renderPage(this.page);
       }
     });
   }

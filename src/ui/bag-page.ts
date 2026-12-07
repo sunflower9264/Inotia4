@@ -34,7 +34,7 @@ import type { DescriptionTextPart } from '../domain/description-text.ts';
 import { POPUP_FRAME, quantityRowLayout, tradeLayout } from './shop-layout.ts';
 import { TEXT_COLORS } from './text-style.ts';
 import { splitMoney } from '../domain/money.ts';
-import type { CharacterPreviewPort } from './character-preview-port.ts';
+import type { BorrowedCharacterPreview } from './character-preview-port.ts';
 
 const NON_MENU_USE_KINDS = new Set(['enchant', 'socket', 'purify']);
 type RecoveryFailureReason = Extract<RecoveryResult, { used: false }>['reason'];
@@ -73,7 +73,7 @@ export interface BagPageHost {
   startDrag(pointer: UiPointer, entry: string, scroll?: ScrollArea): void;
   view: {
     readonly body: UiSurface | undefined; readonly description: UiSurface | undefined; readonly modal: UiSurface | undefined;
-    readonly menuText: MenuTextLayer | undefined; readonly scene: UiSceneHost | undefined; readonly bagPortrait: CharacterPreviewPort | undefined;
+    readonly menuText: MenuTextLayer | undefined; readonly scene: UiSceneHost | undefined; readonly bagPortrait: BorrowedCharacterPreview | undefined;
     drops: BagDropTarget[];
     scroll(name: string, x: number, y: number, w: number, h: number, surface?: UiSurface, bleed?: number, bar?: Parameters<UiSurface['scroll']>[5]): ScrollArea;
     finishScroll(name: string, scroll: ScrollArea, height: number): void;
@@ -93,9 +93,9 @@ export class BagPage {
   private itemResult?: ItemResult; private filter: InventoryView = 'all'; private selectedItem?: string; private descSide: 'left' | 'right' = 'left';
   private operation?: Operation; private busy = false; private request = new AbortController(); private bagPageCached = false;
   private bagTextSpecs: MenuTextSpec[] = []; private operationTextSpecs: MenuTextSpec[] = []; private bagDetailTextSpecs: MenuTextSpec[] = []; private bagDetailOpen = false;
-  private bagPreview?: UiNode; private bagSelection?: UiImage; private bagFilterHighlight?: UiNode; private bagFilterButtons: UiNode[] = [];
+  private bagPreview?: UiNode; private bagPreviewFallback?: string; private bagSelection?: UiImage; private bagFilterHighlight?: UiNode; private bagFilterButtons: UiNode[] = [];
   private bagEquipment = new Map<EquipmentSlot, { button: UiNode; icon: UiImage; drop: { object: UiNode; entry?: string; slot: EquipmentSlot } }>();
-  private bagSlots: BagSlotView[] = []; private bagGrid?: ScrollArea; private bagMemberId = 'player'; private bagFilterView: InventoryView = 'all'; private bagPartyNodes: UiNode[] = []; private bagPartyKey = '';
+  private bagSlots: BagSlotView[] = []; private bagGrid?: ScrollArea; private bagFilterView: InventoryView = 'all'; private bagPartyNodes: UiNode[] = []; private bagPartyKey = '';
   private lastSignature = ''; private pendingSignature = '';
   constructor(session: Session, world: WorldIndex, app: BagPageContext, host: BagPageHost, content: StoryInterface) { this.content = content; this.session = session; this.world = world; this.app = app; this.host = host; }
   get signature(): string { return this.lastSignature; }
@@ -108,7 +108,7 @@ export class BagPage {
   get operationTexts(): readonly MenuTextSpec[] { return this.operationTextSpecs; }
   refresh(signature: string, force = false): void { if (this.busy) { this.pendingSignature = signature; return; } if (!force && this.lastSignature === signature) return; this.host.render(); this.lastSignature = signature; this.pendingSignature = ''; }
   rememberSignature(signature: string): void { this.lastSignature = signature; this.pendingSignature = ''; }
-  resetView(): void { this.bagPageCached = false; this.bagSlots = []; this.bagGrid = undefined; this.bagEquipment.clear(); this.bagPreview = undefined; this.bagSelection = undefined; this.bagFilterHighlight = undefined; this.bagFilterButtons = []; this.bagPartyNodes = []; }
+  resetView(): void { this.bagPageCached = false; this.bagSlots = []; this.bagGrid = undefined; this.bagEquipment.clear(); this.bagPreview = undefined; this.bagPreviewFallback = undefined; this.bagSelection = undefined; this.bagFilterHighlight = undefined; this.bagFilterButtons = []; this.bagPartyNodes = []; }
   markCached(): void { this.bagPageCached = true; }
   cancel(): void { this.request.abort(); this.request = new AbortController(); this.busy = false; this.operation = undefined; this.pendingSignature = ''; }
   prepareChild(entry?: string): void { this.cancel(); this.selectedItem = entry; this.itemResult = undefined; }
@@ -166,7 +166,7 @@ export class BagPage {
   }
   renderBag(): void {
     this.bagTextSpecs = []; this.bagDetailTextSpecs = []; this.bagDetailOpen = false; this.bagEquipment.clear(); this.bagSelection = undefined;
-    this.bagSlots = []; this.bagGrid = undefined; this.bagPreview = undefined; this.bagFilterHighlight = undefined; this.bagFilterButtons = []; this.bagPartyNodes = [];
+    this.bagSlots = []; this.bagGrid = undefined; this.bagPreview = undefined; this.bagPreviewFallback = undefined; this.bagFilterHighlight = undefined; this.bagFilterButtons = []; this.bagPartyNodes = [];
     const v = this.host.view.body!, bag = this.session!.bag, panels = this.app.menuPanels;
     v.staticLayer('bag', () => {
       v.border(panels.assets, 85, 0, 409, MENU_BODY_HEIGHT, v.staticRoot);
@@ -208,7 +208,7 @@ export class BagPage {
     this.updateBagSelection();
     this.host.view.finishScroll('inventory', grid, Math.ceil(slotCount / cells.columns) * cells.stride);
     this.addBagMoneyTexts(panelCoversBag);
-    this.bagMemberId = this.host.selectedMemberId; this.bagFilterView = this.filter;
+    this.bagFilterView = this.filter;
     const organize = layout.organize;
     v.button('', organize.x, organize.y, organize.width, organize.height, () => this.action(() => bag.organize()))
       .setData('label', '整理');
@@ -368,13 +368,7 @@ export class BagPage {
       this.bagTextSpecs = this.bagTextSpecs.filter(spec => spec.key !== 'bag-level');
       this.renderBagEquipment();
     }
-    const memberChanged = this.bagMemberId !== this.host.selectedMemberId, equipment = bag.equipmentFor(this.host.selectedMemberId);
-    let equipmentChanged = memberChanged;
-    if (!equipmentChanged) for (const slot of EQUIPMENT_SLOTS) {
-      const view = this.bagEquipment.get(slot); if (view && view.drop.entry !== equipment[slot]) { equipmentChanged = true; break; }
-    }
-    this.updateBagMember(memberChanged || equipmentChanged, false);
-    this.bagMemberId = this.host.selectedMemberId;
+    this.updateBagMember(false);
     this.bagFilterView = this.filter;
     grid.setHeight(Math.ceil(slotCount / cells.columns) * cells.stride);
     this.host.view.menuText?.renderPage('bag');
@@ -711,7 +705,7 @@ export class BagPage {
     const drops = new Set<unknown>([...this.bagEquipment.values()].map(view => view.drop));
     for (const view of this.bagEquipment.values()) view.button.destroy();
     this.host.view.drops = this.host.view.drops.filter(drop => !drops.has(drop));
-    this.bagEquipment.clear(); this.bagPreview?.destroy(); this.bagPreview = undefined;
+    this.bagEquipment.clear(); this.bagPreview?.destroy(); this.bagPreview = undefined; this.bagPreviewFallback = undefined;
     this.host.view.body?.pruneDestroyed();
   }
   private renderBagEquipment(): void {
@@ -751,7 +745,7 @@ export class BagPage {
     const money = splitMoney(this.session!.money);
     (['gold', 'silver', 'copper'] as const).forEach((unit, index) => this.bagTextSpecs.push({ key: `bag-money-${unit}`, text: String(money[unit]), x: layout.money.x + index * layout.money.stride + layout.money.digit.x, y: layout.money.y + layout.money.digit.y, style: { size: 20, color: layout.money.color, anchorX: 0, anchorY: 0 } }));
   }
-  updateBagMember(refreshPreview = true, renderText = true): void {
+  updateBagMember(renderText = true): void {
     const member = this.member()!, bag = this.session!.bag, equipment = bag.equipmentFor(this.host.selectedMemberId), panels = this.app.menuPanels;
     for (const slot of panels.equipmentSlots) {
       const id = slot.id as EquipmentSlot, view = this.bagEquipment.get(id); if (!view) continue;
@@ -767,21 +761,25 @@ export class BagPage {
     }
     const level = this.bagTextSpecs.find(spec => spec.key === 'bag-level');
     if (level) level.text = `Lv. ${member.level}　${this.app.storyClasses.classes.find(c => c.id === member.classId)!.name}`;
-    this.bagMemberId = this.host.selectedMemberId;
-    if (refreshPreview) this.renderBagPreview();
+    this.renderBagPreview();
     if (renderText) this.host.view.menuText?.renderPage('bag');
   }
   renderBagPreview(): void {
     const v = this.host.view.body, parent = this.bagPreview, member = this.member();
     if (!v || !parent?.active || !member || !this.host.view.scene) return;
-    parent.removeAll(true);
     const preview = bagLayout().preview, appearance = this.app.previewAppearance?.(this.host.selectedMemberId) ?? this.app.equipmentAppearance?.(this.host.selectedMemberId);
     if (appearance && this.host.view.bagPortrait?.available(appearance)) {
+      if (parent.list.length > 0) parent.removeAll(true);
+      this.bagPreviewFallback = undefined;
       this.host.view.bagPortrait.show(v, appearance, preview);
-    } else {
-      this.host.view.bagPortrait?.detach();
-      const art = this.memberArt(), panels = this.app.menuPanels;
-      v.imageContain(this.host.selectedMemberId === 'player' ? panels.classes[member.classId].preview : art.partyIcon, preview.x, preview.y, preview.width, preview.height, parent);
+      return;
     }
+    this.host.view.bagPortrait?.detach();
+    const art = this.memberArt(), panels = this.app.menuPanels;
+    const file = this.host.selectedMemberId === 'player' ? panels.classes[member.classId].preview : art.partyIcon;
+    if (this.bagPreviewFallback === file && parent.list.length > 0) return;
+    parent.removeAll(true);
+    v.imageContain(file, preview.x, preview.y, preview.width, preview.height, parent);
+    this.bagPreviewFallback = file;
   }
 }
