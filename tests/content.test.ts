@@ -6,13 +6,15 @@ import {fileURLToPath} from 'node:url';
 import {canStandOnTerrain,overlapsFootRect} from '../src/domain/navigation.ts';
 import type {Point} from '../src/domain/navigation.ts';
 import {NavigationWorld,mirroredCollision} from '../src/domain/navigation-world.ts';
-import { storyActions } from '../src/domain/story-script.ts';
+import { flattenStoryActions, storyActions } from '../src/domain/story-script.ts';
 import { storyConditionReferences } from '../src/domain/story-condition.ts';
 import { StoryWorldState } from '../src/domain/story-world.ts';
+import type { BattleCatalog } from '../src/domain/battle.ts';
 import type { Campaign } from '../src/domain/campaign.ts';
 import type {ChoiceAction, ClipName, DialogueLine, WorldIndex, WorldMap} from '../src/domain/content.ts';
 import type { StoryStage } from '../src/domain/story-performance.ts';
 import { parseCampaign, parseItemCatalog, parseMap, parseStoryInterface, validateStoryItems } from '../src/application/content-validation.ts';
+import { storyReferenceMaps, validateStoryReferences } from '../src/application/story-reference-validation.ts';
 import { PROP_ATLAS_BY_KEY } from '../src/generated/prop-atlas.ts';
 import { UI_ATLAS_FRAMES } from '../src/generated/ui-atlas.ts';
 import { sourceAssetPath } from '../tools/asset-source.ts';
@@ -359,4 +361,245 @@ test('battle threshold and death scenes remove their triggering boss, start on t
  assert.equal(stageOf('event-28').retainPlayerPosition,true);
  assert.equal(stageOf('event-27').retainPlayerPosition,true);
  assert.equal(stageOf('event-3').retainPlayerPosition,undefined);
+});
+
+function syntheticReferenceFixture() {
+ const baseItems = parseItemCatalog(read('content/items.json'));
+ const actorDef = world.actors.kiyan;
+ const npcDef = world.actors.darius;
+ const makeMap = (id: string, entities: WorldMap['entities'] = []): WorldMap => ({
+  id, name: id, width: 160, height: 160, tileSize: 16, columns: 10, rows: 10,
+  blocked: Array(100).fill(false), ground: 'assets/maps/shadow-camp-ground.png', canopy: 'assets/maps/shadow-camp-canopy.png',
+  features: [], entities, exits: [],
+ });
+ const mapA = makeMap('map-a', [{ id: 'static-a', actor: 'darius', characterId: 'npc-a', x: 32, y: 32 }]);
+ const mapB = makeMap('map-b');
+ const synthWorld: WorldIndex = {
+  version: 1,
+  maps: [
+   { id: 'map-a', name: 'A', file: 'content/maps/shadow-camp.json' },
+   { id: 'map-b', name: 'B', file: 'content/maps/shadow-hall.json' },
+  ],
+  actors: { kiyan: actorDef, darius: npcDef, portia: world.actors.portia },
+  portraits: world.portraits,
+  props: [],
+ };
+ const battle: BattleCatalog = {
+  classes: [],
+  skills: {},
+  basicAttacks: {},
+  enemies: [{ id: 'slime', name: '史莱姆', actor: npcDef, stats: { maxHealth: 10, maxMana: 0, attack: 1, defense: 1, speed: 1, crit: 0, dodge: 0, magicAttack: 0, magicDefense: 0, hit: 0, attackRange: 16, sightRange: 64 }, skills: [], rewards: { experience: 1, money: 1 } } as unknown as BattleCatalog['enemies'][number]],
+  effects: {},
+ } as unknown as BattleCatalog;
+ const synthCampaign: Campaign = {
+  version: 2,
+  contentVersion: 1,
+  start: { map: 'map-a', x: 32, y: 32, actor: 'kiyan', facing: 'south', script: 'intro' },
+  scripts: {
+   intro: {
+    entry: 'n1',
+    nodes: [{
+     id: 'n1',
+     stage: { type: 'stage', map: 'map-a', x: 32, y: 32, facing: 'south', playerVisible: true, cast: [{ id: 'd', actor: 'darius', x: 48, y: 32, facing: 'south', visible: false }] },
+     presentation: [
+      { type: 'parallel', actions: [{ type: 'appear', target: 'd', x: 48, y: 32, facing: 'south', worldEntityId: 'static-a' }] },
+     ],
+     commands: [],
+     exit: { type: 'end' },
+    }],
+   },
+  },
+  questGroups: [{ id: 'g1', title: '主线', kind: 'main', questIds: ['q1'] }],
+  quests: [{
+   id: 'q1', title: '测试任务', description: '测试', giver: 'darius', giverCharacterId: 'npc-a',
+   guidance: { available: '接', active: '做' }, goals: [], completion: 'talk',
+   progressText: '继续', completeText: '完成',
+  }],
+  placements: [],
+  events: [],
+ };
+ const maps = new Map<string, WorldMap>([['map-a', mapA], ['map-b', mapB]]);
+ return { synthWorld, battle, synthCampaign, maps, items: baseItems };
+}
+
+test('validateStoryItems enforces non-empty classIds, equipment class compatibility, and full playable-class coverage', () => {
+ const items = parseItemCatalog(read('content/items.json'));
+ const playable = Object.keys(items.classSkills);
+ assert.ok(playable.length >= 7);
+ const { synthCampaign } = syntheticReferenceFixture();
+ const lancerEquip = Object.entries(items.items).find(([, def]) => def.equipment && def.equipment.classes.includes('lancer') && !def.equipment.classes.includes('warlock'))![0];
+ const universalEquip = Object.entries(items.items).find(([, def]) => def.equipment && playable.every(c => def.equipment!.classes.includes(c)))![0];
+
+ const valid = structuredClone(synthCampaign);
+ valid.quests[0]!.rewards = {
+  experience: 10, money: 5,
+  items: [
+   { item: lancerEquip, quantity: 1, classIds: ['lancer'] },
+   { item: universalEquip, quantity: 1, classIds: playable.filter(c => c !== 'lancer') },
+  ],
+ };
+ assert.doesNotThrow(() => validateStoryItems(valid, items));
+
+ const emptyClassIds = structuredClone(synthCampaign);
+ emptyClassIds.quests[0]!.rewards = { experience: 0, money: 0, items: [{ item: universalEquip, quantity: 1, classIds: [] }] };
+ assert.throws(() => validateStoryItems(emptyClassIds, items), /奖励职业列表不能为空/);
+
+ const incompat = structuredClone(synthCampaign);
+ incompat.quests[0]!.rewards = {
+  experience: 0, money: 0,
+  items: [
+   { item: lancerEquip, quantity: 1, classIds: ['warlock'] },
+   { item: universalEquip, quantity: 1, classIds: playable.filter(c => c !== 'warlock') },
+  ],
+ };
+ assert.throws(() => validateStoryItems(incompat, items), /不能被职业 warlock 使用/);
+
+ const incomplete = structuredClone(synthCampaign);
+ incomplete.quests[0]!.rewards = {
+  experience: 0, money: 0,
+  items: [{ item: universalEquip, quantity: 1, classIds: playable.filter(c => c !== 'lancer') }],
+ };
+ assert.throws(() => validateStoryItems(incomplete, items), /按职业分支的任务奖励缺少职业 lancer/);
+});
+
+test('parseCampaign aligns reward bounds, talk/shortcut rules, and giverCharacterId interactionEvent matching with QuestBook', () => {
+ const { synthCampaign } = syntheticReferenceFixture();
+ assert.doesNotThrow(() => parseCampaign(synthCampaign));
+
+ // Reward bounds: 0 passes, negative / fractional / unsafe integer rejected
+ const zeroReward = structuredClone(synthCampaign);
+ zeroReward.quests[0]!.rewards = { experience: 0, money: 0, items: [] };
+ assert.doesNotThrow(() => parseCampaign(zeroReward));
+
+ for (const bad of [-1, 1.5, Number.MAX_SAFE_INTEGER + 2]) {
+  const copy = structuredClone(synthCampaign);
+  copy.quests[0]!.rewards = { experience: bad, money: 0, items: [] };
+  assert.throws(() => parseCampaign(copy), /非负整数/);
+ }
+
+ // completion === 'talk' with non-empty goals rejected
+ const talkGoals = structuredClone(synthCampaign);
+ talkGoals.quests[0]!.goals = [{ id: 'g1', kind: 'talk', target: 'darius', quantity: 1 }];
+ assert.throws(() => parseCampaign(talkGoals), /descriptionTargets/);
+
+ // equipped-item-shortcut requires completion === 'all'
+ const badShortcut = structuredClone(synthCampaign);
+ badShortcut.quests[0]!.completion = 'story';
+ badShortcut.quests[0]!.itemCompletion = 'equipped-item-shortcut';
+ badShortcut.quests[0]!.goals = [{ id: 'g1', kind: 'item', target: 'potion', quantity: 1 }];
+ assert.throws(() => parseCampaign(badShortcut), /穿戴例外/);
+
+ // deliveryCharacterId ?? giverCharacterId matching for interactionEvent
+ const withGate = structuredClone(synthCampaign);
+ withGate.events.push({
+  id: 'ev-gate', source: 'near', script: 'intro', repeat: true,
+  near: 'portia', nearCharacterId: 'npc-a',
+  condition: { type: 'quest', quest: 'q1', status: 'ready' },
+ });
+ assert.throws(() => parseCampaign(withGate), /剧情交互入口需要声明事件/);
+ withGate.quests[0]!.interactionEvent = 'ev-gate';
+ assert.doesNotThrow(() => parseCampaign(withGate));
+});
+
+test('storyActions recurses into parallel and validateStoryReferences closes parallel/near/encounter/map/entityMap blind spots', () => {
+ const { synthWorld, battle, synthCampaign, maps, items } = syntheticReferenceFixture();
+ assert.doesNotThrow(() => validateStoryReferences(synthCampaign, synthWorld, battle, maps, items));
+ assert.equal(flattenStoryActions(synthCampaign.scripts.intro.nodes[0]!.presentation).length, 1);
+
+ // 1. parallel appear with missing worldEntityId
+ const badParallel = structuredClone(synthCampaign);
+ badParallel.scripts.intro.nodes[0]!.presentation = [
+  { type: 'parallel', actions: [{ type: 'appear', target: 'd', x: 48, y: 32, facing: 'south', worldEntityId: 'missing-entity' }] },
+ ];
+ assert.throws(() => validateStoryReferences(badParallel, synthWorld, battle, maps, items), /出场实体不存在 missing-entity/);
+
+ // 2. invalid event.near actor
+ const badNearActor = structuredClone(synthCampaign);
+ badNearActor.events.push({ id: 'ev-near', source: 'near', script: 'intro', near: 'ghost-actor' });
+ assert.throws(() => validateStoryReferences(badNearActor, synthWorld, battle, maps, items), /近身人物不存在 ghost-actor/);
+
+ // 3. multi-map near check includes scope:'visit' and mapFromStage places
+ const visitMultiMap = structuredClone(synthCampaign);
+ visitMultiMap.scripts.placeOnB = {
+  entry: 's1',
+  nodes: [{
+   id: 's1',
+   stage: { type: 'stage', map: 'map-b', x: 32, y: 32, facing: 'south', playerVisible: true, cast: [] },
+   presentation: [],
+   commands: [{
+    type: 'world',
+    command: { kind: 'place', scope: 'visit', mapFromStage: true, entity: { id: 'visit-b', map: 'map-a', actor: 'darius', characterId: 'npc-a', x: 48, y: 48 } },
+   }],
+   exit: { type: 'end' },
+  }],
+ };
+ visitMultiMap.events.push({ id: 'ev-near-multi', source: 'near', script: 'intro', near: 'darius', nearCharacterId: 'npc-a' });
+ assert.throws(() => validateStoryReferences(visitMultiMap, synthWorld, battle, maps, items), /多图共用目标的近身事件缺少地图限定 ev-near-multi/);
+ visitMultiMap.events[0]!.map = 'map-a';
+ assert.doesNotThrow(() => validateStoryReferences(visitMultiMap, synthWorld, battle, maps, items));
+
+ // 4. mapFromStage encounter stale map & spawn bounds check
+ const staleEncounter = structuredClone(synthCampaign);
+ staleEncounter.scripts.fight = {
+  entry: 's1',
+  nodes: [
+   {
+    id: 's1',
+    stage: { type: 'stage', map: 'map-b', x: 32, y: 32, facing: 'south', playerVisible: true, cast: [] },
+    presentation: [], commands: [],
+    exit: { type: 'next', target: { script: 'fight', node: 'battle' } },
+   },
+   {
+    id: 'battle', presentation: [], commands: [],
+    exit: {
+     type: 'waitEncounter',
+     encounter: { id: 'enc-1', map: 'map-a', mapFromStage: true, status: 'prepared', spawns: [{ id: 'sp-1', enemyId: 'slime', x: 48, y: 48 }] },
+     outcomes: { won: { script: 'fight', node: 'done' } },
+    },
+   },
+   { id: 'done', presentation: [], commands: [], exit: { type: 'end' } },
+  ],
+ };
+ assert.throws(() => validateStoryReferences(staleEncounter, synthWorld, battle, maps, items), /遭遇地图与舞台不一致 enc-1/);
+ const oobEncounter = structuredClone(staleEncounter);
+ const waitExit = oobEncounter.scripts.fight.nodes[1]!.exit;
+ if (waitExit.type === 'waitEncounter') {
+  waitExit.encounter.map = 'map-b';
+  waitExit.encounter.spawns[0]!.x = 999;
+ }
+ assert.throws(() => validateStoryReferences(oobEncounter, synthWorld, battle, maps, items), /位置超出地图 enc-1\/sp-1/);
+ if (waitExit.type === 'waitEncounter') waitExit.encounter.spawns[0]!.x = 48;
+ assert.doesNotThrow(() => validateStoryReferences(oobEncounter, synthWorld, battle, maps, items));
+
+ // 5. item-drop.map and remove-enemy.map validated and included in storyReferenceMaps
+ const withDropMap = structuredClone(synthCampaign);
+ withDropMap.scripts.intro.nodes[0]!.commands.push({ type: 'item-drop', item: 'potion', quantity: 1, map: 'map-b', x: 32, y: 32 });
+ withDropMap.scripts.intro.nodes[0]!.commands.push({ type: 'world', command: { kind: 'remove-enemy', enemyId: 'slime', map: 'map-b', all: true } });
+ assert.ok(storyReferenceMaps(withDropMap).has('map-b'));
+ assert.doesNotThrow(() => validateStoryReferences(withDropMap, synthWorld, battle, maps, items));
+
+ const badDropMap = structuredClone(synthCampaign);
+ badDropMap.scripts.intro.nodes[0]!.commands.push({ type: 'item-drop', item: 'potion', quantity: 1, map: 'no-such-map', x: 32, y: 32 });
+ assert.throws(() => validateStoryReferences(badDropMap, synthWorld, battle, maps, items), /地图不存在 no-such-map/);
+
+ const badRemoveEnemyMap = structuredClone(synthCampaign);
+ badRemoveEnemyMap.scripts.intro.nodes[0]!.commands.push({ type: 'world', command: { kind: 'remove-enemy', enemyId: 'slime', map: 'no-such-map', all: true } });
+ assert.throws(() => validateStoryReferences(badRemoveEnemyMap, synthWorld, battle, maps, items), /地图不存在 no-such-map/);
+
+ // 6. entityMaps updated for placed entities & mid-node stage switches tracked
+ const midNodeSwitch = structuredClone(synthCampaign);
+ midNodeSwitch.scripts.placeOnly = {
+  entry: 'p1',
+  nodes: [{
+   id: 'p1', presentation: [],
+   commands: [{ type: 'world', command: { kind: 'place', entity: { id: 'placed-on-a', map: 'map-a', actor: 'darius', x: 48, y: 48 } } }],
+   exit: { type: 'end' },
+  }],
+ };
+ midNodeSwitch.scripts.intro.nodes[0]!.presentation = [
+  { type: 'stage', map: 'map-a', x: 32, y: 32, facing: 'south', playerVisible: true, cast: [{ id: 'd', actor: 'darius', x: 48, y: 32, facing: 'south', visible: false }] },
+  { type: 'stage', map: 'map-b', x: 32, y: 32, facing: 'south', playerVisible: true, cast: [{ id: 'd', actor: 'darius', x: 48, y: 32, facing: 'south', visible: false }] },
+  { type: 'parallel', actions: [{ type: 'appear', target: 'd', x: 48, y: 32, facing: 'south', worldEntityId: 'placed-on-a' }] },
+ ];
+ assert.throws(() => validateStoryReferences(midNodeSwitch, synthWorld, battle, maps, items), /出场实体跨越地图：placed-on-a/);
 });

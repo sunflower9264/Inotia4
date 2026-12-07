@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-07] fix | 任务与剧情演出全量代码审查、精简去冗与 487 任务根源性修复
+
+- **任务核心与世界交互根因修复（`src/domain/{quest-book,quest-groups,story-world,session-quests,session,session-story-commands,interaction,story-npc-interactions,scene-visit,session-settlement}.ts`、`src/scenes/{world-interactions,world-story-projection}.ts`）**：修复 `QuestBook.forceProgress` 遗漏 `runningQuestIds` / 周期字段与无变化命令未清除覆写的问题并新增 `clearForcedProgress`，`plan()` 改为固定点刷新避免 `active ↔ ready` 漏解锁依赖任务；将 `StoryWorldState.isPlaced(id, map)` 严格按地图、非静态 `authority`、未移除与本轮访问计数收敛，修复 203 处跨图同名静态 ID 穿透 `places.ready` 的问题；`interactionEvent` 非事件地图直接拦截不再回落 `places.ready`；`Session.npcQuestSlot`/`marker`/`markerActor` 统一支持显式 `mapId` 与 `nearEvent` 对齐；修复 `SessionQuestCoordinator.refresh` 漏释放待交付人缺席、`releaseReadyActors` 遗漏原生 NPC 与误复活非交付发布人，并清理重复缓存键与冗余遍历。
+- **剧情导演、舞台表现与 GM 调试闭环修复（`src/domain/{story-director,story-presentation-driver,story-runtime,story-scene}.ts`、`src/rendering/story-presenter.ts`、`src/scenes/story-stage-scene.ts`、`src/debug/{gm-actions,quest-jump*}.ts`、`src/ui/panels/gm-panel*.ts`）**：`StoryDirector.questNotice` 与 `runSessionQuestCompletion` 统一纳入 `run()` 生命周期持锁并延后后续自动剧情；修复 `canTrigger` 误锁 7 个可重复 `interactionEvent` 任务、外层包裹任务在剧情遭遇等待中返回失败、完成阻断时临时交付物泄漏与 `forcedProgress` 滞留、无前置完成事件（`quest-187` 等）缺少回退、`StoryPresenter` 跳过跨图返回覆盖逻辑舞台、`refreshPendingMemberAppearances` 中途跳过丢动作、`StoryStageScene` 释放中止时临时衣柜泄漏、`GmQuestTabController` 滚动重置被覆盖及 `quest-jump-replay` 死代码与 `reset-side-quests` / `not` 条件误判。
+- **全战役 487 任务与 592 事件内容核对修复（`public/content/campaign.json`）**：补齐 `quest-223`（`event-263`）触发前置与地图防未接前置时崩溃；为 `event-175` 补 `repeat: true`；将 `event-299`（逐个击破）改造为按 `world.map` 分支东/西/北三岔口具体舞台（总舞台 `725 → 727`，同步 `tests/fixtures/story-actor-ledger.json`）；收敛 7 条 `places.ready` 宽泛地图漏判（`quest-50/122/154/198/252/295/287`）并补齐 `event-241` 清理；修正 11 处过时 `waitEncounter.map`、5 处伊琳妮亚多图未限域 `near` 事件（`event-452..455/479`）、2 处不可达 `done` 节点（`event-90/92`）、8 条任务残留不可达/测试地图及 13 处无效世界命令。
+- **静态校验补盲与测试加固（`src/domain/story-script.ts`、`src/application/{world-campaign-validation,story-reference-validation,story-performance-validation}.ts`、`tools/audit-stage-maps.ts`、新增 `tests/{story-director,story-presenter,story-stage-scene}.test.ts`）**：统一 `flattenStoryActions` 并递归展开 `parallel`，把职业分支全职业覆盖、多图 `near` 作用域、`mapFromStage` 遭遇图一致性、未定位世界演员走位路径、不可达脚本节点与 `world-object place` 边界校验全部沉淀进共享校验器；同步修复连续 487 任务 E2E 跨图探测传参并更新 [story-and-quests.md](story-and-quests.md) 与 [debugging-and-diagnostics.md](debugging-and-diagnostics.md)。
+
+---
+
 ## [2026-12-07] fix | 将 5–105 级长枪手持切片改为基于 32×32 背包图标的逆映射投影
 
 - **背包图标单一真源驱动手持切片（`tools/warrior-viewer/prototypes/spear/source.ts`、`export.ts`、`tools/build-spear-class.ts`）**：移除原先用参数化 `Math.sin` 近似绘制进阶刃型的分支，改为对 5–105 级全部 13 把长枪直接从各自已通过验收的 32×32 背包图标网格做带 45° 细线保连的逆映射投影（投射枪头、吞口、倒钩/横挡/月牙/风翼/龙翼与尾锤），中间衔接无锯齿直杆，吞口处叠加随动作飘摆的动态红缨/飘带/三角旗，并按实际像素包围盒留 1px 安全边紧裁并同步调整锚点（握点零偏移且 `parts-2.png` 保持单张紧凑图集）。1 级红缨铁枪 `spear-style-1` 保持像素级完全一致。

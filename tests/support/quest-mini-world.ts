@@ -115,8 +115,9 @@ export function createMiniQuestWorld(): QuestHarnessContent {
           experience: 250,
           money: 120,
           items: [
-            { item: 'berkel-plate-armor', quantity: 1, classIds: ['dark-knight', 'warrior'] },
+            { item: 'berkel-plate-armor', quantity: 1, classIds: ['dark-knight', 'warrior', 'lancer'] },
             { item: 'berkel-leather-armor', quantity: 1, classIds: ['assassin', 'ranger'] },
+            { item: 'berkel-knight-s-robe', quantity: 1, classIds: ['warlock', 'priest'] },
           ],
         },
         offerScript: null,

@@ -6,7 +6,7 @@ import type { CompanionGenerationRules } from '../domain/companion-progression.t
 import { STORY_POSE_NAMES, type ActorDefinition, type AnimationClip, type DialogueAction, type MapWeatherPlacement, type PlacementAuthority, type WorldIndex, type WorldMap } from '../domain/content.ts';
 import { blockedNormalAcquisitionIds, EQUIPMENT_SLOTS, reservedAcquisitionIds, type ItemCatalog } from '../domain/items.ts';
 import { PARTY_SKILL_USES, type CompanionCatalog, type CompanionDefinition } from '../domain/party.ts';
-import type { QuestFact } from '../domain/quest-book.ts';
+import { questInJournal, type QuestFact } from '../domain/quest-book.ts';
 import { storyConditionReferences, type StoryCondition } from '../domain/story-condition.ts';
 import { STORY_TRIGGER_SOURCES, validateStoryGraph, type StoryCommand, type StoryNode, type StoryNodeRef } from '../domain/story-graph.ts';
 import { performanceTargets, type PerformanceAction, type StoryCastMember } from '../domain/story-performance.ts';
@@ -160,15 +160,33 @@ const QUEST_RESERVED_REWARDS: ReadonlyMap<string, ReadonlySet<string>> = new Map
 export function validateStoryItems(campaign: Campaign, content: ItemCatalog): void {
   const reserved = reservedAcquisitionIds(content);
   const blockedNormal = blockedNormalAcquisitionIds(content);
+  const playableClasses = Object.keys(content.classSkills);
   for (const quest of campaign.quests) {
     for (const goal of quest.goals) if (goal.kind === 'item' || goal.kind === 'recruit') requireValue(content.items[goal.target], quest.id, '任务目标物品不存在');
     for (const item of [...quest.onAcceptItems ?? [], ...quest.handoverItems ?? []]) requireValue(content.items[item.item], quest.id, '任务收付物品不存在');
+    const coveredClasses = new Set<string>();
+    let hasClassBranchedReward = false;
     for (const reward of quest.rewards?.items ?? []) {
       const definition = content.items[reward.item];
       requireValue(!!definition, quest.id, `奖励物品不存在 ${reward.item}`);
       const questException = QUEST_RESERVED_REWARDS.get(quest.id)?.has(reward.item) ?? false;
-      requireValue(!blockedNormal.has(reward.item) || definition?.use?.kind === 'recipe' || questException, quest.id, `任务奖励不能是不可正常获取的物品 ${reward.item}`);
-      for (const classId of reward.classIds ?? []) requireValue(!!content.classSkills[classId], quest.id, `奖励职业不存在 ${classId}`);
+      requireValue(!blockedNormal.has(reward.item) || definition.use?.kind === 'recipe' || questException, quest.id, `任务奖励不能是不可正常获取的物品 ${reward.item}`);
+      if (reward.classIds !== undefined) {
+        hasClassBranchedReward = true;
+        requireValue(reward.classIds.length > 0, quest.id, `奖励职业列表不能为空 ${reward.item}`);
+        for (const classId of reward.classIds) {
+          requireValue(!!content.classSkills[classId], quest.id, `奖励职业不存在 ${classId}`);
+          if (definition.equipment) {
+            requireValue(definition.equipment.classes.includes(classId), quest.id, `奖励装备 ${reward.item} 不能被职业 ${classId} 使用`);
+          }
+          coveredClasses.add(classId);
+        }
+      }
+    }
+    if (hasClassBranchedReward) {
+      for (const classId of playableClasses) {
+        requireValue(coveredClasses.has(classId), quest.id, `按职业分支的任务奖励缺少职业 ${classId}`);
+      }
     }
   }
   for (const enemy of campaign.enemyPlacements ?? []) {
@@ -436,6 +454,10 @@ const storyPlace = variant('type', {
   current: object({ type: oneOf('current') }),
   unavailable: object({ type: oneOf('unavailable'), reason: text }),
 });
+const rewardAmount: Check = (v, p) => {
+  integer(v, p);
+  requireValue(Number.isSafeInteger(v), p, '需要安全非负整数');
+};
 const campaignSchema = shape<Campaign>({
   version: (v, p) => requireValue(v === 2, p, '剧情内容需要版本 2'),
   contentVersion: count,
@@ -464,7 +486,7 @@ const campaignSchema = shape<Campaign>({
     itemCompletion: optional(oneOf('all', 'equipped-item-shortcut')),
     acceptance: optional(oneOf('automatic', 'optional')),
     interactionEvent: optional(nonEmptyText),
-    rewards: optional(object({ experience: integer, money: integer, items: array(object({ item: text, quantity: count, classIds: optional(strings) })) })),
+    rewards: optional(object({ experience: rewardAmount, money: rewardAmount, items: array(object({ item: text, quantity: count, classIds: optional(strings) })) })),
     offerScript: optional(nullable(text)),
     completeScript: optional(nullable(text)),
     progressText: text,
@@ -572,9 +594,10 @@ function validateCampaignReferences(result: Campaign, questIds: Set<string>, eve
   for (const quest of result.quests) {
     conditions.push({ owner: quest.id, value: quest.availableWhen });
     for (const id of [quest.offerScript, quest.completeScript]) if (id) requireValue(result.scripts[id], quest.id, `剧情缺失 ${id}`);
+    const deliveryCharacterId = quest.deliveryCharacterId ?? quest.giverCharacterId;
     const gates = result.events.filter(event =>
       event.source === 'near' && event.repeat
-      && (quest.deliveryCharacterId && event.nearCharacterId ? quest.deliveryCharacterId === event.nearCharacterId : (quest.delivery ?? quest.giver) === event.near)
+      && (deliveryCharacterId && event.nearCharacterId ? deliveryCharacterId === event.nearCharacterId : (quest.delivery ?? quest.giver) === event.near)
       && storyConditionReferences(event.condition).quests.has(quest.id),
     );
     if (quest.completion === 'talk' && gates.length) requireValue(quest.interactionEvent, quest.id, '剧情交互入口需要声明事件');
@@ -678,27 +701,32 @@ export function parseCampaign(value: unknown): Campaign {
   unique(result.questGroups.map(group => group.id), 'campaign.questGroups');
   const groupedQuests = result.questGroups.flatMap(group => group.questIds);
   unique(groupedQuests, 'campaign.questGroups.questIds');
+  const questIds = new Set(result.quests.map(q => q.id));
+  const groupedQuestSet = new Set(groupedQuests);
   for (const group of result.questGroups) {
     requireValue(group.questIds.length > 0, group.id, '任务组需要至少一个任务');
-    for (const id of group.questIds) requireValue(result.quests.some(quest => quest.id === id), group.id, `任务不存在 ${id}`);
+    for (const id of group.questIds) requireValue(questIds.has(id), group.id, `任务不存在 ${id}`);
   }
   for (const quest of result.quests) {
-    requireValue(quest.id && (quest.journal !== false && quest.completion !== 'internal' ? groupedQuests.includes(quest.id) : true), quest.id, '任务缺少标识或所属分组');
+    requireValue(quest.id && (!questInJournal(quest) || groupedQuestSet.has(quest.id)), quest.id, '任务缺少标识或所属分组');
     unique(quest.goals.map(goal => goal.id), quest.id + '.goals');
     if (quest.completion === 'all') requireValue(quest.goals.length, quest.id, '任务需要完成目标');
+    if (quest.completion === 'talk') requireValue(quest.goals.length === 0, quest.id, '对话任务的说明对象应放在 descriptionTargets');
     for (const goal of quest.goals) requireValue(goal.id && goal.target, quest.id, '任务目标标识为空');
-    if (quest.itemCompletion === 'equipped-item-shortcut') requireValue(quest.goals.length && quest.goals.every(goal => goal.kind === 'item'), quest.id, '穿戴例外只用于有序物品目标');
+    if (quest.itemCompletion === 'equipped-item-shortcut') {
+      requireValue(quest.completion === 'all' && quest.goals.length && quest.goals.every(goal => goal.kind === 'item'), quest.id, '穿戴例外只用于有序物品目标');
+    }
   }
-  unique([...result.placements, ...result.mapEntryPlacements ?? []].map(item => item.id), 'campaign.placements');
+  const allPlacements = [...result.placements, ...result.mapEntryPlacements ?? []];
+  unique(allPlacements.map(item => item.id), 'campaign.placements');
   unique((result.enemyPlacements ?? []).map(enemy => enemy.id), 'campaign.enemyPlacements');
   unique((result.exitRules ?? []).map(exit => exit.id), 'campaign.exitRules');
-  const questIds = new Set(result.quests.map(q => q.id));
   const eventIds = new Set(result.events.map(event => event.id));
   validateCampaignReferences(result, questIds, eventIds);
   validateQuestDependencies(result, questIds);
   for (const enemy of result.enemyPlacements ?? []) requireValue(questIds.has(enemy.activeQuest), enemy.id, '任务敌人引用了不存在的任务');
   const authorities = new Map<string, PlacementAuthority>();
-  for (const item of [...result.placements, ...result.mapEntryPlacements ?? []]) normalizePlacementAuthority(item, authorities);
+  for (const item of allPlacements) normalizePlacementAuthority(item, authorities);
   const nodes = Object.values(result.scripts).flatMap(script => script.nodes);
   for (const node of nodes) {
     for (const command of node.commands) {

@@ -1,10 +1,11 @@
 ---
 type: subsystem
 title: 剧情编排、任务状态机与电影舞台
-updated: 2026-12-06
+updated: 2026-12-07
 sources:
   - public/content/campaign.json
   - src/domain/campaign.ts
+  - src/domain/story-script.ts
   - src/domain/story-scene.ts
   - src/domain/quest-book.ts
   - src/domain/quest-groups.ts
@@ -46,6 +47,9 @@ sources:
   - tests/quest-e2e-quests.test.ts
   - tests/quest-e2e-continuous.test.ts
   - tests/quest-e2e-mechanisms.test.ts
+  - tests/story-director.test.ts
+  - tests/story-presenter.test.ts
+  - tests/story-stage-scene.test.ts
   - tests/story-wardrobe-poses.test.ts
 related:
   - architecture.md
@@ -85,11 +89,11 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 1. **舞台不直接改正式世界**：`StoryStageScene` 拥有独立的地图、移动世界、衣柜与纹理租约，演出跨图不改变正式地图的访问计数、宝箱或泉水状态；只有节点提交成功才修改 `Session` 与 `StoryWorldState`。真正切图必须通过节点的 `travel` 命令完成。
 2. **任务完成看 `QuestBook`，不看演出是否播完**：节点需要先播放完 `presentation`，再同步提交 `commands` 与下一游标；状态需在两句对白之间改变时必须拆成两个节点。演出以伙伴入队或人物退场收尾并交还操作时，应在执行该动作的节点直接 `end`，让存档同时记住人物变化和事件完成。
 3. **空结束节点自动折叠**：当 `next` 指向的目标节点没有 `presentation`、`commands` 和 `stage` 且出口为 `end`，同时当前无 `call` 调用栈时，`StoryRuntime` 在当前节点同一次提交内直接完成事件（有调用栈时不折叠，防止把弹栈返回误判为事件结束）。
-4. **每张舞台写明具体地图**：`stage.map` 是演出的真实地图，舞台主角、演员和走位终点都按这张图校验；内容里不存在“沿用当前地图”的舞台，单图事件脚本均声明具体舞台（可在 4 间封印室任意顺序触发的 `event-400` 按 `world.map` 分支到 4 张具体房间舞台）。演出从声明地图准备场景，手动触发与自然触发播放同一张图；跨图触发（含 `retainPlayerPosition: true` 舞台）在交还控制权时统一将正式世界落到该舞台的 `stage.map`。静态走位校验与 `StoryStageScene` 的 `setGhost(visual, controlled)` 一致按地形判定（受控演员互不阻挡），且同时校验 `retainPlayerPosition` 回退坐标 `terrainFree`。全量核对用 `npm run audit:stage-maps`（725 张舞台、0 缺失地图、0 无舞台事件脚本、0 残留旧标记）。
+4. **每张舞台写明具体地图**：`stage.map` 是演出的真实地图，舞台主角、演员和走位终点都按这张图校验；内容里不存在“沿用当前地图”的舞台，单图事件脚本均声明具体舞台（多图任意顺序触发的事件如 4 间封印室的 `event-400` 与雪原东/西/北三岔口的 `event-299` 均按 `world.map` 分支到各自具体舞台）。演出从声明地图准备场景，手动触发与自然触发播放同一张图；跨图触发（含 `retainPlayerPosition: true` 舞台）在交还控制权时统一将正式世界落到该舞台的 `stage.map`。静态走位校验与 `StoryStageScene` 的 `setGhost(visual, controlled)` 一致按地形判定（受控演员互不阻挡），且同时校验 `retainPlayerPosition` 回退坐标 `terrainFree`。全量核对用 `npm run audit:stage-maps`（727 张舞台、0 缺失地图、0 无舞台事件脚本、0 残留旧标记）。
 
 ## 2. 任务状态机（`QuestBook`）与 `campaign.json` 规范
 
-任务生命周期为 `locked → available → active → ready → completed`（`QuestBookState` 版本 5，用按接取追加、完成时尾项替位的 `runningQuestIds` 维护运行池，任务掉落按此顺序逐任务尝试；跨章 `reset-side-quests` 只重置仍在池中的未完支线，已交付记录保留）。
+任务生命周期为 `locked → available → active → ready → completed`（`QuestBookState` 版本 5，用按接取追加、完成时尾项替位的 `runningQuestIds` 维护运行池，任务掉落按此顺序逐任务尝试；跨章 `reset-side-quests` 只重置仍在池中的未完支线，已交付记录保留；调试 `forceProgress` 同步维护 `runningQuestIds` 与周期字段，并支持 `clearForcedProgress` 独立解除）。
 
 | 关键字段 | 语义与规则 |
 |---|---|
@@ -107,7 +111,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 - **角色摆放条件必填**：`campaign.json` 中角色摆放的 `condition` 不得省略，常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问（如 489 号露娜评价任务），离图清理。
 - **选择事件计数**：`choice` 事件按选择标识的**写入次数**（`choiceWriteRevision`）触发，同一选项再次选中仍产生新发生；一次选择只消费一条选择事件。
 - **待交付人缺席释放**：任务进入待交付时自动解除交付人在本次进图的临时缺席并推进 `visitorReleaseRevision`，导演在交还操作权后补做一次世界投影把人物重建回场景（拾取触发任务就绪与事务回滚同步联动）。
-- **待交付地图门禁**：`session-quests.ts` 对 `ready` 状态的任务按 `places.ready` 过滤地图；声明了 `interactionEvent` 的任务仍以事件地图为准。每座城都摆着的同款 NPC（如路障）只会在交付剧情所在地图亮任务图标，避免在别处交付后被后续剧情拉回原地图。剧情亲手放置的实例（`storyWorld.isPlaced`，含移动 NPC 与捕获目标）不受此门禁，按剧情所在位置交付；地图原生复制实例仍受门禁。多地图合法交付的任务必须把每个交付点都写进 `places.ready`。
+- **待交付地图门禁**：`session-quests.ts` 对 `ready` 状态的任务按 `places.ready` 过滤地图；声明了 `interactionEvent` 的任务严格以事件地图为准（非事件地图直接拦截，不再回落 `places.ready`）。每座城都摆着的同款 NPC（如路障）只会在交付剧情所在地图亮任务图标，避免在别处交付后被后续剧情拉回原地图。剧情亲手放置的实例（`storyWorld.isPlaced(entityId, mapId)` 按当前地图、非静态 `authority`、未移除与本轮访问计数判定，含移动 NPC 与捕获目标）不受此门禁，按剧情所在位置交付；地图原生复制实例与跨图同名静态物件仍受门禁。`Session.npcQuestSlot` / `marker` / `markerActor` 与 `nearEvent` 一致支持显式 `mapId`。多地图合法交付的任务必须把每个交付点都写进 `places.ready`。
 
 ### 任务组故事顺序与任务日志/筛选
 
@@ -133,14 +137,14 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 
 `planScene()` / `assertScenePlan()`（`scene-plan.ts`，导出 `PlannedActor`）从场景快照派生只读演员计划；`actor-census.ts` 的 `actorInstanceKey()` 把 `world` 身份或 `placement` 按世界实体算重复，其他身份按 `ref` 算，在舞台、检查点与读档边界强制拒绝重复可见实例。
 - **舞台点名机制**：舞台只绘制主角与本幕 `cast` 显式点名的演员；正式世界的召唤物一律不进舞台，未被点名的佣兵和剧情伙伴留在正式世界。同时声明 `memberId` 与 `characterId` 时由队伍成员接管，收尾移除同图旧 NPC 副本；节点执行 `party-leave` 则保留为地图 NPC。
-- **临时隐藏（`stageHidden`）**：`cast` 声明 `visible: false` 且本幕稍后有 `appear` / `show` 的角色，开场先在舞台快照中临时隐藏地图现成实例，出场时清除标记，绝不写回正式世界。
+- **临时隐藏（`stageHidden`）**：`cast` 声明 `visible: false` 且本幕稍后有 `appear` / `show` 的角色，开场先在舞台快照中临时隐藏地图现成实例，出场、`world-object show` 或 `resolveStoryScene` 显式可见重绑时清除标记（`world-object place` 保持纯位移不覆盖），绝不写回正式世界。
 - **收放武器（`town-pose`）**：只覆盖主角站立/行走姿态并局部刷新主角外观（`refreshActorAppearance`），同图未设 `resetActors` 的分镜保留，真实换图或舞台声明 `resetActors: true` 时恢复地图默认。
 - **左右镜像（`flip`）**：地图实体和舞台 `place` 实体的 `flip` 都表示「这个摆放点要水平镜像」。四向角色用它表达朝东；只有一张贴图的躺床人物、灯和火把则靠它真正翻转画面。演员定义的 `sharedFacingArt: true` 显式声明四个朝向复用同一张贴图，`clipMirrored` 只读这个标记，`parseWorld` 校验它与东西向 `idle`/`walk` 素材一致。剧情摆放省略 `flip` 时沿用演员已有值。
 - **换装演员剧情姿态（`wardrobe.storyPoses`）**：主角与已入队伙伴在舞台执行 `look-around`、`cry`、`give`、`pick-up`、`fall-down`、`lie-down`、`lie-side` 等剧情姿态（含保持姿态期间 `face` 转向与跳过后 `flushStage` 补画）时，经 `StoryStageScene.prepareActorClip` / `showStage` 按当前实时装备单条合成纸娃娃贴图，全程保留头盔/面具、盔甲与披风装扮。开场后才入队的队员开场时只有基础外观，`StoryPresenter.execute` 会在其下一次非跳过动作前经 `refreshPendingMemberAppearances` 补合成实时穿戴，避免中段整段裸装。
 
 ## 4. 跳过剧情、世界交互与区域阻拦
 
-- **跳过只省表现、不省逻辑**：按下跳过后，`StoryPresenter` 中止在途贴图/走位等待，后续节点只推进逻辑舞台快照（走位终点仍按真实舞台地形 `storyWalkOrigin` 解析，音乐切换与停音照常执行）；遇到 `choice` 或 `quest-popup` 前，先收起旧对白框、挂起跳过黑底（`setSkipBackdrop`，不遮挡弹窗层），调 `flushStage` 按逻辑快照补齐资源并画出当前帧，撤黑底后再弹出交互框。
+- **跳过只省表现、不省逻辑**：按下跳过后，`StoryPresenter` 中止在途贴图/走位等待（在 `refreshPendingMemberAppearances` 途中触发跳过时也会先切入逻辑模式再执行当前动作），后续节点只推进逻辑舞台快照（含 `retainPlayerPosition: true` 跨图返回时沿用缓存逻辑舞台、走位终点按真实舞台地形 `storyWalkOrigin` 解析，音乐切换与停音照常执行）；遇到 `choice` 或 `quest-popup` 前，先收起旧对白框、挂起跳过黑底（`setSkipBackdrop`，不遮挡弹窗层），调 `flushStage` 按逻辑快照补齐资源并画出当前帧（渲染异常时仍保持跳过态），撤黑底后再弹出交互框。
 - **世界交互距离与优先级（`domain/interaction.ts`、`domain/chests.ts`、`scenes/world-scene.ts`）**：
   - 交互前角色自动转向目标，**朝向不参与能否交互的判定**；
   - 距离门槛（由 `domain/chests.ts` 统一判定）：宝箱与古剑按脚点曼哈顿距离 `<= 24px`；其余人物与泉水先判脚点曼哈顿 `<= 24px`，超出且目标带碰撞盒时再按 16×16 玩家脚盒与目标碰撞盒的轴向间距和（`bodyGap`）判定——商店、旅店与神灯商人（`lamp`）隔柜台 `<= 32px`，普通人物与泉水贴身 `<= 8px`；开宝箱（`openChest`）与喝泉水（`drinkSpring`）还须满足脚盒间距 `canReachChest <= 48px`（直接点击宝箱只检 `<= 48px`，按键交互同时检 `<= 24px` 与 `<= 48px`）；
@@ -155,9 +159,9 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 ## 5. 三层内容校验与 487 任务全闭环门禁
 
 内容校验分三层递进（开发服务、测试与构建共用）：
-1. `content-validation.ts`（统一编排门面，协同 `validation-primitives.ts`、`battle-schema-validation.ts`、`battle-validation.ts`、`item-catalog-validation.ts`、`ui-skin-validation.ts`、`world-campaign-validation.ts` 与 `domain/drops.ts` 的 `parseDrops`）：按领域分组完成单文件字段类型/枚举/数值范围、角色摆放必填 `condition`、锁定装备与 `storyEquipment` 精确相等、`interactionEvent`、物品/商店/衣柜/伙伴与掉落等基础跨表校验；
-2. `content-relations.ts` + `story-reference-validation.ts`：跨文件地图、出口、人物、敌人、音效与剧情脚本引用一致性；
-3. `story-performance-validation.ts`：全分支舞台演员可达性、走位落点合法性与并行动作汇合校验（调用深度上限同为 32 层）。
+1. `content-validation.ts`（统一编排门面，协同 `validation-primitives.ts`、`battle-schema-validation.ts`、`battle-validation.ts`、`item-catalog-validation.ts`、`ui-skin-validation.ts`、`world-campaign-validation.ts` 与 `domain/drops.ts` 的 `parseDrops`）：按领域分组完成单文件字段类型/枚举/数值范围（含安全整数奖励上限与 `QuestBook` 对齐）、角色摆放必填 `condition`、锁定装备与 `storyEquipment` 精确相等、`interactionEvent`、职业分支任务奖励全职业覆盖与装备职业匹配、物品/商店/衣柜/伙伴与掉落等基础跨表校验；
+2. `content-relations.ts` + `story-reference-validation.ts`：跨文件地图、出口、人物、敌人、音效、剧情脚本引用一致性，`storyActions` 递归展开 `parallel`，校验 `event.near`、`scope: 'visit'` / `mapFromStage` 多图近身作用域、`mapFromStage` 遭遇舞台地图匹配与生成坐标，以及 `item-drop`/`remove-enemy` 地图与坐标；
+3. `story-performance-validation.ts`：全分支舞台演员可达性、不可达脚本节点检测、未定位世界绑定演员多候选起点走位路径校验、`travel`/`waitEncounter` 后舞台重置、`world-object place` 地图与边界校验及并行动作汇合校验（调用深度上限同为 32 层）。
 
 修改剧情或任务规则后按范围执行验证：
 ```bash

@@ -2,6 +2,7 @@ import type { ClipName, DialogueLine, WorldIndex, WorldMap } from '../domain/con
 import type { Campaign } from '../domain/campaign.ts';
 import type { AudioCatalog } from './game-audio.ts';
 import { MAX_STORY_CALL_DEPTH, storyExitTargets, type StoryNodeRef } from '../domain/story-graph.ts';
+import { flattenStoryActions } from '../domain/story-script.ts';
 import type { PerformanceAction } from '../domain/story-performance.ts';
 import { mapPlacementCandidates } from '../domain/map-placement.ts';
 import { NavigationWorld } from '../domain/navigation-world.ts';
@@ -9,12 +10,21 @@ import { findUnexpectedMarkup } from '../domain/text-markup.ts';
 
 const MAX_BRANCH_VISITS = 100_000;
 
+interface WorldPlacementPoint {
+  readonly id: string;
+  readonly actor: string;
+  readonly characterId?: string;
+  readonly x: number;
+  readonly y: number;
+}
+
 interface ScriptValidationMember {
   actor: string;
   x: number;
   y: number;
   visible: boolean;
   unpositioned?: boolean;
+  candidatePositions?: readonly { x: number; y: number }[];
   characterId?: string;
   worldEntityId?: string;
   scenery?: boolean;
@@ -26,7 +36,14 @@ interface ScriptStageState {
   members: [string, ScriptValidationMember][];
 }
 
-interface ScriptValidationContext {
+interface SharedValidationCaches {
+  readonly worldMapIds: ReadonlySet<string>;
+  readonly navigationCache: Map<string, NavigationWorld>;
+  readonly candidatesCache: Map<string, readonly WorldPlacementPoint[]>;
+  readonly scriptPlacesByMap: ReadonlyMap<string, readonly WorldPlacementPoint[]>;
+}
+
+interface ScriptValidationContext extends SharedValidationCaches {
   readonly name: string;
   readonly world: WorldIndex;
   readonly campaign: Campaign;
@@ -39,8 +56,61 @@ interface ScriptValidationContext {
   navigation?: NavigationWorld;
 }
 
-function ensureScript(ctx: ScriptValidationContext, condition: unknown, message: string): void {
+function ensureScript(ctx: ScriptValidationContext, condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(`剧情 ${ctx.name}: ${message}`);
+}
+
+function getNavigation(ctx: ScriptValidationContext, mapId: string): NavigationWorld | undefined {
+  if (!ctx.maps) return undefined;
+  const map = ctx.maps.get(mapId);
+  ensureScript(ctx, map, `地图未载入 ${mapId}`);
+  let cached = ctx.navigationCache.get(mapId);
+  if (!cached) {
+    cached = new NavigationWorld(map);
+    ctx.navigationCache.set(mapId, cached);
+  }
+  return cached;
+}
+
+function getMapCandidates(ctx: ScriptValidationContext, map: WorldMap): readonly WorldPlacementPoint[] {
+  let cached = ctx.candidatesCache.get(map.id);
+  if (!cached) {
+    cached = mapPlacementCandidates(map, ctx.campaign);
+    ctx.candidatesCache.set(map.id, cached);
+  }
+  return cached;
+}
+
+function collectScriptPlacesByMap(campaign: Campaign): Map<string, WorldPlacementPoint[]> {
+  const byMap = new Map<string, WorldPlacementPoint[]>();
+  const add = (mapId: string, entry: WorldPlacementPoint): void => {
+    const list = byMap.get(mapId);
+    if (list) list.push(entry);
+    else byMap.set(mapId, [entry]);
+  };
+  for (const placement of campaign.mapEntryPlacements ?? []) add(placement.map, placement);
+  for (const script of Object.values(campaign.scripts)) {
+    for (const node of script.nodes) {
+      let currentMap = node.stage?.map;
+      for (const action of flattenStoryActions(node.presentation)) {
+        if (action.type === 'stage') {
+          currentMap = action.map;
+          continue;
+        }
+        if (action.type === 'world-object' && action.command.kind === 'place') {
+          const mapId = action.command.mapFromStage && currentMap ? currentMap : action.command.entity.map;
+          add(mapId, action.command.entity);
+        }
+      }
+      for (const command of node.commands) {
+        if (command.type === 'world' && command.command.kind === 'place') {
+          const mapId = command.command.mapFromStage && currentMap ? currentMap : command.command.entity.map;
+          add(mapId, command.command.entity);
+        }
+      }
+    }
+  }
+  return byMap;
 }
 
 function validateQuestTextMarkup(quests: Campaign['quests']): void {
@@ -82,7 +152,7 @@ function validateStageAction(ctx: ScriptValidationContext, action: Extract<Perfo
     ensureScript(ctx, Number.isFinite(action.curtain.opacity) && action.curtain.opacity >= 0 && action.curtain.opacity <= 1
       && Number.isSafeInteger(action.curtain.color) && action.curtain.color >= 0 && action.curtain.color <= 0xffffff, '幕布状态无效');
   }
-  ensureScript(ctx, ctx.world.maps.some(m => m.id === action.map), `地图缺失 ${action.map}`);
+  ensureScript(ctx, ctx.worldMapIds.has(action.map), `地图缺失 ${action.map}`);
   ctx.navigation = undefined;
   ctx.mapId = action.map;
   ctx.cast.clear();
@@ -102,14 +172,15 @@ function validateStageAction(ctx: ScriptValidationContext, action: Extract<Perfo
   if (!ctx.maps) return;
   const map = ctx.maps.get(ctx.mapId);
   ensureScript(ctx, map, `地图未载入 ${ctx.mapId}`);
-  ensureScript(ctx, action.x >= 0 && action.x < map!.width && action.y >= 0 && action.y < map!.height,
-    `舞台主角坐标越界 (${action.x},${action.y})，地图 ${ctx.mapId} (${map!.width}×${map!.height})`);
+  ensureScript(ctx, action.x >= 0 && action.x < map.width && action.y >= 0 && action.y < map.height,
+    `舞台主角坐标越界 (${action.x},${action.y})，地图 ${ctx.mapId} (${map.width}×${map.height})`);
   for (const member of action.cast) {
     if (member.unpositioned) continue;
-    ensureScript(ctx, member.x >= 0 && member.x < map!.width && member.y >= 0 && member.y < map!.height,
-      `舞台演员坐标越界 ${member.id} (${member.x},${member.y})，地图 ${ctx.mapId} (${map!.width}×${map!.height})`);
+    ensureScript(ctx, member.x >= 0 && member.x < map.width && member.y >= 0 && member.y < map.height,
+      `舞台演员坐标越界 ${member.id} (${member.x},${member.y})，地图 ${ctx.mapId} (${map.width}×${map.height})`);
   }
-  const candidates = mapPlacementCandidates(map!, ctx.campaign);
+  const candidates = getMapCandidates(ctx, map);
+  const allWorldPlaces = [...candidates, ...(ctx.scriptPlacesByMap.get(ctx.mapId) ?? [])];
   const bound = new Map<string, string>();
   for (const member of action.cast) {
     if (member.memberId || member.enemyId) continue;
@@ -126,10 +197,25 @@ function validateStageAction(ctx: ScriptValidationContext, action: Extract<Perfo
       ensureScript(ctx, !owner, `人物实例重复绑定 ${owner} / ${member.id}（${matches[0].id}）`);
       bound.set(matches[0].id, member.id);
     }
+    if (member.unpositioned && (member.binding === 'world' || member.inheritPosition || member.worldEntityId || member.characterId)) {
+      const worldMatches = member.worldEntityId
+        ? allWorldPlaces.filter(entity => entity.id === member.worldEntityId)
+        : member.characterId
+          ? allWorldPlaces.filter(entity => entity.characterId === member.characterId)
+          : allWorldPlaces.filter(entity => entity.actor === member.actor);
+      const positions = [...new Map(worldMatches.map(entity => [`${entity.x},${entity.y}`, { x: entity.x, y: entity.y }])).values()];
+      if (positions.length === 1) {
+        ctx.cast.set(member.id, { ...member, x: positions[0]!.x, y: positions[0]!.y, unpositioned: false });
+      } else if (positions.length > 1) {
+        ctx.cast.set(member.id, {
+          ...member, x: positions[0]!.x, y: positions[0]!.y, unpositioned: false, candidatePositions: positions,
+        });
+      }
+    }
   }
-  ctx.navigation = new NavigationWorld(map!);
+  ctx.navigation = getNavigation(ctx, ctx.mapId);
   if (action.retainPlayerPosition && !action.playerVisible) {
-    ensureScript(ctx, ctx.navigation.terrainFree(action),
+    ensureScript(ctx, ctx.navigation!.terrainFree(action),
       `人物落位被地形阻挡 player (${action.x},${action.y})`);
   }
   validateCastPositions(ctx);
@@ -148,7 +234,7 @@ function applyActionPosition(ctx: ScriptValidationContext, action: Exclude<Perfo
       if (target) {
         ctx.cast.set(action.target, {
           ...target, ...command.entity, worldEntityId: command.entity.id,
-          visible: command.entity.visible !== false, unpositioned: false, scenery: true,
+          visible: command.entity.visible !== false, unpositioned: false, candidatePositions: undefined, scenery: true,
         });
       }
     } else {
@@ -167,7 +253,7 @@ function applyActionPosition(ctx: ScriptValidationContext, action: Exclude<Perfo
   const target = ctx.cast.get(action.target);
   if (!target) return;
   if (action.type === 'camera') {
-    if (!target.unpositioned) ctx.cameraFocus = { x: target.x, y: target.y };
+    if (!target.unpositioned && !target.candidatePositions) ctx.cameraFocus = { x: target.x, y: target.y };
     ctx.freshAppears.clear();
     return;
   }
@@ -177,6 +263,7 @@ function applyActionPosition(ctx: ScriptValidationContext, action: Exclude<Perfo
       ...target, x: action.x, y: action.y,
       visible: action.type === 'appear' || target.visible,
       unpositioned: action.type === 'appear' ? false : target.unpositioned,
+      candidatePositions: undefined,
     });
   }
   if (action.type === 'appear' && ctx.cameraFocus) {
@@ -195,9 +282,7 @@ function applyActionPosition(ctx: ScriptValidationContext, action: Exclude<Perfo
 
 function visitPerformanceAction(ctx: ScriptValidationContext, action: PerformanceAction, validateEnd = true): void {
   if (action.type === 'parallel') {
-    const flatten = (a: PerformanceAction): Exclude<PerformanceAction, { type: 'parallel' }>[] =>
-      a.type === 'parallel' ? a.actions.flatMap(flatten) : [a];
-    const children = action.actions.flatMap(flatten);
+    const children = flattenStoryActions(action.actions);
     const before = new Map(ctx.cast);
     const beforeCamera = ctx.cameraFocus ? { ...ctx.cameraFocus } : undefined;
     const beforeFresh = new Map(ctx.freshAppears);
@@ -223,7 +308,21 @@ function visitPerformanceAction(ctx: ScriptValidationContext, action: Performanc
   if (action.type === 'location-effect') { ensureScript(ctx, !!ctx.world.storyEffects?.[action.effect]?.clips.default, `特效缺失 ${action.effect}`); return; }
   if (action.type === 'map-effect') { ensureScript(ctx, typeof action.enabled === 'boolean', '地图效果开关状态无效'); return; }
   if (action.type === 'world-object') {
-    if (action.command.kind === 'place') ensureScript(ctx, ctx.world.actors[action.command.entity.actor], `人物资源缺失 ${action.command.entity.actor}`);
+    if (action.command.kind === 'place') {
+      const entity = action.command.entity;
+      ensureScript(ctx, ctx.world.actors[entity.actor], `人物资源缺失 ${entity.actor}`);
+      if (ctx.maps) {
+        if (ctx.mapId) {
+          ensureScript(ctx, entity.map === ctx.mapId,
+            `场景物件摆放地图与舞台不一致 ${entity.id}（声明 ${entity.map}，舞台 ${ctx.mapId}）`);
+        }
+        const mapId = action.command.mapFromStage && ctx.mapId ? ctx.mapId : entity.map;
+        const map = ctx.maps.get(mapId);
+        ensureScript(ctx, map, `地图未载入 ${mapId}`);
+        ensureScript(ctx, entity.x >= 0 && entity.x < map.width && entity.y >= 0 && entity.y < map.height,
+          `场景物件坐标越界 ${entity.id} (${entity.x},${entity.y})，地图 ${mapId} (${map.width}×${map.height})`);
+      }
+    }
     if (action.target) ensureScript(ctx, ctx.cast.has(action.target), `人物未出场 ${action.target}`);
     applyActionPosition(ctx, action);
     return;
@@ -232,7 +331,6 @@ function visitPerformanceAction(ctx: ScriptValidationContext, action: Performanc
   if (!('target' in action)) return;
   const target = ctx.cast.get(action.target);
   ensureScript(ctx, target, `人物未出场 ${action.target}`);
-  if (!target) return;
   if (action.type === 'effect') ensureScript(ctx, ctx.world.storyEffects?.[action.effect]?.clips.default, `特效缺失 ${action.effect}`);
   if (action.type === 'walk' || action.type === 'pose') {
     const pose = action.type === 'walk' ? 'walk' : action.pose;
@@ -246,13 +344,16 @@ function visitPerformanceAction(ctx: ScriptValidationContext, action: Performanc
       `人物出场坐标越界 ${action.target} (${action.x},${action.y})，地图 ${ctx.mapId} (${map.width}×${map.height})`);
   }
   if (action.type === 'walk' && ctx.maps && !target.unpositioned) {
-    const path = ctx.navigation!.path({
-      shape: () => ctx.world.actors[target.actor],
-      position: () => target,
-      enabled: () => true,
-      ghost: () => true,
-    }, action);
-    ensureScript(ctx, path, `道路不可达 ${action.target} (${target.x},${target.y}) → (${action.x},${action.y})`);
+    const starts = target.candidatePositions ?? [target];
+    for (const start of starts) {
+      const path = ctx.navigation!.path({
+        shape: () => ctx.world.actors[target.actor],
+        position: () => start,
+        enabled: () => true,
+        ghost: () => true,
+      }, action);
+      ensureScript(ctx, path, `道路不可达 ${action.target} (${start.x},${start.y}) → (${action.x},${action.y})`);
+    }
     const fresh = ctx.freshAppears.get(action.target);
     if (fresh) {
       const appearDist = Math.abs(fresh.x - fresh.camera.x) + Math.abs(fresh.y - fresh.camera.y);
@@ -266,11 +367,17 @@ function visitPerformanceAction(ctx: ScriptValidationContext, action: Performanc
   if (validateEnd) validateCastPositions(ctx);
 }
 
+function cloneMember(member: ScriptValidationMember): ScriptValidationMember {
+  return member.candidatePositions
+    ? { ...member, candidatePositions: member.candidatePositions.map(pos => ({ ...pos })) }
+    : { ...member };
+}
+
 function captureScriptState(ctx: ScriptValidationContext): ScriptStageState {
   return {
     map: ctx.mapId,
     ...(ctx.cameraFocus ? { camera: { ...ctx.cameraFocus } } : {}),
-    members: [...ctx.cast].map(([id, member]) => [id, { ...member }]),
+    members: [...ctx.cast].map(([id, member]) => [id, cloneMember(member)]),
   };
 }
 
@@ -280,11 +387,9 @@ function restoreScriptState(ctx: ScriptValidationContext, state: ScriptStageStat
   ctx.freshAppears.clear();
   ctx.cast.clear();
   ctx.navigation = undefined;
-  for (const [id, member] of state.members) ctx.cast.set(id, { ...member });
+  for (const [id, member] of state.members) ctx.cast.set(id, cloneMember(member));
   if (ctx.maps && ctx.cast.size) {
-    const map = ctx.maps.get(ctx.mapId);
-    ensureScript(ctx, map, `地图未载入 ${ctx.mapId}`);
-    ctx.navigation = new NavigationWorld(map!);
+    ctx.navigation = getNavigation(ctx, ctx.mapId);
   }
 }
 
@@ -317,11 +422,12 @@ function validateNodePresentation(ctx: ScriptValidationContext, node: Campaign['
 }
 
 function validateScriptPerformance(
-  name: string, world: WorldIndex, campaign: Campaign,
+  name: string, world: WorldIndex, campaign: Campaign, caches: SharedValidationCaches,
   maps?: ReadonlyMap<string, WorldMap>, audio?: Pick<AudioCatalog, 'music' | 'effects'>,
 ): void {
   const ctx: ScriptValidationContext = {
-    name, world, campaign, maps, audio, mapId: campaign.start.map,
+    ...caches,
+    name, world, campaign, maps, audio, mapId: '',
     cast: new Map(), freshAppears: new Map(),
   };
   const pending: { reference: StoryNodeRef; state: ScriptStageState; stack: StoryNodeRef[] }[] = [
@@ -338,8 +444,16 @@ function validateScriptPerformance(
     ensureScript(ctx, ++visits <= MAX_BRANCH_VISITS, '演出分支校验超过节点限制');
     const node = campaign.scripts[reference.script]?.nodes.find(entry => entry.id === reference.node);
     ensureScript(ctx, node, `剧情节点缺失 ${reference.script}/${reference.node}`);
-    if (!node) continue;
     validateNodePresentation(ctx, node);
+    const clearsStage = node.exit.type === 'waitEncounter'
+      || node.commands.some(command => command.type === 'travel' || (command.type === 'world' && command.command.kind === 'travel'));
+    if (clearsStage) {
+      ctx.mapId = '';
+      ctx.cast.clear();
+      ctx.cameraFocus = undefined;
+      ctx.freshAppears.clear();
+      ctx.navigation = undefined;
+    }
     const after = captureScriptState(ctx);
     if (node.exit.type === 'call') {
       ensureScript(ctx, stack.length < MAX_STORY_CALL_DEPTH, '剧情调用层级超过限制');
@@ -352,22 +466,54 @@ function validateScriptPerformance(
   }
 }
 
+function findUnreachableScriptNodes(campaign: Campaign): { script: string; nodes: string[] }[] {
+  const reachable = new Set<string>();
+  const nodeKey = (ref: StoryNodeRef): string => JSON.stringify([ref.script, ref.node]);
+  const queue: StoryNodeRef[] = Object.entries(campaign.scripts)
+    .map(([script, definition]) => ({ script, node: definition.entry }));
+  while (queue.length) {
+    const ref = queue.pop()!;
+    const key = nodeKey(ref);
+    if (reachable.has(key)) continue;
+    reachable.add(key);
+    const node = campaign.scripts[ref.script]?.nodes.find(entry => entry.id === ref.node);
+    if (!node) continue;
+    for (const target of storyExitTargets(node.exit)) queue.push(target);
+  }
+  const unreachable: { script: string; nodes: string[] }[] = [];
+  for (const [script, definition] of Object.entries(campaign.scripts)) {
+    const missing = definition.nodes
+      .filter(node => !reachable.has(nodeKey({ script, node: node.id })))
+      .map(node => node.id);
+    if (missing.length) unreachable.push({ script, nodes: missing });
+  }
+  return unreachable;
+}
+
 /** 核对剧本引用与静态走位合法性；传入 report 时收集全部剧本错误后继续。 */
 export function validateStoryPerformance(
   world: WorldIndex, campaign: Campaign,
   maps?: ReadonlyMap<string, WorldMap>, audio?: Pick<AudioCatalog, 'music' | 'effects'>,
   report?: (error: Error) => void,
 ): void {
-  for (const event of campaign.events) {
-    if (event.map && !world.maps.some(map => map.id === event.map)) throw new Error(`剧情事件地图缺失 ${event.map}`);
-  }
   validateQuestTextMarkup(campaign.quests);
+  const caches: SharedValidationCaches = {
+    worldMapIds: new Set(world.maps.map(map => map.id)),
+    navigationCache: new Map(),
+    candidatesCache: new Map(),
+    scriptPlacesByMap: collectScriptPlacesByMap(campaign),
+  };
   for (const name of Object.keys(campaign.scripts)) {
     try {
-      validateScriptPerformance(name, world, campaign, maps, audio);
+      validateScriptPerformance(name, world, campaign, caches, maps, audio);
     } catch (error) {
       if (!report) throw error;
       report(error instanceof Error ? error : new Error(String(error)));
     }
+  }
+  for (const { script, nodes } of findUnreachableScriptNodes(campaign)) {
+    const error = new Error(`剧情 ${script}: 存在不可达节点 ${nodes.join('、')}`);
+    if (!report) throw error;
+    report(error);
   }
 }

@@ -3,9 +3,27 @@ import { storyExitTargets } from './story-graph.ts';
 
 const MAX_TRAVERSED_NODES = 4000;
 
-/** Includes branches once; intended for resource collection and authored-action validation. */
+type StoryPresentationAction = StoryNode['presentation'][number];
+
+/** Flattens nested `parallel` groups into leaf presentation actions in authoring order. */
+export function flattenStoryActions<T extends StoryPresentationAction>(
+  actions: readonly T[],
+): Exclude<T, { type: 'parallel' }>[] {
+  const result: Exclude<T, { type: 'parallel' }>[] = [];
+  const visit = (action: StoryPresentationAction): void => {
+    if (action.type === 'parallel') {
+      for (const child of action.actions) visit(child);
+      return;
+    }
+    result.push(action as Exclude<T, { type: 'parallel' }>);
+  };
+  for (const action of actions) visit(action);
+  return result;
+}
+
+/** Includes branches once and recurses into `parallel` groups; intended for resource collection and authored-action validation. */
 export function storyActions(campaign: Pick<CampaignScripts, 'scripts'>): StoryNode['presentation'] {
-  return Object.values(campaign.scripts).flatMap(script => script.nodes.flatMap(node => node.presentation));
+  return Object.values(campaign.scripts).flatMap(script => script.nodes.flatMap(node => flattenStoryActions(node.presentation)));
 }
 
 /**

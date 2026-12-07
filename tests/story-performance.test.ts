@@ -226,3 +226,154 @@ test('a stage receives the aliases that still have an entrance before the next s
   assert.equal(await h.director.run(() => h.director.script('demo')), true);
   assert.deepEqual(received, [['guard', 'ally'], ['later']]);
 });
+
+function syntheticPerfFixture() {
+  const blocked = Array<boolean>(100).fill(false);
+  // Wall separating left half (cols 0-4) from right half (cols 6-9) along col 5
+  for (let row = 0; row < 10; row++) blocked[row * 10 + 5] = true;
+  const mapA = {
+    id: 'perf-a', name: 'A', width: 160, height: 160, tileSize: 16, columns: 10, rows: 10,
+    blocked, ground: 'assets/maps/shadow-camp-ground.png', canopy: 'assets/maps/shadow-camp-canopy.png',
+    features: [], entities: [{ id: 'ent-soldier', actor: 'shadow-soldier', characterId: 'npc-s', x: 24, y: 24 }], exits: [],
+  };
+  const mapB = {
+    id: 'perf-b', name: 'B', width: 160, height: 160, tileSize: 16, columns: 10, rows: 10,
+    blocked: Array<boolean>(100).fill(false), ground: 'assets/maps/shadow-camp-ground.png', canopy: 'assets/maps/shadow-camp-canopy.png',
+    features: [], entities: [], exits: [],
+  };
+  const synthWorld = {
+    version: 1,
+    maps: [
+      { id: 'perf-a', name: 'A', file: 'content/maps/shadow-camp.json' },
+      { id: 'perf-b', name: 'B', file: 'content/maps/shadow-hall.json' },
+    ],
+    actors: { kiyan: world.actors.kiyan, 'shadow-soldier': world.actors['shadow-soldier'] },
+    portraits: world.portraits,
+    props: [],
+  };
+  const maps = new Map([['perf-a', mapA], ['perf-b', mapB]]);
+  const makeCampaign = (scripts: Campaign['scripts']): Campaign => ({
+    version: 2,
+    contentVersion: 1,
+    start: { map: 'perf-a', x: 24, y: 24, actor: 'kiyan', facing: 'south', script: Object.keys(scripts)[0]! },
+    scripts,
+    questGroups: [],
+    quests: [],
+    placements: [],
+    events: [],
+  });
+  return { synthWorld, maps, makeCampaign };
+}
+
+test('validateStoryPerformance resolves unpositioned world-bound cast members for walk pathfinding', () => {
+  const { synthWorld, maps, makeCampaign } = syntheticPerfFixture();
+  const stage = {
+    type: 'stage' as const, map: 'perf-a', x: 24, y: 24, facing: 'south' as const, playerVisible: true,
+    cast: [{
+      id: 'soldier', actor: 'shadow-soldier', binding: 'world' as const, worldEntityId: 'ent-soldier',
+      characterId: 'npc-s', x: 2048, y: 2048, facing: 'south' as const, visible: false, unpositioned: true,
+    }],
+  };
+  const ok = makeCampaign({ demo: compileScript('demo', [stage, { type: 'walk', target: 'soldier', x: 56, y: 24, speedPxPerSecond: 100 }]) });
+  assert.doesNotThrow(() => validateStoryPerformance(synthWorld, ok, maps));
+  const blockedWalk = makeCampaign({ demo: compileScript('demo', [stage, { type: 'walk', target: 'soldier', x: 120, y: 24, speedPxPerSecond: 100 }]) });
+  assert.throws(() => validateStoryPerformance(synthWorld, blockedWalk, maps), /道路不可达 soldier \(24,24\) → \(120,24\)/);
+  const multiCandidateBlocked = makeCampaign({
+    demo: compileScript('demo', [stage, { type: 'walk', target: 'soldier', x: 56, y: 24, speedPxPerSecond: 100 }]),
+    other: {
+      entry: 'p1',
+      nodes: [{
+        id: 'p1', presentation: [],
+        commands: [{ type: 'world', command: { kind: 'place', entity: { id: 'ent-soldier', map: 'perf-a', actor: 'shadow-soldier', characterId: 'npc-s', x: 120, y: 24 } } }],
+        exit: { type: 'end' },
+      }],
+    },
+  });
+  assert.throws(() => validateStoryPerformance(synthWorld, multiCandidateBlocked, maps), /道路不可达 soldier \(120,24\) → \(56,24\)/);
+});
+
+test('validateStoryPerformance clears cast and mapId after travel command or waitEncounter exit', () => {
+  const { synthWorld, maps, makeCampaign } = syntheticPerfFixture();
+  const stage = {
+    type: 'stage' as const, map: 'perf-a', x: 24, y: 24, facing: 'south' as const, playerVisible: true,
+    cast: [{ id: 'soldier', actor: 'shadow-soldier', x: 40, y: 24, facing: 'west' as const, visible: true }],
+  };
+  const afterTravel = makeCampaign({
+    demo: {
+      entry: 'n1',
+      nodes: [
+        {
+          id: 'n1', presentation: [stage],
+          commands: [{ type: 'travel', destination: { map: 'perf-b', x: 24, y: 24, facing: 'south' } }],
+          exit: { type: 'next', target: { script: 'demo', node: 'n2' } },
+        },
+        { id: 'n2', presentation: [{ type: 'face', target: 'soldier', facing: 'east' }], commands: [], exit: { type: 'end' } },
+      ],
+    },
+  });
+  assert.throws(() => validateStoryPerformance(synthWorld, afterTravel, maps), /人物未出场 soldier/);
+
+  const afterEncounter = makeCampaign({
+    demo: {
+      entry: 'n1',
+      nodes: [
+        {
+          id: 'n1', presentation: [stage], commands: [],
+          exit: {
+            type: 'waitEncounter',
+            encounter: { id: 'e1', map: 'perf-a', status: 'prepared', spawns: [] },
+            outcomes: { won: { script: 'demo', node: 'n2' } },
+          },
+        },
+        { id: 'n2', presentation: [{ type: 'face', target: 'soldier', facing: 'east' }], commands: [], exit: { type: 'end' } },
+      ],
+    },
+  });
+  assert.throws(() => validateStoryPerformance(synthWorld, afterEncounter, maps), /人物未出场 soldier/);
+
+  // Re-establishing a stage on n2 passes
+  afterEncounter.scripts.demo.nodes[1]!.presentation.unshift({ ...stage, map: 'perf-b' });
+  assert.doesNotThrow(() => validateStoryPerformance(synthWorld, afterEncounter, maps));
+});
+
+test('validateStoryPerformance reports unreachable script nodes and validates world-object place bounds and stage map', () => {
+  const { synthWorld, maps, makeCampaign } = syntheticPerfFixture();
+  const withDeadNode = makeCampaign({
+    demo: {
+      entry: 'n1',
+      nodes: [
+        { id: 'n1', presentation: [], commands: [], exit: { type: 'end' } },
+        { id: 'dead', presentation: [], commands: [], exit: { type: 'end' } },
+      ],
+    },
+  });
+  assert.throws(() => validateStoryPerformance(synthWorld, withDeadNode, maps), /存在不可达节点 dead/);
+  const collected: string[] = [];
+  validateStoryPerformance(synthWorld, withDeadNode, maps, undefined, error => collected.push(error.message));
+  assert.deepEqual(collected, ['剧情 demo: 存在不可达节点 dead']);
+
+  const stage = { type: 'stage' as const, map: 'perf-a', x: 24, y: 24, facing: 'south' as const, playerVisible: true, cast: [] };
+  const validPlace = makeCampaign({
+    demo: compileScript('demo', [
+      stage,
+      { type: 'world-object', command: { kind: 'place', entity: { id: 'obj-1', map: 'perf-a', actor: 'shadow-soldier', x: 40, y: 40 } } },
+    ]),
+  });
+  assert.doesNotThrow(() => validateStoryPerformance(synthWorld, validPlace, maps));
+
+  const wrongMapPlace = makeCampaign({
+    demo: compileScript('demo', [
+      stage,
+      { type: 'world-object', command: { kind: 'place', entity: { id: 'obj-1', map: 'perf-b', actor: 'shadow-soldier', x: 40, y: 40 } } },
+    ]),
+  });
+  assert.throws(() => validateStoryPerformance(synthWorld, wrongMapPlace, maps), /场景物件摆放地图与舞台不一致 obj-1/);
+
+  const oobPlace = makeCampaign({
+    demo: compileScript('demo', [
+      stage,
+      { type: 'world-object', command: { kind: 'place', entity: { id: 'obj-1', map: 'perf-a', actor: 'shadow-soldier', x: 200, y: 40 } } },
+    ]),
+  });
+  assert.throws(() => validateStoryPerformance(synthWorld, oobPlace, maps), /场景物件坐标越界 obj-1/);
+});

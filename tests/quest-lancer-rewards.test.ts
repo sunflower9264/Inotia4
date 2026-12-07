@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import type { Campaign } from '../src/domain/campaign.ts';
 import type { ItemCatalog } from '../src/domain/items.ts';
+import { validateStoryItems } from '../src/application/world-campaign-validation.ts';
 
 const read = <T>(name: string): T =>
   JSON.parse(readFileSync(new URL(`../public/content/${name}.json`, import.meta.url), 'utf8')) as T;
@@ -28,4 +29,8 @@ test('按职业分支发装备的任务都覆盖 lancer', () => {
         `${questId} 的奖励 ${reward.item} 不能被 lancer 使用`);
     }
   }
+});
+
+test('validateStoryItems 在全量任务上统一校验按职业分支奖励覆盖所有可选职业与装备兼容', () => {
+  assert.doesNotThrow(() => validateStoryItems(campaign, items));
 });
