@@ -355,8 +355,13 @@ export class StoryPresenter implements StoryPresentationPort {
       this.rememberScene(snapshot.scene);
     }
     else {
+      const worldId = this.requireWorld().map?.id;
       let source = !declaration.resetActors ? this.scenes.get(map) : undefined;
-      if (!source && map === this.requireWorld().map?.id && !declaration.resetActors) source = this.requireWorld().captureStoryScene();
+      // 舞台还没画出这张图时，缓存场景可能早于正式世界里的最后位置；
+      // retainPlayerPosition 要从正式世界续上主角，不能拿旧缓存。
+      const needsWorldPlayer = !!declaration.retainPlayerPosition && !this.skipping && this.scene().map?.id !== map;
+      if ((!source || needsWorldPlayer) && map === worldId && !declaration.resetActors)
+        source = this.requireWorld().captureStoryScene();
       if (!source) {
         const [worldMap, drops, springs] = await Promise.all([
           this.loadStageMap(map, signal), this.app.content.drops(), this.app.content.springs()
