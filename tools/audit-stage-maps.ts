@@ -27,7 +27,7 @@ const errors: Error[] = [];
 validateStoryPerformance(world, campaign, maps, undefined, error => errors.push(error));
 
 type NodeAction = StoryNode['presentation'][number];
-const NON_VISUAL_ACTIONS = new Set<NodeAction['type']>(['sound', 'music', 'stop-audio', 'quest-popup']);
+const NON_VISUAL_ACTIONS = new Set<NodeAction['type']>(['sound', 'music', 'stop-audio', 'quest-popup', 'fade', 'wait', 'camera-point']);
 const hasVisibleAction = (action: NodeAction): boolean =>
   action.type === 'parallel' ? action.actions.some(hasVisibleAction) : !NON_VISUAL_ACTIONS.has(action.type);
 
