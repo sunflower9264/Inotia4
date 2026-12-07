@@ -405,9 +405,25 @@ test('validation rejects invalid atLeast, empty item, unknown item IDs, and inva
   assert.throws(() => parseCampaign(campaignWithQuestCommand({ type: 'script-complete', quest: 'q-rat-meat', skipHandover: 'yes' })), /需要布尔值/);
   assert.throws(() => parseCampaign(campaignWithQuestCommand({ type: 'complete', quest: 'q-rat-meat', skipHandover: true })), /未定义字段/);
   assert.throws(() => parseCampaign(campaignWithQuestCommand({ type: 'accept', quest: 'q-rat-meat', skipHandover: true })), /未定义字段/);
+
+  const repeatSkip = makeCampaign({
+    questGroups: [{ id: 'g-side', title: '支线', kind: 'side', questIds: ['q-repeat'] }],
+    quests: [makeQuest('q-repeat', { repeat: true })],
+    scripts: {
+      start: {
+        entry: 'end',
+        nodes: [{
+          id: 'end', presentation: [],
+          commands: [{ type: 'quest', command: { type: 'script-complete', quest: 'q-repeat', skipHandover: true } } as StoryCommand],
+          exit: { type: 'end' },
+        }],
+      },
+    },
+  });
+  assert.throws(() => parseCampaign(repeatSkip), /可重复任务不能跳过交付物/);
 });
 
-test('script-complete with skipHandover succeeds without handoverItems and still awards rewards + receipt, while default script-complete and complete remain strict', () => {
+test('script-complete with skipHandover succeeds for one-time quests, while repeatable quests are rejected and default settlement stays strict', () => {
   const campaign = parseCampaign(makeCampaign({
     questGroups: [{ id: 'g-side', title: '支线', kind: 'side', questIds: ['q-rat-meat', 'q-repeat'] }],
     quests: [
@@ -447,15 +463,12 @@ test('script-complete with skipHandover succeeds without handoverItems and still
   assert.equal(altSession.money, 500);
   assert.equal(altSession.questBook.completedCycles('q-rat-meat'), 1);
 
-  // Repeatable quest with skipHandover: true advances cycle & completedCycles without removing handoverItems
-  altSession.applyStoryCommands([
+  // Repeatable quests must not skip handover: they would otherwise farm rewards every cycle.
+  assert.throws(() => altSession.applyStoryCommands([
     { type: 'quest', command: { type: 'script-complete', quest: 'q-repeat', skipHandover: true } },
-  ]);
+  ]), /可重复任务不能跳过交付物/);
   assert.equal(altSession.status('q-repeat'), 'available');
-  assert.equal(altSession.questBook.completedCycles('q-repeat'), 1);
-  assert.equal(altSession.questBook.state('q-repeat')?.cycle, 1);
-  assert.equal(altSession.bag.count('pass-token'), 1);
-  assert.equal(altSession.bag.count('cave-rat-meat'), 1);
+  assert.equal(altSession.bag.count('pass-token'), 0);
 
   // 2. Default script-complete and explicit skipHandover: false MUST fail when handoverItems are missing
   const strictSession = createSession(campaign);

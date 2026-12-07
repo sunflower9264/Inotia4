@@ -596,7 +596,14 @@ function validateCampaignReferences(result: Campaign, questIds: Set<string>, eve
     }
   }
   for (const command of commands) {
-    if (command.type === 'quest' && 'quest' in command.command) requireValue(questIds.has(command.command.quest), 'story.command', '命令任务不存在');
+    if (command.type !== 'quest') continue;
+    const questCommand = command.command;
+    if (!('quest' in questCommand)) continue;
+    requireValue(questIds.has(questCommand.quest), 'story.command', '命令任务不存在');
+    if (questCommand.type === 'script-complete' && questCommand.skipHandover) {
+      const quest = result.quests.find(candidate => candidate.id === questCommand.quest);
+      requireValue(!quest?.repeat, questCommand.quest, '可重复任务不能跳过交付物');
+    }
   }
   for (const quest of result.quests) {
     conditions.push({ owner: quest.id, value: quest.availableWhen });

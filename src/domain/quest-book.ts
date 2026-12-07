@@ -192,6 +192,7 @@ function runSingleQuestCommand(
     }
     case 'script-complete':
       if (state.status === 'completed') break;
+      if (action.skipHandover && quest.repeat) throw new Error('可重复任务不能跳过交付物');
       ctx.settle(quest, state, { skipHandover: action.skipHandover }); break;
     case 'reset': integer(state.cycle + 1, 0, '任务周期');
       ctx.write(quest.id, { cycle: state.cycle + 1, status: 'locked', goals: initialProgress(quest).goals });

@@ -477,3 +477,11 @@
 - **职业奖励（`public/content/campaign.json`、`tests/quest-lancer-rewards.test.ts`）**：`knight-uniform`、`quest-86/124/135/142/169/253/318` 补齐 `lancer` 分支；三个武器任务分别补 `serpent-spear`、`armor-piercer-spear`、`sky-piercer-spear`。
 - **内容措辞（`public/content/campaign.json`）**：两个任务组标题由“第7章隐藏任务/第12章隐藏任务”改为“第7章战斗任务/第12章战斗任务”。本项目没有传统隐藏或彩蛋任务，`journal: false` 统一叫日志外任务。
 - **验证**：五段逐条校对覆盖 487 条任务；487 闭环 E2E 231/231；GM/任务测试 154 条、菜单/任务机制 201 条、新增回归 11 条通过；typecheck、lint:code、lint:wiki、validate:content 通过。
+
+---
+
+## [2026-12-07] fix | 禁止可重复任务跳过交付物
+
+- **任务结算（`src/domain/quest-book.ts`、`src/application/world-campaign-validation.ts`）**：`script-complete` 的 `skipHandover` 只允许非重复任务；内容校验和运行时同时拒绝可重复任务，避免每周期不扣交付物反复领奖。
+- **回归测试（`tests/quest-condition-and-handover.test.ts`）**：正常 `skipHandover` 仍发放奖励；可重复任务使用 `skipHandover` 在内容校验和运行时都抛错。
+- 同步更新 [story-and-quests.md](story-and-quests.md)。
