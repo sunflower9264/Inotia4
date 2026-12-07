@@ -72,11 +72,11 @@ export function interactionCandidateRank(
   hasShop = false,
   mapId?: string,
 ): 0 | 1 | 2 | null {
-  const slot = session.npcQuestSlot(entity.actor, entity.characterId, entity.id);
-  if (session.canInteract(entity.actor, entity.id, entity.characterId) || (slot && session.status(slot.id) === 'ready')) {
+  const slot = session.npcQuestSlot(entity.actor, entity.characterId, entity.id, mapId);
+  if (session.canInteract(entity.objective ?? entity.actor, entity.id, entity.characterId) || (slot && session.status(slot.id) === 'ready')) {
     return 0;
   }
-  if (session.markerActor(entity.actor, entity.characterId, entity.id) || session.hasNearEvent?.(entity, mapId)) return 1;
+  if (session.markerActor(entity.actor, entity.characterId, entity.id, mapId) || session.hasNearEvent?.(entity, mapId)) return 1;
   if (actor.service || actor.chest || entity.spring || actor.description || entity.hint || entity.objective || hasShop) {
     return 2;
   }

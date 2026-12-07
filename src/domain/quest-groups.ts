@@ -190,14 +190,15 @@ function computeQuestGroupOrder(campaign: Campaign): OrderedQuestGroup[] {
   const anchorTitleById = new Map<string, string>();
   const resolving = new Set<string>();
   const resolveSidePosition = (definition: QuestGroupDefinition): number => {
+    const cached = storyPositionById.get(definition.id);
+    if (cached !== undefined) return cached;
     const ownEventPosition = ownEvent.get(definition.id);
     if (ownEventPosition !== undefined) {
       const anchor = directMainAnchor(definition, questById, groupByQuestId, events, storyPositionById);
       if (anchor) anchorTitleById.set(definition.id, anchor.title);
+      storyPositionById.set(definition.id, ownEventPosition);
       return ownEventPosition;
     }
-    const cached = storyPositionById.get(definition.id);
-    if (cached !== undefined) return cached;
     if (resolving.has(definition.id))
       return campaign.events.length + earliestQuestPosition(definition, questPosition);
     resolving.add(definition.id);

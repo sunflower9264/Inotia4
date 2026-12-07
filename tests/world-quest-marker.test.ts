@@ -225,3 +225,95 @@ test('creating a marker does not add it to the character container', () => {
   assert.equal(scene.questMarkerCharacters.has(character), false);
   assert.equal(f.image.destroyed, true);
 });
+
+test('projectStoryWorld keeps opened chests non-colliding during placeAll and ignores cross-map stored facing', async () => {
+  const placed: { visual: { entity: { id: string } }; enabled: boolean }[] = [];
+  const clips: string[] = [];
+  const chestEntity = { id: 'chest-1', actor: 'treasure-box', x: 40, y: 40 };
+  const npcEntity = { id: 'shared-npc', actor: 'guard', x: 80, y: 80 };
+  const chestChar = { entity: chestEntity, actor: { id: 'treasure-box', chest: 'ordinary' }, container: { active: true, x: 40, y: 40, destroy() {} } };
+  const npcChar = { entity: npcEntity, actor: { id: 'guard' }, container: { active: true, x: 80, y: 80, destroy() {} } };
+  const player = { entity: { id: 'player' }, container: { active: true, x: 40, y: 40 } };
+  const scene = buildTestWorldScene(WorldScene, {
+    map: { id: 'home', name: 'Home' },
+    player,
+    characters: [chestChar, npcChar],
+    loadingWorld: false,
+    destroyed: false,
+    app: {
+      director: {},
+      campaign: { placements: [] },
+      world: { actors: {} },
+      session: {
+        storyWorld: {
+          currentLocation: { map: 'home', x: 40, y: 40, facing: 'south' },
+          locationRevision: 1,
+          projectEntities: () => [chestEntity, npcEntity],
+          actorAppearance: (actor: string) => actor,
+          actorVisible: () => true,
+          isPlaced: () => false,
+          entity: (id: string) => (id === 'shared-npc' ? { id, map: 'other-map', facing: 'west' } : undefined),
+        },
+        chests: { isOpened: (_map: string, id: string) => id === 'chest-1' },
+        legendaryWeapons: { isPulled: () => false },
+        visible: () => true,
+      },
+    },
+    movement: {
+      placeAll(values: typeof placed) { placed.push(...values); },
+    },
+    sceneOverrides: {
+      projectedActorIds: new Set(['treasure-box', 'guard']),
+      setClip(_character: unknown, name: string) { clips.push(name); },
+      refreshState() {},
+      syncHud() {},
+      syncControlledCharacter() {},
+    },
+  });
+
+  await scene.projectStoryWorld(undefined, new AbortController().signal);
+  assert.equal(placed.find(entry => entry.visual.entity.id === 'chest-1')?.enabled, false, '已开启宝箱在 placeAll 中保持关闭碰撞');
+  assert.equal(placed.find(entry => entry.visual.entity.id === 'shared-npc')?.enabled, true);
+  assert.equal(clips.includes('idle-west'), false, '其他地图的同名实体朝向不能串图生效');
+});
+
+test('interact routes a shop NPC with an active talk goal to story instead of opening shop', () => {
+  const actions: string[] = [];
+  const shopNpc = {
+    entity: { id: 'shop-1', actor: 'merchant', x: 16, y: 0 },
+    actor: { id: 'merchant', description: '买点什么' },
+    container: { x: 16, y: 0, visible: true },
+  };
+  const scene = buildTestWorldScene(WorldScene, {
+    map: { id: 'town' },
+    player: { container: { x: 0, y: 0 } },
+    characters: [shopNpc],
+    app: {
+      shops: { shops: { merchant: {} } },
+      director: { interact: async () => { actions.push('story'); return true; } },
+      openShop: () => { actions.push('shop'); },
+      session: {
+        questBook: { version: 0 },
+        storyWorld: { revision: 0, isPlaced: () => false },
+        chests: { revision: 0, isOpened: () => false },
+        legendaryWeapons: { revision: 0, isPulled: () => false },
+        springs: { isEmpty: () => false },
+        runtimeRevision: 0,
+        restorationVersion: 0,
+        bag: { revision: 0 },
+        npcQuestSlot: () => undefined,
+        canInteract: (target: string) => target === 'merchant',
+        status: () => 'active' as const,
+        markerActor: () => true,
+        hasNearEvent: () => false,
+      },
+    },
+    sceneOverrides: {
+      canControl: true,
+      playStory(work: () => Promise<boolean>) { void work(); return Promise.resolve(true); },
+    },
+  });
+
+  assert.equal(scene.interact(), true);
+  assert.deepEqual(actions, ['story'], '进行中的商店 NPC 对话目标应进入剧情而不是打开商店');
+});

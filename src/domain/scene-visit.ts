@@ -53,7 +53,7 @@ export function prepareSceneVisit(inputs: SceneVisitInputs, map: WorldMap, playe
     const appearance = entity.spring && session.springs.isEmpty(map.id, entity.id) ? world.actors[springs.empty] : original;
     if (!appearance) throw new Error('剧情地图泉水缺少喝空外观');
     const visible = session.visible(entity) && session.storyWorld.actorVisible(map.id, entity.actor, entity.characterId)
-      && !(original.chest && session.chests.isOpened(map.id, entity.id, session.storyWorld.isPlaced(entity.id)));
+      && !(original.chest && session.chests.isOpened(map.id, entity.id, session.storyWorld.isPlaced(entity.id, map.id)));
     return {
       id: `entity:${entity.id}`, ref: { source: 'world', map: map.id, entityId: entity.id },
       actor: entity.actor, characterId: entity.characterId, authority: entity.authority ?? 'story',

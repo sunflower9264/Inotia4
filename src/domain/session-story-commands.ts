@@ -382,6 +382,7 @@ export function buildSupersededEncounterRepair(
     commands.push(...entry.commands);
     if (entry.eventId && !completedEvents.includes(entry.eventId)) {
       completedEvents = [...completedEvents, entry.eventId];
+      commands.push({ type: 'flag', flag: entry.eventId });
     }
     const resultId = `result:${entry.encounterId}:won`;
     if (!encounterResults.includes(resultId)) {

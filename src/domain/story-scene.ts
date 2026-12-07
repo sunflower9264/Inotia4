@@ -188,6 +188,7 @@ export function resolveStoryScene(declaration: StoryStage, source: SceneSnapshot
       });
       delete actor.alpha;
       delete actor.storyPoseHold;
+      if (member.visible) delete actor.stageHidden;
     }
     const memberId = partyMemberId(actor);
     if (memberId && memberId !== 'player') {
@@ -298,7 +299,7 @@ export function applyStorySceneAction(previous: StoryStageSnapshot, action: Perf
       for (const actor of state.scene.actors) if (actorWorldPlacement(actor)?.entityId === command.id) {
         controlIndependently(actor);
         actor.visible = command.kind === 'show'; actor.removed = command.kind === 'remove';
-        if (command.kind === 'show') delete actor.alpha;
+        if (command.kind === 'show') { delete actor.alpha; delete actor.stageHidden; }
       }
     }
     return syncStoryScene(state);

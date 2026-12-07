@@ -574,3 +574,71 @@ test('resetting side quests refreshes other running item goals after taking item
   assert.equal(h.book.state('other')!.goals.ore, 1, '扣回交付物后其他进行中任务的目标要跟着重算');
   assert.equal(h.book.status('other'), 'active');
 });
+
+test('forceProgress preserves cycle fields, syncs runningQuestIds, and clearForcedProgress unpins one quest', () => {
+  const { book, inventory } = fixture([
+    rules('q1', {
+      completion: 'all',
+      availableWhen: { type: 'flag', flag: 'never' },
+      goals: [{ id: 'g', kind: 'item', target: 'gem', quantity: 1 }],
+    }),
+    rules('q2', { completion: 'story', availableWhen: { type: 'flag', flag: 'never' } }),
+  ]);
+  assert.equal(book.status('q1'), 'locked');
+
+  book.forceProgress('q1', { status: 'ready', cycle: 2, completedCycles: 1, goals: { g: 1 } });
+  book.forceProgress('q2', { status: 'ready', cycle: 0, completedCycles: 0, goals: {} });
+  assert.deepEqual(book.state('q1'), { status: 'ready', cycle: 2, completedCycles: 1, goals: { g: 1 } });
+  assert.deepEqual(book.runningQuestIds, ['q1', 'q2']);
+  assert.doesNotThrow(() => book.prepareRestore(book.captureState()));
+
+  book.forceProgress('q1', { status: 'completed', cycle: 2, completedCycles: 2, goals: { g: 1 } });
+  assert.deepEqual(book.runningQuestIds, ['q2']);
+  assert.doesNotThrow(() => book.prepareRestore(book.captureState()));
+
+  book.forceProgress('q1', { status: 'ready', cycle: 2, completedCycles: 1, goals: { g: 1 } });
+  assert.equal(book.clearForcedProgress('q1'), true);
+  assert.equal(book.clearForcedProgress('q1'), false);
+  assert.equal(book.status('q1'), 'active', '取消钉住后按真实背包数量回到进行中');
+  assert.equal(book.status('q2'), 'ready', '只取消指定任务的钉住，不影响其他任务');
+  inventory.set('gem', 1);
+  book.commit(book.plan({ type: 'refresh' }));
+  assert.equal(book.status('q1'), 'ready');
+});
+
+test('no-op explicit commands release forcedProgress pins on commit', () => {
+  const { book, commit, inventory } = fixture([
+    rules('gather', { completion: 'all', goals: [{ id: 'g', kind: 'item', target: 'gem', quantity: 1 }] }),
+    rules('story', { completion: 'story' }),
+  ]);
+  commit({ type: 'accept', quest: 'gather' });
+  book.forceProgress('gather', { status: 'active', cycle: 0, completedCycles: 0, goals: { g: 0 } });
+  const noopAccept = book.plan({ type: 'accept', quest: 'gather' });
+  assert.equal(noopAccept.changed, false);
+  book.commit(noopAccept);
+  inventory.set('gem', 1);
+  commit({ type: 'refresh' });
+  assert.equal(book.status('gather'), 'ready', '空操作 accept 提交后应解除 forcedProgress 钉住');
+
+  commit({ type: 'accept', quest: 'story' });
+  book.forceProgress('story', { status: 'ready', cycle: 0, completedCycles: 0, goals: {} });
+  const noopReady = book.plan({ type: 'script-ready', quest: 'story' });
+  assert.equal(noopReady.changed, false);
+  book.commit(noopReady);
+  commit({ type: 'accept', quest: 'story' });
+  assert.equal(book.status('story'), 'active', '空操作 script-ready 提交后应解除 forcedProgress 钉住');
+});
+
+test('plan refreshAll unlocks dependents ordered before a prerequisite turning active to ready', () => {
+  const { book, commit, inventory } = fixture([
+    rules('dependent', { availableWhen: { type: 'quest', quest: 'prereq', status: 'ready' } }),
+    rules('prereq', { completion: 'all', goals: [{ id: 'g', kind: 'item', target: 'gem', quantity: 1 }] }),
+  ]);
+  commit({ type: 'accept', quest: 'prereq' });
+  inventory.set('gem', 1);
+  book.commit(book.plan({ type: 'refresh' }, { stateIsCurrent: true }));
+  assert.equal(book.status('prereq'), 'ready');
+  assert.equal(book.status('dependent'), 'available', '前置任务由 active 变为 ready 时同轮解锁排在前面的后置任务');
+  commit({ type: 'accept', quest: 'dependent' });
+  assert.equal(book.status('dependent'), 'ready');
+});

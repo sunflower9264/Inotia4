@@ -13,6 +13,7 @@ import {
   eventRefs,
   eventTouchesQuest,
   persistentWorldCommand,
+  placementCoversQuest,
   positiveQuestRefs,
   type ContentIndex,
   type DerivedHistory,
@@ -180,7 +181,7 @@ export function replayScript(
       if (afterReady) readyLanding = landing;
     }
     for (const command of node.commands) {
-      if (command.type === 'quest' && 'quest' in command.command) {
+      if (command.type === 'quest') {
         applyQuestCommand(host, state, command.command);
         if (command.command.type === 'script-ready') afterReady = true;
       } else if (command.type === 'world') {
@@ -257,6 +258,16 @@ function applyQuestCommand(
   state: HistoryState,
   command: Extract<StoryCommand, { type: 'quest' }>['command'],
 ): void {
+  if (command.type === 'reset-side-quests') {
+    for (const [qid, value] of state.status) {
+      if (value !== 'active' && value !== 'ready') continue;
+      const q = host.index.quests.get(qid);
+      if (q && !host.index.mainQuestIds.has(qid) && q.journal !== false && q.completion !== 'internal') {
+        state.status.set(qid, 'available');
+      }
+    }
+    return;
+  }
   if (!('quest' in command)) return;
   const id = command.quest;
   const quest = host.index.quests.get(id);
@@ -283,15 +294,6 @@ function applyQuestCommand(
   }
   if (command.type === 'reset') {
     state.status.set(id, 'available');
-    return;
-  }
-  if (command.type === 'reset-side-quests') {
-    for (const [qid, value] of state.status) {
-      if (value === 'active' || value === 'ready') {
-        const q = host.index.quests.get(qid);
-        if (q && q.journal !== false && q.completion !== 'internal') state.status.set(qid, 'available');
-      }
-    }
   }
 }
 
@@ -361,7 +363,11 @@ export function recordPlacement(
   });
 }
 
-export function triggerMap(host: QuestJumpReplayHost, event: StoryEvent, state: HistoryState): string {
+export function triggerMap(
+  host: Pick<QuestJumpReplayHost, 'campaign' | 'index' | 'eventMap'>,
+  event: StoryEvent,
+  state: HistoryState,
+): string {
   if (event.map) return event.map;
   if (event.place?.type === 'fixed') return event.place.map;
   if (event.place?.type === 'alternatives') {
@@ -407,7 +413,7 @@ export function triggerMap(host: QuestJumpReplayHost, event: StoryEvent, state: 
   return firstStageMap(host, event.script) ?? state.currentMap;
 }
 
-function firstStageMap(host: QuestJumpReplayHost, script: string): string | undefined {
+function firstStageMap(host: Pick<QuestJumpReplayHost, 'campaign'>, script: string): string | undefined {
   const definition = host.campaign.scripts[script];
   if (!definition) return undefined;
   for (const node of definition.nodes) {
@@ -485,7 +491,7 @@ function eventAffects(host: QuestJumpReplayHost, event: StoryEvent, identities: 
     if ((value.kind === 'show' || value.kind === 'hide' || value.kind === 'remove') && identities.has(value.id)) return true;
   }
   const targetPlacements = [...host.campaign.placements, ...host.campaign.mapEntryPlacements ?? []]
-    .filter(placement => placementCoversTarget(host, placement));
+    .filter(placement => placementCoversQuest(placement, host.target));
   for (const command of host.index.events.get(event.id)?.commands ?? []) {
     if (command.type === 'flag') {
       for (const placement of targetPlacements) if (conditionReferencesFlag(placement.condition, command.flag)) return true;
@@ -495,13 +501,6 @@ function eventAffects(host: QuestJumpReplayHost, event: StoryEvent, identities: 
     }
   }
   return false;
-}
-
-function placementCoversTarget(host: QuestJumpReplayHost, placement: { id: string; characterId?: string; actor?: string }): boolean {
-  return (placement.characterId !== undefined
-    && (placement.characterId === host.target.giverCharacterId || placement.characterId === host.target.deliveryCharacterId))
-    || (placement.actor !== undefined
-      && (placement.actor === host.target.giver || placement.actor === host.target.delivery));
 }
 
 export function fillIntakeCommands(host: QuestJumpReplayHost, state: HistoryState): void {

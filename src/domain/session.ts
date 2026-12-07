@@ -716,16 +716,21 @@ export class Session {
     return true;
   }
 
-  canInteract(target: string, _instance: string, characterId?: string): boolean {
-    return this.questCoordinator.canInteract(this.questBook, target, characterId);
+  private validQuestTargetInstance(instance: string): boolean {
+    if (!instance.startsWith('quest-target:')) return true;
+    const source = this.enemyStore.raw(instance.slice('quest-target:'.length))?.capture;
+    const entity = this.storyWorld.entity(instance);
+    return Boolean(source && source.visit === this.storyWorld.visit && entity && this.storyWorld.visible(instance));
+  }
+
+  canInteract(target: string, instance: string, characterId?: string): boolean {
+    this.refresh();
+    return this.validQuestTargetInstance(instance) && this.questCoordinator.canInteract(this.questBook, target, characterId);
   }
 
   interact(target: string, instance: string, characterId?: string): boolean {
-    if (instance.startsWith('quest-target:')) {
-      const source = this.enemyStore.raw(instance.slice('quest-target:'.length))?.capture;
-      const entity = this.storyWorld.entity(instance);
-      if (!source || source.visit !== this.storyWorld.visit || !entity || !this.storyWorld.visible(instance)) return false;
-    }
+    this.refresh();
+    if (!this.validQuestTargetInstance(instance)) return false;
     const entries = this.questCoordinator.waitingGoalEntries(this.questBook, target, characterId);
     if (!entries.length) return false;
     const progressKey = (quest: CampaignQuest, goal: { id: string }) => quest.id + '\0' + goal.id;
@@ -763,24 +768,21 @@ export class Session {
     return entity.condition === undefined || evaluateStoryCondition(entity.condition, this.conditionContext());
   }
   forActor(actor: string, characterId?: string): CampaignQuest[] { this.refresh(); return this.questCoordinator.forActor(this.questBook, actor, characterId); }
-  npcQuestSlot(actor: string, characterId?: string, entityId?: string): CampaignQuest | undefined {
+  npcQuestSlot(actor: string, characterId?: string, entityId?: string, mapId = this.storyWorld.currentLocation?.map): CampaignQuest | undefined {
     this.refresh();
-    return this.questCoordinator.npcQuestSlot(this.questBook, actor, characterId, this.storyWorld.currentLocation?.map,
-      this.isStoryPlaced(entityId), this.storyWorld.revision);
+    return this.questCoordinator.npcQuestSlot(this.questBook, actor, characterId, mapId, this.isStoryPlaced(entityId, mapId));
   }
   deliverablesFor(actor: string): CampaignQuest[] { this.refresh(); return this.questCoordinator.deliverablesFor(this.questBook, actor); }
-  marker(actor: string, characterId?: string, entityId?: string): QuestStatus | null {
+  marker(actor: string, characterId?: string, entityId?: string, mapId = this.storyWorld.currentLocation?.map): QuestStatus | null {
     this.refresh();
-    return this.questCoordinator.marker(this.questBook, actor, characterId, this.storyWorld.currentLocation?.map,
-      this.isStoryPlaced(entityId), this.storyWorld.revision);
+    return this.questCoordinator.marker(this.questBook, actor, characterId, mapId, this.isStoryPlaced(entityId, mapId));
   }
-  markerActor(actor: string, characterId?: string, entityId?: string): boolean {
-    return this.questCoordinator.markerActor(this.questBook, actor, characterId, this.storyWorld.currentLocation?.map,
-      this.isStoryPlaced(entityId), this.storyWorld.revision);
+  markerActor(actor: string, characterId?: string, entityId?: string, mapId = this.storyWorld.currentLocation?.map): boolean {
+    return this.marker(actor, characterId, entityId, mapId) !== null;
   }
   /** 剧情放置的实例（含移动 NPC 与捕获目标）不受 places.ready 地图门禁。 */
-  private isStoryPlaced(entityId: string | undefined): boolean {
-    return entityId !== undefined && this.storyWorld.isPlaced(entityId);
+  private isStoryPlaced(entityId: string | undefined, mapId = this.storyWorld.currentLocation?.map): boolean {
+    return entityId !== undefined && this.storyWorld.isPlaced(entityId, mapId);
   }
   /** 首次触发优先于可重复回放；运行中的事件不重复命中。 */
   nearEvent(

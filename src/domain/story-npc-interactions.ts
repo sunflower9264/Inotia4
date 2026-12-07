@@ -73,8 +73,7 @@ export async function runEntityInteraction(
     } else if (entity.afterInteractScript) {
       await host.script(entity.afterInteractScript);
     } else {
-      host.session.interact(entity.objective, entity.id);
-      host.markManualCheckpoint();
+      if (host.session.interact(entity.objective, entity.id)) host.markManualCheckpoint();
     }
     return;
   }
@@ -102,23 +101,17 @@ async function talkToNpc(host: StoryNpcInteractionHost, entity: EntityPlacement,
   }
   if (status === 'available') {
     if (quest.offerScript) await host.script(quest.offerScript);
-    else {
-      host.session.accept(quest.id);
+    else if (host.session.accept(quest.id)) {
       host.markManualCheckpoint();
       await host.questNotice('start', quest);
     }
   } else if (status === 'ready') {
-    await settleQuest(host, quest);
-    if (!quest.completeScript) {
+    if (quest.completeScript) await host.script(quest.completeScript);
+    else if (host.session.complete(quest.id)) {
       host.markManualCheckpoint();
       await host.questNotice('complete', quest);
     }
   } else {
     await host.dialogue({ actor: entity.actor, speaker: actor.name, text: quest.progressText });
   }
-}
-
-async function settleQuest(host: StoryNpcInteractionHost, quest: CampaignQuest): Promise<void> {
-  if (quest.completeScript) await host.script(quest.completeScript);
-  else host.session.complete(quest.id);
 }

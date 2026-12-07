@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { headlessContent, playthrough } from './helpers/story-playthrough.ts';
 import { applyQuestStartPlan, planQuestStart } from '../src/debug/quest-jump.ts';
+import { conditionRequiresQuest } from '../src/debug/quest-jump-index.ts';
 import { questJumpHistory } from '../src/debug/quest-jump-history.ts';
 import { parseCampaign } from '../src/application/content-validation.ts';
 import { parseDrops } from '../src/domain/drops.ts';
@@ -638,4 +639,99 @@ test('跳转到后续章节时已满足条件的前置任务自动事件一并�
   } finally {
     h.director.dispose();
   }
+});
+
+test('conditionRequiresQuest ignores quest references nested under not', () => {
+  assert.equal(conditionRequiresQuest({
+    type: 'not',
+    condition: { type: 'quest', quest: 'q-other', status: 'completed' },
+  }, 'q-other'), false);
+  assert.equal(conditionRequiresQuest({
+    type: 'all',
+    conditions: [
+      { type: 'not', condition: { type: 'quest', quest: 'q-neg', status: 'active' } },
+      { type: 'quest', quest: 'q-pos', status: 'completed' },
+    ],
+  }, 'q-neg'), false);
+  assert.equal(conditionRequiresQuest({
+    type: 'all',
+    conditions: [
+      { type: 'not', condition: { type: 'quest', quest: 'q-neg', status: 'active' } },
+      { type: 'quest', quest: 'q-pos', status: 'completed' },
+    ],
+  }, 'q-pos'), true);
+});
+
+test('questJumpHistory resets side quests on reset-side-quests while keeping main quests intact', () => {
+  const base = headlessContent.campaign;
+  const side = {
+    ...base.quests[0]!,
+    id: 'synthetic-side',
+    title: '合成支线',
+    completion: 'story' as const,
+    goals: [],
+    availableWhen: { type: 'all' as const, conditions: [] },
+    offerScript: null,
+    completeScript: null,
+    interactionEvent: undefined,
+    giver: undefined,
+    giverCharacterId: undefined,
+    delivery: undefined,
+    deliveryCharacterId: undefined,
+  };
+  const mainFirst = { ...side, id: 'synthetic-main-1', title: '合成主线1' };
+  const mainSecond = {
+    ...side,
+    id: 'synthetic-main-2',
+    title: '合成主线2',
+    availableWhen: { type: 'quest' as const, quest: 'synthetic-main-1', status: 'completed' as const },
+  };
+  const synthetic = {
+    ...base,
+    quests: [side, mainFirst, mainSecond],
+    questGroups: [
+      { id: 'g-main', title: '主线', kind: 'main' as const, questIds: ['synthetic-main-1', 'synthetic-main-2'] },
+      { id: 'g-side', title: '支线', kind: 'side' as const, questIds: ['synthetic-side'] },
+    ],
+    placements: [],
+    events: [
+      { id: 'ev-start-side', source: 'start' as const, script: 'sc-start-side' },
+      { id: 'ev-clear', source: 'quest' as const, script: 'sc-clear', condition: { type: 'quest' as const, quest: 'synthetic-side', status: 'active' as const } },
+    ],
+    scripts: {
+      'sc-start-side': {
+        entry: 'n1',
+        nodes: [{
+          id: 'n1',
+          presentation: [],
+          commands: [
+            { type: 'quest' as const, command: { type: 'accept' as const, quest: 'synthetic-side' } },
+            { type: 'quest' as const, command: { type: 'accept' as const, quest: 'synthetic-main-1' } },
+          ],
+          exit: { type: 'end' as const },
+        }],
+      },
+      'sc-clear': {
+        entry: 'n1',
+        nodes: [{
+          id: 'n1',
+          presentation: [],
+          commands: [
+            { type: 'quest' as const, command: { type: 'reset-side-quests' as const } },
+            { type: 'quest' as const, command: { type: 'script-complete' as const, quest: 'synthetic-main-1' } },
+          ],
+          exit: { type: 'end' as const },
+        }],
+      },
+    },
+  };
+  const history = questJumpHistory(synthetic, 'synthetic-main-2', 'available');
+  assert.equal(history.progress.get('synthetic-main-1'), 'completed');
+  assert.equal(history.progress.get('synthetic-side'), 'available', 'reset-side-quests 必须把进行中支线重置为 available');
+});
+
+test('delivery-less quest with both completeScript and completer event selects the completer event in derivation', () => {
+  const history = questJumpHistory(headlessContent.campaign, 'quest-48', 'available');
+  assert.equal(history.progress.get('quest-46'), 'completed');
+  assert.ok(history.completedEvents.has('event-61'), '无交付人任务应优先走正式完成事件 event-61 而非旧 complete:quest-46');
 });

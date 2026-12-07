@@ -208,8 +208,8 @@ export class StoryPresenter implements StoryPresentationPort {
     const stage = this.captureLogicalStage();
     if (!stage) return;
     await this.ready(signal);
-    this.skipping = false;
     await this.renderStage(stage, signal, ++this.epoch);
+    this.skipping = false;
   }
   getStageState(): StoryStageSnapshot | undefined { return this.captureStage(); }
   getBaselineLocation(): TravelDestination | undefined { return this.worldOrigin ? { ...this.worldOrigin } : undefined; }
@@ -223,7 +223,7 @@ export class StoryPresenter implements StoryPresentationPort {
         if (change.kind === 'remove' || !change.after) continue;
         const actor = change.after;
         const placement = actorWorldPlacement(actor);
-        if (!placement || actor.unpositioned || actor.stageHidden) continue;
+        if (!placement || actor.unpositioned || actor.stageHidden || actor.removed) continue;
         const beforePlacement = change.before ? actorWorldPlacement(change.before) : undefined;
         if (change.before && beforePlacement?.map === placement.map && beforePlacement.entityId === placement.entityId
           && change.before.characterId === actor.characterId && change.before.authority === actor.authority
@@ -370,8 +370,6 @@ export class StoryPresenter implements StoryPresentationPort {
     }
     else {
       let source = !declaration.resetActors ? this.scenes.get(map) : undefined;
-      if (declaration.retainPlayerPosition && map === this.requireWorld().map?.id && this.scene().map?.id !== map && !declaration.resetActors)
-        source = this.requireWorld().captureStoryScene();
       if (!source && map === this.requireWorld().map?.id && !declaration.resetActors) source = this.requireWorld().captureStoryScene();
       if (!source) {
         const [worldMap, drops, springs] = await Promise.all([
@@ -672,6 +670,9 @@ export class StoryPresenter implements StoryPresentationPort {
           }
         });
         if (!ready && playback.skipSignal.aborted) {
+          const current = this.captureStage();
+          if (current) this.applyLogicalStage(current);
+          else this.skipping = true;
           await executeSkippingStoryAction(host, action, playback, pendingEntrances);
           return;
         }

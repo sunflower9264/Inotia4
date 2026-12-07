@@ -128,7 +128,6 @@ export class WorldStoryProjectionSync {
       session.chests?.revision ?? 0,
       session.legendaryWeapons?.revision ?? 0,
       session.runtimeRevision ?? (session.runtimeState?.sequence ?? 0) + (session.runtimeState?.completedEvents?.length ?? 0),
-      session.player?.level ?? 0,
       session.restorationVersion ?? 0,
     ].join('|');
   }
@@ -173,16 +172,16 @@ export class WorldStoryProjectionSync {
       character.container.setVisible(visible);
       host.movement?.setEnabled(character, visible && !opened && !consumed);
       const status = session.marker(character.entity.actor, character.entity.characterId, character.entity.id);
-      const marked = session.markerActor(character.entity.actor, character.entity.characterId, character.entity.id);
+      const hasIcon = hasQuestIcon(status);
       const nearTalk =
         character.entity.id !== 'player' &&
         visible &&
         !opened &&
         !consumed &&
-        !hasQuestIcon(status, marked) &&
+        !hasIcon &&
         !!session.hasNearEvent?.(character.entity, host.map?.id);
       const markerFile =
-        marked && status
+        hasIcon
           ? host.app.storyInterface.assets[`minimap-${status}`]
           : nearTalk
             ? host.app.storyInterface.assets['minimap-talk']
@@ -194,10 +193,10 @@ export class WorldStoryProjectionSync {
         character.marker.setFile(markerFile);
         host.syncQuestMarker(character);
       }
-      if (character.entity.id !== 'player' && visible && hasQuestIcon(status, marked)) {
+      if (character.entity.id !== 'player' && visible && hasIcon) {
         taskMarkers.push({ id: character.entity.id, x: character.container.x, y: character.container.y, status });
       }
-      if (host.worldHud?.minimap && host.interactions.showsInteractionMarker(character, status, marked, opened, consumed)) {
+      if (host.worldHud?.minimap && host.interactions.showsInteractionMarker(character, status, opened, consumed)) {
         interactionMarkers.push({ id: character.entity.id, x: character.container.x, y: character.container.y });
       }
     }
@@ -354,10 +353,10 @@ export class WorldStoryProjectionSync {
   }
 
   locationProjectionSignature(): string {
-    const storyWorld = this.host.app.session.storyWorld as { readonly currentLocation?: TravelDestination; readonly locationRevision?: number };
-    return storyWorld.locationRevision !== undefined
-      ? `rev:${storyWorld.locationRevision}:${JSON.stringify(storyWorld.currentLocation)}`
-      : JSON.stringify(storyWorld.currentLocation);
+    const { currentLocation, locationRevision } = this.host.app.session.storyWorld;
+    return locationRevision !== undefined
+      ? `rev:${locationRevision}:${JSON.stringify(currentLocation)}`
+      : JSON.stringify(currentLocation);
   }
 
   async projectStoryWorld(
@@ -434,16 +433,20 @@ export class WorldStoryProjectionSync {
       const character = host.characters.find(entry => entry.entity.id === entity.id) ?? host.createActor(entity);
       if (!host.characters.includes(character)) host.characters.push(character);
       character.entity = { ...entity };
-      const facing = host.app.session.storyWorld.entity(entity.id)?.facing;
-      if (facing) host.setClip(character, `idle-${facing}`);
+      const stored = host.app.session.storyWorld.entity(entity.id);
+      if (stored?.facing && stored.map === host.map!.id) host.setClip(character, `idle-${stored.facing}`);
     }
     host.charactersRevision++;
     host.interactions.restoreDrainedSprings(c => host.drainSpring(c));
-    const positions = host.characters.map(character => ({
-      visual: character,
-      position: { x: character.entity.x, y: character.entity.y },
-      enabled: host.app.session.visible(character.entity),
-    }));
+    const positions = host.characters.map(character => {
+      const present = host.app.session.storyWorld.actorVisible?.(host.map!.id, character.entity.actor, character.entity.characterId) !== false;
+      const visible = present && host.app.session.visible(character.entity);
+      return {
+        visual: character,
+        position: { x: character.entity.x, y: character.entity.y },
+        enabled: visible && !host.interactions.chestOpened(character) && !host.interactions.legendarySwordConsumed(character),
+      };
+    });
     const playerLocation = restoredLocation ?? (location && signature !== host.lastProjectedLocation ? location : undefined);
     if (playerLocation) positions.push({ visual: host.player!, position: playerLocation, enabled: true });
     host.movement!.placeAll(positions, { evictOccupied: true, displaceable: [host.player!] });

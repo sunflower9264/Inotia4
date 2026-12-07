@@ -79,7 +79,7 @@ export interface StoryRuntimePort {
   checkpoint?(snapshot: StoryRuntimeSnapshot): void;
   rollback(baseline: unknown, context: StoryPlaybackContext): void;
   evaluate(condition: StoryCondition): boolean;
-  validOccurrence?(occurrence: StoryOccurrence): boolean;
+  validOccurrence?(occurrence: StoryOccurrence, event?: StoryEvent): boolean;
   /** 当前世界中处于进行态的遭遇表；用于解析 `mapFromStage` 遭遇的实际运行地图。 */
   activeEncounters?(): ReadonlyMap<string, { map: string; status: string; spawns: readonly { id: string; enemyId: string }[] }>;
   /** 遭遇刷怪是否已在会话里确认阵亡（例如击杀同帧触发任务切图演出，世界帧尚未走完 `completedEncounters`）。 */
@@ -401,12 +401,12 @@ export class StoryRuntime {
     let played = false;
     for (let index = pending.nextEventIndex; index < events.length; index++) {
       this.guard(epoch, signal);
-      if (this.port.validOccurrence?.(occurrence) === false) break;
       const event = events[index];
       this.install({
         ...this.state, pendingOccurrences: this.state.pendingOccurrences.map(pending =>
           this.occurrenceKey(pending.occurrence) === key ? { ...pending, nextEventIndex: index + 1 } : pending)
       });
+      if (this.port.validOccurrence?.(occurrence, event) === false) continue;
       if (this.port.eventAllowed?.(event) === false) continue;
       const expectedKey = event.source === 'near' && occurrence.entity !== undefined ? event.id : event.key ?? (event.source === 'near' ? event.nearCharacterId ?? event.near : event.source === 'region' ? event.id : undefined);
       if ((expectedKey !== undefined && expectedKey !== occurrence.key) || (event.map !== undefined && event.map !== occurrence.map)
@@ -571,6 +571,7 @@ export class StoryRuntime {
             commands.push(...entry.commands);
             if (entry.eventId && !completedEvents.includes(entry.eventId)) {
               completedEvents = [...completedEvents, entry.eventId];
+              commands.push({ type: 'flag', flag: entry.eventId });
             }
             const resultId = `result:${entry.encounterId}:won`;
             if (!encounterResults.includes(resultId)) {

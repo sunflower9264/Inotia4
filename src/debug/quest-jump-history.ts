@@ -1,5 +1,5 @@
 import type { Campaign } from '../domain/campaign.ts';
-import { deriveQuestJumpHistory, type DerivedHistory, type QuestJumpMode } from './quest-jump-derivation.ts';
+import type { DerivedHistory } from './quest-jump-derivation.ts';
 
 /**
  * 调试跳转需要的历史现场。
@@ -7,9 +7,7 @@ import { deriveQuestJumpHistory, type DerivedHistory, type QuestJumpMode } from 
  * 不再维护第二份游玩顺序：每次按目标任务回溯因果需要的事件、任务交接和世界命令。
  * 与目标无关的区域/进图/近身事件保持未发生，这是调试跳转与完整跑图的有意差异。
  */
-export function questJumpHistory(campaign: Campaign, id: string, mode: QuestJumpMode): DerivedHistory {
-  return deriveQuestJumpHistory(campaign, id, mode);
-}
+export { deriveQuestJumpHistory as questJumpHistory } from './quest-jump-derivation.ts';
 
 /** 接取演出可能先把镜头切到另一张图。按那一幕的出场名单找角色在该图的正式摆放。 */
 export function prepareIntakeCast(campaign: Campaign, script: string, history: DerivedHistory): void {

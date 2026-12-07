@@ -1,5 +1,5 @@
 import { prepareIntakeCast, questJumpHistory, type ReplayedPlacement } from './quest-jump-history.ts';
-import { SOURCE_RANK } from './quest-jump-index.ts';
+import { SOURCE_RANK, indexFor, placementCoversQuest } from './quest-jump-index.ts';
 import type { Campaign, CampaignQuest } from '../domain/campaign.ts';
 import type { Facing, QuestStatus, TravelDestination } from '../domain/content.ts';
 import type { QuestBookState, QuestProgress, QuestRules } from '../domain/quest-book.ts';
@@ -84,26 +84,17 @@ const clonePatch = (patch: QuestConditionPatch): QuestConditionPatch => ({
   unsatisfied: [...patch.unsatisfied],
 });
 
-function placementCovers(placement: Campaign['placements'][number], quest: CampaignQuest): boolean {
-  return (placement.characterId !== undefined
-    && (placement.characterId === quest.giverCharacterId || placement.characterId === quest.deliveryCharacterId))
-    || (placement.actor !== undefined
-      && (placement.actor === quest.giver || placement.actor === quest.delivery));
-}
-
 function npcMaps(campaign: Campaign, quest: CampaignQuest,
   placements?: readonly ReplayedPlacement[]): ReadonlySet<string> {
   const maps = new Set(campaign.placements
-    .filter(placement => placementCovers(placement, quest))
+    .filter(placement => placementCoversQuest(placement, quest))
     .map(placement => placement.map));
   for (const placement of placements ?? []) if (replayedPlacementCovers(placement, quest)) maps.add(placement.map);
   return maps;
 }
 
 function replayedPlacementCovers(placement: ReplayedPlacement, quest: CampaignQuest): boolean {
-  return (placement.characterId !== undefined
-    && (placement.characterId === quest.giverCharacterId || placement.characterId === quest.deliveryCharacterId))
-    || (placement.actor !== undefined && (placement.actor === quest.giver || placement.actor === quest.delivery))
+  return placementCoversQuest(placement, quest)
     || (quest.giverCharacterId !== undefined && placement.entityId === quest.giverCharacterId)
     || (quest.deliveryCharacterId !== undefined && placement.entityId === quest.deliveryCharacterId);
 }
@@ -131,40 +122,23 @@ function replayedSpotFor(placements: readonly ReplayedPlacement[] | undefined,
 }
 
 function questOf(campaign: Campaign, questId: string): CampaignQuest | undefined {
-  return campaign.quests.find(quest => quest.id === questId);
-}
-
-const intakeIndexes = new WeakMap<Campaign, Map<string, AcceptCandidate[]>>();
-
-function questIntakes(campaign: Campaign): Map<string, AcceptCandidate[]> {
-  const cached = intakeIndexes.get(campaign);
-  if (cached) return cached;
-  const index = new Map<string, AcceptCandidate[]>();
-  const eventsByScript = new Map<string, StoryEvent[]>();
-  for (const event of campaign.events) {
-    const entries = eventsByScript.get(event.script) ?? [];
-    entries.push(event);
-    eventsByScript.set(event.script, entries);
-  }
-  for (const [name, script] of Object.entries(campaign.scripts)) {
-    const accepted = new Set<string>();
-    for (const node of script.nodes) for (const command of node.commands)
-      if (command.type === 'quest' && command.command.type === 'accept') accepted.add(command.command.quest);
-    if (!accepted.size) continue;
-    const events = eventsByScript.get(name);
-    const sources = events?.map(event => ({ script: name, eventId: event.id, event })) ?? [{ script: name }];
-    for (const id of accepted) {
-      const candidates = index.get(id) ?? [];
-      candidates.push(...sources);
-      index.set(id, candidates);
-    }
-  }
-  intakeIndexes.set(campaign, index);
-  return index;
+  return indexFor(campaign).quests.get(questId);
 }
 
 function acceptCandidates(campaign: Campaign, session: Session, questId: string): AcceptCandidate[] {
-  const candidates = [...(questIntakes(campaign).get(questId) ?? [])];
+  const index = indexFor(campaign);
+  const seen = new Set<string>();
+  const candidates: AcceptCandidate[] = [];
+  for (const producer of index.acceptors.get(questId) ?? []) {
+    const key = producer.kind === 'event' && producer.event ? `event:${producer.event.id}` : `script:${producer.script ?? ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (producer.kind === 'event' && producer.event) {
+      candidates.push({ script: producer.event.script, eventId: producer.event.id, event: producer.event });
+    } else if (producer.kind === 'script' && producer.script) {
+      candidates.push({ script: producer.script });
+    }
+  }
   return candidates.sort((left, right) => {
     const leftReady = left.event ? (!left.event.condition || session.evaluateCondition(left.event.condition)) : false;
     const rightReady = right.event ? (!right.event.condition || session.evaluateCondition(right.event.condition)) : false;
@@ -172,8 +146,8 @@ function acceptCandidates(campaign: Campaign, session: Session, questId: string)
     const leftSource = left.event ? SOURCE_RANK[left.event.source] ?? 99 : 100;
     const rightSource = right.event ? SOURCE_RANK[right.event.source] ?? 99 : 100;
     if (leftSource !== rightSource) return leftSource - rightSource;
-    const leftIndex = left.event ? campaign.events.indexOf(left.event) : Number.MAX_SAFE_INTEGER;
-    const rightIndex = right.event ? campaign.events.indexOf(right.event) : Number.MAX_SAFE_INTEGER;
+    const leftIndex = left.event ? (index.events.get(left.event.id)?.index ?? Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER;
+    const rightIndex = right.event ? (index.events.get(right.event.id)?.index ?? Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER;
     if (leftIndex !== rightIndex) return leftIndex - rightIndex;
     return left.script.localeCompare(right.script);
   });
@@ -305,7 +279,7 @@ function giverSpot(campaign: Campaign, session: Session, quest: CampaignQuest,
   placements?: readonly ReplayedPlacement[]): Spot | undefined {
   const replayed = replayedSpotFor(placements, quest);
   if (replayed) return replayed;
-  const candidates = campaign.placements.filter(placement => placementCovers(placement, quest));
+  const candidates = campaign.placements.filter(placement => placementCoversQuest(placement, quest));
   const visible = candidates.find(placement => session.evaluateCondition(placement.condition)) ?? candidates[0];
   return visible ? { map: visible.map, x: visible.x, y: visible.y, facing: visible.facing } : undefined;
 }
@@ -369,7 +343,7 @@ function satisfyNpcPlacements(campaign: Campaign, session: Session, quest: Campa
   destination: TravelDestination | undefined, patch: QuestConditionPatch): void {
   if (!destination) return;
   for (const placement of campaign.placements) {
-    if (placement.map !== destination.map || !placementCovers(placement, quest)) continue;
+    if (placement.map !== destination.map || !placementCoversQuest(placement, quest)) continue;
     satisfyCondition(placement.condition, session, patch);
   }
 }

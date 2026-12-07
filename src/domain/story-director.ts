@@ -62,7 +62,14 @@ export class StoryDirector {
   private cleanup: Promise<void> = Promise.resolve();
   private recovery?: PlaybackBaseline;
   private restoring = false;
-  private applied?: { runId: string; receipt: StoryCommitReceipt };
+  private applying = false;
+  private applied?: {
+    runId: string;
+    receipt: StoryCommitReceipt;
+    needsProjection: boolean;
+    stage?: StoryStageSnapshot;
+    travel?: TravelDestination;
+  };
   private restorationVersion: number;
   private observedVisitorReleaseRevision = 0;
   private visitorProjectionPending = false;
@@ -159,9 +166,18 @@ export class StoryDirector {
         this.driver.markRollback();
       },
       evaluate: condition => this.session.evaluateCondition(condition),
-      validOccurrence: occurrence =>
-        (!occurrence.map || !this.session.storyWorld.currentLocation || occurrence.map === this.session.storyWorld.currentLocation.map)
-        && (occurrence.mapVisit === undefined || occurrence.mapVisit === this.session.storyWorld.visit),
+      validOccurrence: (occurrence, event) => {
+        const mapScoped = event
+          ? event.map !== undefined
+            || event.source === 'map-entry'
+            || event.source === 'region'
+            || event.source === 'near'
+            || event.source === 'interaction'
+          : true;
+        if (!mapScoped) return true;
+        return (!occurrence.map || !this.session.storyWorld.currentLocation || occurrence.map === this.session.storyWorld.currentLocation.map)
+          && (occurrence.mapVisit === undefined || occurrence.mapVisit === this.session.storyWorld.visit);
+      },
       activeEncounters: () => {
         const active = new Map<string, { map: string; status: string; spawns: readonly { id: string; enemyId: string }[] }>();
         for (const encounter of this.session.storyWorld.activeEncounters) active.set(encounter.id, encounter);
@@ -184,6 +200,7 @@ export class StoryDirector {
   }
 
   private handleSessionUpdate(): void {
+    if (this.applying) return;
     const session = this.session;
     if (this.restoring || this.restorationVersion !== session.restorationVersion) {
       if (!this.restoring) {
@@ -195,9 +212,11 @@ export class StoryDirector {
         this.recovery = undefined;
         this.completedEventPending = undefined;
         this.projectionPending = session.runtimeState.runs.some(run => run.status === 'running');
+        this.visitorProjectionPending = false;
         this.projectionStage = undefined;
         this.travelPending = undefined;
         this.travelApplied = false;
+        if (!this.busy) this.releaseIdleWaiters();
       }
       this.observeChanges(false);
       this.observedVisitorReleaseRevision = session.visitorReleaseRevision;
@@ -243,7 +262,7 @@ export class StoryDirector {
 
   /** 等当前演出与排队中的触发全部结束；切换地图前用它保证旧图剧情先演完。 */
   whenIdle(): Promise<void> {
-    if (!this.busy) return Promise.resolve();
+    if (!this.busy && !this.deferManualTriggers) return Promise.resolve();
     return new Promise(resolve => this.idleWaiters.push(resolve));
   }
   private releaseIdleWaiters(): void {
@@ -254,7 +273,7 @@ export class StoryDirector {
     if (this.locked === value) return;
     this.locked = value;
     this.onLock(value);
-    if (!value && !this.busy) this.releaseIdleWaiters();
+    if (!value && !this.busy && !this.deferManualTriggers) this.releaseIdleWaiters();
   }
 
   private release(expectedTakeover?: number): void {
@@ -291,7 +310,10 @@ export class StoryDirector {
     this.manual.abort();
     this.runtime.cancel();
     this.driver.clearInteractiveState();
-    if (!this.runtimeBusy && !this.manualBusy) this.release();
+    if (!this.runtimeBusy && !this.manualBusy) {
+      this.release();
+      if (!this.busy) this.releaseIdleWaiters();
+    }
   }
 
   dispose(): void {
@@ -411,16 +433,16 @@ export class StoryDirector {
         ? [command.destination]
         : command.type === 'world' && command.command.kind === 'travel' ? [command.command.destination] : [],
     )[0];
-    const receipt = this.session.applyStoryCommands(commands, commit.checkpoint, { deferFinalize: true });
-    this.applied = { runId: commit.runId, receipt };
-    if (commands.some(command => ['world', 'travel', 'encounter', 'party-join', 'party-leave', 'party-control', 'equip', 'unequip-destroy', 'health', 'mana'].includes(command.type))) {
-      this.projectionPending = true;
-      this.projectionStage = stage;
+    this.applying = true;
+    let receipt: StoryCommitReceipt;
+    try {
+      receipt = this.session.applyStoryCommands(commands, commit.checkpoint, { deferFinalize: true });
+    } finally {
+      this.applying = false;
     }
-    if (explicitTravel) {
-      this.travelPending = explicitTravel;
-      this.travelApplied = false;
-    }
+    const needsProjection = commands.some(command =>
+      ['world', 'travel', 'encounter', 'party-join', 'party-leave', 'party-control', 'equip', 'unequip-destroy', 'health', 'mana'].includes(command.type));
+    this.applied = { runId: commit.runId, receipt, needsProjection, stage, travel: explicitTravel };
   }
 
   private commit(commit: StoryNodeCommit): void {
@@ -429,9 +451,18 @@ export class StoryDirector {
     const applied = this.applied;
     if (applied) {
       this.applied = undefined;
+      if (applied.needsProjection) {
+        this.projectionPending = true;
+        this.projectionStage = applied.stage;
+      }
+      if (applied.travel) {
+        this.travelPending = applied.travel;
+        this.travelApplied = false;
+      }
       applied.receipt.finalize();
     }
     this.session.commitPerformanceLog();
+    this.handleSessionUpdate();
   }
 
   private queueProjection(): void {
@@ -442,21 +473,29 @@ export class StoryDirector {
   }
 
   private async project(signal: AbortSignal, checkpointAfter = false): Promise<void> {
-    if (!this.projectionPending && !this.travelPending) return;
-    signal.throwIfAborted();
-    if (this.travelPending && !this.travelApplied) {
-      await this.onTravel?.(this.travelPending, signal);
-      this.travelApplied = true;
-    }
-    await this.world?.project(this.projectionStage, signal);
-    signal.throwIfAborted();
-    if (this.travelPending) await this.driver.releaseTravelStage();
-    this.projectionPending = false;
-    this.projectionStage = undefined;
-    this.travelPending = undefined;
-    this.travelApplied = false;
-    if (checkpointAfter && !this.runtime.snapshot().runs.some(run => run.status === 'running')) {
-      this.world?.checkpoint();
+    while (true) {
+      if (!this.projectionPending && !this.travelPending) return;
+      signal.throwIfAborted();
+      if (this.travelPending && !this.travelApplied) {
+        await this.onTravel?.(this.travelPending, signal);
+        this.travelApplied = true;
+      }
+      await this.world?.project(this.projectionStage, signal);
+      signal.throwIfAborted();
+      if (this.travelPending) await this.driver.releaseTravelStage();
+      this.projectionPending = false;
+      this.projectionStage = undefined;
+      this.travelPending = undefined;
+      this.travelApplied = false;
+      if (this.visitorProjectionPending && !this.busy && !this.disposed) {
+        this.visitorProjectionPending = false;
+        this.projectionPending = true;
+        continue;
+      }
+      if (checkpointAfter && !this.runtime.snapshot().runs.some(run => run.status === 'running')) {
+        this.world?.checkpoint();
+      }
+      return;
     }
   }
 
@@ -495,6 +534,7 @@ export class StoryDirector {
   private flushDeferredTriggers(): void {
     this.deferManualTriggers = false;
     for (const run of this.deferredTriggers.splice(0)) run();
+    if (!this.busy) this.releaseIdleWaiters();
   }
 
   holdTriggers(): void {
@@ -552,7 +592,14 @@ export class StoryDirector {
 
   /** 手动触发一个事件是否会被接受；`trigger` 用同一判断，调用方可以先问再给结果。 */
   canTrigger(id: string): boolean {
-    return !this.triggersHeld && !this.busy && !this.session.flags.has(id);
+    if (this.triggersHeld || this.busy) return false;
+    const event = this.campaign.events.find(candidate => candidate.id === id);
+    if (event) {
+      const status = this.runtime.eventStatus(event.id);
+      if (status === 'running' || status === 'waiting') return false;
+      return !!event.repeat || (!this.session.flags.has(id) && status !== 'completed');
+    }
+    return !this.session.flags.has(id);
   }
 
   trigger(trigger: Pick<StoryTrigger, 'id' | 'script'> & Partial<StoryTrigger>): Promise<boolean> {
@@ -569,9 +616,23 @@ export class StoryDirector {
     return name ? this.request(this.runtime.start(name)) : false;
   }
 
-  /** 调试入口在同步结算后补播正式完成提示；日志外任务由展示驱动跳过。 */
+  /** 调试入口在同步结算后补播正式完成提示；走 run() 持锁并延后自动剧情，日志外任务由展示驱动跳过。 */
   questNotice(kind: 'start' | 'complete', quest: CampaignQuest): Promise<void> {
-    return this.npcHost().questNotice(kind, quest);
+    const show = () => this.driver.showQuestNotice(kind, quest, this.context?.signal ?? this.manual.signal);
+    if (this.manualBusy) return show();
+    return this.run(show).then(() => {});
+  }
+
+  /** 在导演事务内执行同步任务结算并展示完成弹窗，锁住输入并延后后续自动剧情直到关闭弹窗。 */
+  runSessionQuestCompletion(quest: CampaignQuest, complete: () => boolean): { ok: boolean; done: Promise<boolean> } {
+    let completed = false;
+    const done = this.run(async () => {
+      completed = complete();
+      if (!completed) return;
+      this.manualCheckpoint = true;
+      await this.driver.showQuestNotice('complete', quest, this.manual.signal);
+    });
+    return { ok: completed, done };
   }
 
   async run(work: () => Promise<unknown>): Promise<boolean> {

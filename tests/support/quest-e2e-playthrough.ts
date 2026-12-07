@@ -387,7 +387,7 @@ export async function runContinuousCampaignPlaythrough(
         const actor = content.world.actors[ent.actor];
         if (!actor) continue;
         const hasShop = content.shopActors?.has(ent.actor) ?? false;
-        if (interactionCandidateRank(ent, actor, h.session, hasShop) === null) continue;
+        if (interactionCandidateRank(ent, actor, h.session, hasShop, mid) === null) continue;
         const stand = cells.find(
           pt =>
             withinInteractionRange(pt, ent, actor, !!ent.flip, hasShop) &&
@@ -542,7 +542,7 @@ export async function runContinuousCampaignPlaythrough(
         }
       }
 
-      const nextSlot = h.session.npcQuestSlot(curEnt.actor, curEnt.characterId);
+      const nextSlot = h.session.npcQuestSlot(curEnt.actor, curEnt.characterId, curEnt.id);
       if (!nextSlot) break;
       const nextSt = h.session.status(nextSlot.id);
       const wantNext = nextSt === 'ready' || (nextSt === 'available' && !everAccepted.has(nextSlot.id));

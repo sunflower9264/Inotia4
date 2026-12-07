@@ -37,10 +37,11 @@ export class SessionQuestCoordinator {
   private questProjection?: { questVersion: number; bagVersion: number; owner: string; conditions: (StoryWorldValue | undefined)[] };
   private waitingGoalProjection?: { version: number; entries: readonly WaitingGoalEntry[] };
   private questsProjection?: { questVersion: number; value: ReadonlyMap<string, Readonly<QuestProgress & { count: number }>> };
-  private questSlotProjection?: { version: number; worldRevision: number; values: Map<string, CampaignQuest | undefined> };
-  private markerActorProjection?: { version: number; worldRevision: number; values: Map<string, boolean> };
-  private goalMarkerProjection?: { version: number; worldRevision: number; values: Map<string, boolean> };
+  private questSlotProjection?: { version: number; values: Map<string, CampaignQuest | undefined> };
+  private goalMarkerProjection?: { version: number; values: Map<string, boolean> };
   private readonly readyPlaceMaps: ReadonlyMap<string, ReadonlySet<string>>;
+  private readonly interactionEventMaps: ReadonlyMap<string, string>;
+  private readonly characterPlacementMaps: ReadonlyMap<string, readonly string[]>;
 
   constructor(campaign: Campaign) {
     this.campaign = campaign;
@@ -52,6 +53,17 @@ export class SessionQuestCoordinator {
       const maps = placeMaps(quest.places?.ready);
       return maps ? [[quest.id, maps] as const] : [];
     }));
+    this.interactionEventMaps = new Map(
+      campaign.events.flatMap(event => (event.map ? [[event.id, event.map] as const] : [])),
+    );
+    const placementMaps = new Map<string, Set<string>>();
+    for (const placement of campaign.placements) {
+      if (!placement.characterId) continue;
+      const maps = placementMaps.get(placement.characterId);
+      if (maps) maps.add(placement.map);
+      else placementMaps.set(placement.characterId, new Set([placement.map]));
+    }
+    this.characterPlacementMaps = new Map([...placementMaps].map(([id, maps]) => [id, [...maps]]));
     const inputs = { events: new Set<string>(), choices: new Set<string>(), flags: new Set<string>(), world: new Set<string>() };
     for (const quest of campaign.quests) {
       const references = storyConditionReferences(quest.availableWhen);
@@ -130,7 +142,7 @@ export class SessionQuestCoordinator {
     ) {
       return;
     }
-    if (!previous) {
+    if (!previous || previous.questVersion !== questVersion) {
       hooks.onMutateQuestBook();
       questBook.commit(questBook.plan({ type: 'refresh' }));
     } else {
@@ -145,31 +157,37 @@ export class SessionQuestCoordinator {
         questBook.refreshChanges({ keys, bagChanged, ownerChanged });
       }
     }
-    if (questBook.version !== questVersion) {
+    if (questBook.version !== previous?.questVersion) {
       this.releaseReadyActors(questBook, hooks.storyWorld, hooks.onBeforeReleaseVisitors);
     }
     this.recordProjection(questBook, bagVersion, owner, getContext);
   }
 
   /**
-   * 任务已经待交付时，发布者/交付人不能被本次进图的临时剧情缺席挡住。
+   * 任务已经待交付时，交付人不能被本次进图的临时剧情缺席挡住。
    * 只清访问级缺席（原版 0x28 leave）；永久清除名单（原版 0x26）仍按剧情保持隐藏。
    */
   releaseReadyActors(questBook: QuestBook, storyWorld: StoryWorldState, onBeforeRelease: () => void): void {
     if (!storyWorld.hasVisitAbsences) return;
-    onBeforeRelease();
-    const placements = this.campaign.placements;
+    const currentMap = storyWorld.currentLocation?.map;
     let released = false;
+    const tryRelease = (map: string, actor: string, characterId: string | undefined): void => {
+      if (!storyWorld.hasVisitAbsence(map, actor, characterId)) return;
+      if (!released) onBeforeRelease();
+      released = storyWorld.clearVisitAbsence(map, actor, characterId) || released;
+    };
     for (const id of questBook.runningQuestIds) {
       if (questBook.status(id) !== 'ready') continue;
       const quest = this.definition(id);
       if (!quest) continue;
-      for (const [actor, characterId] of [[quest.giver, quest.giverCharacterId], [quest.delivery, quest.deliveryCharacterId]] as const) {
-        if (!characterId) continue;
-        for (const placement of placements) {
-          if (placement.characterId === characterId) {
-            released = storyWorld.clearVisitAbsence(placement.map, actor ?? characterId, characterId) || released;
-          }
+      const actor = quest.delivery ?? quest.giver;
+      const characterId = quest.deliveryCharacterId ?? quest.giverCharacterId;
+      const key = actor ?? characterId;
+      if (!key) continue;
+      if (currentMap) tryRelease(currentMap, key, characterId);
+      if (characterId) {
+        for (const map of this.characterPlacementMaps.get(characterId) ?? []) {
+          if (map !== currentMap) tryRelease(map, key, characterId);
         }
       }
     }
@@ -265,9 +283,11 @@ export class SessionQuestCoordinator {
     const version = questBook.version, cached = this.waitingGoalProjection;
     if (cached?.version === version) return cached.entries;
     const entries: WaitingGoalEntry[] = [];
-    for (const quest of this.campaign.quests) {
-      if (this.status(questBook, quest.id) !== 'active') continue;
-      const progress = questBook.state(quest.id)?.goals;
+    for (const id of questBook.runningQuestIds) {
+      if (this.status(questBook, id) !== 'active') continue;
+      const quest = this.definition(id);
+      if (!quest) continue;
+      const progress = questBook.state(id)?.goals;
       for (const goal of quest.goals) {
         if (goal.kind !== 'talk' && goal.kind !== 'interact') continue;
         if ((progress?.[goal.id] ?? 0) >= goal.quantity) continue;
@@ -293,16 +313,28 @@ export class SessionQuestCoordinator {
   }
 
   findWeakenTarget(questBook: QuestBook, enemyId: string): { quest: CampaignQuest; change: NonNullable<CampaignQuest['targetChanges']>[number] } | undefined {
-    return this.campaign.quests.flatMap(quest => this.status(questBook, quest.id) === 'active'
-      ? (quest.targetChanges ?? []).filter(change => change.enemyId === enemyId
-          && (questBook.state(quest.id)?.goals[change.goal] ?? 0) < (quest.goals.find(goal => goal.id === change.goal)?.quantity ?? 0))
-        .map(change => ({ quest, change }))
-      : [])[0];
+    for (const id of questBook.runningQuestIds) {
+      if (this.status(questBook, id) !== 'active') continue;
+      const quest = this.definition(id);
+      if (!quest?.targetChanges?.length) continue;
+      const progress = questBook.state(id)?.goals;
+      for (const change of quest.targetChanges) {
+        if (change.enemyId !== enemyId) continue;
+        const required = quest.goals.find(goal => goal.id === change.goal)?.quantity ?? 0;
+        if ((progress?.[change.goal] ?? 0) < required) return { quest, change };
+      }
+    }
+    return undefined;
   }
 
   shouldRemoveCapturedAfterInteract(questBook: QuestBook, target: string): boolean {
-    return this.campaign.quests.some(quest => this.status(questBook, quest.id) === 'active'
-      && quest.targetChanges?.some(change => change.actor === target && change.removeAfterInteraction));
+    for (const id of questBook.runningQuestIds) {
+      if (this.status(questBook, id) !== 'active') continue;
+      if (this.definition(id)?.targetChanges?.some(change => change.actor === target && change.removeAfterInteraction)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   shouldRecordStoryDefeat(questBook: QuestBook, enemyId: string): boolean {
@@ -335,8 +367,8 @@ export class SessionQuestCoordinator {
   private interactionAllowed(quest: CampaignQuest, map: string | undefined, status: QuestStatus, storyPlaced = false): boolean {
     if (!map) return true;
     if (quest.interactionEvent) {
-      const eventMap = this.campaign.events.find(event => event.id === quest.interactionEvent)?.map;
-      if (eventMap !== undefined && eventMap !== map) return false;
+      const eventMap = this.interactionEventMaps.get(quest.interactionEvent);
+      if (eventMap !== undefined) return eventMap === map;
     }
     // 剧情亲手放进来的实例（如移动中的雷顿）按剧情位置交付；地图原生复制实例
     // （每座城都摆着的路障）才受 places.ready 门禁，避免在无交付剧情的图亮图标。
@@ -356,10 +388,9 @@ export class SessionQuestCoordinator {
   }
 
   npcQuestSlot(questBook: QuestBook, actor: string, characterId?: string, map?: string,
-    storyPlaced = false, worldRevision = 0): CampaignQuest | undefined {
+    storyPlaced = false): CampaignQuest | undefined {
     const version = questBook.version, cached = this.questSlotProjection;
-    if (!cached || cached.version !== version || cached.worldRevision !== worldRevision)
-      this.questSlotProjection = { version, worldRevision, values: new Map() };
+    if (!cached || cached.version !== version) this.questSlotProjection = { version, values: new Map() };
     const values = this.questSlotProjection!.values;
     const key = `${actor}\0${characterId ?? ''}\0${map ?? ''}\0${storyPlaced ? 1 : 0}`;
     if (!values.has(key)) values.set(key, this.computeQuestSlot(questBook, actor, characterId, map, storyPlaced));
@@ -394,45 +425,37 @@ export class SessionQuestCoordinator {
       && !questBook.journalVisible(quest.id));
   }
 
-  marker(questBook: QuestBook, actor: string, characterId?: string, map?: string,
-    storyPlaced = false, worldRevision = 0): QuestStatus | null {
-    const quest = this.npcQuestSlot(questBook, actor, characterId, map, storyPlaced, worldRevision);
+  marker(questBook: QuestBook, actor: string, characterId?: string, map?: string, storyPlaced = false): QuestStatus | null {
+    const quest = this.npcQuestSlot(questBook, actor, characterId, map, storyPlaced);
     return quest ? this.status(questBook, quest.id)
-      : (this.activeGoalMarker(questBook, actor, characterId, map, storyPlaced, worldRevision) ? 'active' : null);
+      : (this.activeGoalMarker(questBook, actor, characterId, map, storyPlaced) ? 'active' : null);
   }
 
-  markerActor(questBook: QuestBook, actor: string, characterId?: string, map?: string,
-    storyPlaced = false, worldRevision = 0): boolean {
-    const version = questBook.version, cached = this.markerActorProjection;
-    if (!cached || cached.version !== version || cached.worldRevision !== worldRevision)
-      this.markerActorProjection = { version, worldRevision, values: new Map() };
-    const values = this.markerActorProjection!.values;
-    const key = `${actor}\0${characterId ?? ''}\0${map ?? ''}\0${storyPlaced ? 1 : 0}`;
-    if (!values.has(key)) {
-      values.set(key, this.campaign.quests.some(quest => {
-        const status = this.status(questBook, quest.id);
-        if (!['available', 'active', 'ready'].includes(status)) return false;
-        return this.interactionAllowed(quest, map, status, storyPlaced) && this.matchesQuestActor(quest, actor, characterId, status !== 'available');
-      }));
-    }
-    return values.get(key)! || this.activeGoalMarker(questBook, actor, characterId, map, storyPlaced, worldRevision);
+  markerActor(questBook: QuestBook, actor: string, characterId?: string, map?: string, storyPlaced = false): boolean {
+    return this.marker(questBook, actor, characterId, map, storyPlaced) !== null;
   }
 
   private activeGoalMarker(questBook: QuestBook, actor: string, characterId?: string, map?: string,
-    storyPlaced = false, worldRevision = 0): boolean {
+    storyPlaced = false): boolean {
     const version = questBook.version, cached = this.goalMarkerProjection;
-    if (!cached || cached.version !== version || cached.worldRevision !== worldRevision)
-      this.goalMarkerProjection = { version, worldRevision, values: new Map() };
+    if (!cached || cached.version !== version) this.goalMarkerProjection = { version, values: new Map() };
     const values = this.goalMarkerProjection!.values;
     const key = `${actor}\0${characterId ?? ''}\0${map ?? ''}\0${storyPlaced ? 1 : 0}`;
     if (!values.has(key)) {
-      values.set(key, this.campaign.quests.some(quest => {
-        if (this.status(questBook, quest.id) !== 'active' || !this.interactionAllowed(quest, map, 'active', storyPlaced)) return false;
-        const progress = questBook.state(quest.id)?.goals;
-        return quest.goals.some(goal => (goal.kind === 'talk' || goal.kind === 'interact')
+      let found = false;
+      for (const id of questBook.runningQuestIds) {
+        if (this.status(questBook, id) !== 'active') continue;
+        const quest = this.definition(id);
+        if (!quest || !this.interactionAllowed(quest, map, 'active', storyPlaced)) continue;
+        const progress = questBook.state(id)?.goals;
+        if (quest.goals.some(goal => (goal.kind === 'talk' || goal.kind === 'interact')
           && (characterId !== undefined && goal.characterId !== undefined ? goal.characterId === characterId : goal.target === actor)
-          && (progress?.[goal.id] ?? 0) < goal.quantity);
-      }));
+          && (progress?.[goal.id] ?? 0) < goal.quantity)) {
+          found = true;
+          break;
+        }
+      }
+      values.set(key, found);
     }
     return values.get(key)!;
   }

@@ -107,7 +107,7 @@ export function openSessionChest(
       const rolled = rollChestLoot(catalog, stats, kind, level, host.hero!.level, Math.random, host.party?.groupModifiers(), { equipmentBonus });
       host.lootPity.recordChest(kind, { equipment: rolled.rewards.some(reward => reward.kind === 'item' && !!reward.roll) });
       return rolled;
-    }, host.storyWorld.isPlaced(entity));
+    }, host.storyWorld.isPlaced(entity, map.id));
     if (!result) return false;
     if (result.rewards.length) {
       const landing = input.landing();

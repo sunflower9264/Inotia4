@@ -1,5 +1,5 @@
 import type { Campaign, CampaignQuest } from '../domain/campaign.ts';
-import type { Facing, QuestStatus } from '../domain/content.ts';
+import type { QuestStatus } from '../domain/content.ts';
 import type { StoryCondition } from '../domain/story-condition.ts';
 import type { StoryCommand, StoryEvent } from '../domain/story-graph.ts';
 import {
@@ -15,6 +15,7 @@ import {
   type Producer,
   type QuestJumpMode,
 } from './quest-jump-index.ts';
+import { recordPlacement, triggerMap } from './quest-jump-replay.ts';
 
 export interface QuestJumpVisibilityHost {
   readonly campaign: Campaign;
@@ -24,16 +25,12 @@ export interface QuestJumpVisibilityHost {
   readonly target: CampaignQuest;
   readonly targetAccept: Producer | undefined;
   readonly flagPins: ReadonlyMap<string, boolean>;
+  readonly eventMap: Map<string, string>;
   conditionConflicts(condition: StoryCondition | undefined): boolean;
   eventPresupposesTargetCompletion(event: StoryEvent | undefined, includeActive?: boolean): boolean;
   primaryAcceptorFor(questId: string, consumerEventId?: string): Producer | undefined;
   primaryReadyProducerFor(questId: string, consumerEventId?: string): Producer | undefined;
   primaryCompleterFor(questId: string, consumerEventId?: string): Producer | undefined;
-  triggerMap(event: StoryEvent, state: HistoryState): string;
-  recordPlacement(
-    state: HistoryState,
-    entity: { id: string; map: string; x: number; y: number; facing?: Facing; characterId?: string; actor?: string },
-  ): void;
 }
 
 const OBSTACLE_ACTOR_TOKENS = [
@@ -53,7 +50,6 @@ interface VisibilityContext {
   readonly lastEnemyWriteIndex: Map<string, number>;
   readonly targetMaps: Set<string>;
   readonly placementCharIds: Set<string>;
-  readonly targetCharIds: Set<string>;
   readonly targetActorIds: Set<string>;
   readonly explicitCutoff: number;
   readonly isJournalSideQuest: boolean;
@@ -63,6 +59,12 @@ interface VisibilityContext {
 }
 
 const visKey = (map: string, actor: string, characterId?: string): string => `${map}\0${characterId ?? actor}`;
+
+function eventSetsFlag(info: EventInfo, flag: string): boolean {
+  return info.commands.some(cmd =>
+    (cmd.type === 'flag' && cmd.flag === flag && (cmd.value ?? true))
+    || (cmd.type === 'world' && cmd.command.kind === 'flag' && cmd.command.id === flag && cmd.command.value));
+}
 
 function isUnconditionalCondition(cond: StoryCondition | undefined): boolean {
   if (!cond) return true;
@@ -181,7 +183,7 @@ function buildVisibilityContext(host: QuestJumpVisibilityHost, state: HistorySta
   return {
     host, state, targetAcceptId, targetAcceptIndex, maxCompletedIndex,
     visibility, lastVisWriteIndex, lastFlagFalseIndex, lastEnemyWriteIndex,
-    targetMaps, placementCharIds, targetCharIds: placementCharIds, targetActorIds,
+    targetMaps, placementCharIds, targetActorIds,
     explicitCutoff, isJournalSideQuest, maxTargetMapEra, sideChapterCutoff,
     passageCutoff: Math.max(explicitCutoff, sideChapterCutoff),
   };
@@ -190,7 +192,7 @@ function buildVisibilityContext(host: QuestJumpVisibilityHost, state: HistorySta
 function restoreHiddenTargetNpcs(ctx: VisibilityContext): void {
   const { host, state } = ctx;
   const matchesTargetNpc = (entry: { actor: string; characterId?: string }): boolean =>
-    (entry.characterId !== undefined && ctx.targetCharIds.has(entry.characterId))
+    (entry.characterId !== undefined && ctx.placementCharIds.has(entry.characterId))
     || (entry.characterId === undefined && ctx.targetActorIds.has(entry.actor));
   for (const [entryKey, entry] of ctx.visibility.entries()) {
     if (entry.visible || !matchesTargetNpc(entry)) continue;
@@ -220,9 +222,6 @@ function backfillRequiredActorPlacements(ctx: VisibilityContext): void {
       }
     }
   }
-  const setsFlag = (info: EventInfo, flag: string) => info.commands.some(cmd =>
-    (cmd.type === 'flag' && cmd.flag === flag && (cmd.value ?? true))
-    || (cmd.type === 'world' && cmd.command.kind === 'flag' && cmd.command.id === flag && cmd.command.value));
   const projectedPlaces = new Set<string>();
   for (const charId of ctx.placementCharIds) {
     const placements = host.campaign.placements.filter(p => p.characterId === charId);
@@ -235,26 +234,26 @@ function backfillRequiredActorPlacements(ctx: VisibilityContext): void {
         let eligiblePlacers = host.index.eventOrder.filter(info =>
           info.event.id !== ctx.targetAcceptId && !state.completedEvents.has(info.event.id) && !info.event.repeat
           && !host.conditionConflicts(info.event.condition) && !eventTouchesQuest(info, host.questId)
-          && (ctx.lastFlagFalseIndex.get(flag) ?? -1) <= info.index && withinChronology(ctx, info, true) && setsFlag(info, flag));
+          && (ctx.lastFlagFalseIndex.get(flag) ?? -1) <= info.index && withinChronology(ctx, info, true) && eventSetsFlag(info, flag));
         if (!eligiblePlacers.length && ctx.targetAcceptIndex < 0 && ctx.maxCompletedIndex < 0) {
           const earliestFallback = host.index.eventOrder.find(info =>
             info.event.id !== ctx.targetAcceptId && !state.completedEvents.has(info.event.id) && !info.event.repeat
             && !host.conditionConflicts(info.event.condition) && !eventTouchesQuest(info, host.questId)
-            && (ctx.lastFlagFalseIndex.get(flag) ?? -1) <= info.index && setsFlag(info, flag));
+            && (ctx.lastFlagFalseIndex.get(flag) ?? -1) <= info.index && eventSetsFlag(info, flag));
           if (earliestFallback) eligiblePlacers = [earliestFallback];
         }
         if (!eligiblePlacers.length) continue;
         let placer = eligiblePlacers[eligiblePlacers.length - 1]!;
         for (let i = eligiblePlacers.length - 1; i >= 0; i--) {
           const candidate = eligiblePlacers[i]!;
-          const candMap = host.triggerMap(candidate.event, state);
+          const candMap = triggerMap(host, candidate.event, state);
           if (candidate.commands.some(cmd => {
             if (cmd.type !== 'world' || cmd.command.kind !== 'place' || cmd.command.scope === 'visit') return false;
             const resolved = persistentWorldCommand(cmd.command, candMap);
             return resolved?.kind === 'place' && resolved.entity.characterId === charId && resolved.entity.map === p.map;
           })) { placer = candidate; break; }
         }
-        const placerMap = host.triggerMap(placer.event, state);
+        const placerMap = triggerMap(host, placer.event, state);
         const sameSpotChars = new Set(host.campaign.placements
           .filter(other => other.map === p.map && other.characterId !== charId && (other.actor === p.actor || (other.x === p.x && other.y === p.y)))
           .map(other => other.characterId).filter((id): id is string => !!id));
@@ -267,7 +266,7 @@ function backfillRequiredActorPlacements(ctx: VisibilityContext): void {
               if (!projectedPlaces.has(placeKey)) {
                 projectedPlaces.add(placeKey);
                 state.world.push({ type: 'world', command: resolved });
-                host.recordPlacement(state, resolved.entity);
+                recordPlacement(state, resolved.entity);
               }
             }
           } else if (cmd.type === 'world' && cmd.command.kind === 'actor-visibility' && cmd.command.visible === false
@@ -366,7 +365,7 @@ function projectStoryEnemyLocations(ctx: VisibilityContext): void {
     if (host.conditionConflicts(info.event.condition) || eventTouchesQuest(info, host.questId)) continue;
     const refs = positiveQuestRefs(info.event.condition);
     if (!refs.length || !refs.every(ref => questRefSatisfied(state, ref, false)) || !eventRefsSatisfied(ctx, info)) continue;
-    const evMap = host.triggerMap(info.event, state);
+    const evMap = triggerMap(host, info.event, state);
     for (const cmd of info.commands) {
       if (cmd.type !== 'world' || cmd.command.kind !== 'enemy-location' || cmd.command.scope === 'visit') continue;
       if ((ctx.lastEnemyWriteIndex.get(cmd.command.enemyId) ?? -1) > info.index) continue;
@@ -397,9 +396,7 @@ function closeExpiredBarrierQuests(ctx: VisibilityContext): number {
         if (!neededFlags?.length) continue;
         for (const flag of neededFlags) {
           const earliest = host.index.eventOrder.find(info =>
-            !info.event.repeat && !eventTouchesQuest(info, host.questId) && info.commands.some(cmd =>
-              (cmd.type === 'flag' && cmd.flag === flag && (cmd.value ?? true))
-              || (cmd.type === 'world' && cmd.command.kind === 'flag' && cmd.command.id === flag && cmd.command.value)));
+            !info.event.repeat && !eventTouchesQuest(info, host.questId) && eventSetsFlag(info, flag));
           if (earliest && earliest.index > fallbackPlacerEra) fallbackPlacerEra = earliest.index;
         }
       }

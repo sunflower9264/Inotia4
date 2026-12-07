@@ -8,6 +8,7 @@ import {
   type InteractionSessionReader,
   type InteractionTarget,
 } from '../src/domain/interaction.ts';
+import { runEntityInteraction, type StoryNpcInteractionHost } from '../src/domain/story-npc-interactions.ts';
 
 const base: InteractionTarget = {
   chest: false, spring: false,
@@ -84,4 +85,54 @@ test('pickNearestInteractionTarget prioritizes Manhattan distance first, then ca
   const closerVillager = { ...rank2Npc, container: { x: 50, y: 58, visible: true } };
   const pickedByDist = pickNearestInteractionTarget({ x: 50, y: 66 }, [rank0Obj, closerVillager], fakeSession);
   assert.equal(pickedByDist?.entity.id, 'villager');
+});
+
+test('interactionCandidateRank queries canInteract with entity.objective when present', () => {
+  const seen: string[] = [];
+  const session: InteractionSessionReader = {
+    npcQuestSlot: () => undefined,
+    canInteract: target => { seen.push(target); return target === 'seal-goal'; },
+    status: () => 'locked',
+    markerActor: () => false,
+  };
+  const rank = interactionCandidateRank(
+    { id: 'pillar-1', actor: 'stone-pillar', objective: 'seal-goal' },
+    { description: '' },
+    session,
+  );
+  assert.equal(rank, 0);
+  assert.deepEqual(seen, ['seal-goal']);
+});
+
+test('runEntityInteraction skips checkpoint and questNotice when accept or complete returns false', async () => {
+  for (const status of ['available', 'ready'] as const) {
+    let checkpoints = 0;
+    const notices: string[] = [];
+    const quest = { id: 'q1', title: '测试', description: '', guidance: { available: '', active: '' }, goals: [], completion: 'talk' as const, progressText: '', completeText: '' };
+    const host: StoryNpcInteractionHost = {
+      campaign: { version: 2, contentVersion: 1, start: { map: 'camp', actor: 'player', x: 0, y: 0, facing: 'south', script: 's' }, quests: [quest], placements: [], questGroups: [], events: [], scripts: {} },
+      session: {
+        storyWorld: { currentLocation: { map: 'camp', x: 0, y: 0, facing: 'south' } },
+        nearEvent: () => undefined,
+        npcQuestSlot: () => quest,
+        status: () => status,
+        accept: () => false,
+        complete: () => false,
+        interact: () => false,
+      } as unknown as StoryNpcInteractionHost['session'],
+      signal: new AbortController().signal,
+      dialogue: async () => {},
+      choice: async () => ({ label: '', value: '' }),
+      questNotice: async kind => { notices.push(kind); },
+      notifyInteraction: async () => false,
+      approach: async () => false,
+      allowsAutomaticEvent: () => true,
+      script: async () => true,
+      markManualCheckpoint: () => { checkpoints++; },
+      projectTargetInteraction: async () => {},
+    };
+    await runEntityInteraction(host, { id: 'npc-1', actor: 'elder', x: 0, y: 0 }, { id: 'elder', name: '长老', description: '', portrait: '', clips: {} });
+    assert.equal(checkpoints, 0, `${status} 失败不记检查点`);
+    assert.deepEqual(notices, [], `${status} 失败不弹任务提示`);
+  }
 });

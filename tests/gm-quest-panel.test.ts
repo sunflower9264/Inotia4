@@ -664,3 +664,41 @@ test('单独潜入可分别预览两个现场，存档页收到所选现场', t 
   f.click('跳到所选现场');
   assert.deepEqual(f.jumpModes, ['ready', 'available']);
 });
+
+test('switching kind filter resets the left quest group list scroll to top', t => {
+  const f = fixture({ scrollGroups: true }); t.after(f.cleanup);
+  f.click('调试页 任务');
+  f.click('任务筛选 支线');
+  const sideList = f.scrolls.get('gm-quest-groups');
+  assert.ok(sideList);
+  sideList!.scrollTop = 400;
+  assert.ok(sideList!.scrollTop > 0, '支线列表先滚到中后段');
+
+  f.click('任务筛选 主线');
+  assert.equal(f.scrolls.get('gm-quest-groups')?.scrollTop, 0, '切回主线时滚回顶部');
+  f.click('任务筛选 支线');
+  assert.equal(f.scrolls.get('gm-quest-groups')?.scrollTop, 0, '再切支线时仍从顶部开始，不被旧 ScrollArea 写回');
+});
+
+test('switching stage preview or returning to group resets quest detail scroll to top', t => {
+  const f = fixture({ rescue: true }); t.after(f.cleanup);
+  f.campaign.quests.find(item => item.id === 'quest-40')!.description = Array.from({ length: 40 }, (_, i) => `长任务说明第${i + 1}段`).join(' ');
+  f.render();
+  f.click('调试页 任务');
+  f.click('任务组 圣女救援行动');
+  f.click('任务 单独潜入');
+  const detail = f.scrolls.get('gm-quest-detail');
+  assert.ok(detail);
+  detail!.scrollTop = 200;
+  assert.ok(detail!.scrollTop > 0);
+
+  f.click('已救出圣女，返回与莱曼汇合');
+  assert.equal(f.scrolls.get('gm-quest-detail')?.scrollTop, 0, '切换现场预览后详情滚回顶部');
+
+  const detailAfterSwitch = f.scrolls.get('gm-quest-detail')!;
+  detailAfterSwitch.scrollTop = 180;
+  assert.ok(detailAfterSwitch.scrollTop > 0);
+  f.click('返回任务组');
+  f.click('任务 单独潜入');
+  assert.equal(f.scrolls.get('gm-quest-detail')?.scrollTop, 0, '返回任务组再进详情时滚回顶部');
+});

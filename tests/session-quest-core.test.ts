@@ -10,6 +10,7 @@ import { BattleCharacter, type CharacterStatsCatalog } from '../src/domain/chara
 import type { CompanionCatalog } from '../src/domain/party.ts';
 import { moneyGain } from '../src/domain/economy.ts';
 import { StoryRuntime } from '../src/domain/story-runtime.ts';
+import { encounterSpawnId } from '../src/domain/story-world.ts';
 import type { StoryCommand } from '../src/domain/story-graph.ts';
 
 const read=<T>(file:string):T=>JSON.parse(readFileSync(new URL(`../public/content/${file}.json`,import.meta.url),'utf8')) as T;
@@ -552,4 +553,79 @@ test('unequip-destroy removes both hands when unequipping the main hand cascades
   session.applyStoryCommands([{type:'unequip-destroy',member:'player',item:'basic-longsword'}]);
   assert.deepEqual(hero.bag.equipmentFor(),{});
   assert.equal(hero.bag.count('basic-longsword'),0);
+});
+
+test('external QuestBook mutations refresh dependents and release native ready delivery actors without resurrecting givers',t=>{
+  const content=campaign([
+    quest('first',{
+      giver:'sender',giverCharacterId:'npc-sender',delivery:'recipient',deliveryCharacterId:'npc-delivery',
+      completion:'all',goals:[{id:'token',kind:'item',target:'token',quantity:1}],
+    }),
+    quest('dependent',{availableWhen:{type:'quest',quest:'first',status:'completed'}}),
+  ]);
+  const session=new Session(content);
+  session.storyWorld.apply({kind:'travel',destination:{map:'camp',x:16,y:16,facing:'south'}});
+  session.storyWorld.apply({kind:'remove-character',map:'camp',characterId:'npc-sender',all:false});
+  session.storyWorld.apply({kind:'remove-character',map:'camp',characterId:'npc-delivery',all:false});
+
+  session.questBook.forceProgress('first',{status:'ready',cycle:0,completedCycles:0,goals:{token:1}});
+  session.emit();
+  assert.equal(session.storyWorld.actorVisible('camp','recipient','npc-delivery'),true,'地图原生交付人被释放');
+  assert.equal(session.storyWorld.actorVisible('camp','sender','npc-sender'),false,'独立发布者不被错误复活');
+  assert.equal(session.visitorReleaseRevision,1);
+
+  const captureSpy=t.mock.method(session.storyWorld,'captureState');
+  session.questBook.forceProgress('dependent',{status:'ready',cycle:0,completedCycles:0,goals:{}});
+  session.refresh();
+  assert.equal(captureSpy.mock.callCount(),0,'无可释放缺席时不提前克隆 storyWorld');
+
+  const trusted=structuredClone(session.questBook.captureState());
+  trusted.quests.find(([id])=>id==='first')![1].status='completed';
+  trusted.quests.find(([id])=>id==='dependent')![1].status='locked';
+  trusted.runningQuestIds=[];
+  session.questBook.clearDebugOverrides();
+  session.questBook.installTrustedState(trusted);
+  session.refresh();
+  assert.equal(session.status('dependent'),'available','外部 installTrustedState 后刷新会解锁依赖任务');
+});
+
+test('markerActor and canInteract refresh live state and reject stale quest-target instances',()=>{
+  const content=campaign([
+    quest('gated',{giver:'npc',giverCharacterId:'npc-1',availableWhen:{type:'flag',flag:'opened'}}),
+    quest('capture',{giver:'hunter',completion:'all',goals:[{id:'cap',kind:'interact',target:'captured',quantity:1}]}),
+  ]);
+  const session=new Session(content);
+  assert.equal(session.markerActor('npc','npc-1'),false);
+  session.storyWorld.apply({kind:'flag',id:'opened',value:true});
+  assert.equal(session.markerActor('npc','npc-1'),true,'markerActor 应先刷新再读取标记');
+
+  session.accept('capture');
+  assert.equal(session.canInteract('captured','altar-1'),true);
+  assert.equal(session.canInteract('captured','quest-target:missing'),false,'无效捕获实例不能返回可交互');
+});
+
+test('repairSupersededWaitingEncounters sets the completed event flag alongside completedEvents',()=>{
+  const content=campaign([]),ref={script:'fight',node:'done'};
+  const definition={id:'battle',map:'camp',status:'prepared' as const,spawns:[{id:'foe',enemyId:'bear',x:16,y:16}]};
+  content.events=[{id:'ev-fight',source:'start',script:'fight'}];
+  content.scripts.fight={
+    entry:'entry',
+    nodes:[
+      {id:'entry',presentation:[],commands:[],exit:{type:'waitEncounter',encounter:definition,outcomes:{won:ref,lost:ref}}},
+      {id:'done',presentation:[],commands:[],exit:{type:'end'}},
+    ],
+  };
+  const session=new Session(content),runtime=session.runtimeState;
+  const encounter={...definition,id:'story:1:entry:battle',status:'active' as const};
+  runtime.sequence=1;
+  runtime.runs=[{
+    id:'story:1',eventId:'ev-fight',script:'fight',occurrence:'start:1',
+    cursor:{script:'fight',node:'entry'},status:'waiting',
+    waiting:{encounter:encounter.id,outcomes:{won:ref,lost:ref}},
+  }];
+  session.applyStoryCommands([{type:'encounter',encounter}],runtime);
+  session.enemyDefeated({id:encounterSpawnId(encounter.id,'foe'),enemyId:'bear',x:16,y:16,respawn:false});
+  session.repairSupersededWaitingEncounters();
+  assert.equal(session.runtimeState.completedEvents.includes('ev-fight'),true);
+  assert.equal(session.flags.has('ev-fight'),true,'补结等待遭遇后同步写入事件完成标记');
 });

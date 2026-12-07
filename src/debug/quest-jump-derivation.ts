@@ -1,5 +1,5 @@
 import type { Campaign, CampaignQuest } from '../domain/campaign.ts';
-import type { Facing, QuestStatus } from '../domain/content.ts';
+import type { QuestStatus } from '../domain/content.ts';
 import { evaluateStoryCondition, type StoryCondition } from '../domain/story-condition.ts';
 import type { StoryCommand, StoryEvent, StoryNode, StoryNodeRef } from '../domain/story-graph.ts';
 import {
@@ -7,11 +7,11 @@ import {
   fallbackHistory,
   indexFor,
   positiveQuestRefs,
+  questHasDelivery,
   reachableNodes,
   simpleActiveBeat,
   type ContentIndex,
   type DerivedHistory,
-  type HistoryState,
   type PlanNode,
   type Producer,
   type QuestJumpMode,
@@ -22,10 +22,8 @@ import {
   appendAutoWorldEvents,
   buildHistoryResult,
   fillIntakeCommands,
-  recordPlacement,
   replayPlanOrder,
   settleAutoQuestEvents,
-  triggerMap,
 } from './quest-jump-replay.ts';
 import { ensureVisibilityAndPassageEvents } from './quest-jump-visibility.ts';
 
@@ -101,17 +99,6 @@ class Planner {
     return buildHistoryResult(this, state);
   }
 
-  triggerMap(event: StoryEvent, state: HistoryState): string {
-    return triggerMap(this, event, state);
-  }
-
-  recordPlacement(
-    state: HistoryState,
-    entity: { id: string; map: string; x: number; y: number; facing?: Facing; characterId?: string; actor?: string },
-  ): void {
-    recordPlacement(state, entity);
-  }
-
   primaryAcceptorFor(questId: string, consumerEventId?: string): Producer | undefined {
     const quest = this.index.quests.get(questId);
     if (!quest) return undefined;
@@ -137,13 +124,14 @@ class Planner {
   primaryCompleterFor(questId: string, consumerEventId?: string): Producer | undefined {
     const quest = this.index.quests.get(questId);
     if (!quest) return undefined;
-    if (quest.completeScript && this.campaign.scripts[quest.completeScript]) {
-      return { kind: 'script', script: quest.completeScript };
-    }
+    const explicit = quest.completeScript && this.campaign.scripts[quest.completeScript]
+      ? { kind: 'script' as const, script: quest.completeScript }
+      : undefined;
+    if (questHasDelivery(quest) && explicit) return explicit;
     const candidates = (this.index.completers.get(questId) ?? [])
       .filter(candidate => candidate.kind !== 'event'
         || (candidate.event!.id !== consumerEventId && !this.conditionConflicts(candidate.event!.condition)));
-    return candidates[0];
+    return candidates[0] ?? explicit;
   }
 
   private commandsForProducer(producer: Producer | undefined): StoryCommand[] {
@@ -647,7 +635,7 @@ class Planner {
     });
     const explicit = quest.completeScript && this.campaign.scripts[quest.completeScript]
       ? { kind: 'script' as const, script: quest.completeScript } : undefined;
-    const candidate = explicit ?? candidates[0];
+    const candidate = (questHasDelivery(quest) ? explicit : undefined) ?? candidates[0] ?? explicit;
     if (candidate) {
       if (candidate.kind === 'event') this.producers.set(key, 'event:' + candidate.event!.id);
       else this.producers.set(key, 'script:' + candidate.script + ':completed:' + questId);

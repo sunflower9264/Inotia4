@@ -36,8 +36,6 @@ interface InteractionScanCache {
   restore: number;
   runtime: number;
   bag: number;
-  money: number;
-  level: number;
   map: string;
   owner: string;
 }
@@ -78,8 +76,8 @@ export interface WorldInteractionHost {
   checkpointStoryWorld(reason?: CheckpointCaptureReason): void;
 }
 
-export function hasQuestIcon(status: QuestStatus | null, marked: boolean): status is 'available' | 'active' | 'ready' {
-  return marked && (status === 'available' || status === 'active' || status === 'ready');
+export function hasQuestIcon(status: QuestStatus | null): status is 'available' | 'active' | 'ready' {
+  return status === 'available' || status === 'active' || status === 'ready';
 }
 
 /** Coordinates world target proximity scans and strategy dispatch for NPCs, chests, springs, shops, and shrines. */
@@ -115,7 +113,7 @@ export class WorldInteractionCoordinator {
     return host.app.session.chests.isOpened(
       host.map.id,
       character.entity.id,
-      host.app.session.storyWorld.isPlaced(character.entity.id),
+      host.app.session.storyWorld.isPlaced(character.entity.id, host.map.id),
     );
   }
 
@@ -139,7 +137,6 @@ export class WorldInteractionCoordinator {
   showsInteractionMarker(
     character: WorldCharacter,
     status: QuestStatus | null,
-    marked: boolean,
     opened = this.chestOpened(character),
     consumed = this.legendarySwordConsumed(character),
   ): boolean {
@@ -147,7 +144,7 @@ export class WorldInteractionCoordinator {
     if (!character.container.visible || opened || consumed) return false;
     if (character.entity.spring && host.map && host.app.session.springs.isEmpty(host.map.id, character.entity.id)) return false;
     if (!this.minimapInteractable(character)) return false;
-    return !hasQuestIcon(status, marked);
+    return !hasQuestIcon(status);
   }
 
   refreshMinimapInteractions(): void {
@@ -158,8 +155,7 @@ export class WorldInteractionCoordinator {
     const markers: MinimapInteraction[] = [];
     for (const character of host.characters) {
       const status = session.marker(character.entity.actor, character.entity.characterId, character.entity.id);
-      const marked = session.markerActor(character.entity.actor, character.entity.characterId, character.entity.id);
-      if (this.showsInteractionMarker(character, status, marked)) {
+      if (this.showsInteractionMarker(character, status)) {
         markers.push({ id: character.entity.id, x: character.container.x, y: character.container.y });
       }
     }
@@ -187,24 +183,22 @@ export class WorldInteractionCoordinator {
       session.runtimeRevision ??
       (session.runtimeState?.sequence ?? 0) + (session.runtimeState?.completedEvents?.length ?? 0);
     const bag = session.bag?.revision ?? 0;
-    const money = session.money ?? 0;
-    const level = session.player?.level ?? 0;
     const map = host.map?.id ?? '';
     const owner = host.combat?.controlledId ?? 'player';
     const scan =
       this.lastScan ??
       (this.lastScan = {
         x: Number.NaN, y: Number.NaN, revision: -1, quest: -1, story: -1, chests: -1,
-        legendary: -1, restore: -1, runtime: -1, bag: -1, money: -1, level: -1, map: '', owner: '',
+        legendary: -1, restore: -1, runtime: -1, bag: -1, map: '', owner: '',
       });
     if (
       x === scan.x && y === scan.y && revision === scan.revision && quest === scan.quest && story === scan.story &&
       chests === scan.chests && legendary === scan.legendary && restore === scan.restore && runtime === scan.runtime &&
-      bag === scan.bag && money === scan.money && level === scan.level && map === scan.map && owner === scan.owner
+      bag === scan.bag && map === scan.map && owner === scan.owner
     ) {
       return;
     }
-    Object.assign(scan, { x, y, revision, quest, story, chests, legendary, restore, runtime, bag, money, level, map, owner });
+    Object.assign(scan, { x, y, revision, quest, story, chests, legendary, restore, runtime, bag, map, owner });
     if (!this.interactionIndex || this.indexRevision !== revision || this.indexCharactersRevision !== host.charactersRevision) {
       this.rebuildIndex();
     }
@@ -229,8 +223,10 @@ export class WorldInteractionCoordinator {
   }
 
   private takesQuestSlot(entity: EntityPlacement): boolean {
-    const quest = this.host.app.session.npcQuestSlot(entity.actor, entity.characterId, entity.id);
-    return !!quest && ['available', 'ready'].includes(this.host.app.session.status(quest.id));
+    const session = this.host.app.session;
+    if (session.canInteract(entity.objective ?? entity.actor, entity.id, entity.characterId)) return true;
+    const quest = session.npcQuestSlot(entity.actor, entity.characterId, entity.id);
+    return !!quest && ['available', 'ready'].includes(session.status(quest.id));
   }
 
   interact(): boolean {
@@ -243,12 +239,10 @@ export class WorldInteractionCoordinator {
     const spring = !!target.entity.spring;
     const service = target.actor.service;
     const shop = !chest && !spring && !service ? !!host.app.shops.shops[target.entity.actor] : false;
-    const nearEvent = !!host.app.session.hasNearEvent?.(target.entity, host.map?.id);
-    const questSlot = service
-      ? (this.takesQuestSlot(target.entity) || nearEvent)
-      : shop && !target.entity.objective
-        ? (this.takesQuestSlot(target.entity) || nearEvent)
-        : false;
+    const questSlot = Boolean(
+      !chest && !spring && (service || (shop && !target.entity.objective))
+      && (this.takesQuestSlot(target.entity) || host.app.session.hasNearEvent?.(target.entity, host.map?.id)),
+    );
     const action = resolveInteraction({ chest, spring, service, objective: !!target.entity.objective, questSlot, shop });
     globalThis.storyDiagnostics?.record('interact', {
       action: action.kind, target: target.entity.id, actor: target.entity.actor ?? null, map: host.map?.id ?? null,

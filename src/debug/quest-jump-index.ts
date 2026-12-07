@@ -362,16 +362,26 @@ export function pushMap<K, V>(map: Map<K, V[]>, key: K, value: V): void {
   map.set(key, list);
 }
 
+export function questHasDelivery(quest: CampaignQuest): boolean {
+  return !!quest.delivery || !!quest.deliveryCharacterId || !!quest.giver || !!quest.giverCharacterId;
+}
+
+export function placementCoversQuest(
+  placement: { characterId?: string; actor?: string },
+  quest: Pick<CampaignQuest, 'giverCharacterId' | 'deliveryCharacterId' | 'giver' | 'delivery'>,
+): boolean {
+  return (placement.characterId !== undefined
+    && (placement.characterId === quest.giverCharacterId || placement.characterId === quest.deliveryCharacterId))
+    || (placement.actor !== undefined
+      && (placement.actor === quest.giver || placement.actor === quest.delivery));
+}
+
 export function conditionRequiresQuest(
   condition: StoryCondition | undefined,
   questId: string,
   statuses: Set<string> = new Set(['active', 'ready', 'completed', 'settled']),
 ): boolean {
-  let found = false;
-  visitCondition(condition, value => {
-    if (value.type === 'quest' && value.quest === questId && statuses.has(value.status)) found = true;
-  });
-  return found;
+  return positiveQuestRefs(condition).some(ref => ref.quest === questId && statuses.has(ref.status));
 }
 
 export function visitCondition(condition: StoryCondition | undefined, visit: (value: StoryCondition) => void): void {

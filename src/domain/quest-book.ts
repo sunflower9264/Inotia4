@@ -96,7 +96,6 @@ interface QuestPlanContext {
   readonly balances: Map<string, number>;
   readonly rewards: QuestSettlement[];
   readonly write: (id: string, patch: Partial<QuestProgress>) => void;
-  readonly removeRunning: (id: string) => void;
   readonly count: (item: string) => number;
   readonly add: (map: Map<string, number>, item: string, quantity: number) => void;
   readonly grant: (item: string, quantity: number) => void;
@@ -144,7 +143,6 @@ function resetSideQuestsCommand(ctx: QuestPlanContext, withDependents: (ids: Ite
     }
     integer(state.cycle + 1, 0, '任务周期');
     ctx.write(id, { cycle: state.cycle + 1, status: 'locked', goals: initialProgress(quest).goals });
-    ctx.removeRunning(id);
     affected.add(id);
   }
   if (affected.size) ctx.refreshAffected(withDependents(affected), { items: true });
@@ -174,7 +172,6 @@ function runSingleQuestCommand(
       const cycle = state.cycle + (state.status === 'completed' ? 1 : 0);
       integer(cycle, 0, '任务周期');
       ctx.write(quest.id, { status: 'active', goals, cycle });
-      if (!ctx.runningIds.includes(quest.id)) ctx.runningIds.push(quest.id);
       for (const item of quest.onAcceptItems ?? []) ctx.grant(item.item, item.quantity);
       if (quest.completion === 'talk') ctx.write(quest.id, { status: 'ready' });
       break;
@@ -186,9 +183,8 @@ function runSingleQuestCommand(
     case 'script-ready': {
       if (state.status === 'ready') break;
       if (quest.completion === 'all') throw new Error('常规任务通过目标进度达成');
-      const started = !['active', 'ready'].includes(state.status);
+      const started = !isRunningStatus(state.status);
       const goals = started ? initialProgress(quest).goals : state.goals;
-      if (started && !ctx.runningIds.includes(quest.id)) ctx.runningIds.push(quest.id);
       const cycle = state.cycle + (state.status === 'completed' ? 1 : 0);
       integer(cycle, 0, '任务周期');
       ctx.write(quest.id, { status: 'ready', goals, cycle }); break;
@@ -198,7 +194,7 @@ function runSingleQuestCommand(
       ctx.settle(quest, state); break;
     case 'reset': integer(state.cycle + 1, 0, '任务周期');
       ctx.write(quest.id, { cycle: state.cycle + 1, status: 'locked', goals: initialProgress(quest).goals });
-      ctx.removeRunning(quest.id); break;
+      break;
   }
   ctx.refreshQuest(quest.id, action.type === 'accept' || action.type === 'complete' || action.type === 'script-complete'
     ? { items: true } : {});
@@ -231,6 +227,22 @@ interface QuestEvaluationView {
 }
 function integer(value: number, minimum: number, description: string): void {
   if (!Number.isSafeInteger(value) || value < minimum) throw new Error(`${description}无效`);
+}
+function isRunningStatus(status: QuestStatus): boolean {
+  return status === 'active' || status === 'ready';
+}
+function removeRunningId(runningIds: string[], id: string): void {
+  const index = runningIds.indexOf(id);
+  if (index < 0) return;
+  const last = runningIds.pop()!;
+  if (index < runningIds.length) runningIds[index] = last;
+}
+function syncRunningId(runningIds: string[], id: string, status: QuestStatus): void {
+  if (isRunningStatus(status)) {
+    if (!runningIds.includes(id)) runningIds.push(id);
+  } else {
+    removeRunningId(runningIds, id);
+  }
 }
 const EMPTY_IDS: ReadonlySet<string> = new Set();
 function evaluateProgress(quest: QuestRules, state: QuestProgress, view: QuestEvaluationView): QuestProgress {
@@ -394,8 +406,13 @@ export class QuestBook {
     this.commit(this.plan({ type: 'refresh' }));
   }
   forceProgress(id: string, progress: QuestProgress): void {
-    this.forcedProgress.set(id, structuredClone(progress));
+    this.forcedProgress.set(id, frozenProgress(progress));
     this.commit(this.plan({ type: 'refresh' }));
+  }
+  clearForcedProgress(questId: string): boolean {
+    if (!this.forcedProgress.delete(questId)) return false;
+    this.commit(this.plan({ type: 'refresh' }));
+    return true;
   }
   clearDebugOverrides(): void {
     this.forcedAvailable.clear();
@@ -435,6 +452,7 @@ export class QuestBook {
     const queued = new Set(queue);
     const context = this.context();
     let next: Map<string, QuestProgress> | undefined;
+    let nextRunning: string[] | undefined;
     const current = (id: string): QuestProgress | undefined => next?.get(id) ?? this.states.get(id);
     const view: QuestEvaluationView = {
       conditionContext: this.conditionContextFor(context, { get: current }),
@@ -450,11 +468,19 @@ export class QuestBook {
       const after = evaluateProgress(quest, before, view);
       if (sameProgress(before, after)) continue;
       (next ??= new Map(this.states)).set(id, after);
+      if (isRunningStatus(before.status) !== isRunningStatus(after.status)) {
+        syncRunningId(nextRunning ??= [...this.runningIds], id, after.status);
+      }
       if (after.status !== before.status || after.completedCycles !== before.completedCycles)
         for (const dependent of this.questDependents.get(id) ?? [])
           if (!queued.has(dependent)) { queued.add(dependent); queue.push(dependent); }
     }
-    if (next) { this.states = next; this.revision++; this.progressRevision++; }
+    if (next) {
+      this.states = next;
+      if (nextRunning) this.runningIds = nextRunning;
+      this.revision++;
+      this.progressRevision++;
+    }
   }
   private conditionContextFor(context: QuestContext, states: { get(id: string): QuestProgress | undefined }): StoryConditionContext {
     return {
@@ -473,16 +499,11 @@ export class QuestBook {
       const merged = { ...current, ...patch };
       if (sameProgress(current, merged)) return;
       states.set(id, frozenProgress(merged));
+      syncRunningId(runningIds, id, merged.status);
       dirty.add(id);
     };
     const grants = new Map<string, number>(), removals = new Map<string, number>();
     const balances = new Map<string, number>(), rewards: QuestSettlement[] = [];
-    const removeRunning = (id: string): void => {
-      const index = runningIds.indexOf(id);
-      if (index < 0) return;
-      const last = runningIds.pop()!;
-      if (index < runningIds.length) runningIds[index] = last;
-    };
     const count = (item: string): number => {
       const value = balances.get(item) ?? context.itemCount(item); integer(value, 0, '背包物品数量'); return value;
     };
@@ -499,16 +520,15 @@ export class QuestBook {
     };
     const refreshAll = (): void => {
       for (let pass = 0; pass <= states.size; pass++) {
-        let availabilityChanged = false;
+        let progressed = false;
         for (const [id, quest] of this.definitions) {
           const state = states.get(id)!;
           const after = evaluateProgress(quest, state, view);
-          if (after === state) continue;
-          if (['available', 'locked'].includes(state.status) && ['available', 'locked'].includes(after.status)
-            && state.status !== after.status) availabilityChanged = true;
-          write(id, { status: after.status, goals: after.goals });
+          if (sameProgress(state, after)) continue;
+          if (state.status !== after.status || state.completedCycles !== after.completedCycles) progressed = true;
+          write(id, after);
         }
-        if (!availabilityChanged) break;
+        if (!progressed) break;
       }
     };
     const refreshAffected = (seed: Iterable<string>, flags: QuestRefreshFlags = {}): void => {
@@ -522,7 +542,7 @@ export class QuestBook {
         if (!quest || !before) continue;
         const after = evaluateProgress(quest, before, view);
         if (sameProgress(before, after)) continue;
-        write(id, { status: after.status, goals: after.goals });
+        write(id, after);
         if (after.status !== before.status || after.completedCycles !== before.completedCycles)
           for (const dependent of this.questDependents.get(id) ?? [])
             if (!queued.has(dependent)) { queued.add(dependent); queue.push(dependent); }
@@ -548,7 +568,6 @@ export class QuestBook {
       rewards.push({ quest: quest.id, cycle: state.cycle, reward: receipt });
       receipt.items.forEach(item => grant(item.item, item.quantity));
       integer(state.completedCycles + 1, 0, '任务完成周期');
-      removeRunning(quest.id);
       if (quest.repeat) {
         integer(state.cycle + 1, 0, '任务周期');
         write(quest.id, { completedCycles: state.completedCycles + 1, cycle: state.cycle + 1, status: 'locked', goals: initialProgress(quest).goals });
@@ -557,9 +576,9 @@ export class QuestBook {
     const ctx: QuestPlanContext = {
       definitions: this.definitions, questDependents: this.questDependents, sideQuests: this.sideQuests,
       context, view, states, runningIds, factSequences, grants, removals, balances, rewards,
-      write, removeRunning, count, add, grant, refreshAll, refreshAffected, refreshQuest, settle,
+      write, count, add, grant, refreshAll, refreshAffected, refreshQuest, settle,
     };
-    if (!options.stateIsCurrent) refreshAll();
+    if (!options.stateIsCurrent && actions[0]?.type !== 'refresh') refreshAll();
     const releasedForced = new Set<string>();
     for (const action of actions) {
       if (action.type === 'refresh') { refreshAll(); continue; }
@@ -592,11 +611,11 @@ export class QuestBook {
     const entry = this.plans.get(plan);
     if (!entry || plan.baseRevision !== this.revision) throw new Error('任务计划已失效');
     this.plans.delete(plan);
+    for (const id of entry.releasedForced) this.forcedProgress.delete(id);
     if (!entry.changed) return;
     this.states = entry.states; this.runningIds = entry.runningIds;
     this.factSequences = entry.factSequences; this.revision++;
     if (entry.progressChanged) this.progressRevision++;
-    for (const id of entry.releasedForced) this.forcedProgress.delete(id);
   }
   prepareRestore(input: QuestBookState, sessionSequences?: readonly (readonly [string, number])[]): QuestRestorePlan {
     const next = structuredClone(input);

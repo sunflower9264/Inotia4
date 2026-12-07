@@ -643,10 +643,11 @@ export function createQuestE2EHarness(content: QuestHarnessContent, options: Que
       container: { x: ent.x, y: ent.y, visible: true },
     }));
     return pickNearestInteractionTarget(pos, candidates, session, {
+      mapId,
       hasShop: actorId => content.shopActors?.has(actorId) ?? false,
       isUnavailable: candidate =>
         (!!candidate.actor.chest &&
-          session.chests.isOpened(mapId, candidate.entity.id, session.storyWorld.isPlaced(candidate.entity.id))) ||
+          session.chests.isOpened(mapId, candidate.entity.id, session.storyWorld.isPlaced(candidate.entity.id, mapId))) ||
         (candidate.actor.service === 'legendary-sword' && session.legendaryWeapons.isPulled(mapId, candidate.entity.id)) ||
         !!(candidate.entity.spring && session.springs.isEmpty(mapId, candidate.entity.id)),
     });
@@ -681,7 +682,7 @@ export function createQuestE2EHarness(content: QuestHarnessContent, options: Que
     const actor = content.world.actors[curEntity.actor];
     assert.ok(actor, `角色定义缺失：${curEntity.actor}`);
     const hasShop = content.shopActors?.has(curEntity.actor) ?? false;
-    const candidateRank = interactionCandidateRank(curEntity, actor, session, hasShop);
+    const candidateRank = interactionCandidateRank(curEntity, actor, session, hasShop, targetMap);
     assert.notEqual(
       candidateRank,
       null,
@@ -712,7 +713,7 @@ export function createQuestE2EHarness(content: QuestHarnessContent, options: Que
         facing: session.storyWorld.currentLocation?.facing ?? 'south',
       },
     });
-    const questInSlot = session.npcQuestSlot(curEntity.actor, curEntity.characterId);
+    const questInSlot = session.npcQuestSlot(curEntity.actor, curEntity.characterId, curEntity.id);
     const questSlot = !!questInSlot && ['available', 'ready'].includes(session.status(questInSlot.id));
     const action = resolveInteraction({
       chest: false,

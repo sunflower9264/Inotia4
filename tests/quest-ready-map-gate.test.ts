@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import type { Campaign } from '../src/domain/campaign.ts';
+import { Session } from '../src/domain/session.ts';
 import { playthrough } from './helpers/story-playthrough.ts';
 
 /** 把任务临时置为可接取，接取后恢复条件，任务保持在接取时的状态。 */
@@ -83,4 +85,75 @@ test('places.ready 列出多张地图的任务，在每张声明地图都能交�
   } finally {
     h.director.dispose();
   }
+});
+
+test('removed, static-authority, and other-map story entities do not bypass places.ready', () => {
+  const h = playthrough();
+  try {
+    acceptReady(h, 'quest-381');
+    atMap(h, 'shadow-forest-east');
+    h.session.storyWorld.apply({ kind: 'remove', id: 'barricade-a1eb664e-006' });
+    h.session.storyWorld.apply({
+      kind: 'place',
+      entity: {
+        id: 'forest-story-barricade', actor: 'barricade-a1eb664e', characterId: 'npc-120',
+        map: 'shadow-forest-east', x: 40, y: 40, visible: true, authority: 'story',
+      },
+    });
+    atMap(h, 'berkel-capital');
+    assert.equal(h.session.storyWorld.isPlaced('barricade-a1eb664e-006', 'berkel-capital'), false);
+    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120', 'barricade-a1eb664e-006'), undefined);
+    assert.equal(h.session.marker('barricade-a1eb664e', 'npc-120', 'barricade-a1eb664e-006'), null);
+
+    assert.equal(h.session.storyWorld.isPlaced('forest-story-barricade', 'berkel-capital'), false);
+    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120', 'forest-story-barricade'), undefined);
+
+    h.session.storyWorld.apply({
+      kind: 'place',
+      scope: 'visit',
+      entity: {
+        id: 'capital-static-barricade', actor: 'barricade-a1eb664e', characterId: 'npc-120',
+        map: 'berkel-capital', x: 40, y: 696, visible: true, authority: 'static',
+      },
+    });
+    assert.equal(h.session.storyWorld.isPlaced('capital-static-barricade', 'berkel-capital'), false);
+    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120', 'capital-static-barricade'), undefined);
+  } finally {
+    h.director.dispose();
+  }
+});
+
+test('interactionEvent map takes precedence over places.ready without falling through', () => {
+  const campaign: Campaign = {
+    version: 2,
+    contentVersion: 1,
+    start: { map: 'berkel-capital', actor: 'player', x: 16, y: 16, facing: 'south', script: 'opening' },
+    quests: [{
+      id: 'ev-quest',
+      title: '事件交付',
+      description: '',
+      giver: 'guard',
+      giverCharacterId: 'npc-1',
+      guidance: { available: '', active: '' },
+      goals: [],
+      completion: 'talk',
+      interactionEvent: 'ev-turnin',
+      places: { ready: { type: 'fixed', map: 'shadow-forest-east', x: 0, y: 0, source: 'test' } },
+      progressText: '',
+      completeText: '',
+    }],
+    placements: [],
+    questGroups: [],
+    events: [{ id: 'ev-turnin', source: 'interaction', map: 'berkel-capital', script: 'opening' }],
+    scripts: { opening: { entry: 'entry', nodes: [{ id: 'entry', presentation: [], commands: [], exit: { type: 'end' } }] } },
+  };
+  const session = new Session(campaign);
+  session.storyWorld.apply({ kind: 'travel', destination: { map: 'berkel-capital', x: 0, y: 0, facing: 'south' } });
+  assert.equal(session.accept('ev-quest'), true);
+  assert.equal(session.npcQuestSlot('guard', 'npc-1')?.id, 'ev-quest', '事件地图优先于 places.ready');
+  assert.equal(session.marker('guard', 'npc-1'), 'ready');
+
+  session.storyWorld.apply({ kind: 'travel', destination: { map: 'shadow-forest-east', x: 0, y: 0, facing: 'south' } });
+  assert.equal(session.npcQuestSlot('guard', 'npc-1'), undefined, '非事件地图即使在 places.ready 里也不亮');
+  assert.equal(session.marker('guard', 'npc-1'), null);
 });

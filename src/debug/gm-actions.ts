@@ -2,7 +2,7 @@
  * GM 动作层（面板、`globalThis.gm` 与无头测试共用）。
  * 硬约束：严禁依赖 Phaser 或 UI 模块；除编程错误外统一返回 `{ok, reason}`。
  */
-import type { Campaign, CampaignQuest } from '../domain/campaign.ts';
+import type { Campaign } from '../domain/campaign.ts';
 import type { Session, SessionState } from '../domain/session.ts';
 import type { StoryDirector } from '../domain/story-director.ts';
 import type { TravelDestination } from '../domain/content.ts';
@@ -10,9 +10,8 @@ import type { ItemCategory } from '../domain/story-interface.ts';
 import { buildQuestCatalog, projectQuestCatalog, type QuestCatalogGroup } from './quest-catalog.ts';
 import { applyQuestStartPlan, planQuestStart, type QuestAcceptCandidate, type QuestStartMode, type QuestStartPlan } from './quest-jump.ts';
 import { organizedDebugInventory } from '../domain/inventory.ts';
-import type { StoryCommand, StoryEvent } from '../domain/story-graph.ts';
 import { indexFor } from './quest-jump-index.ts';
-import { encounterSpawnId } from '../domain/world-enemies.ts';
+import { completeCurrentQuestAction } from './gm-quest-completion.ts';
 import { buildStatusDigest, sendStatusReport } from '../application/status-report.ts';
 
 interface GmResult { ok: boolean; reason?: string }
@@ -136,8 +135,37 @@ const MAX_GM_ITEM_QUANTITY = 999;
 const MAX_GM_MONEY_GAIN = 100_000_000;
 const GM_LEVEL_UP_SKILL_POINTS = 10;
 
+export interface GmStatusDigest extends Record<string, unknown> {
+  at: string;
+  runtime: Record<string, unknown>;
+  location: (TravelDestination & { visit: number }) | null;
+  player: { classId: string | null; level?: number; health?: number; maxHealth?: number; mana?: number; maxMana?: number };
+  party: {
+    controlled: string;
+    active: readonly string[];
+    members: { id: string; level?: number; health?: number; maxHealth?: number; mana?: number; maxMana?: number; alive: boolean }[];
+  } | null;
+  money: number;
+  quests: { counts: Record<string, number>; active: { id: string; title: string }[]; ready: { id: string; title: string }[]; current?: string };
+  world: {
+    flags: string[];
+    choices: [string, string][];
+    entities: { id: string; map: string; actor: string; x: number; y: number }[];
+    encounters: { id: string; map: string; status: string }[];
+  };
+  story: {
+    completedEvents: number;
+    lastCompleted: string[];
+    pendingOccurrences: number;
+    runs: { id: string; event?: string; script: string; node: string; source?: string; status: string; waiting?: string }[];
+    busy: boolean;
+  };
+  ui: unknown;
+  gm?: { actions: readonly GmActionLogEntry[] };
+}
+
 export interface GmActions {
-  digest(): Record<string, unknown>;
+  digest(): GmStatusDigest;
   rescue(): GmRescueResult;
   characters(): readonly GmCharacterState[];
   levelUp(id: string): GmLevelResult;
@@ -198,151 +226,18 @@ function characterOf(ports: GmPorts, session: Session, id: string, member: NonNu
   };
 }
 
-/**
- * 正式完成通道，与 `story-npc-interactions.ts` 的 `settleQuest` 同序：
- * 先走 NPC 交互事件，再走完成脚本，最后才看脚本里直接结算该任务的事件。
- * `indexFor(campaign).completers` 已排除「任务完成之后才触发」的后续事件，
- * 不会再把布景事件或接取下一任务的事件误当成完成事件。
- */
-type CompletionChannel =
-  | { kind: 'event'; event: StoryEvent }
-  | { kind: 'script'; script: string }
-  | { kind: 'session' }
-  | { kind: 'internal' };
-
-function completionChannel(campaign: Campaign, quest: CampaignQuest): CompletionChannel | undefined {
-  if (quest.interactionEvent) {
-    const event = campaign.events.find(candidate => candidate.id === quest.interactionEvent);
-    if (event) return { kind: 'event', event };
-  }
-  // 完成脚本只在有交付 NPC 时是正式可达路径；没有交付人的剧情任务，
-  // 完成脚本往往只在调试/跳转里存在，真正接取下一任务的是完成事件。
-  const hasDelivery = !!quest.delivery || !!quest.deliveryCharacterId;
-  if (hasDelivery && quest.completeScript) return { kind: 'script', script: quest.completeScript };
-  for (const producer of indexFor(campaign).completers.get(quest.id) ?? []) {
-    if (producer.kind === 'event' && producer.event) return { kind: 'event', event: producer.event };
-    if (producer.kind === 'script' && producer.script) return { kind: 'script', script: producer.script };
-  }
-  if (quest.completeScript) return { kind: 'script', script: quest.completeScript };
-  if (quest.completion === 'talk' || quest.completion === 'all') return { kind: 'session' };
-  if (quest.completion === 'internal') return { kind: 'internal' };
-  return undefined;
-}
-
-/** 完成事件/脚本会同时结算哪些任务；它们的交付物也要在触发前补齐。 */
-function channelCompletedQuests(campaign: Campaign, channel: CompletionChannel): string[] {
-  if (channel.kind !== 'event' && channel.kind !== 'script') return [];
-  const commands: readonly StoryCommand[] = channel.kind === 'event'
-    ? indexFor(campaign).events.get(channel.event.id)?.commands ?? []
-    : indexFor(campaign).commandsByScript.get(channel.script) ?? [];
-  const quests = new Set<string>();
-  for (const command of commands) {
-    if (command.type !== 'quest' || !('quest' in command.command)) continue;
-    if (command.command.type === 'complete' || command.command.type === 'script-complete')
-      quests.add(command.command.quest);
-  }
-  return [...quests];
-}
-
-interface QuestSupplement { item: string; quantity: number }
-
-/** 只补条件：接取、物品和目标进度都走正式命令，不再直接改任务快照。 */
-function supplementQuest(
-  session: Session, quest: CampaignQuest, siblings: readonly CampaignQuest[] = [],
-): { ok: true; items: QuestSupplement[] } | { ok: false; reason: string; items: QuestSupplement[] } {
-  const items: QuestSupplement[] = [];
-  let status = session.status(quest.id);
-  if (status === 'locked') {
-    session.questBook.forceAvailable(quest.id, true);
-    status = session.status(quest.id);
-  }
-  try {
-    if (status === 'available' && quest.completion !== 'internal') {
-      if (!session.accept(quest.id)) return { ok: false, reason: `任务「${quest.title}」尚不可接取`, items };
-    }
-    // 同一个完成事件会按顺序结算多条任务，交付物要按全部待结算任务的总量补，
-    // 否则先结算的任务会把后结算兄弟任务的份额扣走。
-    const pendingSiblings = siblings.filter(other => other.id !== quest.id && session.status(other.id) !== 'completed');
-    const required = new Map<string, number>();
-    for (const handover of [...quest.handoverItems ?? [], ...pendingSiblings.flatMap(other => other.handoverItems ?? [])])
-      required.set(handover.item, (required.get(handover.item) ?? 0) + handover.quantity);
-    for (const [item, quantity] of required) {
-      const missing = quantity - session.bag.count(item);
-      if (missing <= 0) continue;
-      session.applyStoryCommands([{ type: 'item-give', item, quantity: missing }]);
-      items.push({ item, quantity: missing });
-    }
-    // 目标进度是调试补的条件，只钉住当前任务。用全局 fact 补进度会同时推进
-    // 所有同类目标的任务（四间封印室共享同一个石魔目标），所以这里走强制进度。
-    if (quest.completion === 'all') {
-      const state = session.questBook.state(quest.id);
-      if (!state) return { ok: false, reason: `任务「${quest.title}」没有进度快照`, items };
-      session.questBook.forceProgress(quest.id, {
-        ...state,
-        status: 'ready',
-        goals: Object.fromEntries(quest.goals.map(goal => [goal.id, goal.quantity])),
-      });
-      // forceProgress 只提交任务簿快照；待交付人投影要收到一次会话通知才会刷新。
-      session.emit();
-    } else {
-      session.applyStoryCommands([{
-        type: 'quest',
-        command: { type: 'script-ready', quest: quest.id, cycle: session.questBook.state(quest.id)?.cycle },
-      }]);
-    }
-    session.refresh();
-    status = session.status(quest.id);
-    if (status !== 'ready' && status !== 'completed')
-      return { ok: false, reason: `任务「${quest.title}」未进入待交付状态`, items };
-    return { ok: true, items };
-  } catch (error) {
-    return { ok: false, reason: error instanceof Error ? error.message : String(error), items };
-  } finally {
-    session.questBook.forceAvailable(quest.id, false);
-  }
-}
-
-/** 完成剧情没能启动时，撤回本次为补条件临时发出的物品。 */
-function restoreSupplement(session: Session, items: readonly QuestSupplement[]): void {
-  for (const entry of items) {
-    const held = session.bag.count(entry.item);
-    if (held > 0) session.bag.remove(entry.item, Math.min(held, entry.quantity));
-  }
-}
-
-/** 已经同步结算的任务，直接说清实际发了什么。 */
-function completionRewardText(session: Session, quest: CampaignQuest): string {
-  const receipt = session.rewardReceiptFor(quest.id);
-  const parts: string[] = [];
-  if (receipt?.experience) parts.push(`经验 +${receipt.experience}`);
-  if (receipt?.money) parts.push(`金币 +${receipt.money}`);
-  if (receipt?.items.length) parts.push(`物品 ${receipt.items.map(item => `${item.item}×${item.quantity}`).join('、')}`);
-  return `已完成任务「${quest.title}」${parts.length ? `：${parts.join('、')}` : ''}`;
-}
-
-/** 当前被剧情等待的遭遇；事件级遭遇没有任务 defeat 目标时也要能结算。 */
-function waitingStoryCombatState(session: Session) {
-  const waiting = new Set(
-    session.runtimeState.runs
-      .filter(run => run.status === 'waiting' && run.waiting?.encounter)
-      .map(run => run.waiting!.encounter),
-  );
-  const encounters = session.storyWorld.activeEncounters.filter(encounter => waiting.has(encounter.id));
-  const enemyIds = new Set(encounters.flatMap(encounter => encounter.spawns.map(spawn => spawn.enemyId)));
-  const driven = new Set<string>();
-  for (const [id, state] of session.quests) {
-    if (state.status !== 'active' && state.status !== 'ready') continue;
-    if ((session.definition(id)?.goals ?? []).some(goal => goal.kind === 'defeat' && enemyIds.has(goal.target))) driven.add(id);
-  }
-  return { encounters, driven };
-}
-
 function createCharacterGmActions(ctx: GmActionContext): Pick<
   GmActions,
   'characters' | 'levelUp' | 'maxSkills' | 'restoreHealth' | 'restoreMana' | 'recoverParty'
   | 'setInvincible' | 'setInfiniteMana' | 'setOneHitKill' | 'setNoCooldown' | 'setTenSkillPointsPerLevel' | 'isTenSkillPointsPerLevel'
 > {
   const { ports, session, run } = ctx;
+  const combatToggle = (call: string, label: string, apply: (combat: GmCombatPort, id: string, enabled: boolean) => GmResult) =>
+    (id: string, enabled: boolean) => run(call, [id, enabled], () => {
+      if (!activeMember(session, id)) return { ok: false, reason: `没有上阵角色：${id}` };
+      if (!ports.combat) return { ok: false, reason: `当前会话没有战斗场景，无法切换${label}` };
+      return apply(ports.combat, id, enabled);
+    });
   return {
     characters: () => activeIds(session).flatMap(id => {
       const member = memberOf(session, id);
@@ -405,21 +300,9 @@ function createCharacterGmActions(ctx: GmActionContext): Pick<
       if (!healed && !revived) return { ok: false, reason: blockedReason || '没有可恢复的角色' };
       return { ok: true, ...(blocked ? { reason: `${blocked} 名倒下角色未能复活` } : {}) };
     }),
-    setInvincible: (id, enabled) => run('setInvincible', [id, enabled], () => {
-      if (!activeMember(session, id)) return { ok: false, reason: `没有上阵角色：${id}` };
-      if (!ports.combat) return { ok: false, reason: '当前会话没有战斗场景，无法切换无敌' };
-      return ports.combat.setInvincible(id, enabled);
-    }),
-    setInfiniteMana: (id, enabled) => run('setInfiniteMana', [id, enabled], () => {
-      if (!activeMember(session, id)) return { ok: false, reason: `没有上阵角色：${id}` };
-      if (!ports.combat) return { ok: false, reason: '当前会话没有战斗场景，无法切换无限蓝' };
-      return ports.combat.setInfiniteMana(id, enabled);
-    }),
-    setOneHitKill: (id, enabled) => run('setOneHitKill', [id, enabled], () => {
-      if (!activeMember(session, id)) return { ok: false, reason: `没有上阵角色：${id}` };
-      if (!ports.combat) return { ok: false, reason: '当前会话没有战斗场景，无法切换一击必杀' };
-      return ports.combat.setOneHitKill(id, enabled);
-    }),
+    setInvincible: combatToggle('setInvincible', '无敌', (combat, id, enabled) => combat.setInvincible(id, enabled)),
+    setInfiniteMana: combatToggle('setInfiniteMana', '无限蓝', (combat, id, enabled) => combat.setInfiniteMana(id, enabled)),
+    setOneHitKill: combatToggle('setOneHitKill', '一击必杀', (combat, id, enabled) => combat.setOneHitKill(id, enabled)),
     setNoCooldown: (id, enabled) => run('setNoCooldown', [id, enabled], () => {
       if (!activeMember(session, id)) return { ok: false, reason: `没有上阵角色：${id}` };
       session.cooldowns.setFree(id, enabled);
@@ -532,7 +415,7 @@ async function performStoryJump(
     director?.runtime.restore(session.runtimeState);
     await storyJump.travel(plan.destination);
     if (session.storyWorld.currentLocation?.map !== plan.destination.map) throw new Error('未到达所选阶段的地图');
-    const event = accept?.eventId && campaign.events.find(entry => entry.id === accept.eventId);
+    const event = accept?.eventId && indexFor(campaign).events.get(accept.eventId)?.event;
     if (event && event.condition && !session.evaluateCondition(event.condition)) throw new Error('到达现场后仍未满足接取剧情的条件');
   } catch (error) {
     return await rollbackStoryJump(ctx, before, plan, error instanceof Error ? error.message : String(error));
@@ -574,34 +457,8 @@ function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<
   let questCatalogCache: { version: number; value: QuestCatalogGroup[] } | undefined;
   let jumpStarting = false;
 
-  const waitingStoryCombats = (targetId: string) => {
-    const { encounters, driven } = waitingStoryCombatState(session);
-    if (!encounters.length) return [];
-    const target = session.definition(targetId);
-    const wrapper = !!target && (target.completion === 'story' || target.goals.length === 0);
-    return wrapper || driven.has(targetId) ? encounters : [];
-  };
-
-  const settleStoryCombats = (encounters: ReturnType<typeof waitingStoryCombats>) => {
-    const storyDirector = director;
-    if (!storyDirector) throw new Error('当前环境没有剧情导演，无法结算剧情战斗');
-    const enemyIds = new Set(encounters.flatMap(encounter => encounter.spawns.map(spawn => spawn.enemyId)));
-    const driven = new Set<string>();
-    for (const [id, state] of session.quests) {
-      if (state.status !== 'active' && state.status !== 'ready') continue;
-      if ((session.definition(id)?.goals ?? []).some(goal => goal.kind === 'defeat' && enemyIds.has(goal.target))) driven.add(id);
-    }
-    for (const encounter of encounters) {
-      for (const spawn of encounter.spawns) {
-        session.enemyDefeated({ ...spawn, id: encounterSpawnId(encounter.id, spawn.id), respawn: false });
-      }
-      void storyDirector.encounterResult(encounter.id, 'won', `result:${encounter.id}:won`)
-        .catch(error => console.error('GM 剧情战斗结算失败', error));
-    }
-    return { driven, count: encounters.length };
-  };
-
-  const digest = () => buildStatusDigest({ session, campaign, director, status: ports.status, ui: ports.ui, gmActions: log });
+  const digest = (): GmStatusDigest =>
+    buildStatusDigest({ session, campaign, director, status: ports.status, ui: ports.ui, gmActions: log }) as GmStatusDigest;
   return {
     digest,
     rescue: () => {
@@ -611,94 +468,7 @@ function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<
       record('rescue', [], result);
       return result;
     },
-    completeCurrentQuest: (questId?: string) => run('completeCurrentQuest', [questId], () => {
-      const waitingCombats = waitingStoryCombatState(session);
-      let firstActiveId: string | undefined;
-      for (const [id, state] of session.quests) {
-        if (state.status !== 'active') continue;
-        if (!questId && session.definition(id)?.journal === false) continue;
-        firstActiveId = id;
-        break;
-      }
-      let targetId = questId ?? session.currentQuest()?.id ?? waitingCombats.driven.values().next().value ?? firstActiveId;
-      // 无参调用是控制台兜底；面板始终传显式 id。兜底不碰日志外任务，避免误完成隐藏门禁。
-      if (!questId && targetId && session.definition(targetId)?.journal === false)
-        targetId = waitingCombats.driven.values().next().value ?? firstActiveId;
-      if (!questId && targetId && waitingCombats.encounters.length) {
-        const current = session.definition(targetId);
-        const wrapper = !!current && (current.completion === 'story' || current.goals.length === 0);
-        if (!wrapper && !waitingCombats.driven.has(targetId)) targetId = waitingCombats.driven.values().next().value ?? targetId;
-      }
-      if (!targetId) return { ok: false, reason: '当前没有进行中的任务' };
-      const quest = session.definition(targetId);
-      if (!quest) return { ok: false, reason: `未找到任务定义：${targetId}` };
-      if (session.status(targetId) === 'completed') return { ok: false, reason: `任务「${quest.title}」已完成` };
-
-      const channel = completionChannel(campaign, quest);
-      const siblings = (channel ? channelCompletedQuests(campaign, channel) : []).flatMap(id => {
-        const other = id === targetId ? undefined : session.definition(id);
-        return other ? [other] : [];
-      });
-      const storyCombats = waitingStoryCombats(targetId);
-      if (storyCombats.length && !director) return { ok: false, reason: '当前环境没有剧情导演，无法结算剧情战斗' };
-      const settled = storyCombats.length ? settleStoryCombats(storyCombats) : { driven: new Set<string>(), count: 0 };
-
-      const prepared = supplementQuest(session, quest, siblings);
-      if (!prepared.ok) {
-        restoreSupplement(session, prepared.items);
-        return { ok: false, reason: prepared.reason };
-      }
-      if (settled.driven.has(targetId))
-        return { ok: true, reason: `已结算 ${settled.count} 场剧情战斗，任务「${quest.title}」等待剧情完成` };
-      if (!channel) {
-        restoreSupplement(session, prepared.items);
-        return { ok: false, reason: `任务「${quest.title}」在剧情和任务数据里都没有找到正式完成入口` };
-      }
-      if (director) {
-        if (channel.kind === 'event' && !director.canTrigger(channel.event.id))
-          return { ok: false, reason: `任务「${quest.title}」的完成剧情暂不可触发（剧情播放中或触发器挂起），请稍后再点一次完成任务` };
-        if (channel.kind === 'script' && director.busy)
-          return { ok: false, reason: `任务「${quest.title}」的完成剧情暂不可触发（剧情播放中），请稍后再点一次完成任务` };
-      }
-
-      try {
-        if (channel.kind === 'event' || channel.kind === 'script') {
-          if (!director) {
-            restoreSupplement(session, prepared.items);
-            return { ok: false, reason: '当前环境没有剧情导演，无法播放完成剧情' };
-          }
-          const started = channel.kind === 'event'
-            ? director.trigger({ id: channel.event.id, script: channel.event.script })
-            : director.script(channel.script);
-          void started.then(played => {
-            if (!played) restoreSupplement(session, prepared.items);
-          }).catch(error => {
-            restoreSupplement(session, prepared.items);
-            console.error('GM 完成任务剧情触发失败', error);
-          });
-          return {
-            ok: true,
-            reason: `任务「${quest.title}」的正式完成剧情已开始播放${settled.count ? `；已结算 ${settled.count} 场剧情战斗` : ''}`,
-          };
-        }
-        if (channel.kind === 'session') {
-          if (!session.complete(targetId)) {
-            restoreSupplement(session, prepared.items);
-            return { ok: false, reason: `任务「${quest.title}」未进入可结算状态` };
-          }
-          if (director) void director.questNotice('complete', quest).catch(error => console.error('GM 完成提示失败', error));
-          return { ok: true, reason: completionRewardText(session, quest) };
-        }
-        session.applyStoryCommands([{
-          type: 'quest',
-          command: { type: 'script-complete', quest: targetId, cycle: session.questBook.state(targetId)?.cycle },
-        }]);
-        return { ok: true, reason: completionRewardText(session, quest) };
-      } catch (error) {
-        restoreSupplement(session, prepared.items);
-        return { ok: false, reason: error instanceof Error ? error.message : String(error) };
-      }
-    }),
+    completeCurrentQuest: (questId?: string) => run('completeCurrentQuest', [questId], () => completeCurrentQuestAction(ctx, questId)),
     questCatalog: () => {
       const version = session.questBook.version;
       if (questCatalogCache?.version === version) return questCatalogCache.value;

@@ -183,6 +183,9 @@ export class StoryWorldState {
     return !this.flags.has(this.absentKey(map, actor, characterId))
       && !this.flags.has(this.absentVisitKey(map, actor, characterId, visit));
   }
+  hasVisitAbsence(map: string, actor: string, characterId?: string): boolean {
+    return this.flags.has(this.absentVisitKey(map, actor, characterId, this.mapVisit));
+  }
   /** 清掉这次进图的临时缺席；永久清除名单（absent-actor）按剧情保持。 */
   clearVisitAbsence(map: string, actor: string, characterId?: string): boolean {
     if (!this.flags.delete(this.absentVisitKey(map, actor, characterId, this.mapVisit))) return false;
@@ -233,8 +236,18 @@ export class StoryWorldState {
     if (value?.mapVisit !== undefined && value.mapVisit !== visit) return true;
     return !value?.removed && value?.visible !== false;
   }
-  /** 这个物件是不是剧情在世界里登记过的实例（而不是地图静态摆放）。 */
-  isPlaced(id: string): boolean { return this.entities.has(id); }
+  /** 这个物件是不是当前地图有效、由剧情登记的实例（排除静态改写与已移除项）。 */
+  isPlaced(id: string, map?: string): boolean {
+    const entity = this.entities.get(id);
+    return Boolean(
+      entity
+      && !entity.removed
+      && entity.authority !== 'static'
+      && entity.map !== undefined
+      && (map === undefined || entity.map === map)
+      && (entity.mapVisit === undefined || entity.mapVisit === this.mapVisit),
+    );
+  }
   apply(command: StoryWorldCommand): void {
     this.revisionValue++;
     switch (command.kind) {

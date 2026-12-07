@@ -144,7 +144,7 @@ export class GmPanel {
     }
     for (const node of this.contentNodes) node.destroy();
     body.pruneDestroyed();
-    for (const [page, button] of this.tabButtons) (button.getData('setSelected') as (selected: boolean) => void)(page === this.page);
+    for (const [page, button] of this.tabButtons) button.getData('setSelected')?.(page === this.page);
     for (const spec of this.tabText) writer?.add(spec);
     this.textSerial = this.tabText.length; this.renderContent(body, writer);
   }
@@ -195,8 +195,7 @@ export class GmPanel {
     const button = (label: string, x: number, y: number, width: number, height: number, action: () => void, options: Parameters<UiSurface['button']>[6] = {}, dataLabel = label) => {
       const key = `gm-text-${this.textSerial}`; return { key, button: this.button(body, label, x, y, width, height, action, options, dataLabel) };
     };
-    const digest = this.gm.digest(), quests = digest.quests as { active: unknown[]; ready: unknown[] };
-    const location = digest.location as { map: string; x: number; y: number } | null, story = digest.story as { completedEvents: number; runs: unknown[] };
+    const { quests, location, story } = this.gm.digest();
     const locationKey = text(`地图 ${location ? `${location.map} (${location.x},${location.y})` : '还没进图'}`, 70, 20);
     const questKey = text(`任务 进行中 ${quests.active.length} · 待交付 ${quests.ready.length}`, 102, 20);
     const storyKey = text(`剧情 已完成 ${story.completedEvents} 个事件 · 在跑 ${story.runs.length} 段`, 134, 20);
@@ -258,8 +257,7 @@ export class GmPanel {
         this.hooks.render();
         return;
       }
-      const data = this.gm.digest(), q = data.quests as { active: unknown[]; ready: unknown[] };
-      const place = data.location as { map: string; x: number; y: number } | null, storyState = data.story as { completedEvents: number; runs: unknown[] };
+      const { quests: q, location: place, story: storyState } = this.gm.digest();
       set(locationKey, `地图 ${place ? `${place.map} (${place.x},${place.y})` : '还没进图'}`);
       set(questKey, `任务 进行中 ${q.active.length} · 待交付 ${q.ready.length}`); set(storyKey, `剧情 已完成 ${storyState.completedEvents} 个事件 · 在跑 ${storyState.runs.length} 段`);
       set(actionsKey, `最近操作：${this.gm.actions().slice(-3).map(entry => entry.call).join(' → ') || '（还没有）'}`);
@@ -396,7 +394,7 @@ export class GmPanel {
       this.references.setText?.(categoryKey, current ? `${INVENTORY_LABELS[current.category]} · Lv.${current.level}` : '');
       this.references.setText?.(ownedKey, current ? `持有 ${current.owned}` : '');
       this.references.setText?.(this.itemQuantityTextKey!, `数量 ${this.itemQuantity}`);
-      (give.getData('setEnabled') as (enabled: boolean) => void)(!!current);
+      give.getData('setEnabled')?.(!!current);
     };
     const moneyKey = `gm-text-${this.textSerial}`; this.text(`金币 ${this.gm.money()}`, 60, GM_MONEY_BAR_Y + 8, 200, 16);
     this.refreshItemPage = () => {
@@ -418,7 +416,7 @@ export class GmPanel {
           this.itemFilter = filter; this.itemScroll = 0; this.itemSelected = undefined; this.itemDetail = undefined; this.result = '';
           if (!this.references.updateItemDetail || !this.references.setText) { this.hooks.render(); return; }
           entries = this.gm.items(filter); grid.setHeight(Math.ceil(entries.length / ITEM_COLUMNS) * ITEM_STRIDE); grid.scrollTop = 0;
-          for (const [key, control] of filterButtons) (control.getData('setSelected') as (value: boolean) => void)(key === filter);
+          for (const [key, control] of filterButtons) control.getData('setSelected')?.(key === filter);
           refreshSelection(); if (this.resultTextKey) this.references.setText(this.resultTextKey, `共 ${entries.length} 件；不含地面拾取物品。`);
           this.references.updateItemDetail(undefined, () => { });
         },

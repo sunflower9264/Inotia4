@@ -36,10 +36,8 @@ export const clipText = (value: string, limit: number): string =>
   value.length > limit ? `${value.slice(0, limit)}…` : value;
 
 export const readableStoryText = (value: string): string => {
-  const translated = value.replaceAll('보류_베스킨의 목걸이', '贝斯金的项链')
-    .replaceAll('보류_뒷골목의 무법자들', '后巷的不法之徒').replaceAll('보류_위험한 연구', '危险的研究');
-  if (/[가-힣]/.test(translated)) return '这段任务的中文说明尚未补全。';
-  return translated.replace(/[·_]EP\d+[A-Z]?/g, '')
+  if (/[가-힣]/.test(value)) return '这段任务的中文说明尚未补全。';
+  return value.replace(/[·_]EP\d+[A-Z]?/g, '')
     .replace(/_BOSS战/g, '：首领战').replace(/BOSS/g, '首领').replaceAll('_', ' · ');
 };
 
@@ -177,8 +175,18 @@ export class GmQuestTabController {
     if (this.questSearchList) { this.questSearchOffset = this.questSearchList.scrollTop; this.questSearchList = undefined; }
   }
 
+  private resetScrolls(target: { list?: boolean; entries?: boolean; detail?: boolean; search?: boolean }): void {
+    if (target.list) { this.questList = undefined; this.questListOffset = 0; this.questListScrollTarget = undefined; }
+    if (target.entries) { this.questEntryList = undefined; this.questEntryOffset = 0; }
+    if (target.detail) { this.questDetailScroll = undefined; this.questDetailOffset = 0; }
+    if (target.search) { this.questSearchList = undefined; this.questSearchOffset = 0; }
+  }
+
   dispose(): void {
     this.questSearch.destroy();
+    this.questList = undefined;
+    this.questEntryList = undefined;
+    this.questDetailScroll = undefined;
     this.questSearchList = undefined;
   }
 
@@ -236,10 +244,7 @@ export class GmQuestTabController {
     this.questGroupId = undefined;
     this.questId = undefined;
     this.questPreview = undefined;
-    this.questEntryOffset = 0;
-    this.questDetailOffset = 0;
-    this.questListOffset = 0;
-    this.questListScrollTarget = undefined;
+    this.resetScrolls({ list: true, entries: true, detail: true });
     this.clearQuestSearchState();
     this.host.setResult('');
     this.host.hooks.render();
@@ -249,8 +254,7 @@ export class GmQuestTabController {
     this.questQuery = '';
     this.questSearch.setValue('');
     this.questSearch.blur();
-    this.questSearchList = undefined;
-    this.questSearchOffset = 0;
+    this.resetScrolls({ search: true });
   }
 
   private showQuestSearch(body: UiSurface): void {
@@ -268,9 +272,7 @@ export class GmQuestTabController {
     if (value === this.questQuery) return;
     this.questQuery = value;
     this.questId = undefined; this.questPreview = undefined;
-    this.questSearchList = undefined; this.questSearchOffset = 0;
-    this.questEntryList = undefined; this.questEntryOffset = 0;
-    this.questDetailScroll = undefined; this.questDetailOffset = 0;
+    this.resetScrolls({ search: true, entries: true, detail: true });
     this.host.setResult('');
     this.host.hooks.render();
   }
@@ -287,9 +289,7 @@ export class GmQuestTabController {
     this.questSearch.setValue('');
     this.questQuery = '';
     if (!hadQuery) return;
-    this.questSearchList = undefined; this.questSearchOffset = 0;
-    this.questEntryList = undefined; this.questEntryOffset = 0;
-    this.questDetailScroll = undefined; this.questDetailOffset = 0;
+    this.resetScrolls({ search: true, entries: true, detail: true });
     this.host.setResult('');
     this.host.hooks.render();
   }
@@ -307,9 +307,7 @@ export class GmQuestTabController {
     this.questGroupId = result.group.definition.id;
     this.questId = result.entry.quest.id;
     this.questPreview = this.previewQuest(result.entry.quest.id);
-    this.questSearchList = undefined; this.questSearchOffset = 0;
-    this.questEntryList = undefined; this.questEntryOffset = 0;
-    this.questDetailScroll = undefined; this.questDetailOffset = 0;
+    this.resetScrolls({ search: true, entries: true, detail: true });
     this.questListScrollTarget = Math.max(0, groupIndex * QUEST_ROW_HEIGHT - QUEST_ROW_HEIGHT);
     this.questListOffset = this.questListScrollTarget;
     this.host.setResult('');
@@ -429,10 +427,7 @@ export class GmQuestTabController {
         if (!item) return;
         if (item.definition.id === this.questGroupId && !this.questId && !this.questQuery) return;
         this.questQuery = ''; this.questSearch.setValue(''); this.questSearch.blur();
-        this.questSearchList = undefined; this.questSearchOffset = 0;
-        this.questEntryList = undefined;
-        this.questDetailScroll = undefined; this.questDetailOffset = 0;
-        this.questEntryOffset = 0;
+        this.resetScrolls({ search: true, entries: true, detail: true });
         this.questGroupId = item.definition.id;
         this.questId = undefined; this.questPreview = undefined;
         this.host.setResult('');
@@ -529,7 +524,7 @@ export class GmQuestTabController {
         this.questEntryOffset = list.scrollTop;
         this.questId = entry.quest.id;
         this.questPreview = this.previewQuest(entry.quest.id);
-        this.questDetailOffset = 0;
+        this.resetScrolls({ detail: true });
         this.host.setResult(this.questPreview ? '' : `无法预览任务 ${entry.quest.title}`);
         this.host.hooks.render();
       }, {
@@ -631,7 +626,7 @@ export class GmQuestTabController {
     stages.forEach((stage, index) => {
       this.host.button(body, stage.label, QUEST_RIGHT.x, clip.bottom + 4 + index * 32, QUEST_RIGHT.width, 28, () => {
         this.questPreview = this.previewQuest(questId, stage.mode);
-        this.questDetailOffset = 0;
+        this.resetScrolls({ detail: true });
         this.host.hooks.render();
       }, { disabled: plan?.mode === stage.mode, fontSize: 15 });
     });
@@ -667,7 +662,7 @@ export class GmQuestTabController {
 
   private backToQuestGroup(): void {
     this.questId = undefined; this.questPreview = undefined;
-    this.questDetailOffset = 0; this.host.setResult('');
+    this.resetScrolls({ detail: true }); this.host.setResult('');
     this.host.hooks.render();
   }
 }

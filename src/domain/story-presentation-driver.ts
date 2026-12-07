@@ -184,7 +184,6 @@ export class StoryPresentationDriver {
     signal.throwIfAborted();
     if (this.skipping) return;
     const skip = this.skipRequest.signal;
-    if (skip.aborted) return;
     const controller = new AbortController();
     const abort = () => controller.abort(signal.aborted ? signal.reason : skip.reason);
     signal.addEventListener('abort', abort, { once: true });
