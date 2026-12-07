@@ -1,11 +1,15 @@
 ---
 type: operations
 title: GM 调试、因果任务跳转与手机诊断日志
-updated: 2026-12-07
+updated: 2026-12-08
 sources:
   - src/debug/gm-actions.ts
   - src/debug/gm-quest-completion.ts
   - src/debug/gm-mode.ts
+  - src/debug/story-headless.ts
+  - src/debug/story-headless-content.ts
+  - src/debug/story-headless-items.ts
+  - src/debug/story-headless-parity.ts
   - src/debug/quest-catalog.ts
   - src/debug/quest-jump.ts
   - src/debug/quest-jump-history.ts
@@ -25,8 +29,11 @@ sources:
   - tools/diagnostics-report.ts
   - tests/gm-actions.test.ts
   - tests/gm-complete-rewards.test.ts
+  - tests/gm-complete-equivalence.test.ts
   - tests/gm-quest-jump.test.ts
   - tests/gm-quest-panel.test.ts
+  - tests/story-jump-equivalence.test.ts
+  - tests/quest-e2e-gm-complete.test.ts
 related:
   - architecture.md
   - story-and-quests.md
@@ -44,20 +51,22 @@ related:
 - **零 Phaser 单一实现（`src/debug/gm-actions.ts`）**：严禁引入 Phaser 或 UI 模块，内部按人物、道具与任务/世界分组组装动作，同时支撑「系统 → 调试」触摸面板（`ui/panels/gm-panel.ts` 联合 `ui/panels/gm-panel-quests.ts` 拆解任务检索子页）、无头单测与浏览器控制台 `globalThis.gm`（及 `render_game_to_text()`）。
 - **结构化默认关闭**：仅在点击标题页右下角版本号（持久化至本机存储，供手机使用）或 URL 带 `?gm`（仅当次页面会话有效）时装配动作层；关闭状态下 `app.gm`、`globalThis.gm` 与「调试」菜单入口均不存在（`app.reportStatus` 照常提供普通玩家状态上报）。
 - **四个功能子页与运行时开关生命周期**：
-  - **状态**：地图坐标、任务/剧情计数、最近操作记录、`[穿墙]`、`[2 倍速度]` 与其下方的可滚动完成任务区（为当前任务列表里的每条日志内进行中/待交付任务按主线在前、支线在后分别生成一个带完整可读任务名的完成按钮；若存在等待中的剧情战斗（含事件级 `waitEncounter`），优先按获胜结算该战斗并在包裹任务下恢复续播返回成功，不跳过卡住的战斗误完成无关任务；没有等待战斗时，按正式 NPC 交付顺序解析完成通道（`interactionEvent` → 有交付 NPC 时的 `completeScript` → 事件索引里结算该任务的事件/脚本，索引已排除任务完成后的后续事件并跳过缺后续接取前置的候选 → 回退安全 `completeScript` 或同步会话结算），先把任务补到待交付状态，再交给剧情导演播放结算演出，让地图、人物和下一任务与正式推进一致；每张舞台都写明具体地图，手动触发和自然触发播放同一张图，可重复事件即使已写同名 flag 仍可再次触发。奖励、交付物扣除和下一任务接取全部由正式完成代码执行，调试层不另发奖励；同步结算的任务经 `StoryDirector.runSessionQuestCompletion` 在导演事务内持锁、延后后续自动剧情并补播正式完成弹窗；同一完成事件会结算的兄弟任务，其交付物按全部待结算任务的总量补齐；没有交付 NPC 的任务优先走正式完成事件，避免执行只在调试/跳转里可达的完成脚本；完成剧情启动失败或被阻断时撤回临时补入的交付物并在需要时解除 `forcedProgress`；当前任务列表为空时隐藏整个完成任务区，不再改为“跳到下一个任务”；状态上报与脱离卡死已收拢到主菜单「系统」页供所有玩家使用，控制台仍保留 `gm.report()` 与 `gm.rescue()`）；
+  - **状态**：地图坐标、任务/剧情计数、最近操作记录、`[穿墙]`、`[2 倍速度]` 与其下方的可滚动完成任务区。完成任务区为当前任务列表里的每条日志内进行中/待交付任务按主线在前、支线在后生成一个带完整任务名的完成按钮。点击后从当前存档调用 `advanceStoryHeadless` 推进到 `completed`，走真实接取、战斗、采集、购买与交付，再把状态和世界安装回正式会话。推进期间全局互斥，成功后补播正式完成弹窗；当前任务列表为空时隐藏整个完成任务区。状态上报与脱离卡死已收拢到主菜单「系统」页供所有玩家使用，控制台仍保留 `gm.report()` 与 `gm.rescue()`；
   - **人物**：升一级、回满 HP/MP、`[全队回满]`（仅 `[回满 HP]` 与 `[全队回满]` 会对倒地角色触发战斗复活，`[回满 MP]` 在角色倒地时禁用）、独立切换`[无敌]`（仅拦战斗扣血 `canLoseHealth`）、`[无限蓝]`（技能免蓝+免疫吸蓝 `losesMana`）、`[技能无 CD]`、`[一击必杀]`、`[技能全满]`与全局`[升级 10 技能点]`；
   - **道具**：按 5 大顶层分类筛选（`all` / `equipment` / `consumable` / `material` / `quest`，装备内部按武器/防具子类与等级分组排序，过滤仅地面拾取物与 `storyEquipment` 剧情专属装备，保留跨职业装备发放能力）定额发放物品及金币；
   - **任务**：搜索并跳转到 230 个任务组的任意阶段。
   - *注：无敌、无限蓝、无 CD、一击必杀、升级 10 技能点（存在 `Session`）及穿墙、倍速（存在 `app`）均为同局跨图保留的运行时开关，不写入存档（升级已获的额外技能点写入角色字段随档保存）。*
 
-## 2. 因果任务跳转推导引擎（`quest-jump-derivation.ts` & `quest-jump-index.ts` / `quest-jump-replay.ts` / `quest-jump-visibility.ts` / `quest-jump-history.ts`）
+## 2. 因果任务跳转：预览、无头推进与阶段判定（`quest-jump*.ts` & `story-headless*.ts`）
 
-GM 任务跳转不在 `campaign.json` 维护第二套人工游玩顺序，而是根据目标任务阶段自动做因果图推导重放：
-- **只重放因果必需链**：向前跳补齐到达目标阶段必需的任务交接、选择、剧情道具、发布人/交付人登场摆放 flag（含同坐标升级替换如初级→中级融合器、章节主线已清路障、跨章零目标路障任务收口，以及按逻辑时序分三段投影 `enemy-availability` 刷怪开关；`quest-jump-history` 对齐 `reset-side-quests` 重置未完支线，`conditionRequiresQuest` 忽略 `not` 负向分支，无交付 NPC 任务优先选用正式完成事件），并按固定点收口所有条件已成立且不触及目标任务的前置 `source: 'quest'` 自动事件（含过章关掉零目标路障任务后新满足的事件），防止跳后首个任务变动触发旧章节过场切图；无关的区域/进图/近身事件保持未发生；往回跳清除后续交付收据与演出记录，保留玩家已获等级、金币与普通装备。
-- **先手动存档、严控触发竞争的交接事务**：
-  1. 面板点击跳转先引导玩家在存档页选手动槽保存回滚点，落盘成功后经 `afterManualSave` 启动 `startStoryJump`（动作层另拍内存快照，启动失败自动还原；跳转期间暂停自动存档）；
-  2. 设置阶段挂 `StoryDirector.holdTriggers()` 与 `setAutomaticEventFilter(() => false)` 阻止任务变化抢跑自动剧情，并用 `forcedAvailable` / `forcedProgress` 临时钉住前置条件（正式任务命令推进时自动解除对应钉住）；`travel` 设置结束的 `finally` 块中（`holdTriggers()` 仍生效期间）先恢复 `setAutomaticEventFilter(undefined)`；
-  3. 传送到位后，`releaseTriggers()` 与显式接取 `play()` **同步衔接（中间严禁插入 `await`）**，并等待 `settled()`（含剧情内嵌战斗真正结束），最后清空调试覆盖、刷新检查点并补写一次自动存档。
+GM 任务跳转不在 `campaign.json` 维护第二套人工游玩顺序。`quest-jump*` 根据目标任务阶段推导因果历史、落点和预览，真正推进由 `advanceStoryHeadless` 完成：
+
+- **预览只读**：`planQuestStart` 只做阶段判定、接取入口选择、因果历史推导和落点计算，返回 `QuestStartPlan` 给面板预览，不写任务簿或运行时状态。请求 `available` 但目标没有接取入口时，计划落到 `active`；`active` 的 talk 任务直接按 `ready` 显示。
+- **推进只有一个引擎**：跳转从当前存档调用 `advanceStoryHeadless`，用真实 `StoryDirector`、真实 `Session`、关闭表现和固定战斗结算，向前推进到 `available` / `active` / `ready`。推进完成后只安装状态并把正式场景投影到目标地图，不播放接取演出，也不替玩家走那段路。
+- **只推进目标任务链**：无头推进补齐目标任务所需的任务交接、选择、剧情道具、发布人/交付人摆放和剧情战斗，但不会主动触发路线之外的环境事件。例如走路清路障顺带触发的 `event-57` 保持未发生，玩家之后自然经过时仍按正式条件触发。这是有意的边界，不是遗漏。
+- **交接事务**：面板跳转先经手动存档落盘再执行，动作层另拍内存快照用于回滚。交接期间挂 `holdTriggers()`、`storyJumpActive` 与 `setAutomaticEventFilter(false)`，暂停自动存档并挡住自动剧情。无头推进未到达目标阶段或抛错时还原快照；成功后释放触发锁、刷新检查点并补写一次自动存档。
+- **只向前跳**：推进请求比当前更早的阶段时无法到达，按失败回滚。向后恢复不在跳转契约内。
+- **补足动作要报告**：无头推进为购买任务物品临时补足金币时，把补足金额写进返回的 warnings，不静默改状态。
 
 ## 3. 手机端诊断队列与服务端时间线（`diagnostics.js` & `.diagnostics/`）
 

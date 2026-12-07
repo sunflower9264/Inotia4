@@ -24,7 +24,7 @@
 | 改存档格式、IndexedDB 落盘、检查点、自动存档或 `/__cloud` 云存档 | [本地存档、检查点与云存档服务](save-and-cloud.md) | [application/AGENTS.md](../src/application/AGENTS.md)、[domain/AGENTS.md](../src/domain/AGENTS.md) | `npm test -- tests/save-game.test.ts tests/saved-game.test.ts tests/cloud-save-sync.test.ts` |
 | 查 443/4014/4004/4003 端口、服务地址注入、静态缓存或线上部署 | [本地端口、服务地址注入、静态服务与部署缓存](deployment-and-endpoints.md) | [config/AGENTS.md](../config/AGENTS.md)、[tools/AGENTS.md](../tools/AGENTS.md) | `npm test -- tests/endpoints.test.ts tests/serve-built.test.ts` |
 | 改 Android Cefrium 壳、刷新率同步、热更新签名清单或看门狗回退 | [Android Cefrium 宿主壳与增量热更新](android-and-update.md) | [android/AGENTS.md](../android/AGENTS.md) | `npm test -- tests/update-manifest.test.ts`、`npm run verify:apk` |
-| 用 GM 调现场、改因果任务跳转推导，或查手机端 `.diagnostics` 报错 | [GM 调试、因果任务跳转与手机诊断日志](debugging-and-diagnostics.md) | [debug/AGENTS.md](../src/debug/AGENTS.md)、[application/AGENTS.md](../src/application/AGENTS.md) | `npm test -- tests/gm-actions.test.ts tests/gm-quest-jump.test.ts`、`npm run diag:list` |
+| 用 GM 调现场、改任务跳转或完成通道，或查手机端 `.diagnostics` 报错 | [GM 调试、因果任务跳转与手机诊断日志](debugging-and-diagnostics.md) | [debug/AGENTS.md](../src/debug/AGENTS.md)、[application/AGENTS.md](../src/application/AGENTS.md) | `npm test -- tests/gm-actions.test.ts tests/gm-quest-jump.test.ts`、`npm run audit:story:jump`、`npm run diag:list` |
 | 查 Phaser 4.2.1 补丁与引擎坑、存档修补标准，或核对 Bug 收尾要求 | [长期补丁、引擎坑与 Bug Done 清单](patches.md) | [AGENTS.md](../AGENTS.md) | `npm test -- tests/phaser-framebuffer.test.ts` |
 
 ---
@@ -48,7 +48,7 @@
 ### 平台运维与调试（`operations`）
 - [deployment-and-endpoints.md](deployment-and-endpoints.md) — 443→4014 / 4004 / 4003 端口拓扑、`endpoints.json` 与 `__inoitaEndpoints` 同源/宿主注入契约、`serve-built.ts` 版本化缓存与 `npm run deploy` 核验。
 - [android-and-update.md](android-and-update.md) — Android Cefrium（Chromium 156）壳与 JDK 25 工具链、`https://inoita.invalid` 内置内容服务、LTPO 整数倍刷新率同步、ECDSA P-256 增量热更新与 90 秒看门狗回退。
-- [debugging-and-diagnostics.md](debugging-and-diagnostics.md) — `gm-actions` 零 Phaser 单一实现、任务页因果历史推导引擎、客户端 IndexedDB 抗崩溃诊断队列、`load-ready` 加载剖析与 `.diagnostics/` 双流轮转。
+- [debugging-and-diagnostics.md](debugging-and-diagnostics.md) — `gm-actions` 零 Phaser 单一实现、任务跳转的因果预览与单一无头推进引擎、客户端 IndexedDB 抗崩溃诊断队列、`load-ready` 加载剖析与 `.diagnostics/` 双流轮转。
 
 ### 治理与演进日志（`governance` & `log`）
 - [patches.md](patches.md) — Active 长期补丁台账（P-001 / P-002 / C-001 / S-001 / S-002）、Phaser 4.2.1 已知引擎坑速查、上线存档修补 7 条标准与普通 Bug Done 清单。

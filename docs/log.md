@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-08] refactor | 跳转与完成收敛到同一条无头推进，等价性验证独立
+
+- **验证命令（`package.json`）**：新增 `npm run audit:story:jump`，运行 `tests/story-jump-equivalence.test.ts` 与 `tests/gm-complete-equivalence.test.ts`。命令保持用户主动运行，不并入 `audit:story:fast` 或 `test:all`。
+- **契约文档（`docs/debugging-and-diagnostics.md`、`src/debug/AGENTS.md`、`docs/architecture.md`）**：`planQuestStart` 只做预览和阶段判定，跳转与「完成任务」都调用 `advanceStoryHeadless` 从当前存档向前推进。跳转不播放接取演出，只推进目标任务链，不主动触发路线外环境事件。完成任务成功后补播正式完成弹窗，推进期间全局互斥，购买任务物品的补足金币写入返回的 warnings。
+- **验证章节（`docs/story-and-quests.md`）**：Tier 2 在 Tier 1 矩阵上叠加 487 GM 完成通道全扫。跳转与完成等价性由 `audit:story:jump` 单独验证，并补充 `test:quest` 与 `test:e2e:gm-complete` 的用法。
+- **验证**：`npm run lint:wiki`、`npm run typecheck`、`npm run lint:code`、`npm run audit:story:jump` 通过（17 条等价用例）。
+
+---
+
 ## [2026-12-08] refactor | 生产层只剩一个剧情推进引擎
 
 - **调试代码（`src/debug/quest-jump.ts`）**：`applyQuestStartPlan` 及其 `zeroGoals` / `fullGoals` / `patchedProgress` 移出生产代码；`planQuestStart` 保留为只读预览和 GM 跳转阶段判定。

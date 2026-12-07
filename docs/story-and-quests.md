@@ -54,6 +54,8 @@ sources:
   - tests/story-negative-matrix.test.ts
   - tests/story-playback-invariants.test.ts
   - tests/story-jump-equivalence.test.ts
+  - tests/gm-complete-equivalence.test.ts
+  - tests/quest-e2e-gm-complete.test.ts
   - tests/story-headless.test.ts
   - tests/story-director.test.ts
   - tests/story-presenter.test.ts
@@ -179,14 +181,19 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 
 行为契约与全量自动化校对分三档执行（全部仓库自包含，不依赖外部目录）：
 - **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 487×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互保护矩阵（`story-negative-matrix.test.ts`）+ 703 脚本 / 745 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。
-- **Tier 2 全量调试与跳转矩阵（`npm run audit:story:matrix`，约 3 分钟）**：在 Tier 1 矩阵基础上叠加 487 条 GM 完成通道全扫与交付物阻断回滚（`story-gm-matrix.test.ts`）。跳转与自然游玩的等价性由 `story-jump-equivalence.test.ts` 经正式无头驱动器比较。
+- **Tier 2 全量调试矩阵（`npm run audit:story:matrix`，约 3 分钟）**：在 Tier 1 矩阵基础上叠加 487 条 GM 完成通道全扫与交付物阻断回滚（`story-gm-matrix.test.ts`）。跳转与完成同自然游玩的等价性不在这里，由独立的 `npm run audit:story:jump` 经正式无头驱动器比较。
 - **Tier 3 全量 E2E 与发版门禁（`npm run audit:story:full` / `npm run release:story`）**：叠加 487 任务逐一独立闭环 E2E、487 任务一镜到底连续通关 E2E、机制与存读档回归及生产构建。
+
+跳转和 GM 完成共用同一条无头推进引擎 `advanceStoryHeadless`。等价性检查比较 `questBook`、`storyWorld`、背包、队伍、flags、choices、encounters 与目标位置。`story-jump-equivalence.test.ts` 检查 `available` / `active` / `ready` 三档跳转，`gm-complete-equivalence.test.ts` 检查击杀任务、剧情完成事件、交付 NPC 的 talk 任务、等待中的剧情战斗与并发支线。两者只由 `npm run audit:story:jump` 主动运行，不并入日常门禁或 `test:all`。
 
 修改剧情或任务规则后按档位执行验证：
 ```bash
 npm run audit:story:fast                          # Tier 1：日常改剧情/任务约 40 秒全项校对
 npm run audit:story:contract -- --update          # 审阅行为契约差异确认无误后更新快照基线
-npm run audit:story:matrix                        # Tier 2：487 GM 通道 + 全量矩阵
+npm run audit:story:matrix                        # Tier 2：487 GM 通道全量矩阵
+npm run audit:story:jump                          # 跳转与 GM 完成同自然游玩的等价性
+npm run test:quest -- quest-40 ready              # 单任务推到指定阶段：available|active|ready|completed
+npm run test:e2e:gm-complete                      # 487 任务 GM 完成闭环 E2E
 npm run test:e2e:quests                           # 487 任务逐一独立闭环 E2E
 npm run test:e2e:continuous                       # 487 任务一镜到底连续通关 E2E
 npm run audit:story:full                          # Tier 1–3 全量审计与 E2E 串行回归

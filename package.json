@@ -39,6 +39,7 @@
     "audit:story:contract": "node tools/audit-story-contract.ts",
     "audit:story:fast": "npm run validate:content && npm run audit:stage-maps && node --test tests/story-actor-ledger.test.ts tests/story-cast-audit.test.ts tests/story-stage-action-audit.test.ts tests/story-contract.test.ts tests/story-quest-matrix.test.ts tests/story-negative-matrix.test.ts tests/story-playback-invariants.test.ts",
     "audit:story:matrix": "node tools/test.ts tests/story-quest-matrix.test.ts tests/story-gm-matrix.test.ts tests/story-negative-matrix.test.ts tests/story-playback-invariants.test.ts",
+    "audit:story:jump": "node tools/test.ts tests/story-jump-equivalence.test.ts tests/gm-complete-equivalence.test.ts",
     "audit:story:full": "npm run audit:story && npm run audit:story:matrix && npm run test:e2e:quests && npm run test:e2e:continuous && node tools/test.ts tests/quest-e2e-mechanisms.test.ts tests/combat-defeat-ticket.test.ts",
     "release:story": "npm run typecheck:tools && npm run lint:code && npm run lint:wiki && npm run validate:content && npm run audit:story:full && node tools/test.ts tests/domain-dag-and-session-collaborators.test.ts tests/save-game.test.ts tests/saved-game.test.ts && npm run build",
     "diag:list": "node tools/diagnostics-report.ts",
