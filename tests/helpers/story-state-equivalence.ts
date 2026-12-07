@@ -111,10 +111,6 @@ export interface StoryStateDifference {
   actual: unknown;
 }
 
-export interface StateCapturingSession {
-  captureState(): SessionState;
-}
-
 const compareKeys = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0);
 
 function keyed<T>(entries: Iterable<readonly [string, T]>): Record<string, T> {
@@ -271,10 +267,6 @@ export function comparableQuestSubset(state: ComparableStoryState, questIds: rea
 
 export function compareStoryStates(expected: unknown, actual: unknown): StoryStateDifference | null {
   return firstDifference(expected, actual, 'state');
-}
-
-export function compareSessions(expected: StateCapturingSession, actual: StateCapturingSession): StoryStateDifference | null {
-  return compareStoryStates(comparableStoryState(expected.captureState()), comparableStoryState(actual.captureState()));
 }
 
 function firstDifference(expected: unknown, actual: unknown, path: string): StoryStateDifference | null {

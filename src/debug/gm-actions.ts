@@ -372,28 +372,16 @@ function settleJumpSession(ctx: GmActionContext): void {
   }
 }
 
-async function rollbackStoryJump(
-  ctx: GmActionContext, before: GmStoryJumpSnapshot, plan: QuestStartPlan, reason: string,
+async function rollbackStoryAdvance(
+  ctx: GmActionContext, before: GmStoryJumpSnapshot, reason: string, plan?: QuestStartPlan,
 ): Promise<GmResult & { plan?: QuestStartPlan }> {
-  if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭', plan };
+  if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭', ...(plan ? { plan } : {}) };
   ctx.director?.holdTriggers();
   try {
     ctx.session.questBook.clearDebugOverrides();
     await ctx.ports.storyJump?.restore(before);
   } finally { ctx.ports.storyJump?.finish(); }
-  return { ok: false, reason, plan };
-}
-
-async function rollbackHeadlessProgress(
-  ctx: GmActionContext, before: GmStoryJumpSnapshot, reason: string,
-): Promise<GmResult> {
-  if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭' };
-  ctx.director?.holdTriggers();
-  try {
-    ctx.session.questBook.clearDebugOverrides();
-    await ctx.ports.storyJump?.restore(before);
-  } finally { ctx.ports.storyJump?.finish(); }
-  return { ok: false, reason };
+  return { ok: false, reason, ...(plan ? { plan } : {}) };
 }
 
 function hasUnfinishedJumpRun(session: Session, director?: StoryDirector): boolean {
@@ -431,12 +419,12 @@ async function performStoryJump(
     if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭', plan };
     if (!result.reached) {
       const detail = result.warnings.length ? `：${result.warnings.join('；')}` : '';
-      return await rollbackStoryJump(ctx, before, plan, `「${plan.quest.title}」未到达${plan.mode}阶段${detail}`);
+      return await rollbackStoryAdvance(ctx, before, `「${plan.quest.title}」未到达${plan.mode}阶段${detail}`, plan);
     }
     storyJump.applyState(result.state);
     if (result.destination) await storyJump.project(result.destination);
   } catch (error) {
-    return await rollbackStoryJump(ctx, before, plan, error instanceof Error ? error.message : String(error));
+    return await rollbackStoryAdvance(ctx, before, error instanceof Error ? error.message : String(error), plan);
   } finally {
     director?.setAutomaticEventFilter(undefined);
   }
@@ -470,12 +458,12 @@ async function performQuestCompletion(
     if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭' };
     if (!result.reached) {
       const detail = result.warnings.length ? `：${result.warnings.join('；')}` : '';
-      return await rollbackHeadlessProgress(ctx, before, `「${quest.title}」未能完成${detail}`);
+      return await rollbackStoryAdvance(ctx, before, `「${quest.title}」未能完成${detail}`);
     }
     storyJump.applyState(result.state);
     if (result.destination) await storyJump.project(result.destination);
   } catch (error) {
-    return await rollbackHeadlessProgress(ctx, before, error instanceof Error ? error.message : String(error));
+    return await rollbackStoryAdvance(ctx, before, error instanceof Error ? error.message : String(error));
   } finally {
     director?.setAutomaticEventFilter(undefined);
   }
@@ -484,7 +472,7 @@ async function performQuestCompletion(
   const completedThisCycle = session.status(questId) === 'completed'
     || session.questBook.completedCycles(questId) > cyclesBefore;
   if (!completedThisCycle) {
-    return await rollbackHeadlessProgress(ctx, before, `「${quest.title}」未能完成，当前为 ${session.status(questId)}`);
+    return await rollbackStoryAdvance(ctx, before, `「${quest.title}」未能完成，当前为 ${session.status(questId)}`);
   }
   // 正式完成弹窗：日志内任务由导演展示，日志外任务由展示驱动自行跳过。
   // 弹窗失败不撤销已经提交的任务结果，只作为警告返回；触发器仍由 settleJumpSession 释放。

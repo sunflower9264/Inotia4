@@ -192,7 +192,7 @@ class HeadlessStoryDriver {
   }
 
   private finalWarnings(): string[] {
-    const labels: Record<string, string> = { region: '区域', near: '近身', 'map-entry': '进图', battle: '战斗', quest: '任务', inventory: '背包', event: '事件完成' };
+    const labels: Record<string, string> = { region: '区域', near: '近身', 'map-entry': '进图' };
     const warnings = [...this.warnings, '无头快进直接切图并按剧情 source/key 触发，未模拟走路、出口接触、镜头与对白演出。'];
     for (const [source, events] of this.triggerSources) warnings.push(`${labels[source] ?? source}事件按 source/key 直接触发：${[...events].join('、')}`);
     if (this.choiceFallbacks.size) warnings.push(`分支无目标任务相关选项，取首个规范分支：${[...this.choiceFallbacks].join('、')}`);
@@ -293,11 +293,8 @@ class HeadlessStoryDriver {
   }
 
   /**
-   * 交付/接取 NPC 不在源状态里可见时，按正式剧情事件把他摆出来。
-   * 选事件时优先落在任务现场地图；没有合适的再退回满足条件的第一个摆放事件。
-   */
-  /**
-   * 静态推导会把已满足条件的 authored 摆放记成 removed；把这条正式摆放重新落地，
+   * 交付/接取 NPC 不在源状态里可见时，按正式剧情事件把他摆出来；优先落在任务现场地图。
+   * 静态推导可能把已满足条件的 authored 摆放记成 removed，这里用正式摆放重新落地，
    * 否则跨图采集后交付 NPC 会凭空消失。
    */
   private async ensureCharacterPlaced(characterId: string | undefined, preferredMaps: readonly string[], visited: Set<string>): Promise<void> {
@@ -319,7 +316,7 @@ class HeadlessStoryDriver {
       if (candidate.condition && !this.session.evaluateCondition(candidate.condition)) {
         await this.satisfyEventCondition(candidate.condition, visited);
       }
-      if (this.canFire(candidate)) await this.fireEvent(candidate, visited);
+      if (this.canFire(candidate)) await this.fireEvent(candidate);
     } finally {
       this.placingCharacters.delete(characterId);
     }
@@ -357,7 +354,7 @@ class HeadlessStoryDriver {
       if (!event.repeat && this.director.runtime.eventStatus(event.id) === 'completed') continue;
       if (event.condition && !this.session.evaluateCondition(event.condition)) await this.satisfyEventCondition(event.condition, visited);
       if (!this.canFire(event)) continue;
-      await this.fireEvent(event, visited);
+      await this.fireEvent(event);
       if (this.isRunningOrDone(quest.id)) return;
     }
     if (quest.giver) await this.admitViaGiver(quest, visited);
@@ -374,7 +371,7 @@ class HeadlessStoryDriver {
     for (const event of this.indexes.eventsReadyingQuest.get(quest.id) ?? []) {
       if (this.session.status(quest.id) !== 'active') break;
       if (event.condition && !this.session.evaluateCondition(event.condition)) await this.satisfyEventCondition(event.condition, visited);
-      if (this.canFire(event)) await this.fireEvent(event, visited);
+      if (this.canFire(event)) await this.fireEvent(event);
     }
     this.session.refresh();
     if (this.session.status(quest.id) !== 'ready' && this.session.status(quest.id) !== 'completed') {
@@ -412,7 +409,7 @@ class HeadlessStoryDriver {
     if (quest.interactionEvent) {
       const event = this.indexes.eventById.get(quest.interactionEvent);
       if (!event) throw new Error(`任务 ${quest.id} 的 interactionEvent 不存在：${quest.interactionEvent}`);
-      await this.fireEvent(event, visited);
+      await this.fireEvent(event);
     } else if (quest.delivery && quest.deliveryCharacterId && (quest.completion !== 'story' || !!quest.completeScript)) {
       const deliveryMaps = questPlaceMaps(quest, 'ready');
       await this.ensureCharacterPlaced(quest.deliveryCharacterId, deliveryMaps, visited);
@@ -421,7 +418,7 @@ class HeadlessStoryDriver {
       for (const event of completing) {
         if (settled()) break;
         if (event.condition && !this.session.evaluateCondition(event.condition)) await this.satisfyEventCondition(event.condition, visited);
-        if (this.canFire(event)) await this.fireEvent(event, visited);
+        if (this.canFire(event)) await this.fireEvent(event);
       }
     }
     this.session.refresh();
@@ -460,7 +457,7 @@ class HeadlessStoryDriver {
     return event.place?.type === 'alternatives' ? event.place.spots[0]?.map : undefined;
   }
 
-  private async fireEvent(event: StoryEvent, _visited = new Set<string>()): Promise<boolean> {
+  private async fireEvent(event: StoryEvent): Promise<boolean> {
     if (!event.repeat && this.director.runtime.eventStatus(event.id) === 'completed') return true;
     if (event.condition && !this.session.evaluateCondition(event.condition)) return false;
     const mapId = this.eventMap(event);
@@ -548,7 +545,7 @@ class HeadlessStoryDriver {
       if (!writer) continue;
       visitedEvents.add(writer.id);
       await this.satisfyEventCondition(writer.condition, visitedQuests, visitedEvents);
-      await this.fireEvent(writer, visitedQuests);
+      await this.fireEvent(writer);
       if (this.session.evaluateCondition(condition)) return;
     }
     const choices = extractChoiceExpectations(condition);
@@ -577,7 +574,7 @@ class HeadlessStoryDriver {
           if (!this.tryLocateEntity(target, event.entity ? undefined : event.nearCharacterId, maps)) continue;
         }
         this.desiredChoices.set(choiceId, wanted);
-        if (this.canFire(event)) await this.fireEvent(event, visitedQuests);
+        if (this.canFire(event)) await this.fireEvent(event);
         if (this.session.storyWorld.choice(choiceId) === wanted && this.session.evaluateCondition(condition)) return;
       }
       if (this.session.evaluateCondition(condition)) return;
@@ -588,7 +585,7 @@ class HeadlessStoryDriver {
       const event = this.indexes.eventById.get(eventId);
       if (!event) continue;
       await this.satisfyEventCondition(event.condition, visitedQuests, visitedEvents);
-      if (this.director.runtime.eventStatus(eventId) !== 'completed') await this.fireEvent(event, visitedQuests);
+      if (this.director.runtime.eventStatus(eventId) !== 'completed') await this.fireEvent(event);
       if (this.session.evaluateCondition(condition)) return;
     }
     for (const questId of references.quests) {
@@ -605,7 +602,7 @@ class HeadlessStoryDriver {
           ?? accepting.find(candidate => candidate.repeat || this.director.runtime.eventStatus(candidate.id) !== 'completed');
         if (event) {
           if (event.condition && !this.session.evaluateCondition(event.condition)) await this.satisfyEventCondition(event.condition, visitedQuests, visitedEvents);
-          await this.fireEvent(event, visitedQuests);
+          await this.fireEvent(event);
         } else if (quest.giver && this.session.status(questId) === 'available') {
           await this.admitViaGiver(quest, visitedQuests);
         }
@@ -615,7 +612,7 @@ class HeadlessStoryDriver {
         for (const event of this.indexes.eventsReadyingQuest.get(questId) ?? []) {
           if (this.session.status(questId) !== 'active') break;
           if (event.condition && !this.session.evaluateCondition(event.condition)) await this.satisfyEventCondition(event.condition, visitedQuests, visitedEvents);
-          if (this.canFire(event)) await this.fireEvent(event, visitedQuests);
+          if (this.canFire(event)) await this.fireEvent(event);
         }
       }
       if (this.session.evaluateCondition(condition)) return;
@@ -720,7 +717,7 @@ class HeadlessStoryDriver {
       if (enough()) return;
       if (!event.repeat && this.director.runtime.eventStatus(event.id) === 'completed') continue;
       if (event.condition && !this.session.evaluateCondition(event.condition)) await this.satisfyEventCondition(event.condition, visited);
-      if (this.canFire(event)) await this.fireEvent(event, visited);
+      if (this.canFire(event)) await this.fireEvent(event);
     }
     if (enough() || settled()) return;
     for (const rewardQuest of this.indexes.questsRewardingItem.get(itemId) ?? []) {
@@ -800,7 +797,7 @@ class HeadlessStoryDriver {
         const statusBefore = this.session.status(this.targetQuestId);
         visited.add(spawner.id);
         if (spawner.condition && !this.session.evaluateCondition(spawner.condition)) await this.satisfyEventCondition(spawner.condition, visited);
-        if (this.canFire(spawner)) await this.fireEvent(spawner, visited);
+        if (this.canFire(spawner)) await this.fireEvent(spawner);
         // waitEncounter 的胜利由事件自己的战斗结算，击败后敌人实体已经消失；
         // 只要目标任务的击杀进度或状态前进了，就说明这场仗已经打完，不再要求现场还有敌人。
         if (progress() > progressBefore || this.session.status(this.targetQuestId) !== statusBefore) return [];

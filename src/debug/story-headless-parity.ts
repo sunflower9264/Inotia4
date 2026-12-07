@@ -123,10 +123,8 @@ export function createHeadlessPresentation(campaign: Campaign, session: Session)
   };
 }
 
-/**
- * 无头推进与自然完成的一致性辅助：交付 NPC 摆放事件的挑选，以及残血捕捉目标的复现。
- * 这些能力不属于导演本身，放在这里避免把驱动器撑成第二个任务系统。
- */
+// 无头推进与自然完成的一致性辅助：交付 NPC 摆放事件的挑选，以及残血捕捉目标的复现。
+// 这些能力不属于导演本身，放在这里避免把驱动器撑成第二个任务系统。
 
 /** 任务阶段对应的地点地图；没有地点时返回空。 */
 export function questPlaceMaps(quest: CampaignQuest, stage: 'available' | 'active' | 'ready'): string[] {

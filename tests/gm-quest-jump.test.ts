@@ -435,7 +435,7 @@ test('前跳消失的圣女3后读档，蜘蛛女王按因果现场重打，已�
 });
 
 test('调试传送离开未打完的蜘蛛战后向前跳，只清理遭遇并落到目标剧情', async () => {
-  const {h, gm} = harness({ start: { questId: 'quest-30' } });
+  const { h, gm } = harness({ start: { questId: 'quest-30' } });
   try {
     assert.ok((await gm.startStoryJump('quest-30', 'active')).ok);
     const entrance = h.session.storyWorld.currentLocation!;

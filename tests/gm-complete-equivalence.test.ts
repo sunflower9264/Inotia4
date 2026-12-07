@@ -101,7 +101,7 @@ test('击杀任务：quest-39 从进行中自然完成与 GM 完成的状态一�
   const natural = await naturalCompletion(source, 'quest-39');
   const gm = await gmCompletion(source, 'quest-39');
   assert.equal(comparableStoryState(natural).quests['quest-39']?.status, 'completed');
-  assertEquivalent(natural, gm,'quest-39 击杀任务');
+  assertEquivalent(natural, gm, 'quest-39 击杀任务');
 });
 
 test('剧情完成事件：quest-242 自然完成的完成事件与世界变化和 GM 完成一致', async () => {
@@ -111,7 +111,7 @@ test('剧情完成事件：quest-242 自然完成的完成事件与世界变化�
   const natural = await naturalCompletion(source, 'quest-242');
   const gm = await gmCompletion(source, 'quest-242');
   assert.equal(comparableStoryState(natural).quests['quest-242']?.status, 'completed');
-  assertEquivalent(natural, gm,'quest-242 剧情完成事件');
+  assertEquivalent(natural, gm, 'quest-242 剧情完成事件');
 });
 
 test('交付 NPC 的 talk 任务：quest-190 会走正式摆放事件补齐 npc-413，状态和 GM 完成一致', async () => {
@@ -128,7 +128,7 @@ test('交付 NPC 的 talk 任务：quest-190 会走正式摆放事件补齐 npc-
   const natural = await naturalCompletion(source, 'quest-190');
   const gm = await gmCompletion(source, 'quest-190');
   assert.equal(comparableStoryState(natural).quests['quest-190']?.status, 'completed');
-  assertEquivalent(natural, gm,'quest-190 交付 NPC talk 任务');
+  assertEquivalent(natural, gm, 'quest-190 交付 NPC talk 任务');
 });
 
 test('等待中的剧情战斗：quest-46 按真实 encounterResult won 结算，状态和 GM 完成一致', async () => {
@@ -185,5 +185,5 @@ test('并发支线：完成 quest-39 不改变同时进行中的 quest-64/65/66'
   const afterGm = comparableQuestSubset(comparableStoryState(gm), sideQuests);
   assert.deepEqual(afterNatural, before, '自然完成不改变并发支线');
   assert.deepEqual(afterGm, before, 'GM 完成不改变并发支线');
-  assertEquivalent(natural, gm,'quest-39 与并发支线');
+  assertEquivalent(natural, gm, 'quest-39 与并发支线');
 });
