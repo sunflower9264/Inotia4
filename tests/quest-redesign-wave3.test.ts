@@ -236,7 +236,6 @@ test('Wave 3 / quest-74 祖父的遗物：移除地面白光、直取帽子路�
       const pickaxe = h.visibleEntities(b4Map).find(e => e.id === 'q74-relic-pickaxe')!;
       await h.director.interact(pickaxe, content.world.actors[pickaxe.actor]!);
       await h.settle();
-      assert.equal(h.session.storyWorld.hasFlag('q74-clue-pickaxe'), true);
       assert.equal(h.visibleEntities(b4Map).some(e => e.id === 'q74-relic-pickaxe'), false);
 
       const logBox = h.visibleEntities(b4Map).find(e => e.id === 'q74-relic-log')!;
@@ -339,7 +338,7 @@ test('Wave 3 / quest-87 悬赏犯：无重影对峙单挑、败退重战、套�
     }
   }
 
-  // 路径 B：先套话立 q87-got-intel 再开打胜出 -> 交付调侃军饷多拿 150 铜币
+  // 路径 B：先套话再开打胜出 -> 交付调侃军饷多拿 150 铜币
   {
     const { h } = acceptQuestAtMap('quest-87', basement, 296, 200);
     try {
@@ -347,7 +346,6 @@ test('Wave 3 / quest-87 悬赏犯：无重影对峙单挑、败退重战、套�
       h.queueChoices('interrogate');
       await h.director.interact(schmitt, content.world.actors[schmitt.actor]!);
       await h.settle();
-      assert.equal(h.session.storyWorld.hasFlag('q87-got-intel'), true);
       assert.equal(h.session.storyWorld.activeEncounters.length, 1);
       await h.settleActiveEncounters();
       assert.equal(h.session.itemCount('schmitt-s-claymore'), 1);

@@ -283748,9 +283748,11 @@
           ],
           "commands": [
             {
-              "type": "flag",
-              "flag": "q74-clue-pickaxe",
-              "value": true
+              "type": "world",
+              "command": {
+                "kind": "remove",
+                "id": "q74-relic-pickaxe"
+              }
             }
           ],
           "exit": {
@@ -284118,13 +284120,7 @@
               "text": "哼，既然你都闯到这儿了告诉你也无妨——商道只是开胃菜，连贝恩家那批黑货也是我们经手的！可惜死人带不走情报，受死吧！"
             }
           ],
-          "commands": [
-            {
-              "type": "flag",
-              "flag": "q87-got-intel",
-              "value": true
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -299068,21 +299064,9 @@
       "near": "story-boulder-b21df031",
       "entity": "q74-relic-pickaxe",
       "condition": {
-        "type": "all",
-        "conditions": [
-          {
-            "type": "quest",
-            "quest": "quest-74",
-            "status": "active"
-          },
-          {
-            "type": "not",
-            "condition": {
-              "type": "flag",
-              "flag": "q74-clue-pickaxe"
-            }
-          }
-        ]
+        "type": "quest",
+        "quest": "quest-74",
+        "status": "active"
       },
       "place": {
         "type": "fixed",
@@ -354552,21 +354536,9 @@
       "facing": "south",
       "authority": "story",
       "condition": {
-        "type": "all",
-        "conditions": [
-          {
-            "type": "quest",
-            "quest": "quest-74",
-            "status": "active"
-          },
-          {
-            "type": "not",
-            "condition": {
-              "type": "flag",
-              "flag": "q74-clue-pickaxe"
-            }
-          }
-        ]
+        "type": "quest",
+        "quest": "quest-74",
+        "status": "active"
       }
     },
     {

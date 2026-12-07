@@ -26228,7 +26228,7 @@
       "entity": "q74-relic-pickaxe",
       "region": null,
       "repeat": false,
-      "condition": "(quest:quest-74:active&!(flag:q74-clue-pickaxe=true))",
+      "condition": "quest:quest-74:active",
       "script": "event-quest-74-clue-pickaxe"
     },
     "event-quest-74-relic-hat": {
@@ -57801,7 +57801,7 @@
             "mine-undergrounds-b4-c02a1615@184,120:south[pv,retain]"
           ],
           "commands": [
-            "flag:q74-clue-pickaxe=true"
+            "world:remove:q74-relic-pickaxe"
           ],
           "exit": "end"
         }
@@ -57859,9 +57859,6 @@
           "exit": "end"
         },
         "interrogate": {
-          "commands": [
-            "flag:q87-got-intel=true"
-          ],
           "exit": "next:event-quest-87-schmitt-standoff/start-duel"
         },
         "intro": {
