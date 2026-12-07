@@ -157,3 +157,21 @@ test('interactionEvent map takes precedence over places.ready without falling th
   assert.equal(session.npcQuestSlot('guard', 'npc-1'), undefined, '非事件地图即使在 places.ready 里也不亮');
   assert.equal(session.marker('guard', 'npc-1'), null);
 });
+
+test('可接取任务只在 places.available 声明的接取地图亮起', () => {
+  const h = playthrough();
+  try {
+    h.session.questBook.forceAvailable('quest-29', true);
+    try {
+      assert.equal(h.session.npcQuestSlot('chef-robbie-3401d91d', 'npc-164', undefined, 'goblin-s-lair-2-86774f0b')?.id,
+        'quest-29', '任务声明的接取地图正常亮起');
+      assert.equal(h.session.npcQuestSlot('chef-robbie-3401d91d', 'npc-164', undefined, 'goblin-s-kitchen-f55c20ca'), undefined,
+        '同名厨师的厨房副本不在 places.available 里，不能接取');
+      assert.equal(h.session.marker('chef-robbie-3401d91d', 'npc-164', undefined, 'goblin-s-kitchen-f55c20ca'), null);
+    } finally {
+      h.session.questBook.forceAvailable('quest-29', false);
+    }
+  } finally {
+    h.director.dispose();
+  }
+});

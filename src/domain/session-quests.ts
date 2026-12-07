@@ -39,6 +39,7 @@ export class SessionQuestCoordinator {
   private questsProjection?: { questVersion: number; value: ReadonlyMap<string, Readonly<QuestProgress & { count: number }>> };
   private questSlotProjection?: { version: number; values: Map<string, CampaignQuest | undefined> };
   private goalMarkerProjection?: { version: number; values: Map<string, boolean> };
+  private readonly availablePlaceMaps: ReadonlyMap<string, ReadonlySet<string>>;
   private readonly readyPlaceMaps: ReadonlyMap<string, ReadonlySet<string>>;
   private readonly interactionEventMaps: ReadonlyMap<string, string>;
   private readonly characterPlacementMaps: ReadonlyMap<string, readonly string[]>;
@@ -49,6 +50,10 @@ export class SessionQuestCoordinator {
     this.questGroupKinds = new Map(
       campaign.questGroups.flatMap(group => group.questIds.map(id => [id, group.kind] as const)),
     );
+    this.availablePlaceMaps = new Map(campaign.quests.flatMap(quest => {
+      const maps = placeMaps(quest.places?.available);
+      return maps ? [[quest.id, maps] as const] : [];
+    }));
     this.readyPlaceMaps = new Map(campaign.quests.flatMap(quest => {
       const maps = placeMaps(quest.places?.ready);
       return maps ? [[quest.id, maps] as const] : [];
@@ -375,10 +380,14 @@ export class SessionQuestCoordinator {
       if (eventMap !== undefined) return eventMap === map;
     }
     // 剧情亲手放进来的实例（如移动中的雷顿）按剧情位置交付；地图原生复制实例
-    // （每座城都摆着的路障）才受 places.ready 门禁，避免在无交付剧情的图亮图标。
+    // （每座城都摆着的路障、同名厨师）才受 places 门禁，避免在任务没声明的图亮图标。
     if (status === 'ready' && !storyPlaced) {
       const readyMaps = this.readyPlaceMaps.get(quest.id);
       if (readyMaps && !readyMaps.has(map)) return false;
+    }
+    if (status === 'available' && !storyPlaced) {
+      const availableMaps = this.availablePlaceMaps.get(quest.id);
+      if (availableMaps && !availableMaps.has(map)) return false;
     }
     return true;
   }
