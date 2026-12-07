@@ -435,7 +435,7 @@ export class StoryStageScene extends Phaser.Scene {
   }
   /** 开场后才入队（或刚换装）的队员在舞台里仍是基础外观；下一次动作前补合成。 */
   hasPendingMemberAppearances(stage: StoryStageSnapshot): boolean {
-    if (!this.movement || this.map?.id !== stage.map) return false;
+    if (!this.app.wardrobe || !this.movement || this.map?.id !== stage.map) return false;
     for (const actor of stage.scene.actors) {
       const memberId = memberIdOf(actor);
       if (!memberId || this.actorMembers.has(actor.id) || !this.characters.has(actor.id)) continue;
