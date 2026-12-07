@@ -2,9 +2,9 @@
   "version": 1,
   "summary": {
     "quests": 487,
-    "events": 592,
-    "scripts": 683,
-    "stages": 727
+    "events": 595,
+    "scripts": 687,
+    "stages": 733
   },
   "quests": {
     "cardinal-summons": {
@@ -5283,7 +5283,9 @@
           "dazzling-pumpkin-necklacex1[*]"
         ]
       },
-      "completerEvents": [],
+      "completerEvents": [
+        "event-quest-226-burial"
+      ],
       "nextAccepted": []
     },
     "quest-227": {
@@ -13611,7 +13613,7 @@
       "giver": "npc-190",
       "delivery": "npc-190",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-42",
       "completeScript": null,
       "places": {
         "available": [
@@ -13636,7 +13638,9 @@
           "healing-potion-sx3[*]"
         ]
       },
-      "completerEvents": [],
+      "completerEvents": [
+        "event-quest-42-field-complete"
+      ],
       "nextAccepted": []
     },
     "quest-420": {
@@ -16019,7 +16023,9 @@
           "life-potion-mx3[*]"
         ]
       },
-      "completerEvents": [],
+      "completerEvents": [
+        "event-quest-477-field-complete"
+      ],
       "nextAccepted": []
     },
     "quest-478": {
@@ -26141,6 +26147,42 @@
       "repeat": false,
       "condition": "(quest:quest-117:completed)",
       "script": "event-99"
+    },
+    "event-quest-226-burial": {
+      "source": "near",
+      "map": "maze-of-death-3-9ec0d0d0",
+      "key": null,
+      "near": "josh-s-body-438c064b",
+      "nearCharacterId": "npc-432",
+      "entity": "quest-npc-npc-432",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-226:active|quest:quest-226:ready)",
+      "script": "event-quest-226-burial"
+    },
+    "event-quest-42-field-complete": {
+      "source": "quest",
+      "map": null,
+      "key": null,
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-42:ready)",
+      "script": "event-quest-42-field-complete"
+    },
+    "event-quest-477-field-complete": {
+      "source": "quest",
+      "map": null,
+      "key": null,
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-477:ready)",
+      "script": "event-quest-477-field-complete"
     }
   },
   "scripts": {
@@ -57201,6 +57243,110 @@
         }
       }
     },
+    "event-quest-226-burial": {
+      "entry": "intro",
+      "nodes": {
+        "cancel": {
+          "exit": "end"
+        },
+        "intro": {
+          "stages": [
+            "maze-of-death-3-9ec0d0d0@680,136:east[pv,retain]"
+          ],
+          "exit": "choice:quest-226-burial{bury->event-quest-226-burial/ritual,cancel->event-quest-226-burial/cancel}"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "ritual": {
+          "stages": [
+            "maze-of-death-3-9ec0d0d0@680,136:east[pv,retain]{josh-ghost:story-lost-ghost-bdd769d1@712,104:h}"
+          ],
+          "appears": [
+            "josh-ghost:reuse@712,104"
+          ],
+          "leaves": [
+            "josh-ghost"
+          ],
+          "commands": [
+            "world:actor-vis:ghost-josh-50e3df18(npc-431)@maze-of-death-1-516dea72=false",
+            "quest:script-complete:quest-226"
+          ],
+          "exit": "next:event-quest-226-burial/reward-popup"
+        }
+      }
+    },
+    "event-quest-42-field-complete": {
+      "entry": "field-report",
+      "nodes": {
+        "field-report": {
+          "stages": [
+            "inside-arnen-castle01-8b6ce276@344,328:south[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-complete:quest-42"
+          ],
+          "exit": "next:event-quest-42-field-complete/reward-popup"
+        },
+        "reward-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-477-field-complete": {
+      "entry": "route-meadows-1",
+      "nodes": {
+        "confession": {
+          "leaves": [
+            "vermont-temp"
+          ],
+          "commands": [
+            "world:actor-vis:mountaineer-vermont-7b536a86(npc-627)@piolren-rocky-mountain-d5173358=false",
+            "quest:script-complete:quest-477"
+          ],
+          "exit": "next:event-quest-477-field-complete/reward-popup"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "route-meadows-1": {
+          "exit": "branch:world:map=piolren-meadows-1-b925efce?event-quest-477-field-complete/stage-meadows-1:event-quest-477-field-complete/route-meadows-2"
+        },
+        "route-meadows-2": {
+          "exit": "branch:world:map=piolren-meadows-2-3af4c9e5?event-quest-477-field-complete/stage-meadows-2:event-quest-477-field-complete/stage-rocky"
+        },
+        "stage-meadows-1": {
+          "stages": [
+            "piolren-meadows-1-b925efce@184,184:west[pv,retain]{vermont-temp:man-0e5eefd0@152,184:h}"
+          ],
+          "appears": [
+            "vermont-temp:reuse@152,184"
+          ],
+          "exit": "next:event-quest-477-field-complete/confession"
+        },
+        "stage-meadows-2": {
+          "stages": [
+            "piolren-meadows-2-3af4c9e5@168,392:east[pv,retain]{vermont-temp:man-0e5eefd0@200,392:h}"
+          ],
+          "appears": [
+            "vermont-temp:reuse@200,392"
+          ],
+          "exit": "next:event-quest-477-field-complete/confession"
+        },
+        "stage-rocky": {
+          "stages": [
+            "piolren-rocky-mountain-d5173358@296,232:west[pv,retain]{vermont-temp:man-0e5eefd0@264,232:h}"
+          ],
+          "appears": [
+            "vermont-temp:reuse@264,232"
+          ],
+          "worldObjects": [
+            "hide:quest-npc-npc-627"
+          ],
+          "exit": "next:event-quest-477-field-complete/confession"
+        }
+      }
+    },
     "next:quest-10:quest-11": {
       "entry": "accept",
       "nodes": {
@@ -57646,6 +57792,20 @@
         },
         "start-popup": {
           "exit": "next:complete:quest-94/done"
+        }
+      }
+    },
+    "offer:quest-42": {
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-42"
+          ],
+          "exit": "next:offer:quest-42/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
         }
       }
     },

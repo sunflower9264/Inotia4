@@ -1,9 +1,9 @@
 {
   "summary": {
     "maps": 416,
-    "scripts": 683,
-    "stages": 727,
-    "castMembers": 1573,
+    "scripts": 687,
+    "stages": 733,
+    "castMembers": 1577,
     "placeIds": 963
   },
   "expected": {
@@ -16,5 +16,5 @@
     "duplicatePlaceCharacterIds": 0,
     "ambiguous": 0
   },
-  "reportHash": "bd0d3e1d3d611bc65d909a1af2b1825cd4b4afd45a34ef281045dcaa0863bdb4"
+  "reportHash": "765c5b36e6d21990b668312a2a4ea8bb8019fc6466418ee5ffa3ec137231a9df"
 }

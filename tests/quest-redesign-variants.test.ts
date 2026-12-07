@@ -510,3 +510,232 @@ test('Wave 1 默认选项（不预排 choiceQueue）均可走通 Option 0 完成
     }
   }
 });
+
+test('Wave 2 / quest-42 敌人的首长：副官简报接取、击杀 2 名小队长后战地即时结算且免折返', async () => {
+  const actions: PerformanceAction[] = [];
+  const h = createQuestE2EHarness(content, {
+    onStageAction: action => { actions.push(action); },
+  });
+  const mapId = 'inside-arnen-castle01-8b6ce276';
+  try {
+    h.director.holdTriggers();
+    h.session.mark('quest-npc-located-npc-190');
+    h.placeAtDestination({ map: mapId, x: 536, y: 488, facing: 'north' });
+    h.director.releaseTriggers();
+
+    const adjutant = h.visibleEntities(mapId).find(e => e.characterId === 'npc-190');
+    assert.ok(adjutant, '艾伦尼城内部 01 应存在圣女救援队副官');
+
+    const potionBefore = h.session.itemCount('healing-potion-s');
+    await h.director.interact(adjutant, content.world.actors[adjutant.actor]!);
+    await h.settle();
+
+    assert.equal(h.session.status('quest-42'), 'active', 'offer:quest-42 应将任务推进为 active');
+    assert.ok(h.log.dialogues.some(d => d.text.includes('不必折返复命')), '副官简报应告知不必折返');
+    assert.equal(h.log.popups.filter(p => p.kind === 'start' && p.questId === 'quest-42').length, 1);
+
+    // 远离副官，站在北部警卫小队长战区击杀两名目标，不返回副官处
+    h.director.holdTriggers();
+    h.placeAtDestination({ map: mapId, x: 568, y: 136, facing: 'south' });
+    h.director.releaseTriggers();
+
+    const spawns = content.maps.get(mapId)!.enemySpawns!.filter(s => s.enemyId === 'enemy-arnen-guard-leader-2');
+    assert.equal(spawns.length, 2);
+    h.session.enemyDefeated({ ...spawns[0]!, respawn: false });
+    await h.settle();
+    assert.equal(h.session.status('quest-42'), 'active', '仅击杀 1 名小队长时不应提前结算');
+
+    h.session.enemyDefeated({ ...spawns[1]!, respawn: false });
+    await h.settle();
+
+    assert.equal(h.session.status('quest-42'), 'completed', '击杀第 2 名小队长后应战地自动结算');
+    assert.equal(h.session.storyWorld.currentLocation?.map, mapId);
+    assert.equal(h.session.itemCount('healing-potion-s'), potionBefore + 3, '应发放 3 瓶恢复药水（小）');
+    assert.deepEqual(h.session.rewardReceiptFor('quest-42'), {
+      experience: 1830,
+      money: 0,
+      items: [{ item: 'healing-potion-s', quantity: 3 }],
+    });
+    assert.equal(h.log.popups.filter(p => p.kind === 'complete' && p.questId === 'quest-42').length, 1);
+    assert.ok(actions.some(a => a.type === 'stage' && a.map === mapId && a.retainPlayerPosition === true));
+    assert.ok(actions.some(a => a.type === 'sound' && a.sound === 'UI_Whistle'));
+    assert.ok(actions.some(a => a.type === 'effect' && a.target === 'player' && a.effect === 'story-attention'));
+    assert.equal(h.director.canTrigger('event-quest-42-field-complete'), false, '战地结清事件不得重复触发');
+    assert.equal(h.session.complete('quest-42'), false);
+    assert.deepEqual(h.log.errors, []);
+
+    const { restored } = h.roundtripSaveLoad();
+    try {
+      assert.equal(restored.session.status('quest-42'), 'completed');
+      assert.ok(restored.session.runtimeState.completedEvents.includes('event-quest-42-field-complete'));
+      assert.equal(restored.director.canTrigger('event-quest-42-field-complete'), false);
+      assert.equal(restored.session.itemCount('healing-potion-s'), potionBefore + 3);
+    } finally {
+      restored.dispose();
+    }
+  } finally {
+    h.dispose();
+  }
+});
+
+test('Wave 2 / quest-226 安逸而终：迷宫 3 尸体旁取消重入与就地超度交付（零折返迷宫 1）', async () => {
+  const actions: PerformanceAction[] = [];
+  const h = createQuestE2EHarness(content, {
+    onStageAction: action => { actions.push(action); },
+  });
+  const maze3 = 'maze-of-death-3-9ec0d0d0';
+  const maze1 = 'maze-of-death-1-516dea72';
+  try {
+    const bodyEntity = h.visibleEntities(maze3).find(e => e.id === 'quest-npc-npc-432');
+    assert.ok(bodyEntity, '亡者的迷宫 3 应存在乔斯的尸体');
+
+    // 未接取任务前靠近尸体不得触发超度事件
+    h.director.holdTriggers();
+    h.placeAtDestination({ map: maze3, x: 680, y: 136, facing: 'east' });
+    h.director.releaseTriggers();
+    assert.equal(h.session.nearEvent(bodyEntity, maze3), undefined, '未接任务前不得开放超度近身事件');
+
+    // 接取任务并在迷宫 3 交互：先选「暂不惊动」取消重入，再选「就地安葬」当场完成
+    h.director.holdTriggers();
+    h.session.questBook.forceAvailable('quest-226', true);
+    assert.equal(h.session.accept('quest-226'), true);
+    h.session.questBook.forceAvailable('quest-226', false);
+    h.director.releaseTriggers();
+
+    const moneyBefore = h.session.money;
+    const necklaceBefore = h.session.itemCount('dazzling-pumpkin-necklace');
+    assert.equal(h.session.nearEvent(bodyEntity, maze3)?.id, 'event-quest-226-burial');
+
+    h.queueChoices('cancel');
+    await h.director.interact(bodyEntity, content.world.actors[bodyEntity.actor]!);
+    await h.settle();
+    assert.equal(h.session.status('quest-226'), 'active', '选暂不惊动后任务应保持 active');
+    assert.equal(h.session.storyWorld.choice('quest-226-burial'), 'cancel');
+    assert.equal(h.session.itemCount('dazzling-pumpkin-necklace'), necklaceBefore);
+    assert.equal(h.session.storyWorld.actorVisible(maze1, 'ghost-josh-50e3df18', 'npc-431'), true);
+    assert.equal(h.session.nearEvent(bodyEntity, maze3)?.id, 'event-quest-226-burial', '取消后必须允许再次触发');
+
+    h.queueChoices('bury');
+    await h.director.interact(bodyEntity, content.world.actors[bodyEntity.actor]!);
+    await h.settle();
+
+    assert.equal(h.session.status('quest-226'), 'completed', '就地安葬后应直接在迷宫 3 完成交付');
+    assert.equal(h.session.storyWorld.currentLocation?.map, maze3, '无需切回迷宫 1');
+    assert.equal(h.session.storyWorld.choice('quest-226-burial'), 'bury');
+    assert.equal(h.session.itemCount('dazzling-pumpkin-necklace'), necklaceBefore + 1, '应领取玲珑的南瓜项链');
+    assert.equal(h.session.money - moneyBefore, moneyGain(380));
+    assert.equal(h.session.storyWorld.actorVisible(maze1, 'ghost-josh-50e3df18', 'npc-431'), false, '迷宫 1 的乔斯灵魂应安息离去');
+    assert.equal(h.log.popups.filter(p => p.kind === 'complete' && p.questId === 'quest-226').length, 1);
+    assert.ok(actions.some(a => a.type === 'sound' && a.sound === 'Pr_Flash'));
+    assert.ok(actions.some(a => a.type === 'location-effect' && a.effect === 'story-light-ring' && a.x === 712 && a.y === 136));
+    assert.ok(actions.some(a => a.type === 'appear' && a.target === 'josh-ghost'));
+    assert.ok(actions.some(a => a.type === 'leave' && a.target === 'josh-ghost'));
+    assert.equal(h.session.nearEvent(bodyEntity, maze3), undefined, '完成后不得再触发超度事件');
+    assert.equal(h.session.complete('quest-226'), false);
+    assert.deepEqual(h.log.errors, []);
+
+    const moneyAfter = h.session.money;
+    await h.director.interact(bodyEntity, content.world.actors[bodyEntity.actor]!);
+    await h.settle();
+    assert.equal(h.session.money, moneyAfter);
+    assert.equal(h.log.popups.filter(p => p.kind === 'complete' && p.questId === 'quest-226').length, 1);
+
+    const { restored } = h.roundtripSaveLoad();
+    try {
+      assert.equal(restored.session.status('quest-226'), 'completed');
+      assert.equal(restored.session.storyWorld.choice('quest-226-burial'), 'bury');
+      assert.equal(restored.session.itemCount('dazzling-pumpkin-necklace'), necklaceBefore + 1);
+      assert.equal(restored.session.storyWorld.actorVisible(maze1, 'ghost-josh-50e3df18', 'npc-431'), false);
+      assert.equal(restored.session.nearEvent(bodyEntity, maze3), undefined);
+    } finally {
+      restored.dispose();
+    }
+  } finally {
+    h.dispose();
+  }
+});
+
+test('Wave 2 / quest-477 到下面去：3 张完成地图分支迎面结算、波文多自白与存读档防重演', async () => {
+  const completionMaps = [
+    { map: 'piolren-rocky-mountain-d5173358', x: 344, y: 632 },
+    { map: 'piolren-meadows-1-b925efce', x: 184, y: 184 },
+    { map: 'piolren-meadows-2-3af4c9e5', x: 168, y: 392 },
+  ] as const;
+
+  for (const spot of completionMaps) {
+    const actions: PerformanceAction[] = [];
+    const h = createQuestE2EHarness(content, {
+      onStageAction: action => { actions.push(action); },
+    });
+    try {
+      h.director.holdTriggers();
+      assert.equal(h.session.accept('quest-477'), true);
+      h.placeAtDestination({ map: spot.map, x: spot.x, y: spot.y, facing: 'south' });
+      h.director.releaseTriggers();
+
+      const moneyBefore = h.session.money;
+      const potionBefore = h.session.itemCount('life-potion-m');
+
+      for (let i = 0; i < 4; i++) {
+        h.session.enemyDefeated({ id: `rat-${i}`, enemyId: 'enemy-piolren-rat-1', x: spot.x, y: spot.y, respawn: false });
+      }
+      await h.settle();
+      assert.equal(h.session.status('quest-477'), 'active', '仅打完野鼠时不得提前触发结算');
+
+      for (let i = 0; i < 4; i++) {
+        h.session.enemyDefeated({ id: `slime-${i}`, enemyId: 'enemy-blue-wingslime-1', x: spot.x, y: spot.y, respawn: false });
+      }
+      await h.settle();
+
+      assert.equal(h.session.status('quest-477'), 'completed', `在 ${spot.map} 清完目标后应就地迎面结清`);
+      assert.equal(h.session.storyWorld.currentLocation?.map, spot.map, `结清后必须留在当前地图 ${spot.map}`);
+      assert.equal(h.session.money - moneyBefore, moneyGain(345));
+      assert.equal(h.session.itemCount('life-potion-m'), potionBefore + 3);
+      assert.equal(
+        h.session.storyWorld.actorVisible('piolren-rocky-mountain-d5173358', 'mountaineer-vermont-7b536a86', 'npc-627'),
+        false,
+        '波文多下山后山顶旧身影应收起',
+      );
+      assert.equal(h.log.popups.filter(p => p.kind === 'complete' && p.questId === 'quest-477').length, 1);
+      assert.ok(
+        actions.some(a => a.type === 'stage' && a.map === spot.map && a.retainPlayerPosition === true),
+        `应按 world.map 分支播放 ${spot.map} 的具体舞台`,
+      );
+      const appearIdx = actions.findIndex(a => a.type === 'appear' && a.target === 'vermont-temp');
+      const camVermontIdx = actions.findIndex(a => a.type === 'camera' && a.target === 'vermont-temp' && a.motion === 'pan');
+      const sighIdx = actions.findIndex(a => a.type === 'effect' && a.target === 'vermont-temp' && a.effect === 'story-sigh');
+      const leaveIdx = actions.findIndex(a => a.type === 'leave' && a.target === 'vermont-temp');
+      const camPlayerIdx = actions.findIndex(a => a.type === 'camera' && a.target === 'player' && a.motion === 'pan');
+      assert.ok(appearIdx >= 0, '波文多临时演员应出场');
+      assert.ok(camVermontIdx > appearIdx, '出场后应平滑拉镜到波文多，避免远端击杀时在屏外演戏');
+      assert.ok(sighIdx > camVermontIdx, '拉镜到位后播放波文多喘气特效');
+      assert.ok(leaveIdx > sighIdx, '对白后波文多离场');
+      assert.ok(camPlayerIdx > leaveIdx, '波文多离场后镜头平滑回到主角');
+      if (spot.map === 'piolren-rocky-mountain-d5173358') {
+        const hideHilltopIdx = actions.findIndex(
+          a => a.type === 'world-object' && a.command.kind === 'hide' && a.command.id === 'quest-npc-npc-627',
+        );
+        assert.ok(
+          hideHilltopIdx >= 0 && hideHilltopIdx < appearIdx,
+          '石山舞台必须在临时波文多出场前先隐藏山顶 quest-npc-npc-627，避免同屏出现两个波文多',
+        );
+      }
+      assert.ok(h.log.dialogues.some(d => d.text.includes('红酒')));
+      assert.equal(h.director.canTrigger('event-quest-477-field-complete'), false);
+      assert.equal(h.session.complete('quest-477'), false);
+      assert.deepEqual(h.log.errors, []);
+
+      const { restored } = h.roundtripSaveLoad();
+      try {
+        assert.equal(restored.session.status('quest-477'), 'completed');
+        assert.ok(restored.session.runtimeState.completedEvents.includes('event-quest-477-field-complete'));
+        assert.equal(restored.director.canTrigger('event-quest-477-field-complete'), false);
+        assert.equal(restored.session.itemCount('life-potion-m'), potionBefore + 3);
+      } finally {
+        restored.dispose();
+      }
+    } finally {
+      h.dispose();
+    }
+  }
+});

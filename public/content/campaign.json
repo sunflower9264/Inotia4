@@ -282100,6 +282100,609 @@
           }
         }
       ]
+    },
+    "offer:quest-42": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-channel-rescue-crew-44453878",
+              "portrait": null,
+              "speaker": "圣女救援队副官",
+              "text": "前方的守军全靠那两名艾伦尼警卫小队长压阵，先干掉他们，敌阵士气自然会垮。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-channel-rescue-crew-44453878",
+              "portrait": null,
+              "speaker": "圣女救援队副官",
+              "text": "攻城战事吃紧，解决那两个家伙后我听到前线哨声就明白，不必折返复命——补给我会让人第一时间送过去。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-42"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-42",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-42"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-42-field-complete": {
+      "entry": "field-report",
+      "nodes": [
+        {
+          "id": "field-report",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "inside-arnen-castle01-8b6ce276",
+              "x": 344,
+              "y": 328,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "sound",
+              "sound": "UI_Whistle"
+            },
+            {
+              "type": "effect",
+              "target": "player",
+              "effect": "story-attention"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "两名警卫小队长都已经倒下了，前线吹响了推进的哨声。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-channel-rescue-crew-44453878",
+              "portrait": null,
+              "speaker": "圣女救援队副官",
+              "text": "（传令兵顺着哨声赶来，递上副官托付的补给袋）年轻人，干得漂亮！接下来就让他们尝尝救援队的厉害，不必回头，继续往里突破吧！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-complete",
+                "quest": "quest-42"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-42-field-complete",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-42"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-226-burial": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "maze-of-death-3-9ec0d0d0",
+              "x": 680,
+              "y": 136,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "这里躺着一具冒险者的遗骸，随身旧物上刻着乔斯的名字……大概就是迷宫一层那位亡灵苦苦寻找的躯壳了。"
+            },
+            {
+              "type": "choice",
+              "prompt": "幽暗的迷宫深处寒气森森，要在这里为乔斯举行安葬超度仪式吗？",
+              "options": [
+                {
+                  "label": "就地安葬乔斯的遗体，为他超度",
+                  "value": "bury"
+                },
+                {
+                  "label": "暂不惊动，先离开",
+                  "value": "cancel"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-226-burial",
+            "cases": {
+              "bury": {
+                "script": "event-quest-226-burial",
+                "node": "ritual"
+              },
+              "cancel": {
+                "script": "event-quest-226-burial",
+                "node": "cancel"
+              }
+            }
+          }
+        },
+        {
+          "id": "ritual",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "maze-of-death-3-9ec0d0d0",
+              "x": 680,
+              "y": 136,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": [
+                {
+                  "id": "josh-ghost",
+                  "actor": "story-lost-ghost-bdd769d1",
+                  "x": 712,
+                  "y": 104,
+                  "facing": "south",
+                  "visible": false
+                }
+              ]
+            },
+            {
+              "type": "sound",
+              "sound": "Pr_Flash"
+            },
+            {
+              "type": "location-effect",
+              "effect": "story-light-ring",
+              "x": 712,
+              "y": 136
+            },
+            {
+              "type": "wait",
+              "durationMs": 400
+            },
+            {
+              "type": "appear",
+              "target": "josh-ghost",
+              "x": 712,
+              "y": 104,
+              "facing": "south",
+              "mode": "reuse"
+            },
+            {
+              "type": "effect",
+              "target": "josh-ghost",
+              "effect": "story-arrival"
+            },
+            {
+              "type": "dialogue",
+              "actor": "ghost-josh-50e3df18",
+              "portrait": null,
+              "speaker": "乔斯的灵魂",
+              "text": "……这股暖意，竟然一路传到了我这里。谢谢你穿过整座亡者的迷宫，还愿意亲手为我敛骨安息。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "ghost-josh-50e3df18",
+              "portrait": null,
+              "speaker": "乔斯的灵魂",
+              "text": "不用再跑回迷宫一层找我了——这条玲珑的南瓜项链留在这里也没用，送给你防身吧。谢谢你……我现在终于可以安心离开这个世界了。"
+            },
+            {
+              "type": "effect",
+              "target": "josh-ghost",
+              "effect": "story-vanish"
+            },
+            {
+              "type": "leave",
+              "target": "josh-ghost"
+            },
+            {
+              "type": "wait",
+              "durationMs": 350
+            }
+          ],
+          "commands": [
+            {
+              "type": "world",
+              "command": {
+                "kind": "actor-visibility",
+                "map": "maze-of-death-1-516dea72",
+                "actor": "ghost-josh-50e3df18",
+                "characterId": "npc-431",
+                "visible": false
+              }
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-complete",
+                "quest": "quest-226"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-226-burial",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-226"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "cancel",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "等先清理完周围的动静，再回来好好替他安葬吧。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-477-field-complete": {
+      "entry": "route-meadows-1",
+      "nodes": [
+        {
+          "id": "route-meadows-1",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "world",
+              "key": "map",
+              "value": "piolren-meadows-1-b925efce"
+            },
+            "then": {
+              "script": "event-quest-477-field-complete",
+              "node": "stage-meadows-1"
+            },
+            "otherwise": {
+              "script": "event-quest-477-field-complete",
+              "node": "route-meadows-2"
+            }
+          }
+        },
+        {
+          "id": "route-meadows-2",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "world",
+              "key": "map",
+              "value": "piolren-meadows-2-3af4c9e5"
+            },
+            "then": {
+              "script": "event-quest-477-field-complete",
+              "node": "stage-meadows-2"
+            },
+            "otherwise": {
+              "script": "event-quest-477-field-complete",
+              "node": "stage-rocky"
+            }
+          }
+        },
+        {
+          "id": "stage-meadows-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "piolren-meadows-1-b925efce",
+              "x": 184,
+              "y": 184,
+              "facing": "west",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": [
+                {
+                  "id": "vermont-temp",
+                  "actor": "man-0e5eefd0",
+                  "x": 152,
+                  "y": 184,
+                  "facing": "east",
+                  "visible": false
+                }
+              ]
+            },
+            {
+              "type": "appear",
+              "target": "vermont-temp",
+              "x": 152,
+              "y": 184,
+              "facing": "east",
+              "mode": "reuse"
+            },
+            {
+              "type": "camera",
+              "target": "vermont-temp",
+              "motion": "pan"
+            },
+            {
+              "type": "effect",
+              "target": "vermont-temp",
+              "effect": "story-sigh"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-477-field-complete",
+              "node": "confession"
+            }
+          }
+        },
+        {
+          "id": "stage-meadows-2",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "piolren-meadows-2-3af4c9e5",
+              "x": 168,
+              "y": 392,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": [
+                {
+                  "id": "vermont-temp",
+                  "actor": "man-0e5eefd0",
+                  "x": 200,
+                  "y": 392,
+                  "facing": "west",
+                  "visible": false
+                }
+              ]
+            },
+            {
+              "type": "appear",
+              "target": "vermont-temp",
+              "x": 200,
+              "y": 392,
+              "facing": "west",
+              "mode": "reuse"
+            },
+            {
+              "type": "camera",
+              "target": "vermont-temp",
+              "motion": "pan"
+            },
+            {
+              "type": "effect",
+              "target": "vermont-temp",
+              "effect": "story-sigh"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-477-field-complete",
+              "node": "confession"
+            }
+          }
+        },
+        {
+          "id": "stage-rocky",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "piolren-rocky-mountain-d5173358",
+              "x": 296,
+              "y": 232,
+              "facing": "west",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": [
+                {
+                  "id": "vermont-temp",
+                  "actor": "man-0e5eefd0",
+                  "x": 264,
+                  "y": 232,
+                  "facing": "east",
+                  "visible": false
+                }
+              ]
+            },
+            {
+              "type": "world-object",
+              "command": {
+                "kind": "hide",
+                "id": "quest-npc-npc-627"
+              }
+            },
+            {
+              "type": "appear",
+              "target": "vermont-temp",
+              "x": 264,
+              "y": 232,
+              "facing": "east",
+              "mode": "reuse"
+            },
+            {
+              "type": "camera",
+              "target": "vermont-temp",
+              "motion": "pan"
+            },
+            {
+              "type": "effect",
+              "target": "vermont-temp",
+              "effect": "story-sigh"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-477-field-complete",
+              "node": "confession"
+            }
+          }
+        },
+        {
+          "id": "confession",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "mountaineer-vermont-7b536a86",
+              "portrait": null,
+              "speaker": "登山爱好者 波文多",
+              "text": "呼、呼呼……可算追上你了！远远瞧见路上的野鼠和粘液怪都被清干净了，我赶紧一路小跑下来，免得你还得白白爬回石山顶找我！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "既然怕怪物怕成这样，你当初到底是怎么一个人爬到山顶上去的？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "mountaineer-vermont-7b536a86",
+              "portrait": null,
+              "speaker": "登山爱好者 波文多",
+              "text": "别提了……为了庆祝要爬山，我在石山入口灌了一大杯红酒，等酒劲醒过来人就已经在山顶发抖了……全都是酒惹的祸啊，呜呜呜……"
+            },
+            {
+              "type": "dialogue",
+              "actor": "mountaineer-vermont-7b536a86",
+              "portrait": null,
+              "speaker": "登山爱好者 波文多",
+              "text": "这是答应你的报酬和再生药水，千万收好！我这就一鼓作气冲下山，以后打死也不在爬山前喝酒了！"
+            },
+            {
+              "type": "leave",
+              "target": "vermont-temp"
+            },
+            {
+              "type": "camera",
+              "target": "player",
+              "motion": "pan"
+            }
+          ],
+          "commands": [
+            {
+              "type": "world",
+              "command": {
+                "kind": "actor-visibility",
+                "map": "piolren-rocky-mountain-d5173358",
+                "actor": "mountaineer-vermont-7b536a86",
+                "characterId": "npc-627",
+                "visible": false
+              }
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-complete",
+                "quest": "quest-477"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-477-field-complete",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-477"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
     }
   },
   "events": [
@@ -295511,6 +296114,74 @@
       "place": {
         "type": "current"
       }
+    },
+    {
+      "id": "event-quest-42-field-complete",
+      "source": "quest",
+      "script": "event-quest-42-field-complete",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-42",
+            "status": "ready"
+          }
+        ]
+      },
+      "place": {
+        "type": "current"
+      }
+    },
+    {
+      "id": "event-quest-226-burial",
+      "source": "near",
+      "script": "event-quest-226-burial",
+      "map": "maze-of-death-3-9ec0d0d0",
+      "near": "josh-s-body-438c064b",
+      "nearCharacterId": "npc-432",
+      "entity": "quest-npc-npc-432",
+      "repeat": true,
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-226",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "quest-226",
+            "status": "ready"
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "maze-of-death-3-9ec0d0d0",
+        "x": 712,
+        "y": 136,
+        "source": "authored-placement"
+      }
+    },
+    {
+      "id": "event-quest-477-field-complete",
+      "source": "quest",
+      "script": "event-quest-477-field-complete",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-477",
+            "status": "ready"
+          }
+        ]
+      },
+      "place": {
+        "type": "current"
+      }
     }
   ],
   "quests": [
@@ -298645,7 +299316,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-42",
       "completeScript": null,
       "progressText": "干掉$R2名艾伦尼警卫小队长$B，打击一下敌人的士气吧。",
       "completeText": "年轻人，做得不错啊！&N接下来就让他们尝尝我的厉害吧。",
