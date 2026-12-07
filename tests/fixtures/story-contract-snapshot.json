@@ -57707,6 +57707,9 @@
           "worldObjects": [
             "hide:quest-npc-npc-627"
           ],
+          "commands": [
+            "world:hide:quest-npc-npc-627"
+          ],
           "exit": "next:event-quest-477-field-complete/confession"
         }
       }

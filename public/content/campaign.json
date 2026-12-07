@@ -283211,7 +283211,15 @@
               "effect": "story-sigh"
             }
           ],
-          "commands": [],
+          "commands": [
+            {
+              "type": "world",
+              "command": {
+                "kind": "hide",
+                "id": "quest-npc-npc-627"
+              }
+            }
+          ],
           "exit": {
             "type": "next",
             "target": {
