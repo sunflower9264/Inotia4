@@ -4478,6 +4478,78 @@
                 "type": "complete",
                 "quest": "quest-493"
               }
+            },
+            {
+              "type": "world",
+              "command": {
+                "kind": "enemy-availability",
+                "map": "empire-capital-alley-1-81ac0655",
+                "enemyId": "enemy-berkelen-castle-guards-1",
+                "available": true
+              }
+            },
+            {
+              "type": "world",
+              "command": {
+                "kind": "enemy-availability",
+                "map": "empire-capital-alley-1-81ac0655",
+                "enemyId": "enemy-berkelen-guards-1",
+                "available": true
+              }
+            },
+            {
+              "type": "world",
+              "command": {
+                "kind": "enemy-availability",
+                "map": "empire-capital-alley-2-fedba5da",
+                "enemyId": "enemy-berkelen-guards-1",
+                "available": true
+              }
+            },
+            {
+              "type": "world",
+              "command": {
+                "kind": "enemy-availability",
+                "map": "empire-capital-alley-2-fedba5da",
+                "enemyId": "enemy-berkel-wizard-guards-1",
+                "available": true
+              }
+            },
+            {
+              "type": "world",
+              "command": {
+                "kind": "enemy-availability",
+                "map": "empire-capital-alley-3-b7bc4d6b",
+                "enemyId": "enemy-berkelen-castle-guards-1",
+                "available": true
+              }
+            },
+            {
+              "type": "world",
+              "command": {
+                "kind": "enemy-availability",
+                "map": "empire-capital-alley-3-b7bc4d6b",
+                "enemyId": "enemy-berkelen-guards-1",
+                "available": true
+              }
+            },
+            {
+              "type": "world",
+              "command": {
+                "kind": "enemy-availability",
+                "map": "empire-capital-alley-5-30743650",
+                "enemyId": "enemy-berkelen-castle-guards-1",
+                "available": true
+              }
+            },
+            {
+              "type": "world",
+              "command": {
+                "kind": "enemy-availability",
+                "map": "empire-capital-alley-5-30743650",
+                "enemyId": "enemy-berkel-wizard-guards-1",
+                "available": true
+              }
             }
           ],
           "exit": {
@@ -304794,7 +304866,7 @@
           "kind": "item",
           "target": "haiden-the-first-s-hat",
           "quantity": 1,
-          "label": "海尔顿1世的帽子"
+          "label": "霍尔顿1世的帽子"
         }
       ],
       "onAcceptItems": [],
@@ -312496,7 +312568,7 @@
     {
       "id": "quest-158",
       "title": "巴文迪猎人-哈肯沙漠",
-      "description": "去消灭$R狼蛛$B、$R鳄龟$B、$R黑色吸血蝙蝠$B、$R食人老鼠$B、$R哥布尔剑斗士马格纳杜$B后，到$R绿洲$B找巴文迪猎人$S多尔$B吧。",
+      "description": "去消灭$R狼蛛$B、$R鳄龟$B、$R黑色吸血蝙蝠$B、$R食人老鼠$B、$R哥布林剑斗士马格纳杜$B后，到$R绿洲$B找巴文迪猎人$S多尔$B吧。",
       "guidance": {
         "available": "巴文迪猎人-哈肯沙漠",
         "active": "巴文迪猎人-哈肯沙漠"
@@ -312563,7 +312635,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "去消灭$R狼蛛$B、$R鳄龟$B、$R黑色吸血蝙蝠$B、$R食人老鼠$B、$R哥布尔剑斗士马格纳杜$B后，到$R绿洲$B找巴文迪猎人$S多尔$B吧。",
+      "progressText": "去消灭$R狼蛛$B、$R鳄龟$B、$R黑色吸血蝙蝠$B、$R食人老鼠$B、$R哥布林剑斗士马格纳杜$B后，到$R绿洲$B找巴文迪猎人$S多尔$B吧。",
       "completeText": "辛苦了~！大热天的，真是苦了你了~来喝口水吧~",
       "places": {
         "available": {
@@ -325583,7 +325655,7 @@
     {
       "id": "quest-280",
       "title": "女人的心理",
-      "description": "哥布尔制粉业者的妻子$S贝雅特丽$B让你去$R永恒严冬湿地$B收集$R5个雪花仙人掌之油$B。",
+      "description": "哥布林制粉业者的妻子$S贝雅特丽$B让你去$R永恒严冬湿地$B收集$R5个雪花仙人掌之油$B。",
       "guidance": {
         "available": "女人的心理",
         "active": "女人的心理"
@@ -325629,7 +325701,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-280",
-      "progressText": "哥布尔制粉业者的妻子$S贝雅特丽$B让你去$R永恒严冬湿地$B收集$R5个雪花仙人掌之油$B。",
+      "progressText": "哥布林制粉业者的妻子$S贝雅特丽$B让你去$R永恒严冬湿地$B收集$R5个雪花仙人掌之油$B。",
       "completeText": "咳哦！是这个呀~擦了点点，给我拿镜子。&N咔咔!我的脸正发光呢！",
       "places": {
         "available": {
@@ -345990,7 +346062,7 @@
     {
       "id": "quest-476",
       "title": "缺德的士兵",
-      "description": "$R帝国首都广场$B的$S大富豪罗德利$B让你去$R帝国首都小巷$B教训$R贝勒塞警卫$B，趁他们残血求饶时上前逼出$R5份罗德里克家族的金币$B。",
+      "description": "$R帝国首都广场$B的$S大富豪罗德利$B让你去$R帝国首都小巷$B教训$R贝勒塞警卫$B，趁他们残血求饶时上前逼出$R5份罗德利家族的金币$B。",
       "guidance": {
         "available": "缺德的士兵",
         "active": "缺德的士兵"
@@ -346030,7 +346102,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-476",
-      "progressText": "$R帝国首都广场$B的$S大富豪罗德利$B让你去$R帝国首都小巷$B教训$R贝勒塞警卫$B，趁他们残血求饶时上前逼出$R5份罗德里克家族的金币$B。",
+      "progressText": "$R帝国首都广场$B的$S大富豪罗德利$B让你去$R帝国首都小巷$B教训$R贝勒塞警卫$B，趁他们残血求饶时上前逼出$R5份罗德利家族的金币$B。",
       "completeText": "谢谢！现在连帝国士兵也这么猖狂，我们市民该怎么过日子...&N别瞪我，我只是有点钱而已，最终等级不是贵族，是平民。",
       "places": {
         "available": {
@@ -346167,8 +346239,8 @@
           "enemyId": "enemy-berkelen-guards-1",
           "actor": "story-collapsed-berkel-soldier-0112e6b6",
           "removeAfterInteraction": true,
-          "changedText": "饶命！别打了，罗德里克的金币我这就交出来！",
-          "interactText": "逼着求饶的贝勒塞警卫兵交出了罗德里克家族的金币。"
+          "changedText": "饶命！别打了，罗德利的金币我这就交出来！",
+          "interactText": "逼着求饶的贝勒塞警卫兵交出了罗德利家族的金币。"
         },
         {
           "goal": "objective",
@@ -346176,7 +346248,7 @@
           "actor": "story-collapsed-berkel-soldier-0112e6b6",
           "removeAfterInteraction": true,
           "changedText": "住手、住手！钱袋还你，饶我一命吧！",
-          "interactText": "逼着求饶的贝勒塞城卫兵交出了罗德里克家族的金币。"
+          "interactText": "逼着求饶的贝勒塞城卫兵交出了罗德利家族的金币。"
         },
         {
           "goal": "objective",
@@ -346184,7 +346256,7 @@
           "actor": "story-collapsed-berkel-soldier-0112e6b6",
           "removeAfterInteraction": true,
           "changedText": "别再砍了！金币全都在这儿，拿去拿去！",
-          "interactText": "逼着求饶的贝勒塞魔法警卫交出了罗德里克家族的金币。"
+          "interactText": "逼着求饶的贝勒塞魔法警卫交出了罗德利家族的金币。"
         }
       ]
     },
@@ -346396,7 +346468,7 @@
     {
       "id": "quest-478",
       "title": "政变",
-      "description": "$S野心家哥布尔格尔尼斯$B让你在$R烽火台2层$B消灭$R4名勇猛的白发哥布尔战士$B。",
+      "description": "$S野心家哥布林格尔尼斯$B让你在$R烽火台2层$B消灭$R4名勇猛的白发哥布林战士$B。",
       "guidance": {
         "available": "政变",
         "active": "政变"
@@ -346441,7 +346513,7 @@
       },
       "offerScript": "offer:quest-478",
       "completeScript": "complete:quest-478",
-      "progressText": "$S野心家哥布尔格尔尼斯$B让你在$R烽火台2层$B消灭$R4名勇猛的白发哥布尔战士$B。",
+      "progressText": "$S野心家哥布林格尔尼斯$B让你在$R烽火台2层$B消灭$R4名勇猛的白发哥布林战士$B。",
       "completeText": "咳咳！人类，非常感谢你！只要我成为我们种族的队长，特许你称我我的直属奴隶...&N当然是在开玩笑了，把刀拿开吧。咳咳！",
       "places": {
         "available": {

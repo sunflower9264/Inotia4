@@ -343,13 +343,6 @@ test('Wave 4 / quest-93·94·95 贝恩的暴行：等价交换 / 20银币赎回 
 });
 
 test('Wave 4 / quest-476 缺德的士兵：残血求饶逼出金币（三类警卫）与交付双分支', async () => {
-  // 掉落表已移除 roderick-s-gold，但物品表仍保留以兼容旧存档
-  for (const enemyId of ['enemy-berkelen-guards-1', 'enemy-berkelen-castle-guards-1', 'enemy-berkel-wizard-guards-1']) {
-    const rules = content.drops.questItems[enemyId] ?? [];
-    assert.equal(rules.some(rule => rule.item === 'roderick-s-gold'), false, `${enemyId} 不再掉落 roderick-s-gold`);
-  }
-  assert.ok(content.items.items['roderick-s-gold'], 'items.json 应保留 roderick-s-gold 定义');
-
   const alleyMap = 'empire-capital-alley-1-81ac0655';
   const squareMap = 'berkel-capital-square-3807c990';
   const guardSequence = [

@@ -208,7 +208,7 @@ test('Wave 3 / quest-74 祖父的遗物：移除地面白光、直取帽子路�
       await h.director.interact(hatBag, content.world.actors[hatBag.actor]!);
       await h.settle();
 
-      assert.equal(h.session.itemCount('haiden-the-first-s-hat'), 1, '无需前置线索标记即可取得海尔顿1世的帽子');
+      assert.equal(h.session.itemCount('haiden-the-first-s-hat'), 1, '无需前置线索标记即可取得霍尔顿1世的帽子');
       assert.equal(h.session.status('quest-74'), 'ready');
 
       const moneyBefore = h.session.money;
