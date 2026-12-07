@@ -281348,6 +281348,758 @@
           }
         }
       ]
+    },
+    "complete:quest-71": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "mine-dwarf-schreiber-330d6c15",
+              "portrait": null,
+              "speaker": "矿工 舒尔伯德",
+              "text": "我的项链！真的是我的项链！我还以为丢在矿坑里再也找不回来了，翻遍整个村子都没见到影儿……你在哪儿捡到的？"
+            },
+            {
+              "type": "choice",
+              "prompt": "舒尔伯德正满眼期待地望着你，要怎么告诉他项链的来历？",
+              "options": [
+                {
+                  "label": "如实说出是狼人埃里克托我还的",
+                  "value": "truth"
+                },
+                {
+                  "label": "随口说是在矿坑顺路捡到的",
+                  "value": "conceal"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-71-complete",
+            "cases": {
+              "truth": {
+                "script": "complete:quest-71",
+                "node": "truth"
+              },
+              "conceal": {
+                "script": "complete:quest-71",
+                "node": "conceal"
+              }
+            }
+          }
+        },
+        {
+          "id": "truth",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "不是我捡的。是矿山地下二层的狼人埃里克捡到了它——他说当时把你吓跑了，一直惦记着把项链还给你。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "mine-dwarf-schreiber-330d6c15",
+              "portrait": null,
+              "speaker": "矿工 舒尔伯德",
+              "text": "……啊？狼、狼人？！可村里人总说狼人个个凶残嗜血……那天我光顾着拔腿就跑，连回头看一眼都没敢。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "mine-dwarf-schreiber-330d6c15",
+              "portrait": null,
+              "speaker": "矿工 舒尔伯德",
+              "text": "原来是我以貌取人了，真叫人臊得慌……谢谢你肯说实话点醒我。这张强化卷轴是我攒着修护具用的，你千万收下！下回进矿坑，我一定当面向埃里克道个谢。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-71"
+              }
+            },
+            {
+              "type": "item-give",
+              "item": "novice-armor-scroll",
+              "quantity": 1
+            },
+            {
+              "type": "flag",
+              "flag": "quest-71-told-truth",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-71",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "conceal",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "进矿坑办事的时候顺路在地上看到的，看样子挺贵重，就带回来了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "mine-dwarf-schreiber-330d6c15",
+              "portrait": null,
+              "speaker": "矿工 舒尔伯德",
+              "text": "哎呀，幸好没掉进那些怪物窝里！真是太感谢你了，这点报酬你收好。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-71"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-71",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-71"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-131": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "steel-orc-bauer-908f46c9",
+              "portrait": null,
+              "speaker": "巴乌戈",
+              "text": "嘘——！小声点！马洛德队长就在不远处盯着呢！你把剑藏好，别让部落里的人看见！"
+            },
+            {
+              "type": "choice",
+              "prompt": "巴乌戈急得直往四周瞄，你打算怎么把剑交给他？",
+              "options": [
+                {
+                  "label": "压低声音递剑，替他保住面子",
+                  "value": "discreet"
+                },
+                {
+                  "label": "故意大嗓门嚷嚷“你被蜘蛛吓掉的剑找回来啦！”",
+                  "value": "loud"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-131-complete",
+            "cases": {
+              "discreet": {
+                "script": "complete:quest-131",
+                "node": "discreet"
+              },
+              "loud": {
+                "script": "complete:quest-131",
+                "node": "loud"
+              }
+            }
+          }
+        },
+        {
+          "id": "discreet",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "拿着吧，我顺手帮你擦干净了。外面风大，回头注意握紧点。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "steel-orc-bauer-908f46c9",
+              "portrait": null,
+              "speaker": "巴乌戈",
+              "text": "呼……还是兄弟够意思！马洛德队长，真没什么，他就是慕名来看看我这把宝剑，嘿嘿！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "steel-orc-bauer-908f46c9",
+              "portrait": null,
+              "speaker": "巴乌戈",
+              "text": "（压低声音）谢了啊，这事要是传开我以后在钢之兽人部落就没法混了。这两瓶恢复药水是我私下备着的，你顺手揣着！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-131"
+              }
+            },
+            {
+              "type": "item-give",
+              "item": "healing-potion-m",
+              "quantity": 2
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-131",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "loud",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "巴乌戈！你在洞穴里被剧毒蜘蛛吓得丢掉的那把剑，我帮你捡回来啦！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "steel-orc-bauer-908f46c9",
+              "portrait": null,
+              "speaker": "巴乌戈",
+              "text": "哇啊啊——闭嘴！快闭嘴！！马洛德队长，您听错了！他说的是我把蜘蛛砍得满地找牙……对，满地找牙！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "steel-orc-bauer-908f46c9",
+              "portrait": null,
+              "speaker": "巴乌戈",
+              "text": "（满头大汗地往你手里塞铜币）祖宗，算我求你了！多给你1银50铜当封口费，今天这事烂在肚子里行不行？！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-131"
+              }
+            },
+            {
+              "type": "money-give",
+              "amount": 150
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-131",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-131"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-89": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "melanie-the-cook-3b8f4866",
+              "portrait": null,
+              "speaker": "厨师 梅拉妮",
+              "text": "好~把新鲜的湿地乌龟蛋码进蒸锅，再撒上一把秘制香料……闻闻这股鲜香，火候正好！要不要趁热也来一个？"
+            },
+            {
+              "type": "choice",
+              "prompt": "蒸锅刚揭盖，热气腾腾的乌龟蛋香气扑鼻，要尝一口吗？",
+              "options": [
+                {
+                  "label": "当场趁热尝一口",
+                  "value": "taste"
+                },
+                {
+                  "label": "婉拒，打包两份干粮路上吃",
+                  "value": "pack"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-89-complete",
+            "cases": {
+              "taste": {
+                "script": "complete:quest-89",
+                "node": "taste"
+              },
+              "pack": {
+                "script": "complete:quest-89",
+                "node": "pack"
+              }
+            }
+          }
+        },
+        {
+          "id": "taste",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "UI_Health"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "……烫是烫了点，但确实鲜嫩。一口下去，连刚才赶路的疲惫都散了不少，浑身都有劲了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "melanie-the-cook-3b8f4866",
+              "portrait": null,
+              "speaker": "厨师 梅拉妮",
+              "text": "哈哈，没骗你吧！湿地乌龟蛋最补元气了，全队趁着热乎劲上路，等会儿打起架来手底下都更有力道呢！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-89"
+              }
+            },
+            {
+              "type": "health",
+              "member": "player",
+              "value": "full"
+            },
+            {
+              "type": "mana",
+              "member": "player",
+              "value": "full"
+            },
+            {
+              "type": "world",
+              "command": {
+                "kind": "party-buff",
+                "buff": "spring-power-up",
+                "strength": 1
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-89",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "pack",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "手艺看着不错，不过眼下还要赶路，方便给我包点路上吃吗？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "melanie-the-cook-3b8f4866",
+              "portrait": null,
+              "speaker": "厨师 梅拉妮",
+              "text": "行呀，冒险者时间紧嘛。干粮顺手再给你塞两瓶恢复药水（中），路上千万别饿着肚子硬拼！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-89"
+              }
+            },
+            {
+              "type": "item-give",
+              "item": "healing-potion-m",
+              "quantity": 2
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-89",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-89"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-169": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "weapon-researcher-jeff-154c1083",
+              "portrait": null,
+              "speaker": "武器研究家 杰夫",
+              "text": "哦哦~材料都凑齐啦！小伙子手脚真利索！嗯？铠甲？啊——是啊，说好给你打一件的嘛。让我翻翻箱底……记得有件旧铠甲还能穿来着……"
+            },
+            {
+              "type": "choice",
+              "prompt": "杰夫正鬼鬼祟祟地从角落拖出一副锈迹斑斑的旧甲，打算拿来糊弄你。",
+              "options": [
+                {
+                  "label": "当场掀桌戳穿他的把戏",
+                  "value": "confront"
+                },
+                {
+                  "label": "眯眼盯着他不说话，伸手要封口费",
+                  "value": "hush"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-169-complete",
+            "cases": {
+              "confront": {
+                "script": "complete:quest-169",
+                "node": "confront"
+              },
+              "hush": {
+                "script": "complete:quest-169",
+                "node": "hush"
+              }
+            }
+          }
+        },
+        {
+          "id": "confront",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "拿件生了锈的破铁片糊弄我？那我把刚才的粘液怪之油倒回你炉子里试试？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "weapon-researcher-jeff-154c1083",
+              "portrait": null,
+              "speaker": "武器研究家 杰夫",
+              "text": "哎哟别别别！开个玩笑嘛，年轻人怎么一点幽默感都没有！拿错了，刚才那是废料箱里的！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "weapon-researcher-jeff-154c1083",
+              "portrait": null,
+              "speaker": "武器研究家 杰夫",
+              "text": "这件才是正经按你的身手特制的新防具！再赔你1银20铜跑腿费，消消气、消消气啊！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-169"
+              }
+            },
+            {
+              "type": "money-give",
+              "amount": 120
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-169",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "hush",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "……（一言不发地盯着那副旧甲，又缓缓看向杰夫，朝他摊开手掌）"
+            },
+            {
+              "type": "dialogue",
+              "actor": "weapon-researcher-jeff-154c1083",
+              "portrait": null,
+              "speaker": "武器研究家 杰夫",
+              "text": "呃……别、别这么看着我啊，眼神怪瘆人的……行吧行吧，算我栽了！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "weapon-researcher-jeff-154c1083",
+              "portrait": null,
+              "speaker": "武器研究家 杰夫",
+              "text": "真正的成品防具给你，这张低级防具强化卷轴也一并归你……在帝国首都里可千万别把刚才那茬往外说啊！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-169"
+              }
+            },
+            {
+              "type": "item-give",
+              "item": "novice-armor-scroll",
+              "quantity": 1
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-169",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-169"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-483": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "monica-5a307cb2",
+              "portrait": null,
+              "speaker": "莫妮卡",
+              "text": "哇塞~黑纹蛆虫的汁液全都弄来啦！谢谢你！我刚拿它熬出了一锅新派浓汤——咕嘟咕嘟直冒紫泡，你也来尝一口吧？别客气~"
+            },
+            {
+              "type": "choice",
+              "prompt": "莫妮卡满脸期待地端来一碗泛着诡异光泽的黑纹蛆虫浓汤……",
+              "options": [
+                {
+                  "label": "硬着头皮尝一口",
+                  "value": "taste"
+                },
+                {
+                  "label": "礼貌谢绝，还是算了",
+                  "value": "decline"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-483-complete",
+            "cases": {
+              "taste": {
+                "script": "complete:quest-483",
+                "node": "taste"
+              },
+              "decline": {
+                "script": "complete:quest-483",
+                "node": "decline"
+              }
+            }
+          }
+        },
+        {
+          "id": "taste",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "咳——唔！！这味道……酸得天灵盖都在发麻，脑子嗡的一下全清醒了！整个人怎么反而躁得想立马拔刀找怪砍？！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "monica-5a307cb2",
+              "portrait": null,
+              "speaker": "莫妮卡",
+              "text": "呀！看你两眼放光的样子，我就知道我的新配方大成功了！真敢替我试菜的客人可不多，这额外两银是给首席试吃员的谢礼！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-483"
+              }
+            },
+            {
+              "type": "world",
+              "command": {
+                "kind": "party-buff",
+                "buff": "spring-frenzy",
+                "strength": 1
+              }
+            },
+            {
+              "type": "money-give",
+              "amount": 200
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-483",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "decline",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "心意领了，不过我刚吃过东西，这锅奇珍还是留给有缘人吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "monica-5a307cb2",
+              "portrait": null,
+              "speaker": "莫妮卡",
+              "text": "切，明明闻起来那么提神，真没口福~好吧，那把答应你的报酬拿好，下次研究出更厉害的料理再找你试吃！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-483"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-483",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-483"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
     }
   },
   "events": [
@@ -300126,7 +300878,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-71",
       "progressText": "狼人洞穴的$S狼人埃里克$B说，不久前有个矮人矿工在看到自己后，被吓得惊慌失措的逃跑了，落下了一条$R项链$B。这个项链好像是矮人矿工$S舒尔伯德$B之物，埃里克拜托你帮他还回去。",
       "completeText": "我的项链！我的项链！啊！太好了！我还以为弄丢了，找遍了整个村子都没找到，你在哪里找到的啊？&N...啊？你说狼人？不，不可能吧...我听说狼人都是十分凶暴、残忍的啊...&N啊，不管怎样，还是非常的感谢你。",
       "places": {
@@ -301961,7 +302713,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-89",
       "progressText": "潘德利村的$S厨师梅拉妮$B，让你去$R湿地乌龟$B生存的地方，收集$R3个湿地乌龟的蛋$B。&N据说湿地乌龟在$R德罗斯湿地1$B可以找到。",
       "completeText": "好~现在把蛋放蒸锅里，再撒点各种调料就差不多了...香味不错吧？要不要你也来一个？",
       "places": {
@@ -305594,7 +306346,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-131",
       "progressText": "钢之兽人部落$S巴乌戈$B说，委托你去$R霍尔干峡谷洞穴1$B消灭$R剧毒蜘蛛$B,帮忙找回他的$R剑$B。",
       "completeText": "嘘！小声点！马洛德队长，没什么。因为我的剑太棒了，他想看看...嘿嘿...",
       "places": {
@@ -309749,7 +310501,7 @@
         ]
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-169",
       "progressText": "帮$S武器研究家杰夫$B，收集制作$R铠甲$B所需的材料吧。材料就是$R粘液怪之油$B和$R树丛怪物的枝条$B各$R3个$B，这些都可以在$R帝国首都南边$B的$R哈怒恩丛林$B中找到。",
       "completeText": "哦哦~你都弄好了！小伙子不错嘛~&N嗯？铠甲？啊~是啊，我说好给你做的啊。让我找找...应该有陈旧的铠甲的...&N啊？嗯？啊，不是不是，这个给你，谢谢了。",
       "places": {
@@ -342760,7 +343512,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-483",
       "progressText": "浓雾村庄$R莫妮卡$B让你收集$R5个黑纹蛆虫的汁液$B，$R黑纹蛆虫$B在村庄西南边$R浓雾之森4$B的$R封印地下城3$B中可以找到。",
       "completeText": "哇塞~这次也都弄到了~！谢谢你！你也尝一口吧？别客气~",
       "places": {

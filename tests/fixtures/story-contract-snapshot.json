@@ -3,7 +3,7 @@
   "summary": {
     "quests": 487,
     "events": 592,
-    "scripts": 678,
+    "scripts": 683,
     "stages": 727
   },
   "quests": {
@@ -1407,7 +1407,7 @@
       "delivery": "npc-260",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-131",
       "places": {
         "available": [
           "steel-orc-village-57c67f8c"
@@ -2902,7 +2902,7 @@
       "delivery": "npc-338",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-169",
       "places": {
         "available": [
           "berkel-capital"
@@ -16263,7 +16263,7 @@
       "delivery": "npc-447",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-483",
       "places": {
         "available": [
           "mist-village-1b503cf0"
@@ -17882,7 +17882,7 @@
       "delivery": "npc-237",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-71",
       "places": {
         "available": [
           "mine-undergrounds-b2-9407459c"
@@ -18591,7 +18591,7 @@
       "delivery": "npc-272",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-89",
       "places": {
         "available": [
           "pendrik-village-14276a64"
@@ -26249,6 +26249,31 @@
         }
       }
     },
+    "complete:quest-131": {
+      "entry": "intro",
+      "nodes": {
+        "discreet": {
+          "commands": [
+            "quest:complete:quest-131",
+            "item-give:healing-potion-mx2"
+          ],
+          "exit": "next:complete:quest-131/reward-popup"
+        },
+        "intro": {
+          "exit": "choice:quest-131-complete{discreet->complete:quest-131/discreet,loud->complete:quest-131/loud}"
+        },
+        "loud": {
+          "commands": [
+            "quest:complete:quest-131",
+            "money-give:150"
+          ],
+          "exit": "next:complete:quest-131/reward-popup"
+        },
+        "reward-popup": {
+          "exit": "end"
+        }
+      }
+    },
     "complete:quest-138": {
       "entry": "settle",
       "nodes": {
@@ -26284,6 +26309,31 @@
             "quest:complete:quest-162"
           ],
           "exit": "next:complete:quest-162/reward-popup"
+        }
+      }
+    },
+    "complete:quest-169": {
+      "entry": "intro",
+      "nodes": {
+        "confront": {
+          "commands": [
+            "quest:complete:quest-169",
+            "money-give:120"
+          ],
+          "exit": "next:complete:quest-169/reward-popup"
+        },
+        "hush": {
+          "commands": [
+            "quest:complete:quest-169",
+            "item-give:novice-armor-scrollx1"
+          ],
+          "exit": "next:complete:quest-169/reward-popup"
+        },
+        "intro": {
+          "exit": "choice:quest-169-complete{confront->complete:quest-169/confront,hush->complete:quest-169/hush}"
+        },
+        "reward-popup": {
+          "exit": "end"
         }
       }
     },
@@ -26814,6 +26864,31 @@
         }
       }
     },
+    "complete:quest-483": {
+      "entry": "intro",
+      "nodes": {
+        "decline": {
+          "commands": [
+            "quest:complete:quest-483"
+          ],
+          "exit": "next:complete:quest-483/reward-popup"
+        },
+        "intro": {
+          "exit": "choice:quest-483-complete{decline->complete:quest-483/decline,taste->complete:quest-483/taste}"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "taste": {
+          "commands": [
+            "quest:complete:quest-483",
+            "world:party-buff",
+            "money-give:200"
+          ],
+          "exit": "next:complete:quest-483/reward-popup"
+        }
+      }
+    },
     "complete:quest-489": {
       "entry": "settle",
       "nodes": {
@@ -27062,6 +27137,31 @@
         }
       }
     },
+    "complete:quest-71": {
+      "entry": "intro",
+      "nodes": {
+        "conceal": {
+          "commands": [
+            "quest:complete:quest-71"
+          ],
+          "exit": "next:complete:quest-71/reward-popup"
+        },
+        "intro": {
+          "exit": "choice:quest-71-complete{conceal->complete:quest-71/conceal,truth->complete:quest-71/truth}"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "truth": {
+          "commands": [
+            "quest:complete:quest-71",
+            "item-give:novice-armor-scrollx1",
+            "flag:quest-71-told-truth=true"
+          ],
+          "exit": "next:complete:quest-71/reward-popup"
+        }
+      }
+    },
     "complete:quest-77": {
       "entry": "settle",
       "nodes": {
@@ -27093,6 +27193,33 @@
             "quest:script-complete:quest-78"
           ],
           "exit": "next:complete:quest-78/reward-popup"
+        }
+      }
+    },
+    "complete:quest-89": {
+      "entry": "intro",
+      "nodes": {
+        "intro": {
+          "exit": "choice:quest-89-complete{pack->complete:quest-89/pack,taste->complete:quest-89/taste}"
+        },
+        "pack": {
+          "commands": [
+            "quest:complete:quest-89",
+            "item-give:healing-potion-mx2"
+          ],
+          "exit": "next:complete:quest-89/reward-popup"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "taste": {
+          "commands": [
+            "quest:complete:quest-89",
+            "health:player=full",
+            "mana:player=full",
+            "world:party-buff"
+          ],
+          "exit": "next:complete:quest-89/reward-popup"
         }
       }
     },
