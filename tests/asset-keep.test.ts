@@ -61,12 +61,20 @@ test('collectAssetKeep keeps every runtime reference it can resolve', async () =
   for (const file of required) assert.ok(report.keep.has(file), `缺少关键素材：${file}`);
 
   const world = JSON.parse(await readFile(path.join(contentDir, 'world.json'), 'utf8')) as {
-    maps: { id: string }[];
+    maps: { id: string; file: string }[];
   };
   const firstMap = world.maps[0]!;
-  const ground = `assets/maps/${firstMap.id}/ground.png`;
-  if (existsSync(path.join(assetsDir, ground.replace(/^assets\//, ''))))
-    assert.ok(report.keep.has(ground), `缺少地图地面：${ground}`);
+  const firstMapJson = JSON.parse(await readFile(path.join(root, 'public', firstMap.file), 'utf8')) as {
+    ground: string;
+    canopy: string;
+  };
+  const ground = `assets/maps/${firstMap.id}/ground.webp`;
+  const canopy = `assets/maps/${firstMap.id}/canopy.webp`;
+  assert.equal(firstMapJson.ground, ground);
+  assert.equal(firstMapJson.canopy, canopy);
+  assert.ok(existsSync(path.join(assetsDir, ground.replace(/^assets\//, ''))), `缺少地图地面文件：${ground}`);
+  assert.ok(report.keep.has(ground), `缺少地图地面：${ground}`);
+  assert.ok(report.keep.has(canopy), `缺少地图树冠：${canopy}`);
 
   const battle = JSON.parse(await readFile(path.join(contentDir, 'battle.json'), 'utf8')) as {
     skills: Record<string, { icon?: string }>;
