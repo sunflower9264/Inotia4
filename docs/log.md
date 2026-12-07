@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-07] feat | 按背包图标选择性描边与锐度比例收细全部 14 把长枪 420 张手持切片
+
+- **方案 1A 选择性描边与全线收细重绘（`tools/warrior-viewer/prototypes/spear/held-slices/style-01-basic.ts` 至 `style-14-sovereign-dragon.ts`）**：移除自动 4 邻域全周暗边包裹导致的 `+2px` 钝化膨胀，改为与 32×32 背包图标一致的选择性描边（受光面与枪尖前段纯亮锋直接切背景、仅在背光侧与根部保留 `D`/`w` 暗边），杆身统一由 `4px` 收窄为 `2–3px`，全部 14 把长枪枪头宽度严格对齐图标 `1.0×~1.2×` 比例（细针/红缨/骑兵/破甲 `3–4px`、柳叶/曲刃 `4–5px`、终局神枪主锋 `3–4px` 叠加镂空翼/月牙/三叉 `8–11px`），正式纸娃娃图集 `parts-2.png` 进一步紧凑至 `1017×495` 并同步重编无损 WebP 图集。
+- **枪尖锐度与宽度预算门禁（`tools/warrior-viewer/prototypes/spear/{slice-contract,verify-spear-slices}.ts`）**：新增 `SPEAR_HEAD_BUDGETS` 与 `measureTipAndShaftProfile`，在 `verifySpearSlices` 与 `tests/warrior-viewer.test.ts` 中对全部 420 张切片无豁免强制校验距尖 4px 锐度、枪头最大总宽与中段杆宽上限。
+
+---
+
 ## [2026-12-07] feat | 重绘全部 14 把长枪共 420 张人物动作手持像素切片并移除运行时算法生成
 
 - **废除浮点投影与参数采样、切换手绘多角度像素图章组装的静态网格（`tools/warrior-viewer/prototypes/spear/held-slices/style-01-basic.ts` 至 `style-14-sovereign-dragon.ts`、`weapons.ts`、`weapon-styles-{early,mid,endgame}.ts`、`source.ts`）**：删除 `buildAngledSpear`、`buildIconProjectedSpear`、`sampleProjectedIconPixel` 与自动描边函数，保留 14 枚 32×32 背包图标不变，按 4 组手绘方向像素图章（水平、垂直、2:1 等轴、45° 对角）配合整数阶梯微倾移位组装 14 把长枪的枪头、吞口、尾铁与软饰，固化为 420 张静态 ASCII 像素切片（叶形红缨、尖叶青铜、四棱精铁、双倒钩猎矛、十字横耳精钢、双波丈八蛇矛、弯钩蓝绶龙牙、护手圆盘三角旗骑枪、四棱破甲锥配重锤、镂空月牙青绶银月、血槽双翼龙血、三叉紫绶破天、三齿骨节深渊、青核金翼苍龙），统一打包进单张 `parts-2.png` 并同步重编角色无损图集。

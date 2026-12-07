@@ -1,7 +1,7 @@
 // 由 npm run atlas:ui 生成，勿手改。
 export interface UiAtlasPage { key: string; file: string; data: string; frame: string; width: number; height: number; group: string }
 export const UI_ATLAS_PAGES: readonly UiAtlasPage[] = ([
-  ["assets/ui/shop/category-divider.png",2048,1722,"menu/core"],
+  ["assets/ui/shop/category-divider.png",2048,1720,"menu/core"],
   ["assets/ui/story/portrait-alexander-057.png",1538,1744,"story/portraits"],
   ["assets/ui/story/portrait-red-dragon.png",1538,1024,"story/portraits"],
   ["assets/ui/story-classes/panel-left.png",1975,248,"story/portraits"],
@@ -44,4 +44,4 @@ eachRow(FRAME_ROWS, (file, [page, frame]) => {
   frames[file] = { key: UI_ATLAS_PAGES[Number(page)]!.key, frame: frame ?? file, page: Number(page) };
 });
 export const UI_ATLAS_FRAMES: Readonly<Record<string, { key: string; frame: string; page: number }>> = frames;
-export const UI_ATLAS_SOURCE_DIGEST = "17b229082c92ea7ccfbed253bb962a6ce547498a9b9349f084b04e939e9f72c5";
+export const UI_ATLAS_SOURCE_DIGEST = "a7860399c63dc6470778b34bc18a537ebf82fd3adcc17af5cefac786a4d07dc2";

@@ -316,3 +316,26 @@ export const SPEAR_SLICE_LAYOUTS: readonly SpearSliceLayout[] = [
 ] as const;
 
 export const SPEAR_SLICE_IDS: readonly string[] = SPEAR_SLICE_LAYOUTS.map(entry => entry.id);
+
+export interface SpearHeadWidthBudget {
+  readonly maxTip4Width: number;
+  readonly maxHeadWidth: number;
+  readonly maxShaftWidth: number;
+}
+
+export const SPEAR_HEAD_BUDGETS: Readonly<Record<string, SpearHeadWidthBudget>> = {
+  'spear-style-1': { maxTip4Width: 3.1, maxHeadWidth: 4.6, maxShaftWidth: 3.3 },
+  'spear-style-2': { maxTip4Width: 3.3, maxHeadWidth: 5.4, maxShaftWidth: 3.3 },
+  'spear-style-3': { maxTip4Width: 3.1, maxHeadWidth: 5.2, maxShaftWidth: 3.3 },
+  'spear-style-4': { maxTip4Width: 3.1, maxHeadWidth: 7.6, maxShaftWidth: 3.3 },
+  'spear-style-5': { maxTip4Width: 3.1, maxHeadWidth: 8.4, maxShaftWidth: 3.3 },
+  'spear-style-6': { maxTip4Width: 3.3, maxHeadWidth: 5.4, maxShaftWidth: 3.3 },
+  'spear-style-7': { maxTip4Width: 3.3, maxHeadWidth: 7.6, maxShaftWidth: 3.3 },
+  'spear-style-8': { maxTip4Width: 2.8, maxHeadWidth: 7.6, maxShaftWidth: 3.3 },
+  'spear-style-9': { maxTip4Width: 2.6, maxHeadWidth: 4.4, maxShaftWidth: 3.3 },
+  'spear-style-10': { maxTip4Width: 3.3, maxHeadWidth: 8.8, maxShaftWidth: 3.3 },
+  'spear-style-11': { maxTip4Width: 3.3, maxHeadWidth: 10.6, maxShaftWidth: 3.3 },
+  'spear-style-12': { maxTip4Width: 3.3, maxHeadWidth: 9.8, maxShaftWidth: 3.3 },
+  'spear-style-13': { maxTip4Width: 3.3, maxHeadWidth: 8.8, maxShaftWidth: 3.3 },
+  'spear-style-14': { maxTip4Width: 3.3, maxHeadWidth: 11.6, maxShaftWidth: 3.3 },
+};

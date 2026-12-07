@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 import type { CostumePart, CostumePose, WardrobeCatalog } from '../../../../src/domain/wardrobe.ts';
-import { SPEAR_SLICE_LAYOUTS } from './slice-contract.ts';
+import { SPEAR_HEAD_BUDGETS, SPEAR_SLICE_LAYOUTS } from './slice-contract.ts';
 import type { PixelSliceSource } from './slice-contract.ts';
 import {
   SPEAR_ACTION_RECIPES,
@@ -20,6 +20,8 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(dir, '../../../..');
 
 const OUTLINE_CHARS = new Set(['K', 'D']);
+const TASSEL_CHARS = new Set(['P', 'R', 'r']);
+const BLADE_CORE_PR_STYLE_IDS = new Set(['spear-style-11', 'spear-style-13', 'spear-style-14']);
 const TASSEL_ONLY_STYLE_IDS = new Set([
   'spear-style-1',
   'spear-style-7',
@@ -159,6 +161,107 @@ export function analyzeSlice(slice: PixelSliceSource, expectedTipRel: readonly [
     tipRel: [bestTip[0] - slice.anchorX, bestTip[1] - slice.anchorY],
     buttRel: [bestButt[0] - slice.anchorX, bestButt[1] - slice.anchorY],
   };
+}
+
+export interface TipAndShaftProfile {
+  readonly tip4Width: number;
+  readonly headWidth: number;
+  readonly shaftWidth: number;
+}
+
+export function measureTipAndShaftProfile(
+  slice: PixelSliceSource,
+  expectedTipRel: readonly [number, number],
+  expectedButtRel: readonly [number, number],
+  styleId: string,
+): TipAndShaftProfile {
+  const axisX = expectedTipRel[0] - expectedButtRel[0];
+  const axisY = expectedTipRel[1] - expectedButtRel[1];
+  const axisLen = Math.hypot(axisX, axisY);
+  const ex = axisX / axisLen;
+  const ey = axisY / axisLen;
+  const nx = -ey;
+  const ny = ex;
+
+  const allPts: { s: number; q: number; ch: string }[] = [];
+  let maxS = -Infinity;
+  let minS = Infinity;
+  for (let y = 0; y < slice.rows.length; y++) {
+    const row = slice.rows[y]!;
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x]!;
+      if (ch === '.') continue;
+      const rx = x - slice.anchorX;
+      const ry = y - slice.anchorY;
+      const s = rx * ex + ry * ey;
+      const q = rx * nx + ry * ny;
+      allPts.push({ s, q, ch });
+      if (s > maxS) maxS = s;
+      if (s < minS) minS = s;
+    }
+  }
+  const totalLen = Math.max(1, maxS - minS);
+  const byDist = new Map<number, { q: number; ch: string }[]>();
+  for (const p of allPts) {
+    const d = Math.round(maxS - p.s);
+    let bucket = byDist.get(d);
+    if (!bucket) {
+      bucket = [];
+      byDist.set(d, bucket);
+    }
+    bucket.push({ q: p.q, ch: p.ch });
+  }
+
+  let tip4Width = 0;
+  let headWidth = 0;
+  const shaftWidths: number[] = [];
+  const shaftMinD = Math.round(totalLen * 0.48);
+  const shaftMaxD = Math.round(totalLen * 0.76);
+
+  for (const [d, entries] of byDist.entries()) {
+    if (d >= 0 && d <= 3) {
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (const e of entries) {
+        if (e.q < lo) lo = e.q;
+        if (e.q > hi) hi = e.q;
+      }
+      if (hi >= lo) {
+        const w = hi - lo + 1;
+        if (w > tip4Width) tip4Width = w;
+      }
+    }
+    if (d >= 0 && d <= 13) {
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (const e of entries) {
+        const keep = BLADE_CORE_PR_STYLE_IDS.has(styleId)
+          ? (d <= 10 || !TASSEL_CHARS.has(e.ch))
+          : !TASSEL_CHARS.has(e.ch);
+        if (!keep) continue;
+        if (e.q < lo) lo = e.q;
+        if (e.q > hi) hi = e.q;
+      }
+      if (hi >= lo) {
+        const w = hi - lo + 1;
+        if (w > headWidth) headWidth = w;
+      }
+    }
+    if (d >= shaftMinD && d <= shaftMaxD) {
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (const e of entries) {
+        if (TASSEL_CHARS.has(e.ch)) continue;
+        if (e.q < lo) lo = e.q;
+        if (e.q > hi) hi = e.q;
+      }
+      if (hi >= lo) shaftWidths.push(hi - lo + 1);
+    }
+  }
+
+  shaftWidths.sort((a, b) => a - b);
+  const shaftWidth = shaftWidths.length > 0 ? shaftWidths[Math.floor(shaftWidths.length / 2)]! : 0;
+  return { tip4Width, headWidth, shaftWidth };
 }
 
 const HEAD_VIEW_PIECES: Record<SpearHeadView, { face: number; neck: number; head: number }> = {
@@ -521,6 +624,22 @@ export function verifySpearSlices(onlyStyles: ReadonlySet<string> | null = null)
       }
       if (buttErr > 2.6) {
         failures.push(`${style.styleId}/${slice.id}: 枪尾相对锚点 (${m.buttRel[0]},${m.buttRel[1]}) 偏离标准 (${layout.buttRel[0]},${layout.buttRel[1]}) ${buttErr.toFixed(1)}px`);
+      }
+
+      const budget = SPEAR_HEAD_BUDGETS[style.styleId];
+      if (!budget) {
+        failures.push(`${style.styleId}/${slice.id}: 缺少 SPEAR_HEAD_BUDGETS 宽度与锐度预算`);
+      } else {
+        const profile = measureTipAndShaftProfile(slice, layout.tipRel, layout.buttRel, style.styleId);
+        if (profile.tip4Width > budget.maxTip4Width) {
+          failures.push(`${style.styleId}/${slice.id}: 枪尖前4px偏粗 (${profile.tip4Width.toFixed(1)}px > ${budget.maxTip4Width.toFixed(1)}px)`);
+        }
+        if (profile.headWidth > budget.maxHeadWidth) {
+          failures.push(`${style.styleId}/${slice.id}: 枪头总宽偏粗 (${profile.headWidth.toFixed(1)}px > ${budget.maxHeadWidth.toFixed(1)}px)`);
+        }
+        if (profile.shaftWidth > budget.maxShaftWidth) {
+          failures.push(`${style.styleId}/${slice.id}: 枪杆中段偏粗 (${profile.shaftWidth.toFixed(1)}px > ${budget.maxShaftWidth.toFixed(1)}px)`);
+        }
       }
 
       if (!TASSEL_ONLY_STYLE_IDS.has(style.styleId)) {
