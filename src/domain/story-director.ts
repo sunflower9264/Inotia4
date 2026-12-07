@@ -263,11 +263,14 @@ export class StoryDirector {
 
   /** 等当前演出与排队中的触发全部结束；切换地图前用它保证旧图剧情先演完。 */
   whenIdle(): Promise<void> {
-    if (!this.busy && !this.deferManualTriggers) return Promise.resolve();
+    if (this.manualFailed || (!this.busy && !this.deferManualTriggers)) return Promise.resolve();
     return new Promise(resolve => this.idleWaiters.push(resolve));
   }
   private releaseIdleWaiters(): void {
     for (const resolve of this.idleWaiters.splice(0)) resolve();
+  }
+  private hasResumableRun(): boolean {
+    return this.runtime.snapshot().runs.some(run => run.status === 'running' || run.status === 'waiting');
   }
 
   private setLocked(value: boolean): void {
@@ -663,10 +666,11 @@ export class StoryDirector {
         this.flushDeferredTriggers();
         return false;
       }
-      // 演出失败后先放开手动触发与 idle 等待，但把延迟事件留到重试成功后再演，
+      // 演出失败后先放开 idle 等待，但把延迟事件留到重试成功后再演，
       // 避免任务变化在玩家还没看到失败的那一幕后抢先开演。
+      // 还有可恢复的剧情运行时，手动交互继续挡到 retry；没有运行时就不必再挡。
       this.manualFailed = true;
-      this.deferManualTriggers = false;
+      if (!this.hasResumableRun()) this.deferManualTriggers = false;
       if (!this.busy) this.releaseIdleWaiters();
       throw error;
     }
