@@ -816,7 +816,7 @@ test('quest-75 可接取时重放接取前的摆放，并落到迎宾员现场',
     assert.ok(plan.conditionPatch.completedEvents.includes('event-125'), '接取前必须重放放人的前置演出');
     const tout = plan.worldCommands.find(command => command.type === 'world'
       && command.command.kind === 'place' && command.command.entity.characterId === 'npc-240');
-    assert.ok(tout, '迎宾员要有摆放命令');
+    if (!tout || tout.type !== 'world' || tout.command.kind !== 'place') assert.fail('迎宾员要有摆放命令');
     assert.deepEqual(
       { map: tout.command.entity.map, x: tout.command.entity.x, y: tout.command.entity.y },
       { map: 'border-gateway-67e044a2', x: 216, y: 152 },
