@@ -452,6 +452,7 @@ async function performQuestCompletion(
   ctx: GmActionContext, questId: string, quest: CampaignQuest,
 ): Promise<GmResult> {
   const { ports, session, director } = ctx;
+  const cyclesBefore = session.questBook.completedCycles(questId);
   const storyJump = ports.storyJump;
   const headless = ports.storyHeadless;
   if (!storyJump) return { ok: false, reason: '当前环境没有剧情交接能力' };
@@ -479,7 +480,10 @@ async function performQuestCompletion(
     director?.setAutomaticEventFilter(undefined);
   }
   if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭' };
-  if (session.status(questId) !== 'completed') {
+  // 可重复任务或完成后被剧情重置的任务会立刻重新开放为 available；用完成周期数判断这个周期确实完成过。
+  const completedThisCycle = session.status(questId) === 'completed'
+    || session.questBook.completedCycles(questId) > cyclesBefore;
+  if (!completedThisCycle) {
     return await rollbackHeadlessProgress(ctx, before, `「${quest.title}」未能完成，当前为 ${session.status(questId)}`);
   }
   // 正式完成弹窗：日志内任务由导演展示，日志外任务由展示驱动自行跳过。

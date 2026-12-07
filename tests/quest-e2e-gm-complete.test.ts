@@ -25,7 +25,7 @@ const quests = Number.isSafeInteger(requestedSample) && requestedSample > 0
   ? sampleQuests(requestedSample)
   : content.campaign.quests;
 
-test(`GM 完成任务全量闭环（${quests.length}/${content.campaign.quests.length} 条）`, { timeout: 0 }, async () => {
+test(`GM 完成任务全量闭环（${quests.length}/${content.campaign.quests.length} 条）`, { timeout: 30 * 60 * 1000 }, async () => {
   const failures: string[] = [];
   const timings: { id: string; milliseconds: number }[] = [];
   let gmCompleted = 0;
@@ -40,6 +40,7 @@ test(`GM 完成任务全量闭环（${quests.length}/${content.campaign.quests.l
       harness = createQuestE2EHarness(content, {});
       await harness.prepareAndAdmitQuest(quest.id);
       const session = harness.session;
+      const cyclesBefore = session.questBook.completedCycles(quest.id);
       if (session.status(quest.id) === 'completed') {
         alreadyCompleted += 1;
       } else {
@@ -63,7 +64,11 @@ test(`GM 完成任务全量闭环（${quests.length}/${content.campaign.quests.l
         gmCompleted += 1;
       }
 
-      assert.equal(session.status(quest.id), 'completed', `${quest.id} 未进入完成态`);
+      // 可重复任务或完成后被剧情重置的任务会重新开放为 available；用完成周期数而不是当前状态判断。
+      assert.ok(
+        session.status(quest.id) === 'completed' || session.questBook.completedCycles(quest.id) > cyclesBefore,
+        `${quest.id} 未完成任何新周期（当前 ${session.status(quest.id)}）`,
+      );
       const receipt = session.rewardReceiptFor(quest.id);
       if (receipt) {
         assert.equal(receipt.experience, quest.rewards?.experience ?? 0, `${quest.id} 经验收据不一致`);

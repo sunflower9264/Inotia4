@@ -46,6 +46,7 @@ import {
 } from './quest-e2e-indexes.ts';
 import { createQuestNavigation, type ObstacleTarget } from './quest-e2e-navigation.ts';
 import { createStoryPresentationPorts } from './quest-e2e-stage.ts';
+import { repairSyntheticPlacements } from './story-headless-repair.ts';
 
 export { buildCampaignIndexes, loadOfficialQuestContent, type QuestHarnessContent };
 export { runContinuousCampaignPlaythrough, type ContinuousPlaythroughReport } from './quest-e2e-playthrough.ts';
@@ -2055,6 +2056,7 @@ export function createQuestE2EHarness(content: QuestHarnessContent, options: Que
 
     session.questBook.clearDebugOverrides();
     session.questBook.commit(session.questBook.plan({ type: 'refresh' }));
+    repairSyntheticPlacements(content.campaign, session, quest);
     phaseMode = 'complete';
     assert.ok(
       ['active', 'ready', 'completed'].includes(session.status(questId)) || session.questBook.completedCycles(questId) > startCycles,

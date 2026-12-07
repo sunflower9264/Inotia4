@@ -6,6 +6,7 @@ import type { TravelDestination, WorldIndex, WorldMap } from './domain/content.t
 import type { ItemCatalog } from './domain/items.ts';
 import type { CompanionCatalog } from './domain/party.ts';
 import type { Session } from './domain/session.ts';
+import type { ShopCatalog } from './domain/shop.ts';
 import type { CheckpointSnapshot, SessionCheckpoint } from './domain/session-checkpoint.ts';
 import type { StoryClassCatalog } from './domain/story-class.ts';
 import type { StoryDirector } from './domain/story-director.ts';
@@ -61,6 +62,7 @@ export interface GmSessionBridgeApp {
   readonly battleCatalog?: BattleCatalog;
   readonly storyClasses?: StoryClassCatalog;
   readonly companions?: CompanionCatalog;
+  readonly shops?: ShopCatalog;
   readonly storyUI?: {
     close(): void;
     diagnosticState(): unknown;
@@ -118,6 +120,7 @@ export function attachGmSessionBridge(input: GmSessionBridgeInput): GmActions | 
     }));
     return {
       campaign, world, maps, items, stats: characterStats, battle: battleCatalog, storyClasses, companions, drops, springs,
+      shops: app.shops,
     };
   };
   const storyHeadlessReady = !!(app.content && app.world && app.items && app.characterStats
