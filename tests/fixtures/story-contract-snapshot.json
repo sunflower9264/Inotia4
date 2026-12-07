@@ -16455,37 +16455,13 @@
       "completeScript": "complete:quest-489",
       "places": {
         "available": [
-          "berkel-capital",
-          "eldorn-forest-4-280f2bf7",
-          "forest-of-enlightenment-b4fad832",
-          "hakan-desert-1-f08340a0",
-          "kamuran-wilderness-d37060c8",
-          "mist-forest-4-5479c20f",
-          "pendrik-village-14276a64",
-          "sage-s-house-e9fc38c1",
-          "steel-swamp-1-4b04cba4"
+          "berkel-capital"
         ],
         "active": [
-          "berkel-capital",
-          "eldorn-forest-4-280f2bf7",
-          "forest-of-enlightenment-b4fad832",
-          "hakan-desert-1-f08340a0",
-          "kamuran-wilderness-d37060c8",
-          "mist-forest-4-5479c20f",
-          "pendrik-village-14276a64",
-          "sage-s-house-e9fc38c1",
-          "steel-swamp-1-4b04cba4"
+          "berkel-capital"
         ],
         "ready": [
-          "berkel-capital",
-          "eldorn-forest-4-280f2bf7",
-          "forest-of-enlightenment-b4fad832",
-          "hakan-desert-1-f08340a0",
-          "kamuran-wilderness-d37060c8",
-          "mist-forest-4-5479c20f",
-          "pendrik-village-14276a64",
-          "sage-s-house-e9fc38c1",
-          "steel-swamp-1-4b04cba4"
+          "berkel-capital"
         ]
       },
       "goals": [],

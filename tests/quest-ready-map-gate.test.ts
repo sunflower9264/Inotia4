@@ -175,3 +175,27 @@ test('可接取任务只在 places.available 声明的接取地图亮起', () =>
     h.director.dispose();
   }
 });
+
+test('露娜评价任务只在她被摆放的首都亮起', () => {
+  const h = playthrough();
+  try {
+    h.session.questBook.forceAvailable('quest-489', true);
+    try {
+      const maps = [
+        'berkel-capital', 'eldorn-forest-4-280f2bf7', 'forest-of-enlightenment-b4fad832',
+        'hakan-desert-1-f08340a0', 'kamuran-wilderness-d37060c8', 'mist-forest-4-5479c20f',
+        'pendrik-village-14276a64', 'sage-s-house-e9fc38c1', 'steel-swamp-1-4b04cba4',
+      ];
+      for (const map of maps) {
+        const expected = map === 'berkel-capital' ? 'quest-489' : undefined;
+        assert.equal(h.session.npcQuestSlot('busybody-luna', 'npc-651', undefined, map)?.id, expected, map);
+        assert.equal(h.session.marker('busybody-luna', 'npc-651', undefined, map),
+          expected ? 'available' : null, map);
+      }
+    } finally {
+      h.session.questBook.forceAvailable('quest-489', false);
+    }
+  } finally {
+    h.director.dispose();
+  }
+});

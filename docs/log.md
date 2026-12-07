@@ -9,6 +9,7 @@
 - **跨图演出黑幕（`src/domain/{story-performance,story-presentation-driver}.ts`、`src/rendering/story-presenter.ts`、`tests/{story-presenter,story-director-core}.test.ts`）**：跨图开场自动生成的加载黑幕不再一律留到演出结束。导演检查首幕后同一节点是否还有显式 `fade 0`：有则黑幕归脚本节奏，保留到淡入；没有则只当加载遮罩，首幕画完即抬起。脚本显式要求的 `initialCurtain` 不变，正常跨图区域事件的延迟揭示不受影响。
 - **任务跳转现场重放（`src/debug/quest-jump-derivation.ts`、`public/content/campaign.json`、`tests/quest-jump-history.test.ts`）**：接取首幕的 `cast` 依赖世界现有实例（`unpositioned` / `inheritPosition`）且脚本后面不会重新定位时，重放写入口 `choice` 的前置事件；其他任务仍走轻量历史。`quest-75` 的可接取落点从边境关口南侧出口移到 `event-125` 演出交还控制权时的 `(72,232)`。
 - **可接取地图门禁（`src/domain/session-quests.ts`、`tests/quest-ready-map-gate.test.ts`、[story-and-quests.md](story-and-quests.md)）**：`available` 状态的任务与 `ready` 一样按 `places.available` 过滤地图，同名 NPC 的复制图不会再在任务未声明接取的地图亮可接取任务槽；剧情亲手放置的实例保持原有例外。
+- **露娜评价任务收敛到首都（`public/content/campaign.json`、`tests/{quest-ready-map-gate,fixtures/story-contract-snapshot}`）**：quest-489 原来在 9 张地图各有一条 `mapEntryPlacements` 与完整的 available/active/ready 地点列表，导致露娜和任务在 9 张图同时出现。现在只保留 `berkel-capital` 的摆放与三个阶段的单条地点，其余 8 张图不再生成露娜副本。
 
 ---
 
