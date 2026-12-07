@@ -131,7 +131,9 @@ function directMainAnchor(
       if (ownQuestIds.has(referencedId)) continue;
       const group = groupByQuestId.get(referencedId);
       if (!group || group.kind !== 'main') continue;
-      const position = questEventPosition(referencedId, events) ?? mainGroupPosition.get(group.id);
+      // 只认被依赖任务自己的接取事件；没有接取事件时退回主线组的剧情位置。
+      // `reference` 会把「依赖它的那条支线的接取事件」也算进来，拿它比先后会颠倒因果。
+      const position = events.accept.get(referencedId) ?? mainGroupPosition.get(group.id);
       if (position === undefined) continue;
       if (!anchor || position > anchor.position) anchor = { position, title: group.title };
     }
