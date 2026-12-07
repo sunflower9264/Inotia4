@@ -48,6 +48,7 @@ export class StoryDirector {
   private manualBusy = false;
   private manualPlayed = false;
   private manualCheckpoint = false;
+  private manualFailed = false;
   private deferManualTriggers = false;
   private manual = new AbortController();
   private readonly deferredTriggers: (() => void)[] = [];
@@ -574,10 +575,10 @@ export class StoryDirector {
   }
 
   async retry(): Promise<boolean> {
-    const retryManual = this.deferManualTriggers && !this.manualBusy;
+    const retryManual = this.manualFailed && !this.manualBusy;
     if (retryManual) await this.cleanup.catch(() => { this.release(); return this.cleanup; });
     const played = await this.request(this.runtime.resume());
-    if (retryManual) this.flushDeferredTriggers();
+    if (retryManual) { this.manualFailed = false; this.flushDeferredTriggers(); }
     return played;
   }
 
@@ -657,8 +658,16 @@ export class StoryDirector {
     } catch (error) {
       this.manualPlayed = false;
       this.manualCheckpoint = false;
-      this.flushDeferredTriggers();
-      if (manual.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return false;
+      if (manual.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
+        this.manualFailed = false;
+        this.flushDeferredTriggers();
+        return false;
+      }
+      // 演出失败后先放开手动触发与 idle 等待，但把延迟事件留到重试成功后再演，
+      // 避免任务变化在玩家还没看到失败的那一幕后抢先开演。
+      this.manualFailed = true;
+      this.deferManualTriggers = false;
+      if (!this.busy) this.releaseIdleWaiters();
       throw error;
     }
     const played = this.manualPlayed;
@@ -669,6 +678,7 @@ export class StoryDirector {
       if (played) await this.world?.settle?.();
       if (!manual.signal.aborted && !this.disposed) this.world?.checkpoint?.();
     }
+    this.manualFailed = false;
     this.flushDeferredTriggers();
     return true;
   }

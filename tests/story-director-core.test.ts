@@ -55,6 +55,8 @@ test('任务就绪恢复交付人后请求一次世界投影',async()=>{
   try{
     const {session}=h,map='snow-fey-village-b6acd59c',characterId='npc-574';
     assert.ok(session.accept('quest-351'));
+    // 跨图离场按下一次进图记账；先真正走进这张图，交付人缺席才对当前访问生效。
+    session.applyStoryCommands([{type:'travel',destination:{map,x:1,y:1,facing:'south'}}]);
     session.applyStoryCommands([{type:'world',command:{kind:'remove-character',map,characterId,all:false}}]);
     for(const enemy of ['enemy-frost-werewolf-1','enemy-iceshell-turtle-1'])session.recordQuestFact('defeat',enemy);
     assert.equal(session.storyWorld.actorVisible(map,characterId),false);
@@ -74,6 +76,7 @@ test('演出进行中恢复交付人时，等交还操作权后再投影',async(
   try{
     const {session}=h,map='snow-fey-village-b6acd59c',characterId='npc-574';
     assert.ok(session.accept('quest-351'));
+    session.applyStoryCommands([{type:'travel',destination:{map,x:1,y:1,facing:'south'}}]);
     session.applyStoryCommands([{type:'world',command:{kind:'remove-character',map,characterId,all:false}}]);
     for(const enemy of ['enemy-frost-werewolf-1','enemy-iceshell-turtle-1'])session.recordQuestFact('defeat',enemy);
     let duringPlayback=0;
