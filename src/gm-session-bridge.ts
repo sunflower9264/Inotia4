@@ -2,7 +2,7 @@ import type { ContentLoader } from './application/content-loader.ts';
 import type { BattleCatalog } from './domain/battle.ts';
 import type { Campaign } from './domain/campaign.ts';
 import type { CharacterStatsCatalog } from './domain/character-stats.ts';
-import type { TravelDestination, WorldIndex, WorldMap } from './domain/content.ts';
+import type { TravelDestination, WorldIndex } from './domain/content.ts';
 import type { ItemCatalog } from './domain/items.ts';
 import type { CompanionCatalog } from './domain/party.ts';
 import type { Session } from './domain/session.ts';
@@ -11,8 +11,8 @@ import type { CheckpointSnapshot, SessionCheckpoint } from './domain/session-che
 import type { StoryClassCatalog } from './domain/story-class.ts';
 import type { StoryDirector } from './domain/story-director.ts';
 import type { StoryStageSnapshot } from './domain/story-performance.ts';
-import { parseDrops } from './domain/drops.ts';
-import { collectStoryHeadlessMapIds, type HeadlessStoryContent } from './debug/story-headless.ts';
+import { type HeadlessStoryContent } from './debug/story-headless.ts';
+import { loadStoryHeadlessContent } from './debug/story-headless-load.ts';
 import {
   createGmActions,
   type GmActions,
@@ -102,26 +102,24 @@ export function attachGmSessionBridge(input: GmSessionBridgeInput): GmActions | 
   const { app, session, campaign, director, signal, gmOn, worldScene, runtimeDiagnostics } = input;
   const activeSession = (): boolean => app.session === session && !signal.aborted && app.director === director;
 
-  const loadStoryHeadlessContent = async (questId: string): Promise<HeadlessStoryContent> => {
+  const loadHeadlessContent = async (questId: string): Promise<HeadlessStoryContent> => {
     const { content, world, items, characterStats, battleCatalog, storyClasses, companions } = app;
     if (!content || !world || !items || !characterStats || !battleCatalog || !storyClasses || !companions) {
       throw new Error('剧情无头推进所需内容尚未装配');
     }
-    const [dropsRaw, springs] = await Promise.all([content.drops(signal), content.springs(signal)]);
-    const drops = parseDrops(dropsRaw, items, battleCatalog.enemies.map(enemy => enemy.id));
-    const maps = new Map<string, WorldMap>();
-    const references = new Map(world.maps.map(entry => [entry.id, entry] as const));
-    const mapIds = new Set(collectStoryHeadlessMapIds(campaign, questId));
-    const currentMap = session.storyWorld.currentLocation?.map;
-    if (currentMap) mapIds.add(currentMap);
-    await Promise.all([...mapIds].map(async mapId => {
-      const reference = references.get(mapId);
-      if (reference) maps.set(mapId, await content.map(reference.file, signal));
-    }));
-    return {
-      campaign, world, maps, items, stats: characterStats, battle: battleCatalog, storyClasses, companions, drops, springs,
+    return loadStoryHeadlessContent({
+      campaign,
+      world,
+      source: content,
+      items,
+      stats: characterStats,
+      battle: battleCatalog,
+      storyClasses,
+      companions,
       shops: app.shops,
-    };
+      currentMap: session.storyWorld.currentLocation?.map,
+      signal,
+    }, questId);
   };
   const storyHeadlessReady = !!(app.content && app.world && app.items && app.characterStats
     && app.battleCatalog && app.storyClasses && app.companions);
@@ -188,7 +186,7 @@ export function attachGmSessionBridge(input: GmSessionBridgeInput): GmActions | 
     campaign,
     director,
     storyJump,
-    storyHeadless: storyHeadlessReady ? { content: loadStoryHeadlessContent } : undefined,
+    storyHeadless: storyHeadlessReady ? { content: loadHeadlessContent } : undefined,
     requestAutoSave: () => app.autoSave?.(),
     status: () => runtimeDiagnostics(),
     rescue: () => {

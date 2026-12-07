@@ -121,6 +121,22 @@ U1 先做，给后面所有单元提供失败基线。U2 独立于 U3，可并�
 - [x] 验证性能：n/a，命令不在日常门禁里运行。
 - [x] 文档：`npm run lint:wiki`、`npm run typecheck`、`npm run lint:code`
 
+## 增量修复（2026-12-08）
+
+- [x] **内容加载覆盖捕捉/采集地图**：`collectStoryHeadlessMapIds` 只从 `campaign` 推导地图，漏掉 `targetChanges[].enemyId`、地图 `enemySpawns` 与 `questItemSpawns`。新增 `story-headless-load.ts`：先取任务链地图，再扫描全部地图的 spawn 表，只把任务链会消费的地图交给引擎。任务链引用的地图在 `world.json` 缺失时直接报错，不再静默跳过。代价：每次加载读 416 张地图 JSON（约 5.6 MB，Node 磁盘读取与解析约 160 ms），返回的 `maps` 仍是子集（quest-282 为 166 张）。
+- [x] **warnings 不再被覆盖**：`completeCurrentQuestAction` 把 `advanceStoryHeadless` 的 warnings 合并进最终返回原因；商店补足金币等提示不再静默。
+- [x] **完成弹窗失败收尾**：`questNotice` 抛错改成警告，任务结果保留，仍执行 `settleJumpSession` 释放触发器并补存档。
+- [x] **脱困进互斥**：`gm.rescue()` 走与其他同步 GM 动作相同的 `run()` 锁，无头推进期间返回「剧情推进中」。
+- [x] **事务源状态统一**：跳转和完成都用事务开始时拍的 `before.session` 推进，加载期间不再另拍会被回滚丢弃的状态。
+- [x] **残血捕捉用真实血量**：`weakenCaptureTarget` 从敌人名册读真实最大生命值，先把 25% 血量写入会话再通知导演；不再共用 100→25 的假数值。
+- [x] **全链路覆盖**：新增 bridge 内容加载器 + 真实会话状态完成 quest-282 的测试，并断言加载器补上 `purification-cave-1`、缺失地图报错；新增捕捉血量落地断言。
+
+### 已知边界（本增量不处理）
+
+- 永久移除墓碑的指纹只含地图、实体 id、演员、角色 id 与坐标，不含事件 id/顺序。同一实体在同一坐标被更晚事件合法重摆时，`clearRemovedPlacement` 可能误清墓碑。改动会扩大 story-world 契约，记录为已知边界。
+- 内容加载每次都会重建任务链索引并全表扫描地图 spawn 表；无头推进内部也有按地图/敌人全表查找。GM 调试频率低，暂不优化，记录为性能可接受。
+- 487 条 GM 完成矩阵的源状态由 `applyQuestStartPlan` 合成，验证的是「从合成现场继续推进」。捕捉与采集的真实起点由新增全链路测试覆盖，矩阵保留。
+
 ## 风险与未证明
 
 - 本次故障的精确点击链没有日志。方案按类别修复，不针对那一次点击顺序。

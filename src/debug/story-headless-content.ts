@@ -154,13 +154,18 @@ export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessInd
 }
 
 /**
- * 收集无头推进目标任务链时会用到的地图 id，供 GM 桥接按任务链加载地图，避免每次载入全部 416 张。
- * 收集范围是任务地点、接取/待交付/完成事件、脚本舞台与切图命令、发布人/交付人摆放，
- * 以及条件引用到的事件与任务。敌人采集点的地图只覆盖 `campaign.enemyPlacements` 明确给出的落点；
- * 纯地图刷怪与掉落表引出的地图仍可能不在此集合内，调用方需接受这一保守上限。
+ * 遍历目标任务链：任务地点、接取/待交付/完成事件、脚本舞台与切图命令、发布人/交付人摆放，
+ * 以及条件引用到的事件与任务。返回链上会用到的地图，以及条件引用到的物品。
+ * 这里只从 campaign 推导，地图刷怪表要由调用方加载地图后再扫描。
  */
-export function collectStoryHeadlessMapIds(campaign: Campaign, questId: string): string[] {
+function collectStoryHeadlessClosure(campaign: Campaign, questId: string): {
+  maps: Set<string>;
+  quests: Set<string>;
+  conditionItems: Set<string>;
+} {
   const maps = new Set<string>([campaign.start.map]);
+  const quests = new Set<string>();
+  const conditionItems = new Set<string>();
   const questById = new Map(campaign.quests.map(quest => [quest.id, quest]));
   const eventById = new Map(campaign.events.map(event => [event.id, event]));
   const eventsAcceptingQuest = new Map<string, StoryEvent[]>();
@@ -197,6 +202,7 @@ export function collectStoryHeadlessMapIds(campaign: Campaign, questId: string):
   const enqueueQuest = (id: string): void => {
     if (seenQuests.has(id) || !questById.has(id)) return;
     seenQuests.add(id);
+    quests.add(id);
     questQueue.push(id);
   };
   const enqueueEvent = (event: StoryEvent | undefined): void => {
@@ -212,6 +218,7 @@ export function collectStoryHeadlessMapIds(campaign: Campaign, questId: string):
   const enqueueCondition = (condition: StoryCondition | undefined): void => {
     if (!condition) return;
     const references = storyConditionReferences(condition);
+    for (const item of references.items) conditionItems.add(item);
     for (const eventId of references.events) enqueueEvent(eventById.get(eventId));
     for (const referencedQuest of references.quests) enqueueQuest(referencedQuest);
   };
@@ -277,5 +284,33 @@ export function collectStoryHeadlessMapIds(campaign: Campaign, questId: string):
       }
     }
   }
-  return [...maps];
+  return { maps, quests, conditionItems };
+}
+
+/** 收集无头推进目标任务链时会用到的地图 id；纯地图刷怪/采集点由加载器结合地图内容补齐。 */
+export function collectStoryHeadlessMapIds(campaign: Campaign, questId: string): string[] {
+  return [...collectStoryHeadlessClosure(campaign, questId).maps];
+}
+
+/** 任务链会消费的敌人与物品，供内容加载器扫描地图刷怪表与任务物品生成点。 */
+export function collectStoryHeadlessSpawnNeeds(campaign: Campaign, questId: string): {
+  enemyIds: Set<string>;
+  itemIds: Set<string>;
+} {
+  const { quests, conditionItems } = collectStoryHeadlessClosure(campaign, questId);
+  const enemyIds = new Set<string>();
+  const itemIds = new Set<string>(conditionItems);
+  const questById = new Map(campaign.quests.map(quest => [quest.id, quest]));
+  for (const id of quests) {
+    const quest = questById.get(id);
+    if (!quest) continue;
+    for (const goal of quest.goals) {
+      if (goal.kind === 'defeat') enemyIds.add(goal.target);
+      else if (goal.kind === 'item' || goal.kind === 'recruit') itemIds.add(goal.target);
+    }
+    // 捕捉/交互目标靠 targetChanges 从敌人变成剧情角色，敌人 id 只在这里出现；一个目标可能有多条转换。
+    for (const change of quest.targetChanges ?? []) enemyIds.add(change.enemyId);
+    for (const handover of quest.handoverItems ?? []) itemIds.add(handover.item);
+  }
+  return { enemyIds, itemIds };
 }

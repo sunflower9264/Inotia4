@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-08] fix | GM 完成/跳转的内容加载、警告与事务收尾
+
+- **内容加载（`src/debug/story-headless-content.ts`、`src/debug/story-headless-load.ts`、`src/gm-session-bridge.ts`）**：任务链地图之外再扫描地图刷怪表与任务物品生成点，补上捕捉目标、目标敌人和任务物品所在地图；返回给引擎的仍是子集，任务链引用的地图在 `world.json` 缺失时直接报错。
+- **警告与收尾（`src/debug/gm-quest-completion.ts`、`src/debug/gm-actions.ts`）**：无头推进 warnings 合并进完成返回原因；完成弹窗抛错按警告处理，仍释放触发器并补存档；脱困走同一把 `storyBusy` 互斥锁；跳转与完成都用事务开始时的 `before.session` 作为推进源状态。
+- **残血捕捉（`src/debug/story-headless-parity.ts`、`src/debug/story-headless.ts`）**：用敌人真实最大生命值把目标打到 25%，先写入会话血量再通知导演。
+- **验证**：`tests/story-headless-gm-complete-gaps.test.ts` 新增 bridge 子集加载 + 真实会话状态完成 quest-282、缺失地图报错与捕捉血量断言；`tests/gm-complete-rewards.test.ts` 覆盖 warnings 合并；`tests/gm-complete-current-quest.test.ts` 覆盖弹窗抛错收尾与脱困互斥。`npm test` 70 条、`audit:story:jump` 17 条、GM 完成样本 100 条通过。
+
+---
+
 ## [2026-12-08] refactor | 跳转与完成收敛到同一条无头推进，等价性验证独立
 
 - **验证命令（`package.json`）**：新增 `npm run audit:story:jump`，运行 `tests/story-jump-equivalence.test.ts` 与 `tests/gm-complete-equivalence.test.ts`。命令保持用户主动运行，不并入 `audit:story:fast` 或 `test:all`。

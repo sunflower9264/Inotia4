@@ -1,3 +1,4 @@
+import type { BattleCatalog } from '../domain/battle.ts';
 import type { Campaign, CampaignQuest } from '../domain/campaign.ts';
 import type { ActorDefinition, EntityPlacement, WorldMap } from '../domain/content.ts';
 import type { QuestEnemyWatch } from '../domain/quest-enemies.ts';
@@ -192,15 +193,49 @@ export interface CapturedTargetChange {
 }
 
 export interface CapturedTargetHost {
-  locateEnemy(enemyId: string, preferredMaps: readonly string[]): { mapId: string; key: string; x: number; y: number } | undefined;
+  locateEnemy(enemyId: string, preferredMaps: readonly string[]): { mapId: string; key: string; x: number; y: number; roster: WorldEnemyRoster } | undefined;
   travelTo(mapId: string): void;
   settle(): Promise<void>;
-  damageEnemy(enemyId: string, located: { mapId: string; key: string; x: number; y: number }): boolean;
+  damageEnemy(enemyId: string, located: { mapId: string; key: string; x: number; y: number; roster: WorldEnemyRoster }): boolean;
   clearPlacementRemoval(entity: { id: string; map: string; actor: string; characterId?: string; x: number; y: number }): void;
   visibleEntities(mapId: string): EntityPlacement[];
   actor(actorId: string): ActorDefinition | undefined;
   interact(entity: EntityPlacement, actor: ActorDefinition): Promise<unknown>;
   settleEncounters(): Promise<void>;
+}
+
+export interface CaptureDamageHost {
+  readonly session: Session;
+  readonly roster: WorldEnemyRoster;
+  readonly battle: BattleCatalog;
+  readonly heroLevel: number;
+  healthChanged(
+    enemy: string,
+    before: number,
+    after: number,
+    maximum: number,
+    source: { id: string; map: string; x: number; y: number },
+  ): boolean;
+}
+
+/** 用敌人真实最大生命值把捕捉目标打到 25%，先把血量写回会话，再通知导演走正式转换路径。 */
+export function weakenCaptureTarget(
+  host: CaptureDamageHost,
+  enemyId: string,
+  located: { key: string; mapId: string; x: number; y: number },
+): boolean {
+  const definition = host.battle.enemies.find(enemy => enemy.id === enemyId);
+  if (!definition) throw new Error(`敌人定义缺失：${enemyId}`);
+  const snapshot = host.roster.enemySnapshot(located.key, definition, host.heroLevel);
+  if (!snapshot) throw new Error(`无法读取敌人 ${enemyId} 的血量`);
+  const weakened = Math.max(1, Math.floor(snapshot.maxHealth * 0.25));
+  host.session.setEnemyVitals(located.key, weakened, snapshot.mana);
+  return host.healthChanged(enemyId, snapshot.maxHealth, weakened, snapshot.maxHealth, {
+    id: located.key,
+    map: located.mapId,
+    x: located.x,
+    y: located.y,
+  });
 }
 
 /** 残血捕捉目标：先把真实敌人打到残血，再与剧情生成的捕获体交互。 */

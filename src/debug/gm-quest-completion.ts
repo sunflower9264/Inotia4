@@ -48,5 +48,7 @@ export async function completeCurrentQuestAction(
   if (deps.session.status(targetId) === 'completed') return { ok: false, reason: `任务「${quest.title}」已完成` };
   const result = await deps.advance(targetId, quest);
   if (!result.ok) return result;
-  return { ok: true, reason: completionRewardText(deps.session, quest) };
+  const reward = completionRewardText(deps.session, quest);
+  // 推进器的 warnings（例如为购买任务物品补足金币）必须一起回到 GM 返回原因，不能只显示奖励。
+  return { ok: true, reason: result.reason ? `${reward}；${result.reason}` : reward };
 }

@@ -38,6 +38,7 @@ function spiedGm(h: ReturnType<typeof createQuestE2EHarness>, headless?: GmStory
     director: h.director,
     status: () => ({ mode: 'game', ready: true }),
     report: async () => true,
+    rescue: () => ({ ok: true, moved: true }),
     storyJump,
     storyHeadless: headless ?? { content: async () => { calls.push('content'); return content; } },
     requestAutoSave: () => calls.push('autoSave'),
@@ -62,6 +63,27 @@ test('完成任务从当前存档无头推进到 completed，只安装状态并�
     assert.equal(projected()?.map, h.session.storyWorld.currentLocation?.map, '投影到推进后的现场');
     assert.deepEqual(calls.slice(-3), ['finish', 'checkpoint', 'autoSave']);
     assert.equal(calls.includes('restore'), false);
+  } finally {
+    h.dispose();
+  }
+});
+
+test('完成弹窗抛错按警告返回，触发器仍释放并正常收尾', async () => {
+  const h = await prepared('quest-157');
+  try {
+    const { gm, calls } = spiedGm(h);
+    const notify = h.director.questNotice.bind(h.director);
+    h.director.questNotice = async () => { throw new Error('弹窗坏了'); };
+    try {
+      const result = await gm.completeCurrentQuest('quest-157');
+      assert.equal(result.ok, true, result.reason);
+      assert.match(result.reason ?? '', /完成弹窗播放失败：弹窗坏了/);
+      assert.equal(h.session.status('quest-157'), 'completed', '弹窗失败不撤销已提交的任务结果');
+      assert.deepEqual(calls.slice(-3), ['finish', 'checkpoint', 'autoSave'], '仍要释放触发器并补存档');
+      assert.equal(h.director.canTrigger('__trigger-lock-probe__'), true, '触发器锁已经释放');
+    } finally {
+      h.director.questNotice = notify;
+    }
   } finally {
     h.dispose();
   }
@@ -106,12 +128,14 @@ test('无头推进期间同步动作统一被拒绝，推进结束后恢复', as
     assert.equal(gm.levelUp('player').ok, false);
     assert.equal(gm.gainMoney(100).ok, false);
     assert.equal(gm.setNoclip(true).ok, false);
+    assert.equal(gm.rescue().ok, false, '脱困也要走同一把互斥锁');
     assert.doesNotThrow(() => gm.digest(), '状态摘要仍可读取');
 
     release();
     const result = await running;
     assert.equal(result.ok, true, result.reason);
     assert.equal(gm.giveItem('healing-potion-s', 1).ok, true, '推进结束后恢复写入');
+    assert.equal(gm.rescue().ok, true, '推进结束后恢复脱困');
   } finally {
     h.dispose();
   }

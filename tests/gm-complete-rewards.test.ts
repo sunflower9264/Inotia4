@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createGmActions, type GmStoryHeadlessPort } from '../src/debug/gm-actions.ts';
+import { completeCurrentQuestAction } from '../src/debug/gm-quest-completion.ts';
 import { moneyGain } from '../src/domain/economy.ts';
 import { gmStoryPorts } from './helpers/story-playthrough.ts';
 import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
@@ -148,6 +149,24 @@ test('无头推进失败时回滚到完成前状态，不留下半完成的交�
       before.questBook.quests.find(([id]) => id === 'quest-373')?.[1].status,
       '回滚后任务状态不变');
     assert.equal(h.session.bag.count('memory-pieces'), 0, '失败不能补入交付物');
+  } finally {
+    h.dispose();
+  }
+});
+
+test('完成任务把无头推进的补足金币警告合并进 GM 返回原因', async () => {
+  const h = createQuestE2EHarness(content, {});
+  try {
+    await h.prepareAndAdmitQuest('quest-157');
+    const result = await completeCurrentQuestAction({
+      session: h.session,
+      campaign: content.campaign,
+      advance: async () => ({ ok: true, reason: '为购买任务物品 healing-potion-s 补足金币 12。' }),
+    }, 'quest-157');
+
+    assert.equal(result.ok, true, result.reason);
+    assert.match(result.reason ?? '', /已完成任务「/);
+    assert.match(result.reason ?? '', /补足金币 12/, '补足金币警告不能只留在推进器内部');
   } finally {
     h.dispose();
   }

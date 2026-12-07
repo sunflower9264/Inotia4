@@ -184,7 +184,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 - **Tier 2 全量调试矩阵（`npm run audit:story:matrix`，约 3 分钟）**：在 Tier 1 矩阵基础上叠加 487 条 GM 完成通道全扫与交付物阻断回滚（`story-gm-matrix.test.ts`）。跳转与完成同自然游玩的等价性不在这里，由独立的 `npm run audit:story:jump` 经正式无头驱动器比较。
 - **Tier 3 全量 E2E 与发版门禁（`npm run audit:story:full` / `npm run release:story`）**：叠加 487 任务逐一独立闭环 E2E、487 任务一镜到底连续通关 E2E、机制与存读档回归及生产构建。
 
-跳转和 GM 完成共用同一条无头推进引擎 `advanceStoryHeadless`。等价性检查比较 `questBook`、`storyWorld`、背包、队伍、flags、choices、encounters 与目标位置。`story-jump-equivalence.test.ts` 检查 `available` / `active` / `ready` 三档跳转，`gm-complete-equivalence.test.ts` 检查击杀任务、剧情完成事件、交付 NPC 的 talk 任务、等待中的剧情战斗与并发支线。两者只由 `npm run audit:story:jump` 主动运行，不并入日常门禁或 `test:all`。
+跳转和 GM 完成共用同一条无头推进引擎 `advanceStoryHeadless`。等价性检查比较 `questBook`、`storyWorld`、背包、队伍、flags、choices、encounters 与目标位置。`story-jump-equivalence.test.ts` 检查 `available` / `active` / `ready` 三档跳转，`gm-complete-equivalence.test.ts` 检查击杀任务、剧情完成事件、交付 NPC 的 talk 任务、等待中的剧情战斗与并发支线。两者只由 `npm run audit:story:jump` 主动运行，不并入日常门禁或 `test:all`。487 条 GM 完成矩阵的源状态由 `applyQuestStartPlan` 合成，验证的是从合成现场继续推进；捕捉与采集链路另由 `story-headless-gm-complete-gaps.test.ts` 用 bridge 内容加载器和真实会话状态覆盖。
 
 修改剧情或任务规则后按档位执行验证：
 ```bash

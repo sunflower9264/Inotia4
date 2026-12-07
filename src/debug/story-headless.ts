@@ -46,9 +46,8 @@ import {
   questDefeatProgress,
   questPlaceMaps,
   selectPlacementEvent,
+  weakenCaptureTarget,
 } from './story-headless-parity.ts';
-
-export { collectStoryHeadlessMapIds } from './story-headless-content.ts';
 
 /** 无头推进需要的全部正式内容；调用方负责从 `public/content` 解析后传入。 */
 export interface HeadlessStoryContent {
@@ -647,12 +646,14 @@ class HeadlessStoryDriver {
               locateEnemy: (enemyId, maps) => this.locateEnemyForCapture(enemyId, maps),
               travelTo: map => this.travelTo(map),
               settle: () => this.settle(),
-              damageEnemy: (enemyId, located) => this.director.healthChanged(enemyId, 100, 25, 100, {
-                id: located.key,
-                map: located.mapId,
-                x: located.x,
-                y: located.y,
-              }),
+              damageEnemy: (enemyId, located) => weakenCaptureTarget({
+                session: this.session,
+                roster: located.roster,
+                battle: this.content.battle,
+                heroLevel: this.session.hero?.level ?? 1,
+                healthChanged: (enemy, before, after, maximum, source) =>
+                  this.director.healthChanged(enemy, before, after, maximum, source),
+              }, enemyId, located),
               clearPlacementRemoval: entity => this.session.storyWorld.clearRemovedPlacement(entity),
               visibleEntities: map => this.visibleEntities(map),
               actor: actorId => this.content.world.actors[actorId],
