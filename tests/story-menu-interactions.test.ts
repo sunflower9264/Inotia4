@@ -4563,3 +4563,26 @@ test('inspecting or reopening a reserve companion in the bag upgrades to the liv
   assert.equal(f.previewState.visual?.visible, true);
   assert.equal(f.backdropHoleOpen(), true);
 });
+
+test('reopening the bag prepares a reserve appearance whose textures are not drawable yet', t => {
+  const f = livePreviewFixture(); t.after(f.cleanup);
+  const playerActor = f.registerActor('player-main');
+  const badge = f.add('mercenary-emblem-warlock');
+  const reserve = f.session.party!.recruit(badge.id, () => 0).member;
+  const notReadyActor = previewActor('reserve-ally');
+  f.app.equipmentAppearance = id => id === 'player' ? playerActor : undefined;
+  f.app.previewAppearance = id => id === 'player' ? playerActor : id === reserve.id ? notReadyActor : undefined;
+  const requested: string[] = [];
+  f.app.preparePartyMember = id => { requested.push(id); return Promise.resolve(); };
+
+  f.menu.show('party');
+  f.scene.click(f.scene.button(reserve.definition.name));
+  f.scene.click(f.scene.button('装备'));
+  f.scene.click(f.scene.button('更换装备'));
+  assert.equal(f.internals.page, 'bag');
+
+  requested.length = 0;
+  f.menu.close();
+  f.menu.show('bag');
+  assert.deepEqual(requested, [reserve.id], '外观对象存在但纹理未就绪时仍应重新准备');
+});

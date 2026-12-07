@@ -699,8 +699,10 @@ export class StoryUI {
 
   private ensureBagMemberPreview(): void {
     const id = this.selectedMemberId;
-    if (id === 'player' || !this.member()) return;
-    if (this.app.previewAppearance?.(id) ?? this.app.equipmentAppearance?.(id)) return;
+    const portrait = this.surfaces.bagPortrait;
+    if (id === 'player' || !this.member() || !portrait) return;
+    const appearance = this.app.previewAppearance?.(id) ?? this.app.equipmentAppearance?.(id);
+    if (appearance && portrait.available(appearance)) return;
     this.prepareMemberPreview(id);
   }
 
