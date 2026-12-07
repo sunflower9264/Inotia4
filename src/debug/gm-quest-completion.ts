@@ -118,7 +118,6 @@ function completionChannel(campaign: Campaign, session: Session, quest: Campaign
   return undefined;
 }
 
-/** 完成事件/脚本会同时结算哪些任务；它们的交付物也要在触发前补齐。 */
 function channelCompletedQuests(campaign: Campaign, channel: CompletionChannel): string[] {
   if (channel.kind !== 'event' && channel.kind !== 'script') return [];
   const commands: readonly StoryCommand[] = channel.kind === 'event'
@@ -133,7 +132,7 @@ function channelCompletedQuests(campaign: Campaign, channel: CompletionChannel):
   return [...quests];
 }
 
-/** 只补条件：接取、物品和目标进度都走正式命令，不再直接改任务快照。 */
+/** 补齐接取、交付物与目标进度。 */
 function supplementQuest(
   session: Session, quest: CampaignQuest, siblings: readonly CampaignQuest[] = [],
 ): { ok: true; items: QuestSupplement[]; forcedProgress: boolean }
@@ -208,7 +207,6 @@ function restoreSupplement(
   }
 }
 
-/** 已经同步结算的任务，直接说清实际发了什么。 */
 function completionRewardText(session: Session, quest: CampaignQuest): string {
   const receipt = session.rewardReceiptFor(quest.id);
   const parts: string[] = [];

@@ -358,10 +358,7 @@ function preparedDefinitions(definitions: readonly QuestRules[]): PreparedDefini
     for (const id of references.choices) addUser(`choice:${id}`, quest.id);
     for (const id of references.flags) addUser(`flag:${id}`, quest.id);
     for (const key of references.world) addUser(`world:${key}`, quest.id);
-    if (references.items.size) {
-      addUser('item', quest.id);
-      for (const id of references.items) addUser(`item:${id}`, quest.id);
-    }
+    if (references.items.size) addUser('item', quest.id);
     if (references.money) addUser('money', quest.id);
   }
   const result: PreparedDefinitions = { definitions: prepared, conditionUsers, dependents };
@@ -494,7 +491,7 @@ export class QuestBook {
   private conditionContextFor(
     context: QuestContext,
     states: { get(id: string): QuestProgress | undefined },
-    itemCount: (item: string) => number = id => context.itemCount(id),
+    itemCount: (item: string) => number,
   ): StoryConditionContext {
     return {
       questStatus: id => states.get(id)?.status ?? 'locked', questCompletedCycles: id => states.get(id)?.completedCycles ?? 0,
