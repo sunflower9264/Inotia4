@@ -57604,7 +57604,7 @@
         },
         "ritual": {
           "stages": [
-            "maze-of-death-3-9ec0d0d0@680,136:east[pv,retain]{josh-ghost:story-lost-ghost-bdd769d1@712,104:h}"
+            "maze-of-death-3-9ec0d0d0@680,136:east[pv,retain]{josh-ghost:ghost-josh-50e3df18@712,104:h}"
           ],
           "appears": [
             "josh-ghost:reuse@712,104"
@@ -57705,7 +57705,7 @@
         },
         "stage-meadows-1": {
           "stages": [
-            "piolren-meadows-1-b925efce@184,184:west[pv,retain]{vermont-temp:man-0e5eefd0@152,184:h}"
+            "piolren-meadows-1-b925efce@184,184:west[pv,retain]{vermont-temp:mountaineer-vermont-7b536a86@152,184:h}"
           ],
           "appears": [
             "vermont-temp:reuse@152,184"
@@ -57714,7 +57714,7 @@
         },
         "stage-meadows-2": {
           "stages": [
-            "piolren-meadows-2-3af4c9e5@168,392:east[pv,retain]{vermont-temp:man-0e5eefd0@200,392:h}"
+            "piolren-meadows-2-3af4c9e5@168,392:east[pv,retain]{vermont-temp:mountaineer-vermont-7b536a86@200,392:h}"
           ],
           "appears": [
             "vermont-temp:reuse@200,392"
@@ -57723,7 +57723,7 @@
         },
         "stage-rocky": {
           "stages": [
-            "piolren-rocky-mountain-d5173358@296,232:west[pv,retain]{vermont-temp:man-0e5eefd0@264,232:h}"
+            "piolren-rocky-mountain-d5173358@296,232:west[pv,retain]{vermont-temp:mountaineer-vermont-7b536a86@264,232:h}"
           ],
           "appears": [
             "vermont-temp:reuse@264,232"

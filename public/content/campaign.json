@@ -282896,7 +282896,7 @@
               "cast": [
                 {
                   "id": "josh-ghost",
-                  "actor": "story-lost-ghost-bdd769d1",
+                  "actor": "ghost-josh-50e3df18",
                   "x": 712,
                   "y": 104,
                   "facing": "south",
@@ -283077,7 +283077,7 @@
               "cast": [
                 {
                   "id": "vermont-temp",
-                  "actor": "man-0e5eefd0",
+                  "actor": "mountaineer-vermont-7b536a86",
                   "x": 152,
                   "y": 184,
                   "facing": "east",
@@ -283127,7 +283127,7 @@
               "cast": [
                 {
                   "id": "vermont-temp",
-                  "actor": "man-0e5eefd0",
+                  "actor": "mountaineer-vermont-7b536a86",
                   "x": 200,
                   "y": 392,
                   "facing": "west",
@@ -283177,7 +283177,7 @@
               "cast": [
                 {
                   "id": "vermont-temp",
-                  "actor": "man-0e5eefd0",
+                  "actor": "mountaineer-vermont-7b536a86",
                   "x": 264,
                   "y": 232,
                   "facing": "east",
