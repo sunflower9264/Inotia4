@@ -656,6 +656,155 @@ test('syncWebAssetPacks messages live updated SW controller, supports offline re
   assert.equal(commitQuotaRes.reason, 'quota');
 });
 
+test('syncWebAssetPacks rejects a manifest fetch that never settles after fetchTimeoutMs', { timeout: 5_000 }, async () => {
+  const idb = createMemoryIdb();
+  const sw = createFakeSw();
+  const { caches } = createMemoryCaches();
+  let manifestAttempts = 0;
+  let manifestSignal: AbortSignal | undefined;
+
+  const env = baseEnv(idb, sw, caches, async (url, init) => {
+    if (url === '/_packs/manifest.json') {
+      manifestAttempts += 1;
+      manifestSignal = init?.signal ?? undefined;
+      // Simulate a server that accepts the connection but never answers.
+      return new Promise<Response>(() => {});
+    }
+    return new Response('not found', { status: 404 });
+  }, { fetchTimeoutMs: 25 });
+
+  const startedAt = Date.now();
+  await assert.rejects(syncWebAssetPacks({ env }), /超时/);
+  assert.equal(manifestAttempts, 1, '清单请求超时后不应自动重发');
+  assert.equal(manifestSignal?.aborted, true, '超时必须 abort 底层清单请求，而不是只让 Promise 落空');
+  assert.ok(Date.now() - startedAt < 2_000, '清单请求必须在注入的超时后被拒绝');
+});
+
+test('manifest timeout falls back to the stored offline index instead of rejecting', { timeout: 5_000 }, async () => {
+  const idb = createMemoryIdb();
+  const sw = createFakeSw();
+  const { caches } = createMemoryCaches();
+  const pack = makePack('core-content', 'core', [{ path: 'content/a.json', body: '{"a":1}', gzip: 1 }]);
+  const manifest: WebPackManifest = {
+    schema: 1, buildId: '9999888877776666', assetVersion: ASSET_VER, contentVersion: CONTENT_VER,
+    shell: ['index.html'], packs: [pack.descriptor],
+  };
+
+  await syncWebAssetPacks({
+    env: baseEnv(idb, sw, caches, async url => {
+      if (url === '/_packs/manifest.json') return Response.json(manifest);
+      if (url === `/${pack.descriptor.file}`) return chunkedStreamResponse(pack.bytes);
+      return new Response('<html></html>', { status: 200 });
+    }),
+  });
+
+  let manifestAttempts = 0;
+  const offline = await syncWebAssetPacks({
+    env: baseEnv(idb, sw, caches, async url => {
+      if (url === '/_packs/manifest.json') {
+        manifestAttempts += 1;
+        return new Promise<Response>(() => {});
+      }
+      return new Response('not found', { status: 404 });
+    }, { fetchTimeoutMs: 25 }),
+  });
+
+  assert.equal(manifestAttempts, 1);
+  assert.equal(offline.status, 'up-to-date', '清单超时必须走离线兜底，而不是被当成 AbortError 直接抛出');
+  assert.equal(offline.buildId, manifest.buildId);
+});
+
+test('pack fetch timeout counts as one retryable failure and exhausts retryDelaysMs', { timeout: 5_000 }, async () => {
+  const idb = createMemoryIdb();
+  const sw = createFakeSw();
+  const { caches } = createMemoryCaches();
+  const pack = makePack('core-content', 'core', [{ path: 'content/a.json', body: '{"a":1}', gzip: 1 }]);
+  const manifest: WebPackManifest = {
+    schema: 1, buildId: 'aaaabbbbccccdddd', assetVersion: ASSET_VER, contentVersion: CONTENT_VER,
+    shell: ['index.html'], packs: [pack.descriptor],
+  };
+  let packAttempts = 0;
+  const packSignals: (AbortSignal | undefined)[] = [];
+
+  const env = baseEnv(idb, sw, caches, async (url, init) => {
+    if (url === '/_packs/manifest.json') return Response.json(manifest);
+    if (url === `/${pack.descriptor.file}`) {
+      packAttempts += 1;
+      packSignals.push(init?.signal ?? undefined);
+      return new Promise<Response>(() => {});
+    }
+    return new Response('<html></html>', { status: 200 });
+  }, { fetchTimeoutMs: 25, retryDelaysMs: [0, 0] });
+
+  await assert.rejects(syncWebAssetPacks({ env }), /超时/);
+  assert.equal(packAttempts, 3, '首次请求加两次重试都应因超时结束');
+  assert.ok(packSignals.every(signal => signal?.aborted === true), '每次超时都必须 abort 对应的底层分包请求');
+  assert.equal(idb.packs.size, 0, '超时的分包不能落盘');
+});
+
+test('pack body idle timeout cancels the stalled reader and retries as a download failure', { timeout: 5_000 }, async () => {
+  const idb = createMemoryIdb();
+  const sw = createFakeSw();
+  const { caches } = createMemoryCaches();
+  const pack = makePack('core-content', 'core', [{ path: 'content/a.json', body: '{"a":1}', gzip: 1 }]);
+  const manifest: WebPackManifest = {
+    schema: 1, buildId: '1111222233334444', assetVersion: ASSET_VER, contentVersion: CONTENT_VER,
+    shell: ['index.html'], packs: [pack.descriptor],
+  };
+  let packAttempts = 0;
+  let readerCancels = 0;
+
+  const stalledResponse = (): Response => new Response(new ReadableStream<Uint8Array>({
+    start() { /* never enqueues or closes: the read stays pending */ },
+    cancel() { readerCancels += 1; },
+  }), { status: 200 });
+
+  const env = baseEnv(idb, sw, caches, async url => {
+    if (url === '/_packs/manifest.json') return Response.json(manifest);
+    if (url === `/${pack.descriptor.file}`) {
+      packAttempts += 1;
+      return stalledResponse();
+    }
+    return new Response('<html></html>', { status: 200 });
+  }, { streamIdleTimeoutMs: 25, retryDelaysMs: [0, 0] });
+
+  await assert.rejects(syncWebAssetPacks({ env }), /超时/);
+  assert.equal(packAttempts, 3, '响应体空闲超时按下载失败走现有重试');
+  assert.equal(readerCancels, 3, '每次空闲超时都必须 cancel 底层 reader');
+  assert.equal(idb.packs.size, 0);
+});
+
+test('external AbortSignal rejects an in-flight pack fetch immediately and is not retried', { timeout: 5_000 }, async () => {
+  const idb = createMemoryIdb();
+  const sw = createFakeSw();
+  const { caches } = createMemoryCaches();
+  const pack = makePack('core-content', 'core', [{ path: 'content/a.json', body: '{"a":1}', gzip: 1 }]);
+  const manifest: WebPackManifest = {
+    schema: 1, buildId: '5555666677778888', assetVersion: ASSET_VER, contentVersion: CONTENT_VER,
+    shell: ['index.html'], packs: [pack.descriptor],
+  };
+  const controller = new AbortController();
+  let packAttempts = 0;
+
+  const env = baseEnv(idb, sw, caches, async url => {
+    if (url === '/_packs/manifest.json') return Response.json(manifest);
+    if (url === `/${pack.descriptor.file}`) {
+      packAttempts += 1;
+      setTimeout(() => controller.abort(), 10);
+      return new Promise<Response>(() => {});
+    }
+    return new Response('<html></html>', { status: 200 });
+  }, { fetchTimeoutMs: 5_000, retryDelaysMs: [0, 0] });
+
+  const startedAt = Date.now();
+  await assert.rejects(syncWebAssetPacks({ env, signal: controller.signal }), error => {
+    assert.equal((error as Error).name, 'AbortError');
+    return true;
+  });
+  assert.equal(packAttempts, 1, '外部取消不能触发普通网络失败重试');
+  assert.ok(Date.now() - startedAt < 1_000, '外部取消必须立即生效，不能等 fetchTimeoutMs');
+});
+
 test('GameUI.error exposes optional secondary fallback action and prevents double-trigger races', async () => {
   const { GameUI } = await import('../src/ui/game-ui.ts');
   const ui = new GameUI();
