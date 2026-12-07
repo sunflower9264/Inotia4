@@ -5292,16 +5292,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "actor": "map-exit-38b4014e",
-                "characterId": "npc-373",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "enemy-availability",
                 "map": "shadow-training-dungeon-2-a6b8293b",
                 "enemyId": "enemy-black-skeleton-1",
@@ -38520,16 +38510,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "actor": "map-exit-38b4014e",
-                "characterId": "npc-373",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "enemy-availability",
                 "map": "shadow-training-dungeon-2-a6b8293b",
                 "enemyId": "enemy-black-skeleton-1",
@@ -51969,7 +51949,7 @@
             "type": "waitEncounter",
             "encounter": {
               "id": "event-86-battle",
-              "map": "nirniti-s-house-96a77301",
+              "map": "leap-gate-district-1da2f793",
               "mapFromStage": true,
               "status": "prepared",
               "spawns": [
@@ -55449,14 +55429,6 @@
           "exit": {
             "type": "end"
           }
-        },
-        {
-          "id": "done",
-          "presentation": [],
-          "commands": [],
-          "exit": {
-            "type": "end"
-          }
         }
       ]
     },
@@ -56615,14 +56587,6 @@
               }
             }
           ],
-          "exit": {
-            "type": "end"
-          }
-        },
-        {
-          "id": "done",
-          "presentation": [],
-          "commands": [],
           "exit": {
             "type": "end"
           }
@@ -65583,7 +65547,7 @@
             "type": "waitEncounter",
             "encounter": {
               "id": "event-111-battle",
-              "map": "steel-altar-a048555a",
+              "map": "fort-of-screams-top-floor-91c86054",
               "mapFromStage": true,
               "status": "prepared",
               "spawns": [
@@ -94350,16 +94314,6 @@
               "type": "world",
               "command": {
                 "kind": "actor-visibility",
-                "map": "berkel-capital",
-                "actor": "boulder-obstacle-16f7106b",
-                "characterId": "npc-207",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
                 "map": "shadow-hall",
                 "actor": "dark-sorcerer-kane-da3b1c3e",
                 "characterId": "npc-76",
@@ -95871,18 +95825,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "actor": "transparent-boulder-ba4cb42f",
-                "characterId": "npc-303",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -97699,18 +97642,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "training-dungeon-one",
-                "actor": "transparent-boulder-ba4cb42f",
-                "characterId": "npc-303",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -102730,16 +102662,6 @@
                 "characterId": "npc-322",
                 "map": "leiden-s-house-42b05b3c",
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "berkel-capital",
-                "actor": "transparent-boulder-ba4cb42f",
-                "characterId": "npc-303",
-                "visible": false
               }
             }
           ],
@@ -114622,26 +114544,6 @@
               "command": {
                 "kind": "actor-visibility",
                 "map": "oogle-queen-s-room-e76e8b18",
-                "actor": "transparent-boulder-ba4cb42f",
-                "characterId": "npc-303",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "eldorn-forest-clearings-9c7ba488",
-                "actor": "transparent-boulder-ba4cb42f",
-                "characterId": "npc-303",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "north-rinoen-e6f9b31f",
                 "actor": "transparent-boulder-ba4cb42f",
                 "characterId": "npc-303",
                 "visible": false
@@ -133908,24 +133810,6 @@
               "opacity": 1,
               "color": 0,
               "durationMs": 600
-            },
-            {
-              "type": "world-object",
-              "command": {
-                "kind": "remove-character",
-                "characterId": "npc-301",
-                "map": "maze-of-death-1-516dea72",
-                "all": true
-              }
-            },
-            {
-              "type": "world-object",
-              "command": {
-                "kind": "remove-character",
-                "characterId": "npc-219",
-                "map": "maze-of-death-1-516dea72",
-                "all": true
-              }
             }
           ],
           "commands": [
@@ -133947,24 +133831,6 @@
                 "actor": "fence-7de349c8",
                 "characterId": "npc-219",
                 "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "remove-character",
-                "characterId": "npc-301",
-                "map": "maze-of-death-1-516dea72",
-                "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "remove-character",
-                "characterId": "npc-219",
-                "map": "maze-of-death-1-516dea72",
-                "all": true
               }
             }
           ],
@@ -147767,6 +147633,18 @@
               "type": "world",
               "command": {
                 "kind": "remove",
+                "id": "quest-npc-located-npc-82"
+              }
+            },
+            {
+              "type": "flag",
+              "flag": "quest-npc-located-npc-82",
+              "value": false
+            },
+            {
+              "type": "world",
+              "command": {
+                "kind": "remove",
                 "id": "quest-npc-located-npc-83"
               }
             },
@@ -160828,28 +160706,9 @@
               "opacity": 1,
               "color": 0,
               "durationMs": 600
-            },
-            {
-              "type": "world-object",
-              "command": {
-                "kind": "remove-character",
-                "characterId": "npc-436",
-                "map": "eternal-forest-1-1-bd658e2a",
-                "all": true
-              }
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "remove-character",
-                "characterId": "npc-436",
-                "map": "eternal-forest-1-1-bd658e2a",
-                "all": true
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -168131,7 +167990,7 @@
             "type": "waitEncounter",
             "encounter": {
               "id": "event-284-battle",
-              "map": "shadow-camp",
+              "map": "eternal-forest-bounds-3-422e3aba",
               "mapFromStage": true,
               "status": "prepared",
               "spawns": [
@@ -175519,8 +175378,108 @@
       ]
     },
     "event-299": {
-      "entry": "scene-1",
+      "entry": "route-east",
       "nodes": [
+        {
+          "id": "route-east",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "world",
+              "key": "map",
+              "value": "snowfield-east-crossroad-45fcbc15"
+            },
+            "then": {
+              "script": "event-299",
+              "node": "scene-east"
+            },
+            "otherwise": {
+              "script": "event-299",
+              "node": "route-west"
+            }
+          }
+        },
+        {
+          "id": "route-west",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "world",
+              "key": "map",
+              "value": "snowfield-west-crossroad-c7b20634"
+            },
+            "then": {
+              "script": "event-299",
+              "node": "scene-west"
+            },
+            "otherwise": {
+              "script": "event-299",
+              "node": "scene-1"
+            }
+          }
+        },
+        {
+          "id": "scene-east",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "snowfield-east-crossroad-45fcbc15",
+              "x": 24,
+              "y": 184,
+              "facing": "south",
+              "playerVisible": true,
+              "cast": [],
+              "retainPlayerPosition": true
+            },
+            {
+              "type": "fade",
+              "opacity": 1,
+              "color": 0,
+              "durationMs": 600
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-299",
+              "node": "scene-2"
+            }
+          }
+        },
+        {
+          "id": "scene-west",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "snowfield-west-crossroad-c7b20634",
+              "x": 200,
+              "y": 216,
+              "facing": "south",
+              "playerVisible": true,
+              "cast": [],
+              "retainPlayerPosition": true
+            },
+            {
+              "type": "fade",
+              "opacity": 1,
+              "color": 0,
+              "durationMs": 600
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-299",
+              "node": "scene-2"
+            }
+          }
+        },
         {
           "id": "scene-1",
           "presentation": [
@@ -185299,15 +185258,6 @@
               "type": "world-object",
               "command": {
                 "kind": "remove-character",
-                "characterId": "npc-428",
-                "map": "snow-fey-village-b6acd59c",
-                "all": false
-              }
-            },
-            {
-              "type": "world-object",
-              "command": {
-                "kind": "remove-character",
                 "characterId": "npc-618",
                 "map": "snow-fey-village-b6acd59c",
                 "all": false
@@ -186762,15 +186712,6 @@
               "command": {
                 "kind": "remove-character",
                 "characterId": "npc-583",
-                "map": "snow-fey-village-b6acd59c",
-                "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "remove-character",
-                "characterId": "npc-428",
                 "map": "snow-fey-village-b6acd59c",
                 "all": false
               }
@@ -197091,7 +197032,7 @@
             "type": "waitEncounter",
             "encounter": {
               "id": "event-336-battle",
-              "map": "hall-of-abyss-f7a501f5",
+              "map": "snowfield-cliffs-caf97633",
               "mapFromStage": true,
               "status": "prepared",
               "spawns": [
@@ -226773,16 +226714,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "mayor-s-house-basement-3-b330d29e",
-                "actor": "transparent-boulder-ba4cb42f",
-                "characterId": "npc-303",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-58",
                 "map": "mayor-s-house-basement-3-b330d29e",
@@ -232565,7 +232496,7 @@
             "type": "waitEncounter",
             "encounter": {
               "id": "event-393-battle",
-              "map": "shadow-camp",
+              "map": "sealed-room-south-52aee6b4",
               "mapFromStage": true,
               "status": "prepared",
               "spawns": [
@@ -232896,7 +232827,7 @@
             "type": "waitEncounter",
             "encounter": {
               "id": "event-394-battle",
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
+              "map": "sealed-room-west-a0be4dae",
               "mapFromStage": true,
               "status": "prepared",
               "spawns": [
@@ -233280,7 +233211,7 @@
             "type": "waitEncounter",
             "encounter": {
               "id": "event-395-battle",
-              "map": "shadow-camp",
+              "map": "sealed-room-north-83f01435",
               "mapFromStage": true,
               "status": "prepared",
               "spawns": [
@@ -251110,7 +251041,7 @@
             "type": "waitEncounter",
             "encounter": {
               "id": "event-459-battle",
-              "map": "shadow-camp",
+              "map": "eternal-world-3-9676ac48",
               "mapFromStage": true,
               "status": "prepared",
               "spawns": [
@@ -251641,7 +251572,7 @@
             "type": "waitEncounter",
             "encounter": {
               "id": "event-460-battle",
-              "map": "shadow-camp",
+              "map": "dark-woods-3-2bda69eb",
               "mapFromStage": true,
               "status": "prepared",
               "spawns": [
@@ -252108,7 +252039,7 @@
             "type": "waitEncounter",
             "encounter": {
               "id": "event-461-battle",
-              "map": "shadow-camp",
+              "map": "goblin-s-lair-3-c47d6e5f",
               "mapFromStage": true,
               "status": "prepared",
               "spawns": [
@@ -257878,7 +257809,7 @@
             "type": "waitEncounter",
             "encounter": {
               "id": "event-482-battle",
-              "map": "shadow-camp",
+              "map": "abandoned-mines-3-219fbb39",
               "mapFromStage": true,
               "status": "prepared",
               "spawns": [
@@ -285026,6 +284957,7 @@
         ]
       },
       "key": "choice-2",
+      "repeat": true,
       "place": {
         "type": "current"
       }
@@ -287101,7 +287033,18 @@
       "script": "event-263",
       "condition": {
         "type": "all",
-        "conditions": []
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-215",
+            "status": "accepted"
+          },
+          {
+            "type": "quest",
+            "quest": "quest-195",
+            "status": "accepted"
+          }
+        ]
       },
       "near": "story-hunter-s-body-effb10b3",
       "nearCharacterId": "npc-399",
@@ -287111,7 +287054,8 @@
         "x": 264,
         "y": 264,
         "source": "authored-placement"
-      }
+      },
+      "map": "oogle-habitat-2-92d8a154"
     },
     {
       "id": "event-264",
@@ -291355,7 +291299,8 @@
         "x": 232,
         "y": 200,
         "source": "authored-placement"
-      }
+      },
+      "map": "kiyan-s-memory-layer-1-631d46d8"
     },
     {
       "id": "event-453",
@@ -291380,7 +291325,8 @@
         "x": 232,
         "y": 200,
         "source": "authored-placement"
-      }
+      },
+      "map": "kiyan-s-memory-layer-1-631d46d8"
     },
     {
       "id": "event-454",
@@ -291405,7 +291351,8 @@
         "x": 232,
         "y": 200,
         "source": "authored-placement"
-      }
+      },
+      "map": "kiyan-s-memory-layer-1-631d46d8"
     },
     {
       "id": "event-455",
@@ -291430,7 +291377,8 @@
         "x": 232,
         "y": 200,
         "source": "authored-placement"
-      }
+      },
+      "map": "kiyan-s-memory-layer-1-631d46d8"
     },
     {
       "id": "event-456",
@@ -291983,7 +291931,8 @@
         "x": 232,
         "y": 200,
         "source": "authored-placement"
-      }
+      },
+      "map": "kiyan-s-memory-layer-1-631d46d8"
     },
     {
       "id": "event-480",
@@ -296674,61 +296623,15 @@
       "completeText": "嗯...这些应该够了。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "goblin-s-kitchen-f55c20ca",
-              "x": 472,
-              "y": 136,
-              "source": "quest-giver"
-            },
-            {
-              "map": "goblin-s-lair-2-86774f0b",
-              "x": 104,
-              "y": 104,
-              "source": "quest-giver"
-            }
-          ]
+          "type": "fixed",
+          "map": "goblin-s-lair-2-86774f0b",
+          "x": 104,
+          "y": 104,
+          "source": "quest-giver"
         },
         "active": {
           "type": "alternatives",
           "spots": [
-            {
-              "map": "goblin-s-kitchen-f55c20ca",
-              "x": 120,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-kitchen-f55c20ca",
-              "x": 264,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-kitchen-f55c20ca",
-              "x": 328,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-kitchen-f55c20ca",
-              "x": 344,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-kitchen-f55c20ca",
-              "x": 456,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-kitchen-f55c20ca",
-              "x": 488,
-              "y": 392,
-              "source": "item-spawn"
-            },
             {
               "map": "goblin-s-lair-1-2fddb530",
               "x": 104,
@@ -296798,21 +296701,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "goblin-s-kitchen-f55c20ca",
-              "x": 472,
-              "y": 136,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "goblin-s-lair-2-86774f0b",
-              "x": 104,
-              "y": 104,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "goblin-s-lair-2-86774f0b",
+          "x": 104,
+          "y": 104,
+          "source": "quest-delivery"
         }
       }
     },
@@ -297139,30 +297032,6 @@
               "x": 472,
               "y": 280,
               "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-storage-b89e5292",
-              "x": 88,
-              "y": 104,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-storage-b89e5292",
-              "x": 88,
-              "y": 440,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-storage-b89e5292",
-              "x": 472,
-              "y": 456,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-storage-b89e5292",
-              "x": 504,
-              "y": 120,
-              "source": "item-spawn"
             }
           ]
         },
@@ -297319,30 +297188,6 @@
               "map": "goblin-prison-2-27ab25e1",
               "x": 456,
               "y": 488,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-storage-b89e5292",
-              "x": 88,
-              "y": 104,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-storage-b89e5292",
-              "x": 88,
-              "y": 440,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-storage-b89e5292",
-              "x": 472,
-              "y": 456,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-storage-b89e5292",
-              "x": 504,
-              "y": 120,
               "source": "item-spawn"
             }
           ]
@@ -298670,122 +298515,18 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "blackhoods-boss-room-2b6ae48c",
-              "x": 392,
-              "y": 88,
-              "source": "on-accept-delivery"
-            },
-            {
-              "map": "blackhoods-stronghold-1-734bd36d",
-              "x": 648,
-              "y": 56,
-              "source": "on-accept-delivery"
-            },
-            {
-              "map": "mine-undergrounds-b1-2a701c06",
-              "x": 56,
-              "y": 376,
-              "source": "on-accept-delivery"
-            },
-            {
-              "map": "mist-village-clearings-c1defcd5",
-              "x": 88,
-              "y": 152,
-              "source": "on-accept-delivery"
-            },
-            {
-              "map": "oogle-habitat-3-85b56ac1",
-              "x": 360,
-              "y": 440,
-              "source": "on-accept-delivery"
-            },
-            {
-              "map": "oogle-habitat-3-85b56ac1",
-              "x": 392,
-              "y": 456,
-              "source": "on-accept-delivery"
-            },
-            {
-              "map": "sealed-dungeon-1-2-c824bb14",
-              "x": 536,
-              "y": 488,
-              "source": "on-accept-delivery"
-            },
-            {
-              "map": "sealed-dungeon-1-2-c824bb14",
-              "x": 568,
-              "y": 504,
-              "source": "on-accept-delivery"
-            },
-            {
-              "map": "sealed-dungeon-1-2-c824bb14",
-              "x": 600,
-              "y": 520,
-              "source": "on-accept-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "mine-undergrounds-b1-2a701c06",
+          "x": 56,
+          "y": 376,
+          "source": "on-accept-delivery"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "blackhoods-boss-room-2b6ae48c",
-              "x": 392,
-              "y": 88,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "blackhoods-stronghold-1-734bd36d",
-              "x": 648,
-              "y": 56,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "mine-undergrounds-b1-2a701c06",
-              "x": 56,
-              "y": 376,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "mist-village-clearings-c1defcd5",
-              "x": 88,
-              "y": 152,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "oogle-habitat-3-85b56ac1",
-              "x": 360,
-              "y": 440,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "oogle-habitat-3-85b56ac1",
-              "x": 392,
-              "y": 456,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "sealed-dungeon-1-2-c824bb14",
-              "x": 536,
-              "y": 488,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "sealed-dungeon-1-2-c824bb14",
-              "x": 568,
-              "y": 504,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "sealed-dungeon-1-2-c824bb14",
-              "x": 600,
-              "y": 520,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "mine-undergrounds-b1-2a701c06",
+          "x": 56,
+          "y": 376,
+          "source": "quest-delivery"
         }
       }
     },
@@ -299748,21 +299489,11 @@
       "completeText": "哎~这可怎么办啊？现在由于矿山中出现了$R狼人$B，采矿工作都停止了，铁矿石自然也就没有了...无论如何，还是感谢你把订货单送来。下次有需要再麻烦你，我先谢过了哈~",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-village-ea786378",
-              "x": 136,
-              "y": 280,
-              "source": "quest-giver"
-            },
-            {
-              "map": "monster-ai-test-map-9ac66f1c",
-              "x": 136,
-              "y": 280,
-              "source": "quest-giver"
-            }
-          ]
+          "type": "fixed",
+          "map": "kamuran-village-ea786378",
+          "x": 136,
+          "y": 280,
+          "source": "quest-giver"
         },
         "active": {
           "type": "fixed",
@@ -299833,21 +299564,11 @@
       "completeText": "真是太感谢你了！我母亲的病有救了！&N真是不知道该怎么报答你啊...",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-village-ea786378",
-              "x": 360,
-              "y": 344,
-              "source": "quest-giver"
-            },
-            {
-              "map": "monster-ai-test-map-9ac66f1c",
-              "x": 360,
-              "y": 344,
-              "source": "quest-giver"
-            }
-          ]
+          "type": "fixed",
+          "map": "kamuran-village-ea786378",
+          "x": 360,
+          "y": 344,
+          "source": "quest-giver"
         },
         "active": {
           "type": "fixed",
@@ -299857,21 +299578,11 @@
           "source": "item-spawn"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-village-ea786378",
-              "x": 360,
-              "y": 344,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "monster-ai-test-map-9ac66f1c",
-              "x": 360,
-              "y": 344,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "kamuran-village-ea786378",
+          "x": 360,
+          "y": 344,
+          "source": "quest-delivery"
         }
       }
     },
@@ -299928,21 +299639,11 @@
       "completeText": "真是太好了~谢谢你~小伙子！这样一来，我又能找回年轻时的美貌了~村里的所有男人都会被我迷住的~呵呵",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-village-ea786378",
-              "x": 392,
-              "y": 168,
-              "source": "quest-giver"
-            },
-            {
-              "map": "monster-ai-test-map-9ac66f1c",
-              "x": 392,
-              "y": 168,
-              "source": "quest-giver"
-            }
-          ]
+          "type": "fixed",
+          "map": "kamuran-village-ea786378",
+          "x": 392,
+          "y": 168,
+          "source": "quest-giver"
         },
         "active": {
           "type": "alternatives",
@@ -299998,21 +299699,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-village-ea786378",
-              "x": 392,
-              "y": 168,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "monster-ai-test-map-9ac66f1c",
-              "x": 392,
-              "y": 168,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "kamuran-village-ea786378",
+          "x": 392,
+          "y": 168,
+          "source": "quest-delivery"
         }
       }
     },
@@ -300367,38 +300058,18 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-village-ea786378",
-              "x": 136,
-              "y": 280,
-              "source": "on-accept-delivery"
-            },
-            {
-              "map": "monster-ai-test-map-9ac66f1c",
-              "x": 136,
-              "y": 280,
-              "source": "on-accept-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "kamuran-village-ea786378",
+          "x": 136,
+          "y": 280,
+          "source": "on-accept-delivery"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-village-ea786378",
-              "x": 136,
-              "y": 280,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "monster-ai-test-map-9ac66f1c",
-              "x": 136,
-              "y": 280,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "kamuran-village-ea786378",
+          "x": 136,
+          "y": 280,
+          "source": "quest-delivery"
         }
       }
     },
@@ -305256,33 +304927,11 @@
           "source": "item-spawn"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "blackhoods-stronghold-2-4dc049d1",
-              "x": 568,
-              "y": 264,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "fort-of-screams-floor-3-c78c50b3",
-              "x": 360,
-              "y": 408,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-              "x": 120,
-              "y": 88,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "noxious-sanctum-hall-94557645",
-              "x": 40,
-              "y": 56,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "fort-of-screams-floor-3-c78c50b3",
+          "x": 360,
+          "y": 408,
+          "source": "quest-delivery"
         }
       }
     },
@@ -308065,62 +307714,18 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "leap-gate-district-1da2f793",
-              "x": 264,
-              "y": 104,
-              "source": "native-placement"
-            },
-            {
-              "map": "leap-gate-district-a474941a",
-              "x": 264,
-              "y": 104,
-              "source": "native-placement"
-            },
-            {
-              "map": "old-sanctuary-54cffd62",
-              "x": 312,
-              "y": 120,
-              "source": "authored-placement"
-            },
-            {
-              "map": "training-dungeon-one",
-              "x": 120,
-              "y": 456,
-              "source": "native-placement"
-            }
-          ]
+          "type": "fixed",
+          "map": "leap-gate-district-1da2f793",
+          "x": 264,
+          "y": 104,
+          "source": "native-placement"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "leap-gate-district-1da2f793",
-              "x": 264,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "leap-gate-district-a474941a",
-              "x": 264,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "old-sanctuary-54cffd62",
-              "x": 312,
-              "y": 120,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "training-dungeon-one",
-              "x": 120,
-              "y": 456,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "leap-gate-district-1da2f793",
+          "x": 264,
+          "y": 104,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -313457,38 +313062,18 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "purification-cave-3-f9fbfeae",
-              "x": 184,
-              "y": 104,
-              "source": "native-placement"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 616,
-              "y": 328,
-              "source": "authored-placement"
-            }
-          ]
+          "type": "fixed",
+          "map": "takal-woods-51810b26",
+          "x": 616,
+          "y": 328,
+          "source": "authored-placement"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "purification-cave-3-f9fbfeae",
-              "x": 184,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 616,
-              "y": 328,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "takal-woods-51810b26",
+          "x": 616,
+          "y": 328,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -315357,33 +314942,11 @@
       "completeText": "哇塞！这么快！谢谢你了~",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "heket-greenlands-38fa92bf",
-              "x": 568,
-              "y": 584,
-              "source": "quest-giver"
-            },
-            {
-              "map": "piolren-meadows-1-b925efce",
-              "x": 312,
-              "y": 264,
-              "source": "quest-giver"
-            },
-            {
-              "map": "rinoen-forest-4e3bc80a",
-              "x": 536,
-              "y": 376,
-              "source": "quest-giver"
-            },
-            {
-              "map": "training-dungeon-one",
-              "x": 328,
-              "y": 376,
-              "source": "quest-giver"
-            }
-          ]
+          "type": "fixed",
+          "map": "rinoen-forest-4e3bc80a",
+          "x": 536,
+          "y": 376,
+          "source": "quest-giver"
         },
         "active": {
           "type": "alternatives",
@@ -315649,33 +315212,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "heket-greenlands-38fa92bf",
-              "x": 568,
-              "y": 584,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "piolren-meadows-1-b925efce",
-              "x": 312,
-              "y": 264,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "rinoen-forest-4e3bc80a",
-              "x": 536,
-              "y": 376,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "training-dungeon-one",
-              "x": 328,
-              "y": 376,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "rinoen-forest-4e3bc80a",
+          "x": 536,
+          "y": 376,
+          "source": "quest-delivery"
         }
       }
     },
@@ -318916,38 +318457,18 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "purification-cave-3-f9fbfeae",
-              "x": 184,
-              "y": 104,
-              "source": "native-placement"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 616,
-              "y": 328,
-              "source": "authored-placement"
-            }
-          ]
+          "type": "fixed",
+          "map": "purification-cave-3-f9fbfeae",
+          "x": 184,
+          "y": 104,
+          "source": "native-placement"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "purification-cave-3-f9fbfeae",
-              "x": 184,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 616,
-              "y": 328,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "purification-cave-3-f9fbfeae",
+          "x": 184,
+          "y": 104,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -322407,62 +321928,18 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eldorn-gateway-ccbaaf87",
-              "x": 392,
-              "y": 200,
-              "source": "native-registration"
-            },
-            {
-              "map": "hall-of-abyss-f7a501f5",
-              "x": 264,
-              "y": 216,
-              "source": "native-placement"
-            },
-            {
-              "map": "leap-gate-district-1da2f793",
-              "x": 200,
-              "y": 120,
-              "source": "authored-placement"
-            },
-            {
-              "map": "piolren-meadows-6-24b3a457",
-              "x": 456,
-              "y": 600,
-              "source": "native-registration"
-            }
-          ]
+          "type": "fixed",
+          "map": "hall-of-abyss-f7a501f5",
+          "x": 264,
+          "y": 216,
+          "source": "native-placement"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eldorn-gateway-ccbaaf87",
-              "x": 392,
-              "y": 200,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "hall-of-abyss-f7a501f5",
-              "x": 264,
-              "y": 216,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "leap-gate-district-1da2f793",
-              "x": 200,
-              "y": 120,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "piolren-meadows-6-24b3a457",
-              "x": 456,
-              "y": 600,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "hall-of-abyss-f7a501f5",
+          "x": 264,
+          "y": 216,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -323118,21 +322595,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "final-sealed-boss-room-0a1ba3bd",
-              "x": 248,
-              "y": 232,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "west-room-of-afterlife-a247174f",
-              "x": 456,
-              "y": 424,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "west-room-of-afterlife-a247174f",
+          "x": 456,
+          "y": 424,
+          "source": "quest-delivery"
         }
       }
     },
