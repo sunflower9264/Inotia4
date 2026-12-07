@@ -26,6 +26,7 @@ import type { StoryEvent } from '../domain/story-graph.ts';
 import type { PerformanceAction, StoryPresentationPort, StoryStage, StoryStageSnapshot } from '../domain/story-performance.ts';
 import { encounterSpawnId, WorldEnemyRoster } from '../domain/world-enemies.ts';
 import { buildHeadlessIndexes, type HeadlessIndexes } from './story-headless-content.ts';
+import { captureQuestTarget, makeWorldRoster, questDefeatProgress, selectPlacementEvent } from './story-headless-parity.ts';
 
 export { collectStoryHeadlessMapIds } from './story-headless-content.ts';
 
@@ -179,6 +180,8 @@ class HeadlessStoryDriver {
   private readonly errors: unknown[] = [];
   private readonly triggerSources = new Map<string, Set<string>>();
   private readonly choiceFallbacks = new Set<string>();
+  /** 正在补齐摆放的角色，避免摆放事件的条件又反过来要求摆放他自己。 */
+  private readonly placingCharacters = new Set<string>();
   /** 本趟是否真的驱动过正式剧情；驱动过就保留剧情交接后的现场，不另按阶段地点覆盖。 */
   private droveStory = false;
 
@@ -211,9 +214,9 @@ class HeadlessStoryDriver {
       skipDialogue: () => {},
     };
     this.director = new StoryDirector(request.content.campaign, this.session, ui, () => {}, createHeadlessPresentation(request.content.campaign, this.session));
+    this.director.setAutomaticEventFilter(event => !(event.repeat && event.source === 'choice'));
     this.director.onError = error => { this.errors.push(error); };
   }
-
   async run(): Promise<HeadlessStoryResult> {
     const quest = this.indexes.questById.get(this.targetQuestId);
     if (!quest) throw new Error(`未知任务：${this.targetQuestId}`);
@@ -332,7 +335,7 @@ class HeadlessStoryDriver {
       .filter(entity => this.session.visible(entity) && this.session.storyWorld.actorVisible(map.id, entity.actor, entity.characterId));
   }
 
-  private locateEntity(actorOrId: string, characterId: string | undefined, preferredMaps: readonly string[]): QuestLocation {
+  private tryLocateEntity(actorOrId: string, characterId: string | undefined, preferredMaps: readonly string[]): QuestLocation | undefined {
     const candidates: string[] = [];
     for (const mapId of [this.currentMapId(), ...preferredMaps, ...this.content.maps.keys()]) {
       if (mapId && this.content.maps.has(mapId) && !candidates.includes(mapId)) candidates.push(mapId);
@@ -347,7 +350,42 @@ class HeadlessStoryDriver {
       if (!actor) throw new Error(`角色定义缺失：${entity.actor}`);
       return { mapId, entity, actor };
     }
+    return undefined;
+  }
+
+  private locateEntity(actorOrId: string, characterId: string | undefined, preferredMaps: readonly string[]): QuestLocation {
+    const located = this.tryLocateEntity(actorOrId, characterId, preferredMaps);
+    if (located) return located;
     throw new Error(`在可见实体中找不到目标角色：actor=${actorOrId} characterId=${characterId ?? '无'}`);
+  }
+
+  /**
+   * 交付/接取 NPC 不在源状态里可见时，按正式剧情事件把他摆出来。
+   * 选事件时优先落在任务现场地图；没有合适的再退回满足条件的第一个摆放事件。
+   */
+  private async ensureCharacterPlaced(characterId: string | undefined, preferredMaps: readonly string[], visited: Set<string>): Promise<void> {
+    if (!characterId || this.placingCharacters.has(characterId)) return;
+    if (this.tryLocateEntity(characterId, characterId, preferredMaps)) return;
+    const candidate = selectPlacementEvent({
+      indexes: this.indexes,
+      campaign: this.content.campaign,
+      characterId,
+      preferredMaps,
+      visited,
+      isCompleted: eventId => this.director.runtime.eventStatus(eventId) === 'completed',
+      evaluate: condition => this.session.evaluateCondition(condition),
+    });
+    if (!candidate) return;
+    this.placingCharacters.add(characterId);
+    try {
+      visited.add(candidate.id);
+      if (candidate.condition && !this.session.evaluateCondition(candidate.condition)) {
+        await this.satisfyEventCondition(candidate.condition, visited);
+      }
+      if (this.canFire(candidate)) await this.fireEvent(candidate, visited);
+    } finally {
+      this.placingCharacters.delete(characterId);
+    }
   }
 
   private async interactEntity(location: QuestLocation): Promise<boolean> {
@@ -403,11 +441,21 @@ class HeadlessStoryDriver {
     }
     this.session.refresh();
     if (this.session.status(quest.id) !== 'ready' && this.session.status(quest.id) !== 'completed') {
-      throw new Error(`任务 ${quest.id} 目标完成后仍未进入待交付，当前为 ${this.session.status(quest.id)}`);
+      // 有些任务没有独立 ready 阶段，由完成事件直接从 active 结算（例如 quest-262 由 event-285 完成）。
+      // 只要有正式完成出口就交给 ensureCompleted 去尝试，最终没完成会在那里报出明确原因。
+      const hasCompletionExit = !!quest.interactionEvent || !!quest.completeScript || !!quest.delivery
+        || (this.indexes.eventsCompletingQuest.get(quest.id)?.length ?? 0) > 0;
+      if (!hasCompletionExit) {
+        throw new Error(`任务 ${quest.id} 目标完成后仍未进入待交付，当前为 ${this.session.status(quest.id)}`);
+      }
     }
   }
 
   private async ensureCompleted(quest: CampaignQuest): Promise<void> {
+    if (this.session.status(quest.id) === 'completed') return;
+    // 源状态里可能正挂着剧情战斗等待（例如石魔战）。按真实结果胜利结算后，
+    // 事件会继续走自己的完成分支，和自然游玩同一条链路。
+    await this.settleActiveEncounters();
     if (this.session.status(quest.id) === 'completed') return;
     await this.ensureReady(quest);
     if (this.session.status(quest.id) === 'completed') return;
@@ -426,7 +474,9 @@ class HeadlessStoryDriver {
       if (!event) throw new Error(`任务 ${quest.id} 的 interactionEvent 不存在：${quest.interactionEvent}`);
       await this.fireEvent(event, visited);
     } else if (quest.delivery && quest.deliveryCharacterId) {
-      await this.interactEntity(this.locateEntity(quest.delivery, quest.deliveryCharacterId, this.placeMaps(quest, 'ready')));
+      const deliveryMaps = this.placeMaps(quest, 'ready');
+      await this.ensureCharacterPlaced(quest.deliveryCharacterId, deliveryMaps, visited);
+      await this.interactEntity(this.locateEntity(quest.delivery, quest.deliveryCharacterId, deliveryMaps));
     } else {
       for (const event of completing) {
         if (this.session.status(quest.id) === 'completed') break;
@@ -438,11 +488,13 @@ class HeadlessStoryDriver {
     if (this.session.status(quest.id) !== 'completed') throw new Error(`任务 ${quest.id} 执行交付/完成后仍处于 ${this.session.status(quest.id)}`);
   }
 
-  private async admitViaGiver(quest: CampaignQuest, _visited: Set<string>): Promise<void> {
+  private async admitViaGiver(quest: CampaignQuest, visited: Set<string>): Promise<void> {
     if (!quest.giver) return;
+    const giverMaps = this.placeMaps(quest, 'available');
+    await this.ensureCharacterPlaced(quest.giverCharacterId, giverMaps, visited);
     let attempts = 0;
     while (this.session.status(quest.id) === 'available' && attempts++ < 8) {
-      await this.interactEntity(this.locateEntity(quest.giver, quest.giverCharacterId, this.placeMaps(quest, 'available')));
+      await this.interactEntity(this.locateEntity(quest.giver, quest.giverCharacterId, giverMaps));
       await this.settleActiveEncounters();
     }
     this.session.refresh();
@@ -619,6 +671,26 @@ class HeadlessStoryDriver {
       } else if (goal.kind === 'item') {
         await this.acquireQuestItem(quest, goal.target, goal.quantity, visited);
       } else if (goal.kind === 'interact' || goal.kind === 'talk') {
+        const capture = (quest.targetChanges ?? []).find(change => change.goal === goal.id && change.actor === goal.target);
+        if (capture) {
+          await captureQuestTarget({
+            locateEnemy: (enemyId, maps) => this.locateEnemy(enemyId, maps),
+            travelTo: map => this.travelTo(map),
+            settle: () => this.settle(),
+            damageEnemy: (enemyId, located) => this.director.healthChanged(enemyId, 100, 25, 100, {
+              id: located.key,
+              map: located.mapId,
+              x: located.x,
+              y: located.y,
+            }),
+            visibleEntities: map => this.visibleEntities(map),
+            actor: actorId => this.content.world.actors[actorId],
+            interact: (entity, actor) => this.director.interact(entity, actor),
+            settleEncounters: () => this.settleActiveEncounters(),
+          }, quest.id, capture, activeMaps);
+          continue;
+        }
+        await this.ensureCharacterPlaced(goal.characterId, activeMaps, visited);
         let guard = 0;
         while (count() < goal.quantity && this.session.status(quest.id) === 'active' && guard++ < goal.quantity + 10) {
           await this.interactEntity(this.locateEntity(goal.target, goal.characterId, activeMaps));
@@ -695,7 +767,7 @@ class HeadlessStoryDriver {
       this.travelTo(encounter.map);
       const map = this.content.maps.get(encounter.map);
       if (!map) continue;
-      const roster = this.makeRoster(map);
+      const roster = makeWorldRoster(this.session, map, this.content.campaign, this.questEnemies);
       const key = encounterSpawnId(encounter.id, spawn.id);
       return { mapId: encounter.map, key, x: spawn.x, y: spawn.y, spawn: roster.source(key) ?? { id: key, enemyId, x: spawn.x, y: spawn.y, respawn: false as const }, roster };
     }
@@ -709,7 +781,7 @@ class HeadlessStoryDriver {
     for (const mapId of candidates) {
       const map = this.content.maps.get(mapId)!;
       this.travelTo(mapId);
-      let roster = this.makeRoster(map);
+      let roster = makeWorldRoster(this.session, map, this.content.campaign, this.questEnemies);
       let placed = roster.enemies.find(enemy => enemy.enemyId === enemyId && roster.isPresent(enemy.key));
       if (!placed && roster.spawns.some(spawn => spawn.enemyId === enemyId && spawn.respawn !== false)) {
         this.session.advanceGameTime(65_000);
@@ -723,19 +795,23 @@ class HeadlessStoryDriver {
     return undefined;
   }
 
-  private makeRoster(map: WorldMap): WorldEnemyRoster {
-    return new WorldEnemyRoster(this.session, map, (this.content.campaign.enemyPlacements ?? []).filter(placement => placement.map === map.id), this.questEnemies);
-  }
-
   private async defeatRealEnemy(enemyId: string, preferredMaps: readonly string[] = [], visited = new Set<string>()): Promise<void> {
     let found = this.locateEnemy(enemyId, preferredMaps);
     if (!found) {
       const spawner = (this.indexes.eventsSpawningEnemy.get(enemyId) ?? []).find(event =>
         !visited.has(event.id) && (event.repeat || this.director.runtime.eventStatus(event.id) !== 'completed'));
       if (spawner) {
+        const progress = (): number => questDefeatProgress(
+          this.indexes.questById.get(this.targetQuestId), this.session.quests.get(this.targetQuestId), enemyId,
+        );
+        const progressBefore = progress();
+        const statusBefore = this.session.status(this.targetQuestId);
         visited.add(spawner.id);
         if (spawner.condition && !this.session.evaluateCondition(spawner.condition)) await this.satisfyEventCondition(spawner.condition, visited);
         if (this.canFire(spawner)) await this.fireEvent(spawner, visited);
+        // waitEncounter 的胜利由事件自己的战斗结算，击败后敌人实体已经消失；
+        // 只要目标任务的击杀进度或状态前进了，就说明这场仗已经打完，不再要求现场还有敌人。
+        if (progress() > progressBefore || this.session.status(this.targetQuestId) !== statusBefore) return;
         found = this.locateEnemy(enemyId, [this.currentMapId(), ...preferredMaps].filter((map): map is string => !!map));
       }
     }
@@ -775,7 +851,7 @@ class HeadlessStoryDriver {
       this.travelTo(encounter.map);
       const map = this.content.maps.get(encounter.map);
       if (!map) throw new Error(`遭遇地图不存在：${encounter.map}`);
-      const roster = this.makeRoster(map);
+      const roster = makeWorldRoster(this.session, map, this.content.campaign, this.questEnemies);
       for (const spawn of encounter.spawns) {
         const key = encounterSpawnId(encounter.id, spawn.id);
         const enemy = this.content.battle.enemies.find(entry => entry.id === spawn.enemyId);

@@ -31,6 +31,7 @@
     "test:all": "node tools/test.ts --all",
     "test:e2e:quests": "node tools/test.ts tests/quest-e2e-quests.test.ts",
     "test:e2e:continuous": "node tools/test.ts tests/quest-e2e-continuous.test.ts",
+    "test:e2e:gm-complete": "node tools/test.ts tests/quest-e2e-gm-complete.test.ts",
     "validate:content": "node tools/validate-content.ts",
     "lint:wiki": "node tools/lint-wiki.ts",
     "lint:code": "node tools/lint-code.ts",

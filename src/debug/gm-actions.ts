@@ -2,7 +2,7 @@
  * GM 动作层（面板、`globalThis.gm` 与无头测试共用）。
  * 硬约束：严禁依赖 Phaser 或 UI 模块；除编程错误外统一返回 `{ok, reason}`。
  */
-import type { Campaign } from '../domain/campaign.ts';
+import type { Campaign, CampaignQuest } from '../domain/campaign.ts';
 import type { Session, SessionState } from '../domain/session.ts';
 import type { StoryDirector } from '../domain/story-director.ts';
 import type { TravelDestination } from '../domain/content.ts';
@@ -188,7 +188,7 @@ export interface GmActions {
   gainMoney(amount: number): GmMoneyResult;
   money(): number;
   dispose(): void;
-  completeCurrentQuest(questId?: string): GmResult;
+  completeCurrentQuest(questId?: string): Promise<GmResult>;
   questCatalog(): QuestCatalogGroup[];
   previewQuestDebug(questId: string, mode?: QuestStartMode): GmResult & { plan?: QuestStartPlan };
   startStoryJump(target: string | QuestStartPlan, mode?: QuestStartMode): Promise<GmResult & { plan?: QuestStartPlan }>;
@@ -206,6 +206,8 @@ interface GmActionContext {
   readonly campaign: Campaign;
   readonly director?: StoryDirector;
   readonly log: GmActionLogEntry[];
+  /** 剧情跳转/完成任务进行中；同步动作入口据此拒绝会改实时会话的请求。 */
+  readonly storyBusy: { active: boolean };
   readonly isDisposed: () => boolean;
   readonly record: (call: string, args: readonly unknown[], result: GmResult) => void;
   readonly run: <T extends GmResult>(call: string, args: readonly unknown[], work: () => T) => T;
@@ -382,6 +384,18 @@ async function rollbackStoryJump(
   return { ok: false, reason, plan };
 }
 
+async function rollbackHeadlessProgress(
+  ctx: GmActionContext, before: GmStoryJumpSnapshot, reason: string,
+): Promise<GmResult> {
+  if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭' };
+  ctx.director?.holdTriggers();
+  try {
+    ctx.session.questBook.clearDebugOverrides();
+    await ctx.ports.storyJump?.restore(before);
+  } finally { ctx.ports.storyJump?.finish(); }
+  return { ok: false, reason };
+}
+
 function hasUnfinishedJumpRun(session: Session, director?: StoryDirector): boolean {
   return director?.runtime.snapshot().runs.some(run => {
     if (run.status !== 'waiting') return run.status === 'running';
@@ -433,6 +447,49 @@ async function performStoryJump(
   return { ok: true, reason: warnings.join('；') || undefined, plan };
 }
 
+/** 完成任务与剧情跳转共用同一条无头推进：从当前存档跑到 completed，只安装状态并投影世界。 */
+async function performQuestCompletion(
+  ctx: GmActionContext, questId: string, quest: CampaignQuest,
+): Promise<GmResult> {
+  const { ports, session, director } = ctx;
+  const storyJump = ports.storyJump;
+  const headless = ports.storyHeadless;
+  if (!storyJump) return { ok: false, reason: '当前环境没有剧情交接能力' };
+  if (!headless) return { ok: false, reason: '当前环境没有剧情无头推进能力' };
+  if (director?.busy) return { ok: false, reason: '剧情正在播放，请先结束当前剧情' };
+  let before: GmStoryJumpSnapshot;
+  try { before = storyJump.capture(); }
+  catch (error) { return { ok: false, reason: error instanceof Error ? error.message : String(error) }; }
+  let result: HeadlessStoryResult;
+  try {
+    director?.setAutomaticEventFilter(() => false);
+    storyJump.begin();
+    const content = await headless.content(questId);
+    result = await advanceStoryHeadless({ content, state: session.captureState(), questId, stopAt: 'completed' });
+    if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭' };
+    if (!result.reached) {
+      const detail = result.warnings.length ? `：${result.warnings.join('；')}` : '';
+      return await rollbackHeadlessProgress(ctx, before, `「${quest.title}」未能完成${detail}`);
+    }
+    storyJump.applyState(result.state);
+    if (result.destination) await storyJump.project(result.destination);
+  } catch (error) {
+    return await rollbackHeadlessProgress(ctx, before, error instanceof Error ? error.message : String(error));
+  } finally {
+    director?.setAutomaticEventFilter(undefined);
+  }
+  if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭' };
+  if (session.status(questId) !== 'completed') {
+    return await rollbackHeadlessProgress(ctx, before, `「${quest.title}」未能完成，当前为 ${session.status(questId)}`);
+  }
+  // 正式完成弹窗：日志内任务由导演展示，日志外任务由展示驱动自行跳过。
+  try { await director?.questNotice('complete', quest); }
+  catch (error) { return { ok: false, reason: error instanceof Error ? error.message : String(error) }; }
+  if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭' };
+  settleJumpSession(ctx);
+  return { ok: true, reason: result.warnings.join('；') || undefined };
+}
+
 function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<
   GmActions,
   'digest' | 'rescue' | 'completeCurrentQuest' | 'questCatalog' | 'previewQuestDebug' | 'startStoryJump'
@@ -441,8 +498,7 @@ function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<
   const { ports, session, campaign, director, log, record, run, runAsync } = ctx;
   const questCatalogIndex = buildQuestCatalog(campaign);
   let questCatalogCache: { version: number; value: QuestCatalogGroup[] } | undefined;
-  let jumpStarting = false;
-
+  const storyBusy = ctx.storyBusy;
   const digest = (): GmStatusDigest =>
     buildStatusDigest({ session, campaign, director, status: ports.status, ui: ports.ui, gmActions: log }) as GmStatusDigest;
   return {
@@ -454,7 +510,15 @@ function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<
       record('rescue', [], result);
       return result;
     },
-    completeCurrentQuest: (questId?: string) => run('completeCurrentQuest', [questId], () => completeCurrentQuestAction(ctx, questId)),
+    completeCurrentQuest: (questId?: string) => {
+      if (storyBusy.active) return Promise.resolve({ ok: false, reason: '剧情推进中，请稍后再试' });
+      storyBusy.active = true;
+      return runAsync('completeCurrentQuest', [questId], () => completeCurrentQuestAction({
+        session,
+        campaign,
+        advance: (id, quest) => performQuestCompletion(ctx, id, quest),
+      }, questId)).finally(() => { storyBusy.active = false; });
+    },
     questCatalog: () => {
       const version = session.questBook.version;
       if (questCatalogCache?.version === version) return questCatalogCache.value;
@@ -467,11 +531,11 @@ function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<
       catch (error) { return { ok: false, reason: error instanceof Error ? error.message : String(error) }; }
     }),
     startStoryJump: (target, mode) => {
-      if (jumpStarting) return Promise.resolve({ ok: false, reason: '正在执行剧情跳转' });
-      jumpStarting = true;
+      if (storyBusy.active) return Promise.resolve({ ok: false, reason: '剧情推进中，请稍后再试' });
+      storyBusy.active = true;
       const questId = typeof target === 'string' ? target : target.questId;
       return runAsync('startStoryJump', [questId, mode], () => performStoryJump(ctx, target, mode))
-        .finally(() => { jumpStarting = false; });
+        .finally(() => { storyBusy.active = false; });
     },
     setNoclip: enabled => run('setNoclip', [enabled], () => ports.setNoclip ? ports.setNoclip(enabled) : { ok: true }),
     isNoclip: () => ports.isNoclip?.() ?? false,
@@ -485,6 +549,7 @@ function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<
 export function createGmActions(ports: GmPorts): GmActions {
   const { session, director } = ports;
   const log: GmActionLogEntry[] = [];
+  const storyBusy = { active: false };
   let disposed = false;
 
   const record = (call: string, args: readonly unknown[], result: GmResult): void => {
@@ -492,6 +557,13 @@ export function createGmActions(ports: GmPorts): GmActions {
     if (log.length > LOG_LIMIT) log.splice(0, log.length - LOG_LIMIT);
   };
   const run = <T extends GmResult>(call: string, args: readonly unknown[], work: () => T): T => {
+    // 无头推进期间实时会话只是旧快照的对照；任何同步写操作都会在 applyState 时被覆盖，
+    // 所以统一在这里挡住，而不是依赖面板禁用按钮。
+    if (storyBusy.active) {
+      const result = { ok: false, reason: '剧情推进中，请稍后再试' } as T;
+      record(call, args, result);
+      return result;
+    }
     let result: T;
     try { result = work(); }
     catch (error) { result = { ok: false, reason: error instanceof Error ? error.message : String(error) } as T; }
@@ -507,7 +579,7 @@ export function createGmActions(ports: GmPorts): GmActions {
   };
 
   const ctx: GmActionContext = {
-    ports, session, campaign: ports.campaign, director, log,
+    ports, session, campaign: ports.campaign, director, log, storyBusy,
     isDisposed: () => disposed, record, run, runAsync,
   };
 

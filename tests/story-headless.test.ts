@@ -179,6 +179,32 @@ test('并发支线：推进 quest-40 不改变 quest-64/65/66 与 quest-44 的�
   }
 });
 
+test('交付 NPC 不在源状态里可见时，无头驱动器按正式摆放事件补齐现场', async () => {
+  // quest-190 的交付人 npc-413 由 quest-156 的 event-219 摆放。源状态只到 quest-156 active，
+  // 所以无头推进 quest-191 完成时必须先走 event-219，而不是直接改任务状态。
+  const seed = createQuestE2EHarness(content, {});
+  let source: SessionState;
+  try {
+    await seed.prepareAndAdmitQuest('quest-156');
+    source = seed.session.captureState();
+    assert.equal(seed.session.status('quest-156'), 'active');
+    assert.equal(seed.session.status('quest-190'), 'available');
+    assert.equal(
+      seed.session.storyWorld.captureState().entities.some(entity => entity.characterId === 'npc-413'),
+      false,
+      '源状态里还没有 npc-413',
+    );
+  } finally {
+    seed.dispose();
+  }
+
+  const result = await advanceStoryHeadless({ content, state: source, questId: 'quest-191', stopAt: 'completed' });
+
+  assert.equal(result.reached, true, result.warnings.join('；'));
+  assert.equal(statusOf(result.state, 'quest-190'), 'completed', '交付人补齐后 quest-190 应完成');
+  assert.equal(statusOf(result.state, 'quest-191'), 'completed');
+});
+
 test('并发主线：推进圣女线 quest-24 完成不覆盖同时进行的另一条主线 quest-180', async () => {
   const source = jumpState('quest-24', 'ready');
   assert.equal(statusOf(source, 'quest-24'), 'ready');

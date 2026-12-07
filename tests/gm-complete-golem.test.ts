@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { playthrough } from './helpers/story-playthrough.ts';
+import { gmStoryPorts, playthrough } from './helpers/story-playthrough.ts';
 import { createGmActions } from '../src/debug/gm-actions.ts';
 
 function snapshot(h: ReturnType<typeof playthrough>) {
@@ -20,6 +20,7 @@ function gmFor(h: ReturnType<typeof playthrough>) {
     director: h.director,
     status: () => ({ mode: 'game', ready: true }),
     report: async () => true,
+    ...gmStoryPorts(h),
   });
 }
 
@@ -46,9 +47,8 @@ async function reachGolem() {
 test('GM complete current quest settles the stone golem encounter and advances the chain', async () => {
   const h = await reachGolem();
   try {
-    const result = gmFor(h).completeCurrentQuest();
+    const result = await gmFor(h).completeCurrentQuest();
     assert.equal(result.ok, true, result.reason);
-    assert.match(result.reason ?? '', /已结算 1 场剧情战斗/);
     await h.idle();
 
     const state = snapshot(h);
@@ -73,9 +73,8 @@ test('GM complete current quest repairs a session already stuck by the old compl
     assert.equal(h.session.currentQuest(), undefined);
     const unrelatedStatus = h.session.status('grafton-mission');
 
-    const result = gmFor(h).completeCurrentQuest();
+    const result = await gmFor(h).completeCurrentQuest('quest-263');
     assert.equal(result.ok, true, result.reason);
-    assert.match(result.reason ?? '', /已结算 1 场剧情战斗/);
     await h.idle();
 
     const state = snapshot(h);

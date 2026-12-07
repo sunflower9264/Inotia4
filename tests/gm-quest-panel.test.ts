@@ -330,7 +330,7 @@ test('the status tab hides quest completion controls when no journal quests are 
   assert.ok(f.texts().includes('提示：穿墙开启后可自由穿越障碍与NPC；2倍速度提升移动跑图效率。'));
 });
 
-test('the status tab lists every active or ready journal quest with full titles ordered main before side', t => {
+test('the status tab lists every active or ready journal quest with full titles ordered main before side', async t => {
   const f = fixture(); t.after(f.cleanup);
   const sideLong = quest('q-side-long', '巴文迪猎人：哈怒恩丛林2');
   const sideRaw = quest('q-side-raw', '支线_测试_BOSS战');
@@ -395,6 +395,7 @@ test('the status tab lists every active or ready journal quest with full titles 
   assert.equal(f.button('完成任务 巴文迪猎人：哈怒恩丛林2'), sideButton, '切换开关时原地刷新并保留任务按钮');
 
   f.click('完成任务 巴文迪猎人：哈怒恩丛林2');
+  await new Promise<void>(resolve => setImmediate(resolve));
   assert.deepEqual(f.completeCalls, ['q-side-long']);
   assert.equal(f.closeCalls(), 1);
   assert.deepEqual(f.jumpCalls, []);
@@ -449,10 +450,11 @@ test('the status tab scrolls quest buttons when more than six journal quests are
   assert.equal(f.scrolls.get('gm-status-quests')?.scrollTop, 0, '清空任务列表后重置滚动位置');
 });
 
-test('the status tab stays open and displays the reason when quest completion fails', t => {
+test('the status tab stays open and displays the reason when quest completion fails', async t => {
   const f = fixture({ completeResult: () => ({ ok: false, reason: '结算剧情暂不可触发' }) });
   t.after(f.cleanup);
   f.click('完成任务 主线甲01');
+  await new Promise<void>(resolve => setImmediate(resolve));
   assert.deepEqual(f.completeCalls, ['q-main-1']);
   assert.equal(f.closeCalls(), 0);
   assert.ok(f.texts().includes('结算剧情暂不可触发'));

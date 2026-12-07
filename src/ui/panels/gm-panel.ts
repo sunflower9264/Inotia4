@@ -508,8 +508,8 @@ export class GmPanel {
     if (this.refreshItemPage) this.refreshItemPage(); else this.hooks.render();
   }
 
-  private onCompleteQuest(questId: string): void {
-    const result = this.perform(() => this.gm.completeCurrentQuest(questId));
+  private async onCompleteQuest(questId: string): Promise<void> {
+    const result = await this.perform(() => this.gm.completeCurrentQuest(questId));
     if (result.ok) { this.result = result.reason ?? '任务已完成'; this.hooks.close(); return; }
     this.result = result.reason ?? '完成任务失败';
     if (this.refreshStatusPage) this.refreshStatusPage(); else this.hooks.render();

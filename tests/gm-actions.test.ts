@@ -514,20 +514,12 @@ test('setTenSkillPointsPerLevel grants 10 skill points per level for hero and ma
   assert.equal(restored.party!.get(member.id)!.skills.points(), member.skills.points());
 });
 
-test('completeCurrentQuest, setNoclip, and setDoubleSpeed operate correctly through GM', () => {
+test('setNoclip and setDoubleSpeed operate correctly through GM', () => {
   const { session, gm, director } = harness(undefined, undefined);
   assert.equal(gm.isNoclip(), false);
   assert.equal(gm.setNoclip(true).ok, true);
   assert.equal(gm.isDoubleSpeed(), false);
   assert.equal(gm.setDoubleSpeed(true).ok, true);
-
-  const firstQuest = session.campaign.quests[0];
-  if (firstQuest) {
-    session.questBook.commit(session.questBook.plan({ type: 'accept', quest: firstQuest.id, source: 'script' }));
-    assert.equal(session.status(firstQuest.id), 'active');
-    const res = gm.completeCurrentQuest(firstQuest.id);
-    assert.equal(res.ok, true, res.reason);
-    assert.equal(session.status(firstQuest.id), 'completed');
-  }
+  assert.equal(session.questBook.completedCycles(session.campaign.quests[0]!.id), 0);
   director.dispose();
 });

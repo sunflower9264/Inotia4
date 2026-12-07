@@ -4,7 +4,7 @@ import type { DropCatalog } from '../domain/drops.ts';
 import type { QuestCommand } from '../domain/quest-book.ts';
 import type { StoryCondition } from '../domain/story-condition.ts';
 import { storyConditionReferences } from '../domain/story-condition.ts';
-import { storyExitTargets, type StoryEvent, type StoryPlace } from '../domain/story-graph.ts';
+import { storyExitTargets, type StoryCommand, type StoryEvent, type StoryPlace } from '../domain/story-graph.ts';
 
 export interface HeadlessIndexes {
   questById: Map<string, CampaignQuest>;
@@ -15,6 +15,8 @@ export interface HeadlessIndexes {
   eventsSettingFlag: Map<string, StoryEvent[]>;
   eventsGivingItem: Map<string, StoryEvent[]>;
   eventsSpawningEnemy: Map<string, StoryEvent[]>;
+  /** 会在剧情里摆放某个角色的正式事件；交付/接取 NPC 不在源状态里时靠它们补齐现场。 */
+  eventsPlacingCharacter: Map<string, StoryEvent[]>;
   droppersByQuestItem: Map<string, string[]>;
   mapsByEnemy: Map<string, string[]>;
   entrances: Map<string, { x: number; y: number }>;
@@ -32,6 +34,23 @@ function pushUnique<T>(map: Map<string, T[]>, key: string, value: T): void {
   map.set(key, list);
 }
 
+/** 剧情事件用 flag 或 world place 摆放角色；两处索引共用同一套判定。 */
+function collectCharacterPlacement(target: Map<string, StoryEvent[]>, command: StoryCommand, event: StoryEvent): void {
+  const locatedFlag = (id: string, value: boolean | undefined): void => {
+    const located = /^quest-npc-located-(npc-\d+)$/.exec(id);
+    if (located && (value ?? true)) pushUnique(target, located[1]!, event);
+  };
+  if (command.type === 'flag') {
+    locatedFlag(command.flag, command.value);
+    return;
+  }
+  if (command.type !== 'world') return;
+  if (command.command.kind === 'flag') locatedFlag(command.command.id, command.command.value);
+  else if (command.command.kind === 'place' && command.command.scope !== 'visit' && command.command.entity.characterId) {
+    pushUnique(target, command.command.entity.characterId, event);
+  }
+}
+
 export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessIndexes {
   const { campaign, maps } = content;
   const questById = new Map(campaign.quests.map(quest => [quest.id, quest]));
@@ -42,6 +61,7 @@ export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessInd
   const eventsSettingFlag = new Map<string, StoryEvent[]>();
   const eventsGivingItem = new Map<string, StoryEvent[]>();
   const eventsSpawningEnemy = new Map<string, StoryEvent[]>();
+  const eventsPlacingCharacter = new Map<string, StoryEvent[]>();
   const scriptCommands = new Map<string, QuestCommand[]>();
   for (const [scriptId, script] of Object.entries(campaign.scripts)) {
     scriptCommands.set(scriptId, script.nodes.flatMap(node => node.commands.flatMap(command => command.type === 'quest' ? [command.command] : [])));
@@ -58,8 +78,13 @@ export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessInd
       for (const command of node.commands) {
         if (command.type === 'item-give' || command.type === 'item-drop') pushUnique(eventsGivingItem, command.item, event);
         if (command.type === 'encounter') for (const spawn of command.encounter.spawns) pushUnique(eventsSpawningEnemy, spawn.enemyId, event);
-        if (command.type === 'flag') pushUnique(eventsSettingFlag, `${command.flag}=${command.value ?? true}`, event);
-        if (command.type === 'world' && command.command.kind === 'flag') pushUnique(eventsSettingFlag, `${command.command.id}=${command.command.value}`, event);
+        if (command.type === 'flag') {
+          pushUnique(eventsSettingFlag, `${command.flag}=${command.value ?? true}`, event);
+        }
+        if (command.type === 'world' && command.command.kind === 'flag') {
+          pushUnique(eventsSettingFlag, `${command.command.id}=${command.command.value}`, event);
+        }
+        collectCharacterPlacement(eventsPlacingCharacter, command, event);
         if (command.type === 'world' && command.command.kind === 'enemy-location') pushUnique(eventsSpawningEnemy, command.command.enemyId, event);
         if (command.type === 'world' && command.command.kind === 'enemy-availability' && command.command.available) pushUnique(eventsSpawningEnemy, command.command.enemyId, event);
       }
@@ -92,6 +117,7 @@ export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessInd
     eventsSettingFlag,
     eventsGivingItem,
     eventsSpawningEnemy,
+    eventsPlacingCharacter,
     droppersByQuestItem,
     mapsByEnemy,
     entrances,
@@ -111,6 +137,7 @@ export function collectStoryHeadlessMapIds(campaign: Campaign, questId: string):
   const eventsAcceptingQuest = new Map<string, StoryEvent[]>();
   const eventsReadyingQuest = new Map<string, StoryEvent[]>();
   const eventsCompletingQuest = new Map<string, StoryEvent[]>();
+  const eventsPlacingCharacter = new Map<string, StoryEvent[]>();
   const scriptQuestCommands = new Map<string, QuestCommand[]>();
   for (const [scriptId, script] of Object.entries(campaign.scripts)) {
     scriptQuestCommands.set(scriptId, script.nodes.flatMap(node =>
@@ -122,6 +149,7 @@ export function collectStoryHeadlessMapIds(campaign: Campaign, questId: string):
       if (node.exit.type === 'choice') {
         for (const target of Object.values(node.exit.cases)) commands.push(...(scriptQuestCommands.get(target.script) ?? []));
       }
+      for (const command of node.commands) collectCharacterPlacement(eventsPlacingCharacter, command, event);
     }
     for (const command of commands) {
       if (command.type === 'accept') pushUnique(eventsAcceptingQuest, command.quest, event);
@@ -179,6 +207,12 @@ export function collectStoryHeadlessMapIds(campaign: Campaign, questId: string):
         .filter((value): value is string => !!value));
       for (const placement of [...campaign.placements, ...(campaign.mapEntryPlacements ?? [])]) {
         if (identities.has(placement.characterId ?? '') || identities.has(placement.actor ?? '')) maps.add(placement.map);
+      }
+      // 发布人/交付人可能是由更早的剧情事件摆出来的；把那些事件的舞台与切图也纳入加载范围，
+      // 否则无头推进补齐现场时会遇到“地图不存在”。
+      for (const characterId of [quest.giverCharacterId, quest.deliveryCharacterId]) {
+        if (!characterId) continue;
+        for (const event of eventsPlacingCharacter.get(characterId) ?? []) enqueueEvent(event);
       }
       for (const goal of quest.goals) {
         if (goal.kind !== 'defeat') continue;

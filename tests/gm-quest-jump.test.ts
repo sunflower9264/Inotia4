@@ -180,7 +180,7 @@ test('a second jump is rejected while the first jump is still running', async ()
     await waitFor(() => calls.includes('content'));
     const second = await gm.startStoryJump('quest-18');
     assert.equal(second.ok, false);
-    assert.match(second.reason ?? '', /正在执行剧情跳转/);
+    assert.match(second.reason ?? '', /剧情推进中/);
     release();
     const done = await first;
     assert.equal(done.ok, true, done.reason);

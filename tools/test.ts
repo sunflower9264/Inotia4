@@ -24,7 +24,11 @@ const runCommand: Execute = (command, args, options) => {
 };
 
 /** 487 任务全闭环 E2E 单独运行，默认 --all 不加载，避免小时级耗时。 */
-const SEPARATE_E2E = new Set(['quest-e2e-quests.test.ts', 'quest-e2e-continuous.test.ts']);
+const SEPARATE_E2E = new Set([
+  'quest-e2e-quests.test.ts',
+  'quest-e2e-continuous.test.ts',
+  'quest-e2e-gm-complete.test.ts',
+]);
 
 function selectTests(args: string[], root: string): string[] {
   if (!args.length) throw new Error(usage);
