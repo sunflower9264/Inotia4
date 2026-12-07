@@ -589,6 +589,22 @@ test('external QuestBook mutations refresh dependents and release native ready d
   assert.equal(session.status('dependent'),'available','外部 installTrustedState 后刷新会解锁依赖任务');
 });
 
+test('a ready delivery without its own character id does not release the giver character',()=>{
+  const content=campaign([
+    quest('mixed',{
+      giver:'sender',giverCharacterId:'npc-sender',delivery:'recipient',
+      completion:'all',goals:[{id:'token',kind:'item',target:'token',quantity:1}],
+    }),
+  ]);
+  const session=new Session(content);
+  session.storyWorld.apply({kind:'travel',destination:{map:'camp',x:16,y:16,facing:'south'}});
+  session.storyWorld.apply({kind:'remove-character',map:'camp',characterId:'npc-sender',all:false});
+  session.questBook.forceProgress('mixed',{status:'ready',cycle:0,completedCycles:0,goals:{token:1}});
+  session.emit();
+  assert.equal(session.storyWorld.actorVisible('camp','sender','npc-sender'),false,
+    '交付人没有独立角色身份时不能拿发布者身份去清缺席');
+});
+
 test('markerActor and canInteract refresh live state and reject stale quest-target instances',()=>{
   const content=campaign([
     quest('gated',{giver:'npc',giverCharacterId:'npc-1',availableWhen:{type:'flag',flag:'opened'}}),

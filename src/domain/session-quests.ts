@@ -180,10 +180,14 @@ export class SessionQuestCoordinator {
       if (questBook.status(id) !== 'ready') continue;
       const quest = this.definition(id);
       if (!quest) continue;
-      const actor = quest.delivery ?? quest.giver;
-      const characterId = quest.deliveryCharacterId ?? quest.giverCharacterId;
-      const key = actor ?? characterId;
+      // 交付人与身份必须成对取：交付人有 actor 但没有 characterId 时，
+      // 不能拿发布者的 characterId 去清缺席，否则会把发布者误复活。
+      const delivery = quest.delivery
+        ? { actor: quest.delivery, characterId: quest.deliveryCharacterId }
+        : { actor: quest.giver, characterId: quest.giverCharacterId };
+      const key = delivery.actor ?? delivery.characterId;
       if (!key) continue;
+      const characterId = delivery.characterId;
       if (currentMap) tryRelease(currentMap, key, characterId);
       if (characterId) {
         for (const map of this.characterPlacementMaps.get(characterId) ?? []) {
