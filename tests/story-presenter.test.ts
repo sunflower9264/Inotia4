@@ -403,3 +403,30 @@ test('getWorldChanges skips removed actors, while resolveStoryScene and world-ob
   }, structuredClone(hiddenBase));
   assert.equal(rebound.scene.actors.find(actor => actor.id === 'placement:map-a:npc-slot')?.stageHidden, undefined);
 });
+
+test('跨图开场画完首幕后抬起自动加载黑幕', async () => {
+  const { presenter } = createHarness();
+  const signal = new AbortController().signal;
+  const first = { type: 'stage' as const, map: 'map-b', x: 16, y: 16, facing: 'south' as const, playerVisible: true, cast: [] };
+  await presenter.begin(signal, first, undefined, true, undefined, false);
+  await presenter.execute(first, { signal, skipSignal: signal });
+  assert.equal(presenter.captureStage()!.curtain!.opacity, 0, '自动黑幕只负责盖住加载，首幕画完必须抬起');
+});
+
+test('跨图开场的脚本稍后会自己淡入时，首幕画完仍保留黑幕', async () => {
+  const { presenter } = createHarness();
+  const signal = new AbortController().signal;
+  const first = { type: 'stage' as const, map: 'map-b', x: 16, y: 16, facing: 'south' as const, playerVisible: true, cast: [] };
+  await presenter.begin(signal, first, undefined, true, undefined, true);
+  await presenter.execute(first, { signal, skipSignal: signal });
+  assert.equal(presenter.captureStage()!.curtain!.opacity, 1, '脚本安排的黑幕要等它自己的淡入');
+});
+
+test('脚本显式要求的开幕黑幕在画完首幕后仍保留', async () => {
+  const { presenter } = createHarness();
+  const signal = new AbortController().signal;
+  const first = { type: 'stage' as const, map: 'map-b', x: 16, y: 16, facing: 'south' as const, playerVisible: true, cast: [] };
+  await presenter.begin(signal, first, { opacity: 1, color: 0 }, true);
+  await presenter.execute(first, { signal, skipSignal: signal });
+  assert.equal(presenter.captureStage()!.curtain!.opacity, 1, '显式黑幕要等脚本自己淡入');
+});

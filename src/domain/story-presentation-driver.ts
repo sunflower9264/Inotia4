@@ -36,6 +36,15 @@ export interface StoryPresentationHost {
   readonly onSkipProgress?: (phase: StorySkipPhase) => void;
 }
 
+/** 首幕后同一节点里还有显式淡入时，跨图黑幕属于演出节奏，不能当加载遮罩提前抬起。 */
+function hasScriptedReveal(actions: readonly StoryNode['presentation'][number][], index: number): boolean {
+  for (const action of actions.slice(index + 1)) {
+    if (action.type === 'fade' && action.opacity === 0) return true;
+    if (action.type === 'parallel' && hasScriptedReveal(action.actions, -1)) return true;
+  }
+  return false;
+}
+
 /** Owns stage presentation lifecycle, skip gating, and UI dialogue/choice/popup execution. */
 export class StoryPresentationDriver {
   private readonly host: StoryPresentationHost;
@@ -251,6 +260,7 @@ export class StoryPresentationDriver {
     signal: AbortSignal,
     runId: string,
     pendingEntrances?: readonly string[],
+    scriptedOpening = true,
   ): Promise<void> {
     signal.throwIfAborted();
     const presentation = this.host.presentation;
@@ -265,6 +275,7 @@ export class StoryPresentationDriver {
         action.type === 'fade' && action.opacity === 1 && action.durationMs === 0 ? { opacity: action.opacity, color: action.color } : undefined,
         firstStage,
         this.skipRequest.signal,
+        scriptedOpening,
       );
       this.presenting = true;
       this.presentationRun = runId;
@@ -314,7 +325,8 @@ export class StoryPresentationDriver {
         }
       } else {
         const pending = action.type === 'stage' ? pendingEntranceAliases(node.presentation.slice(index + 1)) : undefined;
-        await this.perform(action, context.signal, context.runId, pending);
+        const scriptedOpening = action.type === 'stage' ? hasScriptedReveal(node.presentation, index) : true;
+        await this.perform(action, context.signal, context.runId, pending, scriptedOpening);
       }
     }
     return { choice: value, stage: this.presenting ? this.getStageState() : undefined };

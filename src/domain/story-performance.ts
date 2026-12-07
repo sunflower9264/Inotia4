@@ -90,8 +90,9 @@ export interface PerformancePlayback {
 
 export interface StoryPresentationPort {
   /** `deferFirstStage`：首幕舞台动作由随后的 `execute` 画出，避免同一张舞台图建两次。
-   *  `skipSignal` 在准备画面期间中止时结束该次等待；已中止时只解析逻辑舞台，不创建或重绘画面。 */
-  begin(signal?: AbortSignal, stage?: StoryStage | StoryStageSnapshot, initialCurtain?: StoryCurtain, deferFirstStage?: boolean, skipSignal?: AbortSignal): void | Promise<void>;
+   *  `skipSignal` 在准备画面期间中止时结束该次等待；已中止时只解析逻辑舞台，不创建或重绘画面。
+   *  `scriptedOpening`：脚本后面会自己淡入，跨图黑幕要留到那一次 fade；为假时黑幕只当加载遮罩，首幕画完就抬。 */
+  begin(signal?: AbortSignal, stage?: StoryStage | StoryStageSnapshot, initialCurtain?: StoryCurtain, deferFirstStage?: boolean, skipSignal?: AbortSignal, scriptedOpening?: boolean): void | Promise<void>;
   /** 跳过期间选择或任务弹窗要出现在正确画面上时，按当前逻辑快照补画一次。 */
   flushStage?(signal: AbortSignal): Promise<void>;
   /** 补画期间遮住舞台加载过程的全屏黑底；补画完成后关闭，露出对应的剧情画面。 */

@@ -46,6 +46,7 @@ export class StoryPresenter implements StoryPresentationPort {
   private closing?: Promise<void>;
   private opening?: Promise<void>;
   private curtain?: Phaser.GameObjects.Rectangle;
+  private loadingCurtain = false;
   private opacity = 0;
   private color = 0;
   private effects = new Set<Phaser.GameObjects.Container>();
@@ -63,7 +64,7 @@ export class StoryPresenter implements StoryPresentationPort {
     return world;
   }
   prefetchMap(map: string): void { this.requireWorld().prefetchMap(map); }
-  async begin(signal?: AbortSignal, restored?: StoryStage | StoryStageSnapshot, initialCurtain?: StoryCurtain, deferFirstStage = false, skipSignal?: AbortSignal): Promise<void> {
+  async begin(signal?: AbortSignal, restored?: StoryStage | StoryStageSnapshot, initialCurtain?: StoryCurtain, deferFirstStage = false, skipSignal?: AbortSignal, scriptedOpening = true): Promise<void> {
     if (!signal) throw new Error('剧情舞台需要导演的取消信号');
     signal.throwIfAborted();
     const world = this.requireWorld(), player = world.player;
@@ -84,7 +85,11 @@ export class StoryPresenter implements StoryPresentationPort {
     }
     this.baseline = structuredClone(current); this.finalStage = undefined;
     this.rememberScene(current.scene);
-    const curtain = initialCurtain ?? (stage.map !== mapId ? { opacity: 1, color: 0 } : undefined);
+    // 跨图开场先盖黑。脚本后面会自己 fade 0 时这是演出黑幕，要留着；
+    // 否则它只是盖住还没画出来的舞台，首幕画完就该抬起来。
+    const autoCurtain = !initialCurtain && stage.map !== mapId;
+    this.loadingCurtain = autoCurtain && !scriptedOpening;
+    const curtain = initialCurtain ?? (autoCurtain ? { opacity: 1, color: 0 } : undefined);
     if (curtain) { this.opacity = curtain.opacity; this.color = curtain.color; }
     const ready = !this.skipping && await this.prepareVisual(signal, skipSignal, visualSignal => this.ready(visualSignal, curtain));
     if (!ready) {
@@ -400,6 +405,8 @@ export class StoryPresenter implements StoryPresentationPort {
     }
     if (snapshot.camera) scene.cameras.main.centerOn(snapshot.camera.x, snapshot.camera.y);
     if (snapshot.curtain) { this.opacity = snapshot.curtain.opacity; this.color = snapshot.curtain.color; }
+    else if (this.loadingCurtain) this.opacity = 0;
+    this.loadingCurtain = false;
     if (snapshot.audio) this.app.audio?.restoreStoryAudio(snapshot.audio);
     this.applyMapEffect(snapshot.mapEffect ?? this.mapEffect);
     this.drawCurtain();
@@ -744,7 +751,7 @@ export class StoryPresenter implements StoryPresentationPort {
     if (this.closing) return this.closing;
     this.skipping = false;
     this.epoch++;
-    this.resetActors(); this.opacity = 0; this.finalStage = undefined; this.baseline = undefined;
+    this.resetActors(); this.opacity = 0; this.loadingCurtain = false; this.finalStage = undefined; this.baseline = undefined;
     this.worldOrigin = undefined; this.worldOriginRevision = undefined;
     this.state = undefined; this.walkTerrain = undefined;
     this.scenes.clear(); this.committedScenes.clear();

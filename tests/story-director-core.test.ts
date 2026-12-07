@@ -114,12 +114,28 @@ test('a first stage is drawn by execute instead of begin',async()=>{
   ];
   const order:string[]=[];
   const h=harness([play],{
-    begin(_signal,_stage,_curtain,defer){order.push('begin:'+!!defer);},
+    begin(_signal,_stage,_curtain,defer,_skip,scripted){order.push(`begin:${!!defer}:${!!scripted}`);},
     async execute(action){order.push('execute:'+action.type);},
     async finish(){}
   });
   await h.director.start();
-  assert.deepEqual(order,['begin:true','execute:stage','execute:wait'],'首幕只由 execute 画一次');
+  assert.deepEqual(order,['begin:true:false','execute:stage','execute:wait'],'首幕只由 execute 画一次；没有后续淡入时黑幕只当加载遮罩');
+});
+
+test('a stage followed by an explicit reveal keeps the scripted opening curtain',async()=>{
+  const play=node('play');
+  play.presentation=[
+    {type:'stage',map:base.start.map,x:base.start.x,y:base.start.y,facing:'south',playerVisible:true,cast:[]},
+    {type:'fade',opacity:0,color:0,durationMs:0}
+  ];
+  const openings:boolean[]=[];
+  const h=harness([play],{
+    begin(_signal,_stage,_curtain,_defer,_skip,scripted){openings.push(!!scripted);},
+    async execute(){},
+    async finish(){}
+  });
+  await h.director.start();
+  assert.deepEqual(openings,[true],'脚本稍后会自己淡入时，跨图黑幕留给脚本揭示');
 });
 
 test('a following script run releases the previous stage instead of inheriting its temporary actors',async()=>{
