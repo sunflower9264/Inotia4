@@ -2,9 +2,9 @@
   "version": 1,
   "summary": {
     "quests": 487,
-    "events": 595,
-    "scripts": 687,
-    "stages": 733
+    "events": 601,
+    "scripts": 697,
+    "stages": 742
   },
   "quests": {
     "cardinal-summons": {
@@ -10963,7 +10963,7 @@
       "delivery": "npc-483",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-360",
       "places": {
         "available": [
           "mist-village-1b503cf0"
@@ -17664,7 +17664,7 @@
       "delivery": "npc-228",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-65",
       "places": {
         "available": [
           "kamuran-village-ea786378"
@@ -18003,7 +18003,7 @@
       "delivery": "npc-236",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-74",
       "places": {
         "available": [
           "mines-west-section-b1-92dc85b5"
@@ -18521,7 +18521,7 @@
       "delivery": "npc-268",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-87",
       "places": {
         "available": [
           "pendrik-village-14276a64"
@@ -26160,6 +26160,18 @@
       "condition": "(quest:quest-226:active|quest:quest-226:ready)",
       "script": "event-quest-226-burial"
     },
+    "event-quest-360-ancient-desk": {
+      "source": "near",
+      "map": "sealed-dungeon-3-2-c961dc79",
+      "key": null,
+      "near": "bookshelf-1963f09b",
+      "nearCharacterId": null,
+      "entity": "q360-ancient-desk",
+      "region": null,
+      "repeat": true,
+      "condition": "quest:quest-360:active",
+      "script": "event-quest-360-ancient-desk"
+    },
     "event-quest-42-field-complete": {
       "source": "quest",
       "map": null,
@@ -26183,6 +26195,66 @@
       "repeat": false,
       "condition": "(quest:quest-477:ready)",
       "script": "event-quest-477-field-complete"
+    },
+    "event-quest-65-beehive": {
+      "source": "near",
+      "map": "dwarf-village-east-30be1f8e",
+      "key": null,
+      "near": "story-bundle-of-straw-0e8b6a81",
+      "nearCharacterId": null,
+      "entity": "q65-intact-beehive",
+      "region": null,
+      "repeat": true,
+      "condition": "quest:quest-65:active",
+      "script": "event-quest-65-beehive"
+    },
+    "event-quest-74-clue-log": {
+      "source": "near",
+      "map": "mine-undergrounds-b4-c02a1615",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "q74-relic-log",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-74:active&!(flag:q74-clue-log=true))",
+      "script": "event-quest-74-clue-log"
+    },
+    "event-quest-74-clue-pickaxe": {
+      "source": "near",
+      "map": "mine-undergrounds-b4-c02a1615",
+      "key": null,
+      "near": "story-boulder-b21df031",
+      "nearCharacterId": null,
+      "entity": "q74-relic-pickaxe",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-74:active&!(flag:q74-clue-pickaxe=true))",
+      "script": "event-quest-74-clue-pickaxe"
+    },
+    "event-quest-74-relic-hat": {
+      "source": "near",
+      "map": "mine-undergrounds-b4-c02a1615",
+      "key": null,
+      "near": "supplies-46445ec0",
+      "nearCharacterId": null,
+      "entity": "q74-relic-hat",
+      "region": null,
+      "repeat": true,
+      "condition": "quest:quest-74:active",
+      "script": "event-quest-74-relic-hat"
+    },
+    "event-quest-87-schmitt-standoff": {
+      "source": "near",
+      "map": "redhoods-hideout-basement-6ad1e625",
+      "key": null,
+      "near": "redhood-bandits-boss-5083cde5",
+      "nearCharacterId": null,
+      "entity": "q87-schmitt-standoff",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-87:active&!(flag:q87-schmitt-fighting=true))",
+      "script": "event-quest-87-schmitt-standoff"
     }
   },
   "scripts": {
@@ -26815,6 +26887,20 @@
         }
       }
     },
+    "complete:quest-360": {
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-360"
+          ],
+          "exit": "next:complete:quest-360/reward-popup"
+        }
+      }
+    },
     "complete:quest-44": {
       "entry": "settle",
       "nodes": {
@@ -27179,6 +27265,31 @@
         }
       }
     },
+    "complete:quest-65": {
+      "entry": "intro",
+      "nodes": {
+        "donate": {
+          "commands": [
+            "quest:complete:quest-65",
+            "money-take:600",
+            "item-give:healing-potion-sx2"
+          ],
+          "exit": "next:complete:quest-65/reward-popup"
+        },
+        "full": {
+          "commands": [
+            "quest:complete:quest-65"
+          ],
+          "exit": "next:complete:quest-65/reward-popup"
+        },
+        "intro": {
+          "exit": "choice:quest-65-complete{donate->complete:quest-65/donate,full->complete:quest-65/full}"
+        },
+        "reward-popup": {
+          "exit": "end"
+        }
+      }
+    },
     "complete:quest-71": {
       "entry": "intro",
       "nodes": {
@@ -27201,6 +27312,30 @@
             "flag:quest-71-told-truth=true"
           ],
           "exit": "next:complete:quest-71/reward-popup"
+        }
+      }
+    },
+    "complete:quest-74": {
+      "entry": "check-diary",
+      "nodes": {
+        "check-diary": {
+          "exit": "branch:flag:q74-clue-log=true?complete:quest-74/with-diary:complete:quest-74/standard"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "standard": {
+          "commands": [
+            "quest:complete:quest-74"
+          ],
+          "exit": "next:complete:quest-74/reward-popup"
+        },
+        "with-diary": {
+          "commands": [
+            "quest:complete:quest-74",
+            "item-give:healing-potion-sx2"
+          ],
+          "exit": "next:complete:quest-74/reward-popup"
         }
       }
     },
@@ -27235,6 +27370,30 @@
             "quest:script-complete:quest-78"
           ],
           "exit": "next:complete:quest-78/reward-popup"
+        }
+      }
+    },
+    "complete:quest-87": {
+      "entry": "intro",
+      "nodes": {
+        "decline": {
+          "commands": [
+            "quest:complete:quest-87"
+          ],
+          "exit": "next:complete:quest-87/reward-popup"
+        },
+        "intro": {
+          "exit": "choice:quest-87-complete{decline->complete:quest-87/decline,salary->complete:quest-87/salary}"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "salary": {
+          "commands": [
+            "quest:complete:quest-87",
+            "money-give:150"
+          ],
+          "exit": "next:complete:quest-87/reward-popup"
         }
       }
     },
@@ -57276,6 +57435,50 @@
         }
       }
     },
+    "event-quest-360-ancient-desk": {
+      "entry": "intro",
+      "nodes": {
+        "cancel": {
+          "exit": "end"
+        },
+        "grant-doc": {
+          "commands": [
+            "item-give:ancient-documentx1"
+          ],
+          "exit": "end"
+        },
+        "intro": {
+          "stages": [
+            "sealed-dungeon-3-2-c961dc79@440,120:north[pv,retain]"
+          ],
+          "exit": "choice:quest-360-desk{cancel->event-quest-360-ancient-desk/cancel,dark-ritual->event-quest-360-ancient-desk/trap-book,hero-king->event-quest-360-ancient-desk/real-book,ink-scroll->event-quest-360-ancient-desk/trap-book}"
+        },
+        "real-book": {
+          "exit": "next:event-quest-360-ancient-desk/grant-doc"
+        },
+        "trap-ambush": {
+          "exit": "waitEncounter:q360-book-trap@sealed-dungeon-3-2-c961dc79{lost->event-quest-360-ancient-desk/trap-lost,won->event-quest-360-ancient-desk/trap-won}"
+        },
+        "trap-book": {
+          "exit": "branch:flag:q360-trap-cleared=true?event-quest-360-ancient-desk/trap-cleared:event-quest-360-ancient-desk/trap-ambush"
+        },
+        "trap-cleared": {
+          "exit": "next:event-quest-360-ancient-desk/grant-doc"
+        },
+        "trap-lost": {
+          "exit": "end"
+        },
+        "trap-won": {
+          "stages": [
+            "sealed-dungeon-3-2-c961dc79@440,120:north[pv,retain]"
+          ],
+          "commands": [
+            "flag:q360-trap-cleared=true"
+          ],
+          "exit": "next:event-quest-360-ancient-desk/grant-doc"
+        }
+      }
+    },
     "event-quest-42-field-complete": {
       "entry": "field-report",
       "nodes": {
@@ -57344,6 +57547,155 @@
             "hide:quest-npc-npc-627"
           ],
           "exit": "next:event-quest-477-field-complete/confession"
+        }
+      }
+    },
+    "event-quest-65-beehive": {
+      "entry": "intro",
+      "nodes": {
+        "cancel": {
+          "exit": "end"
+        },
+        "grab": {
+          "exit": "branch:flag:q65-wasp-cleared=true?event-quest-65-beehive/grab-cleared:event-quest-65-beehive/grab-ambush"
+        },
+        "grab-ambush": {
+          "exit": "waitEncounter:q65-wasp-ambush@dwarf-village-east-30be1f8e{lost->event-quest-65-beehive/grab-lost,won->event-quest-65-beehive/grab-won}"
+        },
+        "grab-cleared": {
+          "exit": "next:event-quest-65-beehive/grant-hive"
+        },
+        "grab-lost": {
+          "exit": "end"
+        },
+        "grab-won": {
+          "stages": [
+            "dwarf-village-east-30be1f8e@360,472:east[pv,retain]"
+          ],
+          "commands": [
+            "flag:q65-wasp-cleared=true"
+          ],
+          "exit": "next:event-quest-65-beehive/grant-hive"
+        },
+        "grant-hive": {
+          "commands": [
+            "item-give:desert-wasps-hivepiecex1"
+          ],
+          "exit": "end"
+        },
+        "intro": {
+          "stages": [
+            "dwarf-village-east-30be1f8e@360,472:east[pv,retain]"
+          ],
+          "exit": "choice:quest-65-beehive{cancel->event-quest-65-beehive/cancel,grab->event-quest-65-beehive/grab,smoke->event-quest-65-beehive/smoke}"
+        },
+        "smoke": {
+          "exit": "next:event-quest-65-beehive/grant-hive"
+        }
+      }
+    },
+    "event-quest-74-clue-log": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "mine-undergrounds-b4-c02a1615@456,184:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q74-clue-log=true"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-74-clue-pickaxe": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "mine-undergrounds-b4-c02a1615@184,120:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q74-clue-pickaxe=true"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-74-relic-hat": {
+      "entry": "discover",
+      "nodes": {
+        "discover": {
+          "stages": [
+            "mine-undergrounds-b4-c02a1615@328,392:south[pv,retain]"
+          ],
+          "exit": "branch:flag:q74-clue-log=true?event-quest-74-relic-hat/with-log:event-quest-74-relic-hat/plain"
+        },
+        "grant-hat": {
+          "commands": [
+            "item-give:haiden-the-first-s-hatx1"
+          ],
+          "exit": "end"
+        },
+        "plain": {
+          "exit": "next:event-quest-74-relic-hat/grant-hat"
+        },
+        "with-log": {
+          "exit": "next:event-quest-74-relic-hat/grant-hat"
+        }
+      }
+    },
+    "event-quest-87-schmitt-standoff": {
+      "entry": "intro",
+      "nodes": {
+        "cancel": {
+          "exit": "end"
+        },
+        "duel-lost": {
+          "commands": [
+            "flag:q87-schmitt-fighting=false"
+          ],
+          "exit": "end"
+        },
+        "duel-won": {
+          "stages": [
+            "redhoods-hideout-basement-6ad1e625@296,200:north[pv,retain]"
+          ],
+          "commands": [
+            "flag:q87-schmitt-fighting=false",
+            "flag:q87-schmitt-defeated=true"
+          ],
+          "exit": "next:event-quest-87-schmitt-standoff/grant-claymore"
+        },
+        "grant-claymore": {
+          "commands": [
+            "item-give:schmitt-s-claymorex1"
+          ],
+          "exit": "end"
+        },
+        "interrogate": {
+          "commands": [
+            "flag:q87-got-intel=true"
+          ],
+          "exit": "next:event-quest-87-schmitt-standoff/start-duel"
+        },
+        "intro": {
+          "stages": [
+            "redhoods-hideout-basement-6ad1e625@296,200:north[pv,retain]{schmitt:redhood-bandits-boss-5083cde5@296,168:v/w:q87-schmitt-standoff}"
+          ],
+          "exit": "choice:quest-87-standoff{cancel->event-quest-87-schmitt-standoff/cancel,duel->event-quest-87-schmitt-standoff/start-duel,interrogate->event-quest-87-schmitt-standoff/interrogate}"
+        },
+        "launch-duel": {
+          "commands": [
+            "flag:q87-schmitt-fighting=true"
+          ],
+          "exit": "waitEncounter:q87-schmitt-duel@redhoods-hideout-basement-6ad1e625{lost->event-quest-87-schmitt-standoff/duel-lost,won->event-quest-87-schmitt-standoff/duel-won}"
+        },
+        "rematch-yield": {
+          "exit": "next:event-quest-87-schmitt-standoff/grant-claymore"
+        },
+        "start-duel": {
+          "exit": "branch:flag:q87-schmitt-defeated=true?event-quest-87-schmitt-standoff/rematch-yield:event-quest-87-schmitt-standoff/launch-duel"
         }
       }
     },

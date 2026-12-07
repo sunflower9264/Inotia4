@@ -282703,6 +282703,1492 @@
           }
         }
       ]
+    },
+    "event-quest-65-beehive": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "dwarf-village-east-30be1f8e",
+              "x": 360,
+              "y": 472,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "这处灌木下藏着一只完整的沙漠马蜂窝，里面传来一阵阵焦躁的嗡鸣声。"
+            },
+            {
+              "type": "choice",
+              "prompt": "蜂窝就挂在伸手可及的地方，要怎么取下蜂窝碎块？",
+              "options": [
+                {
+                  "label": "借干草微烟熏走蜂群，小心摘取",
+                  "value": "smoke"
+                },
+                {
+                  "label": "干脆利落，直接伸手硬扯",
+                  "value": "grab"
+                },
+                {
+                  "label": "先退后观察（暂不采摘）",
+                  "value": "cancel"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-65-beehive",
+            "cases": {
+              "smoke": {
+                "script": "event-quest-65-beehive",
+                "node": "smoke"
+              },
+              "grab": {
+                "script": "event-quest-65-beehive",
+                "node": "grab"
+              },
+              "cancel": {
+                "script": "event-quest-65-beehive",
+                "node": "cancel"
+              }
+            }
+          }
+        },
+        {
+          "id": "smoke",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "Object_Grass"
+            },
+            {
+              "type": "location-effect",
+              "effect": "story-flame-column",
+              "x": 392,
+              "y": 472
+            },
+            {
+              "type": "wait",
+              "durationMs": 350
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "淡淡的草烟刚飘过去，蜂群果然散开了。趁着空档，轻手轻脚切下一块完好的蜂窝碎块。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-65-beehive",
+              "node": "grant-hive"
+            }
+          }
+        },
+        {
+          "id": "grab",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "q65-wasp-cleared"
+            },
+            "then": {
+              "script": "event-quest-65-beehive",
+              "node": "grab-cleared"
+            },
+            "otherwise": {
+              "script": "event-quest-65-beehive",
+              "node": "grab-ambush"
+            }
+          }
+        },
+        {
+          "id": "grab-cleared",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "UI_Item_Looting"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "护巢蜂群早已被赶跑，直接从巢穴里取出一块完好的沙漠马蜂蜂窝碎块。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-65-beehive",
+              "node": "grant-hive"
+            }
+          }
+        },
+        {
+          "id": "grab-ambush",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "Monster_Bee_Attack"
+            },
+            {
+              "type": "effect",
+              "target": "player",
+              "effect": "story-surprise"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "糟了——扯动蜂窝的动静太大，护巢的沙漠马蜂全扑出来了！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "q65-wasp-ambush",
+              "map": "dwarf-village-east-30be1f8e",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "wasp-0",
+                  "enemyId": "enemy-bees-1",
+                  "x": 424,
+                  "y": 472
+                },
+                {
+                  "id": "wasp-1",
+                  "enemyId": "enemy-bees-1",
+                  "x": 392,
+                  "y": 504
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-quest-65-beehive",
+                "node": "grab-won"
+              },
+              "lost": {
+                "script": "event-quest-65-beehive",
+                "node": "grab-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "grab-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "dwarf-village-east-30be1f8e",
+              "x": 360,
+              "y": 472,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "sound",
+              "sound": "UI_Item_Looting"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "总算把护巢蜂群赶跑了。从破开的巢穴里拿到了完好的沙漠马蜂蜂窝碎块。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "q65-wasp-cleared",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-65-beehive",
+              "node": "grant-hive"
+            }
+          }
+        },
+        {
+          "id": "grab-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "grant-hive",
+          "presentation": [],
+          "commands": [
+            {
+              "type": "item-give",
+              "item": "desert-wasps-hivepiece",
+              "quantity": 1
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "cancel",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "蜂群正躁动着，先退开一点再说。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-65": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dylan-a44dda29",
+              "portrait": null,
+              "speaker": "迪伦",
+              "text": "这、这就是沙漠马蜂的蜂窝碎块！真是太感谢你了，我母亲的病终于有救了！这些钱是我凑了好久备下的谢礼，你一定要收下……"
+            },
+            {
+              "type": "choice",
+              "prompt": "迪伦手里紧紧攥着沉甸甸的钱袋，神色既感激又拮据。",
+              "options": [
+                {
+                  "label": "收下全部报酬，这是说好的酬劳",
+                  "value": "full"
+                },
+                {
+                  "label": "把一半药钱留给伯母抓药",
+                  "value": "donate"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-65-complete",
+            "cases": {
+              "full": {
+                "script": "complete:quest-65",
+                "node": "full"
+              },
+              "donate": {
+                "script": "complete:quest-65",
+                "node": "donate"
+              }
+            }
+          }
+        },
+        {
+          "id": "full",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "快去熬药吧，别耽误了伯母的病情。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "dylan-a44dda29",
+              "portrait": null,
+              "speaker": "迪伦",
+              "text": "嗯！我这就回去照看母亲，愿神灵保佑你一路平安！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-65"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-65",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "donate",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "酬金我只收一半，剩下的6银你留着给伯母抓药补身子吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "dylan-a44dda29",
+              "portrait": null,
+              "speaker": "迪伦",
+              "text": "这怎么使得……你帮了这么大的忙！那这两瓶我采药时攒下的恢复药水，你无论如何得带上，路上保重！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-65"
+              }
+            },
+            {
+              "type": "money-take",
+              "amount": 600,
+              "allowPartial": true
+            },
+            {
+              "type": "item-give",
+              "item": "healing-potion-s",
+              "quantity": 2
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-65",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-65"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-74-clue-pickaxe": {
+      "entry": "inspect",
+      "nodes": [
+        {
+          "id": "inspect",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "mine-undergrounds-b4-c02a1615",
+              "x": 184,
+              "y": 120,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "sound",
+              "sound": "Object_Box"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "碎石里插着一把折断的矿镐，柄上刻着“霍尔顿矿队”。看岩石滚落的走向，当年塌方是从北侧一路压向南边深处的。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "q74-clue-pickaxe",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-74-clue-log": {
+      "entry": "inspect",
+      "nodes": [
+        {
+          "id": "inspect",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "mine-undergrounds-b4-c02a1615",
+              "x": 456,
+              "y": 184,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "sound",
+              "sound": "Object_Box"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "旧木箱里压着一页熏黑的矿工日志，末尾写着：“南侧支架快撑不住了，我让年轻矿工先撤，自己留下顶住最后的支撑木……希望孙子长大后别忘了一直笑下去。”"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "q74-clue-log",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-74-relic-hat": {
+      "entry": "discover",
+      "nodes": [
+        {
+          "id": "discover",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "mine-undergrounds-b4-c02a1615",
+              "x": 328,
+              "y": 392,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "sound",
+              "sound": "UI_Item_Looting"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "拨开塌方深处的碎岩，行囊里妥帖折着一顶旧矿工帽，内衬一针一线绣着“霍尔顿”三个字。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "q74-clue-log"
+            },
+            "then": {
+              "script": "event-quest-74-relic-hat",
+              "node": "with-log"
+            },
+            "otherwise": {
+              "script": "event-quest-74-relic-hat",
+              "node": "plain"
+            }
+          }
+        },
+        {
+          "id": "with-log",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "原来老霍尔顿当年是为了掩护同伴撤离，才永远留在了南侧支架旁……连同日志里的遗言，一并带回矿山地下一层交给霍尔顿三世吧。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-74-relic-hat",
+              "node": "grant-hat"
+            }
+          }
+        },
+        {
+          "id": "plain",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "帽檐虽然沾满煤灰，绣字依然清晰。带回矿山地下一层交给霍尔顿三世吧。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-74-relic-hat",
+              "node": "grant-hat"
+            }
+          }
+        },
+        {
+          "id": "grant-hat",
+          "presentation": [],
+          "commands": [
+            {
+              "type": "item-give",
+              "item": "haiden-the-first-s-hat",
+              "quantity": 1
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-74": {
+      "entry": "check-diary",
+      "nodes": [
+        {
+          "id": "check-diary",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "q74-clue-log"
+            },
+            "then": {
+              "script": "complete:quest-74",
+              "node": "with-diary"
+            },
+            "otherwise": {
+              "script": "complete:quest-74",
+              "node": "standard"
+            }
+          }
+        },
+        {
+          "id": "with-diary",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "haiden-iii-427a30fc",
+              "portrait": null,
+              "speaker": "霍尔顿三世",
+              "text": "啊！这就是祖父生前从不离身的帽子……上面还留着矿灯熏出来的印子。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "在塌方坑道里还找到一页他当年的矿工日志。塌方时他让年轻同伴先撤，自己留下来顶住了最后的支架——日志里写着，希望你长大后别忘了一直笑下去。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "haiden-iii-427a30fc",
+              "portrait": null,
+              "speaker": "霍尔顿三世",
+              "text": "……祖父他到最后一刻都还在护着大家啊……谢谢你把他的话也带了回来。这两瓶恢复药水是我平时备着的，连同酬劳一起，请务必收下！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-74"
+              }
+            },
+            {
+              "type": "item-give",
+              "item": "healing-potion-s",
+              "quantity": 2
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-74",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "standard",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "haiden-iii-427a30fc",
+              "portrait": null,
+              "speaker": "霍尔顿三世",
+              "text": "啊！我的祖父啊……这确实是当年刻着霍尔顿名字的那顶帽子！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "haiden-iii-427a30fc",
+              "portrait": null,
+              "speaker": "霍尔顿三世",
+              "text": "这么多年总算找回来了……谢谢你，真是太感谢你了，这点报酬你收好。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-74"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-74",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-74"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-87-schmitt-standoff": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "redhoods-hideout-basement-6ad1e625",
+              "x": 296,
+              "y": 200,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": [
+                {
+                  "id": "schmitt",
+                  "actor": "redhood-bandits-boss-5083cde5",
+                  "binding": "world",
+                  "worldEntityId": "q87-schmitt-standoff",
+                  "x": 296,
+                  "y": 168,
+                  "facing": "south",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "type": "effect",
+              "target": "schmitt",
+              "effect": "story-anger"
+            },
+            {
+              "type": "dialogue",
+              "actor": "redhood-bandits-boss-5083cde5",
+              "portrait": null,
+              "speaker": "行动队长 修米特",
+              "text": "哈哈！潘德利村那帮窝囊废治安队自己不敢露面，倒花钱请了个毛头小子摸进山寨地下？看上我这把双刃大砍刀了？"
+            },
+            {
+              "type": "choice",
+              "prompt": "修米特横刀挡在通道中央，气焰嚣张。",
+              "options": [
+                {
+                  "label": "少废话，乖乖束手就擒！",
+                  "value": "duel"
+                },
+                {
+                  "label": "先交代红帽盗贼团的勾当再动刀",
+                  "value": "interrogate"
+                },
+                {
+                  "label": "先整顿状态（暂不开战）",
+                  "value": "cancel"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-87-standoff",
+            "cases": {
+              "duel": {
+                "script": "event-quest-87-schmitt-standoff",
+                "node": "start-duel"
+              },
+              "interrogate": {
+                "script": "event-quest-87-schmitt-standoff",
+                "node": "interrogate"
+              },
+              "cancel": {
+                "script": "event-quest-87-schmitt-standoff",
+                "node": "cancel"
+              }
+            }
+          }
+        },
+        {
+          "id": "interrogate",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "潘德利商道最近几起劫货案，都是你们红帽盗贼团在背后指使的？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "redhood-bandits-boss-5083cde5",
+              "portrait": null,
+              "speaker": "行动队长 修米特",
+              "text": "哼，既然你都闯到这儿了告诉你也无妨——商道只是开胃菜，连贝恩家那批黑货也是我们经手的！可惜死人带不走情报，受死吧！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "q87-got-intel",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-87-schmitt-standoff",
+              "node": "start-duel"
+            }
+          }
+        },
+        {
+          "id": "start-duel",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "q87-schmitt-defeated"
+            },
+            "then": {
+              "script": "event-quest-87-schmitt-standoff",
+              "node": "rematch-yield"
+            },
+            "otherwise": {
+              "script": "event-quest-87-schmitt-standoff",
+              "node": "launch-duel"
+            }
+          }
+        },
+        {
+          "id": "rematch-yield",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "UI_Item_Looting"
+            },
+            {
+              "type": "dialogue",
+              "actor": "redhood-bandits-boss-5083cde5",
+              "portrait": null,
+              "speaker": "行动队长 修米特",
+              "text": "等、等等！怎么又是你？！上次挨的揍还没好利索……别动手，这把双刃大砍刀拿去拿去，算我倒霉！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-87-schmitt-standoff",
+              "node": "grant-claymore"
+            }
+          }
+        },
+        {
+          "id": "launch-duel",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "Weapon_Sword_Attack"
+            },
+            {
+              "type": "dialogue",
+              "actor": "redhood-bandits-boss-5083cde5",
+              "portrait": null,
+              "speaker": "行动队长 修米特",
+              "text": "有种就接住我这把双刃大砍刀！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "q87-schmitt-fighting",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "q87-schmitt-duel",
+              "map": "redhoods-hideout-basement-6ad1e625",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "schmitt-boss",
+                  "enemyId": "enemy-acts-leader-schmitt-1",
+                  "x": 296,
+                  "y": 168
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-quest-87-schmitt-standoff",
+                "node": "duel-won"
+              },
+              "lost": {
+                "script": "event-quest-87-schmitt-standoff",
+                "node": "duel-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "duel-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "redhoods-hideout-basement-6ad1e625",
+              "x": 296,
+              "y": 200,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "sound",
+              "sound": "UI_Item_Looting"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "行动队长修米特已经被制服。收起他的双刃大砍刀，回潘德利村向莱茵斯交差吧。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "q87-schmitt-fighting",
+              "value": false
+            },
+            {
+              "type": "flag",
+              "flag": "q87-schmitt-defeated",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-87-schmitt-standoff",
+              "node": "grant-claymore"
+            }
+          }
+        },
+        {
+          "id": "grant-claymore",
+          "presentation": [],
+          "commands": [
+            {
+              "type": "item-give",
+              "item": "schmitt-s-claymore",
+              "quantity": 1
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "duel-lost",
+          "presentation": [],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "q87-schmitt-fighting",
+              "value": false
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "cancel",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "redhood-bandits-boss-5083cde5",
+              "portrait": null,
+              "speaker": "行动队长 修米特",
+              "text": "怎么，腿软了？滚回去练两年再来送死吧！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-87": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "vigilance-force-leader-reims-dfe55364",
+              "portrait": null,
+              "speaker": "治安队队长 莱茵斯",
+              "text": "没错！这把双刃大砍刀确实是修米特的兵器！没想到你年纪轻轻，单枪匹马就能把他收拾了！小伙子，怎么样？想不想干脆加入我们潘德利治安队？"
+            },
+            {
+              "type": "choice",
+              "prompt": "莱茵斯一脸欣赏地拍着你的肩膀发出招揽，你怎么回应？",
+              "options": [
+                {
+                  "label": "我还有自己的使命，婉拒招揽",
+                  "value": "decline"
+                },
+                {
+                  "label": "打趣问“治安队给开多少军饷啊？”",
+                  "value": "salary"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-87-complete",
+            "cases": {
+              "decline": {
+                "script": "complete:quest-87",
+                "node": "decline"
+              },
+              "salary": {
+                "script": "complete:quest-87",
+                "node": "salary"
+              }
+            }
+          }
+        },
+        {
+          "id": "decline",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "好意心领了，但我还有必须去完成的事，不能久留潘德利。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "vigilance-force-leader-reims-dfe55364",
+              "portrait": null,
+              "speaker": "治安队队长 莱茵斯",
+              "text": "哈哈，也对，像你这样的身手确实不该困在一座小村里。拿好悬赏金，潘德利治安队永远欠你一份人情！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-87"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-87",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "salary",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "加入倒不是不能考虑……就是不知道治安队每个月能开多少军饷？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "vigilance-force-leader-reims-dfe55364",
+              "portrait": null,
+              "speaker": "治安队队长 莱茵斯",
+              "text": "咳咳……潘德利小地方财政紧张，发工资恐怕真养不起你这尊大佛！不过额外掏1银50铜请你喝顿酒还是没问题的，哈哈！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-87"
+              }
+            },
+            {
+              "type": "money-give",
+              "amount": 150
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-87",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-87"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-360-ancient-desk": {
+      "entry": "intro",
+      "nodes": [
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "sealed-dungeon-3-2-c961dc79",
+              "x": 440,
+              "y": 120,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "尘封的书案上散落着三卷古书，只有其中一卷像是正经史料，另外两卷隐约透出不对劲的魔力波动……"
+            },
+            {
+              "type": "choice",
+              "prompt": "费罗斯要找的古代文书就在这三卷之间，要抽起哪一卷？",
+              "options": [
+                {
+                  "label": "抽起《英雄王封印纪要》（印着两百年前的王室封蜡）",
+                  "value": "hero-king"
+                },
+                {
+                  "label": "抽起《暗影祭祀秘录》（书脊泛着诡异紫光）",
+                  "value": "dark-ritual"
+                },
+                {
+                  "label": "抽起《无名旅人残卷》（页边正渗出黑墨）",
+                  "value": "ink-scroll"
+                },
+                {
+                  "label": "先退开仔细辨认（暂不触碰）",
+                  "value": "cancel"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-360-desk",
+            "cases": {
+              "hero-king": {
+                "script": "event-quest-360-ancient-desk",
+                "node": "real-book"
+              },
+              "dark-ritual": {
+                "script": "event-quest-360-ancient-desk",
+                "node": "trap-book"
+              },
+              "ink-scroll": {
+                "script": "event-quest-360-ancient-desk",
+                "node": "trap-book"
+              },
+              "cancel": {
+                "script": "event-quest-360-ancient-desk",
+                "node": "cancel"
+              }
+            }
+          }
+        },
+        {
+          "id": "real-book",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "UI_Item_Looting"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "封蜡完好无损，卷首记着两百多年前英雄王封印黑暗神的经过——这就是费罗斯要找的《古代的文书》，没有惊动机关。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-360-ancient-desk",
+              "node": "grant-doc"
+            }
+          }
+        },
+        {
+          "id": "trap-book",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "q360-trap-cleared"
+            },
+            "then": {
+              "script": "event-quest-360-ancient-desk",
+              "node": "trap-cleared"
+            },
+            "otherwise": {
+              "script": "event-quest-360-ancient-desk",
+              "node": "trap-ambush"
+            }
+          }
+        },
+        {
+          "id": "trap-cleared",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "UI_Item_Looting"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "伪装成古籍的魔书怪早已被击退，直接从书案暗格底取出《古代的文书》。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-360-ancient-desk",
+              "node": "grant-doc"
+            }
+          }
+        },
+        {
+          "id": "trap-ambush",
+          "presentation": [
+            {
+              "type": "sound",
+              "sound": "Monster_Book_type_Attack"
+            },
+            {
+              "type": "location-effect",
+              "effect": "story-magic-circle",
+              "x": 440,
+              "y": 88
+            },
+            {
+              "type": "effect",
+              "target": "player",
+              "effect": "story-startle"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "不好，这卷是伪装成古籍的魔法陷阱！书页自己翻动起来了！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "q360-book-trap",
+              "map": "sealed-dungeon-3-2-c961dc79",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "journal-0",
+                  "enemyId": "enemy-enchanted-journal-1",
+                  "x": 408,
+                  "y": 88
+                },
+                {
+                  "id": "journal-1",
+                  "enemyId": "enemy-enchanted-journal-1",
+                  "x": 472,
+                  "y": 88
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-quest-360-ancient-desk",
+                "node": "trap-won"
+              },
+              "lost": {
+                "script": "event-quest-360-ancient-desk",
+                "node": "trap-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "trap-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "sealed-dungeon-3-2-c961dc79",
+              "x": 440,
+              "y": 120,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "sound",
+              "sound": "UI_Item_Looting"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "暴走的魔书怪终于化作灰烬……压在书案暗格底下的这卷才是真正的《古代的文书》。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "q360-trap-cleared",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-360-ancient-desk",
+              "node": "grant-doc"
+            }
+          }
+        },
+        {
+          "id": "grant-doc",
+          "presentation": [],
+          "commands": [
+            {
+              "type": "item-give",
+              "item": "ancient-document",
+              "quantity": 1
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "trap-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "cancel",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "魔力波动太可疑了，先观察清楚再动手。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-360": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "felix-a1cb422a",
+              "portrait": null,
+              "speaker": "费罗斯",
+              "text": "噢……这卷轴上的王室纹章，难道是两百多年前封印黑暗神的英雄王传记？！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "felix-a1cb422a",
+              "portrait": null,
+              "speaker": "费罗斯",
+              "text": "后世只记住了圣战的胜利，却很少有人知道英雄王为了锁住黑暗神，连同整片浓雾山谷的古祭坛一并封印了下来……如此珍贵的孤本竟藏在封印地下城深处。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "felix-a1cb422a",
+              "portrait": null,
+              "speaker": "费罗斯",
+              "text": "谢谢你！有了这份史料，我终于能补完我一生中最重要的一部编年史了。这份报酬请务必收下！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-360"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-360",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-360"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
     }
   },
   "events": [
@@ -296182,6 +297668,166 @@
       "place": {
         "type": "current"
       }
+    },
+    {
+      "id": "event-quest-65-beehive",
+      "source": "near",
+      "script": "event-quest-65-beehive",
+      "map": "dwarf-village-east-30be1f8e",
+      "near": "story-bundle-of-straw-0e8b6a81",
+      "entity": "q65-intact-beehive",
+      "repeat": true,
+      "condition": {
+        "type": "quest",
+        "quest": "quest-65",
+        "status": "active"
+      },
+      "place": {
+        "type": "fixed",
+        "map": "dwarf-village-east-30be1f8e",
+        "x": 392,
+        "y": 472,
+        "source": "authored-placement"
+      }
+    },
+    {
+      "id": "event-quest-74-clue-pickaxe",
+      "source": "near",
+      "script": "event-quest-74-clue-pickaxe",
+      "map": "mine-undergrounds-b4-c02a1615",
+      "near": "story-boulder-b21df031",
+      "entity": "q74-relic-pickaxe",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-74",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "q74-clue-pickaxe"
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "mine-undergrounds-b4-c02a1615",
+        "x": 184,
+        "y": 152,
+        "source": "authored-placement"
+      }
+    },
+    {
+      "id": "event-quest-74-clue-log",
+      "source": "near",
+      "script": "event-quest-74-clue-log",
+      "map": "mine-undergrounds-b4-c02a1615",
+      "near": "story-old-box-bef940fc",
+      "entity": "q74-relic-log",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-74",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "q74-clue-log"
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "mine-undergrounds-b4-c02a1615",
+        "x": 472,
+        "y": 216,
+        "source": "authored-placement"
+      }
+    },
+    {
+      "id": "event-quest-74-relic-hat",
+      "source": "near",
+      "script": "event-quest-74-relic-hat",
+      "map": "mine-undergrounds-b4-c02a1615",
+      "near": "supplies-46445ec0",
+      "entity": "q74-relic-hat",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-74",
+        "status": "active"
+      },
+      "place": {
+        "type": "fixed",
+        "map": "mine-undergrounds-b4-c02a1615",
+        "x": 328,
+        "y": 424,
+        "source": "quest-active-event"
+      },
+      "repeat": true
+    },
+    {
+      "id": "event-quest-87-schmitt-standoff",
+      "source": "near",
+      "script": "event-quest-87-schmitt-standoff",
+      "map": "redhoods-hideout-basement-6ad1e625",
+      "near": "redhood-bandits-boss-5083cde5",
+      "entity": "q87-schmitt-standoff",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-87",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "q87-schmitt-fighting"
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "redhoods-hideout-basement-6ad1e625",
+        "x": 296,
+        "y": 168,
+        "source": "quest-active-event"
+      }
+    },
+    {
+      "id": "event-quest-360-ancient-desk",
+      "source": "near",
+      "script": "event-quest-360-ancient-desk",
+      "map": "sealed-dungeon-3-2-c961dc79",
+      "near": "bookshelf-1963f09b",
+      "entity": "q360-ancient-desk",
+      "repeat": true,
+      "condition": {
+        "type": "quest",
+        "quest": "quest-360",
+        "status": "active"
+      },
+      "place": {
+        "type": "fixed",
+        "map": "sealed-dungeon-3-2-c961dc79",
+        "x": 440,
+        "y": 88,
+        "source": "quest-active-event"
+      }
     }
   ],
   "quests": [
@@ -300982,7 +302628,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-65",
       "progressText": "卡姆兰村里的青年$S迪伦$B，正在寻找可以治疗自己母亲的药物，他委托你去帮他找些$R沙漠马蜂之蜂窝碎块$B。据说沙漠马蜂之蜂窝在$R矮人部落东部区域$B可以找到。",
       "completeText": "真是太感谢你了！我母亲的病有救了！&N真是不知道该怎么报答你啊...",
       "places": {
@@ -301878,7 +303524,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-74",
       "progressText": "矮人矿山地下1层的$S矿山技术员霍尔顿3世$B委托你，如果下到$R矿山地下4层$B就帮他寻找一个刻着$S霍尔顿$B名字的帽子。",
       "completeText": "啊！我的祖父啊...&N谢谢你，真是太感谢你了...",
       "places": {
@@ -301894,7 +303540,7 @@
           "map": "mine-undergrounds-b4-c02a1615",
           "x": 328,
           "y": 424,
-          "source": "item-spawn"
+          "source": "quest-active-event"
         },
         "ready": {
           "type": "fixed",
@@ -303229,7 +304875,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-87",
       "progressText": "潘德利村的$S莱茵斯$B说，只要你去抓住$S行动队长修米特$B，并带回他的$R双刃大砍刀$B作为证据的话，就会给你悬赏金。据说修米特就藏在$R红帽盗贼团的山寨地下$B。",
       "completeText": "没错！确实是他的东西！没想到年纪轻轻，本事却不小啊！&N小伙子，怎么样？想不想加入我们治安队啊？",
       "places": {
@@ -303245,7 +304891,7 @@
           "map": "redhoods-hideout-basement-6ad1e625",
           "x": 296,
           "y": 168,
-          "source": "item-spawn"
+          "source": "quest-active-event"
         },
         "ready": {
           "type": "fixed",
@@ -330625,7 +332271,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-360",
       "progressText": "浓雾村庄的$S费罗斯$B让你去村庄西南边的$R洞穴$B，寻找对他的研究有帮助的$R古书$B。",
       "completeText": "噢，这不是...200多年前封印$R黑暗神$B的$S英雄王$B的传记嘛...?&N有关英雄王的故事已被遗忘，所剩的资料也极少...这么贵重的材料怎么会在这被封印村庄呢。&N谢谢，多亏你帮忙，我可以做我一生中最好的研究了。",
       "places": {
@@ -330641,7 +332287,7 @@
           "map": "sealed-dungeon-3-2-c961dc79",
           "x": 440,
           "y": 88,
-          "source": "item-spawn"
+          "source": "quest-active-event"
         },
         "ready": {
           "type": "fixed",
@@ -351488,6 +353134,138 @@
       "x": 424,
       "y": 216,
       "authority": "npc"
+    },
+    {
+      "id": "q65-intact-beehive",
+      "actor": "story-bundle-of-straw-0e8b6a81",
+      "name": "完整的沙漠马蜂窝",
+      "hint": "嗡嗡作响的马蜂窝，表面凝着淡黄色的厚蜜蜡。",
+      "map": "dwarf-village-east-30be1f8e",
+      "x": 392,
+      "y": 472,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-65",
+        "status": "active"
+      }
+    },
+    {
+      "id": "q74-relic-pickaxe",
+      "actor": "story-boulder-b21df031",
+      "name": "塌方的碎石堆",
+      "hint": "碎石缝里露出一截断柄矿镐。",
+      "map": "mine-undergrounds-b4-c02a1615",
+      "x": 184,
+      "y": 152,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-74",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "q74-clue-pickaxe"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "q74-relic-log",
+      "actor": "story-old-box-bef940fc",
+      "name": "积灰的矿工木箱",
+      "hint": "压扁的旧木箱，箱扣上还挂着矮人矿队的铜牌。",
+      "map": "mine-undergrounds-b4-c02a1615",
+      "x": 472,
+      "y": 216,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-74",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "q74-clue-log"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "q74-relic-hat",
+      "actor": "supplies-46445ec0",
+      "name": "塌方深处的遗留行囊",
+      "hint": "被岩块压住的破旧帆布行囊，露出一角褪色的帽檐。",
+      "map": "mine-undergrounds-b4-c02a1615",
+      "x": 328,
+      "y": 424,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-74",
+        "status": "active"
+      }
+    },
+    {
+      "id": "q87-schmitt-standoff",
+      "actor": "redhood-bandits-boss-5083cde5",
+      "name": "行动队长 修米特",
+      "hint": "肩扛双刃大砍刀的红帽盗贼团头目，正冷笑着打量来者。",
+      "map": "redhoods-hideout-basement-6ad1e625",
+      "x": 296,
+      "y": 168,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-87",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "q87-schmitt-fighting"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "q360-ancient-desk",
+      "actor": "bookshelf-1963f09b",
+      "name": "尘封的古书案",
+      "hint": "厚厚积灰的古老书架，上面并排摆着三卷气息各异的残卷。",
+      "map": "sealed-dungeon-3-2-c961dc79",
+      "x": 440,
+      "y": 88,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-360",
+        "status": "active"
+      }
     }
   ],
   "enemyPlacements": [],
