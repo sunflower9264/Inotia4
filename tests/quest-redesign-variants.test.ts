@@ -133,7 +133,7 @@ async function assertNoDoubleCompletionAndSaveRoundtrip(params: {
 test('Wave 1 / quest-71 不会害人的：如实相告与隐瞒来历双分支奖励、标记与存读档', async () => {
   // Option 0 (truth): 默认分支，如实说出狼人埃里克托还项链 -> 额外低级防具强化卷轴 + 标记
   {
-    const { h, quest, mapId, entity } = prepareReadyDelivery('quest-71');
+    const { h, mapId, entity } = prepareReadyDelivery('quest-71');
     try {
       assert.equal(h.session.itemCount('schreiber-s-necklace'), 1, '接取任务即持有舒尔伯德的项链');
       const moneyBefore = h.session.money;
@@ -147,7 +147,7 @@ test('Wave 1 / quest-71 不会害人的：如实相告与隐瞒来历双分支�
       assert.equal(h.session.storyWorld.choice('quest-71-complete'), 'truth');
       assert.equal(h.session.storyWorld.hasFlag('quest-71-told-truth'), true);
       assert.equal(h.session.itemCount('novice-armor-scroll'), scrollBefore + 1, '如实相告额外获得 1 张低级防具强化卷轴');
-      assert.equal(h.session.money - moneyBefore, moneyGain(quest.rewards!.money));
+      assert.equal(h.session.money - moneyBefore, moneyGain(130));
       assert.deepEqual(h.log.errors, []);
 
       await assertNoDoubleCompletionAndSaveRoundtrip({
@@ -167,7 +167,7 @@ test('Wave 1 / quest-71 不会害人的：如实相告与隐瞒来历双分支�
 
   // Option 1 (conceal): 谎称顺路捡到 -> 仅标准奖励，不立真相标记，不给额外卷轴
   {
-    const { h, quest, mapId, entity } = prepareReadyDelivery('quest-71');
+    const { h, mapId, entity } = prepareReadyDelivery('quest-71');
     try {
       const moneyBefore = h.session.money;
       const scrollBefore = h.session.itemCount('novice-armor-scroll');
@@ -180,7 +180,7 @@ test('Wave 1 / quest-71 不会害人的：如实相告与隐瞒来历双分支�
       assert.equal(h.session.storyWorld.choice('quest-71-complete'), 'conceal');
       assert.equal(h.session.storyWorld.hasFlag('quest-71-told-truth'), false);
       assert.equal(h.session.itemCount('novice-armor-scroll'), scrollBefore, '隐瞒来历不应获得额外强化卷轴');
-      assert.equal(h.session.money - moneyBefore, moneyGain(quest.rewards!.money));
+      assert.equal(h.session.money - moneyBefore, moneyGain(130));
       assert.deepEqual(h.log.errors, []);
 
       await assertNoDoubleCompletionAndSaveRoundtrip({
@@ -202,7 +202,7 @@ test('Wave 1 / quest-71 不会害人的：如实相告与隐瞒来历双分支�
 test('Wave 1 / quest-131 可耻的过去：替他保密与大嗓门社死双分支奖励与存读档', async () => {
   // Option 0 (discreet): 压低声音保面子 -> 额外 2 瓶恢复药水（中）
   {
-    const { h, quest, mapId, entity } = prepareReadyDelivery('quest-131');
+    const { h, mapId, entity } = prepareReadyDelivery('quest-131');
     try {
       const moneyBefore = h.session.money;
       const potionBefore = h.session.itemCount('healing-potion-m');
@@ -214,7 +214,7 @@ test('Wave 1 / quest-131 可耻的过去：替他保密与大嗓门社死双分�
       assert.equal(h.session.itemCount('bauer-s-sword'), 0, '交付后扣除巴乌戈之剑');
       assert.equal(h.session.storyWorld.choice('quest-131-complete'), 'discreet');
       assert.equal(h.session.itemCount('healing-potion-m'), potionBefore + 2, '保密分支额外获得 2 瓶恢复药水（中）');
-      assert.equal(h.session.money - moneyBefore, moneyGain(quest.rewards!.money));
+      assert.equal(h.session.money - moneyBefore, moneyGain(200));
       assert.deepEqual(h.log.errors, []);
 
       await assertNoDoubleCompletionAndSaveRoundtrip({
@@ -233,7 +233,7 @@ test('Wave 1 / quest-131 可耻的过去：替他保密与大嗓门社死双分�
 
   // Option 1 (loud): 大嗓门社死 -> 额外 150 铜币封口费，不给额外药水
   {
-    const { h, quest, mapId, entity } = prepareReadyDelivery('quest-131');
+    const { h, mapId, entity } = prepareReadyDelivery('quest-131');
     try {
       const moneyBefore = h.session.money;
       const potionBefore = h.session.itemCount('healing-potion-m');
@@ -245,7 +245,7 @@ test('Wave 1 / quest-131 可耻的过去：替他保密与大嗓门社死双分�
       assert.equal(h.session.itemCount('bauer-s-sword'), 0);
       assert.equal(h.session.storyWorld.choice('quest-131-complete'), 'loud');
       assert.equal(h.session.itemCount('healing-potion-m'), potionBefore, '大嗓门分支不应获得额外恢复药水');
-      assert.equal(h.session.money - moneyBefore, moneyGain(quest.rewards!.money) + 150, '大嗓门分支应多给 150 铜币封口费');
+      assert.equal(h.session.money - moneyBefore, moneyGain(200) + 150, '大嗓门分支应多给 150 铜币封口费');
       assert.deepEqual(h.log.errors, []);
 
       await assertNoDoubleCompletionAndSaveRoundtrip({
@@ -266,7 +266,7 @@ test('Wave 1 / quest-131 可耻的过去：替他保密与大嗓门社死双分�
 test('Wave 1 / quest-89 美食家的季节：当场试吃回满状态并挂 spring-power-up 与打包领药双分支', async () => {
   // Option 0 (taste): 播放 UI_Health 音效 + 满血满蓝 + 队伍增益 spring-power-up (strength 1)
   {
-    const { h, quest, mapId, entity, actions } = prepareReadyDelivery('quest-89', { minHeroLevel: 35 });
+    const { h, mapId, entity, actions } = prepareReadyDelivery('quest-89', { minHeroLevel: 35 });
     try {
       const hero = h.session.hero!;
       hero.setHealth(1);
@@ -294,7 +294,7 @@ test('Wave 1 / quest-89 美食家的季节：当场试吃回满状态并挂 spri
         '试吃分支必须登记 spring-power-up 队伍增益',
       );
       assert.equal(h.session.itemCount('healing-potion-m'), potionBefore);
-      assert.equal(h.session.money - moneyBefore, moneyGain(quest.rewards!.money));
+      assert.equal(h.session.money - moneyBefore, moneyGain(240));
       assert.deepEqual(h.log.errors, []);
 
       await assertNoDoubleCompletionAndSaveRoundtrip({
@@ -314,7 +314,7 @@ test('Wave 1 / quest-89 美食家的季节：当场试吃回满状态并挂 spri
 
   // Option 1 (pack): 婉拒打包 -> 额外 2 瓶恢复药水（中），不回血回蓝，不挂队伍增益，不播 UI_Health
   {
-    const { h, quest, mapId, entity, actions } = prepareReadyDelivery('quest-89', { minHeroLevel: 35 });
+    const { h, mapId, entity, actions } = prepareReadyDelivery('quest-89', { minHeroLevel: 35 });
     try {
       const hero = h.session.hero!;
       hero.setHealth(1);
@@ -337,7 +337,7 @@ test('Wave 1 / quest-89 美食家的季节：当场试吃回满状态并挂 spri
       assert.equal(hero.player.mana, 1, '打包分支不应恢复魔法');
       assert.deepEqual(h.session.storyWorld.pendingPartyBuffs, [], '打包分支不应挂载队伍增益');
       assert.equal(h.session.itemCount('healing-potion-m'), potionBefore + 2, '打包分支应多给 2 瓶恢复药水（中）');
-      assert.equal(h.session.money - moneyBefore, moneyGain(quest.rewards!.money));
+      assert.equal(h.session.money - moneyBefore, moneyGain(240));
       assert.deepEqual(h.log.errors, []);
 
       await assertNoDoubleCompletionAndSaveRoundtrip({
@@ -424,7 +424,7 @@ test('Wave 1 / quest-169 武器研究家 杰夫：拆穿与封口双分支且全
 test('Wave 1 / quest-483 更新的料理方法：硬着头皮试吃挂 spring-frenzy 加金币与礼貌谢绝双分支', async () => {
   // Option 0 (taste): 队伍增益 spring-frenzy (strength 1) + 额外 200 铜币
   {
-    const { h, quest, mapId, entity } = prepareReadyDelivery('quest-483');
+    const { h, mapId, entity } = prepareReadyDelivery('quest-483');
     try {
       const moneyBefore = h.session.money;
 
@@ -439,7 +439,7 @@ test('Wave 1 / quest-483 更新的料理方法：硬着头皮试吃挂 spring-fr
         [{ buff: 'spring-frenzy', strength: 1 }],
         '试吃分支必须登记 spring-frenzy 队伍增益',
       );
-      assert.equal(h.session.money - moneyBefore, moneyGain(quest.rewards!.money) + 200, '试吃分支额外给 200 铜币');
+      assert.equal(h.session.money - moneyBefore, moneyGain(650) + 200, '试吃分支额外给 200 铜币');
       assert.deepEqual(h.log.errors, []);
 
       await assertNoDoubleCompletionAndSaveRoundtrip({
@@ -459,7 +459,7 @@ test('Wave 1 / quest-483 更新的料理方法：硬着头皮试吃挂 spring-fr
 
   // Option 1 (decline): 礼貌谢绝 -> 仅标准奖励，不挂增益，不给额外金币
   {
-    const { h, quest, mapId, entity } = prepareReadyDelivery('quest-483');
+    const { h, mapId, entity } = prepareReadyDelivery('quest-483');
     try {
       const moneyBefore = h.session.money;
 
@@ -470,7 +470,7 @@ test('Wave 1 / quest-483 更新的料理方法：硬着头皮试吃挂 spring-fr
       assert.equal(h.session.itemCount('blackstriped-maggot-s-juice'), 0);
       assert.equal(h.session.storyWorld.choice('quest-483-complete'), 'decline');
       assert.deepEqual(h.session.storyWorld.pendingPartyBuffs, [], '礼貌谢绝不应挂载队伍增益');
-      assert.equal(h.session.money - moneyBefore, moneyGain(quest.rewards!.money));
+      assert.equal(h.session.money - moneyBefore, moneyGain(650));
       assert.deepEqual(h.log.errors, []);
 
       await assertNoDoubleCompletionAndSaveRoundtrip({

@@ -134,13 +134,17 @@ test('全部 487 条任务的 GM 完成通道无崩溃、无僵尸运行、弹�
     h.director.dispose();
   }
 
-  // 允许仅极少数天然无完成入口的终态日志外任务（如终态路标/残血接管）无法通过单点完成，且不得抛错。
+  // 只有两条天然无完成入口的终态日志外任务允许单点失败；集合必须精确，新增失败或修好一条都要显式更新。
+  const knownUnresolved = new Set(['quest-459', 'quest-472']);
+  const failedIds = unresolved.map(line => line.slice(0, line.indexOf('「')));
+  assert.deepEqual([...failedIds].sort(), [...knownUnresolved].sort(),
+    `GM 完成通道未完成集合变化，未完成=[${unresolved.join('; ')}]`);
   for (const quest of campaign.quests) {
-    const failedEntry = unresolved.find(line => line.startsWith(`${quest.id}「`));
-    if (!failedEntry) continue;
-    assert.equal(quest.journal, false, `日志内任务不应在 GM 完成通道失败：${failedEntry}`);
+    if (!knownUnresolved.has(quest.id)) continue;
+    assert.equal(quest.journal, false, `日志内任务不应在 GM 完成通道失败：${quest.id}`);
   }
-  assert.ok(completed >= 480, `GM 完成通道应覆盖绝大部分正式任务，当前完成 ${completed}，未完成=[${unresolved.join('; ')}]`);
+  assert.equal(completed, campaign.quests.length - knownUnresolved.size,
+    `GM 完成通道应完成 ${campaign.quests.length - knownUnresolved.size} 条任务，当前 ${completed}`);
 });
 
 test('全部带交付物的任务在完成剧情被阻断时零物品泄漏且不把 all 任务钉死在 ready', () => {

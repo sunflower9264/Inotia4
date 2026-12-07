@@ -159,7 +159,7 @@ function verifyStageLandingContract(campaign: Campaign): number {
   return verified;
 }
 
-test('全部 678 段脚本 / 727 张舞台：正常步进与跳过展平的最终逻辑快照与世界变更集完全一致', () => {
+test('全部 703 段脚本 / 745 张舞台：正常步进与跳过展平的最终逻辑快照与世界变更集完全一致', () => {
   const { campaign } = headlessContent;
   let stagesChecked = 0;
 
@@ -205,7 +205,7 @@ test('全部 678 段脚本 / 727 张舞台：正常步进与跳过展平的最�
       }
     }
   }
-  assert.ok(stagesChecked >= 725, `应覆盖全部 727 张舞台，实际 ${stagesChecked}`);
+  assert.equal(stagesChecked, 745, `应覆盖全部 745 张舞台，实际 ${stagesChecked}`);
 });
 
 test('全部演出节点跨图触发收尾均通过 storyCommitCommands 正确落回舞台地图与合法边界', () => {
