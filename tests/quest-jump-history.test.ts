@@ -60,12 +60,9 @@ test('quest-168 的目的地跟随 event-10 的实际摆放', () => {
     const plan = planQuestStart(campaign, h.session, 'quest-168');
     assert.equal(plan.destination?.map, 'shadow-hall');
     assert.ok(plan.conditionPatch.completedEvents.includes('event-10'));
-    assert.ok(plan.worldCommands.some(command => command.type === 'world'
-      && command.command.kind === 'place' && command.command.entity.id === 'quest-npc-located-npc-40'
-      && command.command.entity.map === 'shadow-hall'));
     applyQuestStartPlan(h.session, plan);
-    assert.equal(h.session.storyWorld.hasFlag('quest-npc-located-npc-40'), true);
-    assert.equal(h.session.storyWorld.entity('quest-npc-located-npc-40')?.map, 'shadow-hall');
+    const activeDarius = campaign.placements.filter(p => p.characterId === 'npc-40' && h.session.visible(p));
+    assert.deepEqual(activeDarius.map(p => p.map), ['shadow-hall']);
   } finally { h.director.dispose(); }
 });
 
@@ -74,13 +71,11 @@ test('quest-83 待交付的目的地使用正式摆放而不是静态地图', ()
   try {
     const plan = planQuestStart(campaign, h.session, 'quest-83', 'ready');
     assert.equal(plan.destination?.map, 'pendrik-village-safehouse-b26c31d1');
-    assert.ok(plan.worldCommands.some(command => command.type === 'world'
-      && command.command.kind === 'place' && command.command.entity.id === 'quest-npc-located-npc-58'
-      && command.command.entity.map === 'pendrik-village-safehouse-b26c31d1'));
     assert.equal(plan.conditionPatch.completedEvents.includes('event-143'), false);
     applyQuestStartPlan(h.session, plan);
     assert.equal(h.session.status('quest-83'), 'ready');
-    assert.equal(h.session.storyWorld.hasFlag('quest-npc-located-npc-58'), true);
+    const eara = campaign.placements.find(p => p.characterId === 'npc-58' && p.map === 'pendrik-village-safehouse-b26c31d1')!;
+    assert.equal(h.session.visible(eara), true);
   } finally { h.director.dispose(); }
 });
 
@@ -786,9 +781,13 @@ test('记忆层分翼跳转不把当层通关结算拉进前置历史，跨层�
     assert.equal(plan378.conditionPatch.completedEvents.includes('event-452'), false);
     applyQuestStartPlan(h.session, plan378);
     const layer1Map = 'kiyan-s-memory-layer-1-631d46d8';
+    const layer1Base = [
+      ...(headlessContent.maps.get(layer1Map)?.entities ?? []),
+      ...campaign.placements.filter(p => p.map === layer1Map),
+    ];
     const elenia = h.session.storyWorld
-      .projectEntities(layer1Map, headlessContent.maps.get(layer1Map)?.entities ?? [], campaign.placements)
-      .find(entity => entity.characterId === 'npc-598');
+      .projectEntities(layer1Map, layer1Base, campaign.placements)
+      .find(entity => entity.characterId === 'npc-598' && h.session.visible(entity));
     assert.ok(elenia, '记忆 1 层艾丽尼娅在场');
     assert.notEqual(
       h.session.nearEvent(elenia, layer1Map)?.id,
@@ -817,21 +816,13 @@ test('quest-75 可接取时重放接取前的摆放，并落到迎宾员现场',
     assert.deepEqual(plan.destination, { map: 'border-gateway-67e044a2', x: 72, y: 232, facing: 'south' },
       '落到 event-125 演出交给接取剧情时的位置');
     assert.ok(plan.conditionPatch.completedEvents.includes('event-125'), '接取前必须重放放人的前置演出');
-    const tout = plan.worldCommands.find(command => command.type === 'world'
-      && command.command.kind === 'place' && command.command.entity.characterId === 'npc-240');
-    if (!tout || tout.type !== 'world' || tout.command.kind !== 'place') assert.fail('迎宾员要有摆放命令');
+    applyQuestStartPlan(h.session, plan);
+    const tout = campaign.placements.find(p => p.id === 'quest-npc-located-npc-240' && h.session.visible(p));
+    assert.ok(tout, '迎宾员要在场');
     assert.deepEqual(
-      { map: tout.command.entity.map, x: tout.command.entity.x, y: tout.command.entity.y },
+      { map: tout.map, x: tout.x, y: tout.y },
       { map: 'border-gateway-67e044a2', x: 216, y: 152 },
     );
-    assert.ok(plan.worldCommands.some(command => command.type === 'world'
-      && command.command.kind === 'place' && command.command.entity.characterId === 'npc-223'), '警卫也要在场');
-
-    applyQuestStartPlan(h.session, plan);
-    const placed = h.session.storyWorld.entity('quest-npc-located-npc-240');
-    assert.deepEqual(
-      { map: placed?.map, x: placed?.x, y: placed?.y, removed: placed?.removed },
-      { map: 'border-gateway-67e044a2', x: 216, y: 152, removed: false },
-    );
+    assert.ok(campaign.placements.some(p => p.characterId === 'npc-223' && p.map === 'border-gateway-67e044a2' && h.session.visible(p)), '警卫也要在场');
   } finally { h.director.dispose(); }
 });

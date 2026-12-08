@@ -41,20 +41,15 @@ test('export covers 68 ordinary and 19 improved chests, with special boxes left 
 test('story-placed BOSS treasure chests use the improved three-pass profile',()=>{
   const actor='story-boss-treasure-chest-59456ff6';
   assert.equal(world.actors[actor].chest,'improved','NPC 212 在原版链到开箱功能 37');
-  const placements:{script:string;map:string}[]=[];
-  for(const [script,definition] of Object.entries(campaign.scripts))
-    for(const node of definition.nodes)
-      for(const command of node.commands){
-        if(command.type!=='world'||command.command.kind!=='place')continue;
-        const entity=command.command.entity;
-        if(entity.characterId!=='npc-212')continue;
-        assert.equal(world.actors[entity.actor].chest,'improved',`${script} 摆放的 BOSS 宝箱要按宝箱处理`);
-        assert.equal(command.command.scope,undefined,`${script} 的 BOSS 宝箱要常驻，离开地图后不能消失`);
-        assert.ok(Number.isSafeInteger(content(`maps/${entity.map}.json`).lootLevel),`${entity.map} 缺少掉落等级`);
-        placements.push({script,map:entity.map});
-      }
+  const placements=campaign.placements.filter((entity:{characterId?:string})=>entity.characterId==='npc-212');
+  for(const entity of placements){
+    assert.equal(world.actors[entity.actor].chest,'improved',`${entity.id} 摆放的 BOSS 宝箱要按宝箱处理`);
+    assert.equal(entity.authority,'story',`${entity.id} 的 BOSS 宝箱要由 story authority 记入一次性消耗`);
+    assert.ok(entity.condition,`${entity.id} 的 BOSS 宝箱要有声明式出现条件`);
+    assert.ok(Number.isSafeInteger(content(`maps/${entity.map}.json`).lootLevel),`${entity.map} 缺少掉落等级`);
+  }
   assert.equal(placements.length,13,'原版事件里的 BOSS 宝箱摆放数');
-  assert.deepEqual(placements.map(value=>value.script),[...new Set(placements.map(value=>value.script))],'每个脚本只摆放一次');
+  assert.equal(new Set(placements.map((value:{id:string})=>value.id)).size,13,'每个 BOSS 宝箱实体标识唯一');
 });
 
 test('chests retain their resource rolls and select equipment once',()=>{

@@ -500,6 +500,13 @@ function eventAffects(host: QuestJumpReplayHost, event: StoryEvent, identities: 
       for (const placement of targetPlacements) if (conditionReferencesFlag(placement.condition, command.command.id)) return true;
     }
   }
+  for (const placement of [...host.campaign.placements, ...host.campaign.mapEntryPlacements ?? []]) {
+    const matchesIdentity = identities.has(placement.id)
+      || (placement.characterId !== undefined && identities.has(placement.characterId))
+      || identities.has(placement.actor)
+      || placementCoversQuest(placement, host.target);
+    if (matchesIdentity && eventRefs(placement.condition).some(ref => ref.event === event.id)) return true;
+  }
   return false;
 }
 
@@ -536,6 +543,21 @@ export function buildHistoryResult(host: QuestJumpReplayHost, state: HistoryStat
     })),
     ...state.equipment.values(),
   ];
+  const placements = new Map(state.placements);
+  for (const placement of host.campaign.placements) {
+    if (placements.has(placement.id)) continue;
+    if (!placement.condition || placement.condition.type === 'always') continue;
+    if (!conditionHolds(placement.condition, state)) continue;
+    placements.set(placement.id, {
+      entityId: placement.id,
+      map: placement.map,
+      actor: placement.actor,
+      characterId: placement.characterId,
+      x: placement.x,
+      y: placement.y,
+      facing: placement.facing,
+    });
+  }
   return {
     intake,
     progress: state.status,
@@ -547,7 +569,7 @@ export function buildHistoryResult(host: QuestJumpReplayHost, state: HistoryStat
     intakeCommands: host.intakeCommands,
     stageMap,
     destination: host.mode === 'ready' ? host.readyPostLanding : undefined,
-    placements: [...state.placements.values()],
+    placements: [...placements.values()],
     warnings: [...new Set(state.warnings)],
   };
 }

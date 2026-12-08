@@ -11,6 +11,8 @@ export interface StoryCommitOptions {
   controlledMemberId?: string;
   /** 主角当前生命与上限；主角倒地但佣兵触发剧情时按原版 10% 生命值复苏后再切回操控。 */
   heroHealth?: { health: number; maxHealth: number };
+  /** 属于声明式 campaign.placements 的实体不从舞台差量反写 visit 临时记录。 */
+  isDeclarativePlacement?: (entityId: string, map: string) => boolean;
 }
 
 /** 正常演出和预演共用角色落位、转场及事件完成的提交规则。 */
@@ -51,6 +53,7 @@ export function storyCommitCommands(commit: StoryNodeCommit, world: StoryWorldSt
   const bindings: StoryCommand[] = [];
   for (const entity of changes) {
     if (!entity.map || !entity.actor || entity.x === undefined || entity.y === undefined) throw new Error('绑定剧情角色缺少地图与位置');
+    if (options?.isDeclarativePlacement?.(entity.id, entity.map)) continue;
     const existing = world.entity(entity.id);
     if (existing?.removed) continue;
     if (existing?.map && existing.map !== entity.map) continue;

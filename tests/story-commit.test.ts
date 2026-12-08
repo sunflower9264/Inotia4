@@ -39,7 +39,7 @@ test('a stage cast that also names a party member removes the map NPC copy', () 
 });
 
 test('回到兽人部落交接后，离队的奥尔夫留在长老屋', () => {
-  const { scripts }: { scripts: Record<string, StoryScript> } = JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8'));
+  const { scripts, placements }: { scripts: Record<string, StoryScript>; placements: { id: string; map: string; characterId?: string; condition?: unknown }[] } = JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8'));
   const handoff = scripts['event-113'].nodes.find(node => node.id === 'scene-2')!;
   const declaration = handoff.presentation.find(action => action.type === 'stage')!;
   let stage = resolveStoryScene(declaration, {
@@ -61,8 +61,9 @@ test('回到兽人部落交接后，离队的奥尔夫留在长老屋', () => {
   assert.equal(commands.some(command => command.type === 'world' && command.command.kind === 'remove-character'
     && command.command.characterId === 'npc-249'), false, '离队节点不再清理奥尔夫的地图副本');
   for (const command of commands) if (command.type === 'world') state.apply(command.command);
-  assert.equal(state.entity('quest-npc-located-npc-249')?.removed, false);
   assert.equal(state.actorVisible(declaration.map, 'story-olaf-d48a31ff', 'npc-249'), true);
+  assert.ok(placements.some(p => p.id === 'quest-npc-located-npc-249' && p.map === declaration.map && p.characterId === 'npc-249'),
+    '长老屋奥尔夫由声明式 campaign.placements 承接');
 });
 
 test('峡谷怪人的接取演出结束后移除队伍成员的地图副本', () => {

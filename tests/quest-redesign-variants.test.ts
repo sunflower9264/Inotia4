@@ -519,7 +519,7 @@ test('Wave 2 / quest-42 敌人的首长：副官简报接取、击杀 2 名小�
   const mapId = 'inside-arnen-castle01-8b6ce276';
   try {
     h.director.holdTriggers();
-    h.session.mark('quest-npc-located-npc-190');
+    h.session.adoptRuntime({ ...h.session.runtimeState, completedEvents: ['event-49'] });
     h.placeAtDestination({ map: mapId, x: 536, y: 488, facing: 'north' });
     h.director.releaseTriggers();
 

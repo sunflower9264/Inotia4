@@ -374,9 +374,12 @@ function satisfyNpcPlacements(campaign: Campaign, session: Session, quest: Campa
     if (group) group.push(placement);
     else byIdentity.set(key, [placement]);
   }
-  for (const group of byIdentity.values()) {
+  for (const [identity, group] of byIdentity) {
     const ctx = plannedContext(session, patch);
-    if (group.some(placement => evaluateStoryCondition(placement.condition, ctx))) continue;
+    const anyActive = campaign.placements.some(
+      placement => (placement.characterId ?? placement.actor) === identity && evaluateStoryCondition(placement.condition, ctx),
+    );
+    if (anyActive) continue;
     const chosen = group.length === 1 ? group[0]! : [...group].sort(
       (a, b) => Math.hypot(a.x - destination.x, a.y - destination.y) - Math.hypot(b.x - destination.x, b.y - destination.y),
     )[0]!;

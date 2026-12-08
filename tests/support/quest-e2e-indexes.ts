@@ -18,6 +18,7 @@ import type { ItemCatalog } from '../../src/domain/items.ts';
 import type { Point } from '../../src/domain/navigation.ts';
 import type { CompanionCatalog } from '../../src/domain/party.ts';
 import type { ShopCatalog } from '../../src/domain/shop.ts';
+import { positiveEventRefs } from '../../src/debug/story-headless-content.ts';
 import { parseSprings, type SpringCatalog } from '../../src/domain/springs.ts';
 import type { StoryClassCatalog } from '../../src/domain/story-class.ts';
 import type { StoryCondition } from '../../src/domain/story-condition.ts';
@@ -550,6 +551,75 @@ export function buildContentSourceIndexes(content: QuestHarnessContent): Content
           }
         }
       }
+    }
+  }
+
+  const eventById = new Map(content.campaign.events.map(ev => [ev.id, ev]));
+  const eventsAcceptingQuest = new Map<string, StoryEvent[]>();
+  const eventsCompletingQuest = new Map<string, StoryEvent[]>();
+  for (const ev of content.campaign.events) {
+    const script = content.campaign.scripts[ev.script];
+    for (const node of script?.nodes ?? []) {
+      for (const cmd of node.commands) {
+        if (cmd.type !== 'quest') continue;
+        if (cmd.command.type === 'accept') pushUnique(eventsAcceptingQuest, cmd.command.quest, ev);
+        else if (cmd.command.type === 'complete' || cmd.command.type === 'script-complete') pushUnique(eventsCompletingQuest, cmd.command.quest, ev);
+      }
+    }
+  }
+  const collectConditionEvents = (
+    condition: StoryCondition | undefined,
+    wantNegative: boolean,
+    negated = false,
+    out = new Set<StoryEvent>(),
+  ): Set<StoryEvent> => {
+    if (!condition) return out;
+    if (condition.type === 'all' || condition.type === 'any') {
+      for (const child of condition.conditions) collectConditionEvents(child, wantNegative, negated, out);
+    } else if (condition.type === 'not') {
+      collectConditionEvents(condition.condition, wantNegative, !negated, out);
+    } else if (condition.type === 'event') {
+      const wantsActiveOrDone = condition.status !== 'idle';
+      const isPositive = wantsActiveOrDone !== negated;
+      if (isPositive !== wantNegative) {
+        const ev = eventById.get(condition.event);
+        if (ev) out.add(ev);
+      }
+    } else if (condition.type === 'quest') {
+      const isPositive = !negated;
+      if (isPositive !== wantNegative) {
+        const list = condition.status === 'completed' || condition.status === 'settled'
+          ? eventsCompletingQuest.get(condition.quest)
+          : eventsAcceptingQuest.get(condition.quest);
+        for (const ev of list ?? []) out.add(ev);
+      }
+    }
+    return out;
+  };
+  for (const p of content.campaign.placements) {
+    if (p.characterId) {
+      for (const evId of positiveEventRefs(p.condition)) {
+        const ev = eventById.get(evId);
+        if (ev) pushUnique(eventsPlacingChar, p.characterId, ev);
+      }
+    }
+    for (const ev of collectConditionEvents(p.condition, true)) {
+      pushUnique(eventsHidingActorOnMap, `${p.map}\0${p.characterId ?? p.actor}`, ev);
+    }
+  }
+  for (const r of content.campaign.entityRules ?? []) {
+    for (const ev of collectConditionEvents(r.condition, true)) {
+      pushUnique(eventsHidingActorOnMap, `${r.map}\0${r.characterId ?? r.actor}`, ev);
+    }
+  }
+  for (const ep of content.campaign.enemyPlacements ?? []) {
+    for (const ev of collectConditionEvents(ep.condition, false)) {
+      pushUnique(eventsSpawningEnemy, ep.enemyId, ev);
+    }
+  }
+  for (const er of content.campaign.enemyRules ?? []) {
+    for (const ev of collectConditionEvents(er.condition, false)) {
+      pushUnique(eventsSpawningEnemy, er.enemyId, ev);
     }
   }
 

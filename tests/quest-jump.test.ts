@@ -164,7 +164,8 @@ test('刺杀格里普顿伯爵 can resume at the real delivery NPC in 影营地'
     applyQuestStartPlan(h.session, plan);
     h.session.questBook.clearDebugOverrides();
     assert.equal(h.session.status('grafton-mission'), 'ready');
-    assert.ok(h.session.storyWorld.hasFlag('quest-npc-located-npc-40'));
+    const dariusCamp = h.session.campaign.placements.find(p => p.id === 'quest-npc-located-npc-40' && p.map === 'shadow-camp')!;
+    assert.equal(h.session.visible(dariusCamp), true);
     assert.ok(h.session.runtimeState.completedEvents.includes('event-0'));
   } finally {
     h.director.dispose();
@@ -200,14 +201,16 @@ test('the return to Lehman starts after the rescue with the switch open and the 
     h.session.questBook.clearDebugOverrides();
     assert.equal(h.session.status('quest-39'), 'completed');
     assert.equal(h.session.status('quest-40'), 'ready');
-    assert.ok(h.session.storyWorld.hasFlag('quest-npc-located-npc-93'));
-    assert.ok(!h.session.storyWorld.hasFlag('quest-npc-located-npc-121'));
+    const switchCastle = h.session.campaign.placements.find(p => p.characterId === 'npc-93' && p.map === 'inside-arnen-castle02-9a1430d7')!;
+    const barricadeCastle = h.session.campaign.placements.find(p => p.characterId === 'npc-121' && p.map === 'inside-arnen-castle02-9a1430d7')!;
+    assert.equal(h.session.visible(switchCastle), true);
+    assert.equal(h.session.visible(barricadeCastle), false);
     assert.ok(h.session.runtimeState.completedEvents.includes('event-52'));
     assert.ok(!h.session.runtimeState.completedEvents.includes('event-53'));
     const before = planQuestStart(h.session.campaign, h.session, 'quest-40', 'available');
     applyQuestStartPlan(h.session, before);
     assert.equal(h.session.status('quest-39'), 'ready');
-    assert.ok(!h.session.storyWorld.hasFlag('quest-npc-located-npc-93'));
+    assert.equal(h.session.visible(switchCastle), false);
     assert.ok(!h.session.runtimeState.completedEvents.includes('event-52'));
   } finally {
     h.director.dispose();
@@ -243,10 +246,6 @@ test('quest-10 replays the original world commands for its accept scene cast', (
     const plan = planQuestStart(campaign, h.session, 'quest-10');
     assert.equal(plan.accept?.eventId, 'event-47');
     assert.equal(plan.destination?.map, 'training-dungeon-one');
-    assert.ok(plan.worldCommands.some(command => command.type === 'world'
-      && command.command.kind === 'place' && command.command.entity.id === 'quest-npc-located-npc-59'));
-    assert.ok(plan.worldCommands.some(command => command.type === 'flag'
-      && command.flag === 'quest-npc-located-npc-59' && command.value === true));
     assert.equal(plan.worldCommands.some(command => command.type === 'quest'), false,
       '世界状态只重放世界命令，不改任务状态');
     assert.equal(plan.warnings.some(warning => warning.includes('找不到对应的剧情命令')), false);
@@ -255,9 +254,8 @@ test('quest-10 replays the original world commands for its accept scene cast', (
     applyQuestStartPlan(h.session, plan);
     h.director.releaseTriggers();
 
-    assert.equal(h.session.storyWorld.isPlaced('quest-npc-located-npc-59'), true);
-    assert.equal(h.session.storyWorld.hasFlag('quest-npc-located-npc-59'), true);
     const placement = campaign.placements.find(entry => entry.id === 'quest-npc-located-npc-59')!;
+    assert.equal(placement.map, 'training-dungeon-one');
     assert.equal(h.session.visible(placement), true);
   } finally {
     h.director.dispose();
@@ -291,14 +289,13 @@ test('quest-153 replay follows the accept stage map instead of the destination',
     const plan = planQuestStart(campaign, h.session, 'quest-153');
     assert.equal(plan.accept?.eventId, 'event-44');
     assert.equal(plan.destination?.map, 'kamuran-wilderness-d37060c8');
-    assert.ok(plan.worldCommands.some(command => command.type === 'world'
-      && command.command.kind === 'place' && command.command.entity.id === 'quest-npc-located-npc-246'));
-    assert.ok(plan.worldCommands.some(command => command.type === 'world'
-      && command.command.kind === 'place' && command.command.entity.id === 'quest-npc-located-npc-82'));
 
     h.director.holdTriggers();
     applyQuestStartPlan(h.session, plan);
     h.director.releaseTriggers();
+
+    assert.equal(h.session.visible(campaign.placements.find(p => p.id === 'quest-npc-located-npc-246')!), true);
+    assert.equal(h.session.visible(campaign.placements.find(p => p.id === 'quest-npc-located-npc-82' && p.map === 'leap-gate-district-1da2f793')!), false);
 
     const stage = acceptStages('event-44').find(value =>
       value.cast.some(member => member.worldEntityId === 'quest-npc-located-npc-246'))!;
@@ -322,14 +319,11 @@ test('a world entity placed on another map is replayed before the accept scene',
     h.session.applyStoryCommands([{ type: 'flag', flag: 'quest-npc-located-npc-59', value: true }]);
 
     const plan = planQuestStart(campaign, h.session, 'quest-10');
-    assert.ok(plan.worldCommands.some(command => command.type === 'world'
-      && command.command.kind === 'place' && command.command.entity.id === 'quest-npc-located-npc-59'
-      && command.command.entity.map === 'training-dungeon-one'));
-
     h.director.holdTriggers();
     applyQuestStartPlan(h.session, plan);
     h.director.releaseTriggers();
-    assert.equal(h.session.storyWorld.entity('quest-npc-located-npc-59')?.map, 'training-dungeon-one');
+    const activeLehman = campaign.placements.filter(p => p.characterId === 'npc-59' && h.session.visible(p));
+    assert.deepEqual(activeLehman.map(p => p.map), ['training-dungeon-one']);
   } finally {
     h.director.dispose();
   }
@@ -340,9 +334,6 @@ test('a placement from a later story event is not replayed into an earlier jump'
   try {
     const campaign = h.session.campaign;
     const plan = planQuestStart(campaign, h.session, 'quest-317');
-    assert.ok(plan.worldCommands.some(command => command.type === 'world'
-      && command.command.kind === 'place' && command.command.entity.id === 'quest-npc-located-npc-445'
-      && command.command.entity.map === 'hunter-s-house-41096fbb'));
     assert.equal(plan.worldCommands.some(command => command.type === 'world'
       && command.command.kind === 'remove-character' && command.command.characterId === 'npc-492'), false,
       '不能重放目标之后事件的清场命令');
@@ -350,9 +341,9 @@ test('a placement from a later story event is not replayed into an earlier jump'
     h.director.holdTriggers();
     applyQuestStartPlan(h.session, plan);
     h.director.releaseTriggers();
-    assert.equal(h.session.storyWorld.entity('quest-npc-located-npc-445')?.map,
-      'hunter-s-house-41096fbb');
-    assert.equal(h.session.storyWorld.actorVisible('eternal-snowy-valley-f39c6607', 'npc-492'), true);
+    const activeHunter = campaign.placements.filter(p => p.characterId === 'npc-445' && h.session.visible(p));
+    assert.deepEqual(activeHunter.map(p => p.map), ['hunter-s-house-41096fbb']);
+    assert.equal(h.session.isActorVisible('eternal-snowy-valley-f39c6607', { actor: 'npc-492', characterId: 'npc-492', authority: 'static' }), true);
   } finally {
     h.director.dispose();
   }
@@ -509,7 +500,8 @@ test('跳转到《试验新型融合器》时同步隐藏同坐标的初级融�
     h.director.holdTriggers();
     const plan = planQuestStart(h.session.campaign, h.session, 'quest-356', 'available');
     applyQuestStartPlan(h.session, plan);
-    assert.equal(h.session.storyWorld.isPlaced('quest-npc-located-npc-579'), true);
+    const mediumFusion = h.session.campaign.placements.find(p => p.id === 'quest-npc-located-npc-579')!;
+    assert.equal(h.session.visible(mediumFusion), true);
     assert.equal(
       h.session.isActorVisible('shadow-hall', { actor: 'fusion-machine-3d13b5ee', characterId: 'npc-576', authority: 'static' }),
       false,
