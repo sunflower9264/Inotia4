@@ -85,7 +85,7 @@ export function openSessionChest(
     hero?: BattleCharacter;
     party?: PartyRoster;
     storyWorld: StoryWorldState;
-    isOneTimeChest?: (map: string, entityId: string) => boolean;
+    isOneTimeChest: (map: string, entityId: string) => boolean;
     atomic<T>(operation: () => T, touched: readonly AtomicSubsystem[]): T;
     placeGroundRewards(map: string, x: number, y: number, rewards: readonly DropReward[]): void;
   },
@@ -108,7 +108,7 @@ export function openSessionChest(
       const rolled = rollChestLoot(catalog, stats, kind, level, host.hero!.level, Math.random, host.party?.groupModifiers(), { equipmentBonus });
       host.lootPity.recordChest(kind, { equipment: rolled.rewards.some(reward => reward.kind === 'item' && !!reward.roll) });
       return rolled;
-    }, host.isOneTimeChest ? host.isOneTimeChest(map.id, entity) : host.storyWorld.isPlaced(entity, map.id));
+    }, host.isOneTimeChest(map.id, entity));
     if (!result) return false;
     if (result.rewards.length) {
       const landing = input.landing();

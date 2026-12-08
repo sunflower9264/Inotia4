@@ -217,6 +217,8 @@ test('live capture includes the physical scene with equipped party, props, enemy
     characters:[gate,chest,spring,hidden],
     app:{ui:{},session:{hasLivingMember:true,
       storyWorld:{actorVisible:(_map:string,actor:string)=>actor!=='npc',isPlaced:()=>false},
+      isActorVisible:(_map:string,entity:{actor:string})=>entity.actor!=='npc',
+      isOneTimeChest:()=>false,
       chests:{isOpened:(_map:string,id:string)=>id==='chest-1'},
       legendaryWeapons:{isPulled:()=>false},
       visible:()=>true}},
@@ -271,7 +273,7 @@ test('a pulled legendary sword is hidden from the live story scene snapshot',()=
   const movement={position:(value:{physics:{x:number;y:number}})=>({...value.physics})};
   const host=buildTestWorldScene(WorldScene,{
     map:{id:'camp'},player,movement,characters:[sword],
-    app:{session:{storyWorld:{actorVisible:()=>true,isPlaced:()=>false},visible:()=>true,
+    app:{session:{storyWorld:{actorVisible:()=>true,isPlaced:()=>false},isActorVisible:()=>true,isOneTimeChest:()=>false,visible:()=>true,
       chests:{isOpened:()=>false},
       legendaryWeapons:{isPulled:(mapId:string,entityId:string)=>mapId==='camp'&&entityId==='sword-1'}}},
   });

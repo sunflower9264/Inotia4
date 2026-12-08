@@ -18,7 +18,6 @@ export interface WorldEnemySessionPort {
     readonly encounterRevision: number;
     readonly activeEncounters: readonly StoryEncounter[];
     visible(id: string): boolean;
-    enemyAvailable(map: string, enemyId: string): boolean;
     enemySpawns(map: string): EnemySpawn[];
   };
   readonly questBook: {
@@ -31,11 +30,11 @@ export interface WorldEnemySessionPort {
     readonly spawns: readonly EnemySpawn[];
   };
   readonly enemySpawnRevision: number;
-  readonly runtimeRevision?: number;
+  readonly runtimeRevision: number;
   readonly nowMs: number;
   status(id: string): QuestStatus;
-  isEnemyAvailable?(map: string, enemyId: string): boolean;
-  isEnemyPlacementActive?(spawn: CampaignEnemyPlacement): boolean;
+  isEnemyAvailable(map: string, enemyId: string): boolean;
+  isEnemyPlacementActive(spawn: CampaignEnemyPlacement): boolean;
   enemyVitals(id: string): Readonly<{ health?: number; mana?: number; deadUntil?: number | 'permanent'; offscreenRespawnAt?: number; capture?: unknown }>;
   setEnemyVitals(id: string, health: number, mana: number): void;
   canRespawnEnemy(spawn: EnemySpawn | CampaignEnemyPlacement, offscreen?: boolean): boolean;
@@ -341,9 +340,7 @@ export class WorldEnemyRoster extends EnemyRoster {
   }
   private placementActive(spawn: WorldSpawn): boolean {
     if (!('map' in spawn) && !('activeQuest' in spawn) && !('condition' in spawn)) return true;
-    const placement = spawn as CampaignEnemyPlacement;
-    if (this.session.isEnemyPlacementActive) return this.session.isEnemyPlacementActive(placement);
-    return !placement.activeQuest || this.session.status(placement.activeQuest) === 'active';
+    return this.session.isEnemyPlacementActive(spawn as CampaignEnemyPlacement);
   }
   private questTarget(spawn: WorldSpawn): boolean {
     if (!this.questSourceIds?.has(spawn.enemyId)) return false;
@@ -354,14 +351,15 @@ export class WorldEnemyRoster extends EnemyRoster {
   }
   private spawnPresence(spawn: WorldSpawn): 'story' | 'quest' | 'absent' {
     if (!this.placementActive(spawn)) return 'absent';
-    const available = this.session.isEnemyAvailable?.(this.mapId, spawn.enemyId)
-      ?? this.session.storyWorld.enemyAvailable(this.mapId, spawn.enemyId);
+    // 只有地图原生静态出生点（rawMapSpawnIds）受 enemyRules/absent-enemy 门控；
+    // 战役阶段敌怪（campaign.enemyPlacements）自带独立 condition，不因同 enemyId 的静态规则被压制。
+    const available = this.session.isEnemyAvailable(this.mapId, spawn.enemyId);
     if (this.session.storyWorld.visible(spawn.id) && (!this.rawMapSpawnIds.has(spawn.id) || available)) return 'story';
     return this.staticSpawnIds.has(spawn.id) && this.questTarget(spawn) ? 'quest' : 'absent';
   }
   private projectedSources(): ReadonlyMap<string, WorldSpawn> {
     const questRevision = this.collectQuestSpawns();
-    const story = this.session.storyWorld.revision, chests = this.session.chests.revision, questVersion = this.session.questBook.version, runtime = this.session.runtimeRevision ?? 0, sources = this.questSourceIds;
+    const story = this.session.storyWorld.revision, chests = this.session.chests.revision, questVersion = this.session.questBook.version, runtime = this.session.runtimeRevision, sources = this.questSourceIds;
     const old = this.sourceProjection;
     if (old?.story === story && old.chests === chests && old.quests === questRevision && old.questVersion === questVersion && old.runtime === runtime && old.sources === sources) return old.byId;
     const encounters = this.session.storyWorld.activeEncounters.filter(encounter => encounter.map === this.mapId);

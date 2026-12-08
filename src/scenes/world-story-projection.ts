@@ -167,9 +167,7 @@ export class WorldStoryProjectionSync {
     for (const character of host.characters) {
       const opened = host.interactions.chestOpened(character);
       const consumed = host.interactions.legendarySwordConsumed(character);
-      const present = !host.map || (session.isActorVisible
-        ? session.isActorVisible(host.map.id, character.entity)
-        : session.storyWorld.actorVisible(host.map.id, character.entity.actor, character.entity.characterId));
+      const present = !host.map || session.isActorVisible(host.map.id, character.entity);
       const visible = present && session.visible(character.entity) && (!opened || host.chestFades.has(character.entity.id)) && !consumed;
       character.container.setVisible(visible);
       host.movement?.setEnabled(character, visible && !opened && !consumed);
@@ -216,11 +214,8 @@ export class WorldStoryProjectionSync {
     const { session } = host.app;
     const actors: SceneActorState[] = [host.player!, ...host.characters.filter(character => character !== host.player)].map(character => {
       const player = character === host.player;
-      const actorPresent = session.isActorVisible
-        ? session.isActorVisible(map.id, character.entity)
-        : session.storyWorld.actorVisible(map.id, character.entity.actor, character.entity.characterId);
       const visible =
-        actorPresent &&
+        session.isActorVisible(map.id, character.entity) &&
         session.visible(character.entity) &&
         !host.interactions.chestOpened(character) &&
         !host.interactions.legendarySwordConsumed(character);
@@ -445,9 +440,7 @@ export class WorldStoryProjectionSync {
     host.charactersRevision++;
     host.interactions.restoreDrainedSprings(c => host.drainSpring(c));
     const positions = host.characters.map(character => {
-      const present = host.app.session.isActorVisible
-        ? host.app.session.isActorVisible(host.map!.id, character.entity)
-        : host.app.session.storyWorld.actorVisible?.(host.map!.id, character.entity.actor, character.entity.characterId) !== false;
+      const present = host.app.session.isActorVisible(host.map!.id, character.entity);
       const visible = present && host.app.session.visible(character.entity);
       return {
         visual: character,

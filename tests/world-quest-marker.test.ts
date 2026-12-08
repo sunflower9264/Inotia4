@@ -49,6 +49,7 @@ test('a quest marker is created when a quest becomes available after the map is 
   };
   const session = {
     questBook: { version }, storyWorld: { revision: 0, actorVisible: () => true, isPlaced: () => false },
+    isActorVisible: () => true, isOneTimeChest: () => false,
     chests: { revision: 0, isOpened: () => false }, legendaryWeapons: { revision: 0, isPulled: () => false },
     runtimeState: { sequence: 0 }, restorationVersion: 0,
     marker: () => status, markerActor: () => marked, visible: () => true,
@@ -100,6 +101,7 @@ test('the minimap receives quest characters on the first refresh after it is cre
   };
   const session = {
     questBook: { version: 1 }, storyWorld: { revision: 0, actorVisible: () => true, isPlaced: () => false },
+    isActorVisible: () => true, isOneTimeChest: () => false,
     chests: { revision: 0, isOpened: () => false }, legendaryWeapons: { revision: 0, isPulled: () => false },
     runtimeState: { sequence: 0 }, restorationVersion: 0,
     marker: () => 'available', markerActor: () => true, visible: () => true,
@@ -137,6 +139,7 @@ test('journal-external ready deliveries still light the overhead marker and the 
   };
   const session = {
     questBook: { version }, storyWorld: { revision: 0, actorVisible: () => true, isPlaced: () => false },
+    isActorVisible: () => true, isOneTimeChest: () => false,
     chests: { revision: 0, isOpened: () => false }, legendaryWeapons: { revision: 0, isPulled: () => false },
     runtimeState: { sequence: 0 }, restorationVersion: 0,
     marker: () => status, markerActor: () => marked, visible: () => true,
@@ -256,6 +259,8 @@ test('projectStoryWorld keeps opened chests non-colliding during placeAll and ig
         },
         chests: { isOpened: (_map: string, id: string) => id === 'chest-1' },
         legendaryWeapons: { isPulled: () => false },
+        isActorVisible: () => true,
+        isOneTimeChest: () => false,
         visible: () => true,
       },
     },
