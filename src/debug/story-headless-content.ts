@@ -194,6 +194,51 @@ export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessInd
   };
 }
 
+/** 任务链闭包需要的事件索引：接取/待交付/完成、发物、摆放、条件引用与脚本任务命令。 */
+function indexClosureEvents(campaign: Campaign) {
+  const questById = new Map(campaign.quests.map(quest => [quest.id, quest]));
+  const eventById = new Map(campaign.events.map(event => [event.id, event]));
+  const eventsAcceptingQuest = new Map<string, StoryEvent[]>();
+  const eventsReadyingQuest = new Map<string, StoryEvent[]>();
+  const eventsCompletingQuest = new Map<string, StoryEvent[]>();
+  const eventsGivingItem = new Map<string, StoryEvent[]>();
+  const eventsPlacingCharacter = new Map<string, StoryEvent[]>();
+  const scriptQuestCommands = new Map<string, QuestCommand[]>();
+  for (const [scriptId, script] of Object.entries(campaign.scripts)) {
+    scriptQuestCommands.set(scriptId, script.nodes.flatMap(node =>
+      node.commands.flatMap(command => command.type === 'quest' ? [command.command] : [])));
+  }
+  for (const event of campaign.events) {
+    const commands = [...(scriptQuestCommands.get(event.script) ?? [])];
+    for (const node of campaign.scripts[event.script]?.nodes ?? []) {
+      if (node.exit.type === 'choice') {
+        for (const target of Object.values(node.exit.cases)) commands.push(...(scriptQuestCommands.get(target.script) ?? []));
+      }
+      for (const command of node.commands) {
+        collectCharacterPlacement(eventsPlacingCharacter, command, event);
+        if (command.type === 'item-give' || command.type === 'item-drop') pushUnique(eventsGivingItem, command.item, event);
+      }
+    }
+    for (const command of commands) {
+      if (command.type === 'accept') pushUnique(eventsAcceptingQuest, command.quest, event);
+      else if (command.type === 'script-ready') pushUnique(eventsReadyingQuest, command.quest, event);
+      else if (command.type === 'complete' || command.type === 'script-complete') pushUnique(eventsCompletingQuest, command.quest, event);
+    }
+  }
+  indexDeclarativeCharacterPlacements(campaign, eventById, eventsPlacingCharacter);
+  const eventsReferencingQuest = new Map<string, StoryEvent[]>();
+  for (const event of campaign.events) {
+    if (!event.condition) continue;
+    for (const referencedQuest of storyConditionReferences(event.condition).quests) {
+      pushUnique(eventsReferencingQuest, referencedQuest, event);
+    }
+  }
+  return {
+    questById, eventById, eventsAcceptingQuest, eventsReadyingQuest, eventsCompletingQuest,
+    eventsGivingItem, eventsPlacingCharacter, eventsReferencingQuest,
+  };
+}
+
 /**
  * 遍历目标任务链：任务地点、接取/待交付/完成事件、脚本舞台与切图命令、发布人/交付人摆放，
  * 以及条件引用到的事件与任务。返回链上会用到的地图，以及条件引用到的物品。
@@ -207,32 +252,10 @@ function collectStoryHeadlessClosure(campaign: Campaign, questId: string): {
   const maps = new Set<string>([campaign.start.map]);
   const quests = new Set<string>();
   const conditionItems = new Set<string>();
-  const questById = new Map(campaign.quests.map(quest => [quest.id, quest]));
-  const eventById = new Map(campaign.events.map(event => [event.id, event]));
-  const eventsAcceptingQuest = new Map<string, StoryEvent[]>();
-  const eventsReadyingQuest = new Map<string, StoryEvent[]>();
-  const eventsCompletingQuest = new Map<string, StoryEvent[]>();
-  const eventsPlacingCharacter = new Map<string, StoryEvent[]>();
-  const scriptQuestCommands = new Map<string, QuestCommand[]>();
-  for (const [scriptId, script] of Object.entries(campaign.scripts)) {
-    scriptQuestCommands.set(scriptId, script.nodes.flatMap(node =>
-      node.commands.flatMap(command => command.type === 'quest' ? [command.command] : [])));
-  }
-  for (const event of campaign.events) {
-    const commands = [...(scriptQuestCommands.get(event.script) ?? [])];
-    for (const node of campaign.scripts[event.script]?.nodes ?? []) {
-      if (node.exit.type === 'choice') {
-        for (const target of Object.values(node.exit.cases)) commands.push(...(scriptQuestCommands.get(target.script) ?? []));
-      }
-      for (const command of node.commands) collectCharacterPlacement(eventsPlacingCharacter, command, event);
-    }
-    for (const command of commands) {
-      if (command.type === 'accept') pushUnique(eventsAcceptingQuest, command.quest, event);
-      else if (command.type === 'script-ready') pushUnique(eventsReadyingQuest, command.quest, event);
-      else if (command.type === 'complete' || command.type === 'script-complete') pushUnique(eventsCompletingQuest, command.quest, event);
-    }
-  }
-  indexDeclarativeCharacterPlacements(campaign, eventById, eventsPlacingCharacter);
+  const {
+    questById, eventById, eventsAcceptingQuest, eventsReadyingQuest, eventsCompletingQuest,
+    eventsGivingItem, eventsPlacingCharacter, eventsReferencingQuest,
+  } = indexClosureEvents(campaign);
 
   const questQueue: string[] = [];
   const eventQueue: string[] = [];
@@ -281,6 +304,9 @@ function collectStoryHeadlessClosure(campaign: Campaign, questId: string): {
       for (const event of eventsAcceptingQuest.get(quest.id) ?? []) enqueueEvent(event);
       for (const event of eventsReadyingQuest.get(quest.id) ?? []) enqueueEvent(event);
       for (const event of eventsCompletingQuest.get(quest.id) ?? []) enqueueEvent(event);
+      // 任务状态变化还会触发条件引用该任务的区域/进图等事件；它们的脚本与舞台地图也要加载，
+      // 否则无头推进在链上直接触发这些事件时会报“地图不存在”。
+      for (const event of eventsReferencingQuest.get(quest.id) ?? []) enqueueEvent(event);
       const identities = new Set([quest.giver, quest.giverCharacterId, quest.delivery, quest.deliveryCharacterId]
         .filter((value): value is string => !!value));
       for (const placement of [...campaign.placements, ...(campaign.mapEntryPlacements ?? [])]) {
@@ -293,6 +319,11 @@ function collectStoryHeadlessClosure(campaign: Campaign, questId: string): {
         for (const event of eventsPlacingCharacter.get(characterId) ?? []) enqueueEvent(event);
       }
       for (const goal of quest.goals) {
+        if (goal.kind === 'item') {
+          // 任务物品可能由一条 battle/region 事件发放；那条事件的脚本与舞台地图也要加载。
+          for (const event of eventsGivingItem.get(goal.target) ?? []) enqueueEvent(event);
+          continue;
+        }
         if (goal.kind !== 'defeat') continue;
         for (const placement of campaign.enemyPlacements ?? []) {
           if (placement.enemyId === goal.target) {
@@ -306,6 +337,9 @@ function collectStoryHeadlessClosure(campaign: Campaign, questId: string): {
             enqueueCondition(rule.condition);
           }
         }
+      }
+      for (const handover of quest.handoverItems ?? []) {
+        for (const event of eventsGivingItem.get(handover.item) ?? []) enqueueEvent(event);
       }
     }
     while (eventQueue.length > 0) {
