@@ -13,7 +13,7 @@
 - 地图、移动和战斗特效
 - 带账号登录的云存档
 - 自带 Chromium、支持热更新的 Android 应用
-- 用于测试任务和游戏状态的 GM 调试模式
+- 用于查看和调整游戏状态的 GM 调试模式
 
 ## 环境要求
 
@@ -70,7 +70,7 @@ src/                游戏源码
   rendering/        Phaser 世界、战斗、特效与角色表现
   scenes/           地图、剧情舞台与菜单
   ui/               菜单、HUD、对话、DOM 组件与界面逻辑
-  debug/            GM 调试动作层与任务跳转推导
+  debug/            GM 调试动作层与测试用任务推导
 public/             随游戏发布的运行时静态资源
   content/          剧情、任务、地图、战斗、物品、音频等内容 JSON
   assets/           运行时图集页、地图、音频和未进图集的独立图片
@@ -108,14 +108,14 @@ android/            Android 自带 Chromium 156 的壳
 | 改本地存档、检查点或云存档服务 | [本地存档、检查点与云存档服务](docs/save-and-cloud.md) |
 | 部署、端口、缓存与服务地址注入 | [本地端口、服务地址注入、静态服务与部署缓存](docs/deployment-and-endpoints.md) |
 | 安卓宿主壳与增量热更新 | [Android Cefrium 宿主壳与增量热更新](docs/android-and-update.md) |
-| GM 调试跳转与收集手机端报错 | [GM 调试、因果任务跳转与手机诊断日志](docs/debugging-and-diagnostics.md) |
+| GM 调试与收集手机端报错 | [GM 调试与手机诊断日志](docs/debugging-and-diagnostics.md) |
 
 ## 界面与调试
 
 屏幕界面由 DOM、CSS 和 SVG 组件负责；地图、角色和战斗由 Phaser 绘制。
 
 - `?gm`：本次会话打开 GM 调试模式（或点击标题页右下角版本号持久开启），游戏内「系统」菜单出现「调试」入口。
-- GM 面板包含状态、人物、道具和任务四个子页；浏览器里也可以调用 `globalThis.gm` 执行同一套调试动作。
+- GM 面板包含状态、人物和道具三个子页；浏览器里也可以调用 `globalThis.gm` 执行同一套调试动作。
 
 ## Phaser 技能
 

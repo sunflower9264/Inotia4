@@ -4,11 +4,12 @@ import type { GmWorldScenePort } from './gm-session-bridge.ts';
 import type { SavedGameLoader } from './application/saved-game-loader.ts';
 import type { StoryWorldViewSnapshot } from './application/world-snapshot.ts';
 import type { BattleStatKey } from './domain/battle-semantics.ts';
+import type { TravelDestination } from './domain/content.ts';
 import type { EquipmentSlot, ItemResult } from './domain/items.ts';
 import type { PassiveModifier } from './domain/passive-skills.ts';
 import type { RecoveryResult } from './domain/recovery-items.ts';
 import type { Session } from './domain/session.ts';
-import type { StoryPresentationPort } from './domain/story-performance.ts';
+import type { StoryPresentationPort, StoryStageSnapshot } from './domain/story-performance.ts';
 
 export const SCENE_SHUTDOWN_EVENT = 'shutdown';
 export const AUDIO_READY_DIAGNOSTIC_DELAY_MS = 4000;
@@ -33,6 +34,16 @@ export interface SessionSceneHandle {
 }
 
 export interface LifecycleWorldScene extends GmWorldScenePort {
+  readonly map?: { readonly id: string };
+  worldReady(): boolean;
+  captureStoryWorld(includeEnemyAppearance?: boolean): StoryWorldViewSnapshot;
+  projectStoryWorld(
+    stage: StoryStageSnapshot | undefined,
+    signal: AbortSignal,
+    restoredLocation?: TravelDestination,
+  ): Promise<void>;
+  restoreStoryWorld(snapshot: unknown, signal: AbortSignal): Promise<void>;
+  checkpointStoryWorld(reason?: 'entry' | 'story' | 'manual-save' | 'legendary-sword' | 'periodic'): void;
   readonly loadingWorld?: boolean;
   readonly sys?: SessionSceneHandle['sys'];
   readonly events?: SessionSceneHandle['events'] & {

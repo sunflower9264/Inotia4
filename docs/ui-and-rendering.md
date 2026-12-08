@@ -19,7 +19,6 @@ sources:
   - src/ui/panels/shop-panel.ts
   - src/ui/panels/shop-trade-modal.ts
   - src/ui/panels/gm-panel.ts
-  - src/ui/panels/gm-panel.ts
   - src/ui/viewport.ts
   - src/ui/portrait-fit.ts
   - src/application/ui-common-assets.ts
@@ -65,7 +64,7 @@ related:
 - **统一 `#game-frame` CSS 坐标与安全区（`ui/viewport.ts`、`ui/menu-layout.ts`）**：
   - Android 壳采用 edge-to-edge 铺满整屏；`readSafeArea()` 仅用于 HUD、侧边按钮、小地图与文字避让（安卓横屏顶部贴顶边，左右与底部留安全边），不改变游戏画布尺寸。
   - `UiSurface` 按 `#game-frame` 可用空间将设计尺寸缩放一次，支持独立横纵视口边距 `layout({ x, y })`；游戏内菜单几何常量收口于 `src/ui/menu-layout.ts`（`1024×624` 主画布、`{ x: 8, y: 2 }` 视口边距、`CONTENT_ORIGIN = { x: 32, y: 108 }`、`960×491` 正文外框、顶部页签与底栏提示坐标），标题页继续使用 `1200×640` 与默认 `SAVE_BOARD_LAYOUT`，`drawNativeMessage` 按表面实际高度自适应居中。背包、合成与商店四列格子统一采用 `INVENTORY_MIN_ROWS = 5`（20 格）下限填满 `383px` 网格视口；右侧详情面板宽取 `BAG_DESCRIPTION_WIDTH = BAG_OUTER_FRAME.width`（`456`），覆盖右侧分类栏并同步显隐分类按钮、高亮与文字。画布采样精度（1× / 2× / 3×，不超过设备像素比）只缩放 Phaser 内部渲染分辨率，1×–3× 下 DOM 界面布局与热区完全一致。菜单里的 Phaser 待机角色经 `screenRectToCanvas` 换算到画布，世界头顶拾取字经 `DomUi.worldToScreen` 投影到屏幕。
-  - **移动端系统键盘保护**：原生输入框（存档改名、云存档账号密码、GM 任务搜索、数量输入）聚焦弹出手机键盘时，`fitViewport({keepSize: true})` 只跟随位置偏移、不缩小游戏画布；`installWebAudioRecovery` 在输入聚焦时拦截窗口 `blur` 并关闭 WebAudio 的 `sound.pauseOnBlur`，防止软键盘弹出误停声音（真正的页面挂起由 `visibilitychange` 驱动）。
+  - **移动端系统键盘保护**：原生输入框（存档改名、云存档账号密码、数量输入）聚焦弹出手机键盘时，`fitViewport({keepSize: true})` 只跟随位置偏移、不缩小游戏画布；`installWebAudioRecovery` 在输入聚焦时拦截窗口 `blur` 并关闭 WebAudio 的 `sound.pauseOnBlur`，防止软键盘弹出误停声音（真正的页面挂起由 `visibilitychange` 驱动）。
 - **全局键盘独占路由（`application/input-router.ts`）**：仅由 `FormalUiScene` 桥接一次原始 `keydown`，按优先级 `text-input > modal > menu > dialogue > world` 分发；输入框、弹窗或菜单开启时以 `exclusive` 独占键盘，防止按键穿透到地图层。`#ui-hud` 控件区与技能轮盘透明挡板同样拦截指针按下，防止点按钮间隙误触背后地图。
 
 ## 2. 显式签名重绘、排版陷阱与 8 类提示通道分工

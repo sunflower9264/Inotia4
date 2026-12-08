@@ -1,9 +1,8 @@
 /**
- * 测试专用旧静态跳转写入。
+ * 测试专用静态任务起点写入。
  *
- * 生产跳转和完成任务已经统一走 `advanceStoryHeadless`；这里只保留旧的
- * `applyQuestStartPlan`，让单测能便宜地搭出任务起点，不必每次真实跑几分钟前置。
- * 本文件只被测试和测试工具引用，`src/` 不得导入它。
+ * 这里只保留 `applyQuestStartPlan`，让单测能便宜地搭出任务起点，
+ * 不必每次真实跑几分钟前置。本文件只被测试和测试工具引用，`src/` 不得导入它。
  */
 import type { QuestStatus } from '../../src/domain/content.ts';
 import { storyEquipmentAcquisitionIds } from '../../src/domain/items.ts';

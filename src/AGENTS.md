@@ -8,7 +8,7 @@
 - `app.ts`：`StoryApp` 运行上下文（按 `catalogs` / `shell` / `activeSession` 分阶段托管状态，无 `!:` 断言）；离局经 `clearSessionBindings()` 显式清空运行期绑定，下层经 `application/ports.ts` 取能力。
 - `session-lifecycle.ts`、`session-handover.ts`、`pressure-lifecycle.ts`、`gm-session-bridge.ts`：纯 TS 会话与 GM 装配协调群（禁引运行时 `phaser`、`scenes/`、`rendering/`），承接新局、选职、压测、本机/云端读档交接、GM 绑定与回标题收尾。
 - `game.css`：画框、画布、DOM 图片层及其上方文字层与原生输入弹窗样式。
-- 子目录：`domain/`（纯规则）、`application/`（端口与平台适配）、`scenes/`（Phaser 生命周期）、`rendering/`（世界与角色绘制）、`ui/`（DOM 菜单与 HUD）、`debug/`（GM 与任务跳转）、`generated/`（图集紧凑映射）。
+- 子目录：`domain/`（纯规则）、`application/`（端口与平台适配）、`scenes/`（Phaser 生命周期）、`rendering/`（世界与角色绘制）、`ui/`（DOM 菜单与 HUD）、`debug/`（GM 动作与测试用任务推导）、`generated/`（图集紧凑映射）。
 
 ## 红线与不变量
 

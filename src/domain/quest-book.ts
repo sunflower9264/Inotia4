@@ -222,9 +222,9 @@ interface QuestEvaluationView {
   conditionContext: StoryConditionContext;
   itemCount(item: string): number;
   equippedItemCount?(item: string): number;
-  /** 剧情跳转期间强制保持可接取的任务；不参与状态快照。 */
+  /** 测试夹具强制保持可接取的任务；不参与状态快照。 */
   forcedAvailable?: ReadonlySet<string>;
-  /** 剧情跳转期间强制钉住的完整任务进度；优先于普通的可用/完成度重算。 */
+  /** 测试夹具强制钉住的完整任务进度；优先于普通的可用/完成度重算。 */
   forcedProgress?: ReadonlyMap<string, QuestProgress>;
 }
 function integer(value: number, minimum: number, description: string): void {

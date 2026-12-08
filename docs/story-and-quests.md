@@ -9,7 +9,6 @@ sources:
   - src/domain/story-condition.ts
   - src/domain/story-scene.ts
   - src/domain/quest-book.ts
-  - src/domain/quest-groups.ts
   - src/domain/story-runtime.ts
   - src/domain/story-director.ts
   - src/domain/story-event-watcher.ts
@@ -130,9 +129,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 - **待交付人缺席释放**：任务进入待交付时自动解除交付人在本次进图的临时缺席并推进 `visitorReleaseRevision`，导演在交还操作权后补做一次世界投影把人物重建回场景（拾取触发任务就绪与事务回滚同步联动）。
 - **任务阶段地图门禁**：`session-quests.ts` 对 `available` 状态的任务按 `places.available` 过滤地图，对 `ready` 状态的任务按 `places.ready` 过滤地图；声明了 `interactionEvent` 的任务严格以事件地图为准（非事件地图直接拦截，不再回落 `places.ready`）。每座城都摆着的同款 NPC（如路障）只会在交付剧情所在地图亮任务图标，避免在别处交付后被后续剧情拉回原地图。条件门控的 `authority: "registered"` 声明式迁徙摆放（经 `SessionWorldRules.isRegisteredPlacementActive` 判定）及运行时放置实例不受 `places.ready` 地图门禁，按剧情当前所在位置交付；地图原生静态复制实例与常驻居民仍受门禁。`Session.npcQuestSlot` / `marker` / `markerActor` 与 `nearEvent` 一致支持显式 `mapId`。多地图合法交付的任务必须把每个交付点都写进 `places.ready`。
 
-### 任务组故事顺序与任务日志/筛选
-
-`src/domain/quest-groups.ts` 的 `orderQuestGroups()` 是 GM 任务目录的故事顺序来源。它按任务第一次出现的剧情事件排序：遍历 `campaign.events` 与 `scripts`，优先取日志内任务第一次被 `accept` 的事件下标；支线没有自己的接取事件时，退到 `availableWhen` 里剧情位置最晚的那条主线任务的接取位置；再没有就按 `campaign.quests` 顺序找前一个主线组兜底。没有事件证据的任务排到所有事件之后。排序同位置时主线在前，再按组内最早任务位置和原始数组顺序兜底；结果按 `campaign` 对象缓存。
+### 任务日志排序
 
 玩家任务日志（`ui/panels/quest-panel.ts`）保持原来的单列表：主线组在前、支线组在后，各自按任务在 `campaign.quests` 里的位置排列。
 

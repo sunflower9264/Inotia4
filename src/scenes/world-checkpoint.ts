@@ -12,8 +12,7 @@ export type CheckpointCaptureReason =
   | 'story'
   | 'manual-save'
   | 'legendary-sword'
-  | 'periodic'
-  | 'gm';
+  | 'periodic';
 
 export interface WorldCheckpointHost {
   readonly app: StoryContext;

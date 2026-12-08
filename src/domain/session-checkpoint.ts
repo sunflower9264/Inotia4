@@ -39,7 +39,7 @@ export class SessionCheckpoint<WorldState = undefined> {
   }
   get summary(): CheckpointSummary | undefined { return this.snapshot ? { ...this.snapshot.summary } : undefined; }
   peek(): CheckpointSnapshot<WorldState> | undefined { return this.snapshot ? structuredClone(this.snapshot) : undefined; }
-  /** 装回一份先前 `peek()` 出来的快照（剧情跳转前后恢复）；传 `undefined` 等价于清空。 */
+  /** 装回一份先前 `peek()` 出来的快照；传 `undefined` 等价于清空。 */
   install(snapshot: CheckpointSnapshot<WorldState> | undefined): void {
     this.snapshot = snapshot ? structuredClone(snapshot) : undefined;
   }

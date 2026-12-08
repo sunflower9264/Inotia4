@@ -309,7 +309,7 @@ test('StoryDirector does not run unlocked projection or overwrite checkpoint mid
   }
 });
 
-test('captureCheckpoint enforces calm, non-cutscene, non-jump guards and supports calm periodic refresh', () => {
+test('captureCheckpoint enforces calm, non-cutscene guards and supports calm periodic refresh', () => {
   const { campaign, world, items, battle, stats, storyClasses, companions } = headlessContent;
   const session = newStorySession(campaign, world.actors[campaign.start.actor], storyClasses.classes[0]!, items, stats, battle, companions);
   const checkpoint = new SessionCheckpoint<StoryWorldViewSnapshot>();

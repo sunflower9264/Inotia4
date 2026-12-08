@@ -48,7 +48,7 @@
 ### 平台运维与调试（`operations`）
 - [deployment-and-endpoints.md](deployment-and-endpoints.md) — 443→4014 / 4004 / 4003 端口拓扑、`endpoints.json` 与 `__inoitaEndpoints` 同源/宿主注入契约、`serve-built.ts` 版本化缓存与 `npm run deploy` 核验。
 - [android-and-update.md](android-and-update.md) — Android Cefrium（Chromium 156）壳与 JDK 25 工具链、`https://inoita.invalid` 内置内容服务、LTPO 整数倍刷新率同步、ECDSA P-256 增量热更新与 90 秒看门狗回退。
-- [debugging-and-diagnostics.md](debugging-and-diagnostics.md) — `gm-actions` 零 Phaser 单一实现、任务跳转的因果预览与单一无头推进引擎、客户端 IndexedDB 抗崩溃诊断队列、`load-ready` 加载剖析与 `.diagnostics/` 双流轮转。
+- [debugging-and-diagnostics.md](debugging-and-diagnostics.md) — `gm-actions` 零 Phaser 单一实现、客户端 IndexedDB 抗崩溃诊断队列、`load-ready` 加载剖析与 `.diagnostics/` 双流轮转。
 
 ### 治理与演进日志（`governance` & `log`）
 - [patches.md](patches.md) — Active 长期补丁台账（P-001 / P-002 / C-001 / S-001 / S-002）、Phaser 4.2.1 已知引擎坑速查、上线存档修补 7 条标准与普通 Bug Done 清单。
@@ -76,7 +76,7 @@
   - [src/ui/panels/AGENTS.md](../src/ui/panels/AGENTS.md) — 纯 DOM 游戏菜单面板、弹层遮挡换算与无分配文本测宽。
   - [src/ui/hud/AGENTS.md](../src/ui/hud/AGENTS.md) — 世界屏幕 HUD 生命周期、状态栏、摇杆轮盘与键盘作用域接线。
   - [src/ui/phaser/AGENTS.md](../src/ui/phaser/AGENTS.md) — 仅有的 3 个 Phaser 画布界面适配模块（职业背景、待机预览、共享截图）。
-- [src/debug/AGENTS.md](../src/debug/AGENTS.md) — 零 Phaser GM 动作层与因果任务跳转推导护栏。
+- [src/debug/AGENTS.md](../src/debug/AGENTS.md) — 零 Phaser GM 动作层与测试专用任务推导护栏。
 - [src/generated/AGENTS.md](../src/generated/AGENTS.md) — 五类图集紧凑生成映射文件（只由脚本生成，严禁手改）。
 
 ### 测试与工程工具（`tests/` & `tools/`）

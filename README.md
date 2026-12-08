@@ -13,7 +13,7 @@ This is a non-commercial fan project, not an official game. Assets from the orig
 - Maps, movement, and battle effects
 - Cloud saves with account login
 - An Android app with its own Chromium and over-the-air updates
-- GM debug mode for testing quests and game state
+- GM debug mode for inspecting and changing game state
 
 ## Requirements
 
@@ -70,7 +70,7 @@ src/                Game source
   rendering/        Phaser world, combat, effects, character visuals
   scenes/           Map, story stage, menu, and UI scenes
   ui/               Menus, HUD, dialogue, DOM components, UI logic
-  debug/            GM debug actions and causal quest-jump derivation
+  debug/            GM debug actions and test-only quest derivation
 public/             Runtime assets shipped with the game
   content/          Story, quests, maps, combat, items, audio
   assets/           Atlas pages, maps, audio, standalone images
@@ -110,14 +110,14 @@ Development docs are written in Chinese and maintained as a compiled LLM Wiki.
 | Change local IndexedDB saves, checkpoints, or cloud saves | [Local & cloud saves](docs/save-and-cloud.md) |
 | Ports, endpoint injection, static caching, and deployment | [Deployment & endpoints](docs/deployment-and-endpoints.md) |
 | Android Cefrium shell and over-the-air updates | [Android shell & hot updates](docs/android-and-update.md) |
-| GM quest jump and phone error diagnostics | [GM debugging & diagnostics](docs/debugging-and-diagnostics.md) |
+| GM debug actions and phone error diagnostics | [GM debugging & diagnostics](docs/debugging-and-diagnostics.md) |
 
 ## Interface and debug mode
 
 Screen UI uses DOM, CSS, and SVG components; Phaser draws the map, characters, and combat.
 
 - `?gm` opens GM debug mode for the session (or tap the version label on the title screen to persist it) and adds a **Debug** entry under the in-game **System** menu.
-- The GM panel has four tabs: state, characters, items, and quests. In a browser you can also call the same actions through `globalThis.gm`.
+- The GM panel has three tabs: state, characters, and items. In a browser you can also call the same actions through `globalThis.gm`.
 
 ## Phaser skills
 

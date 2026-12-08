@@ -8,15 +8,6 @@ import type { Session } from '../domain/session.ts';
 
 export type QuestStartMode = 'available' | 'active' | 'ready';
 
-const soloInfiltrationStages: readonly { mode: QuestStartMode; label: string }[] = [
-  { mode: 'available', label: '独自进城救人' },
-  { mode: 'ready', label: '已救出圣女，返回与莱曼汇合' },
-];
-
-export function questJumpStages(questId: string): readonly { mode: QuestStartMode; label: string }[] {
-  return questId === 'quest-40' ? soloInfiltrationStages : [];
-}
-
 export interface QuestAcceptCandidate {
   script: string;
   eventId?: string;

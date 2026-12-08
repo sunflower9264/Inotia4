@@ -3110,9 +3110,6 @@ test('debug status page omits duplicate report and rescue buttons and keeps rema
   Object.defineProperty(f.app,'gm',{value:gm,configurable:true});f.menu.show('debug');
   assert.equal(f.scene.buttons('上报当前状态').length,0);
   assert.equal(f.scene.buttons('脱困').length,0);
-  assert.equal(f.scene.buttons('立刻完成当前任务').length,0);
-  assert.equal(f.scene.nodes.filter(node=>node.shown&&node.getData('uiAction')&&String(node.getData('label')??'').startsWith('完成任务 ')).length,0);
-  assert.equal(f.internals.scrollNames.has('gm-status-quests'),false);
   const wall=f.scene.button('穿墙'),speed=f.scene.button('2倍速度'),tab=f.scene.button('调试页 人物');
   assert.equal(wall.x,60);assert.equal(wall.y,180);assert.equal(speed.x,300);assert.equal(speed.y,180);
   f.scene.click(wall);
@@ -3124,7 +3121,6 @@ test('debug status page omits duplicate report and rescue buttons and keeps rema
   assert.equal(f.scene.button('调试页 人物'),tab);
   assert.equal(f.scene.buttons('上报当前状态').length,0);
   assert.equal(f.scene.buttons('脱困').length,0);
-  assert.equal(f.scene.buttons('立刻完成当前任务').length,0);
   assert.equal(f.scene.button('穿墙').y,180);
 });
 

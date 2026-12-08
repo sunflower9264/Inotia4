@@ -520,7 +520,7 @@ export function createQuestE2EHarness(content: QuestHarnessContent, options: Que
 
   const placeAtDestination = (destination: TravelDestination) => {
     const map = content.maps.get(destination.map);
-    assert.ok(map, `GM 跳转落点地图不存在：${destination.map}`);
+    assert.ok(map, `任务起点落点地图不存在：${destination.map}`);
     resetMapTriggerContacts(destination.map);
     let destX = destination.x;
     let destY = destination.y;

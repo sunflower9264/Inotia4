@@ -6,7 +6,7 @@
 
 - `gm-actions.ts`：游戏内 GM 动作唯一入口（人物、道具、穿墙、倍速、脱困与状态上报），同时供 `globalThis.gm` 与无头单测使用。
 - `gm-mode.ts`：调试开关判定。
-- `story-headless-content.ts`、`story-headless-parity.ts`：仅供 487 任务 E2E 与契约审计使用的声明式事件/摆放索引；不接入游戏内面板。
+- `story-headless-content.ts`、`story-headless-parity.ts`：仅供测试与审计装配使用的声明式事件/摆放索引；不接入游戏内面板。
 - `quest-jump.ts`、`quest-jump-derivation.ts`、`quest-jump-index.ts`、`quest-jump-replay.ts`、`quest-jump-visibility.ts`、`quest-jump-history.ts`：仅供测试装配的因果推导与落点计算；`planQuestStart` 只读，不写会话状态。`quest-jump-index.ts` 同时供 `tools/audit-story-contract.ts` 使用。
 
 ## 红线与不变量

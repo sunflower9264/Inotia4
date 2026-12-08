@@ -7,8 +7,8 @@
 ## [2026-12-08] refactor | 删除游戏内任务剧情调试入口
 
 - **GM 面板与交接（`src/ui/panels/gm-panel.ts`、`src/ui/debug-page.ts`、`src/ui/story-ui*.ts`、`src/gm-session-bridge.ts`、`src/app.ts`、`src/application/{ports,session-auto-save}.ts`、`src/scenes/world-checkpoint.ts`）**：移除“任务”子页、任务搜索、剧情跳转预览与 `storyJumpActive` 门控；调试页只保留状态、人物、道具三页。
-- **调试实现（`src/debug/gm-actions.ts`、`src/debug/story-headless.ts`、`story-headless-load.ts`、`story-headless-items.ts`、`quest-catalog.ts`、`src/ui/panels/gm-panel-quests.ts`、`src/ui/dom/quest-search-input.ts`、`tools/test-quest.ts`）**：删除游戏内任务跳转/完成/无头推进实现与对应测试；`quest-jump*`、`story-headless-content.ts`、`story-headless-parity.ts` 保留为 487 E2E 与契约审计的测试装配。
-- **验证**：`npm run typecheck`、`npm run typecheck:tools`、`npm run lint:code`、`npm run lint:wiki`、`npm run audit:story:fast`、相关 265 条用例与生产构建通过。
+- **调试实现（`src/debug/gm-actions.ts`、`src/debug/story-headless.ts`、`story-headless-load.ts`、`story-headless-items.ts`、`quest-catalog.ts`、`src/ui/panels/gm-panel-quests.ts`、`src/ui/dom/quest-search-input.ts`、`tools/test-quest.ts`；`package.json` 的 `test:quest` / `audit:story:jump`）**：删除游戏内任务跳转/完成/无头推进实现与对应测试；`quest-jump*`、`story-headless-content.ts`、`story-headless-parity.ts` 保留为测试装配。
+- **验证**：`npm run typecheck`、`npm run typecheck:tools`、`npm run lint:code`、`npm run lint:wiki`、`npm run audit:story:fast`、相关 265 条用例与生产构建通过；`tests/checkpoint-rewrite.test.ts` 存在一条在上一提交即已失败的 `StoryDirector` 投影断言，与本次删除无关。
 
 ---
 

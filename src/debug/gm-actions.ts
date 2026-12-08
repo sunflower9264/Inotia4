@@ -161,7 +161,6 @@ interface GmActionContext {
   readonly campaign: Campaign;
   readonly director?: StoryDirector;
   readonly log: GmActionLogEntry[];
-  readonly isDisposed: () => boolean;
   readonly record: (call: string, args: readonly unknown[], result: GmResult) => void;
   readonly run: <T extends GmResult>(call: string, args: readonly unknown[], work: () => T) => T;
   readonly runAsync: <T extends GmResult>(call: string, args: readonly unknown[], work: () => Promise<T>) => Promise<T>;
@@ -335,7 +334,6 @@ function createWorldGmActions(ctx: GmActionContext): Pick<
 export function createGmActions(ports: GmPorts): GmActions {
   const { session, director } = ports;
   const log: GmActionLogEntry[] = [];
-  let disposed = false;
 
   const record = (call: string, args: readonly unknown[], result: GmResult): void => {
     log.push({ at: new Date().toISOString(), call, args, ok: result.ok, ...(result.reason ? { reason: result.reason } : {}) });
@@ -358,7 +356,7 @@ export function createGmActions(ports: GmPorts): GmActions {
 
   const ctx: GmActionContext = {
     ports, session, campaign: ports.campaign, director, log,
-    isDisposed: () => disposed, record, run, runAsync,
+    record, run, runAsync,
   };
 
   return {
@@ -366,7 +364,6 @@ export function createGmActions(ports: GmPorts): GmActions {
     ...createInventoryGmActions(ctx),
     ...createWorldGmActions(ctx),
     dispose: () => {
-      disposed = true;
       session.questBook.clearDebugOverrides();
       director?.setAutomaticEventFilter(undefined);
       log.length = 0;
