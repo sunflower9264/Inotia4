@@ -214880,6 +214880,13 @@
                   "characterId": "npc-101",
                   "x": 472,
                   "y": 296
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "boulder3-dc017f0f",
+                  "characterId": "npc-101",
+                  "x": 472,
+                  "y": 312
                 }
               ]
             },

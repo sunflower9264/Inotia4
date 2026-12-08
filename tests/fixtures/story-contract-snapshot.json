@@ -47092,7 +47092,7 @@
           "exit": "end"
         },
         "done": {
-          "exit": "waitEncounter:event-502-battle@spiritual-forest-3-972c267b[stage]{lost->event-502/battle-lost,won->event-502/battle-won}+b(5)"
+          "exit": "waitEncounter:event-502-battle@spiritual-forest-3-972c267b[stage]{lost->event-502/battle-lost,won->event-502/battle-won}+b(6)"
         },
         "scene-1": {
           "stages": [
@@ -54196,6 +54196,7 @@
     "event-502-battle/barrier-2": "encounter=event-502-battle;map=spiritual-forest-3-972c267b;id=barrier-2;actor=boulder3-dc017f0f;characterId=npc-101;x=472;y=264;facing=;flip=false",
     "event-502-battle/barrier-3": "encounter=event-502-battle;map=spiritual-forest-3-972c267b;id=barrier-3;actor=boulder3-dc017f0f;characterId=npc-101;x=472;y=280;facing=;flip=false",
     "event-502-battle/barrier-4": "encounter=event-502-battle;map=spiritual-forest-3-972c267b;id=barrier-4;actor=boulder3-dc017f0f;characterId=npc-101;x=472;y=296;facing=;flip=false",
+    "event-502-battle/barrier-5": "encounter=event-502-battle;map=spiritual-forest-3-972c267b;id=barrier-5;actor=boulder3-dc017f0f;characterId=npc-101;x=472;y=312;facing=;flip=false",
     "event-519-battle/barrier-0": "encounter=event-519-battle;map=endless-snowfield-3-7aae3af7;id=barrier-0;actor=boulder3-dc017f0f;characterId=npc-101;x=248;y=328;facing=;flip=false",
     "event-519-battle/barrier-1": "encounter=event-519-battle;map=endless-snowfield-3-7aae3af7;id=barrier-1;actor=boulder3-dc017f0f;characterId=npc-101;x=264;y=328;facing=;flip=false",
     "event-519-battle/barrier-2": "encounter=event-519-battle;map=endless-snowfield-3-7aae3af7;id=barrier-2;actor=boulder3-dc017f0f;characterId=npc-101;x=280;y=328;facing=;flip=false",
