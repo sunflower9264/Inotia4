@@ -137,13 +137,6 @@ export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessInd
       else if (command.type === 'complete' || command.type === 'script-complete') pushUnique(eventsCompletingQuest, command.quest, event);
     }
   }
-  for (const placement of campaign.placements) {
-    if (!placement.characterId) continue;
-    for (const eventId of positiveEventRefs(placement.condition)) {
-      const event = eventById.get(eventId);
-      if (event) pushUnique(eventsPlacingCharacter, placement.characterId, event);
-    }
-  }
   const mapsByEnemy = new Map<string, string[]>();
   const questItemSpawnsByQuestItem = new Map<string, QuestItemSpawnPlacement[]>();
   const questItemSpawnsByItem = new Map<string, QuestItemSpawnPlacement[]>();
@@ -301,8 +294,7 @@ function collectStoryHeadlessClosure(campaign: Campaign, questId: string): {
       }
       for (const goal of quest.goals) {
         if (goal.kind !== 'defeat') continue;
-        indexDeclarativeCharacterPlacements(campaign, eventById, eventsPlacingCharacter);
-  for (const placement of campaign.enemyPlacements ?? []) {
+        for (const placement of campaign.enemyPlacements ?? []) {
           if (placement.enemyId === goal.target) {
             maps.add(placement.map);
             enqueueCondition(placement.condition);
