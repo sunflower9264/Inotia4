@@ -2,13 +2,47 @@ import type { StoryContext } from '../application/ports.ts';
 import type { StoryWorldViewSnapshot } from '../application/world-snapshot.ts';
 import type { Campaign } from '../domain/campaign.ts';
 import type { CollisionBox, MapExit, WorldMap } from '../domain/content.ts';
-import { ExitTrigger, overlapsFootRect, segmentOverlapsFootRect, type GameRectangle, type Point } from '../domain/navigation.ts';
+import { ExitTrigger, footRect, overlapsFootRect, segmentOverlapsFootRect, type GameRectangle, type Point } from '../domain/navigation.ts';
+import { mirroredCollision } from '../domain/navigation-world.ts';
 import type { StoryEvent } from '../domain/story-graph.ts';
 import { buildStoryTriggerIndex, type StoryTriggerIndex } from '../domain/story-trigger-index.ts';
 import { claimStoryTrigger } from '../domain/story-trigger-occupancy.ts';
 import { storyExitId } from '../domain/story-world.ts';
 
 const EMPTY_REGIONS: readonly GameRectangle[] = Object.freeze([]);
+
+/** 实体障碍在触发器坐标系里的碰撞盒；隐藏或没有碰撞的实体不阻挡。 */
+function characterCollisionBox(character: TriggerCharacter): GameRectangle | undefined {
+  if (!character.container.visible) return undefined;
+  const collision = mirroredCollision(character.actor.collision, character.entity.flip);
+  if (!collision) return undefined;
+  return { x: character.container.x + collision.x, y: character.container.y + collision.y, width: collision.width, height: collision.height };
+}
+
+/** 严格相交：贴着障碍面（无重叠）不算重叠，只有身体真的压进去才算。 */
+function strictlyOverlaps(a: GameRectangle, b: GameRectangle): boolean {
+  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+}
+
+/** 单帧扫掠命中区域时，排除被实体障碍挡住的墙角擦碰；正常穿过空地仍算踏入。 */
+function sweptRegionContact(
+  from: Point,
+  to: Point,
+  region: GameRectangle,
+  solidBoxes: () => readonly GameRectangle[],
+): boolean {
+  if (!segmentOverlapsFootRect(from, to, region)) return false;
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 2));
+  const solids = solidBoxes();
+  for (let index = 1; index <= steps; index++) {
+    const t = index / steps;
+    const point = { x: from.x + dx * t, y: from.y + dy * t };
+    if (!overlapsFootRect(point, region)) continue;
+    if (!solids.some(box => strictlyOverlaps(footRect(point), box))) return true;
+  }
+  return false;
+}
 
 export interface TriggerCharacter {
   readonly entity: {
@@ -198,13 +232,22 @@ export class WorldTriggerCoordinator {
       return director.runtime.eventStatus(event.id);
     };
     const occupied = this.occupiedTriggers;
+    let solidBoxes: GameRectangle[] | undefined;
+    const obstacleBoxes = (): readonly GameRectangle[] => {
+      if (!solidBoxes) solidBoxes = characters.map(characterCollisionBox).filter((box): box is GameRectangle => box !== undefined);
+      return solidBoxes;
+    };
     const region = claimStoryTrigger(
       triggerIndex.regionEvents,
       occupied,
       event => {
         if (!event.region) return false;
         if (occupied.has(event.id)) return overlapsFootRect(pos, event.region);
-        return moving && previousPos ? segmentOverlapsFootRect(previousPos, pos, event.region) : overlapsFootRect(pos, event.region);
+        if (!moving || !previousPos) {
+          return overlapsFootRect(pos, event.region)
+            && !obstacleBoxes().some(box => strictlyOverlaps(footRect(pos), box));
+        }
+        return sweptRegionContact(previousPos, pos, event.region, obstacleBoxes);
       },
       event => {
         const status = availability(event);

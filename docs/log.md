@@ -4,6 +4,20 @@
 
 ---
 
+## [2026-12-09] fix | event-502 东侧路障少一块巨石
+
+- **内容（`public/content/campaign.json`、`tests/fixtures/story-contract-snapshot.json`）**：`event-502-battle` 的东侧出口列有 5 格，巨石只有 5 块，最后一块碰撞止于 `y=304`，最下面出口 `y=304..320` 空出可走通道；补第 6 块 `boulder3-dc017f0f@(472,312)`，契约快照同步为 `+b(6)`。
+- **验证**：新增 `tests/encounter-barrier-seals.test.ts`（event-502 先失败后通过 + event-27 静态封死）；`npm run validate:content`、`npm run audit:story` 通过。
+
+---
+
+## [2026-12-09] fix | 区域扫掠不再穿透实体障碍误触发
+
+- **触发（`src/domain/navigation.ts`、`src/scenes/world-triggers.ts`）**：单帧区域扫掠命中的每个采样点，若玩家 16×16 脚底矩形正压在可见实体障碍碰撞盒里，就不再算踏入；正常穿过空地上的 16px 薄触发带仍会触发。修复蜘蛛女王战西侧栅栏贴右下角斜走一帧扫过 `event-29` 触发带、把玩家送去监狱剧情从而跳过 Boss 的绕过。
+- **验证**：新增 `tests/story-barrier-trigger-sweep.test.ts`（真实 Phaser 物理复现切角扫掠）；`region-barrier-party-bypass`、`quest-e2e-mechanisms`、`movement*`、`story-exit-gates` 等 51 条用例通过。
+
+---
+
 ## [2026-12-08] refactor | 删除游戏内任务剧情调试入口
 
 - **GM 面板与交接（`src/ui/panels/gm-panel.ts`、`src/ui/debug-page.ts`、`src/ui/story-ui*.ts`、`src/gm-session-bridge.ts`、`src/app.ts`、`src/application/{ports,session-auto-save}.ts`、`src/scenes/world-checkpoint.ts`）**：移除“任务”子页、任务搜索、剧情跳转预览与 `storyJumpActive` 门控；调试页只保留状态、人物、道具三页。

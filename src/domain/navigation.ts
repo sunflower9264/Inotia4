@@ -56,6 +56,11 @@ export function overlapsFootRect(point: Point, rectangle: GameRectangle): boolea
     && point.y + PLAYER_RADIUS > rectangle.y && point.y - PLAYER_RADIUS < rectangle.y + rectangle.height;
 }
 
+/** 以脚点为心的 16×16 脚底矩形；出口、区域与实体障碍都用这一份身体范围。 */
+export function footRect(point: Point): GameRectangle {
+  return { x: point.x - PLAYER_RADIUS, y: point.y - PLAYER_RADIUS, width: PLAYER_RADIUS * 2, height: PLAYER_RADIUS * 2 };
+}
+
 /**
  * 脚点从 `from` 移动到 `to` 的闭线段上，是否存在任意时刻与 `rectangle` 发生脚底接触。
  * 用于区域事件帧间扫掠：高移速、掉帧大步长或单帧强制位移跨过 16px 薄触发条带时仍能命中。

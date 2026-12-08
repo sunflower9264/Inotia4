@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 剧情编排、任务状态机与电影舞台
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - public/content/campaign.json
   - src/domain/campaign.ts
@@ -122,7 +122,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 - **角色摆放条件必填**：`campaign.json` 中角色摆放的 `condition` 不得省略，常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问（如 489 号露娜评价任务），离图清理。
 - **三层世界归属模型（方案 B）**：全战役 487 任务与 703 脚本全部解耦，正式剧本只产出语义剧情事实（任务状态、事件完成、标志与选择），不向世界写入命令式摆放、显隐或刷怪状态；正式内容契约由 `validateDeclarativeWorldContract` 在构建与加载双端强制门禁，拒绝在脚本中回流已迁移的 8 类命令式世界命令，以及在标记、摆放标识或舞台绑定中残留旧前缀 `quest-npc-located-*`（脚本内仅保留 `remove-enemy` 战斗中途撤怪、`actor-appearance` 外观伪装与 `party-buff` 增益三类即时世界命令）：
   1. **第一层（进度驱动声明式状态）**：所有跨访问持久化世界变化（路障、铁门、开关、祭坛、13 个 BOSS 宝箱、429 处常驻/迁徙 NPC 与锁区阻挡，其中 246 处剧情登记 NPC 统一采用语义标识 `story-npc-*`、161 条静态实体显隐规则 `campaign.entityRules`、16 处阶段性剧情敌怪落点 `campaign.enemyPlacements` 与 75 条静态刷怪档位规则 `campaign.enemyRules`）全部声明在 `campaign.json` 中，由 `SessionWorldRules`（`src/domain/session-world-rules.ts`）建 O(1) 静态索引并在运行时直接由 `(Quests, CompletedEvents, Flags, Choices)` 投影；`SAVE_FORMAT` 保持 1。`entityRules` 仅门控 `authority: "static"` 实体，不误伤同图同编号的 `registered` 摆放；`enemyRules` 仅门控地图原生 `rawMapSpawnIds`，不压制同 `enemyId` 的 `campaign.enemyPlacements`（如东卡姆兰的 `enemy-arnen-guard-2`）；`authority: "story"` 的 `campaign.placements` 宝箱经 `Session.isOneTimeChest` 自动记入一次性消耗。会话端口（`WorldEnemyRosterSessionPort`、`openSessionChest`、场景交互与投影协调器）将 `isActorVisible`、`isOneTimeChest`、`isEnemyAvailable`、`isEnemyPlacementActive` 与 `runtimeRevision` 设为必选契约，不再保留回退旧命令式判定的可选分支。
-  2. **第二层（遭遇作用域阻挡）**：全战役 75 场剧情锁定战场的空气墙/路障（共 437 条）全部挂在 `StoryEncounter.barriers` 上，随 `encounter.status === "active"` 自动投影（绕过 `absent-actor`/`located`），战斗胜负或被后继事件结清时自动撤除，零跨脚本 `remove-character` 清理。
+  2. **第二层（遭遇作用域阻挡）**：全战役 75 场剧情锁定战场的空气墙/路障（共 438 条）全部挂在 `StoryEncounter.barriers` 上，随 `encounter.status === "active"` 自动投影（绕过 `absent-actor`/`located`），战斗胜负或被后继事件结清时自动撤除，零跨脚本 `remove-character` 清理。
   3. **第三层（纯舞台瞬态）**：过场演员与演出期 `world-object` 视觉道具只活在 `StoryStageScene` 内；`StoryDirector` 提交节点时启用 `skipStageBindings: true`，绝不把舞台差量反写进 `StoryWorldState`。
   4. **内容契约与引擎底层能力边界**：上述禁令作用于正式内容源文件与加载校验；引擎底层（`story-world.ts`、`story-commit.ts`）仍刻意保留对应运行时原语，用于支撑实时玩法（残血捕捉目标 `quest-target:*` 以 `scope: "visit"` 临时投放与移除、伙伴入队清理同图旧实体）。
 - **选择事件计数**：`choice` 事件按选择标识的**写入次数**（`choiceWriteRevision`）触发，同一选项再次选中仍产生新发生；一次选择只消费一条选择事件。
@@ -166,7 +166,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
   - 选人先比距离，同距离比优先级档位：`0`（推进任务目标或待交付）> `1`（头顶有任务图标或存在就绪 `source: 'near'` 近身事件）> `2`（宝箱、泉水、古剑/可调查物件、普通服务/商店/闲聊）；
   - **近身事件（`source: 'near'`）对齐原版**：走路经过不自动弹窗（头顶显示 `minimap-talk` 对话气泡、小地图画交互圆环），由按键/点击 `WorldScene.interact()` 主动触发；多张地图共用同款人物或祭坛时，事件必须显式声明 `map` 防串图。
 - **区域阻拦、出口重武装与舞台收尾（`navigation.ts` / `world-triggers.ts` / `story-commit.ts`）**：
-  - 区域触发用闭线段扫掠脚底碰撞盒（`segmentOverlapsFootRect`，定义在 `domain/navigation.ts`），防掉帧大步长漏判 16px 窄条带；重叠区域中新剧情优先于已播过的可重复剧情；正式世界进图出口经 `ExitTrigger`（`domain/navigation.ts`，开启 `arrivalGuard`）累计走过 `80px` 重新武装，且 `WorldScene` 的 `entryInputGate` 要求方向键回中一次才触发；
+  - 区域触发用闭线段扫掠脚底碰撞盒（`segmentOverlapsFootRect`，定义在 `domain/navigation.ts`），防掉帧大步长漏判 16px 窄条带；扫掠的每个命中采样点若脚底矩形正压在可见实体障碍（路障、栅栏、NPC）里，则不算踏入，避免贴着障碍切角时误触发它背后的剧情区；重叠区域中新剧情优先于已播过的可重复剧情；正式世界进图出口经 `ExitTrigger`（`domain/navigation.ts`，开启 `arrivalGuard`）累计走过 `80px` 重新武装，且 `WorldScene` 的 `entryInputGate` 要求方向键回中一次才触发；
   - `WorldScene.activeStoryRegions` 由 `world-scene.ts` 与 `world-combat.ts` 联合约束非受控队友与友方召唤物的跟随、追击、冲锋/背刺位移、召唤生成与复活落点，**严禁非受控单位提前踩入待触发剧情区或越过阻拦带**；
   - 常规舞台收尾交还控制权时默认归还 `'player'`（主角倒地时前置 10% 生命复苏命令，实现在 `domain/story-commit.ts` 的 `storyCommitCommands`），并由 `story-presenter.ts` 捕获的 `baselineLocation` 交 `WorldScene.projectStoryWorld` 判定阻拦回退点；
   - **首领战挂起结清**：含 `waitEncounter` 的首领战若被后续残血/击败/切图事件（如 `health-below-30:`、`defeat:`）接手收尾，`findSupersededWaitingEncounters`（`domain/story-runtime.ts`，由 `session.ts` 调用）在同一提交内按不动点自动以 `won` 结清挂起运行，防止残留 `waiting` 阻塞后续检查点；
