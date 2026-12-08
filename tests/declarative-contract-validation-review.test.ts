@@ -210,6 +210,24 @@ test('world-campaign validation rejects duplicate rule ids, unknown maps/actors/
   assert.throws(() => validateStoryReferences(badEnemy, base.world, base.battle, base.maps, base.items), /敌人规则怪物不存在/);
 });
 
+test('world:show must reject a missing story-npc entity instead of matching an actor key by character name', () => {
+  const base = fixture();
+  const world = structuredClone(base.world);
+  (world.actors as Record<string, unknown>)['npc-ghost'] = { id: 'npc-ghost', name: 'Ghost' };
+  const campaign = structuredClone(base.campaign);
+  campaign.scripts.intro.nodes[0]!.commands = [{ type: 'world', command: { kind: 'show', id: 'story-npc-ghost' } }];
+  const parsed = parseCampaign(campaign);
+  assert.throws(
+    () => validateStoryReferences(parsed, world, base.battle, base.maps, base.items),
+    /操作实体不存在 story-npc-ghost/,
+  );
+
+  const existing = structuredClone(base.campaign);
+  existing.placements = [{ id: 'story-npc-real', map: 'map-a', actor: 'guard', x: 16, y: 16, condition: { type: 'always', value: true } }];
+  existing.scripts.intro.nodes[0]!.commands = [{ type: 'world', command: { kind: 'show', id: 'story-npc-real' } }];
+  assert.doesNotThrow(() => validateStoryReferences(parseCampaign(existing), base.world, base.battle, base.maps, base.items));
+});
+
 test('encounter barrier characterId must resolve to a known character identity', () => {
   const { campaign, world, battle, maps, items } = fixture();
   campaign.scripts.intro.nodes = [

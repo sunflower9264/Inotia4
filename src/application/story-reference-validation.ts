@@ -469,9 +469,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
     if (command.type === 'world') {
       const value = command.command;
       if (value.kind === 'place') { ensure(actors.has(value.entity.actor), '放置人物不存在 ' + value.entity.actor); if (!value.mapFromStage) point(value.entity.map, value.entity.x, value.entity.y, value.entity.id); }
-      if (value.kind === 'show' || value.kind === 'hide' || value.kind === 'remove') ensure(entities.has(value.id)
-        || value.id.startsWith('story-npc-') && actors.has(value.id.slice('story-'.length))
-        || value.id.startsWith('quest-npc-located-') && actors.has(value.id.slice('quest-npc-located-'.length)), '操作实体不存在 ' + value.id);
+      if (value.kind === 'show' || value.kind === 'hide' || value.kind === 'remove') ensure(entities.has(value.id), '操作实体不存在 ' + value.id);
       if (value.kind === 'enemy-availability') ensure(enemies.has(value.enemyId), '地图怪物不存在 ' + value.enemyId);
       if (value.kind === 'exit') ensure(exits.has(value.id), '操作出口不存在 ' + value.id);
       if (value.kind === 'remove-enemy') ensure(enemies.has(value.enemyId), '移除敌人不存在 ' + value.enemyId);
