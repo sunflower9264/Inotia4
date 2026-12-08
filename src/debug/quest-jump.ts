@@ -364,9 +364,23 @@ function resolveDestination(campaign: Campaign, session: Session, quest: Campaig
 function satisfyNpcPlacements(campaign: Campaign, session: Session, quest: CampaignQuest,
   destination: TravelDestination | undefined, patch: QuestConditionPatch): void {
   if (!destination) return;
-  for (const placement of campaign.placements) {
-    if (placement.map !== destination.map || !placementCoversQuest(placement, quest)) continue;
-    satisfyCondition(placement.condition, session, patch);
+  const matching = campaign.placements.filter(
+    placement => placement.map === destination.map && placementCoversQuest(placement, quest),
+  );
+  const byIdentity = new Map<string, typeof matching>();
+  for (const placement of matching) {
+    const key = placement.characterId ?? placement.actor;
+    const group = byIdentity.get(key);
+    if (group) group.push(placement);
+    else byIdentity.set(key, [placement]);
+  }
+  for (const group of byIdentity.values()) {
+    const ctx = plannedContext(session, patch);
+    if (group.some(placement => evaluateStoryCondition(placement.condition, ctx))) continue;
+    const chosen = group.length === 1 ? group[0]! : [...group].sort(
+      (a, b) => Math.hypot(a.x - destination.x, a.y - destination.y) - Math.hypot(b.x - destination.x, b.y - destination.y),
+    )[0]!;
+    satisfyCondition(chosen.condition, session, patch);
   }
 }
 

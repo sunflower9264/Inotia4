@@ -12,12 +12,16 @@ import { SAVE_FORMAT, captureSaveGame, restoreSaveGame } from '../src/domain/sav
 import { prepareSceneVisit } from '../src/domain/scene-visit.ts';
 import { DEFAULT_ENEMY_RESPAWN_MS, Session } from '../src/domain/session.ts';
 import type { SpringCatalog } from '../src/domain/springs.ts';
+import { StoryDirector } from '../src/domain/story-director.ts';
+import { findSceneActor } from '../src/domain/story-scene.ts';
+import type { SceneSnapshot } from '../src/domain/scene-snapshot.ts';
 import { StoryWorldState, encounterBarrierId, type StoryEncounter } from '../src/domain/story-world.ts';
 import { WorldEnemyRoster } from '../src/domain/world-enemies.ts';
 import { parseCampaign, validateStoryItems } from '../src/application/world-campaign-validation.ts';
 import { parseCharacterStats } from '../src/application/content-validation.ts';
 import { validateStoryReferences, storyReferenceMaps } from '../src/application/story-reference-validation.ts';
 import { buildHeadlessIndexes } from '../src/debug/story-headless-content.ts';
+import { placementMapsOfEvent } from '../src/debug/story-headless-parity.ts';
 import { buildStoryContractSnapshot } from '../tools/audit-story-contract.ts';
 
 function makeActor(id: string, extra: Partial<ActorDefinition> = {}): ActorDefinition {
@@ -936,4 +940,98 @@ test('enemyRules disabling static enemyId does not suppress campaign.enemyPlacem
   const indexes = buildHeadlessIndexes({ campaign, maps: new Map([['arena', map]]), drops: makeDrops() });
   assert.deepEqual(indexes.eventsSpawningEnemy.get('wolf')?.map(e => e.id), ['ev-unlock']);
   assert.deepEqual(indexes.eventsSpawningEnemy.get('boss')?.map(e => e.id), ['ev-unlock']);
+});
+
+test('Wave 4A prerequisites: semantic commit projection, active registered isStoryPlaced, visible phase findSceneActor, and declarative placement indexing', async () => {
+  const campaign = makeCampaign({
+    quests: [
+      {
+        id: 'q-deliver',
+        title: 'q-deliver',
+        description: '',
+        guidance: { available: '', active: '' },
+        progressText: '',
+        completeText: '',
+        delivery: 'guard',
+        deliveryCharacterId: 'npc-55',
+        goals: [],
+        availableWhen: { type: 'always', value: true },
+        completion: 'talk',
+        places: { ready: { type: 'fixed', map: 'arena', x: 100, y: 100, source: 'test' } },
+      },
+    ],
+    placements: [
+      {
+        id: 'npc-55--p1',
+        map: 'town',
+        actor: 'guard',
+        characterId: 'npc-55',
+        x: 64,
+        y: 64,
+        facing: 'east',
+        authority: 'registered',
+        condition: {
+          type: 'all',
+          conditions: [
+            { type: 'event', event: 'ev-place', status: 'completed' },
+            { type: 'not', condition: { type: 'event', event: 'ev-clear', status: 'completed' } },
+          ],
+        },
+      },
+    ],
+    scripts: {
+      intro: { entry: 'n1', nodes: [{ id: 'n1', presentation: [], commands: [], exit: { type: 'end' } }] },
+      place: { entry: 'n1', nodes: [{ id: 'n1', presentation: [], commands: [], exit: { type: 'end' } }] },
+      clear: { entry: 'n1', nodes: [{ id: 'n1', presentation: [], commands: [], exit: { type: 'end' } }] },
+    },
+    events: [
+      { id: 'ev-place', source: 'map-entry', map: 'arena', script: 'place' },
+      { id: 'ev-clear', source: 'event', map: 'arena', script: 'clear' },
+    ],
+  });
+
+  // P4-1: completing a semantic-only event with 0 world commands still triggers world projection.
+  const session = new Session(campaign);
+  let projections = 0;
+  const director = new StoryDirector(
+    campaign,
+    session,
+    { async dialogue() {}, async choice(_p, o) { return o[0]!; }, async questPopup() {}, closeDialogue() {}, skipDialogue() {} },
+    () => {},
+    undefined,
+    { capture: () => undefined, restore: async () => {}, project: async () => { projections++; }, checkpoint: () => {} },
+  );
+  await director.enterMap('arena');
+  await director.whenIdle();
+  assert.equal(session.runtimeState.completedEvents.includes('ev-place'), true);
+  assert.ok(projections >= 1, 'completing semantic-only event must schedule world projection');
+  director.dispose();
+
+  // P4-2: active registered campaign.placement bypasses places.ready map gate without world:place.
+  assert.equal(session.accept('q-deliver'), true);
+  assert.equal(session.status('q-deliver'), 'ready');
+  assert.equal(session.marker('guard', 'npc-55', 'npc-55--p1', 'town'), 'ready',
+    'active registered placement should bypass places.ready map gate');
+  session.adoptRuntime({ ...session.runtimeState, completedEvents: ['ev-place', 'ev-clear'] });
+  assert.equal(session.marker('guard', 'npc-55', 'npc-55--p1', 'town'), null,
+    'inactive registered placement must no longer bypass places.ready map gate');
+
+  // P4-3: findSceneActor resolves multiple same-map registered phase placements via sole visible actor.
+  const phaseScene: SceneSnapshot = {
+    map: 'town',
+    actors: [
+      { id: 'entity:npc-55--p1', ref: { source: 'world', map: 'town', entityId: 'npc-55--p1' }, actor: 'guard', characterId: 'npc-55', authority: 'registered', x: 64, y: 64, facing: 'south', visible: false },
+      { id: 'entity:npc-55--p2', ref: { source: 'world', map: 'town', entityId: 'npc-55--p2' }, actor: 'guard', characterId: 'npc-55', authority: 'registered', x: 160, y: 160, facing: 'south', visible: true },
+    ],
+  };
+  const found = findSceneActor(phaseScene, { id: 'guard', actor: 'guard', binding: 'world', characterId: 'npc-55', x: 2048, y: 2048, facing: 'south', visible: true, unpositioned: true });
+  assert.equal(found?.id, 'entity:npc-55--p2');
+
+  // P4-4: buildHeadlessIndexes and placementMapsOfEvent discover declarative placement events and exclude negated clearers.
+  const arenaMap = makeMap('arena');
+  const townMap = makeMap('town');
+  const indexes = buildHeadlessIndexes({ campaign, maps: new Map([['arena', arenaMap], ['town', townMap]]), drops: makeDrops() });
+  assert.deepEqual(indexes.eventsPlacingCharacter.get('npc-55')?.map(e => e.id), ['ev-place']);
+  assert.deepEqual(placementMapsOfEvent(campaign, campaign.events[0]!).sort(), ['arena', 'town']);
+  assert.deepEqual(placementMapsOfEvent(campaign, campaign.events[1]!), ['arena']);
 });

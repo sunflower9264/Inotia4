@@ -444,8 +444,10 @@ export class StoryDirector {
     } finally {
       this.applying = false;
     }
-    const needsProjection = commands.some(command =>
-      ['world', 'travel', 'encounter', 'party-join', 'party-leave', 'party-control', 'equip', 'unequip-destroy', 'health', 'mana'].includes(command.type));
+    const completedEvent = commit.eventId !== undefined
+      && commit.checkpoint.completedEvents.includes(commit.eventId);
+    const needsProjection = completedEvent || commands.some(command =>
+      ['world', 'travel', 'encounter', 'quest', 'flag', 'choice', 'party-join', 'party-leave', 'party-control', 'equip', 'unequip-destroy', 'health', 'mana'].includes(command.type));
     this.applied = { runId: commit.runId, receipt, needsProjection, stage, travel: explicitTravel };
   }
 

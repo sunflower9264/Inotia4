@@ -8,7 +8,7 @@ import type { StoryEvent } from '../domain/story-graph.ts';
 import type { StoryRuntime } from '../domain/story-runtime.ts';
 import type { PerformanceAction, StoryPresentationPort, StoryStage, StoryStageSnapshot } from '../domain/story-performance.ts';
 import { WorldEnemyRoster } from '../domain/world-enemies.ts';
-import type { HeadlessIndexes } from './story-headless-content.ts';
+import { positiveEventRefs, type HeadlessIndexes } from './story-headless-content.ts';
 
 /** 遍历条件树；negated 记录当前节点是否处在 not 之下。 */
 export function walkCondition(
@@ -145,6 +145,9 @@ export function placementMapsOfEvent(campaign: Campaign, event: StoryEvent): str
       else if (command.type === 'world' && command.command.kind === 'travel') maps.add(command.command.destination.map);
       else if (command.type === 'world' && command.command.kind === 'place') maps.add(command.command.entity.map);
     }
+  }
+  for (const placement of campaign.placements) {
+    if (positiveEventRefs(placement.condition).has(event.id)) maps.add(placement.map);
   }
   return [...maps];
 }

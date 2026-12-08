@@ -29,6 +29,10 @@ export function findSceneActor(scene: SceneSnapshot, member: StoryCastMember): S
   if (candidates.length <= 1) return candidates[0];
   const registered = candidates.filter(actor => actor.authority === 'registered');
   if (registered.length === 1) return registered[0];
+  if (registered.length > 1) {
+    const visibleRegistered = registered.filter(actor => actor.visible);
+    if (visibleRegistered.length === 1) return visibleRegistered[0];
+  }
   const hasDeclarationPosition = !member.unpositioned && Number.isFinite(member.x) && Number.isFinite(member.y)
     && !(member.x === UNPOSITIONED_COORDINATE && member.y === UNPOSITIONED_COORDINATE);
   if (hasDeclarationPosition) {

@@ -757,7 +757,9 @@ export class Session {
   }
   /** 剧情放置的实例（含移动 NPC 与捕获目标）不受 places.ready 地图门禁。 */
   private isStoryPlaced(entityId: string | undefined, mapId = this.storyWorld.currentLocation?.map): boolean {
-    return entityId !== undefined && this.storyWorld.isPlaced(entityId, mapId);
+    if (entityId === undefined) return false;
+    return this.storyWorld.isPlaced(entityId, mapId)
+      || this.worldRules.isRegisteredPlacementActive(entityId, mapId, condition => this.evaluateCondition(condition));
   }
   /** 首次触发优先于可重复回放；运行中的事件不重复命中。 */
   nearEvent(

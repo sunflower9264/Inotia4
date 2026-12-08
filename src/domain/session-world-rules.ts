@@ -1,4 +1,4 @@
-import type { Campaign, EnemyAvailabilityRule, EntityVisibilityRule } from './campaign.ts';
+import type { Campaign, CampaignPlacement, EnemyAvailabilityRule, EntityVisibilityRule } from './campaign.ts';
 import type { PlacementAuthority } from './content.ts';
 import type { StoryCondition } from './story-condition.ts';
 import type { StoryWorldState } from './story-world.ts';
@@ -16,6 +16,7 @@ export class SessionWorldRules {
   private readonly entityRulesByCharacter: ReadonlyMap<string, readonly EntityVisibilityRule[]>;
   private readonly entityRulesByActor: ReadonlyMap<string, readonly EntityVisibilityRule[]>;
   private readonly storyPlacementIds: ReadonlySet<string>;
+  private readonly registeredPlacementsById: ReadonlyMap<string, readonly CampaignPlacement[]>;
 
   constructor(campaign: Campaign) {
     const enemyRules = new Map<string, EnemyAvailabilityRule[]>();
@@ -35,13 +36,20 @@ export class SessionWorldRules {
       else target.set(key, [rule]);
     }
     const storyPlacements = new Set<string>();
+    const registeredById = new Map<string, CampaignPlacement[]>();
     for (const placement of campaign.placements) {
       if (placement.authority === 'story') storyPlacements.add(`${placement.map}\0${placement.id}`);
+      if (placement.authority === 'registered') {
+        const list = registeredById.get(placement.id);
+        if (list) list.push(placement);
+        else registeredById.set(placement.id, [placement]);
+      }
     }
     this.enemyRulesByKey = enemyRules;
     this.entityRulesByCharacter = byCharacter;
     this.entityRulesByActor = byActor;
     this.storyPlacementIds = storyPlacements;
+    this.registeredPlacementsById = registeredById;
   }
 
   isEnemyAvailable(
@@ -81,5 +89,19 @@ export class SessionWorldRules {
 
   isOneTimeChest(storyWorld: StoryWorldState, map: string, entityId: string): boolean {
     return storyWorld.isPlaced(entityId, map) || this.storyPlacementIds.has(`${map}\0${entityId}`);
+  }
+
+  isRegisteredPlacementActive(
+    entityId: string,
+    map: string | undefined,
+    evaluate: (condition: StoryCondition) => boolean,
+  ): boolean {
+    const placements = this.registeredPlacementsById.get(entityId);
+    if (!placements) return false;
+    for (const placement of placements) {
+      if (map !== undefined && placement.map !== map) continue;
+      if (placement.condition === undefined || evaluate(placement.condition)) return true;
+    }
+    return false;
   }
 }

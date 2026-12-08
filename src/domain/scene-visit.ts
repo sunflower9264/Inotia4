@@ -54,14 +54,12 @@ export function prepareSceneVisit(inputs: SceneVisitInputs, map: WorldMap, playe
     if (!appearance) throw new Error('剧情地图泉水缺少喝空外观');
     const visible = session.visible(entity) && session.isActorVisible(map.id, entity)
       && !(original.chest && session.chests.isOpened(map.id, entity.id, session.isOneTimeChest(map.id, entity.id)));
-    const barrierFacing = session.storyWorld.isEncounterBarrier(entity.id, map.id)
-      ? (entity as { facing?: SceneActorState['facing'] }).facing
-      : undefined;
+    const placementFacing = (entity as { facing?: SceneActorState['facing'] }).facing;
     return {
       id: `entity:${entity.id}`, ref: { source: 'world', map: map.id, entityId: entity.id },
       actor: entity.actor, characterId: entity.characterId, authority: entity.authority ?? 'story',
       x: entity.x, y: entity.y,
-      facing: session.storyWorld.entity(entity.id)?.facing ?? barrierFacing ?? (entity.flip && appearance.clips['idle-east'] ? 'east' : 'south'),
+      facing: session.storyWorld.entity(entity.id)?.facing ?? placementFacing ?? (entity.flip && appearance.clips['idle-east'] ? 'east' : 'south'),
       visible, flip: entity.flip,
       appearance: structuredClone(appearance)
     };

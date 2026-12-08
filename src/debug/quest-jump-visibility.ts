@@ -439,6 +439,13 @@ function closeExpiredBarrierQuests(ctx: VisibilityContext): number {
       const placements = host.campaign.placements.filter(p => p.characterId === charId);
       if (!placements.length || placements.some(p => isUnconditionalCondition(p.condition))) continue;
       for (const p of placements) {
+        for (const ref of eventRefs(p.condition)) {
+          if (ref.status !== 'completed') continue;
+          const info = host.index.events.get(ref.event);
+          if (info && !info.event.repeat && !eventTouchesQuest(info, host.questId) && info.index > fallbackPlacerEra) {
+            fallbackPlacerEra = info.index;
+          }
+        }
         const neededFlags = requiredTrueFlags(p.condition);
         if (!neededFlags?.length) continue;
         for (const flag of neededFlags) {
