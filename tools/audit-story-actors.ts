@@ -16,17 +16,13 @@ type CastMember = {
   [key: string]: unknown;
 };
 type Stage = { map: string; cast?: CastMember[] };
-type CommandRecord = {
-  type?: string;
-  command?: { kind?: string; entity?: { id?: string; map?: string; characterId?: string } };
-};
 type PresentationAction = { type?: string } & Partial<Stage>;
-type Node = { id: string; presentation?: PresentationAction[]; stage?: Stage; commands?: CommandRecord[] };
+type Node = { id: string; presentation?: PresentationAction[]; stage?: Stage };
 type Script = { nodes: Node[] };
 type MapDocument = { id: string; entities: { id?: string }[] };
 type CampaignDocument = {
-  placements?: { id?: string; map: string }[];
-  mapEntryPlacements?: { id?: string; map: string }[];
+  placements?: { id?: string; map: string; characterId?: string }[];
+  mapEntryPlacements?: { id?: string; map: string; characterId?: string }[];
   scripts: Record<string, Script>;
 };
 type WorldDocument = { maps: { id: string; file: string }[] };
@@ -57,6 +53,12 @@ export function auditStoryActors(root = DEFAULT_ROOT) {
   for (const map of maps.values()) for (const entity of map.entities) if (entity.id) remember(entityMaps, entity.id, map.id);
   for (const entity of campaign.placements ?? []) if (entity.id) remember(entityMaps, entity.id, entity.map);
   for (const entity of campaign.mapEntryPlacements ?? []) if (entity.id) remember(entityMaps, entity.id, entity.map);
+  for (const entity of [...campaign.placements ?? [], ...campaign.mapEntryPlacements ?? []]) {
+    if (!entity.id) continue;
+    placeIds.add(entity.id);
+    remember(placeMaps, entity.id, entity.map);
+    if (entity.characterId) remember(placeCharacters, entity.id, entity.characterId);
+  }
 
   const scripts = Object.entries(campaign.scripts);
   for (const [scriptName, script] of scripts) {
@@ -69,14 +71,6 @@ export function auditStoryActors(root = DEFAULT_ROOT) {
       for (const stage of nodeStages) {
         stages.push({ script: scriptName, node: node.id, stage });
         for (const member of stage.cast ?? []) castRows.push({ script: scriptName, node: node.id, stage, member });
-      }
-      for (const command of node.commands ?? []) {
-        if (command.type !== 'world' || command.command?.kind !== 'place') continue;
-        const entity = command.command.entity;
-        if (!entity?.id) continue;
-        placeIds.add(entity.id);
-        remember(placeMaps, entity.id, entity.map ?? '');
-        if (entity.characterId) remember(placeCharacters, entity.id, entity.characterId);
       }
     }
   }

@@ -1,9 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import type { Campaign, CampaignQuest } from '../src/domain/campaign.ts';
+import type { Campaign, CampaignPlacement, CampaignQuest } from '../src/domain/campaign.ts';
 import type { StoryCondition } from '../src/domain/story-condition.ts';
 import type { StoryCommand, StoryEvent, StoryNode, StoryNodeRef, StoryPlace } from '../src/domain/story-graph.ts';
 import type { StoryStage } from '../src/domain/story-performance.ts';
+import type { StoryEncounter, StoryEncounterBarrier } from '../src/domain/story-world.ts';
 import { flattenStoryActions } from '../src/domain/story-script.ts';
 import { indexFor } from '../src/debug/quest-jump-index.ts';
 
@@ -64,10 +65,14 @@ export interface StoryContractSnapshot {
   enemyPlacements?: Record<string, string>;
   enemyRules?: Record<string, string>;
   entityRules?: Record<string, string>;
+  placements?: Record<string, string>;
+  mapEntryPlacements?: Record<string, string>;
+  barriers?: Record<string, string>;
 }
 
 export interface StoryContractDiff {
-  section: 'summary' | 'quests' | 'events' | 'scripts' | 'enemyPlacements' | 'enemyRules' | 'entityRules';
+  section: 'summary' | 'quests' | 'events' | 'scripts' | 'enemyPlacements' | 'enemyRules' | 'entityRules'
+    | 'placements' | 'mapEntryPlacements' | 'barriers';
   id: string;
   field: string;
   expected: unknown;
@@ -103,6 +108,53 @@ function formatCondition(condition: StoryCondition | undefined): string {
     case 'all': return condition.conditions.length ? `(${condition.conditions.map(formatCondition).join('&')})` : 'always';
     case 'any': return condition.conditions.length ? `(${condition.conditions.map(formatCondition).join('|')})` : 'never';
   }
+}
+
+const PLACEMENT_RECORDED_FIELDS = new Set([
+  'id', 'actor', 'characterId', 'map', 'x', 'y', 'authority', 'facing', 'flip', 'visible', 'condition',
+]);
+
+function formatExtraFields(record: Record<string, unknown>, recorded: ReadonlySet<string>): string {
+  const entries = Object.keys(record)
+    .filter(key => !recorded.has(key))
+    .sort()
+    .map(key => `${key}=${JSON.stringify(record[key])}`);
+  return entries.length ? `;${entries.join(';')}` : '';
+}
+
+/** 一条声明式摆放的完整指纹：作者字段加归一化条件，缺字段也会显式落成空值/默认值。 */
+function formatPlacement(placement: CampaignPlacement): string {
+  const record = placement as CampaignPlacement & { visible?: boolean; [key: string]: unknown };
+  const fields = [
+    `actor=${record.actor}`,
+    `characterId=${record.characterId ?? ''}`,
+    `map=${record.map}`,
+    `x=${record.x}`,
+    `y=${record.y}`,
+    `authority=${record.authority ?? ''}`,
+    `facing=${record.facing ?? ''}`,
+    `flip=${record.flip === true}`,
+    `visible=${record.visible !== false}`,
+    `condition=${formatCondition(record.condition)}`,
+  ];
+  return fields.join(';') + formatExtraFields(record, PLACEMENT_RECORDED_FIELDS);
+}
+
+/** 障碍按遭遇战逐条记录；移动任一障碍都会改变它的成员值。 */
+function formatBarrier(encounter: StoryEncounter, barrier: StoryEncounterBarrier): string {
+  const record = barrier as StoryEncounterBarrier & { [key: string]: unknown };
+  const fields = [
+    `encounter=${encounter.id}`,
+    `map=${encounter.map}`,
+    `id=${barrier.id}`,
+    `actor=${barrier.actor}`,
+    `characterId=${barrier.characterId ?? ''}`,
+    `x=${barrier.x}`,
+    `y=${barrier.y}`,
+    `facing=${barrier.facing ?? ''}`,
+    `flip=${barrier.flip === true}`,
+  ];
+  return fields.join(';') + formatExtraFields(record, new Set(['id', 'actor', 'characterId', 'x', 'y', 'facing', 'flip']));
 }
 
 function formatRef(ref: StoryNodeRef): string {
@@ -299,10 +351,21 @@ export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSna
   }
 
   let stageCount = 0;
+  const barriers: Record<string, string> = {};
+  const rememberEncounterBarriers = (encounter: StoryEncounter) => {
+    for (const barrier of encounter.barriers ?? []) {
+      barriers[`${encounter.id}/${barrier.id}`] = formatBarrier(encounter, barrier);
+    }
+  };
   const scripts: Record<string, ScriptContractEntry> = {};
   for (const [scriptId, script] of Object.entries(campaign.scripts).sort(([a], [b]) => a.localeCompare(b))) {
     const nodes: Record<string, NodeContractEntry> = {};
     for (const node of [...script.nodes].sort((a, b) => a.id.localeCompare(b.id))) {
+      if (node.exit.type === 'waitEncounter') rememberEncounterBarriers(node.exit.encounter);
+      for (const command of node.commands ?? []) {
+        if (command.type === 'encounter') rememberEncounterBarriers(command.encounter);
+        else if (command.type === 'world' && command.command.kind === 'encounter') rememberEncounterBarriers(command.command.encounter);
+      }
       const actions = flattenStoryActions(node.presentation ?? []);
       const stages = [
         ...(node.stage ? [formatStage(node.stage)] : []),
@@ -337,6 +400,15 @@ export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSna
     scripts[scriptId] = { entry: script.entry, nodes };
   }
 
+  const placements: Record<string, string> = {};
+  for (const placement of [...campaign.placements].sort((a, b) => a.id.localeCompare(b.id))) {
+    placements[placement.id] = formatPlacement(placement);
+  }
+  const mapEntryPlacements: Record<string, string> = {};
+  for (const placement of [...(campaign.mapEntryPlacements ?? [])].sort((a, b) => a.id.localeCompare(b.id))) {
+    mapEntryPlacements[placement.id] = formatPlacement(placement);
+  }
+
   const enemyPlacements: Record<string, string> = {};
   for (const p of [...(campaign.enemyPlacements ?? [])].sort((a, b) => a.id.localeCompare(b.id))) {
     enemyPlacements[p.id] = `${p.enemyId}@${p.map}:${p.x},${p.y}${p.respawn === false ? '[once]' : ''}${p.activeQuest ? `[q:${p.activeQuest}]` : ''}${p.rewardItem ? `[r:${p.rewardItem}]` : ''}:${formatCondition(p.condition)}`;
@@ -359,11 +431,14 @@ export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSna
     ...(Object.keys(enemyPlacements).length ? { enemyPlacements } : {}),
     ...(Object.keys(enemyRules).length ? { enemyRules } : {}),
     ...(Object.keys(entityRules).length ? { entityRules } : {}),
+    ...(Object.keys(placements).length ? { placements } : {}),
+    ...(Object.keys(mapEntryPlacements).length ? { mapEntryPlacements } : {}),
+    ...(Object.keys(barriers).length ? { barriers } : {}),
   };
 }
 
 function diffStringRecord(
-  section: 'enemyPlacements' | 'enemyRules' | 'entityRules',
+  section: 'enemyPlacements' | 'enemyRules' | 'entityRules' | 'placements' | 'mapEntryPlacements' | 'barriers',
   expected: Record<string, string> | undefined,
   actual: Record<string, string> | undefined,
 ): StoryContractDiff[] {
@@ -418,6 +493,9 @@ export function diffStoryContractSnapshots(
   diffs.push(...diffStringRecord('enemyPlacements', expected.enemyPlacements, actual.enemyPlacements));
   diffs.push(...diffStringRecord('enemyRules', expected.enemyRules, actual.enemyRules));
   diffs.push(...diffStringRecord('entityRules', expected.entityRules, actual.entityRules));
+  diffs.push(...diffStringRecord('placements', expected.placements, actual.placements));
+  diffs.push(...diffStringRecord('mapEntryPlacements', expected.mapEntryPlacements, actual.mapEntryPlacements));
+  diffs.push(...diffStringRecord('barriers', expected.barriers, actual.barriers));
   return diffs;
 }
 
