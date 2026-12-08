@@ -557,6 +557,10 @@ function projectEnemyAvailabilitySwitches(ctx: VisibilityContext, fallbackPlacer
   const { host, state } = ctx;
   const isPureEnemyAvailEvent = (info: EventInfo): boolean =>
     info.commands.length > 0 && info.commands.every(cmd => cmd.type === 'world' && cmd.command.kind === 'enemy-availability');
+  const isStartChainSwitch = (info: EventInfo): boolean =>
+    isPureEnemyAvailEvent(info)
+    || (info.commands.length === 0
+      && (host.campaign.scripts[info.event.script]?.nodes ?? []).every(node => node.commands.length === 0 && node.presentation.length === 0));
   const logicalEventIdx = (info: EventInfo): number => {
     if (info.event.source === 'choice') {
       const key = info.event.key ?? choiceRefs(info.event.condition)[0]?.choice;
@@ -590,7 +594,7 @@ function projectEnemyAvailabilitySwitches(ctx: VisibilityContext, fallbackPlacer
     changed = false;
     for (const info of host.index.eventOrder) {
       if (info.event.source !== 'event' || info.event.repeat || info.hasQuestCommands || state.completedEvents.has(info.event.id)) continue;
-      if (!isPureEnemyAvailEvent(info) || host.conditionConflicts(info.event.condition) || eventTouchesQuest(info, host.questId)) continue;
+      if (!isStartChainSwitch(info) || host.conditionConflicts(info.event.condition) || eventTouchesQuest(info, host.questId)) continue;
       if (positiveQuestRefs(info.event.condition).length > 0) continue;
       const evRefs = eventRefs(info.event.condition);
       if (!evRefs.length || !evRefs.every(ref => ref.status === 'completed' && startChainIdx.has(ref.event) && state.completedEvents.has(ref.event))) continue;
