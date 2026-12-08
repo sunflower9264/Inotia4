@@ -176,7 +176,7 @@ export class WorldEnemyRoster extends EnemyRoster {
   /** 候选名单缓存同时跟随剧情、任务、运行事件、死亡与名册变化。 */
   get presenceRevision(): number {
     this.collectQuestSpawns();
-    const story = this.session.storyWorld.revision, quest = this.session.questBook.version, runtime = this.session.runtimeRevision ?? 0;
+    const story = this.session.storyWorld.revision, quest = this.session.questBook.version, runtime = this.session.runtimeRevision;
     const deaths = this.session.enemySpawnRevision, members = this.membershipRevision, sources = this.questSourceIds;
     const chests = this.session.chests.revision, breakables = this.breakableRevision;
     const old = this.presenceInputs;
@@ -343,8 +343,7 @@ export class WorldEnemyRoster extends EnemyRoster {
     return this.session.isEnemyPlacementActive(spawn as CampaignEnemyPlacement);
   }
   private questTarget(spawn: WorldSpawn): boolean {
-    if (!this.questSourceIds?.has(spawn.enemyId)) return false;
-    return this.placementActive(spawn);
+    return !!this.questSourceIds?.has(spawn.enemyId);
   }
   private spawnAvailable(spawn: WorldSpawn): boolean {
     return this.spawnPresence(spawn) !== 'absent';
@@ -353,8 +352,8 @@ export class WorldEnemyRoster extends EnemyRoster {
     if (!this.placementActive(spawn)) return 'absent';
     // 只有地图原生静态出生点（rawMapSpawnIds）受 enemyRules/absent-enemy 门控；
     // 战役阶段敌怪（campaign.enemyPlacements）自带独立 condition，不因同 enemyId 的静态规则被压制。
-    const available = this.session.isEnemyAvailable(this.mapId, spawn.enemyId);
-    if (this.session.storyWorld.visible(spawn.id) && (!this.rawMapSpawnIds.has(spawn.id) || available)) return 'story';
+    if (this.session.storyWorld.visible(spawn.id)
+      && (!this.rawMapSpawnIds.has(spawn.id) || this.session.isEnemyAvailable(this.mapId, spawn.enemyId))) return 'story';
     return this.staticSpawnIds.has(spawn.id) && this.questTarget(spawn) ? 'quest' : 'absent';
   }
   private projectedSources(): ReadonlyMap<string, WorldSpawn> {
