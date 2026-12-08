@@ -1,6 +1,6 @@
 import type { BattleCatalog } from '../domain/battle.ts';
 import { BATTLE_BUFF_KEYS } from '../domain/battle-semantics.ts';
-import type { Campaign } from '../domain/campaign.ts';
+import type { Campaign, EnemyAvailabilityRule, EntityVisibilityRule } from '../domain/campaign.ts';
 import { PRIMARY_STATS, type CharacterStatsCatalog } from '../domain/character-stats.ts';
 import type { CompanionGenerationRules } from '../domain/companion-progression.ts';
 import { STORY_POSE_NAMES, type ActorDefinition, type AnimationClip, type DialogueAction, type MapWeatherPlacement, type PlacementAuthority, type WorldIndex, type WorldMap } from '../domain/content.ts';
@@ -11,7 +11,7 @@ import { questInJournal, type QuestFact } from '../domain/quest-book.ts';
 import { storyConditionReferences, type StoryCondition } from '../domain/story-condition.ts';
 import { STORY_TRIGGER_SOURCES, validateStoryGraph, type StoryCommand, type StoryNode, type StoryNodeRef } from '../domain/story-graph.ts';
 import { performanceTargets, type PerformanceAction, type StoryCastMember } from '../domain/story-performance.ts';
-import type { StoryEncounter } from '../domain/story-world.ts';
+import type { StoryEncounter, StoryEncounterBarrier } from '../domain/story-world.ts';
 import { WEATHER_KINDS, WEATHER_MAX_COUNT } from '../domain/weather.ts';
 import { resolvePlacementAuthority } from './placement-authority.ts';
 import { scriptChoiceAndFlagSources, validateConditionReferences } from './story-reference-validation.ts';
@@ -192,6 +192,7 @@ export function validateStoryItems(campaign: Campaign, content: ItemCatalog): vo
     }
   }
   for (const enemy of campaign.enemyPlacements ?? []) {
+    if (!enemy.rewardItem) continue;
     requireValue(!!content.items[enemy.rewardItem], enemy.id, '任务敌人的奖励物品不存在');
     requireValue(!blockedNormal.has(enemy.rewardItem), enemy.id, `任务敌人的奖励不能是不可正常获取的物品 ${enemy.rewardItem}`);
   }
@@ -254,7 +255,9 @@ const entity = {
   lineOfAttackBarrier: optional(boolean),
 };
 const enemySpawn = { respawn: optional((v, p) => requireValue(v === false, p, '一次性敌人不可刷新')), id: text, enemyId: text, x: number, y: number, breakableEligible: optional(boolean) };
-const campaignEnemy = { ...enemySpawn, map: text, activeQuest: text, rewardItem: text, respawn: (value: unknown, path: string) => requireValue(value === false, path, '任务敌人不可刷新') };
+const campaignEnemy = { ...enemySpawn, map: text, activeQuest: optional(nonEmptyText), rewardItem: optional(nonEmptyText), condition: optional(storyCondition) };
+const enemyRule = shape<EnemyAvailabilityRule>({ id: nonEmptyText, map: nonEmptyText, enemyId: nonEmptyText, condition: storyCondition });
+const entityRule = shape<EntityVisibilityRule>({ id: nonEmptyText, map: nonEmptyText, actor: nonEmptyText, characterId: optional(nonEmptyText), condition: storyCondition });
 const worldSchema = shape<WorldIndex>({
   storyEffects: optional(record(object({ clips: record(effectClip), placement: optional(oneOf('ground', 'above-characters')) }))),
   version: integer,
@@ -327,7 +330,29 @@ const questCommand: Check = (v, p) => {
     ...(type === 'script-complete' ? { skipHandover: optional(boolean) } : {}),
   })(v, p);
 };
-const encounter = shape<StoryEncounter>({ id: text, definitionId: optional(text), map: text, mapFromStage: optional(boolean), status: oneOf('prepared', 'active', 'won', 'lost'), spawns: array(object({ id: text, enemyId: text, x: number, y: number })) });
+const encounterBarrier = shape<StoryEncounterBarrier>({
+  id: nonEmptyText,
+  actor: nonEmptyText,
+  characterId: optional(nonEmptyText),
+  x: number,
+  y: number,
+  facing: optional(facing),
+  flip: optional(boolean),
+});
+const encounterShape = shape<StoryEncounter>({
+  id: text,
+  definitionId: optional(text),
+  map: text,
+  mapFromStage: optional(boolean),
+  status: oneOf('prepared', 'active', 'won', 'lost'),
+  spawns: array(object({ id: text, enemyId: text, x: number, y: number })),
+  barriers: optional(array(encounterBarrier)),
+});
+const encounter: Check = (v, p) => {
+  encounterShape(v, p);
+  const barriers = (v as StoryEncounter).barriers;
+  if (barriers) unique(barriers.map(barrier => barrier.id), `${p}.barriers`);
+};
 const worldCommand: Check = (v, p) => {
   requireValue(v && typeof v === 'object', p, '需要世界命令');
   const kind = (v as { kind: string }).kind;
@@ -509,6 +534,8 @@ const campaignSchema = shape<Campaign>({
   placements: array(object({ ...entity, condition: storyCondition, map: text, facing: optional(facing) })),
   mapEntryPlacements: optional(array(object({ ...entity, condition: storyCondition, map: text, facing: optional(facing) }))),
   enemyPlacements: optional(array(object(campaignEnemy))),
+  enemyRules: optional(array(enemyRule)),
+  entityRules: optional(array(entityRule)),
   events: array(object({
     id: text,
     source: oneOf(...STORY_TRIGGER_SOURCES),
@@ -629,6 +656,9 @@ function validateCampaignReferences(result: Campaign, questIds: Set<string>, eve
     conditions.push({ owner: placement.id, value: placement.condition });
     if (placement.afterInteractScript) requireValue(result.scripts[placement.afterInteractScript], placement.id, '交互剧情缺失');
   }
+  for (const enemy of result.enemyPlacements ?? []) if (enemy.condition) conditions.push({ owner: enemy.id, value: enemy.condition });
+  for (const rule of result.enemyRules ?? []) conditions.push({ owner: rule.id, value: rule.condition });
+  for (const rule of result.entityRules ?? []) conditions.push({ owner: rule.id, value: rule.condition });
   for (const exit of result.exitRules ?? []) conditions.push({ owner: exit.id, value: exit.condition });
   const { choices, flags } = scriptChoiceAndFlagSources(result);
   validateConditionReferences(conditions, {
@@ -735,11 +765,16 @@ export function parseCampaign(value: unknown): Campaign {
   const allPlacements = [...result.placements, ...result.mapEntryPlacements ?? []];
   unique(allPlacements.map(item => item.id), 'campaign.placements');
   unique((result.enemyPlacements ?? []).map(enemy => enemy.id), 'campaign.enemyPlacements');
+  unique((result.enemyRules ?? []).map(rule => rule.id), 'campaign.enemyRules');
+  unique((result.entityRules ?? []).map(rule => rule.id), 'campaign.entityRules');
   unique((result.exitRules ?? []).map(exit => exit.id), 'campaign.exitRules');
   const eventIds = new Set(result.events.map(event => event.id));
   validateCampaignReferences(result, questIds, eventIds);
   validateQuestDependencies(result, questIds);
-  for (const enemy of result.enemyPlacements ?? []) requireValue(questIds.has(enemy.activeQuest), enemy.id, '任务敌人引用了不存在的任务');
+  for (const enemy of result.enemyPlacements ?? []) {
+    requireValue(enemy.activeQuest || enemy.condition, enemy.id, '任务敌人需要声明 activeQuest 或 condition');
+    if (enemy.activeQuest) requireValue(questIds.has(enemy.activeQuest), enemy.id, '任务敌人引用了不存在的任务');
+  }
   const authorities = new Map<string, PlacementAuthority>();
   for (const item of allPlacements) normalizePlacementAuthority(item, authorities);
   const nodes = Object.values(result.scripts).flatMap(script => script.nodes);

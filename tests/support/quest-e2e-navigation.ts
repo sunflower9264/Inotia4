@@ -33,7 +33,7 @@ export function createQuestNavigation(
 
   const visibleEntities = (mapId?: string): EntityPlacement[] => {
     const map = mapId ? content.maps.get(mapId)! : currentMapObj();
-    const ver = `${session.storyWorld.revision}\0${session.questBook.version}\0${session.hero?.level ?? 1}`;
+    const ver = `${session.storyWorld.revision}\0${session.questBook.version}\0${session.runtimeRevision}\0${session.hero?.level ?? 1}`;
     if (ver !== visCacheVer) {
       visCacheVer = ver;
       visCacheByMap.clear();
@@ -42,17 +42,15 @@ export function createQuestNavigation(
     if (hit) return hit;
     const authored = sources.placementsByMap.get(map.id) ?? authoredPlacements(map, content.campaign);
     const activeAuthored = authored.filter(entity => session.visible(entity));
-    const base = map.entities.filter(
-      entity =>
-        !activeAuthored.some(a => (a.characterId && entity.characterId ? a.characterId === entity.characterId : a.actor === entity.actor)),
-    );
-    const projected = session.storyWorld
-      .projectEntities(map.id, [...base, ...authored], authored)
+    const base = map.entities
       .filter(
         entity =>
-          session.visible(entity) &&
-          session.storyWorld.actorVisible(map.id, entity.actor, entity.characterId),
-      );
+          !activeAuthored.some(a => (a.characterId && entity.characterId ? a.characterId === entity.characterId : a.actor === entity.actor)),
+      )
+      .map(entity => ({ ...entity, authority: 'static' as const }));
+    const projected = session.storyWorld
+      .projectEntities(map.id, [...base, ...authored], authored)
+      .filter(entity => session.visible(entity) && session.isActorVisible(map.id, entity));
     visCacheByMap.set(map.id, projected);
     return projected;
   };
@@ -251,7 +249,7 @@ export function createQuestNavigation(
     const startMap = originMapId ?? session.storyWorld.currentLocation?.map ?? content.campaign.start.map;
     const loc = session.storyWorld.currentLocation;
     const locKey = loc?.map === startMap ? `${Math.round(loc.x)},${Math.round(loc.y)}` : '';
-    const key = `${startMap}\0${locKey}\0${session.storyWorld.revision}\0${session.questBook.version}\0${session.runtimeState.sequence}`;
+    const key = `${startMap}\0${locKey}\0${session.storyWorld.revision}\0${session.questBook.version}\0${session.runtimeState.sequence}\0${session.runtimeRevision}`;
     if (key === reachCacheKey) {
       return { maps: reachCacheMaps, entrancesByMap: reachCacheEntrances };
     }

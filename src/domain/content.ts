@@ -178,9 +178,9 @@ export interface EnemySpawn {
 
 export interface CampaignEnemyPlacement extends EnemySpawn {
   map: string;
-  activeQuest: string;
-  rewardItem: string;
-  respawn: false;
+  activeQuest?: string;
+  rewardItem?: string;
+  condition?: StoryCondition;
 }
 
 export interface QuestItemSpawn {

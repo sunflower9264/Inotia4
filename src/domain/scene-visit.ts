@@ -52,13 +52,16 @@ export function prepareSceneVisit(inputs: SceneVisitInputs, map: WorldMap, playe
     if (!original) throw new Error(`剧情地图角色缺失：${entity.actor}`);
     const appearance = entity.spring && session.springs.isEmpty(map.id, entity.id) ? world.actors[springs.empty] : original;
     if (!appearance) throw new Error('剧情地图泉水缺少喝空外观');
-    const visible = session.visible(entity) && session.storyWorld.actorVisible(map.id, entity.actor, entity.characterId)
-      && !(original.chest && session.chests.isOpened(map.id, entity.id, session.storyWorld.isPlaced(entity.id, map.id)));
+    const visible = session.visible(entity) && session.isActorVisible(map.id, entity)
+      && !(original.chest && session.chests.isOpened(map.id, entity.id, session.isOneTimeChest(map.id, entity.id)));
+    const barrierFacing = session.storyWorld.isEncounterBarrier(entity.id, map.id)
+      ? (entity as { facing?: SceneActorState['facing'] }).facing
+      : undefined;
     return {
       id: `entity:${entity.id}`, ref: { source: 'world', map: map.id, entityId: entity.id },
       actor: entity.actor, characterId: entity.characterId, authority: entity.authority ?? 'story',
       x: entity.x, y: entity.y,
-      facing: session.storyWorld.entity(entity.id)?.facing ?? (entity.flip && appearance.clips['idle-east'] ? 'east' : 'south'),
+      facing: session.storyWorld.entity(entity.id)?.facing ?? barrierFacing ?? (entity.flip && appearance.clips['idle-east'] ? 'east' : 'south'),
       visible, flip: entity.flip,
       appearance: structuredClone(appearance)
     };

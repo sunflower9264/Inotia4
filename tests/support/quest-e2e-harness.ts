@@ -649,7 +649,7 @@ export function createQuestE2EHarness(content: QuestHarnessContent, options: Que
       hasShop: actorId => content.shopActors?.has(actorId) ?? false,
       isUnavailable: candidate =>
         (!!candidate.actor.chest &&
-          session.chests.isOpened(mapId, candidate.entity.id, session.storyWorld.isPlaced(candidate.entity.id, mapId))) ||
+          session.chests.isOpened(mapId, candidate.entity.id, session.isOneTimeChest(mapId, candidate.entity.id))) ||
         (candidate.actor.service === 'legendary-sword' && session.legendaryWeapons.isPulled(mapId, candidate.entity.id)) ||
         !!(candidate.entity.spring && session.springs.isEmpty(mapId, candidate.entity.id)),
     });

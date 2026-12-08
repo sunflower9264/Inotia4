@@ -50,7 +50,7 @@ export function playthrough(saved?:SessionState){
     const authored=authoredPlacements(map,campaign);
     const base=baseMapEntities(map,campaign,entity=>session.visible(entity));
     return session.storyWorld.projectEntities(map.id,[...base,...authored],campaign.placements)
-      .filter(entity=>session.storyWorld.visible(entity.id)&&(!('condition' in entity)||session.evaluateCondition(entity.condition as import('../../src/domain/story-condition.ts').StoryCondition)));
+      .filter(entity=>session.visible(entity)&&session.isActorVisible(map.id,entity));
   };
   const capture=(declaration?:StoryStage):SceneSnapshot=>{
     const location=session.storyWorld.currentLocation!;

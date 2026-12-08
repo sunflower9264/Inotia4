@@ -110,11 +110,11 @@ export class WorldInteractionCoordinator {
   chestOpened(character: WorldCharacter): boolean {
     const host = this.host;
     if (!host.map || !character.actor.chest) return false;
-    return host.app.session.chests.isOpened(
-      host.map.id,
-      character.entity.id,
-      host.app.session.storyWorld.isPlaced(character.entity.id, host.map.id),
-    );
+    const session = host.app.session;
+    const oneTime = session.isOneTimeChest
+      ? session.isOneTimeChest(host.map.id, character.entity.id)
+      : session.storyWorld.isPlaced(character.entity.id, host.map.id);
+    return session.chests.isOpened(host.map.id, character.entity.id, oneTime);
   }
 
   legendarySwordConsumed(character: WorldCharacter): boolean {

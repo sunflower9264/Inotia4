@@ -31,8 +31,11 @@ export interface WorldEnemySessionPort {
     readonly spawns: readonly EnemySpawn[];
   };
   readonly enemySpawnRevision: number;
+  readonly runtimeRevision?: number;
   readonly nowMs: number;
   status(id: string): QuestStatus;
+  isEnemyAvailable?(map: string, enemyId: string): boolean;
+  isEnemyPlacementActive?(spawn: CampaignEnemyPlacement): boolean;
   enemyVitals(id: string): Readonly<{ health?: number; mana?: number; deadUntil?: number | 'permanent'; offscreenRespawnAt?: number; capture?: unknown }>;
   setEnemyVitals(id: string, health: number, mana: number): void;
   canRespawnEnemy(spawn: EnemySpawn | CampaignEnemyPlacement, offscreen?: boolean): boolean;
@@ -81,21 +84,22 @@ export class WorldEnemyRoster extends EnemyRoster {
   private readonly breakableRolls = new Map<string, string>();
   private readonly breakableSlots: ReadonlyMap<string, WorldSpawn>;
   private readonly questSpawnIds = new Set<string>();
+  private readonly rawMapSpawnIds: ReadonlySet<string>;
   private readonly staticSpawnIds: ReadonlySet<string>;
   private breakableRevision = 0;
   private spawnsCache?: { sources: ReadonlyMap<string, WorldSpawn>; revision: number; value: readonly WorldSpawn[] };
-  private sourceProjection?: { story: number; chests: number; quests: number; questVersion: number; sources: ReadonlySet<string> | undefined; byId: ReadonlyMap<string, WorldSpawn> };
+  private sourceProjection?: { story: number; chests: number; quests: number; questVersion: number; runtime: number; sources: ReadonlySet<string> | undefined; byId: ReadonlyMap<string, WorldSpawn> };
   private spawnIndex?: { spawns: readonly WorldSpawn[]; byId: ReadonlyMap<string, WorldSpawn> };
   private membershipRevision = 0;
   private completedCache?: { encounterRevision: number; enemySpawnRevision: number; membershipRevision: number; value: readonly StoryEncounter[] };
-  private lastRefresh?: { spawns: readonly WorldSpawn[]; enemyRevision: number; questVersion: number; membershipRevision: number; members: ReadonlySet<string>; nextSpawnAt: number };
+  private lastRefresh?: { spawns: readonly WorldSpawn[]; enemyRevision: number; questVersion: number; runtimeRevision: number; membershipRevision: number; members: ReadonlySet<string>; nextSpawnAt: number };
   private readonly offscreenWaiting = new Map<string, WorldSpawn>();
   private respawnView?: EnemyRespawnView;
   private questSourceRevision?: number;
   private questSourceIds?: ReadonlySet<string>;
   private emptyReported = false;
   private presenceVersion = 0;
-  private presenceInputs?: { story: number; quest: number; deaths: number; members: number; chests: number; breakables: number; sources: ReadonlySet<string> | undefined };
+  private presenceInputs?: { story: number; quest: number; runtime: number; deaths: number; members: number; chests: number; breakables: number; sources: ReadonlySet<string> | undefined };
   get spawns(): readonly WorldSpawn[] {
     const sources = this.projectedSources();
     const cached = this.spawnsCache;
@@ -114,6 +118,7 @@ export class WorldEnemyRoster extends EnemyRoster {
     this.breakableSpawn = map.breakableSpawn;
     this.random = random;
     this.rawMapSpawns = map.enemySpawns ?? [];
+    this.rawMapSpawnIds = new Set(this.rawMapSpawns.map(spawn => spawn.id));
     this.staticSpawns = [...this.rawMapSpawns, ...questSpawns];
     this.staticSpawnIds = new Set(this.staticSpawns.map(spawn => spawn.id));
     this.breakableSlots = new Map(this.staticSpawns
@@ -169,15 +174,15 @@ export class WorldEnemyRoster extends EnemyRoster {
     const identity = this.questSpawnIds.has(current.enemyId) ? current.enemyId : this.breakableRolls.get(id) ?? current.enemyId;
     return identity === placed.enemyId;
   }
-  /** 候选名单缓存同时跟随剧情、任务、死亡与名册变化。 */
+  /** 候选名单缓存同时跟随剧情、任务、运行事件、死亡与名册变化。 */
   get presenceRevision(): number {
     this.collectQuestSpawns();
-    const story = this.session.storyWorld.revision, quest = this.session.questBook.version;
+    const story = this.session.storyWorld.revision, quest = this.session.questBook.version, runtime = this.session.runtimeRevision ?? 0;
     const deaths = this.session.enemySpawnRevision, members = this.membershipRevision, sources = this.questSourceIds;
     const chests = this.session.chests.revision, breakables = this.breakableRevision;
     const old = this.presenceInputs;
-    if (!old || old.story !== story || old.quest !== quest || old.deaths !== deaths || old.members !== members || old.chests !== chests || old.breakables !== breakables || old.sources !== sources) {
-      this.presenceInputs = { story, quest, deaths, members, chests, breakables, sources }; this.presenceVersion++;
+    if (!old || old.story !== story || old.quest !== quest || old.runtime !== runtime || old.deaths !== deaths || old.members !== members || old.chests !== chests || old.breakables !== breakables || old.sources !== sources) {
+      this.presenceInputs = { story, quest, runtime, deaths, members, chests, breakables, sources }; this.presenceVersion++;
     }
     return this.presenceVersion;
   }
@@ -229,9 +234,10 @@ export class WorldEnemyRoster extends EnemyRoster {
     if (viewChanged) for (const spawn of this.offscreenWaiting.values()) {
       if (this.outsideRespawnView(spawn, view) && this.session.canRespawnEnemy(spawn, true)) { offscreenReady = true; break; }
     }
-    const spawns = this.spawns, previous = this.lastRefresh;
+    const spawns = this.spawns, previous = this.lastRefresh, runtimeRevision = this.session.runtimeRevision ?? 0;
     if (previous?.spawns === spawns && previous.enemyRevision === this.session.enemySpawnRevision &&
-      previous.questVersion === this.session.questBook.version && previous.membershipRevision === this.membershipRevision &&
+      previous.questVersion === this.session.questBook.version && previous.runtimeRevision === runtimeRevision &&
+      previous.membershipRevision === this.membershipRevision &&
       previous.members.size === this.enemies.length && !offscreenReady && this.session.nowMs < previous.nextSpawnAt && this.identitiesMatchSources(previous.members)) return { added, removed };
     if (this.spawnIndex?.spawns !== spawns) this.spawnIndex = { spawns, byId: new Map(spawns.map(spawn => [spawn.id, spawn])) };
     const current = this.spawnIndex.byId;
@@ -276,7 +282,7 @@ export class WorldEnemyRoster extends EnemyRoster {
     this.recordEmptyDiagnostic(spawns);
     this.lastRefresh = {
       spawns, enemyRevision: this.session.enemySpawnRevision, questVersion: this.session.questBook.version,
-      membershipRevision: this.membershipRevision, members: present, nextSpawnAt
+      runtimeRevision, membershipRevision: this.membershipRevision, members: present, nextSpawnAt
     };
     return { added, removed };
   }
@@ -333,23 +339,31 @@ export class WorldEnemyRoster extends EnemyRoster {
     }
     return snapshot?.revision ?? 0;
   }
+  private placementActive(spawn: WorldSpawn): boolean {
+    if (!('map' in spawn) && !('activeQuest' in spawn) && !('condition' in spawn)) return true;
+    const placement = spawn as CampaignEnemyPlacement;
+    if (this.session.isEnemyPlacementActive) return this.session.isEnemyPlacementActive(placement);
+    return !placement.activeQuest || this.session.status(placement.activeQuest) === 'active';
+  }
   private questTarget(spawn: WorldSpawn): boolean {
     if (!this.questSourceIds?.has(spawn.enemyId)) return false;
-    return !('activeQuest' in spawn) || this.session.status(spawn.activeQuest) === 'active';
+    return this.placementActive(spawn);
   }
   private spawnAvailable(spawn: WorldSpawn): boolean {
     return this.spawnPresence(spawn) !== 'absent';
   }
   private spawnPresence(spawn: WorldSpawn): 'story' | 'quest' | 'absent' {
-    if ('activeQuest' in spawn && this.session.status(spawn.activeQuest) !== 'active') return 'absent';
-    if (this.session.storyWorld.visible(spawn.id) && (!this.staticSpawnIds.has(spawn.id) || this.session.storyWorld.enemyAvailable(this.mapId, spawn.enemyId))) return 'story';
+    if (!this.placementActive(spawn)) return 'absent';
+    const available = this.session.isEnemyAvailable?.(this.mapId, spawn.enemyId)
+      ?? this.session.storyWorld.enemyAvailable(this.mapId, spawn.enemyId);
+    if (this.session.storyWorld.visible(spawn.id) && (!this.rawMapSpawnIds.has(spawn.id) || available)) return 'story';
     return this.staticSpawnIds.has(spawn.id) && this.questTarget(spawn) ? 'quest' : 'absent';
   }
   private projectedSources(): ReadonlyMap<string, WorldSpawn> {
     const questRevision = this.collectQuestSpawns();
-    const story = this.session.storyWorld.revision, chests = this.session.chests.revision, questVersion = this.session.questBook.version, sources = this.questSourceIds;
+    const story = this.session.storyWorld.revision, chests = this.session.chests.revision, questVersion = this.session.questBook.version, runtime = this.session.runtimeRevision ?? 0, sources = this.questSourceIds;
     const old = this.sourceProjection;
-    if (old?.story === story && old.chests === chests && old.quests === questRevision && old.questVersion === questVersion && old.sources === sources) return old.byId;
+    if (old?.story === story && old.chests === chests && old.quests === questRevision && old.questVersion === questVersion && old.runtime === runtime && old.sources === sources) return old.byId;
     const encounters = this.session.storyWorld.activeEncounters.filter(encounter => encounter.map === this.mapId);
     const claimed = new Set(encounters.flatMap(encounter => encounter.spawns.map(spawn => occupiedKey(spawn.enemyId, spawn.x, spawn.y))));
     const resident = [...this.staticSpawns.filter(spawn => this.spawnAvailable(spawn)),
@@ -357,7 +371,7 @@ export class WorldEnemyRoster extends EnemyRoster {
     const value = [...resident.filter(spawn => !claimed.has(occupiedKey(spawn.enemyId, spawn.x, spawn.y))),
     ...encounters.flatMap(encounter => encounter.spawns.map(spawn => ({ ...spawn, id: encounterSpawnId(encounter.id, spawn.id), respawn: false as const })))];
     const byId = new Map(value.map(spawn => [spawn.id, spawn]));
-    this.sourceProjection = { story, chests, quests: questRevision, questVersion, sources, byId }; return byId;
+    this.sourceProjection = { story, chests, quests: questRevision, questVersion, runtime, sources, byId }; return byId;
   }
   private outsideRespawnView(spawn: WorldSpawn, view: EnemyRespawnView | undefined): boolean {
     if (!view || !this.staticSpawnIds.has(spawn.id) || spawn.respawn === false) return false;

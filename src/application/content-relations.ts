@@ -96,6 +96,14 @@ export function validateContentRelations(input: ContentRelations): void {
     ensure(!spawnIds.has(enemy.id), `敌人出生点标识重复 ${enemy.id}`);
     spawnIds.add(enemy.id);
   }
+  for (const rule of campaign.enemyRules ?? []) {
+    ensure(ids.has(rule.map), `敌人规则地图缺失 ${rule.id}`);
+    ensure(enemyIds.has(rule.enemyId), `敌人规则怪物缺失 ${rule.id}`);
+  }
+  for (const rule of campaign.entityRules ?? []) {
+    ensure(ids.has(rule.map), `实体可见性规则地图缺失 ${rule.id}`);
+    ensure(world.actors[rule.actor], `实体可见性规则人物缺失 ${rule.id}`);
+  }
   const checkSpot = (spot: StorySpot, owner: string) => {
     ensure(ids.has(spot.map), `地点地图缺失 ${owner}`);
     const map = maps.get(spot.map) as WorldMap | undefined;

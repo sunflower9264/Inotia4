@@ -19,6 +19,15 @@ export interface StoryEntityState {
 interface StoryEncounterSpawn {
   id: string; enemyId: string; x: number; y: number;
 }
+export interface StoryEncounterBarrier {
+  id: string;
+  actor: string;
+  characterId?: string;
+  x: number;
+  y: number;
+  facing?: Facing;
+  flip?: boolean;
+}
 export interface StoryEncounter {
   id: string;
   definitionId?: string;
@@ -26,6 +35,7 @@ export interface StoryEncounter {
   mapFromStage?: boolean;
   status: 'prepared' | 'active' | 'won' | 'lost';
   spawns: StoryEncounterSpawn[];
+  barriers?: StoryEncounterBarrier[];
 }
 const COMPLETED_ENCOUNTER_HISTORY_LIMIT = 64;
 const isCompletedEncounter = (encounter: Readonly<StoryEncounter>): boolean =>
@@ -89,6 +99,11 @@ export function storyExitId(map: string, exit: MapExit): string {
 /** Each encounter occurrence owns separate combat resources, even on the same map. */
 export function encounterSpawnId(encounter: string, spawn: string): string {
   return `${encounter}:${spawn}`;
+}
+
+/** Encounter-scoped barrier identity belongs to the active encounter occurrence. */
+export function encounterBarrierId(encounterId: string, barrierId: string): string {
+  return `${encounterId}:barrier:${barrierId}`;
 }
 
 /** Persistent story objects; temporary cinematic actors remain in the presentation scene. */
@@ -227,6 +242,16 @@ export class StoryWorldState {
       ? this.absentKey(command.map, command.characterId, command.characterId)
       : this.absentVisitKey(command.map, command.characterId, command.characterId, visit));
   }
+  /** 进行中遭遇的阻挡实体不进入持久 entities 表，随遭遇结束自动撤下。 */
+  isEncounterBarrier(entityId: string, map?: string): boolean {
+    for (const id of this.activeEncounterIds) {
+      const encounter = this.encounters.get(id);
+      if (!encounter?.barriers?.length) continue;
+      if (map !== undefined && encounter.map !== map) continue;
+      if (encounter.barriers.some(barrier => encounterBarrierId(encounter.id, barrier.id) === entityId)) return true;
+    }
+    return false;
+  }
   enemyAvailable(map: string, enemyId: string): boolean { return !this.flags.has(JSON.stringify(['absent-enemy', map, enemyId])); }
   projectEntities(map: string, base: readonly EntityPlacement[], definitions: readonly EntityPlacement[] = base, visit = this.mapVisit): EntityPlacement[] {
     const projected = new Map<string, EntityPlacement>();
@@ -245,6 +270,26 @@ export class StoryWorldState {
         || !entity.actor || !this.actorVisible(map, entity.actor, entity.characterId, visit) || entity.x === undefined || entity.y === undefined || projected.has(entity.id)) continue;
       const definition = definitions.find(candidate => candidate.id === entity.id);
       projected.set(entity.id, { ...definition, ...entity, authority: entity.authority ?? definition?.authority, actor: entity.actor, x: entity.x, y: entity.y });
+    }
+    for (const id of this.activeEncounterIds) {
+      const encounter = this.encounters.get(id);
+      if (!encounter || encounter.map !== map || !encounter.barriers?.length) continue;
+      for (const barrier of encounter.barriers) {
+        const entityId = encounterBarrierId(encounter.id, barrier.id);
+        if (projected.has(entityId)) continue;
+        const placement: EntityPlacement & { visible: true; facing?: Facing } = {
+          id: entityId,
+          actor: barrier.actor,
+          authority: 'story',
+          x: barrier.x,
+          y: barrier.y,
+          visible: true,
+          ...(barrier.characterId !== undefined ? { characterId: barrier.characterId } : {}),
+          ...(barrier.facing !== undefined ? { facing: barrier.facing } : {}),
+          ...(barrier.flip !== undefined ? { flip: barrier.flip } : {}),
+        };
+        projected.set(entityId, placement);
+      }
     }
     return [...projected.values()];
   }
@@ -429,7 +474,23 @@ export class StoryWorldState {
   private validateEncounter(encounter: StoryEncounter): void {
     if (!encounter.id || !['prepared', 'active', 'won', 'lost'].includes(encounter.status) || !encounter.map
       || new Set(encounter.spawns.map(spawn => spawn.id)).size !== encounter.spawns.length
-      || encounter.spawns.some(spawn => !spawn.id || !spawn.enemyId || !Number.isFinite(spawn.x) || !Number.isFinite(spawn.y))) throw new Error('剧情遭遇快照无效');
+      || encounter.spawns.some(spawn => !spawn.id || !spawn.enemyId || !Number.isFinite(spawn.x) || !Number.isFinite(spawn.y))) {
+      throw new Error('剧情遭遇快照无效');
+    }
+    if (encounter.barriers !== undefined) {
+      if (!Array.isArray(encounter.barriers)
+        || new Set(encounter.barriers.map(barrier => barrier.id)).size !== encounter.barriers.length
+        || encounter.barriers.some(barrier =>
+          !barrier || typeof barrier !== 'object'
+          || typeof barrier.id !== 'string' || !barrier.id
+          || typeof barrier.actor !== 'string' || !barrier.actor
+          || !Number.isFinite(barrier.x) || !Number.isFinite(barrier.y)
+          || (barrier.facing !== undefined && !['north', 'south', 'east', 'west'].includes(barrier.facing))
+          || (barrier.flip !== undefined && typeof barrier.flip !== 'boolean')
+          || (barrier.characterId !== undefined && (typeof barrier.characterId !== 'string' || !barrier.characterId)))) {
+        throw new Error('剧情遭遇快照无效');
+      }
+    }
   }
   restoreState(state: StoryWorldSnapshot): void {
     this.revisionValue++; this.locationRevisionValue++; this.encounterRevisionValue++;

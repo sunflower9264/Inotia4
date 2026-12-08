@@ -167,7 +167,9 @@ export class WorldStoryProjectionSync {
     for (const character of host.characters) {
       const opened = host.interactions.chestOpened(character);
       const consumed = host.interactions.legendarySwordConsumed(character);
-      const present = !host.map || session.storyWorld.actorVisible(host.map.id, character.entity.actor, character.entity.characterId);
+      const present = !host.map || (session.isActorVisible
+        ? session.isActorVisible(host.map.id, character.entity)
+        : session.storyWorld.actorVisible(host.map.id, character.entity.actor, character.entity.characterId));
       const visible = present && session.visible(character.entity) && (!opened || host.chestFades.has(character.entity.id)) && !consumed;
       character.container.setVisible(visible);
       host.movement?.setEnabled(character, visible && !opened && !consumed);
@@ -214,8 +216,11 @@ export class WorldStoryProjectionSync {
     const { session } = host.app;
     const actors: SceneActorState[] = [host.player!, ...host.characters.filter(character => character !== host.player)].map(character => {
       const player = character === host.player;
+      const actorPresent = session.isActorVisible
+        ? session.isActorVisible(map.id, character.entity)
+        : session.storyWorld.actorVisible(map.id, character.entity.actor, character.entity.characterId);
       const visible =
-        session.storyWorld.actorVisible(map.id, character.entity.actor, character.entity.characterId) &&
+        actorPresent &&
         session.visible(character.entity) &&
         !host.interactions.chestOpened(character) &&
         !host.interactions.legendarySwordConsumed(character);
@@ -434,12 +439,18 @@ export class WorldStoryProjectionSync {
       if (!host.characters.includes(character)) host.characters.push(character);
       character.entity = { ...entity };
       const stored = host.app.session.storyWorld.entity(entity.id);
-      if (stored?.facing && stored.map === host.map!.id) host.setClip(character, `idle-${stored.facing}`);
+      const barrierFacing = host.app.session.storyWorld.isEncounterBarrier?.(entity.id, host.map!.id)
+        ? (entity as { facing?: Facing }).facing
+        : undefined;
+      const facing = stored?.map === host.map!.id ? stored.facing : barrierFacing;
+      if (facing) host.setClip(character, `idle-${facing}`);
     }
     host.charactersRevision++;
     host.interactions.restoreDrainedSprings(c => host.drainSpring(c));
     const positions = host.characters.map(character => {
-      const present = host.app.session.storyWorld.actorVisible?.(host.map!.id, character.entity.actor, character.entity.characterId) !== false;
+      const present = host.app.session.isActorVisible
+        ? host.app.session.isActorVisible(host.map!.id, character.entity)
+        : host.app.session.storyWorld.actorVisible?.(host.map!.id, character.entity.actor, character.entity.characterId) !== false;
       const visible = present && host.app.session.visible(character.entity);
       return {
         visual: character,

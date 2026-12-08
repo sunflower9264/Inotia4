@@ -14,27 +14,10 @@ import { StorySkillProgression } from './story-skills.ts';
 import { Bag } from './bag.ts';
 import type { ItemCatalog } from './items.ts';
 import type { DropCatalog, DropReward, QuestDropRequirement } from './drops.ts';
-import type {
-  ActorDefinition,
-  CampaignEnemyPlacement,
-  ChestKind,
-  EntityPlacement,
-  EnemySpawn,
-  QuestItemSpawn,
-  QuestRewardReceipt,
-  QuestStatus,
-  TravelDestination,
-  VisibilityRules,
-  WorldMap,
-} from './content.ts';
+import type { ActorDefinition, CampaignEnemyPlacement, ChestKind, EntityPlacement, EnemySpawn, QuestItemSpawn, QuestRewardReceipt, QuestStatus, TravelDestination, VisibilityRules, WorldMap } from './content.ts';
 import type { Campaign, CampaignQuest } from './campaign.ts';
 import { QuestBook, sideQuestIds, type QuestCommand, type QuestFact, type QuestProgress } from './quest-book.ts';
-import {
-  evaluateStoryCondition,
-  type StoryCondition,
-  type StoryConditionContext,
-  type StoryWorldValue,
-} from './story-condition.ts';
+import { evaluateStoryCondition, type StoryCondition, type StoryConditionContext, type StoryWorldValue } from './story-condition.ts';
 import { StoryWorldState, encounterSpawnId } from './story-world.ts';
 import type { StoryCommand, StoryEvent } from './story-graph.ts';
 import { StoryRuntime, type StoryRuntimeSnapshot } from './story-runtime.ts';
@@ -45,33 +28,14 @@ import { BattleCharacter, type CharacterStatsCatalog } from './character-stats.t
 import { PartyRoster, type CompanionCatalog } from './party.ts';
 import { LootPity } from './loot-pity.ts';
 import { emitDomainDiagnostic } from './domain-diagnostics.ts';
-import {
-  DEFAULT_ENEMY_RESPAWN_MS,
-  OFFSCREEN_ENEMY_RESPAWN_MS,
-  SessionEnemyStore,
-  type EnemyState,
-} from './session-enemies.ts';
+import { DEFAULT_ENEMY_RESPAWN_MS, OFFSCREEN_ENEMY_RESPAWN_MS, SessionEnemyStore, type EnemyState } from './session-enemies.ts';
 import { SessionQuestCoordinator } from './session-quests.ts';
 import { validateSessionStoryLinks } from './session-state-validation.ts';
 import { SessionStateSnapshotter, type SessionState } from './session-state-snapshot.ts';
-import {
-  applySessionStoryCommands,
-  buildSupersededEncounterRepair,
-  buildWeakenQuestTargetCommand,
-  resolveNearStoryEvent,
-  type AtomicSubsystem,
-  type StoryCommitReceipt,
-} from './session-story-commands.ts';
+import { applySessionStoryCommands, buildSupersededEncounterRepair, buildWeakenQuestTargetCommand, resolveNearStoryEvent, type AtomicSubsystem, type StoryCommitReceipt } from './session-story-commands.ts';
 import { SessionTransactionCoordinator, type SessionCorePort } from './session-transactions.ts';
-import {
-  openSessionChest,
-  placeSessionGroundRewards,
-  reviseOutOfBoundsLocation,
-  settleSessionEnemyDefeat,
-  type EnemyDefeatInput,
-  type EnemyDefeatResult,
-  type MapBoundary,
-} from './session-settlement.ts';
+import { openSessionChest, placeSessionGroundRewards, reviseOutOfBoundsLocation, settleSessionEnemyDefeat, type EnemyDefeatInput, type EnemyDefeatResult, type MapBoundary } from './session-settlement.ts';
+import { SessionWorldRules, type ActorVisibilityTarget } from './session-world-rules.ts';
 
 export { DEFAULT_ENEMY_RESPAWN_MS, OFFSCREEN_ENEMY_RESPAWN_MS };
 export type { EnemyDefeatInput, EnemyDefeatResult, MapBoundary, SessionState, StoryCommitReceipt };
@@ -113,6 +77,7 @@ export class Session {
   readonly character?: Readonly<{ classId: string; appearance: ActorDefinition }>;
 
   private readonly enemyStore = new SessionEnemyStore();
+  private readonly worldRules: SessionWorldRules;
   private readonly questCoordinator: SessionQuestCoordinator;
   private readonly corePort: SessionCorePort;
   private readonly transactions: SessionTransactionCoordinator;
@@ -203,6 +168,7 @@ export class Session {
     companions?: CompanionCatalog,
   ) {
     this.campaign = campaign;
+    this.worldRules = new SessionWorldRules(campaign);
     this.questCoordinator = new SessionQuestCoordinator(campaign);
     this.playerState = player ? Object.freeze({ ...player }) : undefined;
     this.character = character ? Object.freeze({ ...character }) : undefined;
@@ -346,22 +312,11 @@ export class Session {
     if (boundary) reviseOutOfBoundsLocation(this.storyWorld, map, boundary);
   }
 
-  setInvincible(actorId: string, enabled: boolean): void {
-    if (enabled) this.invincible.add(actorId);
-    else this.invincible.delete(actorId);
-  }
+  setInvincible(actorId: string, enabled: boolean): void { if (enabled) this.invincible.add(actorId); else this.invincible.delete(actorId); }
   isInvincible(actorId: string): boolean { return this.invincible.has(actorId); }
-
-  setInfiniteMana(actorId: string, enabled: boolean): void {
-    if (enabled) this.infiniteMana.add(actorId);
-    else this.infiniteMana.delete(actorId);
-  }
+  setInfiniteMana(actorId: string, enabled: boolean): void { if (enabled) this.infiniteMana.add(actorId); else this.infiniteMana.delete(actorId); }
   isInfiniteMana(actorId: string): boolean { return this.infiniteMana.has(actorId); }
-
-  setOneHitKill(actorId: string, enabled: boolean): void {
-    if (enabled) this.oneHitKill.add(actorId);
-    else this.oneHitKill.delete(actorId);
-  }
+  setOneHitKill(actorId: string, enabled: boolean): void { if (enabled) this.oneHitKill.add(actorId); else this.oneHitKill.delete(actorId); }
   isOneHitKill(actorId: string): boolean { return this.oneHitKill.has(actorId); }
 
   setLevelUpSkillPoints(points: number | undefined): void { this.levelUpSkillPointsOverride = points; }
@@ -574,19 +529,34 @@ export class Session {
     return true;
   }
 
+  isEnemyAvailable(map: string, enemyId: string): boolean {
+    return this.worldRules.isEnemyAvailable(this.storyWorld, map, enemyId, condition => this.evaluateCondition(condition));
+  }
+  isEnemyPlacementActive(spawn: Pick<CampaignEnemyPlacement, 'activeQuest' | 'condition'>): boolean {
+    return (!spawn.activeQuest || this.status(spawn.activeQuest) === 'active')
+      && (!spawn.condition || this.evaluateCondition(spawn.condition));
+  }
+  isActorVisible(map: string, entity: ActorVisibilityTarget): boolean {
+    return this.worldRules.isActorVisible(this.storyWorld, map, entity, condition => this.evaluateCondition(condition));
+  }
+  isOneTimeChest(map: string, entityId: string): boolean {
+    return this.worldRules.isOneTimeChest(this.storyWorld, map, entityId);
+  }
+
   enemyDefeated(spawn: EnemySpawn | CampaignEnemyPlacement, respawnMs = DEFAULT_ENEMY_RESPAWN_MS): boolean {
     if (this.enemyStore.raw(spawn.id)?.deadUntil !== undefined) return false;
-    if ('activeQuest' in spawn && this.status(spawn.activeQuest) !== 'active') return false;
+    if (('activeQuest' in spawn || 'condition' in spawn) && !this.isEnemyPlacementActive(spawn)) return false;
+    const rewardItem = 'rewardItem' in spawn ? spawn.rewardItem : undefined;
     this.batchNotifications(() => {
       const commands: StoryCommand[] = [{ type: 'quest', command: { type: 'fact', fact: this.nextQuestFact('defeat', spawn.enemyId, 'combat') } }];
-      if ('activeQuest' in spawn) commands.push({ type: 'item-give', item: spawn.rewardItem, quantity: 1 });
+      if (rewardItem) commands.push({ type: 'item-give', item: rewardItem, quantity: 1 });
       this.applyStoryCommands(commands);
       this.enemyStore.markDefeated(spawn, this.gameTimeMs, respawnMs);
       this.emit();
     });
     if (this.deferredDefeats) this.deferredDefeats.push(spawn.enemyId);
     else for (const listener of this.defeatListeners) listener(spawn.enemyId);
-    return 'activeQuest' in spawn;
+    return Boolean(rewardItem);
   }
 
   settleEnemyDefeat(input: EnemyDefeatInput): EnemyDefeatResult | undefined {
@@ -649,6 +619,7 @@ export class Session {
       hero: this.hero,
       party: this.party,
       storyWorld: this.storyWorld,
+      isOneTimeChest: (mapId, entityId) => this.isOneTimeChest(mapId, entityId),
       atomic: (operation, touched) => this.atomic(operation, touched),
       placeGroundRewards: (map, x, y, rewards) => this.placeGroundRewards(map, x, y, rewards),
     }, input);

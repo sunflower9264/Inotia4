@@ -157,8 +157,10 @@ function formatCommand(command: StoryCommand): string {
       return `equip:${command.member}:${command.slot}=${command.item}`;
     case 'unequip-destroy':
       return `unequip-destroy:${command.member}:${command.item}`;
-    case 'encounter':
-      return `encounter:${command.encounter.id}@${command.encounter.map}(${command.encounter.spawns.length})`;
+    case 'encounter': {
+      const barriers = command.encounter.barriers?.length ? `+b(${command.encounter.barriers.length})` : '';
+      return `encounter:${command.encounter.id}@${command.encounter.map}(${command.encounter.spawns.length})${barriers}`;
+    }
     case 'world': {
       const w = command.command;
       switch (w.kind) {
@@ -189,8 +191,10 @@ function formatCommand(command: StoryCommand): string {
           return `world:choice:${w.id}=${w.value}`;
         case 'travel':
           return `world:travel:${w.destination.map}@${w.destination.x},${w.destination.y}:${w.destination.facing}`;
-        case 'encounter':
-          return `world:encounter:${w.encounter.id}@${w.encounter.map}:${w.encounter.status}(${w.encounter.spawns.length})`;
+        case 'encounter': {
+          const barriers = w.encounter.barriers?.length ? `+b(${w.encounter.barriers.length})` : '';
+          return `world:encounter:${w.encounter.id}@${w.encounter.map}:${w.encounter.status}(${w.encounter.spawns.length})${barriers}`;
+        }
         case 'encounter-result':
           return `world:encounter-result:${w.id}=${w.result}`;
         case 'exit':
@@ -228,7 +232,8 @@ function formatExit(exit: StoryNode['exit']): string {
     case 'waitEncounter': {
       const outcomes = Object.entries(exit.outcomes).sort(([a], [b]) => a.localeCompare(b))
         .map(([outcome, target]) => `${outcome}->${formatRef(target)}`).join(',');
-      return `waitEncounter:${exit.encounter.id}@${exit.encounter.map}${exit.encounter.mapFromStage ? '[stage]' : ''}{${outcomes}}`;
+      const barriers = exit.encounter.barriers?.length ? `+b(${exit.encounter.barriers.length})` : '';
+      return `waitEncounter:${exit.encounter.id}@${exit.encounter.map}${exit.encounter.mapFromStage ? '[stage]' : ''}{${outcomes}}${barriers}`;
     }
   }
 }

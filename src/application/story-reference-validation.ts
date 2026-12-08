@@ -125,6 +125,8 @@ export function storyReferenceMaps(campaign: Campaign): Set<string> {
     ...campaign.events.flatMap(event => event.map ? [event.map] : []),
     ...(campaign.exitRules ?? []).map(exit => exit.map),
     ...(campaign.enemyPlacements ?? []).map(enemy => enemy.map),
+    ...(campaign.enemyRules ?? []).map(rule => rule.map),
+    ...(campaign.entityRules ?? []).map(rule => rule.map),
   ]);
   for (const action of storyActions(campaign)) {
     if (action.type === 'stage') ids.add(action.map);
@@ -237,6 +239,64 @@ function collectReferenceEntities(
   return { entities, entityMaps, explicitEntityMaps, nearEntities, characters };
 }
 
+function validateEncounterBarriers(
+  encounter: StoryEncounter,
+  targetMaps: readonly string[],
+  actors: ReadonlySet<string>,
+  point: (mapId: string, x: number, y: number, owner: string) => void,
+  ensure: (value: unknown, message: string) => void,
+): void {
+  const barriers = encounter.barriers;
+  if (!barriers) return;
+  ensure(new Set(barriers.map(barrier => barrier.id)).size === barriers.length, '遭遇阻挡标识重复 ' + encounter.id);
+  for (const barrier of barriers) {
+    ensure(barrier.id, '遭遇阻挡标识为空 ' + encounter.id);
+    ensure(actors.has(barrier.actor), '遭遇阻挡人物不存在 ' + barrier.actor);
+    for (const mapId of targetMaps) point(mapId, barrier.x, barrier.y, `${encounter.id}/barrier/${barrier.id}`);
+  }
+}
+
+function validateDeclarativeWorldRules(
+  campaign: Campaign,
+  deps: {
+    worldMapIds: ReadonlySet<string>;
+    maps: ReadonlyMap<string, WorldMap>;
+    actors: ReadonlySet<string>;
+    enemies: ReadonlySet<string>;
+    quests: ReadonlySet<string>;
+    items: ItemCatalog;
+    point: (mapId: string, x: number, y: number, owner: string) => void;
+    addCondition: (owner: string, value: StoryCondition | undefined) => void;
+    ensure: (value: unknown, message: string) => void;
+  },
+): void {
+  const { worldMapIds, maps, actors, enemies, quests, items, point, addCondition, ensure } = deps;
+  for (const enemy of campaign.enemyPlacements ?? []) {
+    ensure(enemy.activeQuest || enemy.condition, '任务敌人缺少激活条件 ' + enemy.id);
+    if (enemy.activeQuest) ensure(quests.has(enemy.activeQuest), '任务敌人引用任务不存在 ' + enemy.activeQuest);
+    ensure(enemies.has(enemy.enemyId), '任务敌人不存在 ' + enemy.enemyId);
+    if (enemy.rewardItem) ensure(items.items[enemy.rewardItem], '任务敌人奖励物品不存在 ' + enemy.rewardItem);
+    point(enemy.map, enemy.x, enemy.y, enemy.id);
+    if (enemy.condition) addCondition(enemy.id, enemy.condition);
+  }
+  const enemyRuleIds = new Set<string>();
+  for (const rule of campaign.enemyRules ?? []) {
+    ensure(rule.id && !enemyRuleIds.has(rule.id), '敌人规则标识无效或重复 ' + rule.id);
+    enemyRuleIds.add(rule.id);
+    ensure(worldMapIds.has(rule.map) && maps.has(rule.map), '敌人规则地图不存在 ' + rule.map);
+    ensure(enemies.has(rule.enemyId), '敌人规则怪物不存在 ' + rule.enemyId);
+    addCondition(rule.id, rule.condition);
+  }
+  const entityRuleIds = new Set<string>();
+  for (const rule of campaign.entityRules ?? []) {
+    ensure(rule.id && !entityRuleIds.has(rule.id), '实体规则标识无效或重复 ' + rule.id);
+    entityRuleIds.add(rule.id);
+    ensure(worldMapIds.has(rule.map) && maps.has(rule.map), '实体规则地图不存在 ' + rule.map);
+    ensure(actors.has(rule.actor), '实体规则人物不存在 ' + rule.actor);
+    addCondition(rule.id, rule.condition);
+  }
+}
+
 /** Runtime preparation and the build use the same references, including command-only events. */
 export function validateStoryReferences(campaign: Campaign, world: WorldIndex, battle: BattleCatalog, maps: ReadonlyMap<string, WorldMap>, items: ItemCatalog): void {
   const ensure = (value: unknown, message: string): void => { if (!value) throw new Error('剧情引用无效：' + message); };
@@ -284,6 +344,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
       ensure(enemies.has(spawn.enemyId), '遭遇敌人不存在 ' + spawn.enemyId);
       for (const mapId of targetMaps) point(mapId, spawn.x, spawn.y, value.id + '/' + spawn.id);
     }
+    validateEncounterBarriers(value, targetMaps, actors, point, ensure);
   };
   const conditionChecks: ConditionReference[] = [];
   const addCondition = (owner: string, value: StoryCondition | undefined): void => {
@@ -345,6 +406,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
     }
   }
   for (const rule of campaign.exitRules ?? []) { ensure(exits.get(rule.id) === rule.map, '出口不存在 ' + rule.id); addCondition(rule.id, rule.condition); }
+  validateDeclarativeWorldRules(campaign, { worldMapIds, maps, actors, enemies, quests, items, point, addCondition, ensure });
   const validateStage = (stage: StoryStage, nodeId: string): void => {
     for (const member of stage.cast) if (member.enemyId) ensure(enemies.has(member.enemyId), '舞台敌人不存在 ' + member.enemyId);
     const bindings = stage.cast.flatMap(member => member.worldEntityId ? [member.worldEntityId] : []);

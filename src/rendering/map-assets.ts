@@ -112,6 +112,10 @@ export function planMapVisuals(map: WorldMap, input: WorldAssetInputs, options: 
   add(input.playerBase.id);
   for (const entity of options.entities ?? map.entities) add(entity.actor);
   for (const entity of storyWorld.projectEntities(map.id, map.entities, campaign.placements)) add(entity.actor);
+  for (const encounter of storyWorld.activeEncounters) {
+    if (encounter.map !== map.id) continue;
+    for (const barrier of encounter.barriers ?? []) add(barrier.actor);
+  }
   for (const entity of map.entities) {
     add(entity.actor);
     add(entity.downgrade?.actor);
@@ -126,15 +130,23 @@ export function planMapVisuals(map: WorldMap, input: WorldAssetInputs, options: 
   }
   const scriptNames = options.scripts ? [...options.scripts] : Object.keys(campaign.scripts);
   for (const actor of stageActorsForMap(campaign, map.id, scriptNames)) add(actor);
+  const addEncounterBarriers = (encounter: StoryEncounter) => {
+    if (encounter.map !== map.id && !encounter.mapFromStage) return;
+    for (const barrier of encounter.barriers ?? []) add(barrier.actor);
+  };
   for (const name of scriptNames) {
     const script = campaign.scripts[name];
     if (!script) continue;
     for (const node of script.nodes) {
+      if (node.exit.type === 'waitEncounter') addEncounterBarriers(node.exit.encounter);
       for (const command of node.commands) {
-        if (command.type !== 'world') continue;
-        if (command.command.kind === 'place' && (command.command.entity.map === map.id || command.command.mapFromStage))
-          add(command.command.entity.actor);
-        else if (command.command.kind === 'actor-appearance') add(command.command.appearance);
+        if (command.type === 'encounter') addEncounterBarriers(command.encounter);
+        else if (command.type === 'world') {
+          if (command.command.kind === 'place' && (command.command.entity.map === map.id || command.command.mapFromStage))
+            add(command.command.entity.actor);
+          else if (command.command.kind === 'actor-appearance') add(command.command.appearance);
+          else if (command.command.kind === 'encounter') addEncounterBarriers(command.command.encounter);
+        }
       }
     }
   }

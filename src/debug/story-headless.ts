@@ -259,13 +259,15 @@ class HeadlessStoryDriver {
     if (!map) return [];
     const authored = authoredPlacements(map, this.content.campaign);
     const activeAuthored = authored.filter(entity => this.session.visible(entity));
-    const base = map.entities.filter(entity => !activeAuthored.some(authoredEntity =>
-      authoredEntity.characterId && entity.characterId
-        ? authoredEntity.characterId === entity.characterId
-        : authoredEntity.actor === entity.actor));
+    const base = map.entities
+      .filter(entity => !activeAuthored.some(authoredEntity =>
+        authoredEntity.characterId && entity.characterId
+          ? authoredEntity.characterId === entity.characterId
+          : authoredEntity.actor === entity.actor))
+      .map(entity => ({ ...entity, authority: 'static' as const }));
     return this.session.storyWorld
       .projectEntities(map.id, [...base, ...authored], authored)
-      .filter(entity => this.session.visible(entity) && this.session.storyWorld.actorVisible(map.id, entity.actor, entity.characterId));
+      .filter(entity => this.session.visible(entity) && this.session.isActorVisible(map.id, entity));
   }
 
   private tryLocateEntity(actorOrId: string, characterId: string | undefined, preferredMaps: readonly string[]): QuestLocation | undefined {

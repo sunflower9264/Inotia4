@@ -46,6 +46,20 @@ function pushUnique<T>(map: Map<string, T[]>, key: string, value: T): void {
   map.set(key, list);
 }
 
+/** 收集条件里处于正向极性的事件引用（排除 `not(completed)` 等撤怪事件）。 */
+function positiveEventRefs(condition: StoryCondition | undefined, negated = false, out = new Set<string>()): Set<string> {
+  if (!condition) return out;
+  if (condition.type === 'all' || condition.type === 'any') {
+    for (const child of condition.conditions) positiveEventRefs(child, negated, out);
+  } else if (condition.type === 'not') {
+    positiveEventRefs(condition.condition, !negated, out);
+  } else if (condition.type === 'event') {
+    const wantsActiveOrDone = condition.status !== 'idle';
+    if (wantsActiveOrDone !== negated) out.add(condition.event);
+  }
+  return out;
+}
+
 /** 剧情事件用 flag 或 world place 摆放角色；两处索引共用同一套判定。 */
 function collectCharacterPlacement(target: Map<string, StoryEvent[]>, command: StoryCommand, event: StoryEvent): void {
   const locatedFlag = (id: string, value: boolean | undefined): void => {
@@ -124,7 +138,19 @@ export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessInd
       if (!entrances.has(exit.destination) && maps.has(exit.destination)) entrances.set(exit.destination, { x: exit.spawn.x, y: exit.spawn.y });
     }
   }
-  for (const placement of campaign.enemyPlacements ?? []) pushUnique(mapsByEnemy, placement.enemyId, placement.map);
+  for (const placement of campaign.enemyPlacements ?? []) {
+    pushUnique(mapsByEnemy, placement.enemyId, placement.map);
+    for (const eventId of positiveEventRefs(placement.condition)) {
+      const event = eventById.get(eventId);
+      if (event) pushUnique(eventsSpawningEnemy, placement.enemyId, event);
+    }
+  }
+  for (const rule of campaign.enemyRules ?? []) {
+    for (const eventId of positiveEventRefs(rule.condition)) {
+      const event = eventById.get(eventId);
+      if (event) pushUnique(eventsSpawningEnemy, rule.enemyId, event);
+    }
+  }
   const droppersByQuestItem = new Map<string, string[]>();
   for (const [enemyId, rules] of Object.entries(content.drops.questItems)) {
     for (const rule of rules) pushUnique(droppersByQuestItem, rule.item, enemyId);
@@ -253,7 +279,16 @@ function collectStoryHeadlessClosure(campaign: Campaign, questId: string): {
       for (const goal of quest.goals) {
         if (goal.kind !== 'defeat') continue;
         for (const placement of campaign.enemyPlacements ?? []) {
-          if (placement.enemyId === goal.target) maps.add(placement.map);
+          if (placement.enemyId === goal.target) {
+            maps.add(placement.map);
+            enqueueCondition(placement.condition);
+          }
+        }
+        for (const rule of campaign.enemyRules ?? []) {
+          if (rule.enemyId === goal.target) {
+            maps.add(rule.map);
+            enqueueCondition(rule.condition);
+          }
         }
       }
     }

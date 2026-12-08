@@ -6,6 +6,8 @@ import type { StoryCondition } from './story-condition.ts';
 type QuestAcceptance = 'automatic' | 'optional';
 
 interface ExitRule { id:string; map:string; condition:StoryCondition }
+export interface EnemyAvailabilityRule { id:string; map:string; enemyId:string; condition:StoryCondition }
+export interface EntityVisibilityRule { id:string; map:string; actor:string; characterId?:string; condition:StoryCondition }
 
 export interface CampaignQuest extends QuestRules {
   title:string;
@@ -37,5 +39,7 @@ export interface Campaign extends StoryGraph {
   placements:CampaignPlacement[];
   mapEntryPlacements?:CampaignPlacement[];
   enemyPlacements?:CampaignEnemyPlacement[];
+  enemyRules?:EnemyAvailabilityRule[];
+  entityRules?:EntityVisibilityRule[];
   exitRules?:ExitRule[];
 }
