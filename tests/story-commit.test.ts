@@ -39,7 +39,7 @@ test('a stage cast that also names a party member removes the map NPC copy', () 
 });
 
 test('回到兽人部落交接后，离队的奥尔夫留在长老屋', () => {
-  const { scripts, placements }: { scripts: Record<string, StoryScript>; placements: { id: string; map: string; characterId?: string; condition?: unknown }[] } = JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8'));
+  const { scripts, placements }: { scripts: Record<string, StoryScript>; placements: { id: string; map: string; characterId?: string; authority?: string }[] } = JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8'));
   const handoff = scripts['event-113'].nodes.find(node => node.id === 'scene-2')!;
   const declaration = handoff.presentation.find(action => action.type === 'stage')!;
   let stage = resolveStoryScene(declaration, {
@@ -47,7 +47,7 @@ test('回到兽人部落交接后，离队的奥尔夫留在长老屋', () => {
     actors: [
       { id: 'player', ref: { source: 'party', memberId: 'player' }, actor: 'kiyan', x: declaration.x, y: declaration.y, facing: declaration.facing, visible: true },
       { id: 'member:story-mercenary-olaf', ref: { source: 'party', memberId: 'story-mercenary-olaf' }, actor: 'mercenary-olaf', x: 216, y: 184, facing: 'south', visible: true },
-      { id: 'entity:quest-npc-located-npc-249', ref: { source: 'world', map: declaration.map, entityId: 'quest-npc-located-npc-249' }, authority: 'registered', actor: 'story-olaf-d48a31ff', characterId: 'npc-249', x: 216, y: 184, facing: 'south', visible: true },
+      { id: 'entity:story-npc-249', ref: { source: 'world', map: declaration.map, entityId: 'story-npc-249' }, authority: 'registered', actor: 'story-olaf-d48a31ff', characterId: 'npc-249', x: 216, y: 184, facing: 'south', visible: true },
     ],
   });
   for (const action of handoff.presentation) {
@@ -62,7 +62,7 @@ test('回到兽人部落交接后，离队的奥尔夫留在长老屋', () => {
     && command.command.characterId === 'npc-249'), false, '离队节点不再清理奥尔夫的地图副本');
   for (const command of commands) if (command.type === 'world') state.apply(command.command);
   assert.equal(state.actorVisible(declaration.map, 'story-olaf-d48a31ff', 'npc-249'), true);
-  assert.ok(placements.some(p => p.id === 'quest-npc-located-npc-249' && p.map === declaration.map && p.characterId === 'npc-249'),
+  assert.ok(placements.some(p => p.id === 'story-npc-249' && p.map === declaration.map && p.characterId === 'npc-249' && p.authority === 'registered'),
     '长老屋奥尔夫由声明式 campaign.placements 承接');
 });
 
