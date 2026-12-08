@@ -1,0 +1,266 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { Campaign } from '../src/domain/campaign.ts';
+import type { WorldIndex, WorldMap } from '../src/domain/content.ts';
+import type { BattleCatalog } from '../src/domain/battle.ts';
+import type { ItemCatalog } from '../src/domain/items.ts';
+import { parseCampaign } from '../src/application/content-validation.ts';
+import { validateDeclarativeWorldContract, validateStoryReferences } from '../src/application/story-reference-validation.ts';
+
+function makeMap(id: string, entities: WorldMap['entities'] = []): WorldMap {
+  return {
+    id,
+    name: id,
+    width: 160,
+    height: 160,
+    tileSize: 16,
+    columns: 10,
+    rows: 10,
+    blocked: new Array(100).fill(false),
+    ground: `assets/${id}-ground.png`,
+    canopy: `assets/${id}-canopy.png`,
+    features: [],
+    entities,
+    exits: [],
+  };
+}
+
+function fixture() {
+  const mapA = makeMap('map-a', [{ id: 'static-a', actor: 'guard', characterId: 'npc-a', x: 32, y: 32 }]);
+  const mapB = makeMap('map-b');
+  const world = {
+    version: 1,
+    maps: [
+      { id: 'map-a', name: 'A', file: 'content/maps/map-a.json' },
+      { id: 'map-b', name: 'B', file: 'content/maps/map-b.json' },
+    ],
+    actors: {
+      hero: { id: 'hero', name: 'Hero' },
+      guard: { id: 'guard', name: 'Guard' },
+      boulder: { id: 'boulder', name: 'Boulder' },
+    },
+    portraits: {},
+    props: [],
+  } as unknown as WorldIndex;
+  const battle = { enemies: [{ id: 'slime', name: 'Slime' }] } as unknown as BattleCatalog;
+  const items = { items: {} } as unknown as ItemCatalog;
+  const maps = new Map<string, WorldMap>([['map-a', mapA], ['map-b', mapB]]);
+  const campaign: Campaign = {
+    version: 2,
+    contentVersion: 1,
+    start: { map: 'map-a', x: 32, y: 32, actor: 'hero', facing: 'south', script: 'intro' },
+    scripts: {
+      intro: {
+        entry: 'n1',
+        nodes: [{ id: 'n1', presentation: [], commands: [], exit: { type: 'end' } }],
+      },
+    },
+    questGroups: [],
+    quests: [],
+    placements: [],
+    events: [],
+  };
+  return { campaign, world, battle, maps, items };
+}
+
+test('validateDeclarativeWorldContract rejects every banned command in call, branch, choice, and entry node shapes', () => {
+  const banned = [
+    { kind: 'place', mapFromStage: false, entity: { id: 'p1', map: 'map-a', actor: 'guard', x: 16, y: 16 } },
+    { kind: 'remove', id: 'p1' },
+    { kind: 'hide', id: 'p1' },
+    { kind: 'show', id: 'p1' },
+    { kind: 'remove-character', characterId: 'npc-a', map: 'map-a', all: false },
+    { kind: 'actor-visibility', map: 'map-a', actor: 'guard', visible: false },
+    { kind: 'enemy-location', enemyId: 'slime', location: { map: 'map-a', x: 16, y: 16 } },
+    { kind: 'enemy-availability', map: 'map-a', enemyId: 'slime', available: false },
+  ] as const;
+  for (const command of banned) {
+    const { campaign } = fixture();
+    campaign.scripts.walk = {
+      entry: 'entry',
+      nodes: [
+        {
+          id: 'entry', presentation: [], commands: [],
+          exit: { type: 'call', target: { script: 'walk', node: 'called' }, then: { script: 'walk', node: 'branch' } },
+        },
+        {
+          id: 'called', presentation: [], commands: [{ type: 'world', command }], exit: { type: 'end' },
+        },
+        {
+          id: 'branch', presentation: [], commands: [],
+          exit: {
+            type: 'branch', condition: { type: 'always', value: true },
+            then: { script: 'walk', node: 'chosen' }, otherwise: { script: 'walk', node: 'done' },
+          },
+        },
+        {
+          id: 'chosen', presentation: [], commands: [],
+          exit: { type: 'choice', choice: 'pick', cases: { yes: { script: 'walk', node: 'done' } } },
+        },
+        {
+          id: 'done', presentation: [], commands: [{ type: 'world', command }], exit: { type: 'end' },
+        },
+      ],
+    };
+    assert.throws(() => validateDeclarativeWorldContract(campaign), /声明式世界契约违规/, command.kind);
+  }
+});
+
+test('validateDeclarativeWorldContract rejects legacy quest-npc-located ids in markers, placements, nested parallel cast/appear bindings, and rule conditions', () => {
+  const legacyFlag = { type: 'flag', flag: 'quest-npc-located-npc-9', value: true } as const;
+  const { campaign } = fixture();
+  campaign.scripts.walk = {
+    entry: 'branch',
+    nodes: [
+      {
+        id: 'branch', presentation: [], commands: [],
+        exit: {
+          type: 'branch', condition: { type: 'all', conditions: [{ type: 'not', condition: legacyFlag }] },
+          then: { script: 'walk', node: 'done' }, otherwise: { script: 'walk', node: 'done' },
+        },
+      },
+      { id: 'done', presentation: [], commands: [], exit: { type: 'end' } },
+    ],
+  };
+  assert.throws(() => validateDeclarativeWorldContract(campaign), /旧定位标记/);
+
+  const cast = fixture().campaign;
+  cast.scripts.walk = {
+    entry: 'n1',
+    nodes: [{
+      id: 'n1',
+      presentation: [{
+        type: 'parallel', actions: [{
+          type: 'stage', map: 'map-a', x: 16, y: 16, facing: 'south', playerVisible: true,
+          cast: [{ id: 'g', actor: 'guard', binding: 'world', worldEntityId: 'quest-npc-located-npc-9', x: 16, y: 16, facing: 'south', visible: true }],
+        }],
+      }],
+      commands: [], exit: { type: 'end' },
+    }],
+  };
+  assert.throws(() => validateDeclarativeWorldContract(cast), /旧定位标识前缀/);
+
+  const appearance = fixture().campaign;
+  appearance.scripts.intro.nodes[0]!.presentation = [{
+    type: 'parallel',
+    actions: [{ type: 'appear', target: 'guard', x: 16, y: 16, facing: 'south', worldEntityId: 'quest-npc-located-npc-9' }],
+  }];
+  assert.throws(() => validateDeclarativeWorldContract(appearance), /旧定位标识前缀/);
+
+  for (const mutate of [
+    (value: Campaign) => { value.placements = [{ id: 'p1', map: 'map-a', actor: 'guard', x: 16, y: 16, condition: legacyFlag }]; },
+    (value: Campaign) => { value.mapEntryPlacements = [{ id: 'p1', map: 'map-a', actor: 'guard', x: 16, y: 16, condition: legacyFlag }]; },
+    (value: Campaign) => { value.entityRules = [{ id: 'r1', map: 'map-a', actor: 'guard', condition: legacyFlag }]; },
+    (value: Campaign) => { value.enemyRules = [{ id: 'r1', map: 'map-a', enemyId: 'slime', condition: legacyFlag }]; },
+    (value: Campaign) => { value.enemyPlacements = [{ id: 'e1', map: 'map-a', enemyId: 'slime', x: 16, y: 16, condition: legacyFlag }]; },
+    (value: Campaign) => { value.events = [{ id: 'ev', source: 'event', script: 'intro', condition: legacyFlag }]; },
+    (value: Campaign) => { value.quests = [{ id: 'q1', title: 'q', description: 'q', guidance: { available: 'a', active: 'b' }, goals: [], completion: 'talk', progressText: 'a', completeText: 'b', availableWhen: legacyFlag }]; },
+    (value: Campaign) => { value.placements = [{ id: 'quest-npc-located-npc-9', map: 'map-a', actor: 'guard', x: 16, y: 16, condition: { type: 'always', value: true } }]; },
+  ]) {
+    const bad = fixture().campaign;
+    mutate(bad);
+    assert.throws(() => validateDeclarativeWorldContract(bad), /声明式世界契约违规/);
+  }
+});
+
+test('world-campaign validation rejects duplicate rule ids, unknown maps/actors/enemies, missing placement conditions, invalid authority, and malformed conditions', () => {
+  const base = fixture();
+  const valid = parseCampaign(base.campaign);
+  assert.doesNotThrow(() => validateStoryReferences(valid, base.world, base.battle, base.maps, base.items));
+
+  const cases: [string, (campaign: Campaign) => void, RegExp][] = [
+    ['duplicate enemyRule id', value => { value.enemyRules = [
+      { id: 'er', map: 'map-a', enemyId: 'slime', condition: { type: 'always', value: true } },
+      { id: 'er', map: 'map-a', enemyId: 'slime', condition: { type: 'always', value: true } },
+    ]; }, /重复/],
+    ['duplicate entityRule id', value => { value.entityRules = [
+      { id: 'vr', map: 'map-a', actor: 'guard', condition: { type: 'always', value: true } },
+      { id: 'vr', map: 'map-a', actor: 'guard', condition: { type: 'always', value: true } },
+    ]; }, /重复/],
+    ['duplicate placement id', value => { value.placements = [
+      { id: 'p', map: 'map-a', actor: 'guard', x: 16, y: 16, condition: { type: 'always', value: true } },
+      { id: 'p', map: 'map-b', actor: 'guard', x: 16, y: 16, condition: { type: 'always', value: true } },
+    ]; }, /重复/],
+    ['missing placement condition', value => { value.placements = [{ id: 'p', map: 'map-a', actor: 'guard', x: 16, y: 16 } as never]; }, /需要剧情条件/],
+    ['invalid authority', value => { value.placements = [{ id: 'p', map: 'map-a', actor: 'guard', x: 16, y: 16, authority: 'bogus' as never, condition: { type: 'always', value: true } }]; }, /需要/],
+    ['malformed condition', value => { value.entityRules = [{ id: 'vr', map: 'map-a', actor: 'guard', condition: { type: 'quest' } as never }]; }, /需要/],
+    ['enemy placement without gate', value => { value.enemyPlacements = [{ id: 'e', map: 'map-a', enemyId: 'slime', x: 16, y: 16 }]; }, /activeQuest 或 condition/],
+  ];
+  for (const [label, mutate, pattern] of cases) {
+    const campaign = fixture().campaign;
+    mutate(campaign);
+    assert.throws(() => parseCampaign(campaign), pattern, label);
+  }
+
+  const validRule = fixture().campaign;
+  validRule.entityRules = [{ id: 'vr', map: 'map-a', actor: 'guard', condition: { type: 'always', value: true } }];
+  validRule.enemyRules = [{ id: 'er', map: 'map-a', enemyId: 'slime', condition: { type: 'always', value: true } }];
+  const parsedRule = parseCampaign(validRule);
+
+  const badMap = structuredClone(parsedRule);
+  badMap.enemyRules![0]!.map = 'no-such-map';
+  assert.throws(() => validateStoryReferences(badMap, base.world, base.battle, base.maps, base.items), /地图不存在/);
+
+  const badActor = structuredClone(parsedRule);
+  badActor.entityRules![0]!.actor = 'missing-actor';
+  assert.throws(() => validateStoryReferences(badActor, base.world, base.battle, base.maps, base.items), /实体规则人物不存在/);
+
+  const badEnemy = structuredClone(parsedRule);
+  badEnemy.enemyRules![0]!.enemyId = 'missing-enemy';
+  assert.throws(() => validateStoryReferences(badEnemy, base.world, base.battle, base.maps, base.items), /敌人规则怪物不存在/);
+});
+
+test('encounter barrier characterId must resolve to a known character identity', () => {
+  const { campaign, world, battle, maps, items } = fixture();
+  campaign.scripts.intro.nodes = [
+    {
+      id: 'n1',
+      presentation: [],
+      commands: [],
+      exit: {
+        type: 'waitEncounter',
+        encounter: {
+          id: 'enc', map: 'map-a', status: 'prepared',
+          spawns: [{ id: 's1', enemyId: 'slime', x: 16, y: 16 }],
+          barriers: [{ id: 'b1', actor: 'guard', characterId: 'npc-ghost', x: 16, y: 16 }],
+        },
+        outcomes: { won: { script: 'intro', node: 'done' } },
+      },
+    },
+    { id: 'done', presentation: [], commands: [], exit: { type: 'end' } },
+  ];
+  const parsed = parseCampaign(campaign);
+  assert.throws(
+    () => validateStoryReferences(parsed, world, battle, maps, items),
+    /遭遇阻挡人物身份不存在 npc-ghost/,
+  );
+});
+
+test('encounter barrier characterId resolves against map entities and stage cast identities', () => {
+  const { campaign, world, battle, maps, items } = fixture();
+  campaign.scripts.intro.nodes = [
+    {
+      id: 'n1',
+      presentation: [{
+        type: 'stage', map: 'map-a', x: 16, y: 16, facing: 'south', playerVisible: true,
+        cast: [{ id: 'b', actor: 'boulder', characterId: 'npc-boulder', x: 16, y: 16, facing: 'south', visible: true }],
+      }],
+      commands: [],
+      exit: {
+        type: 'waitEncounter',
+        encounter: {
+          id: 'enc', map: 'map-a', status: 'prepared',
+          spawns: [{ id: 's1', enemyId: 'slime', x: 16, y: 16 }],
+          barriers: [
+            { id: 'b1', actor: 'guard', characterId: 'npc-a', x: 16, y: 16 },
+            { id: 'b2', actor: 'boulder', characterId: 'npc-boulder', x: 32, y: 32 },
+          ],
+        },
+        outcomes: { won: { script: 'intro', node: 'done' } },
+      },
+    },
+    { id: 'done', presentation: [], commands: [], exit: { type: 'end' } },
+  ];
+  const parsed = parseCampaign(campaign);
+  assert.doesNotThrow(() => validateStoryReferences(parsed, world, battle, maps, items));
+});

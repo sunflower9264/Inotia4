@@ -243,6 +243,7 @@ function validateEncounterBarriers(
   encounter: StoryEncounter,
   targetMaps: readonly string[],
   actors: ReadonlySet<string>,
+  characters: ReadonlySet<string>,
   point: (mapId: string, x: number, y: number, owner: string) => void,
   ensure: (value: unknown, message: string) => void,
 ): void {
@@ -252,6 +253,7 @@ function validateEncounterBarriers(
   for (const barrier of barriers) {
     ensure(barrier.id, '遭遇阻挡标识为空 ' + encounter.id);
     ensure(actors.has(barrier.actor), '遭遇阻挡人物不存在 ' + barrier.actor);
+    if (barrier.characterId !== undefined) ensure(characters.has(barrier.characterId), '遭遇阻挡人物身份不存在 ' + barrier.characterId);
     for (const mapId of targetMaps) point(mapId, barrier.x, barrier.y, `${encounter.id}/barrier/${barrier.id}`);
   }
 }
@@ -344,7 +346,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
       ensure(enemies.has(spawn.enemyId), '遭遇敌人不存在 ' + spawn.enemyId);
       for (const mapId of targetMaps) point(mapId, spawn.x, spawn.y, value.id + '/' + spawn.id);
     }
-    validateEncounterBarriers(value, targetMaps, actors, point, ensure);
+    validateEncounterBarriers(value, targetMaps, actors, characters, point, ensure);
   };
   const conditionChecks: ConditionReference[] = [];
   const addCondition = (owner: string, value: StoryCondition | undefined): void => {
