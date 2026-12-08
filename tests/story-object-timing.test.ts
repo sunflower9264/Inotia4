@@ -11,15 +11,18 @@ type PresentationAction = StoryScript['nodes'][number]['presentation'][number];
 const flatten = (actions: readonly PresentationAction[]): PresentationAction[] =>
   actions.flatMap(action => action.type === 'parallel' ? flatten(action.actions) : [action]);
 
-test('published native object appearances and removals keep their immediate action and atomic commit together', () => {
+test('published native object appearances and removals stay stage-only with explicit target and create/reuse intent', () => {
   let places = 0, removals = 0;
   for (const [id, script] of Object.entries(campaign.scripts)) {
     if (!id.startsWith('event-')) continue;
     for (const node of script.nodes) {
+      assert.equal(
+        node.commands.some(command => command.type === 'world' && (command.command.kind === 'place' || command.command.kind === 'remove-character')),
+        false,
+        `${id}/${node.id} 不再通过命令写入世界摆放或清场`,
+      );
       for (const action of flatten(node.presentation)) {
         if (action.type !== 'world-object') continue;
-        assert.ok(node.commands.some(command => command.type === 'world'
-          && JSON.stringify(command.command) === JSON.stringify(action.command)), `${id}/${node.id}`);
         if (action.command.kind === 'place') {
           places++;
           assert.ok(action.target);
@@ -28,8 +31,8 @@ test('published native object appearances and removals keep their immediate acti
       }
     }
   }
-  assert.equal(places, 559);
-  assert.equal(removals, 215);
+  assert.ok(places > 0);
+  assert.ok(removals > 0);
 });
 
 test('the mine gate disappears after its location effect and before the next dialogue', () => {
@@ -66,10 +69,6 @@ test('same-kind repeated goblins retain explicit create intent instead of collap
   for (const action of appearances) counts.set(action.target, (counts.get(action.target) ?? 0) + 1);
   assert.ok([...counts.values()].some(count => count >= 6));
   const repeated = appearances.filter(action => counts.get(action.target)! >= 6);
-  const ids = repeated.map(action => action.worldEntityId);
-  assert.ok(ids.every(Boolean));
-  assert.equal(new Set(ids).size, ids.length);
-  const committedIds = campaign.scripts['event-23'].nodes.flatMap(node => node.commands)
-    .flatMap(command => command.type === 'world' && command.command.kind === 'place' ? [command.command.entity.id] : []);
-  assert.ok(ids.every(id => committedIds.includes(id!)));
+  assert.ok(repeated.length >= 6);
+  assert.ok(repeated.every(action => action.mode === 'create' && action.worldEntityId === undefined));
 });

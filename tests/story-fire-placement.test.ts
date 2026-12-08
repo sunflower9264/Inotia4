@@ -24,10 +24,8 @@ function sceneFires(): EntityPlacement[] {
   return actions;
 }
 
-function commandFires(): EntityPlacement[] {
-  const node = campaign.scripts['event-81'].nodes.find(entry => entry.id === 'scene-1');
-  assert.ok(node, 'event-81 缺少 scene-1');
-  return placedFires(node.commands.flatMap(command => command.type === 'world' && command.command.kind === 'place' ? [command.command] : []));
+function declarativeFires(): EntityPlacement[] {
+  return campaign.placements.filter(entity => entity.map === 'east-kamuran-b52d2b0e' && entity.actor === FIRE);
 }
 
 function boxAt(x: number, y: number, collision: CollisionBox): CollisionBox {
@@ -60,13 +58,13 @@ test('event-81 的五团火都不压住仓库房间的可走地面', () => {
   }
 });
 
-test('演出摆放与剧情提交的五团火坐标一致', () => {
+test('演出摆放与声明式世界摆放的五团火坐标一致', () => {
   const presentation = new Map(sceneFires().map(fire => [fire.id, fire]));
-  const commands = commandFires();
-  assert.equal(commands.length, presentation.size, '剧情提交应当复述同一批火焰');
-  for (const fire of commands) {
+  const declared = declarativeFires();
+  assert.equal(declared.length, presentation.size, '声明式 campaign.placements 应当承接同一批火焰');
+  for (const fire of declared) {
     const shown = presentation.get(fire.id);
-    assert.ok(shown, `剧情提交了演出里没有的火焰 ${fire.id}`);
+    assert.ok(shown, `声明式摆放了演出里没有的火焰 ${fire.id}`);
     assert.deepEqual({ x: fire.x, y: fire.y }, { x: shown.x, y: shown.y }, `${fire.id} 两处坐标不一致`);
   }
 });

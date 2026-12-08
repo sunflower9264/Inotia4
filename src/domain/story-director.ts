@@ -428,7 +428,7 @@ export class StoryDirector {
         baselineLocation: this.driver.getBaselineLocation(),
         controlledMemberId: this.session.party?.controlledId,
         heroHealth: heroStats ? { health: heroStats.health, maxHealth: heroStats.maxHealth } : undefined,
-        isDeclarativePlacement: (entityId, map) => this.session.isDeclarativePlacement(entityId, map),
+        skipStageBindings: true,
       },
     );
     const run = commit.checkpoint.runs.find(candidate => candidate.id === commit.runId);

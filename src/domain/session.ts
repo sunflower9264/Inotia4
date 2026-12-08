@@ -542,9 +542,6 @@ export class Session {
   isOneTimeChest(map: string, entityId: string): boolean {
     return this.worldRules.isOneTimeChest(this.storyWorld, map, entityId);
   }
-  isDeclarativePlacement(entityId: string, map: string): boolean {
-    return this.worldRules.isDeclarativePlacement(entityId, map);
-  }
 
   enemyDefeated(spawn: EnemySpawn | CampaignEnemyPlacement, respawnMs = DEFAULT_ENEMY_RESPAWN_MS): boolean {
     if (this.enemyStore.raw(spawn.id)?.deadUntil !== undefined) return false;
