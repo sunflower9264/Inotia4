@@ -304309,8 +304309,8 @@
     {
       "id": "story-npc-325",
       "map": "berkel-church-monastery-4-73f46059",
-      "x": 360,
-      "y": 584,
+      "x": 184,
+      "y": 520,
       "facing": "south",
       "actor": "story-heresy-leader-9af7359d",
       "characterId": "npc-325",
