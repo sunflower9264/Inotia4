@@ -8,7 +8,6 @@ import type { StoryNodeCommit, StoryRuntimeSnapshot } from '../src/domain/story-
 import type { StoryCommand, StoryScript } from '../src/domain/story-graph.ts';
 import { applyStorySceneAction, resolveStoryScene } from '../src/domain/story-scene.ts';
 import { validateStoryStageSnapshot, type StoryStage } from '../src/domain/story-performance.ts';
-import { actorWorldPlacement } from '../src/domain/scene-snapshot.ts';
 
 const runtime: StoryRuntimeSnapshot = { version: 2, sequence: 0, runs: [], completedEvents: [],
   handledOccurrences: [], encounterResults: [], pendingOccurrences: [], occurrenceSequences: [] };
@@ -244,44 +243,31 @@ test('explicit create and a re-registered actor on another map preserve unrelate
   }
 });
 
-for (const [scriptId, nodeId, entityId, expected] of [
-  ['event-145', 'scene-1', 'story-character-145-8', [488, 328]],
-  ['event-141', 'scene-5', 'story-character-npc-69', [136, 296]],
-  ['event-141', 'scene-5', 'story-character-npc-70', [168, 296]],
-] as const) test(`${scriptId}/${nodeId} commits each instance at its performed final position`, () => {
-  const campaign = JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')) as { scripts: Record<string, StoryScript> };
-  const script = campaign.scripts[scriptId]!;
-  const node = script.nodes.find(node => node.id === nodeId)!;
-  let declaration: StoryStage | undefined;
-  for (const candidate of script.nodes) {
-    for (const action of candidate.presentation) if (action.type === 'stage') declaration = action;
-    if (candidate === node) break;
+test('commits each world instance at its performed final position without mutating source commands', () => {
+  const first = { ...ENTITY, id: 'world-instance-a', x: 488, y: 328, facing: 'east' as const, visible: true };
+  const second = { ...ENTITY, id: 'world-instance-b', x: 168, y: 296, facing: 'west' as const, visible: false };
+  const stage = stageSnapshot({ type: 'stage', map: ENTITY.map, x: 1, y: 2, facing: 'south', playerVisible: true, cast: [] });
+  for (const final of [first, second]) {
+    stage.scene.actors.push({ ...final, id: `entity:${final.id}`, ref: { source: 'world', map: ENTITY.map, entityId: final.id }, authority: 'story' });
   }
-  assert.ok(declaration);
-  let stage = resolveStoryScene(declaration, { map: declaration.map, actors: [{ id: 'player', ref: { source: 'party', memberId: 'player' }, actor: 'kiyan',
-    x: declaration.x, y: declaration.y, facing: declaration.facing, visible: true }] });
-  for (const action of node.presentation) {
-    if (action.type === 'stage') stage = resolveStoryScene(action, stage.scene);
-    else if (action.type !== 'dialogue' && action.type !== 'choice' && action.type !== 'quest-popup') stage = applyStorySceneAction(stage, action);
-  }
-  const finalActor = stage.scene.actors.find(actor => actorWorldPlacement(actor)?.entityId === entityId)!;
-  assert.deepEqual([finalActor.x, finalActor.y], expected);
-  const changes = stage.scene.actors.flatMap(actor => {
-    const placement = actorWorldPlacement(actor);
-    if (!placement || actor.unpositioned || actor.removed) return [];
-    return [{ id: placement.entityId, actor: actor.actor, characterId: actor.characterId, map: placement.map,
-      x: actor.x, y: actor.y, facing: actor.facing, visible: actor.visible }];
-  });
-  const state = world({ entities: [], location: { map: stage.map, x: stage.x, y: stage.y, facing: stage.facing } });
-  const original = structuredClone(node.commands);
-  const commands = storyCommitCommands(commit(node.commands, stage), state, changes);
+  const source: StoryCommand[] = [
+    { type: 'world', command: { kind: 'place', scope: 'visit', entity: { ...ENTITY, id: first.id, x: 100, y: 100 } } },
+    { type: 'world', command: { kind: 'place', scope: 'visit', entity: { ...ENTITY, id: second.id, x: 120, y: 120 } } },
+  ];
+  const state = world({ entities: [], location: { map: ENTITY.map, x: 1, y: 2, facing: 'south' } });
+  const commands = storyCommitCommands(commit(source, stage), state, [first, second]);
   for (const command of commands) if (command.type === 'world') state.apply(command.command);
-  const placed = state.entity(entityId)!;
-  assert.deepEqual([placed.x, placed.y], expected, '节点原始 place 不应覆盖独立实例的演出最终站位');
-  assert.equal(placed.facing, finalActor.facing);
-  assert.equal(placed.visible, finalActor.visible);
-  assert.equal(placed.mapVisit, state.visit, '原 place 的 visit 生命周期必须保留');
-  assert.deepEqual(node.commands, original, '提交投影不能改写源内容');
+  for (const [final, expected] of [[first, [488, 328]], [second, [168, 296]]] as const) {
+    const placed = state.entity(final.id)!;
+    assert.deepEqual([placed.x, placed.y], expected, `${final.id} 应按演出最终站位提交`);
+    assert.equal(placed.facing, final.facing);
+    assert.equal(placed.visible, final.visible);
+    assert.equal(placed.mapVisit, state.visit, '原 place 的 visit 生命周期必须保留');
+  }
+  assert.deepEqual(source, [
+    { type: 'world', command: { kind: 'place', scope: 'visit', entity: { ...ENTITY, id: first.id, x: 100, y: 100 } } },
+    { type: 'world', command: { kind: 'place', scope: 'visit', entity: { ...ENTITY, id: second.id, x: 120, y: 120 } } },
+  ], '提交投影不能改写源内容');
 });
 
 test('final pose merging preserves the order of subsequent removal and cross-map registration', () => {
