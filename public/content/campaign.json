@@ -307228,9 +307228,22 @@
       "characterId": "npc-243",
       "authority": "registered",
       "condition": {
-        "type": "event",
-        "event": "event-36",
-        "status": "completed"
+        "type": "all",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "event-36",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-243",
+              "status": "completed"
+            }
+          }
+        ]
       }
     },
     {
@@ -307258,9 +307271,22 @@
       "characterId": "npc-244",
       "authority": "registered",
       "condition": {
-        "type": "event",
-        "event": "event-38",
-        "status": "completed"
+        "type": "all",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "event-38",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-244",
+              "status": "completed"
+            }
+          }
+        ]
       }
     },
     {
@@ -307921,9 +307947,22 @@
       "characterId": "npc-93",
       "authority": "registered",
       "condition": {
-        "type": "event",
-        "event": "event-57",
-        "status": "completed"
+        "type": "all",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "event-57",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-327",
+              "status": "completed"
+            }
+          }
+        ]
       }
     },
     {
