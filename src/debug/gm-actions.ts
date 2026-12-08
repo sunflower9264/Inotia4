@@ -2,7 +2,7 @@
  * GM 动作层（面板、`globalThis.gm` 与无头测试共用）。
  * 硬约束：严禁依赖 Phaser 或 UI 模块；除编程错误外统一返回 `{ok, reason}`。
  */
-import type { Campaign, CampaignQuest } from '../domain/campaign.ts';
+import type { Campaign } from '../domain/campaign.ts';
 import type { Session, SessionState } from '../domain/session.ts';
 import type { StoryDirector } from '../domain/story-director.ts';
 import type { TravelDestination } from '../domain/content.ts';
@@ -11,7 +11,6 @@ import { buildQuestCatalog, projectQuestCatalog, type QuestCatalogGroup } from '
 import { planQuestStart, type QuestStartMode, type QuestStartPlan } from './quest-jump.ts';
 import { advanceStoryHeadless, type HeadlessStoryContent, type HeadlessStoryResult } from './story-headless.ts';
 import { organizedDebugInventory } from '../domain/inventory.ts';
-import { completeCurrentQuestAction } from './gm-quest-completion.ts';
 import { buildStatusDigest, sendStatusReport } from '../application/status-report.ts';
 
 interface GmResult { ok: boolean; reason?: string }
@@ -188,7 +187,6 @@ export interface GmActions {
   gainMoney(amount: number): GmMoneyResult;
   money(): number;
   dispose(): void;
-  completeCurrentQuest(questId?: string): Promise<GmResult>;
   questCatalog(): QuestCatalogGroup[];
   previewQuestDebug(questId: string, mode?: QuestStartMode): GmResult & { plan?: QuestStartPlan };
   startStoryJump(target: string | QuestStartPlan, mode?: QuestStartMode): Promise<GmResult & { plan?: QuestStartPlan }>;
@@ -435,62 +433,9 @@ async function performStoryJump(
   return { ok: true, reason: warnings.join('；') || undefined, plan };
 }
 
-/** 完成任务与剧情跳转共用同一条无头推进：从当前存档跑到 completed，只安装状态并投影世界。 */
-async function performQuestCompletion(
-  ctx: GmActionContext, questId: string, quest: CampaignQuest,
-): Promise<GmResult> {
-  const { ports, session, director } = ctx;
-  const cyclesBefore = session.questBook.completedCycles(questId);
-  const storyJump = ports.storyJump;
-  const headless = ports.storyHeadless;
-  if (!storyJump) return { ok: false, reason: '当前环境没有剧情交接能力' };
-  if (!headless) return { ok: false, reason: '当前环境没有剧情无头推进能力' };
-  if (director?.busy) return { ok: false, reason: '剧情正在播放，请先结束当前剧情' };
-  let before: GmStoryJumpSnapshot;
-  try { before = storyJump.capture(); }
-  catch (error) { return { ok: false, reason: error instanceof Error ? error.message : String(error) }; }
-  let result: HeadlessStoryResult;
-  try {
-    director?.setAutomaticEventFilter(() => false);
-    storyJump.begin();
-    const content = await headless.content(questId);
-    result = await advanceStoryHeadless({ content, state: before.session, questId, stopAt: 'completed' });
-    if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭' };
-    if (!result.reached) {
-      const detail = result.warnings.length ? `：${result.warnings.join('；')}` : '';
-      return await rollbackStoryAdvance(ctx, before, `「${quest.title}」未能完成${detail}`);
-    }
-    storyJump.applyState(result.state);
-    if (result.destination) await storyJump.project(result.destination);
-  } catch (error) {
-    return await rollbackStoryAdvance(ctx, before, error instanceof Error ? error.message : String(error));
-  } finally {
-    director?.setAutomaticEventFilter(undefined);
-  }
-  if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭' };
-  // 可重复任务或完成后被剧情重置的任务会立刻重新开放为 available；用完成周期数判断这个周期确实完成过。
-  const completedThisCycle = session.status(questId) === 'completed'
-    || session.questBook.completedCycles(questId) > cyclesBefore;
-  if (!completedThisCycle) {
-    return await rollbackStoryAdvance(ctx, before, `「${quest.title}」未能完成，当前为 ${session.status(questId)}`);
-  }
-  // 正式完成弹窗：日志内任务由导演展示，日志外任务由展示驱动自行跳过。
-  // 弹窗失败不撤销已经提交的任务结果，只作为警告返回；触发器仍由 settleJumpSession 释放。
-  const noticeWarning = director
-    ? await director.questNotice('complete', quest)
-      .then(() => undefined)
-      .catch((error: unknown) => `完成弹窗播放失败：${error instanceof Error ? error.message : String(error)}`)
-    : undefined;
-  if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭' };
-  settleJumpSession(ctx);
-  director?.resumeQuestEvents(questId);
-  const warnings = [...result.warnings, ...(noticeWarning ? [noticeWarning] : [])];
-  return { ok: true, reason: warnings.join('；') || undefined };
-}
-
 function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<
   GmActions,
-  'digest' | 'rescue' | 'completeCurrentQuest' | 'questCatalog' | 'previewQuestDebug' | 'startStoryJump'
+  'digest' | 'rescue' | 'questCatalog' | 'previewQuestDebug' | 'startStoryJump'
   | 'setNoclip' | 'isNoclip' | 'setDoubleSpeed' | 'isDoubleSpeed' | 'actions' | 'report'
 > {
   const { ports, session, campaign, director, log, run, runAsync } = ctx;
@@ -504,15 +449,6 @@ function createQuestAndWorldGmActions(ctx: GmActionContext): Pick<
     rescue: () => run('rescue', [], () => {
       return ports.rescue?.() ?? { ok: false, reason: '当前会话不支持脱困' };
     }),
-    completeCurrentQuest: (questId?: string) => {
-      if (storyBusy.active) return Promise.resolve({ ok: false, reason: '剧情推进中，请稍后再试' });
-      storyBusy.active = true;
-      return runAsync('completeCurrentQuest', [questId], () => completeCurrentQuestAction({
-        session,
-        campaign,
-        advance: (id, quest) => performQuestCompletion(ctx, id, quest),
-      }, questId)).finally(() => { storyBusy.active = false; });
-    },
     questCatalog: () => {
       const version = session.questBook.version;
       if (questCatalogCache?.version === version) return questCatalogCache.value;

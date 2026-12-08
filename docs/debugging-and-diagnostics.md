@@ -4,7 +4,6 @@ title: GM 调试、因果任务跳转与手机诊断日志
 updated: 2026-12-08
 sources:
   - src/debug/gm-actions.ts
-  - src/debug/gm-quest-completion.ts
   - src/debug/gm-mode.ts
   - src/debug/story-headless.ts
   - src/debug/story-headless-content.ts
@@ -28,12 +27,9 @@ sources:
   - tools/diagnostic-collector.mjs
   - tools/diagnostics-report.ts
   - tests/gm-actions.test.ts
-  - tests/gm-complete-rewards.test.ts
-  - tests/gm-complete-equivalence.test.ts
   - tests/gm-quest-jump.test.ts
   - tests/gm-quest-panel.test.ts
   - tests/story-jump-equivalence.test.ts
-  - tests/quest-e2e-gm-complete.test.ts
 related:
   - architecture.md
   - story-and-quests.md
@@ -51,7 +47,7 @@ related:
 - **零 Phaser 单一实现（`src/debug/gm-actions.ts`）**：严禁引入 Phaser 或 UI 模块，内部按人物、道具与任务/世界分组组装动作，同时支撑「系统 → 调试」触摸面板（`ui/panels/gm-panel.ts` 联合 `ui/panels/gm-panel-quests.ts` 拆解任务检索子页）、无头单测与浏览器控制台 `globalThis.gm`（及 `render_game_to_text()`）。
 - **结构化默认关闭**：仅在点击标题页右下角版本号（持久化至本机存储，供手机使用）或 URL 带 `?gm`（仅当次页面会话有效）时装配动作层；关闭状态下 `app.gm`、`globalThis.gm` 与「调试」菜单入口均不存在（`app.reportStatus` 照常提供普通玩家状态上报）。
 - **四个功能子页与运行时开关生命周期**：
-  - **状态**：地图坐标、任务/剧情计数、最近操作记录、`[穿墙]`、`[2 倍速度]` 与其下方的可滚动完成任务区。完成任务区为当前任务列表里的每条日志内进行中/待交付任务按主线在前、支线在后生成一个带完整任务名的完成按钮。点击后从当前存档调用 `advanceStoryHeadless` 推进到 `completed`，走真实接取、战斗、采集、购买与交付，再把状态和世界安装回正式会话。推进期间全局互斥，成功后补播正式完成弹窗；当前任务列表为空时隐藏整个完成任务区。状态上报与脱离卡死已收拢到主菜单「系统」页供所有玩家使用，控制台仍保留 `gm.report()` 与 `gm.rescue()`；
+  - **状态**：地图坐标、任务/剧情计数、最近操作记录、`[穿墙]`、`[2 倍速度]`。状态上报与脱离卡死已收拢到主菜单「系统」页供所有玩家使用，控制台仍保留 `gm.report()` 与 `gm.rescue()`；
   - **人物**：升一级、回满 HP/MP、`[全队回满]`（仅 `[回满 HP]` 与 `[全队回满]` 会对倒地角色触发战斗复活，`[回满 MP]` 在角色倒地时禁用）、独立切换`[无敌]`（仅拦战斗扣血 `canLoseHealth`）、`[无限蓝]`（技能免蓝+免疫吸蓝 `losesMana`）、`[技能无 CD]`、`[一击必杀]`、`[技能全满]`与全局`[升级 10 技能点]`；
   - **道具**：按 5 大顶层分类筛选（`all` / `equipment` / `consumable` / `material` / `quest`，装备内部按武器/防具子类与等级分组排序，过滤仅地面拾取物与 `storyEquipment` 剧情专属装备，保留跨职业装备发放能力）定额发放物品及金币；
   - **任务**：搜索并跳转到 230 个任务组的任意阶段。
@@ -67,7 +63,7 @@ GM 任务跳转不在 `campaign.json` 维护第二套人工游玩顺序。`quest
 - **按任务链加载内容**：`src/debug/story-headless-load.ts` 先从 `campaign` 推导任务链会碰到的地图，再扫描地图刷怪表与任务物品生成点，补上捕捉目标、目标敌人和任务物品所在地图。因为 spawn 表不在 `world.json` 里，必须把 416 张地图 JSON 各读一遍建索引（约 5.6 MB，Node 磁盘读取与解析实测约 160 ms）；交给推进引擎的 `maps` 仍是子集。任务链引用的地图在 `world.json` 中缺失时直接报错，不再静默跳过。
 - **交接事务**：面板跳转先经手动存档落盘再执行，动作层另拍内存快照用于回滚。交接期间挂 `holdTriggers()`、`storyJumpActive` 与 `setAutomaticEventFilter(false)`，暂停自动存档并挡住自动剧情。无头推进未到达目标阶段或抛错时还原快照；成功后释放触发锁、刷新检查点并补写一次自动存档。
 - **只向前跳**：推进请求比当前更早的阶段时无法到达，按失败回滚。向后恢复不在跳转契约内。
-- **补足动作要报告**：无头推进为购买任务物品临时补足金币时，把补足金额写进返回的 warnings，并合并进「完成任务」的最终返回原因，不静默改状态。完成弹窗本身抛错也按警告返回，不撤销已经提交的任务结果，触发器照常释放。
+- **补足动作要报告**：无头推进为购买任务物品临时补足金币时，把补足金额写进返回的 warnings，不静默改状态。
 
 ## 3. 手机端诊断队列与服务端时间线（`diagnostics.js` & `.diagnostics/`）
 

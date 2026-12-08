@@ -45,32 +45,6 @@ export const readableStoryText = (value: string): string => {
 const plainQuestText = (value: string): string =>
   questTextParts(readableStoryText(value)).map(part => 'break' in part ? ' ' : part.text).join('');
 
-export interface StatusQuestEntry {
-  readonly id: string;
-  readonly title: string;
-  readonly kind: QuestCatalogGroup['kind'];
-  readonly status: 'active' | 'ready';
-}
-
-export function statusCompletableQuests(groups: readonly QuestCatalogGroup[]): StatusQuestEntry[] {
-  const main: StatusQuestEntry[] = [];
-  const side: StatusQuestEntry[] = [];
-  for (const group of groups) {
-    const target = group.kind === 'main' ? main : side;
-    for (const entry of group.entries) {
-      if (entry.hidden || entry.internal) continue;
-      if (entry.status !== 'active' && entry.status !== 'ready') continue;
-      target.push({
-        id: entry.quest.id,
-        title: readableStoryText(entry.quest.title),
-        kind: group.kind,
-        status: entry.status,
-      });
-    }
-  }
-  return [...main, ...side];
-}
-
 const normalizeQuestQuery = (value: string): string => value.replace(/\s+/g, '').toLowerCase();
 const questTextMatches = (text: string, query: string): boolean =>
   text.replace(/\s+/g, '').toLowerCase().includes(query);

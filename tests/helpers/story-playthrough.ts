@@ -22,9 +22,8 @@ import { WorldEnemyRoster } from '../../src/domain/world-enemies.ts';
 import { QuestEnemyWatch } from '../../src/domain/quest-enemies.ts';
 import { parseDrops, rollQuestDrops } from '../../src/domain/drops.ts';
 import { groundLootFor } from '../../src/domain/ground-loot.ts';
-import type { Session, SessionState } from '../../src/domain/session.ts';
+import type { SessionState } from '../../src/domain/session.ts';
 import { calculateEnemy } from '../../src/domain/enemy-stats.ts';
-import type { GmStoryHeadlessPort, GmStoryJumpPort } from '../../src/debug/gm-actions.ts';
 
 const read=(name:string)=>JSON.parse(readFileSync(new URL('../../public/content/'+name+'.json',import.meta.url),'utf8'));
 const campaign=parseCampaign(read('campaign')),world=parseWorld(read('world'));
@@ -504,40 +503,4 @@ export function playthrough(saved?:SessionState){
   };
   return {session,director,region,travel,approach,talk,defeat,damage,wait,pickup,idle,landPlayer,entities,lines,popups,actions,stageMaps,frame:afterMovement,updateWorld,
     choices:(values:string[])=>{choiceQueue=values;}};
-}
-
-/**
- * 把测试用 `playthrough` 接到 GM 剧情交接端口上：状态在正式 session 上安装，
- * 地图投影交给当前测试世界（状态里已经带位置，因此只恢复运行态即可）。
- */
-export function gmStoryPorts(
-  h: { session: Session; director: StoryDirector },
-  content: import('../../src/debug/story-headless.ts').HeadlessStoryContent = headlessContent,
-): {
-  storyJump: GmStoryJumpPort;
-  storyHeadless: GmStoryHeadlessPort;
-} {
-  const restore = (state: SessionState): void => {
-    h.session.restoreState(state);
-    h.director.runtime.restore(h.session.runtimeState);
-    h.director.acknowledgeWorldRestored();
-  };
-  return {
-    storyJump: {
-      ready: () => true,
-      capture: () => ({ session: h.session.captureState(), world: {} }),
-      begin: () => h.director.holdTriggers(),
-      applyState: restore,
-      project: async () => {},
-      closeMenu: () => {},
-      restore: async before => {
-        h.director.holdTriggers();
-        try { restore(before.session); } finally { h.director.releaseTriggers(); }
-      },
-      checkpoint: () => {},
-      finish: () => { h.director.releaseTriggers(); },
-      dispose: () => { h.director.releaseTriggers(); },
-    },
-    storyHeadless: { content: async () => content },
-  };
 }

@@ -27,7 +27,6 @@ const runCommand: Execute = (command, args, options) => {
 const SEPARATE_E2E = new Set([
   'quest-e2e-quests.test.ts',
   'quest-e2e-continuous.test.ts',
-  'quest-e2e-gm-complete.test.ts',
 ]);
 
 function selectTests(args: string[], root: string): string[] {
