@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createGmActions } from '../src/debug/gm-actions.ts';
+import { loadStoryHeadlessContent } from '../src/debug/story-headless-load.ts';
 import { moneyGain } from '../src/domain/economy.ts';
 import { gmStoryPorts } from './helpers/story-playthrough.ts';
 import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
@@ -12,6 +14,32 @@ import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest
  * `GM_COMPLETE_SAMPLE=20` 可只跑抽样并打印单条耗时与全量预估。
  */
 const content = loadOfficialQuestContent();
+const rawDrops = () => JSON.parse(readFileSync(new URL('../public/content/drops.json', import.meta.url), 'utf8'));
+const mapsByFile = new Map(content.world.maps.map(reference => [reference.file, content.maps.get(reference.id)!]));
+
+/** 与 GM 桥接一致：每条任务只加载任务链所需的地图子集，而不是测试用的全量内容。 */
+async function loadedContent(questId: string, currentMap?: string) {
+  return loadStoryHeadlessContent({
+    campaign: content.campaign,
+    world: content.world,
+    source: {
+      drops: async () => rawDrops(),
+      springs: async () => content.springs,
+      map: async file => {
+        const map = mapsByFile.get(file);
+        if (!map) throw new Error(`测试内容缺少地图文件：${file}`);
+        return map;
+      },
+    },
+    items: content.items,
+    stats: content.stats,
+    battle: content.battle,
+    storyClasses: content.storyClasses,
+    companions: content.companions,
+    shops: content.shops,
+    currentMap,
+  }, questId);
+}
 
 function sampleQuests(size: number) {
   const all = content.campaign.quests;
@@ -48,7 +76,7 @@ test(`GM 完成任务全量闭环（${quests.length}/${content.campaign.quests.l
           session,
           campaign: content.campaign,
           director: harness.director,
-          ...gmStoryPorts(harness, content),
+          ...gmStoryPorts(harness, await loadedContent(quest.id, session.storyWorld.currentLocation?.map)),
         });
         const result = await gm.completeCurrentQuest(quest.id);
         if (!result.ok) {
