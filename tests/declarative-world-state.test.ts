@@ -1091,3 +1091,39 @@ test('validateDeclarativeWorldContract passes on official campaign.json and reje
   });
   assert.throws(() => validateDeclarativeWorldContract(badCastWorldId), /旧定位标识前缀/);
 });
+
+test('official east-kamuran enemyRule disables native enemy-arnen-guard-2 spawns without suppressing story-located enemyPlacement', () => {
+  const official = parseCampaign(JSON.parse(fs.readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')));
+  const map = JSON.parse(fs.readFileSync(new URL('../public/content/maps/east-kamuran-b52d2b0e.json', import.meta.url), 'utf8')) as WorldMap;
+  const mapPlacements = (official.enemyPlacements ?? []).filter(entry => entry.map === map.id);
+  const session = new Session(official);
+  const roster = new WorldEnemyRoster(session, map, mapPlacements, undefined, () => 0.99);
+  const guard2Keys = () => {
+    roster.refresh();
+    return roster.enemies.filter(entry => entry.enemyId === 'enemy-arnen-guard-2').map(entry => entry.key).sort();
+  };
+
+  // Phase 1 (before event-71): all 4 native spawns active, story placement inactive.
+  assert.deepEqual(guard2Keys(), [
+    'east-kamuran-b52d2b0e-spawn-003',
+    'east-kamuran-b52d2b0e-spawn-007',
+    'east-kamuran-b52d2b0e-spawn-008',
+    'east-kamuran-b52d2b0e-spawn-009',
+  ]);
+
+  // Phase 2 (after event-71 & event-72, before event-81): enemyRule suppresses native spawns,
+  // while rawMapSpawnIds gating keeps story-located-enemy-arnen-guard-2 active at (488, 392).
+  session.runtimeState = { ...session.runtimeState, completedEvents: ['event-71', 'event-72'] };
+  assert.equal(session.isEnemyAvailable(map.id, 'enemy-arnen-guard-2'), false);
+  assert.deepEqual(guard2Keys(), ['story-located-enemy-arnen-guard-2']);
+
+  // Phase 3 (after event-81): enemyRule re-enables native spawns and story placement turns off.
+  session.runtimeState = { ...session.runtimeState, completedEvents: ['event-71', 'event-72', 'event-81'] };
+  assert.equal(session.isEnemyAvailable(map.id, 'enemy-arnen-guard-2'), true);
+  assert.deepEqual(guard2Keys(), [
+    'east-kamuran-b52d2b0e-spawn-003',
+    'east-kamuran-b52d2b0e-spawn-007',
+    'east-kamuran-b52d2b0e-spawn-008',
+    'east-kamuran-b52d2b0e-spawn-009',
+  ]);
+});

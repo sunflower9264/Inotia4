@@ -233,7 +233,7 @@ export class WorldEnemyRoster extends EnemyRoster {
     if (viewChanged) for (const spawn of this.offscreenWaiting.values()) {
       if (this.outsideRespawnView(spawn, view) && this.session.canRespawnEnemy(spawn, true)) { offscreenReady = true; break; }
     }
-    const spawns = this.spawns, previous = this.lastRefresh, runtimeRevision = this.session.runtimeRevision ?? 0;
+    const spawns = this.spawns, previous = this.lastRefresh, runtimeRevision = this.session.runtimeRevision;
     if (previous?.spawns === spawns && previous.enemyRevision === this.session.enemySpawnRevision &&
       previous.questVersion === this.session.questBook.version && previous.runtimeRevision === runtimeRevision &&
       previous.membershipRevision === this.membershipRevision &&
