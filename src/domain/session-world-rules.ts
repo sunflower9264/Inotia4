@@ -100,7 +100,7 @@ export class SessionWorldRules {
     if (!placements) return false;
     for (const placement of placements) {
       if (map !== undefined && placement.map !== map) continue;
-      if (placement.condition === undefined || evaluate(placement.condition)) return true;
+      if (evaluate(placement.condition)) return true;
     }
     return false;
   }
