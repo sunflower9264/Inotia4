@@ -77,6 +77,12 @@ function createSession() {
   return session;
 }
 
+test('任务状态触发的区域事件地图也进入生产加载器（quest-205）', async () => {
+  const state = await preparedState('quest-205');
+  const result = await advanceStoryHeadless({ content: await loadHeadless('quest-205'), state, questId: 'quest-205', stopAt: 'completed' });
+  assert.equal(statusOf(result.state, 'quest-205'), 'completed');
+});
+
 test('残血捕捉任务 quest-282 按目标数量重复捕获白条蝙蝠与含露的蛆虫', async () => {
   const result = await completeFromPrepared('quest-282');
 
