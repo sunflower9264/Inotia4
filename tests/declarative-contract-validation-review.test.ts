@@ -205,6 +205,18 @@ test('world-campaign validation rejects duplicate rule ids, unknown maps/actors/
   badActor.entityRules![0]!.actor = 'missing-actor';
   assert.throws(() => validateStoryReferences(badActor, base.world, base.battle, base.maps, base.items), /实体规则人物不存在/);
 
+  const badPlacementMap = structuredClone(parsedRule);
+  badPlacementMap.placements = [{ id: 'p', map: 'no-such-map', actor: 'guard', x: 16, y: 16, condition: { type: 'always', value: true } }];
+  assert.throws(() => validateStoryReferences(badPlacementMap, base.world, base.battle, base.maps, base.items), /地图不存在/);
+
+  const badPlacementPoint = structuredClone(parsedRule);
+  badPlacementPoint.placements = [{ id: 'p', map: 'map-a', actor: 'guard', x: 9999, y: 16, condition: { type: 'always', value: true } }];
+  assert.throws(() => validateStoryReferences(badPlacementPoint, base.world, base.battle, base.maps, base.items), /位置超出地图/);
+
+  const badPlacementActor = structuredClone(parsedRule);
+  badPlacementActor.placements = [{ id: 'p', map: 'map-a', actor: 'missing-actor', x: 16, y: 16, condition: { type: 'always', value: true } }];
+  assert.throws(() => validateStoryReferences(badPlacementActor, base.world, base.battle, base.maps, base.items), /人物不存在/);
+
   const badEnemy = structuredClone(parsedRule);
   badEnemy.enemyRules![0]!.enemyId = 'missing-enemy';
   assert.throws(() => validateStoryReferences(badEnemy, base.world, base.battle, base.maps, base.items), /敌人规则怪物不存在/);
