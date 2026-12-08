@@ -15,7 +15,7 @@ export const MENU_CHROME = {
   tabIconSize: 72,
   tabLabelOffsetY: 74,
   tabLabelSize: 20,
-  close: { x: 947, y: 4, size: 51 },
+  close: { x: 931, y: 4, size: 67 },
   subpageTitleY: 26,
   craftingTitleY: 14,
   noticeY: CONTENT_ORIGIN.y + MENU_BODY_HEIGHT + 1,
