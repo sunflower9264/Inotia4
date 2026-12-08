@@ -468,6 +468,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
       const value = command.command;
       if (value.kind === 'place') { ensure(actors.has(value.entity.actor), '放置人物不存在 ' + value.entity.actor); if (!value.mapFromStage) point(value.entity.map, value.entity.x, value.entity.y, value.entity.id); }
       if (value.kind === 'show' || value.kind === 'hide' || value.kind === 'remove') ensure(entities.has(value.id)
+        || value.id.startsWith('story-npc-') && actors.has(value.id.slice('story-'.length))
         || value.id.startsWith('quest-npc-located-') && actors.has(value.id.slice('quest-npc-located-'.length)), '操作实体不存在 ' + value.id);
       if (value.kind === 'enemy-availability') ensure(enemies.has(value.enemyId), '地图怪物不存在 ' + value.enemyId);
       if (value.kind === 'exit') ensure(exits.has(value.id), '操作出口不存在 ' + value.id);
@@ -502,7 +503,25 @@ function assertNoLocatedFlagCondition(owner: string, condition: StoryCondition |
   }
 }
 
-/** 正式战役禁止回流已迁移的命令式世界摆放/显隐/刷怪命令与旧 quest-npc-located-* 标记。 */
+function assertNoLegacyWorldEntityId(owner: string, id: string | undefined): void {
+  if (id?.startsWith('quest-npc-located-')) {
+    throw new Error(`声明式世界契约违规：${owner} 禁止使用旧定位标识前缀 ${id}，请改用语义标识 story-npc-*`);
+  }
+}
+
+function assertNoLegacyPresentationIds(owner: string, actions: readonly StoryNode['presentation'][number][]): void {
+  for (const action of actions) {
+    if (action.type === 'stage') {
+      for (const member of action.cast) assertNoLegacyWorldEntityId(owner, member.worldEntityId);
+    } else if (action.type === 'appear') {
+      assertNoLegacyWorldEntityId(owner, action.worldEntityId);
+    } else if (action.type === 'parallel') {
+      assertNoLegacyPresentationIds(owner, action.actions);
+    }
+  }
+}
+
+/** 正式战役禁止回流已迁移的命令式世界摆放/显隐/刷怪命令与旧 quest-npc-located-* 标记或实体标识。 */
 export function validateDeclarativeWorldContract(campaign: Campaign): void {
   for (const [scriptId, script] of Object.entries(campaign.scripts)) {
     for (const node of script.nodes) {
@@ -521,11 +540,19 @@ export function validateDeclarativeWorldContract(campaign: Campaign): void {
           throw new Error(`声明式世界契约违规：${owner} 禁止使用命令式 world:${wc.kind}（${replacement}）`);
         }
       }
+      for (const member of node.stage?.cast ?? []) assertNoLegacyWorldEntityId(owner, member.worldEntityId);
+      assertNoLegacyPresentationIds(owner, node.presentation);
       if (node.exit.type === 'branch') assertNoLocatedFlagCondition(owner, node.exit.condition);
     }
   }
-  for (const placement of campaign.placements) assertNoLocatedFlagCondition(`placement:${placement.id}`, placement.condition);
-  for (const placement of campaign.mapEntryPlacements ?? []) assertNoLocatedFlagCondition(`mapEntry:${placement.id}`, placement.condition);
+  for (const placement of campaign.placements) {
+    assertNoLegacyWorldEntityId(`placement:${placement.id}`, placement.id);
+    assertNoLocatedFlagCondition(`placement:${placement.id}`, placement.condition);
+  }
+  for (const placement of campaign.mapEntryPlacements ?? []) {
+    assertNoLegacyWorldEntityId(`mapEntry:${placement.id}`, placement.id);
+    assertNoLocatedFlagCondition(`mapEntry:${placement.id}`, placement.condition);
+  }
   for (const rule of campaign.entityRules ?? []) assertNoLocatedFlagCondition(`entityRule:${rule.id}`, rule.condition);
   for (const rule of campaign.enemyRules ?? []) assertNoLocatedFlagCondition(`enemyRule:${rule.id}`, rule.condition);
   for (const placement of campaign.enemyPlacements ?? []) assertNoLocatedFlagCondition(`enemyPlacement:${placement.id}`, placement.condition);

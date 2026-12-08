@@ -17,41 +17,42 @@ const {StoryPresenter}=await import('../src/rendering/story-presenter.ts');hook.
 const read=(name:string)=>JSON.parse(readFileSync(new URL('../public/content/'+name+'.json',import.meta.url),'utf8'));
 const campaign=parseCampaign(read('campaign'));
 const firstStage=(event:number)=>campaign.scripts['event-'+event].nodes.flatMap(node=>node.presentation).find(action=>action.type==='stage')!;
-const register=(state:StoryWorldState,event:number)=>{
-  for(const node of campaign.scripts['event-'+event].nodes)for(const command of node.commands)
-    if(command.type==='world'&&command.command.kind==='place'&&command.command.entity.id.startsWith('quest-npc-located-'))state.apply(command.command);
+const register=(session:Session,event:number)=>{
+  session.runtimeState = { ...session.runtimeState, completedEvents: [...new Set([...session.runtimeState.completedEvents, 'event-'+event])] };
 };
 const stage=(map:string,cast:StoryStage['cast']=[]):StoryStage=>({type:'stage',map,x:232,y:232,facing:'south',playerVisible:true,cast});
-const projected=(state:StoryWorldState,map:WorldMap,reset=false):StoryStage['cast']=>{
+const projected=(state:StoryWorldState,map:WorldMap,reset=false,session?:Session):StoryStage['cast']=>{
   const visit=state.visit+(reset||state.currentLocation?.map!==map.id?1:0);
-  const base=generateMapEntities(map,campaign,read('springs'),1,()=>0);
-  return state.projectEntities(map.id,base,campaign.placements,visit).filter(entity=>state.visible(entity.id,visit))
+  const base=generateMapEntities(map,campaign,read('springs'),1,()=>0)
+    .filter(entity=>!session||session.visible(entity));
+  const authored=campaign.placements.filter(p=>p.map===map.id&&(!session||session.visible(p)));
+  return state.projectEntities(map.id,[...base,...authored],campaign.placements,visit).filter(entity=>state.visible(entity.id,visit))
     .map(entity=>({id:entity.id,worldEntityId:entity.id,actor:entity.actor,characterId:entity.characterId,x:entity.x,y:entity.y,
       facing:'south',visible:true}));
 };
-const arrival=(state:StoryWorldState,map:string)=>projected(state,read('maps/'+map) as WorldMap);
+const arrival=(session:Session,map:string)=>projected(session.storyWorld,read('maps/'+map) as WorldMap,false,session);
 const resolve=(declaration:StoryStage,current:StoryStage,arrived?:StoryStage['cast'])=>resolveStoryScene(declaration,
   stageSnapshot(arrived?{...current,map:declaration.map,cast:arrived}:current).scene);
 
 test('287 registration supplies distinct NPC identities to event 290 without inventing positions',()=>{
-  const state=new StoryWorldState();register(state,287);
-  const declaration=firstStage(290),actors=arrival(state,declaration.map);
+  const session=new Session(campaign);register(session,287);
+  const declaration=firstStage(290),actors=arrival(session,declaration.map);
   const resolved=resolve(declaration,stage('shadow-camp'),actors);
   for(const [id,x,y] of [['npc-57',88,472],['npc-396',136,472],['npc-66',120,568],['npc-67',168,568]] as const){
     const member=resolved.cast.find(member=>member.characterId===id)!;
     assert.deepEqual([member.x,member.y,member.visible,member.unpositioned],[x,y,true,undefined]);
-    assert.equal(member.worldEntityId,'quest-npc-located-'+id);
+    assert.ok(member.worldEntityId?.startsWith('story-'+id), `${id} -> ${member.worldEntityId}`);
   }
 });
 
 test('385→386 inherits the actual Ivan in this map; map loading uses its own projected NPC',()=>{
-  const state=new StoryWorldState();register(state,385);
+  const session=new Session(campaign);register(session,385);
   const declaration=firstStage(386),ivan=declaration.cast.find(member=>member.characterId==='npc-451')!;
   assert.deepEqual([ivan.x,ivan.y,ivan.visible,ivan.unpositioned],[2048,2048,false,true]);
   const current=stage(declaration.map,[{...ivan,x:224,y:192,facing:'east',visible:true,unpositioned:undefined}]);
   const live=resolve(declaration,current).cast.find(member=>member.characterId==='npc-451')!;
   assert.deepEqual([live.x,live.y,live.facing,live.visible,live.unpositioned],[224,192,'east',true,undefined]);
-  const reloaded=resolve({...declaration,resetActors:true},current,arrival(state,declaration.map));
+  const reloaded=resolve({...declaration,resetActors:true},current,arrival(session,declaration.map));
   assert.deepEqual(reloaded.cast.filter(member=>member.characterId==='npc-451').map(member=>[member.x,member.y]),[[216,184]]);
 });
 
@@ -94,46 +95,42 @@ test('explicit healer placement binds NPC 478 independently of inheriting its po
   assert.equal(declaration.type,'stage');if(declaration.type!=='stage')return;
   const healer=declaration.cast.find(member=>member.characterId==='npc-478')!;
   assert.notEqual(healer.inheritPosition,true);
-  const existing={...healer,id:'quest-npc-located-npc-478',worldEntityId:'quest-npc-located-npc-478',x:120,y:136};
+  const existing={...healer,id:'story-npc-478',worldEntityId:'story-npc-478',x:120,y:136};
   const resolved=resolve(declaration,stage('shadow-camp'),[existing]);
   const bound=resolved.cast.find(member=>member.characterId==='npc-478')!;
   assert.equal(bound.worldEntityId,existing.id);
   assert.deepEqual([bound.x,bound.y],[healer.x,healer.y]);
 });
 
-test('world-bound ordinary NPC movement expires on leaving; native location registrations keep their lifetime',async()=>{
+test('Tier 3 stage playback does not leak stage worldChanges back into StoryWorldState',async()=>{
   const content={...campaign,quests:[],questGroups:[],placements:[],enemyPlacements:[],exitRules:[],events:[],
     scripts:{binding:{entry:'done',nodes:[{id:'done',presentation:[{type:'wait' as const,durationMs:0}],commands:[],exit:{type:'end' as const}}]}}};
   const session=new Session(content);
   const map='berkel-capital',ordinary={id:'ordinary',map,actor:'guard',characterId:'npc-63',x:80,y:80,visible:true};
   session.applyStoryCommands([{type:'travel',destination:{map,x:24,y:24,facing:'south'}},
-    {type:'world',command:{kind:'place',entity:{...ordinary,id:'quest-npc-located-npc-63',x:120}}}]);
-  const moved=[{...ordinary,x:160},{...ordinary,id:'quest-npc-located-npc-63',x:200}];
+    {type:'world',command:{kind:'place',entity:{...ordinary,id:'story-npc-63',x:120}}}]);
+  const moved=[{...ordinary,x:160},{...ordinary,id:'story-npc-63',x:200}];
   const ui:StoryUI={async dialogue(){},async choice(_prompt,options){return options[0];},async questPopup(){},closeDialogue(){},skipDialogue(){}};
   const director=new StoryDirector(content,session,ui,()=>{}, {begin(){},async execute(){},async finish(){},getWorldChanges:()=>moved});
   try{
     await director.script('binding');
-    assert.equal(session.storyWorld.entity('ordinary')?.mapVisit,session.storyWorld.visit);
-    assert.equal(session.storyWorld.entity('quest-npc-located-npc-63')?.mapVisit,undefined);
-    session.applyStoryCommands([{type:'travel',destination:{map:'shadow-camp',x:24,y:24,facing:'south'}},
-      {type:'travel',destination:{map,x:24,y:24,facing:'south'}}]);
-    assert.equal(session.storyWorld.entity('ordinary'),undefined);
-    assert.equal(session.storyWorld.entity('quest-npc-located-npc-63')?.x,200);
+    assert.equal(session.storyWorld.entity('ordinary'),undefined,'舞台新增的临时角色不反写 StoryWorldState');
+    assert.equal(session.storyWorld.entity('story-npc-63')?.x,120,'舞台走位差量不改写正式世界实体坐标');
   }finally{director.dispose();}
 });
 
-test('event 98 location registration is not overwritten by the old cinematic actor in later nodes',async()=>{
-  const content={...campaign,events:[],scripts:{'event-98':campaign.scripts['event-98']}};
-  const session=new Session(content),id='quest-npc-located-npc-288';
-  const entity={id,map:'hwagan-canyon-2-c2fa2ee1',actor:'story-stranger-of-hwagan-b390b261',characterId:'npc-288',x:664,y:152,visible:true};
-  session.applyStoryCommands([{type:'travel',destination:{map:entity.map,x:664,y:200,facing:'north'}},
-    {type:'world',command:{kind:'place',entity}}]);
+test('event 98 transitions npc-288 declaratively to stranger-s-house without stage hide writeback',async()=>{
+  const content={...campaign,events:campaign.events.filter(e=>e.id==='event-98'),scripts:{'event-98':campaign.scripts['event-98']}};
+  const session=new Session(content);
+  const entity={id:'story-npc-288',map:'hwagan-canyon-2-c2fa2ee1',actor:'story-stranger-of-hwagan-b390b261',characterId:'npc-288',x:664,y:152,visible:true};
+  session.applyStoryCommands([{type:'travel',destination:{map:entity.map,x:664,y:200,facing:'north'}}]);
   const ui:StoryUI={async dialogue(){},async choice(_prompt,options){return options[0];},async questPopup(){},closeDialogue(){},skipDialogue(){}};
   const director=new StoryDirector(content,session,ui,()=>{}, {begin(){},async execute(){},async finish(){},getWorldChanges:()=>[{...entity,visible:false}]});
   try{
     await director.script('event-98');
-    const registered=session.storyWorld.entity(id)!;
-    assert.deepEqual([registered.map,registered.x,registered.y,registered.visible,registered.removed],['stranger-s-house-b201c183',216,136,true,false]);
+    register(session,98);
+    const active=campaign.placements.filter(p=>p.characterId==='npc-288'&&session.visible(p));
+    assert.deepEqual(active.map(p=>[p.map,p.x,p.y]),[['stranger-s-house-b201c183',216,136]]);
     assert.equal(session.status('quest-117'),'active');
   }finally{director.dispose();}
 });
@@ -164,52 +161,48 @@ test('reloading restores the original map NPC underneath expired visit overrides
 });
 
 test('event 4 inherits the saint from the arrival map when the current stage cast lacks her',()=>{
-  const state=new StoryWorldState();
-  state.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
-  const apply=(event:number)=>{for(const node of campaign.scripts['event-'+event].nodes)for(const command of node.commands)if(command.type==='world')state.apply(command.command);};
-  apply(2);apply(3);
+  const session=new Session(campaign);
+  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
+  register(session,2);register(session,3);
   const declaration=firstStage(4);
-  const resolved=resolve(declaration,stage('silent-cave-depths',[]),arrival(state,'silent-cave-depths'));
+  const resolved=resolve(declaration,stage('silent-cave-depths',[]),arrival(session,'silent-cave-depths'));
   const saint=resolved.cast.find(member=>member.characterId==='npc-79')!;
   assert.deepEqual([saint.x,saint.y,saint.visible,saint.unpositioned],[360,136,true,undefined]);
-  assert.equal(saint.worldEntityId,'quest-npc-located-npc-79');
+  assert.equal(saint.worldEntityId,'story-npc-79');
 });
 
-test('开场士兵写回他走到营地的位置，而不是出口旁的放置点',()=>{
+test('开场过场士兵仅属于纯舞台瞬态，不把临时角色写回 StoryWorldState',()=>{
   const state=new StoryWorldState();
   for(const node of campaign.scripts['event-0'].nodes)for(const command of node.commands)if(command.type==='world')state.apply(command.command);
-  const soldier=state.entity('story-character-npc-41');
-  assert.deepEqual([soldier?.map,soldier?.x,soldier?.y,soldier?.visible],['shadow-camp',184,312,true]);
+  assert.equal(state.entity('story-character-npc-41'),undefined);
 });
 
-// 原版 `0x00` 是本次场景生成角色（`CHARSYSTEM_Produce`），`0x22` 才是跨切图的常驻登记
-// （`CHARLOCSYSTEM_Add`）。事件 2 的圣女只是场景角色；事件 3 在洞口把她登记到 (360,136)，
-// 事件 4 靠这条登记把她接回台上。事件 5 的圣女、鑫迪和三具倒下的士兵都只是场景角色，
-// 离开洞穴后不能留在世界状态里——否则出洞再进洞会看到一排不能互动的“幽灵”。
-test('剧情临时角色只活到本次访问，登记过的圣女跨访问保留而临时角色被清掉',()=>{
-  const state=new StoryWorldState(),map=read('maps/silent-cave-depths') as WorldMap;
-  const apply=(event:number)=>{for(const node of campaign.scripts['event-'+event].nodes)for(const command of node.commands)if(command.type==='world')state.apply(command.command);};
-  const actors=()=>projected(state,map);
-  state.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
+// 方案 B 下，过场临时演员只活在 StoryStageScene（Tier 3），跨访问保留的角色通过 campaign.placements
+// 声明式条件驱动（Tier 1）：event-3 完成后圣女（story-npc-79）落在 (360,136) 并跨访问保留，
+// event-4 结束后自动撤除，出洞再进洞不残留任何剧情幽灵。
+test('剧情临时角色不入世界状态，声明式登记的圣女跨访问保留并在 event-4 结束后撤除',()=>{
+  const session=new Session(campaign),map=read('maps/silent-cave-depths') as WorldMap;
+  const actors=()=>projected(session.storyWorld,map,false,session);
+  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
 
-  apply(2);
-  assert.ok(!actors().some(member=>member.characterId==='npc-79'),'事件 2 的圣女只是场景角色，不写回世界');
-  assert.ok(actors().some(member=>member.characterId==='npc-84'),'同一张图的后续事件仍能继承临时角色');
+  register(session,2);
+  assert.ok(!actors().some(member=>member.characterId==='npc-79'),'事件 2 的圣女只是舞台角色，不写回世界');
+  assert.ok(!actors().some(member=>member.characterId==='npc-84'),'纯舞台临时士兵不再写回世界');
 
-  apply(3);
+  register(session,3);
   const registered=actors().find(member=>member.characterId==='npc-79')!;
-  assert.ok(registered,'事件 3 的 0x22 登记把圣女留在地图上');
+  assert.ok(registered,'事件 3 完成后圣女声明式摆放生效');
   assert.deepEqual([registered.x,registered.y,registered.visible],[360,136,true]);
 
-  state.apply({kind:'travel',destination:{map:'silent-cave-entrance',x:616,y:72,facing:'south'}});
-  state.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
+  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-entrance',x:616,y:72,facing:'south'}});
+  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
   const afterVisits=actors();
   assert.ok(!afterVisits.some(member=>['npc-56','npc-83','npc-84','npc-85'].includes(member.characterId!)),'临时角色不跨访问');
   assert.ok(afterVisits.some(member=>member.characterId==='npc-79'),'登记角色跨访问保留');
 
-  apply(4);apply(5);
-  state.apply({kind:'travel',destination:{map:'silent-cave-entrance',x:616,y:72,facing:'south'}});
-  state.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
+  register(session,4);register(session,5);
+  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-entrance',x:616,y:72,facing:'south'}});
+  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
   const ghosts=actors().filter(member=>['npc-56','npc-79','npc-83','npc-84','npc-85'].includes(member.characterId!));
   assert.deepEqual(ghosts,[],'出洞再进洞不应留下任何剧情角色');
 

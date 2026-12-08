@@ -205,7 +205,8 @@ test('Grafton’s assassination can still be reported to Zorad', async () => {
     const result = await gm.startStoryJump('grafton-mission', 'ready');
     assert.equal(result.ok, true, result.reason);
     assert.equal(h.session.status('grafton-mission'), 'ready');
-    assert.equal(h.session.storyWorld.hasFlag('quest-npc-located-npc-40'), true);
+    const dariusPlacement = h.session.campaign.placements.find(p => p.id === 'story-npc-40' && p.map === 'shadow-camp')!;
+    assert.equal(h.session.visible(dariusPlacement), true);
     // 静态起点可能把营地路障留在原地；直接对正式可见实体发起交互，验证交付还能完成。
     const entity = h.entities().find(candidate => candidate.characterId === 'npc-40');
     assert.ok(entity, 'npc-40 应已摆放可见');

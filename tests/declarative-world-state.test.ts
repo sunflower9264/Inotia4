@@ -1064,4 +1064,30 @@ test('validateDeclarativeWorldContract passes on official campaign.json and reje
     }],
   });
   assert.throws(() => validateDeclarativeWorldContract(badPlacement), /旧定位标记/);
+
+  const badPlacementId = makeCampaign({
+    placements: [{
+      id: 'quest-npc-located-npc-99', map: 'arena', actor: 'guard', x: 32, y: 32, authority: 'registered',
+      condition: { type: 'always', value: true },
+    }],
+  });
+  assert.throws(() => validateDeclarativeWorldContract(badPlacementId), /旧定位标识前缀/);
+
+  const badCastWorldId = makeCampaign({
+    scripts: {
+      intro: {
+        entry: 'n1',
+        nodes: [{
+          id: 'n1',
+          presentation: [{
+            type: 'stage', map: 'arena', x: 16, y: 16, facing: 'south', playerVisible: true,
+            cast: [{ id: 'g', actor: 'guard', binding: 'world', worldEntityId: 'quest-npc-located-npc-99', x: 32, y: 32, facing: 'south', visible: true }],
+          }],
+          commands: [],
+          exit: { type: 'end' },
+        }],
+      },
+    },
+  });
+  assert.throws(() => validateDeclarativeWorldContract(badCastWorldId), /旧定位标识前缀/);
 });

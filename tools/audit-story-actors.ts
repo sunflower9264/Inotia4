@@ -115,6 +115,7 @@ export function auditStoryActors(root = DEFAULT_ROOT) {
   const duplicatePlaceIds = [...placeMaps].filter(([, mapsForId]) => mapsForId.size > 1).map(([id, mapsForId]) => ({ id, maps: [...mapsForId] }));
   const duplicatePlaceCharacters = [...placeCharacters].filter(([, ids]) => ids.size > 1).map(([id, ids]) => ({ id, characterIds: [...ids] }));
   const prefix = (value: string) => value.startsWith('story-character-') ? 'story-character'
+    : value.startsWith('story-npc-') ? 'story-npc'
     : value.startsWith('quest-npc-located-') ? 'quest-npc-located' : value.startsWith('story-') ? 'story-other' : 'other';
   const placePrefixes: Record<string, number> = {};
   for (const id of placeIds) placePrefixes[prefix(id)] = (placePrefixes[prefix(id)] ?? 0) + 1;

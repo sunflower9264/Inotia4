@@ -52,7 +52,8 @@ test('边境关口迎宾员选暂不付钱后保留头顶对话气泡、小地�
     assert.deepEqual(panelSpecs, [{ key: 'quest-empty', text: '暂无进行中的任务' }]);
 
     const borderMap = { id: 'border-gateway-67e044a2', tileSize: 16, columns: 40, rows: 30 };
-    const projected = session.storyWorld.projectEntities('border-gateway-67e044a2', [], campaign.placements);
+    const borderPlacements = campaign.placements.filter(p => p.map === borderMap.id && session.visible(p));
+    const projected = session.storyWorld.projectEntities(borderMap.id, borderPlacements, campaign.placements);
     const toutEntity = projected.find(entity => entity.characterId === 'npc-240');
     assert.ok(toutEntity, '迎宾员在边境关口可见');
     const toutActor = world.actors[toutEntity.actor]!;

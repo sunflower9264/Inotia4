@@ -8,7 +8,7 @@ const campaign=read('campaign');
 const world=read('world');
 const mapId='south-pendrik-6312caf9';
 const map=JSON.parse(readFileSync(new URL(`../public/${world.maps.find((entry:{id:string})=>entry.id===mapId).file}`,import.meta.url),'utf8'));
-const placement=campaign.placements.find((entry:{id:string})=>entry.id==='quest-npc-located-npc-100');
+const placement=campaign.placements.find((entry:{id:string})=>entry.id==='story-npc-100');
 const staticBoulder='boulder2-01484abb-004';
 
 test('a conditional story placement only replaces the static actor while it is active',()=>{

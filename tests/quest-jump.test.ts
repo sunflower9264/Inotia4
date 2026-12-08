@@ -164,7 +164,7 @@ test('刺杀格里普顿伯爵 can resume at the real delivery NPC in 影营地'
     applyQuestStartPlan(h.session, plan);
     h.session.questBook.clearDebugOverrides();
     assert.equal(h.session.status('grafton-mission'), 'ready');
-    const dariusCamp = h.session.campaign.placements.find(p => p.id === 'quest-npc-located-npc-40' && p.map === 'shadow-camp')!;
+    const dariusCamp = h.session.campaign.placements.find(p => p.id === 'story-npc-40' && p.map === 'shadow-camp')!;
     assert.equal(h.session.visible(dariusCamp), true);
     assert.ok(h.session.runtimeState.completedEvents.includes('event-0'));
   } finally {
@@ -254,7 +254,7 @@ test('quest-10 replays the original world commands for its accept scene cast', (
     applyQuestStartPlan(h.session, plan);
     h.director.releaseTriggers();
 
-    const placement = campaign.placements.find(entry => entry.id === 'quest-npc-located-npc-59')!;
+    const placement = campaign.placements.find(entry => entry.id === 'story-npc-59')!;
     assert.equal(placement.map, 'training-dungeon-one');
     assert.equal(h.session.visible(placement), true);
   } finally {
@@ -272,7 +272,7 @@ test('quest-10 accept scene shows Lehman with the real stage pipeline', () => {
 
     const stage = acceptStages('event-47')[0]!;
     const resolved = resolveAcceptStage(h.session, stage);
-    const lehman = resolved.scene.actors.find(actor => actorWorldPlacement(actor)?.entityId === 'quest-npc-located-npc-59');
+    const lehman = resolved.scene.actors.find(actor => actorWorldPlacement(actor)?.entityId === 'story-npc-59');
     assert.ok(lehman);
     assert.equal(lehman.visible, true);
     assert.deepEqual([lehman.x, lehman.y], [200, 408]);
@@ -294,14 +294,14 @@ test('quest-153 replay follows the accept stage map instead of the destination',
     applyQuestStartPlan(h.session, plan);
     h.director.releaseTriggers();
 
-    assert.equal(h.session.visible(campaign.placements.find(p => p.id === 'quest-npc-located-npc-246')!), true);
-    assert.equal(h.session.visible(campaign.placements.find(p => p.id === 'quest-npc-located-npc-82' && p.map === 'leap-gate-district-1da2f793')!), false);
+    assert.equal(h.session.visible(campaign.placements.find(p => p.id === 'story-npc-246')!), true);
+    assert.equal(h.session.visible(campaign.placements.find(p => p.id === 'story-npc-82' && p.map === 'leap-gate-district-1da2f793')!), false);
 
     const stage = acceptStages('event-44').find(value =>
-      value.cast.some(member => member.worldEntityId === 'quest-npc-located-npc-246'))!;
+      value.cast.some(member => member.worldEntityId === 'story-npc-246'))!;
     assert.equal(stage.map, 'leap-gate-district-1da2f793');
     const resolved = resolveAcceptStage(h.session, stage);
-    const lehman = resolved.scene.actors.find(actor => actorWorldPlacement(actor)?.entityId === 'quest-npc-located-npc-246');
+    const lehman = resolved.scene.actors.find(actor => actorWorldPlacement(actor)?.entityId === 'story-npc-246');
     assert.ok(lehman);
     assert.equal(lehman.visible, true);
   } finally {
@@ -314,9 +314,8 @@ test('a world entity placed on another map is replayed before the accept scene',
   try {
     const campaign = h.session.campaign;
     h.session.storyWorld.apply({ kind: 'place', entity: {
-      id: 'quest-npc-located-npc-59', map: 'inside-arnen-castle01-8b6ce276',
+      id: 'story-npc-59', map: 'inside-arnen-castle01-8b6ce276',
       actor: 'story-lehman-90989efd', characterId: 'npc-59', x: 200, y: 376, visible: true } });
-    h.session.applyStoryCommands([{ type: 'flag', flag: 'quest-npc-located-npc-59', value: true }]);
 
     const plan = planQuestStart(campaign, h.session, 'quest-10');
     h.director.holdTriggers();
@@ -500,7 +499,7 @@ test('跳转到《试验新型融合器》时同步隐藏同坐标的初级融�
     h.director.holdTriggers();
     const plan = planQuestStart(h.session.campaign, h.session, 'quest-356', 'available');
     applyQuestStartPlan(h.session, plan);
-    const mediumFusion = h.session.campaign.placements.find(p => p.id === 'quest-npc-located-npc-579')!;
+    const mediumFusion = h.session.campaign.placements.find(p => p.id === 'story-npc-579')!;
     assert.equal(h.session.visible(mediumFusion), true);
     assert.equal(
       h.session.isActorVisible('shadow-hall', { actor: 'fusion-machine-3d13b5ee', characterId: 'npc-576', authority: 'static' }),

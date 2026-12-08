@@ -130,8 +130,16 @@ test('多阶段主线：quest-40 ready 由真实前置击杀、接取与 ready �
   for (const eventId of ['event-50', 'event-51', 'event-52']) {
     assert.ok(completed(result.state, eventId), `${eventId} 应完成`);
   }
-  assert.ok(result.state.storyWorld.flags.includes('quest-npc-located-npc-59'), '接取事件摆出的 NPC 记录保留');
-  assert.ok(result.state.storyWorld.flags.includes('quest-npc-located-npc-63'), 'ready 事件摆出的 NPC 记录保留');
+  const restored40 = createSession();
+  restored40.restoreState(result.state);
+  assert.ok(
+    campaign.placements.some(p => p.characterId === 'npc-59' && p.map === 'inside-arnen-castle01-8b6ce276' && restored40.visible(p)),
+    '接取事件摆出的声明式 NPC 应可见',
+  );
+  assert.ok(
+    campaign.placements.some(p => p.characterId === 'npc-63' && p.map === 'inside-arnen-castle01-8b6ce276' && restored40.visible(p)),
+    'ready 事件摆出的声明式 NPC 应可见',
+  );
   assert.ok(running(result.state).has('quest-40'));
   assert.ok(result.destination, '返回了跳转落点');
   // 落点跟随 ready 事件真正的收尾舞台（scene-5 把玩家放回城堡二层），而不是静态规划的阶段地点。
@@ -147,7 +155,12 @@ test('多阶段主线：圣女线 quest-24 从 available 推进到 active', asyn
   assert.equal(result.reached, true);
   assert.equal(result.status, 'active');
   assert.ok(completed(result.state, 'event-20'));
-  assert.ok(result.state.storyWorld.flags.includes('quest-npc-located-npc-154'), 'event-20 摆出的圣女随从');
+  const restored24 = createSession();
+  restored24.restoreState(result.state);
+  assert.ok(
+    campaign.placements.some(p => p.id === 'story-npc-154' && p.map === 'hakan-desert-4-7c711a9e' && restored24.visible(p)),
+    'event-20 完成后圣女随从声明式摆放应可见',
+  );
   assert.equal(result.destination?.map, 'hakan-desert-3-60e61eaf');
 });
 

@@ -9875,7 +9875,7 @@
                   "y": 296,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-40",
+                  "worldEntityId": "story-npc-40",
                   "authority": "registered"
                 }
               ],
@@ -10714,7 +10714,7 @@
                   "y": 216,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-55",
+                  "worldEntityId": "story-npc-55",
                   "authority": "registered"
                 },
                 {
@@ -16733,7 +16733,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-150",
+                  "worldEntityId": "story-npc-150",
                   "authority": "registered"
                 },
                 {
@@ -22057,7 +22057,7 @@
                   "y": 296,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-82",
+                  "worldEntityId": "story-npc-82",
                   "authority": "registered"
                 },
                 {
@@ -22099,7 +22099,7 @@
                   "y": 248,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-246",
+                  "worldEntityId": "story-npc-246",
                   "authority": "registered"
                 }
               ],
@@ -23291,7 +23291,7 @@
                   "y": 120,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-82",
+                  "worldEntityId": "story-npc-82",
                   "authority": "registered"
                 },
                 {
@@ -23333,7 +23333,7 @@
                   "y": 248,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-246",
+                  "worldEntityId": "story-npc-246",
                   "authority": "registered"
                 },
                 {
@@ -24307,7 +24307,7 @@
                   "y": 408,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-59",
+                  "worldEntityId": "story-npc-59",
                   "authority": "registered"
                 }
               ]
@@ -24747,7 +24747,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-62--p2"
+                  "worldEntityId": "story-npc-62--p2"
                 },
                 {
                   "id": "berkel-soldier-787a0359",
@@ -24760,7 +24760,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-63--p2"
+                  "worldEntityId": "story-npc-63--p2"
                 },
                 {
                   "id": "berkel-soldier-1f8decbe",
@@ -24785,7 +24785,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-65--p2"
+                  "worldEntityId": "story-npc-65--p2"
                 },
                 {
                   "id": "wizard-grumman-fe20dafb",
@@ -24806,7 +24806,7 @@
                   "y": 408,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-59",
+                  "worldEntityId": "story-npc-59",
                   "authority": "registered"
                 },
                 {
@@ -26042,7 +26042,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-59--p2"
+                  "worldEntityId": "story-npc-59--p2"
                 },
                 {
                   "id": "berkel-soldier-48d3f50d",
@@ -26067,7 +26067,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-63--p3"
+                  "worldEntityId": "story-npc-63--p3"
                 },
                 {
                   "id": "berkel-soldier-1f8decbe",
@@ -26080,7 +26080,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-64--p2"
+                  "worldEntityId": "story-npc-64--p2"
                 },
                 {
                   "id": "berkel-soldier-8821283f",
@@ -26093,7 +26093,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-65--p3"
+                  "worldEntityId": "story-npc-65--p3"
                 },
                 {
                   "id": "story-channel-rescue-crew-44453878",
@@ -26104,7 +26104,7 @@
                   "y": 456,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-190",
+                  "worldEntityId": "story-npc-190",
                   "authority": "registered"
                 },
                 {
@@ -27188,7 +27188,7 @@
                   "y": 376,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-59--p3"
+                  "worldEntityId": "story-npc-59--p3"
                 },
                 {
                   "id": "story-channel-rescue-crew-44453878",
@@ -27199,7 +27199,7 @@
                   "y": 424,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-190--p2",
+                  "worldEntityId": "story-npc-190--p2",
                   "authority": "registered"
                 },
                 {
@@ -27211,7 +27211,7 @@
                   "y": 328,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-63--p4"
+                  "worldEntityId": "story-npc-63--p4"
                 },
                 {
                   "id": "berkel-soldier-1f8decbe",
@@ -27222,7 +27222,7 @@
                   "y": 392,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-64--p3"
+                  "worldEntityId": "story-npc-64--p3"
                 },
                 {
                   "id": "berkel-soldier-8821283f",
@@ -27233,7 +27233,7 @@
                   "y": 424,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-65--p4"
+                  "worldEntityId": "story-npc-65--p4"
                 },
                 {
                   "id": "story-arnen-soldier-4d35dd27-69",
@@ -28766,7 +28766,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-64--p4"
+                  "worldEntityId": "story-npc-64--p4"
                 },
                 {
                   "id": "berkel-soldier-8821283f",
@@ -28779,7 +28779,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-65--p5"
+                  "worldEntityId": "story-npc-65--p5"
                 },
                 {
                   "id": "story-lehman-90989efd",
@@ -28792,7 +28792,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-59--p3"
+                  "worldEntityId": "story-npc-59--p3"
                 },
                 {
                   "id": "story-arnen-soldier-4d35dd27-69",
@@ -32829,7 +32829,7 @@
                   "y": 184,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-197",
+                  "worldEntityId": "story-npc-197",
                   "authority": "registered"
                 },
                 {
@@ -37795,7 +37795,7 @@
                   "y": 248,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-58",
+                  "worldEntityId": "story-npc-58",
                   "authority": "registered"
                 },
                 {
@@ -37807,7 +37807,7 @@
                   "y": 200,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-196",
+                  "worldEntityId": "story-npc-196",
                   "authority": "registered"
                 }
               ],
@@ -38527,7 +38527,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-221",
+                  "worldEntityId": "story-npc-221",
                   "authority": "registered"
                 },
                 {
@@ -41234,7 +41234,7 @@
                   "y": 200,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-58",
+                  "worldEntityId": "story-npc-58",
                   "authority": "registered"
                 },
                 {
@@ -41246,7 +41246,7 @@
                   "y": 200,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-196",
+                  "worldEntityId": "story-npc-196",
                   "authority": "registered"
                 }
               ],
@@ -43937,7 +43937,7 @@
                   "y": 88,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-233",
+                  "worldEntityId": "story-npc-233",
                   "authority": "registered"
                 },
                 {
@@ -43949,7 +43949,7 @@
                   "y": 312,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-234",
+                  "worldEntityId": "story-npc-234",
                   "authority": "registered"
                 },
                 {
@@ -45344,7 +45344,7 @@
                   "y": 472,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-250",
+                  "worldEntityId": "story-npc-250",
                   "authority": "registered"
                 },
                 {
@@ -48317,7 +48317,7 @@
                   "y": 152,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-288",
+                  "worldEntityId": "story-npc-288",
                   "authority": "registered"
                 }
               ]
@@ -52302,7 +52302,7 @@
                   "y": 328,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-318",
+                  "worldEntityId": "story-npc-318",
                   "authority": "registered"
                 },
                 {
@@ -58983,7 +58983,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-295",
+                  "worldEntityId": "story-npc-295",
                   "authority": "registered"
                 },
                 {
@@ -67788,7 +67788,7 @@
                   "y": 248,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-239",
+                  "worldEntityId": "story-npc-239",
                   "authority": "registered"
                 },
                 {
@@ -77277,7 +77277,7 @@
                   "y": 184,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-55--p3"
+                  "worldEntityId": "story-npc-55--p3"
                 },
                 {
                   "id": "portia",
@@ -90533,7 +90533,7 @@
                   "y": 264,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-54",
+                  "worldEntityId": "story-npc-54",
                   "authority": "registered"
                 },
                 {
@@ -98802,7 +98802,7 @@
                   "y": 552,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-389",
+                  "worldEntityId": "story-npc-389",
                   "authority": "registered"
                 },
                 {
@@ -98834,7 +98834,7 @@
                   "y": 216,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-387",
+                  "worldEntityId": "story-npc-387",
                   "authority": "registered"
                 }
               ],
@@ -99316,7 +99316,7 @@
                   "y": 104,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-58--p4"
+                  "worldEntityId": "story-npc-58--p4"
                 },
                 {
                   "id": "village-woman-828eb08e",
@@ -99702,7 +99702,7 @@
                   "y": 216,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-387",
+                  "worldEntityId": "story-npc-387",
                   "authority": "registered"
                 },
                 {
@@ -99714,7 +99714,7 @@
                   "y": 392,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-205",
+                  "worldEntityId": "story-npc-205",
                   "authority": "registered"
                 },
                 {
@@ -102622,7 +102622,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-58--p4"
+                  "worldEntityId": "story-npc-58--p4"
                 }
               ]
             },
@@ -103392,7 +103392,7 @@
                   "y": 232,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-413",
+                  "worldEntityId": "story-npc-413",
                   "authority": "registered"
                 },
                 {
@@ -109810,7 +109810,7 @@
                   "y": 584,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-418",
+                  "worldEntityId": "story-npc-418",
                   "authority": "registered"
                 },
                 {
@@ -118104,7 +118104,7 @@
                   "y": 264,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-56",
+                  "worldEntityId": "story-npc-56",
                   "authority": "registered"
                 },
                 {
@@ -121659,7 +121659,7 @@
                   "y": 104,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-58--p5"
+                  "worldEntityId": "story-npc-58--p5"
                 },
                 {
                   "id": "shinty",
@@ -122401,7 +122401,7 @@
                   "y": 136,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-58--p5"
+                  "worldEntityId": "story-npc-58--p5"
                 },
                 {
                   "id": "shinty",
@@ -122654,7 +122654,7 @@
                   "y": 264,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-205",
+                  "worldEntityId": "story-npc-205",
                   "authority": "registered"
                 },
                 {
@@ -127021,7 +127021,7 @@
                   "y": 104,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-455",
+                  "worldEntityId": "story-npc-455",
                   "authority": "registered"
                 }
               ],
@@ -127737,7 +127737,7 @@
                   "y": 104,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-455",
+                  "worldEntityId": "story-npc-455",
                   "authority": "registered"
                 }
               ],
@@ -128642,7 +128642,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-405",
+                  "worldEntityId": "story-npc-405",
                   "authority": "registered"
                 },
                 {
@@ -142015,7 +142015,7 @@
                   "y": 216,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-142",
+                  "worldEntityId": "story-npc-142",
                   "authority": "registered"
                 }
               ],
@@ -145361,7 +145361,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-459"
+                  "worldEntityId": "story-npc-459"
                 }
               ],
               "retainPlayerPosition": true
@@ -145678,7 +145678,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-459--p2"
+                  "worldEntityId": "story-npc-459--p2"
                 }
               ]
             },
@@ -159078,7 +159078,7 @@
                   "y": 200,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-55--p3",
+                  "worldEntityId": "story-npc-55--p3",
                   "authority": "registered"
                 },
                 {
@@ -162024,7 +162024,7 @@
                   "y": 216,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-445",
+                  "worldEntityId": "story-npc-445",
                   "authority": "registered"
                 },
                 {
@@ -164734,7 +164734,7 @@
                   "visible": false,
                   "unpositioned": true,
                   "inheritPosition": true,
-                  "worldEntityId": "quest-npc-located-npc-451"
+                  "worldEntityId": "story-npc-451"
                 }
               ]
             },
@@ -182716,7 +182716,7 @@
                   "y": 136,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-478",
+                  "worldEntityId": "story-npc-478",
                   "authority": "registered"
                 },
                 {
@@ -185256,7 +185256,7 @@
                   "y": 184,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-451--p3",
+                  "worldEntityId": "story-npc-451--p3",
                   "authority": "registered"
                 },
                 {
@@ -185268,7 +185268,7 @@
                   "y": 184,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-452",
+                  "worldEntityId": "story-npc-452",
                   "authority": "registered"
                 },
                 {
@@ -203012,7 +203012,7 @@
                   "y": 184,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-603",
+                  "worldEntityId": "story-npc-603",
                   "authority": "registered"
                 }
               ],
@@ -207385,7 +207385,7 @@
                   "y": 232,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-604",
+                  "worldEntityId": "story-npc-604",
                   "authority": "registered"
                 }
               ],
@@ -208664,7 +208664,7 @@
                   "y": 136,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-490",
+                  "worldEntityId": "story-npc-490",
                   "authority": "registered"
                 },
                 {
@@ -213532,7 +213532,7 @@
                   "y": 216,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-605",
+                  "worldEntityId": "story-npc-605",
                   "authority": "registered"
                 }
               ],
@@ -218225,7 +218225,7 @@
                   "y": 168,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-606",
+                  "worldEntityId": "story-npc-606",
                   "authority": "registered"
                 }
               ],
@@ -225473,7 +225473,7 @@
                   "y": 584,
                   "facing": "south",
                   "visible": true,
-                  "worldEntityId": "quest-npc-located-npc-632",
+                  "worldEntityId": "story-npc-632",
                   "authority": "registered"
                 }
               ],
@@ -225910,7 +225910,7 @@
                   "y": 184,
                   "facing": "south",
                   "visible": false,
-                  "worldEntityId": "quest-npc-located-npc-598",
+                  "worldEntityId": "story-npc-598",
                   "authority": "registered"
                 }
               ],
@@ -301995,7 +301995,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-98",
+      "id": "story-npc-98",
       "map": "goblin-s-lair-1-2fddb530",
       "x": 72,
       "y": 72,
@@ -302010,7 +302010,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-150",
+      "id": "story-npc-150",
       "map": "goblin-s-lair-1-2fddb530",
       "x": 104,
       "y": 72,
@@ -302025,7 +302025,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-151",
+      "id": "story-npc-151",
       "map": "goblin-s-lair-1-2fddb530",
       "x": 136,
       "y": 72,
@@ -302040,7 +302040,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-207",
+      "id": "story-npc-207",
       "map": "goblin-s-lair-2-86774f0b",
       "x": 232,
       "y": 56,
@@ -302068,7 +302068,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-208",
+      "id": "story-npc-208",
       "map": "goblin-s-lair-2-86774f0b",
       "x": 248,
       "y": 56,
@@ -302096,7 +302096,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-209",
+      "id": "story-npc-209",
       "map": "goblin-s-lair-2-86774f0b",
       "x": 264,
       "y": 56,
@@ -302124,7 +302124,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-121",
+      "id": "story-npc-121",
       "map": "inside-arnen-castle02-9a1430d7",
       "x": 568,
       "y": 216,
@@ -302152,7 +302152,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-579",
+      "id": "story-npc-579",
       "map": "shadow-hall",
       "x": 328,
       "y": 120,
@@ -302167,7 +302167,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-221",
+      "id": "story-npc-221",
       "map": "east-kamuran-b52d2b0e",
       "x": 312,
       "y": 296,
@@ -302205,7 +302205,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-222",
+      "id": "story-npc-222",
       "map": "east-kamuran-b52d2b0e",
       "x": 360,
       "y": 296,
@@ -302243,7 +302243,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-113",
+      "id": "story-npc-113",
       "map": "east-kamuran-b52d2b0e",
       "x": 552,
       "y": 136,
@@ -302268,7 +302268,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-289",
+      "id": "story-npc-289",
       "map": "bone-orc-district-1-e7b02a4c",
       "x": 680,
       "y": 136,
@@ -302283,7 +302283,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-257",
+      "id": "story-npc-257",
       "map": "noxious-sanctum-hall-94557645",
       "x": 72,
       "y": 56,
@@ -302311,7 +302311,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-320",
+      "id": "story-npc-320",
       "map": "noxious-sanctum-hall-94557645",
       "x": 40,
       "y": 56,
@@ -302339,7 +302339,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-620",
+      "id": "story-npc-620",
       "map": "redhoods-hideout-basement-6ad1e625",
       "x": 344,
       "y": 72,
@@ -302367,7 +302367,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-294",
+      "id": "story-npc-294",
       "map": "redhoods-hideout-basement-6ad1e625",
       "x": 248,
       "y": 72,
@@ -302395,7 +302395,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-295",
+      "id": "story-npc-295",
       "map": "redhoods-hideout-basement-6ad1e625",
       "x": 280,
       "y": 72,
@@ -302423,7 +302423,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-296",
+      "id": "story-npc-296",
       "map": "redhoods-hideout-basement-6ad1e625",
       "x": 312,
       "y": 72,
@@ -302451,7 +302451,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-100",
+      "id": "story-npc-100",
       "map": "south-pendrik-6312caf9",
       "x": 520,
       "y": 88,
@@ -302466,7 +302466,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-95",
+      "id": "story-npc-95",
       "map": "berkel-church-monastery-4-73f46059",
       "x": 168,
       "y": 248,
@@ -302494,7 +302494,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-206",
+      "id": "story-npc-206",
       "map": "berkel-church-monastery-4-73f46059",
       "x": 184,
       "y": 248,
@@ -302522,7 +302522,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-335",
+      "id": "story-npc-335",
       "map": "berkel-church-monastery-4-73f46059",
       "x": 200,
       "y": 248,
@@ -302550,7 +302550,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-336",
+      "id": "story-npc-336",
       "map": "berkel-church-monastery-4-73f46059",
       "x": 216,
       "y": 248,
@@ -302578,7 +302578,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-399",
+      "id": "story-npc-399",
       "map": "oogle-habitat-2-92d8a154",
       "x": 264,
       "y": 264,
@@ -302606,7 +302606,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-133",
+      "id": "story-npc-133",
       "map": "beacon-hill-floor-1-7f80ae24",
       "x": 72,
       "y": 584,
@@ -302634,7 +302634,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-90",
+      "id": "story-npc-90",
       "map": "beacon-hill-floor-1-7f80ae24",
       "x": 72,
       "y": 488,
@@ -302662,7 +302662,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-427",
+      "id": "story-npc-427",
       "map": "beacon-hill-rooftop-bdd50817",
       "x": 152,
       "y": 184,
@@ -302677,7 +302677,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-241",
+      "id": "story-npc-241",
       "map": "sealed-dungeon-1-2-c824bb14",
       "x": 152,
       "y": 648,
@@ -302692,7 +302692,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-242",
+      "id": "story-npc-242",
       "map": "sealed-dungeon-1-2-c824bb14",
       "x": 584,
       "y": 632,
@@ -302707,7 +302707,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-428",
+      "id": "story-npc-428",
       "map": "berkel-capital",
       "x": 168,
       "y": 312,
@@ -302722,7 +302722,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-607",
+      "id": "story-npc-607",
       "map": "kiyan-s-memory-layer-1-631d46d8",
       "x": 232,
       "y": 136,
@@ -302750,7 +302750,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-608",
+      "id": "story-npc-608",
       "map": "kiyan-s-memory-layer-2-85e3306a",
       "x": 232,
       "y": 136,
@@ -302778,7 +302778,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-609",
+      "id": "story-npc-609",
       "map": "kiyan-s-memory-layer-3-b767da17",
       "x": 216,
       "y": 184,
@@ -302806,7 +302806,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-610",
+      "id": "story-npc-610",
       "map": "kiyan-s-memory-layer-4-d2d5bba8",
       "x": 232,
       "y": 168,
@@ -302834,7 +302834,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-126",
+      "id": "story-npc-126",
       "map": "training-dungeon-one",
       "x": 104,
       "y": 488,
@@ -302862,7 +302862,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-246",
+      "id": "story-npc-246",
       "map": "leap-gate-district-1da2f793",
       "x": 184,
       "y": 248,
@@ -302890,7 +302890,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-197",
+      "id": "story-npc-197",
       "map": "werewolf-lair-43f5b4c5",
       "x": 120,
       "y": 184,
@@ -302918,7 +302918,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-233",
+      "id": "story-npc-233",
       "map": "mine-undergrounds-b2-9407459c",
       "x": 152,
       "y": 88,
@@ -302933,7 +302933,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-234",
+      "id": "story-npc-234",
       "map": "mine-undergrounds-b2-9407459c",
       "x": 120,
       "y": 312,
@@ -302948,7 +302948,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-196",
+      "id": "story-npc-196",
       "map": "kamuran-wilderness-cave-018dc18d",
       "x": 88,
       "y": 200,
@@ -302976,7 +302976,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-315",
+      "id": "story-npc-315",
       "map": "bone-orc-district-2-33ebe13c",
       "x": 696,
       "y": 200,
@@ -303004,7 +303004,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-319",
+      "id": "story-npc-319",
       "map": "fort-of-screams-top-floor-91c86054",
       "x": 184,
       "y": 168,
@@ -303042,7 +303042,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-240",
+      "id": "story-npc-240",
       "map": "border-gateway-67e044a2",
       "x": 216,
       "y": 152,
@@ -303060,7 +303060,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-223",
+      "id": "story-npc-223",
       "map": "border-gateway-67e044a2",
       "x": 328,
       "y": 136,
@@ -303074,7 +303074,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-224",
+      "id": "story-npc-224",
       "map": "border-gateway-67e044a2",
       "x": 424,
       "y": 184,
@@ -303088,7 +303088,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-239",
+      "id": "story-npc-239",
       "map": "south-pendrik-6312caf9",
       "x": 376,
       "y": 248,
@@ -303116,7 +303116,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-324",
+      "id": "story-npc-324",
       "map": "shadow-training-dungeon-2-a6b8293b",
       "x": 120,
       "y": 248,
@@ -303144,7 +303144,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-372",
+      "id": "story-npc-372",
       "map": "eldorn-forest-clearings-9c7ba488",
       "x": 280,
       "y": 264,
@@ -303172,7 +303172,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-389",
+      "id": "story-npc-389",
       "map": "rinoen-village-07e6707c",
       "x": 280,
       "y": 552,
@@ -303187,7 +303187,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-387",
+      "id": "story-npc-387",
       "map": "rinoen-village-07e6707c",
       "x": 280,
       "y": 216,
@@ -303215,7 +303215,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-205",
+      "id": "story-npc-205",
       "map": "rinoen-village-07e6707c",
       "x": 136,
       "y": 264,
@@ -303253,7 +303253,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-418",
+      "id": "story-npc-418",
       "map": "piolren-meadows-6-24b3a457",
       "x": 408,
       "y": 584,
@@ -303281,7 +303281,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-419",
+      "id": "story-npc-419",
       "map": "ronarck-cliffs-4f1b6c32",
       "x": 392,
       "y": 184,
@@ -303309,7 +303309,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-426",
+      "id": "story-npc-426",
       "map": "ronarck-cliffs-4f1b6c32",
       "x": 296,
       "y": 72,
@@ -303337,7 +303337,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-405",
+      "id": "story-npc-405",
       "map": "eternal-forest-1-2-2e9426f3",
       "x": 552,
       "y": 280,
@@ -303352,7 +303352,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-411",
+      "id": "story-npc-411",
       "map": "eternal-forest-4-b171b16c",
       "x": 552,
       "y": 120,
@@ -303380,7 +303380,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-412",
+      "id": "story-npc-412",
       "map": "drow-s-soul-district-1-0a15bce1",
       "x": 376,
       "y": 232,
@@ -303408,7 +303408,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-434",
+      "id": "story-npc-434",
       "map": "eternal-forest-6-ea15883d",
       "x": 344,
       "y": 264,
@@ -303423,7 +303423,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-142",
+      "id": "story-npc-142",
       "map": "snowfield-caves-0d30c36e",
       "x": 120,
       "y": 216,
@@ -303451,7 +303451,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-490",
+      "id": "story-npc-490",
       "map": "engine-room-of-reality-a06620c7",
       "x": 104,
       "y": 120,
@@ -303479,7 +303479,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-632",
+      "id": "story-npc-632",
       "map": "abyss-engine-room-be5a127f",
       "x": 200,
       "y": 584,
@@ -303507,7 +303507,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-497",
+      "id": "story-npc-497",
       "map": "room-of-regression-e6dc8769",
       "x": 264,
       "y": 136,
@@ -303522,7 +303522,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-478",
+      "id": "story-npc-478",
       "map": "mist-village-healing-center-dcf13e21",
       "x": 120,
       "y": 136,
@@ -303537,7 +303537,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-452",
+      "id": "story-npc-452",
       "map": "forest-graveyard-5c61d015",
       "x": 120,
       "y": 152,
@@ -303552,7 +303552,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-598",
+      "id": "story-npc-598",
       "map": "kiyan-s-memory-layer-1-631d46d8",
       "x": 232,
       "y": 200,
@@ -303587,7 +303587,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-603",
+      "id": "story-npc-603",
       "map": "kiyan-s-memory-layer-2-85e3306a",
       "x": 232,
       "y": 184,
@@ -303622,7 +303622,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-604",
+      "id": "story-npc-604",
       "map": "kiyan-s-memory-layer-3-b767da17",
       "x": 216,
       "y": 232,
@@ -303657,7 +303657,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-605",
+      "id": "story-npc-605",
       "map": "kiyan-s-memory-layer-4-d2d5bba8",
       "x": 232,
       "y": 216,
@@ -303692,7 +303692,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-606",
+      "id": "story-npc-606",
       "map": "kiyan-s-final-memory-layer-1-3f5f502a",
       "x": 200,
       "y": 168,
@@ -303717,7 +303717,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-79",
+      "id": "story-npc-79",
       "map": "silent-cave-depths",
       "x": 360,
       "y": 136,
@@ -303755,7 +303755,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-217",
+      "id": "story-npc-217",
       "map": "goblin-s-lair-3-c6e77244",
       "x": 216,
       "y": 280,
@@ -303793,7 +303793,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-81",
+      "id": "story-npc-81",
       "map": "old-sanctuary-54cffd62",
       "x": 296,
       "y": 152,
@@ -303821,7 +303821,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-312",
+      "id": "story-npc-312",
       "map": "hwagan-canyon-cave-4-229b88ec",
       "x": 200,
       "y": 184,
@@ -303859,7 +303859,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-313",
+      "id": "story-npc-313",
       "map": "bone-orc-district-1-e7b02a4c",
       "x": 120,
       "y": 168,
@@ -303874,7 +303874,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-314",
+      "id": "story-npc-314",
       "map": "bone-orc-district-1-e7b02a4c",
       "x": 120,
       "y": 248,
@@ -303889,7 +303889,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-316",
+      "id": "story-npc-316",
       "map": "bone-orc-district-2-33ebe13c",
       "x": 632,
       "y": 168,
@@ -303917,7 +303917,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-249",
+      "id": "story-npc-249",
       "map": "steel-orc-elder-s-house-8c51a1ae",
       "x": 216,
       "y": 184,
@@ -303932,7 +303932,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-256",
+      "id": "story-npc-256",
       "map": "noxious-sanctum-main-hall-2e80d907",
       "x": 344,
       "y": 328,
@@ -303970,7 +303970,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-279",
+      "id": "story-npc-279",
       "map": "delos-highlands-fe5f9057",
       "x": 136,
       "y": 120,
@@ -304008,7 +304008,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-280",
+      "id": "story-npc-280",
       "map": "delos-highlands-fe5f9057",
       "x": 88,
       "y": 152,
@@ -304046,7 +304046,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-281",
+      "id": "story-npc-281",
       "map": "delos-highlands-fe5f9057",
       "x": 184,
       "y": 152,
@@ -304084,7 +304084,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-262",
+      "id": "story-npc-262",
       "map": "south-pendrik-6312caf9",
       "x": 344,
       "y": 280,
@@ -304122,7 +304122,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-263",
+      "id": "story-npc-263",
       "map": "south-pendrik-6312caf9",
       "x": 408,
       "y": 280,
@@ -304160,7 +304160,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-264",
+      "id": "story-npc-264",
       "map": "south-pendrik-6312caf9",
       "x": 312,
       "y": 328,
@@ -304198,7 +304198,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-265",
+      "id": "story-npc-265",
       "map": "south-pendrik-6312caf9",
       "x": 440,
       "y": 328,
@@ -304236,7 +304236,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-305",
+      "id": "story-npc-305",
       "map": "heket-greenlands-38fa92bf",
       "x": 616,
       "y": 552,
@@ -304251,7 +304251,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-86",
+      "id": "story-npc-86",
       "map": "shadow-training-dungeon-2-a6b8293b",
       "x": 88,
       "y": 200,
@@ -304279,7 +304279,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-122",
+      "id": "story-npc-122",
       "map": "leiden-s-house-42b05b3c",
       "x": 104,
       "y": 216,
@@ -304307,7 +304307,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-325",
+      "id": "story-npc-325",
       "map": "berkel-church-monastery-4-73f46059",
       "x": 360,
       "y": 584,
@@ -304345,7 +304345,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-337",
+      "id": "story-npc-337",
       "map": "berkelen-knights-headquarters-8ee0e218",
       "x": 200,
       "y": 168,
@@ -304373,7 +304373,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-370",
+      "id": "story-npc-370",
       "map": "eldorn-forest-clearings-9c7ba488",
       "x": 232,
       "y": 184,
@@ -304411,7 +304411,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-383",
+      "id": "story-npc-383",
       "map": "eldorn-forest-clearings-9c7ba488",
       "x": 184,
       "y": 152,
@@ -304449,7 +304449,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-385",
+      "id": "story-npc-385",
       "map": "eldorn-forest-clearings-9c7ba488",
       "x": 280,
       "y": 152,
@@ -304487,7 +304487,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-386",
+      "id": "story-npc-386",
       "map": "eldorn-forest-clearings-9c7ba488",
       "x": 280,
       "y": 216,
@@ -304525,7 +304525,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-390",
+      "id": "story-npc-390",
       "map": "rinoen-village-07e6707c",
       "x": 344,
       "y": 392,
@@ -304540,7 +304540,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-391",
+      "id": "story-npc-391",
       "map": "rinoen-village-07e6707c",
       "x": 440,
       "y": 504,
@@ -304555,7 +304555,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-618",
+      "id": "story-npc-618",
       "map": "ronarck-cliffs-4f1b6c32",
       "x": 232,
       "y": 376,
@@ -304570,7 +304570,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-158",
+      "id": "story-npc-158",
       "map": "beacon-hill-floor-1-7f80ae24",
       "x": 104,
       "y": 584,
@@ -304598,7 +304598,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-429",
+      "id": "story-npc-429",
       "map": "beacon-hill-floor-3-d41d0a7d",
       "x": 168,
       "y": 120,
@@ -304636,7 +304636,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-123",
+      "id": "story-npc-123",
       "map": "eldorn-forest-3-6672bfd8",
       "x": 328,
       "y": 264,
@@ -304674,7 +304674,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-395",
+      "id": "story-npc-395",
       "map": "oogle-queen-s-room-e76e8b18",
       "x": 280,
       "y": 152,
@@ -304712,7 +304712,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-433",
+      "id": "story-npc-433",
       "map": "drow-fortress-3-ed91ddeb",
       "x": 200,
       "y": 136,
@@ -304750,7 +304750,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-376",
+      "id": "story-npc-376",
       "map": "snowfield-east-crossroad-45fcbc15",
       "x": 200,
       "y": 216,
@@ -304788,7 +304788,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-327",
+      "id": "story-npc-327",
       "map": "snowfield-east-crossroad-45fcbc15",
       "x": 152,
       "y": 152,
@@ -304826,7 +304826,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-377",
+      "id": "story-npc-377",
       "map": "snowfield-north-crossroad-1ebeeab2",
       "x": 184,
       "y": 216,
@@ -304864,7 +304864,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-245",
+      "id": "story-npc-245",
       "map": "snowfield-north-crossroad-1ebeeab2",
       "x": 232,
       "y": 184,
@@ -304902,7 +304902,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-438",
+      "id": "story-npc-438",
       "map": "snowfield-west-crossroad-c7b20634",
       "x": 200,
       "y": 216,
@@ -304940,7 +304940,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-437",
+      "id": "story-npc-437",
       "map": "snowfield-west-crossroad-c7b20634",
       "x": 168,
       "y": 168,
@@ -304978,7 +304978,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-439",
+      "id": "story-npc-439",
       "map": "snowfield-west-crossroad-c7b20634",
       "x": 232,
       "y": 168,
@@ -305016,7 +305016,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-440",
+      "id": "story-npc-440",
       "map": "snowfield-west-crossroad-c7b20634",
       "x": 168,
       "y": 264,
@@ -305054,7 +305054,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-441",
+      "id": "story-npc-441",
       "map": "snowfield-west-crossroad-c7b20634",
       "x": 232,
       "y": 264,
@@ -305092,7 +305092,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-460",
+      "id": "story-npc-460",
       "map": "healer-s-house-d95340da",
       "x": 200,
       "y": 152,
@@ -305120,7 +305120,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-506",
+      "id": "story-npc-506",
       "map": "forest-of-enlightenment-b4fad832",
       "x": 504,
       "y": 136,
@@ -305158,7 +305158,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-507",
+      "id": "story-npc-507",
       "map": "forest-of-enlightenment-b4fad832",
       "x": 504,
       "y": 184,
@@ -305196,7 +305196,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-40",
+      "id": "story-npc-40",
       "map": "shadow-camp",
       "x": 264,
       "y": 344,
@@ -305224,7 +305224,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-40--p2",
+      "id": "story-npc-40--p2",
       "map": "shadow-hall",
       "x": 264,
       "y": 344,
@@ -305252,7 +305252,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-40--p3",
+      "id": "story-npc-40--p3",
       "map": "noxious-sanctum-floor-b2-06be5919",
       "x": 248,
       "y": 248,
@@ -305300,7 +305300,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-55--p1",
+      "id": "story-npc-55--p1",
       "map": "sanctus-church",
       "x": 408,
       "y": 168,
@@ -305328,7 +305328,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-55",
+      "id": "story-npc-55",
       "map": "cardinal-study",
       "x": 200,
       "y": 104,
@@ -305356,7 +305356,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-55--p3",
+      "id": "story-npc-55--p3",
       "map": "cardinal-study",
       "x": 232,
       "y": 104,
@@ -305371,7 +305371,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-54",
+      "id": "story-npc-54",
       "map": "shadow-hall",
       "x": 216,
       "y": 264,
@@ -305422,7 +305422,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-54--p2",
+      "id": "story-npc-54--p2",
       "map": "cardinal-study",
       "x": 280,
       "y": 104,
@@ -305450,7 +305450,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-54--p3",
+      "id": "story-npc-54--p3",
       "map": "leiden-s-house-42b05b3c",
       "x": 152,
       "y": 216,
@@ -305478,7 +305478,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-54--p5",
+      "id": "story-npc-54--p5",
       "map": "noxious-sanctum-floor-b4-17f15794",
       "x": 200,
       "y": 232,
@@ -305516,7 +305516,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-59",
+      "id": "story-npc-59",
       "map": "training-dungeon-one",
       "x": 200,
       "y": 408,
@@ -305544,7 +305544,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-59--p2",
+      "id": "story-npc-59--p2",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 520,
       "y": 424,
@@ -305572,7 +305572,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-59--p3",
+      "id": "story-npc-59--p3",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 200,
       "y": 376,
@@ -305587,7 +305587,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-61",
+      "id": "story-npc-61",
       "map": "training-dungeon-one",
       "x": 328,
       "y": 376,
@@ -305615,7 +305615,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-61--p2",
+      "id": "story-npc-61--p2",
       "map": "heket-greenlands-38fa92bf",
       "x": 568,
       "y": 584,
@@ -305643,7 +305643,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-61--p3",
+      "id": "story-npc-61--p3",
       "map": "piolren-meadows-1-b925efce",
       "x": 312,
       "y": 264,
@@ -305671,7 +305671,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-62",
+      "id": "story-npc-62",
       "map": "training-dungeon-one",
       "x": 328,
       "y": 440,
@@ -305699,7 +305699,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-62--p2",
+      "id": "story-npc-62--p2",
       "map": "training-dungeon-one",
       "x": 168,
       "y": 456,
@@ -305727,7 +305727,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-62--p3",
+      "id": "story-npc-62--p3",
       "map": "heket-greenlands-38fa92bf",
       "x": 664,
       "y": 584,
@@ -305755,7 +305755,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-62--p4",
+      "id": "story-npc-62--p4",
       "map": "berkelen-knights-headquarters-8ee0e218",
       "x": 136,
       "y": 232,
@@ -305783,7 +305783,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-62--p5",
+      "id": "story-npc-62--p5",
       "map": "piolren-meadows-1-b925efce",
       "x": 360,
       "y": 264,
@@ -305811,7 +305811,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-62--p6",
+      "id": "story-npc-62--p6",
       "map": "eldorn-forest-3-6672bfd8",
       "x": 360,
       "y": 312,
@@ -305849,7 +305849,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-62--p7",
+      "id": "story-npc-62--p7",
       "map": "snowfield-2-669b8e3a",
       "x": 72,
       "y": 520,
@@ -305877,7 +305877,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-62--p8",
+      "id": "story-npc-62--p8",
       "map": "snowfield-east-crossroad-45fcbc15",
       "x": 248,
       "y": 152,
@@ -305915,7 +305915,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-63",
+      "id": "story-npc-63",
       "map": "training-dungeon-one",
       "x": 168,
       "y": 456,
@@ -305943,7 +305943,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-63--p2",
+      "id": "story-npc-63--p2",
       "map": "training-dungeon-one",
       "x": 232,
       "y": 456,
@@ -305971,7 +305971,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-63--p3",
+      "id": "story-npc-63--p3",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 584,
       "y": 456,
@@ -305999,7 +305999,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-63--p4",
+      "id": "story-npc-63--p4",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 440,
       "y": 328,
@@ -306027,7 +306027,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-63--p5",
+      "id": "story-npc-63--p5",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 360,
       "y": 280,
@@ -306055,7 +306055,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-63--p6",
+      "id": "story-npc-63--p6",
       "map": "berkelen-knights-headquarters-8ee0e218",
       "x": 216,
       "y": 232,
@@ -306083,7 +306083,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-63--p7",
+      "id": "story-npc-63--p7",
       "map": "piolren-meadows-1-b925efce",
       "x": 408,
       "y": 264,
@@ -306111,7 +306111,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-63--p8",
+      "id": "story-npc-63--p8",
       "map": "eldorn-forest-3-6672bfd8",
       "x": 360,
       "y": 216,
@@ -306149,7 +306149,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-63--p9",
+      "id": "story-npc-63--p9",
       "map": "snowfield-2-669b8e3a",
       "x": 120,
       "y": 520,
@@ -306177,7 +306177,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-63--p10",
+      "id": "story-npc-63--p10",
       "map": "snowfield-east-crossroad-45fcbc15",
       "x": 248,
       "y": 280,
@@ -306215,7 +306215,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-65",
+      "id": "story-npc-65",
       "map": "training-dungeon-one",
       "x": 328,
       "y": 584,
@@ -306243,7 +306243,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-65--p2",
+      "id": "story-npc-65--p2",
       "map": "training-dungeon-one",
       "x": 232,
       "y": 504,
@@ -306271,7 +306271,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-65--p3",
+      "id": "story-npc-65--p3",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 584,
       "y": 488,
@@ -306299,7 +306299,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-65--p4",
+      "id": "story-npc-65--p4",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 424,
       "y": 424,
@@ -306327,7 +306327,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-65--p5",
+      "id": "story-npc-65--p5",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 424,
       "y": 344,
@@ -306355,7 +306355,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-65--p6",
+      "id": "story-npc-65--p6",
       "map": "berkelen-knights-headquarters-8ee0e218",
       "x": 216,
       "y": 280,
@@ -306383,7 +306383,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-65--p7",
+      "id": "story-npc-65--p7",
       "map": "piolren-meadows-1-b925efce",
       "x": 360,
       "y": 312,
@@ -306411,7 +306411,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-65--p8",
+      "id": "story-npc-65--p8",
       "map": "snowfield-2-669b8e3a",
       "x": 72,
       "y": 568,
@@ -306439,7 +306439,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-65--p9",
+      "id": "story-npc-65--p9",
       "map": "snowfield-north-crossroad-1ebeeab2",
       "x": 136,
       "y": 184,
@@ -306477,7 +306477,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-66",
+      "id": "story-npc-66",
       "map": "training-dungeon-one",
       "x": 328,
       "y": 648,
@@ -306505,7 +306505,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-66--p2",
+      "id": "story-npc-66--p2",
       "map": "berkelen-knights-headquarters-8ee0e218",
       "x": 136,
       "y": 328,
@@ -306533,7 +306533,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-66--p3",
+      "id": "story-npc-66--p3",
       "map": "snowfield-2-669b8e3a",
       "x": 120,
       "y": 568,
@@ -306561,7 +306561,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-66--p4",
+      "id": "story-npc-66--p4",
       "map": "snowfield-north-crossroad-1ebeeab2",
       "x": 136,
       "y": 248,
@@ -306599,7 +306599,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-67",
+      "id": "story-npc-67",
       "map": "training-dungeon-one",
       "x": 136,
       "y": 600,
@@ -306627,7 +306627,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-67--p2",
+      "id": "story-npc-67--p2",
       "map": "snowfield-2-669b8e3a",
       "x": 168,
       "y": 568,
@@ -306655,7 +306655,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-67--p3",
+      "id": "story-npc-67--p3",
       "map": "snowfield-north-crossroad-1ebeeab2",
       "x": 232,
       "y": 248,
@@ -306693,7 +306693,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-64",
+      "id": "story-npc-64",
       "map": "training-dungeon-one",
       "x": 168,
       "y": 504,
@@ -306721,7 +306721,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-64--p2",
+      "id": "story-npc-64--p2",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 536,
       "y": 488,
@@ -306749,7 +306749,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-64--p3",
+      "id": "story-npc-64--p3",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 456,
       "y": 392,
@@ -306777,7 +306777,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-64--p4",
+      "id": "story-npc-64--p4",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 328,
       "y": 440,
@@ -306805,7 +306805,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-64--p5",
+      "id": "story-npc-64--p5",
       "map": "berkelen-knights-headquarters-8ee0e218",
       "x": 136,
       "y": 280,
@@ -306833,7 +306833,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-64--p6",
+      "id": "story-npc-64--p6",
       "map": "piolren-meadows-1-b925efce",
       "x": 312,
       "y": 312,
@@ -306861,7 +306861,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-64--p7",
+      "id": "story-npc-64--p7",
       "map": "ronarck-cliffs-4f1b6c32",
       "x": 328,
       "y": 184,
@@ -306889,7 +306889,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-64--p8",
+      "id": "story-npc-64--p8",
       "map": "snowfield-2-669b8e3a",
       "x": 168,
       "y": 520,
@@ -306917,7 +306917,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-64--p9",
+      "id": "story-npc-64--p9",
       "map": "snowfield-east-crossroad-45fcbc15",
       "x": 152,
       "y": 280,
@@ -306955,7 +306955,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-154",
+      "id": "story-npc-154",
       "map": "hakan-desert-4-7c711a9e",
       "x": 392,
       "y": 328,
@@ -306993,7 +306993,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-154--p2",
+      "id": "story-npc-154--p2",
       "map": "beacon-hill-floor-1-7f80ae24",
       "x": 72,
       "y": 520,
@@ -307021,7 +307021,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-155",
+      "id": "story-npc-155",
       "map": "hakan-desert-4-7c711a9e",
       "x": 456,
       "y": 328,
@@ -307059,7 +307059,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-155--p2",
+      "id": "story-npc-155--p2",
       "map": "beacon-hill-floor-1-7f80ae24",
       "x": 40,
       "y": 536,
@@ -307087,7 +307087,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-156",
+      "id": "story-npc-156",
       "map": "hakan-desert-4-7c711a9e",
       "x": 392,
       "y": 296,
@@ -307125,7 +307125,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-156--p2",
+      "id": "story-npc-156--p2",
       "map": "beacon-hill-floor-1-7f80ae24",
       "x": 104,
       "y": 536,
@@ -307153,7 +307153,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-157",
+      "id": "story-npc-157",
       "map": "hakan-desert-4-7c711a9e",
       "x": 456,
       "y": 296,
@@ -307191,7 +307191,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-157--p2",
+      "id": "story-npc-157--p2",
       "map": "beacon-hill-floor-1-7f80ae24",
       "x": 40,
       "y": 584,
@@ -307219,7 +307219,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-243",
+      "id": "story-npc-243",
       "map": "goblin-s-lair-2-49c1710f",
       "x": 104,
       "y": 152,
@@ -307234,7 +307234,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-243--p2",
+      "id": "story-npc-243--p2",
       "map": "blackhoods-stronghold-2-4dc049d1",
       "x": 88,
       "y": 136,
@@ -307249,7 +307249,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-244",
+      "id": "story-npc-244",
       "map": "goblin-s-lair-2-49c1710f",
       "x": 280,
       "y": 344,
@@ -307264,7 +307264,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-244--p2",
+      "id": "story-npc-244--p2",
       "map": "blackhoods-stronghold-2-4dc049d1",
       "x": 184,
       "y": 152,
@@ -307279,7 +307279,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-82",
+      "id": "story-npc-82",
       "map": "leap-gate-district-1da2f793",
       "x": 200,
       "y": 120,
@@ -307307,7 +307307,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-82--p2",
+      "id": "story-npc-82--p2",
       "map": "piolren-meadows-6-24b3a457",
       "x": 456,
       "y": 600,
@@ -307335,7 +307335,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-82--p3",
+      "id": "story-npc-82--p3",
       "map": "eldorn-gateway-ccbaaf87",
       "x": 392,
       "y": 200,
@@ -307363,7 +307363,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-83",
+      "id": "story-npc-83",
       "map": "old-sanctuary-54cffd62",
       "x": 200,
       "y": 104,
@@ -307391,7 +307391,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-83--p2",
+      "id": "story-npc-83--p2",
       "map": "leap-gate-district-1da2f793",
       "x": 168,
       "y": 168,
@@ -307419,7 +307419,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-83--p3",
+      "id": "story-npc-83--p3",
       "map": "leiden-s-house-42b05b3c",
       "x": 136,
       "y": 152,
@@ -307447,7 +307447,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-83--p4",
+      "id": "story-npc-83--p4",
       "map": "piolren-meadows-6-24b3a457",
       "x": 520,
       "y": 600,
@@ -307475,7 +307475,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-83--p5",
+      "id": "story-npc-83--p5",
       "map": "ronarck-cliffs-4f1b6c32",
       "x": 328,
       "y": 152,
@@ -307503,7 +307503,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-83--p6",
+      "id": "story-npc-83--p6",
       "map": "eldorn-gateway-ccbaaf87",
       "x": 392,
       "y": 328,
@@ -307531,7 +307531,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-84",
+      "id": "story-npc-84",
       "map": "old-sanctuary-54cffd62",
       "x": 344,
       "y": 200,
@@ -307559,7 +307559,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-84--p2",
+      "id": "story-npc-84--p2",
       "map": "leap-gate-district-1da2f793",
       "x": 248,
       "y": 136,
@@ -307587,7 +307587,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-84--p3",
+      "id": "story-npc-84--p3",
       "map": "leiden-s-house-42b05b3c",
       "x": 232,
       "y": 264,
@@ -307615,7 +307615,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-84--p4",
+      "id": "story-npc-84--p4",
       "map": "piolren-meadows-6-24b3a457",
       "x": 456,
       "y": 632,
@@ -307643,7 +307643,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-84--p5",
+      "id": "story-npc-84--p5",
       "map": "ronarck-cliffs-4f1b6c32",
       "x": 392,
       "y": 152,
@@ -307671,7 +307671,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-84--p6",
+      "id": "story-npc-84--p6",
       "map": "eldorn-gateway-ccbaaf87",
       "x": 424,
       "y": 152,
@@ -307699,7 +307699,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-85",
+      "id": "story-npc-85",
       "map": "leap-gate-district-1da2f793",
       "x": 264,
       "y": 184,
@@ -307727,7 +307727,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-85--p2",
+      "id": "story-npc-85--p2",
       "map": "leiden-s-house-42b05b3c",
       "x": 312,
       "y": 232,
@@ -307755,7 +307755,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-85--p3",
+      "id": "story-npc-85--p3",
       "map": "piolren-meadows-6-24b3a457",
       "x": 520,
       "y": 632,
@@ -307783,7 +307783,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-85--p4",
+      "id": "story-npc-85--p4",
       "map": "ronarck-cliffs-4f1b6c32",
       "x": 328,
       "y": 184,
@@ -307811,7 +307811,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-85--p5",
+      "id": "story-npc-85--p5",
       "map": "eldorn-gateway-ccbaaf87",
       "x": 520,
       "y": 264,
@@ -307826,7 +307826,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-190",
+      "id": "story-npc-190",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 536,
       "y": 456,
@@ -307854,7 +307854,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-190--p2",
+      "id": "story-npc-190--p2",
       "map": "inside-arnen-castle01-8b6ce276",
       "x": 232,
       "y": 424,
@@ -307869,7 +307869,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-94",
+      "id": "story-npc-94",
       "map": "inside-arnen-castle02-9a1430d7",
       "x": 104,
       "y": 424,
@@ -307897,7 +307897,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-94--p2",
+      "id": "story-npc-94--p2",
       "map": "sealed-dungeon-1-2-c824bb14",
       "x": 408,
       "y": 88,
@@ -307912,7 +307912,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-93",
+      "id": "story-npc-93",
       "map": "inside-arnen-castle02-9a1430d7",
       "x": 104,
       "y": 424,
@@ -307927,7 +307927,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-93--p2",
+      "id": "story-npc-93--p2",
       "map": "abyss-engine-room-be5a127f",
       "x": 168,
       "y": 584,
@@ -307942,7 +307942,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-58",
+      "id": "story-npc-58",
       "map": "kamuran-wilderness-cave-018dc18d",
       "x": 136,
       "y": 232,
@@ -307970,7 +307970,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-58--p2",
+      "id": "story-npc-58--p2",
       "map": "pendrik-village-safehouse-b26c31d1",
       "x": 152,
       "y": 120,
@@ -307998,7 +307998,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-58--p3",
+      "id": "story-npc-58--p3",
       "map": "eldorn-forest-3-6672bfd8",
       "x": 456,
       "y": 264,
@@ -308036,7 +308036,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-58--p4",
+      "id": "story-npc-58--p4",
       "map": "rinoen-safehouse-109e5fcb",
       "x": 184,
       "y": 104,
@@ -308064,7 +308064,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-58--p5",
+      "id": "story-npc-58--p5",
       "map": "rinoen-safehouse-109e5fcb",
       "x": 152,
       "y": 104,
@@ -308079,7 +308079,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-250",
+      "id": "story-npc-250",
       "map": "steel-orc-village-57c67f8c",
       "x": 184,
       "y": 472,
@@ -308107,7 +308107,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-250--p2",
+      "id": "story-npc-250--p2",
       "map": "steel-orc-village-guardpost-296888b5",
       "x": 120,
       "y": 168,
@@ -308122,7 +308122,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-288",
+      "id": "story-npc-288",
       "map": "hwagan-canyon-2-c2fa2ee1",
       "x": 664,
       "y": 152,
@@ -308150,7 +308150,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-288--p2",
+      "id": "story-npc-288--p2",
       "map": "stranger-s-house-b201c183",
       "x": 216,
       "y": 136,
@@ -308178,7 +308178,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-318",
+      "id": "story-npc-318",
       "map": "fort-of-screams-floor-3-c78c50b3",
       "x": 360,
       "y": 328,
@@ -308206,7 +308206,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-318--p2",
+      "id": "story-npc-318--p2",
       "map": "steel-orc-elder-s-house-8c51a1ae",
       "x": 216,
       "y": 136,
@@ -308221,7 +308221,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-322",
+      "id": "story-npc-322",
       "map": "shadow-warehouse-364a26cb",
       "x": 136,
       "y": 168,
@@ -308249,7 +308249,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-322--p2",
+      "id": "story-npc-322--p2",
       "map": "berkel-church-monastery-4-73f46059",
       "x": 184,
       "y": 200,
@@ -308277,7 +308277,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-384",
+      "id": "story-npc-384",
       "map": "eldorn-forest-clearings-9c7ba488",
       "x": 184,
       "y": 216,
@@ -308315,7 +308315,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-384--p2",
+      "id": "story-npc-384--p2",
       "map": "blackhoods-boss-room-2b6ae48c",
       "x": 216,
       "y": 136,
@@ -308353,7 +308353,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-413",
+      "id": "story-npc-413",
       "map": "piolren-meadows-1-b925efce",
       "x": 264,
       "y": 264,
@@ -308381,7 +308381,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-413--p2",
+      "id": "story-npc-413--p2",
       "map": "piolren-meadows-6-24b3a457",
       "x": 504,
       "y": 552,
@@ -308409,7 +308409,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-413--p3",
+      "id": "story-npc-413--p3",
       "map": "ronarck-cliffs-4f1b6c32",
       "x": 360,
       "y": 120,
@@ -308437,7 +308437,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-56",
+      "id": "story-npc-56",
       "map": "eldorn-forest-3-6672bfd8",
       "x": 392,
       "y": 264,
@@ -308475,7 +308475,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-56--p2",
+      "id": "story-npc-56--p2",
       "map": "rinoen-safehouse-109e5fcb",
       "x": 200,
       "y": 120,
@@ -308513,7 +308513,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-455",
+      "id": "story-npc-455",
       "map": "cure-room-f01a2e90",
       "x": 184,
       "y": 120,
@@ -308541,7 +308541,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-455--p2",
+      "id": "story-npc-455--p2",
       "map": "healer-s-house-d95340da",
       "x": 152,
       "y": 152,
@@ -308569,7 +308569,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-57",
+      "id": "story-npc-57",
       "map": "snowfield-2-669b8e3a",
       "x": 88,
       "y": 472,
@@ -308597,7 +308597,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-57--p2",
+      "id": "story-npc-57--p2",
       "map": "room-of-resurrection-394abb48",
       "x": 264,
       "y": 184,
@@ -308635,7 +308635,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-396",
+      "id": "story-npc-396",
       "map": "snowfield-2-669b8e3a",
       "x": 136,
       "y": 472,
@@ -308663,7 +308663,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-396--p2",
+      "id": "story-npc-396--p2",
       "map": "room-of-resurrection-394abb48",
       "x": 344,
       "y": 152,
@@ -308701,7 +308701,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-459",
+      "id": "story-npc-459",
       "map": "purification-cave-3-f9fbfeae",
       "x": 184,
       "y": 216,
@@ -308729,7 +308729,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-459--p2",
+      "id": "story-npc-459--p2",
       "map": "purification-cave-3-f9fbfeae",
       "x": 88,
       "y": 264,
@@ -308744,7 +308744,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-445",
+      "id": "story-npc-445",
       "map": "eternal-snowy-forest-3-d519c1d9",
       "x": 88,
       "y": 168,
@@ -308782,7 +308782,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-445--p2",
+      "id": "story-npc-445--p2",
       "map": "hunter-s-house-41096fbb",
       "x": 232,
       "y": 152,
@@ -308810,7 +308810,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-445--p3",
+      "id": "story-npc-445--p3",
       "map": "eternal-snowy-valley-f39c6607",
       "x": 424,
       "y": 552,
@@ -308838,7 +308838,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-451",
+      "id": "story-npc-451",
       "map": "forest-graveyard-5c61d015",
       "x": 104,
       "y": 184,
@@ -308866,7 +308866,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-451--p2",
+      "id": "story-npc-451--p2",
       "map": "sealed-dungeon-3-3-11ff2101",
       "x": 216,
       "y": 184,
@@ -308904,7 +308904,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-451--p3",
+      "id": "story-npc-451--p3",
       "map": "forest-graveyard-5c61d015",
       "x": 168,
       "y": 152,
@@ -308919,7 +308919,7 @@
       }
     },
     {
-      "id": "quest-npc-located-npc-498",
+      "id": "story-npc-498",
       "map": "lonely-plains-2171f652",
       "x": 136,
       "y": 408,

@@ -28102,7 +28102,7 @@
         },
         "scene-1": {
           "stages": [
-            "fort-of-screams-floor-3-c78c50b3@344,552:south[ph,retain]{steel-orc-s-elder-318:steel-orc-s-elder-318(npc-318)@360,328:v/w:quest-npc-located-npc-318;story-eara-e221699c:story-eara-e221699c(npc-58)@392,488:h;story-olaf-d48a31ff:story-olaf-d48a31ff(npc-249)@360,456:h/m:story-mercenary-olaf}"
+            "fort-of-screams-floor-3-c78c50b3@344,552:south[ph,retain]{steel-orc-s-elder-318:steel-orc-s-elder-318(npc-318)@360,328:v/w:story-npc-318;story-eara-e221699c:story-eara-e221699c(npc-58)@392,488:h;story-olaf-d48a31ff:story-olaf-d48a31ff(npc-249)@360,456:h/m:story-mercenary-olaf}"
           ],
           "walks": [
             "player->344,488",
@@ -28836,7 +28836,7 @@
         },
         "scene-2": {
           "stages": [
-            "redhoods-hideout-basement-6ad1e625@296,632:south[pv,reset]{story-redhood-bandits-de7270e6-278:story-redhood-bandits-de7270e6(npc-278)@264,216:h;story-redhood-bandits-de7270e6-279:story-redhood-bandits-de7270e6(npc-279)@328,216:h;story-bandit-door-1c5e3f89-294:story-bandit-door-1c5e3f89(npc-294)@?:h;bandit-door-295:bandit-door-295(npc-295)@?:h/w:quest-npc-located-npc-295;story-bandit-door-1c5e3f89-296:story-bandit-door-1c5e3f89(npc-296)@?:h;story-bandit-door-1c5e3f89-620:story-bandit-door-1c5e3f89(npc-620)@?:h}"
+            "redhoods-hideout-basement-6ad1e625@296,632:south[pv,reset]{story-redhood-bandits-de7270e6-278:story-redhood-bandits-de7270e6(npc-278)@264,216:h;story-redhood-bandits-de7270e6-279:story-redhood-bandits-de7270e6(npc-279)@328,216:h;story-bandit-door-1c5e3f89-294:story-bandit-door-1c5e3f89(npc-294)@?:h;bandit-door-295:bandit-door-295(npc-295)@?:h/w:story-npc-295;story-bandit-door-1c5e3f89-296:story-bandit-door-1c5e3f89(npc-296)@?:h;story-bandit-door-1c5e3f89-620:story-bandit-door-1c5e3f89(npc-620)@?:h}"
           ],
           "walks": [
             "player->296,584"
@@ -29824,7 +29824,7 @@
         },
         "scene-1": {
           "stages": [
-            "south-pendrik-6312caf9@376,376:south[pv]{ben-a380d77f:ben-a380d77f(npc-239)@376,248:v/w:quest-npc-located-npc-239;story-ben-s-men-61d2f618-262:story-ben-s-men-61d2f618(npc-262)@?:h;story-ben-s-men-61d2f618-263:story-ben-s-men-61d2f618(npc-263)@?:h;story-ben-s-men-61d2f618-264:story-ben-s-men-61d2f618(npc-264)@?:h;story-ben-s-men-61d2f618-265:story-ben-s-men-61d2f618(npc-265)@?:h;story-eara-e221699c:story-eara-e221699c(npc-58)@360,408:h;enemy-black-rattlesnake-1:enemy-black-rattlesnake-1@?:h/e:enemy-black-rattlesnake-1;enemy-red-flower-cactus-1:enemy-red-flower-cactus-1@?:h/e:enemy-red-flower-cactus-1;enemy-ben-s-men-1:enemy-ben-s-men-1@344,280:h/e:enemy-ben-s-men-1;enemy-ben-s-men-2:enemy-ben-s-men-2@408,280:h/e:enemy-ben-s-men-2;enemy-ben-s-men-3:enemy-ben-s-men-3@312,328:h/e:enemy-ben-s-men-3;enemy-ben-s-men-4:enemy-ben-s-men-4@440,328:h/e:enemy-ben-s-men-4}"
+            "south-pendrik-6312caf9@376,376:south[pv]{ben-a380d77f:ben-a380d77f(npc-239)@376,248:v/w:story-npc-239;story-ben-s-men-61d2f618-262:story-ben-s-men-61d2f618(npc-262)@?:h;story-ben-s-men-61d2f618-263:story-ben-s-men-61d2f618(npc-263)@?:h;story-ben-s-men-61d2f618-264:story-ben-s-men-61d2f618(npc-264)@?:h;story-ben-s-men-61d2f618-265:story-ben-s-men-61d2f618(npc-265)@?:h;story-eara-e221699c:story-eara-e221699c(npc-58)@360,408:h;enemy-black-rattlesnake-1:enemy-black-rattlesnake-1@?:h/e:enemy-black-rattlesnake-1;enemy-red-flower-cactus-1:enemy-red-flower-cactus-1@?:h/e:enemy-red-flower-cactus-1;enemy-ben-s-men-1:enemy-ben-s-men-1@344,280:h/e:enemy-ben-s-men-1;enemy-ben-s-men-2:enemy-ben-s-men-2@408,280:h/e:enemy-ben-s-men-2;enemy-ben-s-men-3:enemy-ben-s-men-3@312,328:h/e:enemy-ben-s-men-3;enemy-ben-s-men-4:enemy-ben-s-men-4@440,328:h/e:enemy-ben-s-men-4}"
           ],
           "appears": [
             "player:reuse@376,376",
@@ -30614,7 +30614,7 @@
         },
         "scene-1": {
           "stages": [
-            "cardinal-study@184,200:south[pv]{janus:janus(npc-55)@248,184:h/w:quest-npc-located-npc-55--p3;portia:portia(npc-54)@248,232:h}"
+            "cardinal-study@184,200:south[pv]{janus:janus(npc-55)@248,184:h/w:story-npc-55--p3;portia:portia(npc-54)@248,232:h}"
           ],
           "walks": [
             "player->184,360"
@@ -31964,7 +31964,7 @@
         },
         "scene-2": {
           "stages": [
-            "shadow-hall@216,40:south[ph,reset]{portia:portia(npc-54)@216,264:v/w:quest-npc-located-npc-54;darius:darius(npc-40)@120,120:h}"
+            "shadow-hall@216,40:south[ph,reset]{portia:portia(npc-54)@216,264:v/w:story-npc-54;darius:darius(npc-40)@120,120:h}"
           ],
           "walks": [
             "player->216,120",
@@ -33173,7 +33173,7 @@
         },
         "scene-2": {
           "stages": [
-            "rinoen-village-07e6707c@168,600:south[ph,reset]{girls-9762b8f5:girls-9762b8f5(npc-14)@344,392:v/w:girls-9762b8f5-005;man-0e5eefd0:man-0e5eefd0(npc-9)@264,552:v/w:man-0e5eefd0-018;village-woman-828eb08e-588:village-woman-828eb08e(npc-588)@280,216:v/w:village-woman-828eb08e-003;old-man-e1fa97be:old-man-e1fa97be(npc-15)@440,504:v/w:old-man-e1fa97be-010;village-man-389:village-man-389(npc-389)@280,552:h/w:quest-npc-located-npc-389;story-kid-0e50a6f8:story-kid-0e50a6f8(npc-390)@344,392:h;story-old-man-a0644a4e:story-old-man-a0644a4e(npc-391)@440,504:h;village-woman-828eb08e-387:village-woman-828eb08e(npc-387)@280,216:h/w:quest-npc-located-npc-387}"
+            "rinoen-village-07e6707c@168,600:south[ph,reset]{girls-9762b8f5:girls-9762b8f5(npc-14)@344,392:v/w:girls-9762b8f5-005;man-0e5eefd0:man-0e5eefd0(npc-9)@264,552:v/w:man-0e5eefd0-018;village-woman-828eb08e-588:village-woman-828eb08e(npc-588)@280,216:v/w:village-woman-828eb08e-003;old-man-e1fa97be:old-man-e1fa97be(npc-15)@440,504:v/w:old-man-e1fa97be-010;village-man-389:village-man-389(npc-389)@280,552:h/w:story-npc-389;story-kid-0e50a6f8:story-kid-0e50a6f8(npc-390)@344,392:h;story-old-man-a0644a4e:story-old-man-a0644a4e(npc-391)@440,504:h;village-woman-828eb08e-387:village-woman-828eb08e(npc-387)@280,216:h/w:story-npc-387}"
           ],
           "walks": [
             "player->216,600"
@@ -33232,7 +33232,7 @@
         },
         "scene-2": {
           "stages": [
-            "rinoen-safehouse-109e5fcb@280,184:south[ph,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@184,104:h/w:quest-npc-located-npc-58--p4;village-woman-828eb08e:village-woman-828eb08e(npc-387)@264,168:h}"
+            "rinoen-safehouse-109e5fcb@280,184:south[ph,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@184,104:h/w:story-npc-58--p4;village-woman-828eb08e:village-woman-828eb08e(npc-387)@264,168:h}"
           ],
           "walks": [
             "village-woman-828eb08e->184,168",
@@ -33257,7 +33257,7 @@
         },
         "scene-3": {
           "stages": [
-            "rinoen-village-07e6707c@264,216:south[pv,reset]{village-woman-828eb08e:village-woman-828eb08e(npc-387)@280,216:v/w:quest-npc-located-npc-387;captain-of-arnen-chasers-c9df1bc7:captain-of-arnen-chasers-c9df1bc7(npc-205)@264,392:h/w:quest-npc-located-npc-205;story-arnen-soldier-4d35dd27-69:story-arnen-soldier-4d35dd27(npc-69)@232,424:h;story-arnen-soldier-4d35dd27-70:story-arnen-soldier-4d35dd27(npc-70)@264,424:h;story-arnen-soldier-4d35dd27-71:story-arnen-soldier-4d35dd27(npc-71)@296,424:h;story-eara-e221699c:story-eara-e221699c(npc-58)@168,216:h}"
+            "rinoen-village-07e6707c@264,216:south[pv,reset]{village-woman-828eb08e:village-woman-828eb08e(npc-387)@280,216:v/w:story-npc-387;captain-of-arnen-chasers-c9df1bc7:captain-of-arnen-chasers-c9df1bc7(npc-205)@264,392:h/w:story-npc-205;story-arnen-soldier-4d35dd27-69:story-arnen-soldier-4d35dd27(npc-69)@232,424:h;story-arnen-soldier-4d35dd27-70:story-arnen-soldier-4d35dd27(npc-70)@264,424:h;story-arnen-soldier-4d35dd27-71:story-arnen-soldier-4d35dd27(npc-71)@296,424:h;story-eara-e221699c:story-eara-e221699c(npc-58)@168,216:h}"
           ],
           "walks": [
             "village-woman-828eb08e->168,264",
@@ -33586,7 +33586,7 @@
         },
         "scene-1": {
           "stages": [
-            "rinoen-safehouse-109e5fcb@184,152:south[pv]{story-eara-e221699c:story-eara-e221699c(npc-58)@?:h/w:quest-npc-located-npc-58--p4}"
+            "rinoen-safehouse-109e5fcb@184,152:south[pv]{story-eara-e221699c:story-eara-e221699c(npc-58)@?:h/w:story-npc-58--p4}"
           ],
           "walks": [
             "story-eara-e221699c->184,152"
@@ -33668,7 +33668,7 @@
         },
         "scene-4": {
           "stages": [
-            "piolren-meadows-1-b925efce@312,232:south[pv,reset]{story-tindalrose-3aed1899:story-tindalrose-3aed1899(npc-413)@248,232:h/w:quest-npc-located-npc-413;berkel-soldier-4e2d15b4:berkel-soldier-4e2d15b4(npc-61)@360,232:h;berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@408,232:h;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@312,280:h;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@360,280:h;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@408,280:h}"
+            "piolren-meadows-1-b925efce@312,232:south[pv,reset]{story-tindalrose-3aed1899:story-tindalrose-3aed1899(npc-413)@248,232:h/w:story-npc-413;berkel-soldier-4e2d15b4:berkel-soldier-4e2d15b4(npc-61)@360,232:h;berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@408,232:h;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@312,280:h;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@360,280:h;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@408,280:h}"
           ],
           "walks": [
             "story-tindalrose-3aed1899->200,232",
@@ -34334,7 +34334,7 @@
         },
         "scene-1": {
           "stages": [
-            "piolren-meadows-6-24b3a457@216,552:south[pv]{story-tindalrose-3aed1899:story-tindalrose-3aed1899(npc-413)@280,552:h;story-chasers-medic-2d56c4c6:story-chasers-medic-2d56c4c6(npc-418)@408,584:h/w:quest-npc-located-npc-418;collapsed-berkel-soldier-2c527b41:collapsed-berkel-soldier-2c527b41(npc-82)@456,600:h;collapsed-berkel-soldier-97792716:collapsed-berkel-soldier-97792716(npc-83)@520,600:h;story-collapsed-berkel-soldier-0112e6b6-84:story-collapsed-berkel-soldier-0112e6b6(npc-84)@456,632:h;story-collapsed-berkel-soldier-0112e6b6-85:story-collapsed-berkel-soldier-0112e6b6(npc-85)@520,632:h}"
+            "piolren-meadows-6-24b3a457@216,552:south[pv]{story-tindalrose-3aed1899:story-tindalrose-3aed1899(npc-413)@280,552:h;story-chasers-medic-2d56c4c6:story-chasers-medic-2d56c4c6(npc-418)@408,584:h/w:story-npc-418;collapsed-berkel-soldier-2c527b41:collapsed-berkel-soldier-2c527b41(npc-82)@456,600:h;collapsed-berkel-soldier-97792716:collapsed-berkel-soldier-97792716(npc-83)@520,600:h;story-collapsed-berkel-soldier-0112e6b6-84:story-collapsed-berkel-soldier-0112e6b6(npc-84)@456,632:h;story-collapsed-berkel-soldier-0112e6b6-85:story-collapsed-berkel-soldier-0112e6b6(npc-85)@520,632:h}"
           ],
           "walks": [
             "story-chasers-medic-2d56c4c6->424,632",
@@ -34398,7 +34398,7 @@
         },
         "scene-2": {
           "stages": [
-            "goblin-s-lair-1-2fddb530@168,552:south[pv,reset]{story-goblin-guard-9e6831cf:story-goblin-guard-9e6831cf(npc-162)@72,88:h;story-goblin-cave-4448315c-154:story-goblin-cave-4448315c(npc-154)@120,88:h;story-goblin-cave-4448315c-155:story-goblin-cave-4448315c(npc-155)@56,152:h;goblin-s-lair-gateway-150:goblin-s-lair-gateway-150(npc-150)@?:h/w:quest-npc-located-npc-150;story-goblin-s-lair-gateway-37bddba6:story-goblin-s-lair-gateway-37bddba6(npc-151)@?:h;gateway-a8e8889c:gateway-a8e8889c(npc-98)@?:h}"
+            "goblin-s-lair-1-2fddb530@168,552:south[pv,reset]{story-goblin-guard-9e6831cf:story-goblin-guard-9e6831cf(npc-162)@72,88:h;story-goblin-cave-4448315c-154:story-goblin-cave-4448315c(npc-154)@120,88:h;story-goblin-cave-4448315c-155:story-goblin-cave-4448315c(npc-155)@56,152:h;goblin-s-lair-gateway-150:goblin-s-lair-gateway-150(npc-150)@?:h/w:story-npc-150;story-goblin-s-lair-gateway-37bddba6:story-goblin-s-lair-gateway-37bddba6(npc-151)@?:h;gateway-a8e8889c:gateway-a8e8889c(npc-98)@?:h}"
           ],
           "walks": [
             "player->168,472"
@@ -35150,7 +35150,7 @@
         },
         "scene-1": {
           "stages": [
-            "eldorn-forest-3-6672bfd8@136,264:south[pv]{shinty:shinty(npc-56)@392,264:v/w:quest-npc-located-npc-56;story-eara-e221699c:story-eara-e221699c(npc-58)@?:h;story-berkel-dispatch-soldier-1dce097c:story-berkel-dispatch-soldier-1dce097c(npc-123)@?:h;berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@?:h;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@?:h;collapsed-berkel-soldier-2c527b41:collapsed-berkel-soldier-2c527b41(npc-82)@472,184:h;collapsed-berkel-soldier-97792716:collapsed-berkel-soldier-97792716(npc-83)@328,360:h;story-tindalrose-3aed1899:story-tindalrose-3aed1899(npc-413)@200,296:h;story-chasers-adjutant-c69e578f:story-chasers-adjutant-c69e578f(npc-419)@168,232:h;enemy-shin-3:enemy-shin-3@360,264:h/e:enemy-shin-3}"
+            "eldorn-forest-3-6672bfd8@136,264:south[pv]{shinty:shinty(npc-56)@392,264:v/w:story-npc-56;story-eara-e221699c:story-eara-e221699c(npc-58)@?:h;story-berkel-dispatch-soldier-1dce097c:story-berkel-dispatch-soldier-1dce097c(npc-123)@?:h;berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@?:h;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@?:h;collapsed-berkel-soldier-2c527b41:collapsed-berkel-soldier-2c527b41(npc-82)@472,184:h;collapsed-berkel-soldier-97792716:collapsed-berkel-soldier-97792716(npc-83)@328,360:h;story-tindalrose-3aed1899:story-tindalrose-3aed1899(npc-413)@200,296:h;story-chasers-adjutant-c69e578f:story-chasers-adjutant-c69e578f(npc-419)@168,232:h;enemy-shin-3:enemy-shin-3@360,264:h/e:enemy-shin-3}"
           ],
           "walks": [
             "player->264,264",
@@ -35587,7 +35587,7 @@
         },
         "scene-2": {
           "stages": [
-            "rinoen-safehouse-109e5fcb@152,136:south[pv,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@152,104:h/w:quest-npc-located-npc-58--p5;shinty:shinty(npc-56)@200,120:h}"
+            "rinoen-safehouse-109e5fcb@152,136:south[pv,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@152,104:h/w:story-npc-58--p5;shinty:shinty(npc-56)@200,120:h}"
           ],
           "walks": [
             "story-eara-e221699c->200,104",
@@ -35758,7 +35758,7 @@
         },
         "scene-1": {
           "stages": [
-            "rinoen-safehouse-109e5fcb@152,104:south[pv]{story-eara-e221699c:story-eara-e221699c(npc-58)@152,136:h/w:quest-npc-located-npc-58--p5;shinty:shinty(npc-56)@?:h}"
+            "rinoen-safehouse-109e5fcb@152,104:south[pv]{story-eara-e221699c:story-eara-e221699c(npc-58)@152,136:h/w:story-npc-58--p5;shinty:shinty(npc-56)@?:h}"
           ],
           "exit": "next:event-260/scene-2"
         },
@@ -35795,7 +35795,7 @@
         },
         "scene-6": {
           "stages": [
-            "rinoen-village-07e6707c@168,216:south[ph,reset]{captain-of-arnen-chasers-c9df1bc7:captain-of-arnen-chasers-c9df1bc7(npc-205)@136,264:v/w:quest-npc-located-npc-205;story-woman-3369ef62:story-woman-3369ef62(npc-11)@?:h;story-eara-e221699c:story-eara-e221699c(npc-58)@200,248:h;shinty:shinty(npc-56)@200,280:h;story-chasers-scout-captain-0a9dd359:story-chasers-scout-captain-0a9dd359(npc-397)@24,248:h}"
+            "rinoen-village-07e6707c@168,216:south[ph,reset]{captain-of-arnen-chasers-c9df1bc7:captain-of-arnen-chasers-c9df1bc7(npc-205)@136,264:v/w:story-npc-205;story-woman-3369ef62:story-woman-3369ef62(npc-11)@?:h;story-eara-e221699c:story-eara-e221699c(npc-58)@200,248:h;shinty:shinty(npc-56)@200,280:h;story-chasers-scout-captain-0a9dd359:story-chasers-scout-captain-0a9dd359(npc-397)@24,248:h}"
           ],
           "walks": [
             "player->168,264",
@@ -36111,7 +36111,7 @@
         },
         "scene-3": {
           "stages": [
-            "cure-room-f01a2e90@216,136:south[pv,reset]{story-healer-0ea2b701:story-healer-0ea2b701(npc-455)@232,104:h/w:quest-npc-located-npc-455}"
+            "cure-room-f01a2e90@216,136:south[pv,reset]{story-healer-0ea2b701:story-healer-0ea2b701(npc-455)@232,104:h/w:story-npc-455}"
           ],
           "appears": [
             "player:reuse@216,136",
@@ -36165,7 +36165,7 @@
         },
         "scene-7": {
           "stages": [
-            "cure-room-f01a2e90@216,136:south[pv,reset]{story-healer-0ea2b701:story-healer-0ea2b701(npc-455)@232,104:h/w:quest-npc-located-npc-455}"
+            "cure-room-f01a2e90@216,136:south[pv,reset]{story-healer-0ea2b701:story-healer-0ea2b701(npc-455)@232,104:h/w:story-npc-455}"
           ],
           "appears": [
             "player:reuse@216,136",
@@ -36244,7 +36244,7 @@
         },
         "scene-2": {
           "stages": [
-            "eternal-forest-1-2-2e9426f3@760,200:south[pv,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@600,312:h;story-sailen-81e5bc90:story-sailen-81e5bc90(npc-405)@?:h/w:quest-npc-located-npc-405;enemy-forest-spider-1:enemy-forest-spider-1@248,136:h/e:enemy-forest-spider-1}"
+            "eternal-forest-1-2-2e9426f3@760,200:south[pv,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@600,312:h;story-sailen-81e5bc90:story-sailen-81e5bc90(npc-405)@?:h/w:story-npc-405;enemy-forest-spider-1:enemy-forest-spider-1@248,136:h/e:enemy-forest-spider-1}"
           ],
           "walks": [
             "player->600,200",
@@ -38011,7 +38011,7 @@
         },
         "scene-2": {
           "stages": [
-            "snowfield-caves-0d30c36e@248,232:south[pv,reset]{story-eara-22d61f15:story-eara-22d61f15(npc-142)@120,216:h/w:quest-npc-located-npc-142}"
+            "snowfield-caves-0d30c36e@248,232:south[pv,reset]{story-eara-22d61f15:story-eara-22d61f15(npc-142)@120,216:h/w:story-npc-142}"
           ],
           "walks": [
             "player->168,232",
@@ -38366,7 +38366,7 @@
         },
         "scene-1": {
           "stages": [
-            "purification-cave-3-f9fbfeae@264,408:south[ph,retain]{story-happy-minotaur-b83e6a31:story-happy-minotaur-b83e6a31(npc-459)@?:h/w:quest-npc-located-npc-459}"
+            "purification-cave-3-f9fbfeae@264,408:south[ph,retain]{story-happy-minotaur-b83e6a31:story-happy-minotaur-b83e6a31(npc-459)@?:h/w:story-npc-459}"
           ],
           "walks": [
             "player->232,328",
@@ -38400,7 +38400,7 @@
         },
         "scene-1": {
           "stages": [
-            "purification-cave-3-f9fbfeae@184,136:south[pv]{story-happy-minotaur-b83e6a31:story-happy-minotaur-b83e6a31(npc-459)@?:h/w:quest-npc-located-npc-459--p2}"
+            "purification-cave-3-f9fbfeae@184,136:south[pv]{story-happy-minotaur-b83e6a31:story-happy-minotaur-b83e6a31(npc-459)@?:h/w:story-npc-459--p2}"
           ],
           "appears": [
             "player:reuse@184,136"
@@ -39667,7 +39667,7 @@
         },
         "scene-4": {
           "stages": [
-            "cardinal-study@376,312:south[ph,reset]{janus:janus(npc-55)@200,200:h/w:quest-npc-located-npc-55--p3;goshak-a258846f:goshak-a258846f(npc-139)@152,360:h;sahir-3dd7b1b2:sahir-3dd7b1b2(npc-138)@184,360:h;portia:portia(npc-54)@216,360:h;darius:darius(npc-40)@248,360:h}"
+            "cardinal-study@376,312:south[ph,reset]{janus:janus(npc-55)@200,200:h/w:story-npc-55--p3;goshak-a258846f:goshak-a258846f(npc-139)@152,360:h;sahir-3dd7b1b2:sahir-3dd7b1b2(npc-138)@184,360:h;portia:portia(npc-54)@216,360:h;darius:darius(npc-40)@248,360:h}"
           ],
           "walks": [
             "goshak-a258846f->152,264",
@@ -39924,7 +39924,7 @@
         },
         "scene-2": {
           "stages": [
-            "eternal-snowy-forest-3-d519c1d9@120,200:south[pv,reset]{story-hunter-a227ec65:story-hunter-a227ec65(npc-445)@72,216:h/w:quest-npc-located-npc-445;story-eara-7c52b73b:story-eara-7c52b73b(npc-492)@120,248:h}"
+            "eternal-snowy-forest-3-d519c1d9@120,200:south[pv,reset]{story-hunter-a227ec65:story-hunter-a227ec65(npc-445)@72,216:h/w:story-npc-445;story-eara-7c52b73b:story-eara-7c52b73b(npc-492)@120,248:h}"
           ],
           "walks": [
             "story-hunter-a227ec65->72,312",
@@ -40174,7 +40174,7 @@
         },
         "scene-1": {
           "stages": [
-            "forest-graveyard-5c61d015@152,168:south[pv]{story-eara-e221699c:story-eara-e221699c(npc-58)@152,216:h;ivan-451:ivan-451(npc-451)@?:h/w:quest-npc-located-npc-451}"
+            "forest-graveyard-5c61d015@152,168:south[pv]{story-eara-e221699c:story-eara-e221699c(npc-58)@152,216:h;ivan-451:ivan-451(npc-451)@?:h/w:story-npc-451}"
           ],
           "walks": [
             "story-eara-e221699c->152,168",
@@ -41916,7 +41916,7 @@
         },
         "scene-2": {
           "stages": [
-            "mist-village-healing-center-dcf13e21@40,200:south[pv,reset]{healer-franz-478:healer-franz-478(npc-478)@120,136:v/w:quest-npc-located-npc-478;story-eara-e221699c:story-eara-e221699c(npc-58)@120,184:h}"
+            "mist-village-healing-center-dcf13e21@40,200:south[pv,reset]{healer-franz-478:healer-franz-478(npc-478)@120,136:v/w:story-npc-478;story-eara-e221699c:story-eara-e221699c(npc-58)@120,184:h}"
           ],
           "walks": [
             "player->120,200",
@@ -42157,7 +42157,7 @@
         },
         "scene-2": {
           "stages": [
-            "forest-graveyard-5c61d015@344,184:south[ph,reset]{ivan-451:ivan-451(npc-451)@120,184:h/w:quest-npc-located-npc-451--p3;dominique-850ecc9b:dominique-850ecc9b(npc-452)@344,184:h/w:quest-npc-located-npc-452;story-eara-e221699c:story-eara-e221699c(npc-58)@152,232:h}"
+            "forest-graveyard-5c61d015@344,184:south[ph,reset]{ivan-451:ivan-451(npc-451)@120,184:h/w:story-npc-451--p3;dominique-850ecc9b:dominique-850ecc9b(npc-452)@344,184:h/w:story-npc-452;story-eara-e221699c:story-eara-e221699c(npc-58)@152,232:h}"
           ],
           "walks": [
             "player->168,184",
@@ -43687,7 +43687,7 @@
         },
         "scene-2": {
           "stages": [
-            "leap-gate-district-1da2f793@216,136:south[ph,reset]{story-lehman-90989efd:story-lehman-90989efd(npc-59)@200,136:h;berkel-soldier-4e2d15b4:berkel-soldier-4e2d15b4(npc-61)@168,264:h;berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@232,264:h;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@152,168:h;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@120,136:h;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@152,120:h;story-berkel-soldier-1b19f909-66:story-berkel-soldier-1b19f909(npc-66)@248,168:h;story-berkel-soldier-1b19f909-67:story-berkel-soldier-1b19f909(npc-67)@280,136:h;story-berkel-soldier-1b19f909-245:story-berkel-soldier-1b19f909(npc-245)@248,120:h;sahir-3dd7b1b2:sahir-3dd7b1b2(npc-138)@168,408:h;goshak-a258846f:goshak-a258846f(npc-139)@232,408:h;collapsed-berkel-soldier-2c527b41:collapsed-berkel-soldier-2c527b41(npc-82)@168,296:h/w:quest-npc-located-npc-82;collapsed-berkel-soldier-97792716:collapsed-berkel-soldier-97792716(npc-83)@168,168:h;story-collapsed-berkel-soldier-0112e6b6-84:story-collapsed-berkel-soldier-0112e6b6(npc-84)@248,136:h;story-collapsed-berkel-soldier-0112e6b6-85:story-collapsed-berkel-soldier-0112e6b6(npc-85)@264,184:h;story-lehman-7f389159:story-lehman-7f389159(npc-246)@184,248:h/w:quest-npc-located-npc-246}"
+            "leap-gate-district-1da2f793@216,136:south[ph,reset]{story-lehman-90989efd:story-lehman-90989efd(npc-59)@200,136:h;berkel-soldier-4e2d15b4:berkel-soldier-4e2d15b4(npc-61)@168,264:h;berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@232,264:h;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@152,168:h;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@120,136:h;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@152,120:h;story-berkel-soldier-1b19f909-66:story-berkel-soldier-1b19f909(npc-66)@248,168:h;story-berkel-soldier-1b19f909-67:story-berkel-soldier-1b19f909(npc-67)@280,136:h;story-berkel-soldier-1b19f909-245:story-berkel-soldier-1b19f909(npc-245)@248,120:h;sahir-3dd7b1b2:sahir-3dd7b1b2(npc-138)@168,408:h;goshak-a258846f:goshak-a258846f(npc-139)@232,408:h;collapsed-berkel-soldier-2c527b41:collapsed-berkel-soldier-2c527b41(npc-82)@168,296:h/w:story-npc-82;collapsed-berkel-soldier-97792716:collapsed-berkel-soldier-97792716(npc-83)@168,168:h;story-collapsed-berkel-soldier-0112e6b6-84:story-collapsed-berkel-soldier-0112e6b6(npc-84)@248,136:h;story-collapsed-berkel-soldier-0112e6b6-85:story-collapsed-berkel-soldier-0112e6b6(npc-85)@264,184:h;story-lehman-7f389159:story-lehman-7f389159(npc-246)@184,248:h/w:story-npc-246}"
           ],
           "walks": [
             "sahir-3dd7b1b2->168,344",
@@ -43953,7 +43953,7 @@
         },
         "scene-4": {
           "stages": [
-            "leap-gate-district-1da2f793@216,472:south[pv,reset]{collapsed-berkel-soldier-2c527b41:collapsed-berkel-soldier-2c527b41(npc-82)@200,120:h/w:quest-npc-located-npc-82;collapsed-berkel-soldier-97792716:collapsed-berkel-soldier-97792716(npc-83)@168,168:h;story-collapsed-berkel-soldier-0112e6b6-84:story-collapsed-berkel-soldier-0112e6b6(npc-84)@248,136:h;story-collapsed-berkel-soldier-0112e6b6-85:story-collapsed-berkel-soldier-0112e6b6(npc-85)@264,184:h;story-lehman-7f389159:story-lehman-7f389159(npc-246)@184,248:v/w:quest-npc-located-npc-246;story-eara-e221699c:story-eara-e221699c(npc-58)@248,344:h}"
+            "leap-gate-district-1da2f793@216,472:south[pv,reset]{collapsed-berkel-soldier-2c527b41:collapsed-berkel-soldier-2c527b41(npc-82)@200,120:h/w:story-npc-82;collapsed-berkel-soldier-97792716:collapsed-berkel-soldier-97792716(npc-83)@168,168:h;story-collapsed-berkel-soldier-0112e6b6-84:story-collapsed-berkel-soldier-0112e6b6(npc-84)@248,136:h;story-collapsed-berkel-soldier-0112e6b6-85:story-collapsed-berkel-soldier-0112e6b6(npc-85)@264,184:h;story-lehman-7f389159:story-lehman-7f389159(npc-246)@184,248:v/w:story-npc-246;story-eara-e221699c:story-eara-e221699c(npc-58)@248,344:h}"
           ],
           "walks": [
             "player->216,360",
@@ -44753,7 +44753,7 @@
         },
         "scene-4": {
           "stages": [
-            "kiyan-s-memory-layer-2-85e3306a@232,232:south[ph,reset]{elinia-603:elinia-603(npc-603)@232,184:h/w:quest-npc-located-npc-603}"
+            "kiyan-s-memory-layer-2-85e3306a@232,232:south[ph,reset]{elinia-603:elinia-603(npc-603)@232,184:h/w:story-npc-603}"
           ],
           "appears": [
             "elinia-603:reuse@232,184",
@@ -45454,7 +45454,7 @@
         },
         "scene-1": {
           "stages": [
-            "training-dungeon-one@360,408:south[pv]{story-lehman-90989efd:story-lehman-90989efd(npc-59)@200,408:v/w:quest-npc-located-npc-59}"
+            "training-dungeon-one@360,408:south[pv]{story-lehman-90989efd:story-lehman-90989efd(npc-59)@200,408:v/w:story-npc-59}"
           ],
           "walks": [
             "player->312,408",
@@ -45609,7 +45609,7 @@
         },
         "scene-4": {
           "stages": [
-            "kiyan-s-memory-layer-3-b767da17@216,280:south[ph,reset]{elinia-604:elinia-604(npc-604)@216,232:h/w:quest-npc-located-npc-604}"
+            "kiyan-s-memory-layer-3-b767da17@216,280:south[ph,reset]{elinia-604:elinia-604(npc-604)@216,232:h/w:story-npc-604}"
           ],
           "appears": [
             "elinia-604:reuse@216,232",
@@ -45768,7 +45768,7 @@
         },
         "scene-3": {
           "stages": [
-            "engine-room-of-reality-a06620c7@168,120:south[ph,reset]{story-ivan-8dc12928:story-ivan-8dc12928(npc-490)@120,136:h/w:quest-npc-located-npc-490;story-eara-e221699c:story-eara-e221699c(npc-58)@168,168:h}"
+            "engine-room-of-reality-a06620c7@168,120:south[ph,reset]{story-ivan-8dc12928:story-ivan-8dc12928(npc-490)@120,136:h/w:story-npc-490;story-eara-e221699c:story-eara-e221699c(npc-58)@168,168:h}"
           ],
           "walks": [
             "story-eara-e221699c->168,104"
@@ -45839,7 +45839,7 @@
         },
         "scene-1": {
           "stages": [
-            "training-dungeon-one@408,632:south[pv]{berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@?:h/w:quest-npc-located-npc-62--p2;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@?:h/w:quest-npc-located-npc-63--p2;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@?:h;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@?:h/w:quest-npc-located-npc-65--p2;wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@216,552:h;story-lehman-90989efd:story-lehman-90989efd(npc-59)@200,408:v/w:quest-npc-located-npc-59;story-alexander-ed2defb7:story-alexander-ed2defb7(npc-57)@504,360:h}"
+            "training-dungeon-one@408,632:south[pv]{berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@?:h/w:story-npc-62--p2;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@?:h/w:story-npc-63--p2;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@?:h;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@?:h/w:story-npc-65--p2;wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@216,552:h;story-lehman-90989efd:story-lehman-90989efd(npc-59)@200,408:v/w:story-npc-59;story-alexander-ed2defb7:story-alexander-ed2defb7(npc-57)@504,360:h}"
           ],
           "walks": [
             "player->312,600",
@@ -46767,7 +46767,7 @@
         },
         "scene-4": {
           "stages": [
-            "kiyan-s-memory-layer-4-d2d5bba8@232,280:south[ph,reset]{elinia-605:elinia-605(npc-605)@232,216:h/w:quest-npc-located-npc-605}"
+            "kiyan-s-memory-layer-4-d2d5bba8@232,280:south[ph,reset]{elinia-605:elinia-605(npc-605)@232,216:h/w:story-npc-605}"
           ],
           "appears": [
             "elinia-605:reuse@232,216",
@@ -46894,7 +46894,7 @@
         },
         "scene-2": {
           "stages": [
-            "inside-arnen-castle01-8b6ce276@504,456:south[pv,reset]{story-lehman-90989efd:story-lehman-90989efd(npc-59)@?:h/w:quest-npc-located-npc-59--p2;berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@?:h;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@?:h/w:quest-npc-located-npc-63--p3;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@?:h/w:quest-npc-located-npc-64--p2;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@?:h/w:quest-npc-located-npc-65--p3;story-channel-rescue-crew-44453878:story-channel-rescue-crew-44453878(npc-190)@536,456:v/w:quest-npc-located-npc-190;story-arnen-soldier-4d35dd27-69:story-arnen-soldier-4d35dd27(npc-69)@152,312:h;story-arnen-soldier-4d35dd27-70:story-arnen-soldier-4d35dd27(npc-70)@184,296:h;story-arnen-soldier-4d35dd27-71:story-arnen-soldier-4d35dd27(npc-71)@216,280:h;story-arnen-soldier-4d35dd27-72:story-arnen-soldier-4d35dd27(npc-72)@408,280:h;story-arnen-soldier-4d35dd27-73:story-arnen-soldier-4d35dd27(npc-73)@440,296:h;story-arnen-soldier-4d35dd27-74:story-arnen-soldier-4d35dd27(npc-74)@472,312:h;story-arnen-soldier-4d35dd27-186:story-arnen-soldier-4d35dd27(npc-186)@152,440:h;story-arnen-soldier-4d35dd27-187:story-arnen-soldier-4d35dd27(npc-187)@184,456:h;story-arnen-soldier-4d35dd27-188:story-arnen-soldier-4d35dd27(npc-188)@216,472:h;story-boulder-b21df031:story-boulder-b21df031(npc-134)@?:h;transparent-boulder-ba4cb42f:transparent-boulder-ba4cb42f(npc-303)@?:h}"
+            "inside-arnen-castle01-8b6ce276@504,456:south[pv,reset]{story-lehman-90989efd:story-lehman-90989efd(npc-59)@?:h/w:story-npc-59--p2;berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@?:h;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@?:h/w:story-npc-63--p3;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@?:h/w:story-npc-64--p2;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@?:h/w:story-npc-65--p3;story-channel-rescue-crew-44453878:story-channel-rescue-crew-44453878(npc-190)@536,456:v/w:story-npc-190;story-arnen-soldier-4d35dd27-69:story-arnen-soldier-4d35dd27(npc-69)@152,312:h;story-arnen-soldier-4d35dd27-70:story-arnen-soldier-4d35dd27(npc-70)@184,296:h;story-arnen-soldier-4d35dd27-71:story-arnen-soldier-4d35dd27(npc-71)@216,280:h;story-arnen-soldier-4d35dd27-72:story-arnen-soldier-4d35dd27(npc-72)@408,280:h;story-arnen-soldier-4d35dd27-73:story-arnen-soldier-4d35dd27(npc-73)@440,296:h;story-arnen-soldier-4d35dd27-74:story-arnen-soldier-4d35dd27(npc-74)@472,312:h;story-arnen-soldier-4d35dd27-186:story-arnen-soldier-4d35dd27(npc-186)@152,440:h;story-arnen-soldier-4d35dd27-187:story-arnen-soldier-4d35dd27(npc-187)@184,456:h;story-arnen-soldier-4d35dd27-188:story-arnen-soldier-4d35dd27(npc-188)@216,472:h;story-boulder-b21df031:story-boulder-b21df031(npc-134)@?:h;transparent-boulder-ba4cb42f:transparent-boulder-ba4cb42f(npc-303)@?:h}"
           ],
           "walks": [
             "story-lehman-90989efd->472,424",
@@ -47412,7 +47412,7 @@
         },
         "scene-5": {
           "stages": [
-            "inside-arnen-castle01-8b6ce276@376,312:south[pv,reset]{story-lehman-90989efd:story-lehman-90989efd(npc-59)@200,376:h/w:quest-npc-located-npc-59--p3;story-channel-rescue-crew-44453878:story-channel-rescue-crew-44453878(npc-190)@232,424:h/w:quest-npc-located-npc-190--p2;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@440,328:h/w:quest-npc-located-npc-63--p4;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@456,392:h/w:quest-npc-located-npc-64--p3;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@424,424:h/w:quest-npc-located-npc-65--p4;story-arnen-soldier-4d35dd27-69:story-arnen-soldier-4d35dd27(npc-69)@168,376:h;story-arnen-soldier-4d35dd27-70:story-arnen-soldier-4d35dd27(npc-70)@264,424:h;story-arnen-soldier-4d35dd27-71:story-arnen-soldier-4d35dd27(npc-71)@408,312:h;story-arnen-soldier-4d35dd27-72:story-arnen-soldier-4d35dd27(npc-72)@456,424:h;story-arnen-soldier-4d35dd27-73:story-arnen-soldier-4d35dd27(npc-73)@424,456:h;story-arnen-soldier-0fb89870:story-arnen-soldier-0fb89870(npc-189)@264,424:h;story-arnen-soldier-4d35dd27-68:story-arnen-soldier-4d35dd27(npc-68)@136,472:h}"
+            "inside-arnen-castle01-8b6ce276@376,312:south[pv,reset]{story-lehman-90989efd:story-lehman-90989efd(npc-59)@200,376:h/w:story-npc-59--p3;story-channel-rescue-crew-44453878:story-channel-rescue-crew-44453878(npc-190)@232,424:h/w:story-npc-190--p2;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@440,328:h/w:story-npc-63--p4;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@456,392:h/w:story-npc-64--p3;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@424,424:h/w:story-npc-65--p4;story-arnen-soldier-4d35dd27-69:story-arnen-soldier-4d35dd27(npc-69)@168,376:h;story-arnen-soldier-4d35dd27-70:story-arnen-soldier-4d35dd27(npc-70)@264,424:h;story-arnen-soldier-4d35dd27-71:story-arnen-soldier-4d35dd27(npc-71)@408,312:h;story-arnen-soldier-4d35dd27-72:story-arnen-soldier-4d35dd27(npc-72)@456,424:h;story-arnen-soldier-4d35dd27-73:story-arnen-soldier-4d35dd27(npc-73)@424,456:h;story-arnen-soldier-0fb89870:story-arnen-soldier-0fb89870(npc-189)@264,424:h;story-arnen-soldier-4d35dd27-68:story-arnen-soldier-4d35dd27(npc-68)@136,472:h}"
           ],
           "appears": [
             "player:reuse@376,312",
@@ -47852,7 +47852,7 @@
         },
         "scene-4": {
           "stages": [
-            "kiyan-s-final-memory-layer-1-3f5f502a@200,216:south[ph,reset]{elinia-606:elinia-606(npc-606)@200,168:h/w:quest-npc-located-npc-606}"
+            "kiyan-s-final-memory-layer-1-3f5f502a@200,216:south[ph,reset]{elinia-606:elinia-606(npc-606)@200,168:h/w:story-npc-606}"
           ],
           "appears": [
             "elinia-606:reuse@200,168",
@@ -48366,7 +48366,7 @@
         },
         "scene-1": {
           "stages": [
-            "inside-arnen-castle01-8b6ce276@200,232:south[pv]{story-arnen-soldier-0fb89870:story-arnen-soldier-0fb89870(npc-189)@168,376:h;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@?:h/w:quest-npc-located-npc-64--p4;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@?:h/w:quest-npc-located-npc-65--p5;story-lehman-90989efd:story-lehman-90989efd(npc-59)@?:h/w:quest-npc-located-npc-59--p3;story-arnen-soldier-4d35dd27-69:story-arnen-soldier-4d35dd27(npc-69)@152,216:h;story-arnen-soldier-4d35dd27-70:story-arnen-soldier-4d35dd27(npc-70)@184,200:h;story-arnen-soldier-4d35dd27-71:story-arnen-soldier-4d35dd27(npc-71)@216,184:h;story-arnen-soldier-4d35dd27-72:story-arnen-soldier-4d35dd27(npc-72)@408,264:h;story-arnen-soldier-4d35dd27-73:story-arnen-soldier-4d35dd27(npc-73)@440,280:h;story-arnen-soldier-4d35dd27-74:story-arnen-soldier-4d35dd27(npc-74)@472,296:h;story-arnen-soldier-4d35dd27-186:story-arnen-soldier-4d35dd27(npc-186)@152,456:h;story-arnen-soldier-4d35dd27-187:story-arnen-soldier-4d35dd27(npc-187)@184,472:h;story-arnen-soldier-4d35dd27-188:story-arnen-soldier-4d35dd27(npc-188)@216,488:h}"
+            "inside-arnen-castle01-8b6ce276@200,232:south[pv]{story-arnen-soldier-0fb89870:story-arnen-soldier-0fb89870(npc-189)@168,376:h;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@?:h/w:story-npc-64--p4;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@?:h/w:story-npc-65--p5;story-lehman-90989efd:story-lehman-90989efd(npc-59)@?:h/w:story-npc-59--p3;story-arnen-soldier-4d35dd27-69:story-arnen-soldier-4d35dd27(npc-69)@152,216:h;story-arnen-soldier-4d35dd27-70:story-arnen-soldier-4d35dd27(npc-70)@184,200:h;story-arnen-soldier-4d35dd27-71:story-arnen-soldier-4d35dd27(npc-71)@216,184:h;story-arnen-soldier-4d35dd27-72:story-arnen-soldier-4d35dd27(npc-72)@408,264:h;story-arnen-soldier-4d35dd27-73:story-arnen-soldier-4d35dd27(npc-73)@440,280:h;story-arnen-soldier-4d35dd27-74:story-arnen-soldier-4d35dd27(npc-74)@472,296:h;story-arnen-soldier-4d35dd27-186:story-arnen-soldier-4d35dd27(npc-186)@152,456:h;story-arnen-soldier-4d35dd27-187:story-arnen-soldier-4d35dd27(npc-187)@184,472:h;story-arnen-soldier-4d35dd27-188:story-arnen-soldier-4d35dd27(npc-188)@216,488:h}"
           ],
           "walks": [
             "player->200,312"
@@ -49382,7 +49382,7 @@
         },
         "scene-3": {
           "stages": [
-            "abyss-engine-room-be5a127f@136,568:south[pv,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@136,600:h;dominique-632:dominique-632(npc-632)@200,584:v/w:quest-npc-located-npc-632}"
+            "abyss-engine-room-be5a127f@136,568:south[pv,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@136,600:h;dominique-632:dominique-632(npc-632)@200,584:v/w:story-npc-632}"
           ],
           "walks": [
             "story-eara-e221699c->136,552"
@@ -49430,7 +49430,7 @@
         },
         "scene-2": {
           "stages": [
-            "kiyan-s-memory-layer-1-631d46d8@232,328:south[pv,reset]{story-elinia-8ac11fea:story-elinia-8ac11fea(npc-598)@232,184:h/w:quest-npc-located-npc-598}"
+            "kiyan-s-memory-layer-1-631d46d8@232,328:south[pv,reset]{story-elinia-8ac11fea:story-elinia-8ac11fea(npc-598)@232,184:h/w:story-npc-598}"
           ],
           "walks": [
             "player->232,232"
@@ -50336,7 +50336,7 @@
         },
         "scene-2": {
           "stages": [
-            "shadow-camp@168,296:south[pv,reset]{darius:darius(npc-40)@232,296:h/w:quest-npc-located-npc-40}"
+            "shadow-camp@168,296:south[pv,reset]{darius:darius(npc-40)@232,296:h/w:story-npc-40}"
           ],
           "appears": [
             "player:reuse@168,296",
@@ -50360,7 +50360,7 @@
         },
         "scene-1": {
           "stages": [
-            "werewolf-lair-43f5b4c5@312,152:south[pv,retain]{amarok-walter-197:amarok-walter-197(npc-197)@120,184:v/w:quest-npc-located-npc-197;enemy-head-werewolf-1:enemy-head-werewolf-1@120,168:h/e:enemy-head-werewolf-1}"
+            "werewolf-lair-43f5b4c5@312,152:south[pv,retain]{amarok-walter-197:amarok-walter-197(npc-197)@120,184:v/w:story-npc-197;enemy-head-werewolf-1:enemy-head-werewolf-1@120,168:h/e:enemy-head-werewolf-1}"
           ],
           "walks": [
             "player->216,184"
@@ -51006,7 +51006,7 @@
         },
         "scene-2": {
           "stages": [
-            "kamuran-wilderness-cave-018dc18d@168,184:south[pv,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@168,248:h/w:quest-npc-located-npc-58;nirniti-3c3ca603:nirniti-3c3ca603(npc-196)@88,200:h/w:quest-npc-located-npc-196}"
+            "kamuran-wilderness-cave-018dc18d@168,184:south[pv,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@168,248:h/w:story-npc-58;nirniti-3c3ca603:nirniti-3c3ca603(npc-196)@88,200:h/w:story-npc-196}"
           ],
           "appears": [
             "player:reuse@168,184",
@@ -51092,7 +51092,7 @@
         },
         "scene-1": {
           "stages": [
-            "east-kamuran-b52d2b0e@88,408:south[pv,retain]{story-arnen-guard-c413bb4b-223:story-arnen-guard-c413bb4b(npc-223)@104,152:h;barricade-221:barricade-221(npc-221)@?:h/w:quest-npc-located-npc-221;story-barricade-3a6fb726:story-barricade-3a6fb726(npc-222)@?:h;story-arnen-guard-c413bb4b-224:story-arnen-guard-c413bb4b(npc-224)@152,152:h;story-arnen-guard-c413bb4b-225:story-arnen-guard-c413bb4b(npc-225)@104,120:h;story-arnen-guard-c413bb4b-226:story-arnen-guard-c413bb4b(npc-226)@152,120:h;enemy-arnen-adjutant-general-1:enemy-arnen-adjutant-general-1@392,424:h/e:enemy-arnen-adjutant-general-1;enemy-arnen-guard-captain-1:enemy-arnen-guard-captain-1@536,248:h/e:enemy-arnen-guard-captain-1;enemy-arnen-guard-1:enemy-arnen-guard-1@424,392:h/e:enemy-arnen-guard-1;enemy-arnen-guard-2:enemy-arnen-guard-2@488,392:h/e:enemy-arnen-guard-2;enemy-arnen-guard-3:enemy-arnen-guard-3@424,440:h/e:enemy-arnen-guard-3;enemy-arnen-guard-4:enemy-arnen-guard-4@488,440:h/e:enemy-arnen-guard-4;enemy-arnen-guard-5:enemy-arnen-guard-5@504,280:h/e:enemy-arnen-guard-5;enemy-arnen-guard-6:enemy-arnen-guard-6@568,280:h/e:enemy-arnen-guard-6;enemy-arnen-guard-7:enemy-arnen-guard-7@504,232:h/e:enemy-arnen-guard-7;enemy-arnen-guard-8:enemy-arnen-guard-8@568,232:h/e:enemy-arnen-guard-8;story-bundle-of-straw-0e8b6a81:story-bundle-of-straw-0e8b6a81(npc-113)@?:h}"
+            "east-kamuran-b52d2b0e@88,408:south[pv,retain]{story-arnen-guard-c413bb4b-223:story-arnen-guard-c413bb4b(npc-223)@104,152:h;barricade-221:barricade-221(npc-221)@?:h/w:story-npc-221;story-barricade-3a6fb726:story-barricade-3a6fb726(npc-222)@?:h;story-arnen-guard-c413bb4b-224:story-arnen-guard-c413bb4b(npc-224)@152,152:h;story-arnen-guard-c413bb4b-225:story-arnen-guard-c413bb4b(npc-225)@104,120:h;story-arnen-guard-c413bb4b-226:story-arnen-guard-c413bb4b(npc-226)@152,120:h;enemy-arnen-adjutant-general-1:enemy-arnen-adjutant-general-1@392,424:h/e:enemy-arnen-adjutant-general-1;enemy-arnen-guard-captain-1:enemy-arnen-guard-captain-1@536,248:h/e:enemy-arnen-guard-captain-1;enemy-arnen-guard-1:enemy-arnen-guard-1@424,392:h/e:enemy-arnen-guard-1;enemy-arnen-guard-2:enemy-arnen-guard-2@488,392:h/e:enemy-arnen-guard-2;enemy-arnen-guard-3:enemy-arnen-guard-3@424,440:h/e:enemy-arnen-guard-3;enemy-arnen-guard-4:enemy-arnen-guard-4@488,440:h/e:enemy-arnen-guard-4;enemy-arnen-guard-5:enemy-arnen-guard-5@504,280:h/e:enemy-arnen-guard-5;enemy-arnen-guard-6:enemy-arnen-guard-6@568,280:h/e:enemy-arnen-guard-6;enemy-arnen-guard-7:enemy-arnen-guard-7@504,232:h/e:enemy-arnen-guard-7;enemy-arnen-guard-8:enemy-arnen-guard-8@568,232:h/e:enemy-arnen-guard-8;story-bundle-of-straw-0e8b6a81:story-bundle-of-straw-0e8b6a81(npc-113)@?:h}"
           ],
           "appears": [
             "story-arnen-guard-c413bb4b-223:reuse@104,152",
@@ -51278,7 +51278,7 @@
         },
         "scene-2": {
           "stages": [
-            "cardinal-study@200,280:south[pv,reset]{janus:janus(npc-55)@200,216:h/w:quest-npc-located-npc-55;sahir-3dd7b1b2:sahir-3dd7b1b2(npc-138)@184,120:h;goshak-a258846f:goshak-a258846f(npc-139)@232,120:h}"
+            "cardinal-study@200,280:south[pv,reset]{janus:janus(npc-55)@200,216:h/w:story-npc-55;sahir-3dd7b1b2:sahir-3dd7b1b2(npc-138)@184,120:h;goshak-a258846f:goshak-a258846f(npc-139)@232,120:h}"
           ],
           "walks": [
             "player->200,344",
@@ -51500,7 +51500,7 @@
         },
         "scene-3": {
           "stages": [
-            "kamuran-wilderness-cave-018dc18d@184,200:south[ph,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@136,200:h/w:quest-npc-located-npc-58;nirniti-3c3ca603:nirniti-3c3ca603(npc-196)@88,200:v/w:quest-npc-located-npc-196}"
+            "kamuran-wilderness-cave-018dc18d@184,200:south[ph,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@136,200:h/w:story-npc-58;nirniti-3c3ca603:nirniti-3c3ca603(npc-196)@88,200:v/w:story-npc-196}"
           ],
           "walks": [
             "nirniti-3c3ca603->184,248"
@@ -51717,7 +51717,7 @@
         },
         "scene-2": {
           "stages": [
-            "mine-undergrounds-b2-9407459c@40,88:south[pv,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@40,120:h;story-amarok-eric-2491eaca:story-amarok-eric-2491eaca(npc-233)@152,88:v/w:quest-npc-located-npc-233;amarok-harris-234:amarok-harris-234(npc-234)@120,312:v/w:quest-npc-located-npc-234;enemy-werewolf-1:enemy-werewolf-1@?:h/e:enemy-werewolf-1}"
+            "mine-undergrounds-b2-9407459c@40,88:south[pv,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@40,120:h;story-amarok-eric-2491eaca:story-amarok-eric-2491eaca(npc-233)@152,88:v/w:story-npc-233;amarok-harris-234:amarok-harris-234(npc-234)@120,312:v/w:story-npc-234;enemy-werewolf-1:enemy-werewolf-1@?:h/e:enemy-werewolf-1}"
           ],
           "walks": [
             "story-eara-e221699c->40,72"
@@ -51903,7 +51903,7 @@
         },
         "scene-1": {
           "stages": [
-            "steel-orc-village-57c67f8c@344,584:south[ph,retain]{story-chief-guard-marduk-9f22e5ce:story-chief-guard-marduk-9f22e5ce(npc-250)@184,472:v/w:quest-npc-located-npc-250;story-eara-e221699c:story-eara-e221699c(npc-58)@296,440:h;story-olaf-d48a31ff:story-olaf-d48a31ff(npc-249)@248,472:h/m:story-mercenary-olaf}"
+            "steel-orc-village-57c67f8c@344,584:south[ph,retain]{story-chief-guard-marduk-9f22e5ce:story-chief-guard-marduk-9f22e5ce(npc-250)@184,472:v/w:story-npc-250;story-eara-e221699c:story-eara-e221699c(npc-58)@296,440:h;story-olaf-d48a31ff:story-olaf-d48a31ff(npc-249)@248,472:h/m:story-mercenary-olaf}"
           ],
           "walks": [
             "player->344,504",
@@ -52197,7 +52197,7 @@
         },
         "scene-1": {
           "stages": [
-            "hwagan-canyon-2-c2fa2ee1@648,520:south[pv]{story-azad-c7a37952:story-azad-c7a37952(npc-53)@600,264:h;enemy-minotaur-1:enemy-minotaur-1@712,264:h/e:enemy-minotaur-1;story-olaf-d48a31ff:story-olaf-d48a31ff(npc-249)@696,520:h/m:story-mercenary-olaf;story-stranger-of-hwagan-b390b261:story-stranger-of-hwagan-b390b261(npc-288)@664,152:h/w:quest-npc-located-npc-288}"
+            "hwagan-canyon-2-c2fa2ee1@648,520:south[pv]{story-azad-c7a37952:story-azad-c7a37952(npc-53)@600,264:h;enemy-minotaur-1:enemy-minotaur-1@712,264:h/e:enemy-minotaur-1;story-olaf-d48a31ff:story-olaf-d48a31ff(npc-249)@696,520:h/m:story-mercenary-olaf;story-stranger-of-hwagan-b390b261:story-stranger-of-hwagan-b390b261(npc-288)@664,152:h/w:story-npc-288}"
           ],
           "walks": [
             "story-azad-c7a37952->664,264"

@@ -5,42 +5,45 @@ import { evaluateStoryCondition, type StoryConditionContext } from '../src/domai
 import type { Campaign } from '../src/domain/campaign.ts';
 
 const campaign = JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')) as Campaign;
-const context = (flags: ReadonlySet<string>): StoryConditionContext => ({
+const context = (completedEvents: ReadonlySet<string>): StoryConditionContext => ({
   questStatus: () => 'available', questCompletedCycles: () => 0,
-  eventStatus: () => 'idle', choice: () => undefined, flag: id => flags.has(id), world: () => undefined
+  eventStatus: id => completedEvents.has(id) ? 'completed' : 'idle',
+  choice: () => undefined, flag: () => false, world: () => undefined,
 });
 
-test('every placement declares its visibility and registered locations wait for their native flag', () => {
+test('every placement declares its visibility and registered locations use declarative non-flag conditions', () => {
+  const storyNpcs = campaign.placements.filter(placement => placement.id.startsWith('story-npc-'));
+  assert.ok(storyNpcs.length > 0);
   for (const placement of campaign.placements) {
     assert.ok(placement.condition, `摆放点 ${placement.id} 缺少 condition`);
-    if (!placement.id.startsWith('quest-npc-located-')) continue;
-    assert.deepEqual(placement.condition, {type:'flag',flag:placement.id});
-    assert.equal(evaluateStoryCondition(placement.condition,context(new Set())),false,placement.id);
-    assert.equal(evaluateStoryCondition(placement.condition,context(new Set([placement.id]))),true,placement.id);
+    assert.equal(placement.id.startsWith('quest-npc-located-'), false, `旧定位前缀不应残留：${placement.id}`);
+  }
+  for (const placement of storyNpcs) {
+    assert.equal(JSON.stringify(placement.condition).includes('quest-npc-located-'), false, `旧定位标记不应残留：${placement.id}`);
   }
 });
 
-test('native location registration is the source of visibility for opening quest NPCs', () => {
-  for (const [script, characterId, map] of [
-    ['event-1','npc-40','shadow-camp'],
-    ['event-411','npc-55','sanctus-church'],
-    ['event-8','npc-54','shadow-hall'],
-    ['event-10','npc-126','training-dungeon-one'],
+test('declarative event conditions drive visibility for opening quest NPCs without script place commands', () => {
+  for (const [eventId, characterId, map] of [
+    ['event-1', 'npc-40', 'shadow-camp'],
+    ['event-411', 'npc-55', 'sanctus-church'],
+    ['event-8', 'npc-54', 'shadow-hall'],
+    ['event-10', 'npc-126', 'training-dungeon-one'],
   ]) {
-    const placement=campaign.placements.find(value=>value.characterId===characterId)!;
-    assert.ok(placement,characterId);
-    const commands=campaign.scripts[script].nodes.flatMap(node=>node.commands);
-    assert.ok(commands.some(command=>command.type==='world'&&command.command.kind==='place'
-      &&command.command.entity.id===placement.id&&command.command.entity.map===map),`${script}: ${characterId}`);
-    assert.ok(commands.some(command=>command.type==='flag'&&command.flag===placement.id&&command.value!==false),`${script}: ${characterId}`);
+    const placement = campaign.placements.find(value => value.characterId === characterId && value.map === map)!;
+    assert.ok(placement, `${eventId}: ${characterId} @ ${map}`);
+    assert.equal(evaluateStoryCondition(placement.condition, context(new Set())), false, `${eventId} 完成前 ${characterId} 应隐藏`);
+    assert.equal(evaluateStoryCondition(placement.condition, context(new Set([eventId]))), true, `${eventId} 完成后 ${characterId} 应可见`);
+    const commands = campaign.scripts[eventId].nodes.flatMap(node => node.commands);
+    assert.equal(commands.some(command => command.type === 'world' && command.command.kind === 'place'), false, `${eventId} 不应含命令式 world:place`);
   }
 });
 
-test('native unconditional NPC placements remain visible before and after registration flags change', () => {
-  const placements=campaign.placements.filter(placement=>placement.condition.type==='always'&&placement.condition.value);
-  assert.ok(placements.length>0);
-  for(const placement of placements)for(const flags of [new Set<string>(),new Set(['quest-npc-located-npc-40'])])
-    assert.equal(evaluateStoryCondition(placement.condition,context(flags)),true,placement.id);
+test('native unconditional NPC placements remain visible before and after story events complete', () => {
+  const placements = campaign.placements.filter(placement => placement.condition.type === 'always' && placement.condition.value);
+  assert.ok(placements.length > 0);
+  for (const placement of placements) for (const completed of [new Set<string>(), new Set(['event-1'])])
+    assert.equal(evaluateStoryCondition(placement.condition, context(completed)), true, placement.id);
 });
 
 test('the cave encounter declares separate native identities for the earl and guards', () => {

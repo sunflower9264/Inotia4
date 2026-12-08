@@ -817,7 +817,7 @@ test('quest-75 可接取时重放接取前的摆放，并落到迎宾员现场',
       '落到 event-125 演出交给接取剧情时的位置');
     assert.ok(plan.conditionPatch.completedEvents.includes('event-125'), '接取前必须重放放人的前置演出');
     applyQuestStartPlan(h.session, plan);
-    const tout = campaign.placements.find(p => p.id === 'quest-npc-located-npc-240' && h.session.visible(p));
+    const tout = campaign.placements.find(p => p.id === 'story-npc-240' && h.session.visible(p));
     assert.ok(tout, '迎宾员要在场');
     assert.deepEqual(
       { map: tout.map, x: tout.x, y: tout.y },

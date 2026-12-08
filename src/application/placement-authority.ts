@@ -13,7 +13,7 @@ interface PlacementAuthoritySource {
 export function resolvePlacementAuthority(value: PlacementAuthoritySource): PlacementAuthority {
   if (value.authority) return value.authority;
   const id = value.id;
-  if (id.startsWith('quest-npc-located-')) return 'registered';
+  if (id.startsWith('story-npc-') || id.startsWith('quest-npc-located-')) return 'registered';
   if (id.startsWith('quest-npc-')) return 'npc';
   if (id.startsWith('story-') || id.startsWith('quest-target:')) return 'story';
   return 'static';
