@@ -73,6 +73,23 @@ function isUnconditionalCondition(cond: StoryCondition | undefined): boolean {
   return false;
 }
 
+function requiredCompletedEventGroups(cond: StoryCondition | undefined): string[][] {
+  if (!cond) return [[]];
+  if (cond.type === 'always') return cond.value ? [[]] : [];
+  if (cond.type === 'event') return cond.status === 'completed' ? [[cond.event]] : [[]];
+  if (cond.type === 'all') {
+    let groups: string[][] = [[]];
+    for (const child of cond.conditions) {
+      const sub = requiredCompletedEventGroups(child);
+      if (!sub.length) return [];
+      groups = groups.flatMap(a => sub.map(b => [...new Set([...a, ...b])]));
+    }
+    return groups;
+  }
+  if (cond.type === 'any') return cond.conditions.flatMap(requiredCompletedEventGroups);
+  return [[]];
+}
+
 function requiredTrueFlags(cond: StoryCondition | undefined): string[] | undefined {
   if (!cond) return [];
   if (cond.type === 'always') return cond.value ? [] : undefined;
@@ -212,6 +229,50 @@ function restoreHiddenTargetNpcs(ctx: VisibilityContext): void {
   }
 }
 
+function backfillDeclarativePlacement(
+  ctx: VisibilityContext,
+  charId: string,
+  placements: readonly Campaign['placements'][number][],
+): boolean {
+  const { host, state } = ctx;
+  if (placements.some(p => conditionHolds(p.condition, state))) return true;
+  const activeOtherChars = [...ctx.placementCharIds].filter(other =>
+    other !== charId && host.campaign.placements.some(p => p.characterId === other && conditionHolds(p.condition, state)));
+  const candidates: { placement: (typeof placements)[number]; missing: EventInfo[]; maxIndex: number; within: boolean }[] = [];
+  for (const p of placements) {
+    for (const group of requiredCompletedEventGroups(p.condition)) {
+      if (!group.length) continue;
+      const missing: EventInfo[] = [];
+      let valid = true;
+      for (const eventId of group) {
+        if (state.completedEvents.has(eventId)) continue;
+        const info = host.index.events.get(eventId);
+        if (!info || info.event.id === ctx.targetAcceptId || info.event.repeat
+          || host.conditionConflicts(info.event.condition) || eventTouchesQuest(info, host.questId)
+          || host.eventPresupposesTargetCompletion(info.event)) { valid = false; break; }
+        missing.push(info);
+      }
+      if (!valid || !missing.length) continue;
+      const trialState: HistoryState = { ...state, completedEvents: new Set([...state.completedEvents, ...missing.map(i => i.event.id)]) };
+      if (!conditionHolds(p.condition, trialState)) continue;
+      if (activeOtherChars.some(other => !host.campaign.placements.some(op => op.characterId === other && conditionHolds(op.condition, trialState)))) continue;
+      candidates.push({ placement: p, missing, maxIndex: Math.max(...missing.map(i => i.index)), within: missing.every(i => withinChronology(ctx, i, true)) });
+    }
+  }
+  const inChron = candidates.filter(c => c.within);
+  let chosen = inChron.length ? inChron.reduce((best, cur) => (cur.maxIndex > best.maxIndex ? cur : best)) : undefined;
+  if (!chosen && ctx.targetAcceptIndex < 0 && ctx.maxCompletedIndex <= 0 && candidates.length) {
+    chosen = candidates.reduce((best, cur) => (cur.maxIndex < best.maxIndex ? cur : best));
+  }
+  if (!chosen) return false;
+  for (const info of chosen.missing) state.completedEvents.add(info.event.id);
+  recordPlacement(state, {
+    id: chosen.placement.id, map: chosen.placement.map, actor: chosen.placement.actor,
+    characterId: chosen.placement.characterId, x: chosen.placement.x, y: chosen.placement.y, facing: chosen.placement.facing,
+  });
+  return true;
+}
+
 function backfillRequiredActorPlacements(ctx: VisibilityContext): void {
   const { host, state } = ctx;
   const acceptScriptFlags = new Set<string>();
@@ -228,6 +289,7 @@ function backfillRequiredActorPlacements(ctx: VisibilityContext): void {
   for (const charId of ctx.placementCharIds) {
     const placements = host.campaign.placements.filter(p => p.characterId === charId);
     if (!placements.length || placements.some(p => isUnconditionalCondition(p.condition))) continue;
+    if (backfillDeclarativePlacement(ctx, charId, placements)) continue;
     for (const p of placements) {
       const neededFlags = requiredTrueFlags(p.condition);
       if (!neededFlags?.length || neededFlags.some(flag => host.flagPins.get(flag) === false)) continue;
