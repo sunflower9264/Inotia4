@@ -561,6 +561,20 @@ export class StoryDirector {
   setAutomaticEventFilter(filter?: (event: StoryEvent) => boolean): void { this.automaticEventFilter = filter; }
   allowsAutomaticEvent(event: StoryEvent): boolean { return this.automaticEventFilter?.(event) !== false; }
 
+  /**
+   * 状态安装后重新评估任务完成解锁的自动事件。
+   * GM 完成任务走无头快进，真实导演没有观察到这次任务状态变化；不补这一步，后续剧情演出会被永久吞掉。
+   * 剧情跳转不调用这里，避免把玩家主动跳过的内容重新演出来。
+   */
+  resumeQuestEvents(questId: string): void {
+    if (this.disposed || this.triggersHeld) return;
+    const run = (): void => {
+      void this.notify('quest', questId).catch(error => this.notifyError(error));
+    };
+    if (this.automaticTriggersDeferred) this.deferredAutomaticRuns.push(run);
+    else run();
+  }
+
   notify(source: StoryTriggerSource, key?: string, map?: string, entity?: string): Promise<boolean> {
     if (this.disposed || this.triggersHeld) return Promise.resolve(false);
     return this.request(this.runtime.dispatch(this.occurrence(source, key, map, entity)));

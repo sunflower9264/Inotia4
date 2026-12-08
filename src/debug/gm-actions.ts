@@ -483,6 +483,7 @@ async function performQuestCompletion(
     : undefined;
   if (ctx.isDisposed()) return { ok: false, reason: '会话已经关闭' };
   settleJumpSession(ctx);
+  director?.resumeQuestEvents(questId);
   const warnings = [...result.warnings, ...(noticeWarning ? [noticeWarning] : [])];
   return { ok: true, reason: warnings.join('；') || undefined };
 }
