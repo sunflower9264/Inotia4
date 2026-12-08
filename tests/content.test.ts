@@ -8,7 +8,8 @@ import type {Point} from '../src/domain/navigation.ts';
 import {NavigationWorld,mirroredCollision} from '../src/domain/navigation-world.ts';
 import { flattenStoryActions, storyActions } from '../src/domain/story-script.ts';
 import { storyConditionReferences } from '../src/domain/story-condition.ts';
-import { StoryWorldState } from '../src/domain/story-world.ts';
+import { Session } from '../src/domain/session.ts';
+import { authoredPlacements } from '../src/domain/map-placement.ts';
 import type { BattleCatalog } from '../src/domain/battle.ts';
 import type { Campaign } from '../src/domain/campaign.ts';
 import type {ChoiceAction, ClipName, DialogueLine, WorldIndex, WorldMap} from '../src/domain/content.ts';
@@ -215,15 +216,24 @@ test('quest actors have an approach through terrain independently of story gates
 });
 
 function gateWorld(map: WorldMap, event?: string): NavigationWorld {
- const state=new StoryWorldState();
- if(event)for(const node of campaign.scripts[event].nodes)for(const action of node.commands){
-  if(action.type!=='world')continue;
-  const command=action.command;
-  if((command.kind==='actor-visibility'||command.kind==='remove-character')&&command.map===map.id)state.apply(command);
- }
- const authored=campaign.placements.filter(entity=>entity.map===map.id);
- const base=map.entities.filter(entity=>!authored.some(other=>other.characterId===entity.characterId));
- return navigationFor(map,state.projectEntities(map.id,[...base,...authored],campaign.placements));
+ // 用正式会话按事件状态评估声明式实体规则与摆放条件，再走正式的地图摆放投影。
+ const session=new Session(campaign);
+ if(event)session.runtimeState={
+  ...session.runtimeState,
+  completedEvents:[...new Set([...session.runtimeState.completedEvents,event])],
+ };
+ const authored=authoredPlacements(map,campaign);
+ const activeAuthored=authored.filter(entity=>session.visible(entity));
+ const base=map.entities
+  .filter(entity=>!activeAuthored.some(authoredEntity=>
+   authoredEntity.characterId&&entity.characterId
+    ?authoredEntity.characterId===entity.characterId
+    :authoredEntity.actor===entity.actor))
+  .map(entity=>({...entity,authority:'static' as const}));
+ const projected=session.storyWorld
+  .projectEntities(map.id,[...base,...authored],authored)
+  .filter(entity=>session.visible(entity)&&session.isActorVisible(map.id,entity));
+ return navigationFor(map,projected);
 }
 
 function approachExists(map:WorldMap,navigation:NavigationWorld,start:Point,goal:(point:Point)=>boolean):boolean {
