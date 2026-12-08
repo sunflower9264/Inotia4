@@ -3,18 +3,18 @@
     "maps": 416,
     "scripts": 703,
     "stages": 745,
-    "castMembers": 1580,
-    "placeIds": 963
+    "castMembers": 1514,
+    "placeIds": 545
   },
   "expected": {
     "multipleSelectors": 0,
-    "characterOnly": 1246,
-    "templates": 367,
+    "characterOnly": 1171,
+    "templates": 292,
     "explicitWorldRefs": 107,
-    "placeIds": 963,
+    "placeIds": 545,
     "duplicatePlaceIdsAcrossMaps": 107,
     "duplicatePlaceCharacterIds": 0,
     "ambiguous": 0
   },
-  "reportHash": "72b972adc2d5e376dd542f2f394a895a36ba45013275dccd25ad29556a14eae5"
+  "reportHash": "6a0c0d4de4ae8a0ca439dc47884f7b3b86b7ff53b3af736d553dda2a118a7c11"
 }
