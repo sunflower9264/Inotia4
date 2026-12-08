@@ -439,8 +439,7 @@ export class WorldStoryProjectionSync {
       if (!host.characters.includes(character)) host.characters.push(character);
       character.entity = { ...entity };
       const stored = host.app.session.storyWorld.entity(entity.id);
-      const placementFacing = (entity as { facing?: Facing }).facing;
-      const facing = stored?.map === host.map!.id ? stored.facing : placementFacing;
+      const facing = stored?.map === host.map!.id ? stored.facing : entity.facing;
       if (facing) host.setClip(character, `idle-${facing}`);
     }
     host.charactersRevision++;

@@ -154,6 +154,7 @@ export interface EntityPlacement extends VisibilityRules {
   characterId?: string;
   x: number;
   y: number;
+  facing?: Facing;
   flip?: boolean;
   name?: string;
   hint?: string;

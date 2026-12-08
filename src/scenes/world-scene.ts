@@ -307,10 +307,9 @@ export class WorldScene extends Phaser.Scene implements CombatWorldHost {
         ? this.outfits.equippedActor ?? this.app.session.character?.appearance ?? this.app.world.actors[appearanceId]
         : this.app.world.actors[appearanceId];
     const character: WorldCharacter = { ...createCharacter(this, actor, entity), marker: null };
-    const placementFacing = (entity as { facing?: Facing }).facing;
     const facing =
       this.app.session.storyWorld.entity(entity.id)?.facing ??
-      placementFacing ??
+      entity.facing ??
       (entity.flip && actor.clips['idle-east'] ? 'east' : undefined);
     if (facing) this.setClip(character, `idle-${facing}`);
     const player = entity.id === 'player';
