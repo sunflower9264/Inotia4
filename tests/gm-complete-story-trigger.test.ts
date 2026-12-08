@@ -37,3 +37,37 @@ test('GM completion plays a quest event that headless fast-forward did not run',
     h.director.dispose();
   }
 });
+
+test('GM completion waits for an open menu before playing the follow-up event', async () => {
+  const h = playthrough();
+  try {
+    const plan = planQuestStart(h.session.campaign, h.session, 'grafton-mission', 'active');
+    applyQuestStartPlan(h.session, plan);
+    await h.idle();
+    const headless: HeadlessStoryContent = {
+      ...headlessContent,
+      campaign: {
+        ...headlessContent.campaign,
+        events: headlessContent.campaign.events.filter(event => event.id !== 'event-6'),
+      },
+    };
+    const gm = createGmActions({
+      session: h.session,
+      campaign: h.session.campaign,
+      director: h.director,
+      status: () => ({ mode: 'game', ready: true }),
+      report: async () => true,
+      ...gmStoryPorts(h, headless),
+    });
+    h.director.deferAutomaticTriggers();
+    const result = await gm.completeCurrentQuest('grafton-mission');
+    await h.idle();
+    assert.equal(result.ok, true, result.reason);
+    assert.equal(h.director.runtime.eventStatus('event-6'), 'idle', '菜单打开时不能背着界面起演');
+    h.director.resumeAutomaticTriggers();
+    await h.idle();
+    assert.equal(h.director.runtime.eventStatus('event-6'), 'completed', '菜单关闭后必须补演');
+  } finally {
+    h.director.dispose();
+  }
+});
