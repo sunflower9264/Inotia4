@@ -77,6 +77,7 @@ function requiredCompletedEventGroups(cond: StoryCondition | undefined): string[
   if (!cond) return [[]];
   if (cond.type === 'always') return cond.value ? [[]] : [];
   if (cond.type === 'event') return cond.status === 'completed' ? [[cond.event]] : [[]];
+  if (cond.type === 'not' && cond.condition.type === 'event' && cond.condition.status === 'idle') return [[cond.condition.event]];
   if (cond.type === 'all') {
     let groups: string[][] = [[]];
     for (const child of cond.conditions) {
