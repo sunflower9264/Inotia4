@@ -354492,6 +354492,90 @@
         "quest": "quest-360",
         "status": "active"
       }
+    },
+    {
+      "id": "story-character-npc-58",
+      "actor": "story-eara-e221699c",
+      "characterId": "npc-58",
+      "condition": {
+        "type": "always",
+        "value": true
+      },
+      "map": "border-gateway-67e044a2",
+      "x": 136,
+      "y": 120,
+      "facing": "south",
+      "authority": "registered"
+    },
+    {
+      "id": "quest-npc-located-npc-240",
+      "actor": "story-tout-be9354dd",
+      "characterId": "npc-240",
+      "condition": {
+        "type": "always",
+        "value": true
+      },
+      "map": "border-gateway-67e044a2",
+      "x": 216,
+      "y": 152,
+      "facing": "south",
+      "authority": "registered"
+    },
+    {
+      "id": "quest-npc-located-npc-223",
+      "actor": "story-arnen-guard-c413bb4b",
+      "characterId": "npc-223",
+      "condition": {
+        "type": "always",
+        "value": true
+      },
+      "map": "border-gateway-67e044a2",
+      "x": 328,
+      "y": 136,
+      "facing": "south",
+      "authority": "registered"
+    },
+    {
+      "id": "quest-npc-located-npc-224",
+      "actor": "story-arnen-guard-c413bb4b",
+      "characterId": "npc-224",
+      "condition": {
+        "type": "always",
+        "value": true
+      },
+      "map": "border-gateway-67e044a2",
+      "x": 424,
+      "y": 184,
+      "facing": "south",
+      "authority": "registered"
+    },
+    {
+      "id": "story-character-npc-2",
+      "actor": "merchandise-dealer-b09d9585",
+      "characterId": "npc-2",
+      "condition": {
+        "type": "always",
+        "value": true
+      },
+      "map": "border-gateway-67e044a2",
+      "x": 296,
+      "y": 152,
+      "facing": "south",
+      "authority": "registered"
+    },
+    {
+      "id": "story-object-125-22",
+      "actor": "crooked-street-vendor-582a688d",
+      "characterId": "npc-6",
+      "condition": {
+        "type": "always",
+        "value": true
+      },
+      "map": "border-gateway-67e044a2",
+      "x": 264,
+      "y": 184,
+      "facing": "south",
+      "authority": "registered"
     }
   ],
   "enemyPlacements": [],

@@ -149,6 +149,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 - `npc`：普通任务 NPC
 - `story`：仅属于本次演出的临时演员（不写回正式世界；需永久改变正式实例时在 `stage.cast[]` 同时填 `worldEntityId`）
 - `static`：地图原生静态物件
+- **常驻 NPC 的摆放归属**：地图上常驻的 NPC、商贩和守卫写在 `campaign.placements` 或 `mapEntryPlacements`，演出通过 `world` 绑定复用这些现成实例。剧情事件只负责临时演员、位移和移除，不把常驻 NPC 的唯一来源写成 `place` 命令。
 
 `planScene()` / `assertScenePlan()`（`scene-plan.ts`，导出 `PlannedActor`）从场景快照派生只读演员计划；`actor-census.ts` 的 `actorInstanceKey()` 把 `world` 身份或 `placement` 按世界实体算重复，其他身份按 `ref` 算，在舞台、检查点与读档边界强制拒绝重复可见实例。
 - **舞台点名机制**：舞台只绘制主角与本幕 `cast` 显式点名的演员；正式世界的召唤物一律不进舞台，未被点名的佣兵和剧情伙伴留在正式世界。同时声明 `memberId` 与 `characterId` 时由队伍成员接管，收尾移除同图旧 NPC 副本；节点执行 `party-leave` 则保留为地图 NPC。

@@ -4,6 +4,7 @@ import { advanceStoryHeadless } from '../src/debug/story-headless.ts';
 import { planQuestStart, type QuestStartMode } from '../src/debug/quest-jump.ts';
 import { applyQuestStartPlan } from './helpers/quest-jump-fixture.ts';
 import type { QuestStatus } from '../src/domain/content.ts';
+import { mapPlacementCandidates, resolveMapActors } from '../src/domain/map-placement.ts';
 import type { SessionState } from '../src/domain/session-state-snapshot.ts';
 import { newStorySession } from '../src/domain/story-class.ts';
 import {
@@ -204,6 +205,37 @@ test('交付 NPC 不在源状态里可见时，无头驱动器按正式摆放事
   assert.equal(result.reached, true, result.warnings.join('；'));
   assert.equal(statusOf(result.state, 'quest-190'), 'completed', '交付人补齐后 quest-190 应完成');
   assert.equal(statusOf(result.state, 'quest-191'), 'completed');
+});
+
+test('available 跳转时接取现场 NPC 由正式摆放常驻，且不接取任务', async () => {
+  const result = await advanceStoryHeadless({ content, state: freshState(), questId: 'quest-75', stopAt: 'available' });
+
+  assert.equal(result.reached, true, result.warnings.join('；'));
+  assert.equal(result.status, 'available', 'available 停点不能接取 quest-75');
+  assert.equal(result.destination?.map, 'border-gateway-67e044a2');
+  assert.equal(result.destination?.x, 72);
+  assert.equal(result.destination?.y, 232);
+
+  const session = createSession();
+  session.restoreState(result.state);
+  const map = content.maps.get('border-gateway-67e044a2');
+  assert.ok(map);
+  const projected = session.storyWorld.projectEntities(
+    map.id,
+    resolveMapActors({
+      base: mapPlacementCandidates(map, content.campaign),
+      map,
+      campaign: content.campaign,
+      active: entity => session.visible(entity),
+    }),
+    content.campaign.placements,
+  );
+  for (const characterId of ['npc-240', 'npc-58']) {
+    assert.ok(
+      projected.some(entity => entity.characterId === characterId),
+      `${characterId} 应由正式摆放常驻接取现场，而不是依赖演出命令`,
+    );
+  }
 });
 
 test('并发主线：推进圣女线 quest-24 完成不覆盖同时进行的另一条主线 quest-180', async () => {
