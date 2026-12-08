@@ -385,7 +385,8 @@ export class StoryWorldState {
       case 'show': case 'hide': case 'remove': {
         if (command.kind === 'show' && this.isPermanentlyRemoved(command.id)) return;
         const previous = this.entities.get(command.id);
-        if (command.kind === 'remove' && previous) this.rememberPermanentRemoval(previous);
+        // 仅持久摆放记永久墓碑；visit 级瞬态（如残血捕捉目标 quest-target:*）同格再次生成必须照常生效。
+        if (command.kind === 'remove' && previous && previous.mapVisit === undefined) this.rememberPermanentRemoval(previous);
         this.entities.set(command.id, {
           ...previous, id: command.id,
           ...(command.kind === 'remove' ? { removed: true }

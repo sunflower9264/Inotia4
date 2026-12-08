@@ -236,3 +236,34 @@ test('临时离场（all:false）之后的 show 仍然照常生效', () => {
 
   assert.equal(world.isPlaced(placement.entity.id, BOULDER_MAP), true, '临时离场不是永久事实，show 仍可恢复');
 });
+
+test('visit 级瞬态目标（如残血捕捉 quest-target）交互移除后，切图重入同格再次捕捉仍可正常生成', () => {
+  const world = new StoryWorldState();
+  const map = 'eternal-forest-7-1bc06bd6';
+  const capture: Extract<StoryWorldCommand, { kind: 'place' }> = {
+    kind: 'place',
+    scope: 'visit',
+    entity: {
+      id: 'quest-target:eternal-forest-7-1bc06bd6-spawn-001',
+      map,
+      actor: 'story-fey-s-body-240d653d',
+      characterId: 'npc-435',
+      authority: 'story',
+      x: 264,
+      y: 136,
+      visible: true,
+    },
+  };
+  travelTo(world, map);
+  world.apply(capture);
+  assert.equal(world.isPlaced(capture.entity.id, map), true);
+
+  world.apply({ kind: 'remove', id: capture.entity.id });
+  assert.equal(world.isPlaced(capture.entity.id, map), false);
+
+  travelTo(world, 'eternal-forest-6-ea15883d');
+  travelTo(world, map);
+  world.apply(capture);
+  assert.equal(world.isPlaced(capture.entity.id, map), true, 'visit 级实体移除不应写永久墓碑');
+  assert.equal(world.projectEntities(map, []).some(e => e.id === capture.entity.id), true);
+});
