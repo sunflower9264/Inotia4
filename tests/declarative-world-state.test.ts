@@ -666,7 +666,7 @@ test('content validation rejects invalid barriers, enemyRules, entityRules, and 
 
   const world = makeWorldIndex(['arena'], { hero: makeActor('hero'), elder: makeActor('elder'), fence: makeActor('fence') });
   const battle = makeBattleCatalog(['wolf', 'boss']);
-  const maps = new Map([['arena', makeMap('arena')]]);
+  const maps = new Map([['arena', makeMap('arena', { entities: [{ id: 'static-npc-1', actor: 'fence', characterId: 'npc-1', x: 64, y: 64 }] })]]);
   const items = makeItemCatalog(['quest-gem']);
 
   // Valid campaign parses and validates cleanly.

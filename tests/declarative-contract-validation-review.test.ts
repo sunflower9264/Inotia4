@@ -210,6 +210,36 @@ test('world-campaign validation rejects duplicate rule ids, unknown maps/actors/
   assert.throws(() => validateStoryReferences(badEnemy, base.world, base.battle, base.maps, base.items), /敌人规则怪物不存在/);
 });
 
+test('campaign.entityRules characterId must resolve to a character identity on its map', () => {
+  const { campaign, world, battle, maps, items } = fixture();
+  campaign.entityRules = [{
+    id: 'vr', map: 'map-a', actor: 'guard', characterId: 'npc-ghost',
+    condition: { type: 'always', value: true },
+  }];
+  const parsed = parseCampaign(campaign);
+  assert.throws(
+    () => validateStoryReferences(parsed, world, battle, maps, items),
+    /实体规则人物身份不存在 npc-ghost/,
+  );
+
+  const sameCharacterOnOtherMap = fixture();
+  sameCharacterOnOtherMap.campaign.entityRules = [{
+    id: 'vr', map: 'map-b', actor: 'guard', characterId: 'npc-a',
+    condition: { type: 'always', value: true },
+  }];
+  assert.throws(
+    () => validateStoryReferences(parseCampaign(sameCharacterOnOtherMap.campaign), world, battle, maps, items),
+    /实体规则人物身份不存在 npc-a/,
+  );
+
+  const valid = fixture();
+  valid.campaign.entityRules = [{
+    id: 'vr', map: 'map-a', actor: 'guard', characterId: 'npc-a',
+    condition: { type: 'always', value: true },
+  }];
+  assert.doesNotThrow(() => validateStoryReferences(parseCampaign(valid.campaign), world, battle, maps, items));
+});
+
 test('world:show must reject a missing story-npc entity instead of matching an actor key by character name', () => {
   const base = fixture();
   const world = structuredClone(base.world);

@@ -264,6 +264,7 @@ function validateDeclarativeWorldRules(
     worldMapIds: ReadonlySet<string>;
     maps: ReadonlyMap<string, WorldMap>;
     actors: ReadonlySet<string>;
+    mapCharacters: ReadonlyMap<string, ReadonlySet<string>>;
     enemies: ReadonlySet<string>;
     quests: ReadonlySet<string>;
     items: ItemCatalog;
@@ -272,7 +273,7 @@ function validateDeclarativeWorldRules(
     ensure: (value: unknown, message: string) => void;
   },
 ): void {
-  const { worldMapIds, maps, actors, enemies, quests, items, point, addCondition, ensure } = deps;
+  const { worldMapIds, maps, actors, mapCharacters, enemies, quests, items, point, addCondition, ensure } = deps;
   for (const enemy of campaign.enemyPlacements ?? []) {
     ensure(enemy.activeQuest || enemy.condition, '任务敌人缺少激活条件 ' + enemy.id);
     if (enemy.activeQuest) ensure(quests.has(enemy.activeQuest), '任务敌人引用任务不存在 ' + enemy.activeQuest);
@@ -295,6 +296,7 @@ function validateDeclarativeWorldRules(
     entityRuleIds.add(rule.id);
     ensure(worldMapIds.has(rule.map) && maps.has(rule.map), '实体规则地图不存在 ' + rule.map);
     ensure(actors.has(rule.actor), '实体规则人物不存在 ' + rule.actor);
+    if (rule.characterId !== undefined) ensure(mapCharacters.get(rule.map)?.has(rule.characterId), '实体规则人物身份不存在 ' + rule.characterId);
     addCondition(rule.id, rule.condition);
   }
 }
@@ -309,6 +311,8 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
   const nodeStageMaps = computeNodeStageMaps(campaign);
   const { entities, entityMaps, explicitEntityMaps, nearEntities, characters } =
     collectReferenceEntities(campaign, maps, allPlacements, actions, nodeStageMaps);
+  const mapCharacters = new Map<string, Set<string>>();
+  for (const entity of nearEntities) if (entity.characterId) addMapEntry(mapCharacters, entity.map, entity.characterId);
   const checkEntityMap = (homesById: ReadonlyMap<string, ReadonlySet<string>>, id: string, map: string, message: string): void => {
     const homes = homesById.get(id);
     ensure(homes === undefined || homes.has(map), `${message}：${id} 在 ${[...homes ?? []].join('/')}，舞台在 ${map}`);
@@ -408,7 +412,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
     }
   }
   for (const rule of campaign.exitRules ?? []) { ensure(exits.get(rule.id) === rule.map, '出口不存在 ' + rule.id); addCondition(rule.id, rule.condition); }
-  validateDeclarativeWorldRules(campaign, { worldMapIds, maps, actors, enemies, quests, items, point, addCondition, ensure });
+  validateDeclarativeWorldRules(campaign, { worldMapIds, maps, actors, mapCharacters, enemies, quests, items, point, addCondition, ensure });
   const validateStage = (stage: StoryStage, nodeId: string): void => {
     for (const member of stage.cast) if (member.enemyId) ensure(enemies.has(member.enemyId), '舞台敌人不存在 ' + member.enemyId);
     const bindings = stage.cast.flatMap(member => member.worldEntityId ? [member.worldEntityId] : []);
