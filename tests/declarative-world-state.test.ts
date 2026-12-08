@@ -19,7 +19,7 @@ import { StoryWorldState, encounterBarrierId, type StoryEncounter } from '../src
 import { WorldEnemyRoster } from '../src/domain/world-enemies.ts';
 import { parseCampaign, validateStoryItems } from '../src/application/world-campaign-validation.ts';
 import { parseCharacterStats } from '../src/application/content-validation.ts';
-import { validateStoryReferences, storyReferenceMaps } from '../src/application/story-reference-validation.ts';
+import { validateDeclarativeWorldContract, validateStoryReferences, storyReferenceMaps } from '../src/application/story-reference-validation.ts';
 import { buildHeadlessIndexes } from '../src/debug/story-headless-content.ts';
 import { placementMapsOfEvent } from '../src/debug/story-headless-parity.ts';
 import { buildStoryContractSnapshot } from '../tools/audit-story-contract.ts';
@@ -1034,4 +1034,34 @@ test('Wave 4A prerequisites: semantic commit projection, active registered isSto
   assert.deepEqual(indexes.eventsPlacingCharacter.get('npc-55')?.map(e => e.id), ['ev-place']);
   assert.deepEqual(placementMapsOfEvent(campaign, campaign.events[0]!).sort(), ['arena', 'town']);
   assert.deepEqual(placementMapsOfEvent(campaign, campaign.events[1]!), ['arena']);
+});
+
+test('validateDeclarativeWorldContract passes on official campaign.json and rejects reintroduced imperative world commands or quest-npc-located flags', () => {
+  const official = parseCampaign(JSON.parse(fs.readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')));
+  assert.doesNotThrow(() => validateDeclarativeWorldContract(official));
+
+  const bannedCommands = [
+    { type: 'world' as const, command: { kind: 'place' as const, entity: { id: 'p1', map: 'arena', actor: 'npc', x: 16, y: 16 } } },
+    { type: 'world' as const, command: { kind: 'remove' as const, id: 'p1' } },
+    { type: 'world' as const, command: { kind: 'hide' as const, id: 'p1' } },
+    { type: 'world' as const, command: { kind: 'show' as const, id: 'p1' } },
+    { type: 'world' as const, command: { kind: 'remove-character' as const, map: 'arena', characterId: 'npc-1', all: false } },
+    { type: 'world' as const, command: { kind: 'actor-visibility' as const, map: 'arena', actor: 'npc', visible: false } },
+    { type: 'world' as const, command: { kind: 'enemy-location' as const, enemyId: 'wolf', location: { map: 'arena', x: 16, y: 16 } } },
+    { type: 'world' as const, command: { kind: 'enemy-availability' as const, map: 'arena', enemyId: 'wolf', available: false } },
+    { type: 'flag' as const, flag: 'quest-npc-located-npc-1', value: true },
+  ];
+  for (const cmd of bannedCommands) {
+    const bad = makeCampaign({
+      scripts: { intro: { entry: 'n1', nodes: [{ id: 'n1', presentation: [], commands: [cmd], exit: { type: 'end' } }] } },
+    });
+    assert.throws(() => validateDeclarativeWorldContract(bad), /声明式世界契约违规/);
+  }
+  const badPlacement = makeCampaign({
+    placements: [{
+      id: 'legacy-p', map: 'arena', actor: 'guard', x: 32, y: 32, authority: 'registered',
+      condition: { type: 'flag', flag: 'quest-npc-located-npc-99', value: true },
+    }],
+  });
+  assert.throws(() => validateDeclarativeWorldContract(badPlacement), /旧定位标记/);
 });

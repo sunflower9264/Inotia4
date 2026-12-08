@@ -9,7 +9,7 @@ import type { StoryEncounter } from '../domain/story-world.ts';
 import { AUDIO_CATALOG_VERSION, type AudioCatalog } from './game-audio.ts';
 import { questItemOverflows } from './quest-item-grants.ts';
 import { validateStoryPerformance } from './story-performance-validation.ts';
-import { validateStoryReferences } from './story-reference-validation.ts';
+import { validateDeclarativeWorldContract, validateStoryReferences } from './story-reference-validation.ts';
 
 interface ContentRelations {
   world: WorldIndex;
@@ -148,4 +148,5 @@ export function validateContentRelations(input: ContentRelations): void {
 
   validateStoryPerformance(world, campaign, maps, audio);
   validateStoryReferences(campaign, world, battle, maps, items);
+  validateDeclarativeWorldContract(campaign);
 }

@@ -16,6 +16,7 @@ sources:
   - src/domain/story-presentation-driver.ts
   - src/domain/story-npc-interactions.ts
   - src/domain/story-world.ts
+  - src/domain/session-world-rules.ts
   - src/domain/actor-ref.ts
   - src/domain/actor-census.ts
   - src/domain/scene-snapshot.ts
@@ -65,6 +66,7 @@ sources:
   - tests/quest-redesign-variants.test.ts
   - tests/quest-redesign-wave3.test.ts
   - tests/quest-redesign-wave4.test.ts
+  - tests/declarative-world-state.test.ts
   - tools/audit-story-contract.ts
 related:
   - architecture.md
@@ -124,9 +126,13 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 
 - **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id` 均写入存档恢复引用，正式内容只新增不改名；若改写标识或恢复口径必须递增 `SAVE_FORMAT`（见 [本地存档与云存档](save-and-cloud.md)）。
 - **角色摆放条件必填**：`campaign.json` 中角色摆放的 `condition` 不得省略，常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问（如 489 号露娜评价任务），离图清理。
+- **三层世界归属模型（方案 B）**：全战役 487 任务与 703 脚本全部解耦，剧本只产出语义剧情事实（任务状态、事件完成、标志与选择），不向世界写入命令式摆放、显隐或刷怪状态（脚本内仅保留 `remove-enemy` 战斗中途撤怪、`actor-appearance` 外观伪装与 `party-buff` 增益三类即时世界命令，由 `validateDeclarativeWorldContract` 在构建与加载双端强制门禁）：
+  1. **第一层（进度驱动声明式状态）**：所有跨访问持久化世界变化（路障、铁门、开关、祭坛、13 个 BOSS 宝箱、429 处常驻/迁徙 NPC 与锁区阻挡、161 条静态实体显隐规则 `campaign.entityRules`、16 处阶段性剧情敌怪落点 `campaign.enemyPlacements` 与 75 条静态刷怪档位规则 `campaign.enemyRules`）全部声明在 `campaign.json` 中，由 `SessionWorldRules`（`src/domain/session-world-rules.ts`）建 O(1) 静态索引并在运行时直接由 `(Quests, CompletedEvents, Flags, Choices)` 投影；`SAVE_FORMAT` 保持 1。`entityRules` 仅门控 `authority: "static"` 实体，不误伤同图同编号的 `registered` 摆放；`enemyRules` 仅门控地图原生 `rawMapSpawnIds`，不压制 `campaign.enemyPlacements`；`authority: "story"` 的 `campaign.placements` 宝箱经 `Session.isOneTimeChest` 自动记入一次性消耗。
+  2. **第二层（遭遇作用域阻挡）**：全战役 75 场剧情锁定战场的空气墙/路障（共 437 条）全部挂在 `StoryEncounter.barriers` 上，随 `encounter.status === "active"` 自动投影（绕过 `absent-actor`/`located`），战斗胜负或被后继事件结清时自动撤除，零跨脚本 `remove-character` 清理。
+  3. **第三层（纯舞台瞬态）**：过场演员与演出期 `world-object` 视觉道具只活在 `StoryStageScene` 内；`StoryDirector` 提交节点时启用 `skipStageBindings: true`，绝不把舞台差量反写进 `StoryWorldState`。
 - **选择事件计数**：`choice` 事件按选择标识的**写入次数**（`choiceWriteRevision`）触发，同一选项再次选中仍产生新发生；一次选择只消费一条选择事件。
 - **待交付人缺席释放**：任务进入待交付时自动解除交付人在本次进图的临时缺席并推进 `visitorReleaseRevision`，导演在交还操作权后补做一次世界投影把人物重建回场景（拾取触发任务就绪与事务回滚同步联动）。
-- **任务阶段地图门禁**：`session-quests.ts` 对 `available` 状态的任务按 `places.available` 过滤地图，对 `ready` 状态的任务按 `places.ready` 过滤地图；声明了 `interactionEvent` 的任务严格以事件地图为准（非事件地图直接拦截，不再回落 `places.ready`）。每座城都摆着的同款 NPC（如路障）只会在交付剧情所在地图亮任务图标，避免在别处交付后被后续剧情拉回原地图。剧情亲手放置的实例（`storyWorld.isPlaced(entityId, mapId)` 按当前地图、非静态 `authority`、未移除与本轮访问计数判定，含移动 NPC 与捕获目标）不受此门禁，按剧情所在位置交付；地图原生复制实例与跨图同名静态物件仍受门禁。`Session.npcQuestSlot` / `marker` / `markerActor` 与 `nearEvent` 一致支持显式 `mapId`。多地图合法交付的任务必须把每个交付点都写进 `places.ready`。
+- **任务阶段地图门禁**：`session-quests.ts` 对 `available` 状态的任务按 `places.available` 过滤地图，对 `ready` 状态的任务按 `places.ready` 过滤地图；声明了 `interactionEvent` 的任务严格以事件地图为准（非事件地图直接拦截，不再回落 `places.ready`）。每座城都摆着的同款 NPC（如路障）只会在交付剧情所在地图亮任务图标，避免在别处交付后被后续剧情拉回原地图。条件门控的 `authority: "registered"` 声明式迁徙摆放（经 `SessionWorldRules.isRegisteredPlacementActive` 判定）及运行时放置实例不受 `places.ready` 地图门禁，按剧情当前所在位置交付；地图原生静态复制实例与常驻居民仍受门禁。`Session.npcQuestSlot` / `marker` / `markerActor` 与 `nearEvent` 一致支持显式 `mapId`。多地图合法交付的任务必须把每个交付点都写进 `places.ready`。
 
 ### 任务组故事顺序与任务日志/筛选
 
@@ -149,7 +155,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 - `npc`：普通任务 NPC
 - `story`：仅属于本次演出的临时演员（不写回正式世界；需永久改变正式实例时在 `stage.cast[]` 同时填 `worldEntityId`）
 - `static`：地图原生静态物件
-- **常驻 NPC 的摆放归属**：地图上常驻的 NPC、商贩和守卫写在 `campaign.placements` 或 `mapEntryPlacements`，演出通过 `world` 绑定复用这些现成实例。剧情事件只负责临时演员、位移和移除，不把常驻 NPC 的唯一来源写成 `place` 命令。
+- **常驻与剧情实体的摆放归属**：地图上的常驻 NPC、迁徙 NPC、开关、路障、BOSS 宝箱与锁区道具统一写在 `campaign.placements`（或进图采样的 `mapEntryPlacements`），静态物件的显隐写在 `campaign.entityRules`，战斗锁区空气墙挂在 `StoryEncounter.barriers`。脚本演出通过 `world` 绑定复用现成实例，或以纯舞台临时演员播放；`validateDeclarativeWorldContract` 禁止在脚本 `node.commands` 中回流 `place` / `remove` / `hide` / `show` / `remove-character` / `actor-visibility` / `enemy-location` / `enemy-availability` 及 `quest-npc-located-*` 标记。
 
 `planScene()` / `assertScenePlan()`（`scene-plan.ts`，导出 `PlannedActor`）从场景快照派生只读演员计划；`actor-census.ts` 的 `actorInstanceKey()` 把 `world` 身份或 `placement` 按世界实体算重复，其他身份按 `ref` 算，在舞台、检查点与读档边界强制拒绝重复可见实例。
 - **舞台点名机制**：舞台只绘制主角与本幕 `cast` 显式点名的演员；正式世界的召唤物一律不进舞台，未被点名的佣兵和剧情伙伴留在正式世界。同时声明 `memberId` 与 `characterId` 时由队伍成员接管，收尾移除同图旧 NPC 副本；节点执行 `party-leave` 则保留为地图 NPC。

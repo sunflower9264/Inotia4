@@ -1,53 +1,42 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { StoryNode } from '../src/domain/story-graph.ts';
 import { StoryWorldState, type StoryWorldCommand } from '../src/domain/story-world.ts';
 import { headlessContent } from './helpers/story-playthrough.ts';
 
-// 烽火台三层的石头：event-237 摆放 npc-134，event-238 按角色永久清场。
+// 烽火台三层巨石的 StoryWorldState 底层幂等夹具（正式内容 event-237 已迁至 StoryEncounter.barriers）。
 const BOULDER_MAP = 'beacon-hill-floor-3-d41d0a7d';
 const BOULDER_ACTOR = 'story-boulder-b21df031';
 const BOULDER_CHARACTER = 'npc-134';
 
-function nodeScript(scriptId: string): StoryNode[] {
-  const script = headlessContent.campaign.scripts[scriptId];
-  assert.ok(script, `剧情脚本不存在：${scriptId}`);
-  return script.nodes;
-}
+const boulderPlacements = (): Extract<StoryWorldCommand, { kind: 'place' }>[] => [
+  {
+    kind: 'place',
+    entity: { id: 'story-object-237-b1', map: BOULDER_MAP, actor: BOULDER_ACTOR, characterId: BOULDER_CHARACTER, authority: 'story', x: 248, y: 120, visible: true },
+  },
+  {
+    kind: 'place',
+    entity: { id: 'story-object-237-b2', map: BOULDER_MAP, actor: BOULDER_ACTOR, characterId: BOULDER_CHARACTER, authority: 'story', x: 264, y: 120, visible: true },
+  },
+];
 
-/** 节点 `commands` 里的世界命令：正常推进时由会话统一提交。 */
-function committedWorldCommands(scriptId: string): StoryWorldCommand[] {
-  return nodeScript(scriptId)
-    .flatMap(node => node.commands ?? [])
-    .filter((command): command is Extract<typeof command, { type: 'world' }> => command.type === 'world')
-    .map(command => command.command);
-}
+const boulderRemoval = (): Extract<StoryWorldCommand, { kind: 'remove-character' }> => ({
+  kind: 'remove-character',
+  map: BOULDER_MAP,
+  characterId: BOULDER_CHARACTER,
+  all: true,
+});
 
-/** 演出 `world-object` 动作里的世界命令：交还控制权前由演出器提交。 */
-function presentationWorldCommands(scriptId: string): StoryWorldCommand[] {
-  return nodeScript(scriptId)
-    .flatMap(node => node.presentation ?? [])
-    .filter((action): action is Extract<typeof action, { type: 'world-object' }> => action.type === 'world-object')
-    .map(action => action.command);
-}
-
-const boulderPlacements = (): Extract<StoryWorldCommand, { kind: 'place' }>[] =>
-  committedWorldCommands('event-237').filter(
-    (command): command is Extract<StoryWorldCommand, { kind: 'place' }> => command.kind === 'place'
-      && command.entity.characterId === BOULDER_CHARACTER
-      && command.entity.map === BOULDER_MAP,
+test('正式内容 event-237 的烽火台阻挡已归属 StoryEncounter.barriers，不再写入命令式 world:place', () => {
+  const script = headlessContent.campaign.scripts['event-237'];
+  assert.ok(script, 'event-237 应存在');
+  const waitNode = script.nodes.find(node => node.exit.type === 'waitEncounter');
+  assert.ok(waitNode && waitNode.exit.type === 'waitEncounter');
+  assert.ok((waitNode.exit.encounter.barriers?.length ?? 0) > 0, 'event-237 遭遇应自带 barriers');
+  assert.equal(
+    script.nodes.some(node => node.commands.some(cmd => cmd.type === 'world' && cmd.command.kind === 'place')),
+    false,
   );
-
-const boulderRemoval = (): Extract<StoryWorldCommand, { kind: 'remove-character' }> => {
-  const command = presentationWorldCommands('event-238').find(
-    (candidate): candidate is Extract<StoryWorldCommand, { kind: 'remove-character' }> => candidate.kind === 'remove-character'
-      && candidate.characterId === BOULDER_CHARACTER
-      && candidate.map === BOULDER_MAP
-      && candidate.all,
-  );
-  assert.ok(command, 'event-238 应包含对 npc-134 的永久清场');
-  return command;
-};
+});
 
 function travelTo(world: StoryWorldState, map: string): void {
   world.apply({ kind: 'travel', destination: { map, x: 280, y: 312, facing: 'south' } });

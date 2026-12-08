@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-08] refactor | 全战役 487 任务 / 703 脚本三层声明式世界归属解耦（方案 B）
+
+- **声明式世界引擎与 O(1) 索引（`src/domain/{campaign,session-world-rules,session,story-world,world-enemies,story-director,story-commit,story-scene,scene-visit}.ts`、`src/scenes/{world-scene,world-story-projection,world-interactions}.ts`、`src/rendering/map-assets.ts`）**：落地三层世界归属架构并保持 `SAVE_FORMAT = 1` 不变：第一层（进度驱动声明式状态）新增 `campaign.entityRules`、`campaign.enemyRules` 与通用条件 `campaign.enemyPlacements`，通过 `SessionWorldRules` 提供 O(1) 可见性、刷怪可用性、一次性宝箱与条件化 `registered` 摆放门禁；第二层（遭遇作用域阻挡）新增 `StoryEncounter.barriers`，随激活遭遇自动投影并在胜负/结清时自动撤除；第三层（纯舞台瞬态）在 `StoryDirector` 提交节点时启用 `skipStageBindings: true`，阻止演出差量反写 `StoryWorldState`，并在语义提交与事件完成时自动调度世界投影。
+- **全战役 703 脚本分波迁移（`public/content/campaign.json`、`tests/fixtures/{story-contract-snapshot,story-actor-ledger}.json`）**：Wave 1 迁移全部 75 场剧情遭遇战共 437 条阻挡至 `StoryEncounter.barriers`；Wave 2 迁移 26 条 `enemy-location` → 16 条 `enemyPlacements` 与 141 条 `enemy-availability` → 75 条 `enemyRules`；Wave 3 迁移 204 条 `actor-visibility` → 157 条 `entityRules` 与 29 条 `npc` 摆放条件；Wave 4B 迁移 277 条持久 `world:place`（13 个 BOSS 宝箱、34 处机关路障、80 名单点 NPC、39 组多点迁徙 → 132 条互斥分阶段摆放）、171 条 `world:remove`、1 条 `world:hide`、434 条 `quest-npc-located-*` 标记及 3 处乌格栖息地拉杆；Wave 5 晋升 10 处锁区巨石与 12 处火焰/火炬并清理全部 991 条 `scope: "visit"` `world:place` 与 574 条 `remove-character`（脚本 `placeIds` 从 963 降至 0，`ambiguous` 保持 0；全脚本仅留 45 条 `remove-enemy`、10 条 `actor-appearance`、18 条 `party-buff`）。
+- **静态校验防回流门禁与调试同步（`src/application/{story-reference-validation,content-relations,content-bootstrap,world-campaign-validation}.ts`、`src/debug/{quest-jump*,story-headless*}.ts`、`tests/support/quest-e2e-indexes.ts`、`tests/declarative-world-state.test.ts`）**：新增 `validateDeclarativeWorldContract` 挂载至构建校验与运行时启动双端，静态拒绝回流已迁移的 8 类命令式世界命令与 `quest-npc-located-*` 标记；同步更新 [story-and-quests.md](story-and-quests.md)。
+
+---
+
 ## [2026-12-08] fix | GM 完成/跳转的内容加载、警告与事务收尾
 
 - **内容加载（`src/debug/story-headless-content.ts`、`src/debug/story-headless-load.ts`、`src/gm-session-bridge.ts`）**：任务链地图之外再扫描地图刷怪表与任务物品生成点，补上捕捉目标、目标敌人和任务物品所在地图；返回给引擎的仍是子集，任务链引用的地图在 `world.json` 缺失时直接报错。

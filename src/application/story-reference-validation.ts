@@ -479,3 +479,56 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
     if (command.type === 'travel') point(command.destination.map, command.destination.x, command.destination.y, 'travel');
   }
 }
+
+const BANNED_SCRIPT_WORLD_COMMANDS: Readonly<Record<string, string>> = {
+  place: '请改用 campaign.placements、StoryEncounter.barriers 或舞台 presentation',
+  remove: '请改用 campaign.placements[].condition 声明移除条件',
+  hide: '请改用 campaign.placements[].condition 或 campaign.entityRules',
+  show: '请改用 campaign.placements[].condition 或 campaign.entityRules',
+  'remove-character': '请改用 campaign.entityRules / campaign.placements[].condition 或舞台 presentation',
+  'actor-visibility': '请改用 campaign.entityRules 声明静态实体可见条件',
+  'enemy-location': '请改用 campaign.enemyPlacements 声明剧情敌怪落点与条件',
+  'enemy-availability': '请改用 campaign.enemyRules 声明静态敌怪可用条件',
+};
+
+function assertNoLocatedFlagCondition(owner: string, condition: StoryCondition | undefined): void {
+  if (!condition) return;
+  if (condition.type === 'all' || condition.type === 'any') {
+    for (const child of condition.conditions) assertNoLocatedFlagCondition(owner, child);
+  } else if (condition.type === 'not') {
+    assertNoLocatedFlagCondition(owner, condition.condition);
+  } else if (condition.type === 'flag' && condition.flag.startsWith('quest-npc-located-')) {
+    throw new Error(`声明式世界契约违规：${owner} 禁止引用旧定位标记 ${condition.flag}，请直接写事件或任务条件`);
+  }
+}
+
+/** 正式战役禁止回流已迁移的命令式世界摆放/显隐/刷怪命令与旧 quest-npc-located-* 标记。 */
+export function validateDeclarativeWorldContract(campaign: Campaign): void {
+  for (const [scriptId, script] of Object.entries(campaign.scripts)) {
+    for (const node of script.nodes) {
+      const owner = `${scriptId}/${node.id}`;
+      for (const command of node.commands) {
+        if (command.type === 'flag' && command.flag.startsWith('quest-npc-located-')) {
+          throw new Error(`声明式世界契约违规：${owner} 禁止写入旧定位标记 ${command.flag}，请直接改用 campaign.placements[].condition`);
+        }
+        if (command.type !== 'world') continue;
+        const wc = command.command;
+        if (wc.kind === 'flag' && wc.id.startsWith('quest-npc-located-')) {
+          throw new Error(`声明式世界契约违规：${owner} 禁止写入旧定位标记 ${wc.id}，请直接改用 campaign.placements[].condition`);
+        }
+        const replacement = BANNED_SCRIPT_WORLD_COMMANDS[wc.kind];
+        if (replacement) {
+          throw new Error(`声明式世界契约违规：${owner} 禁止使用命令式 world:${wc.kind}（${replacement}）`);
+        }
+      }
+      if (node.exit.type === 'branch') assertNoLocatedFlagCondition(owner, node.exit.condition);
+    }
+  }
+  for (const placement of campaign.placements) assertNoLocatedFlagCondition(`placement:${placement.id}`, placement.condition);
+  for (const placement of campaign.mapEntryPlacements ?? []) assertNoLocatedFlagCondition(`mapEntry:${placement.id}`, placement.condition);
+  for (const rule of campaign.entityRules ?? []) assertNoLocatedFlagCondition(`entityRule:${rule.id}`, rule.condition);
+  for (const rule of campaign.enemyRules ?? []) assertNoLocatedFlagCondition(`enemyRule:${rule.id}`, rule.condition);
+  for (const placement of campaign.enemyPlacements ?? []) assertNoLocatedFlagCondition(`enemyPlacement:${placement.id}`, placement.condition);
+  for (const event of campaign.events) assertNoLocatedFlagCondition(`event:${event.id}`, event.condition);
+  for (const quest of campaign.quests) assertNoLocatedFlagCondition(`quest:${quest.id}`, quest.availableWhen);
+}

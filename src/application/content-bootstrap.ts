@@ -28,7 +28,7 @@ import {
 import { commonAssetBatches } from './entry-plan.ts';
 import { gameMenuImageGroups } from './menu-images.ts';
 import { validateStoryPerformance } from './story-performance-validation.ts';
-import { storyReferenceMaps, validateStoryReferences } from './story-reference-validation.ts';
+import { storyReferenceMaps, validateDeclarativeWorldContract, validateStoryReferences } from './story-reference-validation.ts';
 
 interface MenuPreparation {
   signal: AbortSignal;
@@ -195,6 +195,7 @@ export class StoryContentBootstrap {
         })));
         signal.throwIfAborted();
         validateStoryReferences(campaign, world, battle, storyMaps, items);
+        validateDeclarativeWorldContract(campaign);
         validateStoryPerformance(world, campaign, storyMaps, audioCatalog?.());
         validateStoryPortraits(world, presentation);
         app.content.releaseValidationCaches(wardrobe);
