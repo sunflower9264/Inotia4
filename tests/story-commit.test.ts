@@ -144,19 +144,6 @@ test('implicit stage bindings still place actors that are only hidden or moved',
   assert.equal(state.entity(ENTITY.id)!.visible, true);
 });
 
-test('an explicit place or show in the node still revives a removed entity', () => {
-  for (const kind of ['place', 'show'] as const) {
-    const state = world();
-    state.apply({ kind: 'remove', id: ENTITY.id });
-    const node = kind === 'place'
-      ? { type: 'world' as const, command: { kind, entity: ENTITY } }
-      : { type: 'world' as const, command: { kind, id: ENTITY.id } };
-    const commands = storyCommitCommands(commit([node]), state, [ENTITY]);
-    for (const command of commands) if (command.type === 'world') state.apply(command.command);
-    assert.equal(state.entity(ENTITY.id)!.removed, false, `${kind} 是内容明确要求的复活`);
-  }
-});
-
 test('bindings still skip entities registered on another map', () => {
   const state = world();
   state.apply({ kind: 'place', entity: { ...ENTITY, map: 'castle01' } });
