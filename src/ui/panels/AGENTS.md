@@ -4,7 +4,7 @@
 
 ## 职责分组与核心入口
 
-- **菜单与业务面板**：`*-panel.ts`（`forge`、`skill-book`、`crafting`、`shop`、`quest`、`party`、`gm`、`cloud-save`、`description`、`popup`）、`shop-trade-modal.ts`、`gm-panel-quests.ts`、`save-board.ts`、`quest-popup.ts`。
+- **菜单与业务面板**：`*-panel.ts`（`forge`、`skill-book`、`crafting`、`shop`、`quest`、`party`、`gm`、`cloud-save`、`description`、`popup`）、`shop-trade-modal.ts`、`save-board.ts`、`quest-popup.ts`。
 - **交互编辑器**：`control-layout-editor.ts`（复用 `ui/hud/` 控件尺寸与槽位类型）、`key-binding-editor.ts`。
 - **弹层与测宽辅助**：`modal-placement.ts`（弹层居中与底层文字遮挡矩形）、`description-text.ts`（`withSurfaceTextMetrics` 2D Canvas 零 DOM 分配测宽）、`native-message.ts`、`bag-rail.ts`、`quest-text.ts`、`round-band.ts`、`solid-border.ts`。
 
@@ -17,4 +17,4 @@
 ## 关联 Wiki 与验证
 
 - 关联概念页：[界面与渲染生命周期](../../../docs/ui-and-rendering.md)。
-- 验证：`npm run typecheck`；`npm test -- tests/native-message-layout.test.ts tests/shop-panel.test.ts tests/gm-quest-panel.test.ts`。
+- 验证：`npm run typecheck`；`npm test -- tests/native-message-layout.test.ts tests/shop-panel.test.ts`。

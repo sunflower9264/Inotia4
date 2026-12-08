@@ -11,7 +11,6 @@ sources:
   - src/app.ts
   - src/gm-session-bridge.ts
   - src/debug/gm-actions.ts
-  - src/debug/story-headless.ts
   - src/session-lifecycle.ts
   - src/session-handover.ts
   - src/pressure-lifecycle.ts
@@ -72,7 +71,7 @@ domain/        纯 TypeScript 规则层：零 Phaser 依赖，不反向引入任
 - **`session-lifecycle.ts`、`session-handover.ts`、`pressure-lifecycle.ts` & `gm-session-bridge.ts`（零运行时 Phaser 会话协调群）**：统一承接新局、职业选择、挑战压测启停/换职业、本机与云端候选读档交接、死亡回检查点重建、GM 桥接以及回标题收尾（共享契约见 `session-lifecycle-types.ts`）：
   - **读档与回检查点先准备后替换**：先在隔离候选会话上完成格式/内容校验、静止战斗状态恢复（`prepareCombatRestore`）与目标地图预读；全部通过并等待旧场景 `shutdown` 完成后才安装新会话，中途取消或报错保留原局。
   - **回标题与代次隔离**：先停自动保存、取消在途请求并关闭舞台与世界场景，再由 `StoryApp.releaseSession(expected)` 按捕获的会话身份清理导演、检查点、地图历史（`clearMapHistory` / `clearSessionCaches`）和资源池，防止迟到的旧局回调误清已启动的新局。
-  - **GM 桥接与无头推进**：`attachGmSessionBridge` 在调试开关打开时装配 `GmActions`、跳转事务端口与 `story-headless` 内容加载。任务跳转和「完成任务」共用 `advanceStoryHeadless`，只把推进出的状态安装回正式会话并投影目标地图。
+  - **GM 桥接**：`attachGmSessionBridge` 在调试开关打开时装配 `GmActions` 与共享状态上报，不接入任务跳转或无头推进。
 - **`ControlState`（`application/control-state.ts`）**：管理运行模式与按持有者叠加的操作锁；每个持有者关闭时只释放自己的锁。
 
 ## 3. `Session`：游戏事实总账本与事务边界

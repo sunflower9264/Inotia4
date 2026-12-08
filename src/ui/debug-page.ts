@@ -1,6 +1,5 @@
 import type { StoryUIContext } from '../application/ports.ts';
 import type { GmActions } from '../debug/gm-actions.ts';
-import type { QuestStartPlan } from '../debug/quest-jump.ts';
 import type { ItemInstance } from '../domain/items.ts';
 import { DEFAULT_EQUIPMENT_GRADE } from '../domain/item-stats.ts';
 import type { Session } from '../domain/session.ts';
@@ -39,7 +38,6 @@ export interface DebugPageHost {
   removeScroll(scroll: ScrollArea): void;
   removeDescriptionScrolls(): void;
   close(): void;
-  requestStoryJump(plan: QuestStartPlan): void;
   runAction<T>(action: () => T): T;
   commitSession(): void;
   sync(): void;
@@ -55,14 +53,6 @@ export class DebugPage {
 
   constructor(host: DebugPageHost) {
     this.host = host;
-  }
-
-  get searchFocused(): boolean {
-    return !!this.gmPanel?.searchFocused;
-  }
-
-  layout(body: UiSurface): void {
-    this.gmPanel?.layoutSearch(body);
   }
 
   renderText(writer: MenuTextWriter): void {
@@ -82,24 +72,17 @@ export class DebugPage {
       const assets = this.host.app.menuPanels.assets;
       this.gmPanel = new GmPanel(
         gm,
-        session.campaign,
         {
           close: () => this.host.close(),
           render: () => {
             if (this.host.app.gm === gm && this.gmPanelOwner === gm) this.update();
           },
           runAction: action => this.host.runAction(action),
-          requestStoryJump: plan => this.host.requestStoryJump(plan),
         },
         {
           itemSlot: assets['inventory-slot'],
           itemSelected: assets['inventory-selected'],
           assets,
-          questRow: assets['quest-row'],
-          questRowSelected: assets['quest-row-selected'],
-          questRowPressed: assets['quest-row-pressed'],
-          questReady: assets['quest-ready'],
-          questMain: assets['quest-main'],
           moveText: (key, text, y) => {
             const spec = this.gmTextSpecs.find(value => value.key === key);
             if (spec) {

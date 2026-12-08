@@ -9,7 +9,7 @@
 #ui-world .dom-label,#ui-hud .dom-label{text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .dom-menu-clip{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none}
 .dom-label[hidden],.dom-ui-layer[hidden]{display:none!important}
-body.ui-occluded .text-prompt,body.ui-occluded .cloud-credentials,body.ui-occluded .gm-quest-search{display:none!important}
+body.ui-occluded .text-prompt,body.ui-occluded .cloud-credentials{display:none!important}
 
 /* 手机系统键盘只能由真实 input 唤起：存档改名和修改密码用居中表单，云存档登录和 GM 任务搜索用面板内嵌输入框。 */
 .text-prompt{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.65);touch-action:auto}
@@ -48,10 +48,6 @@ body.ui-occluded .text-prompt,body.ui-occluded .cloud-credentials,body.ui-occlud
 .cloud-credentials input::placeholder{color:#7d7462}
 .cloud-credentials input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(226,200,141,.18)}
 
-.gm-quest-search{position:absolute;inset:0;z-index:5;display:none;pointer-events:none;touch-action:auto}
-.gm-quest-search .gm-quest-search-field{position:absolute;box-sizing:border-box;padding:0 10px;border:1px solid #6b5a37;border-radius:6px;background:#0e171c;color:#f5f0df;outline:none;pointer-events:auto;touch-action:auto;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;-webkit-appearance:none;appearance:none}
-.gm-quest-search .gm-quest-search-field::placeholder{color:#7d7462;font-size:.875em}
-.gm-quest-search .gm-quest-search-field:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(226,200,141,.18)}
 
 .dom-control-pressed{display:none;opacity:.85}
 [data-pressed="true"] .dom-control-pressed{display:block}

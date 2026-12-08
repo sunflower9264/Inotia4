@@ -62,7 +62,6 @@ test('SessionAutoSaveController discards stale async screenshot writes', async (
   let resolveScreenshot: ((value: string | undefined) => void) | undefined;
   let onCaptureStarted: (() => void) | undefined;
   let nowValue = 1000;
-  let storyJumpActive = false;
   let resetCalls = 0;
 
   const menuPanels = parseMenuPanels(readContent('menu-panels'));
@@ -71,7 +70,6 @@ test('SessionAutoSaveController discards stale async screenshot writes', async (
     suspended: false,
     locked: false,
     pressureMode: false,
-    get storyJumpActive() { return storyJumpActive; },
     session,
     world,
     storyClasses,
@@ -114,17 +112,6 @@ test('SessionAutoSaveController discards stale async screenshot writes', async (
   assert.equal(writes.length, 0);
 
   controller.start(session);
-  nowValue = 7000;
-  const secondCaptureStarted = new Promise<void>(resolve => { onCaptureStarted = resolve; });
-  controller.request();
-  const pendingFlush = controller.current!.flush();
-  await secondCaptureStarted;
-  storyJumpActive = true;
-  resolveScreenshot!('data:image/jpeg;base64,JUMPING');
-  await pendingFlush;
-  assert.equal(writes.length, 0);
-
-  storyJumpActive = false;
   nowValue = 10_000;
   const thirdCaptureStarted = new Promise<void>(resolve => { onCaptureStarted = resolve; });
   controller.request();
@@ -162,7 +149,6 @@ test('SessionAutoSaveController forbids auto-save during combat (including mid-s
     suspended: false,
     locked: false,
     pressureMode: false,
-    storyJumpActive: false,
     session,
     world,
     storyClasses,
@@ -485,7 +471,6 @@ test('attachGmSessionBridge and detachGmSessionBridge manage globalThis.gm, repo
     reportStatus: undefined as (() => Promise<StatusReportResult>) | undefined,
     gmNoclip: false,
     gmSpeedMultiplier: 1,
-    storyJumpActive: false,
   };
 
   const previousFetch = globalThis.fetch;

@@ -24,7 +24,7 @@
 | 改存档格式、IndexedDB 落盘、检查点、自动存档或 `/__cloud` 云存档 | [本地存档、检查点与云存档服务](save-and-cloud.md) | [application/AGENTS.md](../src/application/AGENTS.md)、[domain/AGENTS.md](../src/domain/AGENTS.md) | `npm test -- tests/save-game.test.ts tests/saved-game.test.ts tests/cloud-save-sync.test.ts` |
 | 查 443/4014/4004/4003 端口、服务地址注入、静态缓存或线上部署 | [本地端口、服务地址注入、静态服务与部署缓存](deployment-and-endpoints.md) | [config/AGENTS.md](../config/AGENTS.md)、[tools/AGENTS.md](../tools/AGENTS.md) | `npm test -- tests/endpoints.test.ts tests/serve-built.test.ts` |
 | 改 Android Cefrium 壳、刷新率同步、热更新签名清单或看门狗回退 | [Android Cefrium 宿主壳与增量热更新](android-and-update.md) | [android/AGENTS.md](../android/AGENTS.md) | `npm test -- tests/update-manifest.test.ts`、`npm run verify:apk` |
-| 用 GM 调现场、改任务跳转或完成通道，或查手机端 `.diagnostics` 报错 | [GM 调试、因果任务跳转与手机诊断日志](debugging-and-diagnostics.md) | [debug/AGENTS.md](../src/debug/AGENTS.md)、[application/AGENTS.md](../src/application/AGENTS.md) | `npm test -- tests/gm-actions.test.ts tests/gm-quest-jump.test.ts`、`npm run audit:story:jump`、`npm run diag:list` |
+| 用 GM 调现场或查手机端 `.diagnostics` 报错 | [GM 调试与手机诊断日志](debugging-and-diagnostics.md) | [debug/AGENTS.md](../src/debug/AGENTS.md)、[application/AGENTS.md](../src/application/AGENTS.md) | `npm test -- tests/gm-actions.test.ts`、`npm run diag:list` |
 | 查 Phaser 4.2.1 补丁与引擎坑、存档修补标准，或核对 Bug 收尾要求 | [长期补丁、引擎坑与 Bug Done 清单](patches.md) | [AGENTS.md](../AGENTS.md) | `npm test -- tests/phaser-framebuffer.test.ts` |
 
 ---

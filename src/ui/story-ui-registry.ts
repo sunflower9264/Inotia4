@@ -137,11 +137,10 @@ export class StoryUiPageRegistry {
       || !!this.bagPage?.operationOpen;
   }
 
-  isTextInputFocused(page: StoryMenuPage): boolean {
+  isTextInputFocused(): boolean {
     return !!this.savePage?.renaming
       || !!this.shopPanel?.prompting
-      || !!this.statusPage?.prompting
-      || (page === 'debug' && !!this.debugPage?.searchFocused);
+      || !!this.statusPage?.prompting;
   }
 
   captureAllScrolls(): void {

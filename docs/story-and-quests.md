@@ -53,8 +53,6 @@ sources:
   - tests/story-quest-matrix.test.ts
   - tests/story-negative-matrix.test.ts
   - tests/story-playback-invariants.test.ts
-  - tests/story-jump-equivalence.test.ts
-  - tests/story-headless.test.ts
   - tests/story-director.test.ts
   - tests/story-presenter.test.ts
   - tests/story-stage-scene.test.ts
@@ -127,7 +125,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
   1. **第一层（进度驱动声明式状态）**：所有跨访问持久化世界变化（路障、铁门、开关、祭坛、13 个 BOSS 宝箱、429 处常驻/迁徙 NPC 与锁区阻挡，其中 246 处剧情登记 NPC 统一采用语义标识 `story-npc-*`、161 条静态实体显隐规则 `campaign.entityRules`、16 处阶段性剧情敌怪落点 `campaign.enemyPlacements` 与 75 条静态刷怪档位规则 `campaign.enemyRules`）全部声明在 `campaign.json` 中，由 `SessionWorldRules`（`src/domain/session-world-rules.ts`）建 O(1) 静态索引并在运行时直接由 `(Quests, CompletedEvents, Flags, Choices)` 投影；`SAVE_FORMAT` 保持 1。`entityRules` 仅门控 `authority: "static"` 实体，不误伤同图同编号的 `registered` 摆放；`enemyRules` 仅门控地图原生 `rawMapSpawnIds`，不压制同 `enemyId` 的 `campaign.enemyPlacements`（如东卡姆兰的 `enemy-arnen-guard-2`）；`authority: "story"` 的 `campaign.placements` 宝箱经 `Session.isOneTimeChest` 自动记入一次性消耗。会话端口（`WorldEnemyRosterSessionPort`、`openSessionChest`、场景交互与投影协调器）将 `isActorVisible`、`isOneTimeChest`、`isEnemyAvailable`、`isEnemyPlacementActive` 与 `runtimeRevision` 设为必选契约，不再保留回退旧命令式判定的可选分支。
   2. **第二层（遭遇作用域阻挡）**：全战役 75 场剧情锁定战场的空气墙/路障（共 437 条）全部挂在 `StoryEncounter.barriers` 上，随 `encounter.status === "active"` 自动投影（绕过 `absent-actor`/`located`），战斗胜负或被后继事件结清时自动撤除，零跨脚本 `remove-character` 清理。
   3. **第三层（纯舞台瞬态）**：过场演员与演出期 `world-object` 视觉道具只活在 `StoryStageScene` 内；`StoryDirector` 提交节点时启用 `skipStageBindings: true`，绝不把舞台差量反写进 `StoryWorldState`。
-  4. **内容契约与引擎底层能力边界**：上述禁令作用于正式内容源文件与加载校验；引擎底层（`story-world.ts`、`story-commit.ts`、`quest-jump-visibility.ts`）仍刻意保留对应运行时原语，用于支撑实时玩法（残血捕捉目标 `quest-target:*` 以 `scope: "visit"` 临时投放与移除、伙伴入队清理同图旧实体）以及调试跳转的清障投影（只隐去前序路障而不污染无关的 `completedEvents`）。
+  4. **内容契约与引擎底层能力边界**：上述禁令作用于正式内容源文件与加载校验；引擎底层（`story-world.ts`、`story-commit.ts`）仍刻意保留对应运行时原语，用于支撑实时玩法（残血捕捉目标 `quest-target:*` 以 `scope: "visit"` 临时投放与移除、伙伴入队清理同图旧实体）。
 - **选择事件计数**：`choice` 事件按选择标识的**写入次数**（`choiceWriteRevision`）触发，同一选项再次选中仍产生新发生；一次选择只消费一条选择事件。
 - **待交付人缺席释放**：任务进入待交付时自动解除交付人在本次进图的临时缺席并推进 `visitorReleaseRevision`，导演在交还操作权后补做一次世界投影把人物重建回场景（拾取触发任务就绪与事务回滚同步联动）。
 - **任务阶段地图门禁**：`session-quests.ts` 对 `available` 状态的任务按 `places.available` 过滤地图，对 `ready` 状态的任务按 `places.ready` 过滤地图；声明了 `interactionEvent` 的任务严格以事件地图为准（非事件地图直接拦截，不再回落 `places.ready`）。每座城都摆着的同款 NPC（如路障）只会在交付剧情所在地图亮任务图标，避免在别处交付后被后续剧情拉回原地图。条件门控的 `authority: "registered"` 声明式迁徙摆放（经 `SessionWorldRules.isRegisteredPlacementActive` 判定）及运行时放置实例不受 `places.ready` 地图门禁，按剧情当前所在位置交付；地图原生静态复制实例与常驻居民仍受门禁。`Session.npcQuestSlot` / `marker` / `markerActor` 与 `nearEvent` 一致支持显式 `mapId`。多地图合法交付的任务必须把每个交付点都写进 `places.ready`。
@@ -136,7 +134,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 
 `src/domain/quest-groups.ts` 的 `orderQuestGroups()` 是 GM 任务目录的故事顺序来源。它按任务第一次出现的剧情事件排序：遍历 `campaign.events` 与 `scripts`，优先取日志内任务第一次被 `accept` 的事件下标；支线没有自己的接取事件时，退到 `availableWhen` 里剧情位置最晚的那条主线任务的接取位置；再没有就按 `campaign.quests` 顺序找前一个主线组兜底。没有事件证据的任务排到所有事件之后。排序同位置时主线在前，再按组内最早任务位置和原始数组顺序兜底；结果按 `campaign` 对象缓存。
 
-玩家任务日志（`ui/panels/quest-panel.ts`）保持原来的单列表：主线组在前、支线组在后，各自按任务在 `campaign.quests` 里的位置排列。GM 调试任务页（`ui/panels/gm-panel-quests.ts`）只保留“主线 / 支线”两个筛选，打开时跟随当前任务所在类别；支线每行显示解锁锚点；搜索只匹配任务名。
+玩家任务日志（`ui/panels/quest-panel.ts`）保持原来的单列表：主线组在前、支线组在后，各自按任务在 `campaign.quests` 里的位置排列。
 
 ## 3. 演员身份（`ActorRef`）、来源（`authority`）与舞台隔离
 
@@ -188,14 +186,10 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 - **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 487×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互保护矩阵（`story-negative-matrix.test.ts`）+ 703 脚本 / 745 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。
 - **全量 E2E 与发版门禁（`npm run audit:story:full` / `npm run release:story`）**：叠加 487 任务逐一独立闭环 E2E、487 任务一镜到底连续通关 E2E、机制与存读档回归及生产构建。
 
-跳转走同一条无头推进引擎 `advanceStoryHeadless`。等价性检查比较 `questBook`、`storyWorld`、背包、队伍、flags、choices、encounters 与目标位置。`story-jump-equivalence.test.ts` 检查 `available` / `active` / `ready` 三档跳转，只由 `npm run audit:story:jump` 主动运行，不并入日常门禁或 `test:all`。
-
-修改剧情或任务规则后按档位执行验证：
+行为契约与全量自动化校对分两档执行（全部仓库自包含，不依赖外部目录）：
 ```bash
 npm run audit:story:fast                          # Tier 1：日常改剧情/任务约 40 秒全项校对
 npm run audit:story:contract -- --update          # 审阅行为契约差异确认无误后更新快照基线
-npm run audit:story:jump                          # 跳转与自然游玩的等价性
-npm run test:quest -- quest-40 ready              # 单任务推到指定阶段：available|active|ready|completed
 npm run test:e2e:quests                           # 487 任务逐一独立闭环 E2E
 npm run test:e2e:continuous                       # 487 任务一镜到底连续通关 E2E
 npm run audit:story:full                          # 全量审计与 E2E 串行回归

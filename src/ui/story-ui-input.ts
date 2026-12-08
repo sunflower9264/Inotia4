@@ -186,7 +186,7 @@ export function handleStoryMenuKey(h: StoryUiInputHost, event: KeyboardEvent): b
     }
     return false;
   }
-  if (pages.isTextInputFocused(h.page)) return true;
+  if (pages.isTextInputFocused()) return true;
   if (h.app.ui.controlLayoutEditing) {
     if (event.key === 'Escape') { event.preventDefault(); h.closeControlEditor(); }
     else pages.controlEditor?.key(event);
@@ -260,7 +260,6 @@ export function layoutStoryMenu(h: StoryUiInputHost): void {
   surfaces.surface?.layout(MENU_VIEWPORT_PADDING);
   placeModalSurface(surfaces.surface, surfaces.modal, overlays.modalBox.width, overlays.modalBox.height);
   surfaces.modal?.relayoutOverlay();
-  if (h.open && h.page === 'debug' && surfaces.body) pages.debugPage?.layout(surfaces.body);
   if (surfaces.surface && surfaces.description) {
     const matrix = surfaces.surface.root.getWorldTransformMatrix();
     const position = matrix.transformPoint(CONTENT_ORIGIN.x, CONTENT_ORIGIN.y);

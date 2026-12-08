@@ -13,7 +13,6 @@ import type { Session } from '../domain/session.ts';
 import { ShortcutBar, type ShortcutEntry } from '../domain/shortcut-bar.ts';
 import { Storefront } from '../domain/shop.ts';
 import type { StoryInterface } from '../domain/story-interface.ts';
-import type { QuestStartPlan } from '../debug/quest-jump.ts';
 import { BagPage } from './bag-page.ts';
 import { DebugPage } from './debug-page.ts';
 import type { UiImage, UiNode, UiPointer } from './dom/node.ts';
@@ -61,8 +60,6 @@ export interface StoryUiPagesHost {
   updatePartyModal(): void;
   updateCraftingModal(): void;
   updateForgeModal(): void;
-  completePendingStoryJump(): void;
-  requestStoryJump(plan: QuestStartPlan): void;
   drawPartyColumn(v: UiSurface, nodes?: UiNode[]): void;
   cancelDrag(): void;
   startDrag(pointer: UiPointer, entry: string, scroll: ScrollArea): void;
@@ -121,7 +118,6 @@ export function attachPersistentPages(h: StoryUiPagesHost): void {
     showInstant: message => h.app.ui.showInstant(message),
     afterManualSave: () => {
       h.app.checkpointAfterManualSave?.();
-      h.completePendingStoryJump();
     },
     modal: () => surfaces.modal!,
     modalWriter: () => overlays.saveModalWriter(),
@@ -147,7 +143,6 @@ export function attachPersistentPages(h: StoryUiPagesHost): void {
     removeScroll: scroll => overlays.removeScroll(scroll),
     removeDescriptionScrolls: () => overlays.removeDescriptionScrolls(),
     close: () => h.close(),
-    requestStoryJump: plan => h.requestStoryJump(plan),
     runAction: action => h.runBusyAction(action),
     commitSession: () => { h.sessionSignature = h.sessionDataSignature() ?? h.sessionSignature; },
     sync: () => h.sync(),

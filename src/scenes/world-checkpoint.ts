@@ -103,7 +103,7 @@ export class WorldCheckpointPolicy {
 
   shouldRefreshPeriodic(): boolean {
     const host = this.host;
-    if (host.app.pressureMode || host.app.storyJumpActive) return false;
+    if (host.app.pressureMode) return false;
     const now = host.timeNow;
     if (now < this.nextPeriodicCheckAt || now - this.lastCheckpointAt < PERIODIC_CHECKPOINT_INTERVAL_MS) return false;
     const signature = this.progressSignature();
@@ -116,7 +116,7 @@ export class WorldCheckpointPolicy {
 
   captureCheckpoint(options: { reason?: CheckpointCaptureReason } = {}): boolean {
     const host = this.host;
-    if (host.app.pressureMode || host.app.storyJumpActive) return false;
+    if (host.app.pressureMode) return false;
     const reason = options.reason ?? 'story';
     const waitingOnMap = host.map
       ? (host.app.session.hasWaitingEncounterOnMap?.(host.map.id) ?? host.app.session.hasWaitingStoryRun)

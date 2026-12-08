@@ -18,7 +18,6 @@ export interface SessionAutoSaveApp {
   readonly suspended: boolean;
   readonly locked: boolean;
   readonly pressureMode?: boolean;
-  readonly storyJumpActive: boolean;
   readonly session?: Session;
   readonly director?: { readonly busy: boolean };
   readonly world?: WorldIndex;
@@ -83,7 +82,7 @@ export class SessionAutoSaveController {
     const generation = this.generation;
     const isDeferred = (): boolean => app.locked || !!app.director?.busy || !!this.host.inCombat?.();
     const saver = new AutoSaver<StoryWorldViewSnapshot>({
-      enabled: () => app.mode === 'game' && !app.suspended && !!app.session && !app.pressureMode && !app.storyJumpActive,
+      enabled: () => app.mode === 'game' && !app.suspended && !!app.session && !app.pressureMode,
       locked: isDeferred,
       capture: () => {
         if (!app.storyClasses || !app.menuPanels) return undefined;
@@ -97,7 +96,7 @@ export class SessionAutoSaveController {
       writeAsync: async (game, isLatest) => {
         const started = now();
         const screenshot = await thumbnails.capture();
-        if (!isLatest() || generation !== this.generation || app.session !== session || app.mode !== 'game' || app.storyJumpActive) {
+        if (!isLatest() || generation !== this.generation || app.session !== session || app.mode !== 'game') {
           return;
         }
         if (isDeferred()) {

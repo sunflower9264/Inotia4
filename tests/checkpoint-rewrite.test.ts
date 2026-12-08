@@ -317,7 +317,6 @@ test('captureCheckpoint enforces calm, non-cutscene, non-jump guards and support
   let calm = true;
   let healthy = true;
   let busy = false;
-  let storyJumpActive = false;
   let now = 1000;
   const capturedAppearances: boolean[] = [];
 
@@ -332,7 +331,6 @@ test('captureCheckpoint enforces calm, non-cutscene, non-jump guards and support
     },
     app: {
       pressureMode: false,
-      get storyJumpActive() { return storyJumpActive; },
       session,
       checkpoint,
       director: { get busy() { return busy; } },
@@ -362,9 +360,6 @@ test('captureCheckpoint enforces calm, non-cutscene, non-jump guards and support
   scene.stageOccluded = true;
   assert.equal(scene.captureCheckpoint({ reason: 'story' }), false);
   scene.stageOccluded = false;
-  storyJumpActive = true;
-  assert.equal(scene.captureCheckpoint({ reason: 'story' }), false);
-  storyJumpActive = false;
 
   now = 30_000;
   assert.equal((scene as unknown as { shouldRefreshPeriodicCheckpoint(): boolean }).shouldRefreshPeriodicCheckpoint(), false);
@@ -637,7 +632,6 @@ test('restored checkpoint baseline prevents Frame-1 periodic overwrite at uptime
     },
     app: {
       pressureMode: false,
-      storyJumpActive: false,
       session,
       checkpoint,
       director: { busy: false },
@@ -689,7 +683,6 @@ test('captureCheckpoint enforces structural snapshot readiness even when no chec
     },
     app: {
       pressureMode: false,
-      storyJumpActive: false,
       session,
       checkpoint,
       ui,

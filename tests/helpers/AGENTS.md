@@ -7,7 +7,7 @@
 - `story-playthrough.ts`：导出 `headlessContent` 与 `playthrough`，通过 `StoryDirector` 与 `WorldEnemyRoster.isPresent` 沿路线确定性推进。
 - `story-state-equivalence.ts`：剧情跳转与自然游玩的状态等价比较。
 - `story-stage.ts`：导出 `stageSnapshot`，将舞台状态整理为可断言快照。
-- `quest-jump-fixture.ts`：测试专用 `applyQuestStartPlan`，把旧静态跳转计划写进会话，只用来便宜地搭任务起点。生产跳转和完成任务走 `src/debug/story-headless.ts`，`src/` 不得导入本文件。
+- `quest-jump-fixture.ts`：测试专用 `applyQuestStartPlan`，把旧静态跳转计划写进会话，只用来便宜地搭任务起点；`src/` 不得导入本文件。
 
 ## 红线与不变量
 

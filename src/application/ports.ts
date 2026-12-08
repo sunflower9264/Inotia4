@@ -109,8 +109,6 @@ export interface StoryContext {
   readonly keyBindings: KeyBindingPreferences;
   gmNoclip?: boolean;
   gmSpeedMultiplier?: number;
-  /** 剧情跳转事务进行中：暂停自动存档与常规检查点写入。 */
-  readonly storyJumpActive?: boolean;
   readonly checkpoint: SessionCheckpoint<StoryWorldViewSnapshot>;
   /** 阵亡返回检查点：经会话生命周期原子准备并重建世界，与读档共用同一套干净交接。 */
   restoreCheckpoint?: (signal?: AbortSignal) => Promise<void>;

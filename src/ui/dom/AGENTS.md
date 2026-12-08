@@ -5,7 +5,7 @@
 ## 职责分组与核心入口
 
 - **核心容器与资源池**：`dom-ui.ts`、`surface.ts`（`UiSurface` 布局、九宫格、滚动裁剪与键盘聚焦）、`menu-text.ts`、`node.ts`、`assets.ts`（`domAssets` 引用计数与 15s 超时中止并清缓存）。
-- **通用控件与表单**：`common-button-face.ts`、`prompt-shell.ts`（原生输入卡图框与窄屏滚动）、`quest-search-input.ts`、`volume-slider.ts`。
+- **通用控件与表单**：`common-button-face.ts`、`prompt-shell.ts`（原生输入卡图框与窄屏滚动）、`volume-slider.ts`。
 - **HUD 组件**：`components.ts`、`status-hud.ts`、`action-controls.ts`、`cooldown.ts`（SVG 冷却扇形）、`computer-skill-hud.ts`、`move-stick.ts`、`minimap.ts`。
 
 ## 红线与不变量

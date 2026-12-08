@@ -1,28 +1,22 @@
-import type { Campaign } from '../../domain/campaign.ts';
 import type { GmActions, GmCharacterState, GmItemEntry, GmItemFilter } from '../../debug/gm-actions.ts';
-import type { QuestStartPlan } from '../../debug/quest-jump.ts';
 import { INVENTORY_LABELS } from '../../domain/inventory.ts';
 import { GOLD, type ScrollArea, type UiSurface } from '../widgets.ts';
 import { MENU_BODY_HEIGHT } from '../menu-layout.ts';
 import type { MenuTextClip, MenuTextSpec, MenuTextWriter } from '../dom/menu-text.ts';
 import type { UiNode } from '../dom/node.ts';
-import { GmQuestTabController, clipText } from './gm-panel-quests.ts';
+
+const clipText = (value: string, limit: number): string =>
+  value.length > limit ? `${value.slice(0, limit)}…` : value;
 
 interface GmPanelHooks {
   close(): void;
   render(): void;
   runAction?<T>(action: () => T): T;
-  requestStoryJump?(plan: QuestStartPlan): void;
 }
 
 interface GmReferences {
   itemSlot?: string;
   itemSelected?: string;
-  questRow?: string;
-  questRowSelected?: string;
-  questRowPressed?: string;
-  questReady?: string;
-  questMain?: string;
   assets?: Readonly<Record<string, string>>;
   itemDetail?(itemId: string, close: () => void): void;
   updateItemDetail?(itemId: string | undefined, close: () => void): void;
@@ -34,9 +28,9 @@ interface GmReferences {
   moveText?(key: string, text: string, y: number): void;
 }
 
-type GmPage = 'status' | 'character' | 'items' | 'quests';
+type GmPage = 'status' | 'character' | 'items';
 const PAGES: readonly [GmPage, string][] = [
-  ['status', '状态'], ['character', '人物'], ['items', '道具'], ['quests', '任务'],
+  ['status', '状态'], ['character', '人物'], ['items', '道具'],
 ];
 const ITEM_FILTERS: readonly GmItemFilter[] = ['all', 'equipment', 'consumable', 'material', 'quest'];
 const ITEM_COLUMNS = 10;
@@ -82,49 +76,28 @@ export class GmPanel {
   private readonly gm: GmActions;
   private readonly hooks: GmPanelHooks;
   private readonly references: GmReferences;
-  private readonly questTab: GmQuestTabController;
 
-  constructor(gm: GmActions, campaign: Campaign, hooks: GmPanelHooks, references: GmReferences = {}) {
+  constructor(gm: GmActions, hooks: GmPanelHooks, references: GmReferences = {}) {
     this.gm = gm; this.hooks = hooks; this.references = references;
-    this.questTab = new GmQuestTabController({
-      gm, campaign, hooks, references,
-      text: (value, x, y, width, size, color, scroll, clip) => this.text(value, x, y, width, size, color, scroll, clip),
-      textAt: (key, value, x, y, width, size, color, scroll, clip) => this.textAt(key, value, x, y, width, size, color, scroll, clip),
-      button: (v, label, x, y, width, height, action, options, dataLabel) => this.button(v, label, x, y, width, height, action, options, dataLabel),
-      setResult: message => { this.result = message; },
-    });
-  }
-
-  get searchFocused(): boolean {
-    return this.questTab.searchFocused;
-  }
-
-  layoutSearch(body: UiSurface): void {
-    this.questTab.layoutSearch(body, this.page === 'quests');
   }
 
   dispose(): void {
-    this.questTab.dispose();
     this.writer = undefined;
   }
 
   render(body: UiSurface, writer?: MenuTextWriter): void {
-    this.questTab.refreshPreviewIfOpen();
     this.tabButtons.clear(); this.tabText = []; this.textSerial = 0;
     this.writer = { add: spec => { this.tabText.push(spec); writer?.add(spec); } };
     PAGES.forEach(([page, label], index) => {
       const button = this.button(body, label, 532 + index * 108, 8, 104, 46, () => {
         if (this.page === page) return;
-        if (page === 'quests') { this.questTab.refreshPreviewIfOpen(); this.questTab.enter(); }
         this.page = page; this.result = ''; this.hooks.render();
       }, { selected: this.page === page, fontSize: 20 }, `调试页 ${label}`);
       this.tabButtons.set(page, button);
     });
-    if (this.page === 'quests') this.questTab.enter();
     this.renderContent(body, writer);
   }
   update(body: UiSurface, writer?: MenuTextWriter): void {
-    this.questTab.captureScrolls();
     for (const scroll of this.contentScrolls) {
       this.references.removeScroll?.(scroll); scroll.destroy();
       const index = body.scrolls.indexOf(scroll); if (index >= 0) body.scrolls.splice(index, 1);
@@ -136,13 +109,11 @@ export class GmPanel {
     this.textSerial = this.tabText.length; this.renderContent(body, writer);
   }
   private renderContent(body: UiSurface, writer?: MenuTextWriter): void {
-    if (this.page !== 'quests') this.questTab.hideSearch();
     this.writer = writer; this.characterControls = undefined; this.refreshItemPage = undefined; this.refreshStatusPage = undefined;
     const before = new Set(body.root.list), scrolls = new Set(body.scrolls);
     const hint = this.page === 'character' ? this.renderCharacter(body)
       : this.page === 'items' ? this.renderItems(body)
-        : this.page === 'quests' ? this.questTab.render(body)
-          : this.renderStatus(body);
+        : this.renderStatus(body);
     this.resultTextKey = `gm-text-${this.textSerial}`;
     this.text(this.result || hint, 60, MENU_BODY_HEIGHT + 2, 900, 15, this.result ? '#ffd8a0' : '#c8bda6');
     this.contentNodes = body.root.list.filter(node => !before.has(node));

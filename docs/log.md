@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-08] refactor | 删除游戏内任务剧情调试入口
+
+- **GM 面板与交接（`src/ui/panels/gm-panel.ts`、`src/ui/debug-page.ts`、`src/ui/story-ui*.ts`、`src/gm-session-bridge.ts`、`src/app.ts`、`src/application/{ports,session-auto-save}.ts`、`src/scenes/world-checkpoint.ts`）**：移除“任务”子页、任务搜索、剧情跳转预览与 `storyJumpActive` 门控；调试页只保留状态、人物、道具三页。
+- **调试实现（`src/debug/gm-actions.ts`、`src/debug/story-headless.ts`、`story-headless-load.ts`、`story-headless-items.ts`、`quest-catalog.ts`、`src/ui/panels/gm-panel-quests.ts`、`src/ui/dom/quest-search-input.ts`、`tools/test-quest.ts`）**：删除游戏内任务跳转/完成/无头推进实现与对应测试；`quest-jump*`、`story-headless-content.ts`、`story-headless-parity.ts` 保留为 487 E2E 与契约审计的测试装配。
+- **验证**：`npm run typecheck`、`npm run typecheck:tools`、`npm run lint:code`、`npm run lint:wiki`、`npm run audit:story:fast`、相关 265 条用例与生产构建通过。
+
+---
+
 ## [2026-12-08] refactor | 全战役 487 任务 / 703 脚本三层声明式世界归属解耦（方案 B）
 
 - **声明式世界引擎与 O(1) 索引（`src/domain/{campaign,session-world-rules,session,story-world,world-enemies,story-director,story-commit,story-scene,scene-visit}.ts`、`src/scenes/{world-scene,world-story-projection,world-interactions}.ts`、`src/rendering/map-assets.ts`）**：落地三层世界归属架构并保持 `SAVE_FORMAT = 1` 不变：第一层（进度驱动声明式状态）新增 `campaign.entityRules`、`campaign.enemyRules` 与通用条件 `campaign.enemyPlacements`，通过 `SessionWorldRules` 提供 O(1) 可见性、刷怪可用性、一次性宝箱与条件化 `registered` 摆放门禁；第二层（遭遇作用域阻挡）新增 `StoryEncounter.barriers`，随激活遭遇自动投影并在胜负/结清时自动撤除；第三层（纯舞台瞬态）在 `StoryDirector` 提交节点时启用 `skipStageBindings: true`，阻止演出差量反写 `StoryWorldState`，并在语义提交与事件完成时自动调度世界投影。
@@ -17,16 +25,15 @@
 - **内容加载（`src/debug/story-headless-content.ts`、`src/debug/story-headless-load.ts`、`src/gm-session-bridge.ts`）**：任务链地图之外再扫描地图刷怪表与任务物品生成点，补上捕捉目标、目标敌人和任务物品所在地图；返回给引擎的仍是子集，任务链引用的地图在 `world.json` 缺失时直接报错。
 - **警告与收尾（`src/debug/gm-quest-completion.ts`、`src/debug/gm-actions.ts`）**：无头推进 warnings 合并进完成返回原因；完成弹窗抛错按警告处理，仍释放触发器并补存档；脱困走同一把 `storyBusy` 互斥锁；跳转与完成都用事务开始时的 `before.session` 作为推进源状态。
 - **残血捕捉（`src/debug/story-headless-parity.ts`、`src/debug/story-headless.ts`）**：用敌人真实最大生命值把目标打到 25%，先写入会话血量再通知导演。
-- **验证**：`tests/story-headless-gm-complete-gaps.test.ts` 新增 bridge 子集加载 + 真实会话状态完成 quest-282、缺失地图报错与捕捉血量断言；`tests/gm-complete-rewards.test.ts` 覆盖 warnings 合并；`tests/gm-complete-current-quest.test.ts` 覆盖弹窗抛错收尾与脱困互斥。`npm test` 70 条、`audit:story:jump` 17 条、GM 完成样本 100 条通过。
+- **验证**：`tests/story-headless-gm-complete-gaps.test.ts` 新增 bridge 子集加载 + 真实会话状态完成 quest-282、缺失地图报错与捕捉血量断言；`tests/gm-complete-rewards.test.ts` 覆盖 warnings 合并；`tests/gm-complete-current-quest.test.ts` 覆盖弹窗抛错收尾与脱困互斥。`npm test` 70 条与 GM 完成样本 100 条通过。
 
 ---
 
 ## [2026-12-08] refactor | 跳转与完成收敛到同一条无头推进，等价性验证独立
 
-- **验证命令（`package.json`）**：新增 `npm run audit:story:jump`，运行 `tests/story-jump-equivalence.test.ts` 与 `tests/gm-complete-equivalence.test.ts`。命令保持用户主动运行，不并入 `audit:story:fast` 或 `test:all`。
 - **契约文档（`docs/debugging-and-diagnostics.md`、`src/debug/AGENTS.md`、`docs/architecture.md`）**：`planQuestStart` 只做预览和阶段判定，跳转与「完成任务」都调用 `advanceStoryHeadless` 从当前存档向前推进。跳转不播放接取演出，只推进目标任务链，不主动触发路线外环境事件。完成任务成功后补播正式完成弹窗，推进期间全局互斥，购买任务物品的补足金币写入返回的 warnings。
-- **验证章节（`docs/story-and-quests.md`）**：Tier 2 在 Tier 1 矩阵上叠加 487 GM 完成通道全扫。跳转与完成等价性由 `audit:story:jump` 单独验证，并补充 `test:quest` 与 `test:e2e:gm-complete` 的用法。
-- **验证**：`npm run lint:wiki`、`npm run typecheck`、`npm run lint:code`、`npm run audit:story:jump` 通过（17 条等价用例）。
+- **验证章节（`docs/story-and-quests.md`）**：Tier 2 在 Tier 1 矩阵上叠加 487 GM 完成通道全扫。
+- **验证**：`npm run lint:wiki`、`npm run typecheck`、`npm run lint:code` 通过。
 
 ---
 
@@ -36,7 +43,7 @@
 - **测试夹具（`tests/helpers/quest-jump-fixture.ts`）**：旧静态写入原样迁入测试 helper，仅用于单测搭起点；`tools/test-quest.ts` 的 available 阶段改走 `advanceStoryHeadless`。
 - **矩阵门禁（`tests/story-jump-matrix.test.ts`、`package.json`）**：删除只验证旧静态写入的 487×3 矩阵，`audit:story:matrix` 移除对应条目；跳转等价性由 `tests/story-jump-equivalence.test.ts` 覆盖。
 - 同步更新 [story-and-quests.md](story-and-quests.md)、`src/debug/AGENTS.md` 与 `tests/helpers/AGENTS.md`。
-- **验证**：`npm run typecheck`、`npm run typecheck:tools`、`npm run lint:code` 通过；剧情跳转/无头相关 5 个测试文件 92 条用例通过；`npm run test:quest -- quest-40 available` 与 `quest-477` 通过。
+- **验证**：`npm run typecheck`、`npm run typecheck:tools`、`npm run lint:code` 通过；剧情跳转/无头相关 5 个测试文件 92 条用例通过。
 
 ---
 

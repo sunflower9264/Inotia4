@@ -162,7 +162,6 @@ export class StoryApp {
   reportStatus?: () => Promise<StatusReportResult>;
   gmNoclip = false;
   gmSpeedMultiplier = 1;
-  storyJumpActive = false;
   summonLampMerchant?: (entry: string, signal: AbortSignal) => Promise<void>;
   changeEquipment?: (entry: string | undefined, slot: EquipmentSlot, signal?: AbortSignal, memberId?: string) => Promise<void>;
   equipmentAppearance?: (memberId: string) => ActorDefinition | undefined;
@@ -258,7 +257,6 @@ export class StoryApp {
     this.useRecoveryItem = undefined;
     this.reportStatus = undefined;
     this.storySignal = undefined;
-    this.storyJumpActive = false;
     this.activeSession.session = undefined;
     this.activeSession.director = undefined;
   }

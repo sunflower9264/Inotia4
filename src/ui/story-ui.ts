@@ -8,7 +8,6 @@ import type { StoryInterface } from '../domain/story-interface.ts';
 import type { CompanionMember } from '../domain/party.ts';
 import { type InventoryView } from '../domain/inventory.ts';
 import { type EquipmentSlot } from '../domain/items.ts';
-import type { QuestStartPlan } from '../debug/quest-jump.ts';
 import { controlViewport } from './viewport.ts';
 import { ControlLayoutEditor } from './panels/control-layout-editor.ts';
 import { KeyBindingEditor } from './panels/key-binding-editor.ts';
@@ -86,7 +85,6 @@ export class StoryUI {
   private selectedMemberId = 'player';
   private busy = false;
   private request = new AbortController();
-  private pendingStoryJump?: QuestStartPlan;
   private sessionSignature = '';
   /** 商店装备表异步加载的请求序号：任何菜单打开或新请求都会让旧加载作废。 */
   private shopRequest = 0;
@@ -131,8 +129,6 @@ export class StoryUI {
       updatePartyModal: () => ui.updatePartyModal(),
       updateCraftingModal: () => ui.updateCraftingModal(),
       updateForgeModal: () => ui.updateForgeModal(),
-      completePendingStoryJump: () => ui.completePendingStoryJump(),
-      requestStoryJump: plan => ui.requestStoryJump(plan),
       drawPartyColumn: (v, nodes) => ui.drawPartyColumn(v, nodes),
       cancelDrag: () => ui.cancelDrag(),
       moveDrag: pointer => ui.moveDrag(pointer),
@@ -247,7 +243,6 @@ export class StoryUI {
     this.shopRequest++;
     this.pages.statusPage?.discardAllocation();
     this.loadReturnToDefeat = false;
-    this.pendingStoryJump = undefined;
     this.close();
     this.discardBagPage();
     this.surfaces.bagPortrait?.destroy();
@@ -458,28 +453,6 @@ export class StoryUI {
     this.app.director?.resumeAutomaticTriggers();
   }
 
-  private requestStoryJump(plan: QuestStartPlan): void {
-    this.show('save');
-    if (this.page !== 'save') return;
-    this.pendingStoryJump = plan;
-    this.overlays.notice = '先保存当前进度；保存成功后自动开始剧情跳转。';
-    this.render();
-  }
-
-  private completePendingStoryJump(): void {
-    const pending = this.pendingStoryJump;
-    if (!pending) return;
-    this.pendingStoryJump = undefined;
-    const gm = this.app.gm;
-    if (!gm) { this.overlays.notice = '剧情跳转不可用'; this.render(); return; }
-    void gm.startStoryJump(pending).then(result => {
-      if (result.ok || this.app.gm !== gm) return;
-      const message = `跳转失败：${result.reason ?? '原因未记录'}`;
-      if (this.open && this.page === 'save') { this.overlays.notice = message; this.render(); }
-      else this.app.ui.showInstant(message);
-    });
-  }
-
   releaseSession(expected: Session | undefined): void {
     if (this.session !== expected) return;
     this.closePressureDebug(false); this.pages.statusPage?.discardAllocation();
@@ -504,7 +477,7 @@ export class StoryUI {
     const { pages, surfaces, overlays } = this;
     this.cancelDrag(); this.request.abort(); this.request = new AbortController(); this.busy = false;
     if (this.page === 'bag') pages.bagPage?.cancel();
-    if (this.page === 'save' || this.page === 'load') { pages.savePage?.cancelPending(); this.pendingStoryJump = undefined; }
+    if (this.page === 'save' || this.page === 'load') pages.savePage?.cancelPending();
     if (this.page === 'party') pages.partyPanel?.close();
     if (this.page === 'crafting') pages.craftingPanel?.close();
     if (this.page === 'forge') pages.forge = undefined;
