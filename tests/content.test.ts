@@ -31,6 +31,9 @@ const root=fileURLToPath(new URL('../public/',import.meta.url));
 const read=<T = WorldMap>(file: string): T=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8')) as T;
 const world=read<WorldIndex>('content/world.json'),campaign=read<Campaign>('content/campaign.json');
 const storyInterface=read<{portraits:Record<string,string>}>('content/story-interface.json');
+// story-object-* 是事件摆放的场景物件（火焰、火把、宝箱、巨石、开关），本来就允许压在
+// 不可通行的地形或装饰上；可站立与可接近只约束剧情角色。
+const isSceneObject=(id:string):boolean=>id.startsWith('story-object-');
 const originalActorIdentities:Record<string,string>={
  darius:'2:40','azad-053':'2:53',portia:'2:54',janus:'2:55',shinty:'2:56','alexander-057':'2:57',
  'eara-058':'2:58',saint:'2:79','eara-142':'2:142','cornette-199':'2:199','olaf-249':'2:249',
@@ -181,6 +184,7 @@ test('authored story characters stand on walkable cells and every quest has a re
  const reachable=(map:WorldMap,point:Point)=>canStandOnTerrain(map,point.x,point.y)
   ||[[16,0],[-16,0],[0,16],[0,-16]].some(([dx,dy])=>canStandOnTerrain(map,point.x+dx,point.y+dy));
  for(const entity of campaign.placements) {
+  if(isSceneObject(entity.id))continue;
   const map=read(world.maps.find(m=>m.id===entity.map)!.file);
   assert.ok(reachable(map,entity),entity.id);
   assert.ok(world.actors[entity.actor],entity.actor);
@@ -197,6 +201,7 @@ test('authored story characters stand on walkable cells and every quest has a re
 test('quest actors have an approach through terrain independently of story gates',()=>{
  const maps=new Map<string,WorldMap>(world.maps.map(item=>[item.id,read<WorldMap>(item.file)]));
  for(const entity of campaign.placements) {
+  if(isSceneObject(entity.id))continue;
   const map=maps.get(entity.map)!,starts: Point[]=[];
   const navigation=navigationFor(map,[]);
   if(map.id===campaign.start.map)starts.push(campaign.start);
