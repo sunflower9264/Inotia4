@@ -66,11 +66,16 @@ export class SessionWorldRules {
     if (entity.id && storyWorld.isEncounterBarrier(entity.id, map)) return true;
     if (!storyWorld.actorVisible(map, entity.actor, entity.characterId)) return false;
     if (entity.authority !== undefined && entity.authority !== 'static') return true;
-    const rules = entity.characterId !== undefined
+    const charRules = entity.characterId !== undefined
       ? this.entityRulesByCharacter.get(`${map}\0${entity.characterId}`)
-      : this.entityRulesByActor.get(`${map}\0${entity.actor}`);
-    if (!rules) return true;
-    for (const rule of rules) if (!evaluate(rule.condition)) return false;
+      : undefined;
+    if (charRules) {
+      for (const rule of charRules) if (!evaluate(rule.condition)) return false;
+    }
+    const actorRules = this.entityRulesByActor.get(`${map}\0${entity.actor}`);
+    if (actorRules) {
+      for (const rule of actorRules) if (!evaluate(rule.condition)) return false;
+    }
     return true;
   }
 

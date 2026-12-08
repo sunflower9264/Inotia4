@@ -125,12 +125,12 @@ test('跳转现场会投影目标发布人显形、区域清障与常驻敌怪�
     try {
       const p171 = planQuestStart(campaign, h.session, 'quest-171');
       applyQuestStartPlan(h.session, p171);
-      assert.equal(h.session.storyWorld.actorVisible('shadow-hall', 'dark-sorcerer-kane-369ccd17', 'npc-364'), true);
+      assert.equal(h.session.isActorVisible('shadow-hall', { actor: 'dark-sorcerer-kane-369ccd17', characterId: 'npc-364', authority: 'static' }), true);
 
       const p347 = planQuestStart(campaign, h.session, 'quest-347');
       assert.equal(p347.destination?.map, 'training-dungeon-one');
       applyQuestStartPlan(h.session, p347);
-      assert.equal(h.session.storyWorld.actorVisible('training-dungeon-one', 'bounty-hunter-lars-9521311c', 'npc-593'), true);
+      assert.equal(h.session.isActorVisible('training-dungeon-one', { actor: 'bounty-hunter-lars-9521311c', characterId: 'npc-593', authority: 'static' }), true);
       assert.equal(h.session.runtimeState.completedEvents.includes('event-19'), false);
     } finally { h.director.dispose(); }
   }
@@ -140,7 +140,7 @@ test('跳转现场会投影目标发布人显形、区域清障与常驻敌怪�
     try {
       const p146 = planQuestStart(campaign, h.session, 'quest-146');
       applyQuestStartPlan(h.session, p146);
-      assert.equal(h.session.storyWorld.actorVisible('berkel-capital', 'barricade-a1eb664e', 'npc-120'), false);
+      assert.equal(h.session.isActorVisible('berkel-capital', { actor: 'barricade-a1eb664e', characterId: 'npc-120', authority: 'static' }), false);
       assert.equal(h.session.runtimeState.completedEvents.includes('event-19'), false);
     } finally { h.director.dispose(); }
   }
@@ -192,7 +192,7 @@ test('跳转现场会投影目标发布人显形、区域清障与常驻敌怪�
       assert.equal(p454.conditionPatch.completedEvents.includes('event-563'), false);
       applyQuestStartPlan(h.session, p454);
       assert.equal(
-        h.session.storyWorld.actorVisible('kiyan-s-final-memory-layer-2-ecc3d1ca', 'steel-door-430a2b1b', 'npc-320'),
+        h.session.isActorVisible('kiyan-s-final-memory-layer-2-ecc3d1ca', { actor: 'steel-door-430a2b1b', characterId: 'npc-320', authority: 'static' }),
         true,
         '跳到「卓拉德」可接现场时，记忆 2 层铁门必须保持可见以供玩家靠近触发 event-563',
       );

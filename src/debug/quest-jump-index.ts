@@ -366,14 +366,23 @@ export function questHasDelivery(quest: CampaignQuest): boolean {
   return !!quest.delivery || !!quest.deliveryCharacterId || !!quest.giver || !!quest.giverCharacterId;
 }
 
+function matchesQuestRole(
+  placement: { characterId?: string; actor?: string },
+  roleActor: string | undefined,
+  roleCharacterId: string | undefined,
+): boolean {
+  if (roleCharacterId !== undefined && placement.characterId !== undefined) {
+    return placement.characterId === roleCharacterId;
+  }
+  return roleActor !== undefined && placement.actor === roleActor;
+}
+
 export function placementCoversQuest(
   placement: { characterId?: string; actor?: string },
   quest: Pick<CampaignQuest, 'giverCharacterId' | 'deliveryCharacterId' | 'giver' | 'delivery'>,
 ): boolean {
-  return (placement.characterId !== undefined
-    && (placement.characterId === quest.giverCharacterId || placement.characterId === quest.deliveryCharacterId))
-    || (placement.actor !== undefined
-      && (placement.actor === quest.giver || placement.actor === quest.delivery));
+  return matchesQuestRole(placement, quest.giver, quest.giverCharacterId)
+    || matchesQuestRole(placement, quest.delivery, quest.deliveryCharacterId);
 }
 
 export function conditionRequiresQuest(

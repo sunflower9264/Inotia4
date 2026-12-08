@@ -5440,38 +5440,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "berkel-capital",
-                "actor": "door-of-memories-1d4383e7",
-                "characterId": "npc-611",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-hall",
-                "actor": "dark-sorcerer-kane-369ccd17",
-                "characterId": "npc-364",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "training-dungeon-one",
-                "actor": "bounty-hunter-lars-9521311c",
-                "characterId": "npc-593",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -5771,28 +5740,7 @@
               "durationMs": 480
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "training-dungeon-one",
-                "actor": "map-exit-38b4014e",
-                "characterId": "npc-373",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "berkel-capital",
-                "actor": "map-exit-38b4014e",
-                "characterId": "npc-373",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -5817,28 +5765,7 @@
         {
           "id": "scene-1",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-forest-west",
-                "actor": "old-box-1d5f38b4",
-                "characterId": "npc-110",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "spiritual-forest-2-0dc60bc8",
-                "actor": "old-box-1d5f38b4",
-                "characterId": "npc-110",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -6749,36 +6676,6 @@
               "type": "flag",
               "flag": "quest-npc-located-npc-40",
               "value": true
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "silent-cave-depths",
-                "actor": "earl-grafton",
-                "characterId": "npc-109",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "silent-cave-depths",
-                "actor": "berkel-soldier-48d3f50d",
-                "characterId": "npc-62",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "silent-cave-depths",
-                "actor": "berkel-soldier-787a0359",
-                "characterId": "npc-63",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -7769,36 +7666,6 @@
                 "characterId": "npc-64",
                 "map": "silent-cave-depths",
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "silent-cave-depths",
-                "actor": "earl-grafton",
-                "characterId": "npc-109",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "silent-cave-depths",
-                "actor": "berkel-soldier-48d3f50d",
-                "characterId": "npc-62",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "silent-cave-depths",
-                "actor": "berkel-soldier-787a0359",
-                "characterId": "npc-63",
-                "visible": true
               }
             }
           ],
@@ -9508,36 +9375,6 @@
                   "visible": true,
                   "authority": "story"
                 }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "silent-cave-depths",
-                "actor": "earl-grafton",
-                "characterId": "npc-109",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "silent-cave-depths",
-                "actor": "berkel-soldier-48d3f50d",
-                "characterId": "npc-62",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "silent-cave-depths",
-                "actor": "berkel-soldier-787a0359",
-                "characterId": "npc-63",
-                "visible": false
               }
             },
             {
@@ -14017,16 +13854,6 @@
                 "mapFromStage": true,
                 "all": false
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-forest-east",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -14947,16 +14774,6 @@
             }
           ],
           "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "training-dungeon-two",
-                "actor": "wizard-grumman-fe20dafb",
-                "characterId": "npc-60",
-                "visible": false
-              }
-            },
             {
               "type": "world",
               "command": {
@@ -21375,26 +21192,6 @@
                 "mapFromStage": true,
                 "all": false
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-prison-2-27ab25e1",
-                "actor": "prison-gates-9efbad72",
-                "characterId": "npc-169",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-prison-2-27ab25e1",
-                "actor": "prison-gates-680a1a1e",
-                "characterId": "npc-170",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -21475,26 +21272,6 @@
                 "map": "goblin-prison-2-27ab25e1",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-prison-2-27ab25e1",
-                "actor": "prison-gates-667724f2",
-                "characterId": "npc-171",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-prison-2-27ab25e1",
-                "actor": "prison-gates-92ac57a9",
-                "characterId": "npc-172",
-                "visible": false
               }
             }
           ],
@@ -21671,26 +21448,6 @@
                 "map": "goblin-prison-1-cee53ab6",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-prison-1-cee53ab6",
-                "actor": "prison-gates-0d7bba14",
-                "characterId": "npc-167",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-prison-1-cee53ab6",
-                "actor": "prison-gates-e0d61358",
-                "characterId": "npc-168",
-                "visible": false
               }
             }
           ],
@@ -22154,16 +21911,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "switch-6d46d3c1",
-                "characterId": "npc-241",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "mapFromStage": true,
@@ -22209,36 +21956,6 @@
                 "map": "goblin-s-lair-2-49c1710f",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
               }
             }
           ],
@@ -22433,16 +22150,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "switch-006515f8",
-                "characterId": "npc-242",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "mapFromStage": true,
@@ -22488,76 +22195,6 @@
                 "map": "goblin-s-lair-2-49c1710f",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-2-49c1710f",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
               }
             },
             {
@@ -23440,36 +23077,6 @@
                 "characterId": "npc-95",
                 "map": "goblin-s-lair-3-c6e77244",
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-3-c6e77244",
-                "actor": "prison-3f60035d",
-                "characterId": "npc-213",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-3-c6e77244",
-                "actor": "prison-f26f4821",
-                "characterId": "npc-95",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-3-c6e77244",
-                "actor": "prison-f26f4821",
-                "characterId": "npc-95",
-                "visible": false
               }
             }
           ],
@@ -24914,16 +24521,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-s-lair-3-c6e77244",
-                "actor": "saint",
-                "characterId": "npc-79",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-382",
                 "map": "oasis-8ae7d564",
@@ -26293,26 +25890,6 @@
             }
           ],
           "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "kamuran-wilderness-d37060c8",
-                "actor": "boulder-obstacle-16f7106b",
-                "characterId": "npc-207",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "kamuran-wilderness-d37060c8",
-                "actor": "boulder-obstacle-60de77cf",
-                "characterId": "npc-208",
-                "visible": false
-              }
-            },
             {
               "type": "world",
               "command": {
@@ -37469,106 +37046,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "actor": "dark-knight-guard-a2696d17",
-                "characterId": "npc-374",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "actor": "dark-knight-guard-73d31196",
-                "characterId": "npc-375",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "training-dungeon-one",
-                "actor": "map-exit-38b4014e",
-                "characterId": "npc-373",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "training-dungeon-one",
-                "actor": "berkel-castle-knight-28dd5010",
-                "characterId": "npc-376",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "training-dungeon-one",
-                "actor": "berkel-castle-knight-9c2492e5",
-                "characterId": "npc-377",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "berkel-capital",
-                "actor": "map-exit-38b4014e",
-                "characterId": "npc-373",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "berkel-capital",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "training-dungeon-one",
-                "actor": "bounty-hunter-lars-ff7d92aa",
-                "characterId": "npc-351",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "training-dungeon-one",
-                "actor": "bounty-hunter-lars-9521311c",
-                "characterId": "npc-593",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-hall",
-                "actor": "fusion-machine-3d13b5ee",
-                "characterId": "npc-576",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "entity": {
                   "id": "quest-npc-located-npc-579",
@@ -41155,16 +40632,6 @@
                 "mapFromStage": true,
                 "all": false
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mine-undergrounds-b1-2a701c06",
-                "actor": "barricade-a63be1c1",
-                "characterId": "npc-341",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -41425,16 +40892,6 @@
                 "map": "mines-west-section-b1-92dc85b5",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mines-west-section-b1-92dc85b5",
-                "actor": "gateway-a8e8889c",
-                "characterId": "npc-98",
-                "visible": false
               }
             },
             {
@@ -42311,41 +41768,11 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "mines-lowest-floor-22a46945",
-                "actor": "purity-stone-0db733e6",
-                "characterId": "npc-91",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-101",
                 "map": "mines-lowest-floor-22a46945",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mines-lowest-floor-22a46945",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "werewolf-lair-43f5b4c5",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
               }
             },
             {
@@ -44956,18 +44383,7 @@
         {
           "id": "scene-8",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "kamuran-wilderness-d37060c8",
-                "actor": "boulder-obstacle-16f7106b",
-                "characterId": "npc-207",
-                "visible": true
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -46807,16 +46223,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "nirniti-s-house-96a77301",
-                "actor": "nirniti-3c3ca603",
-                "characterId": "npc-196",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-58",
                 "map": "nirniti-s-house-96a77301",
@@ -48271,28 +47677,7 @@
         {
           "id": "scene-1",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "kamuran-wilderness-d37060c8",
-                "actor": "boulder-obstacle-16f7106b",
-                "characterId": "npc-207",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "kamuran-wilderness-d37060c8",
-                "actor": "boulder-obstacle-60de77cf",
-                "characterId": "npc-208",
-                "visible": true
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -62685,26 +62070,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "fort-of-screams-floor-3-c78c50b3",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "fort-of-screams-floor-3-c78c50b3",
-                "actor": "steel-door-430a2b1b",
-                "characterId": "npc-320",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-58",
                 "map": "fort-of-screams-floor-3-c78c50b3",
@@ -64395,16 +63760,6 @@
                 "characterId": "npc-287",
                 "map": "secret-sanctum-2-4e041f9e",
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "secret-sanctum-2-4e041f9e",
-                "actor": "fence-3603bdd6",
-                "characterId": "npc-287",
-                "visible": false
               }
             },
             {
@@ -75924,18 +75279,7 @@
               "actor": "kiyan"
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "pendrik-village-14276a64",
-                "actor": "transparent-boulder-ba4cb42f",
-                "characterId": "npc-303",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -78761,16 +78105,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "underground-prison-guardpost-358b2781",
-                "actor": "prison-f26f4821",
-                "characterId": "npc-95",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-261",
                 "map": "underground-prison-guardpost-358b2781",
@@ -78858,16 +78192,6 @@
               "type": "flag",
               "flag": "quest-npc-located-npc-58",
               "value": true
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "guardpost-floor-3-de2fa89d",
-                "actor": "captain-of-arnen-chasers-c9df1bc7",
-                "characterId": "npc-205",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -79879,16 +79203,6 @@
           "id": "scene-4",
           "presentation": [],
           "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "ben-s-mansion-6cab4760",
-                "actor": "ben-a380d77f",
-                "characterId": "npc-239",
-                "visible": false
-              }
-            },
             {
               "type": "world",
               "command": {
@@ -81834,26 +81148,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "south-pendrik-6312caf9",
-                "actor": "boulder2-01484abb",
-                "characterId": "npc-100",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "south-pendrik-6312caf9",
-                "actor": "boulder-blocking-the-cave-fc43f63b",
-                "characterId": "npc-601",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "mapFromStage": true,
@@ -82532,16 +81826,6 @@
                   "visible": true,
                   "authority": "story"
                 }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "pendrik-village-14276a64",
-                "actor": "vigilance-force-member-sina-8301f259",
-                "characterId": "npc-270",
-                "visible": false
               }
             },
             {
@@ -85694,16 +84978,6 @@
                 "characterId": "npc-306",
                 "map": "land-of-exile-4-dffe6d0c",
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "land-of-exile-4-dffe6d0c",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": false
               }
             }
           ],
@@ -90223,28 +89497,7 @@
         {
           "id": "scene-3",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-hall",
-                "actor": "dark-sorcerer-kane-da3b1c3e",
-                "characterId": "npc-76",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-hall",
-                "actor": "dark-sorcerer-kane-369ccd17",
-                "characterId": "npc-364",
-                "visible": true
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -92374,16 +91627,6 @@
                 "characterId": "npc-41",
                 "map": "kiyan-s-room-3b44ed56",
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "actor": "boulder-obstacle-16f7106b",
-                "characterId": "npc-207",
-                "visible": false
               }
             }
           ],
@@ -97575,18 +96818,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "berkel-church-monastery-1-16c1f7e2",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -110611,16 +109843,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-world-1-0d80e2c5",
-                "actor": "prison-f26f4821",
-                "characterId": "npc-95",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-53",
                 "map": "eternal-world-1-0d80e2c5",
@@ -111174,16 +110396,6 @@
                 "map": "eternal-world-2-5661fabf",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-world-2-5661fabf",
-                "actor": "prison-f26f4821",
-                "characterId": "npc-95",
-                "visible": false
               }
             },
             {
@@ -116370,46 +115582,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "rinoen-village-07e6707c",
-                "actor": "girls-9762b8f5",
-                "characterId": "npc-14",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "rinoen-village-07e6707c",
-                "actor": "man-0e5eefd0",
-                "characterId": "npc-9",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "rinoen-village-07e6707c",
-                "actor": "village-woman-828eb08e",
-                "characterId": "npc-588",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "rinoen-village-07e6707c",
-                "actor": "old-man-e1fa97be",
-                "characterId": "npc-15",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "entity": {
                   "id": "quest-npc-located-npc-389",
@@ -120101,26 +119273,6 @@
                 "mapFromStage": true,
                 "all": false
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "blackhoods-stronghold-1-734bd36d",
-                "actor": "barricade-a63be1c1",
-                "characterId": "npc-341",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "blackhoods-boss-room-2b6ae48c",
-                "actor": "barricade-a63be1c1",
-                "characterId": "npc-341",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -120294,16 +119446,6 @@
               "type": "item-give",
               "item": "supplies",
               "quantity": 1
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "blackhoods-storage-0bf7e1a1",
-                "actor": "supplies-46445ec0",
-                "characterId": "npc-392",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -122191,46 +121333,6 @@
               "type": "flag",
               "flag": "quest-npc-located-npc-65",
               "value": true
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "maze-of-death-2-6cf130f6",
-                "actor": "stone-gate-3619bd16",
-                "characterId": "npc-301",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "piolren-meadows-2-3af4c9e5",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "maze-of-death-2-6cf130f6",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "piolren-meadows-4-391c0785",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -124732,30 +123834,10 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "piolren-meadows-2-3af4c9e5",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-enemy",
                 "enemyId": "enemy-blue-wingslime-1",
                 "all": true,
                 "map": "piolren-meadows-2-3af4c9e5"
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "piolren-meadows-4-391c0785",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": true
               }
             }
           ],
@@ -127687,28 +126769,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "maze-of-death-2-6cf130f6",
-                "actor": "stone-gate-3619bd16",
-                "characterId": "npc-301",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "maze-of-death-2-6cf130f6",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -129010,26 +128071,6 @@
                   "visible": true,
                   "authority": "story"
                 }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "maze-of-death-2-6cf130f6",
-                "actor": "stone-gate-3619bd16",
-                "characterId": "npc-301",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "maze-of-death-2-6cf130f6",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": true
               }
             },
             {
@@ -141581,16 +140622,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "blackhoods-stronghold-2-4dc049d1",
-                "actor": "switch-6d46d3c1",
-                "characterId": "npc-241",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "mapFromStage": true,
@@ -141741,16 +140772,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "blackhoods-stronghold-2-4dc049d1",
-                "actor": "switch-006515f8",
-                "characterId": "npc-242",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "mapFromStage": true,
@@ -141894,26 +140915,6 @@
                 "map": "blackhoods-stronghold-2-4dc049d1",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "blackhoods-stronghold-2-4dc049d1",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "blackhoods-stronghold-2-4dc049d1",
-                "actor": "steel-door-430a2b1b",
-                "characterId": "npc-320",
-                "visible": false
               }
             }
           ],
@@ -142117,16 +141118,6 @@
                 "map": "blackhoods-hideout-86afa206",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "blackhoods-hideout-86afa206",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
               }
             }
           ],
@@ -142661,16 +141652,6 @@
                 "mapFromStage": true,
                 "all": true
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "oogle-habitat-3-85b56ac1",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -142837,16 +141818,6 @@
                 "map": "oogle-habitat-3-85b56ac1",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "oogle-habitat-3-85b56ac1",
-                "actor": "barricade-a63be1c1",
-                "characterId": "npc-341",
-                "visible": false
               }
             }
           ],
@@ -143490,31 +142461,11 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "oogle-habitat-3-85b56ac1",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-436",
                 "map": "oogle-habitat-3-85b56ac1",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "oogle-habitat-3-85b56ac1",
-                "actor": "boulder-49479eb3",
-                "characterId": "npc-436",
-                "visible": false
               }
             },
             {
@@ -144258,16 +143209,6 @@
                 "map": "oogle-queen-s-room-e76e8b18",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "oogle-habitat-1-f4a8baa3",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
               }
             },
             {
@@ -145192,16 +144133,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "rinoen-safehouse-109e5fcb",
-                "actor": "shin-d28fab6e",
-                "characterId": "npc-575",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "entity": {
                   "id": "quest-npc-located-npc-56",
@@ -145968,16 +144899,6 @@
                 "map": "rinoen-safehouse-109e5fcb",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "rinoen-village-07e6707c",
-                "actor": "stone-gate-3619bd16",
-                "characterId": "npc-301",
-                "visible": false
               }
             }
           ],
@@ -152348,16 +151269,6 @@
               "type": "flag",
               "flag": "quest-npc-located-npc-455",
               "value": true
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hunter-s-house-41096fbb",
-                "actor": "eara-859b3729",
-                "characterId": "npc-475",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -152900,16 +151811,6 @@
                 "characterId": "npc-436",
                 "map": "eternal-forest-1-2-2e9426f3",
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-forest-1-9dc5139f",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
               }
             },
             {
@@ -153782,16 +152683,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-forest-1-2-2e9426f3",
-                "actor": "boulder-49479eb3",
-                "characterId": "npc-436",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "entity": {
@@ -154495,18 +153386,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-forest-1-2-2e9426f3",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -155308,16 +154188,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-forest-bounds-1-ee91af66",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-58",
                 "map": "eternal-forest-bounds-1-ee91af66",
@@ -155753,16 +154623,6 @@
                 "map": "eternal-forest-4-b171b16c",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-forest-4-b171b16c",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
               }
             },
             {
@@ -156214,16 +155074,6 @@
                 "map": "drow-s-soul-district-1-0a15bce1",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "drow-s-soul-district-1-0a15bce1",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
               }
             },
             {
@@ -156993,16 +155843,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "drow-fortress-3-ed91ddeb",
-                "actor": "crystal-a415bc46",
-                "characterId": "npc-102",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-433",
                 "map": "drow-fortress-3-ed91ddeb",
@@ -157217,26 +156057,6 @@
                 "map": "drow-fortress-3-ed91ddeb",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "drow-fortress-1-b648f447",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "drow-fortress-3-ed91ddeb",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
               }
             }
           ],
@@ -157730,31 +156550,11 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-forest-4-b171b16c",
-                "actor": "sealed-dungeon-barrier-eaae1bdd",
-                "characterId": "npc-410",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-97",
                 "map": "eternal-forest-4-b171b16c",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-forest-4-b171b16c",
-                "actor": "spider-web-6ea8390d",
-                "characterId": "npc-97",
-                "visible": false
               }
             },
             {
@@ -158426,16 +157226,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-forest-bounds-2-ab6dcdea",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-58",
                 "map": "eternal-forest-bounds-2-ab6dcdea",
@@ -158941,16 +157731,6 @@
                 "map": "eternal-forest-6-ea15883d",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-forest-6-ea15883d",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
               }
             }
           ],
@@ -159808,16 +158588,6 @@
                 "map": "eternal-forest-bounds-3-422e3aba",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-forest-bounds-3-422e3aba",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
               }
             },
             {
@@ -163068,18 +161838,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "snowfield-1-2c795118",
-                "actor": "boulder-49479eb3",
-                "characterId": "npc-436",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -166578,28 +165337,7 @@
               "actor": "kiyan"
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "snowfield-1-2c795118",
-                "actor": "boulder-49479eb3",
-                "characterId": "npc-436",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "snowfield-1-2c795118",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "branch",
             "condition": {
@@ -167546,18 +166284,7 @@
         {
           "id": "scene-7",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "snowfield-2-669b8e3a",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -172150,16 +170877,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "northern-winds-forest-9e4c10fe",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-457",
                 "map": "northern-winds-forest-9e4c10fe",
@@ -174107,16 +172824,6 @@
                 "map": "cure-room-f01a2e90",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "cure-room-f01a2e90",
-                "actor": "eara-859b3729",
-                "characterId": "npc-475",
-                "visible": false
               }
             },
             {
@@ -181058,16 +179765,6 @@
                   "authority": "story"
                 }
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hall-of-abyss-f7a501f5",
-                "actor": "collapsed-berkel-soldier-2c527b41",
-                "characterId": "npc-82",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -182095,16 +180792,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "abyss-engine-room-be5a127f",
-                "actor": "trigger-cb2455aa",
-                "characterId": "npc-94",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "mapFromStage": true,
@@ -182150,16 +180837,6 @@
                 "map": "abyss-engine-room-be5a127f",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "abyss-engine-room-be5a127f",
-                "actor": "fence-d81a4024",
-                "characterId": "npc-218",
-                "visible": false
               }
             },
             {
@@ -183948,16 +182625,6 @@
                   "visible": true,
                   "authority": "story"
                 }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hall-of-afterlife-0780bd4c",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": true
               }
             },
             {
@@ -189080,16 +187747,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "snow-fey-village-entrance-b3b45a65",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-372",
                 "map": "snow-fey-village-entrance-b3b45a65",
@@ -190410,48 +189067,7 @@
         {
           "id": "scene-1",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-1b503cf0",
-                "actor": "monica-6ffc2d17",
-                "characterId": "npc-480",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-1b503cf0",
-                "actor": "charles-a302dcb7",
-                "characterId": "npc-481",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-1b503cf0",
-                "actor": "claude-654192ed",
-                "characterId": "npc-482",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-1b503cf0",
-                "actor": "felix-a1cb422a",
-                "characterId": "npc-483",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -190944,16 +189560,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-healing-center-dcf13e21",
-                "actor": "dominique-53cded7e",
-                "characterId": "npc-476",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "entity": {
                   "id": "quest-npc-located-npc-445",
@@ -191363,16 +189969,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-snowy-forest-2-b7e43e5f",
-                "actor": "bear-s-body-403c5c60",
-                "characterId": "npc-444",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-445",
                 "map": "eternal-snowy-forest-3-d519c1d9",
@@ -191401,16 +189997,6 @@
               "type": "flag",
               "flag": "quest-npc-located-npc-445",
               "value": false
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hunter-s-house-41096fbb",
-                "actor": "eara-859b3729",
-                "characterId": "npc-475",
-                "visible": true
-              }
             }
           ],
           "exit": {
@@ -192379,16 +190965,6 @@
               "quantity": 1
             },
             {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hunter-s-house-41096fbb",
-                "actor": "eara-859b3729",
-                "characterId": "npc-475",
-                "visible": false
-              }
-            },
-            {
               "type": "item-take",
               "item": "furcoat",
               "quantity": 1,
@@ -192773,26 +191349,6 @@
                   "visible": true,
                   "authority": "story"
                 }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-snowy-forest-2-b7e43e5f",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hunter-s-house-41096fbb",
-                "actor": "eara-859b3729",
-                "characterId": "npc-475",
-                "visible": false
               }
             },
             {
@@ -193203,16 +191759,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-snowy-valley-f39c6607",
-                "actor": "transparent-boulder-ba4cb42f",
-                "characterId": "npc-303",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "mapFromStage": true,
@@ -193236,16 +191782,6 @@
                 "map": "eternal-snowy-valley-f39c6607",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "eternal-snowy-valley-f39c6607",
-                "actor": "bridge-00bff61d",
-                "characterId": "npc-488",
-                "visible": false
               }
             }
           ],
@@ -195461,16 +193997,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "mist-forest-1-897898be",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-58",
                 "map": "mist-village-1b503cf0",
@@ -196571,16 +195097,6 @@
                 "mapFromStage": true,
                 "all": false
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-clearings-c1defcd5",
-                "actor": "dominique-850ecc9b",
-                "characterId": "npc-452",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -197097,31 +195613,11 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-1-1-78024c9d",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-58",
                 "map": "sealed-dungeon-1-1-78024c9d",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-1-1-78024c9d",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
               }
             }
           ],
@@ -197889,16 +196385,6 @@
                 "characterId": "npc-306",
                 "map": "hall-of-afterlife-0780bd4c",
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hall-of-afterlife-0780bd4c",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": false
               }
             }
           ],
@@ -210385,26 +208871,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-1-1-78024c9d",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-1-3-3275afd4",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-303",
                 "map": "sealed-dungeon-1-3-3275afd4",
@@ -210950,16 +209416,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-healing-center-dcf13e21",
-                "actor": "dominique-53cded7e",
-                "characterId": "npc-476",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "mapFromStage": true,
@@ -211245,16 +209701,6 @@
               "item": "sealed-dungeon-key-2",
               "quantity": 1,
               "allowPartial": true
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-2-1-d239bb43",
-                "actor": "barricade-4ae2c96a",
-                "characterId": "npc-621",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -211735,31 +210181,11 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-2-3-cdbbbb1d",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-58",
                 "map": "sealed-dungeon-2-3-cdbbbb1d",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-2-1-d239bb43",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
               }
             },
             {
@@ -214047,18 +212473,7 @@
         {
           "id": "scene-15",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mayor-s-house-7dcaf242",
-                "actor": "bookshelf-1963f09b",
-                "characterId": "npc-479",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -214851,16 +213266,6 @@
               }
             },
             {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mayor-s-house-basement-3-b330d29e",
-                "actor": "box-5f6f8808",
-                "characterId": "npc-87",
-                "visible": false
-              }
-            },
-            {
               "type": "item-give",
               "item": "sealed-stone-3",
               "quantity": 1
@@ -215184,16 +213589,6 @@
                   "visible": true,
                   "authority": "story"
                 }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mayor-s-house-basement-1-474a8755",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
               }
             },
             {
@@ -215605,16 +214000,6 @@
                 "characterId": "npc-58",
                 "map": "mist-village-1b503cf0",
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-healing-center-dcf13e21",
-                "actor": "dominique-53cded7e",
-                "characterId": "npc-476",
-                "visible": false
               }
             }
           ],
@@ -216268,68 +214653,7 @@
         {
           "id": "scene-8",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-1b503cf0",
-                "actor": "charles-d7fb0023",
-                "characterId": "npc-448",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-1b503cf0",
-                "actor": "claude-e6e221a8",
-                "characterId": "npc-449",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-1b503cf0",
-                "actor": "felix-3fb0f273",
-                "characterId": "npc-450",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-1b503cf0",
-                "actor": "charles-a302dcb7",
-                "characterId": "npc-481",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-1b503cf0",
-                "actor": "claude-654192ed",
-                "characterId": "npc-482",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-1b503cf0",
-                "actor": "felix-a1cb422a",
-                "characterId": "npc-483",
-                "visible": true
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -217658,16 +215982,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-3-3-11ff2101",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "mapFromStage": true,
@@ -218542,18 +216856,7 @@
         {
           "id": "scene-12",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-3-1-91c5d116",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -223540,26 +221843,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-1-2-c824bb14",
-                "actor": "trigger-0d07cb12",
-                "characterId": "npc-93",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-1-2-c824bb14",
-                "actor": "barricade-a1eb664e",
-                "characterId": "npc-120",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "entity": {
                   "id": "quest-npc-located-npc-94",
@@ -223752,26 +222035,6 @@
                 "map": "sealed-dungeon-1-2-c824bb14",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-1-2-c824bb14",
-                "actor": "switch-e4c96085",
-                "characterId": "npc-243",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-1-2-c824bb14",
-                "actor": "barricade-307ed4dd",
-                "characterId": "npc-121",
-                "visible": false
               }
             },
             {
@@ -223979,26 +222242,6 @@
                 "map": "sealed-dungeon-1-2-c824bb14",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-1-2-c824bb14",
-                "actor": "switch-4771fd96",
-                "characterId": "npc-244",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "sealed-dungeon-1-2-c824bb14",
-                "actor": "barricade-a63be1c1",
-                "characterId": "npc-341",
-                "visible": false
               }
             },
             {
@@ -224222,16 +222465,6 @@
                 "map": "mist-village-clearings-c1defcd5",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-clearings-c1defcd5",
-                "actor": "barricade-a63be1c1",
-                "characterId": "npc-341",
-                "visible": false
               }
             }
           ],
@@ -232326,26 +230559,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "maze-of-death-2-6cf130f6",
-                "actor": "stone-gate-3619bd16",
-                "characterId": "npc-301",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "maze-of-death-2-6cf130f6",
-                "actor": "fence-7de349c8",
-                "characterId": "npc-219",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-413",
                 "map": "maze-of-death-2-6cf130f6",
@@ -232963,16 +231176,6 @@
                 "map": "mayor-s-house-basement-2-6c2f1a8c",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mayor-s-house-basement-2-6c2f1a8c",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
               }
             }
           ],
@@ -234741,16 +232944,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "berkel-capital",
-                "actor": "door-of-memories-1d4383e7",
-                "characterId": "npc-611",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-598",
                 "map": "berkel-capital",
@@ -236326,28 +234519,7 @@
         {
           "id": "scene-3",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hanun-forest-3-3a1017a4",
-                "actor": "berkel-soldier-48d3f50d",
-                "characterId": "npc-62",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hanun-forest-3-3a1017a4",
-                "actor": "berkel-soldier-787a0359",
-                "characterId": "npc-63",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -243554,16 +241726,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "engine-room-of-reality-a06620c7",
-                "actor": "fence-d81a4024",
-                "characterId": "npc-218",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-58",
                 "map": "engine-room-of-reality-a06620c7",
@@ -243905,16 +242067,6 @@
                 "characterId": "npc-306",
                 "map": "hall-of-reality-bf3cc6de",
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hall-of-reality-bf3cc6de",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": false
               }
             }
           ],
@@ -256994,16 +255146,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "actor-visibility",
-                "map": "kiyan-s-final-memory-layer-1-3f5f502a",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "entity": {
                   "id": "quest-npc-located-npc-606",
@@ -259414,26 +257556,6 @@
           ],
           "commands": [
             {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-                "actor": "steel-door-430a2b1b",
-                "characterId": "npc-320",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": true
-              }
-            },
-            {
               "type": "quest",
               "command": {
                 "type": "reset",
@@ -259691,26 +257813,6 @@
             }
           ],
           "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-                "actor": "steel-door-430a2b1b",
-                "characterId": "npc-320",
-                "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": true
-              }
-            },
             {
               "type": "quest",
               "command": {
@@ -260178,26 +258280,6 @@
                 "mapFromStage": true,
                 "all": false
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "land-of-exile-6-d87a215d",
-                "actor": "closed-door-6b754235",
-                "characterId": "npc-623",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "land-of-exile-6-d87a215d",
-                "actor": "closed-door-f859a8ad",
-                "characterId": "npc-602",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -260295,26 +258377,6 @@
                 "mapFromStage": true,
                 "all": false
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "land-of-exile-6-d87a215d",
-                "actor": "closed-door-328aab89",
-                "characterId": "npc-624",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "land-of-exile-6-d87a215d",
-                "actor": "closed-door-1ce9564b",
-                "characterId": "npc-613",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -260411,26 +258473,6 @@
                 "map": "land-of-exile-6-d87a215d",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "land-of-exile-6-d87a215d",
-                "actor": "closed-door-1af5c30c",
-                "characterId": "npc-625",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "land-of-exile-6-d87a215d",
-                "actor": "closed-door-e7764435",
-                "characterId": "npc-614",
-                "visible": false
               }
             }
           ],
@@ -260811,16 +258853,6 @@
                 "map": "land-of-exile-7-78b5df46",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "land-of-exile-7-78b5df46",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": false
               }
             }
           ],
@@ -261259,28 +259291,7 @@
         {
           "id": "scene-1",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-prison-2-27ab25e1",
-                "actor": "izelynn-s-daughter-d2585c72",
-                "characterId": "npc-247",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "goblin-prison-2-27ab25e1",
-                "actor": "izelynn-s-son-dd8c72f3",
-                "characterId": "npc-248",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -261492,16 +259503,6 @@
                 "map": "hall-of-abyss-f7a501f5",
                 "all": true
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hall-of-abyss-f7a501f5",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": false
-              }
             }
           ],
           "exit": {
@@ -261696,16 +259697,6 @@
             }
           ],
           "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "hall-of-afterlife-0780bd4c",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": false
-              }
-            },
             {
               "type": "world",
               "command": {
@@ -262568,26 +260559,6 @@
               "durationMs": 240
             },
             {
-              "type": "world-object",
-              "command": {
-                "kind": "remove-character",
-                "characterId": "npc-306",
-                "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-                "mapFromStage": true,
-                "all": true
-              }
-            },
-            {
-              "type": "world-object",
-              "command": {
-                "kind": "remove-character",
-                "characterId": "npc-320",
-                "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-                "mapFromStage": true,
-                "all": true
-              }
-            },
-            {
               "type": "wait",
               "durationMs": 600
             },
@@ -262647,48 +260618,7 @@
               "durationMs": 240
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "remove-character",
-                "characterId": "npc-306",
-                "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-                "mapFromStage": true,
-                "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "remove-character",
-                "characterId": "npc-320",
-                "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-                "mapFromStage": true,
-                "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-                "actor": "steel-door-430a2b1b",
-                "characterId": "npc-320",
-                "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-                "actor": "steel-door-185c9338",
-                "characterId": "npc-306",
-                "visible": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "branch",
             "condition": {
@@ -263997,16 +261927,6 @@
                 "map": "mist-village-deserted-house-2-cfd8b6d3",
                 "mapFromStage": true,
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "mist-village-deserted-house-2-cfd8b6d3",
-                "actor": "boulder3-dc017f0f",
-                "characterId": "npc-101",
-                "visible": false
               }
             }
           ],
@@ -267081,16 +265001,6 @@
           ],
           "commands": [
             {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "maze-of-death-1-516dea72",
-                "actor": "ghost-josh-50e3df18",
-                "characterId": "npc-431",
-                "visible": false
-              }
-            },
-            {
               "type": "quest",
               "command": {
                 "type": "script-complete",
@@ -267390,16 +265300,6 @@
             }
           ],
           "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "actor-visibility",
-                "map": "piolren-rocky-mountain-d5173358",
-                "actor": "mountaineer-vermont-7b536a86",
-                "characterId": "npc-627",
-                "visible": false
-              }
-            },
             {
               "type": "quest",
               "command": {
@@ -335963,8 +333863,12 @@
       "actor": "wizard-grumman-fe20dafb",
       "characterId": "npc-60",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-15",
+          "status": "completed"
+        }
       },
       "map": "training-dungeon-two",
       "x": 552,
@@ -336028,8 +333932,12 @@
       "actor": "prison-gates-0d7bba14",
       "characterId": "npc-167",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-32",
+          "status": "completed"
+        }
       },
       "map": "goblin-prison-1-cee53ab6",
       "x": 360,
@@ -336041,8 +333949,12 @@
       "actor": "prison-gates-680a1a1e",
       "characterId": "npc-170",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-30",
+          "status": "completed"
+        }
       },
       "map": "goblin-prison-2-27ab25e1",
       "x": 88,
@@ -336054,8 +333966,12 @@
       "actor": "prison-gates-92ac57a9",
       "characterId": "npc-172",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-31",
+          "status": "completed"
+        }
       },
       "map": "goblin-prison-2-27ab25e1",
       "x": 456,
@@ -336145,8 +334061,12 @@
       "actor": "barricade-a63be1c1",
       "characterId": "npc-341",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-63",
+          "status": "completed"
+        }
       },
       "map": "mine-undergrounds-b1-2a701c06",
       "x": 56,
@@ -336158,8 +334078,12 @@
       "actor": "purity-stone-0db733e6",
       "characterId": "npc-91",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-66",
+          "status": "completed"
+        }
       },
       "map": "mines-lowest-floor-22a46945",
       "x": 248,
@@ -336405,8 +334329,12 @@
       "actor": "izelynn-s-daughter-d2585c72",
       "characterId": "npc-247",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-557",
+          "status": "completed"
+        }
       },
       "map": "goblin-prison-2-27ab25e1",
       "x": 72,
@@ -336418,8 +334346,12 @@
       "actor": "izelynn-s-son-dd8c72f3",
       "characterId": "npc-248",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-557",
+          "status": "completed"
+        }
       },
       "map": "goblin-prison-2-27ab25e1",
       "x": 472,
@@ -336470,8 +334402,12 @@
       "actor": "vigilance-force-member-sina-8301f259",
       "characterId": "npc-270",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-147",
+          "status": "completed"
+        }
       },
       "map": "pendrik-village-14276a64",
       "x": 344,
@@ -336522,8 +334458,12 @@
       "actor": "dark-sorcerer-kane-369ccd17",
       "characterId": "npc-364",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-156",
+          "status": "idle"
+        }
       },
       "map": "shadow-hall",
       "x": 88,
@@ -336535,8 +334475,9 @@
       "actor": "dark-sorcerer-kane-da3b1c3e",
       "characterId": "npc-76",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "event",
+        "event": "event-156",
+        "status": "idle"
       },
       "map": "shadow-hall",
       "x": 88,
@@ -336899,8 +334840,12 @@
       "actor": "bounty-hunter-lars-ff7d92aa",
       "characterId": "npc-351",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-180",
+          "status": "completed"
+        }
       },
       "map": "training-dungeon-one",
       "x": 424,
@@ -336990,8 +334935,12 @@
       "actor": "boulder3-dc017f0f",
       "characterId": "npc-101",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-66",
+          "status": "completed"
+        }
       },
       "map": "werewolf-lair-43f5b4c5",
       "x": 104,
@@ -337224,8 +335173,12 @@
       "actor": "shin-d28fab6e",
       "characterId": "npc-575",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-256",
+          "status": "completed"
+        }
       },
       "map": "rinoen-safehouse-109e5fcb",
       "x": 248,
@@ -337290,8 +335243,12 @@
       "actor": "ghost-josh-50e3df18",
       "characterId": "npc-431",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "choice",
+          "choice": "quest-226-burial",
+          "value": "bury"
+        }
       },
       "map": "maze-of-death-1-516dea72",
       "x": 648,
@@ -337459,8 +335416,12 @@
       "actor": "sealed-dungeon-barrier-eaae1bdd",
       "characterId": "npc-410",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-280",
+          "status": "completed"
+        }
       },
       "map": "eternal-forest-4-b171b16c",
       "x": 552,
@@ -337706,8 +335667,12 @@
       "actor": "bear-s-body-403c5c60",
       "characterId": "npc-444",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-341",
+          "status": "completed"
+        }
       },
       "map": "eternal-snowy-forest-2-b7e43e5f",
       "x": 104,
@@ -337758,22 +335723,35 @@
       "actor": "claude-e6e221a8",
       "characterId": "npc-449",
       "condition": {
-        "type": "not",
-        "condition": {
-          "type": "any",
-          "conditions": [
-            {
-              "type": "quest",
-              "quest": "quest-334",
-              "status": "ready"
-            },
-            {
-              "type": "quest",
-              "quest": "quest-335",
-              "status": "accepted"
+        "type": "all",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "quest",
+                  "quest": "quest-334",
+                  "status": "ready"
+                },
+                {
+                  "type": "quest",
+                  "quest": "quest-335",
+                  "status": "accepted"
+                }
+              ]
             }
-          ]
-        }
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-384",
+              "status": "completed"
+            }
+          }
+        ]
       },
       "map": "mist-village-1b503cf0",
       "x": 216,
@@ -337824,8 +335802,12 @@
       "actor": "bookshelf-1963f09b",
       "characterId": "npc-479",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-380",
+          "status": "completed"
+        }
       },
       "map": "mayor-s-house-7dcaf242",
       "x": 440,
@@ -337850,8 +335832,9 @@
       "actor": "bounty-hunter-lars-9521311c",
       "characterId": "npc-593",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "quest",
+        "quest": "quest-180",
+        "status": "completed"
       },
       "map": "training-dungeon-one",
       "x": 376,
@@ -337954,8 +335937,12 @@
       "actor": "fusion-machine-3d13b5ee",
       "characterId": "npc-576",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-180",
+          "status": "completed"
+        }
       },
       "map": "shadow-hall",
       "x": 328,
@@ -338045,17 +336032,40 @@
       "actor": "felix-a1cb422a",
       "characterId": "npc-483",
       "condition": {
-        "type": "any",
+        "type": "all",
         "conditions": [
           {
-            "type": "quest",
-            "quest": "quest-334",
-            "status": "ready"
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "quest-334",
+                "status": "ready"
+              },
+              {
+                "type": "quest",
+                "quest": "quest-335",
+                "status": "accepted"
+              }
+            ]
           },
           {
-            "type": "quest",
-            "quest": "quest-335",
-            "status": "accepted"
+            "type": "any",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-339",
+                  "status": "completed"
+                }
+              },
+              {
+                "type": "event",
+                "event": "event-384",
+                "status": "completed"
+              }
+            ]
           }
         ]
       },
@@ -338173,8 +336183,22 @@
       "actor": "barricade-a1eb664e",
       "characterId": "npc-120",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-13",
+              "status": "waiting"
+            },
+            {
+              "type": "event",
+              "event": "event-13",
+              "status": "completed"
+            }
+          ]
+        }
       },
       "map": "shadow-forest-east",
       "x": 312,
@@ -338251,8 +336275,12 @@
       "actor": "closed-door-f859a8ad",
       "characterId": "npc-602",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-550",
+          "status": "completed"
+        }
       },
       "map": "land-of-exile-6-d87a215d",
       "x": 72,
@@ -338264,8 +336292,12 @@
       "actor": "closed-door-1ce9564b",
       "characterId": "npc-613",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-551",
+          "status": "completed"
+        }
       },
       "map": "land-of-exile-6-d87a215d",
       "x": 264,
@@ -338277,8 +336309,12 @@
       "actor": "closed-door-e7764435",
       "characterId": "npc-614",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-552",
+          "status": "completed"
+        }
       },
       "map": "land-of-exile-6-d87a215d",
       "x": 456,
@@ -338329,8 +336365,12 @@
       "actor": "boulder-blocking-the-cave-fc43f63b",
       "characterId": "npc-601",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-147",
+          "status": "completed"
+        }
       },
       "map": "south-pendrik-6312caf9",
       "x": 488,
@@ -338355,8 +336395,12 @@
       "actor": "supplies-46445ec0",
       "characterId": "npc-392",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-216",
+          "status": "completed"
+        }
       },
       "map": "blackhoods-storage-0bf7e1a1",
       "x": 488,
@@ -338407,8 +336451,12 @@
       "actor": "mountaineer-vermont-7b536a86",
       "characterId": "npc-627",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-quest-477-field-complete",
+          "status": "completed"
+        }
       },
       "map": "piolren-rocky-mountain-d5173358",
       "x": 216,
@@ -340633,6 +338681,2519 @@
               "status": "completed"
             }
           ]
+        }
+      }
+    }
+  ],
+  "entityRules": [
+    {
+      "id": "entity-vis:abyss-engine-room-be5a127f:npc-218",
+      "map": "abyss-engine-room-be5a127f",
+      "actor": "fence-d81a4024",
+      "characterId": "npc-218",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-327",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:abyss-engine-room-be5a127f:npc-94",
+      "map": "abyss-engine-room-be5a127f",
+      "actor": "trigger-cb2455aa",
+      "characterId": "npc-94",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-327",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:ben-s-mansion-6cab4760:npc-239",
+      "map": "ben-s-mansion-6cab4760",
+      "actor": "ben-a380d77f",
+      "characterId": "npc-239",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-143",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:berkel-capital:npc-120",
+      "map": "berkel-capital",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-180",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:berkel-capital:npc-373",
+      "map": "berkel-capital",
+      "actor": "map-exit-38b4014e",
+      "characterId": "npc-373",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-180",
+        "status": "completed"
+      }
+    },
+    {
+      "id": "entity-vis:berkel-capital:npc-611",
+      "map": "berkel-capital",
+      "actor": "door-of-memories-1d4383e7",
+      "characterId": "npc-611",
+      "condition": {
+        "type": "event",
+        "event": "event-445",
+        "status": "completed"
+      }
+    },
+    {
+      "id": "entity-vis:berkel-church-monastery-1-16c1f7e2:npc-120",
+      "map": "berkel-church-monastery-1-16c1f7e2",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-166",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:blackhoods-boss-room-2b6ae48c:npc-341",
+      "map": "blackhoods-boss-room-2b6ae48c",
+      "actor": "barricade-a63be1c1",
+      "characterId": "npc-341",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-215",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:blackhoods-hideout-86afa206:npc-120",
+      "map": "blackhoods-hideout-86afa206",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-247",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:blackhoods-storage-0bf7e1a1:npc-392",
+      "map": "blackhoods-storage-0bf7e1a1",
+      "actor": "supplies-46445ec0",
+      "characterId": "npc-392",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-216",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:blackhoods-stronghold-1-734bd36d:npc-341",
+      "map": "blackhoods-stronghold-1-734bd36d",
+      "actor": "barricade-a63be1c1",
+      "characterId": "npc-341",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-215",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:blackhoods-stronghold-2-4dc049d1:npc-241",
+      "map": "blackhoods-stronghold-2-4dc049d1",
+      "actor": "switch-6d46d3c1",
+      "characterId": "npc-241",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-243",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:blackhoods-stronghold-2-4dc049d1:npc-242",
+      "map": "blackhoods-stronghold-2-4dc049d1",
+      "actor": "switch-006515f8",
+      "characterId": "npc-242",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-244",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:blackhoods-stronghold-2-4dc049d1:npc-306",
+      "map": "blackhoods-stronghold-2-4dc049d1",
+      "actor": "steel-door-185c9338",
+      "characterId": "npc-306",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-245",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:blackhoods-stronghold-2-4dc049d1:npc-320",
+      "map": "blackhoods-stronghold-2-4dc049d1",
+      "actor": "steel-door-430a2b1b",
+      "characterId": "npc-320",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-245",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:cure-room-f01a2e90:npc-475",
+      "map": "cure-room-f01a2e90",
+      "actor": "eara-859b3729",
+      "characterId": "npc-475",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-314",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:drow-fortress-1-b648f447:npc-120",
+      "map": "drow-fortress-1-b648f447",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-278",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:drow-fortress-3-ed91ddeb:npc-102",
+      "map": "drow-fortress-3-ed91ddeb",
+      "actor": "crystal-a415bc46",
+      "characterId": "npc-102",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-278",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:drow-fortress-3-ed91ddeb:npc-120",
+      "map": "drow-fortress-3-ed91ddeb",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-278",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:drow-s-soul-district-1-0a15bce1:npc-120",
+      "map": "drow-s-soul-district-1-0a15bce1",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-276",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:engine-room-of-reality-a06620c7:npc-218",
+      "map": "engine-room-of-reality-a06620c7",
+      "actor": "fence-d81a4024",
+      "characterId": "npc-218",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-476",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-forest-1-2-2e9426f3:npc-101",
+      "map": "eternal-forest-1-2-2e9426f3",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-269",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-forest-1-2-2e9426f3:npc-436",
+      "map": "eternal-forest-1-2-2e9426f3",
+      "actor": "boulder-49479eb3",
+      "characterId": "npc-436",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-268",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-forest-1-9dc5139f:npc-101",
+      "map": "eternal-forest-1-9dc5139f",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-267",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-forest-4-b171b16c:npc-101",
+      "map": "eternal-forest-4-b171b16c",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-274",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-forest-4-b171b16c:npc-410",
+      "map": "eternal-forest-4-b171b16c",
+      "actor": "sealed-dungeon-barrier-eaae1bdd",
+      "characterId": "npc-410",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-280",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-forest-4-b171b16c:npc-97",
+      "map": "eternal-forest-4-b171b16c",
+      "actor": "spider-web-6ea8390d",
+      "characterId": "npc-97",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-280",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-forest-6-ea15883d:npc-101",
+      "map": "eternal-forest-6-ea15883d",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-283",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-forest-bounds-1-ee91af66:npc-101",
+      "map": "eternal-forest-bounds-1-ee91af66",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-272",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-forest-bounds-2-ab6dcdea:npc-101",
+      "map": "eternal-forest-bounds-2-ab6dcdea",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-282",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-forest-bounds-3-422e3aba:npc-101",
+      "map": "eternal-forest-bounds-3-422e3aba",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-285",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-snowy-forest-2-b7e43e5f:npc-101",
+      "map": "eternal-snowy-forest-2-b7e43e5f",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-342",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-snowy-forest-2-b7e43e5f:npc-444",
+      "map": "eternal-snowy-forest-2-b7e43e5f",
+      "actor": "bear-s-body-403c5c60",
+      "characterId": "npc-444",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-341",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-snowy-valley-f39c6607:npc-303",
+      "map": "eternal-snowy-valley-f39c6607",
+      "actor": "transparent-boulder-ba4cb42f",
+      "characterId": "npc-303",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-343",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-snowy-valley-f39c6607:npc-488",
+      "map": "eternal-snowy-valley-f39c6607",
+      "actor": "bridge-00bff61d",
+      "characterId": "npc-488",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-343",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-world-1-0d80e2c5:npc-95",
+      "map": "eternal-world-1-0d80e2c5",
+      "actor": "prison-f26f4821",
+      "characterId": "npc-95",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-199",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:eternal-world-2-5661fabf:npc-95",
+      "map": "eternal-world-2-5661fabf",
+      "actor": "prison-f26f4821",
+      "characterId": "npc-95",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-201",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:fort-of-screams-floor-3-c78c50b3:npc-306",
+      "map": "fort-of-screams-floor-3-c78c50b3",
+      "actor": "steel-door-185c9338",
+      "characterId": "npc-306",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-110",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:fort-of-screams-floor-3-c78c50b3:npc-320",
+      "map": "fort-of-screams-floor-3-c78c50b3",
+      "actor": "steel-door-430a2b1b",
+      "characterId": "npc-320",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-110",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-prison-1-cee53ab6:npc-167",
+      "map": "goblin-prison-1-cee53ab6",
+      "actor": "prison-gates-0d7bba14",
+      "characterId": "npc-167",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-32",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-prison-1-cee53ab6:npc-168",
+      "map": "goblin-prison-1-cee53ab6",
+      "actor": "prison-gates-e0d61358",
+      "characterId": "npc-168",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-32",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-prison-2-27ab25e1:npc-169",
+      "map": "goblin-prison-2-27ab25e1",
+      "actor": "prison-gates-9efbad72",
+      "characterId": "npc-169",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-30",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-prison-2-27ab25e1:npc-170",
+      "map": "goblin-prison-2-27ab25e1",
+      "actor": "prison-gates-680a1a1e",
+      "characterId": "npc-170",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-30",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-prison-2-27ab25e1:npc-171",
+      "map": "goblin-prison-2-27ab25e1",
+      "actor": "prison-gates-667724f2",
+      "characterId": "npc-171",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-31",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-prison-2-27ab25e1:npc-172",
+      "map": "goblin-prison-2-27ab25e1",
+      "actor": "prison-gates-92ac57a9",
+      "characterId": "npc-172",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-31",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-prison-2-27ab25e1:npc-247",
+      "map": "goblin-prison-2-27ab25e1",
+      "actor": "izelynn-s-daughter-d2585c72",
+      "characterId": "npc-247",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-557",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-prison-2-27ab25e1:npc-248",
+      "map": "goblin-prison-2-27ab25e1",
+      "actor": "izelynn-s-son-dd8c72f3",
+      "characterId": "npc-248",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-557",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-s-lair-2-49c1710f:npc-120",
+      "map": "goblin-s-lair-2-49c1710f",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-36",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-s-lair-2-49c1710f:npc-219",
+      "map": "goblin-s-lair-2-49c1710f",
+      "actor": "fence-7de349c8",
+      "characterId": "npc-219",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-38",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-s-lair-2-49c1710f:npc-241",
+      "map": "goblin-s-lair-2-49c1710f",
+      "actor": "switch-6d46d3c1",
+      "characterId": "npc-241",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-36",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-s-lair-2-49c1710f:npc-242",
+      "map": "goblin-s-lair-2-49c1710f",
+      "actor": "switch-006515f8",
+      "characterId": "npc-242",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-38",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-s-lair-3-c6e77244:npc-213",
+      "map": "goblin-s-lair-3-c6e77244",
+      "actor": "prison-3f60035d",
+      "characterId": "npc-213",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-42",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-s-lair-3-c6e77244:npc-79",
+      "map": "goblin-s-lair-3-c6e77244",
+      "actor": "saint",
+      "characterId": "npc-79",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-42",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:goblin-s-lair-3-c6e77244:npc-95",
+      "map": "goblin-s-lair-3-c6e77244",
+      "actor": "prison-f26f4821",
+      "characterId": "npc-95",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-42",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:guardpost-floor-3-de2fa89d:npc-205",
+      "map": "guardpost-floor-3-de2fa89d",
+      "actor": "captain-of-arnen-chasers-c9df1bc7",
+      "characterId": "npc-205",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-141",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:hall-of-abyss-f7a501f5:npc-306",
+      "map": "hall-of-abyss-f7a501f5",
+      "actor": "steel-door-185c9338",
+      "characterId": "npc-306",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-558",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:hall-of-abyss-f7a501f5:npc-82",
+      "map": "hall-of-abyss-f7a501f5",
+      "actor": "collapsed-berkel-soldier-2c527b41",
+      "characterId": "npc-82",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-325",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:hall-of-afterlife-0780bd4c:npc-306",
+      "map": "hall-of-afterlife-0780bd4c",
+      "actor": "steel-door-185c9338",
+      "characterId": "npc-306",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-558",
+                  "status": "completed"
+                }
+              },
+              {
+                "type": "event",
+                "event": "event-331",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-354",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:hall-of-reality-bf3cc6de:npc-306",
+      "map": "hall-of-reality-bf3cc6de",
+      "actor": "steel-door-185c9338",
+      "characterId": "npc-306",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-477",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:hanun-forest-3-3a1017a4:npc-62",
+      "map": "hanun-forest-3-3a1017a4",
+      "actor": "berkel-soldier-48d3f50d",
+      "characterId": "npc-62",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-450",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:hanun-forest-3-3a1017a4:npc-63",
+      "map": "hanun-forest-3-3a1017a4",
+      "actor": "berkel-soldier-787a0359",
+      "characterId": "npc-63",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-450",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:hunter-s-house-41096fbb:npc-475",
+      "map": "hunter-s-house-41096fbb",
+      "actor": "eara-859b3729",
+      "characterId": "npc-475",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-265",
+                  "status": "completed"
+                }
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-341",
+                  "status": "idle"
+                }
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-342",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:kamuran-wilderness-d37060c8:npc-207",
+      "map": "kamuran-wilderness-d37060c8",
+      "actor": "boulder-obstacle-16f7106b",
+      "characterId": "npc-207",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "event-43",
+                "status": "idle"
+              },
+              {
+                "type": "event",
+                "event": "event-69",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-84",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:kamuran-wilderness-d37060c8:npc-208",
+      "map": "kamuran-wilderness-d37060c8",
+      "actor": "boulder-obstacle-60de77cf",
+      "characterId": "npc-208",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "event-43",
+            "status": "idle"
+          },
+          {
+            "type": "event",
+            "event": "event-84",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:kiyan-s-final-memory-layer-1-3f5f502a:npc-306",
+      "map": "kiyan-s-final-memory-layer-1-3f5f502a",
+      "actor": "steel-door-185c9338",
+      "characterId": "npc-306",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-482",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:kiyan-s-final-memory-layer-2-ecc3d1ca:npc-306",
+      "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
+      "actor": "steel-door-185c9338",
+      "characterId": "npc-306",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-453",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:kiyan-s-final-memory-layer-2-ecc3d1ca:npc-320",
+      "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
+      "actor": "steel-door-430a2b1b",
+      "characterId": "npc-320",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-453",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:land-of-exile-4-dffe6d0c:npc-306",
+      "map": "land-of-exile-4-dffe6d0c",
+      "actor": "steel-door-185c9338",
+      "characterId": "npc-306",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-150",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:land-of-exile-6-d87a215d:npc-602",
+      "map": "land-of-exile-6-d87a215d",
+      "actor": "closed-door-f859a8ad",
+      "characterId": "npc-602",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-550",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:land-of-exile-6-d87a215d:npc-613",
+      "map": "land-of-exile-6-d87a215d",
+      "actor": "closed-door-1ce9564b",
+      "characterId": "npc-613",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-551",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:land-of-exile-6-d87a215d:npc-614",
+      "map": "land-of-exile-6-d87a215d",
+      "actor": "closed-door-e7764435",
+      "characterId": "npc-614",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-552",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:land-of-exile-6-d87a215d:npc-623",
+      "map": "land-of-exile-6-d87a215d",
+      "actor": "closed-door-6b754235",
+      "characterId": "npc-623",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-550",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:land-of-exile-6-d87a215d:npc-624",
+      "map": "land-of-exile-6-d87a215d",
+      "actor": "closed-door-328aab89",
+      "characterId": "npc-624",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-551",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:land-of-exile-6-d87a215d:npc-625",
+      "map": "land-of-exile-6-d87a215d",
+      "actor": "closed-door-1af5c30c",
+      "characterId": "npc-625",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-552",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:land-of-exile-7-78b5df46:npc-306",
+      "map": "land-of-exile-7-78b5df46",
+      "actor": "steel-door-185c9338",
+      "characterId": "npc-306",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-554",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mayor-s-house-7dcaf242:npc-479",
+      "map": "mayor-s-house-7dcaf242",
+      "actor": "bookshelf-1963f09b",
+      "characterId": "npc-479",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-380",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mayor-s-house-basement-1-474a8755:npc-120",
+      "map": "mayor-s-house-basement-1-474a8755",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-382",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mayor-s-house-basement-2-6c2f1a8c:npc-101",
+      "map": "mayor-s-house-basement-2-6c2f1a8c",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-430",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mayor-s-house-basement-3-b330d29e:npc-87",
+      "map": "mayor-s-house-basement-3-b330d29e",
+      "actor": "box-5f6f8808",
+      "characterId": "npc-87",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-381",
+              "status": "waiting"
+            },
+            {
+              "type": "event",
+              "event": "event-381",
+              "status": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "entity-vis:maze-of-death-1-516dea72:npc-431",
+      "map": "maze-of-death-1-516dea72",
+      "actor": "ghost-josh-50e3df18",
+      "characterId": "npc-431",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "choice",
+          "choice": "quest-226-burial",
+          "value": "bury"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:maze-of-death-2-6cf130f6:npc-219",
+      "map": "maze-of-death-2-6cf130f6",
+      "actor": "fence-7de349c8",
+      "characterId": "npc-219",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-219",
+                  "status": "completed"
+                }
+              },
+              {
+                "type": "event",
+                "event": "event-226",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-424",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:maze-of-death-2-6cf130f6:npc-301",
+      "map": "maze-of-death-2-6cf130f6",
+      "actor": "stone-gate-3619bd16",
+      "characterId": "npc-301",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-219",
+                  "status": "completed"
+                }
+              },
+              {
+                "type": "event",
+                "event": "event-226",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-424",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:mine-undergrounds-b1-2a701c06:npc-341",
+      "map": "mine-undergrounds-b1-2a701c06",
+      "actor": "barricade-a63be1c1",
+      "characterId": "npc-341",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-63",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mines-lowest-floor-22a46945:npc-101",
+      "map": "mines-lowest-floor-22a46945",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-66",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mines-lowest-floor-22a46945:npc-91",
+      "map": "mines-lowest-floor-22a46945",
+      "actor": "purity-stone-0db733e6",
+      "characterId": "npc-91",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-66",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mines-west-section-b1-92dc85b5:npc-98",
+      "map": "mines-west-section-b1-92dc85b5",
+      "actor": "gateway-a8e8889c",
+      "characterId": "npc-98",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-64",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mist-forest-1-897898be:npc-101",
+      "map": "mist-forest-1-897898be",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-347",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mist-village-1b503cf0:npc-448",
+      "map": "mist-village-1b503cf0",
+      "actor": "charles-d7fb0023",
+      "characterId": "npc-448",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-384",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mist-village-1b503cf0:npc-449",
+      "map": "mist-village-1b503cf0",
+      "actor": "claude-e6e221a8",
+      "characterId": "npc-449",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-384",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mist-village-1b503cf0:npc-450",
+      "map": "mist-village-1b503cf0",
+      "actor": "felix-3fb0f273",
+      "characterId": "npc-450",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-384",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mist-village-1b503cf0:npc-480",
+      "map": "mist-village-1b503cf0",
+      "actor": "monica-6ffc2d17",
+      "characterId": "npc-480",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-339",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mist-village-1b503cf0:npc-481",
+      "map": "mist-village-1b503cf0",
+      "actor": "charles-a302dcb7",
+      "characterId": "npc-481",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-339",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-384",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:mist-village-1b503cf0:npc-482",
+      "map": "mist-village-1b503cf0",
+      "actor": "claude-654192ed",
+      "characterId": "npc-482",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-339",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-384",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:mist-village-1b503cf0:npc-483",
+      "map": "mist-village-1b503cf0",
+      "actor": "felix-a1cb422a",
+      "characterId": "npc-483",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-339",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-384",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:mist-village-clearings-c1defcd5:npc-341",
+      "map": "mist-village-clearings-c1defcd5",
+      "actor": "barricade-a63be1c1",
+      "characterId": "npc-341",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-407",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mist-village-clearings-c1defcd5:npc-452",
+      "map": "mist-village-clearings-c1defcd5",
+      "actor": "dominique-850ecc9b",
+      "characterId": "npc-452",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-350",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mist-village-deserted-house-2-cfd8b6d3:npc-101",
+      "map": "mist-village-deserted-house-2-cfd8b6d3",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-577",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:mist-village-healing-center-dcf13e21:npc-476",
+      "map": "mist-village-healing-center-dcf13e21",
+      "actor": "dominique-53cded7e",
+      "characterId": "npc-476",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-340",
+                  "status": "completed"
+                }
+              },
+              {
+                "type": "event",
+                "event": "event-375",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-383",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:nirniti-s-house-96a77301:npc-196",
+      "map": "nirniti-s-house-96a77301",
+      "actor": "nirniti-3c3ca603",
+      "characterId": "npc-196",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-73",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:northern-winds-forest-9e4c10fe:npc-101",
+      "map": "northern-winds-forest-9e4c10fe",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-310",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:oogle-habitat-1-f4a8baa3:npc-101",
+      "map": "oogle-habitat-1-f4a8baa3",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-254",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:oogle-habitat-3-85b56ac1:npc-101",
+      "map": "oogle-habitat-3-85b56ac1",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-252",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:oogle-habitat-3-85b56ac1:npc-120",
+      "map": "oogle-habitat-3-85b56ac1",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-249",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:oogle-habitat-3-85b56ac1:npc-341",
+      "map": "oogle-habitat-3-85b56ac1",
+      "actor": "barricade-a63be1c1",
+      "characterId": "npc-341",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-250",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:oogle-habitat-3-85b56ac1:npc-436",
+      "map": "oogle-habitat-3-85b56ac1",
+      "actor": "boulder-49479eb3",
+      "characterId": "npc-436",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-252",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:pendrik-village-14276a64:npc-270",
+      "map": "pendrik-village-14276a64",
+      "actor": "vigilance-force-member-sina-8301f259",
+      "characterId": "npc-270",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-147",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:pendrik-village-14276a64:npc-303",
+      "map": "pendrik-village-14276a64",
+      "actor": "transparent-boulder-ba4cb42f",
+      "characterId": "npc-303",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-137",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:piolren-meadows-2-3af4c9e5:npc-101",
+      "map": "piolren-meadows-2-3af4c9e5",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-219",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-222",
+            "status": "waiting"
+          },
+          {
+            "type": "event",
+            "event": "event-222",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:piolren-meadows-4-391c0785:npc-101",
+      "map": "piolren-meadows-4-391c0785",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-219",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-222",
+            "status": "waiting"
+          },
+          {
+            "type": "event",
+            "event": "event-222",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:piolren-rocky-mountain-d5173358:npc-627",
+      "map": "piolren-rocky-mountain-d5173358",
+      "actor": "mountaineer-vermont-7b536a86",
+      "characterId": "npc-627",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-quest-477-field-complete",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:rinoen-safehouse-109e5fcb:npc-575",
+      "map": "rinoen-safehouse-109e5fcb",
+      "actor": "shin-d28fab6e",
+      "characterId": "npc-575",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-256",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:rinoen-village-07e6707c:npc-14",
+      "map": "rinoen-village-07e6707c",
+      "actor": "girls-9762b8f5",
+      "characterId": "npc-14",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-210",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:rinoen-village-07e6707c:npc-15",
+      "map": "rinoen-village-07e6707c",
+      "actor": "old-man-e1fa97be",
+      "characterId": "npc-15",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-210",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:rinoen-village-07e6707c:npc-301",
+      "map": "rinoen-village-07e6707c",
+      "actor": "stone-gate-3619bd16",
+      "characterId": "npc-301",
+      "condition": {
+        "type": "event",
+        "event": "event-260",
+        "status": "idle"
+      }
+    },
+    {
+      "id": "entity-vis:rinoen-village-07e6707c:npc-588",
+      "map": "rinoen-village-07e6707c",
+      "actor": "village-woman-828eb08e",
+      "characterId": "npc-588",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-210",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:rinoen-village-07e6707c:npc-9",
+      "map": "rinoen-village-07e6707c",
+      "actor": "man-0e5eefd0",
+      "characterId": "npc-9",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-210",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-1-1-78024c9d:npc-101",
+      "map": "sealed-dungeon-1-1-78024c9d",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-374",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-1-1-78024c9d:npc-120",
+      "map": "sealed-dungeon-1-1-78024c9d",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-351",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-1-2-c824bb14:npc-120",
+      "map": "sealed-dungeon-1-2-c824bb14",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-403",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-1-2-c824bb14:npc-121",
+      "map": "sealed-dungeon-1-2-c824bb14",
+      "actor": "barricade-307ed4dd",
+      "characterId": "npc-121",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-404",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-1-2-c824bb14:npc-243",
+      "map": "sealed-dungeon-1-2-c824bb14",
+      "actor": "switch-e4c96085",
+      "characterId": "npc-243",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-404",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-1-2-c824bb14:npc-244",
+      "map": "sealed-dungeon-1-2-c824bb14",
+      "actor": "switch-4771fd96",
+      "characterId": "npc-244",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-405",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-1-2-c824bb14:npc-341",
+      "map": "sealed-dungeon-1-2-c824bb14",
+      "actor": "barricade-a63be1c1",
+      "characterId": "npc-341",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-405",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-1-2-c824bb14:npc-93",
+      "map": "sealed-dungeon-1-2-c824bb14",
+      "actor": "trigger-0d07cb12",
+      "characterId": "npc-93",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-403",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-1-3-3275afd4:npc-101",
+      "map": "sealed-dungeon-1-3-3275afd4",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-374",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-2-1-d239bb43:npc-101",
+      "map": "sealed-dungeon-2-1-d239bb43",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-377",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-2-1-d239bb43:npc-621",
+      "map": "sealed-dungeon-2-1-d239bb43",
+      "actor": "barricade-4ae2c96a",
+      "characterId": "npc-621",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-376",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-2-3-cdbbbb1d:npc-101",
+      "map": "sealed-dungeon-2-3-cdbbbb1d",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-377",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-3-1-91c5d116:npc-219",
+      "map": "sealed-dungeon-3-1-91c5d116",
+      "actor": "fence-7de349c8",
+      "characterId": "npc-219",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-387",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:sealed-dungeon-3-3-11ff2101:npc-219",
+      "map": "sealed-dungeon-3-3-11ff2101",
+      "actor": "fence-7de349c8",
+      "characterId": "npc-219",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-387",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:secret-sanctum-2-4e041f9e:npc-287",
+      "map": "secret-sanctum-2-4e041f9e",
+      "actor": "fence-3603bdd6",
+      "characterId": "npc-287",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-114",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:shadow-forest-east:npc-120",
+      "map": "shadow-forest-east",
+      "actor": "barricade-a1eb664e",
+      "characterId": "npc-120",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-13",
+              "status": "waiting"
+            },
+            {
+              "type": "event",
+              "event": "event-13",
+              "status": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "entity-vis:shadow-forest-west:npc-110",
+      "map": "shadow-forest-west",
+      "actor": "old-box-1d5f38b4",
+      "characterId": "npc-110",
+      "condition": {
+        "type": "event",
+        "event": "event-1",
+        "status": "idle"
+      }
+    },
+    {
+      "id": "entity-vis:shadow-hall:npc-364",
+      "map": "shadow-hall",
+      "actor": "dark-sorcerer-kane-369ccd17",
+      "characterId": "npc-364",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-156",
+          "status": "idle"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:shadow-hall:npc-576",
+      "map": "shadow-hall",
+      "actor": "fusion-machine-3d13b5ee",
+      "characterId": "npc-576",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-180",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:shadow-hall:npc-76",
+      "map": "shadow-hall",
+      "actor": "dark-sorcerer-kane-da3b1c3e",
+      "characterId": "npc-76",
+      "condition": {
+        "type": "event",
+        "event": "event-156",
+        "status": "idle"
+      }
+    },
+    {
+      "id": "entity-vis:shadow-training-dungeon1-5e8c19b4:npc-207",
+      "map": "shadow-training-dungeon1-5e8c19b4",
+      "actor": "boulder-obstacle-16f7106b",
+      "characterId": "npc-207",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-158",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:shadow-training-dungeon1-5e8c19b4:npc-374",
+      "map": "shadow-training-dungeon1-5e8c19b4",
+      "actor": "dark-knight-guard-a2696d17",
+      "characterId": "npc-374",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-180",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:shadow-training-dungeon1-5e8c19b4:npc-375",
+      "map": "shadow-training-dungeon1-5e8c19b4",
+      "actor": "dark-knight-guard-73d31196",
+      "characterId": "npc-375",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-180",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:silent-cave-depths:npc-109",
+      "map": "silent-cave-depths",
+      "actor": "earl-grafton",
+      "characterId": "npc-109",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-1",
+                  "status": "completed"
+                }
+              },
+              {
+                "type": "event",
+                "event": "event-2",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "event",
+                  "event": "event-4",
+                  "status": "waiting"
+                },
+                {
+                  "type": "event",
+                  "event": "event-4",
+                  "status": "completed"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:silent-cave-depths:npc-62",
+      "map": "silent-cave-depths",
+      "actor": "berkel-soldier-48d3f50d",
+      "characterId": "npc-62",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-1",
+                  "status": "completed"
+                }
+              },
+              {
+                "type": "event",
+                "event": "event-2",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "event",
+                  "event": "event-4",
+                  "status": "waiting"
+                },
+                {
+                  "type": "event",
+                  "event": "event-4",
+                  "status": "completed"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:silent-cave-depths:npc-63",
+      "map": "silent-cave-depths",
+      "actor": "berkel-soldier-787a0359",
+      "characterId": "npc-63",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-1",
+                  "status": "completed"
+                }
+              },
+              {
+                "type": "event",
+                "event": "event-2",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "event",
+                  "event": "event-4",
+                  "status": "waiting"
+                },
+                {
+                  "type": "event",
+                  "event": "event-4",
+                  "status": "completed"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-vis:snow-fey-village-entrance-b3b45a65:npc-101",
+      "map": "snow-fey-village-entrance-b3b45a65",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-337",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:snowfield-1-2c795118:npc-101",
+      "map": "snowfield-1-2c795118",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-299",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:snowfield-1-2c795118:npc-436",
+      "map": "snowfield-1-2c795118",
+      "actor": "boulder-49479eb3",
+      "characterId": "npc-436",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-290",
+              "status": "completed"
+            },
+            {
+              "type": "event",
+              "event": "event-299",
+              "status": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "entity-vis:snowfield-2-669b8e3a:npc-101",
+      "map": "snowfield-2-669b8e3a",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-301",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:south-pendrik-6312caf9:npc-100",
+      "map": "south-pendrik-6312caf9",
+      "actor": "boulder2-01484abb",
+      "characterId": "npc-100",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-147",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:south-pendrik-6312caf9:npc-601",
+      "map": "south-pendrik-6312caf9",
+      "actor": "boulder-blocking-the-cave-fc43f63b",
+      "characterId": "npc-601",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-147",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:spiritual-forest-2-0dc60bc8:npc-110",
+      "map": "spiritual-forest-2-0dc60bc8",
+      "actor": "old-box-1d5f38b4",
+      "characterId": "npc-110",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-1",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:training-dungeon-one:npc-351",
+      "map": "training-dungeon-one",
+      "actor": "bounty-hunter-lars-ff7d92aa",
+      "characterId": "npc-351",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-180",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:training-dungeon-one:npc-373",
+      "map": "training-dungeon-one",
+      "actor": "map-exit-38b4014e",
+      "characterId": "npc-373",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-180",
+        "status": "completed"
+      }
+    },
+    {
+      "id": "entity-vis:training-dungeon-one:npc-376",
+      "map": "training-dungeon-one",
+      "actor": "berkel-castle-knight-28dd5010",
+      "characterId": "npc-376",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-180",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:training-dungeon-one:npc-377",
+      "map": "training-dungeon-one",
+      "actor": "berkel-castle-knight-9c2492e5",
+      "characterId": "npc-377",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-180",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:training-dungeon-one:npc-593",
+      "map": "training-dungeon-one",
+      "actor": "bounty-hunter-lars-9521311c",
+      "characterId": "npc-593",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-180",
+        "status": "completed"
+      }
+    },
+    {
+      "id": "entity-vis:training-dungeon-two:npc-60",
+      "map": "training-dungeon-two",
+      "actor": "wizard-grumman-fe20dafb",
+      "characterId": "npc-60",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-15",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:underground-prison-guardpost-358b2781:npc-95",
+      "map": "underground-prison-guardpost-358b2781",
+      "actor": "prison-f26f4821",
+      "characterId": "npc-95",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-141",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:werewolf-lair-43f5b4c5:npc-101",
+      "map": "werewolf-lair-43f5b4c5",
+      "actor": "boulder3-dc017f0f",
+      "characterId": "npc-101",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-66",
+          "status": "completed"
         }
       }
     }

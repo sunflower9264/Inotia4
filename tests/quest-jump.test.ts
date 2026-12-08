@@ -511,12 +511,12 @@ test('跳转到《试验新型融合器》时同步隐藏同坐标的初级融�
     applyQuestStartPlan(h.session, plan);
     assert.equal(h.session.storyWorld.isPlaced('quest-npc-located-npc-579'), true);
     assert.equal(
-      h.session.storyWorld.actorVisible('shadow-hall', 'fusion-machine-3d13b5ee', 'npc-576'),
+      h.session.isActorVisible('shadow-hall', { actor: 'fusion-machine-3d13b5ee', characterId: 'npc-576', authority: 'static' }),
       false,
       '放置中级融合器 npc-579 的同时必须隐藏同点初级融合器 npc-576',
     );
     assert.equal(
-      h.session.storyWorld.actorVisible('shadow-hall', 'fusion-machine-3d13b5ee', 'npc-579'),
+      h.session.isActorVisible('shadow-hall', { actor: 'fusion-machine-3d13b5ee', characterId: 'npc-579', authority: 'static' }),
       true,
     );
   } finally {
@@ -531,33 +531,33 @@ test('跳转到后章发布人/近身支线与赏金支线时投影前序主线�
     for (const qid of ['quest-493', 'quest-500']) {
       applyQuestStartPlan(h.session, planQuestStart(h.session.campaign, h.session, qid, 'available'));
       assert.equal(
-        h.session.storyWorld.actorVisible('berkel-capital', 'barricade-a1eb664e', 'npc-120'),
+        h.session.isActorVisible('berkel-capital', { actor: 'barricade-a1eb664e', characterId: 'npc-120', authority: 'static' }),
         false,
         `${qid} 应清除贝勒塞首都通往广场的序章路障`,
       );
     }
 
     applyQuestStartPlan(h.session, planQuestStart(h.session.campaign, h.session, 'quest-304', 'available'));
-    assert.equal(h.session.storyWorld.actorVisible('eternal-forest-4-b171b16c', 'sealed-dungeon-barrier-eaae1bdd', 'npc-410'), false);
-    assert.equal(h.session.storyWorld.actorVisible('eternal-forest-4-b171b16c', 'spider-web-6ea8390d', 'npc-97'), false);
+    assert.equal(h.session.isActorVisible('eternal-forest-4-b171b16c', { actor: 'sealed-dungeon-barrier-eaae1bdd', characterId: 'npc-410', authority: 'static' }), false);
+    assert.equal(h.session.isActorVisible('eternal-forest-4-b171b16c', { actor: 'spider-web-6ea8390d', characterId: 'npc-97', authority: 'static' }), false);
 
     applyQuestStartPlan(h.session, planQuestStart(h.session.campaign, h.session, 'quest-348', 'available'));
-    assert.equal(h.session.storyWorld.actorVisible('maze-of-death-2-6cf130f6', 'fence-7de349c8', 'npc-219'), false);
+    assert.equal(h.session.isActorVisible('maze-of-death-2-6cf130f6', { actor: 'fence-7de349c8', characterId: 'npc-219', authority: 'static' }), false);
     assert.equal(h.session.runtimeState.completedEvents.includes('event-219'), false);
 
     applyQuestStartPlan(h.session, planQuestStart(h.session.campaign, h.session, 'quest-281', 'available'));
     assert.equal(h.session.status('quest-248'), 'active');
-    assert.equal(h.session.storyWorld.actorVisible('northern-winds-forest-9e4c10fe', 'boulder3-dc017f0f', 'npc-101'), true);
+    assert.equal(h.session.isActorVisible('northern-winds-forest-9e4c10fe', { actor: 'boulder3-dc017f0f', characterId: 'npc-101', authority: 'static' }), true);
 
     applyQuestStartPlan(h.session, planQuestStart(h.session.campaign, h.session, 'quest-171', 'available'));
     assert.equal(h.session.status('quest-180'), 'completed');
 
     applyQuestStartPlan(h.session, planQuestStart(h.session.campaign, h.session, 'quest-491', 'available'));
     assert.equal(h.session.status('quest-180'), 'completed');
-    assert.equal(h.session.storyWorld.enemyAvailable('hanun-forest-3-3a1017a4', 'enemy-starved-wolf-1'), true);
+    assert.equal(h.session.isEnemyAvailable('hanun-forest-3-3a1017a4', 'enemy-starved-wolf-1'), true);
 
     applyQuestStartPlan(h.session, planQuestStart(h.session.campaign, h.session, 'quest-86', 'available'));
-    assert.equal(h.session.storyWorld.actorVisible('goblin-prison-1-cee53ab6', 'prison-gates-0d7bba14', 'npc-167'), false);
+    assert.equal(h.session.isActorVisible('goblin-prison-1-cee53ab6', { actor: 'prison-gates-0d7bba14', characterId: 'npc-167', authority: 'static' }), false);
 
     applyQuestStartPlan(h.session, planQuestStart(h.session.campaign, h.session, 'quest-22', 'available'));
     assert.equal(h.session.status('grafton-mission'), 'active');
@@ -610,7 +610,7 @@ test('跳转到后续章节时已满足条件的前置任务自动事件一并�
     applyQuestStartPlan(h.session, afterEternalWorld);
     assert.equal(h.session.runtimeState.completedEvents.includes('event-199'), true,
       'quest-175 已完成，纯世界清障事件 event-199 不应留在 idle 等跳后把玩家拖回永恒世界 1');
-    assert.equal(h.session.storyWorld.actorVisible('eternal-world-1-0d80e2c5', 'prison-f26f4821', 'npc-95'), false);
+    assert.equal(h.session.isActorVisible('eternal-world-1-0d80e2c5', { actor: 'prison-f26f4821', characterId: 'npc-95', authority: 'static' }), false);
 
     const drowBoss = planQuestStart(h.session.campaign, h.session, 'quest-256', 'available');
     applyQuestStartPlan(h.session, drowBoss);
@@ -631,7 +631,7 @@ test('跳转到后续章节时已满足条件的前置任务自动事件一并�
     applyQuestStartPlan(h.session, mistOldHouse);
     assert.equal(h.session.runtimeState.completedEvents.includes('event-430'), true,
       '过章收口已关闭 quest-367..370 后，event-430 必须一并收口，避免接取旧宅时被拉回村长家地下室 2 层');
-    assert.equal(h.session.storyWorld.actorVisible('mayor-s-house-basement-2-6c2f1a8c', 'boulder3-dc017f0f', 'npc-101'), false);
+    assert.equal(h.session.isActorVisible('mayor-s-house-basement-2-6c2f1a8c', { actor: 'boulder3-dc017f0f', characterId: 'npc-101', authority: 'static' }), false);
 
     const mistOldHouseReady = planQuestStart(h.session.campaign, h.session, 'quest-336', 'ready');
     applyQuestStartPlan(h.session, mistOldHouseReady);

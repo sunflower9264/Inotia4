@@ -27633,11 +27633,6 @@
           "stages": [
             "shadow-camp@104,88:south[ph,reset]"
           ],
-          "commands": [
-            "world:actor-vis:door-of-memories-1d4383e7(npc-611)@berkel-capital=false",
-            "world:actor-vis:dark-sorcerer-kane-369ccd17(npc-364)@shadow-hall=false",
-            "world:actor-vis:bounty-hunter-lars-9521311c(npc-593)@training-dungeon-one=false"
-          ],
           "exit": "next:event-0/scene-3"
         },
         "scene-3": {
@@ -27664,10 +27659,6 @@
           "exit": "next:event-0/scene-5"
         },
         "scene-5": {
-          "commands": [
-            "world:actor-vis:map-exit-38b4014e(npc-373)@training-dungeon-one=false",
-            "world:actor-vis:map-exit-38b4014e(npc-373)@berkel-capital=false"
-          ],
           "exit": "next:event-0/done"
         }
       }
@@ -27679,10 +27670,6 @@
           "exit": "end"
         },
         "scene-1": {
-          "commands": [
-            "world:actor-vis:old-box-1d5f38b4(npc-110)@shadow-forest-west=false",
-            "world:actor-vis:old-box-1d5f38b4(npc-110)@spiritual-forest-2-0dc60bc8=false"
-          ],
           "exit": "next:event-1/scene-2"
         },
         "scene-2": {
@@ -27744,10 +27731,7 @@
             "world:remove-character:npc-41@shadow-forest-west",
             "world:remove-character:npc-42@shadow-forest-west",
             "world:place:quest-npc-located-npc-40:darius@shadow-camp:264,344:visible=true",
-            "flag:quest-npc-located-npc-40=true",
-            "world:actor-vis:earl-grafton(npc-109)@silent-cave-depths=false",
-            "world:actor-vis:berkel-soldier-48d3f50d(npc-62)@silent-cave-depths=false",
-            "world:actor-vis:berkel-soldier-787a0359(npc-63)@silent-cave-depths=false"
+            "flag:quest-npc-located-npc-40=true"
           ],
           "exit": "branch:quest:grafton-mission:active?event-1/scene-5:event-1/scene-3"
         },
@@ -28335,8 +28319,6 @@
             "world:place:story-character-npc-249:story-olaf-d48a31ff@fort-of-screams-floor-3-c78c50b3:360,440:visible=true[visit][stage]",
             "world:remove-character:npc-306@fort-of-screams-floor-3-c78c50b3[stage]",
             "world:remove-character:npc-320@fort-of-screams-floor-3-c78c50b3[stage]",
-            "world:actor-vis:steel-door-185c9338(npc-306)@fort-of-screams-floor-3-c78c50b3=false",
-            "world:actor-vis:steel-door-430a2b1b(npc-320)@fort-of-screams-floor-3-c78c50b3=false",
             "world:remove-character:npc-58@fort-of-screams-floor-3-c78c50b3[stage]"
           ],
           "exit": "branch:quest:quest-123:active?event-110/scene-4:event-110/scene-2"
@@ -28538,7 +28520,6 @@
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@secret-sanctum-2-4e041f9e:8,168:visible=true[visit]",
             "world:remove-character:npc-287@secret-sanctum-2-4e041f9e[all]",
-            "world:actor-vis:fence-3603bdd6(npc-287)@secret-sanctum-2-4e041f9e=false",
             "item-take:steel-orc-elder-s-spellx1"
           ],
           "exit": "next:event-114/scene-2"
@@ -29367,8 +29348,7 @@
             "remove-character:npc-120@shadow-forest-east[stage]"
           ],
           "commands": [
-            "world:remove-character:npc-120@shadow-forest-east[stage]",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@shadow-forest-east=false"
+            "world:remove-character:npc-120@shadow-forest-east[stage]"
           ],
           "exit": "branch:quest:quest-381:completed?event-13/scene-3:event-13/scene-2"
         },
@@ -29749,9 +29729,6 @@
           "exit": "next:event-137/scene-3"
         },
         "scene-3": {
-          "commands": [
-            "world:actor-vis:transparent-boulder-ba4cb42f(npc-303)@pendrik-village-14276a64=false"
-          ],
           "exit": "next:event-137/choice-4"
         }
       }
@@ -30018,7 +29995,6 @@
             "world:remove-character:npc-69@underground-prison-guardpost-358b2781",
             "world:place:story-character-141-174:story-arnen-soldier-0fb89870@underground-prison-guardpost-358b2781:248,296:visible=true[visit]",
             "world:remove-character:npc-95@underground-prison-guardpost-358b2781[all]",
-            "world:actor-vis:prison-f26f4821(npc-95)@underground-prison-guardpost-358b2781=false",
             "world:remove-character:npc-261@underground-prison-guardpost-358b2781"
           ],
           "exit": "branch:quest:quest-83:active?event-141/scene-14:event-141/scene-12"
@@ -30035,8 +30011,7 @@
         "scene-14": {
           "commands": [
             "world:place:quest-npc-located-npc-58:story-eara-e221699c@pendrik-village-safehouse-b26c31d1:152,120:visible=true",
-            "flag:quest-npc-located-npc-58=true",
-            "world:actor-vis:captain-of-arnen-chasers-c9df1bc7(npc-205)@guardpost-floor-3-de2fa89d=false"
+            "flag:quest-npc-located-npc-58=true"
           ],
           "exit": "next:event-141/done"
         },
@@ -30213,7 +30188,6 @@
         },
         "scene-4": {
           "commands": [
-            "world:actor-vis:ben-a380d77f(npc-239)@ben-s-mansion-6cab4760=false",
             "world:place:quest-npc-located-npc-239:ben-a380d77f@south-pendrik-6312caf9:376,248:visible=true",
             "flag:quest-npc-located-npc-239=true",
             "world:place:quest-npc-located-npc-262:story-ben-s-men-61d2f618@south-pendrik-6312caf9:344,280:visible=true",
@@ -30420,8 +30394,6 @@
           "commands": [
             "world:remove-character:npc-601@south-pendrik-6312caf9[all][stage]",
             "world:remove-character:npc-100@south-pendrik-6312caf9[stage]",
-            "world:actor-vis:boulder2-01484abb(npc-100)@south-pendrik-6312caf9=false",
-            "world:actor-vis:boulder-blocking-the-cave-fc43f63b(npc-601)@south-pendrik-6312caf9=false",
             "world:place:story-object-147-13:boulder2-01484abb@south-pendrik-6312caf9:520,88:visible=true[visit][stage]",
             "world:place:quest-npc-located-npc-100:boulder2-01484abb@south-pendrik-6312caf9:520,88:visible=true",
             "flag:quest-npc-located-npc-100=true"
@@ -30482,7 +30454,6 @@
             "world:place:story-character-npc-199:story-cornette-db80543f@pendrik-village-14276a64:216,264:visible=true[visit]",
             "world:place:story-character-npc-223:story-arnen-guard-c413bb4b@pendrik-village-14276a64:360,264:visible=true[visit]",
             "world:place:story-character-npc-224:story-arnen-guard-c413bb4b@pendrik-village-14276a64:328,344:visible=true[visit]",
-            "world:actor-vis:vigilance-force-member-sina-8301f259(npc-270)@pendrik-village-14276a64=false",
             "world:remove-character:npc-261@pendrik-village-14276a64",
             "world:remove-character:npc-278@pendrik-village-14276a64",
             "world:remove-character:npc-279@pendrik-village-14276a64",
@@ -30700,7 +30671,6 @@
             "wizard-grumman-fe20dafb"
           ],
           "commands": [
-            "world:actor-vis:wizard-grumman-fe20dafb(npc-60)@training-dungeon-two=false",
             "world:remove:quest-npc-located-npc-61",
             "flag:quest-npc-located-npc-61=false",
             "world:remove:quest-npc-located-npc-62",
@@ -30777,8 +30747,7 @@
             "world:place:story-object-150-35:campfire-1881bee0@land-of-exile-4-dffe6d0c:296,200:visible=true[visit]",
             "world:remove-character:npc-58@land-of-exile-4-dffe6d0c",
             "world:place:story-character-npc-302:story-eara-a64df27b@land-of-exile-4-dffe6d0c:280,168:visible=true[visit]",
-            "world:remove-character:npc-306@land-of-exile-4-dffe6d0c[all]",
-            "world:actor-vis:steel-door-185c9338(npc-306)@land-of-exile-4-dffe6d0c=false"
+            "world:remove-character:npc-306@land-of-exile-4-dffe6d0c[all]"
           ],
           "exit": "branch:quest:quest-85:completed?event-150/scene-4:event-150/scene-2"
         },
@@ -31120,10 +31089,6 @@
           "exit": "next:event-156/scene-3"
         },
         "scene-3": {
-          "commands": [
-            "world:actor-vis:dark-sorcerer-kane-da3b1c3e(npc-76)@shadow-hall=false",
-            "world:actor-vis:dark-sorcerer-kane-369ccd17(npc-364)@shadow-hall=true"
-          ],
           "exit": "next:event-156/scene-4"
         },
         "scene-4": {
@@ -31321,8 +31286,7 @@
             "item-take:darius-armorx1",
             "world:place:story-character-npc-41:shadow-soldier@kiyan-s-room-3b44ed56:184,184:visible=true[visit]",
             "world:remove-character:npc-40@kiyan-s-room-3b44ed56",
-            "world:remove-character:npc-41@kiyan-s-room-3b44ed56",
-            "world:actor-vis:boulder-obstacle-16f7106b(npc-207)@shadow-training-dungeon1-5e8c19b4=false"
+            "world:remove-character:npc-41@kiyan-s-room-3b44ed56"
           ],
           "exit": "branch:quest:quest-103:active?event-158/scene-5:event-158/scene-3"
         },
@@ -31867,9 +31831,6 @@
           "exit": "next:event-166/scene-9"
         },
         "scene-9": {
-          "commands": [
-            "world:actor-vis:barricade-a1eb664e(npc-120)@berkel-church-monastery-1-16c1f7e2=false"
-          ],
           "exit": "next:event-166/done"
         }
       }
@@ -33361,7 +33322,6 @@
           "commands": [
             "world:place:story-character-npc-53:story-azad-c7a37952@eternal-world-1-0d80e2c5:120,136:visible=true[visit][stage]",
             "world:remove-character:npc-95@eternal-world-1-0d80e2c5[all][stage]",
-            "world:actor-vis:prison-f26f4821(npc-95)@eternal-world-1-0d80e2c5=false",
             "world:remove-character:npc-53@eternal-world-1-0d80e2c5[stage]"
           ],
           "exit": "next:event-199/done"
@@ -33423,10 +33383,7 @@
             "world:place:story-character-npc-64:berkel-soldier-1f8decbe@silent-cave-depths:184,56:visible=true[visit]",
             "world:place:story-character-npc-65:berkel-soldier-8821283f@silent-cave-depths:184,88:visible=true[visit]",
             "world:remove-character:npc-56@silent-cave-depths",
-            "world:remove-character:npc-64@silent-cave-depths",
-            "world:actor-vis:earl-grafton(npc-109)@silent-cave-depths=true",
-            "world:actor-vis:berkel-soldier-48d3f50d(npc-62)@silent-cave-depths=true",
-            "world:actor-vis:berkel-soldier-787a0359(npc-63)@silent-cave-depths=true"
+            "world:remove-character:npc-64@silent-cave-depths"
           ],
           "exit": "next:event-2/scene-3"
         },
@@ -33606,7 +33563,6 @@
           "commands": [
             "world:place:story-character-npc-53:story-azad-c7a37952@eternal-world-2-5661fabf:360,312:visible=true[visit][stage]",
             "world:remove-character:npc-95@eternal-world-2-5661fabf[all][stage]",
-            "world:actor-vis:prison-f26f4821(npc-95)@eternal-world-2-5661fabf=false",
             "world:remove-character:npc-53@eternal-world-2-5661fabf[stage]"
           ],
           "exit": "branch:quest:quest-177:active?event-201/scene-4:event-201/scene-2"
@@ -34202,10 +34158,6 @@
             "old-man-e1fa97be"
           ],
           "commands": [
-            "world:actor-vis:girls-9762b8f5(npc-14)@rinoen-village-07e6707c=false",
-            "world:actor-vis:man-0e5eefd0(npc-9)@rinoen-village-07e6707c=false",
-            "world:actor-vis:village-woman-828eb08e(npc-588)@rinoen-village-07e6707c=false",
-            "world:actor-vis:old-man-e1fa97be(npc-15)@rinoen-village-07e6707c=false",
             "world:place:quest-npc-located-npc-389:village-man-389@rinoen-village-07e6707c:280,552:visible=true",
             "flag:quest-npc-located-npc-389=true",
             "world:place:quest-npc-located-npc-390:story-kid-0e50a6f8@rinoen-village-07e6707c:344,392:visible=true",
@@ -34561,9 +34513,7 @@
             "remove-character:npc-341@blackhoods-boss-room-2b6ae48c[stage]"
           ],
           "commands": [
-            "world:remove-character:npc-341@blackhoods-boss-room-2b6ae48c[stage]",
-            "world:actor-vis:barricade-a63be1c1(npc-341)@blackhoods-stronghold-1-734bd36d=false",
-            "world:actor-vis:barricade-a63be1c1(npc-341)@blackhoods-boss-room-2b6ae48c=false"
+            "world:remove-character:npc-341@blackhoods-boss-room-2b6ae48c[stage]"
           ],
           "exit": "branch:quest:quest-467:active?event-215/scene-8:event-215/scene-7"
         },
@@ -34595,8 +34545,7 @@
             "supplies-46445ec0"
           ],
           "commands": [
-            "item-give:suppliesx1",
-            "world:actor-vis:supplies-46445ec0(npc-392)@blackhoods-storage-0bf7e1a1=false"
+            "item-give:suppliesx1"
           ],
           "exit": "branch:quest:quest-212:active?event-216/scene-4:event-216/scene-2"
         },
@@ -34766,11 +34715,7 @@
             "world:place:quest-npc-located-npc-64:berkel-soldier-1f8decbe@piolren-meadows-1-b925efce:312,312:visible=true",
             "flag:quest-npc-located-npc-64=true",
             "world:place:quest-npc-located-npc-65:berkel-soldier-8821283f@piolren-meadows-1-b925efce:360,312:visible=true",
-            "flag:quest-npc-located-npc-65=true",
-            "world:actor-vis:stone-gate-3619bd16(npc-301)@maze-of-death-2-6cf130f6=false",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@piolren-meadows-2-3af4c9e5=false",
-            "world:actor-vis:fence-7de349c8(npc-219)@maze-of-death-2-6cf130f6=false",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@piolren-meadows-4-391c0785=false"
+            "flag:quest-npc-located-npc-65=true"
           ],
           "exit": "next:event-219/done"
         },
@@ -35152,9 +35097,7 @@
             "enemy-blue-wingslime-1"
           ],
           "commands": [
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@piolren-meadows-2-3af4c9e5=true",
-            "world:remove-enemy:enemy-blue-wingslime-1@piolren-meadows-2-3af4c9e5",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@piolren-meadows-4-391c0785=true"
+            "world:remove-enemy:enemy-blue-wingslime-1@piolren-meadows-2-3af4c9e5"
           ],
           "exit": "next:event-222/done"
         }
@@ -35420,10 +35363,6 @@
           "stages": [
             "maze-of-death-1-516dea72@104,24:south[pv,retain]"
           ],
-          "commands": [
-            "world:actor-vis:stone-gate-3619bd16(npc-301)@maze-of-death-2-6cf130f6=false",
-            "world:actor-vis:fence-7de349c8(npc-219)@maze-of-death-2-6cf130f6=false"
-          ],
           "exit": "next:event-226/scene-2"
         },
         "scene-2": {
@@ -35491,8 +35430,6 @@
             "world:place:story-object-226-85:fence-7de349c8@maze-of-death-2-6cf130f6:616,184:visible=true[visit]",
             "world:place:story-object-226-86:fence-7de349c8@maze-of-death-2-6cf130f6:616,200:visible=true[visit]",
             "world:place:story-object-226-87:fence-7de349c8@maze-of-death-2-6cf130f6:616,216:visible=true[visit]",
-            "world:actor-vis:stone-gate-3619bd16(npc-301)@maze-of-death-2-6cf130f6=true",
-            "world:actor-vis:fence-7de349c8(npc-219)@maze-of-death-2-6cf130f6=true",
             "world:remove-character:npc-199@maze-of-death-2-6cf130f6",
             "world:remove-enemy:enemy-dispatched-monk-of-arnen-1@maze-of-death-2-6cf130f6",
             "world:remove-character:npc-68@maze-of-death-2-6cf130f6",
@@ -36740,7 +36677,6 @@
           ],
           "commands": [
             "world:remove-character:npc-241@blackhoods-stronghold-2-4dc049d1[stage]",
-            "world:actor-vis:switch-6d46d3c1(npc-241)@blackhoods-stronghold-2-4dc049d1=false",
             "world:place:story-object-243-7:switch-e4c96085@blackhoods-stronghold-2-4dc049d1:88,136:visible=true[visit][stage]",
             "world:place:quest-npc-located-npc-243:switch-e4c96085@blackhoods-stronghold-2-4dc049d1:88,136:visible=true",
             "flag:quest-npc-located-npc-243=true"
@@ -36765,7 +36701,6 @@
           ],
           "commands": [
             "world:remove-character:npc-242@blackhoods-stronghold-2-4dc049d1[stage]",
-            "world:actor-vis:switch-006515f8(npc-242)@blackhoods-stronghold-2-4dc049d1=false",
             "world:place:story-object-244-7:switch-4771fd96@blackhoods-stronghold-2-4dc049d1:184,152:visible=true[visit][stage]",
             "world:place:quest-npc-located-npc-244:switch-4771fd96@blackhoods-stronghold-2-4dc049d1:184,152:visible=true",
             "flag:quest-npc-located-npc-244=true"
@@ -36790,9 +36725,7 @@
           ],
           "commands": [
             "world:remove-character:npc-306@blackhoods-stronghold-2-4dc049d1[stage]",
-            "world:remove-character:npc-320@blackhoods-stronghold-2-4dc049d1[stage]",
-            "world:actor-vis:steel-door-185c9338(npc-306)@blackhoods-stronghold-2-4dc049d1=false",
-            "world:actor-vis:steel-door-430a2b1b(npc-320)@blackhoods-stronghold-2-4dc049d1=false"
+            "world:remove-character:npc-320@blackhoods-stronghold-2-4dc049d1[stage]"
           ],
           "exit": "next:event-245/done"
         }
@@ -36833,8 +36766,7 @@
           ],
           "commands": [
             "item-take:storage-keyx1",
-            "world:remove-character:npc-120@blackhoods-hideout-86afa206[stage]",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@blackhoods-hideout-86afa206=false"
+            "world:remove-character:npc-120@blackhoods-hideout-86afa206[stage]"
           ],
           "exit": "branch:quest:quest-468:active?event-247/scene-3:event-247/scene-2"
         },
@@ -36897,8 +36829,7 @@
           "commands": [
             "world:remove-character:npc-93@oogle-habitat-3-85b56ac1[stage]",
             "world:place:story-object-249-5:trigger-cb2455aa@oogle-habitat-3-85b56ac1:632,136:visible=true[visit][stage]",
-            "world:remove-character:npc-120@oogle-habitat-3-85b56ac1[all][stage]",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@oogle-habitat-3-85b56ac1=false"
+            "world:remove-character:npc-120@oogle-habitat-3-85b56ac1[all][stage]"
           ],
           "exit": "next:event-249/done"
         }
@@ -36955,8 +36886,7 @@
           "commands": [
             "world:remove-character:npc-243@oogle-habitat-3-85b56ac1[stage]",
             "world:place:story-object-250-5:switch-6d46d3c1@oogle-habitat-3-85b56ac1:664,488:visible=true[visit][stage]",
-            "world:remove-character:npc-341@oogle-habitat-3-85b56ac1[all][stage]",
-            "world:actor-vis:barricade-a63be1c1(npc-341)@oogle-habitat-3-85b56ac1=false"
+            "world:remove-character:npc-341@oogle-habitat-3-85b56ac1[all][stage]"
           ],
           "exit": "next:event-250/done"
         }
@@ -37046,9 +36976,7 @@
             "item-give:oogle-guardsman-s-eyex1",
             "item-take:oogle-guardsman-s-eyex1",
             "world:remove-character:npc-101@oogle-habitat-3-85b56ac1[all][stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@oogle-habitat-3-85b56ac1=false",
             "world:remove-character:npc-436@oogle-habitat-3-85b56ac1[stage]",
-            "world:actor-vis:boulder-49479eb3(npc-436)@oogle-habitat-3-85b56ac1=false",
             "world:remove-character:npc-58@oogle-habitat-3-85b56ac1[stage]",
             "world:place:quest-npc-located-npc-395:story-oogle-queen-6e295e78@oogle-queen-s-room-e76e8b18:280,152:visible=true",
             "flag:quest-npc-located-npc-395=true"
@@ -37143,7 +37071,6 @@
             "item-give:oogle-queen-s-charm-pouchx1",
             "world:remove-character:npc-90@oogle-queen-s-room-e76e8b18[stage]",
             "world:remove-character:npc-58@oogle-queen-s-room-e76e8b18[stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@oogle-habitat-1-f4a8baa3=false",
             "world:remove:quest-npc-located-npc-395",
             "flag:quest-npc-located-npc-395=false"
           ],
@@ -37233,7 +37160,6 @@
           ],
           "commands": [
             "world:remove-character:npc-575@rinoen-safehouse-109e5fcb",
-            "world:actor-vis:shin-d28fab6e(npc-575)@rinoen-safehouse-109e5fcb=false",
             "world:place:quest-npc-located-npc-56:shinty@rinoen-safehouse-109e5fcb:200,120:visible=true",
             "flag:quest-npc-located-npc-56=true",
             "world:place:quest-npc-located-npc-58:story-eara-e221699c@rinoen-safehouse-109e5fcb:152,104:visible=true",
@@ -37442,8 +37368,7 @@
             "shinty"
           ],
           "commands": [
-            "world:remove-character:npc-56@rinoen-safehouse-109e5fcb[stage]",
-            "world:actor-vis:stone-gate-3619bd16(npc-301)@rinoen-village-07e6707c=false"
+            "world:remove-character:npc-56@rinoen-safehouse-109e5fcb[stage]"
           ],
           "exit": "next:event-260/scene-6"
         },
@@ -37795,8 +37720,7 @@
         "scene-13": {
           "commands": [
             "world:place:quest-npc-located-npc-455:story-healer-0ea2b701@cure-room-f01a2e90:184,120:visible=true",
-            "flag:quest-npc-located-npc-455=true",
-            "world:actor-vis:eara-859b3729(npc-475)@hunter-s-house-41096fbb=false"
+            "flag:quest-npc-located-npc-455=true"
           ],
           "exit": "next:event-265/done"
         },
@@ -37967,7 +37891,6 @@
           ],
           "commands": [
             "world:remove-character:npc-436@eternal-forest-1-2-2e9426f3[all]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@eternal-forest-1-9dc5139f=false",
             "world:place:story-character-npc-58:story-eara-e221699c@eternal-forest-1-2-2e9426f3:552,232:visible=true[visit]",
             "world:place:story-object-267-53:boulder-49479eb3@eternal-forest-1-2-2e9426f3:792,184:visible=true[visit]",
             "world:place:story-object-267-54:boulder-49479eb3@eternal-forest-1-2-2e9426f3:792,200:visible=true[visit]",
@@ -38017,7 +37940,6 @@
           ],
           "commands": [
             "world:remove-character:npc-436@eternal-forest-1-2-2e9426f3[all]",
-            "world:actor-vis:boulder-49479eb3(npc-436)@eternal-forest-1-2-2e9426f3=false",
             "world:place:story-character-npc-58:story-eara-e221699c@eternal-forest-1-2-2e9426f3:600,312:visible=true[visit]",
             "world:place:story-object-268-39:story-sailen-81e5bc90@eternal-forest-1-2-2e9426f3:280,168:visible=true[visit]",
             "world:remove-enemy:enemy-forest-spider-1@eternal-forest-1-2-2e9426f3",
@@ -38089,9 +38011,6 @@
           "exit": "next:event-269/scene-4"
         },
         "scene-4": {
-          "commands": [
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@eternal-forest-1-2-2e9426f3=false"
-          ],
           "exit": "next:event-269/done"
         }
       }
@@ -38235,7 +38154,6 @@
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@eternal-forest-bounds-1-ee91af66:472,104:visible=true[visit][stage]",
             "world:remove-character:npc-101@eternal-forest-bounds-1-ee91af66[all][stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@eternal-forest-bounds-1-ee91af66=false",
             "world:remove-character:npc-58@eternal-forest-bounds-1-ee91af66[stage]"
           ],
           "exit": "branch:quest:quest-239:active?event-272/scene-4:event-272/scene-2"
@@ -38305,7 +38223,6 @@
           ],
           "commands": [
             "world:remove-character:npc-101@eternal-forest-4-b171b16c[all][stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@eternal-forest-4-b171b16c=false",
             "world:remove-character:npc-411@eternal-forest-4-b171b16c[stage]",
             "world:remove:quest-npc-located-npc-411",
             "flag:quest-npc-located-npc-411=false",
@@ -38368,7 +38285,6 @@
           ],
           "commands": [
             "world:remove-character:npc-120@drow-s-soul-district-1-0a15bce1[stage]",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@drow-s-soul-district-1-0a15bce1=false",
             "item-take:drow-s-keyx1",
             "world:place:quest-npc-located-npc-433:story-chief-drow-ba6261bb@drow-fortress-3-ed91ddeb:200,136:visible=true",
             "flag:quest-npc-located-npc-433=true"
@@ -38452,7 +38368,6 @@
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@drow-fortress-3-ed91ddeb:200,104:visible=true[visit][stage]",
             "world:remove-character:npc-102@drow-fortress-3-ed91ddeb[stage]",
-            "world:actor-vis:crystal-a415bc46(npc-102)@drow-fortress-3-ed91ddeb=false",
             "world:remove-character:npc-433@drow-fortress-3-ed91ddeb[stage]",
             "world:remove-character:npc-58@drow-fortress-3-ed91ddeb[stage]",
             "world:remove:quest-npc-located-npc-433",
@@ -38495,9 +38410,7 @@
             "remove-character:npc-120@drow-fortress-3-ed91ddeb[stage]"
           ],
           "commands": [
-            "world:remove-character:npc-120@drow-fortress-3-ed91ddeb[stage]",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@drow-fortress-1-b648f447=false",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@drow-fortress-3-ed91ddeb=false"
+            "world:remove-character:npc-120@drow-fortress-3-ed91ddeb[stage]"
           ],
           "exit": "next:event-278/done"
         }
@@ -38603,9 +38516,7 @@
           ],
           "commands": [
             "world:remove-character:npc-410@eternal-forest-4-b171b16c[all][stage]",
-            "world:actor-vis:sealed-dungeon-barrier-eaae1bdd(npc-410)@eternal-forest-4-b171b16c=false",
             "world:remove-character:npc-97@eternal-forest-4-b171b16c[all][stage]",
-            "world:actor-vis:spider-web-6ea8390d(npc-97)@eternal-forest-4-b171b16c=false",
             "item-take:drow-s-magic-daggerx1"
           ],
           "exit": "branch:quest:quest-481:active?event-280/scene-3:event-280/scene-2"
@@ -38691,7 +38602,6 @@
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@eternal-forest-bounds-2-ab6dcdea:248,248:visible=true[visit][stage]",
             "world:remove-character:npc-101@eternal-forest-bounds-2-ab6dcdea[all][stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@eternal-forest-bounds-2-ab6dcdea=false",
             "world:remove-character:npc-58@eternal-forest-bounds-2-ab6dcdea[stage]"
           ],
           "exit": "branch:quest:quest-259:completed?event-282/scene-3:event-282/scene-2"
@@ -38776,8 +38686,7 @@
             "remove-character:npc-101@eternal-forest-6-ea15883d[all][stage]"
           ],
           "commands": [
-            "world:remove-character:npc-101@eternal-forest-6-ea15883d[all][stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@eternal-forest-6-ea15883d=false"
+            "world:remove-character:npc-101@eternal-forest-6-ea15883d[all][stage]"
           ],
           "exit": "next:event-283/done"
         }
@@ -38883,7 +38792,6 @@
           ],
           "commands": [
             "world:remove-character:npc-101@eternal-forest-bounds-3-422e3aba[all][stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@eternal-forest-bounds-3-422e3aba=false",
             "world:remove-character:npc-58@eternal-forest-bounds-3-422e3aba[stage]"
           ],
           "exit": "branch:quest:quest-262:completed?event-285/scene-6:event-285/scene-4"
@@ -39250,9 +39158,6 @@
           "exit": "next:event-290/scene-7"
         },
         "scene-7": {
-          "commands": [
-            "world:actor-vis:boulder-49479eb3(npc-436)@snowfield-1-2c795118=false"
-          ],
           "exit": "next:event-290/done"
         }
       }
@@ -39691,10 +39596,6 @@
           "appears": [
             "player:reuse@168,200"
           ],
-          "commands": [
-            "world:actor-vis:boulder-49479eb3(npc-436)@snowfield-1-2c795118=false",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@snowfield-1-2c795118=false"
-          ],
           "exit": "branch:quest:quest-269:completed?event-299/scene-5:event-299/scene-3"
         },
         "scene-3": {
@@ -39792,9 +39693,7 @@
           ],
           "commands": [
             "world:remove-character:npc-169@goblin-prison-2-27ab25e1[stage]",
-            "world:remove-character:npc-170@goblin-prison-2-27ab25e1[stage]",
-            "world:actor-vis:prison-gates-9efbad72(npc-169)@goblin-prison-2-27ab25e1=false",
-            "world:actor-vis:prison-gates-680a1a1e(npc-170)@goblin-prison-2-27ab25e1=false"
+            "world:remove-character:npc-170@goblin-prison-2-27ab25e1[stage]"
           ],
           "exit": "next:event-30/done"
         }
@@ -39905,9 +39804,6 @@
           "exit": "next:event-301/scene-7"
         },
         "scene-7": {
-          "commands": [
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@snowfield-2-669b8e3a=false"
-          ],
           "exit": "next:event-301/done"
         }
       }
@@ -40348,9 +40244,7 @@
           ],
           "commands": [
             "world:remove-character:npc-171@goblin-prison-2-27ab25e1[stage]",
-            "world:remove-character:npc-172@goblin-prison-2-27ab25e1[stage]",
-            "world:actor-vis:prison-gates-667724f2(npc-171)@goblin-prison-2-27ab25e1=false",
-            "world:actor-vis:prison-gates-92ac57a9(npc-172)@goblin-prison-2-27ab25e1=false"
+            "world:remove-character:npc-172@goblin-prison-2-27ab25e1[stage]"
           ],
           "exit": "next:event-31/done"
         }
@@ -40396,7 +40290,6 @@
             "world:place:story-character-310-12:story-jagged-teeth-rats-2a4711e7@northern-winds-forest-9e4c10fe:392,152:visible=true[visit]",
             "world:place:story-character-310-13:story-jagged-teeth-rats-2a4711e7@northern-winds-forest-9e4c10fe:408,152:visible=true[visit]",
             "world:remove-character:npc-101@northern-winds-forest-9e4c10fe[all]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@northern-winds-forest-9e4c10fe=false",
             "world:remove-character:npc-457@northern-winds-forest-9e4c10fe",
             "world:remove-character:npc-458@northern-winds-forest-9e4c10fe[all]"
           ],
@@ -40598,7 +40491,6 @@
           "commands": [
             "world:place:story-character-npc-455:story-healer-0ea2b701@cure-room-f01a2e90:232,104:visible=true[visit][stage]",
             "world:remove-character:npc-475@cure-room-f01a2e90[stage]",
-            "world:actor-vis:eara-859b3729(npc-475)@cure-room-f01a2e90=false",
             "world:place:story-character-npc-58:story-eara-e221699c@cure-room-f01a2e90:248,136:visible=true[visit][stage]",
             "world:place:story-character-npc-58:story-eara-e221699c@cure-room-f01a2e90:200,120:visible=true[visit][stage]",
             "world:place:story-character-npc-455:story-healer-0ea2b701@cure-room-f01a2e90:264,184:visible=true[visit][stage]",
@@ -40927,9 +40819,7 @@
           ],
           "commands": [
             "world:remove-character:npc-167@goblin-prison-1-cee53ab6[stage]",
-            "world:remove-character:npc-168@goblin-prison-1-cee53ab6[stage]",
-            "world:actor-vis:prison-gates-0d7bba14(npc-167)@goblin-prison-1-cee53ab6=false",
-            "world:actor-vis:prison-gates-e0d61358(npc-168)@goblin-prison-1-cee53ab6=false"
+            "world:remove-character:npc-168@goblin-prison-1-cee53ab6[stage]"
           ],
           "exit": "branch:quest:quest-26:completed?event-32/scene-4:event-32/scene-2"
         },
@@ -41227,8 +41117,7 @@
             "collapsed-berkel-soldier-2c527b41"
           ],
           "commands": [
-            "world:place:story-character-npc-58:story-eara-e221699c@hall-of-abyss-f7a501f5:344,232:visible=true[visit][stage]",
-            "world:actor-vis:collapsed-berkel-soldier-2c527b41(npc-82)@hall-of-abyss-f7a501f5=false"
+            "world:place:story-character-npc-58:story-eara-e221699c@hall-of-abyss-f7a501f5:344,232:visible=true[visit][stage]"
           ],
           "exit": "branch:quest:quest-288:active?event-325/scene-4:event-325/scene-2"
         },
@@ -41334,12 +41223,10 @@
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@abyss-engine-room-be5a127f:136,568:visible=true[visit][stage]",
             "world:remove-character:npc-94@abyss-engine-room-be5a127f[stage]",
-            "world:actor-vis:trigger-cb2455aa(npc-94)@abyss-engine-room-be5a127f=false",
             "world:place:story-object-327-16:trigger-0d07cb12@abyss-engine-room-be5a127f:168,584:visible=true[visit][stage]",
             "world:place:quest-npc-located-npc-93:trigger-0d07cb12@abyss-engine-room-be5a127f:168,584:visible=true",
             "flag:quest-npc-located-npc-93=true",
             "world:remove-character:npc-218@abyss-engine-room-be5a127f[all][stage]",
-            "world:actor-vis:fence-d81a4024(npc-218)@abyss-engine-room-be5a127f=false",
             "world:remove-character:npc-58@abyss-engine-room-be5a127f[stage]"
           ],
           "exit": "branch:quest:quest-290:active?event-327/scene-4:event-327/scene-2"
@@ -41532,7 +41419,6 @@
             "world:place:story-object-331-30:steel-door-185c9338@hall-of-afterlife-0780bd4c:328,408:visible=true[visit][stage]",
             "world:place:story-object-331-31:steel-door-185c9338@hall-of-afterlife-0780bd4c:360,408:visible=true[visit][stage]",
             "world:place:story-object-331-32:steel-door-185c9338@hall-of-afterlife-0780bd4c:392,408:visible=true[visit][stage]",
-            "world:actor-vis:steel-door-185c9338(npc-306)@hall-of-afterlife-0780bd4c=true",
             "world:remove-character:npc-493@hall-of-afterlife-0780bd4c[stage]",
             "world:remove-character:npc-494@hall-of-afterlife-0780bd4c[stage]"
           ],
@@ -41994,7 +41880,6 @@
           "commands": [
             "world:place:story-character-npc-372:story-yirien-27c6ae81@snow-fey-village-entrance-b3b45a65:264,232:visible=true[visit]",
             "world:remove-character:npc-101@snow-fey-village-entrance-b3b45a65",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@snow-fey-village-entrance-b3b45a65=false",
             "world:remove-character:npc-372@snow-fey-village-entrance-b3b45a65"
           ],
           "exit": "next:event-337/scene-4"
@@ -42099,12 +41984,6 @@
           "exit": "end"
         },
         "scene-1": {
-          "commands": [
-            "world:actor-vis:monica-6ffc2d17(npc-480)@mist-village-1b503cf0=false",
-            "world:actor-vis:charles-a302dcb7(npc-481)@mist-village-1b503cf0=false",
-            "world:actor-vis:claude-654192ed(npc-482)@mist-village-1b503cf0=false",
-            "world:actor-vis:felix-a1cb422a(npc-483)@mist-village-1b503cf0=false"
-          ],
           "exit": "next:event-339/scene-2"
         },
         "scene-2": {
@@ -42159,7 +42038,6 @@
             "player:reuse@152,408"
           ],
           "commands": [
-            "world:actor-vis:dominique-53cded7e(npc-476)@mist-village-healing-center-dcf13e21=false",
             "world:place:quest-npc-located-npc-445:story-hunter-a227ec65@eternal-snowy-forest-3-d519c1d9:88,168:visible=true",
             "flag:quest-npc-located-npc-445=true"
           ],
@@ -42218,12 +42096,10 @@
           ],
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@eternal-snowy-forest-3-d519c1d9:120,216:visible=true[visit][stage]",
-            "world:actor-vis:bear-s-body-403c5c60(npc-444)@eternal-snowy-forest-2-b7e43e5f=false",
             "world:remove-character:npc-445@eternal-snowy-forest-3-d519c1d9[stage]",
             "world:remove-character:npc-58@eternal-snowy-forest-3-d519c1d9[stage]",
             "world:remove:quest-npc-located-npc-445",
-            "flag:quest-npc-located-npc-445=false",
-            "world:actor-vis:eara-859b3729(npc-475)@hunter-s-house-41096fbb=true"
+            "flag:quest-npc-located-npc-445=false"
           ],
           "exit": "branch:quest:quest-306:completed?event-341/scene-4:event-341/scene-2"
         },
@@ -42295,7 +42171,6 @@
           ],
           "commands": [
             "item-give:furcoatx1",
-            "world:actor-vis:eara-859b3729(npc-475)@hunter-s-house-41096fbb=false",
             "item-take:furcoatx1",
             "world:remove:quest-npc-located-npc-445",
             "flag:quest-npc-located-npc-445=false"
@@ -42321,8 +42196,6 @@
           ],
           "commands": [
             "world:place:story-character-npc-492:story-eara-7c52b73b@eternal-snowy-forest-3-d519c1d9:120,248:visible=true[visit]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@eternal-snowy-forest-2-b7e43e5f=false",
-            "world:actor-vis:eara-859b3729(npc-475)@hunter-s-house-41096fbb=false",
             "world:remove-character:npc-492@eternal-snowy-forest-3-d519c1d9"
           ],
           "exit": "branch:quest:quest-317:active?event-342/scene-5:event-342/scene-3"
@@ -42371,10 +42244,8 @@
           "commands": [
             "world:place:story-character-npc-492:story-eara-7c52b73b@eternal-snowy-valley-f39c6607:440,584:visible=true[visit][stage]",
             "world:remove-character:npc-303@eternal-snowy-valley-f39c6607[all][stage]",
-            "world:actor-vis:transparent-boulder-ba4cb42f(npc-303)@eternal-snowy-valley-f39c6607=false",
             "world:place:story-character-npc-492:story-eara-7c52b73b@eternal-snowy-valley-f39c6607:472,600:visible=true[visit][stage]",
-            "world:remove-character:npc-488@eternal-snowy-valley-f39c6607[all][stage]",
-            "world:actor-vis:bridge-00bff61d(npc-488)@eternal-snowy-valley-f39c6607=false"
+            "world:remove-character:npc-488@eternal-snowy-valley-f39c6607[all][stage]"
           ],
           "exit": "branch:quest:quest-318:active?event-343/scene-4:event-343/scene-2"
         },
@@ -42587,7 +42458,6 @@
             "story-eara-e221699c"
           ],
           "commands": [
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@mist-forest-1-897898be=false",
             "world:remove-character:npc-58@mist-village-1b503cf0",
             "world:place:quest-npc-located-npc-451:ivan-451@forest-graveyard-5c61d015:104,184:visible=true",
             "flag:quest-npc-located-npc-451=true"
@@ -42706,8 +42576,7 @@
             "world:place:story-character-npc-58:story-eara-e221699c@mist-village-clearings-c1defcd5:168,200:visible=true[visit][stage]",
             "item-give:sealed-stone-1x1",
             "item-give:sealed-dungeon-key-1x1",
-            "world:remove-character:npc-58@mist-village-clearings-c1defcd5[stage]",
-            "world:actor-vis:dominique-850ecc9b(npc-452)@mist-village-clearings-c1defcd5=false"
+            "world:remove-character:npc-58@mist-village-clearings-c1defcd5[stage]"
           ],
           "exit": "branch:quest:quest-325:active?event-350/scene-4:event-350/scene-2"
         },
@@ -42758,9 +42627,7 @@
           "commands": [
             "item-take:sealed-dungeon-key-1x1",
             "world:remove-character:npc-120@sealed-dungeon-1-1-78024c9d[stage]",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@sealed-dungeon-1-1-78024c9d=false",
-            "world:remove-character:npc-58@sealed-dungeon-1-1-78024c9d[stage]",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@sealed-dungeon-1-1-78024c9d=false"
+            "world:remove-character:npc-58@sealed-dungeon-1-1-78024c9d[stage]"
           ],
           "exit": "next:event-351/done"
         }
@@ -42868,8 +42735,7 @@
             "remove-character:npc-306@hall-of-afterlife-0780bd4c[all]"
           ],
           "commands": [
-            "world:remove-character:npc-306@hall-of-afterlife-0780bd4c[all]",
-            "world:actor-vis:steel-door-185c9338(npc-306)@hall-of-afterlife-0780bd4c=false"
+            "world:remove-character:npc-306@hall-of-afterlife-0780bd4c[all]"
           ],
           "exit": "next:event-354/scene-3"
         },
@@ -43166,14 +43032,10 @@
           ],
           "commands": [
             "world:remove-character:npc-241@goblin-s-lair-2-49c1710f[stage]",
-            "world:actor-vis:switch-6d46d3c1(npc-241)@goblin-s-lair-2-49c1710f=false",
             "world:place:story-object-36-6:switch-e4c96085@goblin-s-lair-2-49c1710f:104,152:visible=true[visit][stage]",
             "world:place:quest-npc-located-npc-243:switch-e4c96085@goblin-s-lair-2-49c1710f:104,152:visible=true",
             "flag:quest-npc-located-npc-243=true",
-            "world:remove-character:npc-120@goblin-s-lair-2-49c1710f[all][stage]",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@goblin-s-lair-2-49c1710f=false",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@goblin-s-lair-2-49c1710f=false",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@goblin-s-lair-2-49c1710f=false"
+            "world:remove-character:npc-120@goblin-s-lair-2-49c1710f[all][stage]"
           ],
           "exit": "branch:quest:quest-151:completed?event-36/scene-3:event-36/scene-2"
         },
@@ -44014,8 +43876,6 @@
             "remove-character:npc-101@sealed-dungeon-1-3-3275afd4[all][stage]"
           ],
           "commands": [
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@sealed-dungeon-1-1-78024c9d=false",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@sealed-dungeon-1-3-3275afd4=false",
             "world:remove-character:npc-303@sealed-dungeon-1-3-3275afd4[all][stage]",
             "world:remove-character:npc-101@sealed-dungeon-1-3-3275afd4[all][stage]",
             "world:place:quest-npc-located-npc-478:healer-franz-478@mist-village-healing-center-dcf13e21:120,136:visible=true",
@@ -44054,7 +43914,6 @@
             "place:story-object-375-2@mist-village-healing-center-dcf13e21:264,136:visible=true[visit][stage]"
           ],
           "commands": [
-            "world:actor-vis:dominique-53cded7e(npc-476)@mist-village-healing-center-dcf13e21=true",
             "world:place:story-object-375-2:dominique-53cded7e@mist-village-healing-center-dcf13e21:264,136:visible=true[visit][stage]",
             "world:place:story-character-npc-58:story-eara-e221699c@mist-village-healing-center-dcf13e21:216,120:visible=true[visit][stage]",
             "item-give:sealed-dungeon-key-2x1",
@@ -44099,8 +43958,7 @@
           ],
           "commands": [
             "world:remove-character:npc-621@sealed-dungeon-2-1-d239bb43[stage]",
-            "item-take:sealed-dungeon-key-2x1",
-            "world:actor-vis:barricade-4ae2c96a(npc-621)@sealed-dungeon-2-1-d239bb43=false"
+            "item-take:sealed-dungeon-key-2x1"
           ],
           "exit": "next:event-376/done"
         }
@@ -44137,9 +43995,7 @@
             "world:place:story-character-npc-58:story-eara-e221699c@sealed-dungeon-2-3-cdbbbb1d:216,120:visible=true[visit][stage]",
             "item-give:ripped-message-2x1",
             "world:remove-character:npc-101@sealed-dungeon-2-3-cdbbbb1d[all][stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@sealed-dungeon-2-3-cdbbbb1d=false",
             "world:remove-character:npc-58@sealed-dungeon-2-3-cdbbbb1d[stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@sealed-dungeon-2-1-d239bb43=false",
             "item-take:ripped-message-2x1"
           ],
           "exit": "branch:quest:quest-328:completed?event-377/scene-4:event-377/scene-2"
@@ -44293,18 +44149,10 @@
           ],
           "commands": [
             "world:remove-character:npc-242@goblin-s-lair-2-49c1710f[stage]",
-            "world:actor-vis:switch-006515f8(npc-242)@goblin-s-lair-2-49c1710f=false",
             "world:place:story-object-38-6:switch-4771fd96@goblin-s-lair-2-49c1710f:280,344:visible=true[visit][stage]",
             "world:place:quest-npc-located-npc-244:switch-4771fd96@goblin-s-lair-2-49c1710f:280,344:visible=true",
             "flag:quest-npc-located-npc-244=true",
             "world:remove-character:npc-219@goblin-s-lair-2-49c1710f[all][stage]",
-            "world:actor-vis:fence-7de349c8(npc-219)@goblin-s-lair-2-49c1710f=false",
-            "world:actor-vis:fence-7de349c8(npc-219)@goblin-s-lair-2-49c1710f=false",
-            "world:actor-vis:fence-7de349c8(npc-219)@goblin-s-lair-2-49c1710f=false",
-            "world:actor-vis:fence-7de349c8(npc-219)@goblin-s-lair-2-49c1710f=false",
-            "world:actor-vis:fence-7de349c8(npc-219)@goblin-s-lair-2-49c1710f=false",
-            "world:actor-vis:fence-7de349c8(npc-219)@goblin-s-lair-2-49c1710f=false",
-            "world:actor-vis:fence-7de349c8(npc-219)@goblin-s-lair-2-49c1710f=false",
             "world:place:quest-npc-located-npc-217:story-head-goblin-yirzuch-7baf70c1@goblin-s-lair-3-c6e77244:216,280:visible=true",
             "flag:quest-npc-located-npc-217=true"
           ],
@@ -44367,9 +44215,6 @@
           "exit": "next:event-380/scene-15"
         },
         "scene-15": {
-          "commands": [
-            "world:actor-vis:bookshelf-1963f09b(npc-479)@mayor-s-house-7dcaf242=false"
-          ],
           "exit": "next:event-380/done"
         },
         "scene-2": {
@@ -44457,7 +44302,6 @@
           ],
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@mayor-s-house-basement-3-b330d29e:184,216:visible=true[visit]",
-            "world:actor-vis:box-5f6f8808(npc-87)@mayor-s-house-basement-3-b330d29e=false",
             "item-give:sealed-stone-3x1",
             "world:place:story-character-npc-451:ivan-451@mayor-s-house-basement-3-b330d29e:72,104:visible=true[visit]",
             "world:remove-character:npc-451@mayor-s-house-basement-3-b330d29e",
@@ -44498,7 +44342,6 @@
           ],
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@mayor-s-house-basement-3-b330d29e:168,168:visible=true[visit][stage]",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@mayor-s-house-basement-1-474a8755=false",
             "world:remove-character:npc-58@mayor-s-house-basement-3-b330d29e[stage]"
           ],
           "exit": "branch:quest:quest-332:completed?event-382/scene-3:event-382/scene-2"
@@ -44562,8 +44405,7 @@
           ],
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@mist-village-1b503cf0:424,248:visible=true[visit]",
-            "world:remove-character:npc-58@mist-village-1b503cf0",
-            "world:actor-vis:dominique-53cded7e(npc-476)@mist-village-healing-center-dcf13e21=false"
+            "world:remove-character:npc-58@mist-village-1b503cf0"
           ],
           "exit": "branch:quest:quest-333:completed?event-383/scene-5:event-383/scene-3"
         },
@@ -44647,14 +44489,6 @@
           "exit": "next:event-384/scene-8"
         },
         "scene-8": {
-          "commands": [
-            "world:actor-vis:charles-d7fb0023(npc-448)@mist-village-1b503cf0=false",
-            "world:actor-vis:claude-e6e221a8(npc-449)@mist-village-1b503cf0=false",
-            "world:actor-vis:felix-3fb0f273(npc-450)@mist-village-1b503cf0=false",
-            "world:actor-vis:charles-a302dcb7(npc-481)@mist-village-1b503cf0=true",
-            "world:actor-vis:claude-654192ed(npc-482)@mist-village-1b503cf0=true",
-            "world:actor-vis:felix-a1cb422a(npc-483)@mist-village-1b503cf0=true"
-          ],
           "exit": "next:event-384/done"
         }
       }
@@ -44796,7 +44630,6 @@
           ],
           "commands": [
             "world:remove-character:npc-219@sealed-dungeon-3-3-11ff2101[all][stage]",
-            "world:actor-vis:fence-7de349c8(npc-219)@sealed-dungeon-3-3-11ff2101=false",
             "world:place:story-character-npc-58:story-eara-e221699c@sealed-dungeon-3-3-11ff2101:216,168:visible=true[visit][stage]",
             "world:place:story-character-npc-451:ivan-451@sealed-dungeon-3-3-11ff2101:216,232:visible=true[visit][stage]"
           ],
@@ -44812,9 +44645,6 @@
           "exit": "next:event-387/scene-12"
         },
         "scene-12": {
-          "commands": [
-            "world:actor-vis:fence-7de349c8(npc-219)@sealed-dungeon-3-1-91c5d116=false"
-          ],
           "exit": "next:event-387/done"
         },
         "scene-2": {
@@ -45319,9 +45149,6 @@
             "world:place:story-character-npc-64:berkel-soldier-1f8decbe@silent-cave-depths:72,184:visible=true[visit]",
             "world:remove-character:npc-64@silent-cave-depths",
             "world:place:story-character-4-145:collapsed-berkel-soldier-97792716@silent-cave-depths:72,184:visible=true[visit]",
-            "world:actor-vis:earl-grafton(npc-109)@silent-cave-depths=false",
-            "world:actor-vis:berkel-soldier-48d3f50d(npc-62)@silent-cave-depths=false",
-            "world:actor-vis:berkel-soldier-787a0359(npc-63)@silent-cave-depths=false",
             "world:remove-character:npc-83@silent-cave-depths",
             "world:remove-character:npc-79@silent-cave-depths",
             "world:remove:quest-npc-located-npc-79",
@@ -45613,8 +45440,6 @@
             "world:remove-character:npc-93@sealed-dungeon-1-2-c824bb14[stage]",
             "world:place:story-object-403-5:trigger-cb2455aa@sealed-dungeon-1-2-c824bb14:408,88:visible=true[visit][stage]",
             "world:remove-character:npc-120@sealed-dungeon-1-2-c824bb14[all][stage]",
-            "world:actor-vis:trigger-0d07cb12(npc-93)@sealed-dungeon-1-2-c824bb14=false",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@sealed-dungeon-1-2-c824bb14=false",
             "world:place:quest-npc-located-npc-94:trigger-cb2455aa@sealed-dungeon-1-2-c824bb14:408,88:visible=true",
             "flag:quest-npc-located-npc-94=true"
           ],
@@ -45641,8 +45466,6 @@
             "world:remove-character:npc-243@sealed-dungeon-1-2-c824bb14[stage]",
             "world:place:story-object-404-5:switch-6d46d3c1@sealed-dungeon-1-2-c824bb14:152,648:visible=true[visit][stage]",
             "world:remove-character:npc-121@sealed-dungeon-1-2-c824bb14[all][stage]",
-            "world:actor-vis:switch-e4c96085(npc-243)@sealed-dungeon-1-2-c824bb14=false",
-            "world:actor-vis:barricade-307ed4dd(npc-121)@sealed-dungeon-1-2-c824bb14=false",
             "world:place:quest-npc-located-npc-241:switch-6d46d3c1@sealed-dungeon-1-2-c824bb14:152,648:visible=true",
             "flag:quest-npc-located-npc-241=true"
           ],
@@ -45669,8 +45492,6 @@
             "world:remove-character:npc-244@sealed-dungeon-1-2-c824bb14[stage]",
             "world:place:story-object-405-6:switch-006515f8@sealed-dungeon-1-2-c824bb14:584,632:visible=true[visit][stage]",
             "world:remove-character:npc-341@sealed-dungeon-1-2-c824bb14[all][stage]",
-            "world:actor-vis:switch-4771fd96(npc-244)@sealed-dungeon-1-2-c824bb14=false",
-            "world:actor-vis:barricade-a63be1c1(npc-341)@sealed-dungeon-1-2-c824bb14=false",
             "world:place:quest-npc-located-npc-242:switch-006515f8@sealed-dungeon-1-2-c824bb14:584,632:visible=true",
             "flag:quest-npc-located-npc-242=true"
           ],
@@ -45709,8 +45530,7 @@
             "remove-character:npc-341@mist-village-clearings-c1defcd5[stage]"
           ],
           "commands": [
-            "world:remove-character:npc-341@mist-village-clearings-c1defcd5[stage]",
-            "world:actor-vis:barricade-a63be1c1(npc-341)@mist-village-clearings-c1defcd5=false"
+            "world:remove-character:npc-341@mist-village-clearings-c1defcd5[stage]"
           ],
           "exit": "next:event-407/done"
         }
@@ -46280,10 +46100,7 @@
             "world:remove-character:npc-217@goblin-s-lair-3-c6e77244",
             "world:place:story-character-npc-220:story-yirzuch-s-body-62e35872@goblin-s-lair-3-c6e77244:216,360:visible=true[visit]",
             "world:remove-character:npc-213@goblin-s-lair-3-c6e77244",
-            "world:remove-character:npc-95@goblin-s-lair-3-c6e77244[all]",
-            "world:actor-vis:prison-3f60035d(npc-213)@goblin-s-lair-3-c6e77244=false",
-            "world:actor-vis:prison-f26f4821(npc-95)@goblin-s-lair-3-c6e77244=false",
-            "world:actor-vis:prison-f26f4821(npc-95)@goblin-s-lair-3-c6e77244=false"
+            "world:remove-character:npc-95@goblin-s-lair-3-c6e77244[all]"
           ],
           "exit": "branch:quest:quest-35:completed?event-42/scene-7:event-42/scene-5"
         },
@@ -46343,7 +46160,6 @@
             "remove-character:npc-382@oasis-8ae7d564"
           ],
           "commands": [
-            "world:actor-vis:saint(npc-79)@goblin-s-lair-3-c6e77244=false",
             "world:remove-character:npc-382@oasis-8ae7d564",
             "world:place:story-character-npc-79:saint@oasis-8ae7d564:200,232:visible=true[visit]",
             "world:remove-character:npc-79@oasis-8ae7d564",
@@ -46481,8 +46297,6 @@
             "world:place:story-character-npc-419:story-chasers-adjutant-c69e578f@maze-of-death-2-6cf130f6:584,184:visible=true[visit][stage]",
             "world:remove-character:npc-219@maze-of-death-2-6cf130f6[all][stage]",
             "world:remove-character:npc-301@maze-of-death-2-6cf130f6[all][stage]",
-            "world:actor-vis:stone-gate-3619bd16(npc-301)@maze-of-death-2-6cf130f6=false",
-            "world:actor-vis:fence-7de349c8(npc-219)@maze-of-death-2-6cf130f6=false",
             "world:remove-character:npc-413@maze-of-death-2-6cf130f6[stage]",
             "world:remove-character:npc-419@maze-of-death-2-6cf130f6[stage]",
             "world:remove-character:npc-418@maze-of-death-2-6cf130f6[stage]",
@@ -46653,8 +46467,6 @@
             "story-lehman-90989efd"
           ],
           "commands": [
-            "world:actor-vis:boulder-obstacle-16f7106b(npc-207)@kamuran-wilderness-d37060c8=false",
-            "world:actor-vis:boulder-obstacle-60de77cf(npc-208)@kamuran-wilderness-d37060c8=false",
             "world:place:story-character-npc-59:story-lehman-90989efd@leap-gate-district-1da2f793:200,136:visible=true[visit]",
             "world:place:story-character-npc-61:berkel-soldier-4e2d15b4@leap-gate-district-1da2f793:168,296:visible=true[visit]",
             "world:place:story-character-npc-62:berkel-soldier-48d3f50d@leap-gate-district-1da2f793:232,200:visible=true[visit]",
@@ -46724,8 +46536,7 @@
             "remove-character:npc-101@mayor-s-house-basement-2-6c2f1a8c[all][stage]"
           ],
           "commands": [
-            "world:remove-character:npc-101@mayor-s-house-basement-2-6c2f1a8c[all][stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@mayor-s-house-basement-2-6c2f1a8c=false"
+            "world:remove-character:npc-101@mayor-s-house-basement-2-6c2f1a8c[all][stage]"
           ],
           "exit": "next:event-430/done"
         }
@@ -47070,7 +46881,6 @@
           "commands": [
             "world:place:story-character-npc-598:story-elinia-8ac11fea@berkel-capital:536,200:visible=true[visit]",
             "world:place:story-object-445-127:door-of-memories-1d4383e7@berkel-capital:552,184:visible=true[visit]",
-            "world:actor-vis:door-of-memories-1d4383e7(npc-611)@berkel-capital=true",
             "world:remove-character:npc-598@berkel-capital"
           ],
           "exit": "branch:quest:quest-472:active?event-445/scene-4:event-445/scene-3"
@@ -47441,10 +47251,6 @@
           "exit": "next:event-450/scene-3"
         },
         "scene-3": {
-          "commands": [
-            "world:actor-vis:berkel-soldier-48d3f50d(npc-62)@hanun-forest-3-3a1017a4=false",
-            "world:actor-vis:berkel-soldier-787a0359(npc-63)@hanun-forest-3-3a1017a4=false"
-          ],
           "exit": "next:event-450/done"
         }
       }
@@ -48747,7 +48553,6 @@
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@engine-room-of-reality-a06620c7:152,120:visible=true[visit][stage]",
             "world:remove-character:npc-218@engine-room-of-reality-a06620c7[all][stage]",
-            "world:actor-vis:fence-d81a4024(npc-218)@engine-room-of-reality-a06620c7=false",
             "world:remove-character:npc-58@engine-room-of-reality-a06620c7[stage]"
           ],
           "exit": "branch:quest:quest-286:active?event-476/scene-4:event-476/scene-2"
@@ -48798,8 +48603,7 @@
             "remove-character:npc-306@hall-of-reality-bf3cc6de[all]"
           ],
           "commands": [
-            "world:remove-character:npc-306@hall-of-reality-bf3cc6de[all]",
-            "world:actor-vis:steel-door-185c9338(npc-306)@hall-of-reality-bf3cc6de=false"
+            "world:remove-character:npc-306@hall-of-reality-bf3cc6de[all]"
           ],
           "exit": "next:event-477/scene-3"
         },
@@ -51858,7 +51662,6 @@
           ],
           "commands": [
             "world:remove-character:npc-306@kiyan-s-final-memory-layer-1-3f5f502a[all][stage]",
-            "world:actor-vis:steel-door-185c9338(npc-306)@kiyan-s-final-memory-layer-1-3f5f502a=false",
             "world:place:quest-npc-located-npc-606:elinia-606@kiyan-s-final-memory-layer-1-3f5f502a:200,168:visible=true",
             "flag:quest-npc-located-npc-606=true"
           ],
@@ -52253,8 +52056,6 @@
         },
         "scene-3": {
           "commands": [
-            "world:actor-vis:steel-door-430a2b1b(npc-320)@kiyan-s-final-memory-layer-2-ecc3d1ca=true",
-            "world:actor-vis:steel-door-185c9338(npc-306)@kiyan-s-final-memory-layer-2-ecc3d1ca=true",
             "quest:reset:quest-453"
           ],
           "exit": "next:event-547/done"
@@ -52293,8 +52094,6 @@
             "player:reuse@344,312"
           ],
           "commands": [
-            "world:actor-vis:steel-door-430a2b1b(npc-320)@kiyan-s-final-memory-layer-2-ecc3d1ca=true",
-            "world:actor-vis:steel-door-185c9338(npc-306)@kiyan-s-final-memory-layer-2-ecc3d1ca=true",
             "quest:reset:quest-453"
           ],
           "exit": "next:event-548/done"
@@ -52475,16 +52274,6 @@
         },
         "scene-6": {
           "commands": [
-            "world:actor-vis:dark-knight-guard-a2696d17(npc-374)@shadow-training-dungeon1-5e8c19b4=false",
-            "world:actor-vis:dark-knight-guard-73d31196(npc-375)@shadow-training-dungeon1-5e8c19b4=false",
-            "world:actor-vis:map-exit-38b4014e(npc-373)@training-dungeon-one=true",
-            "world:actor-vis:berkel-castle-knight-28dd5010(npc-376)@training-dungeon-one=false",
-            "world:actor-vis:berkel-castle-knight-9c2492e5(npc-377)@training-dungeon-one=false",
-            "world:actor-vis:map-exit-38b4014e(npc-373)@berkel-capital=true",
-            "world:actor-vis:barricade-a1eb664e(npc-120)@berkel-capital=false",
-            "world:actor-vis:bounty-hunter-lars-ff7d92aa(npc-351)@training-dungeon-one=false",
-            "world:actor-vis:bounty-hunter-lars-9521311c(npc-593)@training-dungeon-one=true",
-            "world:actor-vis:fusion-machine-3d13b5ee(npc-576)@shadow-hall=false",
             "world:place:quest-npc-located-npc-579:fusion-machine-3d13b5ee@shadow-hall:328,120:visible=true",
             "flag:quest-npc-located-npc-579=true"
           ],
@@ -52508,9 +52297,7 @@
           ],
           "commands": [
             "world:remove-character:npc-602@land-of-exile-6-d87a215d[stage]",
-            "world:remove-character:npc-623@land-of-exile-6-d87a215d[stage]",
-            "world:actor-vis:closed-door-6b754235(npc-623)@land-of-exile-6-d87a215d=false",
-            "world:actor-vis:closed-door-f859a8ad(npc-602)@land-of-exile-6-d87a215d=false"
+            "world:remove-character:npc-623@land-of-exile-6-d87a215d[stage]"
           ],
           "exit": "next:event-550/done"
         }
@@ -52532,9 +52319,7 @@
           ],
           "commands": [
             "world:remove-character:npc-613@land-of-exile-6-d87a215d[stage]",
-            "world:remove-character:npc-624@land-of-exile-6-d87a215d[stage]",
-            "world:actor-vis:closed-door-328aab89(npc-624)@land-of-exile-6-d87a215d=false",
-            "world:actor-vis:closed-door-1ce9564b(npc-613)@land-of-exile-6-d87a215d=false"
+            "world:remove-character:npc-624@land-of-exile-6-d87a215d[stage]"
           ],
           "exit": "next:event-551/done"
         }
@@ -52556,9 +52341,7 @@
           ],
           "commands": [
             "world:remove-character:npc-614@land-of-exile-6-d87a215d[stage]",
-            "world:remove-character:npc-625@land-of-exile-6-d87a215d[stage]",
-            "world:actor-vis:closed-door-1af5c30c(npc-625)@land-of-exile-6-d87a215d=false",
-            "world:actor-vis:closed-door-e7764435(npc-614)@land-of-exile-6-d87a215d=false"
+            "world:remove-character:npc-625@land-of-exile-6-d87a215d[stage]"
           ],
           "exit": "next:event-552/done"
         }
@@ -52635,8 +52418,7 @@
             "remove-character:npc-306@land-of-exile-7-78b5df46[all][stage]"
           ],
           "commands": [
-            "world:remove-character:npc-306@land-of-exile-7-78b5df46[all][stage]",
-            "world:actor-vis:steel-door-185c9338(npc-306)@land-of-exile-7-78b5df46=false"
+            "world:remove-character:npc-306@land-of-exile-7-78b5df46[all][stage]"
           ],
           "exit": "next:event-554/scene-2"
         },
@@ -52710,10 +52492,6 @@
           "exit": "end"
         },
         "scene-1": {
-          "commands": [
-            "world:actor-vis:izelynn-s-daughter-d2585c72(npc-247)@goblin-prison-2-27ab25e1=false",
-            "world:actor-vis:izelynn-s-son-dd8c72f3(npc-248)@goblin-prison-2-27ab25e1=false"
-          ],
           "exit": "next:event-557/done"
         }
       }
@@ -52742,8 +52520,7 @@
             "remove-character:npc-306@hall-of-abyss-f7a501f5[all]"
           ],
           "commands": [
-            "world:remove-character:npc-306@hall-of-abyss-f7a501f5[all]",
-            "world:actor-vis:steel-door-185c9338(npc-306)@hall-of-abyss-f7a501f5=false"
+            "world:remove-character:npc-306@hall-of-abyss-f7a501f5[all]"
           ],
           "exit": "next:event-558/scene-3"
         },
@@ -52763,7 +52540,6 @@
             "story-eara-e221699c"
           ],
           "commands": [
-            "world:actor-vis:steel-door-185c9338(npc-306)@hall-of-afterlife-0780bd4c=false",
             "world:place:story-character-npc-58:story-eara-e221699c@abyss-engine-room-be5a127f:136,568:visible=true[visit]",
             "world:remove:quest-npc-located-npc-632",
             "flag:quest-npc-located-npc-632=false",
@@ -52882,16 +52658,6 @@
           ],
           "appears": [
             "player:reuse@120,152"
-          ],
-          "worldObjects": [
-            "remove-character:npc-306@kiyan-s-final-memory-layer-2-ecc3d1ca[all][stage]",
-            "remove-character:npc-320@kiyan-s-final-memory-layer-2-ecc3d1ca[all][stage]"
-          ],
-          "commands": [
-            "world:remove-character:npc-306@kiyan-s-final-memory-layer-2-ecc3d1ca[all][stage]",
-            "world:remove-character:npc-320@kiyan-s-final-memory-layer-2-ecc3d1ca[all][stage]",
-            "world:actor-vis:steel-door-430a2b1b(npc-320)@kiyan-s-final-memory-layer-2-ecc3d1ca=false",
-            "world:actor-vis:steel-door-185c9338(npc-306)@kiyan-s-final-memory-layer-2-ecc3d1ca=false"
           ],
           "exit": "branch:quest:quest-454:active?event-563/scene-3:event-563/scene-2"
         },
@@ -53237,8 +53003,7 @@
             "remove-character:npc-101@mist-village-deserted-house-2-cfd8b6d3[all][stage]"
           ],
           "commands": [
-            "world:remove-character:npc-101@mist-village-deserted-house-2-cfd8b6d3[all][stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@mist-village-deserted-house-2-cfd8b6d3=false"
+            "world:remove-character:npc-101@mist-village-deserted-house-2-cfd8b6d3[all][stage]"
           ],
           "exit": "next:event-577/done"
         }
@@ -54093,8 +53858,7 @@
             "remove-character:npc-341@mine-undergrounds-b1-2a701c06[stage]"
           ],
           "commands": [
-            "world:remove-character:npc-341@mine-undergrounds-b1-2a701c06[stage]",
-            "world:actor-vis:barricade-a63be1c1(npc-341)@mine-undergrounds-b1-2a701c06=false"
+            "world:remove-character:npc-341@mine-undergrounds-b1-2a701c06[stage]"
           ],
           "exit": "next:event-63/done"
         }
@@ -54126,7 +53890,6 @@
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@mines-west-section-b1-92dc85b5:200,120:visible=true[visit][stage]",
             "world:remove-character:npc-98@mines-west-section-b1-92dc85b5[all][stage]",
-            "world:actor-vis:gateway-a8e8889c(npc-98)@mines-west-section-b1-92dc85b5=false",
             "world:remove-character:npc-58@mines-west-section-b1-92dc85b5[stage]"
           ],
           "exit": "branch:quest:quest-51:active?event-64/scene-4:event-64/scene-2"
@@ -54237,10 +54000,7 @@
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@mines-lowest-floor-22a46945:248,152:visible=true[visit][stage]",
             "world:remove-character:npc-91@mines-lowest-floor-22a46945[stage]",
-            "world:actor-vis:purity-stone-0db733e6(npc-91)@mines-lowest-floor-22a46945=false",
             "world:remove-character:npc-101@mines-lowest-floor-22a46945[all][stage]",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@mines-lowest-floor-22a46945=false",
-            "world:actor-vis:boulder3-dc017f0f(npc-101)@werewolf-lair-43f5b4c5=false",
             "item-give:purity-stonex1",
             "world:remove-character:npc-58@mines-lowest-floor-22a46945[stage]"
           ],
@@ -54461,9 +54221,6 @@
           "exit": "next:event-69/scene-8"
         },
         "scene-8": {
-          "commands": [
-            "world:actor-vis:boulder-obstacle-16f7106b(npc-207)@kamuran-wilderness-d37060c8=true"
-          ],
           "exit": "next:event-69/done"
         }
       }
@@ -54719,7 +54476,6 @@
           ],
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@nirniti-s-house-96a77301:232,120:visible=true[visit][stage]",
-            "world:actor-vis:nirniti-3c3ca603(npc-196)@nirniti-s-house-96a77301=false",
             "world:remove-character:npc-58@nirniti-s-house-96a77301[stage]"
           ],
           "exit": "branch:quest:quest-56:active?event-73/scene-4:event-73/scene-2"
@@ -55047,10 +54803,6 @@
           "exit": "end"
         },
         "scene-1": {
-          "commands": [
-            "world:actor-vis:boulder-obstacle-16f7106b(npc-207)@kamuran-wilderness-d37060c8=false",
-            "world:actor-vis:boulder-obstacle-60de77cf(npc-208)@kamuran-wilderness-d37060c8=true"
-          ],
           "exit": "next:event-84/scene-2"
         },
         "scene-10": {
@@ -56060,7 +55812,6 @@
             "josh-ghost"
           ],
           "commands": [
-            "world:actor-vis:ghost-josh-50e3df18(npc-431)@maze-of-death-1-516dea72=false",
             "quest:script-complete:quest-226"
           ],
           "exit": "next:event-quest-226-burial/reward-popup"
@@ -56136,7 +55887,6 @@
             "vermont-temp"
           ],
           "commands": [
-            "world:actor-vis:mountaineer-vermont-7b536a86(npc-627)@piolren-rocky-mountain-d5173358=false",
             "quest:script-complete:quest-477"
           ],
           "exit": "next:event-quest-477-field-complete/reward-popup"
@@ -56952,5 +56702,164 @@
     "enemy-rule:training-dungeon-two:enemy-slime-3": "enemy-slime-3@training-dungeon-two:(quest:quest-180:completed&!(quest:quest-490:accepted))",
     "enemy-rule:training-dungeon-two:enemy-starving-boss-wolf-1": "enemy-starving-boss-wolf-1@training-dungeon-two:!((event:event-156:completed|quest:quest-180:completed))",
     "enemy-rule:training-dungeon-two:enemy-wild-wolf-1": "enemy-wild-wolf-1@training-dungeon-two:!((event:event-156:completed|quest:quest-180:completed))"
+  },
+  "entityRules": {
+    "entity-vis:abyss-engine-room-be5a127f:npc-218": "fence-d81a4024(npc-218)@abyss-engine-room-be5a127f:!(event:event-327:completed)",
+    "entity-vis:abyss-engine-room-be5a127f:npc-94": "trigger-cb2455aa(npc-94)@abyss-engine-room-be5a127f:!(event:event-327:completed)",
+    "entity-vis:ben-s-mansion-6cab4760:npc-239": "ben-a380d77f(npc-239)@ben-s-mansion-6cab4760:!(event:event-143:completed)",
+    "entity-vis:berkel-capital:npc-120": "barricade-a1eb664e(npc-120)@berkel-capital:!(quest:quest-180:completed)",
+    "entity-vis:berkel-capital:npc-373": "map-exit-38b4014e(npc-373)@berkel-capital:quest:quest-180:completed",
+    "entity-vis:berkel-capital:npc-611": "door-of-memories-1d4383e7(npc-611)@berkel-capital:event:event-445:completed",
+    "entity-vis:berkel-church-monastery-1-16c1f7e2:npc-120": "barricade-a1eb664e(npc-120)@berkel-church-monastery-1-16c1f7e2:!(event:event-166:completed)",
+    "entity-vis:blackhoods-boss-room-2b6ae48c:npc-341": "barricade-a63be1c1(npc-341)@blackhoods-boss-room-2b6ae48c:!(event:event-215:completed)",
+    "entity-vis:blackhoods-hideout-86afa206:npc-120": "barricade-a1eb664e(npc-120)@blackhoods-hideout-86afa206:!(event:event-247:completed)",
+    "entity-vis:blackhoods-storage-0bf7e1a1:npc-392": "supplies-46445ec0(npc-392)@blackhoods-storage-0bf7e1a1:!(event:event-216:completed)",
+    "entity-vis:blackhoods-stronghold-1-734bd36d:npc-341": "barricade-a63be1c1(npc-341)@blackhoods-stronghold-1-734bd36d:!(event:event-215:completed)",
+    "entity-vis:blackhoods-stronghold-2-4dc049d1:npc-241": "switch-6d46d3c1(npc-241)@blackhoods-stronghold-2-4dc049d1:!(event:event-243:completed)",
+    "entity-vis:blackhoods-stronghold-2-4dc049d1:npc-242": "switch-006515f8(npc-242)@blackhoods-stronghold-2-4dc049d1:!(event:event-244:completed)",
+    "entity-vis:blackhoods-stronghold-2-4dc049d1:npc-306": "steel-door-185c9338(npc-306)@blackhoods-stronghold-2-4dc049d1:!(event:event-245:completed)",
+    "entity-vis:blackhoods-stronghold-2-4dc049d1:npc-320": "steel-door-430a2b1b(npc-320)@blackhoods-stronghold-2-4dc049d1:!(event:event-245:completed)",
+    "entity-vis:cure-room-f01a2e90:npc-475": "eara-859b3729(npc-475)@cure-room-f01a2e90:!(event:event-314:completed)",
+    "entity-vis:drow-fortress-1-b648f447:npc-120": "barricade-a1eb664e(npc-120)@drow-fortress-1-b648f447:!(event:event-278:completed)",
+    "entity-vis:drow-fortress-3-ed91ddeb:npc-102": "crystal-a415bc46(npc-102)@drow-fortress-3-ed91ddeb:!(event:event-278:completed)",
+    "entity-vis:drow-fortress-3-ed91ddeb:npc-120": "barricade-a1eb664e(npc-120)@drow-fortress-3-ed91ddeb:!(event:event-278:completed)",
+    "entity-vis:drow-s-soul-district-1-0a15bce1:npc-120": "barricade-a1eb664e(npc-120)@drow-s-soul-district-1-0a15bce1:!(event:event-276:completed)",
+    "entity-vis:engine-room-of-reality-a06620c7:npc-218": "fence-d81a4024(npc-218)@engine-room-of-reality-a06620c7:!(event:event-476:completed)",
+    "entity-vis:eternal-forest-1-2-2e9426f3:npc-101": "boulder3-dc017f0f(npc-101)@eternal-forest-1-2-2e9426f3:!(event:event-269:completed)",
+    "entity-vis:eternal-forest-1-2-2e9426f3:npc-436": "boulder-49479eb3(npc-436)@eternal-forest-1-2-2e9426f3:!(event:event-268:completed)",
+    "entity-vis:eternal-forest-1-9dc5139f:npc-101": "boulder3-dc017f0f(npc-101)@eternal-forest-1-9dc5139f:!(event:event-267:completed)",
+    "entity-vis:eternal-forest-4-b171b16c:npc-101": "boulder3-dc017f0f(npc-101)@eternal-forest-4-b171b16c:!(event:event-274:completed)",
+    "entity-vis:eternal-forest-4-b171b16c:npc-410": "sealed-dungeon-barrier-eaae1bdd(npc-410)@eternal-forest-4-b171b16c:!(event:event-280:completed)",
+    "entity-vis:eternal-forest-4-b171b16c:npc-97": "spider-web-6ea8390d(npc-97)@eternal-forest-4-b171b16c:!(event:event-280:completed)",
+    "entity-vis:eternal-forest-6-ea15883d:npc-101": "boulder3-dc017f0f(npc-101)@eternal-forest-6-ea15883d:!(event:event-283:completed)",
+    "entity-vis:eternal-forest-bounds-1-ee91af66:npc-101": "boulder3-dc017f0f(npc-101)@eternal-forest-bounds-1-ee91af66:!(event:event-272:completed)",
+    "entity-vis:eternal-forest-bounds-2-ab6dcdea:npc-101": "boulder3-dc017f0f(npc-101)@eternal-forest-bounds-2-ab6dcdea:!(event:event-282:completed)",
+    "entity-vis:eternal-forest-bounds-3-422e3aba:npc-101": "boulder3-dc017f0f(npc-101)@eternal-forest-bounds-3-422e3aba:!(event:event-285:completed)",
+    "entity-vis:eternal-snowy-forest-2-b7e43e5f:npc-101": "boulder3-dc017f0f(npc-101)@eternal-snowy-forest-2-b7e43e5f:!(event:event-342:completed)",
+    "entity-vis:eternal-snowy-forest-2-b7e43e5f:npc-444": "bear-s-body-403c5c60(npc-444)@eternal-snowy-forest-2-b7e43e5f:!(event:event-341:completed)",
+    "entity-vis:eternal-snowy-valley-f39c6607:npc-303": "transparent-boulder-ba4cb42f(npc-303)@eternal-snowy-valley-f39c6607:!(event:event-343:completed)",
+    "entity-vis:eternal-snowy-valley-f39c6607:npc-488": "bridge-00bff61d(npc-488)@eternal-snowy-valley-f39c6607:!(event:event-343:completed)",
+    "entity-vis:eternal-world-1-0d80e2c5:npc-95": "prison-f26f4821(npc-95)@eternal-world-1-0d80e2c5:!(event:event-199:completed)",
+    "entity-vis:eternal-world-2-5661fabf:npc-95": "prison-f26f4821(npc-95)@eternal-world-2-5661fabf:!(event:event-201:completed)",
+    "entity-vis:fort-of-screams-floor-3-c78c50b3:npc-306": "steel-door-185c9338(npc-306)@fort-of-screams-floor-3-c78c50b3:!(event:event-110:completed)",
+    "entity-vis:fort-of-screams-floor-3-c78c50b3:npc-320": "steel-door-430a2b1b(npc-320)@fort-of-screams-floor-3-c78c50b3:!(event:event-110:completed)",
+    "entity-vis:goblin-prison-1-cee53ab6:npc-167": "prison-gates-0d7bba14(npc-167)@goblin-prison-1-cee53ab6:!(event:event-32:completed)",
+    "entity-vis:goblin-prison-1-cee53ab6:npc-168": "prison-gates-e0d61358(npc-168)@goblin-prison-1-cee53ab6:!(event:event-32:completed)",
+    "entity-vis:goblin-prison-2-27ab25e1:npc-169": "prison-gates-9efbad72(npc-169)@goblin-prison-2-27ab25e1:!(event:event-30:completed)",
+    "entity-vis:goblin-prison-2-27ab25e1:npc-170": "prison-gates-680a1a1e(npc-170)@goblin-prison-2-27ab25e1:!(event:event-30:completed)",
+    "entity-vis:goblin-prison-2-27ab25e1:npc-171": "prison-gates-667724f2(npc-171)@goblin-prison-2-27ab25e1:!(event:event-31:completed)",
+    "entity-vis:goblin-prison-2-27ab25e1:npc-172": "prison-gates-92ac57a9(npc-172)@goblin-prison-2-27ab25e1:!(event:event-31:completed)",
+    "entity-vis:goblin-prison-2-27ab25e1:npc-247": "izelynn-s-daughter-d2585c72(npc-247)@goblin-prison-2-27ab25e1:!(event:event-557:completed)",
+    "entity-vis:goblin-prison-2-27ab25e1:npc-248": "izelynn-s-son-dd8c72f3(npc-248)@goblin-prison-2-27ab25e1:!(event:event-557:completed)",
+    "entity-vis:goblin-s-lair-2-49c1710f:npc-120": "barricade-a1eb664e(npc-120)@goblin-s-lair-2-49c1710f:!(event:event-36:completed)",
+    "entity-vis:goblin-s-lair-2-49c1710f:npc-219": "fence-7de349c8(npc-219)@goblin-s-lair-2-49c1710f:!(event:event-38:completed)",
+    "entity-vis:goblin-s-lair-2-49c1710f:npc-241": "switch-6d46d3c1(npc-241)@goblin-s-lair-2-49c1710f:!(event:event-36:completed)",
+    "entity-vis:goblin-s-lair-2-49c1710f:npc-242": "switch-006515f8(npc-242)@goblin-s-lair-2-49c1710f:!(event:event-38:completed)",
+    "entity-vis:goblin-s-lair-3-c6e77244:npc-213": "prison-3f60035d(npc-213)@goblin-s-lair-3-c6e77244:!(event:event-42:completed)",
+    "entity-vis:goblin-s-lair-3-c6e77244:npc-79": "saint(npc-79)@goblin-s-lair-3-c6e77244:!(event:event-42:completed)",
+    "entity-vis:goblin-s-lair-3-c6e77244:npc-95": "prison-f26f4821(npc-95)@goblin-s-lair-3-c6e77244:!(event:event-42:completed)",
+    "entity-vis:guardpost-floor-3-de2fa89d:npc-205": "captain-of-arnen-chasers-c9df1bc7(npc-205)@guardpost-floor-3-de2fa89d:!(event:event-141:completed)",
+    "entity-vis:hall-of-abyss-f7a501f5:npc-306": "steel-door-185c9338(npc-306)@hall-of-abyss-f7a501f5:!(event:event-558:completed)",
+    "entity-vis:hall-of-abyss-f7a501f5:npc-82": "collapsed-berkel-soldier-2c527b41(npc-82)@hall-of-abyss-f7a501f5:!(event:event-325:completed)",
+    "entity-vis:hall-of-afterlife-0780bd4c:npc-306": "steel-door-185c9338(npc-306)@hall-of-afterlife-0780bd4c:((!(event:event-558:completed)|event:event-331:completed)&!(event:event-354:completed))",
+    "entity-vis:hall-of-reality-bf3cc6de:npc-306": "steel-door-185c9338(npc-306)@hall-of-reality-bf3cc6de:!(event:event-477:completed)",
+    "entity-vis:hanun-forest-3-3a1017a4:npc-62": "berkel-soldier-48d3f50d(npc-62)@hanun-forest-3-3a1017a4:!(event:event-450:completed)",
+    "entity-vis:hanun-forest-3-3a1017a4:npc-63": "berkel-soldier-787a0359(npc-63)@hanun-forest-3-3a1017a4:!(event:event-450:completed)",
+    "entity-vis:hunter-s-house-41096fbb:npc-475": "eara-859b3729(npc-475)@hunter-s-house-41096fbb:((!(event:event-265:completed)|!(event:event-341:idle))&!(event:event-342:completed))",
+    "entity-vis:kamuran-wilderness-d37060c8:npc-207": "boulder-obstacle-16f7106b(npc-207)@kamuran-wilderness-d37060c8:((event:event-43:idle|event:event-69:completed)&!(event:event-84:completed))",
+    "entity-vis:kamuran-wilderness-d37060c8:npc-208": "boulder-obstacle-60de77cf(npc-208)@kamuran-wilderness-d37060c8:(event:event-43:idle|event:event-84:completed)",
+    "entity-vis:kiyan-s-final-memory-layer-1-3f5f502a:npc-306": "steel-door-185c9338(npc-306)@kiyan-s-final-memory-layer-1-3f5f502a:!(quest:quest-482:accepted)",
+    "entity-vis:kiyan-s-final-memory-layer-2-ecc3d1ca:npc-306": "steel-door-185c9338(npc-306)@kiyan-s-final-memory-layer-2-ecc3d1ca:!(quest:quest-453:accepted)",
+    "entity-vis:kiyan-s-final-memory-layer-2-ecc3d1ca:npc-320": "steel-door-430a2b1b(npc-320)@kiyan-s-final-memory-layer-2-ecc3d1ca:!(quest:quest-453:accepted)",
+    "entity-vis:land-of-exile-4-dffe6d0c:npc-306": "steel-door-185c9338(npc-306)@land-of-exile-4-dffe6d0c:!(event:event-150:completed)",
+    "entity-vis:land-of-exile-6-d87a215d:npc-602": "closed-door-f859a8ad(npc-602)@land-of-exile-6-d87a215d:!(event:event-550:completed)",
+    "entity-vis:land-of-exile-6-d87a215d:npc-613": "closed-door-1ce9564b(npc-613)@land-of-exile-6-d87a215d:!(event:event-551:completed)",
+    "entity-vis:land-of-exile-6-d87a215d:npc-614": "closed-door-e7764435(npc-614)@land-of-exile-6-d87a215d:!(event:event-552:completed)",
+    "entity-vis:land-of-exile-6-d87a215d:npc-623": "closed-door-6b754235(npc-623)@land-of-exile-6-d87a215d:!(event:event-550:completed)",
+    "entity-vis:land-of-exile-6-d87a215d:npc-624": "closed-door-328aab89(npc-624)@land-of-exile-6-d87a215d:!(event:event-551:completed)",
+    "entity-vis:land-of-exile-6-d87a215d:npc-625": "closed-door-1af5c30c(npc-625)@land-of-exile-6-d87a215d:!(event:event-552:completed)",
+    "entity-vis:land-of-exile-7-78b5df46:npc-306": "steel-door-185c9338(npc-306)@land-of-exile-7-78b5df46:!(event:event-554:completed)",
+    "entity-vis:mayor-s-house-7dcaf242:npc-479": "bookshelf-1963f09b(npc-479)@mayor-s-house-7dcaf242:!(event:event-380:completed)",
+    "entity-vis:mayor-s-house-basement-1-474a8755:npc-120": "barricade-a1eb664e(npc-120)@mayor-s-house-basement-1-474a8755:!(event:event-382:completed)",
+    "entity-vis:mayor-s-house-basement-2-6c2f1a8c:npc-101": "boulder3-dc017f0f(npc-101)@mayor-s-house-basement-2-6c2f1a8c:!(event:event-430:completed)",
+    "entity-vis:mayor-s-house-basement-3-b330d29e:npc-87": "box-5f6f8808(npc-87)@mayor-s-house-basement-3-b330d29e:!((event:event-381:waiting|event:event-381:completed))",
+    "entity-vis:maze-of-death-1-516dea72:npc-431": "ghost-josh-50e3df18(npc-431)@maze-of-death-1-516dea72:!(choice:quest-226-burial=bury)",
+    "entity-vis:maze-of-death-2-6cf130f6:npc-219": "fence-7de349c8(npc-219)@maze-of-death-2-6cf130f6:((!(event:event-219:completed)|event:event-226:completed)&!(event:event-424:completed))",
+    "entity-vis:maze-of-death-2-6cf130f6:npc-301": "stone-gate-3619bd16(npc-301)@maze-of-death-2-6cf130f6:((!(event:event-219:completed)|event:event-226:completed)&!(event:event-424:completed))",
+    "entity-vis:mine-undergrounds-b1-2a701c06:npc-341": "barricade-a63be1c1(npc-341)@mine-undergrounds-b1-2a701c06:!(event:event-63:completed)",
+    "entity-vis:mines-lowest-floor-22a46945:npc-101": "boulder3-dc017f0f(npc-101)@mines-lowest-floor-22a46945:!(event:event-66:completed)",
+    "entity-vis:mines-lowest-floor-22a46945:npc-91": "purity-stone-0db733e6(npc-91)@mines-lowest-floor-22a46945:!(event:event-66:completed)",
+    "entity-vis:mines-west-section-b1-92dc85b5:npc-98": "gateway-a8e8889c(npc-98)@mines-west-section-b1-92dc85b5:!(event:event-64:completed)",
+    "entity-vis:mist-forest-1-897898be:npc-101": "boulder3-dc017f0f(npc-101)@mist-forest-1-897898be:!(event:event-347:completed)",
+    "entity-vis:mist-village-1b503cf0:npc-448": "charles-d7fb0023(npc-448)@mist-village-1b503cf0:!(event:event-384:completed)",
+    "entity-vis:mist-village-1b503cf0:npc-449": "claude-e6e221a8(npc-449)@mist-village-1b503cf0:!(event:event-384:completed)",
+    "entity-vis:mist-village-1b503cf0:npc-450": "felix-3fb0f273(npc-450)@mist-village-1b503cf0:!(event:event-384:completed)",
+    "entity-vis:mist-village-1b503cf0:npc-480": "monica-6ffc2d17(npc-480)@mist-village-1b503cf0:!(event:event-339:completed)",
+    "entity-vis:mist-village-1b503cf0:npc-481": "charles-a302dcb7(npc-481)@mist-village-1b503cf0:(!(event:event-339:completed)|event:event-384:completed)",
+    "entity-vis:mist-village-1b503cf0:npc-482": "claude-654192ed(npc-482)@mist-village-1b503cf0:(!(event:event-339:completed)|event:event-384:completed)",
+    "entity-vis:mist-village-1b503cf0:npc-483": "felix-a1cb422a(npc-483)@mist-village-1b503cf0:(!(event:event-339:completed)|event:event-384:completed)",
+    "entity-vis:mist-village-clearings-c1defcd5:npc-341": "barricade-a63be1c1(npc-341)@mist-village-clearings-c1defcd5:!(event:event-407:completed)",
+    "entity-vis:mist-village-clearings-c1defcd5:npc-452": "dominique-850ecc9b(npc-452)@mist-village-clearings-c1defcd5:!(event:event-350:completed)",
+    "entity-vis:mist-village-deserted-house-2-cfd8b6d3:npc-101": "boulder3-dc017f0f(npc-101)@mist-village-deserted-house-2-cfd8b6d3:!(event:event-577:completed)",
+    "entity-vis:mist-village-healing-center-dcf13e21:npc-476": "dominique-53cded7e(npc-476)@mist-village-healing-center-dcf13e21:((!(event:event-340:completed)|event:event-375:completed)&!(event:event-383:completed))",
+    "entity-vis:nirniti-s-house-96a77301:npc-196": "nirniti-3c3ca603(npc-196)@nirniti-s-house-96a77301:!(event:event-73:completed)",
+    "entity-vis:northern-winds-forest-9e4c10fe:npc-101": "boulder3-dc017f0f(npc-101)@northern-winds-forest-9e4c10fe:!(event:event-310:completed)",
+    "entity-vis:oogle-habitat-1-f4a8baa3:npc-101": "boulder3-dc017f0f(npc-101)@oogle-habitat-1-f4a8baa3:!(event:event-254:completed)",
+    "entity-vis:oogle-habitat-3-85b56ac1:npc-101": "boulder3-dc017f0f(npc-101)@oogle-habitat-3-85b56ac1:!(event:event-252:completed)",
+    "entity-vis:oogle-habitat-3-85b56ac1:npc-120": "barricade-a1eb664e(npc-120)@oogle-habitat-3-85b56ac1:!(event:event-249:completed)",
+    "entity-vis:oogle-habitat-3-85b56ac1:npc-341": "barricade-a63be1c1(npc-341)@oogle-habitat-3-85b56ac1:!(event:event-250:completed)",
+    "entity-vis:oogle-habitat-3-85b56ac1:npc-436": "boulder-49479eb3(npc-436)@oogle-habitat-3-85b56ac1:!(event:event-252:completed)",
+    "entity-vis:pendrik-village-14276a64:npc-270": "vigilance-force-member-sina-8301f259(npc-270)@pendrik-village-14276a64:!(event:event-147:completed)",
+    "entity-vis:pendrik-village-14276a64:npc-303": "transparent-boulder-ba4cb42f(npc-303)@pendrik-village-14276a64:!(event:event-137:completed)",
+    "entity-vis:piolren-meadows-2-3af4c9e5:npc-101": "boulder3-dc017f0f(npc-101)@piolren-meadows-2-3af4c9e5:(!(event:event-219:completed)|event:event-222:waiting|event:event-222:completed)",
+    "entity-vis:piolren-meadows-4-391c0785:npc-101": "boulder3-dc017f0f(npc-101)@piolren-meadows-4-391c0785:(!(event:event-219:completed)|event:event-222:waiting|event:event-222:completed)",
+    "entity-vis:piolren-rocky-mountain-d5173358:npc-627": "mountaineer-vermont-7b536a86(npc-627)@piolren-rocky-mountain-d5173358:!(event:event-quest-477-field-complete:completed)",
+    "entity-vis:rinoen-safehouse-109e5fcb:npc-575": "shin-d28fab6e(npc-575)@rinoen-safehouse-109e5fcb:!(event:event-256:completed)",
+    "entity-vis:rinoen-village-07e6707c:npc-14": "girls-9762b8f5(npc-14)@rinoen-village-07e6707c:!(event:event-210:completed)",
+    "entity-vis:rinoen-village-07e6707c:npc-15": "old-man-e1fa97be(npc-15)@rinoen-village-07e6707c:!(event:event-210:completed)",
+    "entity-vis:rinoen-village-07e6707c:npc-301": "stone-gate-3619bd16(npc-301)@rinoen-village-07e6707c:event:event-260:idle",
+    "entity-vis:rinoen-village-07e6707c:npc-588": "village-woman-828eb08e(npc-588)@rinoen-village-07e6707c:!(event:event-210:completed)",
+    "entity-vis:rinoen-village-07e6707c:npc-9": "man-0e5eefd0(npc-9)@rinoen-village-07e6707c:!(event:event-210:completed)",
+    "entity-vis:sealed-dungeon-1-1-78024c9d:npc-101": "boulder3-dc017f0f(npc-101)@sealed-dungeon-1-1-78024c9d:!(event:event-374:completed)",
+    "entity-vis:sealed-dungeon-1-1-78024c9d:npc-120": "barricade-a1eb664e(npc-120)@sealed-dungeon-1-1-78024c9d:!(event:event-351:completed)",
+    "entity-vis:sealed-dungeon-1-2-c824bb14:npc-120": "barricade-a1eb664e(npc-120)@sealed-dungeon-1-2-c824bb14:!(event:event-403:completed)",
+    "entity-vis:sealed-dungeon-1-2-c824bb14:npc-121": "barricade-307ed4dd(npc-121)@sealed-dungeon-1-2-c824bb14:!(event:event-404:completed)",
+    "entity-vis:sealed-dungeon-1-2-c824bb14:npc-243": "switch-e4c96085(npc-243)@sealed-dungeon-1-2-c824bb14:!(event:event-404:completed)",
+    "entity-vis:sealed-dungeon-1-2-c824bb14:npc-244": "switch-4771fd96(npc-244)@sealed-dungeon-1-2-c824bb14:!(event:event-405:completed)",
+    "entity-vis:sealed-dungeon-1-2-c824bb14:npc-341": "barricade-a63be1c1(npc-341)@sealed-dungeon-1-2-c824bb14:!(event:event-405:completed)",
+    "entity-vis:sealed-dungeon-1-2-c824bb14:npc-93": "trigger-0d07cb12(npc-93)@sealed-dungeon-1-2-c824bb14:!(event:event-403:completed)",
+    "entity-vis:sealed-dungeon-1-3-3275afd4:npc-101": "boulder3-dc017f0f(npc-101)@sealed-dungeon-1-3-3275afd4:!(event:event-374:completed)",
+    "entity-vis:sealed-dungeon-2-1-d239bb43:npc-101": "boulder3-dc017f0f(npc-101)@sealed-dungeon-2-1-d239bb43:!(event:event-377:completed)",
+    "entity-vis:sealed-dungeon-2-1-d239bb43:npc-621": "barricade-4ae2c96a(npc-621)@sealed-dungeon-2-1-d239bb43:!(event:event-376:completed)",
+    "entity-vis:sealed-dungeon-2-3-cdbbbb1d:npc-101": "boulder3-dc017f0f(npc-101)@sealed-dungeon-2-3-cdbbbb1d:!(event:event-377:completed)",
+    "entity-vis:sealed-dungeon-3-1-91c5d116:npc-219": "fence-7de349c8(npc-219)@sealed-dungeon-3-1-91c5d116:!(event:event-387:completed)",
+    "entity-vis:sealed-dungeon-3-3-11ff2101:npc-219": "fence-7de349c8(npc-219)@sealed-dungeon-3-3-11ff2101:!(event:event-387:completed)",
+    "entity-vis:secret-sanctum-2-4e041f9e:npc-287": "fence-3603bdd6(npc-287)@secret-sanctum-2-4e041f9e:!(event:event-114:completed)",
+    "entity-vis:shadow-forest-east:npc-120": "barricade-a1eb664e(npc-120)@shadow-forest-east:!((event:event-13:waiting|event:event-13:completed))",
+    "entity-vis:shadow-forest-west:npc-110": "old-box-1d5f38b4(npc-110)@shadow-forest-west:event:event-1:idle",
+    "entity-vis:shadow-hall:npc-364": "dark-sorcerer-kane-369ccd17(npc-364)@shadow-hall:!(event:event-156:idle)",
+    "entity-vis:shadow-hall:npc-576": "fusion-machine-3d13b5ee(npc-576)@shadow-hall:!(quest:quest-180:completed)",
+    "entity-vis:shadow-hall:npc-76": "dark-sorcerer-kane-da3b1c3e(npc-76)@shadow-hall:event:event-156:idle",
+    "entity-vis:shadow-training-dungeon1-5e8c19b4:npc-207": "boulder-obstacle-16f7106b(npc-207)@shadow-training-dungeon1-5e8c19b4:!(event:event-158:completed)",
+    "entity-vis:shadow-training-dungeon1-5e8c19b4:npc-374": "dark-knight-guard-a2696d17(npc-374)@shadow-training-dungeon1-5e8c19b4:!(quest:quest-180:completed)",
+    "entity-vis:shadow-training-dungeon1-5e8c19b4:npc-375": "dark-knight-guard-73d31196(npc-375)@shadow-training-dungeon1-5e8c19b4:!(quest:quest-180:completed)",
+    "entity-vis:silent-cave-depths:npc-109": "earl-grafton(npc-109)@silent-cave-depths:((!(event:event-1:completed)|event:event-2:completed)&!((event:event-4:waiting|event:event-4:completed)))",
+    "entity-vis:silent-cave-depths:npc-62": "berkel-soldier-48d3f50d(npc-62)@silent-cave-depths:((!(event:event-1:completed)|event:event-2:completed)&!((event:event-4:waiting|event:event-4:completed)))",
+    "entity-vis:silent-cave-depths:npc-63": "berkel-soldier-787a0359(npc-63)@silent-cave-depths:((!(event:event-1:completed)|event:event-2:completed)&!((event:event-4:waiting|event:event-4:completed)))",
+    "entity-vis:snow-fey-village-entrance-b3b45a65:npc-101": "boulder3-dc017f0f(npc-101)@snow-fey-village-entrance-b3b45a65:!(event:event-337:completed)",
+    "entity-vis:snowfield-1-2c795118:npc-101": "boulder3-dc017f0f(npc-101)@snowfield-1-2c795118:!(event:event-299:completed)",
+    "entity-vis:snowfield-1-2c795118:npc-436": "boulder-49479eb3(npc-436)@snowfield-1-2c795118:!((event:event-290:completed|event:event-299:completed))",
+    "entity-vis:snowfield-2-669b8e3a:npc-101": "boulder3-dc017f0f(npc-101)@snowfield-2-669b8e3a:!(event:event-301:completed)",
+    "entity-vis:south-pendrik-6312caf9:npc-100": "boulder2-01484abb(npc-100)@south-pendrik-6312caf9:!(event:event-147:completed)",
+    "entity-vis:south-pendrik-6312caf9:npc-601": "boulder-blocking-the-cave-fc43f63b(npc-601)@south-pendrik-6312caf9:!(event:event-147:completed)",
+    "entity-vis:spiritual-forest-2-0dc60bc8:npc-110": "old-box-1d5f38b4(npc-110)@spiritual-forest-2-0dc60bc8:!(event:event-1:completed)",
+    "entity-vis:training-dungeon-one:npc-351": "bounty-hunter-lars-ff7d92aa(npc-351)@training-dungeon-one:!(quest:quest-180:completed)",
+    "entity-vis:training-dungeon-one:npc-373": "map-exit-38b4014e(npc-373)@training-dungeon-one:quest:quest-180:completed",
+    "entity-vis:training-dungeon-one:npc-376": "berkel-castle-knight-28dd5010(npc-376)@training-dungeon-one:!(quest:quest-180:completed)",
+    "entity-vis:training-dungeon-one:npc-377": "berkel-castle-knight-9c2492e5(npc-377)@training-dungeon-one:!(quest:quest-180:completed)",
+    "entity-vis:training-dungeon-one:npc-593": "bounty-hunter-lars-9521311c(npc-593)@training-dungeon-one:quest:quest-180:completed",
+    "entity-vis:training-dungeon-two:npc-60": "wizard-grumman-fe20dafb(npc-60)@training-dungeon-two:!(event:event-15:completed)",
+    "entity-vis:underground-prison-guardpost-358b2781:npc-95": "prison-f26f4821(npc-95)@underground-prison-guardpost-358b2781:!(event:event-141:completed)",
+    "entity-vis:werewolf-lair-43f5b4c5:npc-101": "boulder3-dc017f0f(npc-101)@werewolf-lair-43f5b4c5:!(event:event-66:completed)"
   }
 }

@@ -612,7 +612,7 @@ test('Wave 2 / quest-226 安逸而终：迷宫 3 尸体旁取消重入与就地�
     assert.equal(h.session.status('quest-226'), 'active', '选暂不惊动后任务应保持 active');
     assert.equal(h.session.storyWorld.choice('quest-226-burial'), 'cancel');
     assert.equal(h.session.itemCount('dazzling-pumpkin-necklace'), necklaceBefore);
-    assert.equal(h.session.storyWorld.actorVisible(maze1, 'ghost-josh-50e3df18', 'npc-431'), true);
+    assert.equal(h.session.isActorVisible(maze1, { actor: 'ghost-josh-50e3df18', characterId: 'npc-431', authority: 'static' }), true);
     assert.equal(h.session.nearEvent(bodyEntity, maze3)?.id, 'event-quest-226-burial', '取消后必须允许再次触发');
 
     h.queueChoices('bury');
@@ -624,7 +624,7 @@ test('Wave 2 / quest-226 安逸而终：迷宫 3 尸体旁取消重入与就地�
     assert.equal(h.session.storyWorld.choice('quest-226-burial'), 'bury');
     assert.equal(h.session.itemCount('dazzling-pumpkin-necklace'), necklaceBefore + 1, '应领取玲珑的南瓜项链');
     assert.equal(h.session.money - moneyBefore, moneyGain(380));
-    assert.equal(h.session.storyWorld.actorVisible(maze1, 'ghost-josh-50e3df18', 'npc-431'), false, '迷宫 1 的乔斯灵魂应安息离去');
+    assert.equal(h.session.isActorVisible(maze1, { actor: 'ghost-josh-50e3df18', characterId: 'npc-431', authority: 'static' }), false, '迷宫 1 的乔斯灵魂应安息离去');
     assert.equal(h.log.popups.filter(p => p.kind === 'complete' && p.questId === 'quest-226').length, 1);
     assert.ok(actions.some(a => a.type === 'sound' && a.sound === 'Pr_Flash'));
     assert.ok(actions.some(a => a.type === 'location-effect' && a.effect === 'story-light-ring' && a.x === 712 && a.y === 136));
@@ -645,7 +645,7 @@ test('Wave 2 / quest-226 安逸而终：迷宫 3 尸体旁取消重入与就地�
       assert.equal(restored.session.status('quest-226'), 'completed');
       assert.equal(restored.session.storyWorld.choice('quest-226-burial'), 'bury');
       assert.equal(restored.session.itemCount('dazzling-pumpkin-necklace'), necklaceBefore + 1);
-      assert.equal(restored.session.storyWorld.actorVisible(maze1, 'ghost-josh-50e3df18', 'npc-431'), false);
+      assert.equal(restored.session.isActorVisible(maze1, { actor: 'ghost-josh-50e3df18', characterId: 'npc-431', authority: 'static' }), false);
       assert.equal(restored.session.nearEvent(bodyEntity, maze3), undefined);
     } finally {
       restored.dispose();
@@ -692,7 +692,7 @@ test('Wave 2 / quest-477 到下面去：3 张完成地图分支迎面结算、�
       assert.equal(h.session.money - moneyBefore, moneyGain(345));
       assert.equal(h.session.itemCount('life-potion-m'), potionBefore + 3);
       assert.equal(
-        h.session.storyWorld.actorVisible('piolren-rocky-mountain-d5173358', 'mountaineer-vermont-7b536a86', 'npc-627'),
+        h.session.isActorVisible('piolren-rocky-mountain-d5173358', { actor: 'mountaineer-vermont-7b536a86', characterId: 'npc-627', authority: 'static' }),
         false,
         '波文多下山后山顶旧身影应收起',
       );

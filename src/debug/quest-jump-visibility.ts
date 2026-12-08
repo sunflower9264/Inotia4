@@ -281,6 +281,22 @@ function backfillRequiredActorPlacements(ctx: VisibilityContext): void {
             state.flags.set(flag, true); state.world.push(cmd); flagPushed = true;
           }
         }
+        if (host.campaign.entityRules?.length) {
+          const withPlacer: HistoryState = {
+            ...state,
+            completedEvents: new Set([...state.completedEvents, placer.event.id]),
+          };
+          for (const rule of host.campaign.entityRules) {
+            if (rule.map !== p.map || rule.characterId === charId) continue;
+            if (rule.actor !== p.actor && !(rule.characterId !== undefined && sameSpotChars.has(rule.characterId))) continue;
+            if (conditionHolds(rule.condition, state) && !conditionHolds(rule.condition, withPlacer)) {
+              state.world.push({
+                type: 'world',
+                command: { kind: 'actor-visibility', map: rule.map, actor: rule.actor, characterId: rule.characterId, visible: false },
+              });
+            }
+          }
+        }
       }
     }
   }
@@ -305,6 +321,7 @@ function projectChapterPassageObstacles(ctx: VisibilityContext): void {
     return maxRefIdx >= 0 ? Math.min(info.index, maxRefIdx) : info.index;
   };
   const latestByKey = new Map<string, { cmd: Extract<StoryCommand, { type: 'world' }>; visible: boolean; actor: string }>();
+  const eligibleEventIds = new Set<string>();
   for (const info of host.index.eventOrder) {
     if (info.event.repeat || state.completedEvents.has(info.event.id)) continue;
     if (host.conditionConflicts(info.event.condition) || eventTouchesQuest(info, host.questId) || host.eventPresupposesTargetCompletion(info.event)) continue;
@@ -326,6 +343,7 @@ function projectChapterPassageObstacles(ctx: VisibilityContext): void {
       }
     }
     if (!eligible) continue;
+    eligibleEventIds.add(info.event.id);
     for (const cmd of info.commands) {
       if (cmd.type !== 'world' || cmd.command.kind !== 'actor-visibility') continue;
       if (!ctx.isJournalSideQuest && !ctx.targetMaps.has(cmd.command.map)) continue;
@@ -344,6 +362,33 @@ function projectChapterPassageObstacles(ctx: VisibilityContext): void {
         ctx.visibility.set(key, {
           map: latest.cmd.command.map, actor: latest.cmd.command.actor,
           characterId: latest.cmd.command.characterId, visible: latest.visible,
+        });
+      }
+    }
+  }
+  if (eligibleEventIds.size > 0 && host.campaign.entityRules?.length) {
+    const projectedState: HistoryState = {
+      ...state,
+      completedEvents: new Set([...state.completedEvents, ...eligibleEventIds]),
+    };
+    for (const rule of host.campaign.entityRules) {
+      if (!ctx.isJournalSideQuest && !ctx.targetMaps.has(rule.map)) continue;
+      if (!isObstacleActor(rule.actor)) continue;
+      const key = visKey(rule.map, rule.actor, rule.characterId);
+      if (ctx.visibility.get(key)?.visible === false) continue;
+      if (conditionHolds(rule.condition, state) && !conditionHolds(rule.condition, projectedState)) {
+        state.world.push({
+          type: 'world',
+          command: {
+            kind: 'actor-visibility',
+            map: rule.map,
+            actor: rule.actor,
+            characterId: rule.characterId,
+            visible: false,
+          },
+        });
+        ctx.visibility.set(key, {
+          map: rule.map, actor: rule.actor, characterId: rule.characterId, visible: false,
         });
       }
     }
@@ -410,8 +455,21 @@ function closeExpiredBarrierQuests(ctx: VisibilityContext): number {
       ...positiveQuestRefs(host.target.availableWhen).map(r => r.quest),
       ...positiveQuestRefs(host.targetAccept?.kind === 'event' ? host.targetAccept.event?.condition : undefined).map(r => r.quest),
     ]);
+    const blockedByTargetPlacement = (qid: string): boolean => {
+      const nextStatus = new Map(state.status);
+      nextStatus.set(qid, 'completed');
+      const nextDelivered = new Set(state.delivered);
+      nextDelivered.add(qid);
+      const nextState: HistoryState = { ...state, status: nextStatus, delivered: nextDelivered };
+      for (const p of host.campaign.placements) {
+        if (!p.condition || !p.characterId || !ctx.placementCharIds.has(p.characterId)) continue;
+        if (ctx.targetMaps.size > 0 && !ctx.targetMaps.has(p.map)) continue;
+        if (conditionHolds(p.condition, state) && !conditionHolds(p.condition, nextState)) return true;
+      }
+      return false;
+    };
     for (const [qid, status] of state.status) {
-      if (status !== 'active' || qid === host.questId || targetPositiveRefs.has(qid)) continue;
+      if (status !== 'active' || qid === host.questId || targetPositiveRefs.has(qid) || blockedByTargetPlacement(qid)) continue;
       const rq = host.index.quests.get(qid);
       if (!rq || rq.journal !== false || rq.goals.length > 0 || rq.completion !== 'story') continue;
       const comp = host.primaryCompleterFor(qid);

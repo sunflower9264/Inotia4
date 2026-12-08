@@ -154,6 +154,10 @@ function pushQuestPatch(patch: QuestConditionPatch, id: string, status: QuestSta
   const existing = patch.quests.findIndex(entry => entry.id === id);
   if (existing >= 0) patch.quests[existing] = { id, status };
   else patch.quests.push({ id, status });
+  if (status !== 'completed') {
+    const completedIdx = patch.completedQuests.indexOf(id);
+    if (completedIdx >= 0) patch.completedQuests.splice(completedIdx, 1);
+  }
 }
 
 function plannedContext(session: Session, patch: QuestConditionPatch) {
@@ -194,6 +198,21 @@ function satisfyCondition(condition: StoryCondition | undefined, session: Sessio
     case 'not': {
       const child = condition.condition;
       if (child.type === 'flag') return satisfyCondition({ ...child, value: !(child.value ?? true) }, session, patch);
+      if (child.type === 'event') {
+        if (child.status === 'idle') return satisfyCondition({ type: 'event', event: child.event, status: 'completed' }, session, patch);
+        if (child.status === 'completed') return satisfyCondition({ type: 'event', event: child.event, status: 'idle' }, session, patch);
+      }
+      if (child.type === 'quest') {
+        if (child.status === 'completed' || child.status === 'settled' || child.status === 'ready') {
+          return satisfyCondition({ type: 'quest', quest: child.quest, status: 'active' }, session, patch);
+        }
+        if (child.status === 'active' || child.status === 'accepted') {
+          return satisfyCondition({ type: 'quest', quest: child.quest, status: 'available' }, session, patch);
+        }
+      }
+      if (child.type === 'any') {
+        return satisfyCondition({ type: 'all', conditions: child.conditions.map(c => ({ type: 'not', condition: c })) }, session, patch);
+      }
       patch.unsatisfied.push(`无法让否定条件成立：${condition.type}`);
       return false;
     }
