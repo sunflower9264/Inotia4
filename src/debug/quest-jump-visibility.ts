@@ -160,7 +160,9 @@ function buildVisibilityContext(host: QuestJumpVisibilityHost, state: HistorySta
   for (const comp of host.index.completers.get(host.questId) ?? []) {
     if (comp.kind === 'event' && comp.event?.map) targetMaps.add(comp.event.map);
   }
-  const explicitCutoff = host.mode === 'available' && targetAcceptIndex >= 0 ? targetAcceptIndex : maxCompletedIndex;
+  const explicitCutoff = (host.mode === 'available' || host.mode === 'active') && targetAcceptIndex >= 0
+    ? targetAcceptIndex
+    : maxCompletedIndex;
   const isJournalSideQuest = !host.index.mainQuestIds.has(host.questId) && host.target.journal !== false;
   let maxTargetMapEra = -1;
   for (const m of targetMaps) {

@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import test from 'node:test';
 import type { Campaign } from '../src/domain/campaign.ts';
 import type { WorldMap } from '../src/domain/content.ts';
-import { StoryWorldState } from '../src/domain/story-world.ts';
+import { Session } from '../src/domain/session.ts';
+import type { StoryCondition } from '../src/domain/story-condition.ts';
 
 const read = <T>(name: string): T => JSON.parse(fs.readFileSync(
   new URL(`../public/content/${name}.json`, import.meta.url), 'utf8'));
@@ -35,6 +36,24 @@ const KNOWN_REMOVALS = [
   'quest-94|south-pendrik-6312caf9|enemy-red-flower-cactus-1|remove-all',
 ];
 
+/** 规则从开局开启、在全任务/全事件完成后的终态永久关闭（排除开局即关闭的多档切换规则）。 */
+function permanentlyDisabledAtEndgame(condition: StoryCondition): boolean {
+  const evalAt = (c: StoryCondition, phase: 'start' | 'endgame'): boolean => {
+    switch (c.type) {
+      case 'always': return c.value;
+      case 'not': return !evalAt(c.condition, phase);
+      case 'all': return c.conditions.every(child => evalAt(child, phase));
+      case 'any': return c.conditions.some(child => evalAt(child, phase));
+      case 'quest':
+        return phase === 'endgame' && (c.status === 'completed' || c.status === 'accepted' || c.status === 'settled');
+      case 'event':
+        return phase === 'endgame' ? c.status === 'completed' : c.status === 'idle';
+      default: return true;
+    }
+  };
+  return evalAt(condition, 'start') && !evalAt(condition, 'endgame');
+}
+
 test('剧情永久清场的任务目标怪组合保持登记状态', () => {
   const maps = new Map<string, WorldMap>();
   const mapDir = new URL('../public/content/maps/', import.meta.url);
@@ -50,26 +69,18 @@ test('剧情永久清场的任务目标怪组合保持登记状态', () => {
     staticSources.get(spawn.enemyId)!.add(map.id);
   }
 
-  const commands: { kind: string; map?: string; enemyId: string; available?: boolean; all?: boolean; script: string; node: string }[] = [];
-  for (const [scriptId, script] of Object.entries(campaign.scripts ?? {})) {
+  const removedAll = new Set<string>();
+  for (const script of Object.values(campaign.scripts ?? {})) {
     for (const node of script.nodes ?? []) for (const command of node.commands ?? []) {
-      if (command.type !== 'world' || !command.command) continue;
-      const value = command.command;
-      if (value.kind === 'remove-enemy' || value.kind === 'enemy-availability')
-        commands.push({ ...value, script: scriptId, node: node.id });
+      if (command.type === 'world' && command.command?.kind === 'remove-enemy' && command.command.map && command.command.all) {
+        removedAll.add(`${command.command.map}|${command.command.enemyId}`);
+      }
     }
   }
-
-  const resumed = new Set(commands
-    .filter(command => command.kind === 'enemy-availability' && command.available)
-    .map(command => `${command.map}|${command.enemyId}`));
-  const removedAll = new Set(commands
-    .filter(command => command.kind === 'remove-enemy' && command.map && command.all)
-    .map(command => `${command.map}|${command.enemyId}`));
-  const disabled = new Set(commands
-    .filter(command => command.kind === 'enemy-availability' && !command.available
-      && !resumed.has(`${command.map}|${command.enemyId}`))
-    .map(command => `${command.map}|${command.enemyId}`));
+  const disabled = new Set<string>();
+  for (const rule of campaign.enemyRules ?? []) {
+    if (permanentlyDisabledAtEndgame(rule.condition)) disabled.add(`${rule.map}|${rule.enemyId}`);
+  }
 
   const actual: string[] = [];
   for (const quest of campaign.quests ?? []) {
@@ -103,24 +114,14 @@ const QUEST_476_GUARDS = [
 ] as const;
 
 test('quest-493 完成后恢复 quest-476 需要的贝勒塞警卫', () => {
-  const world = new StoryWorldState();
-  const applyEnemyAvailability = (scriptId: string, nodeId: string): void => {
-    const script = campaign.scripts[scriptId];
-    assert.ok(script, `缺少脚本 ${scriptId}`);
-    const node = script.nodes.find(candidate => candidate.id === nodeId);
-    assert.ok(node, `缺少节点 ${scriptId}/${nodeId}`);
-    for (const command of node.commands) {
-      if (command.type === 'world' && command.command.kind === 'enemy-availability') world.apply(command.command);
-    }
-  };
-
-  applyEnemyAvailability('event-607', 'scene-1');
+  const session = new Session(campaign);
+  session.questBook.forceProgress('quest-493', { status: 'active', cycle: 1, completedCycles: 0, goals: {} });
   for (const [map, enemyId] of QUEST_476_GUARDS) {
-    assert.equal(world.enemyAvailable(map, enemyId), false, `${enemyId} 在 ${map} 应先被 event-607 关闭`);
+    assert.equal(session.isEnemyAvailable(map, enemyId), false, `${enemyId} 在 ${map} 应先在 quest-493 进行期关闭`);
   }
 
-  applyEnemyAvailability('complete:quest-493', 'settle');
+  session.questBook.forceProgress('quest-493', { status: 'completed', cycle: 1, completedCycles: 1, goals: {} });
   for (const [map, enemyId] of QUEST_476_GUARDS) {
-    assert.equal(world.enemyAvailable(map, enemyId), true, `${enemyId} 在 ${map} 应在 quest-493 完成后恢复`);
+    assert.equal(session.isEnemyAvailable(map, enemyId), true, `${enemyId} 在 ${map} 应在 quest-493 完成后恢复`);
   }
 });

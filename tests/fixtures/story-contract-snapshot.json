@@ -27146,15 +27146,7 @@
         },
         "settle": {
           "commands": [
-            "quest:complete:quest-493",
-            "world:enemy-avail:enemy-berkelen-castle-guards-1@empire-capital-alley-1-81ac0655=true",
-            "world:enemy-avail:enemy-berkelen-guards-1@empire-capital-alley-1-81ac0655=true",
-            "world:enemy-avail:enemy-berkelen-guards-1@empire-capital-alley-2-fedba5da=true",
-            "world:enemy-avail:enemy-berkel-wizard-guards-1@empire-capital-alley-2-fedba5da=true",
-            "world:enemy-avail:enemy-berkelen-castle-guards-1@empire-capital-alley-3-b7bc4d6b=true",
-            "world:enemy-avail:enemy-berkelen-guards-1@empire-capital-alley-3-b7bc4d6b=true",
-            "world:enemy-avail:enemy-berkelen-castle-guards-1@empire-capital-alley-5-30743650=true",
-            "world:enemy-avail:enemy-berkel-wizard-guards-1@empire-capital-alley-5-30743650=true"
+            "quest:complete:quest-493"
           ],
           "exit": "next:complete:quest-493/reward-popup"
         }
@@ -27644,12 +27636,7 @@
           "commands": [
             "world:actor-vis:door-of-memories-1d4383e7(npc-611)@berkel-capital=false",
             "world:actor-vis:dark-sorcerer-kane-369ccd17(npc-364)@shadow-hall=false",
-            "world:actor-vis:bounty-hunter-lars-9521311c(npc-593)@training-dungeon-one=false",
-            "world:enemy-avail:enemy-forest-snake-2@training-dungeon-one=false",
-            "world:enemy-avail:enemy-slime-3@training-dungeon-one=false",
-            "world:enemy-avail:enemy-shrubber-1@training-dungeon-two=false",
-            "world:enemy-avail:enemy-enraged-shrubber-1@training-dungeon-two=false",
-            "world:enemy-avail:enemy-slime-3@training-dungeon-two=false"
+            "world:actor-vis:bounty-hunter-lars-9521311c(npc-593)@training-dungeon-one=false"
           ],
           "exit": "next:event-0/scene-3"
         },
@@ -27678,13 +27665,8 @@
         },
         "scene-5": {
           "commands": [
-            "world:enemy-avail:enemy-black-skeleton-1@shadow-training-dungeon-2-a6b8293b=false",
-            "world:enemy-avail:enemy-boss-skeleton-1@shadow-training-dungeon-2-a6b8293b=false",
-            "world:enemy-avail:enemy-dungeon-mimics-1@shadow-training-dungeon-2-a6b8293b=false",
             "world:actor-vis:map-exit-38b4014e(npc-373)@training-dungeon-one=false",
-            "world:actor-vis:map-exit-38b4014e(npc-373)@berkel-capital=false",
-            "world:enemy-avail:enemy-skeleton-2@shadow-training-dungeon1-5e8c19b4=false",
-            "world:enemy-avail:enemy-bat-2@shadow-training-dungeon1-5e8c19b4=false"
+            "world:actor-vis:map-exit-38b4014e(npc-373)@berkel-capital=false"
           ],
           "exit": "next:event-0/done"
         }
@@ -28094,10 +28076,8 @@
           ],
           "commands": [
             "world:place:story-character-npc-249:story-olaf-d48a31ff@bone-orc-district-1-e7b02a4c:184,200:visible=true[visit]",
-            "world:enemy-avail:enemy-bone-orc-guard-1@bone-orc-district-2-33ebe13c=false",
             "world:place:quest-npc-located-npc-318:steel-orc-s-elder-318@fort-of-screams-floor-3-c78c50b3:360,328:visible=true",
             "flag:quest-npc-located-npc-318=true",
-            "world:enemy-location:enemy-prison-of-screams-headguard-1@fort-of-screams-floor-3-c78c50b3:216,248",
             "world:place:quest-npc-located-npc-315:bone-orc-guard-315@bone-orc-district-2-33ebe13c:696,200:visible=true",
             "flag:quest-npc-located-npc-315=true",
             "world:place:quest-npc-located-npc-316:story-bone-orc-guard-21817694@bone-orc-district-2-33ebe13c:632,168:visible=true",
@@ -28227,7 +28207,6 @@
             "flag:quest-npc-located-npc-315=false",
             "world:remove:quest-npc-located-npc-316",
             "flag:quest-npc-located-npc-316=false",
-            "world:enemy-avail:enemy-bone-orc-guard-1@bone-orc-district-2-33ebe13c=true",
             "item-take:disguise-maskx3"
           ],
           "exit": "next:event-108/done"
@@ -28320,10 +28299,7 @@
             "enemy-berkel-soldier-2"
           ],
           "commands": [
-            "world:remove-enemy:enemy-berkel-soldier-2@shadow-forest-west",
-            "world:enemy-location:enemy-berkel-soldier-3@shadow-forest-west:504,408",
-            "world:enemy-location:enemy-berkel-soldier-4@shadow-forest-west:456,440",
-            "world:enemy-location:enemy-berkel-soldier-5@shadow-forest-west:552,440"
+            "world:remove-enemy:enemy-berkel-soldier-2@shadow-forest-west"
           ],
           "exit": "next:event-11/done"
         }
@@ -28614,15 +28590,9 @@
       "entry": "scene-1",
       "nodes": {
         "battle-lost": {
-          "commands": [
-            "world:enemy-avail:enemy-cursed-ghost-1@noxious-sanctum-main-hall-2e80d907=true"
-          ],
           "exit": "end"
         },
         "battle-won": {
-          "commands": [
-            "world:enemy-avail:enemy-cursed-ghost-1@noxious-sanctum-main-hall-2e80d907=true"
-          ],
           "exit": "end"
         },
         "done": {
@@ -28657,7 +28627,6 @@
             "world:remove-character:npc-256@noxious-sanctum-main-hall-2e80d907",
             "world:remove:quest-npc-located-npc-256",
             "flag:quest-npc-located-npc-256=false",
-            "world:enemy-avail:enemy-cursed-ghost-1@noxious-sanctum-main-hall-2e80d907=false",
             "world:remove-character:npc-58@noxious-sanctum-main-hall-2e80d907"
           ],
           "exit": "branch:quest:quest-126:active?event-115/scene-3:event-115/scene-2"
@@ -31152,17 +31121,6 @@
         },
         "scene-3": {
           "commands": [
-            "world:enemy-avail:enemy-forest-snake-1@training-dungeon-one=false",
-            "world:enemy-avail:enemy-sleek-slime-1@training-dungeon-one=false",
-            "world:enemy-avail:enemy-sleek-slime-1@training-dungeon-two=false",
-            "world:enemy-avail:enemy-cave-bat-1@shadow-training-dungeon1-5e8c19b4=false",
-            "world:enemy-avail:enemy-fragile-skeleton-soldier-1@shadow-training-dungeon1-5e8c19b4=false",
-            "world:enemy-avail:enemy-sleek-slime-1@training-dungeon-one=false",
-            "world:enemy-avail:enemy-wild-wolf-1@training-dungeon-two=false",
-            "world:enemy-avail:enemy-shaggy-grayfang-1@training-dungeon-two=false",
-            "world:enemy-avail:enemy-starving-boss-wolf-1@training-dungeon-two=false",
-            "world:enemy-avail:enemy-hard-boned-skeleton-soldier-1@shadow-training-dungeon1-5e8c19b4=false",
-            "world:enemy-avail:enemy-acid-slime-1@training-dungeon-one=false",
             "world:actor-vis:dark-sorcerer-kane-da3b1c3e(npc-76)@shadow-hall=false",
             "world:actor-vis:dark-sorcerer-kane-369ccd17(npc-364)@shadow-hall=true"
           ],
@@ -31294,8 +31252,6 @@
           "commands": [
             "world:place:story-character-npc-40:darius@kiyan-s-room-3b44ed56:216,200:visible=true[visit]",
             "world:remove-character:npc-40@kiyan-s-room-3b44ed56",
-            "world:enemy-avail:enemy-rat-1@shadow-warehouse-364a26cb=false",
-            "world:enemy-avail:enemy-wine-drunken-bats-1@shadow-warehouse-364a26cb=false",
             "world:place:quest-npc-located-npc-322:story-leiden-the-alchemist-599a73ef@shadow-warehouse-364a26cb:136,168:visible=true",
             "flag:quest-npc-located-npc-322=true"
           ],
@@ -33758,9 +33714,6 @@
           "exit": "next:event-203/scene-11"
         },
         "scene-11": {
-          "commands": [
-            "world:enemy-avail:enemy-blackhood-thieves-1@blackhoods-hideout-86afa206=false"
-          ],
           "exit": "next:event-203/done"
         },
         "scene-2": {
@@ -34395,9 +34348,6 @@
           "exit": "next:event-211/scene-6"
         },
         "scene-6": {
-          "commands": [
-            "world:enemy-avail:enemy-blackhood-thieves-1@blackhoods-hideout-86afa206=false"
-          ],
           "exit": "next:event-211/done"
         }
       }
@@ -34704,10 +34654,6 @@
           "exit": "next:event-217/scene-7"
         },
         "scene-7": {
-          "commands": [
-            "world:enemy-avail:enemy-blackhood-thieves-2@blackhoods-hideout-86afa206=false",
-            "world:enemy-avail:enemy-blackhood-thieves-1@blackhoods-hideout-86afa206=true"
-          ],
           "exit": "next:event-217/done"
         }
       }
@@ -35278,9 +35224,6 @@
           "exit": "next:event-223/scene-7"
         },
         "scene-7": {
-          "commands": [
-            "world:enemy-avail:enemy-convict-1@piolren-meadows-4-391c0785=false"
-          ],
           "exit": "next:event-223/done"
         }
       }
@@ -35412,8 +35355,6 @@
             "world:place:story-character-npc-63:berkel-soldier-787a0359@piolren-meadows-4-391c0785:200,344:visible=true[visit][stage]",
             "world:place:story-character-npc-64:berkel-soldier-1f8decbe@piolren-meadows-4-391c0785:168,376:visible=true[visit][stage]",
             "world:place:story-character-npc-65:berkel-soldier-8821283f@piolren-meadows-4-391c0785:200,376:visible=true[visit][stage]",
-            "world:enemy-avail:enemy-prisoner-1@piolren-meadows-4-391c0785=true",
-            "world:enemy-avail:enemy-prisoner-archer-1@piolren-meadows-4-391c0785=true",
             "world:place:story-character-npc-415:story-prisoner-e8185c20@piolren-meadows-4-391c0785:392,184:visible=true[visit][stage]",
             "world:place:story-character-npc-416:story-prisoner-e8185c20@piolren-meadows-4-391c0785:392,232:visible=true[visit][stage]",
             "world:remove-character:npc-415@piolren-meadows-4-391c0785[stage]",
@@ -35463,8 +35404,7 @@
             "world:remove-enemy:enemy-prisoner-2@*",
             "world:remove-enemy:enemy-prisoner-3@*",
             "world:remove-character:npc-415@piolren-meadows-4-391c0785[stage]",
-            "world:remove-character:npc-416@piolren-meadows-4-391c0785[stage]",
-            "world:enemy-avail:enemy-convict-1@piolren-meadows-4-391c0785=true"
+            "world:remove-character:npc-416@piolren-meadows-4-391c0785[stage]"
           ],
           "exit": "next:event-225/done"
         }
@@ -37047,8 +36987,7 @@
             "world:remove-character:npc-244@oogle-habitat-3-85b56ac1[stage]",
             "world:place:story-object-251-5:switch-006515f8@oogle-habitat-3-85b56ac1:152,552:visible=true[visit][stage]",
             "world:place:story-character-npc-394:story-oogle-guardsman-6ce47d37@oogle-habitat-3-85b56ac1:280,136:visible=true[visit][stage]",
-            "world:remove-character:npc-394@oogle-habitat-3-85b56ac1[stage]",
-            "world:enemy-location:enemy-oogle-guardsman-1@oogle-habitat-3-85b56ac1:280,136"
+            "world:remove-character:npc-394@oogle-habitat-3-85b56ac1[stage]"
           ],
           "exit": "branch:quest:quest-217:active?event-251/scene-3:event-251/scene-2"
         },
@@ -39049,11 +38988,6 @@
           "appears": [
             "player:reuse@840,600"
           ],
-          "commands": [
-            "world:enemy-avail:enemy-chasers-soldier-1@snowfield-1-2c795118=false",
-            "world:enemy-avail:enemy-chasers-chief-1@snowfield-1-2c795118=false",
-            "world:enemy-avail:enemy-chasers-archer-1@snowfield-1-2c795118=false"
-          ],
           "exit": "next:event-286/done"
         }
       }
@@ -39112,11 +39046,6 @@
           "exit": "next:event-287/scene-5"
         },
         "scene-5": {
-          "commands": [
-            "world:enemy-avail:enemy-chasers-soldier-1@snowfield-1-2c795118=true",
-            "world:enemy-avail:enemy-chasers-chief-1@snowfield-1-2c795118=true",
-            "world:enemy-avail:enemy-chasers-archer-1@snowfield-1-2c795118=true"
-          ],
           "exit": "next:event-287/done"
         }
       }
@@ -40532,7 +40461,6 @@
         },
         "scene-5": {
           "commands": [
-            "world:enemy-avail:enemy-spring-protector-minotaur-1@purification-cave-3-f9fbfeae=false",
             "world:place:quest-npc-located-npc-459:story-happy-minotaur-b83e6a31@purification-cave-3-f9fbfeae:184,216:visible=true",
             "flag:quest-npc-located-npc-459=true"
           ],
@@ -41632,9 +41560,6 @@
           "exit": "next:event-331/scene-9"
         },
         "scene-9": {
-          "commands": [
-            "world:enemy-avail:enemy-steel-guardian-1@hall-of-afterlife-0780bd4c=true"
-          ],
           "exit": "next:event-331/done"
         }
       }
@@ -43975,9 +43900,6 @@
       "entry": "scene-1",
       "nodes": {
         "done": {
-          "commands": [
-            "world:enemy-location:enemy-elf-seal-protector-1@shadow-camp:216,184[visit][stage][once]"
-          ],
           "exit": "end"
         },
         "scene-1": {
@@ -52553,27 +52475,15 @@
         },
         "scene-6": {
           "commands": [
-            "world:enemy-avail:enemy-black-skeleton-1@shadow-training-dungeon-2-a6b8293b=true",
-            "world:enemy-avail:enemy-boss-skeleton-1@shadow-training-dungeon-2-a6b8293b=true",
-            "world:enemy-avail:enemy-dungeon-mimics-1@shadow-training-dungeon-2-a6b8293b=true",
             "world:actor-vis:dark-knight-guard-a2696d17(npc-374)@shadow-training-dungeon1-5e8c19b4=false",
             "world:actor-vis:dark-knight-guard-73d31196(npc-375)@shadow-training-dungeon1-5e8c19b4=false",
-            "world:enemy-avail:enemy-knife-needled-mosquitoes-1@shadow-training-dungeon-2-a6b8293b=false",
-            "world:enemy-avail:enemy-reagents-1@shadow-training-dungeon-2-a6b8293b=false",
             "world:actor-vis:map-exit-38b4014e(npc-373)@training-dungeon-one=true",
             "world:actor-vis:berkel-castle-knight-28dd5010(npc-376)@training-dungeon-one=false",
             "world:actor-vis:berkel-castle-knight-9c2492e5(npc-377)@training-dungeon-one=false",
             "world:actor-vis:map-exit-38b4014e(npc-373)@berkel-capital=true",
             "world:actor-vis:barricade-a1eb664e(npc-120)@berkel-capital=false",
-            "world:enemy-avail:enemy-bat-2@shadow-training-dungeon1-5e8c19b4=true",
-            "world:enemy-avail:enemy-skeleton-2@shadow-training-dungeon1-5e8c19b4=true",
             "world:actor-vis:bounty-hunter-lars-ff7d92aa(npc-351)@training-dungeon-one=false",
             "world:actor-vis:bounty-hunter-lars-9521311c(npc-593)@training-dungeon-one=true",
-            "world:enemy-avail:enemy-slime-3@training-dungeon-one=true",
-            "world:enemy-avail:enemy-forest-snake-2@training-dungeon-one=true",
-            "world:enemy-avail:enemy-slime-3@training-dungeon-two=true",
-            "world:enemy-avail:enemy-shrubber-1@training-dungeon-two=true",
-            "world:enemy-avail:enemy-enraged-shrubber-1@training-dungeon-two=true",
             "world:actor-vis:fusion-machine-3d13b5ee(npc-576)@shadow-hall=false",
             "world:place:quest-npc-located-npc-579:fusion-machine-3d13b5ee@shadow-hall:328,120:visible=true",
             "flag:quest-npc-located-npc-579=true"
@@ -52854,7 +52764,6 @@
           ],
           "commands": [
             "world:actor-vis:steel-door-185c9338(npc-306)@hall-of-afterlife-0780bd4c=false",
-            "world:enemy-avail:enemy-steel-guardian-1@hall-of-afterlife-0780bd4c=false",
             "world:place:story-character-npc-58:story-eara-e221699c@abyss-engine-room-be5a127f:136,568:visible=true[visit]",
             "world:remove:quest-npc-located-npc-632",
             "flag:quest-npc-located-npc-632=false",
@@ -53990,30 +53899,6 @@
           "exit": "end"
         },
         "scene-1": {
-          "commands": [
-            "world:enemy-avail:enemy-evil-bat-1@shadow-training-dungeon1-5e8c19b4=false",
-            "world:enemy-avail:enemy-remains-of-a-forgotten-soldier-1@shadow-training-dungeon1-5e8c19b4=false",
-            "world:enemy-avail:enemy-evil-bat-1@shadow-training-dungeon-2-a6b8293b=false",
-            "world:enemy-avail:enemy-remains-of-a-forgotten-soldier-1@shadow-training-dungeon-2-a6b8293b=false",
-            "world:enemy-avail:enemy-greedy-mimic-1@closed-dungeon-1-61475d35=false",
-            "world:enemy-avail:enemy-foul-maggot-1@closed-dungeon-1-61475d35=false",
-            "world:enemy-avail:enemy-lost-ghost-1@closed-dungeon-2-563efc16=false",
-            "world:enemy-avail:enemy-evil-spirit-of-abyss-1@closed-dungeon-2-563efc16=false",
-            "world:enemy-avail:enemy-book-of-evil-darkness-1@closed-dungeon-2-563efc16=false",
-            "world:enemy-avail:enemy-heavy-slime-1@training-dungeon-one=false",
-            "world:enemy-avail:enemy-heavy-slime-1@training-dungeon-two=false",
-            "world:enemy-avail:enemy-deadly-poisonous-viper-1@training-dungeon-one=false",
-            "world:enemy-avail:enemy-deadly-poisonous-viper-1@training-dungeon-two=false",
-            "world:enemy-avail:enemy-deadly-poisonous-viper-1@hanun-forest-3-3a1017a4=false",
-            "world:enemy-avail:enemy-deadly-poisonous-viper-1@hanun-forest-4-3a7b18ae=false",
-            "world:enemy-avail:enemy-starved-wolf-1@hanun-forest-3-3a1017a4=false",
-            "world:enemy-avail:enemy-starved-wolf-1@hanun-forest-4-3a7b18ae=false",
-            "world:enemy-avail:enemy-crimson-agouara-1@hanun-forest-4-3a7b18ae=false",
-            "world:enemy-avail:enemy-brutal-deserter-1@empire-capital-alley-1-81ac0655=false",
-            "world:enemy-avail:enemy-brutal-deserter-1@empire-capital-alley-2-fedba5da=false",
-            "world:enemy-avail:enemy-brutal-deserter-1@empire-capital-alley-3-b7bc4d6b=false",
-            "world:enemy-avail:enemy-brutal-deserter-1@empire-capital-alley-5-30743650=false"
-          ],
           "exit": "next:event-604/done"
         }
       }
@@ -54025,27 +53910,6 @@
           "exit": "end"
         },
         "scene-1": {
-          "commands": [
-            "world:enemy-avail:enemy-evil-bat-1@shadow-training-dungeon1-5e8c19b4=true",
-            "world:enemy-avail:enemy-remains-of-a-forgotten-soldier-1@shadow-training-dungeon1-5e8c19b4=true",
-            "world:enemy-avail:enemy-evil-bat-1@shadow-training-dungeon-2-a6b8293b=true",
-            "world:enemy-avail:enemy-remains-of-a-forgotten-soldier-1@shadow-training-dungeon-2-a6b8293b=true",
-            "world:enemy-avail:enemy-greedy-mimic-1@closed-dungeon-1-61475d35=true",
-            "world:enemy-avail:enemy-foul-maggot-1@closed-dungeon-1-61475d35=true",
-            "world:enemy-avail:enemy-lost-ghost-1@closed-dungeon-2-563efc16=true",
-            "world:enemy-avail:enemy-evil-spirit-of-abyss-1@closed-dungeon-2-563efc16=true",
-            "world:enemy-avail:enemy-book-of-evil-darkness-1@closed-dungeon-2-563efc16=true",
-            "world:enemy-avail:enemy-bat-2@shadow-training-dungeon1-5e8c19b4=false",
-            "world:enemy-avail:enemy-black-skeleton-1@shadow-training-dungeon-2-a6b8293b=false",
-            "world:enemy-avail:enemy-boss-skeleton-1@shadow-training-dungeon-2-a6b8293b=false",
-            "world:enemy-avail:enemy-dungeon-mimics-1@shadow-training-dungeon-2-a6b8293b=false",
-            "world:enemy-avail:enemy-skeleton-2@shadow-training-dungeon1-5e8c19b4=false",
-            "world:enemy-avail:enemy-black-giant-maggot-cocoons-1@closed-dungeon-1-61475d35=false",
-            "world:enemy-avail:enemy-black-giant-maggots-1@closed-dungeon-1-61475d35=false",
-            "world:enemy-avail:enemy-enraged-magic-book-1@closed-dungeon-2-563efc16=false",
-            "world:enemy-avail:enemy-ghost-2@closed-dungeon-2-563efc16=false",
-            "world:enemy-avail:enemy-vicious-ghost-1@closed-dungeon-2-563efc16=false"
-          ],
           "exit": "next:event-605/done"
         }
       }
@@ -54057,27 +53921,6 @@
           "exit": "end"
         },
         "scene-1": {
-          "commands": [
-            "world:enemy-avail:enemy-heavy-slime-1@training-dungeon-one=true",
-            "world:enemy-avail:enemy-heavy-slime-1@training-dungeon-two=true",
-            "world:enemy-avail:enemy-deadly-poisonous-viper-1@training-dungeon-one=true",
-            "world:enemy-avail:enemy-deadly-poisonous-viper-1@training-dungeon-two=true",
-            "world:enemy-avail:enemy-deadly-poisonous-viper-1@hanun-forest-3-3a1017a4=true",
-            "world:enemy-avail:enemy-deadly-poisonous-viper-1@hanun-forest-4-3a7b18ae=true",
-            "world:enemy-avail:enemy-starved-wolf-1@hanun-forest-3-3a1017a4=true",
-            "world:enemy-avail:enemy-starved-wolf-1@hanun-forest-4-3a7b18ae=true",
-            "world:enemy-avail:enemy-crimson-agouara-1@hanun-forest-4-3a7b18ae=true",
-            "world:enemy-avail:enemy-forest-snake-2@training-dungeon-one=false",
-            "world:enemy-avail:enemy-slime-3@training-dungeon-one=false",
-            "world:enemy-avail:enemy-shrubber-1@training-dungeon-two=false",
-            "world:enemy-avail:enemy-enraged-shrubber-1@training-dungeon-two=false",
-            "world:enemy-avail:enemy-slime-3@training-dungeon-two=false",
-            "world:enemy-avail:enemy-red-snake-1@hanun-forest-3-3a1017a4=false",
-            "world:enemy-avail:enemy-red-snake-1@hanun-forest-4-3a7b18ae=false",
-            "world:enemy-avail:enemy-black-wolf-1@hanun-forest-3-3a1017a4=false",
-            "world:enemy-avail:enemy-berkel-soldier-9@hanun-forest-4-3a7b18ae=false",
-            "world:enemy-avail:enemy-geyorgk-the-cruel-enemy-1@hanun-forest-4-3a7b18ae=false"
-          ],
           "exit": "next:event-606/done"
         }
       }
@@ -54089,20 +53932,6 @@
           "exit": "end"
         },
         "scene-1": {
-          "commands": [
-            "world:enemy-avail:enemy-brutal-deserter-1@empire-capital-alley-1-81ac0655=true",
-            "world:enemy-avail:enemy-brutal-deserter-1@empire-capital-alley-2-fedba5da=true",
-            "world:enemy-avail:enemy-brutal-deserter-1@empire-capital-alley-3-b7bc4d6b=true",
-            "world:enemy-avail:enemy-brutal-deserter-1@empire-capital-alley-5-30743650=true",
-            "world:enemy-avail:enemy-berkelen-castle-guards-1@empire-capital-alley-1-81ac0655=false",
-            "world:enemy-avail:enemy-berkelen-guards-1@empire-capital-alley-1-81ac0655=false",
-            "world:enemy-avail:enemy-berkelen-guards-1@empire-capital-alley-2-fedba5da=false",
-            "world:enemy-avail:enemy-berkel-wizard-guards-1@empire-capital-alley-2-fedba5da=false",
-            "world:enemy-avail:enemy-berkelen-castle-guards-1@empire-capital-alley-3-b7bc4d6b=false",
-            "world:enemy-avail:enemy-berkelen-guards-1@empire-capital-alley-3-b7bc4d6b=false",
-            "world:enemy-avail:enemy-berkelen-castle-guards-1@empire-capital-alley-5-30743650=false",
-            "world:enemy-avail:enemy-berkel-wizard-guards-1@empire-capital-alley-5-30743650=false"
-          ],
           "exit": "next:event-607/done"
         }
       }
@@ -54163,7 +53992,6 @@
           ],
           "commands": [
             "world:remove-enemy:enemy-werewolf-1@*",
-            "world:enemy-avail:enemy-werewolf-1@mine-undergrounds-b2-9407459c=false",
             "world:place:quest-npc-located-npc-233:story-amarok-eric-2491eaca@mine-undergrounds-b2-9407459c:152,88:visible=true",
             "flag:quest-npc-located-npc-233=true",
             "world:place:quest-npc-located-npc-234:amarok-harris-234@mine-undergrounds-b2-9407459c:120,312:visible=true",
@@ -54782,9 +54610,6 @@
           "exit": "next:event-71/scene-4"
         },
         "scene-4": {
-          "commands": [
-            "world:enemy-avail:enemy-arnen-guard-2@east-kamuran-b52d2b0e=false"
-          ],
           "exit": "next:event-71/done"
         }
       }
@@ -54862,16 +54687,6 @@
             "flag:quest-npc-located-npc-221=true",
             "world:place:quest-npc-located-npc-222:story-barricade-3a6fb726@east-kamuran-b52d2b0e:360,296:visible=true",
             "flag:quest-npc-located-npc-222=true",
-            "world:enemy-location:enemy-arnen-guard-captain-1@east-kamuran-b52d2b0e:536,248",
-            "world:enemy-location:enemy-arnen-adjutant-general-1@east-kamuran-b52d2b0e:392,424",
-            "world:enemy-location:enemy-arnen-guard-1@east-kamuran-b52d2b0e:424,392",
-            "world:enemy-location:enemy-arnen-guard-2@east-kamuran-b52d2b0e:488,392",
-            "world:enemy-location:enemy-arnen-guard-3@east-kamuran-b52d2b0e:424,440",
-            "world:enemy-location:enemy-arnen-guard-4@east-kamuran-b52d2b0e:488,440",
-            "world:enemy-location:enemy-arnen-guard-5@east-kamuran-b52d2b0e:504,280",
-            "world:enemy-location:enemy-arnen-guard-6@east-kamuran-b52d2b0e:568,280",
-            "world:enemy-location:enemy-arnen-guard-7@east-kamuran-b52d2b0e:504,232",
-            "world:enemy-location:enemy-arnen-guard-8@east-kamuran-b52d2b0e:568,232",
             "world:place:story-object-72-72:story-bundle-of-straw-0e8b6a81@east-kamuran-b52d2b0e:552,136:visible=true[visit]",
             "world:place:quest-npc-located-npc-113:story-bundle-of-straw-0e8b6a81@east-kamuran-b52d2b0e:552,136:visible=true",
             "flag:quest-npc-located-npc-113=true"
@@ -55156,23 +54971,12 @@
             "place:story-object-81-24@east-kamuran-b52d2b0e:616,72:visible=true[visit][stage]"
           ],
           "commands": [
-            "world:enemy-location:enemy-arnen-adjutant-general-1@none",
-            "world:enemy-location:enemy-arnen-guard-captain-1@none",
-            "world:enemy-location:enemy-arnen-guard-1@none",
-            "world:enemy-location:enemy-arnen-guard-2@none",
-            "world:enemy-location:enemy-arnen-guard-3@none",
-            "world:enemy-location:enemy-arnen-guard-4@none",
-            "world:enemy-location:enemy-arnen-guard-5@none",
-            "world:enemy-location:enemy-arnen-guard-6@none",
-            "world:enemy-location:enemy-arnen-guard-7@none",
-            "world:enemy-location:enemy-arnen-guard-8@none",
             "world:place:story-object-81-20:story-flame-7ce0ff5c@east-kamuran-b52d2b0e:536,40:visible=true[visit][stage]",
             "world:place:story-object-81-21:story-flame-7ce0ff5c@east-kamuran-b52d2b0e:520,88:visible=true[visit][stage]",
             "world:place:story-object-81-22:story-flame-7ce0ff5c@east-kamuran-b52d2b0e:568,72:visible=true[visit][stage]",
             "world:place:story-object-81-23:story-flame-7ce0ff5c@east-kamuran-b52d2b0e:600,136:visible=true[visit][stage]",
             "world:place:story-object-81-24:story-flame-7ce0ff5c@east-kamuran-b52d2b0e:616,72:visible=true[visit][stage]",
-            "item-take:condensed-poison-cactus-oilx1",
-            "world:enemy-avail:enemy-arnen-guard-2@east-kamuran-b52d2b0e=true"
+            "item-take:condensed-poison-cactus-oilx1"
           ],
           "exit": "branch:quest:quest-59:completed?event-81/scene-4:event-81/scene-2"
         },
@@ -55562,7 +55366,6 @@
           "commands": [
             "world:place:story-character-npc-58:story-eara-e221699c@mine-undergrounds-b2-9407459c:40,88:visible=true[visit]",
             "world:remove-enemy:enemy-werewolf-1@mine-undergrounds-b2-9407459c",
-            "world:enemy-avail:enemy-werewolf-1@mine-undergrounds-b2-9407459c=false",
             "world:remove-character:npc-58@mine-undergrounds-b2-9407459c"
           ],
           "exit": "next:event-88/done"
@@ -57054,5 +56857,100 @@
         }
       }
     }
+  },
+  "enemyPlacements": {
+    "story-located-enemy-arnen-adjutant-general-1": "enemy-arnen-adjutant-general-1@east-kamuran-b52d2b0e:392,424:((event:event-72:waiting|event:event-72:completed)&!(event:event-81:completed))",
+    "story-located-enemy-arnen-guard-1": "enemy-arnen-guard-1@east-kamuran-b52d2b0e:424,392:((event:event-72:waiting|event:event-72:completed)&!(event:event-81:completed))",
+    "story-located-enemy-arnen-guard-2": "enemy-arnen-guard-2@east-kamuran-b52d2b0e:488,392:((event:event-72:waiting|event:event-72:completed)&!(event:event-81:completed))",
+    "story-located-enemy-arnen-guard-3": "enemy-arnen-guard-3@east-kamuran-b52d2b0e:424,440:((event:event-72:waiting|event:event-72:completed)&!(event:event-81:completed))",
+    "story-located-enemy-arnen-guard-4": "enemy-arnen-guard-4@east-kamuran-b52d2b0e:488,440:((event:event-72:waiting|event:event-72:completed)&!(event:event-81:completed))",
+    "story-located-enemy-arnen-guard-5": "enemy-arnen-guard-5@east-kamuran-b52d2b0e:504,280:((event:event-72:waiting|event:event-72:completed)&!(event:event-81:completed))",
+    "story-located-enemy-arnen-guard-6": "enemy-arnen-guard-6@east-kamuran-b52d2b0e:568,280:((event:event-72:waiting|event:event-72:completed)&!(event:event-81:completed))",
+    "story-located-enemy-arnen-guard-7": "enemy-arnen-guard-7@east-kamuran-b52d2b0e:504,232:((event:event-72:waiting|event:event-72:completed)&!(event:event-81:completed))",
+    "story-located-enemy-arnen-guard-8": "enemy-arnen-guard-8@east-kamuran-b52d2b0e:568,232:((event:event-72:waiting|event:event-72:completed)&!(event:event-81:completed))",
+    "story-located-enemy-arnen-guard-captain-1": "enemy-arnen-guard-captain-1@east-kamuran-b52d2b0e:536,248:((event:event-72:waiting|event:event-72:completed)&!(event:event-81:completed))",
+    "story-located-enemy-berkel-soldier-3": "enemy-berkel-soldier-3@shadow-forest-west:504,408:(event:event-11:waiting|event:event-11:completed)",
+    "story-located-enemy-berkel-soldier-4": "enemy-berkel-soldier-4@shadow-forest-west:456,440:(event:event-11:waiting|event:event-11:completed)",
+    "story-located-enemy-berkel-soldier-5": "enemy-berkel-soldier-5@shadow-forest-west:552,440:(event:event-11:waiting|event:event-11:completed)",
+    "story-located-enemy-elf-seal-protector-1": "enemy-elf-seal-protector-1@sealed-dungeon-1-3-3275afd4:216,184[once]:quest:quest-326:active",
+    "story-located-enemy-oogle-guardsman-1": "enemy-oogle-guardsman-1@oogle-habitat-3-85b56ac1:280,136:(event:event-251:completed|quest:quest-217:accepted)",
+    "story-located-enemy-prison-of-screams-headguard-1": "enemy-prison-of-screams-headguard-1@fort-of-screams-floor-3-c78c50b3:216,248:(event:event-106:completed|quest:quest-120:completed)"
+  },
+  "enemyRules": {
+    "enemy-rule:blackhoods-hideout-86afa206:enemy-blackhood-thieves-1": "enemy-blackhood-thieves-1@blackhoods-hideout-86afa206:((!(event:event-203:completed)&!(event:event-211:completed))|event:event-217:completed)",
+    "enemy-rule:blackhoods-hideout-86afa206:enemy-blackhood-thieves-2": "enemy-blackhood-thieves-2@blackhoods-hideout-86afa206:!(event:event-217:completed)",
+    "enemy-rule:bone-orc-district-2-33ebe13c:enemy-bone-orc-guard-1": "enemy-bone-orc-guard-1@bone-orc-district-2-33ebe13c:(!(event:event-106:completed)|event:event-108:completed)",
+    "enemy-rule:closed-dungeon-1-61475d35:enemy-black-giant-maggot-cocoons-1": "enemy-black-giant-maggot-cocoons-1@closed-dungeon-1-61475d35:!(quest:quest-495:accepted)",
+    "enemy-rule:closed-dungeon-1-61475d35:enemy-black-giant-maggots-1": "enemy-black-giant-maggots-1@closed-dungeon-1-61475d35:!(quest:quest-495:accepted)",
+    "enemy-rule:closed-dungeon-1-61475d35:enemy-foul-maggot-1": "enemy-foul-maggot-1@closed-dungeon-1-61475d35:quest:quest-495:accepted",
+    "enemy-rule:closed-dungeon-1-61475d35:enemy-greedy-mimic-1": "enemy-greedy-mimic-1@closed-dungeon-1-61475d35:quest:quest-495:accepted",
+    "enemy-rule:closed-dungeon-2-563efc16:enemy-book-of-evil-darkness-1": "enemy-book-of-evil-darkness-1@closed-dungeon-2-563efc16:quest:quest-495:accepted",
+    "enemy-rule:closed-dungeon-2-563efc16:enemy-enraged-magic-book-1": "enemy-enraged-magic-book-1@closed-dungeon-2-563efc16:!(quest:quest-495:accepted)",
+    "enemy-rule:closed-dungeon-2-563efc16:enemy-evil-spirit-of-abyss-1": "enemy-evil-spirit-of-abyss-1@closed-dungeon-2-563efc16:quest:quest-495:accepted",
+    "enemy-rule:closed-dungeon-2-563efc16:enemy-ghost-2": "enemy-ghost-2@closed-dungeon-2-563efc16:!(quest:quest-495:accepted)",
+    "enemy-rule:closed-dungeon-2-563efc16:enemy-lost-ghost-1": "enemy-lost-ghost-1@closed-dungeon-2-563efc16:quest:quest-495:accepted",
+    "enemy-rule:closed-dungeon-2-563efc16:enemy-vicious-ghost-1": "enemy-vicious-ghost-1@closed-dungeon-2-563efc16:!(quest:quest-495:accepted)",
+    "enemy-rule:east-kamuran-b52d2b0e:enemy-arnen-guard-2": "enemy-arnen-guard-2@east-kamuran-b52d2b0e:(!(event:event-71:completed)|event:event-81:completed)",
+    "enemy-rule:empire-capital-alley-1-81ac0655:enemy-berkelen-castle-guards-1": "enemy-berkelen-castle-guards-1@empire-capital-alley-1-81ac0655:(!(quest:quest-493:accepted)|quest:quest-493:completed)",
+    "enemy-rule:empire-capital-alley-1-81ac0655:enemy-berkelen-guards-1": "enemy-berkelen-guards-1@empire-capital-alley-1-81ac0655:(!(quest:quest-493:accepted)|quest:quest-493:completed)",
+    "enemy-rule:empire-capital-alley-1-81ac0655:enemy-brutal-deserter-1": "enemy-brutal-deserter-1@empire-capital-alley-1-81ac0655:quest:quest-493:accepted",
+    "enemy-rule:empire-capital-alley-2-fedba5da:enemy-berkel-wizard-guards-1": "enemy-berkel-wizard-guards-1@empire-capital-alley-2-fedba5da:(!(quest:quest-493:accepted)|quest:quest-493:completed)",
+    "enemy-rule:empire-capital-alley-2-fedba5da:enemy-berkelen-guards-1": "enemy-berkelen-guards-1@empire-capital-alley-2-fedba5da:(!(quest:quest-493:accepted)|quest:quest-493:completed)",
+    "enemy-rule:empire-capital-alley-2-fedba5da:enemy-brutal-deserter-1": "enemy-brutal-deserter-1@empire-capital-alley-2-fedba5da:quest:quest-493:accepted",
+    "enemy-rule:empire-capital-alley-3-b7bc4d6b:enemy-berkelen-castle-guards-1": "enemy-berkelen-castle-guards-1@empire-capital-alley-3-b7bc4d6b:(!(quest:quest-493:accepted)|quest:quest-493:completed)",
+    "enemy-rule:empire-capital-alley-3-b7bc4d6b:enemy-berkelen-guards-1": "enemy-berkelen-guards-1@empire-capital-alley-3-b7bc4d6b:(!(quest:quest-493:accepted)|quest:quest-493:completed)",
+    "enemy-rule:empire-capital-alley-3-b7bc4d6b:enemy-brutal-deserter-1": "enemy-brutal-deserter-1@empire-capital-alley-3-b7bc4d6b:quest:quest-493:accepted",
+    "enemy-rule:empire-capital-alley-5-30743650:enemy-berkel-wizard-guards-1": "enemy-berkel-wizard-guards-1@empire-capital-alley-5-30743650:(!(quest:quest-493:accepted)|quest:quest-493:completed)",
+    "enemy-rule:empire-capital-alley-5-30743650:enemy-berkelen-castle-guards-1": "enemy-berkelen-castle-guards-1@empire-capital-alley-5-30743650:(!(quest:quest-493:accepted)|quest:quest-493:completed)",
+    "enemy-rule:empire-capital-alley-5-30743650:enemy-brutal-deserter-1": "enemy-brutal-deserter-1@empire-capital-alley-5-30743650:quest:quest-493:accepted",
+    "enemy-rule:hall-of-afterlife-0780bd4c:enemy-steel-guardian-1": "enemy-steel-guardian-1@hall-of-afterlife-0780bd4c:(!(event:event-558:completed)|event:event-331:completed)",
+    "enemy-rule:hanun-forest-3-3a1017a4:enemy-black-wolf-1": "enemy-black-wolf-1@hanun-forest-3-3a1017a4:!(quest:quest-490:accepted)",
+    "enemy-rule:hanun-forest-3-3a1017a4:enemy-deadly-poisonous-viper-1": "enemy-deadly-poisonous-viper-1@hanun-forest-3-3a1017a4:quest:quest-490:accepted",
+    "enemy-rule:hanun-forest-3-3a1017a4:enemy-red-snake-1": "enemy-red-snake-1@hanun-forest-3-3a1017a4:!(quest:quest-490:accepted)",
+    "enemy-rule:hanun-forest-3-3a1017a4:enemy-starved-wolf-1": "enemy-starved-wolf-1@hanun-forest-3-3a1017a4:quest:quest-490:accepted",
+    "enemy-rule:hanun-forest-4-3a7b18ae:enemy-berkel-soldier-9": "enemy-berkel-soldier-9@hanun-forest-4-3a7b18ae:!(quest:quest-490:accepted)",
+    "enemy-rule:hanun-forest-4-3a7b18ae:enemy-crimson-agouara-1": "enemy-crimson-agouara-1@hanun-forest-4-3a7b18ae:quest:quest-490:accepted",
+    "enemy-rule:hanun-forest-4-3a7b18ae:enemy-deadly-poisonous-viper-1": "enemy-deadly-poisonous-viper-1@hanun-forest-4-3a7b18ae:quest:quest-490:accepted",
+    "enemy-rule:hanun-forest-4-3a7b18ae:enemy-geyorgk-the-cruel-enemy-1": "enemy-geyorgk-the-cruel-enemy-1@hanun-forest-4-3a7b18ae:!(quest:quest-490:accepted)",
+    "enemy-rule:hanun-forest-4-3a7b18ae:enemy-red-snake-1": "enemy-red-snake-1@hanun-forest-4-3a7b18ae:!(quest:quest-490:accepted)",
+    "enemy-rule:hanun-forest-4-3a7b18ae:enemy-starved-wolf-1": "enemy-starved-wolf-1@hanun-forest-4-3a7b18ae:quest:quest-490:accepted",
+    "enemy-rule:mine-undergrounds-b2-9407459c:enemy-werewolf-1": "enemy-werewolf-1@mine-undergrounds-b2-9407459c:(!(event:event-61:completed)&!(event:event-88:completed))",
+    "enemy-rule:noxious-sanctum-main-hall-2e80d907:enemy-cursed-ghost-1": "enemy-cursed-ghost-1@noxious-sanctum-main-hall-2e80d907:!(event:event-115:waiting)",
+    "enemy-rule:piolren-meadows-4-391c0785:enemy-convict-1": "enemy-convict-1@piolren-meadows-4-391c0785:(!(event:event-223:completed)|event:event-225:completed)",
+    "enemy-rule:purification-cave-3-f9fbfeae:enemy-spring-protector-minotaur-1": "enemy-spring-protector-minotaur-1@purification-cave-3-f9fbfeae:!(event:event-311:completed)",
+    "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-black-skeleton-1": "enemy-black-skeleton-1@shadow-training-dungeon-2-a6b8293b:(quest:quest-180:completed&!(quest:quest-495:accepted))",
+    "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-boss-skeleton-1": "enemy-boss-skeleton-1@shadow-training-dungeon-2-a6b8293b:(quest:quest-180:completed&!(quest:quest-495:accepted))",
+    "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-dungeon-mimics-1": "enemy-dungeon-mimics-1@shadow-training-dungeon-2-a6b8293b:(quest:quest-180:completed&!(quest:quest-495:accepted))",
+    "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-evil-bat-1": "enemy-evil-bat-1@shadow-training-dungeon-2-a6b8293b:quest:quest-495:accepted",
+    "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-knife-needled-mosquitoes-1": "enemy-knife-needled-mosquitoes-1@shadow-training-dungeon-2-a6b8293b:!(quest:quest-180:completed)",
+    "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-reagents-1": "enemy-reagents-1@shadow-training-dungeon-2-a6b8293b:!(quest:quest-180:completed)",
+    "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-remains-of-a-forgotten-soldier-1": "enemy-remains-of-a-forgotten-soldier-1@shadow-training-dungeon-2-a6b8293b:quest:quest-495:accepted",
+    "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-bat-2": "enemy-bat-2@shadow-training-dungeon1-5e8c19b4:(quest:quest-180:completed&!(quest:quest-495:accepted))",
+    "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-cave-bat-1": "enemy-cave-bat-1@shadow-training-dungeon1-5e8c19b4:!((event:event-156:completed|quest:quest-180:completed))",
+    "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-evil-bat-1": "enemy-evil-bat-1@shadow-training-dungeon1-5e8c19b4:quest:quest-495:accepted",
+    "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-fragile-skeleton-soldier-1": "enemy-fragile-skeleton-soldier-1@shadow-training-dungeon1-5e8c19b4:!((event:event-156:completed|quest:quest-180:completed))",
+    "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-remains-of-a-forgotten-soldier-1": "enemy-remains-of-a-forgotten-soldier-1@shadow-training-dungeon1-5e8c19b4:quest:quest-495:accepted",
+    "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-skeleton-2": "enemy-skeleton-2@shadow-training-dungeon1-5e8c19b4:(quest:quest-180:completed&!(quest:quest-495:accepted))",
+    "enemy-rule:shadow-warehouse-364a26cb:enemy-rat-1": "enemy-rat-1@shadow-warehouse-364a26cb:!(event:event-157:completed)",
+    "enemy-rule:shadow-warehouse-364a26cb:enemy-wine-drunken-bats-1": "enemy-wine-drunken-bats-1@shadow-warehouse-364a26cb:!(event:event-157:completed)",
+    "enemy-rule:snowfield-1-2c795118:enemy-chasers-archer-1": "enemy-chasers-archer-1@snowfield-1-2c795118:(!(event:event-286:completed)|event:event-287:completed)",
+    "enemy-rule:snowfield-1-2c795118:enemy-chasers-chief-1": "enemy-chasers-chief-1@snowfield-1-2c795118:(!(event:event-286:completed)|event:event-287:completed)",
+    "enemy-rule:snowfield-1-2c795118:enemy-chasers-soldier-1": "enemy-chasers-soldier-1@snowfield-1-2c795118:(!(event:event-286:completed)|event:event-287:completed)",
+    "enemy-rule:training-dungeon-one:enemy-acid-slime-1": "enemy-acid-slime-1@training-dungeon-one:!((event:event-156:completed|quest:quest-180:completed))",
+    "enemy-rule:training-dungeon-one:enemy-deadly-poisonous-viper-1": "enemy-deadly-poisonous-viper-1@training-dungeon-one:quest:quest-490:accepted",
+    "enemy-rule:training-dungeon-one:enemy-forest-snake-1": "enemy-forest-snake-1@training-dungeon-one:!((event:event-156:completed|quest:quest-180:completed))",
+    "enemy-rule:training-dungeon-one:enemy-forest-snake-2": "enemy-forest-snake-2@training-dungeon-one:(quest:quest-180:completed&!(quest:quest-490:accepted))",
+    "enemy-rule:training-dungeon-one:enemy-heavy-slime-1": "enemy-heavy-slime-1@training-dungeon-one:quest:quest-490:accepted",
+    "enemy-rule:training-dungeon-one:enemy-sleek-slime-1": "enemy-sleek-slime-1@training-dungeon-one:!((event:event-156:completed|quest:quest-180:completed))",
+    "enemy-rule:training-dungeon-one:enemy-slime-3": "enemy-slime-3@training-dungeon-one:(quest:quest-180:completed&!(quest:quest-490:accepted))",
+    "enemy-rule:training-dungeon-two:enemy-deadly-poisonous-viper-1": "enemy-deadly-poisonous-viper-1@training-dungeon-two:quest:quest-490:accepted",
+    "enemy-rule:training-dungeon-two:enemy-enraged-shrubber-1": "enemy-enraged-shrubber-1@training-dungeon-two:(quest:quest-180:completed&!(quest:quest-490:accepted))",
+    "enemy-rule:training-dungeon-two:enemy-heavy-slime-1": "enemy-heavy-slime-1@training-dungeon-two:quest:quest-490:accepted",
+    "enemy-rule:training-dungeon-two:enemy-shaggy-grayfang-1": "enemy-shaggy-grayfang-1@training-dungeon-two:!((event:event-156:completed|quest:quest-180:completed))",
+    "enemy-rule:training-dungeon-two:enemy-shrubber-1": "enemy-shrubber-1@training-dungeon-two:(quest:quest-180:completed&!(quest:quest-490:accepted))",
+    "enemy-rule:training-dungeon-two:enemy-sleek-slime-1": "enemy-sleek-slime-1@training-dungeon-two:!((event:event-156:completed|quest:quest-180:completed))",
+    "enemy-rule:training-dungeon-two:enemy-slime-3": "enemy-slime-3@training-dungeon-two:(quest:quest-180:completed&!(quest:quest-490:accepted))",
+    "enemy-rule:training-dungeon-two:enemy-starving-boss-wolf-1": "enemy-starving-boss-wolf-1@training-dungeon-two:!((event:event-156:completed|quest:quest-180:completed))",
+    "enemy-rule:training-dungeon-two:enemy-wild-wolf-1": "enemy-wild-wolf-1@training-dungeon-two:!((event:event-156:completed|quest:quest-180:completed))"
   }
 }

@@ -61,10 +61,13 @@ export interface StoryContractSnapshot {
   quests: Record<string, QuestContractEntry>;
   events: Record<string, EventContractEntry>;
   scripts: Record<string, ScriptContractEntry>;
+  enemyPlacements?: Record<string, string>;
+  enemyRules?: Record<string, string>;
+  entityRules?: Record<string, string>;
 }
 
 export interface StoryContractDiff {
-  section: 'summary' | 'quests' | 'events' | 'scripts';
+  section: 'summary' | 'quests' | 'events' | 'scripts' | 'enemyPlacements' | 'enemyRules' | 'entityRules';
   id: string;
   field: string;
   expected: unknown;
@@ -334,13 +337,45 @@ export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSna
     scripts[scriptId] = { entry: script.entry, nodes };
   }
 
+  const enemyPlacements: Record<string, string> = {};
+  for (const p of [...(campaign.enemyPlacements ?? [])].sort((a, b) => a.id.localeCompare(b.id))) {
+    enemyPlacements[p.id] = `${p.enemyId}@${p.map}:${p.x},${p.y}${p.respawn === false ? '[once]' : ''}${p.activeQuest ? `[q:${p.activeQuest}]` : ''}${p.rewardItem ? `[r:${p.rewardItem}]` : ''}:${formatCondition(p.condition)}`;
+  }
+  const enemyRules: Record<string, string> = {};
+  for (const r of [...(campaign.enemyRules ?? [])].sort((a, b) => a.id.localeCompare(b.id))) {
+    enemyRules[r.id] = `${r.enemyId}@${r.map}:${formatCondition(r.condition)}`;
+  }
+  const entityRules: Record<string, string> = {};
+  for (const r of [...(campaign.entityRules ?? [])].sort((a, b) => a.id.localeCompare(b.id))) {
+    entityRules[r.id] = `${r.actor}${r.characterId ? `(${r.characterId})` : ''}@${r.map}:${formatCondition(r.condition)}`;
+  }
+
   return {
     version: 1,
     summary: { quests: Object.keys(quests).length, events: Object.keys(events).length, scripts: Object.keys(scripts).length, stages: stageCount },
     quests,
     events,
     scripts,
+    ...(Object.keys(enemyPlacements).length ? { enemyPlacements } : {}),
+    ...(Object.keys(enemyRules).length ? { enemyRules } : {}),
+    ...(Object.keys(entityRules).length ? { entityRules } : {}),
   };
+}
+
+function diffStringRecord(
+  section: 'enemyPlacements' | 'enemyRules' | 'entityRules',
+  expected: Record<string, string> | undefined,
+  actual: Record<string, string> | undefined,
+): StoryContractDiff[] {
+  const left = expected ?? {};
+  const right = actual ?? {};
+  const diffs: StoryContractDiff[] = [];
+  for (const id of sortedUnique([...Object.keys(left), ...Object.keys(right)])) {
+    if (left[id] !== right[id]) {
+      diffs.push({ section, id, field: 'rule', expected: left[id] ?? null, actual: right[id] ?? null });
+    }
+  }
+  return diffs;
 }
 
 function diffRecord<T extends object>(
@@ -380,6 +415,9 @@ export function diffStoryContractSnapshots(
   diffs.push(...diffRecord('quests', expected.quests, actual.quests));
   diffs.push(...diffRecord('events', expected.events, actual.events));
   diffs.push(...diffRecord('scripts', expected.scripts, actual.scripts));
+  diffs.push(...diffStringRecord('enemyPlacements', expected.enemyPlacements, actual.enemyPlacements));
+  diffs.push(...diffStringRecord('enemyRules', expected.enemyRules, actual.enemyRules));
+  diffs.push(...diffStringRecord('entityRules', expected.entityRules, actual.entityRules));
   return diffs;
 }
 

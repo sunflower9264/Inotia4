@@ -4478,78 +4478,6 @@
                 "type": "complete",
                 "quest": "quest-493"
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-1-81ac0655",
-                "enemyId": "enemy-berkelen-castle-guards-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-1-81ac0655",
-                "enemyId": "enemy-berkelen-guards-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-2-fedba5da",
-                "enemyId": "enemy-berkelen-guards-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-2-fedba5da",
-                "enemyId": "enemy-berkel-wizard-guards-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-3-b7bc4d6b",
-                "enemyId": "enemy-berkelen-castle-guards-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-3-b7bc4d6b",
-                "enemyId": "enemy-berkelen-guards-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-5-30743650",
-                "enemyId": "enemy-berkelen-castle-guards-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-5-30743650",
-                "enemyId": "enemy-berkel-wizard-guards-1",
-                "available": true
-              }
             }
           ],
           "exit": {
@@ -5542,51 +5470,6 @@
                 "characterId": "npc-593",
                 "visible": false
               }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-forest-snake-2",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-slime-3",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-shrubber-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-enraged-shrubber-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-slime-3",
-                "available": false
-              }
             }
           ],
           "exit": {
@@ -5892,33 +5775,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-black-skeleton-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-boss-skeleton-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-dungeon-mimics-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "actor-visibility",
                 "map": "training-dungeon-one",
                 "actor": "map-exit-38b4014e",
@@ -5934,24 +5790,6 @@
                 "actor": "map-exit-38b4014e",
                 "characterId": "npc-373",
                 "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-skeleton-2",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-bat-2",
-                "available": false
               }
             }
           ],
@@ -13693,42 +13531,6 @@
                 "enemyId": "enemy-berkel-soldier-2",
                 "all": false,
                 "map": "shadow-forest-west"
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-berkel-soldier-3",
-                "location": {
-                  "map": "shadow-forest-west",
-                  "x": 504,
-                  "y": 408
-                }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-berkel-soldier-4",
-                "location": {
-                  "map": "shadow-forest-west",
-                  "x": 456,
-                  "y": 440
-                }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-berkel-soldier-5",
-                "location": {
-                  "map": "shadow-forest-west",
-                  "x": 552,
-                  "y": 440
-                }
               }
             }
           ],
@@ -37667,33 +37469,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-black-skeleton-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-boss-skeleton-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-dungeon-mimics-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "actor-visibility",
                 "map": "shadow-training-dungeon1-5e8c19b4",
                 "actor": "dark-knight-guard-a2696d17",
@@ -37709,24 +37484,6 @@
                 "actor": "dark-knight-guard-73d31196",
                 "characterId": "npc-375",
                 "visible": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-knife-needled-mosquitoes-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-reagents-1",
-                "available": false
               }
             },
             {
@@ -37782,24 +37539,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-bat-2",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-skeleton-2",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "actor-visibility",
                 "map": "training-dungeon-one",
                 "actor": "bounty-hunter-lars-ff7d92aa",
@@ -37815,51 +37554,6 @@
                 "actor": "bounty-hunter-lars-9521311c",
                 "characterId": "npc-593",
                 "visible": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-slime-3",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-forest-snake-2",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-slime-3",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-shrubber-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-enraged-shrubber-1",
-                "available": true
               }
             },
             {
@@ -40681,15 +40375,6 @@
                 "kind": "remove-enemy",
                 "enemyId": "enemy-werewolf-1",
                 "all": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "mine-undergrounds-b2-9407459c",
-                "enemyId": "enemy-werewolf-1",
-                "available": false
               }
             },
             {
@@ -46101,17 +45786,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "east-kamuran-b52d2b0e",
-                "enemyId": "enemy-arnen-guard-2",
-                "available": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -46868,126 +46543,6 @@
               "type": "flag",
               "flag": "quest-npc-located-npc-222",
               "value": true
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-captain-1",
-                "location": {
-                  "map": "east-kamuran-b52d2b0e",
-                  "x": 536,
-                  "y": 248
-                }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-adjutant-general-1",
-                "location": {
-                  "map": "east-kamuran-b52d2b0e",
-                  "x": 392,
-                  "y": 424
-                }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-1",
-                "location": {
-                  "map": "east-kamuran-b52d2b0e",
-                  "x": 424,
-                  "y": 392
-                }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-2",
-                "location": {
-                  "map": "east-kamuran-b52d2b0e",
-                  "x": 488,
-                  "y": 392
-                }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-3",
-                "location": {
-                  "map": "east-kamuran-b52d2b0e",
-                  "x": 424,
-                  "y": 440
-                }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-4",
-                "location": {
-                  "map": "east-kamuran-b52d2b0e",
-                  "x": 488,
-                  "y": 440
-                }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-5",
-                "location": {
-                  "map": "east-kamuran-b52d2b0e",
-                  "x": 504,
-                  "y": 280
-                }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-6",
-                "location": {
-                  "map": "east-kamuran-b52d2b0e",
-                  "x": 568,
-                  "y": 280
-                }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-7",
-                "location": {
-                  "map": "east-kamuran-b52d2b0e",
-                  "x": 504,
-                  "y": 232
-                }
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-8",
-                "location": {
-                  "map": "east-kamuran-b52d2b0e",
-                  "x": 568,
-                  "y": 232
-                }
-              }
             },
             {
               "type": "world",
@@ -48361,86 +47916,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-adjutant-general-1",
-                "location": null
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-captain-1",
-                "location": null
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-1",
-                "location": null
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-2",
-                "location": null
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-3",
-                "location": null
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-4",
-                "location": null
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-5",
-                "location": null
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-6",
-                "location": null
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-7",
-                "location": null
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-arnen-guard-8",
-                "location": null
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "mapFromStage": true,
@@ -48533,15 +48008,6 @@
               "item": "condensed-poison-cactus-oil",
               "quantity": 1,
               "allowPartial": true
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "east-kamuran-b52d2b0e",
-                "enemyId": "enemy-arnen-guard-2",
-                "available": true
-              }
             }
           ],
           "exit": {
@@ -52812,15 +52278,6 @@
                 "enemyId": "enemy-werewolf-1",
                 "all": true,
                 "map": "mine-undergrounds-b2-9407459c"
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "mine-undergrounds-b2-9407459c",
-                "enemyId": "enemy-werewolf-1",
-                "available": false
               }
             },
             {
@@ -61510,15 +60967,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "enemy-availability",
-                "map": "bone-orc-district-2-33ebe13c",
-                "enemyId": "enemy-bone-orc-guard-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "entity": {
                   "id": "quest-npc-located-npc-318",
@@ -61537,18 +60985,6 @@
               "type": "flag",
               "flag": "quest-npc-located-npc-318",
               "value": true
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-prison-of-screams-headguard-1",
-                "location": {
-                  "map": "fort-of-screams-floor-3-c78c50b3",
-                  "x": 216,
-                  "y": 248
-                }
-              }
             },
             {
               "type": "world",
@@ -62436,15 +61872,6 @@
               "type": "flag",
               "flag": "quest-npc-located-npc-316",
               "value": false
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "bone-orc-district-2-33ebe13c",
-                "enemyId": "enemy-bone-orc-guard-1",
-                "available": true
-              }
             },
             {
               "type": "item-take",
@@ -65889,15 +65316,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "enemy-availability",
-                "map": "noxious-sanctum-main-hall-2e80d907",
-                "enemyId": "enemy-cursed-ghost-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "remove-character",
                 "characterId": "npc-58",
                 "map": "noxious-sanctum-main-hall-2e80d907",
@@ -66161,17 +65579,7 @@
         {
           "id": "battle-won",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "noxious-sanctum-main-hall-2e80d907",
-                "enemyId": "enemy-cursed-ghost-1",
-                "available": true
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "end"
           }
@@ -66179,17 +65587,7 @@
         {
           "id": "battle-lost",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "noxious-sanctum-main-hall-2e80d907",
-                "enemyId": "enemy-cursed-ghost-1",
-                "available": true
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "end"
           }
@@ -90829,105 +90227,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-forest-snake-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-sleek-slime-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-sleek-slime-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-cave-bat-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-fragile-skeleton-soldier-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-sleek-slime-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-wild-wolf-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-shaggy-grayfang-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-starving-boss-wolf-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-hard-boned-skeleton-soldier-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-acid-slime-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "actor-visibility",
                 "map": "shadow-hall",
                 "actor": "dark-sorcerer-kane-da3b1c3e",
@@ -92332,24 +91631,6 @@
                 "characterId": "npc-40",
                 "map": "kiyan-s-room-3b44ed56",
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-warehouse-364a26cb",
-                "enemyId": "enemy-rat-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-warehouse-364a26cb",
-                "enemyId": "enemy-wine-drunken-bats-1",
-                "available": false
               }
             },
             {
@@ -113945,17 +113226,7 @@
         {
           "id": "scene-11",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "blackhoods-hideout-86afa206",
-                "enemyId": "enemy-blackhood-thieves-1",
-                "available": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -119120,17 +118391,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "blackhoods-hideout-86afa206",
-                "enemyId": "enemy-blackhood-thieves-1",
-                "available": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -121354,26 +120615,7 @@
         {
           "id": "scene-7",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "blackhoods-hideout-86afa206",
-                "enemyId": "enemy-blackhood-thieves-2",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "blackhoods-hideout-86afa206",
-                "enemyId": "enemy-blackhood-thieves-1",
-                "available": true
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -126254,17 +125496,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "piolren-meadows-4-391c0785",
-                "enemyId": "enemy-convict-1",
-                "available": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -128097,24 +127329,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "enemy-availability",
-                "map": "piolren-meadows-4-391c0785",
-                "enemyId": "enemy-prisoner-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "piolren-meadows-4-391c0785",
-                "enemyId": "enemy-prisoner-archer-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "mapFromStage": true,
@@ -128429,15 +127643,6 @@
                 "map": "piolren-meadows-4-391c0785",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "piolren-meadows-4-391c0785",
-                "enemyId": "enemy-convict-1",
-                "available": true
               }
             }
           ],
@@ -143874,18 +143079,6 @@
                 "map": "oogle-habitat-3-85b56ac1",
                 "mapFromStage": true,
                 "all": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-oogle-guardsman-1",
-                "location": {
-                  "map": "oogle-habitat-3-85b56ac1",
-                  "x": 280,
-                  "y": 136
-                }
               }
             }
           ],
@@ -161699,35 +160892,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "snowfield-1-2c795118",
-                "enemyId": "enemy-chasers-soldier-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "snowfield-1-2c795118",
-                "enemyId": "enemy-chasers-chief-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "snowfield-1-2c795118",
-                "enemyId": "enemy-chasers-archer-1",
-                "available": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -162447,35 +161612,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "snowfield-1-2c795118",
-                "enemyId": "enemy-chasers-soldier-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "snowfield-1-2c795118",
-                "enemyId": "enemy-chasers-chief-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "snowfield-1-2c795118",
-                "enemyId": "enemy-chasers-archer-1",
-                "available": true
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -173642,15 +172779,6 @@
             }
           ],
           "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "purification-cave-3-f9fbfeae",
-                "enemyId": "enemy-spring-protector-minotaur-1",
-                "available": false
-              }
-            },
             {
               "type": "world",
               "command": {
@@ -184981,17 +184109,7 @@
               "durationMs": 600
             }
           ],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hall-of-afterlife-0780bd4c",
-                "enemyId": "enemy-steel-guardian-1",
-                "available": true
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -210365,23 +209483,7 @@
         {
           "id": "done",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-location",
-                "enemyId": "enemy-elf-seal-protector-1",
-                "scope": "visit",
-                "respawn": false,
-                "mapFromStage": true,
-                "location": {
-                  "map": "shadow-camp",
-                  "x": 216,
-                  "y": 184
-                }
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "end"
           }
@@ -262607,15 +261709,6 @@
             {
               "type": "world",
               "command": {
-                "kind": "enemy-availability",
-                "map": "hall-of-afterlife-0780bd4c",
-                "enemyId": "enemy-steel-guardian-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
                 "kind": "place",
                 "scope": "visit",
                 "entity": {
@@ -266882,206 +265975,7 @@
         {
           "id": "scene-1",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-evil-bat-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-remains-of-a-forgotten-soldier-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-evil-bat-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-remains-of-a-forgotten-soldier-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-1-61475d35",
-                "enemyId": "enemy-greedy-mimic-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-1-61475d35",
-                "enemyId": "enemy-foul-maggot-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-2-563efc16",
-                "enemyId": "enemy-lost-ghost-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-2-563efc16",
-                "enemyId": "enemy-evil-spirit-of-abyss-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-2-563efc16",
-                "enemyId": "enemy-book-of-evil-darkness-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-heavy-slime-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-heavy-slime-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-deadly-poisonous-viper-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-deadly-poisonous-viper-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-3-3a1017a4",
-                "enemyId": "enemy-deadly-poisonous-viper-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-4-3a7b18ae",
-                "enemyId": "enemy-deadly-poisonous-viper-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-3-3a1017a4",
-                "enemyId": "enemy-starved-wolf-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-4-3a7b18ae",
-                "enemyId": "enemy-starved-wolf-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-4-3a7b18ae",
-                "enemyId": "enemy-crimson-agouara-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-1-81ac0655",
-                "enemyId": "enemy-brutal-deserter-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-2-fedba5da",
-                "enemyId": "enemy-brutal-deserter-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-3-b7bc4d6b",
-                "enemyId": "enemy-brutal-deserter-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-5-30743650",
-                "enemyId": "enemy-brutal-deserter-1",
-                "available": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -267106,179 +266000,7 @@
         {
           "id": "scene-1",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-evil-bat-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-remains-of-a-forgotten-soldier-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-evil-bat-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-remains-of-a-forgotten-soldier-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-1-61475d35",
-                "enemyId": "enemy-greedy-mimic-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-1-61475d35",
-                "enemyId": "enemy-foul-maggot-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-2-563efc16",
-                "enemyId": "enemy-lost-ghost-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-2-563efc16",
-                "enemyId": "enemy-evil-spirit-of-abyss-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-2-563efc16",
-                "enemyId": "enemy-book-of-evil-darkness-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-bat-2",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-black-skeleton-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-boss-skeleton-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon-2-a6b8293b",
-                "enemyId": "enemy-dungeon-mimics-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "shadow-training-dungeon1-5e8c19b4",
-                "enemyId": "enemy-skeleton-2",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-1-61475d35",
-                "enemyId": "enemy-black-giant-maggot-cocoons-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-1-61475d35",
-                "enemyId": "enemy-black-giant-maggots-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-2-563efc16",
-                "enemyId": "enemy-enraged-magic-book-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-2-563efc16",
-                "enemyId": "enemy-ghost-2",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "closed-dungeon-2-563efc16",
-                "enemyId": "enemy-vicious-ghost-1",
-                "available": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -267303,179 +266025,7 @@
         {
           "id": "scene-1",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-heavy-slime-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-heavy-slime-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-deadly-poisonous-viper-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-deadly-poisonous-viper-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-3-3a1017a4",
-                "enemyId": "enemy-deadly-poisonous-viper-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-4-3a7b18ae",
-                "enemyId": "enemy-deadly-poisonous-viper-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-3-3a1017a4",
-                "enemyId": "enemy-starved-wolf-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-4-3a7b18ae",
-                "enemyId": "enemy-starved-wolf-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-4-3a7b18ae",
-                "enemyId": "enemy-crimson-agouara-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-forest-snake-2",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-one",
-                "enemyId": "enemy-slime-3",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-shrubber-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-enraged-shrubber-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "training-dungeon-two",
-                "enemyId": "enemy-slime-3",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-3-3a1017a4",
-                "enemyId": "enemy-red-snake-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-4-3a7b18ae",
-                "enemyId": "enemy-red-snake-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-3-3a1017a4",
-                "enemyId": "enemy-black-wolf-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-4-3a7b18ae",
-                "enemyId": "enemy-berkel-soldier-9",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "hanun-forest-4-3a7b18ae",
-                "enemyId": "enemy-geyorgk-the-cruel-enemy-1",
-                "available": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -267500,116 +266050,7 @@
         {
           "id": "scene-1",
           "presentation": [],
-          "commands": [
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-1-81ac0655",
-                "enemyId": "enemy-brutal-deserter-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-2-fedba5da",
-                "enemyId": "enemy-brutal-deserter-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-3-b7bc4d6b",
-                "enemyId": "enemy-brutal-deserter-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-5-30743650",
-                "enemyId": "enemy-brutal-deserter-1",
-                "available": true
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-1-81ac0655",
-                "enemyId": "enemy-berkelen-castle-guards-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-1-81ac0655",
-                "enemyId": "enemy-berkelen-guards-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-2-fedba5da",
-                "enemyId": "enemy-berkelen-guards-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-2-fedba5da",
-                "enemyId": "enemy-berkel-wizard-guards-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-3-b7bc4d6b",
-                "enemyId": "enemy-berkelen-castle-guards-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-3-b7bc4d6b",
-                "enemyId": "enemy-berkelen-guards-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-5-30743650",
-                "enemyId": "enemy-berkelen-castle-guards-1",
-                "available": false
-              }
-            },
-            {
-              "type": "world",
-              "command": {
-                "kind": "enemy-availability",
-                "map": "empire-capital-alley-5-30743650",
-                "enemyId": "enemy-berkel-wizard-guards-1",
-                "available": false
-              }
-            }
-          ],
+          "commands": [],
           "exit": {
             "type": "next",
             "target": {
@@ -340257,7 +338698,481 @@
       "authority": "registered"
     }
   ],
-  "enemyPlacements": [],
+  "enemyPlacements": [
+    {
+      "id": "story-located-enemy-arnen-adjutant-general-1",
+      "map": "east-kamuran-b52d2b0e",
+      "enemyId": "enemy-arnen-adjutant-general-1",
+      "x": 392,
+      "y": 424,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "waiting"
+              },
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-81",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-arnen-guard-1",
+      "map": "east-kamuran-b52d2b0e",
+      "enemyId": "enemy-arnen-guard-1",
+      "x": 424,
+      "y": 392,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "waiting"
+              },
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-81",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-arnen-guard-2",
+      "map": "east-kamuran-b52d2b0e",
+      "enemyId": "enemy-arnen-guard-2",
+      "x": 488,
+      "y": 392,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "waiting"
+              },
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-81",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-arnen-guard-3",
+      "map": "east-kamuran-b52d2b0e",
+      "enemyId": "enemy-arnen-guard-3",
+      "x": 424,
+      "y": 440,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "waiting"
+              },
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-81",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-arnen-guard-4",
+      "map": "east-kamuran-b52d2b0e",
+      "enemyId": "enemy-arnen-guard-4",
+      "x": 488,
+      "y": 440,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "waiting"
+              },
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-81",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-arnen-guard-5",
+      "map": "east-kamuran-b52d2b0e",
+      "enemyId": "enemy-arnen-guard-5",
+      "x": 504,
+      "y": 280,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "waiting"
+              },
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-81",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-arnen-guard-6",
+      "map": "east-kamuran-b52d2b0e",
+      "enemyId": "enemy-arnen-guard-6",
+      "x": 568,
+      "y": 280,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "waiting"
+              },
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-81",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-arnen-guard-7",
+      "map": "east-kamuran-b52d2b0e",
+      "enemyId": "enemy-arnen-guard-7",
+      "x": 504,
+      "y": 232,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "waiting"
+              },
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-81",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-arnen-guard-8",
+      "map": "east-kamuran-b52d2b0e",
+      "enemyId": "enemy-arnen-guard-8",
+      "x": 568,
+      "y": 232,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "waiting"
+              },
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-81",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-arnen-guard-captain-1",
+      "map": "east-kamuran-b52d2b0e",
+      "enemyId": "enemy-arnen-guard-captain-1",
+      "x": 536,
+      "y": 248,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "waiting"
+              },
+              {
+                "type": "event",
+                "event": "event-72",
+                "status": "completed"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-81",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-berkel-soldier-3",
+      "map": "shadow-forest-west",
+      "enemyId": "enemy-berkel-soldier-3",
+      "x": 504,
+      "y": 408,
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "event-11",
+            "status": "waiting"
+          },
+          {
+            "type": "event",
+            "event": "event-11",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-berkel-soldier-4",
+      "map": "shadow-forest-west",
+      "enemyId": "enemy-berkel-soldier-4",
+      "x": 456,
+      "y": 440,
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "event-11",
+            "status": "waiting"
+          },
+          {
+            "type": "event",
+            "event": "event-11",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-berkel-soldier-5",
+      "map": "shadow-forest-west",
+      "enemyId": "enemy-berkel-soldier-5",
+      "x": 552,
+      "y": 440,
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "event-11",
+            "status": "waiting"
+          },
+          {
+            "type": "event",
+            "event": "event-11",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-elf-seal-protector-1",
+      "map": "sealed-dungeon-1-3-3275afd4",
+      "enemyId": "enemy-elf-seal-protector-1",
+      "x": 216,
+      "y": 184,
+      "respawn": false,
+      "condition": {
+        "type": "quest",
+        "quest": "quest-326",
+        "status": "active"
+      }
+    },
+    {
+      "id": "story-located-enemy-oogle-guardsman-1",
+      "map": "oogle-habitat-3-85b56ac1",
+      "enemyId": "enemy-oogle-guardsman-1",
+      "x": 280,
+      "y": 136,
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "event-251",
+            "status": "completed"
+          },
+          {
+            "type": "quest",
+            "quest": "quest-217",
+            "status": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-located-enemy-prison-of-screams-headguard-1",
+      "map": "fort-of-screams-floor-3-c78c50b3",
+      "enemyId": "enemy-prison-of-screams-headguard-1",
+      "x": 216,
+      "y": 248,
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "event-106",
+            "status": "completed"
+          },
+          {
+            "type": "quest",
+            "quest": "quest-120",
+            "status": "completed"
+          }
+        ]
+      }
+    }
+  ],
   "exitRules": [
     {
       "id": "kamuran-wilderness-d37060c8:kamuran-village-ea786378:496:592:16:16",
@@ -340433,6 +339348,1293 @@
         ]
       },
       "authority": "static"
+    }
+  ],
+  "enemyRules": [
+    {
+      "id": "enemy-rule:blackhoods-hideout-86afa206:enemy-blackhood-thieves-1",
+      "map": "blackhoods-hideout-86afa206",
+      "enemyId": "enemy-blackhood-thieves-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-203",
+                  "status": "completed"
+                }
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-211",
+                  "status": "completed"
+                }
+              }
+            ]
+          },
+          {
+            "type": "event",
+            "event": "event-217",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:blackhoods-hideout-86afa206:enemy-blackhood-thieves-2",
+      "map": "blackhoods-hideout-86afa206",
+      "enemyId": "enemy-blackhood-thieves-2",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-217",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:bone-orc-district-2-33ebe13c:enemy-bone-orc-guard-1",
+      "map": "bone-orc-district-2-33ebe13c",
+      "enemyId": "enemy-bone-orc-guard-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-106",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-108",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:closed-dungeon-1-61475d35:enemy-black-giant-maggot-cocoons-1",
+      "map": "closed-dungeon-1-61475d35",
+      "enemyId": "enemy-black-giant-maggot-cocoons-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-495",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:closed-dungeon-1-61475d35:enemy-black-giant-maggots-1",
+      "map": "closed-dungeon-1-61475d35",
+      "enemyId": "enemy-black-giant-maggots-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-495",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:closed-dungeon-1-61475d35:enemy-foul-maggot-1",
+      "map": "closed-dungeon-1-61475d35",
+      "enemyId": "enemy-foul-maggot-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-495",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:closed-dungeon-1-61475d35:enemy-greedy-mimic-1",
+      "map": "closed-dungeon-1-61475d35",
+      "enemyId": "enemy-greedy-mimic-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-495",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:closed-dungeon-2-563efc16:enemy-book-of-evil-darkness-1",
+      "map": "closed-dungeon-2-563efc16",
+      "enemyId": "enemy-book-of-evil-darkness-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-495",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:closed-dungeon-2-563efc16:enemy-enraged-magic-book-1",
+      "map": "closed-dungeon-2-563efc16",
+      "enemyId": "enemy-enraged-magic-book-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-495",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:closed-dungeon-2-563efc16:enemy-evil-spirit-of-abyss-1",
+      "map": "closed-dungeon-2-563efc16",
+      "enemyId": "enemy-evil-spirit-of-abyss-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-495",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:closed-dungeon-2-563efc16:enemy-ghost-2",
+      "map": "closed-dungeon-2-563efc16",
+      "enemyId": "enemy-ghost-2",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-495",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:closed-dungeon-2-563efc16:enemy-lost-ghost-1",
+      "map": "closed-dungeon-2-563efc16",
+      "enemyId": "enemy-lost-ghost-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-495",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:closed-dungeon-2-563efc16:enemy-vicious-ghost-1",
+      "map": "closed-dungeon-2-563efc16",
+      "enemyId": "enemy-vicious-ghost-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-495",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:east-kamuran-b52d2b0e:enemy-arnen-guard-2",
+      "map": "east-kamuran-b52d2b0e",
+      "enemyId": "enemy-arnen-guard-2",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-71",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-81",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-1-81ac0655:enemy-berkelen-castle-guards-1",
+      "map": "empire-capital-alley-1-81ac0655",
+      "enemyId": "enemy-berkelen-castle-guards-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-493",
+              "status": "accepted"
+            }
+          },
+          {
+            "type": "quest",
+            "quest": "quest-493",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-1-81ac0655:enemy-berkelen-guards-1",
+      "map": "empire-capital-alley-1-81ac0655",
+      "enemyId": "enemy-berkelen-guards-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-493",
+              "status": "accepted"
+            }
+          },
+          {
+            "type": "quest",
+            "quest": "quest-493",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-1-81ac0655:enemy-brutal-deserter-1",
+      "map": "empire-capital-alley-1-81ac0655",
+      "enemyId": "enemy-brutal-deserter-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-493",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-2-fedba5da:enemy-berkel-wizard-guards-1",
+      "map": "empire-capital-alley-2-fedba5da",
+      "enemyId": "enemy-berkel-wizard-guards-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-493",
+              "status": "accepted"
+            }
+          },
+          {
+            "type": "quest",
+            "quest": "quest-493",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-2-fedba5da:enemy-berkelen-guards-1",
+      "map": "empire-capital-alley-2-fedba5da",
+      "enemyId": "enemy-berkelen-guards-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-493",
+              "status": "accepted"
+            }
+          },
+          {
+            "type": "quest",
+            "quest": "quest-493",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-2-fedba5da:enemy-brutal-deserter-1",
+      "map": "empire-capital-alley-2-fedba5da",
+      "enemyId": "enemy-brutal-deserter-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-493",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-3-b7bc4d6b:enemy-berkelen-castle-guards-1",
+      "map": "empire-capital-alley-3-b7bc4d6b",
+      "enemyId": "enemy-berkelen-castle-guards-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-493",
+              "status": "accepted"
+            }
+          },
+          {
+            "type": "quest",
+            "quest": "quest-493",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-3-b7bc4d6b:enemy-berkelen-guards-1",
+      "map": "empire-capital-alley-3-b7bc4d6b",
+      "enemyId": "enemy-berkelen-guards-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-493",
+              "status": "accepted"
+            }
+          },
+          {
+            "type": "quest",
+            "quest": "quest-493",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-3-b7bc4d6b:enemy-brutal-deserter-1",
+      "map": "empire-capital-alley-3-b7bc4d6b",
+      "enemyId": "enemy-brutal-deserter-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-493",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-5-30743650:enemy-berkel-wizard-guards-1",
+      "map": "empire-capital-alley-5-30743650",
+      "enemyId": "enemy-berkel-wizard-guards-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-493",
+              "status": "accepted"
+            }
+          },
+          {
+            "type": "quest",
+            "quest": "quest-493",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-5-30743650:enemy-berkelen-castle-guards-1",
+      "map": "empire-capital-alley-5-30743650",
+      "enemyId": "enemy-berkelen-castle-guards-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-493",
+              "status": "accepted"
+            }
+          },
+          {
+            "type": "quest",
+            "quest": "quest-493",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:empire-capital-alley-5-30743650:enemy-brutal-deserter-1",
+      "map": "empire-capital-alley-5-30743650",
+      "enemyId": "enemy-brutal-deserter-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-493",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:hall-of-afterlife-0780bd4c:enemy-steel-guardian-1",
+      "map": "hall-of-afterlife-0780bd4c",
+      "enemyId": "enemy-steel-guardian-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-558",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-331",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:hanun-forest-3-3a1017a4:enemy-black-wolf-1",
+      "map": "hanun-forest-3-3a1017a4",
+      "enemyId": "enemy-black-wolf-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-490",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:hanun-forest-3-3a1017a4:enemy-deadly-poisonous-viper-1",
+      "map": "hanun-forest-3-3a1017a4",
+      "enemyId": "enemy-deadly-poisonous-viper-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-490",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:hanun-forest-3-3a1017a4:enemy-red-snake-1",
+      "map": "hanun-forest-3-3a1017a4",
+      "enemyId": "enemy-red-snake-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-490",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:hanun-forest-3-3a1017a4:enemy-starved-wolf-1",
+      "map": "hanun-forest-3-3a1017a4",
+      "enemyId": "enemy-starved-wolf-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-490",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:hanun-forest-4-3a7b18ae:enemy-berkel-soldier-9",
+      "map": "hanun-forest-4-3a7b18ae",
+      "enemyId": "enemy-berkel-soldier-9",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-490",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:hanun-forest-4-3a7b18ae:enemy-crimson-agouara-1",
+      "map": "hanun-forest-4-3a7b18ae",
+      "enemyId": "enemy-crimson-agouara-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-490",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:hanun-forest-4-3a7b18ae:enemy-deadly-poisonous-viper-1",
+      "map": "hanun-forest-4-3a7b18ae",
+      "enemyId": "enemy-deadly-poisonous-viper-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-490",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:hanun-forest-4-3a7b18ae:enemy-geyorgk-the-cruel-enemy-1",
+      "map": "hanun-forest-4-3a7b18ae",
+      "enemyId": "enemy-geyorgk-the-cruel-enemy-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-490",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:hanun-forest-4-3a7b18ae:enemy-red-snake-1",
+      "map": "hanun-forest-4-3a7b18ae",
+      "enemyId": "enemy-red-snake-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-490",
+          "status": "accepted"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:hanun-forest-4-3a7b18ae:enemy-starved-wolf-1",
+      "map": "hanun-forest-4-3a7b18ae",
+      "enemyId": "enemy-starved-wolf-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-490",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:mine-undergrounds-b2-9407459c:enemy-werewolf-1",
+      "map": "mine-undergrounds-b2-9407459c",
+      "enemyId": "enemy-werewolf-1",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-61",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-88",
+              "status": "completed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:noxious-sanctum-main-hall-2e80d907:enemy-cursed-ghost-1",
+      "map": "noxious-sanctum-main-hall-2e80d907",
+      "enemyId": "enemy-cursed-ghost-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-115",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:piolren-meadows-4-391c0785:enemy-convict-1",
+      "map": "piolren-meadows-4-391c0785",
+      "enemyId": "enemy-convict-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-223",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-225",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:purification-cave-3-f9fbfeae:enemy-spring-protector-minotaur-1",
+      "map": "purification-cave-3-f9fbfeae",
+      "enemyId": "enemy-spring-protector-minotaur-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-311",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-black-skeleton-1",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "enemyId": "enemy-black-skeleton-1",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-180",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-495",
+              "status": "accepted"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-boss-skeleton-1",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "enemyId": "enemy-boss-skeleton-1",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-180",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-495",
+              "status": "accepted"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-dungeon-mimics-1",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "enemyId": "enemy-dungeon-mimics-1",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-180",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-495",
+              "status": "accepted"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-evil-bat-1",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "enemyId": "enemy-evil-bat-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-495",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-knife-needled-mosquitoes-1",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "enemyId": "enemy-knife-needled-mosquitoes-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-180",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-reagents-1",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "enemyId": "enemy-reagents-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-180",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon-2-a6b8293b:enemy-remains-of-a-forgotten-soldier-1",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "enemyId": "enemy-remains-of-a-forgotten-soldier-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-495",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-bat-2",
+      "map": "shadow-training-dungeon1-5e8c19b4",
+      "enemyId": "enemy-bat-2",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-180",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-495",
+              "status": "accepted"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-cave-bat-1",
+      "map": "shadow-training-dungeon1-5e8c19b4",
+      "enemyId": "enemy-cave-bat-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-156",
+              "status": "completed"
+            },
+            {
+              "type": "quest",
+              "quest": "quest-180",
+              "status": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-evil-bat-1",
+      "map": "shadow-training-dungeon1-5e8c19b4",
+      "enemyId": "enemy-evil-bat-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-495",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-fragile-skeleton-soldier-1",
+      "map": "shadow-training-dungeon1-5e8c19b4",
+      "enemyId": "enemy-fragile-skeleton-soldier-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-156",
+              "status": "completed"
+            },
+            {
+              "type": "quest",
+              "quest": "quest-180",
+              "status": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-remains-of-a-forgotten-soldier-1",
+      "map": "shadow-training-dungeon1-5e8c19b4",
+      "enemyId": "enemy-remains-of-a-forgotten-soldier-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-495",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-training-dungeon1-5e8c19b4:enemy-skeleton-2",
+      "map": "shadow-training-dungeon1-5e8c19b4",
+      "enemyId": "enemy-skeleton-2",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-180",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-495",
+              "status": "accepted"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-warehouse-364a26cb:enemy-rat-1",
+      "map": "shadow-warehouse-364a26cb",
+      "enemyId": "enemy-rat-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-157",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:shadow-warehouse-364a26cb:enemy-wine-drunken-bats-1",
+      "map": "shadow-warehouse-364a26cb",
+      "enemyId": "enemy-wine-drunken-bats-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-157",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:snowfield-1-2c795118:enemy-chasers-archer-1",
+      "map": "snowfield-1-2c795118",
+      "enemyId": "enemy-chasers-archer-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-286",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-287",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:snowfield-1-2c795118:enemy-chasers-chief-1",
+      "map": "snowfield-1-2c795118",
+      "enemyId": "enemy-chasers-chief-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-286",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-287",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:snowfield-1-2c795118:enemy-chasers-soldier-1",
+      "map": "snowfield-1-2c795118",
+      "enemyId": "enemy-chasers-soldier-1",
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-286",
+              "status": "completed"
+            }
+          },
+          {
+            "type": "event",
+            "event": "event-287",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-one:enemy-acid-slime-1",
+      "map": "training-dungeon-one",
+      "enemyId": "enemy-acid-slime-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-156",
+              "status": "completed"
+            },
+            {
+              "type": "quest",
+              "quest": "quest-180",
+              "status": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-one:enemy-deadly-poisonous-viper-1",
+      "map": "training-dungeon-one",
+      "enemyId": "enemy-deadly-poisonous-viper-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-490",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-one:enemy-forest-snake-1",
+      "map": "training-dungeon-one",
+      "enemyId": "enemy-forest-snake-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-156",
+              "status": "completed"
+            },
+            {
+              "type": "quest",
+              "quest": "quest-180",
+              "status": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-one:enemy-forest-snake-2",
+      "map": "training-dungeon-one",
+      "enemyId": "enemy-forest-snake-2",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-180",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-490",
+              "status": "accepted"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-one:enemy-heavy-slime-1",
+      "map": "training-dungeon-one",
+      "enemyId": "enemy-heavy-slime-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-490",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-one:enemy-sleek-slime-1",
+      "map": "training-dungeon-one",
+      "enemyId": "enemy-sleek-slime-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-156",
+              "status": "completed"
+            },
+            {
+              "type": "quest",
+              "quest": "quest-180",
+              "status": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-one:enemy-slime-3",
+      "map": "training-dungeon-one",
+      "enemyId": "enemy-slime-3",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-180",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-490",
+              "status": "accepted"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-two:enemy-deadly-poisonous-viper-1",
+      "map": "training-dungeon-two",
+      "enemyId": "enemy-deadly-poisonous-viper-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-490",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-two:enemy-enraged-shrubber-1",
+      "map": "training-dungeon-two",
+      "enemyId": "enemy-enraged-shrubber-1",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-180",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-490",
+              "status": "accepted"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-two:enemy-heavy-slime-1",
+      "map": "training-dungeon-two",
+      "enemyId": "enemy-heavy-slime-1",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-490",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-two:enemy-shaggy-grayfang-1",
+      "map": "training-dungeon-two",
+      "enemyId": "enemy-shaggy-grayfang-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-156",
+              "status": "completed"
+            },
+            {
+              "type": "quest",
+              "quest": "quest-180",
+              "status": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-two:enemy-shrubber-1",
+      "map": "training-dungeon-two",
+      "enemyId": "enemy-shrubber-1",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-180",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-490",
+              "status": "accepted"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-two:enemy-sleek-slime-1",
+      "map": "training-dungeon-two",
+      "enemyId": "enemy-sleek-slime-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-156",
+              "status": "completed"
+            },
+            {
+              "type": "quest",
+              "quest": "quest-180",
+              "status": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-two:enemy-slime-3",
+      "map": "training-dungeon-two",
+      "enemyId": "enemy-slime-3",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-180",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-490",
+              "status": "accepted"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-two:enemy-starving-boss-wolf-1",
+      "map": "training-dungeon-two",
+      "enemyId": "enemy-starving-boss-wolf-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-156",
+              "status": "completed"
+            },
+            {
+              "type": "quest",
+              "quest": "quest-180",
+              "status": "completed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "enemy-rule:training-dungeon-two:enemy-wild-wolf-1",
+      "map": "training-dungeon-two",
+      "enemyId": "enemy-wild-wolf-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-156",
+              "status": "completed"
+            },
+            {
+              "type": "quest",
+              "quest": "quest-180",
+              "status": "completed"
+            }
+          ]
+        }
+      }
     }
   ]
 }

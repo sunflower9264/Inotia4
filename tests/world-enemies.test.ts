@@ -18,9 +18,7 @@ const itemsCatalog=content('items.json') as ItemCatalog;
 const statsCatalog=content('character-stats.json') as CharacterStatsCatalog;
 const turtleMap=()=>content('maps/piolren-meadows-7-4c61d9fe.json') as WorldMap;
 const turtleSpawnIds=()=>turtleMap().enemySpawns!.filter(spawn=>spawn.enemyId==='enemy-meadow-turtle-1').map(spawn=>spawn.id);
-const applyScriptWorld=(session:Session,scriptId:string)=>{
-  for(const node of campaign.scripts[scriptId]!.nodes)for(const cmd of node.commands)if(cmd.type==='world')session.applyStoryCommands([cmd]);
-};
+// Unused legacy applyScriptWorld removed after enemyRules migration.
 const removeStoryTurtles=(session:Session,map:WorldMap):void=>{
   session.applyStoryCommands([{type:'world',command:{kind:'remove-enemy',enemyId:'enemy-meadow-turtle-1',map:map.id,all:true}}]);
   const roster=new WorldEnemyRoster(session,map,[]);
@@ -45,7 +43,13 @@ test('map enemy dies, remains absent across map visits, then respawns after game
   assert.deepEqual(session.enemyVitals(spawn.id),{});
 });
 
-test('reused dungeons follow story enemy-availability across chapters regardless of hero level',()=>{
+const completeEvents=(session:Session,...eventIds:string[])=>{
+  const prev=session.runtimeState;
+  const completedEvents=[...new Set([...prev.completedEvents,...eventIds])];
+  session.runtimeState={...prev,completedEvents};
+};
+
+test('reused dungeons follow declarative enemyRules across chapters regardless of hero level',()=>{
   const hero=new BattleCharacter('lancer',statsCatalog,itemsCatalog);
   hero.restoreState({...hero.captureState(),level:40});
   const session=new Session(campaign,undefined,undefined,itemsCatalog,hero,undefined,statsCatalog);
@@ -60,24 +64,23 @@ test('reused dungeons follow story enemy-availability across chapters regardless
     return fromPlaced;
   };
 
-  applyScriptWorld(session,'event-0');
-  applyScriptWorld(session,'event-604');
+  completeEvents(session,'event-0','event-604');
   assert.deepEqual(enemyIds(dungeon1),['enemy-cave-bat-1','enemy-fragile-skeleton-soldier-1']);
   assert.deepEqual(enemyIds(dungeon2),['enemy-knife-needled-mosquitoes-1','enemy-reagents-1']);
 
-  applyScriptWorld(session,'event-55');
-  applyScriptWorld(session,'event-156');
+  completeEvents(session,'event-55','event-156');
+  session.questBook.forceProgress('quest-180',{status:'completed',cycle:1,completedCycles:1,goals:{}});
   const records:{kind:string;detail:unknown}[]=[];
   const previous=globalThis.storyDiagnostics;
   globalThis.storyDiagnostics={record:(kind:string,detail:unknown)=>records.push({kind,detail})} as unknown as typeof globalThis.storyDiagnostics;
   try{
-    assert.deepEqual(enemyIds(dungeon1),['enemy-bat-2','enemy-skeleton-2'],'40 级回帝国时应按剧情开关刷出 41 级中期怪');
+    assert.deepEqual(enemyIds(dungeon1),['enemy-bat-2','enemy-skeleton-2'],'40 级回帝国时应按声明式规则刷出 41 级中期怪');
     assert.deepEqual(enemyIds(dungeon2),['enemy-black-skeleton-1','enemy-boss-skeleton-1','enemy-dungeon-mimics-1'],
-      '40 级回帝国时训练场 2 应按剧情开关刷出 42 级中期怪');
+      '40 级回帝国时训练场 2 应按声明式规则刷出 42 级中期怪');
     assert.equal(records.filter(record=>record.kind==='map-enemies-empty').length,0);
   }finally{globalThis.storyDiagnostics=previous;}
 
-  applyScriptWorld(session,'event-605');
+  session.questBook.forceProgress('quest-495',{status:'active',cycle:1,completedCycles:0,goals:{}});
   assert.deepEqual(enemyIds(dungeon1),['enemy-evil-bat-1','enemy-remains-of-a-forgotten-soldier-1']);
   assert.deepEqual(enemyIds(dungeon2),['enemy-evil-bat-1','enemy-remains-of-a-forgotten-soldier-1']);
 });
@@ -487,21 +490,34 @@ test('event-115 availability clears and restores all hall ghosts including a bre
   assert.deepEqual(roster.refresh().removed.sort(),spawnIds,'恢复后的替换槽同样会被清场');
 });
 
-test('event-115 scene commands suppress the hall ghosts until the battle result restores them',()=>{
+test('event-115 declarative enemyRule suppresses the hall ghosts while waiting and restores them after settlement',()=>{
   const map=content('maps/noxious-sanctum-main-hall-2e80d907.json') as WorldMap;
-  const script=campaign.scripts['event-115']!;
-  const commands=(node:string)=>script.nodes.find(entry=>entry.id===node)!.commands;
+  const doneNode=campaign.scripts['event-115']!.nodes.find(entry=>entry.id==='done')!;
+  assert.equal(doneNode.exit.type,'waitEncounter');
+  const encounter=structuredClone(doneNode.exit.encounter);
   const spawnIds=map.enemySpawns!.map(spawn=>spawn.id).sort();
-  for(const result of ['battle-won','battle-lost']){
+  for(const result of ['won','lost'] as const){
     const session=new Session(campaign);
     const roster=new WorldEnemyRoster(session,map,[],undefined,()=>0.9);
     assert.deepEqual(roster.spawns.map(spawn=>spawn.id).sort(),spawnIds);
 
-    session.applyStoryCommands(commands('scene-1'));
-    assert.equal(roster.spawns.length,0);
+    const encounterId=`run-115:done:${encounter.id}`;
+    session.applyStoryCommands([{type:'encounter',encounter:{...encounter,id:encounterId,status:'active'}}],{
+      ...session.runtimeState,
+      runs:[{
+        id:'run-115',eventId:'event-115',script:'event-115',occurrence:'event-115:1',
+        cursor:{script:'event-115',node:'done'},status:'waiting',stack:[],
+        waiting:{encounter:encounterId,outcomes:doneNode.exit.outcomes},
+      }],
+    });
+    assert.equal(roster.spawns.filter(spawn=>spawn.enemyId==='enemy-cursed-ghost-1').length,0);
     assert.deepEqual(roster.refresh().removed.sort(),spawnIds);
 
-    session.applyStoryCommands(commands(result));
+    session.applyStoryCommands([{type:'world',command:{kind:'encounter-result',id:encounterId,result}}],{
+      ...session.runtimeState,
+      runs:[],
+      completedEvents:[...session.runtimeState.completedEvents,'event-115'],
+    });
     assert.deepEqual(roster.refresh().added.map(enemy=>enemy.key).sort(),spawnIds);
     assert.deepEqual(roster.spawns.map(spawn=>spawn.id).sort(),spawnIds);
   }

@@ -150,8 +150,14 @@ test('跳转现场会投影目标发布人显形、区域清障与常驻敌怪�
     try {
       const p122 = planQuestStart(campaign, h.session, 'quest-122');
       applyQuestStartPlan(h.session, p122);
+      const fortMap = headlessContent.maps.get('fort-of-screams-floor-3-c78c50b3')!;
+      const fortRoster = new WorldEnemyRoster(
+        h.session,
+        fortMap,
+        (campaign.enemyPlacements ?? []).filter(e => e.map === fortMap.id),
+      );
       assert.equal(
-        h.session.storyWorld.enemySpawns('fort-of-screams-floor-3-c78c50b3').some(s => s.enemyId === 'enemy-prison-of-screams-headguard-1'),
+        fortRoster.spawns.some(s => s.enemyId === 'enemy-prison-of-screams-headguard-1'),
         true,
       );
     } finally { h.director.dispose(); }
@@ -581,7 +587,7 @@ function repeatCampaign(): Campaign {
 test('调试跳转第 6 步按逻辑时序补齐开场、主线复用图切档与终局刷怪开关，支持往返跳转且无空图混刷', () => {
   const rosterEnemiesOn = (session: ReturnType<typeof playthrough>['session'], mapId: string): string[] => {
     const map = headlessContent.maps.get(mapId)!;
-    const roster = new WorldEnemyRoster(session, map, []);
+    const roster = new WorldEnemyRoster(session, map, (campaign.enemyPlacements ?? []).filter(e => e.map === mapId));
     const fromSpawns = [...new Set(roster.spawns.map(s => s.enemyId))].sort();
     const fromPlaced = [...new Set(roster.enemies.map(e => e.enemyId))].sort();
     assert.deepEqual(fromPlaced, fromSpawns, `${mapId} 实际生成敌人集合应与投影名单一致`);
@@ -597,10 +603,9 @@ test('调试跳转第 6 步按逻辑时序补齐开场、主线复用图切档�
       return plan;
     };
 
-    const ch1Avail = jumpAndCheck('knight-uniform', 'available', 'shadow-training-dungeon-2-a6b8293b', [
+    jumpAndCheck('knight-uniform', 'available', 'shadow-training-dungeon-2-a6b8293b', [
       'enemy-knife-needled-mosquitoes-1', 'enemy-reagents-1',
     ]);
-    assert.equal(ch1Avail.conditionPatch.completedEvents.includes('event-604'), true);
     assert.equal(h.session.status('quest-180'), 'active');
     jumpAndCheck('knight-uniform', 'active', 'shadow-training-dungeon-2-a6b8293b', [
       'enemy-knife-needled-mosquitoes-1', 'enemy-reagents-1',
@@ -614,16 +619,13 @@ test('调试跳转第 6 步按逻辑时序补齐开场、主线复用图切档�
     jumpAndCheck('quest-169', 'available', 'training-dungeon-one', ['enemy-forest-snake-2', 'enemy-slime-3']);
     jumpAndCheck('quest-222', 'available', 'training-dungeon-one', ['enemy-forest-snake-2', 'enemy-slime-3']);
 
-    const endBefore = jumpAndCheck('quest-495', 'available', 'shadow-training-dungeon1-5e8c19b4', ['enemy-bat-2', 'enemy-skeleton-2']);
-    assert.equal(endBefore.conditionPatch.completedEvents.includes('event-605'), false);
+    jumpAndCheck('quest-495', 'available', 'shadow-training-dungeon1-5e8c19b4', ['enemy-bat-2', 'enemy-skeleton-2']);
     jumpAndCheck('quest-495', 'active', 'shadow-training-dungeon1-5e8c19b4', [
       'enemy-evil-bat-1', 'enemy-remains-of-a-forgotten-soldier-1',
     ]);
-    const end496 = jumpAndCheck('quest-496', 'available', 'shadow-training-dungeon1-5e8c19b4', [
+    jumpAndCheck('quest-496', 'available', 'shadow-training-dungeon1-5e8c19b4', [
       'enemy-evil-bat-1', 'enemy-remains-of-a-forgotten-soldier-1',
     ]);
-    assert.equal(end496.conditionPatch.completedEvents.includes('event-604'), true);
-    assert.equal(end496.conditionPatch.completedEvents.includes('event-605'), true);
     assert.deepEqual(rosterEnemiesOn(h.session, 'shadow-training-dungeon-2-a6b8293b'), [
       'enemy-evil-bat-1', 'enemy-remains-of-a-forgotten-soldier-1',
     ]);
