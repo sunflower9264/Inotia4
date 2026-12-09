@@ -6,6 +6,8 @@ import type { StoryCommand, StoryEvent, StoryNode, StoryNodeRef, StoryPlace } fr
 import type { StoryStage } from '../src/domain/story-performance.ts';
 import type { StoryEncounter, StoryEncounterBarrier } from '../src/domain/story-world.ts';
 import { flattenStoryActions } from '../src/domain/story-script.ts';
+import { FIRST_SAVE_FORMAT, SAVE_FORMAT } from '../src/domain/save-format.ts';
+import { hasSaveMigrationChain } from '../src/domain/save-migrations.ts';
 import { indexFor } from '../src/debug/quest-jump-index.ts';
 
 export interface QuestContractEntry {
@@ -58,6 +60,10 @@ export interface ScriptContractEntry {
 
 export interface StoryContractSnapshot {
   version: 1;
+  /** 快照生成时的存档格式；引用 ID 被删改却没递增它时，更新会被拒绝。 */
+  saveFormat: number;
+  /** 存档引用 ID 的确定性指纹（带类别前缀，避免不同类别同名互相掩盖）。 */
+  saveIdentity: string[];
   summary: { quests: number; events: number; scripts: number; stages: number };
   quests: Record<string, QuestContractEntry>;
   events: Record<string, EventContractEntry>;
@@ -71,8 +77,8 @@ export interface StoryContractSnapshot {
 }
 
 export interface StoryContractDiff {
-  section: 'summary' | 'quests' | 'events' | 'scripts' | 'enemyPlacements' | 'enemyRules' | 'entityRules'
-    | 'placements' | 'mapEntryPlacements' | 'barriers';
+  section: 'saveFormat' | 'saveIdentity' | 'summary' | 'quests' | 'events' | 'scripts' | 'enemyPlacements'
+    | 'enemyRules' | 'entityRules' | 'placements' | 'mapEntryPlacements' | 'barriers';
   id: string;
   field: string;
   expected: unknown;
@@ -293,6 +299,41 @@ function formatExit(exit: StoryNode['exit']): string {
   }
 }
 
+/**
+ * 存档会按 ID 引用内容，改名或删 ID 而没有迁移就会让旧档指向不存在的对象。
+ * 这里把每一类引用都带类别前缀落进同一条排好序的指纹里：
+ * 纯新增只会多一条，删除/改名才会少一条，reviewContractUpdate 据此拒绝更新。
+ */
+function buildSaveIdentity(campaign: Campaign): string[] {
+  const identity = new Set<string>();
+  for (const placement of campaign.placements) identity.add(`placement:${placement.id}`);
+  for (const placement of campaign.mapEntryPlacements ?? []) identity.add(`map-entry-placement:${placement.id}`);
+  for (const quest of campaign.quests) {
+    identity.add(`quest:${quest.id}`);
+    for (const goal of quest.goals) identity.add(`quest-goal:${quest.id}/${goal.id}`);
+  }
+  for (const event of campaign.events) identity.add(`event:${event.id}`);
+  for (const [scriptId, script] of Object.entries(campaign.scripts)) {
+    identity.add(`script:${scriptId}`);
+    for (const node of script.nodes) {
+      identity.add(`script-node:${scriptId}/${node.id}`);
+      const stages = [
+        ...(node.stage ? [node.stage] : []),
+        ...flattenStoryActions(node.presentation ?? []).filter(action => action.type === 'stage'),
+      ];
+      for (const stage of stages) {
+        for (const member of stage.cast ?? []) {
+          identity.add(`stage-cast:${scriptId}/${node.id}/${member.id}`);
+          if (member.worldEntityId) {
+            identity.add(`stage-cast-binding:${scriptId}/${node.id}/${member.id}=${member.worldEntityId}`);
+          }
+        }
+      }
+    }
+  }
+  return [...identity].sort();
+}
+
 export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSnapshot {
   const index = indexFor(campaign);
   const quests: Record<string, QuestContractEntry> = {};
@@ -424,6 +465,8 @@ export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSna
 
   return {
     version: 1,
+    saveFormat: SAVE_FORMAT,
+    saveIdentity: buildSaveIdentity(campaign),
     summary: { quests: Object.keys(quests).length, events: Object.keys(events).length, scripts: Object.keys(scripts).length, stages: stageCount },
     quests,
     events,
@@ -435,6 +478,45 @@ export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSna
     ...(Object.keys(mapEntryPlacements).length ? { mapEntryPlacements } : {}),
     ...(Object.keys(barriers).length ? { barriers } : {}),
   };
+}
+
+export interface ContractUpdateReview {
+  ok: boolean;
+  reason?: string;
+}
+
+/**
+ * 更新基线前的门禁：删掉快照里已有的存档引用 ID 必须递增 SAVE_FORMAT，
+ * 递增 SAVE_FORMAT 又必须能从旧格式连续迁移到当前格式。纯新增允许。
+ */
+export function reviewContractUpdate(
+  previous: StoryContractSnapshot,
+  actual: StoryContractSnapshot,
+): ContractUpdateReview {
+  const previousFormat = previous.saveFormat ?? FIRST_SAVE_FORMAT;
+  if (actual.saveFormat < previousFormat) {
+    return { ok: false, reason: `SAVE_FORMAT 从 ${previousFormat} 回退到 ${actual.saveFormat}，存档格式不能降级。` };
+  }
+  if (!previous.saveIdentity) return { ok: true };
+  const actualIdentity = new Set(actual.saveIdentity);
+  const removed = previous.saveIdentity.filter(id => !actualIdentity.has(id));
+  if (actual.saveFormat === previousFormat) {
+    if (!removed.length) return { ok: true };
+    return {
+      ok: false,
+      reason: `发现 ${removed.length} 个存档引用 ID 被删除或改名，但 SAVE_FORMAT 仍为 ${actual.saveFormat}。`
+        + '请递增 SAVE_FORMAT 并登记对应迁移后再更新基线：\n'
+        + removed.map(id => `  ${id}`).join('\n'),
+    };
+  }
+  if (!hasSaveMigrationChain(previousFormat)) {
+    return {
+      ok: false,
+      reason: `SAVE_FORMAT 从 ${previousFormat} 升到 ${actual.saveFormat}，但缺少从 ${previousFormat} 开始的连续迁移链。`
+        + '请在 src/domain/save-migrations.ts 登记每一步迁移后再更新基线。',
+    };
+  }
+  return { ok: true };
 }
 
 function diffStringRecord(
@@ -484,6 +566,23 @@ export function diffStoryContractSnapshots(
   actual: StoryContractSnapshot,
 ): StoryContractDiff[] {
   const diffs: StoryContractDiff[] = [];
+  if (expected.saveFormat !== actual.saveFormat) {
+    diffs.push({
+      section: 'saveFormat',
+      id: 'saveFormat',
+      field: 'format',
+      expected: expected.saveFormat ?? null,
+      actual: actual.saveFormat,
+    });
+  }
+  const previousIdentity = new Set(expected.saveIdentity ?? []);
+  const actualIdentity = new Set(actual.saveIdentity ?? []);
+  for (const id of expected.saveIdentity ?? []) {
+    if (!actualIdentity.has(id)) diffs.push({ section: 'saveIdentity', id, field: 'removed', expected: id, actual: null });
+  }
+  for (const id of actual.saveIdentity ?? []) {
+    if (!previousIdentity.has(id)) diffs.push({ section: 'saveIdentity', id, field: 'added', expected: null, actual: id });
+  }
   if (JSON.stringify(expected.summary) !== JSON.stringify(actual.summary)) {
     diffs.push({ section: 'summary', id: 'summary', field: 'counts', expected: expected.summary, actual: actual.summary });
   }
@@ -524,6 +623,12 @@ function main(): void {
     if (!previous) {
       console.log('未找到旧快照，首次生成剧情行为契约基线。');
     } else {
+      const review = reviewContractUpdate(previous, actual);
+      if (!review.ok) {
+        console.error(`拒绝更新基线：${review.reason}`);
+        process.exitCode = 1;
+        return;
+      }
       const diffs = diffStoryContractSnapshots(previous, actual);
       if (diffs.length) {
         console.log(`旧基线与当前内容有 ${diffs.length} 处差异，确认后写入新基线：\n${formatStoryContractDiffs(diffs)}`);

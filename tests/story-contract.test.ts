@@ -6,11 +6,46 @@ import {
   buildStoryContractSnapshot,
   diffStoryContractSnapshots,
   formatStoryContractDiffs,
+  reviewContractUpdate,
   type StoryContractSnapshot,
 } from '../tools/audit-story-contract.ts';
+import { FIRST_SAVE_FORMAT, SAVE_FORMAT } from '../src/domain/save-format.ts';
 
 const campaign = JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')) as Campaign;
 const baseline = JSON.parse(readFileSync(new URL('./fixtures/story-contract-snapshot.json', import.meta.url), 'utf8')) as StoryContractSnapshot;
+
+interface CastBinding {
+  scriptId: string;
+  nodeId: string;
+  memberId: string;
+  worldEntityId: string;
+}
+
+function collectCastBindings(source: Campaign): CastBinding[] {
+  const bindings: CastBinding[] = [];
+  for (const [scriptId, script] of Object.entries(source.scripts)) {
+    for (const node of script.nodes) {
+      const stages = [
+        ...(node.stage ? [node.stage] : []),
+        ...(node.presentation ?? []).filter(action => action.type === 'stage'),
+      ];
+      for (const stage of stages) {
+        for (const member of stage.cast ?? []) {
+          if (member.worldEntityId) {
+            bindings.push({ scriptId, nodeId: node.id, memberId: member.id, worldEntityId: member.worldEntityId });
+          }
+        }
+      }
+    }
+  }
+  return bindings;
+}
+
+function buildAfter(mutate: (draft: Campaign) => void): StoryContractSnapshot {
+  const draft = structuredClone(campaign);
+  mutate(draft);
+  return buildStoryContractSnapshot(draft);
+}
 
 test('正式剧情与任务行为契约与基线完全一致', () => {
   const actual = buildStoryContractSnapshot(campaign);
@@ -107,5 +142,100 @@ test('契约快照锁定声明式世界数据：party-buff、enemyPlacements、p
   assert.ok(
     diffs.some(diff => diff.section === 'barriers' && diff.id === `event-4-battle/${barrier.id}`),
     `遭遇阻挡坐标变化必须被抓出（event-4-battle/${barrier.id}）`,
+  );
+});
+
+test('存档门禁：摆放 ID 改名但未递增 SAVE_FORMAT 时拒绝并点名', () => {
+  const previous = buildStoryContractSnapshot(campaign);
+  const placementId = campaign.placements[0]!.id;
+  const actual = buildAfter(draft => {
+    draft.placements[0]!.id = `${placementId}-renamed`;
+  });
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, false);
+  assert.ok(
+    (review.reason ?? '').includes(`placement:${placementId}`),
+    `拒绝原因必须点名被删的摆放 ID，实际：${review.reason}`,
+  );
+});
+
+test('存档门禁：舞台演员改绑另一个已存在的世界实体时拒绝并点名绑定', () => {
+  const bindings = collectCastBindings(campaign);
+  assert.ok(bindings.length >= 2, '内容里应存在至少两条舞台世界实体绑定');
+  const original = bindings[0]!;
+  const replacement = bindings.find(binding => binding.worldEntityId !== original.worldEntityId)!.worldEntityId;
+  const previous = buildStoryContractSnapshot(campaign);
+  const actual = buildAfter(draft => {
+    const node = draft.scripts[original.scriptId]!.nodes.find(candidate => candidate.id === original.nodeId)!;
+    const stages = [
+      ...(node.stage ? [node.stage] : []),
+      ...(node.presentation ?? []).filter(action => action.type === 'stage'),
+    ];
+    for (const stage of stages) {
+      const member = (stage.cast ?? []).find(candidate => candidate.id === original.memberId);
+      if (member) member.worldEntityId = replacement;
+    }
+  });
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, false);
+  assert.ok(
+    (review.reason ?? '').includes(`${original.memberId}=${original.worldEntityId}`),
+    `拒绝原因必须点名被改绑的绑定，实际：${review.reason}`,
+  );
+});
+
+test('存档门禁：任务目标 ID 改名但未递增 SAVE_FORMAT 时拒绝并点名目标', () => {
+  const quest = campaign.quests.find(candidate => candidate.goals.length > 0)!;
+  const goalId = quest.goals[0]!.id;
+  const previous = buildStoryContractSnapshot(campaign);
+  const actual = buildAfter(draft => {
+    const target = draft.quests.find(candidate => candidate.id === quest.id)!;
+    target.goals[0]!.id = `${goalId}-renamed`;
+  });
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, false);
+  assert.ok(
+    (review.reason ?? '').includes(`quest-goal:${quest.id}/${goalId}`),
+    `拒绝原因必须点名被删的目标，实际：${review.reason}`,
+  );
+  assert.ok(
+    diffStoryContractSnapshots(previous, actual).some(diff =>
+      diff.section === 'saveIdentity' && diff.id === `quest-goal:${quest.id}/${goalId}` && diff.field === 'removed'),
+    '普通快照差异必须逐条列出被删的目标 ID',
+  );
+});
+
+test('存档门禁：只改对白文本时允许更新', () => {
+  const previous = buildStoryContractSnapshot(campaign);
+  const actual = buildAfter(draft => {
+    const node = draft.scripts['offer:quest-301']!.nodes.find(candidate => candidate.id === 'briefing')!;
+    const dialogue = node.presentation.find(action => action.type === 'dialogue');
+    if (!dialogue || dialogue.type !== 'dialogue') throw new Error('内容里应存在对白动作');
+    dialogue.text = `${dialogue.text}（润色）`;
+  });
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, true, review.reason);
+  assert.equal(diffStoryContractSnapshots(previous, actual).length, 0);
+});
+
+test('存档门禁：递增 SAVE_FORMAT 且有连续迁移链时允许含 ID 改名的更新', () => {
+  const previous = { ...buildStoryContractSnapshot(campaign), saveFormat: FIRST_SAVE_FORMAT };
+  const placementId = campaign.placements[0]!.id;
+  const actual = buildAfter(draft => {
+    draft.placements[0]!.id = `${placementId}-renamed`;
+  });
+  assert.equal(actual.saveFormat, SAVE_FORMAT);
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, true, review.reason);
+});
+
+test('存档门禁：递增 SAVE_FORMAT 但没有连续迁移链时拒绝', () => {
+  const previous = { ...buildStoryContractSnapshot(campaign), saveFormat: 0 };
+  const actual = buildStoryContractSnapshot(campaign);
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, false);
+  assert.ok(
+    (review.reason ?? '').includes('迁移链'),
+    `拒绝原因必须说明缺少迁移链，实际：${review.reason}`,
   );
 });
