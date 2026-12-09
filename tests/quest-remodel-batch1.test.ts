@@ -1,24 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
+import { planQuestStart } from '../src/debug/quest-jump.ts';
 import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { findVisibleEntity, interactWith, verifyNoDoubleCompleteAndSaveRoundtrip, type QuestHarness as Harness } from './support/quest-content-helpers.ts';
 
 const content = loadOfficialQuestContent();
-
-type Harness = ReturnType<typeof createQuestE2EHarness>;
-type VisibleEntity = ReturnType<typeof findVisibleEntity>;
-
-function findVisibleEntity(
-  h: Harness,
-  mapId: string,
-  actor: string,
-  characterId?: string,
-) {
-  const entity = h.visibleEntities(mapId).find(entry =>
-    characterId && entry.characterId ? entry.characterId === characterId : entry.actor === actor);
-  assert.ok(entity, `地图 ${mapId} 缺少可见实体 ${actor}${characterId ? ` (${characterId})` : ''}`);
-  return entity;
-}
 
 function questOf(questId: string) {
   const quest = content.campaign.quests.find(entry => entry.id === questId);
@@ -30,40 +17,6 @@ function openAt(h: Harness, mapId: string, x: number, y: number) {
   h.director.holdTriggers();
   h.placeAtDestination({ map: mapId, x, y, facing: 'south' });
   h.director.releaseTriggers();
-}
-
-async function interactWith(h: Harness, entity: VisibleEntity) {
-  await h.director.interact(entity, content.world.actors[entity.actor]!);
-  await h.settle();
-}
-
-async function verifyNoDoubleCompleteAndSaveRoundtrip(
-  h: Harness,
-  questId: string,
-  readyMap: string,
-  delivery: VisibleEntity,
-  expectedItems: readonly [string, number][],
-) {
-  const moneyAfter = h.session.money;
-  assert.equal(h.log.popups.filter(p => p.kind === 'complete' && p.questId === questId).length, 1);
-  assert.equal(h.session.complete(questId), false, `${questId} 不得重复结算`);
-  assert.notEqual(h.session.npcQuestSlot(delivery.actor, delivery.characterId, delivery.id, readyMap)?.id, questId);
-
-  await interactWith(h, delivery);
-  assert.equal(h.session.money, moneyAfter, `${questId} 重复对话不得再次发钱`);
-  assert.equal(h.log.popups.filter(p => p.kind === 'complete' && p.questId === questId).length, 1);
-
-  const { restored } = h.roundtripSaveLoad();
-  try {
-    assert.equal(restored.session.status(questId), 'completed');
-    assert.equal(restored.session.money, moneyAfter);
-    for (const [itemId, quantity] of expectedItems) {
-      assert.equal(restored.session.itemCount(itemId), quantity, `${questId} 读档后 ${itemId} 数量必须一致`);
-    }
-    assert.equal(restored.session.complete(questId), false);
-  } finally {
-    restored.dispose();
-  }
 }
 
 const CAPTAIN = 'captain-of-arnen-chasers-c9df1bc7';
@@ -145,6 +98,18 @@ test('Phase 1 / 补给线 230→232→233：拆封核对、空仓库线索、账
       ['supplies-2', 0],
     ]);
     assert.equal(h.log.errors.length, 0);
+  } finally {
+    h.dispose();
+  }
+});
+
+test('Phase 1 / 规划器：quest-233 的接取事件先结算 quest-232，再校验前置', () => {
+  const h = createQuestE2EHarness(content);
+  try {
+    const plan = planQuestStart(content.campaign, h.session, 'quest-233', 'available');
+    assert.deepEqual(plan.conditionPatch.unsatisfied, []);
+    assert.equal(plan.conditionPatch.quests.find(entry => entry.id === 'quest-232')?.status, 'ready');
+    assert.equal(plan.accept?.eventId, 'event-quest-232-depot-truth');
   } finally {
     h.dispose();
   }
