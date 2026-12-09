@@ -139928,20 +139928,6 @@
                 "mapFromStage": true,
                 "all": true
               }
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "（短剑上的光散了……防御墙消失了。）"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "前面就是暗精灵灵魂区域。走吧。"
             }
           ],
           "commands": [

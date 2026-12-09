@@ -100,7 +100,7 @@ test('主线演出 / event-272 第一个结界石：结界解除前后的对白�
   }
 });
 
-test('主线演出 / 结界石与防御墙结构守卫：只加对白，结算、移除与出口未变', () => {
+test('主线演出 / 结界石与防御墙结构守卫：只改演出，结算、移除与出口未变', () => {
   const scene272 = content.campaign.scripts['event-272']!.nodes.find(node => node.id === 'scene-1')!;
   assert.ok((scene272.presentation ?? []).some(action => action.type === 'dialogue' && action.text.includes('会呼吸的光')));
   assert.deepEqual(scene272.commands, []);
@@ -118,7 +118,6 @@ test('主线演出 / 结界石与防御墙结构守卫：只加对白，结算�
   assert.equal(settle260.exit.type, 'next');
 
   const scene280 = content.campaign.scripts['event-280']!.nodes.find(node => node.id === 'scene-1')!;
-  assert.ok((scene280.presentation ?? []).some(action => action.type === 'dialogue' && action.text.includes('防御墙消失了')));
   assert.ok(scene280.commands.some(command => command.type === 'item-take'));
   assert.equal(scene280.exit.type, 'branch');
   const removals = (scene280.presentation ?? [])
