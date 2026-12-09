@@ -576,3 +576,11 @@
 - **文档（`docs/story-and-quests.md`）**：新增「支线改造原则」，写明五步流水线、六类主模板、选择标准与标识/存档约束。
 - **回归测试（`tests/quest-remodel-batch1.test.ts`）**：覆盖补给线三幕、232 线索与账本选择、233 揭发、223 真相抉择、奖励收据与存读档。
 - 验证：`npm run validate:content`；定向测试 3/3；`npm run audit:story:fast`（17/17）；`npm run test:e2e:quests`（231/231 任务组，487/487 任务）；`npm run typecheck`；`npm run lint:code`。
+
+---
+
+## [2026-12-09] feat | 支线改造第二批：审问、指名对峙与货箱暗账
+
+- **内容（`public/content/campaign.json`）**：quest-277 增加接取简报与揭穿/照顾/隐瞒三选一；quest-170 从「祭司 5 名 + 士兵 5 名」改成各 1 次残血审问（`targetChanges`），交付时选择带回活口/说明士兵被逼/谎称都死了；quest-225 从「回收 10 份物资」改成货箱、暗账、越狱犯供词三处调查（越狱犯用 `targetChanges` 映射 `enemy-convict-1`），交付时选择揭穿/圆场/封口。核心奖励、任务与目标 ID、交付地图保持。
+- **测试（`tests/quest-remodel-batch1.test.ts`）**：补充 277/170/225 的残血交互、目标推进、选择 flag、奖励收据与存读档；结构守卫锁住目标形态与核心奖励。
+- 验证：`npm run validate:content`；定向测试 13/13；`npm run audit:story:fast`（17/17）；`npm run test:e2e:quests`（231/231 任务组，487/487 任务）；`npm run typecheck`；`npm run lint:code`。

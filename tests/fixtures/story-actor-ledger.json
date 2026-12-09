@@ -2,20 +2,20 @@
   "schema": 1,
   "summary": {
     "maps": 416,
-    "scripts": 829,
+    "scripts": 832,
     "stages": 746,
     "castMembers": 1514,
-    "placeIds": 435
+    "placeIds": 437
   },
   "expected": {
     "multipleSelectors": 0,
     "characterOnly": 1150,
     "templates": 278,
     "explicitWorldRefs": 128,
-    "placeIds": 435,
+    "placeIds": 437,
     "duplicatePlaceIdsAcrossMaps": 0,
     "duplicatePlaceCharacterIds": 0,
     "ambiguous": 0
   },
-  "reportHash": "5dc523ad0f84a1d3929d0167469dd2b77e830b631caac9ecc5f69c40cca17817"
+  "reportHash": "1da2ce4d85586b428eb5830b086dd388cc154885be4f4ce8f62e938a90d5307e"
 }

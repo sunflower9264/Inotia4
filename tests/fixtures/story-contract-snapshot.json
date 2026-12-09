@@ -3,7 +3,7 @@
   "summary": {
     "quests": 487,
     "events": 602,
-    "scripts": 829,
+    "scripts": 832,
     "stages": 746
   },
   "quests": {
@@ -2945,7 +2945,7 @@
       "giver": "npc-339",
       "delivery": "npc-339",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-170",
       "completeScript": "complete:quest-170",
       "places": {
         "available": [
@@ -2954,17 +2954,15 @@
         "active": [
           "berkel-church-monastery-1-16c1f7e2",
           "berkel-church-monastery-2-9be24245",
-          "berkel-church-monastery-3-2a901d11",
-          "empire-capital-alley-4-6f3073bb",
-          "hanun-forest-4-3a7b18ae"
+          "berkel-church-monastery-3-2a901d11"
         ],
         "ready": [
           "berkel-church-monastery-2-9be24245"
         ]
       },
       "goals": [
-        "defeat:enemy-berkelan-church-priest-1x5",
-        "defeat:enemy-berkel-soldier-9x5"
+        "interact:story-holy-priest-0d7bab2ex1",
+        "interact:story-collapsed-berkel-soldier-0112e6b6x1"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -5220,7 +5218,7 @@
       "giver": "npc-430",
       "delivery": "npc-430",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-225",
       "completeScript": "complete:quest-225",
       "places": {
         "available": [
@@ -5235,11 +5233,11 @@
         ]
       },
       "goals": [
-        "item:vendor-s-goodsx10"
+        "interact:npc-225-stolen-cratex1",
+        "interact:npc-225-price-ledgerx1",
+        "interact:story-prisoner-e8185c20x1"
       ],
-      "handoverItems": [
-        "vendor-s-goodsx10:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 9310,
@@ -7367,7 +7365,7 @@
       "giver": "npc-468",
       "delivery": "npc-468",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-277",
       "completeScript": "complete:quest-277",
       "places": {
         "available": [
@@ -26766,8 +26764,26 @@
       }
     },
     "complete:quest-170": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": {
+        "bring": {
+          "commands": [
+            "flag:quest-170-brought-prisoners=true"
+          ],
+          "exit": "next:complete:quest-170/settle"
+        },
+        "choice": {
+          "exit": "choice:q170-verdict{bring->complete:quest-170/bring,lie->complete:quest-170/lie,spare->complete:quest-170/spare}"
+        },
+        "intro": {
+          "exit": "next:complete:quest-170/choice"
+        },
+        "lie": {
+          "commands": [
+            "flag:quest-170-lied-about-death=true"
+          ],
+          "exit": "next:complete:quest-170/settle"
+        },
         "reward-popup": {
           "exit": "end"
         },
@@ -26776,6 +26792,12 @@
             "quest:complete:quest-170"
           ],
           "exit": "next:complete:quest-170/reward-popup"
+        },
+        "spare": {
+          "commands": [
+            "flag:quest-170-spared-soldier=true"
+          ],
+          "exit": "next:complete:quest-170/settle"
         }
       }
     },
@@ -27114,8 +27136,26 @@
       }
     },
     "complete:quest-225": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": {
+        "choice": {
+          "exit": "choice:q225-deal{expose->complete:quest-225/expose,playAlong->complete:quest-225/play-along,shakedown->complete:quest-225/shakedown}"
+        },
+        "expose": {
+          "commands": [
+            "flag:quest-225-exposed=true"
+          ],
+          "exit": "next:complete:quest-225/settle"
+        },
+        "intro": {
+          "exit": "next:complete:quest-225/choice"
+        },
+        "play-along": {
+          "commands": [
+            "flag:quest-225-played-along=true"
+          ],
+          "exit": "next:complete:quest-225/settle"
+        },
         "reward-popup": {
           "exit": "end"
         },
@@ -27124,6 +27164,12 @@
             "quest:complete:quest-225"
           ],
           "exit": "next:complete:quest-225/reward-popup"
+        },
+        "shakedown": {
+          "commands": [
+            "flag:quest-225-shakedown=true"
+          ],
+          "exit": "next:complete:quest-225/settle"
         }
       }
     },
@@ -27517,8 +27563,32 @@
       }
     },
     "complete:quest-277": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": {
+        "choice": {
+          "exit": "choice:q277-confront{comfort->complete:quest-277/comfort,conceal->complete:quest-277/conceal,confront->complete:quest-277/confront}"
+        },
+        "comfort": {
+          "commands": [
+            "flag:quest-277-comforted-wizard=true"
+          ],
+          "exit": "next:complete:quest-277/settle"
+        },
+        "conceal": {
+          "commands": [
+            "flag:quest-277-concealed-wizard=true"
+          ],
+          "exit": "next:complete:quest-277/settle"
+        },
+        "confront": {
+          "commands": [
+            "flag:quest-277-confronted-wizard=true"
+          ],
+          "exit": "next:complete:quest-277/settle"
+        },
+        "intro": {
+          "exit": "next:complete:quest-277/choice"
+        },
         "reward-popup": {
           "exit": "end"
         },
@@ -54847,6 +54917,34 @@
         }
       }
     },
+    "offer:quest-170": {
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-170"
+          ],
+          "exit": "next:offer:quest-170/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-225": {
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-225"
+          ],
+          "exit": "next:offer:quest-225/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
     "offer:quest-230": {
       "entry": "briefing",
       "nodes": {
@@ -54870,6 +54968,20 @@
             "flag:quest-230-sealed-manifest=true"
           ],
           "exit": "next:offer:quest-230/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-277": {
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-277"
+          ],
+          "exit": "next:offer:quest-277/start-popup"
         },
         "start-popup": {
           "exit": "end"
@@ -55272,6 +55384,8 @@
   "placements": {
     "q223-cage": "actor=spider-web-6ea8390d;characterId=npc-223-cage;map=oogle-habitat-2-92d8a154;x=344;y=280;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-223:active;hint=\"笼门是从里面撬开的，锁扣上沾着猎人的血。\";name=\"从里面撬开的笼门\"",
     "q223-satchel": "actor=box-5f6f8808;characterId=npc-223-satchel;map=oogle-habitat-2-92d8a154;x=312;y=248;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-223:active;hint=\"猎袋从里面被撕开，地图上圈着幼崽巢穴。\";name=\"撕开的猎袋\"",
+    "q225-price-ledger": "actor=story-old-box-bef940fc;characterId=npc-225-price-ledger;map=piolren-meadows-5-0f858895;x=360;y=152;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-225:active;hint=\"越狱犯的名字后面写着“分账人”。\";name=\"摊位的暗账\"",
+    "q225-stolen-crate": "actor=supplies-46445ec0;characterId=npc-225-stolen-crate;map=piolren-meadows-4-391c0785;x=216;y=408;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-225:active;hint=\"箱底压着两张价签：一张写“被抢”，一张写“涨价”。\";name=\"被抢的货箱\"",
     "q232-empty-crate": "actor=supplies-46445ec0;characterId=npc-232-empty-crate;map=western-deponin-9159ab84;x=136;y=504;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-232:active;hint=\"箱底烙着罗尼恩的徽记，封条完好，里面却只剩碎石。\";name=\"空补给箱\"",
     "q232-forged-tag": "actor=spider-web-6ea8390d;characterId=npc-232-forged-tag;map=western-deponin-9159ab84;x=184;y=296;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-232:active;hint=\"“罗尼恩”被刮掉，改写成“黑市”。墨迹和清单补账是同一手。\";name=\"被改写的货签\"",
     "q232-ledger": "actor=story-old-box-bef940fc;characterId=npc-232-ledger;map=western-deponin-9159ab84;x=264;y=408;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-232:active;hint=\"四根毒针，换四十箱补给。收货人一栏盖着商人协会的印章。\";name=\"黑市账本\"",

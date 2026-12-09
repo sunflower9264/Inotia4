@@ -2449,10 +2449,10 @@
       ]
     },
     "complete:quest-170": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": [
         {
-          "id": "settle",
+          "id": "intro",
           "presentation": [
             {
               "type": "dialogue",
@@ -2462,6 +2462,159 @@
               "text": "回来了啊...&N没我想的那么痛快啊...只是我太想念他们了。&N不说了，给你，我能给的就这些了。"
             }
           ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-170",
+              "node": "choice"
+            }
+          }
+        },
+        {
+          "id": "choice",
+          "presentation": [
+            {
+              "type": "choice",
+              "prompt": "那两个活口说的话，要告诉囚犯吗？",
+              "options": [
+                {
+                  "label": "把活口带来，让他自己处置",
+                  "value": "bring"
+                },
+                {
+                  "label": "告诉他有个士兵只是被逼的",
+                  "value": "spare"
+                },
+                {
+                  "label": "说都死了，让他安心",
+                  "value": "lie"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "q170-verdict",
+            "cases": {
+              "bring": {
+                "script": "complete:quest-170",
+                "node": "bring"
+              },
+              "spare": {
+                "script": "complete:quest-170",
+                "node": "spare"
+              },
+              "lie": {
+                "script": "complete:quest-170",
+                "node": "lie"
+              }
+            }
+          }
+        },
+        {
+          "id": "bring",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "我把活口带来了。要怎么处置，你自己决定。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "prisoner-ba282101",
+              "portrait": null,
+              "speaker": "罪犯",
+              "text": "……让他们进来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-170-brought-prisoners",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-170",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "spare",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "有个士兵只是被征来的。那天他根本没动手。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "prisoner-ba282101",
+              "portrait": null,
+              "speaker": "罪犯",
+              "text": "……被逼的？呵。那我又该找谁？"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-170-spared-soldier",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-170",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "lie",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "都死了。你可以安心了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "prisoner-ba282101",
+              "portrait": null,
+              "speaker": "罪犯",
+              "text": "……安心？"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-170-lied-about-death",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-170",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "settle",
+          "presentation": [],
           "commands": [
             {
               "type": "quest",
@@ -3206,10 +3359,10 @@
       ]
     },
     "complete:quest-225": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": [
         {
-          "id": "settle",
+          "id": "intro",
           "presentation": [
             {
               "type": "dialogue",
@@ -3219,6 +3372,159 @@
               "text": "非常感谢！我这些东西就便宜卖给您吧。&N...哦？价格一点都不便宜？&N那，那是因为之前我们是按照市场供求需要和风险指数，卖的比较贵..."
             }
           ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-225",
+              "node": "choice"
+            }
+          }
+        },
+        {
+          "id": "choice",
+          "presentation": [
+            {
+              "type": "choice",
+              "prompt": "霍金斯自导自演被抢，要怎么处理？",
+              "options": [
+                {
+                  "label": "当众揭穿自导自演",
+                  "value": "expose"
+                },
+                {
+                  "label": "按市价成交，替他圆场",
+                  "value": "playAlong"
+                },
+                {
+                  "label": "再敲一笔封口费",
+                  "value": "shakedown"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "q225-deal",
+            "cases": {
+              "expose": {
+                "script": "complete:quest-225",
+                "node": "expose"
+              },
+              "playAlong": {
+                "script": "complete:quest-225",
+                "node": "play-along"
+              },
+              "shakedown": {
+                "script": "complete:quest-225",
+                "node": "shakedown"
+              }
+            }
+          }
+        },
+        {
+          "id": "expose",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "被抢的货箱就在你店里。价签也是你自己写的。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "street-vendor-hawkins-6e10848d",
+              "portrait": null,
+              "speaker": "霍金斯",
+              "text": "……好吧，我把囤的货按原价卖了。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-225-exposed",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-225",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "play-along",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "按市价成交吧。下次别演得这么假。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "street-vendor-hawkins-6e10848d",
+              "portrait": null,
+              "speaker": "霍金斯",
+              "text": "嘿嘿，好说，好说。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-225-played-along",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-225",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "shakedown",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "封口费呢？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "street-vendor-hawkins-6e10848d",
+              "portrait": null,
+              "speaker": "霍金斯",
+              "text": "你、你这是敲诈！……拿去拿去。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-225-shakedown",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-225",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "settle",
+          "presentation": [],
           "commands": [
             {
               "type": "quest",
@@ -4172,10 +4478,10 @@
       ]
     },
     "complete:quest-277": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": [
         {
-          "id": "settle",
+          "id": "intro",
           "presentation": [
             {
               "type": "dialogue",
@@ -4185,6 +4491,159 @@
               "text": "艾塔琳！看到你平安归来，真是万幸！&N怎么...这孩子还是傻呼呼的呢？！&N...天啊！他的智力还是翅膀粘液怪水平！"
             }
           ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-277",
+              "node": "choice"
+            }
+          }
+        },
+        {
+          "id": "choice",
+          "presentation": [
+            {
+              "type": "choice",
+              "prompt": "兹德吉尔拿弟子试药，要怎么接话？",
+              "options": [
+                {
+                  "label": "当面揭穿拿弟子试药",
+                  "value": "confront"
+                },
+                {
+                  "label": "先照顾艾塔琳，以后再说",
+                  "value": "comfort"
+                },
+                {
+                  "label": "说只是暂时没恢复",
+                  "value": "conceal"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "q277-confront",
+            "cases": {
+              "confront": {
+                "script": "complete:quest-277",
+                "node": "confront"
+              },
+              "comfort": {
+                "script": "complete:quest-277",
+                "node": "comfort"
+              },
+              "conceal": {
+                "script": "complete:quest-277",
+                "node": "conceal"
+              }
+            }
+          }
+        },
+        {
+          "id": "confront",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "你早就知道会这样，还拿她试药？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "juradkiel-91bbd3f6",
+              "portrait": null,
+              "speaker": "兹德吉尔",
+              "text": "我……我只想证明配方没错。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-277-confronted-wizard",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-277",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "comfort",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "先让她休息。配方的事以后再说。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "juradkiel-91bbd3f6",
+              "portrait": null,
+              "speaker": "兹德吉尔",
+              "text": "……谢谢你。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-277-comforted-wizard",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-277",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "conceal",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "她只是还没缓过来，过几天就好。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "juradkiel-91bbd3f6",
+              "portrait": null,
+              "speaker": "兹德吉尔",
+              "text": "对、对，过几天就好……"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-277-concealed-wizard",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-277",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "settle",
+          "presentation": [],
           "commands": [
             {
               "type": "quest",
@@ -240530,6 +240989,196 @@
           }
         }
       ]
+    },
+    "offer:quest-277": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "juradkiel-91bbd3f6",
+              "portrait": null,
+              "speaker": "兹德吉尔",
+              "text": "艾塔琳……我的弟子。她喝了我的药，变成了翅膀粘液怪。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "juradkiel-91bbd3f6",
+              "portrait": null,
+              "speaker": "兹德吉尔",
+              "text": "把这瓶解毒剂喂给她。别伤到她。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "你给她喝的是什么药？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "juradkiel-91bbd3f6",
+              "portrait": null,
+              "speaker": "兹德吉尔",
+              "text": "……只是实验。先救人，好吗？"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-277"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-277",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-277"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "offer:quest-170": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "prisoner-ba282101",
+              "portrait": null,
+              "speaker": "罪犯",
+              "text": "他们杀了我全家……一个都没留下。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "prisoner-ba282101",
+              "portrait": null,
+              "speaker": "罪犯",
+              "text": "教团的人就在修道院里。替我报仇，一个都别放过。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "……我会去问清楚。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-170"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-170",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-170"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "offer:quest-225": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "street-vendor-hawkins-6e10848d",
+              "portrait": null,
+              "speaker": "霍金斯",
+              "text": "那帮越狱犯抢了我十箱货！十箱！你要帮我抢回来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "十箱？可你店里只少了三箱。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "street-vendor-hawkins-6e10848d",
+              "portrait": null,
+              "speaker": "霍金斯",
+              "text": "……你、你只管去找！找到货箱和账本，别听那帮犯人胡说。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-225"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-225",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-225"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
     }
   },
   "events": [
@@ -269289,7 +269938,7 @@
     {
       "id": "quest-170",
       "title": "为家族报仇",
-      "description": "被困在$R修道院$B的$S罪犯$B让你杀掉$R贝勒塞教团$B成员，替他已故家人报仇。处置$R修道院$B的$R贝勒塞教团$B成员各$R5名$B后，回去找$S罪犯$B吧。",
+      "description": "被困在$R修道院$B的$S罪犯$B让你替他已故家人报仇。&N找到当年执行灭门令的$R教团祭司$B和被征来的$R贝勒塞士兵$B，问清真相后回去找他。",
       "guidance": {
         "available": "为家族报仇",
         "active": "为家族报仇"
@@ -269303,17 +269952,17 @@
       "goals": [
         {
           "id": "objective",
-          "kind": "defeat",
-          "target": "enemy-berkelan-church-priest-1",
-          "quantity": 5,
-          "label": "贝勒塞教团祭司"
+          "kind": "interact",
+          "target": "story-holy-priest-0d7bab2e",
+          "quantity": 1,
+          "label": "审问祭司"
         },
         {
           "id": "objective-1",
-          "kind": "defeat",
-          "target": "enemy-berkel-soldier-9",
-          "quantity": 5,
-          "label": "贝勒塞士兵"
+          "kind": "interact",
+          "target": "story-collapsed-berkel-soldier-0112e6b6",
+          "quantity": 1,
+          "label": "审问士兵"
         }
       ],
       "onAcceptItems": [],
@@ -269328,9 +269977,9 @@
         "money": 350,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-170",
       "completeScript": "complete:quest-170",
-      "progressText": "被困在$R修道院$B的$S罪犯$B让你杀掉$R贝勒塞教团$B成员，替他已故家人报仇。处置$R修道院$B的$R贝勒塞教团$B成员各$R5名$B后，回去找$S罪犯$B吧。",
+      "progressText": "那两个人就在修道院里。别急着下死手，先问清楚当年的事。",
       "completeText": "回来了啊...&N没我想的那么痛快啊...只是我太想念他们了。&N不说了，给你，我能给的就这些了。",
       "places": {
         "available": {
@@ -269534,42 +270183,6 @@
               "x": 504,
               "y": 680,
               "source": "enemy-spawn"
-            },
-            {
-              "map": "empire-capital-alley-4-6f3073bb",
-              "x": 232,
-              "y": 232,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 184,
-              "y": 152,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 200,
-              "y": 376,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 344,
-              "y": 328,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 392,
-              "y": 168,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 424,
-              "y": 424,
-              "source": "enemy-spawn"
             }
           ]
         },
@@ -269580,7 +270193,25 @@
           "y": 408,
           "source": "quest-delivery"
         }
-      }
+      },
+      "targetChanges": [
+        {
+          "goal": "objective",
+          "enemyId": "enemy-berkelan-church-priest-1",
+          "actor": "story-holy-priest-0d7bab2e",
+          "removeAfterInteraction": true,
+          "changedText": "……别杀我。那封灭门令是教会签的，我只是执行。",
+          "interactText": "审问了跪地的教团祭司。"
+        },
+        {
+          "goal": "objective-1",
+          "enemyId": "enemy-berkel-soldier-9",
+          "actor": "story-collapsed-berkel-soldier-0112e6b6",
+          "removeAfterInteraction": true,
+          "changedText": "我只是被征来的……那天我根本没动手。",
+          "interactText": "审问了求饶的贝勒塞士兵。"
+        }
+      ]
     },
     {
       "id": "quest-171",
@@ -274841,7 +275472,7 @@
     {
       "id": "quest-225",
       "title": "无耻的强盗",
-      "description": "比奥利安草原露天商团的$S霍金斯$B&N让我去$R比奥利安草原4，5$B一带，&N抓捕$R越狱犯$B并找回$R10个$B$R商团物品$B。",
+      "description": "比奥利安草原露天商团的$S霍金斯$B让你去$R比奥利安草原4，5$B一带，查清被抢的$R货箱$B、$R价签$B和$R越狱犯$B的供词。",
       "guidance": {
         "available": "无耻的强盗",
         "active": "无耻的强盗"
@@ -274855,14 +275486,30 @@
       "goals": [
         {
           "id": "objective",
-          "kind": "item",
-          "target": "vendor-s-goods",
-          "quantity": 10,
-          "label": "露天商团的物资"
+          "kind": "interact",
+          "target": "supplies-46445ec0",
+          "characterId": "npc-225-stolen-crate",
+          "quantity": 1,
+          "label": "被抢的货箱"
+        },
+        {
+          "id": "objective-1",
+          "kind": "interact",
+          "target": "story-old-box-bef940fc",
+          "characterId": "npc-225-price-ledger",
+          "quantity": 1,
+          "label": "摊位的暗账"
+        },
+        {
+          "id": "objective-2",
+          "kind": "interact",
+          "target": "story-prisoner-e8185c20",
+          "quantity": 1,
+          "label": "越狱犯的供词"
         }
       ],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": [
@@ -274873,13 +275520,7 @@
           }
         ]
       },
-      "handoverItems": [
-        {
-          "item": "vendor-s-goods",
-          "quantity": 10,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 9310,
         "money": 375,
@@ -274890,9 +275531,9 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-225",
       "completeScript": "complete:quest-225",
-      "progressText": "比奥利安草原露天商团的$S霍金斯$B&N让我去$R比奥利安草原4，5$B一带，&N抓捕$R越狱犯$B并找回$R10个$B$R商团物品$B。",
+      "progressText": "货箱、价签、越狱犯……霍金斯说的未必都是真话。",
       "completeText": "非常感谢！我这些东西就便宜卖给您吧。&N...哦？价格一点都不便宜？&N那，那是因为之前我们是按照市场供求需要和风险指数，卖的比较贵...",
       "places": {
         "available": {
@@ -274907,93 +275548,15 @@
           "spots": [
             {
               "map": "piolren-meadows-4-391c0785",
-              "x": 88,
-              "y": 600,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-4-391c0785",
               "x": 216,
               "y": 408,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-4-391c0785",
-              "x": 216,
-              "y": 552,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-4-391c0785",
-              "x": 248,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-4-391c0785",
-              "x": 376,
-              "y": 520,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-4-391c0785",
-              "x": 440,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-4-391c0785",
-              "x": 520,
-              "y": 568,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-5-0f858895",
-              "x": 120,
-              "y": 280,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-5-0f858895",
-              "x": 216,
-              "y": 600,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-5-0f858895",
-              "x": 232,
-              "y": 232,
-              "source": "item-spawn"
+              "source": "quest-active-nearby"
             },
             {
               "map": "piolren-meadows-5-0f858895",
               "x": 360,
               "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-5-0f858895",
-              "x": 360,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-5-0f858895",
-              "x": 376,
-              "y": 264,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-5-0f858895",
-              "x": 392,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "piolren-meadows-5-0f858895",
-              "x": 536,
-              "y": 376,
-              "source": "item-spawn"
+              "source": "quest-active-nearby"
             }
           ]
         },
@@ -275004,7 +275567,17 @@
           "y": 376,
           "source": "quest-delivery"
         }
-      }
+      },
+      "targetChanges": [
+        {
+          "goal": "objective-2",
+          "enemyId": "enemy-convict-1",
+          "actor": "story-prisoner-e8185c20",
+          "removeAfterInteraction": true,
+          "changedText": "别打了！是霍金斯让我们演被抢的！",
+          "interactText": "逼越狱犯说出了实情。"
+        }
+      ]
     },
     {
       "id": "quest-226",
@@ -280335,9 +280908,9 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-277",
       "completeScript": "complete:quest-277",
-      "progressText": "雪之精灵部落魔法师$S兹德吉尔$B说，自己的弟子$R艾塔琳$B变成$R翅膀粘液怪$B，让你给他喂解毒剂。",
+      "progressText": "艾塔琳就在村子边上。把解毒剂喂下去，别伤到她。",
       "completeText": "艾塔琳！看到你平安归来，真是万幸！&N怎么...这孩子还是傻呼呼的呢？！&N...天啊！他的智力还是翅膀粘液怪水平！",
       "places": {
         "available": {
@@ -316608,6 +317181,40 @@
       "condition": {
         "type": "quest",
         "quest": "quest-223",
+        "status": "active"
+      }
+    },
+    {
+      "id": "q225-stolen-crate",
+      "actor": "supplies-46445ec0",
+      "characterId": "npc-225-stolen-crate",
+      "name": "被抢的货箱",
+      "hint": "箱底压着两张价签：一张写“被抢”，一张写“涨价”。",
+      "map": "piolren-meadows-4-391c0785",
+      "x": 216,
+      "y": 408,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-225",
+        "status": "active"
+      }
+    },
+    {
+      "id": "q225-price-ledger",
+      "actor": "story-old-box-bef940fc",
+      "characterId": "npc-225-price-ledger",
+      "name": "摊位的暗账",
+      "hint": "越狱犯的名字后面写着“分账人”。",
+      "map": "piolren-meadows-5-0f858895",
+      "x": 360,
+      "y": 152,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-225",
         "status": "active"
       }
     }
