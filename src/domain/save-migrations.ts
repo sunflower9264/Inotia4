@@ -151,6 +151,37 @@ function renameTriggerContacts(contacts: unknown): void {
   contacts.characters = contacts.characters.map(id => typeof id === 'string' ? renameEntityId(id) : id);
 }
 
+/** 永久移除墓碑也是实体 ID 的持久化引用；漏改会让旧事件重播把 NPC 复活。 */
+function renameRemovalFlags(flags: unknown): void {
+  if (!Array.isArray(flags)) return;
+  const seen = new Set<string>();
+  const next: unknown[] = [];
+  for (const flag of flags) {
+    let value = flag;
+    if (typeof flag === 'string' && flag.startsWith('[')) {
+      try {
+        const parsed: unknown = JSON.parse(flag);
+        if (Array.isArray(parsed)) {
+          if (parsed[0] === 'removed-entity' && typeof parsed[1] === 'string') {
+            parsed[1] = renameEntityId(parsed[1]);
+            value = JSON.stringify(parsed);
+          } else if (parsed[0] === 'removed-placement' && typeof parsed[2] === 'string') {
+            parsed[2] = renameEntityId(parsed[2]);
+            value = JSON.stringify(parsed);
+          }
+        }
+      } catch {
+        // 保留无法解析的标记，让快照校验按原有规则拒绝。
+      }
+    }
+    const key = typeof value === 'string' ? value : `${typeof value}:${JSON.stringify(value)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    next.push(value);
+  }
+  flags.splice(0, flags.length, ...next);
+}
+
 /** 1 → 2：把旧任务实体 ID 与舞台句柄改成当前 story-npc-*，并合并同时存在的双份实体。 */
 export const saveMigrationV1ToV2: SaveMigration = {
   from: 1,
@@ -158,7 +189,10 @@ export const saveMigrationV1ToV2: SaveMigration = {
   migrate(record) {
     const session = isObject(record.session) ? record.session : undefined;
     const world = isObject(record.world) ? record.world : undefined;
-    if (session && isObject(session.storyWorld)) renameEntityStates(session.storyWorld.entities);
+    if (session && isObject(session.storyWorld)) {
+      renameEntityStates(session.storyWorld.entities);
+      renameRemovalFlags(session.storyWorld.flags);
+    }
     if (world) {
       renamePlacements(world.generatedEntities);
       if (isObject(world.scene)) renameScene(world.scene);
@@ -221,15 +255,16 @@ export function migrateSaveRecord(
   if (status === 'unknown') return { kind: 'unreadable', reason: '存档缺少有效版本' };
   if (status === 'ok') return { kind: 'ok', record };
   try {
-    const migrated = structuredClone(record);
+    let migrated = structuredClone(record);
     let format = record.format as number;
     while (format < SAVE_FORMAT) {
       const step = registry.get(format);
       if (!step) return { kind: 'obsolete', reason: `存档版本 ${format} 缺少迁移` };
       const next = step.migrate(migrated);
       if (!isObject(next)) return { kind: 'unreadable', reason: '存档迁移返回无效记录' };
+      migrated = next;
       format = step.to;
-      next.format = format;
+      migrated.format = format;
     }
     return { kind: 'ok', record: migrated };
   } catch {

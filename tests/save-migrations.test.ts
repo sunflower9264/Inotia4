@@ -7,6 +7,8 @@ import {
   migrateSaveRecord,
   saveFormatStatus,
 } from '../src/domain/save-migrations.ts';
+import type { SceneSnapshot } from '../src/domain/scene-snapshot.ts';
+import { findSceneActor } from '../src/domain/story-scene.ts';
 import { StoryWorldState, type StoryWorldSnapshot } from '../src/domain/story-world.ts';
 
 interface SampleEntity {
@@ -230,6 +232,18 @@ test('migrated world projects only one current entity and findSceneActor can bin
   assert.deepEqual(projected.map(entity => entity.id), [NEW]);
   assert.equal(projected[0]!.x, 120);
   assert.equal(projected[0]!.authority, 'registered');
+  assert.equal(
+    findSceneActor(migrated.world.scene as unknown as SceneSnapshot, {
+      id: 'amarok-walter-197',
+      actor: 'amarok-walter-197',
+      characterId: 'npc-197',
+      x: 120,
+      y: 184,
+      facing: 'south',
+      visible: true,
+    })?.id,
+    `entity:${NEW}`,
+  );
 });
 
 test('a failing migration returns unreadable without touching the input', () => {
@@ -251,4 +265,47 @@ test('old formats without a complete migration chain stay obsolete', () => {
   const sample = v1Record();
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, empty);
   assert.equal(result.kind, 'obsolete');
+});
+
+test('migration runner advances to the record returned by each step', () => {
+  const registry = defineSaveMigrations([{
+    from: 1,
+    to: 2,
+    migrate(record) { return { ...record, payload: 'migrated' }; },
+  }]);
+  const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
+  assert.equal(result.kind, 'ok');
+  if (result.kind !== 'ok') return;
+  assert.equal(result.record.format, 2);
+  assert.equal(result.record.payload, 'migrated');
+});
+
+test('permanent-removal flags are renamed so a removed NPC cannot be shown or re-placed', () => {
+  const state = new StoryWorldState();
+  state.apply({ kind: 'place', entity: { id: OLD, map: MAP, actor: 'amarok-walter-197', characterId: 'npc-197', x: 120, y: 184 } });
+  state.apply({ kind: 'remove', id: OLD });
+  const record = {
+    format: 1,
+    summary: { classId: 'dark-knight', className: '黑暗骑士', portrait: 'p.png', level: 1, mapId: MAP, mapName: '狼人巢穴' },
+    session: { storyWorld: state.captureState() },
+    world: { location: { map: MAP, x: 120, y: 184, facing: 'south' }, generatedEntities: [] },
+  };
+  const result = migrateSaveRecord(record as unknown as Record<string, unknown>);
+  assert.equal(result.kind, 'ok');
+  if (result.kind !== 'ok') return;
+  const migrated = result.record as unknown as { session: { storyWorld: StoryWorldSnapshot } };
+  const restored = new StoryWorldState();
+  restored.restoreState(migrated.session.storyWorld);
+  restored.apply({ kind: 'show', id: NEW });
+  assert.equal(
+    restored.projectEntities(MAP, []).some(entity => entity.id === NEW),
+    false,
+    'show must not revive a permanently removed NPC',
+  );
+  restored.apply({ kind: 'place', entity: { id: NEW, map: MAP, actor: 'amarok-walter-197', characterId: 'npc-197', x: 120, y: 184 } });
+  assert.equal(
+    restored.projectEntities(MAP, []).some(entity => entity.id === NEW),
+    false,
+    'place must not revive a permanently removed NPC',
+  );
 });
