@@ -7,10 +7,6 @@ export { FIRST_SAVE_FORMAT, SAVE_FORMAT } from './save-format.ts';
 export type { SaveFormatStatus } from './save-format.ts';
 export { saveFormatStatus } from './save-migrations.ts';
 
-export function isReadableSaveFormat(format: unknown): format is number {
-  return format === SAVE_FORMAT;
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
