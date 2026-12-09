@@ -3,13 +3,14 @@ import type { StoryWorldViewSnapshot } from '../application/world-snapshot.ts';
 import type { Campaign } from '../domain/campaign.ts';
 import type { CollisionBox, MapExit, WorldMap } from '../domain/content.ts';
 import { ExitTrigger, footRect, overlapsFootRect, segmentOverlapsFootRect, type GameRectangle, type Point } from '../domain/navigation.ts';
-import { mirroredCollision } from '../domain/navigation-world.ts';
+import { mirroredCollision, overlaps } from '../domain/navigation-world.ts';
 import type { StoryEvent } from '../domain/story-graph.ts';
 import { buildStoryTriggerIndex, type StoryTriggerIndex } from '../domain/story-trigger-index.ts';
 import { claimStoryTrigger } from '../domain/story-trigger-occupancy.ts';
 import { storyExitId } from '../domain/story-world.ts';
 
 const EMPTY_REGIONS: readonly GameRectangle[] = Object.freeze([]);
+const FOOT_BOX = footRect({ x: 0, y: 0 });
 
 /** 实体障碍在触发器坐标系里的碰撞盒；隐藏或没有碰撞的实体不阻挡。 */
 function characterCollisionBox(character: TriggerCharacter): GameRectangle | undefined {
@@ -19,9 +20,22 @@ function characterCollisionBox(character: TriggerCharacter): GameRectangle | und
   return { x: character.container.x + collision.x, y: character.container.y + collision.y, width: collision.width, height: collision.height };
 }
 
-/** 严格相交：贴着障碍面（无重叠）不算重叠，只有身体真的压进去才算。 */
-function strictlyOverlaps(a: GameRectangle, b: GameRectangle): boolean {
-  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+/** 脚底矩形与区域真正重叠的参数区间；贴着边界不算，只有身体压进区域才算。 */
+function regionOverlapSpan(from: Point, to: Point, region: GameRectangle): { start: number; end: number } | undefined {
+  const halfWidth = FOOT_BOX.width / 2;
+  const halfHeight = FOOT_BOX.height / 2;
+  const dx = to.x - from.x, dy = to.y - from.y;
+  let start = 0, end = 1;
+  const clip = (origin: number, delta: number, min: number, max: number): boolean => {
+    if (Math.abs(delta) < 1e-9) return origin > min && origin < max;
+    const first = (min - origin) / delta, second = (max - origin) / delta;
+    start = Math.max(start, Math.min(first, second));
+    end = Math.min(end, Math.max(first, second));
+    return start < end;
+  };
+  if (!clip(from.x, dx, region.x - halfWidth, region.x + region.width + halfWidth)) return undefined;
+  if (!clip(from.y, dy, region.y - halfHeight, region.y + region.height + halfHeight)) return undefined;
+  return { start, end };
 }
 
 /** 单帧扫掠命中区域时，排除被实体障碍挡住的墙角擦碰；正常穿过空地仍算踏入。 */
@@ -32,14 +46,16 @@ function sweptRegionContact(
   solidBoxes: () => readonly GameRectangle[],
 ): boolean {
   if (!segmentOverlapsFootRect(from, to, region)) return false;
+  const span = regionOverlapSpan(from, to, region);
+  if (!span) return false;
   const dx = to.x - from.x, dy = to.y - from.y;
-  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 2));
+  const spanLength = Math.hypot(dx * (span.end - span.start), dy * (span.end - span.start));
+  const steps = Math.max(1, Math.ceil(spanLength));
   const solids = solidBoxes();
-  for (let index = 1; index <= steps; index++) {
-    const t = index / steps;
+  for (let index = 0; index < steps; index++) {
+    const t = span.start + (span.end - span.start) * ((index + 0.5) / steps);
     const point = { x: from.x + dx * t, y: from.y + dy * t };
-    if (!overlapsFootRect(point, region)) continue;
-    if (!solids.some(box => strictlyOverlaps(footRect(point), box))) return true;
+    if (!solids.some(box => overlaps(footRect(point), box))) return true;
   }
   return false;
 }
@@ -244,8 +260,7 @@ export class WorldTriggerCoordinator {
         if (!event.region) return false;
         if (occupied.has(event.id)) return overlapsFootRect(pos, event.region);
         if (!moving || !previousPos) {
-          return overlapsFootRect(pos, event.region)
-            && !obstacleBoxes().some(box => strictlyOverlaps(footRect(pos), box));
+          return sweptRegionContact(pos, pos, event.region, obstacleBoxes);
         }
         return sweptRegionContact(previousPos, pos, event.region, obstacleBoxes);
       },

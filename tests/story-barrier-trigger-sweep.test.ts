@@ -205,6 +205,21 @@ test('蜘蛛女王战西侧栅栏生效时，主角不能贴着栅栏下角切�
   assert.ok(escapeStage && escapeStage.type === 'stage', 'event-29 必须声明舞台');
   assert.equal(escapeStage.map, 'goblin-prison-1-cee53ab6', 'event-29 会把主角带去另一张地图，从战斗中触发它等于越界');
 
+  // 正向对照：实体障碍同时在场时，空地里的区域仍必须触发，防止实现退化成“有障碍就一律不触发”。
+  const openCampaign = structuredClone(campaign);
+  const openEvent = structuredClone(campaign.events.find(event => event.id === 'event-29')!);
+  openEvent.id = 'event-29-open-ground';
+  openEvent.region = { x: 48, y: 128, width: 16, height: 48 };
+  openCampaign.events = [...openCampaign.events, openEvent];
+  const openEntered: string[] = [];
+  new WorldTriggerCoordinator().stepAfterMovement({
+    map, campaign: openCampaign, session, director: director(openEntered), characters: barrierCharacters,
+    pos: { x: 48, y: 152 }, previousPos: { x: 48, y: 152 }, moving: true,
+    playStory: work => work(),
+    onExit: () => {},
+  });
+  assert.deepEqual(openEntered, ['event-29-open-ground'], '有实体障碍时，空地里的区域仍必须触发');
+
   assert.deepEqual(
     fired,
     [],

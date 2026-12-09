@@ -56,7 +56,7 @@ export function overlapsFootRect(point: Point, rectangle: GameRectangle): boolea
     && point.y + PLAYER_RADIUS > rectangle.y && point.y - PLAYER_RADIUS < rectangle.y + rectangle.height;
 }
 
-/** 以脚点为心的 16×16 脚底矩形；出口、区域与实体障碍都用这一份身体范围。 */
+/** 以脚点为心的 16×16 脚底矩形。 */
 export function footRect(point: Point): GameRectangle {
   return { x: point.x - PLAYER_RADIUS, y: point.y - PLAYER_RADIUS, width: PLAYER_RADIUS * 2, height: PLAYER_RADIUS * 2 };
 }
