@@ -63,19 +63,21 @@ function cloudStub(options:{
   return {port,uploads,downloads,setEntries(next){entries=next;}};
 }
 
-test('backup uploads valid slots, skips obsolete ones, and reports future and damaged local slots',async()=>{
+test('backup uploads valid and migratable slots, skips obsolete ones, and reports future and damaged local slots',async()=>{
   const s=storage({
     'inotia4.story.v1.slot0':save(),
     'inotia4.story.v1.slot1':save(SAVE_FORMAT+1),
     'inotia4.story.v1.slot2':'{broken',
-    'inotia4.story.v1.slot3':save(SAVE_FORMAT-1),
+    'inotia4.story.v1.slot3':save(0),
+    'inotia4.story.v1.slot4':save(SAVE_FORMAT-1),
   });
   const slots=new SaveSlots(s),cloud=cloudStub();
   const result=await backupLocalSaves({cloud:cloud.port,saves:slots,confirm:async()=>true});
-  assert.equal(result.total,3);
-  assert.equal(result.completed,1);
-  assert.deepEqual(cloud.uploads.map(item=>item.slot),[0]);
+  assert.equal(result.total,4);
+  assert.equal(result.completed,2);
+  assert.deepEqual(cloud.uploads.map(item=>item.slot),[0,4]);
   assert.deepEqual(result.failures.map(item=>item.slot).sort(),[1,2]);
+  assert.equal((cloud.uploads[1]?.game as {format:number}).format,SAVE_FORMAT,'迁移后的存档按当前格式上传');
   assert.equal(result.ok,false);
 });
 
@@ -109,6 +111,29 @@ test('restore skips incompatible cloud formats and writes the valid slots',async
   assert.equal(slots.readRaw(0).kind,'ok');
   assert.equal(slots.readRaw(1).kind,'empty');
   assert.deepEqual(cloud.downloads,[0],'未来版本不下载');
+});
+
+test('restore rejects an obsolete cloud format without downloading it',async()=>{
+  const s=storage(),slots=new SaveSlots(s);
+  const cloud=cloudStub({entries:[entry(0,0)]});
+  const result=await restoreCloudSaves({cloud:cloud.port,saves:slots,confirm:async()=>true,validate:async()=>{}});
+  assert.equal(result.completed,0);
+  assert.deepEqual(result.failures.map(item=>item.slot),[0]);
+  assert.match(result.failures[0]?.reason ?? '',/过旧/);
+  assert.deepEqual(cloud.downloads,[],'过旧版本不下载');
+});
+
+test('restore migrates a format 1 cloud save and writes the current format',async()=>{
+  const s=storage(),slots=new SaveSlots(s);
+  const cloud=cloudStub({entries:[entry(0,SAVE_FORMAT-1)],download:()=>JSON.parse(save(SAVE_FORMAT-1))});
+  const seen:{format:number}[]=[];
+  const result=await restoreCloudSaves({cloud:cloud.port,saves:slots,confirm:async()=>true,
+    validate:async game=>{seen.push({format:game.format});}});
+  assert.equal(result.completed,1);
+  assert.deepEqual(seen,[{format:SAVE_FORMAT}],'迁移后才交给校验器');
+  const reading=slots.readRaw(0);
+  assert.equal(reading.kind==='ok'?reading.format:undefined,SAVE_FORMAT,'写回本机的是当前格式');
+  assert.equal(JSON.parse(s.entries.get('inotia4.story.v1.slot0') ?? '{}').format,SAVE_FORMAT,'落盘原始 JSON 也是当前格式');
 });
 
 test('restore asks before overwriting local slots and does nothing when cancelled',async()=>{
