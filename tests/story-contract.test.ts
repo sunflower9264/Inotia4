@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import type { Campaign } from '../src/domain/campaign.ts';
+import type { StoryCondition } from '../src/domain/story-condition.ts';
+import type { StoryNode } from '../src/domain/story-graph.ts';
 import {
   buildStoryContractSnapshot,
   diffStoryContractSnapshots,
@@ -202,6 +204,97 @@ test('存档门禁：任务目标 ID 改名但未递增 SAVE_FORMAT 时拒绝并
     diffStoryContractSnapshots(previous, actual).some(diff =>
       diff.section === 'saveIdentity' && diff.id === `quest-goal:${quest.id}/${goalId}` && diff.field === 'removed'),
     '普通快照差异必须逐条列出被删的目标 ID',
+  );
+});
+
+function firstScriptCommand(type: 'flag' | 'choice'): { scriptId: string; nodeId: string; value: string } {
+  for (const [scriptId, script] of Object.entries(campaign.scripts)) {
+    for (const node of script.nodes) {
+      for (const command of node.commands ?? []) {
+        if (command.type === 'flag' && type === 'flag') return { scriptId, nodeId: node.id, value: command.flag };
+        if (command.type === 'choice' && type === 'choice') return { scriptId, nodeId: node.id, value: command.choice };
+      }
+    }
+  }
+  throw new Error(`内容里缺少 ${type} 命令`);
+}
+
+function renameChoiceCondition(condition: StoryCondition | undefined, from: string, to: string): void {
+  if (!condition) return;
+  switch (condition.type) {
+    case 'choice': if (condition.choice === from) condition.choice = to; return;
+    case 'not': renameChoiceCondition(condition.condition, from, to); return;
+    case 'all':
+    case 'any':
+      for (const child of condition.conditions) renameChoiceCondition(child, from, to);
+      return;
+  }
+}
+
+function renameChoiceInNode(node: StoryNode, from: string, to: string): void {
+  for (const command of node.commands ?? []) {
+    if (command.type === 'choice' && command.choice === from) command.choice = to;
+    else if (command.type === 'world' && command.command.kind === 'choice' && command.command.id === from)
+      command.command.id = to;
+  }
+}
+
+function renameChoiceEverywhere(source: Campaign, from: string, to: string): void {
+  for (const quest of source.quests) renameChoiceCondition(quest.availableWhen, from, to);
+  for (const event of source.events) renameChoiceCondition(event.condition, from, to);
+  for (const placement of source.placements) renameChoiceCondition(placement.condition, from, to);
+  for (const placement of source.mapEntryPlacements ?? []) renameChoiceCondition(placement.condition, from, to);
+  for (const enemy of source.enemyPlacements ?? []) renameChoiceCondition(enemy.condition, from, to);
+  for (const rule of source.entityRules ?? []) renameChoiceCondition(rule.condition, from, to);
+  for (const rule of source.enemyRules ?? []) renameChoiceCondition(rule.condition, from, to);
+  for (const script of Object.values(source.scripts)) {
+    for (const node of script.nodes) renameChoiceInNode(node, from, to);
+  }
+}
+
+test('存档门禁：敌怪落点 ID 改名但未递增 SAVE_FORMAT 时拒绝并点名', () => {
+  const enemy = (campaign.enemyPlacements ?? [])[0];
+  assert.ok(enemy, '内容里应存在敌怪落点');
+  const previous = buildStoryContractSnapshot(campaign);
+  const actual = buildAfter(draft => {
+    draft.enemyPlacements![0]!.id = `${enemy.id}-renamed`;
+  });
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, false);
+  assert.ok(
+    (review.reason ?? '').includes(`enemy-placement:${enemy.id}`),
+    `拒绝原因必须点名敌怪落点，实际：${review.reason}`,
+  );
+});
+
+test('存档门禁：flag 改名但未递增 SAVE_FORMAT 时拒绝并点名', () => {
+  const found = firstScriptCommand('flag');
+  const previous = buildStoryContractSnapshot(campaign);
+  const actual = buildAfter(draft => {
+    const node = draft.scripts[found.scriptId]!.nodes.find(candidate => candidate.id === found.nodeId)!;
+    for (const command of node.commands ?? []) {
+      if (command.type === 'flag' && command.flag === found.value) command.flag = `${found.value}-renamed`;
+    }
+  });
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, false);
+  assert.ok(
+    (review.reason ?? '').includes(`flag:${found.value}`),
+    `拒绝原因必须点名 flag，实际：${review.reason}`,
+  );
+});
+
+test('存档门禁：choice 改名但未递增 SAVE_FORMAT 时拒绝并点名', () => {
+  const found = firstScriptCommand('choice');
+  const previous = buildStoryContractSnapshot(campaign);
+  const actual = buildAfter(draft => {
+    renameChoiceEverywhere(draft, found.value, `${found.value}-renamed`);
+  });
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, false);
+  assert.ok(
+    (review.reason ?? '').includes(`choice:${found.value}`),
+    `拒绝原因必须点名 choice，实际：${review.reason}`,
   );
 });
 

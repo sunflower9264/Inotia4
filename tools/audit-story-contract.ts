@@ -304,19 +304,60 @@ function formatExit(exit: StoryNode['exit']): string {
  * 这里把每一类引用都带类别前缀落进同一条排好序的指纹里：
  * 纯新增只会多一条，删除/改名才会少一条，reviewContractUpdate 据此拒绝更新。
  */
+function collectConditionReferences(
+  condition: StoryCondition | undefined,
+  add: (kind: 'flag' | 'choice', id: string) => void,
+): void {
+  if (!condition) return;
+  switch (condition.type) {
+    case 'flag': add('flag', condition.flag); return;
+    case 'choice': add('choice', condition.choice); return;
+    case 'not': collectConditionReferences(condition.condition, add); return;
+    case 'all':
+    case 'any':
+      for (const child of condition.conditions) collectConditionReferences(child, add);
+      return;
+  }
+}
+
+function collectCommandReferences(command: StoryCommand, add: (kind: 'flag' | 'choice', id: string) => void): void {
+  if (command.type === 'flag') add('flag', command.flag);
+  else if (command.type === 'choice') add('choice', command.choice);
+  else if (command.type === 'world' && (command.command.kind === 'flag' || command.command.kind === 'choice'))
+    add(command.command.kind, command.command.id);
+}
+
 function buildSaveIdentity(campaign: Campaign): string[] {
   const identity = new Set<string>();
-  for (const placement of campaign.placements) identity.add(`placement:${placement.id}`);
-  for (const placement of campaign.mapEntryPlacements ?? []) identity.add(`map-entry-placement:${placement.id}`);
+  const add = (kind: 'flag' | 'choice', id: string): void => { identity.add(`${kind}:${id}`); };
+  for (const placement of campaign.placements) {
+    identity.add(`placement:${placement.id}`);
+    collectConditionReferences(placement.condition, add);
+  }
+  for (const placement of campaign.mapEntryPlacements ?? []) {
+    identity.add(`map-entry-placement:${placement.id}`);
+    collectConditionReferences(placement.condition, add);
+  }
+  for (const enemy of campaign.enemyPlacements ?? []) {
+    identity.add(`enemy-placement:${enemy.id}`);
+    collectConditionReferences(enemy.condition, add);
+  }
+  for (const rule of campaign.entityRules ?? []) collectConditionReferences(rule.condition, add);
+  for (const rule of campaign.enemyRules ?? []) collectConditionReferences(rule.condition, add);
   for (const quest of campaign.quests) {
     identity.add(`quest:${quest.id}`);
     for (const goal of quest.goals) identity.add(`quest-goal:${quest.id}/${goal.id}`);
+    collectConditionReferences(quest.availableWhen, add);
   }
-  for (const event of campaign.events) identity.add(`event:${event.id}`);
+  for (const event of campaign.events) {
+    identity.add(`event:${event.id}`);
+    collectConditionReferences(event.condition, add);
+  }
   for (const [scriptId, script] of Object.entries(campaign.scripts)) {
     identity.add(`script:${scriptId}`);
     for (const node of script.nodes) {
       identity.add(`script-node:${scriptId}/${node.id}`);
+      for (const command of node.commands ?? []) collectCommandReferences(command, add);
       const stages = [
         ...(node.stage ? [node.stage] : []),
         ...flattenStoryActions(node.presentation ?? []).filter(action => action.type === 'stage'),
