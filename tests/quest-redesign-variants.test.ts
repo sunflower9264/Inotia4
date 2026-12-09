@@ -511,7 +511,7 @@ test('Wave 1 默认选项（不预排 choiceQueue）均可走通 Option 0 完成
   }
 });
 
-test('Wave 2 / quest-42 敌人的首长：副官简报接取、击杀 2 名小队长后战地即时结算且免折返', async () => {
+test('Wave 2 / quest-42 敌人的首长：副官简报接取、击杀 2 名小队长后战地即时结算', async () => {
   const actions: PerformanceAction[] = [];
   const h = createQuestE2EHarness(content, {
     onStageAction: action => { actions.push(action); },
@@ -531,10 +531,11 @@ test('Wave 2 / quest-42 敌人的首长：副官简报接取、击杀 2 名小�
     await h.settle();
 
     assert.equal(h.session.status('quest-42'), 'active', 'offer:quest-42 应将任务推进为 active');
-    assert.ok(h.log.dialogues.some(d => d.text.includes('不必折返复命')), '副官简报应告知不必折返');
+    assert.ok(h.log.dialogues.some(d => d.text.includes('前线会吹响推进的哨声')), '副官简报应预告前线推进哨声');
+    assert.ok(h.log.dialogues.some(d => d.text.includes('传令兵顺着哨声送过去')), '副官简报应说明补给随哨声送达');
     assert.equal(h.log.popups.filter(p => p.kind === 'start' && p.questId === 'quest-42').length, 1);
 
-    // 远离副官，站在北部警卫小队长战区击杀两名目标，不返回副官处
+    // 远离副官，站在北部警卫小队长战区击杀两名目标，验证战地即时结算
     h.director.holdTriggers();
     h.placeAtDestination({ map: mapId, x: 568, y: 136, facing: 'south' });
     h.director.releaseTriggers();
