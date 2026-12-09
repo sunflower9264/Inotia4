@@ -251,7 +251,6 @@ test('StoryEncounter.barriers project on active encounter, bypass absent-actor/l
     mapName: 'arena',
   });
   assert.equal(save.format, SAVE_FORMAT);
-  assert.equal(save.format, 1);
 
   const restoredSession = new Session(
     campaign,

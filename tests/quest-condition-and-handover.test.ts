@@ -568,8 +568,7 @@ test('audit-story-contract formats money/item conditions and script-complete ski
   assert.deepEqual(snapshot.scripts.offer.nodes.normal.commands, ['quest:script-complete:q-rat-meat']);
 });
 
-test('SAVE_FORMAT remains 1 and save/load roundtrips cleanly after skipHandover settlement and condition branching', async () => {
-  assert.equal(SAVE_FORMAT, 1);
+test('save/load roundtrips cleanly after skipHandover settlement and condition branching', async () => {
 
   const read = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../public/content/${name}.json`, import.meta.url), 'utf8')) as T;
   const realCampaign = read<Campaign>('campaign');
@@ -613,7 +612,7 @@ test('SAVE_FORMAT remains 1 and save/load roundtrips cleanly after skipHandover 
     { location: { map: realCampaign.start.map } },
     saveSummary(session, { id: realCampaign.start.map, name: '营地' }, { name: '黑暗骑士', portrait: 'assets/ui/menus/character-kiyan.png' }),
   );
-  assert.equal(saved.format, 1);
+  assert.equal(saved.format, SAVE_FORMAT);
   slots.write(1, saved);
 
   const reading = slots.inspect(1);

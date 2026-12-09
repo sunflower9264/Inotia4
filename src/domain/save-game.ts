@@ -1,17 +1,14 @@
 import type { Session, SessionState } from './session.ts';
+import { SAVE_FORMAT } from './save-format.ts';
+import { migrateSaveRecord, saveFormatStatus } from './save-migrations.ts';
 
 export const MANUAL_SAVE_SLOT_COUNT = 10;
-/** 开发版保持 1：兼容现有 format 1 云存档；删除两条未实现卷轴不影响存档结构，不升格式。 */
-export const SAVE_FORMAT = 1;
+export { FIRST_SAVE_FORMAT, SAVE_FORMAT } from './save-format.ts';
+export type { SaveFormatStatus } from './save-format.ts';
+export { saveFormatStatus } from './save-migrations.ts';
+
 export function isReadableSaveFormat(format: unknown): format is number {
   return format === SAVE_FORMAT;
-}
-
-type SaveFormatStatus = 'ok' | 'future' | 'obsolete' | 'unknown';
-export function saveFormatStatus(format: unknown): SaveFormatStatus {
-  if (typeof format !== 'number' || !Number.isSafeInteger(format)) return 'unknown';
-  if (isReadableSaveFormat(format)) return 'ok';
-  return format > SAVE_FORMAT ? 'future' : 'obsolete';
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -20,16 +17,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function readSaveRecord<World>(value: unknown): { kind: 'ok'; game: SaveGame<World> } | Exclude<SaveRawReading, { kind: 'empty' | 'ok' }> {
   if (!isRecord(value)) return { kind: 'unreadable', reason: '存档内容不是对象' };
-  switch (saveFormatStatus(value.format)) {
-    case 'obsolete': return { kind: 'obsolete', reason: `存档版本 ${value.format} 过旧` };
-    case 'future': return { kind: 'future', reason: `存档版本 ${value.format} 比当前游戏新` };
-    case 'unknown': return { kind: 'unreadable', reason: '存档缺少有效版本' };
-  }
-  if (!isRecord(value.session) || !isRecord(value.world)) return { kind: 'unreadable', reason: '存档缺少会话或世界状态' };
-  const summary = value.summary;
+  const migrated = migrateSaveRecord(value);
+  if (migrated.kind !== 'ok') return migrated;
+  const game = migrated.record;
+  if (!isRecord(game.session) || !isRecord(game.world)) return { kind: 'unreadable', reason: '存档缺少会话或世界状态' };
+  const summary = game.summary;
   if (!isRecord(summary) || typeof summary.classId !== 'string' || typeof summary.mapId !== 'string' || !Number.isFinite(summary.level))
     return { kind: 'unreadable', reason: '存档摘要无效' };
-  return { kind: 'ok', game: value as unknown as SaveGame<World> };
+  return { kind: 'ok', game: game as unknown as SaveGame<World> };
 }
 
 export type SaveSlotRef = number | typeof AUTO_SAVE_SLOT;
@@ -63,6 +58,20 @@ export type SlotSummaryReading =
   | { kind: 'empty' }
   | { kind: 'unreadable'; reason: string }
   | { kind: 'ok'; summary: SaveSummary };
+
+/** 标题页摘要只读外层字段；可迁移格式不必为了列槽位而克隆并迁移整份存档。 */
+export function readSaveSummary(value: unknown): SlotSummaryReading {
+  if (!isRecord(value)) return { kind: 'unreadable', reason: '存档内容不是对象' };
+  const status = saveFormatStatus(value.format);
+  if (status === 'future') return { kind: 'unreadable', reason: `存档版本 ${value.format} 比当前游戏新` };
+  if (status === 'obsolete') return { kind: 'empty' };
+  if (status === 'unknown') return { kind: 'unreadable', reason: '存档缺少有效版本' };
+  if (!isRecord(value.session) || !isRecord(value.world)) return { kind: 'unreadable', reason: '存档缺少会话或世界状态' };
+  const summary = value.summary;
+  if (!isRecord(summary) || typeof summary.classId !== 'string' || typeof summary.mapId !== 'string' || !Number.isFinite(summary.level))
+    return { kind: 'unreadable', reason: '存档摘要无效' };
+  return { kind: 'ok', summary: summary as unknown as SaveSummary };
+}
 
 export type SaveRawReading =
   | { kind: 'ok'; raw: string; summary: SaveSummary; format: number }
@@ -192,10 +201,7 @@ export class SaveSlots<World = unknown> {
     return this.summaryReadingOf(parsed as Partial<SaveGame<World>>);
   }
   private summaryReadingOf(record: unknown): SlotSummaryReading {
-    const reading = readSaveRecord<World>(record);
-    if (reading.kind === 'ok') return { kind: 'ok', summary: reading.game.summary };
-    if (reading.kind === 'obsolete') return { kind: 'empty' };
-    return { kind: 'unreadable', reason: reading.reason };
+    return readSaveSummary(record);
   }
   inspect(ref: SaveSlotRef): SlotReading<World> {
     const key = this.key(ref);
@@ -206,9 +212,10 @@ export class SaveSlots<World = unknown> {
     let parsed: unknown;
     try { parsed = JSON.parse(raw); }
     catch { return { kind: 'unreadable', reason: '存档内容不是有效 JSON' }; }
-    const record = parsed as Partial<SaveGame<World>>;
-    const reading = this.summaryReadingOf(record);
-    return reading.kind === 'ok' ? { kind: 'ok', game: record as SaveGame<World> } : reading;
+    const reading = readSaveRecord<World>(parsed);
+    if (reading.kind === 'ok') return { kind: 'ok', game: reading.game };
+    if (reading.kind === 'obsolete') return { kind: 'empty' };
+    return { kind: 'unreadable', reason: reading.reason };
   }
   readRaw(ref: SaveSlotRef): SaveRawReading {
     const key = this.key(ref);
@@ -224,10 +231,15 @@ export class SaveSlots<World = unknown> {
     catch { return { kind: 'unreadable', reason: '存档内容不是有效 JSON' }; }
     const reading = readSaveRecord<World>(parsed);
     if (reading.kind !== 'ok') return reading;
-    return { kind: 'ok', raw, summary: reading.game.summary, format: reading.game.format };
+    const sourceFormat = isRecord(parsed) ? parsed.format : undefined;
+    const normalizedRaw = reading.game.format === sourceFormat ? raw : JSON.stringify(reading.game);
+    return { kind: 'ok', raw: normalizedRaw, summary: reading.game.summary, format: reading.game.format };
   }
   writeRaw(ref: SaveSlotRef, raw: string): void {
-    const reading = this.rawOf(raw);
+    let parsed: unknown;
+    try { parsed = JSON.parse(raw); }
+    catch { throw new Error('云端存档内容不是有效 JSON'); }
+    const reading = readSaveRecord<World>(parsed);
     if (reading.kind !== 'ok') {
       const reason = reading.kind === 'future' ? '云端存档版本比当前游戏新，请先更新游戏'
         : reading.kind === 'obsolete' ? '云端存档版本过旧，无法恢复'
@@ -235,7 +247,7 @@ export class SaveSlots<World = unknown> {
             : '云端存档为空';
       throw new Error(reason);
     }
-    const key = this.key(ref); this.storage.setItem(key, raw); this.summaryCache.delete(key);
+    const key = this.key(ref); this.storage.setItem(key, JSON.stringify(reading.game)); this.summaryCache.delete(key);
   }
   write(ref: SaveSlotRef, game: SaveGame<World>): void {
     let record = game;

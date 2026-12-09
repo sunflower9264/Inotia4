@@ -123,11 +123,14 @@ test('current saves retain explicit hero posture', () => {
   assert.equal(prepareSavedGame(current, content).world.scene!.actors[0].townPose, false);
 });
 
-test('only the current save format is installed',()=>{
+test('migratable and current save formats install; obsolete and future formats are rejected',()=>{
   const saved=record();
   assert.equal(saved.format,SAVE_FORMAT);
-  for(const format of [SAVE_FORMAT-2,SAVE_FORMAT-1,SAVE_FORMAT+1])
-    assert.throws(()=>prepareSavedGame({...saved,format},content),/存档版本不受支持/);
+  const legacy={...saved,format:SAVE_FORMAT-1};
+  assert.doesNotThrow(()=>prepareSavedGame(legacy,content));
+  assert.equal(legacy.format,SAVE_FORMAT-1,'迁移不修改调用方传入的记录');
+  for(const format of [0,SAVE_FORMAT+1])
+    assert.throws(()=>prepareSavedGame({...saved,format},content),/存档版本/);
 });
 
 

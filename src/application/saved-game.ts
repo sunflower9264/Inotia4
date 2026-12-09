@@ -1,5 +1,5 @@
 import { newStorySession, type StoryClassCatalog } from '../domain/story-class.ts';
-import { captureSaveGame, isReadableSaveFormat, restoreSaveGame, saveSummary, sessionClassId, type SaveGame } from '../domain/save-game.ts';
+import { captureSaveGame, readSaveRecord, restoreSaveGame, saveSummary, sessionClassId, type SaveGame } from '../domain/save-game.ts';
 import { hasLivingParty, mergePreservedCheckpointProgress, type CheckpointSnapshot } from '../domain/session-checkpoint.ts';
 import { prepareCombatRestore } from '../domain/combat-snapshot.ts';
 import type { Campaign } from '../domain/campaign.ts';
@@ -95,7 +95,9 @@ function finalizeRestoredCandidate(
 }
 
 export function prepareSavedGame(game: SaveGame<StoryWorldViewSnapshot>, content: SavedGameContent) {
-  if (!isReadableSaveFormat(game.format)) throw new Error('存档版本不受支持');
+  const reading = readSaveRecord<StoryWorldViewSnapshot>(game);
+  if (reading.kind !== 'ok') throw new Error(reading.reason ?? '存档版本不受支持');
+  game = reading.game;
   const selected = content.storyClasses.classes.find(entry => entry.id === game.summary.classId);
   if (!selected) throw new Error('存档记录的职业在当前内容里不存在');
   const { world, map } = prepareWorldSnapshot(game.world, game.summary.mapId, content, '存档');
