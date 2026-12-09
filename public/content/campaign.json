@@ -25366,20 +25366,6 @@
             {
               "type": "wait",
               "durationMs": 600
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "（蛛群的声音远了……这里应该就是出口。）"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "秘密通道就在前面。走。"
             }
           ],
           "commands": [],

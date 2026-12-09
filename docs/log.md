@@ -601,3 +601,11 @@
 - **内容（`public/content/campaign.json`）**：event-272 第一块结界石加入尤希娅/凯恩的仪式对白；event-273 暗精灵灵魂揭示后补上“不是敌人，是被困住的灵魂”；complete:quest-260 把精灵队长的单句扩成 5 句，保留原完成命令与后续链；event-280 防御墙消失后加入凯恩反应，保留两处 NPC 移除与 `item-take`。全部只加 `presentation`。
 - **测试（`tests/main-story-presentation-batch1.test.ts`）**：新增 event-272 运行时触发与自动接 quest-239，以及结界石/防御墙的结构守卫，锁住命令、移除与出口。
 - 验证：`npm run validate:content`；定向测试 5/5；`npm run audit:story:fast`（17/17）；`npm run test:e2e:quests`（231/231 任务组，487/487 任务）；`npm run test:e2e:continuous`（退出码 0）。
+
+---
+
+## [2026-12-09] fix | 撤回蜘蛛洞穴出口的新增对白
+
+- **内容（`public/content/campaign.json`）**：event-28 原本是纯舞台、镜头与等待转场，没有对白；删除本次新增的两句凯恩对白，保留原有舞台、镜头、等待与 quest-30/31 结算。quest-10、三块结界石和防御墙的演出保持不变。
+- **测试（`tests/main-story-presentation-batch1.test.ts`）**：移除 event-28 的对白断言，保留 quest-10 与结界石/防御墙的演出守卫。
+- 验证：`npm run validate:content`；定向测试 4/4；`npm run audit:story:fast`（17/17）。
