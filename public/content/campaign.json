@@ -6851,7 +6851,36 @@
       "nodes": [
         {
           "id": "settle",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "格鲁曼？莱曼让我来找你。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "wizard-grumman-fe20dafb",
+              "portrait": null,
+              "speaker": "魔法师 格鲁曼",
+              "text": "你是...？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "莱曼说你在这片丛林里迷了路。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "wizard-grumman-fe20dafb",
+              "portrait": null,
+              "speaker": "魔法师 格鲁曼",
+              "text": "……咳，我只是在找路。既然你来了，带我出去吧。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -25309,6 +25338,20 @@
             {
               "type": "wait",
               "durationMs": 600
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（蛛群的声音远了……这里应该就是出口。）"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "秘密通道就在前面。走。"
             }
           ],
           "commands": [],

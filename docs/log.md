@@ -584,3 +584,12 @@
 - **内容（`public/content/campaign.json`）**：quest-277 增加接取简报与揭穿/照顾/隐瞒三选一；quest-170 从「祭司 5 名 + 士兵 5 名」改成各 1 次残血审问（`targetChanges`），交付时选择带回活口/说明士兵被逼/谎称都死了；quest-225 从「回收 10 份物资」改成货箱、暗账、越狱犯供词三处调查（越狱犯用 `targetChanges` 映射 `enemy-convict-1`），交付时选择揭穿/圆场/封口。核心奖励、任务与目标 ID、交付地图保持。
 - **测试（`tests/quest-remodel-batch1.test.ts`）**：补充 277/170/225 的残血交互、目标推进、选择 flag、奖励收据与存读档；结构守卫锁住目标形态与核心奖励。
 - 验证：`npm run validate:content`；定向测试 13/13；`npm run audit:story:fast`（17/17）；`npm run test:e2e:quests`（231/231 任务组，487/487 任务）；`npm run typecheck`；`npm run lint:code`。
+
+---
+
+## [2026-12-09] feat | 主线表现形式第一批：打开森林的路
+
+- **内容（`public/content/campaign.json`）**：quest-10 的完成脚本加入第一次遇到格鲁曼的 4 句对白（锚点「你是...？」），完成后仍自动接 quest-11；event-28 的蜘蛛洞穴出口镜头后加入 2 句凯恩对白，保留原舞台、镜头、等待与 quest-30/31 结算。只加 `presentation`，不改命令、出口、奖励与任务链。
+- **文档（`docs/story-and-quests.md`）**：新增「主线表现形式（按节拍）」五条规则与动之前的检查，并明确支线结构改造不碰主线目标与流程。
+- **测试（`tests/main-story-presentation-batch1.test.ts`）**：quest-10 对白与奖励收据、event-28 触发与双任务结算、命令/出口结构守卫。
+- 验证：`npm run validate:content`；定向测试 3/3；`npm run audit:story:fast`（17/17）；`npm run test:e2e:continuous`（退出码 0）。
