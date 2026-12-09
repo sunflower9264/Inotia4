@@ -414,9 +414,28 @@ export function planQuestStart(campaign: Campaign, session: Session, questId: st
     if (entry.status === 'available' && (q.completion === 'internal' || !evaluateStoryCondition(q.availableWhen, context)))
       entry.status = 'locked';
   }
+  const acceptScriptNodes = campaign.scripts[accept?.script ?? '']?.nodes ?? [];
+  const acceptCompletions = new Set<string>();
+  for (const node of acceptScriptNodes) {
+    for (const command of node.commands) {
+      if (command.type !== 'quest') continue;
+      if (command.command.type !== 'complete' && command.command.type !== 'script-complete') continue;
+      if (command.command.quest !== questId) acceptCompletions.add(command.command.quest);
+    }
+  }
+  const acceptConditionQuests = accept?.event
+    ? storyConditionReferences(accept.event.condition).quests
+    : new Set<string>();
+  const transition = [...acceptCompletions].some(id => acceptConditionQuests.has(id));
+  let acceptEntryPatch = conditionPatch;
   if (mode === 'available') {
-    satisfyCondition(quest.availableWhen, session, conditionPatch);
-    satisfyCondition(accept?.event?.condition, session, conditionPatch);
+    if (transition) {
+      satisfyCondition(accept?.event?.condition, session, conditionPatch);
+      acceptEntryPatch = clonePatch(conditionPatch);
+    } else {
+      satisfyCondition(quest.availableWhen, session, conditionPatch);
+      satisfyCondition(accept?.event?.condition, session, conditionPatch);
+    }
   }
   satisfyNpcPlacements(campaign, session, quest, destination, conditionPatch);
   const warnings: string[] = history.warnings.map(warning => '跳转历史：' + warning);
@@ -424,7 +443,18 @@ export function planQuestStart(campaign: Campaign, session: Session, questId: st
     const final = clonePatch(conditionPatch);
     pushQuestPatch(final, questId, 'available');
     const atEntry = plannedContext(session, final);
-    if (!evaluateStoryCondition(quest.availableWhen, atEntry) || !evaluateStoryCondition(accept?.event?.condition, atEntry))
+    let atAccept = atEntry;
+    let atTarget = atEntry;
+    if (transition) {
+      const entry = clonePatch(acceptEntryPatch);
+      pushQuestPatch(entry, questId, 'available');
+      atAccept = plannedContext(session, entry);
+      const after = clonePatch(acceptEntryPatch);
+      for (const id of acceptCompletions) pushQuestPatch(after, id, 'completed');
+      pushQuestPatch(after, questId, 'available');
+      atTarget = plannedContext(session, after);
+    }
+    if (!evaluateStoryCondition(quest.availableWhen, atTarget) || !evaluateStoryCondition(accept?.event?.condition, atAccept))
       conditionPatch.unsatisfied.push('合并任务与现场状态后，正式接取条件仍未满足');
   }
   if (fallback) warnings.push('没有可接取入口，已从任务开始后的阶段进入');

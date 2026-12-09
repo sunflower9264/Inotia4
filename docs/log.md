@@ -566,3 +566,13 @@
 - **文档（`docs/story-and-quests.md`）**：写明 `completeText` 只做校验、运行时没有展示位；需要在交付时显示，必须写进 `completeScript` 的 `dialogue` 节点。
 - **回归测试（`tests/quest-redesign-batch5.test.ts`）**：覆盖暗精灵之剑四连、quest-471 双选择、quest-278/66 交付演出，并对全部接入项断言「对白 → 结算 → 完成弹层」结构；22 个旁白、教程、说话人错配或事件结算任务保持不接入。
 - 验证：`npm run validate:content`；`npm test -- tests/quest-redesign-batch5.test.ts`（6/6）；`npm run audit:story:contract`；`npm run audit:story`。
+
+---
+
+## [2026-12-09] feat | 支线改造第一批：补给线三幕与猎手的遗物
+
+- **内容（`public/content/campaign.json`）**：quest-230 增加拆封/封存选择与 flag 分支；quest-232 从“收集 4 根毒针”改成 western-deponin 三处货运线索，新增 `event-quest-232-depot-truth` 现场反转与留/烧账本选择，完成后复用链式脚本自动接 233；quest-233 增加揭发/包庇/转送三向收尾；quest-223 增加猎袋、笼门两处调查线索与真相/安慰/沉默三选一。核心奖励、任务与目标 ID、交付地图保持。
+- **调试装配（`src/debug/quest-jump.ts`）**：接取入口事件若在同一脚本里结算它条件引用的前置任务，规划器按“入场状态校验事件条件、事件结算后校验目标任务前置”处理，避免现场反转事件被误当成只置为 ready 的接取入口。
+- **文档（`docs/story-and-quests.md`）**：新增「支线改造原则」，写明五步流水线、六类主模板、选择标准与标识/存档约束。
+- **回归测试（`tests/quest-remodel-batch1.test.ts`）**：覆盖补给线三幕、232 线索与账本选择、233 揭发、223 真相抉择、奖励收据与存读档。
+- 验证：`npm run validate:content`；定向测试 3/3；`npm run audit:story:fast`（17/17）；`npm run test:e2e:quests`（231/231 任务组，487/487 任务）；`npm run typecheck`；`npm run lint:code`。

@@ -3013,10 +3013,86 @@
       ]
     },
     "complete:quest-223": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": [
         {
-          "id": "settle",
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "herbal-pharmicist-mabel-10b5f0ef",
+              "portrait": null,
+              "speaker": "药剂师 莫贝尔",
+              "text": "你带来的……真是他的遗物？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "我在眼球怪洞穴找到了他的尸体。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "他不是被怪物拖进去的。他想偷幼崽，笼子先坏了。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-223",
+              "node": "choice"
+            }
+          }
+        },
+        {
+          "id": "choice",
+          "presentation": [
+            {
+              "type": "choice",
+              "prompt": "要告诉莫贝尔真相吗？",
+              "options": [
+                {
+                  "label": "说出他死于偷猎",
+                  "value": "truth"
+                },
+                {
+                  "label": "说他是为保护商队而死",
+                  "value": "lie"
+                },
+                {
+                  "label": "只交遗物，什么都不说",
+                  "value": "silent"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "q223-truth",
+            "cases": {
+              "truth": {
+                "script": "complete:quest-223",
+                "node": "truth"
+              },
+              "lie": {
+                "script": "complete:quest-223",
+                "node": "lie"
+              },
+              "silent": {
+                "script": "complete:quest-223",
+                "node": "silent"
+              }
+            }
+          }
+        },
+        {
+          "id": "truth",
           "presentation": [
             {
               "type": "dialogue",
@@ -3026,6 +3102,76 @@
               "text": "这是真的吗？怎么会这样？&N真是悲哀啊...&N非常感谢您把他的遗物送过来。"
             }
           ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-223-told-truth",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-223",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "lie",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "herbal-pharmicist-mabel-10b5f0ef",
+              "portrait": null,
+              "speaker": "药剂师 莫贝尔",
+              "text": "他……是为了保护商队才没的吧？&N谢谢你，至少把他带回来了。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-223-told-lie",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-223",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "silent",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "herbal-pharmicist-mabel-10b5f0ef",
+              "portrait": null,
+              "speaker": "药剂师 莫贝尔",
+              "text": "……你不想说，我也不问了。&N谢谢你把他带回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-223-silent",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-223",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "settle",
+          "presentation": [],
           "commands": [
             {
               "type": "quest",
@@ -3295,10 +3441,10 @@
       ]
     },
     "complete:quest-233": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": [
         {
-          "id": "settle",
+          "id": "intro",
           "presentation": [
             {
               "type": "dialogue",
@@ -3306,8 +3452,222 @@
               "portrait": null,
               "speaker": "艾伦尼追击队长",
               "text": "哇，都有了？&N非常感谢你帮忙~！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "captain-of-arnen-chasers-c9df1bc7",
+              "portrait": null,
+              "speaker": "艾伦尼追击队长",
+              "text": "不过，车队怎么少了两辆？"
             }
           ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-233",
+              "node": "choice"
+            }
+          }
+        },
+        {
+          "id": "choice",
+          "presentation": [
+            {
+              "type": "choice",
+              "prompt": "补给的事，怎么跟队长说？",
+              "options": [
+                {
+                  "label": "把账本交给队长，揭发调包",
+                  "value": "expose"
+                },
+                {
+                  "label": "替补给商圆过去",
+                  "value": "cover"
+                },
+                {
+                  "label": "把补给自己转给罗尼恩",
+                  "value": "divert"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "q233-ending",
+            "cases": {
+              "expose": {
+                "script": "complete:quest-233",
+                "node": "expose"
+              },
+              "cover": {
+                "script": "complete:quest-233",
+                "node": "cover"
+              },
+              "divert": {
+                "script": "complete:quest-233",
+                "node": "divert"
+              }
+            }
+          }
+        },
+        {
+          "id": "expose",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "quest-232-kept-ledger",
+              "value": true
+            },
+            "then": {
+              "script": "complete:quest-233",
+              "node": "expose-strong"
+            },
+            "otherwise": {
+              "script": "complete:quest-233",
+              "node": "expose-weak"
+            }
+          }
+        },
+        {
+          "id": "expose-strong",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "补给没出德普尼恩。这是账本。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "captain-of-arnen-chasers-c9df1bc7",
+              "portrait": null,
+              "speaker": "艾伦尼追击队长",
+              "text": "好一个补给商。来人，把他带回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-233-exposed",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-233",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "expose-weak",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "货在旧货站被调了包。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "captain-of-arnen-chasers-c9df1bc7",
+              "portrait": null,
+              "speaker": "艾伦尼追击队长",
+              "text": "没有账本，只能定他一个失职。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-233-exposed-weak",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-233",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "cover",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "蜘蛛毁了货，补给商自己补上的。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "captain-of-arnen-chasers-c9df1bc7",
+              "portrait": null,
+              "speaker": "艾伦尼追击队长",
+              "text": "……算他还有点良心。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-233-covered",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-233",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "divert",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "补给我留在了罗尼恩的孤儿院。要罚就罚我。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "captain-of-arnen-chasers-c9df1bc7",
+              "portrait": null,
+              "speaker": "艾伦尼追击队长",
+              "text": "……下次先打报告。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-233-diverted",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-233",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "settle",
+          "presentation": [],
           "commands": [
             {
               "type": "quest",
@@ -8604,10 +8964,73 @@
       ]
     },
     "complete:quest-230": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": [
         {
-          "id": "settle",
+          "id": "intro",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "quest-230-checked-manifest",
+              "value": true
+            },
+            "then": {
+              "script": "complete:quest-230",
+              "node": "checked"
+            },
+            "otherwise": {
+              "script": "complete:quest-230",
+              "node": "sealed"
+            }
+          }
+        },
+        {
+          "id": "checked",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "deponin-s-supply-chief-d3772532",
+              "portrait": null,
+              "speaker": "德普尼恩 补给品商人",
+              "text": "你……拆过清单了？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "那四成补给去哪了？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "deponin-s-supply-chief-d3772532",
+              "portrait": null,
+              "speaker": "德普尼恩 补给品商人",
+              "text": "先别问。弄四根蜘蛛毒针来，我把账填平。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-230"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-230",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "sealed",
           "presentation": [
             {
               "type": "dialogue",
@@ -239764,6 +240187,349 @@
           }
         }
       ]
+    },
+    "offer:quest-230": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "captain-of-arnen-chasers-c9df1bc7",
+              "portrait": null,
+              "speaker": "艾伦尼追击队长",
+              "text": "把这封补给清单送到德普尼恩商人协会。别拆封，这是军需处的规矩。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "captain-of-arnen-chasers-c9df1bc7",
+              "portrait": null,
+              "speaker": "艾伦尼追击队长",
+              "text": "前线的伤兵还等着这批补给。快去快回。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（清单上的数目，和队里报的差了不少……）"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-230"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-230",
+              "node": "choice"
+            }
+          }
+        },
+        {
+          "id": "choice",
+          "presentation": [
+            {
+              "type": "choice",
+              "prompt": "这封清单，要拆开核对吗？",
+              "options": [
+                {
+                  "label": "拆开核对",
+                  "value": "inspect"
+                },
+                {
+                  "label": "按军令原样送到",
+                  "value": "seal"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "q230-manifest",
+            "cases": {
+              "inspect": {
+                "script": "offer:quest-230",
+                "node": "inspect"
+              },
+              "seal": {
+                "script": "offer:quest-230",
+                "node": "seal"
+              }
+            }
+          }
+        },
+        {
+          "id": "inspect",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "墨迹未干，数目比队里报的多四成。这不是补给单，是补账。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-230-checked-manifest",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-230",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "seal",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "军需处的规矩……那就按原样送到。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-230-sealed-manifest",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-230",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-230"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-232-depot-truth": {
+      "entry": "arrive",
+      "nodes": [
+        {
+          "id": "arrive",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "western-deponin-9159ab84",
+              "x": 136,
+              "y": 504,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "sound",
+              "sound": "UI_Whistle"
+            },
+            {
+              "type": "effect",
+              "target": "player",
+              "effect": "story-attention"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（补给商的声音从货堆后面传来。）"
+            },
+            {
+              "type": "dialogue",
+              "actor": "deponin-s-supply-chief-d3772532",
+              "portrait": null,
+              "speaker": "德普尼恩 补给品商人",
+              "text": "你找到账本了……那就别怪我了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "补给根本没去罗尼恩。你用毒针把我支开，好让货车改道。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "deponin-s-supply-chief-d3772532",
+              "portrait": null,
+              "speaker": "德普尼恩 补给品商人",
+              "text": "买家扣着我女儿。我不签，她就回不来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "所以罗尼恩的伤员就该等死？"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-232-depot-truth",
+              "node": "choice"
+            }
+          }
+        },
+        {
+          "id": "choice",
+          "presentation": [
+            {
+              "type": "choice",
+              "prompt": "账本怎么处理？",
+              "options": [
+                {
+                  "label": "收下账本作为证据",
+                  "value": "keep"
+                },
+                {
+                  "label": "当场烧掉账本",
+                  "value": "burn"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "q232-ledger",
+            "cases": {
+              "keep": {
+                "script": "event-quest-232-depot-truth",
+                "node": "keep"
+              },
+              "burn": {
+                "script": "event-quest-232-depot-truth",
+                "node": "burn"
+              }
+            }
+          }
+        },
+        {
+          "id": "keep",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "账本我留着。到了罗尼恩，你自己跟队长说。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-232-kept-ledger",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-232-depot-truth",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "burn",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "这次我当没看见。没有下一次。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-232-burned-ledger",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-232-depot-truth",
+              "node": "settle"
+            }
+          }
+        },
+        {
+          "id": "settle",
+          "presentation": [],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-complete",
+                "quest": "quest-232"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-232-depot-truth",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-232"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "next:quest-232:quest-233",
+              "node": "accept"
+            }
+          }
+        }
+      ]
     }
   },
   "events": [
@@ -253390,6 +254156,24 @@
         "x": 440,
         "y": 88,
         "source": "quest-active-event"
+      }
+    },
+    {
+      "id": "event-quest-232-depot-truth",
+      "source": "quest",
+      "script": "event-quest-232-depot-truth",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-232",
+            "status": "ready"
+          }
+        ]
+      },
+      "place": {
+        "type": "current"
       }
     }
   ],
@@ -273855,7 +274639,7 @@
     {
       "id": "quest-223",
       "title": "猎手的遗物",
-      "description": "在$R眼球怪之洞穴$B发现了$R猎手的尸体$B。&N把猎手的$R遗物$B送给$S药剂师莫贝尔$B吧。",
+      "description": "在$R眼球怪之洞穴$B发现了$R猎手的尸体$B。&N检查尸体周围的$R猎袋$B和$R笼门$B，再把猎手的$R遗物$B送给$S药剂师莫贝尔$B。",
       "guidance": {
         "available": "猎手的遗物",
         "active": "猎手的遗物"
@@ -273873,9 +274657,25 @@
           "target": "hunter-s-possessions",
           "quantity": 1,
           "label": "猎手的遗物"
+        },
+        {
+          "id": "objective-1",
+          "kind": "interact",
+          "target": "box-5f6f8808",
+          "characterId": "npc-223-satchel",
+          "quantity": 1,
+          "label": "撕开的猎袋"
+        },
+        {
+          "id": "objective-2",
+          "kind": "interact",
+          "target": "spider-web-6ea8390d",
+          "characterId": "npc-223-cage",
+          "quantity": 1,
+          "label": "从里面撬开的笼门"
         }
       ],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": [
@@ -273905,7 +274705,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-223",
-      "progressText": "在$R眼球怪之洞穴$B发现了$R猎手的尸体$B。&N把猎手的$R遗物$B送给$S药剂师莫贝尔$B吧。",
+      "progressText": "尸体周围还有没看清的东西。猎袋和笼门……先检查一下，再把遗物送给莫贝尔。",
       "completeText": "这是真的吗？怎么会这样？&N真是悲哀啊...&N非常感谢您把他的遗物送过来。",
       "places": {
         "available": {
@@ -273917,10 +274717,10 @@
         },
         "active": {
           "type": "fixed",
-          "map": "deponin-s-herbhouse-b551b38c",
-          "x": 168,
-          "y": 168,
-          "source": "on-accept-delivery"
+          "map": "oogle-habitat-2-92d8a154",
+          "x": 264,
+          "y": 264,
+          "source": "quest-active-nearby"
         },
         "ready": {
           "type": "fixed",
@@ -274808,9 +275608,9 @@
         "money": 0,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-230",
       "completeScript": "complete:quest-230",
-      "progressText": "把$S艾伦尼追击队长$B给你的清单，送到$R德普尼恩村商人协会$B的$S补给商$B那里，他会把$R补给品$B给你。",
+      "progressText": "清单送到了吗？别拆封，按军令送到就行。",
       "completeText": "从罗尼恩村来的？罗尼恩村的补给品早就发给他们了...",
       "places": {
         "available": {
@@ -274929,7 +275729,7 @@
     {
       "id": "quest-232",
       "title": "寻找补给品的材料",
-      "description": "收集$R4个丛林蜘蛛的毒针$B后，回到$R德普尼恩商人协会补给商$B那里。&N在$R德普尼恩西部丛林蜘蛛$B身上能得到$R丛林蜘蛛的毒针$B。",
+      "description": "补给商让你去$R德普尼恩西部$B查三处可疑的货运痕迹：$R空补给箱$B、$R被改写的货签$B、$R黑市账本$B。&N查清楚补给到底去了哪里。",
       "guidance": {
         "available": "寻找补给品的材料",
         "active": "寻找补给品的材料"
@@ -274943,14 +275743,31 @@
       "goals": [
         {
           "id": "objective",
-          "kind": "item",
-          "target": "forest-spider-s-sting",
-          "quantity": 4,
-          "label": "森林蜘蛛的毒针"
+          "kind": "interact",
+          "target": "supplies-46445ec0",
+          "characterId": "npc-232-empty-crate",
+          "quantity": 1,
+          "label": "空补给箱"
+        },
+        {
+          "id": "objective-1",
+          "kind": "interact",
+          "target": "spider-web-6ea8390d",
+          "characterId": "npc-232-forged-tag",
+          "quantity": 1,
+          "label": "被改写的货签"
+        },
+        {
+          "id": "objective-2",
+          "kind": "interact",
+          "target": "story-old-box-bef940fc",
+          "characterId": "npc-232-ledger",
+          "quantity": 1,
+          "label": "黑市账本"
         }
       ],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": [
@@ -274961,13 +275778,7 @@
           }
         ]
       },
-      "handoverItems": [
-        {
-          "item": "forest-spider-s-sting",
-          "quantity": 4,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 12370,
         "money": 0,
@@ -274975,7 +275786,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-232",
-      "progressText": "收集$R4个丛林蜘蛛的毒针$B后，回到$R德普尼恩商人协会补给商$B那里。&N在$R德普尼恩西部丛林蜘蛛$B身上能得到$R丛林蜘蛛的毒针$B。",
+      "progressText": "补给的事……你先去德普尼恩西部看看。空箱、货签、账本，找到什么算什么。",
       "completeText": "都弄齐了，非常感谢！请稍等。",
       "places": {
         "available": {
@@ -274986,75 +275797,17 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "western-deponin-9159ab84",
-              "x": 136,
-              "y": 504,
-              "source": "item-spawn"
-            },
-            {
-              "map": "western-deponin-9159ab84",
-              "x": 184,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "western-deponin-9159ab84",
-              "x": 264,
-              "y": 408,
-              "source": "item-spawn"
-            },
-            {
-              "map": "western-deponin-9159ab84",
-              "x": 328,
-              "y": 584,
-              "source": "item-spawn"
-            },
-            {
-              "map": "western-deponin-9159ab84",
-              "x": 344,
-              "y": 280,
-              "source": "item-spawn"
-            },
-            {
-              "map": "western-deponin-9159ab84",
-              "x": 376,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "western-deponin-9159ab84",
-              "x": 488,
-              "y": 616,
-              "source": "item-spawn"
-            },
-            {
-              "map": "western-deponin-9159ab84",
-              "x": 680,
-              "y": 584,
-              "source": "item-spawn"
-            },
-            {
-              "map": "western-deponin-9159ab84",
-              "x": 696,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "western-deponin-9159ab84",
-              "x": 696,
-              "y": 424,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "western-deponin-9159ab84",
+          "x": 136,
+          "y": 504,
+          "source": "quest-active-nearby"
         },
         "ready": {
           "type": "fixed",
-          "map": "deponin-dealers-union-d78b718f",
-          "x": 344,
-          "y": 264,
+          "map": "western-deponin-9159ab84",
+          "x": 136,
+          "y": 504,
           "source": "quest-delivery"
         }
       }
@@ -315771,6 +316524,91 @@
         "type": "event",
         "event": "event-239",
         "status": "completed"
+      }
+    },
+    {
+      "id": "q232-empty-crate",
+      "actor": "supplies-46445ec0",
+      "characterId": "npc-232-empty-crate",
+      "name": "空补给箱",
+      "hint": "箱底烙着罗尼恩的徽记，封条完好，里面却只剩碎石。",
+      "map": "western-deponin-9159ab84",
+      "x": 136,
+      "y": 504,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-232",
+        "status": "active"
+      }
+    },
+    {
+      "id": "q232-forged-tag",
+      "actor": "spider-web-6ea8390d",
+      "characterId": "npc-232-forged-tag",
+      "name": "被改写的货签",
+      "hint": "“罗尼恩”被刮掉，改写成“黑市”。墨迹和清单补账是同一手。",
+      "map": "western-deponin-9159ab84",
+      "x": 184,
+      "y": 296,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-232",
+        "status": "active"
+      }
+    },
+    {
+      "id": "q232-ledger",
+      "actor": "story-old-box-bef940fc",
+      "characterId": "npc-232-ledger",
+      "name": "黑市账本",
+      "hint": "四根毒针，换四十箱补给。收货人一栏盖着商人协会的印章。",
+      "map": "western-deponin-9159ab84",
+      "x": 264,
+      "y": 408,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-232",
+        "status": "active"
+      }
+    },
+    {
+      "id": "q223-satchel",
+      "actor": "box-5f6f8808",
+      "characterId": "npc-223-satchel",
+      "name": "撕开的猎袋",
+      "hint": "猎袋从里面被撕开，地图上圈着幼崽巢穴。",
+      "map": "oogle-habitat-2-92d8a154",
+      "x": 312,
+      "y": 248,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-223",
+        "status": "active"
+      }
+    },
+    {
+      "id": "q223-cage",
+      "actor": "spider-web-6ea8390d",
+      "characterId": "npc-223-cage",
+      "name": "从里面撬开的笼门",
+      "hint": "笼门是从里面撬开的，锁扣上沾着猎人的血。",
+      "map": "oogle-habitat-2-92d8a154",
+      "x": 344,
+      "y": 280,
+      "facing": "south",
+      "authority": "story",
+      "condition": {
+        "type": "quest",
+        "quest": "quest-223",
+        "status": "active"
       }
     }
   ],

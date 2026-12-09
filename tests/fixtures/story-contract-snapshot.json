@@ -2,9 +2,9 @@
   "version": 1,
   "summary": {
     "quests": 487,
-    "events": 601,
-    "scripts": 827,
-    "stages": 745
+    "events": 602,
+    "scripts": 829,
+    "stages": 746
   },
   "quests": {
     "cardinal-summons": {
@@ -5147,14 +5147,16 @@
           "oogle-habitat-2-92d8a154"
         ],
         "active": [
-          "deponin-s-herbhouse-b551b38c"
+          "oogle-habitat-2-92d8a154"
         ],
         "ready": [
           "deponin-s-herbhouse-b551b38c"
         ]
       },
       "goals": [
-        "item:hunter-s-possessionsx1"
+        "item:hunter-s-possessionsx1",
+        "interact:npc-223-satchelx1",
+        "interact:npc-223-cagex1"
       ],
       "handoverItems": [
         "hunter-s-possessionsx1:quantity"
@@ -5451,7 +5453,7 @@
       "giver": "npc-205",
       "delivery": "npc-398",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-230",
       "completeScript": "complete:quest-230",
       "places": {
         "available": [
@@ -5538,23 +5540,26 @@
           "western-deponin-9159ab84"
         ],
         "ready": [
-          "deponin-dealers-union-d78b718f"
+          "western-deponin-9159ab84"
         ]
       },
       "goals": [
-        "item:forest-spider-s-stingx4"
+        "interact:npc-232-empty-cratex1",
+        "interact:npc-232-forged-tagx1",
+        "interact:npc-232-ledgerx1"
       ],
-      "handoverItems": [
-        "forest-spider-s-stingx4:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 12370,
         "money": 0,
         "items": []
       },
-      "completerEvents": [],
+      "completerEvents": [
+        "event-quest-232-depot-truth"
+      ],
       "nextAccepted": [
+        "event:quest-233",
         "script:quest-233"
       ]
     },
@@ -26135,6 +26140,18 @@
       "condition": "(quest:quest-226:active|quest:quest-226:ready)",
       "script": "event-quest-226-burial"
     },
+    "event-quest-232-depot-truth": {
+      "source": "quest",
+      "map": null,
+      "key": null,
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-232:ready)",
+      "script": "event-quest-232-depot-truth"
+    },
     "event-quest-360-ancient-desk": {
       "source": "near",
       "map": "sealed-dungeon-3-2-c961dc79",
@@ -27059,8 +27076,20 @@
       }
     },
     "complete:quest-223": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": {
+        "choice": {
+          "exit": "choice:q223-truth{lie->complete:quest-223/lie,silent->complete:quest-223/silent,truth->complete:quest-223/truth}"
+        },
+        "intro": {
+          "exit": "next:complete:quest-223/choice"
+        },
+        "lie": {
+          "commands": [
+            "flag:quest-223-told-lie=true"
+          ],
+          "exit": "next:complete:quest-223/settle"
+        },
         "reward-popup": {
           "exit": "end"
         },
@@ -27069,6 +27098,18 @@
             "quest:complete:quest-223"
           ],
           "exit": "next:complete:quest-223/reward-popup"
+        },
+        "silent": {
+          "commands": [
+            "flag:quest-223-silent=true"
+          ],
+          "exit": "next:complete:quest-223/settle"
+        },
+        "truth": {
+          "commands": [
+            "flag:quest-223-told-truth=true"
+          ],
+          "exit": "next:complete:quest-223/settle"
         }
       }
     },
@@ -27129,10 +27170,19 @@
       }
     },
     "complete:quest-230": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": {
+        "checked": {
+          "commands": [
+            "quest:complete:quest-230"
+          ],
+          "exit": "next:complete:quest-230/reward-popup"
+        },
         "done": {
           "exit": "end"
+        },
+        "intro": {
+          "exit": "branch:flag:quest-230-checked-manifest=true?complete:quest-230/checked:complete:quest-230/sealed"
         },
         "link-0": {
           "exit": "branch:quest:quest-232:available?next:quest-230:quest-232/accept:complete:quest-230/done"
@@ -27140,7 +27190,7 @@
         "reward-popup": {
           "exit": "next:complete:quest-230/link-0"
         },
-        "settle": {
+        "sealed": {
           "commands": [
             "quest:complete:quest-230"
           ],
@@ -27183,8 +27233,41 @@
       }
     },
     "complete:quest-233": {
-      "entry": "settle",
+      "entry": "intro",
       "nodes": {
+        "choice": {
+          "exit": "choice:q233-ending{cover->complete:quest-233/cover,divert->complete:quest-233/divert,expose->complete:quest-233/expose}"
+        },
+        "cover": {
+          "commands": [
+            "flag:quest-233-covered=true"
+          ],
+          "exit": "next:complete:quest-233/settle"
+        },
+        "divert": {
+          "commands": [
+            "flag:quest-233-diverted=true"
+          ],
+          "exit": "next:complete:quest-233/settle"
+        },
+        "expose": {
+          "exit": "branch:flag:quest-232-kept-ledger=true?complete:quest-233/expose-strong:complete:quest-233/expose-weak"
+        },
+        "expose-strong": {
+          "commands": [
+            "flag:quest-233-exposed=true"
+          ],
+          "exit": "next:complete:quest-233/settle"
+        },
+        "expose-weak": {
+          "commands": [
+            "flag:quest-233-exposed-weak=true"
+          ],
+          "exit": "next:complete:quest-233/settle"
+        },
+        "intro": {
+          "exit": "next:complete:quest-233/choice"
+        },
         "reward-popup": {
           "exit": "end"
         },
@@ -54024,6 +54107,41 @@
         }
       }
     },
+    "event-quest-232-depot-truth": {
+      "entry": "arrive",
+      "nodes": {
+        "arrive": {
+          "stages": [
+            "western-deponin-9159ab84@136,504:south[pv,retain]"
+          ],
+          "exit": "next:event-quest-232-depot-truth/choice"
+        },
+        "burn": {
+          "commands": [
+            "flag:quest-232-burned-ledger=true"
+          ],
+          "exit": "next:event-quest-232-depot-truth/settle"
+        },
+        "choice": {
+          "exit": "choice:q232-ledger{burn->event-quest-232-depot-truth/burn,keep->event-quest-232-depot-truth/keep}"
+        },
+        "keep": {
+          "commands": [
+            "flag:quest-232-kept-ledger=true"
+          ],
+          "exit": "next:event-quest-232-depot-truth/settle"
+        },
+        "reward-popup": {
+          "exit": "next:next:quest-232:quest-233/accept"
+        },
+        "settle": {
+          "commands": [
+            "quest:script-complete:quest-232"
+          ],
+          "exit": "next:event-quest-232-depot-truth/reward-popup"
+        }
+      }
+    },
     "event-quest-360-ancient-desk": {
       "entry": "intro",
       "nodes": {
@@ -54729,6 +54847,35 @@
         }
       }
     },
+    "offer:quest-230": {
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-230"
+          ],
+          "exit": "next:offer:quest-230/choice"
+        },
+        "choice": {
+          "exit": "choice:q230-manifest{inspect->offer:quest-230/inspect,seal->offer:quest-230/seal}"
+        },
+        "inspect": {
+          "commands": [
+            "flag:quest-230-checked-manifest=true"
+          ],
+          "exit": "next:offer:quest-230/start-popup"
+        },
+        "seal": {
+          "commands": [
+            "flag:quest-230-sealed-manifest=true"
+          ],
+          "exit": "next:offer:quest-230/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
     "offer:quest-278": {
       "entry": "briefing",
       "nodes": {
@@ -55123,6 +55270,11 @@
     "entity-vis:werewolf-lair-43f5b4c5:npc-101": "boulder3-dc017f0f(npc-101)@werewolf-lair-43f5b4c5:!(event:event-66:completed)"
   },
   "placements": {
+    "q223-cage": "actor=spider-web-6ea8390d;characterId=npc-223-cage;map=oogle-habitat-2-92d8a154;x=344;y=280;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-223:active;hint=\"笼门是从里面撬开的，锁扣上沾着猎人的血。\";name=\"从里面撬开的笼门\"",
+    "q223-satchel": "actor=box-5f6f8808;characterId=npc-223-satchel;map=oogle-habitat-2-92d8a154;x=312;y=248;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-223:active;hint=\"猎袋从里面被撕开，地图上圈着幼崽巢穴。\";name=\"撕开的猎袋\"",
+    "q232-empty-crate": "actor=supplies-46445ec0;characterId=npc-232-empty-crate;map=western-deponin-9159ab84;x=136;y=504;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-232:active;hint=\"箱底烙着罗尼恩的徽记，封条完好，里面却只剩碎石。\";name=\"空补给箱\"",
+    "q232-forged-tag": "actor=spider-web-6ea8390d;characterId=npc-232-forged-tag;map=western-deponin-9159ab84;x=184;y=296;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-232:active;hint=\"“罗尼恩”被刮掉，改写成“黑市”。墨迹和清单补账是同一手。\";name=\"被改写的货签\"",
+    "q232-ledger": "actor=story-old-box-bef940fc;characterId=npc-232-ledger;map=western-deponin-9159ab84;x=264;y=408;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-232:active;hint=\"四根毒针，换四十箱补给。收货人一栏盖着商人协会的印章。\";name=\"黑市账本\"",
     "q360-ancient-desk": "actor=bookshelf-1963f09b;characterId=;map=sealed-dungeon-3-2-c961dc79;x=440;y=88;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-360:active;hint=\"厚厚积灰的古老书架，上面并排摆着三卷气息各异的残卷。\";name=\"尘封的古书案\"",
     "q65-intact-beehive": "actor=story-bundle-of-straw-0e8b6a81;characterId=;map=dwarf-village-east-30be1f8e;x=392;y=472;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-65:active;hint=\"嗡嗡作响的马蜂窝，表面凝着淡黄色的厚蜜蜡。\";name=\"完整的沙漠马蜂窝\"",
     "q74-relic-hat": "actor=supplies-46445ec0;characterId=;map=mine-undergrounds-b4-c02a1615;x=328;y=424;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-74:active;hint=\"被岩块压住的破旧帆布行囊，露出一角褪色的帽檐。\";name=\"塌方深处的遗留行囊\"",

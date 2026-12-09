@@ -60,6 +60,7 @@ sources:
   - tests/quest-redesign-variants.test.ts
   - tests/quest-redesign-wave3.test.ts
   - tests/quest-redesign-wave4.test.ts
+  - tests/quest-remodel-batch1.test.ts
   - tests/declarative-world-state.test.ts
   - tools/audit-story-contract.ts
 related:
@@ -181,7 +182,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 3. `story-performance-validation.ts`：全分支舞台演员可达性、不可达脚本节点检测、未定位世界绑定演员多候选起点走位路径校验、`travel`/`waitEncounter` 后舞台重置并要求后续节点重新声明舞台、`world-object place` 地图与边界校验及并行动作汇合校验（调用深度上限同为 32 层）。
 
 行为契约与全量自动化校对分两档执行（全部仓库自包含，不依赖外部目录）：
-- **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 487×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互保护矩阵（`story-negative-matrix.test.ts`）+ 703 脚本 / 745 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。
+- **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 487×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互保护矩阵（`story-negative-matrix.test.ts`）+ 829 脚本 / 746 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。
 - **全量 E2E 与发版门禁（`npm run audit:story:full` / `npm run release:story`）**：叠加 487 任务逐一独立闭环 E2E、487 任务一镜到底连续通关 E2E、机制与存读档回归及生产构建。
 
 行为契约与全量自动化校对分两档执行（全部仓库自包含，不依赖外部目录）：
@@ -193,3 +194,41 @@ npm run test:e2e:continuous                       # 487 任务一镜到底连续
 npm run audit:story:full                          # 全量审计与 E2E 串行回归
 npm run release:story                             # 发版门禁：全闭环审计 + 存读档回归 + 生产构建
 ```
+
+## 6. 支线改造原则（内容设计）
+
+单轴收集或击杀任务本身不是问题；通马桶感来自「一连串单轴任务 + 多张地图往返」。改造时先找有名字、有处境、文本里已有矛盾或关系的侧线，不要只追加对白。
+
+### 五步流水线
+
+1. **读到人的处境**：从任务说明和 `completeText` 找 NPC 的欲望、恐惧、谎言或代价。没有人的处境的任务不强行改造。
+2. **找到一句谎言或一个代价**：优先选文本里已有矛盾的任务，例如补给商说“补给早就发过了”，任务却让你再送一趟。
+3. **选一个主模板**：一个任务只选一个主模板，不把所有玩法都塞进去。
+4. **先删再加**：先删掉无意义返程、重复计数或链上多余一跳，再补场景和选择。
+5. **接上一条线**：链式任务要有贯穿物和一次中途转折；用 flag/choice 让第一幕的选择影响第三幕，而不是每幕各说各话。
+
+### 主模板
+
+| 模板 | 玩家做什么 | 现成能力 | 已验证例子 |
+|---|---|---|---|
+| 调查取证 | 任意顺序查看 2–3 处线索，最后做判断 | `interact` 目标 + `placements` + `flag` | quest-74、quest-360、quest-223 |
+| 交付抉择 | 交任务时选择真相/安慰、宽恕/复仇、揭发/包庇 | `completeScript` + `choice` + `flag` | quest-71、quest-131、quest-223 |
+| 指名对峙 | 把“击杀多只”换成一次有名有姓的对峙，胜后可杀/可放 | `targetChanges` + 可选 `waitEncounter` | quest-87、quest-476 |
+| 现场结清 | 目标完成后原地收尾，不再折返 | `source:'quest'` 事件 + `script-complete` + `retainPlayerPosition` | quest-42、quest-232 |
+| 交易取舍 | 交东西、付钱/药水替代、或留下部分；不足不锁死 | `branch` + `item-take`/`money-take` + `skipHandover` | quest-37、quest-93 |
+| 竞技场防守 | 进场即战，场地锁住，胜/负分支，败退可重试 | `waitEncounter` + `StoryEncounter.barriers` | quest-65、quest-87、quest-93 |
+
+场景调度（`stage`/`cast`/`camera`/`sound`/`effect`/`pose`）是每类都可叠加的表现层，不是独立模板。
+
+### 选择标准
+
+优先改造侧线，且满足：不是可重复的系统性刷子；有名字、有处境的 NPC 和具体地点；当前是单轴收集/击杀或 2 跳以上的直线链；文本里已有矛盾或情绪；能复用现有地图、NPC、物件。
+
+不改造：主线关键路径、日志外章节过渡、`interactionEvent` 确认门、系统性刷子、纯教程或纯开关任务，以及需要新增地图、角色美术或新引擎字段的任务。
+
+### 标识与存档
+
+- 不改 `quest.id`、`goals[].id`、`event.id`、脚本名与节点 id；新增目标用新 id。
+- 目标语义变化会让旧开发档中该任务的进度失去意义；按 `SAVE_FORMAT` 规则处理，不写迁移代码。
+- 核心奖励保持不变；分支只改对白、flag 与结局文本，避免奖励漂移。
+- 改造后的 `completeScript` 要在对应分支保留作者 `completeText`，避免完成台词覆盖倒退。
