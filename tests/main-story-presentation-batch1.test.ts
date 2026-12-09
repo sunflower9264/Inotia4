@@ -121,3 +121,62 @@ test('主线演出 / 结构守卫：只加表现，不改完成命令、任务�
   assert.ok(event28.nodes.some(node =>
     (node.commands ?? []).some(command => command.type === 'quest' && command.command?.type === 'script-complete' && command.command.quest === 'quest-31')));
 });
+
+test('主线演出 / event-272 第一个结界石：结界解除前后的对白，自动接 quest-239', async () => {
+  const map = 'eternal-forest-bounds-1-ee91af66';
+  const h = createQuestE2EHarness(content);
+  try {
+    h.director.holdTriggers();
+    h.session.questBook.forceAvailable('quest-238', true);
+    assert.equal(h.session.accept('quest-238'), true);
+    h.session.questBook.forceAvailable('quest-238', false);
+    const state = h.session.questBook.state('quest-238')!;
+    h.session.questBook.forceProgress('quest-238', {
+      ...state,
+      status: 'completed',
+      goals: { objective: 10 },
+    });
+
+    h.placeAtDestination({ map, x: 472, y: 104, facing: 'south' });
+    h.director.releaseTriggers();
+
+    const event = content.campaign.events.find(entry => entry.id === 'event-272');
+    assert.ok(event, 'event-272 必须存在');
+    const fired = await h.fireStoryEvent(event!);
+    await h.settle();
+    assert.equal(fired, true, 'event-272 应能触发');
+
+    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('会呼吸的光')));
+    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('第一个结界好像被解除了')));
+    assert.equal(h.session.status('quest-239'), 'ready');
+  } finally {
+    h.dispose();
+  }
+});
+
+test('主线演出 / 结界石与防御墙结构守卫：只加对白，结算、移除与出口未变', () => {
+  const scene272 = content.campaign.scripts['event-272']!.nodes.find(node => node.id === 'scene-1')!;
+  assert.ok((scene272.presentation ?? []).some(action => action.type === 'dialogue' && action.text.includes('会呼吸的光')));
+  assert.deepEqual(scene272.commands, []);
+  assert.equal(scene272.exit.type, 'branch');
+
+  const scene273 = content.campaign.scripts['event-273']!.nodes.find(node => node.id === 'scene-1')!;
+  assert.ok((scene273.presentation ?? []).some(action => action.type === 'dialogue' && action.text.includes('不是敌人')));
+  assert.deepEqual(scene273.commands, []);
+  assert.equal(scene273.exit.type, 'next');
+
+  const settle260 = content.campaign.scripts['complete:quest-260']!.nodes.find(node => node.id === 'settle')!;
+  assert.ok((settle260.presentation ?? []).some(action => action.type === 'dialogue' && action.text.includes('亲眼看看')));
+  assert.ok(settle260.commands.some(command =>
+    command.type === 'quest' && command.command?.type === 'complete' && command.command.quest === 'quest-260'));
+  assert.equal(settle260.exit.type, 'next');
+
+  const scene280 = content.campaign.scripts['event-280']!.nodes.find(node => node.id === 'scene-1')!;
+  assert.ok((scene280.presentation ?? []).some(action => action.type === 'dialogue' && action.text.includes('防御墙消失了')));
+  assert.ok(scene280.commands.some(command => command.type === 'item-take'));
+  assert.equal(scene280.exit.type, 'branch');
+  const removals = (scene280.presentation ?? [])
+    .filter(action => action.type === 'world-object')
+    .map(action => action.command?.kind === 'remove-character' ? action.command.characterId : undefined);
+  assert.deepEqual(removals, ['npc-410', 'npc-97']);
+});

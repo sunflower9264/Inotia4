@@ -9895,6 +9895,34 @@
               "portrait": null,
               "speaker": "精灵队长",
               "text": "$R人类$B...?怎么会到这?"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "我们在找第三个结界石。森林在枯萎。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fey-leader-434",
+              "portrait": null,
+              "speaker": "精灵队长",
+              "text": "结界石？……你们知道自己在动什么吗？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "不知道。但再不解开，森林就撑不住了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fey-leader-434",
+              "portrait": null,
+              "speaker": "精灵队长",
+              "text": "……跟我来。有些事，得让你们亲眼看看。"
             }
           ],
           "commands": [
@@ -137824,6 +137852,20 @@
             },
             {
               "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "这就是结界？……像是一层会呼吸的光。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（水晶的光慢慢暗下去了。）"
+            },
+            {
+              "type": "dialogue",
               "text": "...第一个结界好像被解除了。",
               "speaker": "凯恩",
               "actor": "kiyan"
@@ -138084,6 +138126,27 @@
               "text": "$R暗精灵$B的...$R灵魂$B...？",
               "speaker": "尤希娅",
               "actor": "story-eara-e221699c"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-drow-adjutant-579de5c2",
+              "portrait": null,
+              "speaker": "暗精灵副官",
+              "text": "结界解开后，我们就能走了。……谢谢你们。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "他们不是敌人……是被困在这里的灵魂。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（暗精灵的灵魂……原来一直守在这里。）"
             },
             {
               "type": "wait",
@@ -139879,6 +139942,20 @@
                 "mapFromStage": true,
                 "all": true
               }
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（短剑上的光散了……防御墙消失了。）"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "前面就是暗精灵灵魂区域。走吧。"
             }
           ],
           "commands": [

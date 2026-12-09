@@ -593,3 +593,11 @@
 - **文档（`docs/story-and-quests.md`）**：新增「主线表现形式（按节拍）」五条规则与动之前的检查，并明确支线结构改造不碰主线目标与流程。
 - **测试（`tests/main-story-presentation-batch1.test.ts`）**：quest-10 对白与奖励收据、event-28 触发与双任务结算、命令/出口结构守卫。
 - 验证：`npm run validate:content`；定向测试 3/3；`npm run audit:story:fast`（17/17）；`npm run test:e2e:continuous`（退出码 0）。
+
+---
+
+## [2026-12-09] feat | 主线表现形式第二批：结界石与防御墙
+
+- **内容（`public/content/campaign.json`）**：event-272 第一块结界石加入尤希娅/凯恩的仪式对白；event-273 暗精灵灵魂揭示后补上“不是敌人，是被困住的灵魂”；complete:quest-260 把精灵队长的单句扩成 5 句，保留原完成命令与后续链；event-280 防御墙消失后加入凯恩反应，保留两处 NPC 移除与 `item-take`。全部只加 `presentation`。
+- **测试（`tests/main-story-presentation-batch1.test.ts`）**：新增 event-272 运行时触发与自动接 quest-239，以及结界石/防御墙的结构守卫，锁住命令、移除与出口。
+- 验证：`npm run validate:content`；定向测试 5/5；`npm run audit:story:fast`（17/17）；`npm run test:e2e:quests`（231/231 任务组，487/487 任务）；`npm run test:e2e:continuous`（退出码 0）。
