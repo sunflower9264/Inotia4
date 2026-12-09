@@ -72,7 +72,7 @@ related:
 
 # 剧情编排、任务状态机与电影舞台
 
-`public/content/campaign.json` 是全游戏剧情、任务、触发事件与永久世界摆放的唯一源文件（当前包含 487 个任务、230 个任务组、601 条触发事件与 703 段脚本）。
+`public/content/campaign.json` 是全游戏剧情、任务、触发事件与永久世界摆放的唯一源文件（当前包含 487 个任务、230 个任务组、602 条触发事件与 833 段脚本）。
 
 ## 1. 一条剧情从触发到落地的完整链路
 
@@ -101,7 +101,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 1. **舞台不直接改正式世界**：`StoryStageScene` 拥有独立的地图、移动世界、衣柜与纹理租约，演出跨图不改变正式地图的访问计数、宝箱或泉水状态；只有节点提交成功才修改 `Session` 与 `StoryWorldState`。真正切图必须通过节点的 `travel` 命令完成。
 2. **任务完成看 `QuestBook`，不看演出是否播完**：节点需要先播放完 `presentation`，再同步提交 `commands` 与下一游标；状态需在两句对白之间改变时必须拆成两个节点。演出以伙伴入队或人物退场收尾并交还操作时，应在执行该动作的节点直接 `end`，让存档同时记住人物变化和事件完成。
 3. **空结束节点自动折叠**：当 `next` 指向的目标节点没有 `presentation`、`commands` 和 `stage` 且出口为 `end`，同时当前无 `call` 调用栈时，`StoryRuntime` 在当前节点同一次提交内直接完成事件（有调用栈时不折叠，防止把弹栈返回误判为事件结束）。
-4. **每张舞台写明具体地图**：`stage.map` 是演出的真实地图，舞台主角、演员和走位终点都按这张图校验；内容里不存在“沿用当前地图”的舞台，单图事件脚本均声明具体舞台（多图任意顺序触发的事件如 4 间封印室的 `event-400` 与雪原东/西/北三岔口的 `event-299` 均按 `world.map` 分支到各自具体舞台）。演出从声明地图准备场景，手动触发与自然触发播放同一张图；跨图触发（含 `retainPlayerPosition: true` 舞台）在交还控制权时统一将正式世界落到该舞台的 `stage.map`。静态走位校验与 `StoryStageScene` 的 `setGhost(visual, controlled)` 一致按地形判定（受控演员互不阻挡），且同时校验 `retainPlayerPosition` 回退坐标 `terrainFree`。全量核对用 `npm run audit:stage-maps`（745 张舞台、0 缺失地图、0 无舞台事件脚本、0 残留旧标记）。
+4. **每张舞台写明具体地图**：`stage.map` 是演出的真实地图，舞台主角、演员和走位终点都按这张图校验；内容里不存在“沿用当前地图”的舞台，单图事件脚本均声明具体舞台（多图任意顺序触发的事件如 4 间封印室的 `event-400` 与雪原东/西/北三岔口的 `event-299` 均按 `world.map` 分支到各自具体舞台）。演出从声明地图准备场景，手动触发与自然触发播放同一张图；跨图触发（含 `retainPlayerPosition: true` 舞台）在交还控制权时统一将正式世界落到该舞台的 `stage.map`。静态走位校验与 `StoryStageScene` 的 `setGhost(visual, controlled)` 一致按地形判定（受控演员互不阻挡），且同时校验 `retainPlayerPosition` 回退坐标 `terrainFree`。全量核对用 `npm run audit:stage-maps`（746 张舞台、0 缺失地图、0 无舞台事件脚本、0 残留旧标记）。
 
 ## 2. 任务状态机（`QuestBook`）与 `campaign.json` 规范
 
@@ -122,7 +122,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 
 - **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id` 均写入存档恢复引用，正式内容只新增不改名；若改写标识或恢复口径必须递增 `SAVE_FORMAT`（见 [本地存档与云存档](save-and-cloud.md)）。
 - **角色摆放条件必填**：`campaign.json` 中角色摆放的 `condition` 不得省略，常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问（如 489 号露娜评价任务），离图清理。
-- **三层世界归属模型（方案 B）**：全战役 487 任务与 703 脚本全部解耦，正式剧本只产出语义剧情事实（任务状态、事件完成、标志与选择），不向世界写入命令式摆放、显隐或刷怪状态；正式内容契约由 `validateDeclarativeWorldContract` 在构建与加载双端强制门禁，拒绝在脚本中回流已迁移的 8 类命令式世界命令，以及在标记、摆放标识或舞台绑定中残留旧前缀 `quest-npc-located-*`（脚本内仅保留 `remove-enemy` 战斗中途撤怪、`actor-appearance` 外观伪装与 `party-buff` 增益三类即时世界命令）：
+- **三层世界归属模型（方案 B）**：全战役 487 任务与 833 脚本全部解耦，正式剧本只产出语义剧情事实（任务状态、事件完成、标志与选择），不向世界写入命令式摆放、显隐或刷怪状态；正式内容契约由 `validateDeclarativeWorldContract` 在构建与加载双端强制门禁，拒绝在脚本中回流已迁移的 8 类命令式世界命令，以及在标记、摆放标识或舞台绑定中残留旧前缀 `quest-npc-located-*`（脚本内仅保留 `remove-enemy` 战斗中途撤怪、`actor-appearance` 外观伪装与 `party-buff` 增益三类即时世界命令）：
   1. **第一层（进度驱动声明式状态）**：所有跨访问持久化世界变化（路障、铁门、开关、祭坛、13 个 BOSS 宝箱、429 处常驻/迁徙 NPC 与锁区阻挡，其中 246 处剧情登记 NPC 统一采用语义标识 `story-npc-*`、161 条静态实体显隐规则 `campaign.entityRules`、16 处阶段性剧情敌怪落点 `campaign.enemyPlacements` 与 75 条静态刷怪档位规则 `campaign.enemyRules`）全部声明在 `campaign.json` 中，由 `SessionWorldRules`（`src/domain/session-world-rules.ts`）建 O(1) 静态索引并在运行时直接由 `(Quests, CompletedEvents, Flags, Choices)` 投影；`SAVE_FORMAT` 保持 1。`entityRules` 仅门控 `authority: "static"` 实体，不误伤同图同编号的 `registered` 摆放；`enemyRules` 仅门控地图原生 `rawMapSpawnIds`，不压制同 `enemyId` 的 `campaign.enemyPlacements`（如东卡姆兰的 `enemy-arnen-guard-2`）；`authority: "story"` 的 `campaign.placements` 宝箱经 `Session.isOneTimeChest` 自动记入一次性消耗。会话端口（`WorldEnemyRosterSessionPort`、`openSessionChest`、场景交互与投影协调器）将 `isActorVisible`、`isOneTimeChest`、`isEnemyAvailable`、`isEnemyPlacementActive` 与 `runtimeRevision` 设为必选契约，不再保留回退旧命令式判定的可选分支。
   2. **第二层（遭遇作用域阻挡）**：全战役 75 场剧情锁定战场的空气墙/路障（共 438 条）全部挂在 `StoryEncounter.barriers` 上，随 `encounter.status === "active"` 自动投影（绕过 `absent-actor`/`located`），战斗胜负或被后继事件结清时自动撤除，零跨脚本 `remove-character` 清理。
   3. **第三层（纯舞台瞬态）**：过场演员与演出期 `world-object` 视觉道具只活在 `StoryStageScene` 内；`StoryDirector` 提交节点时启用 `skipStageBindings: true`，绝不把舞台差量反写进 `StoryWorldState`。

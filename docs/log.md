@@ -12,6 +12,14 @@
 
 ---
 
+## [2026-12-09] fix | 撤回防御墙转场的新增对白
+
+- **内容（`public/content/campaign.json`）**：event-280 原本是防御墙消失的纯转场，没有对白；删除本次新增的两句凯恩对白，保留淡入、镜头、`item-take` 与两处 NPC 移除。
+- **测试（`tests/main-story-presentation-batch1.test.ts`）**：移除 event-280 的对白断言，结构守卫继续锁住命令、移除与出口。
+- 验证：`npm run validate:content`；定向测试通过；`npm run audit:story:fast` 通过。
+
+---
+
 ## [2026-12-09] fix | event-502 东侧路障少一块巨石
 
 - **内容（`public/content/campaign.json`、`tests/fixtures/story-contract-snapshot.json`）**：`event-502-battle` 的东侧出口列有 5 格，巨石只有 5 块，最后一块碰撞止于 `y=304`，最下面出口 `y=304..320` 空出可走通道；补第 6 块 `boulder3-dc017f0f@(472,312)`，契约快照同步为 `+b(6)`。
