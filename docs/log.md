@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-09] feat | 存档格式升至 2，加入版本化迁移与引用标识护栏
+
+- **迁移核心（`src/domain/save-format.ts`、`src/domain/save-migrations.ts`、`src/domain/save-game.ts`、`src/application/saved-game.ts`）**：`SAVE_FORMAT` 从 1 升到 2，新增按源版本索引、强制 `to = from + 1` 的迁移注册表。格式 1 标记为 `migratable`，`readSaveRecord` 在结构校验前迁移，`prepareSavedGame` 走同一入口；格式 0 或缺少完整迁移链的旧格式仍按空槽，未来版本仍拒绝。标题页摘要只读外层字段，不为列 11 个槽位克隆整档；`inspect` 返回迁移后的记录，`readRaw`/`writeRaw` 统一成当前格式。
+- **v1→v2 迁移（`saveMigrationV1ToV2`）**：把 `quest-npc-located-npc-*` 实体 ID 与 `entity:` 舞台句柄改成 `story-npc-*`，覆盖 `session.storyWorld.entities`、`world.generatedEntities`、`world.scene`（含 `visit.generatedEntities`）、`world.triggerContacts.characters`、`session.runtime.runs[].stage.scene/scenes/cast/bindings` 与 `runtime.pendingOccurrences[].occurrence.entity`；新旧 ID 同时存在时按目标 ID 合并，并保留 `removed` 的单调事实。`flags`、`choices`、`summary`、运行 ID 与任务/脚本引用不改。
+- **写回与云（`src/domain/save-game.ts`、`src/application/cloud-save-sync.ts` 及其测试）**：预览/读档只在内存迁移；覆盖保存、改名、云备份与云恢复写当前格式。云恢复接受格式 1 并在落盘前迁移，格式 0 仍按“过旧”拒绝；云备份上传当前格式。
+- **代码约束（`tests/save-migrations.test.ts`、`tools/audit-story-contract.ts`、`tests/story-contract.test.ts`）**：迁移测试要求每个低于当前版本的格式都有连续迁移，并覆盖旧档改名合并、幂等、失败不改输入与投影去重。契约快照新增 `saveFormat` 与 8,476 条存档引用指纹（摆放、任务/目标、事件、脚本/节点、舞台演员与世界实体绑定）；`audit:story:contract -- --update` 在引用 ID 被删除/改名而格式未升时拒绝写入，升格式时必须存在完整迁移链。规则同步到 `AGENTS.md`、`src/domain/AGENTS.md`、[本地存档与云存档](save-and-cloud.md)、[剧情与任务](story-and-quests.md) 与 [补丁管理](patches.md)。
+- 验证：`npm test --` 存档/云/契约相关 171 条、存档页面/自动存档/检查点 53 条全部通过；`npm run audit:story:fast` 23/23；`npm run typecheck`、`npm run typecheck:tools`、`npm run lint:code`、`npm run lint:wiki` 通过；487 任务 E2E 231/231、连续通关 E2E 1/1 通过。
+
+---
+
 ## [2026-12-09] feat | 主线表现第二批：8 个节拍补 20 句对白
 
 - **内容（`public/content/campaign.json`）**：给 3 个纯文本完成节点补交付前对白，`quest-100` 原本没有完成脚本，新建最小的 `complete:quest-100`（3 句对白、`quest complete`、保留原有完成弹窗）并挂到 `completeScript`；`quest-323`、`quest-104`、`quest-214`、`quest-335` 只在实际交付脚本里插对白。`event-563`、`event-190`、`event-313` 在同一场景的既有对白后补 2–3 句，命令、分支条件与出口不动。`event-28` 与 `event-280` 是无对白转场，保持静默。

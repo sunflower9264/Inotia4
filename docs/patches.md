@@ -1,7 +1,7 @@
 ---
 type: governance
 title: 长期补丁管理、Phaser 4.2.1 引擎坑与 Bug Done 清单
-updated: 2026-12-04
+updated: 2026-12-09
 sources:
   - tools/patch-phaser.ts
   - tests/phaser-container.test.ts
@@ -72,7 +72,7 @@ related:
 3. **严格幂等**：反复存读同一份档不重复发奖、不污染其他字段。
 4. **可观测诊断**：每次触发只记一条精简 `save-repaired-...` 诊断，不附全量存档正文。
 5. **复现 Fixture**：在测试中先复现坏档卡死，再断言修补后可正常推进且健康档不受影响。
-6. **格式号边界**：同结构值级修补留在当前 `SAVE_FORMAT`；结构变更按 [本地存档与云存档](save-and-cloud.md) 升格式号。
+6. **格式号边界**：同结构值级修补留在当前 `SAVE_FORMAT`；结构或存档引用标识变更按 [本地存档与云存档](save-and-cloud.md) 升格式号，并在 `src/domain/save-migrations.ts` 登记迁移。
 7. **到期彻底清理**：兼容窗口结束后整块删除修补分支、测试、诊断与本表行。
 
 ## 5. 普通 Bug 的 Done 清单

@@ -1,8 +1,10 @@
 ---
 type: subsystem
 title: 本地存档、检查点与云存档服务
-updated: 2026-12-05
+updated: 2026-12-09
 sources:
+  - src/domain/save-format.ts
+  - src/domain/save-migrations.ts
   - src/domain/save-game.ts
   - src/domain/enemy-roster.ts
   - src/domain/scene-snapshot.ts
@@ -22,6 +24,7 @@ sources:
   - src/ui/save-page.ts
   - tools/cloud-save-store.ts
   - tools/cloud-save-service.ts
+  - tests/save-migrations.test.ts
   - tests/save-game.test.ts
   - tests/saved-game.test.ts
   - tests/save-page.test.ts
@@ -41,12 +44,14 @@ related:
 
 存档系统严格区分三类数据：**内存检查点**（本局死亡/重试恢复）、**本机 IndexedDB 持久存档槽**（10 个手动槽 + 1 个自动槽）以及**旁路云存档服务**（`/__cloud`）。
 
-## 1. 当前存档格式契约与不兼容旧档政策
+## 1. 存档格式契约与版本化迁移
 
-- **外层结构（`src/domain/save-game.ts`）**：存档记录为 `{ format, summary, session, world }`，当前 `SAVE_FORMAT = 1（开发期）`：
+- **外层结构（`src/domain/save-game.ts`）**：存档记录为 `{ format, summary, session, world }`，当前 `SAVE_FORMAT = 2`，最早可迁移版本为 `FIRST_SAVE_FORMAT = 1`（`src/domain/save-format.ts`）：
   - **场景演员身份形状**：`world.scene` 与 `session.runtime.runs[].stage.scene/scenes[]` 的演员直接存 `ref`（可选 `placement`）。`worldEntityId`/`memberId`/`enemyKey` 是旧实现留下的可忽略字段，不参与读取，也不承担形状区分；缺 `ref` 的记录由候选读档校验拒绝。
-  - 本地与云端统一读写版本 1；版本 0 及更早按空槽（EMPTY）显示，版本 2 及更新显示「版本过新」，更新或结构损坏的记录在绘制 `EMPTY` 底图的同时**叠画槽位标题与具体不可读原因**（如版本号过新或 JSON 损坏，不可仅显示无字空槽图；内部详细领域校验句仅写入 `load-validation-failed` 诊断，给玩家统一提示“游戏存档出错”）。
-  - **正式版升格式不写迁移**：已有正式存档后，一旦存档结构、内容恢复引用或校验口径发生变更，直接将 `SAVE_FORMAT` 加一；旧格式不再读取，不维护迁移链或旧档兼容分支（上线后同格式内的已知坏状态修补按 [补丁管理](patches.md) 的存档修补标准管理）。
+  - **读取版本语义**：当前版本正常读取；更旧但拥有完整迁移链的版本标记为 `migratable`，在 `readSaveRecord` 结构校验前于内存中升级；版本 0 或缺少完整迁移链的旧格式按空槽（EMPTY）显示，比当前新的版本显示「版本过新」。更新或结构损坏的记录在绘制 `EMPTY` 底图的同时**叠画槽位标题与具体不可读原因**（如版本号过新、迁移失败或 JSON 损坏，不可仅显示无字空槽图；内部详细领域校验句仅写入 `load-validation-failed` 诊断，给玩家统一提示“游戏存档出错”）。
+  - **版本化迁移（`src/domain/save-migrations.ts`）**：注册表以源版本为键，每步只允许 `to = from + 1`，运行器按链推进并在每步写回 `format`。v1→v2 把 `quest-npc-located-npc-*` 实体 ID 与 `entity:` 舞台句柄改成 `story-npc-*`，覆盖 `session.storyWorld.entities`、`world.generatedEntities`、`world.scene`、`session.runtime.runs[].stage.scene/scenes/cast/bindings` 与 `scene.visit.generatedEntities`；新旧 ID 同时存在时按目标 ID 合并，并保留 `removed` 的单调事实。迁移不触碰 `flags`、`choices`、`summary`、运行 ID 与任务/脚本引用。
+  - **写回边界**：预览（`peek`）与读档（`inspect`）只在内存中迁移，不写存储；覆盖保存、改名、云备份与云恢复写入当前格式。迁移失败返回不可读原因，不删除或覆盖原档。
+  - **代码约束**：`tests/save-migrations.test.ts` 要求每个低于当前版本的格式都有连续迁移；`tools/audit-story-contract.ts -- --update` 在存档引用标识被删除或改名而 `SAVE_FORMAT` 未升时拒绝写入，升格式时必须存在完整迁移链。存档存储键前缀 `inotia4.story.v1` 是命名空间，不随 `SAVE_FORMAT` 改变。
   - **敌人名册坐标语义**：`world.world.roster.enemies[].x/y` 与 `world.scene.visit.roster.enemies[].x/y` 是捕获瞬间的场上坐标，恢复时作为敌人落位点；运行期名册只持有 `spawn` 落位点。该语义不改变存档 JSON 形状。
 - **有效存档前提与体积裁剪**：
   - 仅在队伍至少有一人存活时允许写存档与检查点；读档遇到全灭存档、已删除任务/事件引用或散装剧情专属装备时直接拒绝。
