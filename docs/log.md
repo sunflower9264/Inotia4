@@ -557,3 +557,12 @@
 ## [2026-12-07] docs | 写清 waitEncounter 后的舞台重声明契约
 
 - **剧情文档（`docs/story-and-quests.md`）**：明确 `waitEncounter` 节点结算后，下一段演出必须重新声明 `stage` 与 `cast`；运行时在等待期间保留旧舞台只是实现细节，不作为内容复用契约。校验器继续按舞台重置处理，不依赖战斗期间舞台未被释放。
+
+---
+
+## [2026-12-09] feat | 把作者写好的任务完成台词接进交付演出
+
+- **内容（`public/content/campaign.json`）**：为 149 个有交付 NPC 的侧线/日志外任务补 `completeScript`，或在对白位插入作者已有的 `completeText`；任务目标、奖励、交付物、交付地图与任务链不变。另为 7 个任务补齐接取简报、交付选择与第一人称 `progressText`，并修正 quest-350（交付人应为平陀）、quest-183、quest-130、quest-231 的名字写法。
+- **文档（`docs/story-and-quests.md`）**：写明 `completeText` 只做校验、运行时没有展示位；需要在交付时显示，必须写进 `completeScript` 的 `dialogue` 节点。
+- **回归测试（`tests/quest-redesign-batch5.test.ts`）**：覆盖暗精灵之剑四连、quest-471 双选择、quest-278/66 交付演出，并对全部接入项断言「对白 → 结算 → 完成弹层」结构；22 个旁白、教程、说话人错配或事件结算任务保持不接入。
+- 验证：`npm run validate:content`；`npm test -- tests/quest-redesign-batch5.test.ts`（6/6）；`npm run audit:story:contract`；`npm run audit:story`。

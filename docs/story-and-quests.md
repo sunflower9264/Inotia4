@@ -110,6 +110,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 |---|---|
 | `availableWhen` | 开放条件（`StoryCondition`，定义在 `src/domain/story-condition.ts`）；支持 `quest`（`accepted` 已接取、`completed` 当前周期已结算、`settled` 曾结算过）、`event`、`choice`、`flag`、`world`、`money`（原始铜币下限 `atLeast`）与 `item`（指定物品背包持有数下限 `atLeast`） |
 | `completion` | `talk`（接取即待交付）、`all`（全部目标达成后交付）、`story`（由 `script-ready` 推进后交付）、`internal`（剧情内部进度，由 `script-complete` 直接结算）；脚本结算命令 `script-complete` 支持可选 `skipHandover: true`（跳过常规 `handoverItems` 校验与扣除，只用于非重复任务的药水/替代方案捷径交付；可重复任务禁止使用，避免每周期无成本刷奖励，不改动核心奖励与 `SAVE_FORMAT`） |
+| `completeText` | 作者写好的任务完成台词；目前只参与文本标记/长度校验，运行时没有展示位，完成弹层只显示任务标题与奖励。要在交付时让 NPC 说出来，请写进 `completeScript` 的 `dialogue` 节点，不要指望完成弹层自动读取 |
 | `journal: false` | **日志外任务**：照常存档、计数、驱动剧情并在头顶/小地图显示任务图标（`Session.markerActor` 不按日志可见性过滤），但不进任务日志、不弹接取/完成面板、不发屏幕进度提示 |
 | `repeat` | 可重复任务每次接取开启新周期，奖励收据每个任务只保留最新周期的一张防重 |
 | `interactionEvent` | 确认门任务显式指定承接点击/靠近的近身事件；由 `script-complete` 结算，取消确认后保留再次进入资格 |
