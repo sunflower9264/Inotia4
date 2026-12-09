@@ -272,10 +272,14 @@ test('StoryDirector does not run unlocked projection or overwrite checkpoint mid
   const session = newStorySession(customCampaign, world.actors[campaign.start.actor], selected, items, stats, battle, companions);
   const log: string[] = [];
   let busyAtCheckpoint: boolean[] = [];
+  const busyAtProject: boolean[] = [];
   const worldPort: StoryWorldPort = {
     capture: () => undefined,
     restore: async () => {},
-    project: async () => { log.push(`project:${session.flags.has('step-2') ? 'end' : 'mid'}`); },
+    project: async () => {
+      busyAtProject.push(director.busy);
+      log.push(`project:${session.flags.has('step-2') ? 'end' : 'mid'}`);
+    },
     checkpoint: () => {
       log.push(`checkpoint:${session.flags.has('step-2') ? 'end' : 'mid'}`);
       busyAtCheckpoint.push(director.busy);
@@ -285,7 +289,8 @@ test('StoryDirector does not run unlocked projection or overwrite checkpoint mid
   const director = new StoryDirector(customCampaign, session, ui, () => {}, undefined, worldPort);
   try {
     await director.start();
-    assert.deepEqual(log, ['project:mid', 'settle', 'checkpoint:end'], '多节点演出中途的投影不得抓检查点，收尾解锁后只抓一次');
+    assert.deepEqual(log, ['project:mid', 'project:end', 'settle', 'checkpoint:end'], '中途与收尾前的 flag 投影都在锁定态，解锁后只抓一次检查点');
+    assert.deepEqual(busyAtProject, [true, true], '投影必须发生在导演仍持有演出锁时');
     assert.deepEqual(busyAtCheckpoint, [false], '检查点抓取时导演已交还操作权');
 
     log.length = 0;
