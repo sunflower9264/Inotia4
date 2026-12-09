@@ -182,7 +182,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 3. `story-performance-validation.ts`：全分支舞台演员可达性、不可达脚本节点检测、未定位世界绑定演员多候选起点走位路径校验、`travel`/`waitEncounter` 后舞台重置并要求后续节点重新声明舞台、`world-object place` 地图与边界校验及并行动作汇合校验（调用深度上限同为 32 层）。
 
 行为契约与全量自动化校对分两档执行（全部仓库自包含，不依赖外部目录）：
-- **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 487×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互保护矩阵（`story-negative-matrix.test.ts`）+ 829 脚本 / 746 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。
+- **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 487×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互保护矩阵（`story-negative-matrix.test.ts`）+ 833 脚本 / 746 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。
 - **全量 E2E 与发版门禁（`npm run audit:story:full` / `npm run release:story`）**：叠加 487 任务逐一独立闭环 E2E、487 任务一镜到底连续通关 E2E、机制与存读档回归及生产构建。
 
 行为契约与全量自动化校对分两档执行（全部仓库自包含，不依赖外部目录）：

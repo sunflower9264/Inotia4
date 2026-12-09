@@ -3,7 +3,7 @@
   "summary": {
     "quests": 487,
     "events": 602,
-    "scripts": 832,
+    "scripts": 833,
     "stages": 746
   },
   "quests": {
@@ -210,7 +210,7 @@
       "delivery": "npc-322",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-100",
       "places": {
         "available": [
           "kiyan-s-room-3b44ed56"
@@ -26310,6 +26310,20 @@
             "quest:complete:quest-10"
           ],
           "exit": "next:complete:quest-10/reward-popup"
+        }
+      }
+    },
+    "complete:quest-100": {
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-100"
+          ],
+          "exit": "next:complete:quest-100/reward-popup"
         }
       }
     },

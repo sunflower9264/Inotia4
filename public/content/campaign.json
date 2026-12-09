@@ -1661,6 +1661,20 @@
               "portrait": null,
               "speaker": "训练兵组长",
               "text": "凯恩大人！呼~得救了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "没事了。刚才那些怪物...好像有谁在指挥它们。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "trainees-leader-324",
+              "portrait": null,
+              "speaker": "训练兵组长",
+              "text": "是的...有只怪物一直发号施令，其他的都听它的。"
             }
           ],
           "commands": [
@@ -9174,6 +9188,27 @@
               "portrait": null,
               "speaker": "药剂师 莫贝尔",
               "text": "您好~我是德普尼恩村药剂师$R莫贝尔$B。来找我有什么事？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "这是鑫迪的治疗药单。他伤得很重，麻烦您尽快配药。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "herbal-pharmicist-mabel-10b5f0ef",
+              "portrait": null,
+              "speaker": "药剂师 莫贝尔",
+              "text": "药单给我看看...嗯，这些药材我这儿正好缺了几味。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "herbal-pharmicist-mabel-10b5f0ef",
+              "portrait": null,
+              "speaker": "药剂师 莫贝尔",
+              "text": "你先去德普尼恩南部收集药材吧，我先把药方理一理。"
             }
           ],
           "commands": [
@@ -10918,7 +10953,29 @@
       "nodes": [
         {
           "id": "settle",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "claude-e6e221a8",
+              "portrait": null,
+              "speaker": "克劳德",
+              "text": "咳咳，还没有放弃？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "艾尔凡那儿也没有答案。他说他也试过，最后还是失败了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "claude-e6e221a8",
+              "portrait": null,
+              "speaker": "克劳德",
+              "text": "那就去村子西边的空地找$S多米尼克$B吧。那家伙满脑子古怪念头，说不定会知道些别的门路。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -11040,6 +11097,20 @@
               "portrait": null,
               "speaker": "醉鬼",
               "text": "咳咳...你们是...?"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "打扰一下。你见过多米尼克吗？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "rummy-5ae20bb9",
+              "portrait": null,
+              "speaker": "醉鬼",
+              "text": "多米尼克...？哦...那家伙清醒的时候，总往村子空地的旧宅跑...嗝...去那儿找找吧。"
             }
           ],
           "commands": [
@@ -98965,6 +99036,24 @@
               "actor": "kiyan"
             },
             {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "text": "$G（可这股阴森森的气息...怎么比刚才还要浓。）$B"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "text": "$G（昏暗的走廊一直伸向深处...总觉得有点不对劲。）$B"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "text": "$G（算了，都走到这一步了。穿过这里...就能继续往帝国走了。）$B"
+            },
+            {
               "type": "wait",
               "durationMs": 300
             }
@@ -153052,6 +153141,18 @@
               "text": "看来还沉浸在鲤鱼饼的味道中啊。&P趁它还没吃完，赶紧回去把。",
               "speaker": "凯恩",
               "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-happy-minotaur-b83e6a31",
+              "speaker": "幸福的牛头怪",
+              "text": "吧唧...吧唧...嗝。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "text": "......胃口真好。我们走。"
             }
           ],
           "commands": [
@@ -233791,6 +233892,18 @@
             },
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "text": "门的另一边...就是我最不愿面对的记忆了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "text": "害怕也好，不想看也好...都已经走到这里了。"
+            },
+            {
+              "type": "dialogue",
               "text": "嗯...我不能一直都被关在这种地方。我一定要回到现实中去。",
               "speaker": "凯恩",
               "actor": "kiyan"
@@ -241263,6 +241376,67 @@
               "type": "quest-popup",
               "kind": "start",
               "quest": "quest-225"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "complete:quest-100": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-leiden-the-alchemist-599a73ef",
+              "portrait": null,
+              "speaker": "炼金术师 雷顿",
+              "text": "恩？你找我？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "我是凯恩。卓拉德大人让我来取他委托你打造的$R铠甲$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-leiden-the-alchemist-599a73ef",
+              "portrait": null,
+              "speaker": "炼金术师 雷顿",
+              "text": "哦，是卓拉德大人派来的啊。铠甲还在注入魔法，正缺几样材料。等准备好了，我再麻烦你跑一趟吧。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-100"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-100",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-100"
             }
           ],
           "commands": [],
@@ -263001,7 +263175,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-100",
       "progressText": "找到管理$R黑暗教团的仓库$B的$S雷顿$B，取回$R卓拉德的铠甲$B。",
       "completeText": "恩？你找我？",
       "places": {

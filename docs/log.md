@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-09] feat | 主线表现第二批：8 个节拍补 20 句对白
+
+- **内容（`public/content/campaign.json`）**：给 3 个纯文本完成节点补交付前对白，`quest-100` 原本没有完成脚本，新建最小的 `complete:quest-100`（3 句对白、`quest complete`、保留原有完成弹窗）并挂到 `completeScript`；`quest-323`、`quest-104`、`quest-214`、`quest-335` 只在实际交付脚本里插对白。`event-563`、`event-190`、`event-313` 在同一场景的既有对白后补 2–3 句，命令、分支条件与出口不动。`event-28` 与 `event-280` 是无对白转场，保持静默。
+- **基线（`tests/fixtures/story-contract-snapshot.json`、`tests/fixtures/story-actor-ledger.json`、`tests/story-playback-invariants.test.ts`）**：脚本数 832→833，契约快照记录 `quest-100.completeScript` 与新脚本；演员台账 `reportHash` 同步；播放不变式标题改为 833 段脚本，舞台仍为 746。
+- **验证**：新增 `tests/main-story-presentation-batch2.test.ts`（quest-100/quest-323 运行时完成、奖励与重复交互，8 个节点的命令/出口结构守卫，event-28/280 保持无对白）；`npm run validate:content`、`npm run audit:story:fast`、`npm run lint:code`、`npm run test:e2e:quests`（487 任务逐任务闭环）、`npm run test:e2e:continuous`（一镜到底通关）通过。
+
+---
+
 ## [2026-12-09] fix | event-502 东侧路障少一块巨石
 
 - **内容（`public/content/campaign.json`、`tests/fixtures/story-contract-snapshot.json`）**：`event-502-battle` 的东侧出口列有 5 格，巨石只有 5 块，最后一块碰撞止于 `y=304`，最下面出口 `y=304..320` 空出可走通道；补第 6 块 `boulder3-dc017f0f@(472,312)`，契约快照同步为 `+b(6)`。

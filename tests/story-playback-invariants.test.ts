@@ -159,7 +159,7 @@ function verifyStageLandingContract(campaign: Campaign): number {
   return verified;
 }
 
-test('全部 832 段脚本 / 746 张舞台：正常步进与跳过展平的最终逻辑快照与世界变更集完全一致', () => {
+test('全部 833 段脚本 / 746 张舞台：正常步进与跳过展平的最终逻辑快照与世界变更集完全一致', () => {
   const { campaign } = headlessContent;
   let stagesChecked = 0;
 
