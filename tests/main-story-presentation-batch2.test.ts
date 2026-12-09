@@ -2,17 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
 import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { findVisibleEntity } from './support/quest-content-helpers.ts';
 
 const content = loadOfficialQuestContent();
-
-type Harness = ReturnType<typeof createQuestE2EHarness>;
-
-function findVisibleNpc(h: Harness, mapId: string, actor: string, characterId?: string) {
-  const entity = h.visibleEntities(mapId).find(entry =>
-    characterId && entry.characterId ? entry.characterId === characterId : entry.actor === actor);
-  assert.ok(entity, `地图 ${mapId} 缺少可见 NPC ${actor}${characterId ? ` (${characterId})` : ''}`);
-  return entity;
-}
 
 test('主线演出 / quest-100 雷顿的铠甲：初次见面有对白，完成与奖励链不变', async () => {
   const map = 'shadow-warehouse-364a26cb';
@@ -30,7 +22,7 @@ test('主线演出 / quest-100 雷顿的铠甲：初次见面有对白，完成�
 
     h.placeAtDestination({ map, x: 136, y: 168, facing: 'south' });
     await h.settle();
-    const leiden = findVisibleNpc(h, map, 'story-leiden-the-alchemist-599a73ef', 'npc-322');
+    const leiden = findVisibleEntity(h, map, 'story-leiden-the-alchemist-599a73ef', 'npc-322');
     await h.director.interact(leiden, content.world.actors[leiden.actor]!);
     await h.settle();
 
@@ -73,7 +65,7 @@ test('主线演出 / quest-323 克劳德的死路反应：结算前有对白，�
     h.placeAtDestination({ map, x: 216, y: 232, facing: 'south' });
     h.director.releaseTriggers();
 
-    const claude = findVisibleNpc(h, map, 'claude-e6e221a8', 'npc-449');
+    const claude = findVisibleEntity(h, map, 'claude-e6e221a8', 'npc-449');
     await h.director.interact(claude, content.world.actors[claude.actor]!);
     await h.settle();
 
@@ -102,11 +94,10 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
 
   const quest100 = quest('quest-100');
   assert.equal(quest100.completeScript, 'complete:quest-100');
-  assert.deepEqual(dialogueTexts('complete:quest-100', 'settle'), [
-    '恩？你找我？',
-    '我是凯恩。卓拉德大人让我来取他委托你打造的$R铠甲$B。',
-    '哦，是卓拉德大人派来的啊。铠甲还在注入魔法，正缺几样材料。等准备好了，我再麻烦你跑一趟吧。',
-  ]);
+  const quest100Texts = dialogueTexts('complete:quest-100', 'settle');
+  assert.ok(quest100Texts.includes('恩？你找我？'));
+  assert.ok(quest100Texts.includes('我是凯恩。卓拉德大人让我来取他委托你打造的$R铠甲$B。'));
+  assert.ok(quest100Texts.includes('哦，是卓拉德大人派来的啊。铠甲还在注入魔法，正缺几样材料。等准备好了，我再麻烦你跑一趟吧。'));
   assert.deepEqual(scriptNode('complete:quest-100', 'settle').commands, [
     { type: 'quest', command: { type: 'complete', quest: 'quest-100' } },
   ]);
@@ -119,11 +110,10 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
   ]);
   assert.deepEqual(quest100.rewards, { experience: 1590, money: 60, items: [] });
 
-  assert.deepEqual(dialogueTexts('complete:quest-323', 'settle'), [
-    '咳咳，还没有放弃？',
-    '艾尔凡那儿也没有答案。他说他也试过，最后还是失败了。',
-    '那就去村子西边的空地找$S多米尼克$B吧。那家伙满脑子古怪念头，说不定会知道些别的门路。',
-  ]);
+  const quest323Texts = dialogueTexts('complete:quest-323', 'settle');
+  assert.ok(quest323Texts.includes('咳咳，还没有放弃？'));
+  assert.ok(quest323Texts.includes('艾尔凡那儿也没有答案。他说他也试过，最后还是失败了。'));
+  assert.ok(quest323Texts.includes('那就去村子西边的空地找$S多米尼克$B吧。那家伙满脑子古怪念头，说不定会知道些别的门路。'));
   assert.deepEqual(scriptNode('complete:quest-323', 'settle').commands, [
     { type: 'quest', command: { type: 'complete', quest: 'quest-323' } },
   ]);

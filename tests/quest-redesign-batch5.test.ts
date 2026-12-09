@@ -1,49 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
+import { storyExitTargets } from '../src/domain/story-graph.ts';
 import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { findVisibleEntity, verifyNoDoubleCompleteAndSaveRoundtrip, type QuestHarness as Harness } from './support/quest-content-helpers.ts';
 
 const content = loadOfficialQuestContent();
-
-type Harness = ReturnType<typeof createQuestE2EHarness>;
-type VisibleEntity = ReturnType<typeof findVisibleNpc>;
-
-function findVisibleNpc(h: Harness, mapId: string, actor: string, characterId?: string) {
-  const entity = h.visibleEntities(mapId).find(entry =>
-    characterId && entry.characterId ? entry.characterId === characterId : entry.actor === actor);
-  assert.ok(entity, `地图 ${mapId} 缺少可见 NPC ${actor}${characterId ? ` (${characterId})` : ''}`);
-  return entity;
-}
-
-async function verifyNoDoubleCompleteAndSaveRoundtrip(
-  h: Harness,
-  questId: string,
-  readyMap: string,
-  delivery: VisibleEntity,
-  expectedItems: readonly [string, number][],
-) {
-  const moneyAfter = h.session.money;
-  assert.equal(h.log.popups.filter(p => p.kind === 'complete' && p.questId === questId).length, 1);
-  assert.equal(h.session.complete(questId), false, `${questId} 不得重复结算`);
-  assert.notEqual(h.session.npcQuestSlot(delivery.actor, delivery.characterId, delivery.id, readyMap)?.id, questId);
-
-  await h.director.interact(delivery, content.world.actors[delivery.actor]!);
-  await h.settle();
-  assert.equal(h.session.money, moneyAfter, `${questId} 重复对话不得再次发钱`);
-  assert.equal(h.log.popups.filter(p => p.kind === 'complete' && p.questId === questId).length, 1);
-
-  const { restored } = h.roundtripSaveLoad();
-  try {
-    assert.equal(restored.session.status(questId), 'completed');
-    assert.equal(restored.session.money, moneyAfter);
-    for (const [itemId, quantity] of expectedItems) {
-      assert.equal(restored.session.itemCount(itemId), quantity, `${questId} 读档后 ${itemId} 数量必须一致`);
-    }
-    assert.equal(restored.session.complete(questId), false);
-  } finally {
-    restored.dispose();
-  }
-}
 
 function questOf(questId: string) {
   const quest = content.campaign.quests.find(entry => entry.id === questId);
@@ -72,7 +34,7 @@ async function acceptThroughOffer(h: Harness, questId: string) {
   h.placeAtDestination({ map: place.map, x: place.x, y: place.y, facing: 'south' });
   h.director.releaseTriggers();
 
-  const giver = findVisibleNpc(h, place.map, quest.giver!, quest.giverCharacterId);
+  const giver = findVisibleEntity(h, place.map, quest.giver!, quest.giverCharacterId);
   await h.director.interact(giver, content.world.actors[giver.actor]!);
   await h.settle();
   h.session.questBook.forceAvailable(questId, false);
@@ -104,7 +66,7 @@ test('Batch 5 / 暗精灵之剑四连：托付、寻剑、修复、归还与奖�
     h.placeAtDestination({ map: drowPlace.map, x: drowPlace.x, y: drowPlace.y, facing: 'south' });
     h.director.releaseTriggers();
 
-    const drow = findVisibleNpc(h, drowMap, 'drow-warrior-3c7a1bd4', 'npc-443');
+    const drow = findVisibleEntity(h, drowMap, 'drow-warrior-3c7a1bd4', 'npc-443');
     await h.director.interact(drow, content.world.actors[drow.actor]!);
     await h.settle();
     h.session.questBook.forceAvailable('quest-301', false);
@@ -119,7 +81,7 @@ test('Batch 5 / 暗精灵之剑四连：托付、寻剑、修复、归还与奖�
       completedEvents: [...h.session.runtimeState.completedEvents, 'event-282'],
     });
     openAt(h, forestMap, 344, 264);
-    const fey = findVisibleNpc(h, forestMap, 'fey-leader-434', 'npc-434');
+    const fey = findVisibleEntity(h, forestMap, 'fey-leader-434', 'npc-434');
     await h.director.interact(fey, content.world.actors[fey.actor]!);
     await h.settle();
 
@@ -159,7 +121,7 @@ test('Batch 5 / 暗精灵之剑四连：托付、寻剑、修复、归还与奖�
 
     // 归还修好的剑。
     openAt(h, drowMap, drowPlace.x, drowPlace.y);
-    const drowAgain = findVisibleNpc(h, drowMap, 'drow-warrior-3c7a1bd4', 'npc-443');
+    const drowAgain = findVisibleEntity(h, drowMap, 'drow-warrior-3c7a1bd4', 'npc-443');
     await h.director.interact(drowAgain, content.world.actors[drowAgain.actor]!);
     await h.settle();
 
@@ -295,6 +257,26 @@ test('Batch 5 / quest-66 回春之梦：交付蝎尾播放作者完成台词', a
   }
 });
 
+function reachesQuestCompletion(scriptId: string, startNodeId: string, questId: string): boolean {
+  const seen = new Set<string>();
+  const stack = [{ script: scriptId, node: startNodeId }];
+  while (stack.length) {
+    const cursor = stack.pop()!;
+    const key = `${cursor.script}/${cursor.node}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const node = content.campaign.scripts[cursor.script]?.nodes.find(entry => entry.id === cursor.node);
+    if (!node) continue;
+    const completes = (node.commands ?? []).some(command =>
+      command.type === 'quest'
+      && (command.command?.type === 'complete' || command.command?.type === 'script-complete')
+      && command.command.quest === questId);
+    if (completes) return true;
+    for (const target of storyExitTargets(node.exit)) stack.push(target);
+  }
+  return false;
+}
+
 const EXCLUDED_FROM_COMPLETE_TEXT_WIRING = [
   'quest-32', 'quest-33', 'quest-34',
   'quest-51', 'quest-119', 'quest-122', 'quest-127', 'quest-128',
@@ -321,10 +303,13 @@ test('Batch 5 / 全量完成演出结构：已接入 completeText 均先对白�
     }
     if (!hasExactCompleteText) continue;
 
-    const completeNode = script.nodes.find(node =>
-      (node.commands ?? []).some(command =>
-        command.type === 'quest' && command.command?.type === 'complete' && command.command.quest === quest.id));
-    assert.ok(completeNode, `${quest.id} 的完成脚本缺少 quest complete 命令`);
+    const textNodes = script.nodes.filter(node =>
+      (node.presentation ?? []).some(action =>
+        action.type === 'dialogue' && action.text === quest.completeText));
+    assert.ok(
+      textNodes.some(node => reachesQuestCompletion(quest.completeScript!, node.id, quest.id)),
+      `${quest.id} 的完成台词必须出现在结算节点之前或同节点`,
+    );
 
     if (quest.journal !== false) {
       const popup = script.nodes.some(node =>
@@ -335,5 +320,5 @@ test('Batch 5 / 全量完成演出结构：已接入 completeText 均先对白�
     wired++;
   }
 
-  assert.ok(wired >= 147, `至少应接入 147 条作者完成台词，实际 ${wired}`);
+  assert.equal(wired, 158, `已接入 ${wired} 条作者完成台词，删除任何一条都必须显式更新本批次基线`);
 });

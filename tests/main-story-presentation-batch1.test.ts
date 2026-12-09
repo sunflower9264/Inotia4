@@ -2,17 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
 import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { findVisibleEntity } from './support/quest-content-helpers.ts';
 
 const content = loadOfficialQuestContent();
-
-type Harness = ReturnType<typeof createQuestE2EHarness>;
-
-function findVisibleNpc(h: Harness, mapId: string, actor: string, characterId?: string) {
-  const entity = h.visibleEntities(mapId).find(entry =>
-    characterId && entry.characterId ? entry.characterId === characterId : entry.actor === actor);
-  assert.ok(entity, `地图 ${mapId} 缺少可见 NPC ${actor}${characterId ? ` (${characterId})` : ''}`);
-  return entity;
-}
 
 test('主线演出 / quest-10 寻找魔法师：第一次遇到格鲁曼有对白，任务链与奖励不变', async () => {
   const map = 'training-dungeon-two';
@@ -25,7 +17,7 @@ test('主线演出 / quest-10 寻找魔法师：第一次遇到格鲁曼有对�
     h.placeAtDestination({ map, x: 552, y: 72, facing: 'south' });
     h.director.releaseTriggers();
 
-    const grumman = findVisibleNpc(h, map, 'wizard-grumman-fe20dafb', 'npc-60');
+    const grumman = findVisibleEntity(h, map, 'wizard-grumman-fe20dafb', 'npc-60');
     await h.director.interact(grumman, content.world.actors[grumman.actor]!);
     await h.settle();
 
