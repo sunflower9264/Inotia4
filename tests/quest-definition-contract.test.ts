@@ -38,7 +38,7 @@ function speakerMatches(source: SpeakerSource, actor: string | undefined, charac
   // 与运行时 matchesQuestActor 一致：两侧都有 characterId 时按身份比较，否则按 actor 比较。
   if (characterId !== undefined && source.characterId !== undefined) return source.characterId === characterId;
   if (actor) return source.actor === actor || source.characterId === actor;
-  return characterId !== undefined && source.characterId === characterId;
+  return false;
 }
 
 function entityMatchesGoal(source: EntitySource, goal: QuestGoal): boolean {
