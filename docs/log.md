@@ -654,3 +654,13 @@
 - **测试（`tests/saved-game.test.ts`）**：覆盖 format 1 缺目标、已迁移成 format 2 的旧目标结构、以及语义改变目标的清零；15/15 通过。
 - **文档（`docs/save-and-cloud.md`）**：补「任务目标按当前内容对齐」的触发条件、修复规则与写回边界。
 - 验证：`npm test -- tests/saved-game.test.ts`（15/15）；`npm run lint:code`。
+
+---
+
+## [2026-12-10] feat | 契约门禁拦截已有任务的目标定义变化
+
+- **工具（`tools/audit-story-contract.ts`）**：快照新增 `questGoalDefinitions`，记录每个任务目标的 `kind`、目标与数量。`-- --update` 在 `SAVE_FORMAT` 未升时，拒绝已有任务新增目标、删除目标、改变目标类型/目标/数量；新增一个全新任务及其目标仍允许。这样“给旧任务加一个目标”不再能悄悄绕过格式升级。
+- **测试（`tests/story-contract.test.ts`）**：新增给已有任务加目标、改目标数量、只改目标文案三组用例；文案变化仍然放行，避免把纯展示改动也拦掉。15/15 通过。
+- **基线（`tests/fixtures/story-contract-snapshot.json`）**：登记当前 450 条目标定义指纹。
+- **文档（`docs/story-and-quests.md`、`docs/save-and-cloud.md`）**：写明已有任务增删目标或改变定义必须升格式并登记迁移，新增任务不受限制。
+- 验证：`npm test -- tests/story-contract.test.ts`（15/15）；`npm run audit:story:contract`（487 任务、602 事件、833 脚本、746 舞台）。

@@ -64,6 +64,8 @@ export interface StoryContractSnapshot {
   saveFormat: number;
   /** 存档引用 ID 的确定性指纹（带类别前缀，避免不同类别同名互相掩盖）。 */
   saveIdentity: string[];
+  /** 任务目标定义指纹（含类型、目标与数量）；已有任务增删目标或改定义必须递增 SAVE_FORMAT。 */
+  questGoalDefinitions?: string[];
   summary: { quests: number; events: number; scripts: number; stages: number };
   quests: Record<string, QuestContractEntry>;
   events: Record<string, EventContractEntry>;
@@ -375,6 +377,28 @@ function buildSaveIdentity(campaign: Campaign): string[] {
   return [...identity].sort();
 }
 
+/**
+ * 任务目标定义参与旧档恢复：已有任务缺少保存过的目标、目标数量变化或目标类型变化，
+ * 都会改变恢复口径。这里把它们落成可比较的指纹，供更新基线时拦截。
+ */
+function buildQuestGoalDefinitions(campaign: Campaign): string[] {
+  const definitions = new Set<string>();
+  for (const quest of campaign.quests) {
+    for (const goal of quest.goals) {
+      definitions.add(
+        `quest-goal-definition:${quest.id}/${goal.id}:${goal.kind}:${goal.characterId ?? goal.target}x${goal.quantity}`,
+      );
+    }
+  }
+  return [...definitions].sort();
+}
+
+function goalDefinitionQuestId(definition: string): string | undefined {
+  const body = definition.slice('quest-goal-definition:'.length);
+  const slash = body.indexOf('/');
+  return slash < 0 ? undefined : body.slice(0, slash);
+}
+
 export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSnapshot {
   const index = indexFor(campaign);
   const quests: Record<string, QuestContractEntry> = {};
@@ -508,6 +532,7 @@ export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSna
     version: 1,
     saveFormat: SAVE_FORMAT,
     saveIdentity: buildSaveIdentity(campaign),
+    questGoalDefinitions: buildQuestGoalDefinitions(campaign),
     summary: { quests: Object.keys(quests).length, events: Object.keys(events).length, scripts: Object.keys(scripts).length, stages: stageCount },
     quests,
     events,
@@ -527,8 +552,39 @@ export interface ContractUpdateReview {
 }
 
 /**
+ * 任务目标定义变化单独拦截：已有任务新增目标时，旧档没有该目标，必须走格式升级；
+ * 目标数量或类型变化会让旧进度失去含义，同样不能只改内容。
+ */
+function reviewGoalDefinitionUpdate(
+  previous: StoryContractSnapshot,
+  actual: StoryContractSnapshot,
+  previousFormat: number,
+): ContractUpdateReview | undefined {
+  if (!previous.questGoalDefinitions || actual.saveFormat !== previousFormat) return undefined;
+  const previousSet = new Set(previous.questGoalDefinitions);
+  const actualSet = new Set(actual.questGoalDefinitions ?? []);
+  const changed = previous.questGoalDefinitions.filter(id => !actualSet.has(id));
+  const previousQuests = new Set(previous.saveIdentity);
+  const addedToExistingQuest = (actual.questGoalDefinitions ?? []).filter(id => {
+    if (previousSet.has(id)) return false;
+    const questId = goalDefinitionQuestId(id);
+    return questId !== undefined && previousQuests.has(`quest:${questId}`);
+  });
+  if (!changed.length && !addedToExistingQuest.length) return undefined;
+  const lines = [
+    ...changed.map(id => `  改变或删除：${id}`),
+    ...addedToExistingQuest.map(id => `  新增到已有任务：${id}`),
+  ];
+  return {
+    ok: false,
+    reason: `发现 ${changed.length + addedToExistingQuest.length} 处任务目标定义变化，但 SAVE_FORMAT 仍为 ${actual.saveFormat}。`
+      + '请递增 SAVE_FORMAT 并登记对应迁移后再更新基线：\n' + lines.join('\n'),
+  };
+}
+
+/**
  * 更新基线前的门禁：删掉快照里已有的存档引用 ID 必须递增 SAVE_FORMAT，
- * 递增 SAVE_FORMAT 又必须能从旧格式连续迁移到当前格式。纯新增允许。
+ * 递增 SAVE_FORMAT 又必须能从旧格式连续迁移到当前格式。新增任务允许，给已有任务加目标不允许。
  */
 export function reviewContractUpdate(
   previous: StoryContractSnapshot,
@@ -542,13 +598,15 @@ export function reviewContractUpdate(
   const actualIdentity = new Set(actual.saveIdentity);
   const removed = previous.saveIdentity.filter(id => !actualIdentity.has(id));
   if (actual.saveFormat === previousFormat) {
-    if (!removed.length) return { ok: true };
-    return {
-      ok: false,
-      reason: `发现 ${removed.length} 个存档引用 ID 被删除或改名，但 SAVE_FORMAT 仍为 ${actual.saveFormat}。`
-        + '请递增 SAVE_FORMAT 并登记对应迁移后再更新基线：\n'
-        + removed.map(id => `  ${id}`).join('\n'),
-    };
+    if (removed.length) {
+      return {
+        ok: false,
+        reason: `发现 ${removed.length} 个存档引用 ID 被删除或改名，但 SAVE_FORMAT 仍为 ${actual.saveFormat}。`
+          + '请递增 SAVE_FORMAT 并登记对应迁移后再更新基线：\n'
+          + removed.map(id => `  ${id}`).join('\n'),
+      };
+    }
+    return reviewGoalDefinitionUpdate(previous, actual, previousFormat) ?? { ok: true };
   }
   if (!hasSaveMigrationChain(previousFormat)) {
     return {

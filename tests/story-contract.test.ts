@@ -207,6 +207,51 @@ test('存档门禁：任务目标 ID 改名但未递增 SAVE_FORMAT 时拒绝并
   );
 });
 
+test('存档门禁：给已有任务新增目标但未递增 SAVE_FORMAT 时拒绝并点名定义', () => {
+  const quest = campaign.quests.find(candidate => candidate.goals.length > 0)!;
+  const addedGoalId = `${quest.goals[0]!.id}-extra`;
+  const previous = buildStoryContractSnapshot(campaign);
+  const actual = buildAfter(draft => {
+    const target = draft.quests.find(candidate => candidate.id === quest.id)!;
+    target.goals.push({ ...structuredClone(target.goals[0]!), id: addedGoalId });
+  });
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, false);
+  assert.ok(
+    (review.reason ?? '').includes(`quest-goal-definition:${quest.id}/${addedGoalId}`),
+    `拒绝原因必须点名新增的目标定义，实际：${review.reason}`,
+  );
+});
+
+test('存档门禁：任务目标数量变化但未递增 SAVE_FORMAT 时拒绝并点名旧定义', () => {
+  const quest = campaign.quests.find(candidate => candidate.goals.length > 0)!;
+  const goal = quest.goals[0]!;
+  const previous = buildStoryContractSnapshot(campaign);
+  const actual = buildAfter(draft => {
+    const target = draft.quests.find(candidate => candidate.id === quest.id)!;
+    target.goals[0]!.quantity += 1;
+  });
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, false);
+  assert.ok(
+    (review.reason ?? '').includes(
+      `quest-goal-definition:${quest.id}/${goal.id}:${goal.kind}:${goal.characterId ?? goal.target}x${goal.quantity}`),
+    `拒绝原因必须点名被改变的目标定义，实际：${review.reason}`,
+  );
+});
+
+test('存档门禁：只改任务目标文案时允许更新', () => {
+  const quest = campaign.quests.find(candidate => candidate.goals.length > 0)!;
+  const previous = buildStoryContractSnapshot(campaign);
+  const actual = buildAfter(draft => {
+    const target = draft.quests.find(candidate => candidate.id === quest.id)!;
+    target.goals[0]!.label = '契约测试文案';
+  });
+  const review = reviewContractUpdate(previous, actual);
+  assert.equal(review.ok, true, review.reason);
+  assert.equal(diffStoryContractSnapshots(previous, actual).length, 0);
+});
+
 function firstScriptCommand(type: 'flag' | 'choice'): { scriptId: string; nodeId: string; value: string } {
   for (const [scriptId, script] of Object.entries(campaign.scripts)) {
     for (const node of script.nodes) {
