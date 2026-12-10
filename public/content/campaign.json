@@ -282758,7 +282758,6 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": "complete:quest-232",
       "progressText": "补给的事……你先去德普尼恩西部看看。空箱、货签、账本，找到什么算什么。",
       "completeText": "都弄齐了，非常感谢！请稍等。",
       "places": {

@@ -14837,7 +14837,7 @@
       "delivery": "npc-398",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": "complete:quest-232",
+      "completeScript": null,
       "places": {
         "available": [
           "deponin-dealers-union-d78b718f"
@@ -14865,8 +14865,7 @@
         "event-quest-232-depot-truth"
       ],
       "nextAccepted": [
-        "event:quest-233",
-        "script:quest-233"
+        "event:quest-233"
       ]
     },
     "quest-233": {
