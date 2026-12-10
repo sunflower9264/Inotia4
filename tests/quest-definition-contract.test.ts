@@ -284,6 +284,36 @@ const selectedQuests = process.env.QUEST_ID
   ? content.campaign.quests.filter(quest => quest.id === process.env.QUEST_ID)
   : content.campaign.quests;
 
+/**
+ * 已知的静态缺口。它们不阻止契约通过，但必须显式登记：
+ * 新增警告会失败，修掉一条也要同步删掉这里，避免警告清单悄悄腐化。
+ */
+const KNOWN_WARNINGS = new Set([
+  'quest-56:speaker',
+  'quest-107:speaker',
+  'quest-138:speaker',
+  'quest-232:speaker',
+  'quest-242:speaker',
+  'quest-262:speaker',
+  'quest-336:speaker',
+  'quest-389:speaker',
+  'quest-164:interaction-settle',
+  'quest-165:interaction-settle',
+  'quest-166:interaction-settle',
+  'quest-220:interaction-settle',
+  'quest-283:interaction-settle',
+  'quest-371:interaction-settle',
+  'quest-415:interaction-settle',
+]);
+
+function warningKey(warning: string): string {
+  const quest = warning.slice(0, warning.indexOf('「'));
+  if (warning.includes('只出现在')) return `${quest}:speaker`;
+  if (warning.includes('interactionEvent 脚本')) return `${quest}:interaction-settle`;
+  if (warning.includes('interactionEvent 地图')) return `${quest}:interaction-map`;
+  return `${quest}:other`;
+}
+
 test('任务定义静态契约：每个任务的这一段自己都有完整的目标来源、交付现场和完成出口', () => {
   const { failures, warnings } = collectIssues(content, selectedQuests);
   if (failures.length) {
@@ -292,6 +322,15 @@ test('任务定义静态契约：每个任务的这一段自己都有完整的�
   if (warnings.length && process.env.VERBOSE_CONTRACT) {
     console.warn(`任务定义警告 ${warnings.length} 条：\n${warnings.join('\n')}`);
   }
+});
+
+test('任务定义静态契约的已知警告清单稳定', () => {
+  const { warnings } = collectIssues(content, content.campaign.quests);
+  assert.deepEqual(
+    warnings.map(warningKey).sort(),
+    [...KNOWN_WARNINGS].sort(),
+    `已知警告清单变化：\n${warnings.join('\n')}`,
+  );
 });
 
 test('任务定义静态契约反作弊：删掉发布人、击杀来源或物品来源时必须报错', () => {

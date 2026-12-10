@@ -98,25 +98,21 @@ async function ensureSpeaker(
   characterId: string | undefined,
   actor: string | undefined,
   mapId: string,
-  fallback?: { x: number; y: number },
 ): Promise<EntityPlacement | undefined> {
   const entity = findVisible(h, characterId, actor);
   if (entity) return entity;
   const source = index.speakers.find(item => item.map === mapId && speakerMatches(item, actor, characterId));
-  const resolvedActor = source?.actor ?? actor;
-  if (!resolvedActor) return undefined;
-  const point = source?.x !== undefined && source.y !== undefined
-    ? { x: source.x, y: source.y }
-    : fallback ?? mapCenter(mapId);
+  if (!source?.actor || source.x === undefined || source.y === undefined) return undefined;
+  const point = { x: source.x, y: source.y };
   h.session.applyStoryCommands([{
     type: 'world',
     command: {
       kind: 'place',
       entity: {
-        id: `segment-speaker:${source?.characterId ?? characterId ?? resolvedActor}:${mapId}`,
+        id: `segment-speaker:${source.characterId ?? characterId ?? source.actor}:${mapId}`,
         map: mapId,
-        actor: resolvedActor,
-        characterId: source?.characterId ?? characterId,
+        actor: source.actor,
+        characterId: source.characterId ?? characterId,
         x: point.x,
         y: point.y,
         facing: 'south',
@@ -344,7 +340,7 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
           const location = h.session.storyWorld.currentLocation;
           assert.ok(location, `任务 ${quest.id} 没有当前地图`);
           const giver = findVisible(h, quest.giverCharacterId, quest.giver)
-            ?? await ensureSpeaker(h, quest.giverCharacterId, quest.giver, location.map, { x: location.x, y: location.y });
+            ?? await ensureSpeaker(h, quest.giverCharacterId, quest.giver, location.map);
           assert.ok(giver, `任务 ${quest.id} 的发布人 ${quest.giverCharacterId ?? quest.giver} 不在段起点地图`);
           await interactWith(h, giver);
         }
@@ -352,7 +348,7 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
         const location = h.session.storyWorld.currentLocation;
         assert.ok(location, `任务 ${quest.id} 没有当前地图`);
         const giver = findVisible(h, quest.giverCharacterId, quest.giver)
-          ?? await ensureSpeaker(h, quest.giverCharacterId, quest.giver, location.map, { x: location.x, y: location.y });
+          ?? await ensureSpeaker(h, quest.giverCharacterId, quest.giver, location.map);
         assert.ok(giver, `任务 ${quest.id} 的发布人 ${quest.giverCharacterId ?? quest.giver} 不在段起点地图`);
         await interactWith(h, giver);
       } else {
@@ -455,7 +451,7 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
       placeAt(h, source.map, { x: source.x, y: source.y });
       await h.idle();
       const entity = findVisible(h, goal.characterId, goal.target, source.id)
-        ?? await ensureSpeaker(h, goal.characterId ?? source.characterId, goal.target ?? source.actor, source.map, { x: source.x, y: source.y });
+        ?? await ensureSpeaker(h, goal.characterId ?? source.characterId, goal.target ?? source.actor, source.map);
       assert.ok(entity, `任务 ${quest.id} 的目标 ${goal.id} 在 ${source.map} 不可见`);
       await interactWith(h, entity);
     },
@@ -485,7 +481,7 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
         h.session.questBook.clearDebugOverrides();
         h.session.questBook.commit(h.session.questBook.plan({ type: 'refresh' }));
         const delivery = findVisible(h, quest.deliveryCharacterId, quest.delivery)
-          ?? await ensureSpeaker(h, quest.deliveryCharacterId, quest.delivery, spot.map, spot);
+          ?? await ensureSpeaker(h, quest.deliveryCharacterId, quest.delivery, spot.map);
         assert.ok(delivery, `任务 ${quest.id} 的交付人 ${quest.deliveryCharacterId ?? quest.delivery} 在 ${spot.map} 不可见`);
         await interactWith(h, delivery);
       }
