@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 本地存档、检查点与云存档服务
-updated: 2026-12-09
+updated: 2026-12-10
 sources:
   - src/domain/save-format.ts
   - src/domain/save-migrations.ts
@@ -53,6 +53,7 @@ related:
   - **读取版本语义**：当前版本正常读取；更旧但拥有完整迁移链的版本标记为 `migratable`，在 `readSaveRecord` 结构校验前于内存中升级；版本 0 或缺少完整迁移链的旧格式按空槽（EMPTY）显示，比当前新的版本显示「版本过新」。更新或结构损坏的记录在绘制 `EMPTY` 底图的同时**叠画槽位标题与具体不可读原因**（如版本号过新、迁移失败或 JSON 损坏，不可仅显示无字空槽图；内部详细领域校验句仅写入 `load-validation-failed` 诊断，给玩家统一提示“游戏存档出错”）。
   - **版本化迁移（`src/domain/save-migrations.ts`）**：注册表以源版本为键，每步只允许 `to = from + 1`，运行器使用每步返回的记录并在每步写回 `format`。v1→v2 把 `quest-npc-located-npc-*` 实体 ID 与 `entity:` 舞台句柄改成 `story-npc-*`，覆盖 `session.storyWorld.entities`、`world.generatedEntities`、`world.scene`（含 `visit.generatedEntities`）、`world.triggerContacts.characters`、`session.runtime.runs[].stage.scene/scenes/cast/bindings` 与 `runtime.pendingOccurrences[].occurrence.entity`；新旧 ID 同时存在时按目标 ID 合并，并保留 `removed` 的单调事实。`removed-entity` / `removed-placement` 墓碑里的实体 ID 也改写并按目标去重；普通 `flags`、`choices`、`summary`、运行 ID 与任务/脚本引用不改。
   - **写回边界**：预览（`peek`）只读外层摘要、不迁移；读档（`inspect`）只在内存中迁移；两者都不写存储。覆盖保存、改名、云备份与云恢复写入当前格式。迁移失败返回不可读原因，不删除或覆盖原档。
+  - **任务目标按当前内容对齐（`src/application/saved-game.ts`）**：内容更新可能给任务增删目标或改变数量，旧档随之出现缺失目标、已删除目标或超过新数量的进度。正常读档路径里 `SaveSlots.inspect` 已把旧格式升到当前格式，所以不能用“源格式更旧”判断；`prepareSavedGame` 在 `restoreSaveGame` 之前对每份存档按当前 `campaign.quests` 检查结构，只有出现差异才修：缺失目标补 0、已删除目标丢弃、超数量夹到目标数量。语义已改变的目标登记在 `CONTENT_GOAL_RESETS`（quest-170、quest-225、quest-232），旧进度直接清零。结构一致的存档完全不动，因此玩家本次读档后的正常进度不会被反复清零。未知任务仍按原有校验拒绝。
   - **代码约束**：`tests/save-migrations.test.ts` 要求每个低于当前版本的格式都有连续迁移；`tools/audit-story-contract.ts -- --update` 在存档引用标识（摆放、敌怪落点、任务/目标、事件、脚本/节点、舞台演员与世界实体绑定、flag/choice）被删除或改名而 `SAVE_FORMAT` 未升时拒绝写入，升格式时必须存在完整迁移链。存档存储键前缀 `inotia4.story.v1` 是命名空间，不随 `SAVE_FORMAT` 改变。
   - **敌人名册坐标语义**：`world.world.roster.enemies[].x/y` 与 `world.scene.visit.roster.enemies[].x/y` 是捕获瞬间的场上坐标，恢复时作为敌人落位点；运行期名册只持有 `spawn` 落位点。该语义不改变存档 JSON 形状。
 - **有效存档前提与体积裁剪**：

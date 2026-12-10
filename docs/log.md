@@ -644,3 +644,13 @@
 - **内容（`public/content/campaign.json`）**：event-28 原本是纯舞台、镜头与等待转场，没有对白；删除本次新增的两句凯恩对白，保留原有舞台、镜头、等待与 quest-30/31 结算。quest-10、三块结界石和防御墙的演出保持不变。
 - **测试（`tests/main-story-presentation-batch1.test.ts`）**：移除 event-28 的对白断言，保留 quest-10 与结界石/防御墙的演出守卫。
 - 验证：`npm run validate:content`；定向测试 4/4；`npm run audit:story:fast`（17/17）。
+
+---
+
+## [2026-12-10] fix | 旧档任务目标按当前内容对齐
+
+- **问题**：旧存档里的任务目标结构早于当前内容。读档时 `QuestBook.prepareRestore` 要求每个当前目标都存在且进度不超过数量，旧档因此报「任务快照缺少目标 objective-1」并显示「游戏存档出错」。
+- **修复（`src/application/saved-game.ts`）**：正常路径中 `SaveSlots.inspect` 已把 format 1 升成 2，按源格式判断会漏修；改为 `prepareSavedGame` 对所有存档按当前任务定义检查结构。缺失目标补 0、已删除目标丢弃、超数量夹到数量；quest-170、quest-225、quest-232 这些语义已改变的目标登记在 `CONTENT_GOAL_RESETS` 并清零。结构一致的存档不被改动。
+- **测试（`tests/saved-game.test.ts`）**：覆盖 format 1 缺目标、已迁移成 format 2 的旧目标结构、以及语义改变目标的清零；15/15 通过。
+- **文档（`docs/save-and-cloud.md`）**：补「任务目标按当前内容对齐」的触发条件、修复规则与写回边界。
+- 验证：`npm test -- tests/saved-game.test.ts`（15/15）；`npm run lint:code`。
