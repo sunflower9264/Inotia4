@@ -50,7 +50,7 @@ sources:
   - tests/quest-segment-scenarios.test.ts
   - tests/quest-segment-save.test.ts
   - tests/quest-segment-coverage.test.ts
-  - tests/quest-e2e-mechanisms.test.ts
+  - tests/quest-mechanisms.test.ts
   - tests/story-contract.test.ts
   - tests/story-quest-matrix.test.ts
   - tests/story-negative-matrix.test.ts

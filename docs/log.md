@@ -7,7 +7,7 @@
 ## [2026-12-10] refactor | 聚焦测试迁移到无求解器运行时
 
 - **运行时拆分（`tests/support/story-test-runtime.ts`）**：旧 E2E 运行时改名为通用测试运行时，删除递归补前置、任务闭环求解、合法物品来源搜索和遭遇自动结算，只保留 `Session`、导演、舞台、交互、触发和正式存档。新增 `winActiveEncounters`：真实结算遭遇内敌人、收取敌人脚下掉落，再把遭遇判胜。`interactByIdentity` 在目标不在当前地图时沿已开启出口走到可达地图，不再依赖跨图解锁求解器。
-- **测试迁移**：`main-story-presentation-batch3` 的 `meet-portia` 与 `quest-184` 改用段场景；`quest-redesign-wave3` 改用 `winActiveEncounters`；`quest-e2e-mechanisms` 改用干净运行时，并用只认识合成世界的 `completeMiniQuest` 替代通用 `fulfillQuestGoals`。其余演出、波次、变体、Batch 5 与 remodel 测试继续使用干净运行时。
+- **测试迁移**：`main-story-presentation-batch3` 的 `meet-portia` 与 `quest-184` 改用段场景；`quest-redesign-wave3` 改用 `winActiveEncounters`；`quest-mechanisms` 改用干净运行时，并用只认识合成世界的 `completeMiniQuest` 替代通用 `fulfillQuestGoals`。其余演出、波次、变体、Batch 5 与 remodel 测试继续使用干净运行时。
 - **删除**：`quest-mechanism-runtime.ts`、`story-headless-repair.ts`。旧运行时和递归求解器不再留在仓库。
 - 验证：聚焦测试 53/53、`audit:story:full` 串行门禁、`typecheck`、`typecheck:tools`、`lint:code`、`lint:wiki` 通过。
 
@@ -90,7 +90,7 @@
 ## [2026-12-09] fix | 区域扫掠不再穿透实体障碍误触发
 
 - **触发（`src/domain/navigation.ts`、`src/scenes/world-triggers.ts`）**：单帧区域扫掠命中的每个采样点，若玩家 16×16 脚底矩形正压在可见实体障碍碰撞盒里，就不再算踏入；正常穿过空地上的 16px 薄触发带仍会触发。修复蜘蛛女王战西侧栅栏贴右下角斜走一帧扫过 `event-29` 触发带、把玩家送去监狱剧情从而跳过 Boss 的绕过。
-- **验证**：新增 `tests/story-barrier-trigger-sweep.test.ts`（真实 Phaser 物理复现切角扫掠）；`region-barrier-party-bypass`、`quest-e2e-mechanisms`、`movement*`、`story-exit-gates` 等 51 条用例通过。
+- **验证**：新增 `tests/story-barrier-trigger-sweep.test.ts`（真实 Phaser 物理复现切角扫掠）；`region-barrier-party-bypass`、`quest-mechanisms`、`movement*`、`story-exit-gates` 等 51 条用例通过。
 
 ---
 

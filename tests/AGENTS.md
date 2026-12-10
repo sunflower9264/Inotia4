@@ -6,7 +6,7 @@
 
 - `tests/*.test.ts`：全部测试入口平铺在根目录，按子系统前缀检索：
   - 架构与文档：`domain-dag-and-session-collaborators`、`composition-services`、`session-*`、`wiki-lint`。
-  - 剧情与任务：`quest-definition-contract`、`quest-segment-*`（任务定义契约与段场景，全量覆盖单独运行）、`quest-e2e-mechanisms`、`story-*`、`quest-*`、`interaction`、`world-interaction`。
+  - 剧情与任务：`quest-definition-contract`、`quest-segment-*`（任务定义契约与段场景，全量覆盖单独运行）、`quest-mechanisms`、`story-*`、`quest-*`、`interaction`、`world-interaction`。
   - 战斗、AI 与职业：`combat-*`、`skill-*`、`action-*`、`buff-*`、`enemy-*`、`party-*`、`mercenary-*`、`spear-class-integration`。
   - 物品与经济：`bag*`、`inventory`、`drops*`、`loot-*`、`reserved-*`、`story-equipment`、`shop*`、`crafting`、`material-gifts`、`lamp-merchant`。
   - 界面、渲染与图集：`dom-*`、`story-menu-interactions`、`world-hud`、`wardrobe`、`texture-lifecycle`、`*-atlas`、`phaser-framebuffer`、`warrior-viewer`。
