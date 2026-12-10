@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-10] refactor | 聚焦测试迁移到无求解器运行时
+
+- **运行时拆分（`tests/support/story-test-runtime.ts`）**：旧 E2E 运行时改名为通用测试运行时，删除递归补前置、任务闭环求解、合法物品来源搜索和遭遇自动结算，只保留 `Session`、导演、舞台、交互、触发和正式存档。新增 `winActiveEncounters`：真实结算遭遇内敌人、收取敌人脚下掉落，再把遭遇判胜。`interactByIdentity` 在目标不在当前地图时沿已开启出口走到可达地图，不再依赖跨图解锁求解器。
+- **测试迁移**：`main-story-presentation-batch3` 的 `meet-portia` 与 `quest-184` 改用段场景；`quest-redesign-wave3` 改用 `winActiveEncounters`；`quest-e2e-mechanisms` 改用干净运行时，并用只认识合成世界的 `completeMiniQuest` 替代通用 `fulfillQuestGoals`。其余演出、波次、变体、Batch 5 与 remodel 测试继续使用干净运行时。
+- **删除**：`quest-mechanism-runtime.ts`、`story-headless-repair.ts`。旧运行时和递归求解器不再留在仓库。
+- 验证：聚焦测试 53/53、`audit:story:full` 串行门禁、`typecheck`、`typecheck:tools`、`lint:code`、`lint:wiki` 通过。
+
+---
+
 ## [2026-12-10] test | 任务测试改为定义契约 + 段场景，删除 487 E2E
 
 - **问题**：旧 487 任务 E2E 递归反推前置、替玩家完成前置任务、清背包、传送、直接结算击杀、遭遇一律判胜、全图拾取、钱不够直接发钱，测出来的“通过”不能证明玩家按真实流程能玩；此前还漏掉了对话任务旧档卡死和 `quest-216` 跳过女王战。
