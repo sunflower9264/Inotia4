@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-10] feat | 主线第三批：补六处关键节拍对白
+
+- **内容（`public/content/campaign.json`）**：给六个主线场景补 16 句对白，只插 `presentation`，不动 `commands`、`exit`、目标、奖励和任务链。`meet-portia` 的初次见面补费罗赛普妮与凯恩的试探；`event-168`/`event-169` 补博鲁扎男爵的可疑交易与跟丢后的判断；`event-209` 补罗尼恩村的异常安静；`event-220` 补凯恩第一次怀疑圣女为何不停；`event-340` 把雪原发现人迹和圣女体温下降绑在一起。`event-28`、`event-280` 继续保持无对白转场。
+- **选择口径**：只看主线里没有击杀/收集目标、没有大段后续事件、完成时刻不超过 3 句的节点；不选首都枢纽刷子和日志外门槛。
+- **测试（`tests/main-story-presentation-batch3.test.ts`）**：`meet-portia` 与 `quest-184` 跑真实接取/触发/完成/奖励闭环；六处场景锁新台词、原台词、命令与出口，`event-169` 仍为无命令的纯演出转场。
+- **文档（`docs/story-and-quests.md`）**：主线表现形式新增“把独白变成对话”，有在场角色时优先补回应，没有时补具体感受。
+- 验证：`npm run validate:content`；`npm run audit:story:fast` 29/29；`npm run test:e2e:quests` 231/231；`npm run test:e2e:continuous` 1/1；`npm run lint:code`、`npm run lint:wiki` 通过。
+
+---
+
 ## [2026-12-09] fix | 存档迁移补齐墓碑与门禁覆盖
 
 - **迁移（`src/domain/save-migrations.ts`、`tests/save-migrations.test.ts`）**：v1→v2 现在同时改写 `removed-entity` / `removed-placement` 墓碑 flag 里的实体 ID，并按目标 ID 去重，避免旧事件重播 `show`/`place` 时把已永久移除的 NPC 复活；迁移运行器改为使用每步 `migrate()` 返回的记录，不再丢弃返回新对象的迁移步。两条都先以失败测试复现（`permanent-removal flags...`、`migration runner advances...`），修复后 10/10 通过。

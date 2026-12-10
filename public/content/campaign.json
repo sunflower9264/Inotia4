@@ -627,6 +627,27 @@
               "portrait": null,
               "speaker": "费罗赛普妮",
               "text": "教主应该都跟你说过了吧？&N看你的表情，貌似有些不情愿啊。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "……没有。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "portia",
+              "portrait": null,
+              "speaker": "费罗赛普妮",
+              "text": "嘴上说没有，脸上可全写着呢。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "portia",
+              "portrait": null,
+              "speaker": "费罗赛普妮",
+              "text": "不过没关系。我只需要你把这件事办好。"
             }
           ],
           "commands": [
@@ -18707,6 +18728,24 @@
             {
               "type": "dialogue",
               "text": "没问题。",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "text": "……为什么要选我？",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "text": "因为你看上去，不像会轻易听命的人。",
+              "speaker": "费罗赛普妮",
+              "actor": "portia"
+            },
+            {
+              "type": "dialogue",
+              "text": "……",
               "speaker": "凯恩",
               "actor": "kiyan"
             }
@@ -90654,6 +90693,18 @@
               "actor": "story-baron-borgia-458b0fa5"
             },
             {
+              "type": "dialogue",
+              "text": "那东西，真的有那么重要吗？",
+              "speaker": "贝勒塞士兵",
+              "actor": "berkel-soldier-4e2d15b4"
+            },
+            {
+              "type": "dialogue",
+              "text": "……不该问的别问。",
+              "speaker": "博鲁扎男爵",
+              "actor": "story-baron-borgia-458b0fa5"
+            },
+            {
               "type": "wait",
               "durationMs": 180
             },
@@ -91031,6 +91082,24 @@
             {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "text": "$G（跟丢了……）$B",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "text": "$G（不，他们一定还在这附近。）$B",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "text": "$G（先追上去再说。）$B",
+              "speaker": "凯恩",
+              "actor": "kiyan"
             }
           ],
           "commands": [],
@@ -105673,6 +105742,18 @@
               "actor": "kiyan"
             },
             {
+              "type": "dialogue",
+              "text": "$G（太安静了。）$B",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "text": "$G（安静得像是没有人住。）$B",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
               "type": "wait",
               "durationMs": 60
             },
@@ -111531,6 +111612,18 @@
             {
               "type": "dialogue",
               "text": "看来快要追上了。",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "text": "$G（她就在前面。）$B",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "text": "$G（可是，为什么一直不肯停下来？）$B",
               "speaker": "凯恩",
               "actor": "kiyan"
             },
@@ -168045,6 +168138,18 @@
             {
               "type": "dialogue",
               "text": "$G（$R熊的尸体$G...还是中$R箭$G而死。）$B",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "text": "$G（圣女的体温还在下降。）$B",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "text": "$G（不能再耽搁了。）$B",
               "speaker": "凯恩",
               "actor": "kiyan"
             },
