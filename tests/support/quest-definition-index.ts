@@ -17,6 +17,8 @@ export interface FactProducer {
 
 export interface EntitySource {
   map: string;
+  x: number;
+  y: number;
   actor: string;
   characterId?: string;
   objective?: string;
@@ -28,6 +30,8 @@ export interface EntitySource {
 
 export interface EnemySource {
   map?: string;
+  x?: number;
+  y?: number;
   enemyId: string;
   source: 'map-spawn' | 'enemy-placement' | 'enemy-rule' | 'event-spawn';
   eventId?: string;
@@ -43,7 +47,10 @@ export interface ItemSource {
 }
 
 export interface SpeakerSource {
+  id?: string;
   map?: string;
+  x?: number;
+  y?: number;
   actor?: string;
   characterId?: string;
   source: 'map' | 'placement' | 'map-entry' | 'event-place';
@@ -68,6 +75,7 @@ export interface QuestDefinitionIndex {
   eventsAcceptingQuest: Map<string, StoryEvent[]>;
   eventsCompletingQuest: Map<string, StoryEvent[]>;
   eventsReadyingQuest: Map<string, StoryEvent[]>;
+  eventsPlacingCharacter: Map<string, StoryEvent[]>;
 }
 
 function pushUnique<T>(map: Map<string, T[]>, key: string, value: T): void {
@@ -86,6 +94,8 @@ function collectEventPlacements(campaign: Campaign, eventsByScript: Map<string, 
         const entity = command.command.entity;
         result.push({
           map: entity.map,
+          x: entity.x,
+          y: entity.y,
           actor: entity.actor,
           characterId: entity.characterId,
           id: entity.id,
@@ -216,6 +226,8 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
     for (const entity of map.entities ?? []) {
       entities.push({
         map: map.id,
+        x: entity.x,
+        y: entity.y,
         actor: entity.actor,
         characterId: entity.characterId,
         objective: entity.objective,
@@ -227,6 +239,8 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
   for (const placement of campaign.placements) {
     entities.push({
       map: placement.map,
+      x: placement.x,
+      y: placement.y,
       actor: placement.actor,
       characterId: placement.characterId,
       objective: placement.objective,
@@ -238,6 +252,8 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
   for (const placement of campaign.mapEntryPlacements ?? []) {
     entities.push({
       map: placement.map,
+      x: placement.x,
+      y: placement.y,
       actor: placement.actor,
       characterId: placement.characterId,
       objective: placement.objective,
@@ -250,10 +266,18 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
 
   const enemySources: EnemySource[] = [];
   for (const map of maps.values()) {
-    for (const spawn of map.enemySpawns ?? []) enemySources.push({ map: map.id, enemyId: spawn.enemyId, source: 'map-spawn' });
+    for (const spawn of map.enemySpawns ?? []) {
+      enemySources.push({ map: map.id, x: spawn.x, y: spawn.y, enemyId: spawn.enemyId, source: 'map-spawn' });
+    }
   }
   for (const placement of campaign.enemyPlacements ?? []) {
-    enemySources.push({ map: placement.map, enemyId: placement.enemyId, source: 'enemy-placement' });
+    enemySources.push({
+      map: placement.map,
+      x: placement.x,
+      y: placement.y,
+      enemyId: placement.enemyId,
+      source: 'enemy-placement',
+    });
   }
   for (const rule of campaign.enemyRules ?? []) {
     enemySources.push({ map: rule.map, enemyId: rule.enemyId, source: 'enemy-rule' });
@@ -275,13 +299,24 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
   for (const map of maps.values()) {
     for (const entity of map.entities ?? []) {
       if (!entity.characterId && !entity.actor) continue;
-      speakers.push({ map: map.id, actor: entity.actor, characterId: entity.characterId, source: 'map' });
+      speakers.push({
+        id: entity.id,
+        map: map.id,
+        x: entity.x,
+        y: entity.y,
+        actor: entity.actor,
+        characterId: entity.characterId,
+        source: 'map',
+      });
     }
   }
   for (const placement of campaign.placements) {
     if (!placement.characterId && !placement.actor) continue;
     speakers.push({
+      id: placement.id,
       map: placement.map,
+      x: placement.x,
+      y: placement.y,
       actor: placement.actor,
       characterId: placement.characterId,
       source: 'placement',
@@ -291,7 +326,10 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
   for (const placement of campaign.mapEntryPlacements ?? []) {
     if (!placement.characterId && !placement.actor) continue;
     speakers.push({
+      id: placement.id,
       map: placement.map,
+      x: placement.x,
+      y: placement.y,
       actor: placement.actor,
       characterId: placement.characterId,
       source: 'map-entry',
@@ -301,7 +339,10 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
   for (const entity of collectEventPlacements(campaign, eventsByScript)) {
     if (entity.source !== 'event-place') continue;
     speakers.push({
+      id: entity.id,
       map: entity.map,
+      x: entity.x,
+      y: entity.y,
       actor: entity.actor,
       characterId: entity.characterId,
       source: 'event-place',
@@ -330,6 +371,7 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
     eventsAcceptingQuest: headless.eventsAcceptingQuest,
     eventsCompletingQuest: headless.eventsCompletingQuest,
     eventsReadyingQuest: headless.eventsReadyingQuest,
+    eventsPlacingCharacter: headless.eventsPlacingCharacter,
   };
 }
 
