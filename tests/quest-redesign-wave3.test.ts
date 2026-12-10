@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
 import type { PerformanceAction } from '../src/domain/story-performance.ts';
-import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
+import { createQuestMechanismRuntime, loadOfficialQuestContent } from './support/quest-mechanism-runtime.ts';
 
 const content = loadOfficialQuestContent();
 
@@ -13,7 +13,7 @@ function acceptQuestAtMap(
   y: number,
 ) {
   const actions: PerformanceAction[] = [];
-  const h = createStoryTestRuntime(content, {
+  const h = createQuestMechanismRuntime(content, {
     onStageAction: action => { actions.push(action); },
   });
   h.director.holdTriggers();
@@ -26,7 +26,7 @@ function acceptQuestAtMap(
 }
 
 async function deliverReadyQuest(
-  h: ReturnType<typeof createStoryTestRuntime>,
+  h: ReturnType<typeof createQuestMechanismRuntime>,
   questId: string,
   choiceValue?: string,
 ) {
@@ -57,10 +57,10 @@ async function deliverReadyQuest(
 }
 
 async function verifyNoDoubleCompleteAndSaveRoundtrip(
-  h: ReturnType<typeof createStoryTestRuntime>,
+  h: ReturnType<typeof createQuestMechanismRuntime>,
   questId: string,
   readyMap: string,
-  delivery: ReturnType<typeof createStoryTestRuntime>['visibleEntities'] extends (m: string) => (infer E)[] ? E : never,
+  delivery: ReturnType<typeof createQuestMechanismRuntime>['visibleEntities'] extends (m: string) => (infer E)[] ? E : never,
   expectedItems: readonly [string, number][],
 ) {
   const moneyAfter = h.session.money;
@@ -91,7 +91,7 @@ test('Wave 3 / quest-65 母亲的治疗药：烟熏采摘、硬扯蜂群伏击�
 
   // 分支 A：未接任务前蜂窝不可见 -> 取消重入 -> 烟熏摘取 -> 交付收全额报酬
   {
-    const h0 = createStoryTestRuntime(content);
+    const h0 = createQuestMechanismRuntime(content);
     try {
       assert.equal(h0.visibleEntities(eastMap).some(e => e.id === 'q65-intact-beehive'), false, '未接任务前完整蜂窝不可见');
     } finally {
@@ -192,7 +192,7 @@ test('Wave 3 / quest-74 祖父的遗物：移除地面白光、直取帽子路�
 
   // 路径 A：不查前两处线索直接调查行囊（连续 E2E 零前置阻塞路径）-> 标准温情交付
   {
-    const h0 = createStoryTestRuntime(content);
+    const h0 = createQuestMechanismRuntime(content);
     try {
       for (const id of ['q74-relic-pickaxe', 'q74-relic-log', 'q74-relic-hat']) {
         assert.equal(h0.visibleEntities(b4Map).some(e => e.id === id), false, `未接任务前 ${id} 不可见`);
@@ -279,7 +279,7 @@ test('Wave 3 / quest-87 悬赏犯：无重影对峙单挑、败退重战、套�
 
   // 路径 A：取消重入 -> 直接开打（校验开战中 NPC 隐藏零重影）-> 战败复现 NPC -> 再战胜 -> 婉拒招揽
   {
-    const h0 = createStoryTestRuntime(content);
+    const h0 = createQuestMechanismRuntime(content);
     try {
       assert.equal(h0.visibleEntities(basement).some(e => e.id === 'q87-schmitt-standoff'), false);
     } finally {
@@ -375,7 +375,7 @@ test('Wave 3 / quest-360 历史学家：移除地面白光、书案真伪鉴别�
 
   // 路径 A：取消重入 -> 辨认《英雄王封印纪要》无伤拿真书 -> 费罗斯解读史料
   {
-    const h0 = createStoryTestRuntime(content);
+    const h0 = createQuestMechanismRuntime(content);
     try {
       assert.equal(h0.visibleEntities(dungeon).some(e => e.id === 'q360-ancient-desk'), false);
     } finally {
