@@ -4,6 +4,17 @@
 
 ---
 
+## [2026-12-10] feat | 主线刷子任务改造第一批：26 个任务、八种推进方式
+
+- **范围与口径（`public/content/campaign.json`、`src/domain/quest-redesign-v3.ts`）**：按“非记忆主线、可见任务、单目标数量≥8 或总数量≥16 或目标数≥3”统计出 35 个高刷任务，本批改其中 23 个，再加鑫迪药链的 `quest-214/216` 和陷阱段 `quest-192`，共 26 个，覆盖 66% 的高刷任务。记忆层、首都枢纽和日志外战斗收尾不在本批。
+- **八种推进方式**：剧情对话/交易 6 个（`quest-102/183/243/246/249/314`，`goals: []`，用 `completeScript` 写 5 句以上对白、3 个选择和 flag）、调查/取样 3 个（`quest-214/215/237`）、交易取舍 1 个（`quest-197`）、机关/解谜 6 个（`quest-49/58/192/196/274/317`）、指名对峙 3 个（`quest-77/216/224`）、潜入 3 个（`quest-39/76/188`）、护送/求生 2 个（`quest-105/307`）、仪式 2 个（`quest-109/238`）。26 个任务的目标全部改为 `interact`/`talk` 或空目标，`handoverItems` 清空，奖励、任务 ID、衔接和故事走向不变；`quest-216` 增加 `event-253` 女王战前置，避免不打女王直接拿魔力袋；共享道具用唯一 `characterId` fact 隔离，避免串任务。
+- **存档（`src/domain/save-format.ts`、`src/domain/save-migrations.ts`、`tests/save-migrations.test.ts`、`tests/saved-game.test.ts`）**：`SAVE_FORMAT` 升到 3，新增由 `QUEST_REDESIGN_V3` 驱动的 v2→v3 迁移。`active`/`ready` 的改造任务换成新目标并从 0 开始，非对话任务回到 `active`，对话任务回到 `ready`，`completed` 保持完成，`dialogueOnly` 写空目标；只移除清单里列出的任务专属旧物品，共享物品不动；缺少 `runningQuestIds` 时按全部进行中任务重建。存档/迁移测试 33/33。
+- **契约与测试**：契约基线刷新为 quests=487、events=653、scripts=885、stages=797；演员台账、播放不变式和 `quest-enemy-story-removals` 的旧击杀登记同步更新。新增 `tests/quest-redesign-v3-manifest.test.ts`（26 个任务的目标、奖励、方式分布、对话任务守卫）和 `tests/quest-redesign-v3-e2e.test.ts`（26 个任务真实接取/完成）；`quest-216` 增加女王战前置，`quest-109` 的仪式点收拢到雷顿之家，E2E 不再用多地图传送兜底。
+- **规则（`AGENTS.md`、`src/domain/AGENTS.md`、`docs/story-and-quests.md`、`docs/save-and-cloud.md`、`docs/index.md`）**：主线允许在不改故事走向、任务链和核心奖励的前提下替换推进方式，但必须同批升 `SAVE_FORMAT`、登记迁移并刷新契约基线；能靠剧情对白完成的任务不硬塞操作；同一批改造必须覆盖多种推进方式。
+- 验证：`npm run validate:content`；`npm test -- tests/quest-redesign-v3-manifest.test.ts` 1/1；`npm test -- tests/quest-redesign-v3-e2e.test.ts` 1/1；存档/迁移 33/33；`npm run audit:story:fast` 29/29；`npm run test:e2e:quests` 231/231；`npm run test:e2e:continuous` 1/1；`npm run typecheck`、`npm run typecheck:tools`、`npm run lint:code`、`npm run lint:wiki` 通过。
+
+---
+
 ## [2026-12-10] feat | 主线第三批：补六处关键节拍对白
 
 - **内容（`public/content/campaign.json`）**：给六个主线场景补 16 句对白，只插 `presentation`，不动 `commands`、`exit`、目标、奖励和任务链。`meet-portia` 的初次见面补费罗赛普妮与凯恩的试探；`event-168`/`event-169` 补博鲁扎男爵的可疑交易与跟丢后的判断；`event-209` 补罗尼恩村的异常安静；`event-220` 补凯恩第一次怀疑圣女为何不停；`event-340` 把雪原发现人迹和圣女体温下降绑在一起。`event-28`、`event-280` 继续保持无对白转场。

@@ -6,6 +6,7 @@ import {
   hasSaveMigrationChain,
   migrateSaveRecord,
   saveFormatStatus,
+  saveMigrationV2ToV3,
 } from '../src/domain/save-migrations.ts';
 import type { SceneSnapshot } from '../src/domain/scene-snapshot.ts';
 import { findSceneActor } from '../src/domain/story-scene.ts';
@@ -137,6 +138,65 @@ function migrate(sample: SampleRecord) {
   return result.record as unknown as SampleRecord;
 }
 
+interface QuestProgressSample {
+  status: string;
+  cycle: number;
+  completedCycles: number;
+  goals: Record<string, number>;
+}
+
+interface V2Record {
+  format: number;
+  session: {
+    questBook?: { version: number; quests: [string, unknown][]; runningQuestIds: string[]; factSequences: unknown[] };
+    bag?: {
+      instances: { id: string; item: string; quantity: number }[];
+      pouches: Record<string, (string | undefined)[]>;
+      allCells: (string | undefined)[];
+      pinnedItems: Record<string, string[]>;
+      shortcuts: [string, unknown[]][];
+    };
+  };
+}
+
+function v2Record(
+  quests: [string, QuestProgressSample][],
+  bag?: V2Record['session']['bag'],
+  runningQuestIds: string[] = [],
+): V2Record {
+  return {
+    format: 2,
+    session: {
+      questBook: { version: 5, quests, runningQuestIds, factSequences: [] },
+      ...(bag === undefined ? {} : { bag }),
+    },
+  };
+}
+
+function migrateV2(record: V2Record): V2Record {
+  const result = migrateSaveRecord(record as unknown as Record<string, unknown>);
+  if (result.kind !== 'ok') throw new Error(result.reason);
+  return result.record as unknown as V2Record;
+}
+
+function questState(record: V2Record, id: string): QuestProgressSample | undefined {
+  return record.session.questBook?.quests.find(([questId]) => questId === id)?.[1] as QuestProgressSample | undefined;
+}
+
+function sampleBag(): NonNullable<V2Record['session']['bag']> {
+  return {
+    instances: [
+      { id: 'roots', item: 'swamp-plant-roots', quantity: 7 },
+      { id: 'water', item: 'pure-water', quantity: 1 },
+      { id: 'ore', item: 'iron-ore', quantity: 3 },
+    ],
+    pouches: { weapon: [], armor: [], consumable: [], material: ['roots', 'water', 'ore'], quest: [] },
+    allCells: ['roots', 'water', 'ore'],
+    pinnedItems: { all: ['roots', 'water'], material: ['roots', 'water', 'ore'] },
+    shortcuts: [['player', [{ kind: 'item', id: 'roots' }, null]]],
+  };
+}
+
 test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.throws(() => defineSaveMigrations([{ from: 1, to: 3, migrate: record => record }]), /步进无效/);
   assert.throws(() => defineSaveMigrations([
@@ -144,11 +204,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
     { from: 1, to: 2, migrate: record => record },
   ]), /重复/);
   assert.ok(hasSaveMigrationChain(FIRST_SAVE_FORMAT));
+  assert.ok(hasSaveMigrationChain(2));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 2);
+  assert.equal(SAVE_FORMAT, 3);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -246,12 +307,106 @@ test('migrated world projects only one current entity and findSceneActor can bin
   );
 });
 
+test('v2 migration resets redesigned quest goals and keeps running ids consistent', () => {
+  const record = v2Record([
+    ['quest-215', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 2, 'objective-1': 1, 'objective-2': 3 } }],
+    ['quest-102', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 4 } }],
+    ['quest-216', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 1 } }],
+    ['quest-197', { status: 'completed', cycle: 2, completedCycles: 1, goals: { objective: 1, 'objective-1': 4, 'objective-2': 2 } }],
+  ], undefined, ['quest-215', 'quest-102', 'quest-216', 'quest-197']);
+
+  const migrated = migrateV2(record);
+
+  assert.equal(migrated.format, 3);
+  assert.deepEqual(questState(migrated, 'quest-215'), {
+    status: 'active', cycle: 1, completedCycles: 0, goals: { 'trace-1': 0, 'trace-2': 0, 'trace-3': 0 },
+  });
+  assert.deepEqual(questState(migrated, 'quest-102'), {
+    status: 'ready', cycle: 1, completedCycles: 0, goals: {},
+  });
+  assert.deepEqual(questState(migrated, 'quest-216'), {
+    status: 'active', cycle: 1, completedCycles: 0, goals: { queen: 0 },
+  });
+  assert.deepEqual(questState(migrated, 'quest-197'), {
+    status: 'completed', cycle: 2, completedCycles: 1, goals: { trade: 0 },
+  });
+  assert.deepEqual(migrated.session.questBook?.runningQuestIds, ['quest-215', 'quest-102', 'quest-216']);
+
+  assert.equal(record.format, 2);
+  assert.deepEqual(record.session.questBook?.quests[0]?.[1], {
+    status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 2, 'objective-1': 1, 'objective-2': 3 },
+  });
+});
+
+test('v2 migration turns a running dialogue quest into a ready empty goal set', () => {
+  const migrated = migrateV2(v2Record([
+    ['quest-102', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 3 } }],
+  ]));
+  assert.deepEqual(questState(migrated, 'quest-102'), {
+    status: 'ready', cycle: 1, completedCycles: 0, goals: {},
+  });
+});
+
+test('v2 migration removes only the manifest obsolete items and their cell references', () => {
+  const record = v2Record([], sampleBag());
+  const migrated = migrateV2(record);
+  const bag = migrated.session.bag!;
+
+  assert.deepEqual(bag.instances.map(instance => instance.item), ['pure-water', 'iron-ore']);
+  assert.deepEqual(bag.pouches.material, [undefined, 'water', 'ore']);
+  assert.deepEqual(bag.allCells, [undefined, 'water', 'ore']);
+  assert.deepEqual(bag.pinnedItems.all, [undefined, 'water']);
+  assert.deepEqual(bag.pinnedItems.material, [undefined, 'water', 'ore']);
+  assert.equal((bag.shortcuts[0]?.[1][0] as { kind: string; id: string } | null), null);
+
+  assert.deepEqual(record.session.bag?.instances.map(instance => instance.item),
+    ['swamp-plant-roots', 'pure-water', 'iron-ore'], '迁移不修改调用方传入的背包');
+});
+
+test('v2 migration leaves a bag without obsolete stacks untouched', () => {
+  const bag = sampleBag();
+  bag.instances = [{ id: 'water', item: 'pure-water', quantity: 1 }];
+  bag.pouches.material = ['water'];
+  bag.allCells = ['water'];
+  bag.pinnedItems = { all: ['water'], material: ['water'] };
+  bag.shortcuts = [];
+  const migrated = migrateV2(v2Record([], bag));
+  assert.deepEqual(migrated.session.bag?.instances.map(instance => instance.item), ['pure-water']);
+});
+
+test('v2 migration is idempotent and accepts already-new goal keys', () => {
+  const record = v2Record([
+    ['quest-215', { status: 'active', cycle: 1, completedCycles: 0, goals: { 'trace-1': 0, 'trace-2': 0, 'trace-3': 0 } }],
+  ], sampleBag());
+  const first = migrateV2(record);
+  const again = saveMigrationV2ToV3.migrate(first as unknown as Record<string, unknown>) as unknown as V2Record;
+  assert.deepEqual(again, first);
+  assert.deepEqual(migrateV2(record), first);
+});
+
+test('v2 migration tolerates missing quest books, missing quests and non-object states', () => {
+  assert.equal(migrateV2({ format: 2, session: {} }).format, 3);
+  assert.equal(migrateV2({ format: 2, session: {
+    questBook: { version: 5, quests: [], runningQuestIds: [], factSequences: [] },
+  } }).format, 3);
+
+  const malformed = v2Record([]);
+  const quests: [string, unknown][] = [['quest-215', null], ['quest-216', 'broken'], ['quest-197', undefined]];
+  malformed.session.questBook!.quests = quests;
+  const migrated = migrateV2(malformed);
+  assert.deepEqual(migrated.session.questBook?.quests, quests);
+});
+
 test('a failing migration returns unreadable without touching the input', () => {
   const sample = v1Record();
   const failing = defineSaveMigrations([{
     from: 1,
     to: 2,
     migrate() { throw new Error('boom'); },
+  }, {
+    from: 2,
+    to: 3,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
   assert.equal(result.kind, 'unreadable');
@@ -272,12 +427,16 @@ test('migration runner advances to the record returned by each step', () => {
     from: 1,
     to: 2,
     migrate(record) { return { ...record, payload: 'migrated' }; },
+  }, {
+    from: 2,
+    to: 3,
+    migrate(record) { return { ...record, payload: `${String(record.payload)}-again` }; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
   assert.equal(result.kind, 'ok');
   if (result.kind !== 'ok') return;
-  assert.equal(result.record.format, 2);
-  assert.equal(result.record.payload, 'migrated');
+  assert.equal(result.record.format, 3);
+  assert.equal(result.record.payload, 'migrated-again');
 });
 
 test('permanent-removal flags are renamed so a removed NPC cannot be shown or re-placed', () => {

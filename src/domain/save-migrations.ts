@@ -1,4 +1,5 @@
 import { FIRST_SAVE_FORMAT, SAVE_FORMAT, type SaveFormatStatus } from './save-format.ts';
+import { QUEST_REDESIGN_V3, type QuestRedesignV3 } from './quest-redesign-v3.ts';
 
 export interface SaveMigration {
   readonly from: number;
@@ -215,6 +216,142 @@ export const saveMigrationV1ToV2: SaveMigration = {
   },
 };
 
+/** 改造任务的旧专属物品；共享物品（如 pure-water）不在清单里，不能误删。 */
+const OBSOLETE_QUEST_ITEMS_V3: ReadonlySet<string> = new Set(
+  QUEST_REDESIGN_V3.flatMap(entry => entry.obsoleteItems),
+);
+
+function isRunningQuestStatus(status: unknown): boolean {
+  return status === 'active' || status === 'ready';
+}
+
+/** 新目标一律从 0 开始；对话任务没有操作目标。 */
+function redesignGoals(entry: QuestRedesignV3): JsonObject {
+  return entry.dialogueOnly ? {} : Object.fromEntries(entry.newGoals.map(id => [id, 0]));
+}
+
+function resetRedesignedQuest(state: JsonObject, entry: QuestRedesignV3): void {
+  state.goals = redesignGoals(entry);
+  if (isRunningQuestStatus(state.status)) {
+    // 对话任务没有目标，active 永远不会再变成 ready；迁移后必须直接回到可交付。
+    state.status = entry.dialogueOnly ? 'ready' : 'active';
+  }
+}
+
+/** 按共享清单重置任务目标，并让 runningQuestIds 只保留进行中的任务。 */
+function migrateQuestBookV3(questBook: JsonObject): void {
+  if (!Array.isArray(questBook.quests)) return;
+  const hadRunningIds = Array.isArray(questBook.runningQuestIds);
+  const running: string[] = [], seen = new Set<string>();
+  if (hadRunningIds) {
+    for (const id of questBook.runningQuestIds as unknown[]) {
+      if (typeof id !== 'string' || seen.has(id)) continue;
+      seen.add(id);
+      running.push(id);
+    }
+  }
+  let touched = false;
+  for (const entry of QUEST_REDESIGN_V3) {
+    const pair = questBook.quests.find(value => Array.isArray(value) && value[0] === entry.quest);
+    if (!Array.isArray(pair) || !isObject(pair[1])) continue;
+    touched = true;
+    resetRedesignedQuest(pair[1], entry);
+    if (isRunningQuestStatus(pair[1].status)) {
+      if (!seen.has(entry.quest)) {
+        seen.add(entry.quest);
+        running.push(entry.quest);
+      }
+    } else if (seen.has(entry.quest)) {
+      seen.delete(entry.quest);
+      running.splice(running.indexOf(entry.quest), 1);
+    }
+  }
+  if (!touched) return;
+  if (hadRunningIds) {
+    questBook.runningQuestIds = running;
+    return;
+  }
+  // 旧档缺少 runningQuestIds 时不能只写回改造任务，否则会丢掉其他进行中的任务。
+  questBook.runningQuestIds = questBook.quests
+    .filter(pair => Array.isArray(pair) && isObject(pair[1]) && isRunningQuestStatus(pair[1].status))
+    .map(pair => pair[0])
+    .filter((id): id is string => typeof id === 'string');
+}
+
+function clearCellReferences(cells: unknown, removed: ReadonlySet<string>): void {
+  if (!Array.isArray(cells)) return;
+  for (let index = 0; index < cells.length; index++) {
+    const id = cells[index];
+    if (typeof id === 'string' && removed.has(id)) cells[index] = undefined;
+  }
+}
+
+function clearEquipmentReferences(equipment: unknown, removed: ReadonlySet<string>): void {
+  if (!isObject(equipment)) return;
+  for (const slot of Object.keys(equipment)) {
+    const id = equipment[slot];
+    if (typeof id === 'string' && removed.has(id)) delete equipment[slot];
+  }
+}
+
+function clearShortcutReferences(rows: unknown, removed: ReadonlySet<string>): void {
+  if (!Array.isArray(rows)) return;
+  for (const pair of rows) {
+    if (!Array.isArray(pair) || !Array.isArray(pair[1])) continue;
+    const row = pair[1];
+    for (let index = 0; index < row.length; index++) {
+      const entry = row[index];
+      if (isObject(entry) && entry.kind === 'item' && typeof entry.id === 'string' && removed.has(entry.id))
+        row[index] = null;
+    }
+  }
+}
+
+/** 只移除确实存在的整堆物品；共享物品不在清单里，保持不动。 */
+function removeObsoleteQuestItems(bag: unknown): void {
+  if (!isObject(bag) || !Array.isArray(bag.instances)) return;
+  const removed = new Set<string>();
+  const kept: unknown[] = [];
+  let changed = false;
+  for (const instance of bag.instances) {
+    if (isObject(instance) && typeof instance.item === 'string' && OBSOLETE_QUEST_ITEMS_V3.has(instance.item)) {
+      changed = true;
+      if (typeof instance.id === 'string') removed.add(instance.id);
+      continue;
+    }
+    kept.push(instance);
+  }
+  if (!changed) return;
+  bag.instances = kept;
+  if (!removed.size) return;
+  if (isObject(bag.pouches)) for (const cells of Object.values(bag.pouches)) clearCellReferences(cells, removed);
+  clearCellReferences(bag.allCells, removed);
+  if (isObject(bag.pinnedItems)) for (const row of Object.values(bag.pinnedItems)) clearCellReferences(row, removed);
+  clearEquipmentReferences(bag.worn, removed);
+  if (Array.isArray(bag.companionEquipment)) for (const pair of bag.companionEquipment) {
+    if (Array.isArray(pair)) clearEquipmentReferences(pair[1], removed);
+  }
+  if (Array.isArray(bag.retiredEquipment)) for (const pair of bag.retiredEquipment) {
+    if (Array.isArray(pair)) clearEquipmentReferences(pair[1], removed);
+  }
+  clearShortcutReferences(bag.shortcuts, removed);
+}
+
+/** 2 → 3：26 个主线任务换用新的推进目标；只清理清单里标记的任务专属物品。 */
+export const saveMigrationV2ToV3: SaveMigration = {
+  from: 2,
+  to: 3,
+  migrate(record) {
+    const next = structuredClone(record);
+    const session = isObject(next.session) ? next.session : undefined;
+    if (session) {
+      if (isObject(session.questBook)) migrateQuestBookV3(session.questBook);
+      removeObsoleteQuestItems(session.bag);
+    }
+    return next;
+  },
+};
+
 export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigrationRegistry {
   const registry = new Map<number, SaveMigration>();
   for (const step of steps) {
@@ -226,7 +363,7 @@ export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigra
   return registry;
 }
 
-export const SAVE_MIGRATIONS = defineSaveMigrations([saveMigrationV1ToV2]);
+export const SAVE_MIGRATIONS = defineSaveMigrations([saveMigrationV1ToV2, saveMigrationV2ToV3]);
 
 export function hasSaveMigrationChain(from: number, registry: SaveMigrationRegistry = SAVE_MIGRATIONS): boolean {
   let current = from;

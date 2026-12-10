@@ -148,7 +148,7 @@ test('a format 1 save missing newly added quest goals is reconciled against curr
   assert.deepEqual(candidate.session.questBook.state(questId)?.goals,{objective:0,'objective-1':0,'objective-2':0});
 });
 
-test('a migrated format 2 record with old quest goals is still reconciled',()=>{
+test('a current-format record with old quest goals is still reconciled',()=>{
   const saved=record();
   saved.format=SAVE_FORMAT;
   const questId='quest-225';
@@ -179,27 +179,60 @@ test('format 1 reconciliation adds missing goals and resets changed goal semanti
   assert.deepEqual(candidate.session.questBook.state('quest-170')?.goals,{objective:0,'objective-1':0});
 });
 
+test('a format 2 save with old redesign progress loads with new goals and keeps completed quests completed',()=>{
+  const saved=record();
+  saved.format=2;
+  const add=(questId:string,state:{status:'active'|'completed';cycle:number;completedCycles:number;goals:Record<string,number>})=>{
+    const states=saved.session.questBook.quests;
+    const index=states.findIndex(([id])=>id===questId);
+    if(index>=0) states[index]=[questId,state]; else states.push([questId,state]);
+    if(!saved.session.questBook.runningQuestIds.includes(questId)) saved.session.questBook.runningQuestIds.push(questId);
+  };
+  add('quest-215',{status:'active',cycle:1,completedCycles:0,goals:{objective:2,'objective-1':1,'objective-2':3}});
+  add('quest-197',{status:'completed',cycle:2,completedCycles:1,goals:{objective:1,'objective-1':4,'objective-2':2}});
+  const candidate=prepareSavedGame(saved,content);
+  assert.equal(candidate.session.status('quest-215'),'active');
+  assert.deepEqual(candidate.session.questBook.state('quest-215')?.goals,{'trace-1':0,'trace-2':0,'trace-3':0});
+  assert.equal(candidate.session.status('quest-197'),'completed');
+  assert.equal(candidate.session.questBook.state('quest-197')?.completedCycles,1);
+  assert.deepEqual(candidate.session.questBook.state('quest-197')?.goals,{trade:0});
+  assert.equal(saved.format,2,'读档不修改调用方传入的记录');
+});
+
+test('a format 2 save with a running dialogue quest migrates to ready',()=>{
+  const saved=record();
+  saved.format=2;
+  const states=saved.session.questBook.quests;
+  const index=states.findIndex(([id])=>id==='quest-102');
+  const state={status:'active' as const,cycle:1,completedCycles:0,goals:{objective:1}};
+  if(index>=0) states[index]=['quest-102',state]; else states.push(['quest-102',state]);
+  if(!saved.session.questBook.runningQuestIds.includes('quest-102')) saved.session.questBook.runningQuestIds.push('quest-102');
+  const {session}=prepareSavedGame(saved,content);
+  assert.equal(session.status('quest-102'),'ready');
+  assert.deepEqual(session.questBook.state('quest-102')?.goals,{});
+});
+
 test('a save with no living member is rejected',()=>{
   const saved=record();saved.session.hero!.health=0;
   assert.throws(()=>prepareSavedGame(saved,content),/存档没有存活队员/);
 });
 
-test('a saved sentinel quest resumes after seven defeats and grants its reward once',()=>{
+test('a saved guardian quest resumes after four defeats and grants its reward once',()=>{
   const initial=record();
   const {session,world}=prepareSavedGame(initial,content);
-  assert.equal(session.accept('quest-39'),true);
-  for(let i=0;i<7;i++)session.recordStoryDefeat('enemy-arnen-sentinel-1');
+  assert.equal(session.accept('quest-52'),true);
+  for(let i=0;i<4;i++)session.recordStoryDefeat('enemy-purity-stone-protector-1');
   const checkpoint=captureSaveGame(session,world,initial.summary);
   const resumed=prepareSavedGame(checkpoint,content).session;
-  assert.equal(resumed.status('quest-39'),'active');
-  resumed.recordStoryDefeat('enemy-arnen-sentinel-1');
-  assert.equal(resumed.status('quest-39'),'ready');
+  assert.equal(resumed.status('quest-52'),'active');
+  resumed.recordStoryDefeat('enemy-purity-stone-protector-1');
+  assert.equal(resumed.status('quest-52'),'ready');
   const money=resumed.money;
-  assert.equal(resumed.complete('quest-39'),true);
-  const reward=resumed.rewardReceiptFor('quest-39')!;
-  assert.ok(reward.money>0);
+  assert.equal(resumed.complete('quest-52'),true);
+  const reward=resumed.rewardReceiptFor('quest-52')!;
+  assert.ok(reward.experience>0);
   const restored=prepareSavedGame(captureSaveGame(resumed,world,initial.summary),content).session;
-  assert.deepEqual(restored.rewardReceiptFor('quest-39'),reward);
-  assert.equal(restored.complete('quest-39'),false);
+  assert.deepEqual(restored.rewardReceiptFor('quest-52'),reward);
+  assert.equal(restored.complete('quest-52'),false);
   assert.equal(restored.money,money+reward.money);
 });

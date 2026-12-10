@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 2,
+  "saveFormat": 3,
   "saveIdentity": [
     "choice:choice-0",
     "choice:choice-1",
@@ -652,8 +652,59 @@
     "event:event-97",
     "event:event-98",
     "event:event-99",
+    "event:event-q105-escort-1",
+    "event:event-q105-escort-2",
+    "event:event-q105-escort-3",
+    "event:event-q188-clue-1",
+    "event:event-q188-clue-2",
+    "event:event-q188-clue-3",
+    "event:event-q192-earth-anchor",
+    "event:event-q192-fire-anchor",
+    "event:event-q192-water-anchor",
+    "event:event-q196-foothold-1",
+    "event:event-q196-foothold-2",
+    "event:event-q196-foothold-3",
+    "event:event-q216-oogle-queen",
+    "event:event-q224-chasers-adjutant",
+    "event:event-q274-charge-barricade",
+    "event:event-q274-charge-campfire",
+    "event:event-q274-charge-woodpile",
+    "event:event-q307-survival-1",
+    "event:event-q307-survival-2",
+    "event:event-q307-survival-3",
+    "event:event-q317-bridge-plank",
+    "event:event-q317-bridge-rope",
+    "event:event-q317-bridge-wood",
+    "event:event-q39-gate-1",
+    "event:event-q39-gate-2",
+    "event:event-q39-gate-3",
+    "event:event-q49-copper-wire",
+    "event:event-q49-lift-gear",
+    "event:event-q49-start-switch",
+    "event:event-q58-cactus",
+    "event:event-q58-ignition",
+    "event:event-q58-oil",
+    "event:event-q76-trace-1",
+    "event:event-q76-trace-2",
+    "event:event-q76-trace-3",
+    "event:event-quest-109-rite-1",
+    "event:event-quest-109-rite-2",
+    "event:event-quest-109-rite-3",
+    "event:event-quest-197-trade",
+    "event:event-quest-214-medicine-bag",
+    "event:event-quest-214-wound",
+    "event:event-quest-215-roots",
+    "event:event-quest-215-slime-trace",
+    "event:event-quest-215-snake-trace",
+    "event:event-quest-216-pouch-fallback",
     "event:event-quest-226-burial",
     "event:event-quest-232-depot-truth",
+    "event:event-quest-237-cache-1",
+    "event:event-quest-237-cache-2",
+    "event:event-quest-237-cache-3",
+    "event:event-quest-238-rite-1",
+    "event:event-quest-238-rite-2",
+    "event:event-quest-238-rite-3",
     "event:event-quest-360-ancient-desk",
     "event:event-quest-42-field-complete",
     "event:event-quest-477-field-complete",
@@ -662,9 +713,77 @@
     "event:event-quest-74-clue-pickaxe",
     "event:event-quest-74-relic-hat",
     "event:event-quest-87-schmitt-standoff",
+    "flag:q102-advance",
+    "flag:q102-recipe",
+    "flag:q102-substitute",
+    "flag:q105-escort-1",
+    "flag:q105-escort-2",
+    "flag:q105-escort-3",
+    "flag:q109-rite-1",
+    "flag:q109-rite-2",
+    "flag:q109-rite-3",
+    "flag:q183-later",
+    "flag:q183-promise",
+    "flag:q183-snack",
+    "flag:q188-clue-1",
+    "flag:q188-clue-2",
+    "flag:q188-clue-3",
+    "flag:q192-earth-anchor",
+    "flag:q192-fire-anchor",
+    "flag:q192-water-anchor",
+    "flag:q196-foothold-1",
+    "flag:q196-foothold-2",
+    "flag:q196-foothold-3",
+    "flag:q197-trade",
+    "flag:q214-medicine-bag",
+    "flag:q214-wound",
+    "flag:q215-roots",
+    "flag:q215-slime-trace",
+    "flag:q215-snake-trace",
+    "flag:q216-queen",
+    "flag:q224-standoff",
+    "flag:q237-cache-1",
+    "flag:q237-cache-2",
+    "flag:q237-cache-3",
+    "flag:q238-rite-1",
+    "flag:q238-rite-2",
+    "flag:q238-rite-3",
+    "flag:q243-better-medicine",
+    "flag:q243-both",
+    "flag:q243-stabilize",
+    "flag:q246-bargain",
+    "flag:q246-bet",
+    "flag:q246-cake-first",
+    "flag:q249-deal",
+    "flag:q249-demand",
+    "flag:q249-expose",
+    "flag:q274-charge-barricade",
+    "flag:q274-charge-campfire",
+    "flag:q274-charge-woodpile",
+    "flag:q307-survival-1",
+    "flag:q307-survival-2",
+    "flag:q307-survival-3",
+    "flag:q314-ask",
+    "flag:q314-guard",
+    "flag:q314-stay",
+    "flag:q317-bridge-plank",
+    "flag:q317-bridge-rope",
+    "flag:q317-bridge-wood",
     "flag:q360-trap-cleared",
+    "flag:q39-gate-1",
+    "flag:q39-gate-2",
+    "flag:q39-gate-3",
+    "flag:q49-copper-wire",
+    "flag:q49-lift-gear",
+    "flag:q49-start-switch",
+    "flag:q58-cactus",
+    "flag:q58-ignition",
+    "flag:q58-oil",
     "flag:q65-wasp-cleared",
     "flag:q74-clue-log",
+    "flag:q76-trace-1",
+    "flag:q76-trace-2",
+    "flag:q76-trace-3",
     "flag:q87-schmitt-defeated",
     "flag:q87-schmitt-fighting",
     "flag:q93-guards-cleared",
@@ -692,18 +811,68 @@
     "flag:quest-471-teased-helen",
     "flag:quest-71-told-truth",
     "map-entry-placement:review-invitation-37",
+    "placement:q105-escort-1",
+    "placement:q105-escort-2",
+    "placement:q105-escort-3",
+    "placement:q109-rite-1",
+    "placement:q109-rite-2",
+    "placement:q109-rite-3",
+    "placement:q188-clue-1",
+    "placement:q188-clue-2",
+    "placement:q188-clue-3",
+    "placement:q192-earth-anchor",
+    "placement:q192-fire-anchor",
+    "placement:q192-water-anchor",
+    "placement:q196-foothold-1",
+    "placement:q196-foothold-2",
+    "placement:q196-foothold-3",
+    "placement:q197-trade",
+    "placement:q214-medicine-bag",
+    "placement:q214-wound",
+    "placement:q215-roots",
+    "placement:q215-slime-trace",
+    "placement:q215-snake-trace",
+    "placement:q216-oogle-queen",
     "placement:q223-cage",
     "placement:q223-satchel",
+    "placement:q224-chasers-adjutant",
     "placement:q225-price-ledger",
     "placement:q225-stolen-crate",
     "placement:q232-empty-crate",
     "placement:q232-forged-tag",
     "placement:q232-ledger",
+    "placement:q237-cache-1",
+    "placement:q237-cache-2",
+    "placement:q237-cache-3",
+    "placement:q238-rite-1",
+    "placement:q238-rite-2",
+    "placement:q238-rite-3",
+    "placement:q274-charge-barricade",
+    "placement:q274-charge-campfire",
+    "placement:q274-charge-woodpile",
+    "placement:q307-survival-1",
+    "placement:q307-survival-2",
+    "placement:q307-survival-3",
+    "placement:q317-bridge-plank",
+    "placement:q317-bridge-rope",
+    "placement:q317-bridge-wood",
     "placement:q360-ancient-desk",
+    "placement:q39-gate-1",
+    "placement:q39-gate-2",
+    "placement:q39-gate-3",
+    "placement:q49-copper-wire",
+    "placement:q49-lift-gear",
+    "placement:q49-start-switch",
+    "placement:q58-cactus",
+    "placement:q58-ignition",
+    "placement:q58-oil",
     "placement:q65-intact-beehive",
     "placement:q74-relic-hat",
     "placement:q74-relic-log",
     "placement:q74-relic-pickaxe",
+    "placement:q76-trace-1",
+    "placement:q76-trace-2",
+    "placement:q76-trace-3",
     "placement:q87-schmitt-standoff",
     "placement:quest-npc-npc-101",
     "placement:quest-npc-npc-111",
@@ -1130,18 +1299,16 @@
     "placement:story-object-89-41",
     "quest-goal:grafton-mission/objective",
     "quest-goal:knight-uniform/objective",
-    "quest-goal:quest-102/objective",
-    "quest-goal:quest-102/objective-1",
-    "quest-goal:quest-102/objective-2",
-    "quest-goal:quest-105/objective",
-    "quest-goal:quest-105/objective-1",
+    "quest-goal:quest-105/escort-1",
+    "quest-goal:quest-105/escort-2",
+    "quest-goal:quest-105/escort-3",
     "quest-goal:quest-108/objective",
     "quest-goal:quest-108/objective-1",
     "quest-goal:quest-108/objective-2",
     "quest-goal:quest-108/objective-3",
-    "quest-goal:quest-109/objective",
-    "quest-goal:quest-109/objective-1",
-    "quest-goal:quest-109/objective-2",
+    "quest-goal:quest-109/rite-1",
+    "quest-goal:quest-109/rite-2",
+    "quest-goal:quest-109/rite-3",
     "quest-goal:quest-11/objective",
     "quest-goal:quest-114/objective",
     "quest-goal:quest-114/objective-1",
@@ -1219,15 +1386,18 @@
     "quest-goal:quest-182/objective-1",
     "quest-goal:quest-182/objective-2",
     "quest-goal:quest-182/objective-3",
-    "quest-goal:quest-183/objective",
-    "quest-goal:quest-188/objective",
-    "quest-goal:quest-192/objective",
+    "quest-goal:quest-188/clue-1",
+    "quest-goal:quest-188/clue-2",
+    "quest-goal:quest-188/clue-3",
+    "quest-goal:quest-192/anchor-1",
+    "quest-goal:quest-192/anchor-2",
+    "quest-goal:quest-192/anchor-3",
     "quest-goal:quest-194/objective",
     "quest-goal:quest-194/objective-1",
-    "quest-goal:quest-196/objective",
-    "quest-goal:quest-197/objective",
-    "quest-goal:quest-197/objective-1",
-    "quest-goal:quest-197/objective-2",
+    "quest-goal:quest-196/path-1",
+    "quest-goal:quest-196/path-2",
+    "quest-goal:quest-196/path-3",
+    "quest-goal:quest-197/trade",
     "quest-goal:quest-200/objective",
     "quest-goal:quest-200/objective-1",
     "quest-goal:quest-202/objective",
@@ -1239,11 +1409,12 @@
     "quest-goal:quest-21/objective-1",
     "quest-goal:quest-21/objective-2",
     "quest-goal:quest-211/objective",
-    "quest-goal:quest-214/objective",
-    "quest-goal:quest-215/objective",
-    "quest-goal:quest-215/objective-1",
-    "quest-goal:quest-215/objective-2",
-    "quest-goal:quest-216/objective",
+    "quest-goal:quest-214/clue-1",
+    "quest-goal:quest-214/clue-2",
+    "quest-goal:quest-215/trace-1",
+    "quest-goal:quest-215/trace-2",
+    "quest-goal:quest-215/trace-3",
+    "quest-goal:quest-216/queen",
     "quest-goal:quest-217/objective",
     "quest-goal:quest-218/objective",
     "quest-goal:quest-22/objective",
@@ -1255,9 +1426,7 @@
     "quest-goal:quest-223/objective",
     "quest-goal:quest-223/objective-1",
     "quest-goal:quest-223/objective-2",
-    "quest-goal:quest-224/objective",
-    "quest-goal:quest-224/objective-1",
-    "quest-goal:quest-224/objective-2",
+    "quest-goal:quest-224/standoff",
     "quest-goal:quest-225/objective",
     "quest-goal:quest-225/objective-1",
     "quest-goal:quest-225/objective-2",
@@ -1276,15 +1445,15 @@
     "quest-goal:quest-234/objective-1",
     "quest-goal:quest-234/objective-2",
     "quest-goal:quest-235/objective",
-    "quest-goal:quest-237/objective",
-    "quest-goal:quest-238/objective",
+    "quest-goal:quest-237/cache-1",
+    "quest-goal:quest-237/cache-2",
+    "quest-goal:quest-237/cache-3",
+    "quest-goal:quest-238/rite-1",
+    "quest-goal:quest-238/rite-2",
+    "quest-goal:quest-238/rite-3",
     "quest-goal:quest-241/objective",
-    "quest-goal:quest-243/objective",
-    "quest-goal:quest-243/objective-1",
     "quest-goal:quest-245/objective",
-    "quest-goal:quest-246/objective",
     "quest-goal:quest-248/objective",
-    "quest-goal:quest-249/objective",
     "quest-goal:quest-25/objective",
     "quest-goal:quest-25/objective-1",
     "quest-goal:quest-25/objective-2",
@@ -1302,8 +1471,9 @@
     "quest-goal:quest-271/objective-1",
     "quest-goal:quest-272/objective",
     "quest-goal:quest-272/objective-1",
-    "quest-goal:quest-274/objective",
-    "quest-goal:quest-274/objective-1",
+    "quest-goal:quest-274/charge-1",
+    "quest-goal:quest-274/charge-2",
+    "quest-goal:quest-274/charge-3",
     "quest-goal:quest-277/objective",
     "quest-goal:quest-278/objective",
     "quest-goal:quest-279/objective",
@@ -1329,8 +1499,9 @@
     "quest-goal:quest-303/objective",
     "quest-goal:quest-303/objective-1",
     "quest-goal:quest-304/objective",
-    "quest-goal:quest-307/objective",
-    "quest-goal:quest-307/objective-1",
+    "quest-goal:quest-307/survival-1",
+    "quest-goal:quest-307/survival-2",
+    "quest-goal:quest-307/survival-3",
     "quest-goal:quest-308/objective",
     "quest-goal:quest-308/objective-1",
     "quest-goal:quest-31/objective",
@@ -1338,8 +1509,9 @@
     "quest-goal:quest-310/objective-1",
     "quest-goal:quest-311/objective",
     "quest-goal:quest-311/objective-1",
-    "quest-goal:quest-314/objective",
-    "quest-goal:quest-317/objective",
+    "quest-goal:quest-317/part-1",
+    "quest-goal:quest-317/part-2",
+    "quest-goal:quest-317/part-3",
     "quest-goal:quest-32/objective",
     "quest-goal:quest-326/objective",
     "quest-goal:quest-33/objective",
@@ -1422,7 +1594,9 @@
     "quest-goal:quest-386/objective",
     "quest-goal:quest-387/objective",
     "quest-goal:quest-388/objective",
-    "quest-goal:quest-39/objective",
+    "quest-goal:quest-39/gate-1",
+    "quest-goal:quest-39/gate-2",
+    "quest-goal:quest-39/gate-3",
     "quest-goal:quest-390/objective",
     "quest-goal:quest-391/objective",
     "quest-goal:quest-392/objective",
@@ -1515,8 +1689,9 @@
     "quest-goal:quest-482/objective",
     "quest-goal:quest-482/objective-1",
     "quest-goal:quest-483/objective",
-    "quest-goal:quest-49/objective",
-    "quest-goal:quest-49/objective-1",
+    "quest-goal:quest-49/part-1",
+    "quest-goal:quest-49/part-2",
+    "quest-goal:quest-49/part-3",
     "quest-goal:quest-490/objective",
     "quest-goal:quest-491/objective",
     "quest-goal:quest-492/objective",
@@ -1545,7 +1720,9 @@
     "quest-goal:quest-52/objective",
     "quest-goal:quest-53/objective",
     "quest-goal:quest-55/objective",
-    "quest-goal:quest-58/objective",
+    "quest-goal:quest-58/decoy-1",
+    "quest-goal:quest-58/decoy-2",
+    "quest-goal:quest-58/decoy-3",
     "quest-goal:quest-64/objective",
     "quest-goal:quest-65/objective",
     "quest-goal:quest-66/objective",
@@ -1558,8 +1735,10 @@
     "quest-goal:quest-73/objective",
     "quest-goal:quest-73/objective-1",
     "quest-goal:quest-74/objective",
-    "quest-goal:quest-76/objective",
-    "quest-goal:quest-77/objective",
+    "quest-goal:quest-76/trace-1",
+    "quest-goal:quest-76/trace-2",
+    "quest-goal:quest-76/trace-3",
+    "quest-goal:quest-77/standoff",
     "quest-goal:quest-79/objective",
     "quest-goal:quest-82/objective",
     "quest-goal:quest-86/objective",
@@ -2076,6 +2255,9 @@
     "script-node:complete:quest-10/settle",
     "script-node:complete:quest-100/reward-popup",
     "script-node:complete:quest-100/settle",
+    "script-node:complete:quest-102/case-advance",
+    "script-node:complete:quest-102/case-recipe",
+    "script-node:complete:quest-102/case-substitute",
     "script-node:complete:quest-102/reward-popup",
     "script-node:complete:quest-102/settle",
     "script-node:complete:quest-103/reward-popup",
@@ -2087,6 +2269,8 @@
     "script-node:complete:quest-106/done",
     "script-node:complete:quest-106/reward-popup",
     "script-node:complete:quest-106/settle",
+    "script-node:complete:quest-109/reward-popup",
+    "script-node:complete:quest-109/settle",
     "script-node:complete:quest-11/reward-popup",
     "script-node:complete:quest-11/settle",
     "script-node:complete:quest-111/done",
@@ -2168,6 +2352,9 @@
     "script-node:complete:quest-18/settle",
     "script-node:complete:quest-181/reward-popup",
     "script-node:complete:quest-181/settle",
+    "script-node:complete:quest-183/case-later",
+    "script-node:complete:quest-183/case-promise",
+    "script-node:complete:quest-183/case-snack",
     "script-node:complete:quest-183/reward-popup",
     "script-node:complete:quest-183/settle",
     "script-node:complete:quest-185/reward-popup",
@@ -2256,18 +2443,27 @@
     "script-node:complete:quest-241/link-0",
     "script-node:complete:quest-241/reward-popup",
     "script-node:complete:quest-241/settle",
+    "script-node:complete:quest-243/case-better-medicine",
+    "script-node:complete:quest-243/case-both",
+    "script-node:complete:quest-243/case-stabilize",
     "script-node:complete:quest-243/reward-popup",
     "script-node:complete:quest-243/settle",
     "script-node:complete:quest-244/reward-popup",
     "script-node:complete:quest-244/settle",
     "script-node:complete:quest-245/reward-popup",
     "script-node:complete:quest-245/settle",
+    "script-node:complete:quest-246/case-bargain",
+    "script-node:complete:quest-246/case-bet",
+    "script-node:complete:quest-246/case-cake-first",
     "script-node:complete:quest-246/reward-popup",
     "script-node:complete:quest-246/settle",
     "script-node:complete:quest-247/reward-popup",
     "script-node:complete:quest-247/settle",
     "script-node:complete:quest-248/reward-popup",
     "script-node:complete:quest-248/settle",
+    "script-node:complete:quest-249/case-deal",
+    "script-node:complete:quest-249/case-demand",
+    "script-node:complete:quest-249/case-expose",
     "script-node:complete:quest-249/reward-popup",
     "script-node:complete:quest-249/settle",
     "script-node:complete:quest-250/reward-popup",
@@ -2334,6 +2530,9 @@
     "script-node:complete:quest-306/settle",
     "script-node:complete:quest-311/reward-popup",
     "script-node:complete:quest-311/settle",
+    "script-node:complete:quest-314/case-ask",
+    "script-node:complete:quest-314/case-guard",
+    "script-node:complete:quest-314/case-stay",
     "script-node:complete:quest-314/reward-popup",
     "script-node:complete:quest-314/settle",
     "script-node:complete:quest-316/done",
@@ -5942,6 +6141,54 @@
     "script-node:event-99/scene-2",
     "script-node:event-99/scene-3",
     "script-node:event-99/scene-4",
+    "script-node:event-q105-escort-1/inspect",
+    "script-node:event-q105-escort-2/inspect",
+    "script-node:event-q105-escort-3/inspect",
+    "script-node:event-q188-clue-1/inspect",
+    "script-node:event-q188-clue-2/inspect",
+    "script-node:event-q188-clue-3/inspect",
+    "script-node:event-q192-earth-anchor/inspect",
+    "script-node:event-q192-fire-anchor/inspect",
+    "script-node:event-q192-water-anchor/inspect",
+    "script-node:event-q196-foothold-1/inspect",
+    "script-node:event-q196-foothold-2/inspect",
+    "script-node:event-q196-foothold-3/inspect",
+    "script-node:event-q216-oogle-queen/inspect",
+    "script-node:event-q224-chasers-adjutant/standoff",
+    "script-node:event-q274-charge-barricade/inspect",
+    "script-node:event-q274-charge-campfire/inspect",
+    "script-node:event-q274-charge-woodpile/inspect",
+    "script-node:event-q307-survival-1/inspect",
+    "script-node:event-q307-survival-2/inspect",
+    "script-node:event-q307-survival-3/inspect",
+    "script-node:event-q317-bridge-plank/inspect",
+    "script-node:event-q317-bridge-rope/inspect",
+    "script-node:event-q317-bridge-wood/inspect",
+    "script-node:event-q39-gate-1/inspect",
+    "script-node:event-q39-gate-2/inspect",
+    "script-node:event-q39-gate-3/inspect",
+    "script-node:event-q49-copper-wire/inspect",
+    "script-node:event-q49-lift-gear/inspect",
+    "script-node:event-q49-start-switch/inspect",
+    "script-node:event-q58-cactus/inspect",
+    "script-node:event-q58-ignition/inspect",
+    "script-node:event-q58-oil/inspect",
+    "script-node:event-q76-trace-1/inspect",
+    "script-node:event-q76-trace-2/inspect",
+    "script-node:event-q76-trace-3/inspect",
+    "script-node:event-quest-109-rite-1/inspect",
+    "script-node:event-quest-109-rite-2/inspect",
+    "script-node:event-quest-109-rite-3/inspect",
+    "script-node:event-quest-197-trade/exchange",
+    "script-node:event-quest-197-trade/gather",
+    "script-node:event-quest-197-trade/greet",
+    "script-node:event-quest-197-trade/pay",
+    "script-node:event-quest-214-medicine-bag/inspect",
+    "script-node:event-quest-214-wound/inspect",
+    "script-node:event-quest-215-roots/inspect",
+    "script-node:event-quest-215-slime-trace/inspect",
+    "script-node:event-quest-215-snake-trace/inspect",
+    "script-node:event-quest-216-pouch-fallback/fallback",
     "script-node:event-quest-226-burial/cancel",
     "script-node:event-quest-226-burial/intro",
     "script-node:event-quest-226-burial/reward-popup",
@@ -5952,6 +6199,12 @@
     "script-node:event-quest-232-depot-truth/keep",
     "script-node:event-quest-232-depot-truth/reward-popup",
     "script-node:event-quest-232-depot-truth/settle",
+    "script-node:event-quest-237-cache-1/inspect",
+    "script-node:event-quest-237-cache-2/inspect",
+    "script-node:event-quest-237-cache-3/inspect",
+    "script-node:event-quest-238-rite-1/inspect",
+    "script-node:event-quest-238-rite-2/inspect",
+    "script-node:event-quest-238-rite-3/inspect",
     "script-node:event-quest-360-ancient-desk/cancel",
     "script-node:event-quest-360-ancient-desk/grant-doc",
     "script-node:event-quest-360-ancient-desk/intro",
@@ -6100,6 +6353,7 @@
     "script:complete:quest-104",
     "script:complete:quest-105",
     "script:complete:quest-106",
+    "script:complete:quest-109",
     "script:complete:quest-11",
     "script:complete:quest-111",
     "script:complete:quest-115",
@@ -6869,8 +7123,59 @@
     "script:event-97",
     "script:event-98",
     "script:event-99",
+    "script:event-q105-escort-1",
+    "script:event-q105-escort-2",
+    "script:event-q105-escort-3",
+    "script:event-q188-clue-1",
+    "script:event-q188-clue-2",
+    "script:event-q188-clue-3",
+    "script:event-q192-earth-anchor",
+    "script:event-q192-fire-anchor",
+    "script:event-q192-water-anchor",
+    "script:event-q196-foothold-1",
+    "script:event-q196-foothold-2",
+    "script:event-q196-foothold-3",
+    "script:event-q216-oogle-queen",
+    "script:event-q224-chasers-adjutant",
+    "script:event-q274-charge-barricade",
+    "script:event-q274-charge-campfire",
+    "script:event-q274-charge-woodpile",
+    "script:event-q307-survival-1",
+    "script:event-q307-survival-2",
+    "script:event-q307-survival-3",
+    "script:event-q317-bridge-plank",
+    "script:event-q317-bridge-rope",
+    "script:event-q317-bridge-wood",
+    "script:event-q39-gate-1",
+    "script:event-q39-gate-2",
+    "script:event-q39-gate-3",
+    "script:event-q49-copper-wire",
+    "script:event-q49-lift-gear",
+    "script:event-q49-start-switch",
+    "script:event-q58-cactus",
+    "script:event-q58-ignition",
+    "script:event-q58-oil",
+    "script:event-q76-trace-1",
+    "script:event-q76-trace-2",
+    "script:event-q76-trace-3",
+    "script:event-quest-109-rite-1",
+    "script:event-quest-109-rite-2",
+    "script:event-quest-109-rite-3",
+    "script:event-quest-197-trade",
+    "script:event-quest-214-medicine-bag",
+    "script:event-quest-214-wound",
+    "script:event-quest-215-roots",
+    "script:event-quest-215-slime-trace",
+    "script:event-quest-215-snake-trace",
+    "script:event-quest-216-pouch-fallback",
     "script:event-quest-226-burial",
     "script:event-quest-232-depot-truth",
+    "script:event-quest-237-cache-1",
+    "script:event-quest-237-cache-2",
+    "script:event-quest-237-cache-3",
+    "script:event-quest-238-rite-1",
+    "script:event-quest-238-rite-2",
+    "script:event-quest-238-rite-3",
     "script:event-quest-360-ancient-desk",
     "script:event-quest-42-field-complete",
     "script:event-quest-477-field-complete",
@@ -7051,6 +7356,8 @@
     "stage-cast-binding:event-91/scene-1/story-chief-guard-marduk-9f22e5ce=story-npc-250",
     "stage-cast-binding:event-97/scene-1/story-stranger-of-hwagan-b390b261=story-npc-288",
     "stage-cast-binding:event-quest-87-schmitt-standoff/intro/schmitt=q87-schmitt-standoff",
+    "stage-cast:complete:quest-109/settle/leiden-spirit",
+    "stage-cast:complete:quest-109/settle/portia",
     "stage-cast:complete:quest-93/force-ambush/guard-left",
     "stage-cast:complete:quest-93/force-ambush/guard-right",
     "stage-cast:event-0/scene-3/shadow-soldier",
@@ -8560,6 +8867,8 @@
     "stage-cast:event-99/scene-1/story-eara-e221699c",
     "stage-cast:event-99/scene-1/story-olaf-d48a31ff",
     "stage-cast:event-99/scene-1/story-stranger-of-hwagan-b390b261-288",
+    "stage-cast:event-q216-oogle-queen/inspect/q216-oogle-queen",
+    "stage-cast:event-q224-chasers-adjutant/standoff/q224-chasers-adjutant",
     "stage-cast:event-quest-226-burial/ritual/josh-ghost",
     "stage-cast:event-quest-477-field-complete/stage-meadows-1/vermont-temp",
     "stage-cast:event-quest-477-field-complete/stage-meadows-2/vermont-temp",
@@ -8569,18 +8878,16 @@
   "questGoalDefinitions": [
     "quest-goal-definition:grafton-mission/objective:defeat:enemy-earl-grafton-1x1",
     "quest-goal-definition:knight-uniform/objective:item:ectoplasmx5",
-    "quest-goal-definition:quest-102/objective-1:item:phantom-soul-stonex10",
-    "quest-goal-definition:quest-102/objective-2:item:contaminated-cactusx10",
-    "quest-goal-definition:quest-102/objective:item:black-giant-maggot-eggsx10",
-    "quest-goal-definition:quest-105/objective-1:defeat:enemy-boss-skeleton-1x1",
-    "quest-goal-definition:quest-105/objective:defeat:enemy-black-skeleton-1x10",
+    "quest-goal-definition:quest-105/escort-1:talk:npc-105-trainee-1x1",
+    "quest-goal-definition:quest-105/escort-2:talk:npc-105-trainee-2x1",
+    "quest-goal-definition:quest-105/escort-3:talk:npc-105-trainee-3x1",
     "quest-goal-definition:quest-108/objective-1:defeat:enemy-berkel-soldier-6x1",
     "quest-goal-definition:quest-108/objective-2:defeat:enemy-berkel-soldier-7x1",
     "quest-goal-definition:quest-108/objective-3:defeat:enemy-berkel-soldier-8x1",
     "quest-goal-definition:quest-108/objective:defeat:enemy-berkel-dispatch-soldier-2x1",
-    "quest-goal-definition:quest-109/objective-1:item:black-wolf-s-heartx5",
-    "quest-goal-definition:quest-109/objective-2:item:red-herbsx7",
-    "quest-goal-definition:quest-109/objective:item:red-serpent-s-tonguex10",
+    "quest-goal-definition:quest-109/rite-1:interact:npc-109-rite-1x1",
+    "quest-goal-definition:quest-109/rite-2:interact:npc-109-rite-2x1",
+    "quest-goal-definition:quest-109/rite-3:interact:npc-109-rite-3x1",
     "quest-goal-definition:quest-11/objective:defeat:enemy-wild-wolf-1x5",
     "quest-goal-definition:quest-114/objective-1:defeat:enemy-night-hunters-scout-2x1",
     "quest-goal-definition:quest-114/objective-2:defeat:enemy-night-hunters-scout-3x1",
@@ -8658,15 +8965,18 @@
     "quest-goal-definition:quest-182/objective-2:defeat:enemy-blackhood-thieves-2x1",
     "quest-goal-definition:quest-182/objective-3:defeat:enemy-blackhood-thieves-3x1",
     "quest-goal-definition:quest-182/objective:defeat:enemy-blackhood-thieves-1x1",
-    "quest-goal-definition:quest-183/objective:item:raspberriesx10",
-    "quest-goal-definition:quest-188/objective:defeat:enemy-blackhood-thieves-2x10",
-    "quest-goal-definition:quest-192/objective:defeat:enemy-summoned-elementals-1x5",
+    "quest-goal-definition:quest-188/clue-1:interact:npc-188-clue-1x1",
+    "quest-goal-definition:quest-188/clue-2:interact:npc-188-clue-2x1",
+    "quest-goal-definition:quest-188/clue-3:interact:npc-188-clue-3x1",
+    "quest-goal-definition:quest-192/anchor-1:interact:npc-192-fire-anchorx1",
+    "quest-goal-definition:quest-192/anchor-2:interact:npc-192-water-anchorx1",
+    "quest-goal-definition:quest-192/anchor-3:interact:npc-192-earth-anchorx1",
     "quest-goal-definition:quest-194/objective-1:defeat:enemy-prisoner-3x4",
     "quest-goal-definition:quest-194/objective:defeat:enemy-prisoner-2x1",
-    "quest-goal-definition:quest-196/objective:defeat:enemy-arnen-s-poisonous-scorpion-1x10",
-    "quest-goal-definition:quest-197/objective-1:item:blue-bushspider-s-fangsx10",
-    "quest-goal-definition:quest-197/objective-2:item:supplejack-rootsx5",
-    "quest-goal-definition:quest-197/objective:item:pure-waterx1",
+    "quest-goal-definition:quest-196/path-1:interact:npc-196-foothold-1x1",
+    "quest-goal-definition:quest-196/path-2:interact:npc-196-foothold-2x1",
+    "quest-goal-definition:quest-196/path-3:interact:npc-196-foothold-3x1",
+    "quest-goal-definition:quest-197/trade:interact:npc-197-herbalistx1",
     "quest-goal-definition:quest-200/objective-1:defeat:enemy-sandstorm-crew-member-1x4",
     "quest-goal-definition:quest-200/objective:defeat:enemy-sandstorm-crew-captain-1x1",
     "quest-goal-definition:quest-202/objective-1:defeat:enemy-steel-artillery-turtles-1x2",
@@ -8678,11 +8988,12 @@
     "quest-goal-definition:quest-21/objective-2:defeat:enemy-berkel-dispatch-soldier-1x1",
     "quest-goal-definition:quest-21/objective:defeat:enemy-berkel-soldier-2x1",
     "quest-goal-definition:quest-211/objective:defeat:enemy-blackhoods-boss-2x1",
-    "quest-goal-definition:quest-214/objective:item:prescriptionx1",
-    "quest-goal-definition:quest-215/objective-1:item:swamp-snake-s-poisonx7",
-    "quest-goal-definition:quest-215/objective-2:item:damp-slime-jellyx7",
-    "quest-goal-definition:quest-215/objective:item:swamp-plant-rootsx7",
-    "quest-goal-definition:quest-216/objective:item:oogle-queen-s-charm-pouchx1",
+    "quest-goal-definition:quest-214/clue-1:interact:npc-214-medicine-bagx1",
+    "quest-goal-definition:quest-214/clue-2:interact:npc-214-woundx1",
+    "quest-goal-definition:quest-215/trace-1:interact:npc-215-rootsx1",
+    "quest-goal-definition:quest-215/trace-2:interact:npc-215-snake-tracex1",
+    "quest-goal-definition:quest-215/trace-3:interact:npc-215-slime-tracex1",
+    "quest-goal-definition:quest-216/queen:interact:npc-216-queenx1",
     "quest-goal-definition:quest-217/objective:defeat:enemy-oogle-guardsman-1x1",
     "quest-goal-definition:quest-218/objective:defeat:enemy-oogle-queen-1x1",
     "quest-goal-definition:quest-22/objective-1:defeat:enemy-berkel-soldier-3x1",
@@ -8694,9 +9005,7 @@
     "quest-goal-definition:quest-223/objective-1:interact:npc-223-satchelx1",
     "quest-goal-definition:quest-223/objective-2:interact:npc-223-cagex1",
     "quest-goal-definition:quest-223/objective:item:hunter-s-possessionsx1",
-    "quest-goal-definition:quest-224/objective-1:defeat:enemy-tindalrose-1x1",
-    "quest-goal-definition:quest-224/objective-2:defeat:enemy-chasers-elite-crew-member-1x4",
-    "quest-goal-definition:quest-224/objective:defeat:enemy-chasers-adjutant-1x1",
+    "quest-goal-definition:quest-224/standoff:interact:npc-224-adjutantx1",
     "quest-goal-definition:quest-225/objective-1:interact:npc-225-price-ledgerx1",
     "quest-goal-definition:quest-225/objective-2:interact:story-prisoner-e8185c20x1",
     "quest-goal-definition:quest-225/objective:interact:npc-225-stolen-cratex1",
@@ -8715,15 +9024,15 @@
     "quest-goal-definition:quest-234/objective-2:interact:npc-404x1",
     "quest-goal-definition:quest-234/objective:interact:npc-402x1",
     "quest-goal-definition:quest-235/objective:defeat:enemy-queen-spider-2x1",
-    "quest-goal-definition:quest-237/objective:item:seedsx12",
-    "quest-goal-definition:quest-238/objective:item:eternal-crystalx10",
+    "quest-goal-definition:quest-237/cache-1:interact:npc-237-cache-1x1",
+    "quest-goal-definition:quest-237/cache-2:interact:npc-237-cache-2x1",
+    "quest-goal-definition:quest-237/cache-3:interact:npc-237-cache-3x1",
+    "quest-goal-definition:quest-238/rite-1:interact:npc-238-rite-1x1",
+    "quest-goal-definition:quest-238/rite-2:interact:npc-238-rite-2x1",
+    "quest-goal-definition:quest-238/rite-3:interact:npc-238-rite-3x1",
     "quest-goal-definition:quest-241/objective:item:drow-s-key-piecex4",
-    "quest-goal-definition:quest-243/objective-1:item:snowy-snakefangsx5",
-    "quest-goal-definition:quest-243/objective:item:invisible-wingslime-crystalx10",
     "quest-goal-definition:quest-245/objective:item:blizzard-wasp-s-honeyx5",
-    "quest-goal-definition:quest-246/objective:item:ice-elemental-crystalx10",
     "quest-goal-definition:quest-248/objective:interact:npc-458x7",
-    "quest-goal-definition:quest-249/objective:item:wheatx12",
     "quest-goal-definition:quest-25/objective-1:defeat:enemy-goblin-cave-3x1",
     "quest-goal-definition:quest-25/objective-2:defeat:enemy-goblin-cave-4x1",
     "quest-goal-definition:quest-25/objective-3:defeat:enemy-goblin-cave-5x1",
@@ -8741,8 +9050,9 @@
     "quest-goal-definition:quest-271/objective:defeat:enemy-chasers-chief-1x1",
     "quest-goal-definition:quest-272/objective-1:defeat:enemy-chasers-soldier-1x4",
     "quest-goal-definition:quest-272/objective:defeat:enemy-chasers-chief-1x1",
-    "quest-goal-definition:quest-274/objective-1:item:firecrackerx5",
-    "quest-goal-definition:quest-274/objective:item:powderx10",
+    "quest-goal-definition:quest-274/charge-1:interact:npc-274-charge-campfirex1",
+    "quest-goal-definition:quest-274/charge-2:interact:npc-274-charge-woodpilex1",
+    "quest-goal-definition:quest-274/charge-3:interact:npc-274-charge-barricadex1",
     "quest-goal-definition:quest-277/objective:interact:npc-469x1",
     "quest-goal-definition:quest-278/objective:defeat:enemy-gray-eyed-mosquito-1x7",
     "quest-goal-definition:quest-279/objective:item:iceshell-turtle-s-shellx3",
@@ -8768,8 +9078,9 @@
     "quest-goal-definition:quest-303/objective-1:item:bush-turtle-tearsx3",
     "quest-goal-definition:quest-303/objective:item:gray-rat-fangsx3",
     "quest-goal-definition:quest-304/objective:item:drow-warrior-s-swordx1",
-    "quest-goal-definition:quest-307/objective-1:item:wolfskinx10",
-    "quest-goal-definition:quest-307/objective:item:fire-crystalx10",
+    "quest-goal-definition:quest-307/survival-1:interact:npc-307-firex1",
+    "quest-goal-definition:quest-307/survival-2:interact:npc-307-shelterx1",
+    "quest-goal-definition:quest-307/survival-3:interact:npc-307-warmthx1",
     "quest-goal-definition:quest-308/objective-1:defeat:enemy-elven-kings-guard-1x4",
     "quest-goal-definition:quest-308/objective:defeat:enemy-elven-kings-soul-1x1",
     "quest-goal-definition:quest-31/objective:defeat:enemy-queen-spider-1x1",
@@ -8777,8 +9088,9 @@
     "quest-goal-definition:quest-310/objective:defeat:enemy-senior-elf-1x1",
     "quest-goal-definition:quest-311/objective-1:item:power-cupx5",
     "quest-goal-definition:quest-311/objective:item:existence-fragmentx15",
-    "quest-goal-definition:quest-314/objective:item:bear-meatx10",
-    "quest-goal-definition:quest-317/objective:item:thick-woodx10",
+    "quest-goal-definition:quest-317/part-1:interact:npc-317-bridge-woodx1",
+    "quest-goal-definition:quest-317/part-2:interact:npc-317-bridge-plankx1",
+    "quest-goal-definition:quest-317/part-3:interact:npc-317-bridge-ropex1",
     "quest-goal-definition:quest-32/objective:item:prison-keyx1",
     "quest-goal-definition:quest-326/objective:defeat:enemy-elf-seal-protector-1x1",
     "quest-goal-definition:quest-33/objective:item:prison-key-2x1",
@@ -8861,7 +9173,9 @@
     "quest-goal-definition:quest-386/objective:defeat:enemy-mutated-zombie-1x1",
     "quest-goal-definition:quest-387/objective:defeat:enemy-lunatic-earl-1x1",
     "quest-goal-definition:quest-388/objective:defeat:enemy-contaminated-head-goblin-1x1",
-    "quest-goal-definition:quest-39/objective:defeat:enemy-arnen-sentinel-1x8",
+    "quest-goal-definition:quest-39/gate-1:interact:npc-39-gate-1x1",
+    "quest-goal-definition:quest-39/gate-2:interact:npc-39-gate-2x1",
+    "quest-goal-definition:quest-39/gate-3:interact:npc-39-gate-3x1",
     "quest-goal-definition:quest-390/objective:defeat:enemy-boss-werewolf-s-lost-soul-1x1",
     "quest-goal-definition:quest-391/objective:item:memory-pieces-4x30",
     "quest-goal-definition:quest-392/objective-1:defeat:enemy-wolrang-1x15",
@@ -8954,8 +9268,9 @@
     "quest-goal-definition:quest-482/objective-1:defeat:enemy-enraged-memory-egg-1x15",
     "quest-goal-definition:quest-482/objective:defeat:enemy-deceased-remains-1x15",
     "quest-goal-definition:quest-483/objective:item:blackstriped-maggot-s-juicex5",
-    "quest-goal-definition:quest-49/objective-1:item:lumps-of-copperx5",
-    "quest-goal-definition:quest-49/objective:item:lumps-of-zincx10",
+    "quest-goal-definition:quest-49/part-1:interact:npc-49-lift-gearx1",
+    "quest-goal-definition:quest-49/part-2:interact:npc-49-copper-wirex1",
+    "quest-goal-definition:quest-49/part-3:interact:npc-49-start-switchx1",
     "quest-goal-definition:quest-490/objective:defeat:enemy-deadly-poisonous-viper-1x30",
     "quest-goal-definition:quest-491/objective:item:wolf-fangx15",
     "quest-goal-definition:quest-492/objective-1:item:heart-of-crimson-agouarax1",
@@ -8984,7 +9299,9 @@
     "quest-goal-definition:quest-52/objective:defeat:enemy-purity-stone-protector-1x5",
     "quest-goal-definition:quest-53/objective:item:purity-stonex1",
     "quest-goal-definition:quest-55/objective:item:magic-rockx1",
-    "quest-goal-definition:quest-58/objective:item:poisonous-cactus-oilx10",
+    "quest-goal-definition:quest-58/decoy-1:interact:npc-58-cactusx1",
+    "quest-goal-definition:quest-58/decoy-2:interact:npc-58-oilx1",
+    "quest-goal-definition:quest-58/decoy-3:interact:npc-58-ignitionx1",
     "quest-goal-definition:quest-64/objective:item:rodger-s-ore-order-formx1",
     "quest-goal-definition:quest-65/objective:item:desert-wasps-hivepiecex1",
     "quest-goal-definition:quest-66/objective:item:gray-scorpion-s-tailx4",
@@ -8997,8 +9314,10 @@
     "quest-goal-definition:quest-73/objective-1:defeat:enemy-loud-mimic-1x8",
     "quest-goal-definition:quest-73/objective:defeat:enemy-voracious-maggots-1x10",
     "quest-goal-definition:quest-74/objective:item:haiden-the-first-s-hatx1",
-    "quest-goal-definition:quest-76/objective:item:ben-s-goodsx10",
-    "quest-goal-definition:quest-77/objective:defeat:enemy-delos-swamp-snake-1x12",
+    "quest-goal-definition:quest-76/trace-1:interact:npc-76-trace-1x1",
+    "quest-goal-definition:quest-76/trace-2:interact:npc-76-trace-2x1",
+    "quest-goal-definition:quest-76/trace-3:interact:npc-76-trace-3x1",
+    "quest-goal-definition:quest-77/standoff:interact:npc-77-swamp-snake-kingx1",
     "quest-goal-definition:quest-79/objective:item:redhoods-boss-bandannax1",
     "quest-goal-definition:quest-82/objective:defeat:enemy-pendrik-guard-1x4",
     "quest-goal-definition:quest-86/objective-1:interact:npc-248x1",
@@ -9018,9 +9337,9 @@
   ],
   "summary": {
     "quests": 487,
-    "events": 602,
-    "scripts": 833,
-    "stages": 746
+    "events": 653,
+    "scripts": 885,
+    "stages": 797
   },
   "quests": {
     "cardinal-summons": {
@@ -9253,7 +9572,7 @@
     "quest-102": {
       "title": "雷顿的委托",
       "journal": true,
-      "completion": "all",
+      "completion": "talk",
       "repeat": false,
       "availableWhen": "always",
       "giver": "npc-322",
@@ -9275,16 +9594,8 @@
           "shadow-warehouse-364a26cb"
         ]
       },
-      "goals": [
-        "item:black-giant-maggot-eggsx10",
-        "item:phantom-soul-stonex10",
-        "item:contaminated-cactusx10"
-      ],
-      "handoverItems": [
-        "black-giant-maggot-eggsx10:quantity",
-        "contaminated-cactusx10:quantity",
-        "phantom-soul-stonex10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 7950,
@@ -9383,8 +9694,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-black-skeleton-1x10",
-        "defeat:enemy-boss-skeleton-1x1"
+        "talk:npc-105-trainee-1x1",
+        "talk:npc-105-trainee-2x1",
+        "talk:npc-105-trainee-3x1"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -9519,14 +9831,13 @@
       "delivery": "npc-54",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-109",
       "places": {
         "available": [
           "leiden-s-house-42b05b3c"
         ],
         "active": [
-          "hanun-forest-3-3a1017a4",
-          "hanun-forest-4-3a7b18ae"
+          "leiden-s-house-42b05b3c"
         ],
         "ready": [
           "cardinal-study",
@@ -9536,15 +9847,11 @@
         ]
       },
       "goals": [
-        "item:red-serpent-s-tonguex10",
-        "item:black-wolf-s-heartx5",
-        "item:red-herbsx7"
+        "interact:npc-109-rite-1x1",
+        "interact:npc-109-rite-2x1",
+        "interact:npc-109-rite-3x1"
       ],
-      "handoverItems": [
-        "black-wolf-s-heartx5:quantity",
-        "red-herbsx7:quantity",
-        "red-serpent-s-tonguex10:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 8460,
@@ -12508,7 +12815,7 @@
     "quest-183": {
       "title": "野草莓",
       "journal": true,
-      "completion": "all",
+      "completion": "talk",
       "repeat": false,
       "availableWhen": "always",
       "giver": "npc-372",
@@ -12527,12 +12834,8 @@
           "eldorn-forest-clearings-9c7ba488"
         ]
       },
-      "goals": [
-        "item:raspberriesx10"
-      ],
-      "handoverItems": [
-        "raspberriesx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 12200,
@@ -12710,7 +13013,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-blackhood-thieves-2x10"
+        "interact:npc-188-clue-1x1",
+        "interact:npc-188-clue-2x1",
+        "interact:npc-188-clue-3x1"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -12864,7 +13169,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-summoned-elementals-1x5"
+        "interact:npc-192-fire-anchorx1",
+        "interact:npc-192-water-anchorx1",
+        "interact:npc-192-earth-anchorx1"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -13018,7 +13325,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-arnen-s-poisonous-scorpion-1x10"
+        "interact:npc-196-foothold-1x1",
+        "interact:npc-196-foothold-2x1",
+        "interact:npc-196-foothold-3x1"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -13058,15 +13367,9 @@
         ]
       },
       "goals": [
-        "item:pure-waterx1",
-        "item:blue-bushspider-s-fangsx10",
-        "item:supplejack-rootsx5"
+        "interact:npc-197-herbalistx1"
       ],
-      "handoverItems": [
-        "blue-bushspider-s-fangsx10:quantity",
-        "pure-waterx1:quantity",
-        "supplejack-rootsx5:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 9650,
@@ -13764,14 +14067,11 @@
         ]
       },
       "goals": [
-        "item:prescriptionx1"
+        "interact:npc-214-medicine-bagx1",
+        "interact:npc-214-woundx1"
       ],
-      "handoverItems": [
-        "prescriptionx1:quantity"
-      ],
-      "onAcceptItems": [
-        "prescriptionx1"
-      ],
+      "handoverItems": [],
+      "onAcceptItems": [],
       "rewards": {
         "exp": 2508,
         "money": 0,
@@ -13806,15 +14106,11 @@
         ]
       },
       "goals": [
-        "item:swamp-plant-rootsx7",
-        "item:swamp-snake-s-poisonx7",
-        "item:damp-slime-jellyx7"
+        "interact:npc-215-rootsx1",
+        "interact:npc-215-snake-tracex1",
+        "interact:npc-215-slime-tracex1"
       ],
-      "handoverItems": [
-        "damp-slime-jellyx7:quantity",
-        "swamp-plant-rootsx7:quantity",
-        "swamp-snake-s-poisonx7:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 12540,
@@ -13831,7 +14127,7 @@
       "journal": true,
       "completion": "all",
       "repeat": false,
-      "availableWhen": "(quest:quest-215:completed)",
+      "availableWhen": "(quest:quest-215:completed&event:event-253:completed)",
       "giver": "npc-393",
       "delivery": "npc-393",
       "interactionEvent": null,
@@ -13842,18 +14138,16 @@
           "deponin-s-herbhouse-b551b38c"
         ],
         "active": [
-          "deponin-s-herbhouse-b551b38c"
+          "oogle-queen-s-room-e76e8b18"
         ],
         "ready": [
           "deponin-s-herbhouse-b551b38c"
         ]
       },
       "goals": [
-        "item:oogle-queen-s-charm-pouchx1"
+        "interact:npc-216-queenx1"
       ],
-      "handoverItems": [
-        "oogle-queen-s-charm-pouchx1:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 12710,
@@ -14207,9 +14501,7 @@
         ]
       },
       "goals": [
-        "defeat:enemy-chasers-adjutant-1x1",
-        "defeat:enemy-tindalrose-1x1",
-        "defeat:enemy-chasers-elite-crew-member-1x4"
+        "interact:npc-224-adjutantx1"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -14748,11 +15040,11 @@
         ]
       },
       "goals": [
-        "item:seedsx12"
+        "interact:npc-237-cache-1x1",
+        "interact:npc-237-cache-2x1",
+        "interact:npc-237-cache-3x1"
       ],
-      "handoverItems": [
-        "seedsx12:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 13050,
@@ -14778,8 +15070,6 @@
           "eternal-forest-bounds-1-ee91af66"
         ],
         "active": [
-          "drow-s-soul-district-2-6eb82a4a",
-          "eternal-forest-3-2956520c",
           "eternal-forest-bounds-1-ee91af66"
         ],
         "ready": [
@@ -14787,11 +15077,11 @@
         ]
       },
       "goals": [
-        "item:eternal-crystalx10"
+        "interact:npc-238-rite-1x1",
+        "interact:npc-238-rite-2x1",
+        "interact:npc-238-rite-3x1"
       ],
-      "handoverItems": [
-        "eternal-crystalx10:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 13050,
@@ -14988,7 +15278,7 @@
     "quest-243": {
       "title": "应急治疗",
       "journal": true,
-      "completion": "all",
+      "completion": "talk",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -15009,14 +15299,8 @@
           "healer-s-house-d95340da"
         ]
       },
-      "goals": [
-        "item:invisible-wingslime-crystalx10",
-        "item:snowy-snakefangsx5"
-      ],
-      "handoverItems": [
-        "invisible-wingslime-crystalx10:quantity",
-        "snowy-snakefangsx5:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 14070,
@@ -15102,7 +15386,7 @@
     "quest-246": {
       "title": "鲤鱼饼的材料2",
       "journal": true,
-      "completion": "all",
+      "completion": "talk",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -15121,12 +15405,8 @@
           "sage-s-house-e9fc38c1"
         ]
       },
-      "goals": [
-        "item:ice-elemental-crystalx10"
-      ],
-      "handoverItems": [
-        "ice-elemental-crystalx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 14240,
@@ -15209,7 +15489,7 @@
     "quest-249": {
       "title": "感觉受到欺骗2",
       "journal": true,
-      "completion": "all",
+      "completion": "talk",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -15228,12 +15508,8 @@
           "miller-s-house-92326c07"
         ]
       },
-      "goals": [
-        "item:wheatx12"
-      ],
-      "handoverItems": [
-        "wheatx12:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 14410,
@@ -16272,13 +16548,11 @@
         ]
       },
       "goals": [
-        "item:powderx10",
-        "item:firecrackerx5"
+        "interact:npc-274-charge-campfirex1",
+        "interact:npc-274-charge-woodpilex1",
+        "interact:npc-274-charge-barricadex1"
       ],
-      "handoverItems": [
-        "firecrackerx5:quantity",
-        "powderx10:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 13730,
@@ -17634,13 +17908,11 @@
         ]
       },
       "goals": [
-        "item:fire-crystalx10",
-        "item:wolfskinx10"
+        "interact:npc-307-firex1",
+        "interact:npc-307-shelterx1",
+        "interact:npc-307-warmthx1"
       ],
-      "handoverItems": [
-        "fire-crystalx10:quantity",
-        "wolfskinx10:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 14920,
@@ -17922,7 +18194,7 @@
     "quest-314": {
       "title": "难得的平稳",
       "journal": true,
-      "completion": "all",
+      "completion": "talk",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -17942,12 +18214,8 @@
           "lonely-plains-2171f652"
         ]
       },
-      "goals": [
-        "item:bear-meatx10"
-      ],
-      "handoverItems": [
-        "bear-meatx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 17980,
@@ -18055,11 +18323,11 @@
         ]
       },
       "goals": [
-        "item:thick-woodx10"
+        "interact:npc-317-bridge-woodx1",
+        "interact:npc-317-bridge-plankx1",
+        "interact:npc-317-bridge-ropex1"
       ],
-      "handoverItems": [
-        "thick-woodx10:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 14920,
@@ -21297,7 +21565,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-arnen-sentinel-1x8"
+        "interact:npc-39-gate-1x1",
+        "interact:npc-39-gate-2x1",
+        "interact:npc-39-gate-3x1"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -25519,13 +25789,11 @@
         ]
       },
       "goals": [
-        "item:lumps-of-zincx10",
-        "item:lumps-of-copperx5"
+        "interact:npc-49-lift-gearx1",
+        "interact:npc-49-copper-wirex1",
+        "interact:npc-49-start-switchx1"
       ],
-      "handoverItems": [
-        "lumps-of-copperx5:quantity",
-        "lumps-of-zincx10:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 3530,
@@ -26414,11 +26682,11 @@
         ]
       },
       "goals": [
-        "item:poisonous-cactus-oilx10"
+        "interact:npc-58-cactusx1",
+        "interact:npc-58-oilx1",
+        "interact:npc-58-ignitionx1"
       ],
-      "handoverItems": [
-        "poisonous-cactus-oilx10:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 4040,
@@ -27083,11 +27351,11 @@
         ]
       },
       "goals": [
-        "item:ben-s-goodsx10"
+        "interact:npc-76-trace-1x1",
+        "interact:npc-76-trace-2x1",
+        "interact:npc-76-trace-3x1"
       ],
-      "handoverItems": [
-        "ben-s-goodsx10:quantity"
-      ],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 6250,
@@ -27123,7 +27391,7 @@
         ]
       },
       "goals": [
-        "defeat:enemy-delos-swamp-snake-1x12"
+        "interact:npc-77-swamp-snake-kingx1"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -35142,6 +35410,546 @@
       "condition": "(quest:quest-117:completed)",
       "script": "event-99"
     },
+    "event-q105-escort-1": {
+      "source": "near",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "key": null,
+      "near": "story-shadow-trainee-1711acb2",
+      "nearCharacterId": "npc-105-trainee-1",
+      "entity": "q105-escort-1",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-105:active&!(flag:q105-escort-1=true))",
+      "script": "event-q105-escort-1"
+    },
+    "event-q105-escort-2": {
+      "source": "near",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "key": null,
+      "near": "story-shadow-trainee-1711acb2",
+      "nearCharacterId": "npc-105-trainee-2",
+      "entity": "q105-escort-2",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-105:active&!(flag:q105-escort-2=true))",
+      "script": "event-q105-escort-2"
+    },
+    "event-q105-escort-3": {
+      "source": "near",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "key": null,
+      "near": "story-shadow-trainee-1711acb2",
+      "nearCharacterId": "npc-105-trainee-3",
+      "entity": "q105-escort-3",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-105:active&!(flag:q105-escort-3=true))",
+      "script": "event-q105-escort-3"
+    },
+    "event-q188-clue-1": {
+      "source": "near",
+      "map": "blackhoods-hideout-86afa206",
+      "key": null,
+      "near": "barricade-a1eb664e",
+      "nearCharacterId": "npc-188-clue-1",
+      "entity": "q188-clue-1",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-188:active&!(flag:q188-clue-1=true))",
+      "script": "event-q188-clue-1"
+    },
+    "event-q188-clue-2": {
+      "source": "near",
+      "map": "blackhoods-hideout-86afa206",
+      "key": null,
+      "near": "torch-45eb4a23",
+      "nearCharacterId": "npc-188-clue-2",
+      "entity": "q188-clue-2",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-188:active&!(flag:q188-clue-2=true))",
+      "script": "event-q188-clue-2"
+    },
+    "event-q188-clue-3": {
+      "source": "near",
+      "map": "eldorn-forest-clearings-9c7ba488",
+      "key": null,
+      "near": "old-box-1d5f38b4",
+      "nearCharacterId": "npc-188-clue-3",
+      "entity": "q188-clue-3",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-188:active&!(flag:q188-clue-3=true))",
+      "script": "event-q188-clue-3"
+    },
+    "event-q192-earth-anchor": {
+      "source": "near",
+      "map": "piolren-meadows-2-3af4c9e5",
+      "key": null,
+      "near": "enchanted-stone-9ecf10f5",
+      "nearCharacterId": "npc-192-earth-anchor",
+      "entity": "q192-earth-anchor",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-192:active&!(flag:q192-earth-anchor=true))",
+      "script": "event-q192-earth-anchor"
+    },
+    "event-q192-fire-anchor": {
+      "source": "near",
+      "map": "piolren-meadows-2-3af4c9e5",
+      "key": null,
+      "near": "sealed-altar-c5d0d023",
+      "nearCharacterId": "npc-192-fire-anchor",
+      "entity": "q192-fire-anchor",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-192:active&!(flag:q192-fire-anchor=true))",
+      "script": "event-q192-fire-anchor"
+    },
+    "event-q192-water-anchor": {
+      "source": "near",
+      "map": "piolren-meadows-2-3af4c9e5",
+      "key": null,
+      "near": "clear-springs-f6f095b4",
+      "nearCharacterId": "npc-192-water-anchor",
+      "entity": "q192-water-anchor",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-192:active&!(flag:q192-water-anchor=true))",
+      "script": "event-q192-water-anchor"
+    },
+    "event-q196-foothold-1": {
+      "source": "near",
+      "map": "maze-of-death-2-6cf130f6",
+      "key": null,
+      "near": "boulder3-dc017f0f",
+      "nearCharacterId": "npc-196-foothold-1",
+      "entity": "q196-foothold-1",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-196:active&!(flag:q196-foothold-1=true))",
+      "script": "event-q196-foothold-1"
+    },
+    "event-q196-foothold-2": {
+      "source": "near",
+      "map": "maze-of-death-2-6cf130f6",
+      "key": null,
+      "near": "stone-gate-3619bd16",
+      "nearCharacterId": "npc-196-foothold-2",
+      "entity": "q196-foothold-2",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-196:active&!(flag:q196-foothold-2=true))",
+      "script": "event-q196-foothold-2"
+    },
+    "event-q196-foothold-3": {
+      "source": "near",
+      "map": "maze-of-death-2-6cf130f6",
+      "key": null,
+      "near": "story-pit-ea8e757e",
+      "nearCharacterId": "npc-196-foothold-3",
+      "entity": "q196-foothold-3",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-196:active&!(flag:q196-foothold-3=true))",
+      "script": "event-q196-foothold-3"
+    },
+    "event-q216-oogle-queen": {
+      "source": "near",
+      "map": "oogle-queen-s-room-e76e8b18",
+      "key": null,
+      "near": "story-oogle-queen-6e295e78",
+      "nearCharacterId": "npc-216-queen",
+      "entity": "q216-oogle-queen",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-216:active&!(flag:q216-queen=true))",
+      "script": "event-q216-oogle-queen"
+    },
+    "event-q224-chasers-adjutant": {
+      "source": "near",
+      "map": "eldorn-forest-3-6672bfd8",
+      "key": null,
+      "near": "story-chasers-adjutant-c69e578f",
+      "nearCharacterId": "npc-224-adjutant",
+      "entity": "q224-chasers-adjutant",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-224:active&!(flag:q224-standoff=true))",
+      "script": "event-q224-chasers-adjutant"
+    },
+    "event-q274-charge-barricade": {
+      "source": "near",
+      "map": "snowfield-1-2c795118",
+      "key": null,
+      "near": "barricade-307ed4dd",
+      "nearCharacterId": "npc-274-charge-barricade",
+      "entity": "q274-charge-barricade",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-274:active&!(flag:q274-charge-barricade=true))",
+      "script": "event-q274-charge-barricade"
+    },
+    "event-q274-charge-campfire": {
+      "source": "near",
+      "map": "snowfield-1-2c795118",
+      "key": null,
+      "near": "campfire-1881bee0",
+      "nearCharacterId": "npc-274-charge-campfire",
+      "entity": "q274-charge-campfire",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-274:active&!(flag:q274-charge-campfire=true))",
+      "script": "event-q274-charge-campfire"
+    },
+    "event-q274-charge-woodpile": {
+      "source": "near",
+      "map": "snowfield-1-2c795118",
+      "key": null,
+      "near": "woodpile-fdf23af7",
+      "nearCharacterId": "npc-274-charge-woodpile",
+      "entity": "q274-charge-woodpile",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-274:active&!(flag:q274-charge-woodpile=true))",
+      "script": "event-q274-charge-woodpile"
+    },
+    "event-q307-survival-1": {
+      "source": "near",
+      "map": "eternal-snowy-forest-2-b7e43e5f",
+      "key": null,
+      "near": "campfire-1881bee0",
+      "nearCharacterId": "npc-307-fire",
+      "entity": "q307-survival-1",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-307:active&!(flag:q307-survival-1=true))",
+      "script": "event-q307-survival-1"
+    },
+    "event-q307-survival-2": {
+      "source": "near",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "key": null,
+      "near": "boulder-blocking-the-cave-fc43f63b",
+      "nearCharacterId": "npc-307-shelter",
+      "entity": "q307-survival-2",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-307:active&!(flag:q307-survival-2=true))",
+      "script": "event-q307-survival-2"
+    },
+    "event-q307-survival-3": {
+      "source": "near",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "key": null,
+      "near": "woodpile-fdf23af7",
+      "nearCharacterId": "npc-307-warmth",
+      "entity": "q307-survival-3",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-307:active&!(flag:q307-survival-3=true))",
+      "script": "event-q307-survival-3"
+    },
+    "event-q317-bridge-plank": {
+      "source": "near",
+      "map": "eternal-snowy-valley-f39c6607",
+      "key": null,
+      "near": "barricade-a1eb664e",
+      "nearCharacterId": "npc-317-bridge-plank",
+      "entity": "q317-bridge-plank",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-317:active&!(flag:q317-bridge-plank=true))",
+      "script": "event-q317-bridge-plank"
+    },
+    "event-q317-bridge-rope": {
+      "source": "near",
+      "map": "eternal-snowy-valley-f39c6607",
+      "key": null,
+      "near": "bridge-00bff61d",
+      "nearCharacterId": "npc-317-bridge-rope",
+      "entity": "q317-bridge-rope",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-317:active&!(flag:q317-bridge-rope=true))",
+      "script": "event-q317-bridge-rope"
+    },
+    "event-q317-bridge-wood": {
+      "source": "near",
+      "map": "eternal-snowy-valley-f39c6607",
+      "key": null,
+      "near": "woodpile-fdf23af7",
+      "nearCharacterId": "npc-317-bridge-wood",
+      "entity": "q317-bridge-wood",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-317:active&!(flag:q317-bridge-wood=true))",
+      "script": "event-q317-bridge-wood"
+    },
+    "event-q39-gate-1": {
+      "source": "near",
+      "map": "inside-arnen-castle01-8b6ce276",
+      "key": null,
+      "near": "steel-door-185c9338",
+      "nearCharacterId": "npc-39-gate-1",
+      "entity": "q39-gate-1",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-39:active&!(flag:q39-gate-1=true))",
+      "script": "event-q39-gate-1"
+    },
+    "event-q39-gate-2": {
+      "source": "near",
+      "map": "inside-arnen-castle01-8b6ce276",
+      "key": null,
+      "near": "stone-gate-3619bd16",
+      "nearCharacterId": "npc-39-gate-2",
+      "entity": "q39-gate-2",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-39:active&!(flag:q39-gate-2=true))",
+      "script": "event-q39-gate-2"
+    },
+    "event-q39-gate-3": {
+      "source": "near",
+      "map": "inside-arnen-castle01-8b6ce276",
+      "key": null,
+      "near": "gateway-a8e8889c",
+      "nearCharacterId": "npc-39-gate-3",
+      "entity": "q39-gate-3",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-39:active&!(flag:q39-gate-3=true))",
+      "script": "event-q39-gate-3"
+    },
+    "event-q49-copper-wire": {
+      "source": "near",
+      "map": "mines-west-section2-b1-83d7f81e",
+      "key": null,
+      "near": "lamp-f6c235d6",
+      "nearCharacterId": "npc-49-copper-wire",
+      "entity": "q49-copper-wire",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-49:active&!(flag:q49-copper-wire=true))",
+      "script": "event-q49-copper-wire"
+    },
+    "event-q49-lift-gear": {
+      "source": "near",
+      "map": "mines-west-section2-b1-83d7f81e",
+      "key": null,
+      "near": "gateway-a8e8889c",
+      "nearCharacterId": "npc-49-lift-gear",
+      "entity": "q49-lift-gear",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-49:active&!(flag:q49-lift-gear=true))",
+      "script": "event-q49-lift-gear"
+    },
+    "event-q49-start-switch": {
+      "source": "near",
+      "map": "mines-west-section2-b1-83d7f81e",
+      "key": null,
+      "near": "switch-006515f8",
+      "nearCharacterId": "npc-49-start-switch",
+      "entity": "q49-start-switch",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-49:active&!(flag:q49-start-switch=true))",
+      "script": "event-q49-start-switch"
+    },
+    "event-q58-cactus": {
+      "source": "near",
+      "map": "kamuran-wilderness-d37060c8",
+      "key": null,
+      "near": "story-red-flower-cactus-b8b1567d",
+      "nearCharacterId": "npc-58-cactus",
+      "entity": "q58-cactus",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-58:active&!(flag:q58-cactus=true))",
+      "script": "event-q58-cactus"
+    },
+    "event-q58-ignition": {
+      "source": "near",
+      "map": "kamuran-wilderness-d37060c8",
+      "key": null,
+      "near": "campfire-1881bee0",
+      "nearCharacterId": "npc-58-ignition",
+      "entity": "q58-ignition",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-58:active&!(flag:q58-ignition=true))",
+      "script": "event-q58-ignition"
+    },
+    "event-q58-oil": {
+      "source": "near",
+      "map": "kamuran-wilderness-d37060c8",
+      "key": null,
+      "near": "story-red-flower-cactus-b8b1567d",
+      "nearCharacterId": "npc-58-oil",
+      "entity": "q58-oil",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-58:active&!(flag:q58-oil=true))",
+      "script": "event-q58-oil"
+    },
+    "event-q76-trace-1": {
+      "source": "near",
+      "map": "delos-cave-9172c82a",
+      "key": null,
+      "near": "old-box-1d5f38b4",
+      "nearCharacterId": "npc-76-trace-1",
+      "entity": "q76-trace-1",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-76:active&!(flag:q76-trace-1=true))",
+      "script": "event-q76-trace-1"
+    },
+    "event-q76-trace-2": {
+      "source": "near",
+      "map": "delos-cave-9172c82a",
+      "key": null,
+      "near": "treasure-box-a0caef88",
+      "nearCharacterId": "npc-76-trace-2",
+      "entity": "q76-trace-2",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-76:active&!(flag:q76-trace-2=true))",
+      "script": "event-q76-trace-2"
+    },
+    "event-q76-trace-3": {
+      "source": "near",
+      "map": "delos-cave-9172c82a",
+      "key": null,
+      "near": "box-5f6f8808",
+      "nearCharacterId": "npc-76-trace-3",
+      "entity": "q76-trace-3",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-76:active&!(flag:q76-trace-3=true))",
+      "script": "event-q76-trace-3"
+    },
+    "event-quest-109-rite-1": {
+      "source": "near",
+      "map": "leiden-s-house-42b05b3c",
+      "key": null,
+      "near": "sealed-altar-5a136b94",
+      "nearCharacterId": "npc-109-rite-1",
+      "entity": "q109-rite-1",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-109:active&!(flag:q109-rite-1=true))",
+      "script": "event-quest-109-rite-1"
+    },
+    "event-quest-109-rite-2": {
+      "source": "near",
+      "map": "leiden-s-house-42b05b3c",
+      "key": null,
+      "near": "torch-45eb4a23",
+      "nearCharacterId": "npc-109-rite-2",
+      "entity": "q109-rite-2",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-109:active&!(flag:q109-rite-2=true))",
+      "script": "event-quest-109-rite-2"
+    },
+    "event-quest-109-rite-3": {
+      "source": "near",
+      "map": "leiden-s-house-42b05b3c",
+      "key": null,
+      "near": "gravestone-3635b2b6",
+      "nearCharacterId": "npc-109-rite-3",
+      "entity": "q109-rite-3",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-109:active&!(flag:q109-rite-3=true))",
+      "script": "event-quest-109-rite-3"
+    },
+    "event-quest-197-trade": {
+      "source": "near",
+      "map": "takal-woods-51810b26",
+      "key": null,
+      "near": "merchant-michikoff-16a8f21b",
+      "nearCharacterId": "npc-197-herbalist",
+      "entity": "q197-trade",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-197:active&!(flag:q197-trade=true))",
+      "script": "event-quest-197-trade"
+    },
+    "event-quest-214-medicine-bag": {
+      "source": "near",
+      "map": "deponin-s-herbhouse-b551b38c",
+      "key": null,
+      "near": "box-5f6f8808",
+      "nearCharacterId": "npc-214-medicine-bag",
+      "entity": "q214-medicine-bag",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-214:active&!(flag:q214-medicine-bag=true))",
+      "script": "event-quest-214-medicine-bag"
+    },
+    "event-quest-214-wound": {
+      "source": "near",
+      "map": "deponin-s-herbhouse-b551b38c",
+      "key": null,
+      "near": "story-hunter-s-body-effb10b3",
+      "nearCharacterId": "npc-214-wound",
+      "entity": "q214-wound",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-214:active&!(flag:q214-wound=true))",
+      "script": "event-quest-214-wound"
+    },
+    "event-quest-215-roots": {
+      "source": "near",
+      "map": "southern-deponin-2c09661f",
+      "key": null,
+      "near": "old-box-1d5f38b4",
+      "nearCharacterId": "npc-215-roots",
+      "entity": "q215-roots",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-215:active&!(flag:q215-roots=true))",
+      "script": "event-quest-215-roots"
+    },
+    "event-quest-215-slime-trace": {
+      "source": "near",
+      "map": "southern-deponin-2c09661f",
+      "key": null,
+      "near": "spider-web-6ea8390d",
+      "nearCharacterId": "npc-215-slime-trace",
+      "entity": "q215-slime-trace",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-215:active&!(flag:q215-slime-trace=true))",
+      "script": "event-quest-215-slime-trace"
+    },
+    "event-quest-215-snake-trace": {
+      "source": "near",
+      "map": "oogle-habitat-2-92d8a154",
+      "key": null,
+      "near": "story-black-rattlesnake-ad67c0ea",
+      "nearCharacterId": "npc-215-snake-trace",
+      "entity": "q215-snake-trace",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-215:active&!(flag:q215-snake-trace=true))",
+      "script": "event-quest-215-snake-trace"
+    },
+    "event-quest-216-pouch-fallback": {
+      "source": "quest",
+      "map": null,
+      "key": "quest-216",
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-216:accepted&item:oogle-queen-s-charm-pouch>=1)",
+      "script": "event-quest-216-pouch-fallback"
+    },
     "event-quest-226-burial": {
       "source": "near",
       "map": "maze-of-death-3-9ec0d0d0",
@@ -35165,6 +35973,78 @@
       "repeat": false,
       "condition": "(quest:quest-232:ready)",
       "script": "event-quest-232-depot-truth"
+    },
+    "event-quest-237-cache-1": {
+      "source": "near",
+      "map": "eternal-forest-cave-a23ae3ff",
+      "key": null,
+      "near": "supplies-46445ec0",
+      "nearCharacterId": "npc-237-cache-1",
+      "entity": "q237-cache-1",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-237:active&!(flag:q237-cache-1=true))",
+      "script": "event-quest-237-cache-1"
+    },
+    "event-quest-237-cache-2": {
+      "source": "near",
+      "map": "eternal-forest-cave-a23ae3ff",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": "npc-237-cache-2",
+      "entity": "q237-cache-2",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-237:active&!(flag:q237-cache-2=true))",
+      "script": "event-quest-237-cache-2"
+    },
+    "event-quest-237-cache-3": {
+      "source": "near",
+      "map": "eternal-forest-cave-a23ae3ff",
+      "key": null,
+      "near": "bundle-of-straw-at-the-storage-3be2dd3c",
+      "nearCharacterId": "npc-237-cache-3",
+      "entity": "q237-cache-3",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-237:active&!(flag:q237-cache-3=true))",
+      "script": "event-quest-237-cache-3"
+    },
+    "event-quest-238-rite-1": {
+      "source": "near",
+      "map": "eternal-forest-bounds-1-ee91af66",
+      "key": null,
+      "near": "stone-gate-3619bd16",
+      "nearCharacterId": "npc-238-rite-1",
+      "entity": "q238-rite-1",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-238:active&!(flag:q238-rite-1=true))",
+      "script": "event-quest-238-rite-1"
+    },
+    "event-quest-238-rite-2": {
+      "source": "near",
+      "map": "eternal-forest-bounds-1-ee91af66",
+      "key": null,
+      "near": "purity-stone-0db733e6",
+      "nearCharacterId": "npc-238-rite-2",
+      "entity": "q238-rite-2",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-238:active&!(flag:q238-rite-2=true))",
+      "script": "event-quest-238-rite-2"
+    },
+    "event-quest-238-rite-3": {
+      "source": "near",
+      "map": "eternal-forest-bounds-1-ee91af66",
+      "key": null,
+      "near": "boulder-49479eb3",
+      "nearCharacterId": "npc-238-rite-3",
+      "entity": "q238-rite-3",
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-238:active&!(flag:q238-rite-3=true))",
+      "script": "event-quest-238-rite-3"
     },
     "event-quest-360-ancient-desk": {
       "source": "near",
@@ -35346,14 +36226,32 @@
     "complete:quest-102": {
       "entry": "settle",
       "nodes": {
+        "case-advance": {
+          "commands": [
+            "flag:q102-advance=true",
+            "quest:complete:quest-102"
+          ],
+          "exit": "next:complete:quest-102/reward-popup"
+        },
+        "case-recipe": {
+          "commands": [
+            "flag:q102-recipe=true",
+            "quest:complete:quest-102"
+          ],
+          "exit": "next:complete:quest-102/reward-popup"
+        },
+        "case-substitute": {
+          "commands": [
+            "flag:q102-substitute=true",
+            "quest:complete:quest-102"
+          ],
+          "exit": "next:complete:quest-102/reward-popup"
+        },
         "reward-popup": {
           "exit": "end"
         },
         "settle": {
-          "commands": [
-            "quest:complete:quest-102"
-          ],
-          "exit": "next:complete:quest-102/reward-popup"
+          "exit": "choice:q102-approach{advance->complete:quest-102/case-advance,recipe->complete:quest-102/case-recipe,substitute->complete:quest-102/case-substitute}"
         }
       }
     },
@@ -35413,6 +36311,23 @@
             "quest:complete:quest-106"
           ],
           "exit": "next:complete:quest-106/reward-popup"
+        }
+      }
+    },
+    "complete:quest-109": {
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "stages": [
+            "leiden-s-house-42b05b3c@152,216:south[pv,retain]{portia:portia(npc-54)@152,216:v;leiden-spirit:story-leiden-the-alchemist-599a73ef(npc-322)@200,200:v}"
+          ],
+          "commands": [
+            "quest:complete:quest-109"
+          ],
+          "exit": "next:complete:quest-109/reward-popup"
         }
       }
     },
@@ -35930,14 +36845,32 @@
     "complete:quest-183": {
       "entry": "settle",
       "nodes": {
+        "case-later": {
+          "commands": [
+            "flag:q183-later=true",
+            "quest:complete:quest-183"
+          ],
+          "exit": "next:complete:quest-183/reward-popup"
+        },
+        "case-promise": {
+          "commands": [
+            "flag:q183-promise=true",
+            "quest:complete:quest-183"
+          ],
+          "exit": "next:complete:quest-183/reward-popup"
+        },
+        "case-snack": {
+          "commands": [
+            "flag:q183-snack=true",
+            "quest:complete:quest-183"
+          ],
+          "exit": "next:complete:quest-183/reward-popup"
+        },
         "reward-popup": {
           "exit": "end"
         },
         "settle": {
-          "commands": [
-            "quest:complete:quest-183"
-          ],
-          "exit": "next:complete:quest-183/reward-popup"
+          "exit": "choice:q183-response{later->complete:quest-183/case-later,promise->complete:quest-183/case-promise,snack->complete:quest-183/case-snack}"
         }
       }
     },
@@ -36443,14 +37376,32 @@
     "complete:quest-243": {
       "entry": "settle",
       "nodes": {
+        "case-better-medicine": {
+          "commands": [
+            "flag:q243-better-medicine=true",
+            "quest:complete:quest-243"
+          ],
+          "exit": "next:complete:quest-243/reward-popup"
+        },
+        "case-both": {
+          "commands": [
+            "flag:q243-both=true",
+            "quest:complete:quest-243"
+          ],
+          "exit": "next:complete:quest-243/reward-popup"
+        },
+        "case-stabilize": {
+          "commands": [
+            "flag:q243-stabilize=true",
+            "quest:complete:quest-243"
+          ],
+          "exit": "next:complete:quest-243/reward-popup"
+        },
         "reward-popup": {
           "exit": "end"
         },
         "settle": {
-          "commands": [
-            "quest:complete:quest-243"
-          ],
-          "exit": "next:complete:quest-243/reward-popup"
+          "exit": "choice:q243-decision{better-medicine->complete:quest-243/case-better-medicine,both->complete:quest-243/case-both,stabilize->complete:quest-243/case-stabilize}"
         }
       }
     },
@@ -36485,14 +37436,32 @@
     "complete:quest-246": {
       "entry": "settle",
       "nodes": {
+        "case-bargain": {
+          "commands": [
+            "flag:q246-bargain=true",
+            "quest:complete:quest-246"
+          ],
+          "exit": "next:complete:quest-246/reward-popup"
+        },
+        "case-bet": {
+          "commands": [
+            "flag:q246-bet=true",
+            "quest:complete:quest-246"
+          ],
+          "exit": "next:complete:quest-246/reward-popup"
+        },
+        "case-cake-first": {
+          "commands": [
+            "flag:q246-cake-first=true",
+            "quest:complete:quest-246"
+          ],
+          "exit": "next:complete:quest-246/reward-popup"
+        },
         "reward-popup": {
           "exit": "end"
         },
         "settle": {
-          "commands": [
-            "quest:complete:quest-246"
-          ],
-          "exit": "next:complete:quest-246/reward-popup"
+          "exit": "choice:q246-persuasion{bargain->complete:quest-246/case-bargain,bet->complete:quest-246/case-bet,cake-first->complete:quest-246/case-cake-first}"
         }
       }
     },
@@ -36527,14 +37496,32 @@
     "complete:quest-249": {
       "entry": "settle",
       "nodes": {
+        "case-deal": {
+          "commands": [
+            "flag:q249-deal=true",
+            "quest:complete:quest-249"
+          ],
+          "exit": "next:complete:quest-249/reward-popup"
+        },
+        "case-demand": {
+          "commands": [
+            "flag:q249-demand=true",
+            "quest:complete:quest-249"
+          ],
+          "exit": "next:complete:quest-249/reward-popup"
+        },
+        "case-expose": {
+          "commands": [
+            "flag:q249-expose=true",
+            "quest:complete:quest-249"
+          ],
+          "exit": "next:complete:quest-249/reward-popup"
+        },
         "reward-popup": {
           "exit": "end"
         },
         "settle": {
-          "commands": [
-            "quest:complete:quest-249"
-          ],
-          "exit": "next:complete:quest-249/reward-popup"
+          "exit": "choice:q249-confront{deal->complete:quest-249/case-deal,demand->complete:quest-249/case-demand,expose->complete:quest-249/case-expose}"
         }
       }
     },
@@ -36934,14 +37921,32 @@
     "complete:quest-314": {
       "entry": "settle",
       "nodes": {
+        "case-ask": {
+          "commands": [
+            "flag:q314-ask=true",
+            "quest:complete:quest-314"
+          ],
+          "exit": "next:complete:quest-314/reward-popup"
+        },
+        "case-guard": {
+          "commands": [
+            "flag:q314-guard=true",
+            "quest:complete:quest-314"
+          ],
+          "exit": "next:complete:quest-314/reward-popup"
+        },
+        "case-stay": {
+          "commands": [
+            "flag:q314-stay=true",
+            "quest:complete:quest-314"
+          ],
+          "exit": "next:complete:quest-314/reward-popup"
+        },
         "reward-popup": {
           "exit": "end"
         },
         "settle": {
-          "commands": [
-            "quest:complete:quest-314"
-          ],
-          "exit": "next:complete:quest-314/reward-popup"
+          "exit": "choice:q314-fireside{ask->complete:quest-314/case-ask,guard->complete:quest-314/case-guard,stay->complete:quest-314/case-stay}"
         }
       }
     },
@@ -46337,6 +47342,9 @@
           "exit": "end"
         },
         "battle-won": {
+          "commands": [
+            "quest:fact:defeat:enemy-oogle-queen-1"
+          ],
           "exit": "end"
         },
         "done": {
@@ -63175,6 +64183,696 @@
         }
       }
     },
+    "event-q105-escort-1": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "shadow-training-dungeon-2-a6b8293b@120,488:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q105-escort-1=true",
+            "quest:fact:talk:story-shadow-trainee-1711acb2"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q105-escort-2": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "shadow-training-dungeon-2-a6b8293b@472,328:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q105-escort-2=true",
+            "quest:fact:talk:story-shadow-trainee-1711acb2"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q105-escort-3": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "shadow-training-dungeon-2-a6b8293b@568,104:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q105-escort-3=true",
+            "quest:fact:talk:story-shadow-trainee-1711acb2"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q188-clue-1": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "blackhoods-hideout-86afa206@328,264:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q188-clue-1=true",
+            "quest:fact:interact:barricade-a1eb664e"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q188-clue-2": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "blackhoods-hideout-86afa206@488,504:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q188-clue-2=true",
+            "quest:fact:interact:torch-45eb4a23"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q188-clue-3": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eldorn-forest-clearings-9c7ba488@264,152:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q188-clue-3=true",
+            "quest:fact:interact:old-box-1d5f38b4"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q192-earth-anchor": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "piolren-meadows-2-3af4c9e5@216,536:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q192-earth-anchor=true",
+            "quest:fact:interact:enchanted-stone-9ecf10f5"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q192-fire-anchor": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "piolren-meadows-2-3af4c9e5@264,360:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q192-fire-anchor=true",
+            "quest:fact:interact:sealed-altar-c5d0d023"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q192-water-anchor": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "piolren-meadows-2-3af4c9e5@328,440:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q192-water-anchor=true",
+            "quest:fact:interact:clear-springs-f6f095b4"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q196-foothold-1": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "maze-of-death-2-6cf130f6@136,344:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q196-foothold-1=true",
+            "quest:fact:interact:boulder3-dc017f0f"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q196-foothold-2": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "maze-of-death-2-6cf130f6@392,648:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q196-foothold-2=true",
+            "quest:fact:interact:stone-gate-3619bd16"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q196-foothold-3": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "maze-of-death-2-6cf130f6@520,120:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q196-foothold-3=true",
+            "quest:fact:interact:story-pit-ea8e757e"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q216-oogle-queen": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "oogle-queen-s-room-e76e8b18@280,152:south[pv,retain]{q216-oogle-queen:story-oogle-queen-6e295e78(npc-216-queen)@280,152:v}"
+          ],
+          "commands": [
+            "flag:q216-queen=true",
+            "quest:fact:interact:story-oogle-queen-6e295e78"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q224-chasers-adjutant": {
+      "entry": "standoff",
+      "nodes": {
+        "standoff": {
+          "stages": [
+            "eldorn-forest-3-6672bfd8@280,328:south[pv,retain]{q224-chasers-adjutant:story-chasers-adjutant-c69e578f(npc-224-adjutant)@280,328:v}"
+          ],
+          "commands": [
+            "flag:q224-standoff=true",
+            "quest:fact:interact:story-chasers-adjutant-c69e578f"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q274-charge-barricade": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "snowfield-1-2c795118@408,664:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q274-charge-barricade=true",
+            "quest:fact:interact:barricade-307ed4dd"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q274-charge-campfire": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "snowfield-1-2c795118@168,488:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q274-charge-campfire=true",
+            "quest:fact:interact:campfire-1881bee0"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q274-charge-woodpile": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "snowfield-1-2c795118@248,632:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q274-charge-woodpile=true",
+            "quest:fact:interact:woodpile-fdf23af7"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q307-survival-1": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-snowy-forest-2-b7e43e5f@104,200:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q307-survival-1=true",
+            "quest:fact:interact:campfire-1881bee0"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q307-survival-2": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-snowy-forest-3-d519c1d9@104,312:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q307-survival-2=true",
+            "quest:fact:interact:boulder-blocking-the-cave-fc43f63b"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q307-survival-3": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-snowy-forest-3-d519c1d9@536,552:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q307-survival-3=true",
+            "quest:fact:interact:woodpile-fdf23af7"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q317-bridge-plank": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-snowy-valley-f39c6607@456,504:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q317-bridge-plank=true",
+            "quest:fact:interact:barricade-a1eb664e"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q317-bridge-rope": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-snowy-valley-f39c6607@472,568:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q317-bridge-rope=true",
+            "quest:fact:interact:bridge-00bff61d"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q317-bridge-wood": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-snowy-valley-f39c6607@424,552:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q317-bridge-wood=true",
+            "quest:fact:interact:woodpile-fdf23af7"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q39-gate-1": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "inside-arnen-castle01-8b6ce276@552,408:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q39-gate-1=true",
+            "quest:fact:interact:steel-door-185c9338"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q39-gate-2": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "inside-arnen-castle02-9a1430d7@616,280:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q39-gate-2=true",
+            "quest:fact:interact:stone-gate-3619bd16"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q39-gate-3": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "northwest-side-of-arnen-castle-1b3a4e22@504,376:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q39-gate-3=true",
+            "quest:fact:interact:gateway-a8e8889c"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q49-copper-wire": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "mines-west-section2-b1-83d7f81e@344,328:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q49-copper-wire=true",
+            "quest:fact:interact:lamp-f6c235d6"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q49-lift-gear": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "mines-west-section2-b1-83d7f81e@232,136:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q49-lift-gear=true",
+            "quest:fact:interact:gateway-a8e8889c"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q49-start-switch": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "mines-west-section2-b1-83d7f81e@392,152:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q49-start-switch=true",
+            "quest:fact:interact:switch-006515f8"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q58-cactus": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "kamuran-wilderness-d37060c8@104,152:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q58-cactus=true",
+            "quest:fact:interact:story-red-flower-cactus-b8b1567d"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q58-ignition": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "kamuran-wilderness-d37060c8@520,360:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q58-ignition=true",
+            "quest:fact:interact:campfire-1881bee0"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q58-oil": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "kamuran-wilderness-d37060c8@344,328:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q58-oil=true",
+            "quest:fact:interact:story-red-flower-cactus-b8b1567d"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q76-trace-1": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "delos-cave-9172c82a@72,216:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q76-trace-1=true",
+            "quest:fact:interact:old-box-1d5f38b4"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q76-trace-2": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "delos-cave-9172c82a@264,88:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q76-trace-2=true",
+            "quest:fact:interact:treasure-box-a0caef88"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-q76-trace-3": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "delos-cave-9172c82a@568,424:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q76-trace-3=true",
+            "quest:fact:interact:box-5f6f8808"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-109-rite-1": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "leiden-s-house-42b05b3c@96,216:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q109-rite-1=true",
+            "quest:fact:interact:sealed-altar-5a136b94"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-109-rite-2": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "leiden-s-house-42b05b3c@120,216:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q109-rite-2=true",
+            "quest:fact:interact:torch-45eb4a23"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-109-rite-3": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "leiden-s-house-42b05b3c@72,216:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q109-rite-3=true",
+            "quest:fact:interact:gravestone-3635b2b6"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-197-trade": {
+      "entry": "greet",
+      "nodes": {
+        "exchange": {
+          "commands": [
+            "item-take:healing-potion-sx1",
+            "flag:q197-trade=true",
+            "quest:fact:interact:merchant-michikoff-16a8f21b"
+          ],
+          "exit": "end"
+        },
+        "gather": {
+          "commands": [
+            "flag:q197-trade=true",
+            "quest:fact:interact:merchant-michikoff-16a8f21b"
+          ],
+          "exit": "end"
+        },
+        "greet": {
+          "stages": [
+            "takal-woods-51810b26@584,296:south[pv,retain]"
+          ],
+          "exit": "choice:q197-trade{exchange->event-quest-197-trade/exchange,gather->event-quest-197-trade/gather,pay->event-quest-197-trade/pay}"
+        },
+        "pay": {
+          "commands": [
+            "money-take:300",
+            "flag:q197-trade=true",
+            "quest:fact:interact:merchant-michikoff-16a8f21b"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-214-medicine-bag": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "deponin-s-herbhouse-b551b38c@232,168:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q214-medicine-bag=true",
+            "quest:fact:interact:box-5f6f8808"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-214-wound": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "deponin-s-herbhouse-b551b38c@200,136:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q214-wound=true",
+            "quest:fact:interact:story-hunter-s-body-effb10b3"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-215-roots": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "southern-deponin-2c09661f@280,344:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q215-roots=true",
+            "quest:fact:interact:old-box-1d5f38b4"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-215-slime-trace": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "southern-deponin-2c09661f@520,360:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q215-slime-trace=true",
+            "quest:fact:interact:spider-web-6ea8390d"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-215-snake-trace": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "oogle-habitat-2-92d8a154@72,216:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q215-snake-trace=true",
+            "quest:fact:interact:story-black-rattlesnake-ad67c0ea"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-216-pouch-fallback": {
+      "entry": "fallback",
+      "nodes": {
+        "fallback": {
+          "commands": [
+            "quest:fact:interact:story-oogle-queen-6e295e78"
+          ],
+          "exit": "end"
+        }
+      }
+    },
     "event-quest-226-burial": {
       "entry": "intro",
       "nodes": {
@@ -63239,6 +64937,96 @@
             "quest:script-complete:quest-232"
           ],
           "exit": "next:event-quest-232-depot-truth/reward-popup"
+        }
+      }
+    },
+    "event-quest-237-cache-1": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-forest-cave-a23ae3ff@88,200:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q237-cache-1=true",
+            "quest:fact:interact:supplies-46445ec0"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-237-cache-2": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-forest-cave-a23ae3ff@216,136:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q237-cache-2=true",
+            "quest:fact:interact:story-old-box-bef940fc"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-237-cache-3": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-forest-cave-a23ae3ff@408,392:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q237-cache-3=true",
+            "quest:fact:interact:bundle-of-straw-at-the-storage-3be2dd3c"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-238-rite-1": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-forest-bounds-1-ee91af66@440,120:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q238-rite-1=true",
+            "quest:fact:interact:stone-gate-3619bd16"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-238-rite-2": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-forest-bounds-1-ee91af66@520,136:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q238-rite-2=true",
+            "quest:fact:interact:purity-stone-0db733e6"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "event-quest-238-rite-3": {
+      "entry": "inspect",
+      "nodes": {
+        "inspect": {
+          "stages": [
+            "eternal-forest-bounds-1-ee91af66@472,104:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:q238-rite-3=true",
+            "quest:fact:interact:boulder-49479eb3"
+          ],
+          "exit": "end"
         }
       }
     },
@@ -64412,18 +66200,68 @@
     "entity-vis:werewolf-lair-43f5b4c5:npc-101": "boulder3-dc017f0f(npc-101)@werewolf-lair-43f5b4c5:!(event:event-66:completed)"
   },
   "placements": {
+    "q105-escort-1": "actor=story-shadow-trainee-1711acb2;characterId=npc-105-trainee-1;map=shadow-training-dungeon-2-a6b8293b;x=120;y=488;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-105:active;hint=\"训练兵停在路口等你，后面的路太黑，得带他们走。\";name=\"训练兵·第一路口\"",
+    "q105-escort-2": "actor=story-shadow-trainee-1711acb2;characterId=npc-105-trainee-2;map=shadow-training-dungeon-2-a6b8293b;x=472;y=328;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-105:active;hint=\"训练兵在岔路口等你清点人数。\";name=\"训练兵·岔路口\"",
+    "q105-escort-3": "actor=story-shadow-trainee-1711acb2;characterId=npc-105-trainee-3;map=shadow-training-dungeon-2-a6b8293b;x=568;y=104;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-105:active;hint=\"出口就在前面，确认最后一名训练兵也到了。\";name=\"训练兵·出口前\"",
+    "q109-rite-1": "actor=sealed-altar-5a136b94;characterId=npc-109-rite-1;map=leiden-s-house-42b05b3c;x=96;y=216;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-109:active;hint=\"费罗赛普妮已经把水盆和结晶碎片摆好，只差最后的位置。\";name=\"降灵祭坛\"",
+    "q109-rite-2": "actor=torch-45eb4a23;characterId=npc-109-rite-2;map=leiden-s-house-42b05b3c;x=120;y=216;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-109:active;hint=\"火把插在湿土里，火苗却一直往同一个方向偏。\";name=\"引魂火\"",
+    "q109-rite-3": "actor=gravestone-3635b2b6;characterId=npc-109-rite-3;map=leiden-s-house-42b05b3c;x=72;y=216;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-109:active;hint=\"石碑背面刻着降灵术的方位，最后一个名字还空着。\";name=\"灵位石碑\"",
+    "q188-clue-1": "actor=barricade-a1eb664e;characterId=npc-188-clue-1;map=blackhoods-hideout-86afa206;x=328;y=264;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-188:active;hint=\"拒马后面藏着一条通往后门的窄道。\";name=\"被挪开的拒马\"",
+    "q188-clue-2": "actor=torch-45eb4a23;characterId=npc-188-clue-2;map=blackhoods-hideout-86afa206;x=488;y=504;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-188:active;hint=\"火把下的墙皮被蹭掉了，像是搬过重箱子。\";name=\"墙上的火把\"",
+    "q188-clue-3": "actor=old-box-1d5f38b4;characterId=npc-188-clue-3;map=eldorn-forest-clearings-9c7ba488;x=264;y=152;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-188:active;hint=\"箱底压着半张地图，补给品的位置画在上面。\";name=\"林间空地的空箱\"",
+    "q192-earth-anchor": "actor=enchanted-stone-9ecf10f5;characterId=npc-192-earth-anchor;map=piolren-meadows-2-3af4c9e5;x=216;y=536;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-192:active;hint=\"地之锚点嵌在石缝里，纹路连着整片草地。 撬开石头，最后一个锚点也灭了。\";name=\"拆掉地之锚点\"",
+    "q192-fire-anchor": "actor=sealed-altar-c5d0d023;characterId=npc-192-fire-anchor;map=piolren-meadows-2-3af4c9e5;x=264;y=360;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-192:active;hint=\"火之锚点烫得发红，符文还在往陷阱里输送魔力。 打碎符文，火元素就会失去凭依。\";name=\"拆掉火之锚点\"",
+    "q192-water-anchor": "actor=clear-springs-f6f095b4;characterId=npc-192-water-anchor;map=piolren-meadows-2-3af4c9e5;x=328;y=440;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-192:active;hint=\"水之锚点把魔力压在泉眼里，水面静得反常。 搅乱泉心的符文，锚点就断了。\";name=\"拆掉水之锚点\"",
+    "q196-foothold-1": "actor=boulder3-dc017f0f;characterId=npc-196-foothold-1;map=maze-of-death-2-6cf130f6;x=136;y=344;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-196:active;hint=\"这块石头够稳，踩上去不会惊动下面的蝎子。 从这儿能跳到下一处落脚点。\";name=\"确认第一处落脚石\"",
+    "q196-foothold-2": "actor=stone-gate-3619bd16;characterId=npc-196-foothold-2;map=maze-of-death-2-6cf130f6;x=392;y=648;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-196:active;hint=\"石门倒下来的石阶正好架在蝎巢上方。 踩着石阶过去，别碰两边的沙土。\";name=\"用石门石阶垫脚\"",
+    "q196-foothold-3": "actor=story-pit-ea8e757e;characterId=npc-196-foothold-3;map=maze-of-death-2-6cf130f6;x=520;y=120;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-196:active;hint=\"深坑边有一圈硬地，蝎子不会往这边爬。 贴着坑沿走，就是出口的方向。\";name=\"绕过蝎群深坑\"",
+    "q197-trade": "actor=merchant-michikoff-16a8f21b;characterId=npc-197-herbalist;map=takal-woods-51810b26;x=584;y=296;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-197:active;hint=\"他脚边摆着成捆的草药，腰间挂着几只装解毒剂材料的布袋。\";name=\"塔拉加采药人\"",
+    "q214-medicine-bag": "actor=box-5f6f8808;characterId=npc-214-medicine-bag;map=deponin-s-herbhouse-b551b38c;x=232;y=168;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-214:active;hint=\"药袋里装着几包用油纸裹好的药材，袋口还系着药房的绳结。\";name=\"鑫迪的药袋\"",
+    "q214-wound": "actor=story-hunter-s-body-effb10b3;characterId=npc-214-wound;map=deponin-s-herbhouse-b551b38c;x=200;y=136;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-214:active;hint=\"伤口边缘发黑，还在渗血。得让莫贝尔看看该用什么药。\";name=\"昏迷的鑫迪\"",
+    "q215-roots": "actor=old-box-1d5f38b4;characterId=npc-215-roots;map=southern-deponin-2c09661f;x=280;y=344;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-215:active;hint=\"根须扎在湿泥里，断面还带着水汽。\";name=\"盘结的沼泽植物之根\"",
+    "q215-slime-trace": "actor=spider-web-6ea8390d;characterId=npc-215-slime-trace;map=southern-deponin-2c09661f;x=520;y=360;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-215:active;hint=\"石头上留着一层发亮的粘液，还没干。\";name=\"潮湿粘液痕迹\"",
+    "q215-snake-trace": "actor=story-black-rattlesnake-ad67c0ea;characterId=npc-215-snake-trace;map=oogle-habitat-2-92d8a154;x=72;y=216;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-215:active;hint=\"蛇蜕卡在石缝间，鳞片纹路很清楚。\";name=\"沼泽蛇蜕\"",
+    "q216-oogle-queen": "actor=story-oogle-queen-6e295e78;characterId=npc-216-queen;map=oogle-queen-s-room-e76e8b18;x=280;y=152;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-216:active;hint=\"她伤得很重，魔力袋就挂在腰间。\";name=\"虚弱的眼球怪女王\"",
     "q223-cage": "actor=spider-web-6ea8390d;characterId=npc-223-cage;map=oogle-habitat-2-92d8a154;x=344;y=280;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-223:active;hint=\"笼门是从里面撬开的，锁扣上沾着猎人的血。\";name=\"从里面撬开的笼门\"",
     "q223-satchel": "actor=box-5f6f8808;characterId=npc-223-satchel;map=oogle-habitat-2-92d8a154;x=312;y=248;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-223:active;hint=\"猎袋从里面被撕开，地图上圈着幼崽巢穴。\";name=\"撕开的猎袋\"",
+    "q224-chasers-adjutant": "actor=story-chasers-adjutant-c69e578f;characterId=npc-224-adjutant;map=eldorn-forest-3-6672bfd8;x=280;y=328;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-224:active;hint=\"他被逼到了林子边缘，身后已经没有退路。\";name=\"圣女追击队副官\"",
     "q225-price-ledger": "actor=story-old-box-bef940fc;characterId=npc-225-price-ledger;map=piolren-meadows-5-0f858895;x=360;y=152;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-225:active;hint=\"越狱犯的名字后面写着“分账人”。\";name=\"摊位的暗账\"",
     "q225-stolen-crate": "actor=supplies-46445ec0;characterId=npc-225-stolen-crate;map=piolren-meadows-4-391c0785;x=216;y=408;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-225:active;hint=\"箱底压着两张价签：一张写“被抢”，一张写“涨价”。\";name=\"被抢的货箱\"",
     "q232-empty-crate": "actor=supplies-46445ec0;characterId=npc-232-empty-crate;map=western-deponin-9159ab84;x=136;y=504;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-232:active;hint=\"箱底烙着罗尼恩的徽记，封条完好，里面却只剩碎石。\";name=\"空补给箱\"",
     "q232-forged-tag": "actor=spider-web-6ea8390d;characterId=npc-232-forged-tag;map=western-deponin-9159ab84;x=184;y=296;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-232:active;hint=\"“罗尼恩”被刮掉，改写成“黑市”。墨迹和清单补账是同一手。\";name=\"被改写的货签\"",
     "q232-ledger": "actor=story-old-box-bef940fc;characterId=npc-232-ledger;map=western-deponin-9159ab84;x=264;y=408;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-232:active;hint=\"四根毒针，换四十箱补给。收货人一栏盖着商人协会的印章。\";name=\"黑市账本\"",
+    "q237-cache-1": "actor=supplies-46445ec0;characterId=npc-237-cache-1;map=eternal-forest-cave-a23ae3ff;x=88;y=200;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-237:active;hint=\"种壳堆在巢边，果肉已经被啃干净了。\";name=\"蝙蝠巢边的种壳堆\"",
+    "q237-cache-2": "actor=story-old-box-bef940fc;characterId=npc-237-cache-2;map=eternal-forest-cave-a23ae3ff;x=216;y=136;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-237:active;hint=\"石缝里塞着一小把种子，用干苔藓裹着。\";name=\"石缝里的种子藏点\"",
+    "q237-cache-3": "actor=bundle-of-straw-at-the-storage-3be2dd3c;characterId=npc-237-cache-3;map=eternal-forest-cave-a23ae3ff;x=408;y=392;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-237:active;hint=\"干草底下压着更多种子，一颗都没少。\";name=\"干草下的种子\"",
+    "q238-rite-1": "actor=stone-gate-3619bd16;characterId=npc-238-rite-1;map=eternal-forest-bounds-1-ee91af66;x=440;y=120;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-238:active;hint=\"门框上的纹路和结界石同源，缺一块结晶压住。\";name=\"结界石前的石门\"",
+    "q238-rite-2": "actor=purity-stone-0db733e6;characterId=npc-238-rite-2;map=eternal-forest-bounds-1-ee91af66;x=520;y=136;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-238:active;hint=\"净化石把结晶里的杂光吸走，石面浮出新的符文。\";name=\"净化石上的符文\"",
+    "q238-rite-3": "actor=boulder-49479eb3;characterId=npc-238-rite-3;map=eternal-forest-bounds-1-ee91af66;x=472;y=104;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-238:active;hint=\"巨石正对着结界石，是最后一个引光的落点。\";name=\"结界石旁的巨石\"",
+    "q274-charge-barricade": "actor=barricade-307ed4dd;characterId=npc-274-charge-barricade;map=snowfield-1-2c795118;x=408;y=664;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-274:active;hint=\"路障底下是松土，炸药埋进去不容易被发现。 三处都接上同一条引线，等信号一起点火。\";name=\"在路障下布置炸药\"",
+    "q274-charge-campfire": "actor=campfire-1881bee0;characterId=npc-274-charge-campfire;map=snowfield-1-2c795118;x=168;y=488;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-274:active;hint=\"把火药包塞进营火边的石缝，引线顺着地面铺开。 从这儿点火，整片营地都会被掀起来。\";name=\"在营火边布置炸药\"",
+    "q274-charge-woodpile": "actor=woodpile-fdf23af7;characterId=npc-274-charge-woodpile;map=snowfield-1-2c795118;x=248;y=632;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-274:active;hint=\"柴堆后面没人经过，正适合藏第二包。 用湿布盖住引线，免得被火星提前点着。\";name=\"在柴堆后布置炸药\"",
+    "q307-survival-1": "actor=campfire-1881bee0;characterId=npc-307-fire;map=eternal-snowy-forest-2-b7e43e5f;x=104;y=200;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-307:active;hint=\"干苔下面还压着火星，拢一拢就能生火。\";name=\"背风的火种\"",
+    "q307-survival-2": "actor=boulder-blocking-the-cave-fc43f63b;characterId=npc-307-shelter;map=eternal-snowy-forest-3-d519c1d9;x=104;y=312;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-307:active;hint=\"大石挡住了风口，足够让尤希娅靠一会儿。\";name=\"避风的岩窝\"",
+    "q307-survival-3": "actor=woodpile-fdf23af7;characterId=npc-307-warmth;map=eternal-snowy-forest-3-d519c1d9;x=536;y=552;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-307:active;hint=\"柴堆是干的，能撑到猎手把皮衣缝好。\";name=\"猎手留下的干柴\"",
+    "q317-bridge-plank": "actor=barricade-a1eb664e;characterId=npc-317-bridge-plank;map=eternal-snowy-valley-f39c6607;x=456;y=504;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-317:active;hint=\"旧桥板翘起来一块，钉子全松了。 重新钉牢桥板，脚下才稳。\";name=\"固定桥板\"",
+    "q317-bridge-rope": "actor=bridge-00bff61d;characterId=npc-317-bridge-rope;map=eternal-snowy-valley-f39c6607;x=472;y=568;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-317:active;hint=\"桥边的绳索被雪水冻硬了，一拉就响。 把绳索重新绕紧，桥身终于不再晃。\";name=\"拉紧绳索\"",
+    "q317-bridge-wood": "actor=woodpile-fdf23af7;characterId=npc-317-bridge-wood;map=eternal-snowy-valley-f39c6607;x=424;y=552;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-317:active;hint=\"桥头的木料泡得发软，得挑几根还结实的。 把木料垫在断口下面，桥面才有支撑。\";name=\"找木料垫桥\"",
     "q360-ancient-desk": "actor=bookshelf-1963f09b;characterId=;map=sealed-dungeon-3-2-c961dc79;x=440;y=88;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-360:active;hint=\"厚厚积灰的古老书架，上面并排摆着三卷气息各异的残卷。\";name=\"尘封的古书案\"",
+    "q39-gate-1": "actor=steel-door-185c9338;characterId=npc-39-gate-1;map=inside-arnen-castle01-8b6ce276;x=552;y=408;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-39:active;hint=\"门闩锈住了，用力一推就能开，别让铰链响。\";name=\"城堡东侧铁门\"",
+    "q39-gate-2": "actor=stone-gate-3619bd16;characterId=npc-39-gate-2;map=inside-arnen-castle01-8b6ce276;x=216;y=104;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-39:active;hint=\"绞盘还能转，慢慢放下石闸，别惊动巡逻。\";name=\"回廊石闸\"",
+    "q39-gate-3": "actor=gateway-a8e8889c;characterId=npc-39-gate-3;map=inside-arnen-castle01-8b6ce276;x=72;y=136;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-39:active;hint=\"暗门通到城堡背面，巡逻不会经过这里。\";name=\"外墙暗门\"",
+    "q49-copper-wire": "actor=lamp-f6c235d6;characterId=npc-49-copper-wire;map=mines-west-section2-b1-83d7f81e;x=344;y=328;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-49:active;hint=\"铜线断在接线盒前，铜芯也露出来了。 把断口重新绞紧，应该还能通电。\";name=\"接上铜线\"",
+    "q49-lift-gear": "actor=gateway-a8e8889c;characterId=npc-49-lift-gear;map=mines-west-section2-b1-83d7f81e;x=232;y=136;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-49:active;hint=\"齿轮卡着碎石，转轴已经咬死了。 先把碎石清掉，再给齿轮上油。\";name=\"检查升降机齿轮\"",
+    "q49-start-switch": "actor=switch-006515f8;characterId=npc-49-start-switch;map=mines-west-section2-b1-83d7f81e;x=392;y=152;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-49:active;hint=\"线路接通了，开关却卡在断开的位置。 用力扳下开关，升降机发出一阵低鸣。\";name=\"扳动启动开关\"",
+    "q58-cactus": "actor=story-red-flower-cactus-b8b1567d;characterId=npc-58-cactus;map=kamuran-wilderness-d37060c8;x=104;y=152;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-58:active;hint=\"红花仙人掌的汁液会把皮手套蚀出洞。 根部鼓鼓的，油就藏在里面。\";name=\"找到红花仙人掌\"",
+    "q58-ignition": "actor=campfire-1881bee0;characterId=npc-58-ignition;map=kamuran-wilderness-d37060c8;x=520;y=360;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-58:active;hint=\"把蘸油的布条塞进柴堆，只留一根引线。 火一点，浓烟就能把追兵引过去。\";name=\"布置点火点\"",
+    "q58-oil": "actor=story-red-flower-cactus-b8b1567d;characterId=npc-58-oil;map=kamuran-wilderness-d37060c8;x=344;y=328;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-58:active;hint=\"割开表皮，把渗出的油接进罐子。 这些油黏得发亮，正好当燃料。\";name=\"割取仙人掌油\"",
     "q65-intact-beehive": "actor=story-bundle-of-straw-0e8b6a81;characterId=;map=dwarf-village-east-30be1f8e;x=392;y=472;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-65:active;hint=\"嗡嗡作响的马蜂窝，表面凝着淡黄色的厚蜜蜡。\";name=\"完整的沙漠马蜂窝\"",
     "q74-relic-hat": "actor=supplies-46445ec0;characterId=;map=mine-undergrounds-b4-c02a1615;x=328;y=424;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-74:active;hint=\"被岩块压住的破旧帆布行囊，露出一角褪色的帽檐。\";name=\"塌方深处的遗留行囊\"",
     "q74-relic-log": "actor=story-old-box-bef940fc;characterId=;map=mine-undergrounds-b4-c02a1615;x=472;y=216;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-74:active&!(flag:q74-clue-log=true));hint=\"压扁的旧木箱，箱扣上还挂着矮人矿队的铜牌。\";name=\"积灰的矿工木箱\"",
     "q74-relic-pickaxe": "actor=story-boulder-b21df031;characterId=;map=mine-undergrounds-b4-c02a1615;x=184;y=152;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-74:active&!(event:event-quest-74-clue-pickaxe:completed));hint=\"碎石缝里露出一截断柄矿镐。\";name=\"塌方的碎石堆\"",
+    "q76-trace-1": "actor=old-box-1d5f38b4;characterId=npc-76-trace-1;map=delos-cave-9172c82a;x=72;y=216;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-76:active;hint=\"箱盖上有新的爪痕，交易品是被拖走的。\";name=\"被翻开的旧木箱\"",
+    "q76-trace-2": "actor=treasure-box-a0caef88;characterId=npc-76-trace-2;map=delos-cave-9172c82a;x=264;y=88;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-76:active;hint=\"锁扣是从里面弹开的，箱底还压着几枚铜币。\";name=\"空掉的宝箱\"",
+    "q76-trace-3": "actor=box-5f6f8808;characterId=npc-76-trace-3;map=delos-cave-9172c82a;x=568;y=424;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-76:active;hint=\"洞穴深处传来金属摩擦声，交易品就在前面。\";name=\"魔箱怪的巢口\"",
     "q87-schmitt-standoff": "actor=redhood-bandits-boss-5083cde5;characterId=;map=redhoods-hideout-basement-6ad1e625;x=296;y=168;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-87:active&!(flag:q87-schmitt-fighting=true));hint=\"肩扛双刃大砍刀的红帽盗贼团头目，正冷笑着打量来者。\";name=\"行动队长 修米特\"",
     "quest-npc-npc-101": "actor=boulder3-dc017f0f;characterId=npc-101;map=werewolf-lair-43f5b4c5;x=104;y=56;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-66:completed)",
     "quest-npc-npc-111": "actor=leap-gate-253891b2;characterId=npc-111;map=old-sanctuary-54cffd62;x=312;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
