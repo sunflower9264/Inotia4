@@ -6,7 +6,7 @@
 
 - 战斗与场景替身：`combat-driver.ts`、`combat-test-harness.ts`（纯领域战斗支撑，禁引 Phaser/`world-combat.ts`）、`world-combat-fixture.ts`、`world-scene-fixture.ts`、`fake-sprite.ts`。
 - 界面与图集辅助：`menu-dom.ts`（模拟 DOM 视口/指针并在文件结束恢复全局对象）、`atlas-image.ts`（校验 `VP8L` 无损 WebP 尺寸）、`story-fixtures.ts`。
-- 剧情与任务测试运行时：`quest-content.ts`（官方内容加载）、`quest-definition-index.ts`（静态定义索引）、`quest-segment.ts`（段场景驱动）、`quest-e2e-indexes.ts`、`quest-e2e-navigation.ts`（纯几何可达与跨图动态路障连通性）、`quest-e2e-stage.ts`、`story-test-runtime.ts`（不含任务求解器的聚焦演出运行时）、`quest-mechanism-runtime.ts`（仍依赖旧求解器的机制与波次测试临时运行时）、`quest-mini-world.ts`（合成小世界）。
+- 剧情与任务测试运行时：`quest-content.ts`（官方内容加载）、`quest-definition-index.ts`（静态定义索引）、`quest-segment.ts`（段场景驱动）、`quest-e2e-indexes.ts`、`quest-e2e-navigation.ts`（纯几何可达与跨图动态路障连通性）、`quest-e2e-stage.ts`、`story-test-runtime.ts`（不含任务求解器的聚焦演出与机制运行时）、`quest-mini-world.ts`（合成小世界）。
 
 ## 红线与不变量
 

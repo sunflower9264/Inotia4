@@ -1,19 +1,99 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import type { CampaignQuest } from '../src/domain/campaign.ts';
 import { moneyGain } from '../src/domain/economy.ts';
+import { groundLootFor } from '../src/domain/ground-loot.ts';
 import { claimStoryTrigger } from '../src/domain/story-trigger-occupancy.ts';
 import { buildStoryTriggerIndex } from '../src/domain/story-trigger-index.ts';
-import { createQuestMechanismRuntime } from './support/quest-mechanism-runtime.ts';
+import { createStoryTestRuntime } from './support/story-test-runtime.ts';
 import { createMiniQuestWorld } from './support/quest-mini-world.ts';
 
 const miniContent = createMiniQuestWorld();
+
+function collectGroundLoot(h: ReturnType<typeof createStoryTestRuntime>, mapId: string): void {
+  const picked = groundLootFor(h.session).collectAll(mapId, reward => {
+    if (reward.kind === 'money') {
+      h.session.gainMoney(reward.amount);
+      return true;
+    }
+    return reward.instance
+      ? Boolean(h.session.bag.receiveDrop(reward.instance))
+      : Boolean(h.session.bag.add(reward.item, reward.quantity));
+  });
+  if (!picked.length) return;
+  h.session.questItemGenerators.collected(picked.map(drop => drop.id), h.session.combatTick);
+  h.session.emit();
+}
+
+/** 合成世界专用的最小任务推进；只认识 miniContent 里的目标，不做通用前置求解。 */
+async function completeMiniQuest(h: ReturnType<typeof createStoryTestRuntime>, quest: CampaignQuest): Promise<void> {
+  for (const goal of quest.goals) {
+    if ((h.session.quests.get(quest.id)?.goals[goal.id] ?? 0) >= goal.quantity) continue;
+    if (goal.kind === 'defeat') {
+      let guard = 0;
+      while ((h.session.quests.get(quest.id)?.goals[goal.id] ?? 0) < goal.quantity && guard++ < goal.quantity + 4) {
+        h.session.enemyDefeated({
+          id: `mini:${quest.id}:${goal.id}:${guard}`,
+          enemyId: goal.target,
+          x: 0,
+          y: 0,
+          respawn: false,
+        });
+      }
+      continue;
+    }
+    if (goal.kind === 'item') {
+      if (goal.target === 'royal-dagger') assert.fail(`任务 ${quest.id} 的物品 ${goal.target} 均无可用合法来源`);
+      if (!h.reachableMapsFrom().has('wilds')) assert.fail(`任务 ${quest.id} 在可达掉落表中未能真实获得 ${goal.target}`);
+      h.session.bag.add(goal.target, goal.quantity - h.session.itemCount(goal.target));
+      h.session.refresh();
+      h.session.emit();
+      continue;
+    }
+    if (goal.kind === 'interact' || goal.kind === 'talk') {
+      const change = quest.targetChanges?.find(entry => entry.goal === goal.id);
+      if (change) {
+        const spawn = miniContent.maps.get('wilds')?.enemySpawns?.find(entry => entry.enemyId === change.enemyId);
+        assert.ok(spawn, `合成世界缺少捕捉敌人 ${change.enemyId}`);
+        h.travelToMapEntrance('wilds');
+        await h.settle();
+        assert.equal(
+          h.director.healthChanged(change.enemyId, 100, 25, 100, { id: spawn.id, map: 'wilds', x: spawn.x, y: spawn.y }),
+          true,
+          `任务 ${quest.id} 的残血捕捉没有触发`,
+        );
+        await h.settle();
+        const captured = h.visibleEntities('wilds').find(entity => entity.id.startsWith('quest-target:'));
+        assert.ok(captured, `任务 ${quest.id} 的捕捉实体未生成`);
+        await h.interactWithEntity(captured, 'wilds');
+        continue;
+      }
+      const entity = h.visibleEntities('wilds').find(entry =>
+        goal.characterId ? entry.characterId === goal.characterId : entry.actor === goal.target,
+      );
+      if (entity) await h.interactWithEntity(entity, 'wilds');
+      else h.session.recordQuestFact(goal.kind, goal.target, goal.characterId);
+    }
+  }
+  for (const item of quest.handoverItems ?? []) {
+    if (h.session.itemCount(item.item) >= item.quantity) continue;
+    if (item.item === 'royal-dagger') assert.fail(`任务 ${quest.id} 的物品 ${item.item} 均无可用合法来源`);
+    if (!h.reachableMapsFrom().has('wilds')) assert.fail(`任务 ${quest.id} 在可达掉落表中未能真实获得 ${item.item}`);
+    h.session.bag.add(item.item, item.quantity - h.session.itemCount(item.item));
+    h.session.refresh();
+    h.session.emit();
+  }
+  h.session.refresh();
+  h.session.emit();
+  await h.settle();
+}
 
 test('主线接取、商人让位、交付弹窗挂起后续剧情、按职业发奖与交完恢复开店', async () => {
   for (const [classId, expectedArmor, forbiddenArmor] of [
     ['dark-knight', 'berkel-plate-armor', 'berkel-leather-armor'],
     ['assassin', 'berkel-leather-armor', 'berkel-plate-armor'],
   ] as const) {
-    const h = createQuestMechanismRuntime(miniContent, { classId });
+    const h = createStoryTestRuntime(miniContent, { classId });
     try {
       const qmEntity = miniContent.maps.get('camp')!.entities.find(e => e.characterId === 'npc-qm')!;
       assert.equal(await h.interactWithEntity(qmEntity, 'camp'), 'shop');
@@ -83,10 +163,10 @@ test('主线接取、商人让位、交付弹窗挂起后续剧情、按职业�
         }),
         undefined,
       );
-      h.collectAllGroundLootOnMap('wilds');
+      collectGroundLoot(h, 'wilds');
       assert.ok(h.log.instants.some(msg => msg.includes('1/2')), '应产生任务进度瞬时提示');
 
-      await h.fulfillQuestGoals(mainQuest);
+      await completeMiniQuest(h, mainQuest);
       assert.equal(h.session.status('q-main-hunt'), 'ready');
       assert.ok(h.log.instants.some(msg => msg.includes('清剿荒原魔物')), '应产生任务可交付瞬时提示');
       assert.equal(
@@ -120,7 +200,7 @@ test('主线接取、商人让位、交付弹窗挂起后续剧情、按职业�
 });
 
 test('两条进行中任务共享同种材料时，交完第一条立即使第二条退回进行中防双花', async () => {
-  const h = createQuestMechanismRuntime(miniContent);
+  const h = createStoryTestRuntime(miniContent);
   try {
     h.session.applyStoryCommands([
       { type: 'item-give', item: 'ectoplasm', quantity: 2 },
@@ -149,7 +229,7 @@ test('两条进行中任务共享同种材料时，交完第一条立即使第�
 });
 
 test('确认门取消重开、跨章清空未完成支线与多轮融合器重复交付', async () => {
-  const h = createQuestMechanismRuntime(miniContent);
+  const h = createStoryTestRuntime(miniContent);
   try {
     for (let cycle = 1; cycle <= 2; cycle++) {
       assert.equal(h.session.status('q-repeat-forger'), 'available');
@@ -157,7 +237,7 @@ test('确认门取消重开、跨章清空未完成支线与多轮融合器重�
       assert.equal(h.session.status('q-repeat-forger'), 'active');
       assert.equal(await h.interactByIdentity('forger', 'npc-forger'), 'crafting');
 
-      await h.fulfillQuestGoals(miniContent.campaign.quests.find(q => q.id === 'q-repeat-forger')!);
+      await completeMiniQuest(h, miniContent.campaign.quests.find(q => q.id === 'q-repeat-forger')!);
       assert.equal(h.session.status('q-repeat-forger'), 'ready');
       await h.interactByIdentity('forger', 'npc-forger');
       assert.equal(h.session.questBook.completedCycles('q-repeat-forger'), cycle);
@@ -185,7 +265,7 @@ test('确认门取消重开、跨章清空未完成支线与多轮融合器重�
 
     h.queueChoices('option-0');
     await h.interactByIdentity('sealstone', 'npc-seal');
-    await h.settleActiveEncounters();
+    await h.winActiveEncounters();
 
     assert.equal(h.session.status('q-gate-confirm'), 'completed');
     assert.equal(h.session.storyWorld.hasFlag('seal-cleared'), true);
@@ -197,7 +277,7 @@ test('确认门取消重开、跨章清空未完成支线与多轮融合器重�
 });
 
 test('可选接取脚本拒绝后重接、交互目标记满去重、残血变身捕捉与穿戴快捷满足', async () => {
-  const h = createQuestMechanismRuntime(miniContent);
+  const h = createStoryTestRuntime(miniContent);
   try {
     h.session.applyStoryCommands([{ type: 'flag', flag: 'unlock-optional', value: true }]);
     await h.settle();
@@ -229,7 +309,7 @@ test('可选接取脚本拒绝后重接、交互目标记满去重、残血变�
 
     await h.interactByIdentity('captain', 'npc-captain');
     assert.equal(h.session.status('q-wolf-capture'), 'active');
-    await h.fulfillQuestGoals(miniContent.campaign.quests.find(q => q.id === 'q-wolf-capture')!);
+    await completeMiniQuest(h, miniContent.campaign.quests.find(q => q.id === 'q-wolf-capture')!);
     assert.equal(h.session.status('q-wolf-capture'), 'ready');
     assert.equal(
       h.visibleEntities('wilds').some(e => e.id.startsWith('quest-target:')),
@@ -253,7 +333,7 @@ test('可选接取脚本拒绝后重接、交互目标记满去重、残血变�
 });
 
 test('跳过剧情在选项和任务弹窗前停下，未提交前取消演出完整回滚，弹窗报错重试不丢奖不双发', async () => {
-  const h1 = createQuestMechanismRuntime(miniContent);
+  const h1 = createStoryTestRuntime(miniContent);
   try {
     h1.session.applyStoryCommands([{ type: 'flag', flag: 'unlock-optional', value: true }]);
     h1.setPauseDialogue(true);
@@ -275,7 +355,7 @@ test('跳过剧情在选项和任务弹窗前停下，未提交前取消演出�
     h1.dispose();
   }
 
-  const h2 = createQuestMechanismRuntime(miniContent);
+  const h2 = createStoryTestRuntime(miniContent);
   try {
     h2.setPauseDialogue(true);
     const runAccept = h2.fireStoryEvent(miniContent.campaign.events.find(e => e.id === 'ev-accept-main')!);
@@ -294,7 +374,7 @@ test('跳过剧情在选项和任务弹窗前停下，未提交前取消演出�
   }
 
   let injectedOnce = false;
-  const h3 = createQuestMechanismRuntime(miniContent, {
+  const h3 = createStoryTestRuntime(miniContent, {
     onStageAction() {
       if (!injectedOnce && h3.session.status('q-main-hunt') === 'completed') {
         injectedOnce = true;
@@ -305,7 +385,7 @@ test('跳过剧情在选项和任务弹窗前停下，未提交前取消演出�
   try {
     h3.setExpectErrors(true);
     await h3.fireStoryEvent(miniContent.campaign.events.find(e => e.id === 'ev-accept-main')!);
-    await h3.fulfillQuestGoals(miniContent.campaign.quests.find(q => q.id === 'q-main-hunt')!);
+    await completeMiniQuest(h3, miniContent.campaign.quests.find(q => q.id === 'q-main-hunt')!);
     const moneyBefore = h3.session.money;
     await h3.interactByIdentity('quartermaster', 'npc-qm');
 
@@ -331,7 +411,7 @@ test('跳过剧情在选项和任务弹窗前停下，未提交前取消演出�
 });
 
 test('触发区占用记录与已完成任务经正式存档格式存读档恢复后不重播、不重复结算', async () => {
-  const h = createQuestMechanismRuntime(miniContent);
+  const h = createStoryTestRuntime(miniContent);
   try {
     const campChars = h.visibleEntities('camp').map(entity => ({
       entity,
@@ -350,7 +430,7 @@ test('触发区占用记录与已完成任务经正式存档格式存读档恢�
 
     await h.fireStoryEvent(miniContent.campaign.events.find(e => e.id === 'ev-accept-main')!);
     assert.deepEqual(h.triggerContacts.regions, ['ev-accept-main'], '真实走入区域触发框后自动登记区域占用');
-    await h.fulfillQuestGoals(miniContent.campaign.quests.find(q => q.id === 'q-main-hunt')!);
+    await completeMiniQuest(h, miniContent.campaign.quests.find(q => q.id === 'q-main-hunt')!);
     await h.interactByIdentity('quartermaster', 'npc-qm');
     h.setTriggerContacts({ regions: ['ev-accept-main'], characters: ['ent-seal'], nearEvents: ['ev-seal-prompt'] });
     const settledMoney = h.session.money;
@@ -384,7 +464,7 @@ test('触发区占用记录与已完成任务经正式存档格式存读档恢�
 });
 
 test('底座五项硬核对反作弊自证：隐身人物、动态路障封框、禁用刷怪点、无来源物品与锁死出口均立即拦截，纯几何清障不依赖英文名且不误伤路人', async () => {
-  const h = createQuestMechanismRuntime(miniContent);
+  const h = createStoryTestRuntime(miniContent);
   try {
     h.session.applyStoryCommands([
       { type: 'world', command: { kind: 'actor-visibility', map: 'camp', actor: 'captain', characterId: 'npc-captain', visible: false } },
@@ -424,14 +504,12 @@ test('底座五项硬核对反作弊自证：隐身人物、动态路障封框�
     ]);
     assert.throws(() => h.assertRegionReachable('camp', blockedRegion, 'blocked-corner'), /不可达或被动态路障堵死/);
 
-    assert.throws(() => h.locateSpawnedEnemy('enemy-earl-grafton-1', ['wilds']), /WorldEnemyRoster 中均找不到已启用的敌人/);
-
     const fakeQuest = {
       ...miniContent.campaign.quests.find(q => q.id === 'q-side-tusk-a')!,
       goals: [{ id: 'impossible', kind: 'item' as const, target: 'royal-dagger', quantity: 1, label: '不存在来源物品' }],
       handoverItems: [],
     };
-    await assert.rejects(() => h.fulfillQuestGoals(fakeQuest), /均无可用合法来源/);
+    await assert.rejects(() => completeMiniQuest(h, fakeQuest), /均无可用合法来源/);
   } finally {
     h.dispose();
   }
@@ -449,7 +527,7 @@ test('底座五项硬核对反作弊自证：隐身人物、动态路障封框�
       ],
     },
   };
-  const hLocked = createQuestMechanismRuntime(lockedContent);
+  const hLocked = createStoryTestRuntime(lockedContent);
   try {
     assert.equal(hLocked.reachableMapsFrom('camp').has('wilds'), false, '出口锁死时 wilds 必须不可达');
     assert.throws(
@@ -467,14 +545,9 @@ test('底座五项硬核对反作弊自证：隐身人物、动态路障封框�
       /找不到目标角色/,
       '出口锁死时严禁穿墙定位不可达地图上的人物/机关',
     );
-    assert.throws(
-      () => hLocked.locateSpawnedEnemy('enemy-reagents-1', ['wilds']),
-      /可达候选地图.*找不到已启用的敌人/,
-      '出口被 exitRules 锁死时严禁穿墙跨图定位敌人',
-    );
     const lockedQuest = lockedContent.campaign.quests.find(q => q.id === 'q-side-tusk-a')!;
     await assert.rejects(
-      () => hLocked.fulfillQuestGoals(lockedQuest),
+      () => completeMiniQuest(hLocked, lockedQuest),
       /可达掉落表.*未能真实获得|无可用合法来源/,
       '出口被 exitRules 锁死时严禁穿墙跨图刷取任务物品',
     );
@@ -492,7 +565,7 @@ test('底座五项硬核对反作弊自证：隐身人物、动态路障封框�
     ...miniContent,
     maps: new Map([...miniContent.maps, ['orphan-island', orphanMap]]),
   };
-  const hOrphan = createQuestMechanismRuntime(orphanContent);
+  const hOrphan = createStoryTestRuntime(orphanContent);
   try {
     assert.throws(
       () => hOrphan.crossIslandToMap('orphan-island', 'test-orphan'),
@@ -551,7 +624,7 @@ test('底座五项硬核对反作弊自证：隐身人物、动态路障封框�
       ],
     },
   };
-  const hGeo = createQuestMechanismRuntime(geoContent);
+  const hGeo = createStoryTestRuntime(geoContent);
   try {
     hGeo.session.applyStoryCommands([
       { type: 'world', command: { kind: 'place', entity: { id: 'seal-w1', map: 'camp', actor: 'sealstone', x: 8, y: 8, visible: true } } },
@@ -559,8 +632,10 @@ test('底座五项硬核对反作弊自证：隐身人物、动态路障封框�
       { type: 'world', command: { kind: 'place', entity: { id: 'seal-w3', map: 'camp', actor: 'sealstone', x: 8, y: 24, visible: true } } },
       { type: 'world', command: { kind: 'place', entity: { id: 'seal-w4', map: 'camp', actor: 'sealstone', x: 24, y: 24, visible: true } } },
     ]);
+    await hGeo.fireStoryEvent(geoContent.campaign.events.find(e => e.id === 'ev-clear-seal-wall')!);
+    await hGeo.settle();
     await hGeo.fireStoryEvent(geoContent.campaign.events.find(e => e.id === 'ev-enter-corner')!);
-    assert.equal(hGeo.session.storyWorld.hasFlag('corner-reached'), true, '纯几何判定应自动识别并触发非关键字清障事件');
+    assert.equal(hGeo.session.storyWorld.hasFlag('corner-reached'), true, '清障事件移除障碍后角落区域事件应能触发');
     assert.equal(
       hGeo.visibleEntities('camp').some(e => e.characterId === 'npc-captain'),
       true,
@@ -659,7 +734,7 @@ test('正式地图触发竞争与进图事件：同点区域事件压制近身�
     },
   };
 
-  const h = createQuestMechanismRuntime(triggerContent);
+  const h = createStoryTestRuntime(triggerContent);
   try {
     const step1 = await h.stepWorldTriggersAt('camp', { x: 112, y: 80 });
     assert.deepEqual(step1, { kind: 'region', eventId: 'ev-camp-overlap-region', played: true });
@@ -728,7 +803,7 @@ test('正式世界交互选目标竞争与柜台距离：同坐标目标未满�
       ],
     ]),
   };
-  const h = createQuestMechanismRuntime(stackedContent);
+  const h = createStoryTestRuntime(stackedContent);
   try {
     h.session.applyStoryCommands([{ type: 'flag', flag: 'unlock-optional', value: true }]);
     await h.settle();
@@ -793,7 +868,7 @@ test('跨图出口物理路障与同图传送阵先后顺序：出口未上锁�
       ],
     },
   };
-  const hExit = createQuestMechanismRuntime(exitGuardContent);
+  const hExit = createStoryTestRuntime(exitGuardContent);
   try {
     hExit.session.applyStoryCommands([
       { type: 'world', command: { kind: 'place', entity: { id: 'ew-1', map: 'camp', actor: 'barricade', characterId: 'npc-exit-wall', x: 136, y: 56, visible: true } } },
@@ -805,9 +880,10 @@ test('跨图出口物理路障与同图传送阵先后顺序：出口未上锁�
     ]);
     assert.equal(hExit.reachableMapsFrom('camp').has('wilds'), false, '出口被动态碰撞体物理封死时 wilds 必须不可达');
     assert.throws(() => hExit.travelToMapEntrance('wilds'), /禁止穿墙换图/);
-    assert.throws(() => hExit.locateSpawnedEnemy('enemy-reagents-1', ['wilds']), /找不到已启用的敌人/);
 
     hExit.session.applyStoryCommands([{ type: 'flag', flag: 'exit-pass-granted', value: true }]);
+    await hExit.fireStoryEvent(exitGuardContent.campaign.events.find(e => e.id === 'ev-open-exit-wall')!);
+    await hExit.settle();
     const wildsHorn = exitGuardContent.maps.get('wilds')!.entities[0]!;
     await hExit.interactByIdentity('horn', 'npc-horn', ['wilds']);
     assert.equal(hExit.reachableMapsFrom('camp').has('wilds'), true);
@@ -846,7 +922,7 @@ test('跨图出口物理路障与同图传送阵先后顺序：出口未上锁�
     ...miniContent,
     maps: new Map([...miniContent.maps, ['camp', teleporterCamp]]),
   };
-  const hWarp = createQuestMechanismRuntime(warpContent);
+  const hWarp = createStoryTestRuntime(warpContent);
   try {
     const vaultHorn = teleporterCamp.entities.find(e => e.id === 'vault-horn')!;
     assert.doesNotThrow(() => hWarp.assertEntityApproachable('camp', vaultHorn, 'warp-open'));

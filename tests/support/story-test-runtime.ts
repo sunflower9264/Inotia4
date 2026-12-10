@@ -721,7 +721,23 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
     visitedQuests = new Set<string>(),
   ): Promise<string> => {
     const found = tryLocateVisibleEntity(actorOrCharId, characterId, preferredMaps);
-    const located = found ?? locateEntity(actorOrCharId, characterId, preferredMaps);
+    if (found) return interactWithEntity(found.entity, found.mapId, visitedQuests);
+    const candidateMaps = [
+      ...new Set([
+        ...preferredMaps,
+        ...(characterId ? sources.mapsByChar.get(characterId) ?? [] : []),
+        ...(sources.mapsByActor.get(actorOrCharId) ?? []),
+        ...(sources.mapsByChar.get(actorOrCharId) ?? []),
+      ]),
+    ];
+    for (const mapId of candidateMaps) {
+      if (mapId === session.storyWorld.currentLocation?.map || !reachableMapsFrom().has(mapId)) continue;
+      travelToMapEntrance(mapId);
+      await settle();
+      const located = tryLocateVisibleEntity(actorOrCharId, characterId, [mapId]);
+      if (located) return interactWithEntity(located.entity, located.mapId, visitedQuests);
+    }
+    const located = locateEntity(actorOrCharId, characterId, preferredMaps);
     return interactWithEntity(located.entity, located.mapId, visitedQuests);
   };
 
