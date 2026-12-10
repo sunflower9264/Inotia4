@@ -134,6 +134,51 @@ test('migratable and current save formats install; obsolete and future formats a
 });
 
 
+test('a format 1 save missing newly added quest goals is reconciled against current definitions',()=>{
+  const saved=record();
+  saved.format=1;
+  const questId='quest-225';
+  const state={status:'active' as const,cycle:1,completedCycles:0,goals:{objective:4}};
+  const states=saved.session.questBook.quests;
+  const index=states.findIndex(([id])=>id===questId);
+  if(index>=0) states[index]=[questId,state]; else states.push([questId,state]);
+  if(!saved.session.questBook.runningQuestIds.includes(questId)) saved.session.questBook.runningQuestIds.push(questId);
+  const candidate=prepareSavedGame(saved,content);
+  assert.equal(candidate.session.status(questId),'active');
+  assert.deepEqual(candidate.session.questBook.state(questId)?.goals,{objective:0,'objective-1':0,'objective-2':0});
+});
+
+test('a migrated format 2 record with old quest goals is still reconciled',()=>{
+  const saved=record();
+  saved.format=SAVE_FORMAT;
+  const questId='quest-225';
+  const state={status:'active' as const,cycle:1,completedCycles:0,goals:{objective:4}};
+  const states=saved.session.questBook.quests;
+  const index=states.findIndex(([id])=>id===questId);
+  if(index>=0) states[index]=[questId,state]; else states.push([questId,state]);
+  if(!saved.session.questBook.runningQuestIds.includes(questId)) saved.session.questBook.runningQuestIds.push(questId);
+  const candidate=prepareSavedGame(saved,content);
+  assert.deepEqual(candidate.session.questBook.state(questId)?.goals,{objective:0,'objective-1':0,'objective-2':0});
+});
+
+test('format 1 reconciliation adds missing goals and resets changed goal semantics',()=>{
+  const saved=record();
+  saved.format=1;
+  const add=(questId:string,state:{status:'active';cycle:number;completedCycles:number;goals:Record<string,number>})=>{
+    const states=saved.session.questBook.quests;
+    const index=states.findIndex(([id])=>id===questId);
+    if(index>=0) states[index]=[questId,state]; else states.push([questId,state]);
+    if(!saved.session.questBook.runningQuestIds.includes(questId)) saved.session.questBook.runningQuestIds.push(questId);
+  };
+  add('quest-223',{status:'active',cycle:1,completedCycles:0,goals:{objective:1}});
+  add('quest-170',{status:'active',cycle:1,completedCycles:0,goals:{objective:5,'objective-1':5}});
+  const candidate=prepareSavedGame(saved,content);
+  const goals223=candidate.session.questBook.state('quest-223')?.goals;
+  assert.equal(goals223?.['objective-1'],0);
+  assert.equal(goals223?.['objective-2'],0);
+  assert.deepEqual(candidate.session.questBook.state('quest-170')?.goals,{objective:0,'objective-1':0});
+});
+
 test('a save with no living member is rejected',()=>{
   const saved=record();saved.session.hero!.health=0;
   assert.throws(()=>prepareSavedGame(saved,content),/存档没有存活队员/);

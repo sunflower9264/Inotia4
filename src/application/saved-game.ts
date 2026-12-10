@@ -3,6 +3,7 @@ import { captureSaveGame, readSaveRecord, restoreSaveGame, saveSummary, sessionC
 import { hasLivingParty, mergePreservedCheckpointProgress, type CheckpointSnapshot } from '../domain/session-checkpoint.ts';
 import { prepareCombatRestore } from '../domain/combat-snapshot.ts';
 import type { Campaign } from '../domain/campaign.ts';
+import type { QuestBookState } from '../domain/quest-book.ts';
 import type { WorldIndex } from '../domain/content.ts';
 import type { ItemCatalog } from '../domain/items.ts';
 import type { CharacterStatsCatalog } from '../domain/character-stats.ts';
@@ -94,10 +95,41 @@ function finalizeRestoredCandidate(
   return { session, world, map };
 }
 
+/** v1 旧档里这些任务目标的 kind/target 已改变，旧进度不能映射到新目标。 */
+const CONTENT_GOAL_RESETS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['quest-170', new Set(['objective', 'objective-1'])],
+  ['quest-225', new Set(['objective'])],
+  ['quest-232', new Set(['objective'])],
+]);
+
+/** 旧格式存档可能早于当前任务目标结构；读档边界按当前定义补齐、丢弃和夹紧进度。 */
+function reconcileQuestProgressForContent(questBook: QuestBookState | undefined, campaign: Campaign): void {
+  if (!questBook || !Array.isArray(questBook.quests)) return;
+  const definitions = new Map(campaign.quests.map(quest => [quest.id, quest]));
+  for (const [id, state] of questBook.quests) {
+    const quest = definitions.get(id);
+    if (!quest) continue;
+    const needsReconcile = quest.goals.some(goal => state.goals[goal.id] === undefined)
+      || Object.keys(state.goals).some(goalId => !quest.goals.some(goal => goal.id === goalId))
+      || quest.goals.some(goal => (state.goals[goal.id] ?? 0) > goal.quantity);
+    if (!needsReconcile) continue;
+    const resets = CONTENT_GOAL_RESETS.get(id);
+    const goals: Record<string, number> = {};
+    for (const goal of quest.goals) {
+      const saved = state.goals[goal.id];
+      goals[goal.id] = resets?.has(goal.id) || !Number.isSafeInteger(saved)
+        ? 0
+        : Math.min(Math.max(saved, 0), goal.quantity);
+    }
+    state.goals = goals;
+  }
+}
+
 export function prepareSavedGame(game: SaveGame<StoryWorldViewSnapshot>, content: SavedGameContent) {
   const reading = readSaveRecord<StoryWorldViewSnapshot>(game);
   if (reading.kind !== 'ok') throw new Error(reading.reason ?? '存档版本不受支持');
   game = reading.game;
+  reconcileQuestProgressForContent(game.session.questBook, content.campaign);
   const selected = content.storyClasses.classes.find(entry => entry.id === game.summary.classId);
   if (!selected) throw new Error('存档记录的职业在当前内容里不存在');
   const { world, map } = prepareWorldSnapshot(game.world, game.summary.mapId, content, '存档');
