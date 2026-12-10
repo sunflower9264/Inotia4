@@ -1,66 +1,13 @@
-import { readFileSync } from 'node:fs';
-import {
-  parseBattle,
-  parseCampaign,
-  parseCharacterStats,
-  parseCompanions,
-  parseItemCatalog,
-  parseShops,
-  parseStoryClasses,
-  parseWorld,
-} from '../../src/application/content-validation.ts';
-import type { BattleCatalog } from '../../src/domain/battle.ts';
 import type { Campaign, CampaignQuest } from '../../src/domain/campaign.ts';
-import type { CharacterStatsCatalog } from '../../src/domain/character-stats.ts';
-import type { MapExit, QuestItemSpawn, WorldIndex, WorldMap } from '../../src/domain/content.ts';
-import { parseDrops, type DropCatalog } from '../../src/domain/drops.ts';
-import type { ItemCatalog } from '../../src/domain/items.ts';
+import type { MapExit, QuestItemSpawn } from '../../src/domain/content.ts';
 import type { Point } from '../../src/domain/navigation.ts';
-import type { CompanionCatalog } from '../../src/domain/party.ts';
-import type { ShopCatalog } from '../../src/domain/shop.ts';
 import { positiveEventRefs } from '../../src/debug/story-headless-content.ts';
-import { parseSprings, type SpringCatalog } from '../../src/domain/springs.ts';
-import type { StoryClassCatalog } from '../../src/domain/story-class.ts';
 import type { StoryCondition } from '../../src/domain/story-condition.ts';
 import type { StoryCommand, StoryEvent } from '../../src/domain/story-graph.ts';
+import type { QuestHarnessContent } from './quest-content.ts';
 
-export interface QuestHarnessContent {
-  campaign: Campaign;
-  world: WorldIndex;
-  maps: ReadonlyMap<string, WorldMap>;
-  items: ItemCatalog;
-  stats: CharacterStatsCatalog;
-  battle: BattleCatalog;
-  storyClasses: StoryClassCatalog;
-  companions: CompanionCatalog;
-  drops: DropCatalog;
-  springs: SpringCatalog;
-  shops?: ShopCatalog;
-  shopActors?: ReadonlySet<string>;
-}
-
-let cachedOfficialContent: QuestHarnessContent | undefined;
-
-/** 读取并校验一次正式内容，供全量 487 任务测试共享只读副本。 */
-export function loadOfficialQuestContent(): QuestHarnessContent {
-  if (cachedOfficialContent) return cachedOfficialContent;
-  const read = (name: string) =>
-    JSON.parse(readFileSync(new URL(`../../public/content/${name}.json`, import.meta.url), 'utf8'));
-  const campaign = parseCampaign(read('campaign'));
-  const world = parseWorld(read('world'));
-  const items = parseItemCatalog(read('items'));
-  const stats = parseCharacterStats(read('character-stats'));
-  const battle = parseBattle(read('battle'));
-  const storyClasses = parseStoryClasses(read('story-classes'));
-  const companions = parseCompanions(read('companions'));
-  const drops = parseDrops(read('drops'), items, battle.enemies.map(enemy => enemy.id));
-  const springs = parseSprings(read('springs'));
-  const shops = parseShops(read('shops'));
-  const shopActors = new Set(Object.keys(shops.shops));
-  const maps = new Map<string, WorldMap>(world.maps.map(ref => [ref.id, read(`maps/${ref.id}`) as WorldMap]));
-  cachedOfficialContent = { campaign, world, maps, items, stats, battle, storyClasses, companions, drops, springs, shops, shopActors };
-  return cachedOfficialContent;
-}
+export type { QuestHarnessContent } from './quest-content.ts';
+export { loadOfficialQuestContent } from './quest-content.ts';
 
 export interface CampaignIndexes {
   questById: Map<string, CampaignQuest>;
