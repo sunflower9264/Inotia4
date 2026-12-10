@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { captureSessionSave, prepareSavedGame } from '../../src/application/saved-game.ts';
+import type { StoryWorldViewSnapshot } from '../../src/application/world-snapshot.ts';
 import type { CampaignQuest } from '../../src/domain/campaign.ts';
 import type { EntityPlacement } from '../../src/domain/content.ts';
 import type { QuestGoal } from '../../src/domain/quest-book.ts';
+import type { SaveGame } from '../../src/domain/save-game.ts';
 import type { StoryEvent } from '../../src/domain/story-graph.ts';
 import { headlessContent, playthrough } from '../helpers/story-playthrough.ts';
 import { placesToMaps, questOf } from './quest-content.ts';
@@ -296,6 +299,48 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
     },
   };
   return segment;
+}
+
+export function captureQuestSegmentSave(segment: QuestSegment): SaveGame<StoryWorldViewSnapshot> {
+  const session = segment.h.session;
+  const location = session.storyWorld.currentLocation ?? { ...content.campaign.start, facing: 'south' as const };
+  const map = content.maps.get(location.map);
+  assert.ok(map, `段场景存档地图不存在：${location.map}`);
+  const portraits = Object.fromEntries(
+    Object.keys(content.world.portraits).map(key => [key, { image: content.world.portraits[key]!.file, partyIcon: '' }]),
+  );
+  portraits.kiyan ??= { image: 'assets/portraits/kiyan.png', partyIcon: '' };
+  const captured = captureSessionSave(session, content.world, {
+    storyClasses: content.storyClasses,
+    menuPanels: {
+      character: {
+        portraits,
+        classPortraits: {},
+        combatLabels: [],
+        labels: { statPoints: '', skillPoints: '', health: '', mana: '', experience: '' },
+      },
+    },
+    captureSaveWorld: () => ({
+      ok: true,
+      map: { id: map.id, name: map.name },
+      world: { location: { ...location }, generatedEntities: [] },
+    }),
+  });
+  assert.equal(captured.ok, true, '段场景存档写出失败');
+  if (!captured.ok) throw new Error('段场景存档写出失败');
+  return JSON.parse(JSON.stringify(captured.record)) as SaveGame<StoryWorldViewSnapshot>;
+}
+
+export function restoreQuestSegment(record: SaveGame<StoryWorldViewSnapshot>) {
+  return prepareSavedGame(record, {
+    campaign: content.campaign,
+    world: content.world,
+    storyClasses: content.storyClasses,
+    items: content.items,
+    characterStats: content.stats,
+    battleCatalog: content.battle,
+    companions: content.companions,
+  });
 }
 
 export { mapsForQuest };
