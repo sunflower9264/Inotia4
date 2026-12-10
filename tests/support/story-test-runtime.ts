@@ -11,6 +11,7 @@ import type {
   QuestStatus,
   TravelDestination,
 } from '../../src/domain/content.ts';
+import { groundLootFor } from '../../src/domain/ground-loot.ts';
 import {
   interactionCandidateRank,
   pickNearestInteractionTarget,
@@ -26,6 +27,7 @@ import type { StoryEvent } from '../../src/domain/story-graph.ts';
 import type { PerformanceAction } from '../../src/domain/story-performance.ts';
 import { buildStoryTriggerIndex } from '../../src/domain/story-trigger-index.ts';
 import { claimStoryTrigger } from '../../src/domain/story-trigger-occupancy.ts';
+import { encounterSpawnId } from '../../src/domain/world-enemies.ts';
 import { GameUI } from '../../src/ui/game-ui.ts';
 import { questNotices, type QuestNoticeState } from '../../src/ui/quest-progress.ts';
 import {
@@ -723,6 +725,48 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
     return interactWithEntity(located.entity, located.mapId, visitedQuests);
   };
 
+  /** 测试用胜负结算：真实结算遭遇内每个敌人并收取敌人脚下的掉落，然后把遭遇判胜。 */
+  const winActiveEncounters = async (): Promise<void> => {
+    for (const encounter of [...session.storyWorld.activeEncounters]) {
+      travelToMapEntrance(encounter.map);
+      const map = currentMapObj();
+      for (const spawn of encounter.spawns) {
+        const enemy = content.battle.enemies.find(entry => entry.id === spawn.enemyId);
+        if (!enemy) continue;
+        const key = encounterSpawnId(encounter.id, spawn.id);
+        const source = { id: key, enemyId: spawn.enemyId, x: spawn.x, y: spawn.y, respawn: false as const };
+        const result = session.settleEnemyDefeat({
+          key,
+          spawn: source,
+          enemy,
+          map: map.id,
+          x: spawn.x,
+          y: spawn.y,
+          lootLevel: map.lootLevel ?? 1,
+          enemyLevel: enemy.level ?? 1,
+          elite: false,
+          earnsExperience: true,
+          pressureMode: false,
+          drops: content.drops,
+          stats: content.stats,
+          random: () => 0,
+          landing: (x, y) => ({ x, y }),
+        });
+        result?.notify();
+        const picked = groundLootFor(session).collectNearby(map.id, spawn.x, spawn.y, reward => {
+          if (reward.kind === 'money') {
+            session.gainMoney(reward.amount);
+            return true;
+          }
+          return reward.instance ? Boolean(session.bag.receiveDrop(reward.instance)) : Boolean(session.bag.add(reward.item, reward.quantity));
+        });
+        if (picked.length) session.questItemGenerators.collected(picked.map(drop => drop.id), session.combatTick);
+      }
+      await director.encounterResult(encounter.id, 'won', `test:${encounter.id}:won`);
+      await settle();
+    }
+  };
+
   const placesToMaps = (place: StoryEvent['place']): string[] => {
     if (!place) return [];
     if (place.type === 'fixed') return [place.map];
@@ -1174,6 +1218,7 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
     locateEntity,
     interactWithEntity,
     interactByIdentity,
+    winActiveEncounters,
     fireStoryEvent,
     saveGame,
     roundtripSaveLoad,

@@ -1,53 +1,46 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
-import { createQuestMechanismRuntime, loadOfficialQuestContent } from './support/quest-mechanism-runtime.ts';
+import { loadOfficialQuestContent } from './support/quest-content.ts';
+import { createQuestSegment } from './support/quest-segment.ts';
 
 const content = loadOfficialQuestContent();
 
 test('主线演出 / meet-portia 费罗赛普妮初次见面：有来有回，完成与奖励链不变', async () => {
-  const h = createQuestMechanismRuntime(content);
+  const segment = createQuestSegment('meet-portia');
   try {
-    const quest = await h.prepareAndAdmitQuest('meet-portia');
-    assert.equal(await h.completeQuest(quest), 'completed');
-    assert.equal(h.session.status('meet-portia'), 'completed');
+    await segment.complete();
+    segment.assertCompleted();
 
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('嘴上说没有')));
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('不像会轻易听命')));
-    assert.deepEqual(h.session.rewardReceiptFor('meet-portia'), {
+    assert.ok(segment.h.lines.some(text => text.includes('嘴上说没有')));
+    assert.ok(segment.h.lines.some(text => text.includes('不像会轻易听命')));
+    assert.deepEqual(segment.h.session.rewardReceiptFor('meet-portia'), {
       experience: 298,
       money: moneyGain(10),
       items: [],
     });
-    assert.equal(
-      h.log.popups.filter(popup => popup.kind === 'complete' && popup.questId === 'meet-portia').length,
-      1,
-    );
+    assert.equal(segment.h.popups.filter(popup => popup === 'complete:meet-portia').length, 1);
   } finally {
-    h.dispose();
+    segment.h.director.dispose();
   }
 });
 
 test('主线演出 / quest-184 第一次到罗尼恩：补村子异样，完成与奖励链不变', async () => {
-  const h = createQuestMechanismRuntime(content);
+  const segment = createQuestSegment('quest-184');
   try {
-    const quest = await h.prepareAndAdmitQuest('quest-184');
-    assert.equal(await h.completeQuest(quest), 'completed');
-    assert.equal(h.session.status('quest-184'), 'completed');
+    await segment.complete();
+    segment.assertCompleted();
 
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('太安静了')));
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('安静得像是没有人住')));
-    assert.deepEqual(h.session.rewardReceiptFor('quest-184'), {
+    assert.ok(segment.h.lines.some(text => text.includes('太安静了')));
+    assert.ok(segment.h.lines.some(text => text.includes('安静得像是没有人住')));
+    assert.deepEqual(segment.h.session.rewardReceiptFor('quest-184'), {
       experience: 2406,
       money: moneyGain(500),
       items: [],
     });
-    assert.equal(
-      h.log.popups.filter(popup => popup.kind === 'complete' && popup.questId === 'quest-184').length,
-      1,
-    );
+    assert.equal(segment.h.popups.filter(popup => popup === 'complete:quest-184').length, 1);
   } finally {
-    h.dispose();
+    segment.h.director.dispose();
   }
 });
 
