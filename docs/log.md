@@ -4,6 +4,17 @@
 
 ---
 
+## [2026-12-10] test | 任务测试改为定义契约 + 段场景，删除 487 E2E
+
+- **问题**：旧 487 任务 E2E 递归反推前置、替玩家完成前置任务、清背包、传送、直接结算击杀、遭遇一律判胜、全图拾取、钱不够直接发钱，测出来的“通过”不能证明玩家按真实流程能玩；此前还漏掉了对话任务旧档卡死和 `quest-216` 跳过女王战。
+- **静态契约（`tests/quest-definition-contract.test.ts`、`tests/support/quest-definition-index.ts`）**：按任务定义检查这一段自己的目标来源、交付人摆放、完成出口、对话分支、日志外任务和可重复任务。目标生产者区分 `interact` 的实体/捕捉来源、`talk` 的命令来源、`defeat` 的地图刷点/剧情刷怪、`item` 的掉落/采集/发物/奖励/商店/接取赠品。新增反作弊自证：删掉发布人、击杀来源或物品来源时必须报错。全部 487 个任务通过，只有 4 条已登记的 `planQuestStart` 历史例外。
+- **段场景（`tests/support/quest-segment.ts`、`tests/quest-segment-scenarios.test.ts`、`tests/quest-segment-save.test.ts`、`tests/quest-segment-coverage.test.ts`）**：直接把任务摆到这一段自己的状态和地图，只跑本段接取、目标、交付；不补前置、不递归求解、不补钱、不自动打赢、不全图拾取。捕捉目标优先真实地图刷点，其次触发剧情刷怪与残血捕捉；被门控任务挡住时只接取门控任务。全量覆盖 335 个可独立执行的任务，其余 152 个按记忆层、战斗路标、融合系统和特殊来源登记静态例外并写明原因。段场景存档往返比对任务簿、剧情世界、背包、金币、任务事实序号和已完成事件。
+- **删除**：`tests/quest-e2e-quests.test.ts`、`tests/quest-e2e-continuous.test.ts`、`tests/support/quest-e2e-playthrough.ts`、`tests/quest-redesign-v3-e2e.test.ts`（26 个任务由段场景接管）。旧底座保留给聚焦演出与机制测试，不再承担 487 内容覆盖。
+- **门禁**：`npm run test:quest-contract` 进入 `audit:story:fast`；`npm run test:quest-scenarios` 由 `audit:story:full` 串行运行；删除 `test:e2e:quests` / `test:e2e:continuous`。
+- 验证：静态契约 2/2、段场景 29/29（含 26 个改造任务与存档往返）、全量段场景覆盖 1/1（约 100 秒）、`validate:content`、`audit:story:fast`、`typecheck`、`typecheck:tools`、`lint:code`、`lint:wiki`。
+
+---
+
 ## [2026-12-10] feat | 主线刷子任务改造第一批：26 个任务、八种推进方式
 
 - **范围与口径（`public/content/campaign.json`、`src/domain/quest-redesign-v3.ts`）**：按“非记忆主线、可见任务、单目标数量≥8 或总数量≥16 或目标数≥3”统计出 35 个高刷任务，本批改其中 23 个，再加鑫迪药链的 `quest-214/216` 和陷阱段 `quest-192`，共 26 个，覆盖 66% 的高刷任务。记忆层、首都枢纽和日志外战斗收尾不在本批。
@@ -11,7 +22,7 @@
 - **存档（`src/domain/save-format.ts`、`src/domain/save-migrations.ts`、`tests/save-migrations.test.ts`、`tests/saved-game.test.ts`）**：`SAVE_FORMAT` 升到 3，新增由 `QUEST_REDESIGN_V3` 驱动的 v2→v3 迁移。`active`/`ready` 的改造任务换成新目标并从 0 开始，非对话任务回到 `active`，对话任务回到 `ready`，`completed` 保持完成，`dialogueOnly` 写空目标；只移除清单里列出的任务专属旧物品，共享物品不动；缺少 `runningQuestIds` 时按全部进行中任务重建。存档/迁移测试 33/33。
 - **契约与测试**：契约基线刷新为 quests=487、events=653、scripts=885、stages=797；演员台账、播放不变式和 `quest-enemy-story-removals` 的旧击杀登记同步更新。新增 `tests/quest-redesign-v3-manifest.test.ts`（26 个任务的目标、奖励、方式分布、对话任务守卫）和 `tests/quest-redesign-v3-e2e.test.ts`（26 个任务真实接取/完成）；`quest-216` 增加女王战前置，`quest-109` 的仪式点收拢到雷顿之家，E2E 不再用多地图传送兜底。
 - **规则（`AGENTS.md`、`src/domain/AGENTS.md`、`docs/story-and-quests.md`、`docs/save-and-cloud.md`、`docs/index.md`）**：主线允许在不改故事走向、任务链和核心奖励的前提下替换推进方式，但必须同批升 `SAVE_FORMAT`、登记迁移并刷新契约基线；能靠剧情对白完成的任务不硬塞操作；同一批改造必须覆盖多种推进方式。
-- 验证：`npm run validate:content`；`npm test -- tests/quest-redesign-v3-manifest.test.ts` 1/1；`npm test -- tests/quest-redesign-v3-e2e.test.ts` 1/1；存档/迁移 33/33；`npm run audit:story:fast` 29/29；`npm run test:e2e:quests` 231/231；`npm run test:e2e:continuous` 1/1；`npm run typecheck`、`npm run typecheck:tools`、`npm run lint:code`、`npm run lint:wiki` 通过。
+- 验证：`npm run validate:content`；`npm test -- tests/quest-redesign-v3-manifest.test.ts` 1/1；`npm test -- tests/quest-redesign-v3-e2e.test.ts` 1/1；存档/迁移 33/33；`npm run audit:story:fast` 29/29；`旧 487 任务逐任务 E2E` 231/231；`旧一镜到底连续通关 E2E` 1/1；`npm run typecheck`、`npm run typecheck:tools`、`npm run lint:code`、`npm run lint:wiki` 通过。
 
 ---
 
@@ -21,7 +32,7 @@
 - **选择口径**：只看主线里没有击杀/收集目标、没有大段后续事件、完成时刻不超过 3 句的节点；不选首都枢纽刷子和日志外门槛。
 - **测试（`tests/main-story-presentation-batch3.test.ts`）**：`meet-portia` 与 `quest-184` 跑真实接取/触发/完成/奖励闭环；六处场景锁新台词、原台词、命令与出口，`event-169` 仍为无命令的纯演出转场。
 - **文档（`docs/story-and-quests.md`）**：主线表现形式新增“把独白变成对话”，有在场角色时优先补回应，没有时补具体感受。
-- 验证：`npm run validate:content`；`npm run audit:story:fast` 29/29；`npm run test:e2e:quests` 231/231；`npm run test:e2e:continuous` 1/1；`npm run lint:code`、`npm run lint:wiki` 通过。
+- 验证：`npm run validate:content`；`npm run audit:story:fast` 29/29；`旧 487 任务逐任务 E2E` 231/231；`旧一镜到底连续通关 E2E` 1/1；`npm run lint:code`、`npm run lint:wiki` 通过。
 
 ---
 
@@ -48,7 +59,7 @@
 
 - **内容（`public/content/campaign.json`）**：给 3 个纯文本完成节点补交付前对白，`quest-100` 原本没有完成脚本，新建最小的 `complete:quest-100`（3 句对白、`quest complete`、保留原有完成弹窗）并挂到 `completeScript`；`quest-323`、`quest-104`、`quest-214`、`quest-335` 只在实际交付脚本里插对白。`event-563`、`event-190`、`event-313` 在同一场景的既有对白后补 2–3 句，命令、分支条件与出口不动。`event-28` 与 `event-280` 是无对白转场，保持静默。
 - **基线（`tests/fixtures/story-contract-snapshot.json`、`tests/fixtures/story-actor-ledger.json`、`tests/story-playback-invariants.test.ts`）**：脚本数 832→833，契约快照记录 `quest-100.completeScript` 与新脚本；演员台账 `reportHash` 同步；播放不变式标题改为 833 段脚本，舞台仍为 746。
-- **验证**：新增 `tests/main-story-presentation-batch2.test.ts`（quest-100/quest-323 运行时完成、奖励与重复交互，8 个节点的命令/出口结构守卫，event-28/280 保持无对白）；`npm run validate:content`、`npm run audit:story:fast`、`npm run lint:code`、`npm run test:e2e:quests`（487 任务逐任务闭环）、`npm run test:e2e:continuous`（一镜到底通关）通过。
+- **验证**：新增 `tests/main-story-presentation-batch2.test.ts`（quest-100/quest-323 运行时完成、奖励与重复交互，8 个节点的命令/出口结构守卫，event-28/280 保持无对白）；`npm run validate:content`、`npm run audit:story:fast`、`npm run lint:code`、`旧 487 任务逐任务 E2E`（487 任务逐任务闭环）、`旧一镜到底连续通关 E2E`（一镜到底通关）通过。
 
 ---
 
@@ -460,7 +471,7 @@
 ## [2026-12-03] update | 拆分 487 任务 E2E 为两条独立命令
 
 - `tests/quest-e2e-campaign.test.ts` 拆为 `quest-e2e-quests.test.ts`（487 任务逐一独立闭环）与 `quest-e2e-continuous.test.ts`（一镜到底连续通关）。
-- `tools/test.ts --all` 默认排除两条 487 E2E；新增 `npm run test:e2e:quests` 与 `npm run test:e2e:continuous`，`npm run audit:story:full` 串行调用两者。
+- `tools/test.ts --all` 默认排除两条 487 E2E；当时新增逐任务闭环与一镜到底连续通关两条命令，`npm run audit:story:full` 串行调用两者。
 - 同步更新 `tests/AGENTS.md`、根 `AGENTS.md`（`CLAUDE.md` 软链）与 [story-and-quests.md](story-and-quests.md) 的源锚点和命令。
 
 ---
@@ -631,7 +642,7 @@
 - **调试装配（`src/debug/quest-jump.ts`）**：接取入口事件若在同一脚本里结算它条件引用的前置任务，规划器按“入场状态校验事件条件、事件结算后校验目标任务前置”处理，避免现场反转事件被误当成只置为 ready 的接取入口。
 - **文档（`docs/story-and-quests.md`）**：新增「支线改造原则」，写明五步流水线、六类主模板、选择标准与标识/存档约束。
 - **回归测试（`tests/quest-remodel-batch1.test.ts`）**：覆盖补给线三幕、232 线索与账本选择、233 揭发、223 真相抉择、奖励收据与存读档。
-- 验证：`npm run validate:content`；定向测试 3/3；`npm run audit:story:fast`（17/17）；`npm run test:e2e:quests`（231/231 任务组，487/487 任务）；`npm run typecheck`；`npm run lint:code`。
+- 验证：`npm run validate:content`；定向测试 3/3；`npm run audit:story:fast`（17/17）；`旧 487 任务逐任务 E2E`（231/231 任务组，487/487 任务）；`npm run typecheck`；`npm run lint:code`。
 
 ---
 
@@ -639,7 +650,7 @@
 
 - **内容（`public/content/campaign.json`）**：quest-277 增加接取简报与揭穿/照顾/隐瞒三选一；quest-170 从「祭司 5 名 + 士兵 5 名」改成各 1 次残血审问（`targetChanges`），交付时选择带回活口/说明士兵被逼/谎称都死了；quest-225 从「回收 10 份物资」改成货箱、暗账、越狱犯供词三处调查（越狱犯用 `targetChanges` 映射 `enemy-convict-1`），交付时选择揭穿/圆场/封口。核心奖励、任务与目标 ID、交付地图保持。
 - **测试（`tests/quest-remodel-batch1.test.ts`）**：补充 277/170/225 的残血交互、目标推进、选择 flag、奖励收据与存读档；结构守卫锁住目标形态与核心奖励。
-- 验证：`npm run validate:content`；定向测试 13/13；`npm run audit:story:fast`（17/17）；`npm run test:e2e:quests`（231/231 任务组，487/487 任务）；`npm run typecheck`；`npm run lint:code`。
+- 验证：`npm run validate:content`；定向测试 13/13；`npm run audit:story:fast`（17/17）；`旧 487 任务逐任务 E2E`（231/231 任务组，487/487 任务）；`npm run typecheck`；`npm run lint:code`。
 
 ---
 
@@ -648,7 +659,7 @@
 - **内容（`public/content/campaign.json`）**：quest-10 的完成脚本加入第一次遇到格鲁曼的 4 句对白（锚点「你是...？」），完成后仍自动接 quest-11；event-28 的蜘蛛洞穴出口镜头后加入 2 句凯恩对白，保留原舞台、镜头、等待与 quest-30/31 结算。只加 `presentation`，不改命令、出口、奖励与任务链。
 - **文档（`docs/story-and-quests.md`）**：新增「主线表现形式（按节拍）」五条规则与动之前的检查，并明确支线结构改造不碰主线目标与流程。
 - **测试（`tests/main-story-presentation-batch1.test.ts`）**：quest-10 对白与奖励收据、event-28 触发与双任务结算、命令/出口结构守卫。
-- 验证：`npm run validate:content`；定向测试 3/3；`npm run audit:story:fast`（17/17）；`npm run test:e2e:continuous`（退出码 0）。
+- 验证：`npm run validate:content`；定向测试 3/3；`npm run audit:story:fast`（17/17）；`旧一镜到底连续通关 E2E`（退出码 0）。
 
 ---
 
@@ -656,7 +667,7 @@
 
 - **内容（`public/content/campaign.json`）**：event-272 第一块结界石加入尤希娅/凯恩的仪式对白；event-273 暗精灵灵魂揭示后补上“不是敌人，是被困住的灵魂”；complete:quest-260 把精灵队长的单句扩成 5 句，保留原完成命令与后续链；event-280 防御墙消失后加入凯恩反应，保留两处 NPC 移除与 `item-take`。全部只加 `presentation`。
 - **测试（`tests/main-story-presentation-batch1.test.ts`）**：新增 event-272 运行时触发与自动接 quest-239，以及结界石/防御墙的结构守卫，锁住命令、移除与出口。
-- 验证：`npm run validate:content`；定向测试 5/5；`npm run audit:story:fast`（17/17）；`npm run test:e2e:quests`（231/231 任务组，487/487 任务）；`npm run test:e2e:continuous`（退出码 0）。
+- 验证：`npm run validate:content`；定向测试 5/5；`npm run audit:story:fast`（17/17）；`旧 487 任务逐任务 E2E`（231/231 任务组，487/487 任务）；`旧一镜到底连续通关 E2E`（退出码 0）。
 
 ---
 

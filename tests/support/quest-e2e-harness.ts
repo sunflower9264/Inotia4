@@ -50,7 +50,6 @@ import { createStoryPresentationPorts } from './quest-e2e-stage.ts';
 import { repairSyntheticPlacements } from './story-headless-repair.ts';
 
 export { buildCampaignIndexes, loadOfficialQuestContent, type QuestHarnessContent };
-export { runContinuousCampaignPlaythrough, type ContinuousPlaythroughReport } from './quest-e2e-playthrough.ts';
 
 export interface PopupRecord {
   kind: 'start' | 'complete';

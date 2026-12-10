@@ -82,7 +82,7 @@
 ### 测试与工程工具（`tests/` & `tools/`）
 - [tests/AGENTS.md](../tests/AGENTS.md) — 平铺 `.test.ts` 规范、可擦除 TS 语法与模块测试前缀索引。
   - [tests/helpers/AGENTS.md](../tests/helpers/AGENTS.md) — 确定性无头剧情跑图与舞台快照测试驱动。
-  - [tests/support/AGENTS.md](../tests/support/AGENTS.md) — 战斗/场景/DOM 测试替身与 487 任务零兜底 E2E 底座。
+  - [tests/support/AGENTS.md](../tests/support/AGENTS.md) — 战斗/场景/DOM 测试替身、官方内容索引与段场景驱动。
 - [tools/AGENTS.md](../tools/AGENTS.md) — 构建、内容编译、五类无损 WebP 图集、静态服务、热更新、APK 与 `lint-wiki` 脚本护栏。
   - [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md) — 龙枪武士专属调试工作台（7 部位、14 把长枪、四向动作与特效、原型实时导出）。
 

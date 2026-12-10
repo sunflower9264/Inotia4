@@ -69,10 +69,11 @@ test('主线演出 / event-272 第一个结界石：结界解除前后的对白�
     assert.equal(h.session.accept('quest-238'), true);
     h.session.questBook.forceAvailable('quest-238', false);
     const state = h.session.questBook.state('quest-238')!;
+    const quest238 = content.campaign.quests.find(quest => quest.id === 'quest-238')!;
     h.session.questBook.forceProgress('quest-238', {
       ...state,
       status: 'completed',
-      goals: { objective: 10 },
+      goals: Object.fromEntries(quest238.goals.map(goal => [goal.id, goal.quantity])),
     });
 
     h.placeAtDestination({ map, x: 472, y: 104, facing: 'south' });

@@ -45,7 +45,7 @@ npm test -- tests/combat.test.ts
 
 TypeScript 改动先过 `npm run typecheck`；源码或工具结构调整后跑 `npm run lint:code`。内容、校验器或素材引用变化跑 `npm run validate:content`；素材引用或图集映射变化跑 `npm run audit:assets`；内容构建链路变化跑 `npm run test:content-build`；文档或核心路径变化跑 `npm run lint:wiki`。其余命令见 `package.json`。
 
-相关检查通过后继续完成任务；只有新改动、新失败或未解决疑点才扩大测试。全量单测 `npm run test:all` 只在用户明确要求时运行；487 E2E 用 `npm run test:e2e:quests` / `npm run test:e2e:continuous` 单独运行。
+相关检查通过后继续完成任务；只有新改动、新失败或未解决疑点才扩大测试。全量单测 `npm run test:all` 只在用户明确要求时运行；任务定义静态契约用 `npm run test:quest-contract`，全量段场景覆盖用 `npm run test:quest-scenarios` 单独运行。
 
 **验证不主动调用浏览器。** Playwright、headless Chrome 及等价手段都不自行启动；界面与真机效果交给用户验收，只有用户明确要求时才用浏览器。
 
@@ -62,7 +62,7 @@ TypeScript 改动先过 `npm run typecheck`；源码或工具结构调整后跑 
 
 ## 5. 目录
 
-`src/` 游戏源码，分层护栏见 [src/AGENTS.md](src/AGENTS.md)。`public/` 运行时静态资源与 `content/*.json`。`asset-source/` 图集源图（进 Git，不进发布包）。`asset-archive/` 构建裁出的未引用旧图（不进 Git）。`config/` 环境地址。`docs/` 工程 Wiki。`tests/` 平铺单测与 E2E。`tools/` 构建、校验、服务与打包脚本。`deploy/` nginx 配置。`android/` Cefrium Android 壳。`.agents/skills/` Phaser 4 与角色动画技能，`.claude/skills` 是它的软链。
+`src/` 游戏源码，分层护栏见 [src/AGENTS.md](src/AGENTS.md)。`public/` 运行时静态资源与 `content/*.json`。`asset-source/` 图集源图（进 Git，不进发布包）。`asset-archive/` 构建裁出的未引用旧图（不进 Git）。`config/` 环境地址。`docs/` 工程 Wiki。`tests/` 平铺单测、任务定义契约与段场景。`tools/` 构建、校验、服务与打包脚本。`deploy/` nginx 配置。`android/` Cefrium Android 壳。`.agents/skills/` Phaser 4 与角色动画技能，`.claude/skills` 是它的软链。
 
 ## 6. 性能优化九类总纲
 
