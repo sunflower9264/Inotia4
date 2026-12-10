@@ -1,4 +1,5 @@
 import type { Campaign, CampaignQuest } from '../../src/domain/campaign.ts';
+import type { PlacementAuthority } from '../../src/domain/content.ts';
 import type { QuestCommand } from '../../src/domain/quest-book.ts';
 import type { StoryCondition } from '../../src/domain/story-condition.ts';
 import type { StoryEvent } from '../../src/domain/story-graph.ts';
@@ -55,6 +56,8 @@ export interface SpeakerSource {
   y?: number;
   actor?: string;
   characterId?: string;
+  /** 剧情迁徙摆放的归属；`registered` 按运行时规则绕过 `places.ready` 地图门禁。 */
+  authority?: PlacementAuthority;
   source: 'map' | 'placement' | 'map-entry' | 'event-place';
   condition?: StoryCondition;
   eventId?: string;
@@ -328,6 +331,7 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
       y: placement.y,
       actor: placement.actor,
       characterId: placement.characterId,
+      authority: placement.authority,
       source: 'placement',
       condition: placement.condition,
     });
@@ -341,6 +345,7 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
       y: placement.y,
       actor: placement.actor,
       characterId: placement.characterId,
+      authority: placement.authority,
       source: 'map-entry',
       condition: placement.condition,
     });

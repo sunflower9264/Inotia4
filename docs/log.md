@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-10] fix | 静态契约按运行时语义识别事件交付与选择完成
+
+- **交付现场（`tests/quest-definition-contract.test.ts`、`tests/support/quest-definition-index.ts`）**：交付人检查只在任务确实需要 NPC 交付时执行，`completion: "story"`/`"internal"` 和声明 `interactionEvent` 的任务不再要求交付人实体落在 `places.ready`。任务有完成事件时，完成事件的触发地图、声明落点或脚本舞台覆盖 `places.ready` 即视为在交付地点结清。`authority: "registered"` 的剧情迁徙摆放按运行时规则豁免地图门禁，索引补齐该字段。
+- **选择事件完成**：`interactionEvent` 脚本本身没有完成命令时，沿脚本写出的选择值查找 `source: "choice"` 的后续完成事件，命中 `script-complete` 或 `script-ready` 即视为结算。选择 id、选项值和完成事件条件必须对得上，避免无条件放过。
+- **基线**：15 条已知警告清零；新增选择链破坏、完成事件地图破坏和 `registered` 豁免测试，确认放宽只对合法路径生效。
+- 验证：静态契约 5/5，`VERBOSE_CONTRACT=1` 输出 0 条警告；`npm run typecheck`、`npm run audit:story:fast` 通过。
+
+---
+
 ## [2026-12-10] refactor | 聚焦测试迁移到无求解器运行时
 
 - **运行时拆分（`tests/support/story-test-runtime.ts`）**：旧 E2E 运行时改名为通用测试运行时，删除递归补前置、任务闭环求解、合法物品来源搜索和遭遇自动结算，只保留 `Session`、导演、舞台、交互、触发和正式存档。新增 `winActiveEncounters`：真实结算遭遇内敌人、收取敌人脚下掉落，再把遭遇判胜。`interactByIdentity` 在目标不在当前地图时沿已开启出口走到可达地图，不再依赖跨图解锁求解器。
@@ -17,7 +26,7 @@
 
 - **问题**：旧 487 任务 E2E 递归反推前置、替玩家完成前置任务、清背包、传送、直接结算击杀、遭遇一律判胜、全图拾取、钱不够直接发钱，测出来的“通过”不能证明玩家按真实流程能玩；此前还漏掉了对话任务旧档卡死和 `quest-216` 跳过女王战。
 - **静态契约（`tests/quest-definition-contract.test.ts`、`tests/support/quest-definition-index.ts`）**：按任务定义检查这一段自己的目标来源、交付人摆放、完成出口、对话分支、日志外任务和可重复任务。目标生产者区分 `interact` 的实体/捕捉来源、`talk` 的命令来源、`defeat` 的地图刷点/剧情刷怪、`item` 的掉落/采集/发物/奖励/商店/接取赠品。新增反作弊自证：删掉发布人、击杀来源或物品来源时必须报错。全部 487 个任务通过，只有 4 条已登记的 `planQuestStart` 历史例外。
-- **段场景（`tests/support/quest-segment.ts`、`tests/quest-segment-scenarios.test.ts`、`tests/quest-segment-save.test.ts`、`tests/quest-segment-coverage.test.ts`）**：直接把任务摆到这一段自己的状态和地图，只跑本段接取、目标、交付；不补前置、不递归求解、不补钱、不自动打赢、不全图拾取。捕捉目标优先真实地图刷点，其次触发剧情刷怪与残血捕捉；被门控任务挡住时只接取门控任务。全量覆盖 332 个可独立执行的任务，其余 155 个按记忆层、战斗路标、融合系统、交付人摆放和特殊来源登记静态例外并写明原因。静态契约另有 15 条已知警告（8 条交付人不在声明地图、7 条 interactionEvent 未检出完成命令），由清单测试锁定，新增或消失都会失败。段场景存档往返比对任务簿、剧情世界、背包、金币、任务事实序号和已完成事件。
+- **段场景（`tests/support/quest-segment.ts`、`tests/quest-segment-scenarios.test.ts`、`tests/quest-segment-save.test.ts`、`tests/quest-segment-coverage.test.ts`）**：直接把任务摆到这一段自己的状态和地图，只跑本段接取、目标、交付；不补前置、不递归求解、不补钱、不自动打赢、不全图拾取。捕捉目标优先真实地图刷点，其次触发剧情刷怪与残血捕捉；被门控任务挡住时只接取门控任务。全量覆盖 332 个可独立执行的任务，其余 155 个按记忆层、战斗路标、融合系统、交付人摆放和特殊来源登记静态例外并写明原因。静态契约当时另有 15 条已知警告（8 条交付人不在声明地图、7 条 interactionEvent 未检出完成命令），由清单测试锁定，新增或消失都会失败。段场景存档往返比对任务簿、剧情世界、背包、金币、任务事实序号和已完成事件。
 - **删除**：`tests/quest-e2e-quests.test.ts`、`tests/quest-e2e-continuous.test.ts`、`tests/support/quest-e2e-playthrough.ts`、`tests/quest-redesign-v3-e2e.test.ts`（26 个任务由段场景接管）。旧底座保留给聚焦演出与机制测试，不再承担 487 内容覆盖。
 - **门禁**：`npm run test:quest-contract` 进入 `audit:story:fast`；`npm run test:quest-scenarios` 由 `audit:story:full` 串行运行；删除 `test:e2e:quests` / `test:e2e:continuous`。
 - 验证：静态契约 2/2、段场景 29/29（含 26 个改造任务与存档往返）、全量段场景覆盖 1/1（约 100 秒）、`validate:content`、`audit:story:fast`、`typecheck`、`typecheck:tools`、`lint:code`、`lint:wiki`。

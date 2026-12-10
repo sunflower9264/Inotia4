@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { choiceRefs, reachableNodes } from '../src/debug/quest-jump-index.ts';
 import { QUEST_REDESIGN_V3 } from '../src/domain/quest-redesign-v3.ts';
 import type { CampaignQuest } from '../src/domain/campaign.ts';
 import type { QuestGoal } from '../src/domain/quest-book.ts';
-import type { StoryNode } from '../src/domain/story-graph.ts';
+import type { StoryCondition } from '../src/domain/story-condition.ts';
+import type { StoryEvent, StoryNode } from '../src/domain/story-graph.ts';
 import { loadOfficialQuestContent, placesToMaps, type OfficialQuestContent } from './support/quest-content.ts';
 import {
   buildQuestDefinitionIndex,
@@ -33,9 +35,10 @@ function warn(ctx: CheckContext, quest: CampaignQuest, message: string): void {
 }
 
 function speakerMatches(source: SpeakerSource, actor: string | undefined, characterId: string | undefined): boolean {
-  if (characterId) return source.characterId === characterId;
-  if (!actor) return false;
-  return source.actor === actor || source.characterId === actor;
+  // 与运行时 matchesQuestActor 一致：两侧都有 characterId 时按身份比较，否则按 actor 比较。
+  if (characterId !== undefined && source.characterId !== undefined) return source.characterId === characterId;
+  if (actor) return source.actor === actor || source.characterId === actor;
+  return characterId !== undefined && source.characterId === characterId;
 }
 
 function entityMatchesGoal(source: EntitySource, goal: QuestGoal): boolean {
@@ -80,6 +83,69 @@ function checkEntityOnQuestMaps(ctx: CheckContext, goal: QuestGoal, questMaps: R
   );
 }
 
+/** 脚本里所有舞台声明的地图，包含 parallel 里的舞台。 */
+function presentationStageMaps(ctx: CheckContext, script: string | undefined): Set<string> {
+  const maps = new Set<string>();
+  if (!script) return maps;
+  const walk = (actions: readonly StoryNode['presentation'][number][]): void => {
+    for (const action of actions) {
+      if (action.type === 'stage') maps.add(action.map);
+      else if (action.type === 'parallel') walk(action.actions);
+    }
+  };
+  for (const node of ctx.content.campaign.scripts[script]?.nodes ?? []) {
+    if (node.stage?.map) maps.add(node.stage.map);
+    walk(node.presentation);
+  }
+  return maps;
+}
+
+/** 完成事件实际落地的地图，包含触发地图、声明落点和脚本舞台。 */
+function storyEventMaps(ctx: CheckContext, event: StoryEvent): Set<string> {
+  const maps = new Set<string>();
+  if (event.map) maps.add(event.map);
+  for (const map of placesToMaps(event.place)) maps.add(map);
+  for (const map of presentationStageMaps(ctx, event.script)) maps.add(map);
+  return maps;
+}
+
+/** 任务有完成事件，且事件在声明的交付地图上触发或演出。 */
+function completionCoversMaps(ctx: CheckContext, questId: string, maps: readonly string[]): boolean {
+  if (!maps.length) return false;
+  const completers = ctx.index.eventsCompletingQuest.get(questId) ?? [];
+  return completers.some(event => {
+    const covered = storyEventMaps(ctx, event);
+    return maps.some(map => covered.has(map));
+  });
+}
+
+/** 脚本中每个选择 id 实际提供的选项值。 */
+function choiceValuesForScript(ctx: CheckContext, script: string | undefined): Map<string, Set<string>> {
+  const values = new Map<string, Set<string>>();
+  if (!script) return values;
+  const nodes = new Map(Object.entries(ctx.content.campaign.scripts).map(([name, definition]) => [
+    name,
+    new Map(definition.nodes.map(node => [node.id, node])),
+  ]));
+  for (const node of reachableNodes(ctx.content.campaign.scripts, nodes, script)) {
+    if (node.exit.type !== 'choice') continue;
+    const offered = values.get(node.exit.choice) ?? new Set<string>();
+    for (const value of Object.keys(node.exit.cases)) offered.add(value);
+    values.set(node.exit.choice, offered);
+  }
+  return values;
+}
+
+/** 交互事件本身不结算时，允许由它写出的选择值触发后续事件完成。 */
+function interactionSettlesViaChoice(ctx: CheckContext, quest: CampaignQuest, event: StoryEvent): boolean {
+  const offered = choiceValuesForScript(ctx, event.script);
+  if (!offered.size) return false;
+  const completers = ctx.index.eventsCompletingQuest.get(quest.id) ?? [];
+  return completers.some(completer => choiceRefs(completer.condition).some(ref =>
+    offered.get(ref.choice)?.has(ref.value) ?? false,
+  ));
+}
+
 function checkSpeaker(
   ctx: CheckContext,
   quest: CampaignQuest,
@@ -87,15 +153,22 @@ function checkSpeaker(
   characterId: string | undefined,
   maps: readonly string[],
   label: string,
+  allowEventSettlement: boolean,
 ): void {
   if (!actor && !characterId) return;
+  const settled = allowEventSettlement && completionCoversMaps(ctx, quest.id, maps);
   const matches = ctx.index.speakers.filter(source => speakerMatches(source, actor, characterId));
   if (!matches.length) {
+    if (settled) return;
     fail(ctx, quest, `缺少${label} ${characterId ?? actor} 的任何摆放`);
     return;
   }
-  const onDeclaredMap = matches.find(source => source.source === 'event-place' || maps.includes(source.map ?? ''));
-  if (!onDeclaredMap) {
+  const onDeclaredMap = matches.find(source =>
+    source.source === 'event-place'
+    || source.authority === 'registered'
+    || maps.includes(source.map ?? ''),
+  );
+  if (!onDeclaredMap && !settled) {
     warn(
       ctx,
       quest,
@@ -172,8 +245,13 @@ function checkQuest(ctx: CheckContext, quest: CampaignQuest): void {
 
   const availableMaps = placesToMaps(quest.places?.available);
   const readyMaps = placesToMaps(quest.places?.ready);
-  checkSpeaker(ctx, quest, quest.giver, quest.giverCharacterId, availableMaps, '发布人');
-  checkSpeaker(ctx, quest, quest.delivery ?? quest.giver, quest.deliveryCharacterId ?? quest.giverCharacterId, readyMaps, '交付人');
+  checkSpeaker(ctx, quest, quest.giver, quest.giverCharacterId, availableMaps, '发布人', false);
+  const needsPhysicalDelivery = quest.completion !== 'story'
+    && quest.completion !== 'internal'
+    && !quest.interactionEvent;
+  if (needsPhysicalDelivery) {
+    checkSpeaker(ctx, quest, quest.delivery ?? quest.giver, quest.deliveryCharacterId ?? quest.giverCharacterId, readyMaps, '交付人', true);
+  }
 
   if (quest.interactionEvent) {
     const event = ctx.content.campaign.events.find(entry => entry.id === quest.interactionEvent);
@@ -186,7 +264,7 @@ function checkQuest(ctx: CheckContext, quest: CampaignQuest): void {
       }
       const settles = commandsForScript(ctx, event.script, quest.id).some(source =>
         source.command.type === 'complete' || source.command.type === 'script-complete' || source.command.type === 'script-ready',
-      );
+      ) || interactionSettlesViaChoice(ctx, quest, event);
       if (!settles) warn(ctx, quest, `interactionEvent 脚本 ${event.script} 找不到完成或就绪命令`);
     }
   }
@@ -285,26 +363,10 @@ const selectedQuests = process.env.QUEST_ID
   : content.campaign.quests;
 
 /**
- * 已知的静态缺口。它们不阻止契约通过，但必须显式登记：
- * 新增警告会失败，修掉一条也要同步删掉这里，避免警告清单悄悄腐化。
+ * 已知警告基线。当前没有已知警告；任何新增警告都会让清单测试失败，
+ * 修掉警告后也要同步维护这里，避免基线悄悄腐化。
  */
-const KNOWN_WARNINGS = new Set([
-  'quest-56:speaker',
-  'quest-107:speaker',
-  'quest-138:speaker',
-  'quest-232:speaker',
-  'quest-242:speaker',
-  'quest-262:speaker',
-  'quest-336:speaker',
-  'quest-389:speaker',
-  'quest-164:interaction-settle',
-  'quest-165:interaction-settle',
-  'quest-166:interaction-settle',
-  'quest-220:interaction-settle',
-  'quest-283:interaction-settle',
-  'quest-371:interaction-settle',
-  'quest-415:interaction-settle',
-]);
+const KNOWN_WARNINGS = new Set<string>();
 
 function warningKey(warning: string): string {
   const quest = warning.slice(0, warning.indexOf('「'));
@@ -366,5 +428,70 @@ test('任务定义静态契约反作弊：删掉发布人、击杀来源或物�
   assert.ok(
     itemIssues.failures.some(line => line.includes('找不到合法来源')),
     `物品来源缺失必须报错，实际：${itemIssues.failures.join('；')}`,
+  );
+});
+
+test('任务定义静态契约反作弊：事件完成链被破坏时必须重新警告', () => {
+  const base = loadOfficialQuestContent();
+
+  const choiceCampaign = structuredClone(base.campaign);
+  const choiceCompleter = choiceCampaign.events.find(event => event.id === 'event-49');
+  assert.ok(choiceCompleter, '反作弊种子需要 event-49');
+  const choiceCondition = choiceCompleter.condition;
+  assert.ok(choiceCondition?.type === 'all', 'event-49 条件应为 all');
+  const choiceRef = choiceCondition.conditions.find(
+    (condition): condition is Extract<StoryCondition, { type: 'choice' }> => condition.type === 'choice',
+  );
+  assert.ok(choiceRef, 'event-49 条件里需要 choice');
+  choiceRef.choice = 'choice-not-in-content';
+  const choiceQuest = choiceCampaign.quests.find(quest => quest.id === 'quest-164');
+  assert.ok(choiceQuest, '反作弊种子需要 quest-164');
+  const choiceIssues = collectIssues({ ...base, campaign: choiceCampaign }, [choiceQuest]);
+  assert.ok(
+    choiceIssues.warnings.some(line => line.includes('interactionEvent 脚本')),
+    `选择链被改坏后必须重新警告，实际：${choiceIssues.warnings.join('；')}`,
+  );
+
+  const mapCampaign = structuredClone(base.campaign);
+  const mapQuest = mapCampaign.quests.find(quest => quest.id === 'quest-232');
+  assert.ok(mapQuest, '反作弊种子需要 quest-232');
+  const mapCompleter = mapCampaign.events.find(event => event.id === 'event-quest-232-depot-truth');
+  assert.ok(mapCompleter, '反作弊种子需要 event-quest-232-depot-truth');
+  mapCompleter.map = 'map-not-in-content';
+  for (const node of mapCampaign.scripts[mapCompleter.script]?.nodes ?? []) {
+    for (const action of node.presentation) {
+      if (action.type === 'stage' && action.map === 'western-deponin-9159ab84') action.map = 'map-not-in-content';
+    }
+  }
+  const mapIssues = collectIssues({ ...base, campaign: mapCampaign }, [mapQuest]);
+  assert.ok(
+    mapIssues.warnings.some(line => line.includes('只出现在')),
+    `完成事件离开交付地图后必须重新警告，实际：${mapIssues.warnings.join('；')}`,
+  );
+});
+
+test('任务定义静态契约：registered 剧情摆放按运行时规则豁免交付地图门禁', () => {
+  const base = loadOfficialQuestContent();
+  const campaign = structuredClone(base.campaign);
+  const quest = campaign.quests.find(candidate => candidate.id === 'quest-232');
+  assert.ok(quest, '测试种子需要 quest-232');
+  const placement = campaign.placements.find(candidate => candidate.characterId === 'npc-398');
+  assert.ok(placement, '测试种子需要补给商摆放');
+  placement.authority = 'registered';
+
+  // 让完成事件也离开交付地图，只留下 registered 摆放这一条合法路径。
+  const completer = campaign.events.find(event => event.id === 'event-quest-232-depot-truth');
+  assert.ok(completer, '测试种子需要 event-quest-232-depot-truth');
+  completer.map = 'map-not-in-content';
+  for (const node of campaign.scripts[completer.script]?.nodes ?? []) {
+    for (const action of node.presentation) {
+      if (action.type === 'stage' && action.map === 'western-deponin-9159ab84') action.map = 'map-not-in-content';
+    }
+  }
+
+  const issues = collectIssues({ ...base, campaign }, [quest]);
+  assert.ok(
+    !issues.warnings.some(line => line.includes('只出现在')),
+    `registered 摆放不应再报交付地图警告，实际：${issues.warnings.join('；')}`,
   );
 });
