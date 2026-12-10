@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
 import { planQuestStart } from '../src/debug/quest-jump.ts';
-import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 import { findVisibleEntity, interactWith, verifyNoDoubleCompleteAndSaveRoundtrip, type QuestHarness as Harness } from './support/quest-content-helpers.ts';
 
 const content = loadOfficialQuestContent();
@@ -26,7 +26,7 @@ const UNION = 'deponin-dealers-union-d78b718f';
 const WEST = 'western-deponin-9159ab84';
 
 test('Phase 1 / 补给线 230→232→233：拆封核对、空仓库线索、账本与揭发', async () => {
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     // 230：队长接取，选择拆封核对。
     h.director.holdTriggers();
@@ -104,7 +104,7 @@ test('Phase 1 / 补给线 230→232→233：拆封核对、空仓库线索、账
 });
 
 test('Phase 1 / 规划器：quest-233 的接取事件先结算 quest-232，再校验前置', () => {
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     const plan = planQuestStart(content.campaign, h.session, 'quest-233', 'available');
     assert.deepEqual(plan.conditionPatch.unsatisfied, []);
@@ -116,7 +116,7 @@ test('Phase 1 / 规划器：quest-233 的接取事件先结算 quest-232，再�
 });
 
 test('Phase 1 / quest-223 猎手的遗物：猎袋与笼门线索、真相/安慰/沉默三选一', async () => {
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     h.director.holdTriggers();
     h.session.questBook.forceAvailable('quest-223', true);
@@ -162,7 +162,7 @@ test('Phase 1 / quest-223 猎手的遗物：猎袋与笼门线索、真相/安�
 
 test('Phase 2 / quest-277 副作用：残血艾塔琳、喂解毒剂与揭穿/照顾/隐瞒三选一', async () => {
   const map = 'snow-fey-village-b6acd59c';
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     h.director.holdTriggers();
     h.session.questBook.forceAvailable('quest-277', true);
@@ -207,7 +207,7 @@ test('Phase 2 / quest-277 副作用：残血艾塔琳、喂解毒剂与揭穿/�
 test('Phase 2 / quest-170 为家族报仇：审问祭司与士兵，带回/说明/隐瞒三选一', async () => {
   const huntMap = 'berkel-church-monastery-1-16c1f7e2';
   const prisonMap = 'berkel-church-monastery-2-9be24245';
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     h.director.holdTriggers();
     h.session.questBook.forceAvailable('quest-170', true);
@@ -254,7 +254,7 @@ test('Phase 2 / quest-170 为家族报仇：审问祭司与士兵，带回/说�
 test('Phase 2 / quest-225 无耻的强盗：货箱、暗账、越狱犯供词与揭穿/圆场/封口三选一', async () => {
   const meadow4 = 'piolren-meadows-4-391c0785';
   const meadow5 = 'piolren-meadows-5-0f858895';
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     h.director.holdTriggers();
     h.session.questBook.forceAvailable('quest-225', true);

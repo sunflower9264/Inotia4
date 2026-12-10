@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import type { createQuestE2EHarness } from './quest-e2e-harness.ts';
+import type { createStoryTestRuntime } from './story-test-runtime.ts';
 
-export type QuestHarness = ReturnType<typeof createQuestE2EHarness>;
+export type QuestHarness = ReturnType<typeof createStoryTestRuntime>;
 export type VisibleEntity = ReturnType<QuestHarness['visibleEntities']>[number];
 
 export function findVisibleEntity(h: QuestHarness, mapId: string, actor: string, characterId?: string) {

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
-import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 import { findVisibleEntity } from './support/quest-content-helpers.ts';
 
 const content = loadOfficialQuestContent();
 
 test('主线演出 / quest-10 寻找魔法师：第一次遇到格鲁曼有对白，任务链与奖励不变', async () => {
   const map = 'training-dungeon-two';
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     h.director.holdTriggers();
     h.session.questBook.forceAvailable('quest-10', true);
@@ -62,7 +62,7 @@ test('主线演出 / quest-10 结构守卫：只加对白，不改完成命令�
 
 test('主线演出 / event-272 第一个结界石：结界解除前后的对白，自动接 quest-239', async () => {
   const map = 'eternal-forest-bounds-1-ee91af66';
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     h.director.holdTriggers();
     h.session.questBook.forceAvailable('quest-238', true);

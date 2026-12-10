@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { QUEST_REDESIGN_V3, type QuestRedesignMethod } from '../src/domain/quest-redesign-v3.ts';
-import { loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { loadOfficialQuestContent } from './support/story-test-runtime.ts';
 
 const content = loadOfficialQuestContent();
 

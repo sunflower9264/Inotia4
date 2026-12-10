@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
 import type { PerformanceAction } from '../src/domain/story-performance.ts';
-import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 
 const content = loadOfficialQuestContent();
 
 function findVisibleNpc(
-  h: ReturnType<typeof createQuestE2EHarness>,
+  h: ReturnType<typeof createStoryTestRuntime>,
   mapId: string,
   actor: string,
   characterId?: string,
@@ -20,7 +20,7 @@ function findVisibleNpc(
 }
 
 async function verifyNoDoubleCompleteAndSaveRoundtrip(
-  h: ReturnType<typeof createQuestE2EHarness>,
+  h: ReturnType<typeof createStoryTestRuntime>,
   questId: string,
   readyMap: string,
   delivery: ReturnType<typeof findVisibleNpc>,
@@ -54,7 +54,7 @@ test('Wave 4 / quest-37 瞎眼的鲸肯：打猎收集路径与 2 瓶恢复药�
 
   // 分支 A：选打猎收集洞穴老鼠肉 -> 接取 -> 集齐 4 份 -> 交付拿复活卷轴 + 120 铜币 + 恢复药水（中）
   {
-    const h = createQuestE2EHarness(content);
+    const h = createStoryTestRuntime(content);
     try {
       const kinkan = findVisibleNpc(h, lairMap, 'blind-kinkan-4eec25f6', 'npc-163');
       h.director.holdTriggers();
@@ -97,7 +97,7 @@ test('Wave 4 / quest-37 瞎眼的鲸肯：打猎收集路径与 2 瓶恢复药�
   // 分支 B：选 2 瓶恢复药水（小）救急（不足 2 瓶保持 available -> 补足 2 瓶后 skipHandover 直接结算）
   {
     const actions: PerformanceAction[] = [];
-    const h = createQuestE2EHarness(content, {
+    const h = createStoryTestRuntime(content, {
       onStageAction: action => { actions.push(action); },
     });
     try {
@@ -150,7 +150,7 @@ test('Wave 4 / quest-37 瞎眼的鲸肯：打猎收集路径与 2 瓶恢复药�
 
 function prepareQuest93AtMansion(onStageAction?: (action: PerformanceAction) => void) {
   const mansionMap = 'ben-s-mansion-6cab4760';
-  const h = createQuestE2EHarness(content, { onStageAction });
+  const h = createStoryTestRuntime(content, { onStageAction });
   h.director.holdTriggers();
   h.session.questBook.forceAvailable('quest-93', true);
   assert.equal(h.session.accept('quest-93'), true);
@@ -162,7 +162,7 @@ function prepareQuest93AtMansion(onStageAction?: (action: PerformanceAction) => 
   return { h, mansionMap, butler };
 }
 
-async function deliverQuest95ToJose(h: ReturnType<typeof createQuestE2EHarness>) {
+async function deliverQuest95ToJose(h: ReturnType<typeof createStoryTestRuntime>) {
   const pendrikMap = 'pendrik-village-14276a64';
   const jose = findVisibleNpc(h, pendrikMap, 'farmer-jose-c5f09630', 'npc-271');
   h.director.holdTriggers();
@@ -357,7 +357,7 @@ test('Wave 4 / quest-476 缺德的士兵：残血求饶逼出金币（三类警�
     { choice: 'accept', recorded: 'standard', extraMoney: 0 },
     { choice: 'tease', recorded: 'tease', extraMoney: 150 },
   ] as const) {
-    const h = createQuestE2EHarness(content);
+    const h = createStoryTestRuntime(content);
     try {
       h.director.holdTriggers();
       h.session.questBook.forceAvailable('quest-476', true);
@@ -414,7 +414,7 @@ test('Wave 4 / quest-478 政变：接取演出与按刀冷笑 / 装模作样行�
     { choice: 'salute', recorded: 'salute', extraMoney: 0, extraLifePotion: 2, expectSwordSound: false },
   ] as const) {
     const actions: PerformanceAction[] = [];
-    const h = createQuestE2EHarness(content, {
+    const h = createStoryTestRuntime(content, {
       onStageAction: action => { actions.push(action); },
     });
     try {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
 import type { PerformanceAction } from '../src/domain/story-performance.ts';
-import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 
 const content = loadOfficialQuestContent();
 
@@ -19,7 +19,7 @@ function prepareReadyDelivery(
   options: { classId?: string; minHeroLevel?: number } = {},
 ) {
   const actions: PerformanceAction[] = [];
-  const h = createQuestE2EHarness(content, {
+  const h = createStoryTestRuntime(content, {
     classId: options.classId,
     onStageAction: action => { actions.push(action); },
   });
@@ -60,7 +60,7 @@ function prepareReadyDelivery(
 }
 
 async function assertNoDoubleCompletionAndSaveRoundtrip(params: {
-  h: ReturnType<typeof createQuestE2EHarness>;
+  h: ReturnType<typeof createStoryTestRuntime>;
   questId: string;
   mapId: string;
   entity: ReturnType<typeof prepareReadyDelivery>['entity'];
@@ -513,7 +513,7 @@ test('Wave 1 默认选项（不预排 choiceQueue）均可走通 Option 0 完成
 
 test('Wave 2 / quest-42 敌人的首长：副官简报接取、击杀 2 名小队长后战地即时结算', async () => {
   const actions: PerformanceAction[] = [];
-  const h = createQuestE2EHarness(content, {
+  const h = createStoryTestRuntime(content, {
     onStageAction: action => { actions.push(action); },
   });
   const mapId = 'inside-arnen-castle01-8b6ce276';
@@ -581,7 +581,7 @@ test('Wave 2 / quest-42 敌人的首长：副官简报接取、击杀 2 名小�
 
 test('Wave 2 / quest-226 安逸而终：迷宫 3 尸体旁取消重入与就地超度交付（零折返迷宫 1）', async () => {
   const actions: PerformanceAction[] = [];
-  const h = createQuestE2EHarness(content, {
+  const h = createStoryTestRuntime(content, {
     onStageAction: action => { actions.push(action); },
   });
   const maze3 = 'maze-of-death-3-9ec0d0d0';
@@ -665,7 +665,7 @@ test('Wave 2 / quest-477 到下面去：3 张完成地图分支迎面结算、�
 
   for (const spot of completionMaps) {
     const actions: PerformanceAction[] = [];
-    const h = createQuestE2EHarness(content, {
+    const h = createStoryTestRuntime(content, {
       onStageAction: action => { actions.push(action); },
     });
     try {

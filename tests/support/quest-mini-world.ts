@@ -1,6 +1,6 @@
 import { parseCampaign, parseWorld, validateStoryItems } from '../../src/application/content-validation.ts';
 import type { WorldMap } from '../../src/domain/content.ts';
-import { loadOfficialQuestContent, type QuestHarnessContent } from './quest-e2e-harness.ts';
+import { loadOfficialQuestContent, type QuestHarnessContent } from './story-test-runtime.ts';
 
 /**
  * 构造独立于正式剧情与地图的二图合成任务集（所有剧情、任务、地图均在内存中构造并通过正式 parseWorld / parseCampaign / validateStoryItems 校验；

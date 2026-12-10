@@ -3,7 +3,7 @@ import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
 import { claimStoryTrigger } from '../src/domain/story-trigger-occupancy.ts';
 import { buildStoryTriggerIndex } from '../src/domain/story-trigger-index.ts';
-import { createQuestE2EHarness } from './support/quest-e2e-harness.ts';
+import { createStoryTestRuntime } from './support/story-test-runtime.ts';
 import { createMiniQuestWorld } from './support/quest-mini-world.ts';
 
 const miniContent = createMiniQuestWorld();
@@ -13,7 +13,7 @@ test('主线接取、商人让位、交付弹窗挂起后续剧情、按职业�
     ['dark-knight', 'berkel-plate-armor', 'berkel-leather-armor'],
     ['assassin', 'berkel-leather-armor', 'berkel-plate-armor'],
   ] as const) {
-    const h = createQuestE2EHarness(miniContent, { classId });
+    const h = createStoryTestRuntime(miniContent, { classId });
     try {
       const qmEntity = miniContent.maps.get('camp')!.entities.find(e => e.characterId === 'npc-qm')!;
       assert.equal(await h.interactWithEntity(qmEntity, 'camp'), 'shop');
@@ -120,7 +120,7 @@ test('主线接取、商人让位、交付弹窗挂起后续剧情、按职业�
 });
 
 test('两条进行中任务共享同种材料时，交完第一条立即使第二条退回进行中防双花', async () => {
-  const h = createQuestE2EHarness(miniContent);
+  const h = createStoryTestRuntime(miniContent);
   try {
     h.session.applyStoryCommands([
       { type: 'item-give', item: 'ectoplasm', quantity: 2 },
@@ -149,7 +149,7 @@ test('两条进行中任务共享同种材料时，交完第一条立即使第�
 });
 
 test('确认门取消重开、跨章清空未完成支线与多轮融合器重复交付', async () => {
-  const h = createQuestE2EHarness(miniContent);
+  const h = createStoryTestRuntime(miniContent);
   try {
     for (let cycle = 1; cycle <= 2; cycle++) {
       assert.equal(h.session.status('q-repeat-forger'), 'available');
@@ -197,7 +197,7 @@ test('确认门取消重开、跨章清空未完成支线与多轮融合器重�
 });
 
 test('可选接取脚本拒绝后重接、交互目标记满去重、残血变身捕捉与穿戴快捷满足', async () => {
-  const h = createQuestE2EHarness(miniContent);
+  const h = createStoryTestRuntime(miniContent);
   try {
     h.session.applyStoryCommands([{ type: 'flag', flag: 'unlock-optional', value: true }]);
     await h.settle();
@@ -253,7 +253,7 @@ test('可选接取脚本拒绝后重接、交互目标记满去重、残血变�
 });
 
 test('跳过剧情在选项和任务弹窗前停下，未提交前取消演出完整回滚，弹窗报错重试不丢奖不双发', async () => {
-  const h1 = createQuestE2EHarness(miniContent);
+  const h1 = createStoryTestRuntime(miniContent);
   try {
     h1.session.applyStoryCommands([{ type: 'flag', flag: 'unlock-optional', value: true }]);
     h1.setPauseDialogue(true);
@@ -275,7 +275,7 @@ test('跳过剧情在选项和任务弹窗前停下，未提交前取消演出�
     h1.dispose();
   }
 
-  const h2 = createQuestE2EHarness(miniContent);
+  const h2 = createStoryTestRuntime(miniContent);
   try {
     h2.setPauseDialogue(true);
     const runAccept = h2.fireStoryEvent(miniContent.campaign.events.find(e => e.id === 'ev-accept-main')!);
@@ -294,7 +294,7 @@ test('跳过剧情在选项和任务弹窗前停下，未提交前取消演出�
   }
 
   let injectedOnce = false;
-  const h3 = createQuestE2EHarness(miniContent, {
+  const h3 = createStoryTestRuntime(miniContent, {
     onStageAction() {
       if (!injectedOnce && h3.session.status('q-main-hunt') === 'completed') {
         injectedOnce = true;
@@ -331,7 +331,7 @@ test('跳过剧情在选项和任务弹窗前停下，未提交前取消演出�
 });
 
 test('触发区占用记录与已完成任务经正式存档格式存读档恢复后不重播、不重复结算', async () => {
-  const h = createQuestE2EHarness(miniContent);
+  const h = createStoryTestRuntime(miniContent);
   try {
     const campChars = h.visibleEntities('camp').map(entity => ({
       entity,
@@ -384,7 +384,7 @@ test('触发区占用记录与已完成任务经正式存档格式存读档恢�
 });
 
 test('底座五项硬核对反作弊自证：隐身人物、动态路障封框、禁用刷怪点、无来源物品与锁死出口均立即拦截，纯几何清障不依赖英文名且不误伤路人', async () => {
-  const h = createQuestE2EHarness(miniContent);
+  const h = createStoryTestRuntime(miniContent);
   try {
     h.session.applyStoryCommands([
       { type: 'world', command: { kind: 'actor-visibility', map: 'camp', actor: 'captain', characterId: 'npc-captain', visible: false } },
@@ -449,7 +449,7 @@ test('底座五项硬核对反作弊自证：隐身人物、动态路障封框�
       ],
     },
   };
-  const hLocked = createQuestE2EHarness(lockedContent);
+  const hLocked = createStoryTestRuntime(lockedContent);
   try {
     assert.equal(hLocked.reachableMapsFrom('camp').has('wilds'), false, '出口锁死时 wilds 必须不可达');
     assert.throws(
@@ -492,7 +492,7 @@ test('底座五项硬核对反作弊自证：隐身人物、动态路障封框�
     ...miniContent,
     maps: new Map([...miniContent.maps, ['orphan-island', orphanMap]]),
   };
-  const hOrphan = createQuestE2EHarness(orphanContent);
+  const hOrphan = createStoryTestRuntime(orphanContent);
   try {
     assert.throws(
       () => hOrphan.crossIslandToMap('orphan-island', 'test-orphan'),
@@ -551,7 +551,7 @@ test('底座五项硬核对反作弊自证：隐身人物、动态路障封框�
       ],
     },
   };
-  const hGeo = createQuestE2EHarness(geoContent);
+  const hGeo = createStoryTestRuntime(geoContent);
   try {
     hGeo.session.applyStoryCommands([
       { type: 'world', command: { kind: 'place', entity: { id: 'seal-w1', map: 'camp', actor: 'sealstone', x: 8, y: 8, visible: true } } },
@@ -659,7 +659,7 @@ test('正式地图触发竞争与进图事件：同点区域事件压制近身�
     },
   };
 
-  const h = createQuestE2EHarness(triggerContent);
+  const h = createStoryTestRuntime(triggerContent);
   try {
     const step1 = await h.stepWorldTriggersAt('camp', { x: 112, y: 80 });
     assert.deepEqual(step1, { kind: 'region', eventId: 'ev-camp-overlap-region', played: true });
@@ -728,7 +728,7 @@ test('正式世界交互选目标竞争与柜台距离：同坐标目标未满�
       ],
     ]),
   };
-  const h = createQuestE2EHarness(stackedContent);
+  const h = createStoryTestRuntime(stackedContent);
   try {
     h.session.applyStoryCommands([{ type: 'flag', flag: 'unlock-optional', value: true }]);
     await h.settle();
@@ -793,7 +793,7 @@ test('跨图出口物理路障与同图传送阵先后顺序：出口未上锁�
       ],
     },
   };
-  const hExit = createQuestE2EHarness(exitGuardContent);
+  const hExit = createStoryTestRuntime(exitGuardContent);
   try {
     hExit.session.applyStoryCommands([
       { type: 'world', command: { kind: 'place', entity: { id: 'ew-1', map: 'camp', actor: 'barricade', characterId: 'npc-exit-wall', x: 136, y: 56, visible: true } } },
@@ -846,7 +846,7 @@ test('跨图出口物理路障与同图传送阵先后顺序：出口未上锁�
     ...miniContent,
     maps: new Map([...miniContent.maps, ['camp', teleporterCamp]]),
   };
-  const hWarp = createQuestE2EHarness(warpContent);
+  const hWarp = createStoryTestRuntime(warpContent);
   try {
     const vaultHorn = teleporterCamp.entities.find(e => e.id === 'vault-horn')!;
     assert.doesNotThrow(() => hWarp.assertEntityApproachable('camp', vaultHorn, 'warp-open'));

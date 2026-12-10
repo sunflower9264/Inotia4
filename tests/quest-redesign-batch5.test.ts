@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
 import { storyExitTargets } from '../src/domain/story-graph.ts';
-import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 import { findVisibleEntity, verifyNoDoubleCompleteAndSaveRoundtrip, type QuestHarness as Harness } from './support/quest-content-helpers.ts';
 
 const content = loadOfficialQuestContent();
@@ -55,7 +55,7 @@ function defeatMany(h: Harness, enemyId: string, mapId: string, count: number, p
 }
 
 test('Batch 5 / 暗精灵之剑四连：托付、寻剑、修复、归还与奖励收据', async () => {
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     const drowMap = fixedPlace('quest-301', 'available').map;
     const forestMap = fixedPlace('quest-301', 'ready').map;
@@ -151,7 +151,7 @@ for (const variant of [
   { choice: 'deny', flag: 'quest-471-defended-charles', line: '少胡说' },
 ] as const) {
   test(`Batch 5 / quest-471 女妖的笑声：${variant.choice} 分支播放作者完成台词`, async () => {
-    const h = createQuestE2EHarness(content);
+    const h = createStoryTestRuntime(content);
     try {
       const place = fixedPlace('quest-471', 'available');
       const helen = await acceptThroughOffer(h, 'quest-471');
@@ -189,7 +189,7 @@ for (const variant of [
 }
 
 test('Batch 5 / quest-278 无法入眠的夜晚：回去交付播放作者完成台词', async () => {
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     const place = fixedPlace('quest-278', 'available');
     const melibael = await acceptThroughOffer(h, 'quest-278');
@@ -222,7 +222,7 @@ test('Batch 5 / quest-278 无法入眠的夜晚：回去交付播放作者完成
 });
 
 test('Batch 5 / quest-66 回春之梦：交付蝎尾播放作者完成台词', async () => {
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     const place = fixedPlace('quest-66', 'available');
     const sasha = await acceptThroughOffer(h, 'quest-66');

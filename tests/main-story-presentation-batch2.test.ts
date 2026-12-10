@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
-import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 import { findVisibleEntity } from './support/quest-content-helpers.ts';
 
 const content = loadOfficialQuestContent();
 
 test('主线演出 / quest-100 雷顿的铠甲：初次见面有对白，完成与奖励链不变', async () => {
   const map = 'shadow-warehouse-364a26cb';
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     h.session.questBook.forceAvailable('quest-99', true);
     assert.equal(h.session.accept('quest-99'), true);
@@ -56,7 +56,7 @@ test('主线演出 / quest-100 雷顿的铠甲：初次见面有对白，完成�
 
 test('主线演出 / quest-323 克劳德的死路反应：结算前有对白，奖励不变', async () => {
   const map = 'mist-village-1b503cf0';
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     h.director.holdTriggers();
     h.session.questBook.forceAvailable('quest-323', true);

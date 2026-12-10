@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
-import { createQuestE2EHarness, loadOfficialQuestContent } from './support/quest-e2e-harness.ts';
+import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 
 const content = loadOfficialQuestContent();
 
 test('主线演出 / meet-portia 费罗赛普妮初次见面：有来有回，完成与奖励链不变', async () => {
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     const quest = await h.prepareAndAdmitQuest('meet-portia');
     assert.equal(await h.completeQuest(quest), 'completed');
@@ -29,7 +29,7 @@ test('主线演出 / meet-portia 费罗赛普妮初次见面：有来有回，�
 });
 
 test('主线演出 / quest-184 第一次到罗尼恩：补村子异样，完成与奖励链不变', async () => {
-  const h = createQuestE2EHarness(content);
+  const h = createStoryTestRuntime(content);
   try {
     const quest = await h.prepareAndAdmitQuest('quest-184');
     assert.equal(await h.completeQuest(quest), 'completed');

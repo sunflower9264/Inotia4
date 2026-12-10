@@ -80,7 +80,7 @@ const flushTurn = () => new Promise<void>(resolve => setImmediate(resolve));
  * 纯状态机任务闭环底座：不加载 Phaser、不模拟小人寻路跑图，
  * 直接连接真实 Session + StoryDirector + GameUI + 正式存档格式存读档。
  */
-export function createQuestE2EHarness(content: QuestHarnessContent, options: QuestHarnessOptions = {}) {
+export function createStoryTestRuntime(content: QuestHarnessContent, options: QuestHarnessOptions = {}) {
   const indexes = buildCampaignIndexes(content.campaign);
   const sources = buildContentSourceIndexes(content);
   const kiyanActor = content.world.actors[content.campaign.start.actor] ?? content.world.actors.kiyan!;
@@ -2331,7 +2331,7 @@ export function createQuestE2EHarness(content: QuestHarnessContent, options: Que
     const record = saveGame();
     return {
       record,
-      restored: createQuestE2EHarness(content, {
+      restored: createStoryTestRuntime(content, {
         validateStages,
         allowRecursiveConditionSolve: allowRecursiveSolve,
         chooseOption: options.chooseOption,
