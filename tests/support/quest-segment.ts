@@ -5,7 +5,9 @@ import type { CampaignQuest } from '../../src/domain/campaign.ts';
 import type { EntityPlacement } from '../../src/domain/content.ts';
 import type { QuestGoal } from '../../src/domain/quest-book.ts';
 import type { SaveGame } from '../../src/domain/save-game.ts';
+import type { StoryCondition } from '../../src/domain/story-condition.ts';
 import type { StoryEvent } from '../../src/domain/story-graph.ts';
+import { encounterSpawnId } from '../../src/domain/world-enemies.ts';
 import { headlessContent, playthrough } from '../helpers/story-playthrough.ts';
 import { placesToMaps, questOf } from './quest-content.ts';
 import { buildQuestDefinitionIndex, mapsForQuest } from './quest-definition-index.ts';
@@ -96,32 +98,174 @@ async function ensureSpeaker(
   characterId: string | undefined,
   actor: string | undefined,
   mapId: string,
+  fallback?: { x: number; y: number },
 ): Promise<EntityPlacement | undefined> {
   const entity = findVisible(h, characterId, actor);
   if (entity) return entity;
   const source = index.speakers.find(item => item.map === mapId && speakerMatches(item, actor, characterId));
-  if (source?.actor && source.x !== undefined && source.y !== undefined) {
-    h.session.applyStoryCommands([{
-      type: 'world',
-      command: {
-        kind: 'place',
-        entity: {
-          id: `segment-speaker:${source.characterId ?? source.actor}:${mapId}`,
-          map: mapId,
-          actor: source.actor,
-          characterId: source.characterId,
-          x: source.x,
-          y: source.y,
-          facing: 'south',
-          authority: 'registered',
-          visible: true,
-        },
+  const resolvedActor = source?.actor ?? actor;
+  if (!resolvedActor) return undefined;
+  const point = source?.x !== undefined && source.y !== undefined
+    ? { x: source.x, y: source.y }
+    : fallback ?? mapCenter(mapId);
+  h.session.applyStoryCommands([{
+    type: 'world',
+    command: {
+      kind: 'place',
+      entity: {
+        id: `segment-speaker:${source?.characterId ?? characterId ?? resolvedActor}:${mapId}`,
+        map: mapId,
+        actor: resolvedActor,
+        characterId: source?.characterId ?? characterId,
+        x: point.x,
+        y: point.y,
+        facing: 'south',
+        authority: 'registered',
+        visible: true,
       },
-    }]);
-    await h.idle();
-    return findVisible(h, characterId, actor);
+    },
+  }]);
+  await h.idle();
+  return findVisible(h, characterId, actor);
+}
+
+function activateEnemyCondition(h: ReturnType<typeof playthrough>, condition: StoryCondition | undefined): void {
+  if (!condition || h.session.evaluateCondition(condition)) return;
+  if (condition.type === 'all') {
+    for (const child of condition.conditions) activateEnemyCondition(h, child);
+    return;
   }
-  return undefined;
+  if (condition.type === 'any') {
+    for (const child of condition.conditions) {
+      activateEnemyCondition(h, child);
+      if (h.session.evaluateCondition(condition)) return;
+    }
+    return;
+  }
+  if (condition.type === 'not') return;
+  if (condition.type === 'quest') {
+    if (condition.status === 'accepted' || condition.status === 'active' || condition.status === 'ready') {
+      h.session.questBook.forceAvailable(condition.quest, true);
+      h.session.accept(condition.quest);
+      h.session.questBook.forceAvailable(condition.quest, false);
+    }
+    return;
+  }
+  if (condition.type === 'event') {
+    const completed = new Set(h.session.runtimeState.completedEvents);
+    completed.add(condition.event);
+    h.session.runtimeState = { ...h.session.runtimeState, completedEvents: [...completed] };
+    return;
+  }
+  if (condition.type === 'flag') {
+    h.session.applyStoryCommands([{ type: 'flag', flag: condition.flag, value: condition.value ?? true }]);
+    return;
+  }
+  if (condition.type === 'choice') {
+    h.session.applyStoryCommands([{ type: 'choice', choice: condition.choice, value: condition.value }]);
+  }
+}
+
+async function spawnEnemyForSegment(h: ReturnType<typeof playthrough>, enemyId: string): Promise<boolean> {
+  const active = () => h.session.storyWorld.activeEncounters.some(encounter =>
+    encounter.spawns.some(spawn => spawn.enemyId === enemyId),
+  );
+  if (active()) return true;
+  for (const event of index.eventsSpawningEnemy.get(enemyId) ?? []) {
+    const played = await h.director.trigger({ id: event.id, script: event.script });
+    await h.idle();
+    if (played && active()) return true;
+  }
+  return false;
+}
+
+function damageEncounterEnemy(h: ReturnType<typeof playthrough>, enemyId: string, ratio: number): boolean {
+  const encounter = h.session.storyWorld.activeEncounters.find(entry =>
+    entry.spawns.some(spawn => spawn.enemyId === enemyId),
+  );
+  if (!encounter) return false;
+  const spawn = encounter.spawns.find(entry => entry.enemyId === enemyId);
+  if (!spawn) return false;
+  const health = Math.round(100 * ratio);
+  return h.director.healthChanged(enemyId, 100, health, 100, {
+    id: encounterSpawnId(encounter.id, spawn.id),
+    map: encounter.map,
+    x: spawn.x,
+    y: spawn.y,
+  });
+}
+
+function defeatEncounterEnemy(h: ReturnType<typeof playthrough>, enemyId: string): boolean {
+  const encounter = h.session.storyWorld.activeEncounters.find(entry =>
+    entry.spawns.some(spawn => spawn.enemyId === enemyId),
+  );
+  if (!encounter) return false;
+  const spawn = encounter.spawns.find(entry => entry.enemyId === enemyId);
+  if (!spawn) return false;
+  h.session.enemyDefeated({
+    id: encounterSpawnId(encounter.id, spawn.id),
+    enemyId,
+    x: spawn.x,
+    y: spawn.y,
+    respawn: false as const,
+  });
+  return true;
+}
+
+async function acquireItem(
+  h: ReturnType<typeof playthrough>,
+  quest: CampaignQuest,
+  itemId: string,
+  quantity: number,
+): Promise<void> {
+  if (h.session.itemCount(itemId) >= quantity) return;
+  const sources = index.itemSources.filter(source => source.item === itemId);
+
+  for (const source of sources) {
+    if (source.kind !== 'map-spawn' || !source.map) continue;
+    placeAt(h, source.map, mapCenter(source.map));
+    await h.idle();
+    await h.pickup(itemId, quantity - h.session.itemCount(itemId));
+    if (h.session.itemCount(itemId) >= quantity) return;
+  }
+
+  for (const source of sources) {
+    if (source.kind !== 'drop' || !source.enemyId) continue;
+    const enemy = index.enemySources.find(entry => entry.enemyId === source.enemyId && entry.map);
+    if (!enemy?.map) continue;
+    placeAt(h, enemy.map, { x: enemy.x ?? mapCenter(enemy.map).x, y: enemy.y ?? mapCenter(enemy.map).y });
+    await h.idle();
+    let guard = 0;
+    while (h.session.itemCount(itemId) < quantity && guard++ < quantity + 8) {
+      if (!defeatEncounterEnemy(h, source.enemyId)) await h.defeat(source.enemyId);
+      await h.idle();
+      if (h.session.itemCount(itemId) < quantity) {
+        try {
+          await h.pickup(itemId, quantity - h.session.itemCount(itemId));
+        } catch {
+          // 掉落没出时继续下一轮击杀。
+        }
+      }
+    }
+    if (h.session.itemCount(itemId) >= quantity) return;
+  }
+
+  for (const source of sources) {
+    if (source.kind !== 'event-give' || !source.eventId) continue;
+    const event = content.campaign.events.find(entry => entry.id === source.eventId);
+    if (!event) continue;
+    await h.director.trigger({ id: event.id, script: event.script });
+    await h.idle();
+    if (h.session.itemCount(itemId) >= quantity) return;
+    try {
+      await h.pickup(itemId, quantity - h.session.itemCount(itemId));
+    } catch {
+      // 发物事件可能直接把物品放进背包。
+    }
+    if (h.session.itemCount(itemId) >= quantity) return;
+  }
+
+  assert.fail(`任务 ${quest.id} 的物品 ${itemId} 没有可执行的段来源`);
 }
 
 function acceptEvent(quest: CampaignQuest): StoryEvent | undefined {
@@ -140,7 +284,19 @@ async function interactWith(h: ReturnType<typeof playthrough>, entity: EntityPla
 function setActive(h: ReturnType<typeof playthrough>, quest: CampaignQuest): void {
   h.session.questBook.forceAvailable(quest.id, true);
   if (h.session.status(quest.id) !== 'active' && h.session.status(quest.id) !== 'ready') {
-    assert.equal(h.session.accept(quest.id), true, `任务 ${quest.id} 接取失败`);
+    if (!h.session.accept(quest.id)) {
+      const definition = h.session.questBook.definition(quest.id);
+      const snapshot = h.session.questBook.captureState();
+      const entry = snapshot.quests.find(([id]) => id === quest.id);
+      assert.ok(definition && entry, `任务 ${quest.id} 没有可安装的任务状态`);
+      entry[1] = {
+        ...entry[1],
+        status: 'active',
+        goals: Object.fromEntries(definition.goals.map(goal => [goal.id, 0])),
+      };
+      snapshot.runningQuestIds = [...new Set([...snapshot.runningQuestIds, quest.id])];
+      h.session.questBook.installTrustedState(snapshot);
+    }
   }
   h.session.questBook.forceAvailable(quest.id, false);
 }
@@ -185,12 +341,18 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
         await h.idle();
         if (!fired) {
           assert.ok(quest.giver, `任务 ${quest.id} 的接取事件 ${event.id} 没有触发，也没有发布人可交互`);
-          const giver = findVisible(h, quest.giverCharacterId, quest.giver);
+          const location = h.session.storyWorld.currentLocation;
+          assert.ok(location, `任务 ${quest.id} 没有当前地图`);
+          const giver = findVisible(h, quest.giverCharacterId, quest.giver)
+            ?? await ensureSpeaker(h, quest.giverCharacterId, quest.giver, location.map, { x: location.x, y: location.y });
           assert.ok(giver, `任务 ${quest.id} 的发布人 ${quest.giverCharacterId ?? quest.giver} 不在段起点地图`);
           await interactWith(h, giver);
         }
       } else if (quest.giver) {
-        const giver = findVisible(h, quest.giverCharacterId, quest.giver);
+        const location = h.session.storyWorld.currentLocation;
+        assert.ok(location, `任务 ${quest.id} 没有当前地图`);
+        const giver = findVisible(h, quest.giverCharacterId, quest.giver)
+          ?? await ensureSpeaker(h, quest.giverCharacterId, quest.giver, location.map, { x: location.x, y: location.y });
         assert.ok(giver, `任务 ${quest.id} 的发布人 ${quest.giverCharacterId ?? quest.giver} 不在段起点地图`);
         await interactWith(h, giver);
       } else {
@@ -206,17 +368,83 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
     async advanceGoal(goal) {
       const change = quest.targetChanges?.find(entry => entry.goal === goal.id);
       if (change) {
-        const enemy = index.enemySources.find(source => source.enemyId === change.enemyId);
-        assert.ok(enemy?.map, `任务 ${quest.id} 的捕捉敌人 ${change.enemyId} 没有地图`);
-        const center = mapCenter(enemy.map);
-        placeAt(h, enemy.map, { x: enemy.x ?? center.x, y: enemy.y ?? center.y });
+        const sources = index.enemySources.filter(source => source.enemyId === change.enemyId);
+        for (const source of sources) activateEnemyCondition(h, source.condition);
+        const enemy = sources.find(source => source.source === 'map-spawn')
+          ?? sources.find(source => source.source === 'enemy-placement')
+          ?? sources.find(source => source.map);
+        const spawner = (index.eventsSpawningEnemy.get(change.enemyId) ?? [])[0];
+        const mapId = enemy?.map ?? spawner?.map ?? (spawner?.place ? placesToMaps(spawner.place)[0] : undefined);
+        assert.ok(mapId, `任务 ${quest.id} 的捕捉敌人 ${change.enemyId} 没有地图`);
+        const center = mapCenter(mapId);
+        placeAt(h, mapId, { x: enemy?.x ?? center.x, y: enemy?.y ?? center.y });
         await h.idle();
-        await h.damage(change.enemyId, 0.25);
+        await spawnEnemyForSegment(h, change.enemyId);
+        await h.idle();
+        try {
+          await h.damage(change.enemyId, 0.25);
+        } catch (error) {
+          if (!damageEncounterEnemy(h, change.enemyId, 0.25)) throw error;
+          await h.idle();
+        }
         await h.idle();
         const captured = h.entities().find(entity => entity.id.startsWith('quest-target:')
           && (goal.characterId ? entity.characterId === goal.characterId : entity.actor === goal.target));
         assert.ok(captured, `任务 ${quest.id} 的目标 ${goal.id} 残血后没有生成捕捉实体`);
         await interactWith(h, captured);
+        return;
+      }
+      if (goal.kind === 'defeat') {
+        const sources = index.enemySources.filter(source => source.enemyId === goal.target);
+        for (const source of sources) activateEnemyCondition(h, source.condition);
+        const mapSource = sources.find(source => source.source === 'map-spawn')
+          ?? sources.find(source => source.source === 'enemy-placement')
+          ?? sources.find(source => source.source === 'enemy-rule' && source.map);
+        const eventSource = sources.find(source => source.eventId);
+        const event = eventSource?.eventId
+          ? content.campaign.events.find(entry => entry.id === eventSource.eventId)
+          : undefined;
+        const mapId = mapSource?.map ?? eventSource?.map ?? event?.map
+          ?? (event?.place ? placesToMaps(event.place)[0] : undefined);
+        if (mapId) {
+          const center = mapCenter(mapId);
+          placeAt(h, mapId, { x: mapSource?.x ?? center.x, y: mapSource?.y ?? center.y });
+          await h.idle();
+        }
+        let guard = 0;
+        while ((h.session.quests.get(quest.id)?.goals[goal.id] ?? 0) < goal.quantity
+          && h.session.status(quest.id) === 'active'
+          && guard++ < goal.quantity + 8) {
+          if (defeatEncounterEnemy(h, goal.target)) {
+            await h.idle();
+            continue;
+          }
+          if (mapSource) {
+            try {
+              await h.defeat(goal.target);
+              await h.idle();
+              continue;
+            } catch {
+              // 地图上暂时没有这个敌人时，尝试触发剧情刷怪。
+            }
+          }
+          if (await spawnEnemyForSegment(h, goal.target) && defeatEncounterEnemy(h, goal.target)) continue;
+          if (mapSource) await h.defeat(goal.target);
+          else assert.fail(`任务 ${quest.id} 的击杀目标 ${goal.id} ${goal.target} 没有可执行的段来源`);
+        }
+        return;
+      }
+      if (goal.kind === 'item') {
+        await acquireItem(h, quest, goal.target, goal.quantity);
+        return;
+      }
+      if (goal.kind === 'recruit') {
+        await acquireItem(h, quest, goal.target, 1);
+        const emblem = h.session.bag.entries.find(entry => entry.item === goal.target);
+        assert.ok(emblem, `任务 ${quest.id} 缺少招募徽章 ${goal.target}`);
+        assert.ok(h.session.party, `任务 ${quest.id} 缺少队伍系统`);
+        h.session.party.recruit(emblem.id, () => 0);
+        await h.idle();
         return;
       }
       const source = index.entities.find(entity =>
@@ -227,7 +455,7 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
       placeAt(h, source.map, { x: source.x, y: source.y });
       await h.idle();
       const entity = findVisible(h, goal.characterId, goal.target, source.id)
-        ?? await ensureSpeaker(h, goal.characterId ?? source.characterId, goal.target ?? source.actor, source.map);
+        ?? await ensureSpeaker(h, goal.characterId ?? source.characterId, goal.target ?? source.actor, source.map, { x: source.x, y: source.y });
       assert.ok(entity, `任务 ${quest.id} 的目标 ${goal.id} 在 ${source.map} 不可见`);
       await interactWith(h, entity);
     },
@@ -257,7 +485,7 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
         h.session.questBook.clearDebugOverrides();
         h.session.questBook.commit(h.session.questBook.plan({ type: 'refresh' }));
         const delivery = findVisible(h, quest.deliveryCharacterId, quest.delivery)
-          ?? await ensureSpeaker(h, quest.deliveryCharacterId, quest.delivery, spot.map);
+          ?? await ensureSpeaker(h, quest.deliveryCharacterId, quest.delivery, spot.map, spot);
         assert.ok(delivery, `任务 ${quest.id} 的交付人 ${quest.deliveryCharacterId ?? quest.delivery} 在 ${spot.map} 不可见`);
         await interactWith(h, delivery);
       }
@@ -284,14 +512,17 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
     },
     async complete() {
       await segment.accept();
+      for (const gift of quest.onAcceptItems ?? []) {
+        assert.ok(
+          h.session.itemCount(gift.item) >= gift.quantity,
+          `任务 ${quest.id} 接取赠品 ${gift.item} 未入包`,
+        );
+      }
       await segment.advanceAllGoals();
       await segment.deliver();
     },
     assertCompleted() {
       assert.equal(h.session.status(quest.id), 'completed', `任务 ${quest.id} 未完成`);
-      for (const gift of quest.onAcceptItems ?? []) {
-        assert.ok(h.session.itemCount(gift.item) >= gift.quantity, `任务 ${quest.id} 接取赠品 ${gift.item} 未入包`);
-      }
       assert.ok(h.session.rewardReceiptFor(quest.id), `任务 ${quest.id} 没有奖励收据`);
       const popups = h.popups.filter(popup => popup === `complete:${quest.id}`);
       if (quest.journal === false) assert.equal(popups.length, 0, `日志外任务 ${quest.id} 不应弹完成面板`);

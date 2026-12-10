@@ -34,6 +34,7 @@ export interface EnemySource {
   y?: number;
   enemyId: string;
   source: 'map-spawn' | 'enemy-placement' | 'enemy-rule' | 'event-spawn';
+  condition?: StoryCondition;
   eventId?: string;
 }
 
@@ -42,6 +43,7 @@ export interface ItemSource {
   kind: 'drop' | 'map-spawn' | 'event-give' | 'quest-reward' | 'on-accept' | 'shop';
   map?: string;
   quest?: string;
+  enemyId?: string;
   eventId?: string;
   shopId?: string;
 }
@@ -76,6 +78,7 @@ export interface QuestDefinitionIndex {
   eventsCompletingQuest: Map<string, StoryEvent[]>;
   eventsReadyingQuest: Map<string, StoryEvent[]>;
   eventsPlacingCharacter: Map<string, StoryEvent[]>;
+  eventsSpawningEnemy: Map<string, StoryEvent[]>;
 }
 
 function pushUnique<T>(map: Map<string, T[]>, key: string, value: T): void {
@@ -157,7 +160,7 @@ function collectItemSources(
 ): ItemSource[] {
   const result: ItemSource[] = [];
   for (const [enemyId, rules] of Object.entries(content.drops.questItems)) {
-    for (const rule of rules) result.push({ item: rule.item, kind: 'drop', quest: enemyId });
+    for (const rule of rules) result.push({ item: rule.item, kind: 'drop', enemyId });
   }
   for (const map of content.maps.values()) {
     for (const spawn of map.questItemSpawns ?? []) {
@@ -277,10 +280,16 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
       y: placement.y,
       enemyId: placement.enemyId,
       source: 'enemy-placement',
+      condition: placement.condition,
     });
   }
   for (const rule of campaign.enemyRules ?? []) {
-    enemySources.push({ map: rule.map, enemyId: rule.enemyId, source: 'enemy-rule' });
+    enemySources.push({
+      map: rule.map,
+      enemyId: rule.enemyId,
+      source: 'enemy-rule',
+      condition: rule.condition,
+    });
   }
   enemySources.push(...collectEventEnemySources(campaign, eventsByScript));
 
@@ -372,6 +381,7 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
     eventsCompletingQuest: headless.eventsCompletingQuest,
     eventsReadyingQuest: headless.eventsReadyingQuest,
     eventsPlacingCharacter: headless.eventsPlacingCharacter,
+    eventsSpawningEnemy: headless.eventsSpawningEnemy,
   };
 }
 
