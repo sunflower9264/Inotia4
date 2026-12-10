@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 3,
+  "saveFormat": 4,
   "saveIdentity": [
     "choice:choice-0",
     "choice:choice-1",
@@ -2416,9 +2416,6 @@
     "script-node:complete:quest-231/reward-popup",
     "script-node:complete:quest-231/settle",
     "script-node:complete:quest-232/done",
-    "script-node:complete:quest-232/link-0",
-    "script-node:complete:quest-232/reward-popup",
-    "script-node:complete:quest-232/settle",
     "script-node:complete:quest-233/choice",
     "script-node:complete:quest-233/cover",
     "script-node:complete:quest-233/divert",
@@ -37221,22 +37218,10 @@
       }
     },
     "complete:quest-232": {
-      "entry": "settle",
+      "entry": "done",
       "nodes": {
         "done": {
           "exit": "end"
-        },
-        "link-0": {
-          "exit": "branch:quest:quest-233:available?next:quest-232:quest-233/accept:complete:quest-232/done"
-        },
-        "reward-popup": {
-          "exit": "next:complete:quest-232/link-0"
-        },
-        "settle": {
-          "commands": [
-            "quest:complete:quest-232"
-          ],
-          "exit": "next:complete:quest-232/reward-popup"
         }
       }
     },

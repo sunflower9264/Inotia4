@@ -352,6 +352,15 @@ export const saveMigrationV2ToV3: SaveMigration = {
   },
 };
 
+/** 3 → 4：内容引用清理后格式版本递增，存档结构不变。 */
+export const saveMigrationV3ToV4: SaveMigration = {
+  from: 3,
+  to: 4,
+  migrate(record) {
+    return record;
+  },
+};
+
 export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigrationRegistry {
   const registry = new Map<number, SaveMigration>();
   for (const step of steps) {
@@ -363,7 +372,7 @@ export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigra
   return registry;
 }
 
-export const SAVE_MIGRATIONS = defineSaveMigrations([saveMigrationV1ToV2, saveMigrationV2ToV3]);
+export const SAVE_MIGRATIONS = defineSaveMigrations([saveMigrationV1ToV2, saveMigrationV2ToV3, saveMigrationV3ToV4]);
 
 export function hasSaveMigrationChain(from: number, registry: SaveMigrationRegistry = SAVE_MIGRATIONS): boolean {
   let current = from;

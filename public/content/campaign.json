@@ -10799,75 +10799,8 @@
       ]
     },
     "complete:quest-232": {
-      "entry": "settle",
+      "entry": "done",
       "nodes": [
-        {
-          "id": "settle",
-          "presentation": [
-            {
-              "type": "dialogue",
-              "actor": "deponin-s-supply-chief-d3772532",
-              "portrait": null,
-              "speaker": "德普尼恩 补给品商人",
-              "text": "都弄齐了，非常感谢！请稍等。"
-            }
-          ],
-          "commands": [
-            {
-              "type": "quest",
-              "command": {
-                "type": "complete",
-                "quest": "quest-232"
-              }
-            }
-          ],
-          "exit": {
-            "type": "next",
-            "target": {
-              "script": "complete:quest-232",
-              "node": "reward-popup"
-            }
-          }
-        },
-        {
-          "id": "reward-popup",
-          "presentation": [
-            {
-              "type": "quest-popup",
-              "kind": "complete",
-              "quest": "quest-232"
-            }
-          ],
-          "commands": [],
-          "exit": {
-            "type": "next",
-            "target": {
-              "script": "complete:quest-232",
-              "node": "link-0"
-            }
-          }
-        },
-        {
-          "id": "link-0",
-          "presentation": [],
-          "commands": [],
-          "exit": {
-            "type": "branch",
-            "condition": {
-              "type": "quest",
-              "quest": "quest-233",
-              "status": "available"
-            },
-            "then": {
-              "script": "next:quest-232:quest-233",
-              "node": "accept"
-            },
-            "otherwise": {
-              "script": "complete:quest-232",
-              "node": "done"
-            }
-          }
-        },
         {
           "id": "done",
           "presentation": [],

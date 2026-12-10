@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-10] fix | 清理 quest-232 死脚本节点并升 SAVE_FORMAT 4
+
+- **问题**：quest-232 改为现场结清后，`complete:quest-232` 脚本入口 `settle` 已无任何调用者；`settle` 里的 `quest:complete` 若被重新接入会对已完成任务抛错。全量脚本扫描显示这是 885 个脚本里唯一入口无人调用的脚本。
+- **内容（`public/content/campaign.json`）**：删除 `settle`、`reward-popup`、`link-0` 三个不可达节点，`entry` 改为 `done`，保留 `next:quest-232:quest-233` 仍在使用的终态节点。
+- **存档（`src/domain/save-format.ts`、`src/domain/save-migrations.ts`）**：删除脚本节点引用必须递增 `SAVE_FORMAT`；升到 4，新增 `saveMigrationV3ToV4` 原样返回记录，旧档读取后写回当前格式。
+- **结构测试（`tests/story-script-reachability.test.ts`）**：校验每个脚本入口都有事件、任务或摆放脚本调用，且每个节点都能从入口到达；加入 `audit:story:fast`。修复前 `complete:quest-232` 报入口无人调用。
+- 验证：脚本可达性 2/2、存档/迁移测试、`validate:content`、`audit:story:fast`、`typecheck`、`lint:code`、`lint:wiki` 通过。
+
+---
+
 ## [2026-12-10] fix | 静态契约按运行时语义识别事件交付与选择完成
 
 - **交付现场（`tests/quest-definition-contract.test.ts`、`tests/support/quest-definition-index.ts`）**：交付人检查只在任务确实需要 NPC 交付时执行，`completion: "story"`/`"internal"` 和声明 `interactionEvent` 的任务不再要求交付人实体落在 `places.ready`。任务有完成事件时，完成事件的触发地图、声明落点或脚本舞台覆盖 `places.ready` 即视为在交付地点结清。`authority: "registered"` 的剧情迁徙摆放按运行时规则豁免地图门禁，索引补齐该字段。

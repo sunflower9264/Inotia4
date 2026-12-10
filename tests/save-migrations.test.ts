@@ -205,17 +205,34 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   ]), /重复/);
   assert.ok(hasSaveMigrationChain(FIRST_SAVE_FORMAT));
   assert.ok(hasSaveMigrationChain(2));
+  assert.ok(hasSaveMigrationChain(3));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 3);
+  assert.equal(SAVE_FORMAT, 4);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
   assert.equal(saveFormatStatus(SAVE_FORMAT + 1), 'future');
   assert.equal(saveFormatStatus(1.5), 'unknown');
   assert.equal(saveFormatStatus('1'), 'unknown');
+});
+
+test('v3 migrates to v4 without changing the save structure', () => {
+  const record = {
+    format: 3,
+    summary: { name: '保留槽名' },
+    session: { marker: 1 },
+    world: { marker: 2 },
+  };
+  const result = migrateSaveRecord(record);
+  assert.equal(result.kind, 'ok');
+  if (result.kind !== 'ok') return;
+  assert.equal(result.record.format, SAVE_FORMAT);
+  assert.deepEqual(result.record.summary, record.summary);
+  assert.deepEqual(result.record.session, record.session);
+  assert.deepEqual(result.record.world, record.world);
 });
 
 test('v1 migrates every persisted entity reference and leaves semantic fields alone', () => {
@@ -317,7 +334,7 @@ test('v2 migration resets redesigned quest goals and keeps running ids consisten
 
   const migrated = migrateV2(record);
 
-  assert.equal(migrated.format, 3);
+  assert.equal(migrated.format, 4);
   assert.deepEqual(questState(migrated, 'quest-215'), {
     status: 'active', cycle: 1, completedCycles: 0, goals: { 'trace-1': 0, 'trace-2': 0, 'trace-3': 0 },
   });
@@ -385,10 +402,10 @@ test('v2 migration is idempotent and accepts already-new goal keys', () => {
 });
 
 test('v2 migration tolerates missing quest books, missing quests and non-object states', () => {
-  assert.equal(migrateV2({ format: 2, session: {} }).format, 3);
+  assert.equal(migrateV2({ format: 2, session: {} }).format, 4);
   assert.equal(migrateV2({ format: 2, session: {
     questBook: { version: 5, quests: [], runningQuestIds: [], factSequences: [] },
-  } }).format, 3);
+  } }).format, 4);
 
   const malformed = v2Record([]);
   const quests: [string, unknown][] = [['quest-215', null], ['quest-216', 'broken'], ['quest-197', undefined]];
@@ -406,6 +423,10 @@ test('a failing migration returns unreadable without touching the input', () => 
   }, {
     from: 2,
     to: 3,
+    migrate(record) { return record; },
+  }, {
+    from: 3,
+    to: 4,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
@@ -431,11 +452,15 @@ test('migration runner advances to the record returned by each step', () => {
     from: 2,
     to: 3,
     migrate(record) { return { ...record, payload: `${String(record.payload)}-again` }; },
+  }, {
+    from: 3,
+    to: 4,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
   assert.equal(result.kind, 'ok');
   if (result.kind !== 'ok') return;
-  assert.equal(result.record.format, 3);
+  assert.equal(result.record.format, 4);
   assert.equal(result.record.payload, 'migrated-again');
 });
 
