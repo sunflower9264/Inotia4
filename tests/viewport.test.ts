@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fitViewport,configureCanvas,screenRectToCanvas,readSafeArea} from '../src/ui/viewport.ts';
+import {resolveVisualViewport,fitViewport,configureCanvas,screenRectToCanvas,readSafeArea} from '../src/ui/viewport.ts';
 import {controlViewport} from '../src/ui/viewport.ts';
 
 interface FakeWindow {
@@ -153,6 +153,43 @@ test('canvas follows the chosen render scale without exceeding the device pixel 
   bounds.width=960;bounds.height=640;
   globals.window={devicePixelRatio:3};configureCanvas(game,2);
   assert.deepEqual([scale.width,scale.height,scale.zoom,style.width,style.height],[1920,1280,.5,'960px','640px']);
+ }finally{
+  for(const[name,descriptor]of original){if(descriptor)Object.defineProperty(globalThis,name,descriptor);else delete globals[name];}
+ }
+});
+
+test('fitViewport and resolveVisualViewport fall back to window dimensions when visualViewport collapses',()=>{
+ const names=['window','document','getComputedStyle','innerWidth','innerHeight'];
+ const globals=globalThis as unknown as Record<string,unknown>;
+ const original:[string,PropertyDescriptor|undefined][]=names.map(name=>[name,Object.getOwnPropertyDescriptor(globalThis,name)]);
+ const style:FakeStyle={setProperty(name,value){this[name]=value;}};
+ try{
+  globals.document={getElementById:(id:string)=>id==='game-frame'?{style}:{}};
+  globals.getComputedStyle=()=>({paddingLeft:'0px',paddingRight:'0px',paddingTop:'0px',paddingBottom:'0px'});
+  globals.innerWidth=852;globals.innerHeight=393;
+
+  // 真机 iPhone Safari 切后台回前台：inner 为 852x393，但 visualViewport.height 为 0。
+  globals.window={visualViewport:{width:852,height:0,offsetLeft:0,offsetTop:0}};
+  assert.deepEqual(resolveVisualViewport(),{width:852,height:393,offsetLeft:0,offsetTop:0});
+  fitViewport();
+  assert.deepEqual([style.width,style.height,style.left,style.top],['852px','393px','0px','0px']);
+
+  // 极小高度坍缩与带偏移的 0x0 可视区同样整体回退并归零偏移。
+  for(const vv of [
+   {width:852,height:1,offsetLeft:0,offsetTop:0},
+   {width:852,height:12,offsetLeft:5,offsetTop:380},
+   {width:0,height:0,offsetLeft:20,offsetTop:393},
+   {width:Number.NaN,height:393,offsetLeft:0,offsetTop:0},
+  ]){
+   globals.window={visualViewport:vv};
+   fitViewport();
+   assert.deepEqual([style.width,style.height,style.left,style.top],['852px','393px','0px','0px']);
+  }
+
+  // keepSize 模式下遇到异常坍缩偏移时，只将偏移归零、不改写已有画框尺寸。
+  globals.window={visualViewport:{width:852,height:0,offsetLeft:50,offsetTop:393}};
+  fitViewport({keepSize:true});
+  assert.deepEqual([style.width,style.height,style.left,style.top],['852px','393px','0px','0px']);
  }finally{
   for(const[name,descriptor]of original){if(descriptor)Object.defineProperty(globalThis,name,descriptor);else delete globals[name];}
  }

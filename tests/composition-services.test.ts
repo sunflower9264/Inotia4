@@ -1105,11 +1105,15 @@ test('installDisplayResumeRecovery handles healthy resume, silent loss recovery,
     const diagnostics: { kind: string; details: unknown; withState?: boolean }[] = [];
     const unrecoveredCalls: unknown[] = [];
 
+    let healOnRefresh = false;
     const recovery = installDisplayResumeRecovery({
       isVisibleAndActive: () => visible,
       probe: () => ({ healthy, rendererContextLost, glContextLost }),
       markSilentContextLost: () => { silentMarks += 1; rendererContextLost = true; },
-      refreshSurface: () => { refreshes += 1; return !glContextLost && !rendererContextLost; },
+      refreshSurface: () => {
+        refreshes += 1;
+        if (healOnRefresh) healthy = true;
+      },
       onWebGLLost: listener => { lostListener = listener; return () => { lostListener = undefined; }; },
       onWebGLRestore: listener => { restoreListener = listener; return () => { restoreListener = undefined; }; },
       onUnrecovered: status => { unrecoveredCalls.push(status); },
@@ -1127,7 +1131,25 @@ test('installDisplayResumeRecovery handles healthy resume, silent loss recovery,
     assert.equal(diagnostics.at(-1)?.withState, false);
     assert.equal(unrecoveredCalls.length, 0);
 
-    // 2. 静默丢失并在宽限期内恢复。
+    // 2. 非 WebGL 上下文丢失导致的瞬时视口异常，宽限期补排一次即自愈，不重复刷新也不弹窗。
+    diagnostics.length = 0;
+    refreshes = 0;
+    healthy = false;
+    recovery.onResumeFromBackground();
+    flushRaf();
+    assert.equal(refreshes, 1);
+    await sleep(18);
+    assert.equal(diagnostics.at(-1)?.kind, 'display-resume-check');
+    assert.equal(diagnostics.at(-1)?.withState, true);
+    healOnRefresh = true;
+    await sleep(30);
+    healOnRefresh = false;
+    assert.equal(refreshes, 2);
+    assert.equal(diagnostics.at(-1)?.kind, 'display-resume-recovered');
+    assert.equal(diagnostics.at(-1)?.withState, false);
+    assert.equal(unrecoveredCalls.length, 0);
+
+    // 3. 静默丢失并在宽限期内恢复。
     diagnostics.length = 0;
     glContextLost = true;
     healthy = false;
@@ -1146,7 +1168,7 @@ test('installDisplayResumeRecovery handles healthy resume, silent loss recovery,
     await sleep(40);
     assert.equal(unrecoveredCalls.length, 0, '已恢复后不应再触发未恢复回调');
 
-    // 3. 持续未恢复触发 onUnrecovered。
+    // 4. 持续未恢复触发 onUnrecovered。
     diagnostics.length = 0;
     glContextLost = true;
     healthy = false;
@@ -1157,7 +1179,7 @@ test('installDisplayResumeRecovery handles healthy resume, silent loss recovery,
     assert.equal(diagnostics.at(-1)?.kind, 'display-context-unrecovered');
     assert.equal(diagnostics.at(-1)?.withState, true);
 
-    // 4. onSuspend 取消未到期的超时弹窗。
+    // 5. onSuspend 取消未到期的超时弹窗。
     unrecoveredCalls.length = 0;
     lostListener?.();
     recovery.onSuspend();

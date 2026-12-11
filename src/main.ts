@@ -34,7 +34,6 @@ import {
   onGameWebGLLost,
   onGameWebGLRestore,
   probeWebGLDisplay,
-  refreshWebGLSurface,
 } from './rendering/webgl-recovery.ts';
 import { AudioScene } from './scenes/audio-scene.ts';
 import { FormalUiScene } from './scenes/formal-ui-scene.ts';
@@ -185,16 +184,22 @@ const sessionLifecycle = createSessionLifecycle(app, {
   setScenePaused: (scene, paused) => pauseCoordinator.setPaused(scene, paused),
 });
 
+function syncViewportAndCanvas(game: Phaser.Game | undefined, keepSize: boolean): void {
+  fitViewport({ keepSize });
+  if (game) {
+    configureCanvas(game, displaySettings.renderScale);
+    game.scale.getParentBounds();
+    game.scale.refresh();
+  }
+  domUi.layout();
+}
+
 const disposeViewportLayout = installViewportLayoutScheduler(({ keepSize }) => {
   // 键盘弹出时可视区变矮：画布保持尺寸、只跟随位置偏移，菜单不会被重排。
   // 键盘收起（输入框已经失焦）后的下一次布局再按恢复后的可视区重算尺寸。
-  fitViewport({ keepSize });
-  if (app.game) configureCanvas(app.game, displaySettings.renderScale);
-  app.game?.scale.getParentBounds();
-  app.game?.scale.refresh();
+  syncViewportAndCanvas(app.game, keepSize);
   ui.resetInput();
   ui.reflowDialogue();
-  domUi.layout();
 });
 
 function prepareWebPackCache(signal: AbortSignal, onReady: () => void): void {
@@ -261,16 +266,35 @@ function createDisplayRecovery(game: Phaser.Game) {
   return installDisplayResumeRecovery({
     isVisibleAndActive: () => !document.hidden && !app.suspended,
     probe: () => {
+      const webgl = probeWebGLDisplay(game);
       const frame = frameRect();
       const canvasRect = game.canvas?.getBoundingClientRect();
       const world = worldScene();
+      const vv = window.visualViewport;
+      const frameWidth = Math.round(frame.width);
+      const frameHeight = Math.round(frame.height);
+      const canvasCssWidth = canvasRect ? Math.round(canvasRect.width) : null;
+      const canvasCssHeight = canvasRect ? Math.round(canvasRect.height) : null;
+      const layoutCollapsed = (window.innerWidth >= 100 && (frameWidth < 64 || (canvasCssWidth !== null && canvasCssWidth < 64)))
+        || (window.innerHeight >= 100 && (frameHeight < 64 || (canvasCssHeight !== null && canvasCssHeight < 64)));
       return {
-        ...probeWebGLDisplay(game),
+        ...webgl,
+        innerWidth: window.innerWidth,
+        innerHeight: window.innerHeight,
+        visualViewport: vv ? {
+          width: Math.round(vv.width),
+          height: Math.round(vv.height),
+          offsetLeft: Math.round(vv.offsetLeft),
+          offsetTop: Math.round(vv.offsetTop),
+          scale: vv.scale,
+        } : null,
+        layoutCollapsed,
+        healthy: webgl.healthy && !layoutCollapsed,
         occluded: uiOcclusion(ui),
-        frameWidth: Math.round(frame.width),
-        frameHeight: Math.round(frame.height),
-        canvasCssWidth: canvasRect ? Math.round(canvasRect.width) : null,
-        canvasCssHeight: canvasRect ? Math.round(canvasRect.height) : null,
+        frameWidth,
+        frameHeight,
+        canvasCssWidth,
+        canvasCssHeight,
         worldActive: world?.sys.isActive() ?? null,
         worldPaused: world?.sys.isPaused() ?? null,
         cameraVisible: world?.cameras?.main?.visible ?? null,
@@ -280,12 +304,7 @@ function createDisplayRecovery(game: Phaser.Game) {
       markSilentWebGLContextLost(game);
     },
     refreshSurface: () => {
-      fitViewport({ keepSize: editingText() });
-      configureCanvas(game, displaySettings.renderScale);
-      game.scale.getParentBounds();
-      game.scale.refresh();
-      domUi.layout();
-      return refreshWebGLSurface(game);
+      syncViewportAndCanvas(game, editingText());
     },
     onWebGLLost: listener => onGameWebGLLost(game, listener),
     onWebGLRestore: listener => onGameWebGLRestore(game, listener),
@@ -469,6 +488,7 @@ function boot(): void {
         autoSave.resume();
         void app.saves.refresh?.();
         if (fromBackground) {
+          syncViewportAndCanvas(game, editingText());
           openResumeMenuIfPlayable();
           displayRecovery.onResumeFromBackground();
         }

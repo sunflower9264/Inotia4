@@ -11,8 +11,6 @@ import type Phaser from 'phaser';
 export interface PhaserRendererInternals {
   on?(event: string, listener: () => void): unknown;
   off?(event: string, listener: () => void): unknown;
-  resize?(width: number, height: number): unknown;
-  glWrapper?: { update?(state?: unknown, force?: boolean): unknown };
   contextLost?: boolean;
   gl?: Pick<WebGLRenderingContext, 'isContextLost' | 'getParameter' | 'MAX_TEXTURE_SIZE' | 'MAX_RENDERBUFFER_SIZE'> & {
     readonly drawingBufferWidth?: number;

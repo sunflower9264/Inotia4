@@ -4,6 +4,17 @@
 
 ---
 
+## [2026-12-11] fix | 拦截 iPhone Safari 异常坍缩 visualViewport 并收敛回前台 WebGL 强刷
+
+- **实测根因**：真机 iPhone Safari（`mxj0ol07-k7kl4y5d` `#203` `display-resume-check`）捕获显示回前台时 WebGL 上下文健康（`rendererContextLost: false`、`glContextLost: false`，约 60 FPS），真正异常的是 `window.innerWidth/innerHeight = 852×393` 而 `#game-frame` 被 `fitViewport()` 写成了 `frameHeight: 1`（`canvasHeight: 2`）。原代码用 `viewport?.height ?? innerHeight` 仅在 `null`/`undefined` 时回退，当 iPhone Safari 在切后台回前台/转屏后把 `visualViewport.height` 报成 `0` 时，被 `Math.max(1, 0)` 夹成 `1px`，连同已自动打开的 `system` 系统菜单与 WebGL 画布一起裁进顶部 1px 细线。
+- **视口与恢复调整（`src/ui/viewport.ts`、`src/ui/dom/prompt-shell.ts`、`src/rendering/webgl-recovery.ts`、`src/rendering/phaser-internals.ts`、`src/application/browser-lifecycle.ts`、`src/main.ts`）**：
+  - 新增并导出 `resolveVisualViewport()`：当 `visualViewport.width`/`height` 非正或低于 `min(64, 0.5 × fallback)` 时整体回退窗口/文档尺寸并归零偏移；`fitViewport()` 与 `placePrompt()` 统一复用。
+  - 按实测证据移除正常路径下每次回前台强行重建画布缓冲与 `glWrapper.update(undefined, true)` 的 `refreshWebGLSurface` 及相关未导出渲染器字段；`createDisplayRecovery` 的 `probe` 新增 `innerWidth`/`innerHeight`、`visualViewport` 原始矩形与 `layoutCollapsed` 纳入 `healthy` 判定，`installDisplayResumeRecovery` 对非 WebGL 上下文丢失的瞬时异常在宽限期内补排一次排版自愈；`onResumeFromBackground` 在打开系统菜单前先同步视口与画布。
+- **文档与测试**：同步更新 `docs/ui-and-rendering.md`、`src/rendering/AGENTS.md`、`src/ui/AGENTS.md`；在 `tests/viewport.test.ts`、`tests/prompt-shell.test.ts`、`tests/composition-services.test.ts` 与 `tests/wardrobe.test.ts` 补齐坍缩回退与自愈重试单测。
+- 验证：`npm run typecheck`、`npm run lint:code`、`npm run lint:wiki` 与关联单测全数通过。
+
+---
+
 ## [2026-12-11] fix | 未完成 talk/interact 任务目标改显对话气泡与小地图交互圆环
 
 - **问题**：悲鸣要塞 2 层号角（`quest-121`「悲鸣之要塞」）等未完成 `talk` / `interact` 任务目标此前由 `Session.marker()` 返回 `'active'`，导致头顶显示暗灰 `?`（`minimap-active`）并进入小地图任务图标，而不是 `minimap-talk` 对话气泡与 `minimap-interact` 交互圆环。

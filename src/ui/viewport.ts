@@ -64,23 +64,68 @@ export function readSafeArea(): { left: number; right: number; top: number; bott
   return value;
 }
 
+const MIN_USABLE_VIEWPORT_PX = 64;
+
+function positiveFinite(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
+function finiteOrZero(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+
+function fallbackDimension(windowValue: unknown, globalValue: unknown, docValue: unknown): number | undefined {
+  return positiveFinite(windowValue) ?? positiveFinite(globalValue) ?? positiveFinite(docValue);
+}
+
+/**
+ * 解析当前可用视口矩形。iPhone Safari 在切后台回前台或转屏瞬间可能把
+ * `visualViewport.height`/`width` 报成 `0` 或极小值；若直接采信会把 `#game-frame`
+ * 与 WebGL 画布压扁成 1px 细条。此处在检测到异常坍缩时整体回退到窗口尺寸与零偏移。
+ */
+export function resolveVisualViewport(): { width: number; height: number; offsetLeft: number; offsetTop: number } {
+  const win = typeof window === 'undefined' ? undefined : window;
+  const doc = typeof document === 'undefined' ? undefined : document.documentElement;
+  const fallbackWidth = fallbackDimension(win?.innerWidth, globalThis.innerWidth, doc?.clientWidth);
+  const fallbackHeight = fallbackDimension(win?.innerHeight, globalThis.innerHeight, doc?.clientHeight);
+  const viewport = win?.visualViewport;
+  if (viewport) {
+    const vw = positiveFinite(viewport.width);
+    const vh = positiveFinite(viewport.height);
+    const minWidth = fallbackWidth !== undefined ? Math.min(MIN_USABLE_VIEWPORT_PX, fallbackWidth * 0.5) : 1;
+    const minHeight = fallbackHeight !== undefined ? Math.min(MIN_USABLE_VIEWPORT_PX, fallbackHeight * 0.5) : 1;
+    if (vw !== undefined && vh !== undefined && vw >= minWidth && vh >= minHeight) {
+      return {
+        width: vw,
+        height: vh,
+        offsetLeft: finiteOrZero(viewport.offsetLeft),
+        offsetTop: finiteOrZero(viewport.offsetTop),
+      };
+    }
+  }
+  return {
+    width: Math.max(1, fallbackWidth ?? 1),
+    height: Math.max(1, fallbackHeight ?? 1),
+    offsetLeft: 0,
+    offsetTop: 0,
+  };
+}
+
 /**
  * 按可视区摆放画布。`keepSize` 只跟随可视区的位置偏移，不按当前可视区重算尺寸：
  * 手机键盘弹出时可视区会变矮，但画布尺寸不能跟着缩，否则菜单会被重排；位置偏移
  * 仍要跟随，否则 iOS 为了露出输入框滚动可视区后，fixed 画布会整体上移。
  */
 export function fitViewport(options?: { keepSize?: boolean }): void {
-  const viewport = window.visualViewport;
+  const viewport = resolveVisualViewport();
   const frame = element('game-frame');
   Object.assign(frame.style, {
-    left: `${viewport?.offsetLeft ?? 0}px`,
-    top: `${viewport?.offsetTop ?? 0}px`
+    left: `${viewport.offsetLeft}px`,
+    top: `${viewport.offsetTop}px`
   });
   if (options?.keepSize) return;
   safeAreaRevision++;
-  const width = Math.max(1, viewport?.width ?? innerWidth);
-  const height = Math.max(1, viewport?.height ?? innerHeight);
-  Object.assign(frame.style, { width: `${width}px`, height: `${height}px` });
+  Object.assign(frame.style, { width: `${viewport.width}px`, height: `${viewport.height}px` });
 }
 
 /**

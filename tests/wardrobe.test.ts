@@ -11,7 +11,6 @@ import { OutfitPool, OUTFIT_CACHE_LIMIT } from '../src/rendering/outfit-pool.ts'
 import {
   markSilentWebGLContextLost,
   probeWebGLDisplay,
-  refreshWebGLSurface,
 } from '../src/rendering/webgl-recovery.ts';
 import { retainLoadedSceneAssets } from '../src/rendering/scene-assets.ts';
 import { acquireCompanionWardrobe, COMPANION_WARDROBE_LIMIT } from '../src/rendering/wardrobe-cache.ts';
@@ -624,19 +623,13 @@ test('OutfitPool defers restorewebgl redraw while document is hidden and detache
   assert.equal(winListeners.get('pageshow')?.size ?? 0, 0);
 });
 
-test('webgl-recovery probes context health, marks silent context loss, and refreshes healthy surfaces', () => {
+test('webgl-recovery probes context health and marks silent context loss', () => {
   let glLost = false;
   let drawingBufferWidth = 960;
   let drawingBufferHeight = 640;
-  const calls: string[] = [];
   const canvas = {
-    width: 100,
-    height: 100,
-    style: { transform: 'scale(1)' },
-    getBoundingClientRect() {
-      calls.push(`rect:${canvas.style.transform}`);
-      return { left: 0, top: 0, width: 960, height: 640 };
-    },
+    width: 960,
+    height: 640,
   };
   const renderer = {
     contextLost: false,
@@ -646,17 +639,10 @@ test('webgl-recovery probes context health, marks silent context loss, and refre
       get drawingBufferHeight() { return drawingBufferHeight; },
       getError: () => 0,
     },
-    resize(w: number, h: number) { calls.push(`resize:${w}x${h}`); },
-    glWrapper: { update(_state?: unknown, force?: boolean) { calls.push(`glUpdate:${String(force)}`); } },
   };
-  const game = { renderer, canvas, scale: { width: 960, height: 640 } } as unknown as Phaser.Game;
+  const game = { renderer, canvas } as unknown as Phaser.Game;
 
   assert.equal(probeWebGLDisplay(game).healthy, true);
-  assert.equal(refreshWebGLSurface(game), true);
-  assert.equal(canvas.width, 960);
-  assert.equal(canvas.height, 640);
-  assert.equal(canvas.style.transform, 'scale(1)');
-  assert.deepEqual(calls, ['resize:960x640', 'glUpdate:true', 'rect:scale(1) translateZ(0)']);
 
   drawingBufferWidth = 0;
   assert.equal(probeWebGLDisplay(game).healthy, false, '绘图缓冲宽度为 0 应判定不健康');
@@ -664,7 +650,6 @@ test('webgl-recovery probes context health, marks silent context loss, and refre
 
   glLost = true;
   assert.equal(probeWebGLDisplay(game).healthy, false);
-  assert.equal(refreshWebGLSurface(game), false);
-  assert.equal(renderer.contextLost, true, '静默上下文丢失应同步补齐 renderer.contextLost');
+  assert.equal(markSilentWebGLContextLost(game), true, '静默上下文丢失应同步补齐 renderer.contextLost');
   assert.equal(markSilentWebGLContextLost(game), false, '已标记后不重复变更');
 });

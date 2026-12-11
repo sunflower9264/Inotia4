@@ -60,6 +60,16 @@ test('prompt placement fits the visual viewport above the keyboard',t=>{
   target.visualViewport={width:640,height:480,offsetLeft:0,offsetTop:0};placePrompt(form);
   assert.equal(form.classList.contains('text-prompt-compact'),false);
   assert.equal(form.classList.contains('text-prompt-scroll'),false,'键盘收起恢复固定操作行');
+
+  const win=domWindow as unknown as {innerWidth?:number;innerHeight?:number};
+  const prevW=win.innerWidth,prevH=win.innerHeight;
+  t.after(()=>{win.innerWidth=prevW;win.innerHeight=prevH;});
+  win.innerWidth=852;win.innerHeight=393;
+  target.visualViewport={width:852,height:0,offsetLeft:10,offsetTop:200};placePrompt(form);
+  assert.equal(form.style.left,'426px');assert.equal(form.style.top,'196.5px');
+  assert.equal(form.style.width,'450px');assert.equal(form.style.maxHeight,'369px');
+  assert.equal(form.classList.contains('text-prompt-compact'),false);
+  assert.equal(form.classList.contains('text-prompt-scroll'),false,'visualViewport 坍缩时弹窗回退窗口尺寸');
 });
 
 test('prompt actions follow the menu canvas scale and the original 450-wide confirm geometry',async t=>{

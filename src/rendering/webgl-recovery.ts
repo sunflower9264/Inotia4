@@ -73,35 +73,6 @@ export function markSilentWebGLContextLost(game: Phaser.Game | undefined): boole
   return true;
 }
 
-/**
- * 切回前台时强制重建默认绘图缓冲与 WebGL 状态机，并轻触 CSS 合成层触发浏览器重新挂载表面。
- * 对上下文已丢失的画布只补齐 `renderer.contextLost` 标记并返回 `false`，交由后续恢复流程接管。
- */
-export function refreshWebGLSurface(game: Phaser.Game | undefined): boolean {
-  const renderer = phaserGameRendererInternals(game);
-  const canvas = game?.canvas;
-  if (renderer?.contextLost === true || renderer?.gl?.isContextLost?.() === true) {
-    markSilentWebGLContextLost(game);
-    return false;
-  }
-  if (!canvas) return false;
-  const width = Math.round(game?.scale?.width ?? canvas.width);
-  const height = Math.round(game?.scale?.height ?? canvas.height);
-  if (width > 0 && height > 0) {
-    canvas.width = width;
-    canvas.height = height;
-    renderer?.resize?.(width, height);
-    renderer?.glWrapper?.update?.(undefined, true);
-  }
-  if (canvas.style) {
-    const prevTransform = canvas.style.transform;
-    canvas.style.transform = prevTransform ? `${prevTransform} translateZ(0)` : 'translateZ(0)';
-    canvas.getBoundingClientRect?.();
-    canvas.style.transform = prevTransform;
-  }
-  return true;
-}
-
 /** 等引擎重建资源后再合成；超时和场景取消都结束等待。 */
 export function waitForWebGLRestore(scene: Phaser.Scene, signal: AbortSignal): Promise<void> {
   signal.throwIfAborted();

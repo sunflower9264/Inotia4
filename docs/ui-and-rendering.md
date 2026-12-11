@@ -22,6 +22,7 @@ sources:
   - src/ui/panels/shop-trade-modal.ts
   - src/ui/panels/gm-panel.ts
   - src/ui/viewport.ts
+  - src/ui/dom/prompt-shell.ts
   - src/ui/portrait-fit.ts
   - src/application/ui-common-assets.ts
   - src/domain/menu-panels.ts
@@ -46,6 +47,8 @@ sources:
   - src/rendering/characters.ts
   - tests/dom-surface.test.ts
   - tests/wardrobe.test.ts
+  - tests/viewport.test.ts
+  - tests/prompt-shell.test.ts
   - tests/texture-lifecycle.test.ts
   - tests/weather.test.ts
   - tests/buff-loop-renderer.test.ts
@@ -67,7 +70,7 @@ related:
 - **统一 `#game-frame` CSS 坐标与安全区（`ui/viewport.ts`、`ui/menu-layout.ts`）**：
   - Android 壳采用 edge-to-edge 铺满整屏；`readSafeArea()` 仅用于 HUD、侧边按钮、小地图与文字避让（安卓横屏顶部贴顶边，左右与底部留安全边），不改变游戏画布尺寸。
   - `UiSurface` 按 `#game-frame` 可用空间将设计尺寸缩放一次，支持独立横纵视口边距 `layout({ x, y })`；游戏内菜单几何常量收口于 `src/ui/menu-layout.ts`（`1024×624` 主画布、`{ x: 8, y: 2 }` 视口边距、`CONTENT_ORIGIN = { x: 32, y: 108 }`、`960×491` 正文外框、顶部页签与底栏提示坐标），标题页继续使用 `1200×640` 与默认 `SAVE_BOARD_LAYOUT`，`drawNativeMessage` 按表面实际高度自适应居中。背包、合成与商店四列格子统一采用 `INVENTORY_MIN_ROWS = 5`（20 格）下限填满 `383px` 网格视口；右侧详情面板宽取 `BAG_DESCRIPTION_WIDTH = BAG_OUTER_FRAME.width`（`456`），覆盖右侧分类栏并同步显隐分类按钮、高亮与文字。画布采样精度（1× / 2× / 3×，不超过设备像素比）只缩放 Phaser 内部渲染分辨率，1×–3× 下 DOM 界面布局与热区完全一致。菜单里的 Phaser 待机角色经 `screenRectToCanvas` 换算到画布，世界头顶拾取字经 `DomUi.worldToScreen` 投影到屏幕。
-  - **移动端系统键盘保护**：原生输入框（存档改名、云存档账号密码、数量输入）聚焦弹出手机键盘时，`fitViewport({keepSize: true})` 只跟随位置偏移、不缩小游戏画布；`installWebAudioRecovery` 在输入聚焦时拦截窗口 `blur` 并关闭 WebAudio 的 `sound.pauseOnBlur`，防止软键盘弹出误停声音（真正的页面挂起由 `visibilitychange` 驱动）。
+  - **移动端系统键盘与异常视口保护**：`resolveVisualViewport()`（`ui/viewport.ts`）统一服务 `fitViewport()` 与原生输入弹窗 `placePrompt()`（`ui/dom/prompt-shell.ts`）；当 `visualViewport.width`/`height` 非正或坍缩（`< min(64, 0.5 × fallback)`）时整体回退 `window.innerWidth`/`innerHeight` 并归零偏移，防止 iPhone Safari 切后台回前台瞬时把 `visualViewport.height` 报成 `0` 时将 `#game-frame` 与 WebGL 画布压成 1px 细条。原生输入框聚焦弹出手机键盘时，`fitViewport({keepSize: true})` 只跟随位置偏移、不缩小游戏画布；`installWebAudioRecovery` 在输入聚焦时拦截窗口 `blur` 并关闭 WebAudio 的 `sound.pauseOnBlur`，防止软键盘弹出误停声音（真正的页面挂起由 `visibilitychange` 驱动）。
 - **全局键盘独占路由（`application/input-router.ts`）**：仅由 `FormalUiScene` 桥接一次原始 `keydown`，按优先级 `text-input > modal > menu > dialogue > world` 分发；输入框、弹窗或菜单开启时以 `exclusive` 独占键盘，防止按键穿透到地图层。`#ui-hud` 控件区与技能轮盘透明挡板同样拦截指针按下，防止点按钮间隙误触背后地图。
 
 ## 2. 显式签名重绘、排版陷阱与 8 类提示通道分工
@@ -100,7 +103,7 @@ related:
   - 原版人形纸娃娃共用的 11 类四向剧情姿态登记于 `wardrobe.json` 的 `storyPoses`（构建期拆入 `wardrobe/poses/`），日常战斗外观剥离 `base.clips` 中的无装扮静态剧情姿态以阻断隐式裸装回退，由 `StoryStageScene` 仅在用到对应姿态时单条按需补合（`supplementFor` 随主外观联动释放）并经 `mergeAppearances` 组合为不可变外观；开场后才入队的队员在下一次动作前由 `refreshPendingMemberAppearances` 补合成实时穿戴。
 - **WebGL 上下文丢失原地自愈与切后台恢复（`webgl-recovery.ts`、`outfit-pool.ts`、`browser-lifecycle.ts`）**：
   - 手机切后台或驱动重置触发 `webglcontextlost` / `restorewebgl` 后，Phaser 自动重建普通图片纹理；`OutfitPool` 在 `restorewebgl` 时更新修订号并原地重画**在用的 `DynamicTexture` 合成人物外观**（角色与动画无需重建；在途半成品丢弃重跑），若此时页面仍处于 `document.hidden` 后台状态则推迟到切回前台可见后再执行重绘，避免后台向离屏帧缓冲写入。`public/diagnostics.js` 同步监听原生 `webglcontextlost` / `webglcontextrestored` 上报 `'webgl-context-lost'` / `'webgl-context-restored'` 诊断。
-  - 回前台显示自愈与探测：`installViewportLayoutScheduler` 在 `visibilitychange` 恢复可见时补排视口排版与 `configureCanvas`；`installDisplayResumeRecovery` 在下一动画帧通过 `refreshWebGLSurface` 重设默认绘图缓冲、强制重绑 `glWrapper` 状态并轻触画布合成层，200 ms 后探测 WebGL 与画框状态并记录 `display-resume-check` 诊断。若检测到未派发事件就已丢失的静默上下文失效（`gl.isContextLost() === true`），补齐 `renderer.contextLost`；宽限期（2500 ms）内仍未恢复时记 `display-context-unrecovered` 并在纯 DOM 遮罩弹出刷新提示（游戏中同步提供「返回菜单」先切回系统页）。
+  - 回前台显示自愈与探测：`installViewportLayoutScheduler` 在 `visibilitychange` 恢复可见时补排视口排版与 `configureCanvas`；`installPageSuspensionLifecycle` 在后台恢复可见横屏时先同步视口与画布排版再打开系统菜单；`installDisplayResumeRecovery` 在下一动画帧同步视口与画布排版并在 200 ms 后通过 `probeWebGLDisplay` 与画框/视口坍缩检测（`layoutCollapsed`）记录 `display-resume-check` 诊断。若检测到非 WebGL 丢失导致的瞬时视口异常，宽限期内补排一次排版重试自愈；若检测到未派发事件就已丢失的静默上下文失效（`gl.isContextLost() === true`），补齐 `renderer.contextLost`；宽限期（2500 ms）内仍未恢复时记 `display-context-unrecovered` 并在纯 DOM 遮罩弹出刷新提示（游戏中同步提供「返回菜单」先切回系统页）。
   - 切后台回前台自动暂停：`installPageSuspensionLifecycle` 区分真切后台（`document.hidden` / `pagehide`）与前台误转竖屏；仅在从后台回到可见横屏的自由游玩态（`canOpenResumeMenu` 为真）时自动打开 `system` 系统菜单并持 `'story-menu'` 锁暂停世界与战斗逻辑，背景音乐按设置照常恢复播放。
 
 ## 4. 贴图单写入者加载、零租约回收与世界高频表现优化

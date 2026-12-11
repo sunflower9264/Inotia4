@@ -1,5 +1,6 @@
 import { COMMON_BUTTON } from '../common-button.ts';
 import { FONT, TEXT_COLORS } from '../text-style.ts';
+import { resolveVisualViewport } from '../viewport.ts';
 import { domAssets, type DomImageSource } from './assets.ts';
 import { paintCommonButtonFace } from './common-button-face.ts';
 
@@ -66,13 +67,12 @@ export function skinPrompt(form: HTMLFormElement, title: HTMLElement, actions: H
 /** 系统键盘上方的可见范围也是表单的最大范围。 */
 export function placePrompt(form: HTMLFormElement | undefined): void {
   if (!form || typeof window === 'undefined') return;
-  const viewport = window.visualViewport;
-  const width = viewport?.width ?? window.innerWidth, height = viewport?.height ?? window.innerHeight;
+  const { width, height, offsetLeft, offsetTop } = resolveVisualViewport();
   form.classList.toggle('text-prompt-compact', height < 280);
   form.classList.toggle('text-prompt-scroll', height < 180);
   const dialogWidth = Math.max(1, Math.min(PROMPT_DIALOG_WIDTH * (promptScales.get(form)?.() ?? 1), width - 24));
-  form.style.left = `${(viewport?.offsetLeft ?? 0) + width / 2}px`;
-  form.style.top = `${(viewport?.offsetTop ?? 0) + height / 2}px`;
+  form.style.left = `${offsetLeft + width / 2}px`;
+  form.style.top = `${offsetTop + height / 2}px`;
   form.style.setProperty('--prompt-unit', `${dialogWidth / PROMPT_DIALOG_WIDTH}px`);
   form.style.width = `${dialogWidth}px`;
   form.style.maxHeight = `${Math.max(0, height - 24)}px`;

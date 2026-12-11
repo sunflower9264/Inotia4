@@ -502,7 +502,7 @@ export interface DisplayResumeRecoveryHost {
   isVisibleAndActive(): boolean;
   probe(): DisplayResumeProbe;
   markSilentContextLost(): void;
-  refreshSurface(): boolean;
+  refreshSurface(): void;
   onWebGLLost(listener: () => void): () => void;
   onWebGLRestore(listener: () => void): () => void;
   onUnrecovered(status: DisplayResumeProbe): void;
@@ -516,8 +516,8 @@ const DEFAULT_UNRECOVERED_TIMEOUT_MS = 2500;
 
 /**
  * 协调切后台回前台后的画面自愈与健康探测：
- * 先在下一动画帧轻触渲染表面与合成层，200ms 稳定后核验 WebGL 与画布状态；
- * 若遇到未派发事件或长时间未恢复的上下文丢失，记诊断并在宽限期后给出显式恢复提示。
+ * 先在下一动画帧同步视口与画布排版，200ms 稳定后核验 WebGL 与画框尺寸状态；
+ * 若遇到未派发事件或长时间未恢复的异常状态，记诊断并在宽限期后给出显式恢复提示。
  */
 export function installDisplayResumeRecovery(host: DisplayResumeRecoveryHost): {
   onResumeFromBackground(): void;
@@ -556,12 +556,21 @@ export function installDisplayResumeRecovery(host: DisplayResumeRecoveryHost): {
     unrecoveredTimer = setTimeout(() => {
       unrecoveredTimer = undefined;
       if (disposed || !host.isVisibleAndActive()) return;
-      const status = host.probe();
+      let status = host.probe();
       if (status.healthy) {
         awaitingRestore = false;
         host.refreshSurface();
         host.recordDiagnostic?.('display-resume-recovered', status, false);
         return;
+      }
+      if (!status.glContextLost && !status.rendererContextLost) {
+        host.refreshSurface();
+        status = host.probe();
+        if (status.healthy) {
+          awaitingRestore = false;
+          host.recordDiagnostic?.('display-resume-recovered', status, false);
+          return;
+        }
       }
       if (status.glContextLost && !status.rendererContextLost) {
         host.markSilentContextLost();
