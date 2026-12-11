@@ -1601,7 +1601,7 @@
               "actor": "story-leiden-the-alchemist-599a73ef",
               "speaker": "炼金术师 雷顿",
               "portrait": null,
-              "text": "没有黑蛆蛋，药凝不住；没有灵魂石，药性引不出来；百年草更麻烦，被污染的那批早就断货了。"
+              "text": "没有黑蛆蛋，魔力封不住；没有灵魂石，法阵引不起来；百年草更麻烦，被污染的那批早就断货了。"
             },
             {
               "type": "dialogue",
@@ -1664,14 +1664,14 @@
               "actor": "story-leiden-the-alchemist-599a73ef",
               "speaker": "炼金术师 雷顿",
               "portrait": null,
-              "text": "常见材料？药性会差一截，不过……先把这炉救急的药配出来也行。"
+              "text": "常见材料？魔力会弱一截，不过……先把卓拉德大人这副铠甲的注魔收尾也行。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "救急要紧。差的那一截，等地下城解封再补。"
+              "text": "先把铠甲赶出来要紧。差的那一截，以后再补。"
             }
           ],
           "commands": [
@@ -1711,7 +1711,7 @@
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "人情记着就行。先把药配出来，别让等药的人白等。"
+              "text": "人情记着就行。先把铠甲的注魔收尾，别让卓拉德大人白等。"
             }
           ],
           "commands": [
@@ -1918,7 +1918,7 @@
               "actor": "trainees-leader-324",
               "portrait": null,
               "speaker": "训练兵组长",
-              "text": "凯恩大人，这么快就回来了？"
+              "text": "凯恩大人，人都到齐了。多亏你一路带着我们。"
             }
           ],
           "commands": [
@@ -2670,7 +2670,7 @@
               "actor": "prisoner-ba282101",
               "portrait": null,
               "speaker": "罪犯",
-              "text": "回来了啊...&N没我想的那么痛快啊...只是我太想念他们了。&N不说了，给你，我能给的就这些了。"
+              "text": "回来了啊……问清楚了吗？那帮人，现在怎么样了？"
             }
           ],
           "commands": [],
@@ -2825,7 +2825,15 @@
         },
         {
           "id": "settle",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "prisoner-ba282101",
+              "portrait": null,
+              "speaker": "罪犯",
+              "text": "……没我想的那么痛快啊……只是我太想念他们了。&N不说了，给你，我能给的就这些了。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -3011,7 +3019,7 @@
               "actor": "story-yirien-27c6ae81",
               "speaker": "艾丽恩",
               "portrait": null,
-              "text": "凯恩！你身上有没有甜甜的味道？是不是偷偷带了野草莓？"
+              "text": "凯恩哥哥！你身上有没有甜甜的味道？是不是偷偷摘了野草莓？"
             },
             {
               "type": "dialogue",
@@ -3019,13 +3027,6 @@
               "speaker": "凯恩",
               "portrait": "kiyan",
               "text": "没有。我连林子边都没靠近。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "story-eara-e221699c",
-              "speaker": "尤希娅",
-              "portrait": null,
-              "text": "艾丽恩从早上念叨到现在，说梦里都闻到露水味了。"
             },
             {
               "type": "dialogue",
@@ -3039,29 +3040,29 @@
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "现在林子里不太平。为了一把草莓钻进去，不划算。"
+              "text": "林子里刚闹过盗贼，现在不太平。为了一把野草莓再钻进去，太危险了。"
             },
             {
               "type": "dialogue",
               "actor": "story-yirien-27c6ae81",
               "speaker": "艾丽恩",
               "portrait": null,
-              "text": "那……那怎么办嘛。"
+              "text": "那……那怎么办嘛，我肚子饿了呀。"
             },
             {
               "type": "choice",
               "prompt": "怎么回应艾丽恩的草莓愿望？",
               "options": [
                 {
-                  "label": "答应她，这就去丛林采野草莓",
+                  "label": "答应她，等路太平了再带她去摘",
                   "value": "promise"
                 },
                 {
-                  "label": "先用别的点心哄哄她",
+                  "label": "把手头的干粮分给她先垫垫肚子",
                   "value": "snack"
                 },
                 {
-                  "label": "老实说现在没空，改天一定去",
+                  "label": "老实说现在有急事，改天一定补上",
                   "value": "later"
                 }
               ]
@@ -3095,21 +3096,14 @@
               "actor": "story-yirien-27c6ae81",
               "speaker": "艾丽恩",
               "portrait": null,
-              "text": "真的吗？要挑最红的那种！我在这里等你！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "story-eara-e221699c",
-              "speaker": "尤希娅",
-              "portrait": null,
-              "text": "你别跑太深。采不到就回来，别为几颗果子逞强。"
+              "text": "真的吗？要挑最红的那种！说好了不许反悔！"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "知道了。看好她，别让她自己溜进林子。"
+              "text": "不反悔。等这一带太平了，我再带给你。"
             }
           ],
           "commands": [
@@ -3139,17 +3133,17 @@
           "presentation": [
             {
               "type": "dialogue",
-              "actor": "story-eara-e221699c",
-              "speaker": "尤希娅",
-              "portrait": null,
-              "text": "我这儿还有蜂蜜饼。先垫一垫，等凯恩有空再说。"
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "我包里还有点甜干粮，你先垫一垫，别光想着野草莓了。"
             },
             {
               "type": "dialogue",
               "actor": "story-yirien-27c6ae81",
               "speaker": "艾丽恩",
               "portrait": null,
-              "text": "唔……蜂蜜饼也甜。那说好了，下次要草莓！"
+              "text": "唔……这个也甜甜的！那说好了，下次要换野草莓！"
             },
             {
               "type": "dialogue",
@@ -3193,17 +3187,17 @@
             },
             {
               "type": "dialogue",
-              "actor": "story-eara-e221699c",
-              "speaker": "尤希娅",
-              "portrait": null,
-              "text": "艾丽恩，凯恩有正事。等路好走些，我陪你去。"
-            },
-            {
-              "type": "dialogue",
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "我欠你一回。等忙完这阵，我亲自去摘。"
+              "text": "我现在还有急事要赶路。等忙完这阵，我欠你一捧野草莓。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-yirien-27c6ae81",
+              "speaker": "艾丽恩",
+              "portrait": null,
+              "text": "哼，拉钩！那哥哥一定要记得哦。"
             }
           ],
           "commands": [
@@ -3598,7 +3592,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "他不是被怪物拖进去的。他想偷幼崽，笼子先坏了。"
+              "text": "$G（他不是被怪物拖进去的。他想偷幼崽，笼子先坏了……要告诉莫贝尔吗？）$B"
             }
           ],
           "commands": [],
@@ -4473,7 +4467,7 @@
               "actor": "spiritual-tree-fc28bf35",
               "portrait": null,
               "speaker": "精灵之树",
-              "text": "啊...我的...我的种子...!"
+              "text": "啊……原来我的种子还在，只是被蝙蝠藏起来了……谢谢你，凯恩。"
             }
           ],
           "commands": [
@@ -4604,14 +4598,14 @@
               "actor": "story-healer-0ea2b701",
               "speaker": "治愈师",
               "portrait": null,
-              "text": "好。我这就去煎老方子。三天之内，你得带回新的药，不然还是撑不住。"
+              "text": "好。我这就把老方子煎给她服下，先压住魔力虫的活动，看看她能不能醒过来。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "三天够了。把她的脉象稳住，别的交给我。"
+              "text": "拜托了。先把她的脉象稳住，后面的事交给我。"
             }
           ],
           "commands": [
@@ -4644,21 +4638,21 @@
               "actor": "story-healer-0ea2b701",
               "speaker": "治愈师",
               "portrait": null,
-              "text": "山谷还在塌，你这时候进去，可能连药带人一起埋在里面。"
+              "text": "山谷还在塌，你现在进去，可能连药带人一起埋在里面。先让我把老方子给她服下压住虫性，新药的事等她稳住了再从长计议。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "埋不埋由我担着。你只要告诉我，药长什么样。"
+              "text": "……好，先照你说的煎药。真要进山谷，我来担着。"
             },
             {
               "type": "dialogue",
               "actor": "story-healer-0ea2b701",
               "speaker": "治愈师",
               "portrait": null,
-              "text": "……透明结晶要发蓝的，蛇牙要整根。别拿命去换，圣女不会想看到。"
+              "text": "明白。我这就去煎老方子，别拿命去换，圣女不会想看到。"
             }
           ],
           "commands": [
@@ -4691,14 +4685,14 @@
               "actor": "story-healer-0ea2b701",
               "speaker": "治愈师",
               "portrait": null,
-              "text": "先煎老方子，再派人去找药……这倒稳妥。只是人手不够。"
+              "text": "先服老方子压住虫性，再看要不要去山谷找药……这倒稳妥。我这就煎药给她服下。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "我去找药。你守住她，三天后我还在这里。"
+              "text": "你先稳住她，有需要我去取的东西，尽管开口。"
             }
           ],
           "commands": [
@@ -6259,7 +6253,7 @@
                   "value": "guard"
                 },
                 {
-                  "label": "问他圣女和战争的事",
+                  "label": "问他战争和放不下的过去",
                   "value": "ask"
                 }
               ]
@@ -6373,7 +6367,7 @@
               "actor": "story-veteran-eaf2cb52",
               "speaker": "退役骑士",
               "portrait": null,
-              "text": "圣女？她是这乱世里少数还信“人该好好活着”的人。"
+              "text": "忘掉的过去？人受了重伤，脑子会先替你把最疼的那一段藏起来。"
             },
             {
               "type": "dialogue",
@@ -10320,21 +10314,21 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "这是鑫迪的治疗药单。他伤得很重，麻烦您尽快配药。"
+              "text": "鑫迪受了魔法伤，伤口边缘已经发黑。我查过他随身的药袋，想请您重新定个方子。"
             },
             {
               "type": "dialogue",
               "actor": "herbal-pharmicist-mabel-10b5f0ef",
               "portrait": null,
               "speaker": "药剂师 莫贝尔",
-              "text": "药单给我看看...嗯，这些药材我这儿正好缺了几味。"
+              "text": "伤口发黑……难怪原来的旧药压不住。这几种主药的药性得按新鲜样本重配。"
             },
             {
               "type": "dialogue",
               "actor": "herbal-pharmicist-mabel-10b5f0ef",
               "portrait": null,
               "speaker": "药剂师 莫贝尔",
-              "text": "你先去德普尼恩南部收集药材吧，我先把药方理一理。"
+              "text": "你先去德普尼恩南部取几样样本回来，我先把药方理一理。"
             }
           ],
           "commands": [
@@ -10451,7 +10445,15 @@
       "nodes": [
         {
           "id": "settle",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "herbal-pharmicist-mabel-10b5f0ef",
+              "portrait": null,
+              "speaker": "药剂师 莫贝尔",
+              "text": "样本我看看……根须够老，蛇蜕和粘液也对。还差最后一味眼球怪女王的魔力袋，就能配药了。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -43222,7 +43224,7 @@
             },
             {
               "type": "dialogue",
-              "text": "看好哦。&N这就是我们矮人秘不轻传的工业技术$R电流$B了。&P先在融化岩盐的水中放进铅块和铜块...然后...",
+              "text": "看好哦。&N齿轮和铜线都接稳了，我这就合上这边的总闸试机……",
               "speaker": "矿山技术员 多普",
               "actor": "mine-specialist-dolpe-9e540a7c"
             },
@@ -69235,7 +69237,7 @@
             },
             {
               "type": "dialogue",
-              "text": "好，接下来你只要再帮我一个忙就好了。&P最近因为村子西北部的$R德罗斯湿地$B里有很多$R蛇$B频频出没，使交易量大幅减少了呢。&P去湿地处置$R12只德罗斯湿地蛇$B吧。只要你能做到这个，我就告诉你去帝国的路。",
+              "text": "好，接下来你只要再帮我一个忙就好了。&P最近因为村子西北部的$R德罗斯湿地$B里有很多$R蛇$B频频出没，使交易量大幅减少了呢。&P去湿地把作乱的$R沼泽蛇王$B逼回深处吧。只要你能做到这个，我就告诉你去帝国的路。",
               "speaker": "贝恩",
               "actor": "ben-a380d77f"
             },
@@ -70041,7 +70043,7 @@
             },
             {
               "type": "dialogue",
-              "text": "我们把德罗斯湿地蛇都解决完了，现在告诉我们该怎么走吧。",
+              "text": "沼泽蛇王已经退回湿地深处了，蛇群暂时不会再出来闹事。现在告诉我们该怎么走吧。",
               "speaker": "凯恩",
               "actor": "kiyan"
             },
@@ -101339,7 +101341,7 @@
             },
             {
               "type": "dialogue",
-              "text": "终于...全都干掉了...&P咳...&N一个人对抗这么多人，果然是够呛啊...",
+              "text": "终于……把他们都挡住了……&P咳……&N一个人对抗这么多人，果然是够呛啊……",
               "speaker": "凯恩",
               "actor": "kiyan"
             },
@@ -106487,7 +106489,7 @@
             },
             {
               "type": "dialogue",
-              "text": "真是谢谢了！不仅救了我，还给我好吃的野草莓！",
+              "text": "真是谢谢凯恩哥哥！不仅救了我，还陪我说了这么多话！",
               "speaker": "艾丽恩",
               "actor": "story-yirien-27c6ae81"
             },
@@ -138827,7 +138829,7 @@
             },
             {
               "type": "dialogue",
-              "text": "干掉那些怪兽收集$R10个$B$R永恒之结晶$B并对着结界石使用，就可以使结界产生短暂的裂缝，并出现一条通往下一个结界的道路。",
+              "text": "在第一个结界石周围布置好$R3处仪式点$B，把$R永恒之结晶$B的力量引回石头里，就可以使结界产生短暂的裂缝，并出现一条通往下一个结界的道路。",
               "speaker": "精灵之树",
               "actor": "spiritual-tree-fc28bf35"
             },
@@ -149183,7 +149185,7 @@
             },
             {
               "type": "dialogue",
-              "text": "这些量应该够了...",
+              "text": "驻地里的三处引线都接好了……",
               "speaker": "凯恩",
               "actor": "kiyan"
             },
@@ -149203,7 +149205,7 @@
             },
             {
               "type": "dialogue",
-              "text": "现在，只要到那个$R山丘$B设置这些炸药就行了。",
+              "text": "现在，只要到那个$R雪原山丘$B架好最后的主起爆点就行了。",
               "speaker": "凯恩",
               "actor": "kiyan"
             },
@@ -150870,7 +150872,7 @@
             },
             {
               "type": "dialogue",
-              "text": "她马上就可以醒过来了。",
+              "text": "她服下老方子后，本应该很快就能醒过来了。",
               "speaker": "治愈师",
               "actor": "story-healer-0ea2b701"
             },
@@ -152562,7 +152564,7 @@
             },
             {
               "type": "dialogue",
-              "text": "$R冰元素结晶$B已经拿来了。现在就按照约定给我做鲤鱼饼吧。",
+              "text": "刚才不是说好了先开炉吗？现在就按照约定给我做鲤鱼饼吧。",
               "speaker": "凯恩",
               "actor": "kiyan"
             },
@@ -152581,13 +152583,13 @@
             },
             {
               "type": "dialogue",
-              "text": "嗯？你是谁啊？&N啧啧，就这么用手拿着冰元素结晶，手难道不凉吗？",
+              "text": "嗯？你是谁啊？&N啧啧，就这么空着手跑到我炉子前头催着要吃饼啊？",
               "speaker": "鲤鱼仙人",
               "actor": "carp-sage-7311190b"
             },
             {
               "type": "dialogue",
-              "text": "您说过我拿这个过来，就帮我做鲤鱼饼的。",
+              "text": "您刚才明明答应先给我做鲤鱼饼的。",
               "speaker": "凯恩",
               "actor": "kiyan"
             },
@@ -170027,7 +170029,7 @@
             },
             {
               "type": "dialogue",
-              "text": "还有这是用你弄来的材料做的皮衣，快给她穿上吧。",
+              "text": "还有这是我刚才趁着火旺顺手缝好的旧皮衣，快给她穿上吧。",
               "speaker": "猎手",
               "actor": "story-hunter-a227ec65"
             },
@@ -170833,7 +170835,7 @@
             },
             {
               "type": "dialogue",
-              "text": "这附近有很多$R粗大的树$B。只要你砍来一些树，我就会帮你把这个桥修理好的。",
+              "text": "桥边堆着些旧木料和绳索，你去把断口垫稳、桥板固定好再拉紧绳索，我再帮你把最后收尾弄稳，就能过桥了。",
               "speaker": "猎手",
               "actor": "story-hunter-a227ec65"
             },
@@ -206071,7 +206073,7 @@
             },
             {
               "type": "dialogue",
-              "text": "哼！管她呢！想耍什么阴招都放马过来吧！我要让她明白，她选错对手了！&P蝎子虽然消灭了很多，但这里仍然是很危险的。&P我们得赶紧从这里出去，给士兵们疗伤啊！大家都快点！",
+              "text": "哼！管她呢！想耍什么阴招都放马过来吧！我要让她明白，她选错对手了！&P落脚的路虽然摸出来了，但这里仍然是很危险的。&P我们得赶紧从这里出去，给士兵们疗伤啊！大家都快点！",
               "speaker": "丁达罗斯",
               "actor": "story-tindalrose-3aed1899"
             },
@@ -243546,21 +243548,21 @@
               "actor": "portia",
               "portrait": null,
               "speaker": "费罗赛普妮",
-              "text": "材料齐了。把祭坛摆好，火点上，剩下的交给我。"
+              "text": "祭坛、引魂火和灵位都已经摆妥了，剩下的交给我。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "（雷顿的影子在水盆里浮起来，又被雾气吞了回去。）"
+              "text": "（水盆的雾气里浮起一道模糊的残影，还没看清周围就散开了。）"
             },
             {
               "type": "dialogue",
               "actor": "portia",
               "portrait": null,
               "speaker": "费罗赛普妮",
-              "text": "看见了吗？他在哈怒恩丛林尽头的修道院。仪式成了。"
+              "text": "人还活着，可残影太浅，看不清被关在什么地方。只好直接唤起那名骑士的亡魂问个明白了。"
             }
           ],
           "commands": [
@@ -270429,7 +270431,7 @@
       "offerScript": null,
       "completeScript": "complete:quest-109",
       "progressText": "为了寻找雷顿，决定使用$R降灵术$B。&N在$R雷顿之家$B布置3处$R仪式点$B，帮$S费罗赛普妮$B完成降灵仪式。",
-      "completeText": "仪式完成。雷顿现在在哪，我已经看见了。",
+      "completeText": "三处仪式点都就位了。剩下的交给我，我这就起阵唤魂。",
       "places": {
         "available": {
           "type": "fixed",
@@ -278365,7 +278367,7 @@
     {
       "id": "quest-183",
       "title": "野草莓",
-      "description": "$S小精灵艾丽恩$B吵着要吃野草莓。&N去$R艾多伦丛林$B的营地找她和$S尤希娅$B，商量怎么哄住她。",
+      "description": "$S小精灵艾丽恩$B吵着要吃野草莓。&N在$R森林空地$B和她聊聊，把她安抚下来送回家。",
       "guidance": {
         "available": "野草莓",
         "active": "野草莓"
@@ -278391,7 +278393,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-183",
-      "progressText": "$S小精灵艾丽恩$B吵着要吃野草莓。&N去$R艾多伦丛林$B的营地找她和$S尤希娅$B，商量怎么哄住她。",
+      "progressText": "$S小精灵艾丽恩$B吵着要吃野草莓。&N在$R森林空地$B和她聊聊，把她安抚下来送回家。",
       "completeText": "艾丽恩被哄住了，野草莓的事暂时有了着落。",
       "places": {
         "available": {
@@ -280716,7 +280718,7 @@
       "offerScript": null,
       "completeScript": "complete:quest-214",
       "progressText": "受伤的$S鑫迪$B还昏迷不醒。&N在$R德普尼恩药店$B检查$R药袋$B，看清$R鑫迪的伤处$B，帮$S药剂师莫贝尔$B判断该配什么药。",
-      "completeText": "药袋和伤口我都看过了。先按这个方子配药，别让他再烧起来。",
+      "completeText": "药袋和伤口的情况我清楚了。先去德普尼恩南部取几样样本回来，我这就重新配药。",
       "places": {
         "available": {
           "type": "alternatives",
@@ -280834,7 +280836,7 @@
       "offerScript": null,
       "completeScript": "complete:quest-215",
       "progressText": "$R鑫迪的治疗药$B还需要$R3种药材$B。&N去$R德普尼恩南部$B和$R眼球怪栖息地$B，从$R植物根须$B、$R蛇蜕$B和$R粘液痕迹$B判断药性，&N取样后回去找$S药剂师莫贝尔$B。",
-      "completeText": "样本我看看……根须够老，蛇蜕和粘液也对。我这就配药。",
+      "completeText": "样本我看看……根须够老，蛇蜕和粘液也对。还差最后一味眼球怪女王的魔力袋，就能配药了。",
       "places": {
         "available": {
           "type": "fixed",
@@ -282692,7 +282694,7 @@
       },
       "offerScript": null,
       "progressText": "补给的事……你先去德普尼恩西部看看。空箱、货签、账本，找到什么算什么。",
-      "completeText": "都弄齐了，非常感谢！请稍等。",
+      "completeText": "账本和货签都对上了，补给根本没有发去罗尼恩。",
       "places": {
         "available": {
           "type": "fixed",
@@ -286821,7 +286823,7 @@
     {
       "id": "quest-275",
       "title": "前往雪原山丘",
-      "description": "已收集$R爆破$B所需物品。到$R雪原2$B$R北边$B的$R雪原山丘$B安装吧。",
+      "description": "驻地里的三处引线都已布置妥当。到$R雪原2$B$R北边$B的$R雪原山丘$B架好主起爆点吧。",
       "guidance": {
         "available": "前往雪原山丘",
         "active": "前往雪原山丘"
@@ -286843,7 +286845,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "已收集$R爆破$B所需物品。到$R雪原2$B$R北边$B的$R雪原山丘$B安装吧。",
+      "progressText": "驻地里的三处引线都已布置妥当。到$R雪原2$B$R北边$B的$R雪原山丘$B架好主起爆点吧。",
       "completeText": "前往雪原山丘",
       "places": {
         "available": {
@@ -290650,7 +290652,7 @@
     {
       "id": "quest-314",
       "title": "难得的平稳",
-      "description": "凯恩和退役骑士在宁静平原的火边落脚。&N去$R猎人小屋$B附近找他，聊聊圣女、战争和难得的平稳。",
+      "description": "凯恩和退役骑士在宁静平原的火边落脚。&N去$R猎人小屋$B附近找他，聊聊失忆、战争和难得的平稳。",
       "guidance": {
         "available": "难得的平稳",
         "active": "难得的平稳"
@@ -290674,7 +290676,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-314",
-      "progressText": "凯恩和退役骑士在宁静平原的火边落脚。&N去$R猎人小屋$B附近找他，聊聊圣女、战争和难得的平稳。",
+      "progressText": "凯恩和退役骑士在宁静平原的火边落脚。&N去$R猎人小屋$B附近找他，聊聊失忆、战争和难得的平稳。",
       "completeText": "火边的谈话结束了，退役骑士把没说完的话咽了回去。",
       "places": {
         "available": {
