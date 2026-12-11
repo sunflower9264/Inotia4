@@ -8,6 +8,11 @@ import type { WardrobeCatalog } from '../src/domain/wardrobe.ts';
 import { mergeAppearances, retainAppearance } from '../src/rendering/appearance-ownership.ts';
 import { Wardrobe } from '../src/rendering/wardrobe.ts';
 import { OutfitPool, OUTFIT_CACHE_LIMIT } from '../src/rendering/outfit-pool.ts';
+import {
+  markSilentWebGLContextLost,
+  probeWebGLDisplay,
+  refreshWebGLSurface,
+} from '../src/rendering/webgl-recovery.ts';
 import { retainLoadedSceneAssets } from '../src/rendering/scene-assets.ts';
 import { acquireCompanionWardrobe, COMPANION_WARDROBE_LIMIT } from '../src/rendering/wardrobe-cache.ts';
 
@@ -576,4 +581,90 @@ test('equipped outfits strip unequipped base story poses and compose single stor
   assert.ok(run.textures.has(supplement.textures[0]!), '画面容器仍持有合并外观租约时不提前回收贴图');
   visualLease.release();
   wardrobe.destroy();
+});
+
+test('OutfitPool defers restorewebgl redraw while document is hidden and detaches listener on destroy', async t => {
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+  const docListeners = new Map<string, Set<() => void>>();
+  const winListeners = new Map<string, Set<() => void>>();
+  let hidden = true;
+  const makeTarget = (map: Map<string, Set<() => void>>) => ({
+    addEventListener(type: string, cb: () => void) {
+      let set = map.get(type);
+      if (!set) { set = new Set(); map.set(type, set); }
+      set.add(cb);
+    },
+    removeEventListener(type: string, cb: () => void) { map.get(type)?.delete(cb); },
+    emit(type: string) { for (const cb of [...(map.get(type) ?? [])]) cb(); },
+  });
+  const fakeDoc = makeTarget(docListeners);
+  const fakeWin = makeTarget(winListeners);
+  Object.defineProperty(fakeDoc, 'hidden', { get: () => hidden, configurable: true });
+  Object.assign(globalThis, { document: fakeDoc, window: fakeWin });
+  t.after(() => { Object.assign(globalThis, { document: prevDoc, window: prevWin }); });
+
+  const run = sharedSetup(t);
+  const wardrobe = run.create();
+  const outfit = await wardrobe.prepare(run.actor, {}, 'hero');
+  wardrobe.activate(outfit);
+  const key = outfit.textures[0]!;
+  assert.equal(run.ops.get(key)!.renders, 1);
+
+  run.renderer.emit('restorewebgl');
+  assert.equal(run.ops.get(key)!.renders, 1, '页面处于后台时不立即向离屏纹理重绘');
+
+  hidden = false;
+  fakeDoc.emit('visibilitychange');
+  assert.equal(run.ops.get(key)!.renders, 2, '回到前台可见后补齐挂起的重绘');
+
+  wardrobe.destroy();
+  run.pool.destroy();
+  assert.equal(docListeners.get('visibilitychange')?.size ?? 0, 0);
+  assert.equal(winListeners.get('pageshow')?.size ?? 0, 0);
+});
+
+test('webgl-recovery probes context health, marks silent context loss, and refreshes healthy surfaces', () => {
+  let glLost = false;
+  let drawingBufferWidth = 960;
+  let drawingBufferHeight = 640;
+  const calls: string[] = [];
+  const canvas = {
+    width: 100,
+    height: 100,
+    style: { transform: 'scale(1)' },
+    getBoundingClientRect() {
+      calls.push(`rect:${canvas.style.transform}`);
+      return { left: 0, top: 0, width: 960, height: 640 };
+    },
+  };
+  const renderer = {
+    contextLost: false,
+    gl: {
+      isContextLost: () => glLost,
+      get drawingBufferWidth() { return drawingBufferWidth; },
+      get drawingBufferHeight() { return drawingBufferHeight; },
+      getError: () => 0,
+    },
+    resize(w: number, h: number) { calls.push(`resize:${w}x${h}`); },
+    glWrapper: { update(_state?: unknown, force?: boolean) { calls.push(`glUpdate:${String(force)}`); } },
+  };
+  const game = { renderer, canvas, scale: { width: 960, height: 640 } } as unknown as Phaser.Game;
+
+  assert.equal(probeWebGLDisplay(game).healthy, true);
+  assert.equal(refreshWebGLSurface(game), true);
+  assert.equal(canvas.width, 960);
+  assert.equal(canvas.height, 640);
+  assert.equal(canvas.style.transform, 'scale(1)');
+  assert.deepEqual(calls, ['resize:960x640', 'glUpdate:true', 'rect:scale(1) translateZ(0)']);
+
+  drawingBufferWidth = 0;
+  assert.equal(probeWebGLDisplay(game).healthy, false, '绘图缓冲宽度为 0 应判定不健康');
+  drawingBufferWidth = 960;
+
+  glLost = true;
+  assert.equal(probeWebGLDisplay(game).healthy, false);
+  assert.equal(refreshWebGLSurface(game), false);
+  assert.equal(renderer.contextLost, true, '静默上下文丢失应同步补齐 renderer.contextLost');
+  assert.equal(markSilentWebGLContextLost(game), false, '已标记后不重复变更');
 });

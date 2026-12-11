@@ -3,10 +3,13 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { type AssetLease } from '../src/application/assets.ts';
 import {
+  canOpenResumeMenu,
   createScenePauseCoordinator,
   editingText,
   installDisplayFramePacing,
+  installDisplayResumeRecovery,
   installPageSuspensionLifecycle,
+  installViewportLayoutScheduler,
 } from '../src/application/browser-lifecycle.ts';
 import { StoryContentBootstrap } from '../src/application/content-bootstrap.ts';
 import {
@@ -839,5 +842,336 @@ test('createScenePauseCoordinator deduplicates same-frame and already-paused cal
   for (const fn of [...(listeners.get('destroy') ?? [])]) fn();
   for (const event of ['pause', 'resume', 'shutdown', 'sleep', 'wake', 'destroy']) {
     assert.equal(listeners.get(event)?.size ?? 0, 0, `销毁后应清掉 ${event} 监听`);
+  }
+});
+
+test('installViewportLayoutScheduler triggers layout when returning visible and cleans up on dispose', () => {
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+  const prevRaf = globalThis.requestAnimationFrame;
+  const prevCancelRaf = globalThis.cancelAnimationFrame;
+
+  const docListeners = new Map<string, Set<() => void>>();
+  const winListeners = new Map<string, Set<() => void>>();
+  const rafQueue = new Map<number, () => void>();
+  let rafId = 0;
+  let visibilityState: 'visible' | 'hidden' = 'hidden';
+
+  const makeTarget = (map: Map<string, Set<() => void>>) => ({
+    addEventListener(type: string, cb: () => void) {
+      let set = map.get(type);
+      if (!set) { set = new Set(); map.set(type, set); }
+      set.add(cb);
+    },
+    removeEventListener(type: string, cb: () => void) {
+      map.get(type)?.delete(cb);
+    },
+    emit(type: string) {
+      for (const cb of [...(map.get(type) ?? [])]) cb();
+    },
+  });
+
+  const fakeDoc = makeTarget(docListeners);
+  const fakeWin = makeTarget(winListeners);
+  Object.defineProperties(fakeDoc, {
+    visibilityState: { get: () => visibilityState, configurable: true },
+    activeElement: { value: {}, configurable: true },
+  });
+
+  try {
+    Object.assign(globalThis, {
+      document: fakeDoc,
+      window: fakeWin,
+      requestAnimationFrame: (cb: () => void) => {
+        const id = ++rafId;
+        rafQueue.set(id, cb);
+        return id;
+      },
+      cancelAnimationFrame: (id: number) => { rafQueue.delete(id); },
+    });
+
+    const layouts: boolean[] = [];
+    const dispose = installViewportLayoutScheduler(({ keepSize }) => layouts.push(keepSize));
+
+    fakeDoc.emit('visibilitychange');
+    assert.equal(rafQueue.size, 0, '后台隐藏时不调度排版');
+
+    visibilityState = 'visible';
+    fakeDoc.emit('visibilitychange');
+    assert.equal(rafQueue.size, 1);
+    for (const [id, cb] of [...rafQueue]) { rafQueue.delete(id); cb(); }
+    assert.deepEqual(layouts, [false]);
+
+    dispose();
+    assert.equal(docListeners.get('visibilitychange')?.size ?? 0, 0);
+    fakeDoc.emit('visibilitychange');
+    assert.equal(rafQueue.size, 0);
+  } finally {
+    Object.assign(globalThis, {
+      document: prevDoc,
+      window: prevWin,
+      requestAnimationFrame: prevRaf,
+      cancelAnimationFrame: prevCancelRaf,
+    });
+  }
+});
+
+test('installPageSuspensionLifecycle distinguishes background resume from foreground portrait tilt and fires onSuspend', () => {
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+  const prevRaf = globalThis.requestAnimationFrame;
+  const prevCancelRaf = globalThis.cancelAnimationFrame;
+
+  const docListeners = new Map<string, Set<() => void>>();
+  const winListeners = new Map<string, Set<() => void>>();
+  let hidden = false;
+  let innerWidth = 1000;
+  let innerHeight = 600;
+  let suspendedState = false;
+  let rafId = 0;
+
+  const makeTarget = (map: Map<string, Set<() => void>>) => ({
+    addEventListener(type: string, cb: () => void) {
+      let set = map.get(type);
+      if (!set) { set = new Set(); map.set(type, set); }
+      set.add(cb);
+    },
+    removeEventListener(type: string, cb: () => void) {
+      map.get(type)?.delete(cb);
+    },
+    emit(type: string) {
+      for (const cb of [...(map.get(type) ?? [])]) cb();
+    },
+  });
+
+  const fakeDoc = makeTarget(docListeners);
+  const fakeWin = makeTarget(winListeners);
+  Object.defineProperties(fakeDoc, {
+    hidden: { get: () => hidden, configurable: true },
+    visibilityState: { get: () => (hidden ? 'hidden' : 'visible'), configurable: true },
+  });
+  Object.defineProperties(fakeWin, {
+    innerWidth: { get: () => innerWidth, configurable: true },
+    innerHeight: { get: () => innerHeight, configurable: true },
+    matchMedia: { value: () => ({ addEventListener() {}, removeEventListener() {} }), configurable: true },
+  });
+
+  try {
+    Object.assign(globalThis, {
+      document: fakeDoc,
+      window: fakeWin,
+      requestAnimationFrame: () => ++rafId,
+      cancelAnimationFrame: () => {},
+    });
+
+    let suspendCalls = 0;
+    const resumes: boolean[] = [];
+    const suspension = installPageSuspensionLifecycle({
+      isAlreadySuspended: () => suspendedState,
+      flushForBackground() {},
+      onSuspend: () => { suspendCalls += 1; },
+      onResumeFromBackground: ({ fromBackground }) => { resumes.push(fromBackground); },
+      setUiSuspended: val => { suspendedState = val; },
+      hasLockOwner: () => false,
+      currentScene: () => undefined,
+      storyStageScene: () => undefined,
+      pauseAllSound() {},
+      resumeAllSound() {},
+      unlockSound() {},
+      resetInput() {},
+    });
+
+    // 1. 正常同方向切后台再回前台。
+    hidden = true;
+    fakeDoc.emit('visibilitychange');
+    assert.equal(suspendCalls, 1);
+    hidden = false;
+    fakeDoc.emit('visibilitychange');
+    assert.deepEqual(resumes, [true]);
+
+    // 2. 切后台后先在竖屏恢复可见，再横屏，仍保留 fromBackground = true。
+    hidden = true;
+    fakeDoc.emit('visibilitychange');
+    assert.equal(suspendCalls, 2);
+    hidden = false;
+    innerWidth = 600;
+    innerHeight = 1000;
+    fakeDoc.emit('visibilitychange');
+    assert.equal(resumes.length, 1, '竖屏未解除挂起前不触发恢复');
+    innerWidth = 1000;
+    innerHeight = 600;
+    fakeWin.emit('resize');
+    assert.deepEqual(resumes, [true, true]);
+
+    // 3. pagehide -> pageshow 路径。
+    fakeWin.emit('pagehide');
+    assert.equal(suspendCalls, 3);
+    fakeWin.emit('pageshow');
+    assert.deepEqual(resumes, [true, true, true]);
+
+    // 4. 前台误歪竖屏再转回横屏：fromBackground = false。
+    innerWidth = 600;
+    innerHeight = 1000;
+    fakeWin.emit('resize');
+    assert.equal(suspendCalls, 4);
+    innerWidth = 1000;
+    innerHeight = 600;
+    fakeWin.emit('resize');
+    assert.deepEqual(resumes, [true, true, true, false]);
+
+    suspension.dispose();
+  } finally {
+    Object.assign(globalThis, {
+      document: prevDoc,
+      window: prevWin,
+      requestAnimationFrame: prevRaf,
+      cancelAnimationFrame: prevCancelRaf,
+    });
+  }
+});
+
+test('canOpenResumeMenu allows free gameplay and blocks menus, cutscenes, overlays, and editors', () => {
+  const base = {
+    mode: 'game',
+    hasActiveSession: true,
+    ready: true,
+    suspended: false,
+    menuOpen: false,
+    locked: false,
+    defeatOpen: false,
+    loading: false,
+    dialogueOpen: false,
+    choiceOpen: false,
+    questPopupOpen: false,
+    worldRebuildCover: false,
+    skipBackdrop: false,
+    controlLayoutEditing: false,
+    keyBindingEditing: false,
+    storyBusy: false,
+    loadingWorld: false,
+  };
+  assert.equal(canOpenResumeMenu(base), true);
+  for (const patch of [
+    { mode: 'menu' },
+    { mode: 'class-select' },
+    { hasActiveSession: false },
+    { ready: false },
+    { suspended: true },
+    { menuOpen: true },
+    { locked: true },
+    { defeatOpen: true },
+    { loading: true },
+    { dialogueOpen: true },
+    { choiceOpen: true },
+    { questPopupOpen: true },
+    { worldRebuildCover: true },
+    { skipBackdrop: true },
+    { controlLayoutEditing: true },
+    { keyBindingEditing: true },
+    { storyBusy: true },
+    { loadingWorld: true },
+  ]) {
+    assert.equal(canOpenResumeMenu({ ...base, ...patch }), false, `阻塞条件 ${JSON.stringify(patch)} 不应弹菜单`);
+  }
+});
+
+test('installDisplayResumeRecovery handles healthy resume, silent loss recovery, unrecovered prompt, and suspend cancellation', async () => {
+  const prevRaf = globalThis.requestAnimationFrame;
+  const prevCancelRaf = globalThis.cancelAnimationFrame;
+  let rafId = 0;
+  const rafQueue = new Map<number, () => void>();
+  Object.assign(globalThis, {
+    requestAnimationFrame: (cb: () => void) => {
+      const id = ++rafId;
+      rafQueue.set(id, cb);
+      return id;
+    },
+    cancelAnimationFrame: (id: number) => { rafQueue.delete(id); },
+  });
+  const flushRaf = () => {
+    for (const [id, cb] of [...rafQueue]) { rafQueue.delete(id); cb(); }
+  };
+  const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+  try {
+    let visible = true;
+    let healthy = true;
+    let rendererContextLost = false;
+    let glContextLost = false;
+    let lostListener: (() => void) | undefined;
+    let restoreListener: (() => void) | undefined;
+    let refreshes = 0;
+    let silentMarks = 0;
+    const diagnostics: { kind: string; details: unknown; withState?: boolean }[] = [];
+    const unrecoveredCalls: unknown[] = [];
+
+    const recovery = installDisplayResumeRecovery({
+      isVisibleAndActive: () => visible,
+      probe: () => ({ healthy, rendererContextLost, glContextLost }),
+      markSilentContextLost: () => { silentMarks += 1; rendererContextLost = true; },
+      refreshSurface: () => { refreshes += 1; return !glContextLost && !rendererContextLost; },
+      onWebGLLost: listener => { lostListener = listener; return () => { lostListener = undefined; }; },
+      onWebGLRestore: listener => { restoreListener = listener; return () => { restoreListener = undefined; }; },
+      onUnrecovered: status => { unrecoveredCalls.push(status); },
+      recordDiagnostic: (kind, details, withState) => { diagnostics.push({ kind, details, withState }); },
+      settleDelayMs: 10,
+      unrecoveredTimeoutMs: 30,
+    });
+
+    // 1. 健康恢复。
+    recovery.onResumeFromBackground();
+    flushRaf();
+    assert.equal(refreshes, 1);
+    await sleep(20);
+    assert.equal(diagnostics.at(-1)?.kind, 'display-resume-check');
+    assert.equal(diagnostics.at(-1)?.withState, false);
+    assert.equal(unrecoveredCalls.length, 0);
+
+    // 2. 静默丢失并在宽限期内恢复。
+    diagnostics.length = 0;
+    glContextLost = true;
+    healthy = false;
+    recovery.onResumeFromBackground();
+    flushRaf();
+    await sleep(18);
+    assert.equal(silentMarks, 1);
+    assert.equal(diagnostics.at(-1)?.kind, 'display-resume-check');
+    assert.equal(diagnostics.at(-1)?.withState, true);
+    glContextLost = false;
+    rendererContextLost = false;
+    healthy = true;
+    restoreListener?.();
+    assert.equal(diagnostics.at(-1)?.kind, 'display-resume-recovered');
+    assert.equal(unrecoveredCalls.length, 0);
+    await sleep(40);
+    assert.equal(unrecoveredCalls.length, 0, '已恢复后不应再触发未恢复回调');
+
+    // 3. 持续未恢复触发 onUnrecovered。
+    diagnostics.length = 0;
+    glContextLost = true;
+    healthy = false;
+    recovery.onResumeFromBackground();
+    flushRaf();
+    await sleep(60);
+    assert.equal(unrecoveredCalls.length, 1);
+    assert.equal(diagnostics.at(-1)?.kind, 'display-context-unrecovered');
+    assert.equal(diagnostics.at(-1)?.withState, true);
+
+    // 4. onSuspend 取消未到期的超时弹窗。
+    unrecoveredCalls.length = 0;
+    lostListener?.();
+    recovery.onSuspend();
+    visible = false;
+    await sleep(50);
+    assert.equal(unrecoveredCalls.length, 0);
+
+    recovery.dispose();
+    assert.equal(lostListener, undefined);
+    assert.equal(restoreListener, undefined);
+  } finally {
+    Object.assign(globalThis, {
+      requestAnimationFrame: prevRaf,
+      cancelAnimationFrame: prevCancelRaf,
+    });
   }
 });

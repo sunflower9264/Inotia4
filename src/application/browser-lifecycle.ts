@@ -25,9 +25,13 @@ export function installViewportLayoutScheduler(
       onLayout({ keepSize: editingText() });
     });
   };
+  const onVisibility = (): void => {
+    if (document.visibilityState === 'visible') schedule();
+  };
   for (const event of ['resize', 'orientationchange', 'pageshow']) {
     window.addEventListener(event, schedule);
   }
+  document.addEventListener('visibilitychange', onVisibility);
   window.visualViewport?.addEventListener('resize', schedule);
   window.visualViewport?.addEventListener('scroll', schedule);
   return () => {
@@ -35,6 +39,7 @@ export function installViewportLayoutScheduler(
     for (const event of ['resize', 'orientationchange', 'pageshow']) {
       window.removeEventListener(event, schedule);
     }
+    document.removeEventListener('visibilitychange', onVisibility);
     window.visualViewport?.removeEventListener('resize', schedule);
     window.visualViewport?.removeEventListener('scroll', schedule);
   };
@@ -346,7 +351,8 @@ export function createScenePauseCoordinator(): ScenePauseCoordinator {
 export interface PageSuspensionHost {
   isAlreadySuspended(): boolean;
   flushForBackground(): void;
-  onResumeFromBackground?: () => void;
+  onSuspend?: () => void;
+  onResumeFromBackground?: (info: { fromBackground: boolean }) => void;
   setUiSuspended(suspended: boolean): void;
   hasLockOwner(owner: string): boolean;
   currentScene(): SuspendableScenePort | undefined;
@@ -363,6 +369,7 @@ export function installPageSuspensionLifecycle(host: PageSuspensionHost): {
   dispose(): void;
 } {
   const portrait = window.matchMedia('(orientation: portrait)');
+  let backgrounded = false;
   const applyScene = (scene: SuspendableScenePort | undefined, shouldPause: boolean): void => {
     if (!scene) return;
     if (shouldPause) {
@@ -383,13 +390,20 @@ export function installPageSuspensionLifecycle(host: PageSuspensionHost): {
   };
 
   const sync = (): void => {
+    const hidden = document.hidden;
+    if (hidden) backgrounded = true;
     // WebKit 可能在保留的 MediaQueryList 之前就更新了视口尺寸。
-    const suspended = document.hidden || window.innerHeight > window.innerWidth;
+    const suspended = hidden || window.innerHeight > window.innerWidth;
     const wasSuspended = host.isAlreadySuspended();
     // 进入后台或竖屏前先同步冲刷待写手动/自动存档，避免进程被系统回收时丢掉最近的进度。
-    if (suspended && !wasSuspended) host.flushForBackground();
+    if (suspended && !wasSuspended) {
+      host.flushForBackground();
+      host.onSuspend?.();
+    }
+    const fromBackground = !suspended && backgrounded;
+    if (!suspended) backgrounded = false;
     setSuspended(suspended);
-    if (wasSuspended && !suspended) host.onResumeFromBackground?.();
+    if (wasSuspended && !suspended) host.onResumeFromBackground?.({ fromBackground });
   };
 
   let orientationFrame = 0;
@@ -400,7 +414,11 @@ export function installPageSuspensionLifecycle(host: PageSuspensionHost): {
   };
   const onBlur = (): void => host.resetInput();
   const onPageHide = (): void => {
-    if (!host.isAlreadySuspended()) host.flushForBackground();
+    backgrounded = true;
+    if (!host.isAlreadySuspended()) {
+      host.flushForBackground();
+      host.onSuspend?.();
+    }
     setSuspended(true);
   };
   const onPointerUnlock = (): void => host.unlockSound();
@@ -429,6 +447,189 @@ export function installPageSuspensionLifecycle(host: PageSuspensionHost): {
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('pageshow', sync);
       document.removeEventListener('pointerdown', onPointerUnlock);
+    },
+  };
+}
+
+export interface ResumeMenuEligibility {
+  readonly mode: string;
+  readonly hasActiveSession: boolean;
+  readonly ready: boolean;
+  readonly suspended: boolean;
+  readonly menuOpen: boolean;
+  readonly locked: boolean;
+  readonly defeatOpen: boolean;
+  readonly loading: boolean;
+  readonly dialogueOpen: boolean;
+  readonly choiceOpen: boolean;
+  readonly questPopupOpen: boolean;
+  readonly worldRebuildCover: boolean;
+  readonly skipBackdrop: boolean;
+  readonly controlLayoutEditing: boolean;
+  readonly keyBindingEditing: boolean;
+  readonly storyBusy: boolean;
+  readonly loadingWorld: boolean;
+}
+
+/** 仅在游戏世界自由游玩且无其他阻塞界面时，允许回前台自动弹出系统菜单暂停游戏。 */
+export function canOpenResumeMenu(state: ResumeMenuEligibility): boolean {
+  return state.mode === 'game'
+    && state.hasActiveSession
+    && state.ready
+    && !state.suspended
+    && !state.menuOpen
+    && !state.locked
+    && !state.defeatOpen
+    && !state.loading
+    && !state.dialogueOpen
+    && !state.choiceOpen
+    && !state.questPopupOpen
+    && !state.worldRebuildCover
+    && !state.skipBackdrop
+    && !state.controlLayoutEditing
+    && !state.keyBindingEditing
+    && !state.storyBusy
+    && !state.loadingWorld;
+}
+
+export type DisplayResumeProbe = Record<string, unknown> & {
+  readonly healthy: boolean;
+  readonly rendererContextLost: boolean;
+  readonly glContextLost: boolean;
+};
+
+export interface DisplayResumeRecoveryHost {
+  isVisibleAndActive(): boolean;
+  probe(): DisplayResumeProbe;
+  markSilentContextLost(): void;
+  refreshSurface(): boolean;
+  onWebGLLost(listener: () => void): () => void;
+  onWebGLRestore(listener: () => void): () => void;
+  onUnrecovered(status: DisplayResumeProbe): void;
+  recordDiagnostic?: (kind: string, details: unknown, withState?: boolean) => void;
+  readonly settleDelayMs?: number;
+  readonly unrecoveredTimeoutMs?: number;
+}
+
+const DEFAULT_RESUME_SETTLE_DELAY_MS = 200;
+const DEFAULT_UNRECOVERED_TIMEOUT_MS = 2500;
+
+/**
+ * 协调切后台回前台后的画面自愈与健康探测：
+ * 先在下一动画帧轻触渲染表面与合成层，200ms 稳定后核验 WebGL 与画布状态；
+ * 若遇到未派发事件或长时间未恢复的上下文丢失，记诊断并在宽限期后给出显式恢复提示。
+ */
+export function installDisplayResumeRecovery(host: DisplayResumeRecoveryHost): {
+  onResumeFromBackground(): void;
+  onSuspend(): void;
+  dispose(): void;
+} {
+  const settleDelayMs = host.settleDelayMs ?? DEFAULT_RESUME_SETTLE_DELAY_MS;
+  const unrecoveredTimeoutMs = host.unrecoveredTimeoutMs ?? DEFAULT_UNRECOVERED_TIMEOUT_MS;
+  let disposed = false;
+  let awaitingRestore = false;
+  let refreshFrame = 0;
+  let settleTimer: ReturnType<typeof setTimeout> | undefined;
+  let unrecoveredTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const clearScheduled = (): void => {
+    if (refreshFrame) {
+      cancelAnimationFrame(refreshFrame);
+      refreshFrame = 0;
+    }
+    if (settleTimer !== undefined) {
+      clearTimeout(settleTimer);
+      settleTimer = undefined;
+    }
+    if (unrecoveredTimer !== undefined) {
+      clearTimeout(unrecoveredTimer);
+      unrecoveredTimer = undefined;
+    }
+  };
+
+  const armUnrecoveredTimer = (): void => {
+    if (unrecoveredTimer !== undefined) {
+      clearTimeout(unrecoveredTimer);
+      unrecoveredTimer = undefined;
+    }
+    if (disposed || !host.isVisibleAndActive()) return;
+    unrecoveredTimer = setTimeout(() => {
+      unrecoveredTimer = undefined;
+      if (disposed || !host.isVisibleAndActive()) return;
+      const status = host.probe();
+      if (status.healthy) {
+        awaitingRestore = false;
+        host.refreshSurface();
+        host.recordDiagnostic?.('display-resume-recovered', status, false);
+        return;
+      }
+      if (status.glContextLost && !status.rendererContextLost) {
+        host.markSilentContextLost();
+      }
+      awaitingRestore = false;
+      host.recordDiagnostic?.('display-context-unrecovered', status, true);
+      host.onUnrecovered(status);
+    }, unrecoveredTimeoutMs);
+  };
+
+  const offLost = host.onWebGLLost(() => {
+    if (disposed) return;
+    awaitingRestore = true;
+    if (host.isVisibleAndActive()) armUnrecoveredTimer();
+  });
+
+  const offRestore = host.onWebGLRestore(() => {
+    if (disposed) return;
+    if (unrecoveredTimer !== undefined) {
+      clearTimeout(unrecoveredTimer);
+      unrecoveredTimer = undefined;
+    }
+    if (!awaitingRestore) return;
+    awaitingRestore = false;
+    if (!host.isVisibleAndActive()) return;
+    host.refreshSurface();
+    const status = host.probe();
+    host.recordDiagnostic?.('display-resume-recovered', status, !status.healthy);
+    if (!status.healthy) {
+      awaitingRestore = true;
+      armUnrecoveredTimer();
+    }
+  });
+
+  return {
+    onResumeFromBackground: () => {
+      clearScheduled();
+      if (disposed || !host.isVisibleAndActive()) return;
+      refreshFrame = requestAnimationFrame(() => {
+        refreshFrame = 0;
+        if (disposed || !host.isVisibleAndActive()) return;
+        host.refreshSurface();
+        settleTimer = setTimeout(() => {
+          settleTimer = undefined;
+          if (disposed || !host.isVisibleAndActive()) return;
+          const status = host.probe();
+          host.recordDiagnostic?.('display-resume-check', status, !status.healthy);
+          if (status.healthy) {
+            awaitingRestore = false;
+            return;
+          }
+          awaitingRestore = true;
+          if (status.glContextLost && !status.rendererContextLost) {
+            host.markSilentContextLost();
+          }
+          armUnrecoveredTimer();
+        }, settleDelayMs);
+      });
+    },
+    onSuspend: () => {
+      clearScheduled();
+    },
+    dispose: () => {
+      if (disposed) return;
+      disposed = true;
+      clearScheduled();
+      offLost();
+      offRestore();
     },
   };
 }

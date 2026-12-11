@@ -11,8 +11,13 @@ import type Phaser from 'phaser';
 export interface PhaserRendererInternals {
   on?(event: string, listener: () => void): unknown;
   off?(event: string, listener: () => void): unknown;
+  resize?(width: number, height: number): unknown;
+  glWrapper?: { update?(state?: unknown, force?: boolean): unknown };
   contextLost?: boolean;
   gl?: Pick<WebGLRenderingContext, 'isContextLost' | 'getParameter' | 'MAX_TEXTURE_SIZE' | 'MAX_RENDERBUFFER_SIZE'> & {
+    readonly drawingBufferWidth?: number;
+    readonly drawingBufferHeight?: number;
+    getError?(): number;
     DST_COLOR?: number;
     ONE?: number;
     FUNC_ADD?: number;
@@ -31,11 +36,16 @@ function readObjectProp(target: unknown, key: string): unknown {
   return Reflect.get(target, key);
 }
 
-/** 读取场景底层渲染器的扩展事件、WebGL 上下文与自定义混合模式接口。 */
-export function phaserRendererInternals(scene: Phaser.Scene): PhaserRendererInternals | undefined {
-  const renderer: unknown = scene.game?.renderer;
+/** 读取游戏实例底层渲染器的扩展事件、WebGL 上下文与自定义混合模式接口。 */
+export function phaserGameRendererInternals(game: Phaser.Game | undefined): PhaserRendererInternals | undefined {
+  const renderer: unknown = game?.renderer;
   if (!renderer || typeof renderer !== 'object') return undefined;
   return renderer as PhaserRendererInternals;
+}
+
+/** 读取场景底层渲染器的扩展事件、WebGL 上下文与自定义混合模式接口。 */
+export function phaserRendererInternals(scene: Phaser.Scene): PhaserRendererInternals | undefined {
+  return phaserGameRendererInternals(scene.game);
 }
 
 /**

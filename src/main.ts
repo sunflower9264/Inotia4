@@ -4,9 +4,11 @@ import Phaser from 'phaser';
 import { StoryApp } from './app.ts';
 import {
   afterFirstPaint,
+  canOpenResumeMenu,
   createScenePauseCoordinator,
   editingText,
   installDisplayFramePacing,
+  installDisplayResumeRecovery,
   installPageSuspensionLifecycle,
   installViewportLayoutScheduler,
   installWebAudioRecovery,
@@ -27,6 +29,13 @@ import type { GmActions } from './debug/gm-actions.ts';
 import { loadSceneAssets } from './rendering/scene-assets.ts';
 import { OutfitPool } from './rendering/outfit-pool.ts';
 import { StoryPresenter } from './rendering/story-presenter.ts';
+import {
+  markSilentWebGLContextLost,
+  onGameWebGLLost,
+  onGameWebGLRestore,
+  probeWebGLDisplay,
+  refreshWebGLSurface,
+} from './rendering/webgl-recovery.ts';
 import { AudioScene } from './scenes/audio-scene.ts';
 import { FormalUiScene } from './scenes/formal-ui-scene.ts';
 import { MenuScene } from './scenes/menu-scene.ts';
@@ -39,7 +48,7 @@ import { DomUi } from './ui/dom/dom-ui.ts';
 import { GameUI, uiOcclusion } from './ui/game-ui.ts';
 import { SaveThumbnails } from './ui/phaser/game-thumbnail.ts';
 import { StoryUI } from './ui/story-ui.ts';
-import { configureCanvas, fitViewport, GAME_HEIGHT, GAME_WIDTH } from './ui/viewport.ts';
+import { configureCanvas, fitViewport, frameRect, GAME_HEIGHT, GAME_WIDTH } from './ui/viewport.ts';
 
 declare global {
   /** GM 入口暴露出来的运行实例，浏览器测试用它检查状态。 */
@@ -222,6 +231,85 @@ function prepareWebPackCache(signal: AbortSignal, onReady: () => void): void {
   );
 }
 
+function openResumeMenuIfPlayable(): void {
+  const world = worldScene();
+  if (!canOpenResumeMenu({
+    mode: app.mode,
+    hasActiveSession: app.hasActiveSession,
+    ready: ui.ready,
+    suspended: app.suspended,
+    menuOpen: app.storyUI.menuOpen,
+    locked: app.locked,
+    defeatOpen: ui.defeatOpen,
+    loading: !!ui.loadingState,
+    dialogueOpen: !!ui.dialogueState,
+    choiceOpen: !!ui.choices,
+    questPopupOpen: !!ui.quest,
+    worldRebuildCover: ui.worldRebuildCover,
+    skipBackdrop: ui.skipBackdrop,
+    controlLayoutEditing: ui.controlLayoutEditing,
+    keyBindingEditing: ui.keyBindingEditing,
+    storyBusy: app.director?.busy ?? false,
+    loadingWorld: world?.loadingWorld ?? false,
+  })) {
+    return;
+  }
+  app.storyUI.show('system');
+}
+
+function createDisplayRecovery(game: Phaser.Game) {
+  return installDisplayResumeRecovery({
+    isVisibleAndActive: () => !document.hidden && !app.suspended,
+    probe: () => {
+      const frame = frameRect();
+      const canvasRect = game.canvas?.getBoundingClientRect();
+      const world = worldScene();
+      return {
+        ...probeWebGLDisplay(game),
+        occluded: uiOcclusion(ui),
+        frameWidth: Math.round(frame.width),
+        frameHeight: Math.round(frame.height),
+        canvasCssWidth: canvasRect ? Math.round(canvasRect.width) : null,
+        canvasCssHeight: canvasRect ? Math.round(canvasRect.height) : null,
+        worldActive: world?.sys.isActive() ?? null,
+        worldPaused: world?.sys.isPaused() ?? null,
+        cameraVisible: world?.cameras?.main?.visible ?? null,
+      };
+    },
+    markSilentContextLost: () => {
+      markSilentWebGLContextLost(game);
+    },
+    refreshSurface: () => {
+      fitViewport({ keepSize: editingText() });
+      configureCanvas(game, displaySettings.renderScale);
+      game.scale.getParentBounds();
+      game.scale.refresh();
+      domUi.layout();
+      return refreshWebGLSurface(game);
+    },
+    onWebGLLost: listener => onGameWebGLLost(game, listener),
+    onWebGLRestore: listener => onGameWebGLRestore(game, listener),
+    recordDiagnostic: (kind, details, withState) => globalThis.storyDiagnostics?.record(kind, details, withState),
+    onUnrecovered: () => {
+      const canOpenMenu = app.mode === 'game' && app.hasActiveSession;
+      ui.error(
+        '画面未能从后台恢复，请重新加载游戏。',
+        () => window.location.reload(),
+        '重新加载',
+        canOpenMenu
+          ? {
+            label: '返回菜单',
+            action: () => {
+              ui.loaded();
+              openResumeMenuIfPlayable();
+            },
+          }
+          : undefined,
+      );
+    },
+  });
+}
+
 function boot(): void {
   app.domUi = domUi;
   domUi.attach();
@@ -367,15 +455,23 @@ function boot(): void {
       prepareWebPackCache(packAbort.signal, startTitleScenes);
     }
 
+    const displayRecovery = createDisplayRecovery(game);
+    game.events.once(Phaser.Core.Events.DESTROY, () => displayRecovery.dispose());
+
     const suspension = installPageSuspensionLifecycle({
       isAlreadySuspended: () => app.suspended,
       flushForBackground: () => {
         app.storyUI.flushPendingSave();
         autoSave.pause();
       },
-      onResumeFromBackground: () => {
+      onSuspend: () => displayRecovery.onSuspend(),
+      onResumeFromBackground: ({ fromBackground }) => {
         autoSave.resume();
         void app.saves.refresh?.();
+        if (fromBackground) {
+          openResumeMenuIfPlayable();
+          displayRecovery.onResumeFromBackground();
+        }
       },
       setUiSuspended: suspended => ui.suspend(suspended),
       hasLockOwner: owner => ui.lockOwners.includes(owner),

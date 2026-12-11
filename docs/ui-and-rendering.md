@@ -1,8 +1,10 @@
 ---
 type: subsystem
 title: DOM/Phaser 双层界面、衣柜合成与渲染生命周期
-updated: 2026-12-06
+updated: 2026-12-11
 sources:
+  - src/main.ts
+  - src/application/browser-lifecycle.ts
   - src/ui/menu-layout.ts
   - src/ui/bag-layout.ts
   - src/ui/bag-page.ts
@@ -47,6 +49,7 @@ sources:
   - tests/texture-lifecycle.test.ts
   - tests/weather.test.ts
   - tests/buff-loop-renderer.test.ts
+  - tests/composition-services.test.ts
 related:
   - architecture.md
   - audio-and-assets.md
@@ -95,7 +98,10 @@ related:
   - 纸娃娃换装通过 Phaser `DynamicTexture` 将头脸、发型、盔甲、主副手与披风合成为帧贴图（城镇状态按武器是否具备专属斜背动作自动选择 `town-idle/walk` 或徒手城镇动作）。
   - `OutfitPool` 按会话共享在途合成与结果，角色容器经 `appearance-ownership.ts` 独立借用使用权（菜单预览仅合成 `idle-south`，伙伴确认招募后才 `full + pin` 预拼整套，全局 LRU 上限 **8 套**、颜色+模板缓冲估算上限 **64 MiB**）；单帧合成按约 **4ms** 时间片让出主线程（每批最多 128 个部件），防止换装卡顿。
   - 原版人形纸娃娃共用的 11 类四向剧情姿态登记于 `wardrobe.json` 的 `storyPoses`（构建期拆入 `wardrobe/poses/`），日常战斗外观剥离 `base.clips` 中的无装扮静态剧情姿态以阻断隐式裸装回退，由 `StoryStageScene` 仅在用到对应姿态时单条按需补合（`supplementFor` 随主外观联动释放）并经 `mergeAppearances` 组合为不可变外观；开场后才入队的队员在下一次动作前由 `refreshPendingMemberAppearances` 补合成实时穿戴。
-- **WebGL 上下文丢失原地自愈（`webgl-recovery.ts`、`outfit-pool.ts`）**：手机切后台或驱动重置触发 WebGL 丢失后，Phaser 自动重建普通图片纹理，项目在 `restorewebgl`（`onWebGLRestore`）事件中按原纹理键原地重画 **`OutfitPool` 在用的 `DynamicTexture` 合成人物外观**（角色与动画无需重建；在途半成品丢弃重跑；滚动裁剪已由纯 DOM `overflow: hidden` 实现），同时由 `public/diagnostics.js` 监听原生 `webglcontextlost` / `webglcontextrestored` 上报 `'webgl-context-lost'` / `'webgl-context-restored'` 诊断。
+- **WebGL 上下文丢失原地自愈与切后台恢复（`webgl-recovery.ts`、`outfit-pool.ts`、`browser-lifecycle.ts`）**：
+  - 手机切后台或驱动重置触发 `webglcontextlost` / `restorewebgl` 后，Phaser 自动重建普通图片纹理；`OutfitPool` 在 `restorewebgl` 时更新修订号并原地重画**在用的 `DynamicTexture` 合成人物外观**（角色与动画无需重建；在途半成品丢弃重跑），若此时页面仍处于 `document.hidden` 后台状态则推迟到切回前台可见后再执行重绘，避免后台向离屏帧缓冲写入。`public/diagnostics.js` 同步监听原生 `webglcontextlost` / `webglcontextrestored` 上报 `'webgl-context-lost'` / `'webgl-context-restored'` 诊断。
+  - 回前台显示自愈与探测：`installViewportLayoutScheduler` 在 `visibilitychange` 恢复可见时补排视口排版与 `configureCanvas`；`installDisplayResumeRecovery` 在下一动画帧通过 `refreshWebGLSurface` 重设默认绘图缓冲、强制重绑 `glWrapper` 状态并轻触画布合成层，200 ms 后探测 WebGL 与画框状态并记录 `display-resume-check` 诊断。若检测到未派发事件就已丢失的静默上下文失效（`gl.isContextLost() === true`），补齐 `renderer.contextLost`；宽限期（2500 ms）内仍未恢复时记 `display-context-unrecovered` 并在纯 DOM 遮罩弹出刷新提示（游戏中同步提供「返回菜单」先切回系统页）。
+  - 切后台回前台自动暂停：`installPageSuspensionLifecycle` 区分真切后台（`document.hidden` / `pagehide`）与前台误转竖屏；仅在从后台回到可见横屏的自由游玩态（`canOpenResumeMenu` 为真）时自动打开 `system` 系统菜单并持 `'story-menu'` 锁暂停世界与战斗逻辑，背景音乐按设置照常恢复播放。
 
 ## 4. 贴图单写入者加载、零租约回收与世界高频表现优化
 

@@ -4,6 +4,19 @@
 
 ---
 
+## [2026-12-11] fix | 切后台恢复前台画面自愈、健康探测与自动暂停系统菜单
+
+- **现象**：iPhone Safari 切后台再切回前台后，主循环（约 60 FPS）与音频恢复运行但画布空白；回前台链路缺少渲染表面/合成层重触、静默上下文丢失探测及 `visibilitychange` 排版调度，且 `OutfitPool` 在后台收到 `restorewebgl` 时会立即向离屏帧缓冲重绘。
+- **渲染恢复与探测（`src/rendering/phaser-internals.ts`、`src/rendering/webgl-recovery.ts`、`src/rendering/outfit-pool.ts`、`src/application/browser-lifecycle.ts`、`src/main.ts`）**：
+  - `installViewportLayoutScheduler` 新增 `visibilitychange` 可见时补排视口布局。
+  - `OutfitPool` 在 `document.hidden` 期间收到 `restorewebgl` 仅置挂起标记，切回可见前台后再执行 `redrawCached()`。
+  - 新增 `probeWebGLDisplay`、`markSilentWebGLContextLost`、`refreshWebGLSurface` 与 `installDisplayResumeRecovery`：回前台下一帧重置绘图缓冲、强制刷新 `glWrapper` 状态并轻触画布合成层，200 ms 后记录 `display-resume-check` 诊断；对未派发事件即失效的静默上下文丢失补齐 `renderer.contextLost`；超过 2500 ms 仍未恢复则记 `display-context-unrecovered` 并在纯 DOM 遮罩提供「重新加载」（游戏中额外提供「返回菜单」先打开系统页）。
+- **切后台恢复自动打开系统菜单暂停**：`installPageSuspensionLifecycle` 区分真切后台（`document.hidden` / `pagehide`）与前台竖屏误触；经 `canOpenResumeMenu` 确认处于可操作游戏世界后，回前台自动打开 `system` 系统菜单并持 `'story-menu'` 锁暂停世界与战斗逻辑，音乐照常恢复播放。
+- **文档与测试**：更新 `docs/ui-and-rendering.md`、`src/application/AGENTS.md`、`src/rendering/AGENTS.md`；在 `tests/composition-services.test.ts` 与 `tests/wardrobe.test.ts` 新增 6 项单元测试。
+- 验证：`npm run typecheck`、`npm run lint:code`、`npm run lint:wiki` 与 250 项关联测试全数通过。
+
+---
+
 ## [2026-12-11] fix | 补齐遭遇战等待期实体/敌怪互斥规则并加静态结构门禁
 
 - **问题**：狼人巢穴诊断 `gm:1796986985680`（`quest-46`「打退狼人」、`event-60` 等待战斗）中场内同时存在 NPC 狼人与遭遇 BOSS，且全战役排查出共 6 处同类首因漏洞：启用 `skipStageBindings: true` 后第三层舞台 `leave` 不回写第一层正式世界，少数未带显隐命令的遭遇战未补全 `not(event waiting)` 互斥条件；此外旧档会把 `campaign.placements[].condition` 固化进 `save.world.generatedEntities` 导致更新内容后旧档仍沿用旧条件。

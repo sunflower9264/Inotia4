@@ -56,7 +56,9 @@ export class OutfitPool {
   private lifetime = new AbortController();
   private active = true;
   private readonly offRestore: () => void;
+  private readonly offVisibility: () => void;
   private contextRevision = 0;
+  private pendingRedraw = false;
   private readonly textureBytes = new Map<string, number>();
 
   constructor(host: Pick<Phaser.Scene, 'textures' | 'anims' | 'game'>, catalog: WardrobeCatalog,
@@ -66,7 +68,24 @@ export class OutfitPool {
       sys: { settings: { key: 'outfit-pool' } }
     } as Phaser.Scene;
     this.catalog = { ...catalog, poses: { ...catalog.poses } }; this.items = items; this.poseLoader = poseLoader;
-    this.offRestore = onWebGLRestore(this.host, () => { this.contextRevision++; this.redrawCached(); });
+    this.offRestore = onWebGLRestore(this.host, () => {
+      this.contextRevision++;
+      if (typeof document !== 'undefined' && document.hidden) {
+        this.pendingRedraw = true;
+        return;
+      }
+      this.pendingRedraw = false;
+      this.redrawCached();
+    });
+    const flushPendingRedraw = () => this.flushPendingRedraw();
+    const doc = typeof document !== 'undefined' && typeof document.addEventListener === 'function' ? document : undefined;
+    const win = typeof window !== 'undefined' && typeof window.addEventListener === 'function' ? window : undefined;
+    doc?.addEventListener('visibilitychange', flushPendingRedraw);
+    win?.addEventListener('pageshow', flushPendingRedraw);
+    this.offVisibility = () => {
+      doc?.removeEventListener?.('visibilitychange', flushPendingRedraw);
+      win?.removeEventListener?.('pageshow', flushPendingRedraw);
+    };
   }
   get available(): boolean { return this.active; }
   key(base: ActorDefinition, equipment: Partial<Record<EquipmentSlot, string>>, classId?: string,
@@ -135,6 +154,7 @@ export class OutfitPool {
     } catch (error) { release(false); throw error; }
   }
   clear(): void {
+    this.pendingRedraw = false;
     this.lifetime.abort(new DOMException('人物外观生成已取消', 'AbortError'));
     this.lifetime = new AbortController(); this.poseLoads.clear();
     if (this.poseLoader) this.catalog.poses = {};
@@ -147,7 +167,14 @@ export class OutfitPool {
   }
   destroy(): void {
     if (!this.active) return;
-    this.active = false; this.offRestore(); this.clear();
+    this.active = false; this.offRestore(); this.offVisibility(); this.clear();
+  }
+  private flushPendingRedraw(): void {
+    if (!this.active || !this.pendingRedraw) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (isWebGLContextLost(this.host)) return;
+    this.pendingRedraw = false;
+    this.redrawCached();
   }
   private trim(requiredBytes = 0): void {
     let bytes = [...this.textureBytes.values()].reduce((sum, value) => sum + value, 0);
