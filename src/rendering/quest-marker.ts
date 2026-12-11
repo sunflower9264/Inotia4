@@ -10,7 +10,7 @@ export const QUEST_MARKER_DEPTH = 10001;
 const MARKER_LIFT_PX = 50;
 
 /**
- * 三张图标随共享入口一次装好：任何一张地图上的人都可能挂标记，
+ * 四张图标随共享入口一次装好：任何一张地图上的人都可能挂标记，
  * 不能等到某个任务可接取时再请求图片。
  */
 export function questMarkerAssets(storyInterface: StoryInterface): PendingAsset[] {
