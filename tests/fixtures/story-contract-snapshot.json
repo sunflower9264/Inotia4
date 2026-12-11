@@ -6167,9 +6167,15 @@
     "script-node:event-q58-cactus/inspect",
     "script-node:event-q58-ignition/inspect",
     "script-node:event-q58-oil/inspect",
+    "script-node:event-q76-trace-1/done",
     "script-node:event-q76-trace-1/inspect",
+    "script-node:event-q76-trace-1/wrap-up",
+    "script-node:event-q76-trace-2/done",
     "script-node:event-q76-trace-2/inspect",
+    "script-node:event-q76-trace-2/wrap-up",
+    "script-node:event-q76-trace-3/done",
     "script-node:event-q76-trace-3/inspect",
+    "script-node:event-q76-trace-3/wrap-up",
     "script-node:event-quest-109-rite-1/inspect",
     "script-node:event-quest-109-rite-2/inspect",
     "script-node:event-quest-109-rite-3/inspect",
@@ -64647,6 +64653,9 @@
     "event-q76-trace-1": {
       "entry": "inspect",
       "nodes": {
+        "done": {
+          "exit": "end"
+        },
         "inspect": {
           "stages": [
             "delos-cave-9172c82a@72,216:south[pv,retain]"
@@ -64655,6 +64664,9 @@
             "flag:q76-trace-1=true",
             "quest:fact:interact:old-box-1d5f38b4"
           ],
+          "exit": "branch:(flag:q76-trace-1=true&flag:q76-trace-2=true&flag:q76-trace-3=true)?event-q76-trace-1/wrap-up:event-q76-trace-1/done"
+        },
+        "wrap-up": {
           "exit": "end"
         }
       }
@@ -64662,6 +64674,9 @@
     "event-q76-trace-2": {
       "entry": "inspect",
       "nodes": {
+        "done": {
+          "exit": "end"
+        },
         "inspect": {
           "stages": [
             "delos-cave-9172c82a@264,88:south[pv,retain]"
@@ -64670,6 +64685,9 @@
             "flag:q76-trace-2=true",
             "quest:fact:interact:treasure-box-5ea1dd1f"
           ],
+          "exit": "branch:(flag:q76-trace-1=true&flag:q76-trace-2=true&flag:q76-trace-3=true)?event-q76-trace-2/wrap-up:event-q76-trace-2/done"
+        },
+        "wrap-up": {
           "exit": "end"
         }
       }
@@ -64677,6 +64695,9 @@
     "event-q76-trace-3": {
       "entry": "inspect",
       "nodes": {
+        "done": {
+          "exit": "end"
+        },
         "inspect": {
           "stages": [
             "delos-cave-9172c82a@568,424:south[pv,retain]"
@@ -64685,6 +64706,9 @@
             "flag:q76-trace-3=true",
             "quest:fact:interact:box-5f6f8808"
           ],
+          "exit": "branch:(flag:q76-trace-1=true&flag:q76-trace-2=true&flag:q76-trace-3=true)?event-q76-trace-3/wrap-up:event-q76-trace-3/done"
+        },
+        "wrap-up": {
           "exit": "end"
         }
       }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadOfficialQuestContent } from './support/story-test-runtime.ts';
+import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 
 const content = loadOfficialQuestContent();
 
@@ -88,6 +88,69 @@ test('quest-109 降灵术的材料：结清对白承接仪式点布置与唤魂�
 test('quest-105 打通地下训练场的路：交付首句贴合护送全员到齐而非独身折返', () => {
   const text = nodeDialogues('complete:quest-105', 'settle').map(line => line.text).join('\n');
   assertCleanText('complete:quest-105/settle', text, ['这么快就回来了'], ['人都到齐了']);
+});
+
+test('quest-76 被抢的交易品：指派台词、任务说明、3 处线索收束与交付回报完全围绕探查巢口而非凑 10 个交易品', async () => {
+  const ev129 = nodeDialogues('event-129', 'scene-1').map(line => `${line.speaker}:${line.text}`).join('\n');
+  assertCleanText(
+    'event-129/scene-1',
+    ev129,
+    ['找回$R10个$B左右的$R交易品', '干掉'],
+    ['痕迹', '巢口', '摸清楚再回来报信'],
+  );
+
+  const q76 = quest('quest-76');
+  assertCleanText('quest-76.description', q76.description, ['找回被$R狡猾的魔箱怪$B偷走的交易品'], ['查明', '痕迹', '巢口']);
+  assertCleanText('quest-76.progressText', q76.progressText ?? '', ['找回被$R狡猾的魔箱怪$B偷走的交易品'], ['查明', '痕迹', '巢口']);
+  assertCleanText('quest-76.completeText', q76.completeText ?? '', [], ['嘿~挺快嘛', '巢口', '把货抬回来']);
+
+  const settleLines = nodeDialogues('complete:quest-76', 'settle');
+  assert.ok(settleLines.some(line => line.speaker === '凯恩' && line.text.includes('巢口位置和绕开箱子堆的路线')), '凯恩应向贝恩汇报洞穴线索与巢口路线');
+  assert.ok(settleLines.some(line => line.speaker === '贝恩' && line.text.includes('把巢口清了、把货抬回来')), '贝恩应承接派人清巢搬货');
+
+  const h = createStoryTestRuntime(content);
+  try {
+    h.session.questBook.forceAvailable('quest-76', true);
+    assert.equal(h.session.accept('quest-76'), true);
+    h.director.holdTriggers();
+    h.placeAtDestination({ map: 'delos-cave-9172c82a', x: 104, y: 456, facing: 'north' });
+    h.director.releaseTriggers();
+    await h.settle();
+
+    const findTrace = (id: string) => {
+      const ent = h.visibleEntities('delos-cave-9172c82a').find(candidate => candidate.id === id);
+      assert.ok(ent, `德罗斯洞穴缺少线索实体 ${id}`);
+      return ent;
+    };
+
+    // 非顺序探查（trace-1 -> trace-3 -> trace-2）：前两处只报各自细节，最后一处触发统一收束
+    await h.interactWithEntity(findTrace('q76-trace-1'), 'delos-cave-9172c82a');
+    assert.ok(h.log.dialogues.some(d => d.text.includes('火漆记号')));
+    assert.equal(h.log.dialogues.some(d => d.text.includes('三条线索全对上了')), false, '只查第一处时不应提前总结');
+
+    await h.interactWithEntity(findTrace('q76-trace-3'), 'delos-cave-9172c82a');
+    assert.ok(h.log.dialogues.some(d => d.text.includes('金属摩擦的声音')));
+    assert.equal(h.log.dialogues.some(d => d.text.includes('三条线索全对上了')), false, '只查两处时不应提前总结');
+
+    await h.interactWithEntity(findTrace('q76-trace-2'), 'delos-cave-9172c82a');
+    assert.ok(h.log.dialogues.some(d => d.text.includes('锁扣是从里头顶开的')));
+    assert.ok(h.log.dialogues.some(d => d.text.includes('三条线索全对上了')), '查完第 3 处应触发统一收束对白');
+    assert.ok(h.log.dialogues.some(d => d.text.includes('回去找贝恩复命吧')));
+    assert.equal(h.session.status('quest-76'), 'ready');
+
+    h.travelToMapEntrance('ben-s-mansion-6cab4760');
+    await h.settle();
+    const ben = h.visibleEntities('ben-s-mansion-6cab4760').find(candidate => candidate.characterId === 'npc-239');
+    assert.ok(ben, '贝恩宅邸缺少交付目标贝恩');
+    await h.interactWithEntity(ben, 'ben-s-mansion-6cab4760');
+
+    assert.equal(h.session.status('quest-76'), 'completed');
+    assert.ok(h.log.dialogues.some(d => d.speaker === '凯恩' && d.text.includes('巢口位置和绕开箱子堆的路线我记下了')));
+    assert.ok(h.log.dialogues.some(d => d.speaker === '贝恩' && d.text.includes('把巢口清了、把货抬回来')));
+    assert.equal(h.session.status('quest-77'), 'active', '交付后应顺畅接上击退黛罗斯沼泽蛇');
+  } finally {
+    h.dispose();
+  }
 });
 
 test('quest-76 -> quest-77 击退黛罗斯沼泽蛇：战前指派与战后复命统一为沼泽蛇王', () => {

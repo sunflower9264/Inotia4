@@ -1302,10 +1302,31 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "德罗斯洞穴里的痕迹我都查清了。魔箱怪把你商团的货箱一路拖进了深处凹口，几只货箱还堆在巢口里没被毁掉。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "它们专爱混在空宝箱里伏击人。巢口位置和绕开箱子堆的路线我记下了，照这条路过去就能把货搬回来。"
+            },
+            {
+              "type": "dialogue",
               "actor": "ben-a380d77f",
               "portrait": null,
               "speaker": "贝恩",
-              "text": "嘿~挺快嘛。看来还挺有实力呢~"
+              "text": "嘿~挺快嘛。看来还挺有实力呢~&P连那群狡猾家伙藏货的窝点都让你摸得一清二楚，省得我那帮蠢手下再白白去送死。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "ben-a380d77f",
+              "portrait": null,
+              "speaker": "贝恩",
+              "text": "行，回头我就叫人带着火把去把巢口清了、把货抬回来。这笔报酬你先收下。"
             }
           ],
           "commands": [
@@ -69043,7 +69064,7 @@
             },
             {
               "type": "dialogue",
-              "text": "去村子$R东北处$B的$R德罗斯湿地$B可以看到一个$R洞穴$B。&P居住在那里的$R狡猾的魔箱怪$B不久前攻击了我的商团，把我的交易品都给抢走了。&P现在你去把那些$R狡猾的魔箱怪$B干掉，找回$R10个$B左右的$R交易品$B吧。",
+              "text": "去村子$R东北处$B的$R德罗斯湿地$B可以看到一个$R洞穴$B。&P栖息在那里的$R狡猾的魔箱怪$B不久前劫了我的商团，把一整批$R交易品$B都拖进了洞里。&P那群东西专爱伪装成木箱伏击，我手下去了两趟都扑了个空。你替我进洞沿着它们留下的$R痕迹$B，把藏货的$R巢口$B摸清楚再回来报信，搬货清场的事我再派人去办。",
               "speaker": "贝恩",
               "actor": "ben-a380d77f"
             },
@@ -69054,7 +69075,7 @@
             },
             {
               "type": "dialogue",
-              "text": "哦，这种程度的话...&N知道了。",
+              "text": "只是摸清痕迹、找出藏货的巢口……？&N这种程度的话，知道了。",
               "speaker": "凯恩",
               "actor": "kiyan"
             },
@@ -245267,14 +245288,14 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "箱盖上有新的爪痕，交易品是被拖走的。"
+              "text": "木箱盖上印着贝恩商团的火漆记号，边角还留着几道新鲜的爪痕。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "木屑还新，魔箱怪走不远。"
+              "text": "货不是在原地被砸烂的，而是整箱被魔箱怪一路拖进了洞里。"
             }
           ],
           "commands": [
@@ -245300,6 +245321,62 @@
               }
             }
           ],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag",
+                  "flag": "q76-trace-1"
+                },
+                {
+                  "type": "flag",
+                  "flag": "q76-trace-2"
+                },
+                {
+                  "type": "flag",
+                  "flag": "q76-trace-3"
+                }
+              ]
+            },
+            "then": {
+              "script": "event-q76-trace-1",
+              "node": "wrap-up"
+            },
+            "otherwise": {
+              "script": "event-q76-trace-1",
+              "node": "done"
+            }
+          }
+        },
+        {
+          "id": "wrap-up",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "被拖走的货箱、假装成宝箱的伏击点，还有囤着整批货物的巢口……三条线索全对上了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "魔箱怪的落脚点和绕路方向都摸清了，回去找贝恩复命吧。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "done",
+          "presentation": [],
+          "commands": [],
           "exit": {
             "type": "end"
           }
@@ -245336,14 +245413,14 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "宝箱是从里面撬开的，箱底还压着几枚铜币。"
+              "text": "这只宝箱的锁扣是从里头顶开的，箱底还卡着几枚散落的铜币和碎布。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "它专挑装交易品的箱子下手。"
+              "text": "难怪贝恩的人老扑空，魔箱怪专门挑装值钱货的箱子混进去下手。"
             }
           ],
           "commands": [
@@ -245369,6 +245446,62 @@
               }
             }
           ],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag",
+                  "flag": "q76-trace-1"
+                },
+                {
+                  "type": "flag",
+                  "flag": "q76-trace-2"
+                },
+                {
+                  "type": "flag",
+                  "flag": "q76-trace-3"
+                }
+              ]
+            },
+            "then": {
+              "script": "event-q76-trace-2",
+              "node": "wrap-up"
+            },
+            "otherwise": {
+              "script": "event-q76-trace-2",
+              "node": "done"
+            }
+          }
+        },
+        {
+          "id": "wrap-up",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "被拖走的货箱、假装成宝箱的伏击点，还有囤着整批货物的巢口……三条线索全对上了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "魔箱怪的落脚点和绕路方向都摸清了，回去找贝恩复命吧。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "done",
+          "presentation": [],
+          "commands": [],
           "exit": {
             "type": "end"
           }
@@ -245405,14 +245538,14 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "巢口就在前面，金属摩擦声越来越近了。"
+              "text": "再往前就是洞穴深处的凹口，里头断断续续传来木盖合拢和金属摩擦的声音。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "交易品堆在里头，先别惊动它。"
+              "text": "角落里堆着好几只还没拆封的商团货箱，先把这处巢口和避开伏击的岔路记下来，别惊动它们。"
             }
           ],
           "commands": [
@@ -245438,6 +245571,62 @@
               }
             }
           ],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag",
+                  "flag": "q76-trace-1"
+                },
+                {
+                  "type": "flag",
+                  "flag": "q76-trace-2"
+                },
+                {
+                  "type": "flag",
+                  "flag": "q76-trace-3"
+                }
+              ]
+            },
+            "then": {
+              "script": "event-q76-trace-3",
+              "node": "wrap-up"
+            },
+            "otherwise": {
+              "script": "event-q76-trace-3",
+              "node": "done"
+            }
+          }
+        },
+        {
+          "id": "wrap-up",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "被拖走的货箱、假装成宝箱的伏击点，还有囤着整批货物的巢口……三条线索全对上了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "魔箱怪的落脚点和绕路方向都摸清了，回去找贝恩复命吧。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "done",
+          "presentation": [],
+          "commands": [],
           "exit": {
             "type": "end"
           }
@@ -267378,7 +267567,7 @@
     {
       "id": "quest-76",
       "title": "被抢的交易品",
-      "description": "潘德利村的$S贝恩$B，委托你找回被$R狡猾的魔箱怪$B偷走的交易品。&N去村庄东北部的$R德罗斯湿地1$B，沿着魔箱怪留下的$R痕迹$B找到它的巢穴。",
+      "description": "潘德利村的$S贝恩$B，委托你查明被$R狡猾的魔箱怪$B劫走的交易品下落。&N去村庄东北部的$R德罗斯湿地1$B进入洞穴，沿着魔箱怪留下的$R痕迹$B摸出它的巢口，再回去向贝恩复命。",
       "guidance": {
         "available": "被抢的交易品",
         "active": "被抢的交易品"
@@ -267427,8 +267616,8 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-76",
-      "progressText": "潘德利村的$S贝恩$B，委托你找回被$R狡猾的魔箱怪$B偷走的交易品。&N去村庄东北部的$R德罗斯湿地1$B，沿着魔箱怪留下的$R痕迹$B找到它的巢穴。",
-      "completeText": "嘿~挺快嘛。看来还挺有实力呢~",
+      "progressText": "潘德利村的$S贝恩$B，委托你查明被$R狡猾的魔箱怪$B劫走的交易品下落。&N去村庄东北部的$R德罗斯湿地1$B进入洞穴，沿着魔箱怪留下的$R痕迹$B摸出它的巢口，再回去向贝恩复命。",
+      "completeText": "嘿~挺快嘛。看来还挺有实力呢~巢口位置我记下了，回头就派人去把货抬回来。",
       "places": {
         "available": {
           "type": "alternatives",
