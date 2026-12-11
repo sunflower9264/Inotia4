@@ -1,8 +1,9 @@
 import type Phaser from 'phaser';
+import type { ActorMarker } from '../domain/content.ts';
 import type { StoryInterface } from '../domain/story-interface.ts';
 import type { PendingAsset } from './scene-assets.ts';
 
-const MARKER_STATUSES = ['available', 'active', 'ready', 'talk'] as const;
+const MARKER_STATUSES: readonly ActorMarker[] = ['available', 'active', 'ready', 'talk'];
 
 /** 地图树冠的深度是 10000；任务图标必须画在它上面。 */
 export const QUEST_MARKER_DEPTH = 10001;

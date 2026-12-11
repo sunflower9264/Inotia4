@@ -3,7 +3,7 @@ import type { AssetLease } from '../application/assets.ts';
 import type { StoryContext } from '../application/ports.ts';
 import { faceTarget } from '../domain/basic-attack.ts';
 import { canReachChest, CHEST_OPEN_MS } from '../domain/chests.ts';
-import type { ActorDefinition, ClipName, EntityPlacement, Facing, QuestStatus, WorldMap } from '../domain/content.ts';
+import type { ActorDefinition, ActorMarker, ClipName, EntityPlacement, Facing, WorldMap } from '../domain/content.ts';
 import type { DropCatalog } from '../domain/drops.ts';
 import { pickNearestInteractionTarget, resolveInteraction } from '../domain/interaction.ts';
 import { innRestQuote, payForInnRest } from '../domain/inns.ts';
@@ -76,7 +76,7 @@ export interface WorldInteractionHost {
   checkpointStoryWorld(reason?: CheckpointCaptureReason): void;
 }
 
-export function hasQuestIcon(status: QuestStatus | null): status is 'available' | 'active' | 'ready' {
+export function hasQuestIcon(status: ActorMarker | null): status is 'available' | 'active' | 'ready' {
   return status === 'available' || status === 'active' || status === 'ready';
 }
 
@@ -123,10 +123,11 @@ export class WorldInteractionCoordinator {
     return character.actor.service === 'legendary-sword' && !!host.map && host.app.session.legendaryWeapons.isPulled(host.map.id, character.entity.id);
   }
 
-  private minimapInteractable(character: WorldCharacter): boolean {
+  private minimapInteractable(character: WorldCharacter, status: ActorMarker | null): boolean {
     const actor = character.actor;
     const entity = character.entity;
     return !!(
+      status === 'talk' ||
       actor.chest ||
       actor.service ||
       entity.spring ||
@@ -137,14 +138,14 @@ export class WorldInteractionCoordinator {
 
   showsInteractionMarker(
     character: WorldCharacter,
-    status: QuestStatus | null,
+    status: ActorMarker | null,
     opened = this.chestOpened(character),
     consumed = this.legendarySwordConsumed(character),
   ): boolean {
     const host = this.host;
     if (!character.container.visible || opened || consumed) return false;
     if (character.entity.spring && host.map && host.app.session.springs.isEmpty(host.map.id, character.entity.id)) return false;
-    if (!this.minimapInteractable(character)) return false;
+    if (!this.minimapInteractable(character, status)) return false;
     return !hasQuestIcon(status);
   }
 

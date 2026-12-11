@@ -173,17 +173,17 @@ export class WorldStoryProjectionSync {
       host.movement?.setEnabled(character, visible && !opened && !consumed);
       const status = session.marker(character.entity.actor, character.entity.characterId, character.entity.id);
       const hasIcon = hasQuestIcon(status);
-      const nearTalk =
+      const talkBubble =
         character.entity.id !== 'player' &&
         visible &&
         !opened &&
         !consumed &&
         !hasIcon &&
-        !!session.hasNearEvent?.(character.entity, host.map?.id);
+        (status === 'talk' || !!session.hasNearEvent?.(character.entity, host.map?.id));
       const markerFile =
         hasIcon
           ? host.app.storyInterface.assets[`minimap-${status}`]
-          : nearTalk
+          : talkBubble
             ? host.app.storyInterface.assets['minimap-talk']
             : undefined;
       if (character.entity.id !== 'player' && !character.marker && markerFile) {

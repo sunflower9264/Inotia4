@@ -189,6 +189,7 @@ test('Fort of Screams horn interactions deduplicate and drive unified progress a
 
   for (const [index, goal] of fortQuest.goals.entries()) {
     assert.equal(session.canInteract(goal.target, `horn-${index}`, goal.characterId), true);
+    assert.equal(session.marker(goal.target, goal.characterId), 'talk');
     assert.equal(session.markerActor(goal.target, goal.characterId), true);
     assert.equal(session.interact(goal.target, `horn-${index}`, goal.characterId), true);
     const notice = step();
@@ -200,6 +201,7 @@ test('Fort of Screams horn interactions deduplicate and drive unified progress a
       assert.deepEqual(notice.completions, ['任务完成：悲鸣之要塞']);
     }
     assert.equal(session.canInteract(goal.target, `horn-${index}`, goal.characterId), false, '记满后不再可交互');
+    assert.equal(session.marker(goal.target, goal.characterId), null, '记满后隐藏目标标记');
     assert.equal(session.markerActor(goal.target, goal.characterId), false, '记满后隐藏目标标记');
     assert.equal(session.interact(goal.target, `horn-${index}`, goal.characterId), false, '重复交互不推进目标');
     const repeated = step();

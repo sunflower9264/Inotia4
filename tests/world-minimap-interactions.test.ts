@@ -40,15 +40,18 @@ test('minimap interaction markers follow the original NPC ring and skip opened o
     character('fusion', {service: 'fusion-machine'}),
     character('sword', {service: 'legendary-sword'}),
     character('pulled-sword', {service: 'legendary-sword'}),
+    character('goal-horn', {}),
     character('story-npc', {description: '只讲剧情，不是交互点'}),
   ];
   const session = {
     questBook: {version: 0}, storyWorld: {revision: 0, actorVisible: (_map: string, actor: string) => !hidden.has(actor), isPlaced: () => false},
+    isActorVisible: (_map: string, entity: {actor: string}) => !hidden.has(entity.actor),
+    isOneTimeChest: () => false,
     chests: {revision: 0, isOpened: (_map: string, id: string) => opened.has(id)},
     legendaryWeapons: {revision: 0, isPulled: (_map: string, id: string) => pulled.has(id)},
     runtimeState: {sequence: 0}, restorationVersion: 0,
-    marker: (actor: string) => actor === 'quest-shop' ? 'available' : null,
-    markerActor: (actor: string) => actor === 'quest-shop',
+    marker: (actor: string) => actor === 'quest-shop' ? 'available' : actor === 'goal-horn' ? 'talk' : null,
+    markerActor: (actor: string) => actor === 'quest-shop' || actor === 'goal-horn',
     visible: () => true,
     springs: {isEmpty: (_map: string, id: string) => emptySprings.has(id)},
   };
@@ -72,16 +75,18 @@ test('minimap interaction markers follow the original NPC ring and skip opened o
 
   scene.refreshState();
   assert.deepEqual(interactionLists.at(-1)!.map(point => point.id).sort(),
-    ['chest', 'fusion', 'inn', 'shop', 'spring', 'sword'],
-    '宝箱、泉水、商店、旅店、融合器和未拔出的古剑都画交互圆环');
+    ['chest', 'fusion', 'goal-horn', 'inn', 'shop', 'spring', 'sword'],
+    '宝箱、泉水、商店、旅店、融合器、未拔出的古剑和 talk 目标都画交互圆环');
   assert.deepEqual(taskLists.at(-1), [{id: 'quest-shop', x: 32, y: 48, status: 'available'}],
     '同一角色有任务图标时只画任务标记，不再叠交互圆环');
 
   opened.add('chest');
   scene.refreshMinimapInteractions();
   assert.ok(!interactionLists.at(-1)!.some(point => point.id === 'chest'), '宝箱开启后圆环立即移除');
+  assert.ok(interactionLists.at(-1)!.some(point => point.id === 'goal-horn'), 'refreshMinimapInteractions 后 talk 目标保留交互圆环');
 
   emptySprings.add('spring');
   scene.refreshMinimapInteractions();
   assert.ok(!interactionLists.at(-1)!.some(point => point.id === 'spring'), '泉水喝空后圆环立即移除');
+  assert.ok(interactionLists.at(-1)!.some(point => point.id === 'goal-horn'), 'talk 目标在局部刷新后仍保持一致');
 });

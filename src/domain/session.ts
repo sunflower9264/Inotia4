@@ -14,7 +14,7 @@ import { StorySkillProgression } from './story-skills.ts';
 import { Bag } from './bag.ts';
 import type { ItemCatalog } from './items.ts';
 import type { DropCatalog, DropReward, QuestDropRequirement } from './drops.ts';
-import type { ActorDefinition, CampaignEnemyPlacement, ChestKind, EntityPlacement, EnemySpawn, QuestItemSpawn, QuestRewardReceipt, QuestStatus, TravelDestination, VisibilityRules, WorldMap } from './content.ts';
+import type { ActorDefinition, ActorMarker, CampaignEnemyPlacement, ChestKind, EntityPlacement, EnemySpawn, QuestItemSpawn, QuestRewardReceipt, QuestStatus, TravelDestination, VisibilityRules, WorldMap } from './content.ts';
 import type { Campaign, CampaignQuest } from './campaign.ts';
 import { QuestBook, sideQuestIds, type QuestCommand, type QuestFact, type QuestProgress } from './quest-book.ts';
 import { evaluateStoryCondition, type StoryCondition, type StoryConditionContext, type StoryWorldValue } from './story-condition.ts';
@@ -748,7 +748,7 @@ export class Session {
     return this.questCoordinator.npcQuestSlot(this.questBook, actor, characterId, mapId, this.isStoryPlaced(entityId, mapId));
   }
   deliverablesFor(actor: string): CampaignQuest[] { this.refresh(); return this.questCoordinator.deliverablesFor(this.questBook, actor); }
-  marker(actor: string, characterId?: string, entityId?: string, mapId = this.storyWorld.currentLocation?.map): QuestStatus | null {
+  marker(actor: string, characterId?: string, entityId?: string, mapId = this.storyWorld.currentLocation?.map): ActorMarker | null {
     this.refresh();
     return this.questCoordinator.marker(this.questBook, actor, characterId, mapId, this.isStoryPlaced(entityId, mapId));
   }

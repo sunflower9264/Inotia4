@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import type Phaser from 'phaser';
+import { parseStoryInterface } from '../src/application/content-validation.ts';
+import type { Campaign } from '../src/domain/campaign.ts';
+import type { WorldIndex, WorldMap } from '../src/domain/content.ts';
+import { mapPlacementCandidates, resolveMapActors } from '../src/domain/map-placement.ts';
+import { Session } from '../src/domain/session.ts';
 import { QuestMarker, QUEST_MARKER_DEPTH } from '../src/rendering/quest-marker.ts';
 import { buildTestWorldScene, loadWorldSceneClass } from './support/world-scene-fixture.ts';
 
@@ -321,4 +327,103 @@ test('interact routes a shop NPC with an active talk goal to story instead of op
 
   assert.equal(scene.interact(), true);
   assert.deepEqual(actions, ['story'], '进行中的商店 NPC 对话目标应进入剧情而不是打开商店');
+});
+
+test('Fort of Screams 2F horns display minimap-talk and minimap-interact until interacted', () => {
+  const readJson = <T>(relPath: string): T =>
+    JSON.parse(readFileSync(new URL(`../public/content/${relPath}`, import.meta.url), 'utf8')) as T;
+  const campaign = readJson<Campaign>('campaign.json');
+  const world = readJson<WorldIndex>('world.json');
+  const storyInterface = parseStoryInterface(readJson('story-interface.json'));
+  const fortMap = readJson<WorldMap>('maps/fort-of-screams-floor-2-17b0bc2d.json');
+
+  const session = new Session(campaign);
+  session.storyWorld.apply({
+    kind: 'travel',
+    destination: { map: fortMap.id, x: 320, y: 400, facing: 'north' },
+  });
+  const projected = session.storyWorld.projectEntities(
+    fortMap.id,
+    resolveMapActors({
+      base: mapPlacementCandidates(fortMap, campaign),
+      map: fortMap,
+      campaign,
+      active: entity => session.visible(entity),
+    }),
+    campaign.placements,
+  );
+  const markerFiles = new Map<string, string | undefined>();
+  const taskLists: { id: string; status: string }[][] = [];
+  const interactionLists: { id: string }[][] = [];
+  const characters = projected.map(entity => ({
+    entity,
+    actor: world.actors[entity.actor]!,
+    container: {
+      visible: true,
+      x: entity.x,
+      y: entity.y,
+      alpha: 1,
+      setVisible(value: boolean) {
+        this.visible = value;
+        return this;
+      },
+    },
+    marker: undefined as Marker | undefined,
+  }));
+
+  const scene = buildTestWorldScene(WorldScene, {
+    app: { session, storyInterface, shops: { shops: {} } } as never,
+    characters,
+    map: fortMap,
+    player: { container: { x: 320, y: 400 } },
+    worldHud: {
+      minimap: {
+        updatePlayer() {},
+        updateTasks(tasks: { id: string; status: string }[]) { taskLists.push(tasks); },
+        updateInteractions(list: { id: string }[]) { interactionLists.push(list); },
+      },
+    },
+    movement: { setEnabled() {} },
+    sceneOverrides: {
+      refreshLoadout() {},
+      noticeQuestChanges() {},
+      createQuestMarker(target: (typeof characters)[number]) {
+        target.marker = {
+          setFile(file) { markerFiles.set(target.entity.id, file); },
+          retryTexture() {},
+          position() {},
+          setAlpha() {},
+          setVisible() {},
+          destroy() {},
+        };
+      },
+    },
+  });
+
+  const hornIds = ['quest-npc-npc-290', 'quest-npc-npc-291', 'quest-npc-npc-292', 'quest-npc-npc-293'];
+  assert.equal(hornIds.every(id => characters.some(character => character.entity.id === id)), true);
+
+  scene.refreshState();
+  for (const id of hornIds) {
+    assert.equal(markerFiles.get(id), undefined, `接取 quest-121 前 ${id} 不显示头顶标记`);
+    assert.equal(taskLists.at(-1)!.some(task => task.id === id), false);
+    assert.equal(interactionLists.at(-1)!.some(point => point.id === id), false);
+  }
+
+  assert.equal(session.accept('quest-121'), true);
+  scene.refreshState();
+  for (const id of hornIds) {
+    assert.equal(markerFiles.get(id), 'assets/ui/minimap/talk.png', `接取 quest-121 后 ${id} 显示对话气泡`);
+    assert.equal(taskLists.at(-1)!.some(task => task.id === id), false, '号角不进入小地图任务图标');
+    assert.equal(interactionLists.at(-1)!.some(point => point.id === id), true, '号角显示小地图交互圆环');
+  }
+
+  assert.equal(session.interact('horn-eeb4761a', 'quest-npc-npc-290', 'npc-290'), true);
+  scene.refreshState();
+  assert.equal(markerFiles.get('quest-npc-npc-290'), undefined, '已吹响的号角清除头顶对话气泡');
+  assert.equal(interactionLists.at(-1)!.some(point => point.id === 'quest-npc-npc-290'), false, '已吹响的号角移除小地图交互圆环');
+  for (const id of ['quest-npc-npc-291', 'quest-npc-npc-292', 'quest-npc-npc-293']) {
+    assert.equal(markerFiles.get(id), 'assets/ui/minimap/talk.png', `未吹响的 ${id} 保留对话气泡`);
+    assert.equal(interactionLists.at(-1)!.some(point => point.id === id), true, `未吹响的 ${id} 保留小地图交互圆环`);
+  }
 });

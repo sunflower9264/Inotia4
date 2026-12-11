@@ -52,7 +52,7 @@ test('journal-external active goal targets keep scene markers until the goal is 
  const session=new Session(campaign);
  assert.equal(session.accept('quest-150'),true);
  assert.equal(session.status('quest-150'),'active');
- assert.equal(session.marker('switch-81c1a471','npc-297'),'active');
+ assert.equal(session.marker('switch-81c1a471','npc-297'),'talk');
  assert.equal(session.markerActor('switch-81c1a471','npc-297'),true);
 });
 
@@ -63,7 +63,7 @@ test('talk and interact goal markers disappear once the goal is complete',()=>{
  const session=new Session({...campaign,quests:[rules],placements:[],questGroups:[],events:[]} as Campaign);
  assert.equal(session.accept('goal-marker'),true);
  assert.equal(session.status('goal-marker'),'active');
- assert.equal(session.marker('target','target-instance'),'active');
+ assert.equal(session.marker('target','target-instance'),'talk');
  assert.equal(session.markerActor('target','target-instance'),true);
  session.interact('target','target-instance');
  assert.equal(session.marker('target','target-instance'),null,'目标完成后不挂标记');
@@ -169,4 +169,60 @@ test('loading a save keeps completed encounters and their enemy states as writte
   assert.equal(session.enemyVitals(encounterSpawnId('legacy-0','mob')).deadUntil,'permanent');
   assert.equal(session.enemyVitals(encounterSpawnId('legacy-65','mob')).deadUntil,'permanent');
   assert.equal(session.captureState().storyWorld.encounters.length,67);
+});
+
+test('Session.marker prioritizes ready and available over talk, and talk over active', () => {
+  for (const kind of ['talk', 'interact'] as const) {
+    const baseQuest = (overrides: Partial<CampaignQuest>): CampaignQuest => ({
+      id: 'q', title: '任务', description: '', giver: 'npc', giverCharacterId: 'npc-1',
+      guidance: { available: '接取', active: '进行中' }, completion: 'all',
+      goals: [], progressText: '', completeText: '', ...overrides,
+    });
+    const activeGiverQuest = baseQuest({
+      id: 'q-giver',
+      goals: [{ id: 'g-other', kind: 'interact', target: 'other', characterId: 'other-1', quantity: 1 }],
+    });
+    const goalQuest = baseQuest({
+      id: 'q-goal', giver: 'other-giver', giverCharacterId: 'other-giver-1',
+      goals: [{ id: 'g-target', kind, target: 'npc', characterId: 'npc-1', quantity: 1 }],
+    });
+    const availableQuest = baseQuest({
+      id: 'q-available',
+      availableWhen: { type: 'flag', flag: 'unlock-available' },
+      goals: [{ id: 'g-none', kind: 'interact', target: 'other', characterId: 'other-1', quantity: 1 }],
+    });
+    const readyQuest = baseQuest({
+      id: 'q-ready', giver: 'other-giver', giverCharacterId: 'other-giver-1',
+      delivery: 'npc', deliveryCharacterId: 'npc-1',
+      completion: 'talk',
+    });
+    const session = new Session({
+      ...campaign,
+      quests: [activeGiverQuest, goalQuest, availableQuest, readyQuest],
+      placements: [], questGroups: [], events: [],
+    } as Campaign);
+
+    assert.equal(session.accept('q-giver'), true);
+    assert.equal(session.status('q-giver'), 'active');
+    assert.equal(session.marker('npc', 'npc-1'), 'active');
+
+    assert.equal(session.accept('q-goal'), true);
+    assert.equal(session.marker('npc', 'npc-1'), 'talk', `未完成 ${kind} 目标优先于 active 任务槽`);
+
+    session.mark('unlock-available');
+    assert.equal(session.status('q-available'), 'available');
+    assert.equal(session.marker('npc', 'npc-1'), 'available', 'available 任务槽优先于 talk 目标');
+
+    assert.equal(session.accept('q-ready'), true);
+    assert.equal(session.status('q-ready'), 'ready');
+    assert.equal(session.marker('npc', 'npc-1'), 'ready', 'ready 任务槽优先于 available 与 talk');
+
+    assert.equal(session.complete('q-ready'), true);
+    assert.equal(session.marker('npc', 'npc-1'), 'available');
+    assert.equal(session.accept('q-available'), true);
+    assert.equal(session.marker('npc', 'npc-1'), 'talk');
+
+    assert.equal(session.interact('npc', 'npc-1', 'npc-1'), true);
+    assert.equal(session.marker('npc', 'npc-1'), 'active', `${kind} 目标完成后回落到 active 任务槽`);
+  }
 });

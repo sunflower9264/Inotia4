@@ -4,6 +4,18 @@
 
 ---
 
+## [2026-12-11] fix | 未完成 talk/interact 任务目标改显对话气泡与小地图交互圆环
+
+- **问题**：悲鸣要塞 2 层号角（`quest-121`「悲鸣之要塞」）等未完成 `talk` / `interact` 任务目标此前由 `Session.marker()` 返回 `'active'`，导致头顶显示暗灰 `?`（`minimap-active`）并进入小地图任务图标，而不是 `minimap-talk` 对话气泡与 `minimap-interact` 交互圆环。
+- **领域与渲染（`src/domain/content.ts`、`src/domain/session-quests.ts`、`src/domain/session.ts`、`src/rendering/quest-marker.ts`、`src/scenes/world-interactions.ts`、`src/scenes/world-story-projection.ts`）**：
+  - 新增 `ActorMarker = 'available' | 'active' | 'ready' | 'talk'`，收窄 `SessionQuestCoordinator.marker()`、`Session.marker()` 与 `MARKER_STATUSES` 类型。
+  - `SessionQuestCoordinator.marker()` 调整为 `ready` / `available` > `talk`（`activeGoalMarker`）> `active` 优先级。
+  - `hasQuestIcon` 仅识别 `available` / `active` / `ready`；`WorldInteractionCoordinator.showsInteractionMarker` 与 `WorldStoryProjectionSync.refreshState` 让 `'talk'` 目标显示 `minimap-talk`（`assets/ui/minimap/talk.png`）与小地图 `minimap-interact` 交互圆环，目标完成后清除或回落到 `active` 任务槽。
+- **文档与测试**：更新 `docs/story-and-quests.md`；更新 `tests/session.test.ts`、`tests/quest-progress.test.ts`、`tests/world-minimap-interactions.test.ts`（补齐测试会话桩缺失的 `isActorVisible` / `isOneTimeChest`），并在 `tests/world-quest-marker.test.ts` 新增悲鸣要塞 2 层号角真实内容集成测试。
+- 验证：`npm run typecheck`、`npm run lint:code`、`npm run lint:wiki` 与 61 项关联测试全数通过。
+
+---
+
 ## [2026-12-11] fix | 切后台恢复前台画面自愈、健康探测与自动暂停系统菜单
 
 - **现象**：iPhone Safari 切后台再切回前台后，主循环（约 60 FPS）与音频恢复运行但画布空白；回前台链路缺少渲染表面/合成层重触、静默上下文丢失探测及 `visibilitychange` 排版调度，且 `OutfitPool` 在后台收到 `restorewebgl` 时会立即向离屏帧缓冲重绘。

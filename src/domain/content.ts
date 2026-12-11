@@ -254,6 +254,8 @@ export interface ChoiceAction {
 
 export type QuestStatus = 'locked' | 'available' | 'active' | 'ready' | 'completed';
 
+export type ActorMarker = 'available' | 'active' | 'ready' | 'talk';
+
 export interface QuestGuidance {
   available: string;
   active: string;

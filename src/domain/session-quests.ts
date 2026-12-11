@@ -1,5 +1,5 @@
 import type { Campaign, CampaignQuest } from './campaign.ts';
-import type { QuestRewardReceipt, QuestStatus } from './content.ts';
+import type { ActorMarker, QuestRewardReceipt, QuestStatus } from './content.ts';
 import type { QuestDropRequirement } from './drops.ts';
 import type { QuestBook, QuestFact, QuestGoal, QuestProgress, QuestSettlement } from './quest-book.ts';
 import { storyConditionReferences, type StoryConditionContext, type StoryWorldValue } from './story-condition.ts';
@@ -438,10 +438,12 @@ export class SessionQuestCoordinator {
       && !questBook.journalVisible(quest.id));
   }
 
-  marker(questBook: QuestBook, actor: string, characterId?: string, map?: string, storyPlaced = false): QuestStatus | null {
+  marker(questBook: QuestBook, actor: string, characterId?: string, map?: string, storyPlaced = false): ActorMarker | null {
     const quest = this.npcQuestSlot(questBook, actor, characterId, map, storyPlaced);
-    return quest ? this.status(questBook, quest.id)
-      : (this.activeGoalMarker(questBook, actor, characterId, map, storyPlaced) ? 'active' : null);
+    const slotStatus = quest ? this.status(questBook, quest.id) : null;
+    if (slotStatus === 'ready' || slotStatus === 'available') return slotStatus;
+    if (this.activeGoalMarker(questBook, actor, characterId, map, storyPlaced)) return 'talk';
+    return slotStatus === 'active' ? 'active' : null;
   }
 
   markerActor(questBook: QuestBook, actor: string, characterId?: string, map?: string, storyPlaced = false): boolean {
