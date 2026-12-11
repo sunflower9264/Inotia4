@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 5,
+  "saveFormat": 6,
   "saveIdentity": [
     "choice:choice-0",
     "choice:choice-1",
@@ -35803,7 +35803,7 @@
       "source": "near",
       "map": "delos-cave-9172c82a",
       "key": null,
-      "near": "treasure-box-a0caef88",
+      "near": "treasure-box-5ea1dd1f",
       "nearCharacterId": "npc-76-trace-2",
       "entity": "q76-trace-2",
       "region": null,
@@ -64668,7 +64668,7 @@
           ],
           "commands": [
             "flag:q76-trace-2=true",
-            "quest:fact:interact:treasure-box-a0caef88"
+            "quest:fact:interact:treasure-box-5ea1dd1f"
           ],
           "exit": "end"
         }
@@ -66242,7 +66242,7 @@
     "q74-relic-log": "actor=story-old-box-bef940fc;characterId=;map=mine-undergrounds-b4-c02a1615;x=472;y=216;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-74:active&!(flag:q74-clue-log=true));hint=\"压扁的旧木箱，箱扣上还挂着矮人矿队的铜牌。\";name=\"积灰的矿工木箱\"",
     "q74-relic-pickaxe": "actor=story-boulder-b21df031;characterId=;map=mine-undergrounds-b4-c02a1615;x=184;y=152;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-74:active&!(event:event-quest-74-clue-pickaxe:completed));hint=\"碎石缝里露出一截断柄矿镐。\";name=\"塌方的碎石堆\"",
     "q76-trace-1": "actor=old-box-1d5f38b4;characterId=npc-76-trace-1;map=delos-cave-9172c82a;x=72;y=216;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-76:active;hint=\"箱盖上有新的爪痕，交易品是被拖走的。\";name=\"被翻开的旧木箱\"",
-    "q76-trace-2": "actor=treasure-box-a0caef88;characterId=npc-76-trace-2;map=delos-cave-9172c82a;x=264;y=88;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-76:active;hint=\"锁扣是从里面弹开的，箱底还压着几枚铜币。\";name=\"空掉的宝箱\"",
+    "q76-trace-2": "actor=treasure-box-5ea1dd1f;characterId=npc-76-trace-2;map=delos-cave-9172c82a;x=264;y=88;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-76:active;hint=\"锁扣是从里面弹开的，箱底还压着几枚铜币。\";name=\"空掉的宝箱\"",
     "q76-trace-3": "actor=box-5f6f8808;characterId=npc-76-trace-3;map=delos-cave-9172c82a;x=568;y=424;authority=story;facing=south;flip=false;visible=true;condition=quest:quest-76:active;hint=\"洞穴深处传来金属摩擦声，交易品就在前面。\";name=\"魔箱怪的巢口\"",
     "q87-schmitt-standoff": "actor=redhood-bandits-boss-5083cde5;characterId=;map=redhoods-hideout-basement-6ad1e625;x=296;y=168;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-87:active&!(flag:q87-schmitt-fighting=true));hint=\"肩扛双刃大砍刀的红帽盗贼团头目，正冷笑着打量来者。\";name=\"行动队长 修米特\"",
     "quest-npc-npc-101": "actor=boulder3-dc017f0f;characterId=npc-101;map=werewolf-lair-43f5b4c5;x=104;y=56;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-66:completed)",

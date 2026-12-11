@@ -207,11 +207,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.ok(hasSaveMigrationChain(2));
   assert.ok(hasSaveMigrationChain(3));
   assert.ok(hasSaveMigrationChain(4));
+  assert.ok(hasSaveMigrationChain(5));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 5);
+  assert.equal(SAVE_FORMAT, 6);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -433,6 +434,10 @@ test('a failing migration returns unreadable without touching the input', () => 
     from: 4,
     to: 5,
     migrate(record) { return record; },
+  }, {
+    from: 5,
+    to: 6,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
   assert.equal(result.kind, 'unreadable');
@@ -465,11 +470,15 @@ test('migration runner advances to the record returned by each step', () => {
     from: 4,
     to: 5,
     migrate(record) { return record; },
+  }, {
+    from: 5,
+    to: 6,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
   assert.equal(result.kind, 'ok');
   if (result.kind !== 'ok') return;
-  assert.equal(result.record.format, 5);
+  assert.equal(result.record.format, SAVE_FORMAT);
   assert.equal(result.record.payload, 'migrated-again');
 });
 
@@ -587,7 +596,7 @@ test('v4 migrates to v5, strips retired border-gateway placements across every s
   const migrated = result.record as typeof record;
 
   assert.equal(JSON.stringify(record), snapshotBefore, 'v4→v5 迁移不能修改原输入对象');
-  assert.equal(migrated.format, 5);
+  assert.equal(migrated.format, SAVE_FORMAT);
   assert.deepEqual(migrated.session.storyWorld.entities.map(e => e.id), keptIds);
   assert.deepEqual(migrated.session.storyWorld.flags, [
     JSON.stringify(['removed-entity', 'story-npc-240']),
@@ -610,4 +619,131 @@ test('v4 migrates to v5, strips retired border-gateway placements across every s
   const second = migrateSaveRecord(migrated as unknown as Record<string, unknown>);
   assert.equal(second.kind, 'ok');
   assert.deepEqual(second.kind === 'ok' ? second.record : undefined, migrated);
+});
+
+test('v5 migrates to v6, unconsumes q76-trace-2 chest record, swaps it to treasure-box-5ea1dd1f, restores visibility/alpha, and is idempotent', () => {
+  const cave = 'delos-cave-9172c82a';
+  const oldActor = 'treasure-box-a0caef88';
+  const storyActor = 'treasure-box-5ea1dd1f';
+  const mkEntity = (id: string, actor: string) => ({
+    id, map: cave, actor, x: 264, y: 88, authority: 'story',
+  });
+  const mkActor = (id: string, actor: string, extra: Record<string, unknown> = {}) => ({
+    id: `entity:${id}`,
+    ref: { source: 'world', map: cave, entityId: id },
+    actor,
+    characterId: id === 'q76-trace-2' ? 'npc-76-trace-2' : 'npc-other',
+    authority: 'story',
+    x: 264,
+    y: 88,
+    facing: 'south',
+    visible: id === 'q76-trace-2' ? false : true,
+    alpha: id === 'q76-trace-2' ? 0 : 1,
+    ...extra,
+  });
+
+  const record = {
+    format: 5,
+    summary: { name: '德罗斯洞穴' },
+    session: {
+      chests: {
+        map: cave,
+        visit: 2,
+        opened: [`${cave}:q76-trace-2`, `${cave}:treasure-box-a0caef88-000`],
+        consumed: [`${cave}:q76-trace-2`, 'silent-cave-entrance:story-object-5-113'],
+        enemies: [{ id: `chest:2:${cave}:q76-trace-2:0`, enemyId: 'mimic', x: 264, y: 88, respawn: false }],
+      },
+      questBook: {
+        version: 3,
+        quests: [['quest-76', { status: 'active', cycle: 1, completedCycles: 0, goals: { 'trace-1': 1, 'trace-2': 0, 'trace-3': 1 } }]],
+        runningQuestIds: ['quest-76'],
+        factSequences: [],
+      },
+      storyWorld: {
+        entities: [mkEntity('q76-trace-2', oldActor), mkEntity('q76-trace-1', 'old-box-1d5f38b4')],
+        exits: [],
+        flags: ['event-q76-trace-1', 'event-q76-trace-3'],
+        choices: [],
+        encounters: [],
+        mapVisit: 2,
+      },
+      runtime: {
+        runs: [{
+          id: 'run-1',
+          stage: {
+            scene: {
+              map: cave,
+              actors: [mkActor('q76-trace-2', oldActor, { appearance: { id: oldActor, chest: 'ordinary' } })],
+              visit: { generatedEntities: [mkEntity('q76-trace-2', oldActor)] },
+            },
+            scenes: [{
+              map: cave,
+              actors: [mkActor('q76-trace-2', oldActor)],
+            }],
+          },
+        }],
+      },
+    },
+    world: {
+      location: { map: cave, x: 308, y: 300, facing: 'south' },
+      generatedEntities: [
+        mkEntity('q76-trace-2', oldActor),
+        mkEntity('treasure-box-a0caef88-000', oldActor),
+      ],
+      scene: {
+        map: cave,
+        actors: [
+          mkActor('q76-trace-2', oldActor, { appearance: { id: oldActor, chest: 'ordinary' } }),
+          mkActor('treasure-box-a0caef88-000', oldActor, { visible: false, alpha: 0 }),
+        ],
+        visit: { generatedEntities: [mkEntity('q76-trace-2', oldActor), mkEntity('treasure-box-a0caef88-000', oldActor)] },
+      },
+    },
+  };
+
+  const beforeJson = JSON.stringify(record);
+  const result = migrateSaveRecord(record as unknown as Record<string, unknown>);
+  assert.equal(result.kind, 'ok');
+  if (result.kind !== 'ok') return;
+  const migrated = result.record as typeof record;
+
+  assert.equal(JSON.stringify(record), beforeJson, 'v5→v6 迁移不能修改原输入对象');
+  assert.equal(migrated.format, 6);
+  assert.deepEqual(migrated.session.chests.consumed, ['silent-cave-entrance:story-object-5-113'], '只撤销 q76-trace-2 一次性消耗');
+  assert.deepEqual(migrated.session.chests.opened, [`${cave}:treasure-box-a0caef88-000`], '静态宝箱开启记录不受影响');
+  assert.deepEqual(migrated.session.questBook.quests, record.session.questBook.quests, '任务进度保持原状');
+
+  assert.equal(migrated.session.storyWorld.entities[0]!.actor, storyActor);
+  assert.equal(migrated.session.storyWorld.entities[1]!.actor, 'old-box-1d5f38b4');
+  assert.equal(migrated.world.generatedEntities[0]!.actor, storyActor);
+  assert.equal(migrated.world.generatedEntities[1]!.actor, oldActor, '同图静态宝箱外观不变');
+  assert.equal(migrated.world.scene.visit.generatedEntities[0]!.actor, storyActor);
+  assert.equal(migrated.world.scene.visit.generatedEntities[1]!.actor, oldActor);
+
+  const trace2Actor = migrated.world.scene.actors[0]!;
+  assert.equal(trace2Actor.actor, storyActor);
+  assert.equal(trace2Actor.visible, true);
+  assert.equal(trace2Actor.alpha, 1);
+  assert.equal('appearance' in trace2Actor, false, '清理残留旧宝箱外观对象');
+
+  const staticChestActor = migrated.world.scene.actors[1]!;
+  assert.equal(staticChestActor.actor, oldActor);
+  assert.equal(staticChestActor.visible, false);
+  assert.equal(staticChestActor.alpha, 0);
+
+  const stage = migrated.session.runtime.runs[0]!.stage;
+  assert.equal(stage.scene.actors[0]!.actor, storyActor);
+  assert.equal(stage.scene.actors[0]!.visible, true);
+  assert.equal(stage.scene.actors[0]!.alpha, 1);
+  assert.equal(stage.scene.visit.generatedEntities[0]!.actor, storyActor);
+  assert.equal(stage.scenes[0]!.actors[0]!.actor, storyActor);
+
+  const second = migrateSaveRecord(migrated as unknown as Record<string, unknown>);
+  assert.equal(second.kind, 'ok');
+  assert.deepEqual(second.kind === 'ok' ? second.record : undefined, migrated);
+
+  // Tolerates minimal records with missing optional sections
+  const minimal = migrateSaveRecord({ format: 5, session: {}, world: {} });
+  assert.equal(minimal.kind, 'ok');
+  if (minimal.kind === 'ok') assert.equal(minimal.record.format, 6);
 });

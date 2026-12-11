@@ -53,8 +53,10 @@ export function withoutReplacedStatic(
     })
     .map(entity => {
       const live = authoredById.get(entity.id);
-      if (!live || live.condition === entity.condition) return entity;
-      return { ...entity, condition: live.condition };
+      if (!live) return entity;
+      const actor = entity.spring ? entity.actor : live.actor;
+      if (live.condition === entity.condition && actor === entity.actor) return entity;
+      return { ...entity, actor, condition: live.condition };
     });
 }
 

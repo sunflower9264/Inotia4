@@ -435,6 +435,36 @@ test('planMapVisuals loads only the encounter barriers that belong to the reques
   assert.equal(other.actorIds.has('arena-barrier'), false, '本图之外的进行中遭遇不得串图');
 });
 
+test('refreshState restores container alpha to 1 for non-fading visible characters after a stale faded snapshot', () => {
+  const campaign = makeCampaign({
+    placements: [{
+      id: 'story-box-1',
+      map: 'arena',
+      actor: 'npc',
+      authority: 'story',
+      x: 128,
+      y: 128,
+      condition: { type: 'always', value: true },
+    }],
+  });
+  const session = makeSession(campaign);
+  const box = makeCharacter({ id: 'story-box-1', actor: 'npc', authority: 'story', x: 128, y: 128 });
+  box.container.visible = false;
+  box.container.alpha = 0;
+
+  const fadingChest = makeCharacter({ id: 'fading-chest', actor: 'ordinary-chest', authority: 'static', x: 160, y: 128 }, { chest: 'ordinary' });
+  fadingChest.container.visible = true;
+  fadingChest.container.alpha = 0.2;
+
+  const { scene } = refreshHarness(session, [box, fadingChest], makeMap('arena'));
+  scene.chestFades.set('fading-chest', { pause() { return this; }, resume() { return this; }, stop() { return this; } } as never);
+  scene.refreshState();
+
+  assert.equal(box.container.visible, true);
+  assert.equal(box.container.alpha, 1, '非渐隐可见实体的残留 alpha=0 必须恢复为 1');
+  assert.equal(fadingChest.container.alpha, 0.2, '正在渐隐中的宝箱不应被覆盖透明度');
+});
+
 function makeWorldIndex(mapIds: readonly string[], actors: Record<string, ActorDefinition>) {
   return {
     version: 1,

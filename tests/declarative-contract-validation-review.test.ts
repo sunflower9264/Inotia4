@@ -364,3 +364,137 @@ test('validateDeclarativeWorldContract rejects registered placements with always
   }];
   assert.throws(() => validateDeclarativeWorldContract(appearBinding), /禁止在 appear 动作中绑定世界实体/);
 });
+
+test('validateStoryReferences rejects near events, quest goals, givers, or objectives bound to chest actors or springs', () => {
+  const chestBase = () => {
+    const data = fixture();
+    (data.world.actors as Record<string, unknown>)['ordinary-chest'] = {
+      id: 'ordinary-chest',
+      name: '宝箱',
+      chest: 'ordinary',
+    };
+    (data.world.actors as Record<string, unknown>)['clear-spring'] = {
+      id: 'clear-spring',
+      name: '清泉',
+    };
+    return data;
+  };
+
+  // 1. near event via event.near pointing to chest actor
+  {
+    const { campaign, world, battle, maps, items } = chestBase();
+    campaign.placements = [{
+      id: 'q-box', map: 'map-a', actor: 'ordinary-chest', characterId: 'npc-box',
+      authority: 'story', x: 48, y: 48, condition: { type: 'always', value: true },
+    }];
+    campaign.events = [{
+      id: 'ev-box', source: 'near', map: 'map-a', near: 'ordinary-chest',
+      nearCharacterId: 'npc-box', entity: 'q-box', script: 'intro',
+    }];
+    assert.throws(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items), /近身剧情事件不能绑定可开启宝箱角色/);
+  }
+
+  // 2. near event pointing to a spring placement (event.entity) and a static spring entity (event.nearCharacterId)
+  {
+    const { campaign, world, battle, maps, items } = chestBase();
+    campaign.placements = [{
+      id: 'spring-1', map: 'map-a', actor: 'clear-spring', characterId: 'npc-spring',
+      authority: 'story', spring: true, x: 48, y: 48, condition: { type: 'always', value: true },
+    }];
+    campaign.events = [{
+      id: 'ev-spring', source: 'near', map: 'map-a', near: 'clear-spring',
+      nearCharacterId: 'npc-spring', entity: 'spring-1', script: 'intro',
+    }];
+    assert.throws(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items), /近身剧情事件实体不能使用宝箱或泉水/);
+  }
+  {
+    const { campaign, world, battle, maps, items } = chestBase();
+    maps.get('map-a')!.entities.push({
+      id: 'spring-static-1', actor: 'clear-spring', characterId: 'npc-spring', spring: true, x: 48, y: 48,
+    });
+    campaign.events = [{
+      id: 'ev-spring-static', source: 'near', map: 'map-a', near: 'clear-spring',
+      nearCharacterId: 'npc-spring', script: 'intro',
+    }];
+    assert.throws(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items), /近身剧情事件实体不能使用宝箱或泉水/);
+  }
+
+  // 3. quest interact goal targeting a chest actor or spring entity
+  {
+    const { campaign, world, battle, maps, items } = chestBase();
+    campaign.questGroups = [{ id: 'g-1', title: 'G', kind: 'main', questIds: ['q-box'] }];
+    campaign.quests = [{
+      id: 'q-box',
+      title: 'T',
+      description: 'D',
+      guidance: { available: '', active: '' },
+      goals: [{ id: 'g1', kind: 'interact', target: 'ordinary-chest', quantity: 1 }],
+      completion: 'all',
+      progressText: '',
+      completeText: '',
+    }];
+    assert.throws(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items), /任务交互\/对话目标不能使用可开启宝箱角色/);
+  }
+  {
+    const { campaign, world, battle, maps, items } = chestBase();
+    campaign.questGroups = [{ id: 'g-1', title: 'G', kind: 'main', questIds: ['q-spring'] }];
+    campaign.placements = [{
+      id: 'spring-p', map: 'map-a', actor: 'clear-spring', characterId: 'npc-spring',
+      authority: 'story', spring: true, x: 48, y: 48, condition: { type: 'always', value: true },
+    }];
+    campaign.quests = [{
+      id: 'q-spring',
+      title: 'T',
+      description: 'D',
+      guidance: { available: '', active: '' },
+      goals: [{ id: 'g1', kind: 'interact', target: 'clear-spring', characterId: 'npc-spring', quantity: 1 }],
+      completion: 'all',
+      progressText: '',
+      completeText: '',
+    }];
+    assert.throws(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items), /任务交互\/对话目标实体不能使用宝箱或泉水/);
+  }
+
+  // 4. quest giver/delivery targeting a chest actor
+  {
+    const { campaign, world, battle, maps, items } = chestBase();
+    campaign.questGroups = [{ id: 'g-1', title: 'G', kind: 'main', questIds: ['q-delivery'] }];
+    campaign.quests = [{
+      id: 'q-delivery',
+      title: 'T',
+      description: 'D',
+      giver: 'ordinary-chest',
+      guidance: { available: '', active: '' },
+      goals: [],
+      completion: 'talk',
+      progressText: '',
+      completeText: '',
+    }];
+    assert.throws(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items), /任务发布或交付对象不能使用可开启宝箱角色/);
+  }
+
+  // 5. chest placement or spring placement with objective set
+  {
+    const { campaign, world, battle, maps, items } = chestBase();
+    campaign.placements = [{
+      id: 'q-obj-box', map: 'map-a', actor: 'ordinary-chest', objective: 'obj-1',
+      authority: 'story', x: 48, y: 48, condition: { type: 'always', value: true },
+    }];
+    assert.throws(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items), /宝箱或泉水不能绑定任务交互目标/);
+  }
+
+  // 6. Legitimate BOSS loot chest (authority: story, chest: improved, no near/quest/objective) passes
+  {
+    const { campaign, world, battle, maps, items } = chestBase();
+    (world.actors as Record<string, unknown>)['boss-chest'] = {
+      id: 'boss-chest',
+      name: 'BOSS之宝箱',
+      chest: 'improved',
+    };
+    campaign.placements = [{
+      id: 'story-object-boss-1', map: 'map-a', actor: 'boss-chest', characterId: 'npc-212',
+      authority: 'story', x: 64, y: 64, condition: { type: 'always', value: true },
+    }];
+    assert.doesNotThrow(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items));
+  }
+});

@@ -170,6 +170,15 @@ export class WorldStoryProjectionSync {
       const present = !host.map || session.isActorVisible(host.map.id, character.entity);
       const visible = present && session.visible(character.entity) && (!opened || host.chestFades.has(character.entity.id)) && !consumed;
       character.container.setVisible(visible);
+      if (
+        visible &&
+        !opened &&
+        !host.chestFades.has(character.entity.id) &&
+        typeof character.container.alpha === 'number' &&
+        character.container.alpha !== 1
+      ) {
+        character.container.setAlpha?.(1);
+      }
       host.movement?.setEnabled(character, visible && !opened && !consumed);
       const status = session.marker(character.entity.actor, character.entity.characterId, character.entity.id);
       const hasIcon = hasQuestIcon(status);

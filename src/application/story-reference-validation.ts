@@ -301,6 +301,77 @@ function validateDeclarativeWorldRules(
   }
 }
 
+function validateInteractiveFacilityBoundaries(
+  campaign: Campaign,
+  world: WorldIndex,
+  maps: ReadonlyMap<string, WorldMap>,
+  allPlacements: ReturnType<typeof allCampaignPlacements>,
+  ensure: (value: unknown, message: string) => void,
+): void {
+  interface EntityFacilityRef {
+    map: string;
+    id: string;
+    actor: string;
+    characterId?: string;
+    spring?: boolean;
+    objective?: string;
+  }
+  const byId = new Map<string, EntityFacilityRef[]>();
+  const byCharacter = new Map<string, EntityFacilityRef[]>();
+  const record = (entry: EntityFacilityRef): void => {
+    const listById = byId.get(entry.id);
+    if (listById) listById.push(entry);
+    else byId.set(entry.id, [entry]);
+    if (entry.characterId) {
+      const listByChar = byCharacter.get(entry.characterId);
+      if (listByChar) listByChar.push(entry);
+      else byCharacter.set(entry.characterId, [entry]);
+    }
+  };
+  const isChestActor = (actorId: string | undefined): boolean => Boolean(actorId && world.actors[actorId]?.chest);
+  const isFacility = (entry: EntityFacilityRef): boolean => isChestActor(entry.actor) || entry.spring === true;
+  const forNearMap = (entries: readonly EntityFacilityRef[] | undefined, mapId: string | undefined): EntityFacilityRef[] =>
+    (entries ?? []).filter(entry => !mapId || entry.map === mapId);
+
+  for (const map of maps.values()) {
+    for (const entity of map.entities) record({ map: map.id, ...entity });
+  }
+  for (const placement of allPlacements) record(placement);
+
+  for (const entries of byId.values()) {
+    for (const entry of entries) {
+      if (isFacility(entry) && entry.objective) {
+        ensure(false, '宝箱或泉水不能绑定任务交互目标 ' + entry.id);
+      }
+    }
+  }
+  for (const event of campaign.events) {
+    if (event.source !== 'near') continue;
+    if (isChestActor(event.near)) ensure(false, '近身剧情事件不能绑定可开启宝箱角色 ' + event.id);
+    if (event.entity && forNearMap(byId.get(event.entity), event.map).some(isFacility)) {
+      ensure(false, '近身剧情事件实体不能使用宝箱或泉水 ' + event.id);
+    }
+    if (event.nearCharacterId && forNearMap(byCharacter.get(event.nearCharacterId), event.map).some(isFacility)) {
+      ensure(false, '近身剧情事件实体不能使用宝箱或泉水 ' + event.id);
+    }
+  }
+  for (const quest of campaign.quests) {
+    if (isChestActor(quest.giver) || isChestActor(quest.delivery)) {
+      ensure(false, '任务发布或交付对象不能使用可开启宝箱角色 ' + quest.id);
+    }
+    for (const goal of quest.goals) {
+      if (goal.kind !== 'interact' && goal.kind !== 'talk') continue;
+      if (isChestActor(goal.target)) {
+        ensure(false, `任务交互/对话目标不能使用可开启宝箱角色 ${quest.id}/${goal.id}`);
+      }
+      const matched = goal.characterId ? byCharacter.get(goal.characterId) : byId.get(goal.target);
+      if (matched?.some(isFacility)) {
+        ensure(false, `任务交互/对话目标实体不能使用宝箱或泉水 ${quest.id}/${goal.id}`);
+      }
+    }
+  }
+}
+
 /** Runtime preparation and the build use the same references, including command-only events. */
 export function validateStoryReferences(campaign: Campaign, world: WorldIndex, battle: BattleCatalog, maps: ReadonlyMap<string, WorldMap>, items: ItemCatalog): void {
   const ensure = (value: unknown, message: string): void => { if (!value) throw new Error('剧情引用无效：' + message); };
@@ -413,6 +484,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
   }
   for (const rule of campaign.exitRules ?? []) { ensure(exits.get(rule.id) === rule.map, '出口不存在 ' + rule.id); addCondition(rule.id, rule.condition); }
   validateDeclarativeWorldRules(campaign, { worldMapIds, maps, actors, mapCharacters, enemies, quests, items, point, addCondition, ensure });
+  validateInteractiveFacilityBoundaries(campaign, world, maps, allPlacements, ensure);
   const validateStage = (stage: StoryStage, nodeId: string): void => {
     for (const member of stage.cast) if (member.enemyId) ensure(enemies.has(member.enemyId), '舞台敌人不存在 ' + member.enemyId);
     const bindings = stage.cast.flatMap(member => member.worldEntityId ? [member.worldEntityId] : []);

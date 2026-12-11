@@ -245358,7 +245358,7 @@
                 "type": "fact",
                 "fact": {
                   "kind": "interact",
-                  "target": "treasure-box-a0caef88",
+                  "target": "treasure-box-5ea1dd1f",
                   "characterId": "npc-76-trace-2",
                   "quantity": 1,
                   "occurrence": {
@@ -261114,7 +261114,7 @@
           }
         ]
       },
-      "near": "treasure-box-a0caef88",
+      "near": "treasure-box-5ea1dd1f",
       "nearCharacterId": "npc-76-trace-2",
       "entity": "q76-trace-2",
       "place": {
@@ -267399,7 +267399,7 @@
         {
           "id": "trace-2",
           "kind": "interact",
-          "target": "treasure-box-a0caef88",
+          "target": "treasure-box-5ea1dd1f",
           "characterId": "npc-76-trace-2",
           "quantity": 1,
           "label": "检查空掉的宝箱"
@@ -323959,7 +323959,7 @@
     },
     {
       "id": "q76-trace-2",
-      "actor": "treasure-box-a0caef88",
+      "actor": "treasure-box-5ea1dd1f",
       "characterId": "npc-76-trace-2",
       "name": "空掉的宝箱",
       "hint": "锁扣是从里面弹开的，箱底还压着几枚铜币。",

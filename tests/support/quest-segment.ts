@@ -3,6 +3,7 @@ import { captureSessionSave, prepareSavedGame } from '../../src/application/save
 import type { StoryWorldViewSnapshot } from '../../src/application/world-snapshot.ts';
 import type { CampaignQuest } from '../../src/domain/campaign.ts';
 import type { EntityPlacement } from '../../src/domain/content.ts';
+import { resolveInteraction } from '../../src/domain/interaction.ts';
 import type { QuestGoal } from '../../src/domain/quest-book.ts';
 import type { SaveGame } from '../../src/domain/save-game.ts';
 import type { StoryCondition } from '../../src/domain/story-condition.ts';
@@ -273,6 +274,27 @@ function acceptEvent(quest: CampaignQuest): StoryEvent | undefined {
 async function interactWith(h: ReturnType<typeof playthrough>, entity: EntityPlacement): Promise<void> {
   const actor = content.world.actors[entity.actor];
   assert.ok(actor, `实体 ${entity.id} 的角色定义不存在`);
+  const mapId = h.session.storyWorld.currentLocation?.map;
+  const questInSlot = h.session.npcQuestSlot(entity.actor, entity.characterId, entity.id, mapId);
+  const takesQuestSlot =
+    h.session.canInteract(entity.objective ?? entity.actor, entity.id, entity.characterId) ||
+    (!!questInSlot && ['available', 'ready'].includes(h.session.status(questInSlot.id))) ||
+    !!h.session.hasNearEvent?.(entity, mapId);
+  const chest = !!actor.chest;
+  const spring = !!entity.spring;
+  const action = resolveInteraction({
+    chest,
+    spring,
+    service: actor.service,
+    objective: !!entity.objective,
+    questSlot: Boolean(!chest && !spring && actor.service && takesQuestSlot),
+    shop: false,
+  });
+  assert.equal(
+    action.kind,
+    'story',
+    `交互实体 ${entity.actor}(${entity.id}) 会被判为 ${action.kind} 而无法触发剧情`,
+  );
   await h.director.interact(entity, actor);
   await h.idle();
 }

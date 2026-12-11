@@ -642,6 +642,28 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
     });
   };
 
+  const resolveEntityAction = (curEntity: EntityPlacement, actor: ActorDefinition, targetMap: string) => {
+    const chest = !!actor.chest;
+    const spring = !!curEntity.spring;
+    const service = actor.service;
+    const hasShop = content.shopActors?.has(curEntity.actor) ?? false;
+    const shop = !chest && !spring && !service ? hasShop : false;
+    const questInSlot = session.npcQuestSlot(curEntity.actor, curEntity.characterId, curEntity.id);
+    const takesQuestSlot =
+      session.canInteract(curEntity.objective ?? curEntity.actor, curEntity.id, curEntity.characterId) ||
+      (!!questInSlot && ['available', 'ready'].includes(session.status(questInSlot.id))) ||
+      !!session.hasNearEvent?.(curEntity, targetMap);
+    const questSlot = Boolean(!chest && !spring && (service || (shop && !curEntity.objective)) && takesQuestSlot);
+    return resolveInteraction({
+      chest,
+      spring,
+      service,
+      objective: !!curEntity.objective && session.canInteract(curEntity.objective, curEntity.id),
+      questSlot,
+      shop,
+    });
+  };
+
   const interactWithEntity = async (
     entity: EntityPlacement,
     mapId?: string,
@@ -690,16 +712,7 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
         facing: session.storyWorld.currentLocation?.facing ?? 'south',
       },
     });
-    const questInSlot = session.npcQuestSlot(curEntity.actor, curEntity.characterId, curEntity.id);
-    const questSlot = !!questInSlot && ['available', 'ready'].includes(session.status(questInSlot.id));
-    const action = resolveInteraction({
-      chest: false,
-      spring: false,
-      service: actor.service,
-      objective: !!curEntity.objective && session.canInteract(curEntity.objective, curEntity.id),
-      questSlot,
-      shop: hasShop,
-    });
+    const action = resolveEntityAction(curEntity, actor, targetMap);
     if (action.kind === 'shop') {
       log.shopsOpened.push(curEntity.actor);
       return 'shop';
@@ -1046,6 +1059,12 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
             session.nearEvent(curTarget, located.mapId)?.id,
             event.id,
             `近身事件 ${event.id} 在 ${located.mapId}@(${cleanPos.x},${cleanPos.y}) 应由 session.nearEvent 命中目标 ${curTarget.actor}(${curTarget.id})`,
+          );
+          const nearAction = resolveEntityAction(curTarget, curActor, located.mapId);
+          assert.equal(
+            nearAction.kind,
+            'story',
+            `近身事件 ${event.id} 目标 ${curTarget.actor}(${curTarget.id}) 的交互被 ${nearAction.kind} 劫持`,
           );
           fired = await director.interact(curTarget, curActor);
           await settle();

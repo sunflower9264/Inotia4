@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 本地存档、检查点与云存档服务
-updated: 2026-12-11
+updated: 2026-12-12
 sources:
   - src/domain/save-format.ts
   - src/domain/save-migrations.ts
@@ -49,13 +49,14 @@ related:
 
 ## 1. 存档格式契约与版本化迁移
 
-- **外层结构（`src/domain/save-game.ts`）**：存档记录为 `{ format, summary, session, world }`，当前 `SAVE_FORMAT = 5`，最早可迁移版本为 `FIRST_SAVE_FORMAT = 1`（`src/domain/save-format.ts`）：
+- **外层结构（`src/domain/save-game.ts`）**：存档记录为 `{ format, summary, session, world }`，当前 `SAVE_FORMAT = 6`，最早可迁移版本为 `FIRST_SAVE_FORMAT = 1`（`src/domain/save-format.ts`）：
   - **场景演员身份形状**：`world.scene` 与 `session.runtime.runs[].stage.scene/scenes[]` 的演员直接存 `ref`（可选 `placement`）。`worldEntityId`/`memberId`/`enemyKey` 是旧实现留下的可忽略字段，不参与读取，也不承担形状区分；缺 `ref` 的记录由候选读档校验拒绝。
   - **读取版本语义**：当前版本正常读取；更旧但拥有完整迁移链的版本标记为 `migratable`，在 `readSaveRecord` 结构校验前于内存中升级；版本 0 或缺少完整迁移链的旧格式按空槽（EMPTY）显示，比当前新的版本显示「版本过新」。更新或结构损坏的记录在绘制 `EMPTY` 底图的同时**叠画槽位标题与具体不可读原因**（如版本号过新、迁移失败或 JSON 损坏，不可仅显示无字空槽图；内部详细领域校验句仅写入 `load-validation-failed` 诊断，给玩家统一提示“游戏存档出错”）。
   - **版本化迁移（`src/domain/save-migrations.ts`）**：注册表以源版本为键，每步只允许 `to = from + 1`，运行器使用每步返回的记录并在每步写回 `format`。v1→v2 把 `quest-npc-located-npc-*` 实体 ID 与 `entity:` 舞台句柄改成 `story-npc-*`，覆盖 `session.storyWorld.entities`、`world.generatedEntities`、`world.scene`（含 `visit.generatedEntities`）、`world.triggerContacts.characters`、`session.runtime.runs[].stage.scene/scenes/cast/bindings` 与 `runtime.pendingOccurrences[].occurrence.entity`；新旧 ID 同时存在时按目标 ID 合并，并保留 `removed` 的单调事实。`removed-entity` / `removed-placement` 墓碑里的实体 ID 也改写并按目标去重；普通 `flags`、`choices`、`summary`、运行 ID 与任务/脚本引用不改。
   - **v2→v3（`saveMigrationV2ToV3`）**：按共享改造清单 `src/domain/quest-redesign-v3.ts` 的 `QUEST_REDESIGN_V3`（26 个任务、八种推进方式）重置任务目标。`active` / `ready` 的改造任务把 `goals` 换成清单里的 `newGoals`，每个新目标从 0 开始；非对话任务状态回到 `active`，对话任务回到 `ready`，否则空目标会让 `talk` 任务永远停在 `active`；`completed` 的任务保持完成、`completedCycles` 不动，新目标同样写 0；`dialogueOnly` 任务的 `goals` 写成空对象。`runningQuestIds` 只保留进行中的任务。背包只移除清单 `obsoleteItems` 里列出、改造后不再作为交付目标的旧任务物品；共享物品不在清单里，保持不动。迁移幂等且容错，没有任务书或背包的记录原样返回。
   - **v3→v4（`saveMigrationV3ToV4`）**：存档结构不变，迁移原样返回记录；版本号随剧情脚本节点引用清理递增，旧档读取后写回当前格式。
   - **v4→v5（`saveMigrationV4ToV5`）**：随边境关口 3 处过场误升格摆放（`story-character-npc-58`、`story-character-npc-2`、`story-object-125-22`）退役，幂等清理 `session.storyWorld.entities`、`removed-entity`/`removed-placement` 墓碑、`world.generatedEntities`、`world.scene`（含 `visit.generatedEntities` 与 `actors`）、`world.triggerContacts.characters`、`session.runtime.runs[].stage`（`scene`/`scenes`/`cast.worldEntityId`/`bindings`）及 `pendingOccurrences` 中的对应残留引用。
+  - **v5→v6（`saveMigrationV5ToV6`）**：随 `quest-76`「被抢的交易品」的 `q76-trace-2` 从可开启宝箱 `treasure-box-a0caef88` 换用非宝箱外观 `treasure-box-5ea1dd1f`，幂等清除 `session.chests.consumed`/`opened` 中的 `'delos-cave-9172c82a:q76-trace-2'` 一次性消耗记录，将 `session.storyWorld.entities`、`world.generatedEntities`、`world.scene`（含 `visit.generatedEntities` 与 `actors`，同步恢复 `visible: true`、`alpha: 1` 并清理残存旧宝箱 `appearance`）及 `session.runtime.runs[].stage` 中对应实例迁至 `treasure-box-5ea1dd1f`，不影响同图静态宝箱及 `quest-76` 既有进度。
   - **写回边界**：预览（`peek`）只读外层摘要、不迁移；读档（`inspect`）只在内存中迁移；两者都不写存储。覆盖保存、改名、云备份与云恢复写入当前格式。迁移失败返回不可读原因，不删除或覆盖原档。
   - **任务目标按当前内容对齐（`src/application/saved-game.ts`）**：内容更新可能给任务增删目标或改变数量，旧档随之出现缺失目标、已删除目标或超过新数量的进度。正常读档路径里 `SaveSlots.inspect` 已把旧格式升到当前格式，所以不能用“源格式更旧”判断；`prepareSavedGame` 在 `restoreSaveGame` 之前对每份存档按当前 `campaign.quests` 检查结构，只有出现差异才修：缺失目标补 0、已删除目标丢弃、超数量夹到目标数量。语义已改变的目标登记在 `CONTENT_GOAL_RESETS`（quest-170、quest-225、quest-232），旧进度直接清零。结构一致的存档完全不动，因此玩家本次读档后的正常进度不会被反复清零。未知任务仍按原有校验拒绝。
   - **代码约束**：`tests/save-migrations.test.ts` 要求每个低于当前版本的格式都有连续迁移；`tools/audit-story-contract.ts -- --update` 在存档引用标识（摆放、敌怪落点、任务/目标、事件、脚本/节点、舞台演员与世界实体绑定、flag/choice）被删除或改名，或已有任务的目标被增删、目标类型/目标/数量变化，而 `SAVE_FORMAT` 未升时拒绝写入，升格式时必须存在完整迁移链；新增一个全新任务及其目标允许直接写入。存档存储键前缀 `inotia4.story.v1` 是命名空间，不随 `SAVE_FORMAT` 改变。

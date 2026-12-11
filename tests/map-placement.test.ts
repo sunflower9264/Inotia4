@@ -47,3 +47,21 @@ test('withoutReplacedStatic prunes stale serialized non-static placements remove
   assert.equal(resolved.some(entity=>entity.id==='npc-removed'),false);
   assert.equal(resolved.some(entity=>entity.id===placement.id),true,'现存剧情摆放保留');
 });
+
+test('withoutReplacedStatic syncs live actor for non-spring placements while preserving rolled spring appearance',()=>{
+  const full=[...baseMapEntities(map,campaign,()=>false),...authoredPlacements(map,campaign)];
+  const outdated=full.map(entity=>entity.id===placement.id?{...entity,actor:'stale-box-actor'}:entity);
+  const springEntity={id:'spring-1',actor:'rolled-cool-spring',spring:true as const,authority:'static' as const,x:96,y:96};
+  const liveWithSpring={
+    ...campaign,
+    placements:[
+      ...campaign.placements,
+      {id:'spring-p',map:mapId,actor:'base-spring',spring:true as const,authority:'story' as const,x:112,y:112,condition:{type:'always' as const,value:true}},
+    ],
+  };
+  const authoredSpring={id:'spring-p',actor:'rolled-hot-spring',spring:true as const,authority:'story' as const,x:112,y:112};
+  const resolved=withoutReplacedStatic([...outdated,springEntity,authoredSpring],map,liveWithSpring,()=>true);
+  const synced=resolved.find(entity=>entity.id===placement.id);
+  assert.equal(synced?.actor,placement.actor,'非泉水摆放读档时须同步最新 actor');
+  assert.equal(resolved.find(entity=>entity.id==='spring-p')?.actor,'rolled-hot-spring','泉水摆放保留已抽取到的泉水外观');
+});

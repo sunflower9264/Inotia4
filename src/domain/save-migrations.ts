@@ -462,6 +462,72 @@ export const saveMigrationV4ToV5: SaveMigration = {
   },
 };
 
+const Q76_TRACE2_ID = 'q76-trace-2';
+const Q76_TRACE2_CHEST_KEY = 'delos-cave-9172c82a:q76-trace-2';
+const OLD_CHEST_ACTOR = 'treasure-box-a0caef88';
+const STORY_BOX_ACTOR = 'treasure-box-5ea1dd1f';
+
+function repairQ76Trace2Entities(entities: unknown): void {
+  if (!Array.isArray(entities)) return;
+  for (const entity of entities) {
+    if (isObject(entity) && entity.id === Q76_TRACE2_ID && entity.actor === OLD_CHEST_ACTOR) {
+      entity.actor = STORY_BOX_ACTOR;
+    }
+  }
+}
+
+function isQ76Trace2Actor(actor: JsonObject): boolean {
+  if (actor.id === `${HANDLE_PREFIX}${Q76_TRACE2_ID}`) return true;
+  return isObject(actor.ref) && actor.ref.source === 'world' && actor.ref.entityId === Q76_TRACE2_ID;
+}
+
+function repairQ76Trace2Scene(scene: unknown): void {
+  if (!isObject(scene)) return;
+  if (isObject(scene.visit)) repairQ76Trace2Entities(scene.visit.generatedEntities);
+  if (!Array.isArray(scene.actors)) return;
+  for (const actor of scene.actors) {
+    if (!isObject(actor) || !isQ76Trace2Actor(actor) || actor.actor !== OLD_CHEST_ACTOR) continue;
+    actor.actor = STORY_BOX_ACTOR;
+    actor.visible = true;
+    actor.alpha = 1;
+    if (isObject(actor.appearance) && actor.appearance.id === OLD_CHEST_ACTOR) {
+      delete actor.appearance;
+    }
+  }
+}
+
+/** 5 → 6：回收被普通宝箱误消费的 q76-trace-2 一次性开箱记录，并将残存旧宝箱外观迁到普通剧情箱子。 */
+export const saveMigrationV5ToV6: SaveMigration = {
+  from: 5,
+  to: 6,
+  migrate(record) {
+    const next = structuredClone(record);
+    const session = isObject(next.session) ? next.session : undefined;
+    const world = isObject(next.world) ? next.world : undefined;
+    if (session && isObject(session.chests)) {
+      filterInPlace<unknown>(session.chests.consumed, key => key !== Q76_TRACE2_CHEST_KEY);
+      filterInPlace<unknown>(session.chests.opened, key => key !== Q76_TRACE2_CHEST_KEY);
+    }
+    if (session && isObject(session.storyWorld)) {
+      repairQ76Trace2Entities(session.storyWorld.entities);
+    }
+    if (world) {
+      repairQ76Trace2Entities(world.generatedEntities);
+      repairQ76Trace2Scene(world.scene);
+    }
+    if (session && isObject(session.runtime) && Array.isArray(session.runtime.runs)) {
+      for (const run of session.runtime.runs) {
+        if (!isObject(run) || !isObject(run.stage)) continue;
+        repairQ76Trace2Scene(run.stage.scene);
+        if (Array.isArray(run.stage.scenes)) {
+          for (const scene of run.stage.scenes) repairQ76Trace2Scene(scene);
+        }
+      }
+    }
+    return next;
+  },
+};
+
 export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigrationRegistry {
   const registry = new Map<number, SaveMigration>();
   for (const step of steps) {
@@ -473,7 +539,7 @@ export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigra
   return registry;
 }
 
-export const SAVE_MIGRATIONS = defineSaveMigrations([saveMigrationV1ToV2, saveMigrationV2ToV3, saveMigrationV3ToV4, saveMigrationV4ToV5]);
+export const SAVE_MIGRATIONS = defineSaveMigrations([saveMigrationV1ToV2, saveMigrationV2ToV3, saveMigrationV3ToV4, saveMigrationV4ToV5, saveMigrationV5ToV6]);
 
 export function hasSaveMigrationChain(from: number, registry: SaveMigrationRegistry = SAVE_MIGRATIONS): boolean {
   let current = from;

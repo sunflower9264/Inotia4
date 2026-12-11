@@ -4,6 +4,18 @@
 
 ---
 
+## [2026-12-12] fix | 修复 quest-76 空掉的宝箱被普通宝箱劫持并补交互边界门禁与 v5→v6 存档恢复
+
+- **诊断根因**：玩家在德罗斯洞穴（`delos-cave-9172c82a`）上报的状态 `gm:1797002801614`（会话 `mxj4vyfs-gpqzlu3r`）显示 `quest-76`「被抢的交易品」只剩目标 `trace-2`（检查空掉的宝箱 / `q76-trace-2`）未完成。会话时间线 `3:20` 显示 `q76-trace-2` 使用了带 `chest: "ordinary"` 的宝箱演员 `treasure-box-a0caef88`，导致交互命中 `resolveInteraction` 的 `'chest'` 分支并因 `authority: "story"` 被 `isOneTimeChest` 记入 `session.chests.consumed`、渐隐 `alpha=0` 后跨访问与读档永久隐藏。此外 `story-test-runtime.ts`（硬编码 `chest: false, spring: false`）与 `quest-segment.ts`（跳过 `resolveInteraction` 检查）掩盖了该冲突。
+- **内容、校验与同步修复**：
+  - `public/content/campaign.json`：将 `q76-trace-2`、`quest-76/trace-2`、`event-q76-trace-2` 及同名脚本事实目标共 4 处引用替换为外观像素完全一致的无宝箱演员 `treasure-box-5ea1dd1f`。
+  - `src/application/story-reference-validation.ts`（`validateInteractiveFacilityBoundaries`）：在内容加载与构建双端禁止近身事件、`interact`/`talk` 任务目标、任务发布/交付或实体 `objective` 绑定可开启宝箱（`actor.chest`）与泉水（`spring: true`）。
+  - `src/domain/map-placement.ts`（`withoutReplacedStatic`）与 `src/scenes/world-story-projection.ts`（`WorldStoryProjectionSync.refreshState`）：序列化摆放读档同步活表非泉水 `actor`；非渐隐中的可见实体同时恢复残留 `alpha = 1`。
+  - `src/domain/save-format.ts` / `src/domain/save-migrations.ts`：`SAVE_FORMAT` 升至 `6`，新增幂等 `saveMigrationV5ToV6` 撤销 `delos-cave-9172c82a:q76-trace-2` 误消费记录并将 `q76-trace-2` 残留演员与可见度/透明度恢复为 `treasure-box-5ea1dd1f`。
+- **测试、基线与文档**：收紧 `tests/support/story-test-runtime.ts` 与 `tests/support/quest-segment.ts` 交互分流核对，在 `tests/declarative-contract-validation-review.test.ts`、`tests/map-placement.test.ts`、`tests/declarative-projection-review.test.ts` 与 `tests/save-migrations.test.ts` 补齐回归测试；刷新 `tests/fixtures/story-contract-snapshot.json` 并更新 `docs/{story-and-quests,save-and-cloud,index}.md` 与 `src/domain/AGENTS.md`。
+
+---
+
 ## [2026-12-11] fix | 清理边境关口过场误升格的圣女与商贩摆放并升 SAVE_FORMAT 5
 
 - **诊断根因**：玩家在国境关口（`border-gateway-67e044a2`）上报的状态 `gm:1796998736444`（会话 `mxj291ov-lcjcia4q`）显示地图上多出一名圣女（尤希娅 `story-eara-e221699c` / `npc-58`）。提交 `6594d34f` 曾误把 `event-125:scene-2` 中仅作 `scope: "visit"` 过场演出的 3 名角色（`story-character-npc-58` 圣女、`story-character-npc-2` 杂货商人、`story-object-125-22` 黑点奸商）连同 3 名真实常驻角色一起以 `authority: "registered"` + `always: true` 写进 `campaign.placements`；Wave 5（`4492eacc`）删掉 `remove-character` 并启用 `skipStageBindings: true` 后，`event-126` / `event-127` 不再能移除圣女，且 `tests/declarative-placement-phases.test.ts` 跳过了 `always` 条件而掩盖了与 `story-npc-58--p5` 的相位冲突。
