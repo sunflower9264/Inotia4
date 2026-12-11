@@ -5,17 +5,17 @@
     "scripts": 885,
     "stages": 797,
     "castMembers": 1518,
-    "placeIds": 487
+    "placeIds": 484
   },
   "expected": {
     "multipleSelectors": 0,
     "characterOnly": 1154,
     "templates": 278,
     "explicitWorldRefs": 128,
-    "placeIds": 487,
+    "placeIds": 484,
     "duplicatePlaceIdsAcrossMaps": 0,
     "duplicatePlaceCharacterIds": 0,
     "ambiguous": 0
   },
-  "reportHash": "2796386ded6f340faea6c8523d37265942174214e235da66f8da266c68597e35"
+  "reportHash": "210a6f6b9ddb4eca5ed67348632c8d39afccfbf6c6f95642d0e9b3cf97332701"
 }

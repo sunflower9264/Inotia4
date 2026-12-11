@@ -36,7 +36,7 @@ function phaseConflicts(source: Campaign): string[] {
   const session = terminalSession(source);
   const groups = new Map<string, CampaignPlacement[]>();
   for (const placement of source.placements) {
-    if (placement.authority !== 'registered' || !placement.condition || placement.condition.type === 'always') continue;
+    if (placement.authority !== 'registered' || !placement.condition) continue;
     const key = `${placement.actor}\0${placement.characterId ?? ''}`;
     const list = groups.get(key) ?? [];
     list.push(placement);
@@ -68,4 +68,29 @@ test('the phase invariant catches a missing relocation guard on story-npc-243', 
   assert.match(conflicts[0]!, /npc-243/);
   assert.match(conflicts[0]!, /story-npc-243@/);
   assert.match(conflicts[0]!, /story-npc-243--p2@/);
+});
+
+test('the phase invariant catches an unconditional always registered placement duplicating npc-58', () => {
+  const duplicate: Campaign = {
+    ...campaign,
+    placements: [
+      ...campaign.placements,
+      {
+        id: 'story-character-npc-58',
+        actor: 'story-eara-e221699c',
+        characterId: 'npc-58',
+        map: 'border-gateway-67e044a2',
+        x: 136,
+        y: 120,
+        facing: 'south',
+        authority: 'registered',
+        condition: { type: 'always', value: true },
+      },
+    ],
+  };
+  const conflicts = phaseConflicts(duplicate);
+  assert.equal(conflicts.length, 1, conflicts.join('\n'));
+  assert.match(conflicts[0]!, /npc-58/);
+  assert.match(conflicts[0]!, /story-character-npc-58@border-gateway-67e044a2/);
+  assert.match(conflicts[0]!, /story-npc-58--p5@rinoen-safehouse-109e5fcb/);
 });

@@ -68022,8 +68022,7 @@
               "mode": "reuse",
               "x": 40,
               "y": 200,
-              "facing": "south",
-              "worldEntityId": "story-character-npc-58"
+              "facing": "south"
             },
             {
               "type": "appear",
@@ -68094,8 +68093,7 @@
               "mode": "reuse",
               "x": 296,
               "y": 152,
-              "facing": "south",
-              "worldEntityId": "story-character-npc-2"
+              "facing": "south"
             },
             {
               "type": "world-object",
@@ -315531,48 +315529,6 @@
       }
     },
     {
-      "id": "story-character-npc-58",
-      "actor": "story-eara-e221699c",
-      "characterId": "npc-58",
-      "condition": {
-        "type": "always",
-        "value": true
-      },
-      "map": "border-gateway-67e044a2",
-      "x": 136,
-      "y": 120,
-      "facing": "south",
-      "authority": "registered"
-    },
-    {
-      "id": "story-character-npc-2",
-      "actor": "merchandise-dealer-b09d9585",
-      "characterId": "npc-2",
-      "condition": {
-        "type": "always",
-        "value": true
-      },
-      "map": "border-gateway-67e044a2",
-      "x": 296,
-      "y": 152,
-      "facing": "south",
-      "authority": "registered"
-    },
-    {
-      "id": "story-object-125-22",
-      "actor": "crooked-street-vendor-582a688d",
-      "characterId": "npc-6",
-      "condition": {
-        "type": "always",
-        "value": true
-      },
-      "map": "border-gateway-67e044a2",
-      "x": 264,
-      "y": 184,
-      "facing": "south",
-      "authority": "registered"
-    },
-    {
       "id": "story-object-5-113",
       "map": "silent-cave-entrance",
       "x": 568,
@@ -316832,12 +316788,22 @@
       "characterId": "npc-240",
       "authority": "registered",
       "condition": {
-        "type": "not",
-        "condition": {
-          "type": "event",
-          "event": "event-126",
-          "status": "completed"
-        }
+        "type": "all",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "event-125",
+            "status": "completed"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-126",
+              "status": "completed"
+            }
+          }
+        ]
       }
     },
     {
@@ -316850,8 +316816,9 @@
       "characterId": "npc-223",
       "authority": "registered",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "event",
+        "event": "event-125",
+        "status": "completed"
       }
     },
     {
@@ -316864,8 +316831,9 @@
       "characterId": "npc-224",
       "authority": "registered",
       "condition": {
-        "type": "always",
-        "value": true
+        "type": "event",
+        "event": "event-125",
+        "status": "completed"
       }
     },
     {

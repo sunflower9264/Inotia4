@@ -32,3 +32,18 @@ test('the formal map keeps both candidates and picks the active one at each proj
   assert(inactive.some(entity=>entity.id===staticBoulder));
   assert(inactive.some(entity=>entity.id===placement.id),'未生效的剧情摆放仍留给投影层过滤');
 });
+
+test('withoutReplacedStatic prunes stale serialized non-static placements removed from live campaign',()=>{
+  const full=[...baseMapEntities(map,campaign,()=>false),...authoredPlacements(map,campaign)];
+  const stale=[
+    ...full,
+    {id:'story-character-npc-58',actor:'story-eara-e221699c',characterId:'npc-58',authority:'registered' as const,x:136,y:120},
+    {id:'story-temp-removed',actor:'guard',authority:'story' as const,x:48,y:48},
+    {id:'npc-removed',actor:'guard',authority:'npc' as const,x:64,y:64},
+  ];
+  const resolved=withoutReplacedStatic(stale,map,campaign,()=>true);
+  assert.equal(resolved.some(entity=>entity.id==='story-character-npc-58'),false);
+  assert.equal(resolved.some(entity=>entity.id==='story-temp-removed'),false);
+  assert.equal(resolved.some(entity=>entity.id==='npc-removed'),false);
+  assert.equal(resolved.some(entity=>entity.id===placement.id),true,'现存剧情摆放保留');
+});

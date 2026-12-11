@@ -519,6 +519,9 @@ function assertNoLegacyPresentationIds(owner: string, actions: readonly StoryNod
       for (const member of action.cast) assertNoLegacyWorldEntityId(owner, member.worldEntityId);
     } else if (action.type === 'appear') {
       assertNoLegacyWorldEntityId(owner, action.worldEntityId);
+      if (action.worldEntityId) {
+        throw new Error(`声明式世界契约违规：${owner} 禁止在 appear 动作中绑定世界实体 ${action.worldEntityId}，请改由 stage.cast 或纯舞台演员表现`);
+      }
     } else if (action.type === 'parallel') {
       assertNoLegacyPresentationIds(owner, action.actions);
     }
@@ -549,14 +552,15 @@ export function validateDeclarativeWorldContract(campaign: Campaign): void {
       if (node.exit.type === 'branch') assertNoLocatedFlagCondition(owner, node.exit.condition);
     }
   }
-  for (const placement of campaign.placements) {
-    assertNoLegacyWorldEntityId(`placement:${placement.id}`, placement.id);
-    assertNoLocatedFlagCondition(`placement:${placement.id}`, placement.condition);
-  }
-  for (const placement of campaign.mapEntryPlacements ?? []) {
-    assertNoLegacyWorldEntityId(`mapEntry:${placement.id}`, placement.id);
-    assertNoLocatedFlagCondition(`mapEntry:${placement.id}`, placement.condition);
-  }
+  const assertPlacementRule = (owner: string, placement: Campaign['placements'][number]): void => {
+    assertNoLegacyWorldEntityId(owner, placement.id);
+    assertNoLocatedFlagCondition(owner, placement.condition);
+    if (placement.authority === 'registered' && placement.condition?.type === 'always') {
+      throw new Error(`声明式世界契约违规：${owner} 的 authority 为 registered，禁止使用无条件 always（常驻 NPC 请用 authority: npc，阶段剧情角色请声明事件或任务条件）`);
+    }
+  };
+  for (const placement of campaign.placements) assertPlacementRule(`placement:${placement.id}`, placement);
+  for (const placement of campaign.mapEntryPlacements ?? []) assertPlacementRule(`mapEntry:${placement.id}`, placement);
   for (const rule of campaign.entityRules ?? []) assertNoLocatedFlagCondition(`entityRule:${rule.id}`, rule.condition);
   for (const rule of campaign.enemyRules ?? []) assertNoLocatedFlagCondition(`enemyRule:${rule.id}`, rule.condition);
   for (const placement of campaign.enemyPlacements ?? []) assertNoLocatedFlagCondition(`enemyPlacement:${placement.id}`, placement.condition);

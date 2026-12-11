@@ -425,9 +425,12 @@ test('validateDeclarativeWorldContract rejects encounter-waiting visibility conf
     authority: 'registered',
     x: 64,
     y: 64,
-    condition: { type: 'always', value: true },
+    condition: { type: 'event', event: 'ev-setup', status: 'completed' },
   }];
-  basePlacementCase.events = [{ id: 'ev-boss', source: 'region', map: 'arena', script: 'ev-boss' }];
+  basePlacementCase.events = [
+    { id: 'ev-setup', source: 'event', map: 'arena', script: 'intro' },
+    { id: 'ev-boss', source: 'region', map: 'arena', script: 'ev-boss' },
+  ];
   basePlacementCase.scripts['ev-boss'] = {
     entry: 'scene-1',
     nodes: [

@@ -206,11 +206,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.ok(hasSaveMigrationChain(FIRST_SAVE_FORMAT));
   assert.ok(hasSaveMigrationChain(2));
   assert.ok(hasSaveMigrationChain(3));
+  assert.ok(hasSaveMigrationChain(4));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 4);
+  assert.equal(SAVE_FORMAT, 5);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -334,7 +335,7 @@ test('v2 migration resets redesigned quest goals and keeps running ids consisten
 
   const migrated = migrateV2(record);
 
-  assert.equal(migrated.format, 4);
+  assert.equal(migrated.format, SAVE_FORMAT);
   assert.deepEqual(questState(migrated, 'quest-215'), {
     status: 'active', cycle: 1, completedCycles: 0, goals: { 'trace-1': 0, 'trace-2': 0, 'trace-3': 0 },
   });
@@ -402,10 +403,10 @@ test('v2 migration is idempotent and accepts already-new goal keys', () => {
 });
 
 test('v2 migration tolerates missing quest books, missing quests and non-object states', () => {
-  assert.equal(migrateV2({ format: 2, session: {} }).format, 4);
+  assert.equal(migrateV2({ format: 2, session: {} }).format, SAVE_FORMAT);
   assert.equal(migrateV2({ format: 2, session: {
     questBook: { version: 5, quests: [], runningQuestIds: [], factSequences: [] },
-  } }).format, 4);
+  } }).format, SAVE_FORMAT);
 
   const malformed = v2Record([]);
   const quests: [string, unknown][] = [['quest-215', null], ['quest-216', 'broken'], ['quest-197', undefined]];
@@ -427,6 +428,10 @@ test('a failing migration returns unreadable without touching the input', () => 
   }, {
     from: 3,
     to: 4,
+    migrate(record) { return record; },
+  }, {
+    from: 4,
+    to: 5,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
@@ -456,11 +461,15 @@ test('migration runner advances to the record returned by each step', () => {
     from: 3,
     to: 4,
     migrate(record) { return record; },
+  }, {
+    from: 4,
+    to: 5,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
   assert.equal(result.kind, 'ok');
   if (result.kind !== 'ok') return;
-  assert.equal(result.record.format, 4);
+  assert.equal(result.record.format, 5);
   assert.equal(result.record.payload, 'migrated-again');
 });
 
@@ -492,4 +501,113 @@ test('permanent-removal flags are renamed so a removed NPC cannot be shown or re
     false,
     'place must not revive a permanently removed NPC',
   );
+});
+
+test('v4 migrates to v5, strips retired border-gateway placements across every section, keeps guards/tout, and is idempotent', () => {
+  const gateway = 'border-gateway-67e044a2';
+  const retiredIds = ['story-character-npc-58', 'story-character-npc-2', 'story-object-125-22'];
+  const keptIds = ['story-npc-240', 'story-npc-223', 'story-npc-224'];
+  const mkEntity = (id: string) => ({ id, map: gateway, actor: 'actor-' + id, x: 136, y: 120, authority: 'registered' });
+  const mkActor = (id: string) => ({
+    id: `entity:${id}`,
+    ref: { source: 'world', map: gateway, entityId: id },
+    actor: 'actor-' + id,
+    x: 136,
+    y: 120,
+    facing: 'south',
+    visible: true,
+  });
+  const record = {
+    format: 4,
+    summary: { name: '国境关口存档' },
+    session: {
+      storyWorld: {
+        entities: [...retiredIds, ...keptIds].map(mkEntity),
+        exits: [],
+        flags: [
+          JSON.stringify(['removed-entity', 'story-character-npc-58']),
+          JSON.stringify(['removed-placement', gateway, 'story-character-npc-2', 'merchandise-dealer-b09d9585', 'npc-2', 296, 152]),
+          JSON.stringify(['removed-entity', 'story-npc-240']),
+          'event-125',
+        ],
+        choices: [],
+        encounters: [],
+        mapVisit: 1,
+      },
+      runtime: {
+        pendingOccurrences: [
+          { occurrence: { id: 'near:retired', entity: 'story-character-npc-58' }, nextEventIndex: 0 },
+          { occurrence: { id: 'near:kept', entity: 'story-npc-240' }, nextEventIndex: 0 },
+        ],
+        runs: [{
+          id: 'run-1',
+          stage: {
+            scene: {
+              map: gateway,
+              actors: [
+                ...retiredIds.map(mkActor),
+                ...keptIds.map(mkActor),
+                { id: 'member:companion-1', ref: { source: 'party', memberId: 'companion-1' }, placement: { map: gateway, entityId: 'story-character-npc-58' } },
+              ],
+              visit: { generatedEntities: [...retiredIds, ...keptIds].map(mkEntity) },
+            },
+            scenes: [{ map: gateway, actors: [...retiredIds, ...keptIds].map(mkActor) }],
+            cast: [
+              { id: 'eara', actor: 'story-eara-e221699c', worldEntityId: 'story-character-npc-58' },
+              { id: 'tout', actor: 'story-tout-be9354dd', worldEntityId: 'story-npc-240' },
+            ],
+            bindings: [
+              ['eara', 'entity:story-character-npc-58'],
+              ['tout', 'entity:story-npc-240'],
+            ],
+          },
+        }],
+      },
+    },
+    world: {
+      location: { map: gateway, x: 280, y: 216, facing: 'west' },
+      generatedEntities: [...retiredIds, ...keptIds].map(mkEntity),
+      scene: {
+        map: gateway,
+        actors: [...retiredIds, ...keptIds].map(mkActor),
+        visit: { generatedEntities: [...retiredIds, ...keptIds].map(mkEntity) },
+      },
+      triggerContacts: {
+        regions: ['event-422'],
+        characters: [...retiredIds, ...keptIds],
+        nearEvents: ['event-128'],
+      },
+    },
+  };
+
+  const snapshotBefore = JSON.stringify(record);
+  const result = migrateSaveRecord(record as unknown as Record<string, unknown>);
+  assert.equal(result.kind, 'ok');
+  if (result.kind !== 'ok') return;
+  const migrated = result.record as typeof record;
+
+  assert.equal(JSON.stringify(record), snapshotBefore, 'v4→v5 迁移不能修改原输入对象');
+  assert.equal(migrated.format, 5);
+  assert.deepEqual(migrated.session.storyWorld.entities.map(e => e.id), keptIds);
+  assert.deepEqual(migrated.session.storyWorld.flags, [
+    JSON.stringify(['removed-entity', 'story-npc-240']),
+    'event-125',
+  ]);
+  assert.deepEqual(migrated.world.generatedEntities.map(e => e.id), keptIds);
+  assert.deepEqual(migrated.world.scene.visit.generatedEntities.map(e => e.id), keptIds);
+  assert.deepEqual(migrated.world.scene.actors.map(a => a.id), keptIds.map(id => `entity:${id}`));
+  assert.deepEqual(migrated.world.triggerContacts.characters, keptIds);
+
+  const stage = migrated.session.runtime.runs[0]!.stage;
+  assert.deepEqual(stage.scene.actors.map(a => a.id), keptIds.map(id => `entity:${id}`));
+  assert.deepEqual(stage.scene.visit.generatedEntities.map(e => e.id), keptIds);
+  assert.deepEqual(stage.scenes[0]!.actors.map(a => a.id), keptIds.map(id => `entity:${id}`));
+  assert.equal(stage.cast[0]!.worldEntityId, undefined);
+  assert.equal(stage.cast[1]!.worldEntityId, 'story-npc-240');
+  assert.deepEqual(stage.bindings, [['tout', 'entity:story-npc-240']]);
+  assert.deepEqual(migrated.session.runtime.pendingOccurrences.map(p => p.occurrence.entity), ['story-npc-240']);
+
+  const second = migrateSaveRecord(migrated as unknown as Record<string, unknown>);
+  assert.equal(second.kind, 'ok');
+  assert.deepEqual(second.kind === 'ok' ? second.record : undefined, migrated);
 });

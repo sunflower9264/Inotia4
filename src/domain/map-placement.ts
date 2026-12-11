@@ -42,8 +42,15 @@ export function withoutReplacedStatic(
   const authoredById = new Map(authored.map(entity => [entity.id, entity]));
   const activeAuthored = authored.filter(active);
   return base
-    .filter(entity => !staticIds.has(entity.id)
-      || !activeAuthored.some(authoredEntity => replacesMapEntity(authoredEntity, entity)))
+    .filter(entity => {
+      if (staticIds.has(entity.id)) {
+        return !activeAuthored.some(authoredEntity => replacesMapEntity(authoredEntity, entity));
+      }
+      if (entity.authority !== undefined && entity.authority !== 'static' && !authoredById.has(entity.id)) {
+        return false;
+      }
+      return true;
+    })
     .map(entity => {
       const live = authoredById.get(entity.id);
       if (!live || live.condition === entity.condition) return entity;

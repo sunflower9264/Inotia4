@@ -18,6 +18,18 @@ test('边境关口迎宾员选暂不付钱后保留头顶对话气泡、小地�
   const { session, director } = h;
   const { campaign, world } = headlessContent;
   try {
+    const borderMap = { id: 'border-gateway-67e044a2', tileSize: 16, columns: 40, rows: 30 };
+    const projectedBorderIds = (target: typeof session) => {
+      const candidates = campaign.placements.filter(p => p.map === borderMap.id && target.visible(p));
+      return target.storyWorld.projectEntities(borderMap.id, candidates, campaign.placements).map(entity => entity.id).sort();
+    };
+    const freshBorder = playthrough();
+    try {
+      assert.deepEqual(projectedBorderIds(freshBorder.session), [], 'event-125 触发前边境关口不应提前站出剧情 NPC 或圣女');
+    } finally {
+      freshBorder.director.dispose();
+    }
+
     session.gainMoney(106_980);
 
     session.accept('quest-130');
@@ -51,9 +63,13 @@ test('边境关口迎宾员选暂不付钱后保留头顶对话气泡、小地�
     panel.renderText({ add: spec => panelSpecs.push({ key: spec.key, text: spec.text }) });
     assert.deepEqual(panelSpecs, [{ key: 'quest-empty', text: '暂无进行中的任务' }]);
 
-    const borderMap = { id: 'border-gateway-67e044a2', tileSize: 16, columns: 40, rows: 30 };
     const borderPlacements = campaign.placements.filter(p => p.map === borderMap.id && session.visible(p));
     const projected = session.storyWorld.projectEntities(borderMap.id, borderPlacements, campaign.placements);
+    assert.deepEqual(
+      projected.map(entity => entity.id).sort(),
+      ['story-npc-223', 'story-npc-224', 'story-npc-240'],
+      'event-125 后暂不付钱时边境关口只保留迎宾员与两名警卫，不能多出圣女或商贩',
+    );
     const toutEntity = projected.find(entity => entity.characterId === 'npc-240');
     assert.ok(toutEntity, '迎宾员在边境关口可见');
     const toutActor = world.actors[toutEntity.actor]!;
@@ -136,6 +152,11 @@ test('边境关口迎宾员选暂不付钱后保留头顶对话气泡、小地�
     assert.equal(session.status('quest-75'), 'ready', '成功接取对话型主线《潘德利村的贝恩》（无目标项即刻进入待与贝恩对话状态）');
     assert.equal(session.currentQuest()?.id, 'quest-75');
     assert.equal(markerFile, undefined, '接取任务后迎宾员近身事件不再就绪，头顶气泡自动消失');
+    assert.deepEqual(
+      projectedBorderIds(session),
+      ['story-npc-223', 'story-npc-224'],
+      'event-126 付钱后迎宾员离场，只保留两名警卫且无圣女',
+    );
     unsubscribeScene();
 
     const prison = playthrough();

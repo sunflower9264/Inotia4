@@ -361,6 +361,107 @@ export const saveMigrationV3ToV4: SaveMigration = {
   },
 };
 
+const RETIRED_PLACEMENT_IDS_V5: ReadonlySet<string> = new Set([
+  'story-character-npc-58',
+  'story-character-npc-2',
+  'story-object-125-22',
+]);
+
+function isRetiredHandle(value: unknown): boolean {
+  return typeof value === 'string'
+    && value.startsWith(HANDLE_PREFIX)
+    && RETIRED_PLACEMENT_IDS_V5.has(value.slice(HANDLE_PREFIX.length));
+}
+
+function isRetiredSceneActor(actor: unknown): boolean {
+  if (!isObject(actor)) return false;
+  if (isRetiredHandle(actor.id)) return true;
+  if (isObject(actor.ref) && actor.ref.source === 'world' && typeof actor.ref.entityId === 'string'
+    && RETIRED_PLACEMENT_IDS_V5.has(actor.ref.entityId)) return true;
+  return isObject(actor.placement) && typeof actor.placement.entityId === 'string'
+    && RETIRED_PLACEMENT_IDS_V5.has(actor.placement.entityId);
+}
+
+function filterInPlace<T>(items: unknown, shouldKeep: (item: T) => boolean): void {
+  if (!Array.isArray(items)) return;
+  const kept = (items as T[]).filter(shouldKeep);
+  items.splice(0, items.length, ...kept);
+}
+
+function pruneRetiredEntities(entities: unknown): void {
+  filterInPlace<unknown>(entities, entity =>
+    !(isObject(entity) && typeof entity.id === 'string' && RETIRED_PLACEMENT_IDS_V5.has(entity.id)));
+}
+
+function pruneRetiredRemovalFlags(flags: unknown): void {
+  filterInPlace<unknown>(flags, flag => {
+    if (typeof flag !== 'string' || !flag.startsWith('[')) return true;
+    try {
+      const parsed: unknown = JSON.parse(flag);
+      if (!Array.isArray(parsed)) return true;
+      if (parsed[0] === 'removed-entity' && typeof parsed[1] === 'string' && RETIRED_PLACEMENT_IDS_V5.has(parsed[1])) return false;
+      if (parsed[0] === 'removed-placement' && typeof parsed[2] === 'string' && RETIRED_PLACEMENT_IDS_V5.has(parsed[2])) return false;
+    } catch {
+      return true;
+    }
+    return true;
+  });
+}
+
+function pruneRetiredScene(scene: unknown): void {
+  if (!isObject(scene)) return;
+  filterInPlace<unknown>(scene.actors, actor => !isRetiredSceneActor(actor));
+  if (isObject(scene.visit)) pruneRetiredEntities(scene.visit.generatedEntities);
+}
+
+function pruneRetiredStage(stage: unknown): void {
+  if (!isObject(stage)) return;
+  pruneRetiredScene(stage.scene);
+  if (Array.isArray(stage.scenes)) for (const scene of stage.scenes) pruneRetiredScene(scene);
+  if (Array.isArray(stage.cast)) {
+    for (const member of stage.cast) {
+      if (isObject(member) && typeof member.worldEntityId === 'string' && RETIRED_PLACEMENT_IDS_V5.has(member.worldEntityId)) {
+        delete member.worldEntityId;
+      }
+    }
+  }
+  filterInPlace<unknown>(stage.bindings, pair => !(Array.isArray(pair) && isRetiredHandle(pair[1])));
+}
+
+/** 4 → 5：清理已退役的边境关口过场误升格摆放及其持久/舞台残留引用。 */
+export const saveMigrationV4ToV5: SaveMigration = {
+  from: 4,
+  to: 5,
+  migrate(record) {
+    const next = structuredClone(record);
+    const session = isObject(next.session) ? next.session : undefined;
+    const world = isObject(next.world) ? next.world : undefined;
+    if (session && isObject(session.storyWorld)) {
+      pruneRetiredEntities(session.storyWorld.entities);
+      pruneRetiredRemovalFlags(session.storyWorld.flags);
+    }
+    if (world) {
+      pruneRetiredEntities(world.generatedEntities);
+      pruneRetiredScene(world.scene);
+      if (isObject(world.triggerContacts)) {
+        filterInPlace<unknown>(world.triggerContacts.characters,
+          id => !(typeof id === 'string' && RETIRED_PLACEMENT_IDS_V5.has(id)));
+      }
+    }
+    if (session && isObject(session.runtime)) {
+      if (Array.isArray(session.runtime.runs)) {
+        for (const run of session.runtime.runs) {
+          if (isObject(run)) pruneRetiredStage(run.stage);
+        }
+      }
+      filterInPlace<unknown>(session.runtime.pendingOccurrences, pending =>
+        !(isObject(pending) && isObject(pending.occurrence) && typeof pending.occurrence.entity === 'string'
+          && RETIRED_PLACEMENT_IDS_V5.has(pending.occurrence.entity)));
+    }
+    return next;
+  },
+};
+
 export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigrationRegistry {
   const registry = new Map<number, SaveMigration>();
   for (const step of steps) {
@@ -372,7 +473,7 @@ export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigra
   return registry;
 }
 
-export const SAVE_MIGRATIONS = defineSaveMigrations([saveMigrationV1ToV2, saveMigrationV2ToV3, saveMigrationV3ToV4]);
+export const SAVE_MIGRATIONS = defineSaveMigrations([saveMigrationV1ToV2, saveMigrationV2ToV3, saveMigrationV3ToV4, saveMigrationV4ToV5]);
 
 export function hasSaveMigrationChain(from: number, registry: SaveMigrationRegistry = SAVE_MIGRATIONS): boolean {
   let current = from;

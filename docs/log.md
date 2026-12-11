@@ -4,6 +4,18 @@
 
 ---
 
+## [2026-12-11] fix | 清理边境关口过场误升格的圣女与商贩摆放并升 SAVE_FORMAT 5
+
+- **诊断根因**：玩家在国境关口（`border-gateway-67e044a2`）上报的状态 `gm:1796998736444`（会话 `mxj291ov-lcjcia4q`）显示地图上多出一名圣女（尤希娅 `story-eara-e221699c` / `npc-58`）。提交 `6594d34f` 曾误把 `event-125:scene-2` 中仅作 `scope: "visit"` 过场演出的 3 名角色（`story-character-npc-58` 圣女、`story-character-npc-2` 杂货商人、`story-object-125-22` 黑点奸商）连同 3 名真实常驻角色一起以 `authority: "registered"` + `always: true` 写进 `campaign.placements`；Wave 5（`4492eacc`）删掉 `remove-character` 并启用 `skipStageBindings: true` 后，`event-126` / `event-127` 不再能移除圣女，且 `tests/declarative-placement-phases.test.ts` 跳过了 `always` 条件而掩盖了与 `story-npc-58--p5` 的相位冲突。
+- **内容修复（`public/content/campaign.json`）**：删除 `story-character-npc-58`、`story-character-npc-2`、`story-object-125-22` 三条过场误升格摆放并去掉 `event-125:scene-2` 中多余的 `appear.worldEntityId`；将 `story-npc-223`/`224` 条件收窄为 `event-125 completed`，将 `story-npc-240` 收窄为 `event-125 completed && !event-126 completed`。
+- **结构门禁与读档清理**：
+  - `src/application/story-reference-validation.ts`（`validateDeclarativeWorldContract`）：禁止 `authority: "registered"` 使用无条件 `always` 以及在 `appear` 动作中绑定 `worldEntityId`。
+  - `src/domain/map-placement.ts`（`withoutReplacedStatic`）：投影时剪除已从 `campaign.placements` 删除的非静态序列化摆放。
+  - `src/domain/save-format.ts` / `src/domain/save-migrations.ts`：`SAVE_FORMAT` 升至 `5`，新增幂等 `saveMigrationV4ToV5` 清理旧档与进行中舞台对这 3 个退役标识的残留引用。
+- **基线、文档与测试**：更新 `tests/fixtures/story-contract-snapshot.json` 与 `tests/fixtures/story-actor-ledger.json`（`placeIds: 484`）；同步更新 `docs/story-and-quests.md`、`docs/save-and-cloud.md`、`docs/index.md` 与 `src/domain/AGENTS.md`；在 `tests/near-event-interaction.test.ts`、`tests/declarative-placement-phases.test.ts`、`tests/declarative-contract-validation-review.test.ts`、`tests/map-placement.test.ts` 与 `tests/save-migrations.test.ts` 补齐正反例回归测试。
+
+---
+
 ## [2026-12-11] fix | 拦截 iPhone Safari 异常坍缩 visualViewport 并收敛回前台 WebGL 强刷
 
 - **实测根因**：真机 iPhone Safari（`mxj0ol07-k7kl4y5d` `#203` `display-resume-check`）捕获显示回前台时 WebGL 上下文健康（`rendererContextLost: false`、`glContextLost: false`，约 60 FPS），真正异常的是 `window.innerWidth/innerHeight = 852×393` 而 `#game-frame` 被 `fitViewport()` 写成了 `frameHeight: 1`（`canvasHeight: 2`）。原代码用 `viewport?.height ?? innerHeight` 仅在 `null`/`undefined` 时回退，当 iPhone Safari 在切后台回前台/转屏后把 `visualViewport.height` 报成 `0` 时，被 `Math.max(1, 0)` 夹成 `1px`，连同已自动打开的 `system` 系统菜单与 WebGL 画布一起裁进顶部 1px 细线。

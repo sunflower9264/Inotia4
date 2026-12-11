@@ -324,3 +324,43 @@ test('encounter barrier characterId resolves against map entities and stage cast
   const parsed = parseCampaign(campaign);
   assert.doesNotThrow(() => validateStoryReferences(parsed, world, battle, maps, items));
 });
+
+test('validateDeclarativeWorldContract rejects registered placements with always:true and appear.worldEntityId bindings', () => {
+  for (const assign of [
+    (value: Campaign) => {
+      value.placements = [{
+        id: 'story-npc-extra',
+        map: 'map-a',
+        actor: 'guard',
+        characterId: 'npc-a',
+        authority: 'registered',
+        x: 16,
+        y: 16,
+        condition: { type: 'always', value: true },
+      }];
+    },
+    (value: Campaign) => {
+      value.mapEntryPlacements = [{
+        id: 'story-npc-extra',
+        map: 'map-a',
+        actor: 'guard',
+        characterId: 'npc-a',
+        authority: 'registered',
+        x: 16,
+        y: 16,
+        condition: { type: 'always', value: true },
+      }];
+    },
+  ]) {
+    const { campaign } = fixture();
+    assign(campaign);
+    assert.throws(() => validateDeclarativeWorldContract(campaign), /authority 为 registered，禁止使用无条件 always/);
+  }
+
+  const appearBinding = fixture().campaign;
+  appearBinding.scripts.intro.nodes[0]!.presentation = [{
+    type: 'parallel',
+    actions: [{ type: 'appear', target: 'guard', x: 16, y: 16, facing: 'south', worldEntityId: 'story-npc-1' }],
+  }];
+  assert.throws(() => validateDeclarativeWorldContract(appearBinding), /禁止在 appear 动作中绑定世界实体/);
+});
