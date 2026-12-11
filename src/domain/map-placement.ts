@@ -38,9 +38,17 @@ export function withoutReplacedStatic(
   active: (entity: EntityPlacement) => boolean
 ): EntityPlacement[] {
   const staticIds = new Set((map.entities ?? []).map(entity => entity.id));
-  const activeAuthored = authoredPlacements(map, campaign).filter(active);
-  return base.filter(entity => !staticIds.has(entity.id)
-    || !activeAuthored.some(authored => replacesMapEntity(authored, entity)));
+  const authored = authoredPlacements(map, campaign);
+  const authoredById = new Map(authored.map(entity => [entity.id, entity]));
+  const activeAuthored = authored.filter(active);
+  return base
+    .filter(entity => !staticIds.has(entity.id)
+      || !activeAuthored.some(authoredEntity => replacesMapEntity(authoredEntity, entity)))
+    .map(entity => {
+      const live = authoredById.get(entity.id);
+      if (!live || live.condition === entity.condition) return entity;
+      return { ...entity, condition: live.condition };
+    });
 }
 
 export function resolveMapActors(input: {

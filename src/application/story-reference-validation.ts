@@ -6,8 +6,8 @@ import { storyConditionReferences, type StoryCondition } from '../domain/story-c
 import type { StoryEncounter } from '../domain/story-world.ts';
 import { storyExitId } from '../domain/story-world.ts';
 import { flattenStoryActions, storyActions } from '../domain/story-script.ts';
-import { MAX_STORY_CALL_DEPTH, storyExitTargets, type StoryCommand, type StoryNode, type StoryNodeRef } from '../domain/story-graph.ts';
-import type { StoryStage } from '../domain/story-performance.ts';
+import { MAX_STORY_CALL_DEPTH, storyExitTargets, type StoryCommand, type StoryEvent, type StoryNode, type StoryNodeRef } from '../domain/story-graph.ts';
+import type { StoryCastMember, StoryStage } from '../domain/story-performance.ts';
 
 interface ConditionReference {
   owner: string;
@@ -562,4 +562,199 @@ export function validateDeclarativeWorldContract(campaign: Campaign): void {
   for (const placement of campaign.enemyPlacements ?? []) assertNoLocatedFlagCondition(`enemyPlacement:${placement.id}`, placement.condition);
   for (const event of campaign.events) assertNoLocatedFlagCondition(`event:${event.id}`, event.condition);
   for (const quest of campaign.quests) assertNoLocatedFlagCondition(`quest:${quest.id}`, quest.availableWhen);
+  validateEncounterDeclarativeExclusivity(campaign);
+}
+
+function conditionGuaranteedTrueWhileWaiting(
+  condition: StoryCondition | undefined,
+  eventId: string,
+  setFlags: ReadonlySet<string>,
+): boolean {
+  if (!condition) return true;
+  switch (condition.type) {
+    case 'always': return condition.value;
+    case 'event': return condition.event === eventId && condition.status === 'waiting';
+    case 'flag': return setFlags.has(condition.flag) && (condition.value ?? true);
+    case 'not': return conditionForbidsWhileWaiting(condition.condition, eventId, setFlags);
+    case 'all': return condition.conditions.every(child => conditionGuaranteedTrueWhileWaiting(child, eventId, setFlags));
+    case 'any': return condition.conditions.some(child => conditionGuaranteedTrueWhileWaiting(child, eventId, setFlags));
+    default: return false;
+  }
+}
+
+function conditionForbidsWhileWaiting(
+  condition: StoryCondition | undefined,
+  eventId: string,
+  setFlags: ReadonlySet<string>,
+): boolean {
+  if (!condition) return false;
+  switch (condition.type) {
+    case 'always': return !condition.value;
+    case 'event': return condition.event === eventId && condition.status !== 'waiting';
+    case 'flag': return setFlags.has(condition.flag) && condition.value === false;
+    case 'not': return conditionGuaranteedTrueWhileWaiting(condition.condition, eventId, setFlags);
+    case 'all': return condition.conditions.some(child => conditionForbidsWhileWaiting(child, eventId, setFlags));
+    case 'any': return condition.conditions.length > 0 && condition.conditions.every(child => conditionForbidsWhileWaiting(child, eventId, setFlags));
+    default: return false;
+  }
+}
+
+function conditionReferencesQuest(condition: StoryCondition | undefined, questId: string): boolean {
+  if (!condition) return false;
+  if (condition.type === 'quest') return condition.quest === questId;
+  if (condition.type === 'not') return conditionReferencesQuest(condition.condition, questId);
+  if (condition.type === 'all' || condition.type === 'any') {
+    return condition.conditions.some(child => conditionReferencesQuest(child, questId));
+  }
+  return false;
+}
+
+interface PreEncounterFacts {
+  waitSetFlags: Set<string>;
+  acceptedQuests: Set<string>;
+  leftStageActors: Set<string>;
+  leftWorldCast: StoryCastMember[];
+}
+
+function collectPreEncounterFacts(
+  scriptId: string,
+  script: Campaign['scripts'][string],
+  waitNode: StoryNode,
+  encounterMap: string,
+): PreEncounterFacts {
+  const nodesById = new Map(script.nodes.map(node => [node.id, node]));
+  const visited = new Set<string>();
+  const queue: { nodeId: string; stageMap?: string; castById: Map<string, StoryCastMember> }[] = [
+    { nodeId: script.entry, castById: new Map() },
+  ];
+  const acceptedQuests = new Set<string>();
+  const leftStageActors = new Set<string>();
+  const leftWorldByEntity = new Map<string, StoryCastMember>();
+  const flushLeft = (stageMap: string | undefined, leftInNode: Set<string>, castById: Map<string, StoryCastMember>): void => {
+    if (stageMap !== encounterMap) return;
+    for (const target of leftInNode) {
+      const member = castById.get(target);
+      if (!member || member.enemyId || member.memberId) continue;
+      leftStageActors.add(member.actor);
+      if (member.worldEntityId && member.visible !== false) leftWorldByEntity.set(member.worldEntityId, member);
+    }
+  };
+  for (let head = 0; head < queue.length; head++) {
+    const entry = queue[head]!;
+    if (!entry.nodeId || visited.has(entry.nodeId)) continue;
+    visited.add(entry.nodeId);
+    const node = nodesById.get(entry.nodeId);
+    if (!node) continue;
+    for (const command of node.commands) {
+      if (command.type === 'quest' && command.command.type === 'accept') acceptedQuests.add(command.command.quest);
+    }
+    let stageMap = node.stage?.map ?? entry.stageMap;
+    let castById = new Map(node.stage ? node.stage.cast.map(member => [member.id, member]) : entry.castById);
+    const leftInNode = new Set<string>();
+    for (const action of flattenStoryActions(node.presentation)) {
+      if (action.type === 'stage') {
+        flushLeft(stageMap, leftInNode, castById);
+        stageMap = action.map;
+        castById = new Map(action.cast.map(member => [member.id, member]));
+        leftInNode.clear();
+      } else if (action.type === 'leave') {
+        leftInNode.add(action.target);
+      } else if (action.type === 'appear' || action.type === 'show') {
+        leftInNode.delete(action.target);
+      }
+    }
+    flushLeft(stageMap, leftInNode, castById);
+    if (entry.nodeId === waitNode.id || node.exit.type === 'waitEncounter') continue;
+    for (const ref of storyExitTargets(node.exit)) {
+      if (ref.script === scriptId && !visited.has(ref.node)) queue.push({ nodeId: ref.node, stageMap, castById });
+    }
+  }
+  const waitSetFlags = new Set<string>();
+  for (const command of waitNode.commands) {
+    if (command.type === 'flag') {
+      if (command.value ?? true) waitSetFlags.add(command.flag);
+      else waitSetFlags.delete(command.flag);
+    } else if (command.type === 'world' && command.command.kind === 'flag') {
+      if (command.command.value) waitSetFlags.add(command.command.id);
+      else waitSetFlags.delete(command.command.id);
+    }
+  }
+  return { waitSetFlags, acceptedQuests, leftStageActors, leftWorldCast: [...leftWorldByEntity.values()] };
+}
+
+function checkEventEncounterExclusivity(
+  campaign: Campaign,
+  event: StoryEvent,
+  scriptId: string,
+  waitNode: StoryNode,
+  facts: PreEncounterFacts,
+): void {
+  if (waitNode.exit.type !== 'waitEncounter') return;
+  const mapId = waitNode.exit.encounter.map;
+  const { waitSetFlags, acceptedQuests, leftStageActors, leftWorldCast } = facts;
+  for (const member of leftWorldCast) {
+    const matchingPlacements = campaign.placements.filter(
+      placement => placement.map === mapId && placement.id === member.worldEntityId,
+    );
+    if (matchingPlacements.length) {
+      for (const placement of matchingPlacements) {
+        if (!conditionForbidsWhileWaiting(placement.condition, event.id, waitSetFlags)) {
+          throw new Error(
+            `声明式世界契约违规：${event.id} (${scriptId}/${waitNode.id}) 离场摆放 ${placement.id} (${placement.actor}) 在等待战斗期间未声明隐藏条件`,
+          );
+        }
+      }
+    } else {
+      const rules = (campaign.entityRules ?? []).filter(
+        rule => rule.map === mapId && (member.characterId !== undefined ? rule.characterId === member.characterId : rule.actor === member.actor),
+      );
+      if (!rules.some(rule => conditionForbidsWhileWaiting(rule.condition, event.id, waitSetFlags))) {
+        throw new Error(
+          `声明式世界契约违规：${event.id} (${scriptId}/${waitNode.id}) 离场静态实体 ${member.worldEntityId} (${member.characterId ?? member.actor}) 在等待战斗期间缺少 entityRules 隐藏规则`,
+        );
+      }
+    }
+  }
+  for (const questId of acceptedQuests) {
+    for (const placement of campaign.placements) {
+      if (placement.map !== mapId || !leftStageActors.has(placement.actor)) continue;
+      if (!conditionReferencesQuest(placement.condition, questId)) continue;
+      if (!conditionForbidsWhileWaiting(placement.condition, event.id, waitSetFlags)) {
+        throw new Error(
+          `声明式世界契约违规：${event.id} (${scriptId}/${waitNode.id}) 战前接取任务 ${questId} 的摆放 ${placement.id} (${placement.actor}) 在等待战斗期间未隐藏`,
+        );
+      }
+    }
+  }
+  const encounterEnemyIds = new Set(waitNode.exit.encounter.spawns.map(spawn => spawn.enemyId));
+  for (const enemyPlacement of campaign.enemyPlacements ?? []) {
+    if (enemyPlacement.map !== mapId || !encounterEnemyIds.has(enemyPlacement.enemyId)) continue;
+    if (conditionGuaranteedTrueWhileWaiting(enemyPlacement.condition, event.id, waitSetFlags)) {
+      throw new Error(
+        `声明式世界契约违规：${event.id} (${scriptId}/${waitNode.id}) 任务敌怪落点 ${enemyPlacement.id} (${enemyPlacement.enemyId}) 与遭遇战刷怪重影`,
+      );
+    }
+  }
+}
+
+function validateEncounterDeclarativeExclusivity(campaign: Campaign): void {
+  const eventsByScript = new Map<string, StoryEvent[]>();
+  for (const event of campaign.events) {
+    const list = eventsByScript.get(event.script);
+    if (list) list.push(event);
+    else eventsByScript.set(event.script, [event]);
+  }
+  for (const [scriptId, script] of Object.entries(campaign.scripts)) {
+    const waitNodes = script.nodes.filter(node => node.exit.type === 'waitEncounter');
+    if (!waitNodes.length) continue;
+    const events = eventsByScript.get(scriptId) ?? [];
+    if (!events.length) continue;
+    for (const waitNode of waitNodes) {
+      if (waitNode.exit.type !== 'waitEncounter') continue;
+      const facts = collectPreEncounterFacts(scriptId, script, waitNode, waitNode.exit.encounter.map);
+      for (const event of events) {
+        checkEventEncounterExclusivity(campaign, event, scriptId, waitNode, facts);
+      }
+    }
+  }
 }

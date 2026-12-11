@@ -4,6 +4,23 @@
 
 ---
 
+## [2026-12-11] fix | 补齐遭遇战等待期实体/敌怪互斥规则并加静态结构门禁
+
+- **问题**：狼人巢穴诊断 `gm:1796986985680`（`quest-46`「打退狼人」、`event-60` 等待战斗）中场内同时存在 NPC 狼人与遭遇 BOSS，且全战役排查出共 6 处同类首因漏洞：启用 `skipStageBindings: true` 后第三层舞台 `leave` 不回写第一层正式世界，少数未带显隐命令的遭遇战未补全 `not(event waiting)` 互斥条件；此外旧档会把 `campaign.placements[].condition` 固化进 `save.world.generatedEntities` 导致更新内容后旧档仍沿用旧条件。
+- **内容修复（`public/content/campaign.json`）**：
+  1. 狼人巢穴（`quest-46`「打退狼人」/`event-60`）：`placements -> story-npc-197` 补充 `not(event-60 waiting)`。
+  2. 红帽盗贼团首领室（`quest-78`「刺杀盗贼团首领」/`event-134`）：`entityRules` 新增 `entity-vis:redhoods-boss-room-c9f73fd1:npc-261`，在 `event-134 waiting` 期间隐藏静态头领。
+  3. 警卫哨所三层（`quest-80`/`quest-98`「潜入警卫哨所」/`event-140`）：`entityRules -> entity-vis:guardpost-floor-3-de2fa89d:npc-205` 在 `event-141 completed` 前补充 `event-140 waiting` 隐藏。
+  4. 艾尔顿森林 3（`quest-209`「追寻鑫迪」/`event-242` 与 `quest-224`「决心」/`event-264`）：`placements -> story-npc-56` 补充 `event-242 waiting` 隐藏；`placements -> q224-chasers-adjutant` 改为 `all[quest-224 active, not(event-264 waiting)]`。
+  5. 暗影森林西（`event-11`）：`enemyPlacements -> story-located-enemy-berkel-soldier-3/-4/-5` 去掉 `event-11 waiting`，仅保留 `event-11 completed`，消除等待战斗期间额外多刷 1 名贝勒塞士兵。
+- **读档自愈与结构门禁**：
+  - `src/domain/map-placement.ts`（`withoutReplacedStatic` / `resolveMapActors`）：加载地图实体时用 live `campaign.placements[].condition` 同步旧档已序列化的摆放条件，保留泉水随机滚动结果且不改动 `SAVE_FORMAT = 4`。
+  - `src/application/story-reference-validation.ts`（`validateEncounterDeclarativeExclusivity`）：在 `validateDeclarativeWorldContract` 中静态强制检查舞台 `worldEntityId` 离场实体、战前接取任务相关摆放及同图同 `enemyId` 的 `enemyPlacements` 在 `waitEncounter` 事件 `waiting` 期间的互斥条件。
+- **测试（`tests/encounter-actor-exclusivity.test.ts`）**：覆盖 6 处遭遇战运行期互斥（含胜/负结算恢复）、旧档条件同步及校验器正反例 7 项测试；同步刷新 `tests/fixtures/story-contract-snapshot.json`（8 处规则变更，无 `saveIdentity` 删改）。
+- 验证：独占测试 7/7、`validate:content`、`typecheck`、`typecheck:tools`、`lint:code`、`lint:wiki`、`audit:story:fast`、`test:quest-contract` 及核心关联单测全数通过。
+
+---
+
 ## [2026-12-10] fix | 清理 quest-232 死脚本节点并升 SAVE_FORMAT 4
 
 - **问题**：quest-232 改为现场结清后，`complete:quest-232` 脚本入口 `settle` 已无任何调用者；`settle` 里的 `quest:complete` 若被重新接入会对已完成任务抛错。全量脚本扫描显示这是 885 个脚本里唯一入口无人调用的脚本。

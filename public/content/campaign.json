@@ -316681,6 +316681,14 @@
             "type": "not",
             "condition": {
               "type": "event",
+              "event": "event-60",
+              "status": "waiting"
+            }
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
               "event": "event-67",
               "status": "completed"
             }
@@ -322270,6 +322278,11 @@
               "conditions": [
                 {
                   "type": "event",
+                  "event": "event-242",
+                  "status": "waiting"
+                },
+                {
+                  "type": "event",
                   "event": "event-264",
                   "status": "waiting"
                 },
@@ -324190,9 +324203,22 @@
       "facing": "south",
       "authority": "story",
       "condition": {
-        "type": "quest",
-        "quest": "quest-224",
-        "status": "active"
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-224",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-264",
+              "status": "waiting"
+            }
+          }
+        ]
       }
     }
   ],
@@ -324554,19 +324580,9 @@
       "x": 504,
       "y": 408,
       "condition": {
-        "type": "any",
-        "conditions": [
-          {
-            "type": "event",
-            "event": "event-11",
-            "status": "waiting"
-          },
-          {
-            "type": "event",
-            "event": "event-11",
-            "status": "completed"
-          }
-        ]
+        "type": "event",
+        "event": "event-11",
+        "status": "completed"
       }
     },
     {
@@ -324576,19 +324592,9 @@
       "x": 456,
       "y": 440,
       "condition": {
-        "type": "any",
-        "conditions": [
-          {
-            "type": "event",
-            "event": "event-11",
-            "status": "waiting"
-          },
-          {
-            "type": "event",
-            "event": "event-11",
-            "status": "completed"
-          }
-        ]
+        "type": "event",
+        "event": "event-11",
+        "status": "completed"
       }
     },
     {
@@ -324598,19 +324604,9 @@
       "x": 552,
       "y": 440,
       "condition": {
-        "type": "any",
-        "conditions": [
-          {
-            "type": "event",
-            "event": "event-11",
-            "status": "waiting"
-          },
-          {
-            "type": "event",
-            "event": "event-11",
-            "status": "completed"
-          }
-        ]
+        "type": "event",
+        "event": "event-11",
+        "status": "completed"
       }
     },
     {
@@ -326894,9 +326890,19 @@
       "condition": {
         "type": "not",
         "condition": {
-          "type": "event",
-          "event": "event-141",
-          "status": "completed"
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event",
+              "event": "event-140",
+              "status": "waiting"
+            },
+            {
+              "type": "event",
+              "event": "event-141",
+              "status": "completed"
+            }
+          ]
         }
       }
     },
@@ -327882,6 +327888,20 @@
           "type": "event",
           "event": "event-quest-477-field-complete",
           "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "entity-vis:redhoods-boss-room-c9f73fd1:npc-261",
+      "map": "redhoods-boss-room-c9f73fd1",
+      "actor": "redhood-bandits-boss-5083cde5",
+      "characterId": "npc-261",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-134",
+          "status": "waiting"
         }
       }
     },
