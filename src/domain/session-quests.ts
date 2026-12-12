@@ -446,8 +446,10 @@ export class SessionQuestCoordinator {
     return slotStatus === 'active' ? 'active' : null;
   }
 
+  /** 头顶任务图标不等于可对话：纯进行中（active）只显示图标，不进入交互候选。 */
   markerActor(questBook: QuestBook, actor: string, characterId?: string, map?: string, storyPlaced = false): boolean {
-    return this.marker(questBook, actor, characterId, map, storyPlaced) !== null;
+    const marker = this.marker(questBook, actor, characterId, map, storyPlaced);
+    return marker === 'ready' || marker === 'available' || marker === 'talk';
   }
 
   private activeGoalMarker(questBook: QuestBook, actor: string, characterId?: string, map?: string,

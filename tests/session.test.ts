@@ -29,15 +29,29 @@ test('native assassination progress requires a defeat and markers follow its del
  assert.equal(session.interact('earl-grafton','cave-grafton','npc-109'),false);
  assert.equal(session.complete('grafton-mission'),false);
  assert.equal(session.accept('grafton-mission'),true);assert.equal(session.marker('darius','npc-40'),'active');
+ assert.equal(session.markerActor('darius','npc-40'),false,'只挂进行中图标时不算可交互对象');
  assert.equal(session.accept('grafton-mission'),false);
  assert.equal(session.interact('earl-grafton','cave-grafton','npc-109'),false);
  session.enemyDefeated({id:'earl',enemyId:'enemy-earl-grafton-1',x:0,y:0});
  assert.equal(session.marker('darius','npc-40'),'ready');
+ assert.equal(session.markerActor('darius','npc-40'),true,'待交付时恢复交互');
  assert.equal(session.complete('grafton-mission'),true);assert.equal(session.complete('grafton-mission'),false);
  assert.equal(session.marker('darius','npc-40'),null);
  assert.equal(session.markerActor('darius','npc-40'),false,'任务完成后不再把交付人算作可交互对象');
  assert.equal(session.status('cardinal-summons'),'available');
  assert.equal(session.marker('janus','npc-55'),null,'event-granted quests have no offer marker before their script grants them');
+});
+test('拦路任务的进行中交付人不可对话，任务就绪后才恢复交付交互',()=>{
+ const session=new Session(campaign);
+ assert.equal(session.accept('quest-90'),true);
+ assert.equal(session.status('quest-90'),'active');
+ assert.equal(session.marker('ben-a380d77f','npc-239'),'active','进行中仍保留头顶任务图标');
+ assert.equal(session.markerActor('ben-a380d77f','npc-239'),false,'进行中不进入对话候选');
+ for(const enemyId of ['enemy-ben-s-men-1','enemy-ben-s-men-2','enemy-ben-s-men-3','enemy-ben-s-men-4']){
+   session.enemyDefeated({id:enemyId,enemyId,x:0,y:0});
+ }
+ assert.equal(session.status('quest-90'),'ready');
+ assert.equal(session.markerActor('ben-a380d77f','npc-239'),true,'待交付时恢复交互');
 });
 test('journal-external quests keep scene markers because journal: false only hides the journal',()=>{
  const session=new Session(campaign);
@@ -122,7 +136,7 @@ test('actor markers reuse the quest book version instead of rescanning every que
   Object.defineProperty(isolated,'quests',{configurable:true,get(){scans++;return quests;}});
   const session=new Session(isolated);
   session.accept('grafton-mission');
-  assert.equal(session.markerActor('darius','npc-40'),true);
+  assert.equal(session.marker('darius','npc-40'),'active');
   const base=scans;
   session.markerActor('darius','npc-40');session.markerActor('darius','npc-40');
   assert.equal(scans,base,'任务簿版本不变时不再扫描任务表');

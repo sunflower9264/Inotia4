@@ -88,7 +88,7 @@ export function createMiniQuestWorld(): QuestHarnessContent {
   const campaign = parseCampaign({
     version: 2,
     contentVersion: 1,
-    start: { map: 'camp', x: 64, y: 80, facing: 'south', actor: 'kiyan', script: 'start-intro' },
+    start: { map: 'camp', x: 64, y: 80, facing: 'south', actor: 'kiyan', script: 'event-start-intro' },
     questGroups: [
       { id: 'grp-main', title: '主线', kind: 'main', questIds: ['q-main-hunt', 'q-gate-confirm', 'q-hidden-gate', 'q-equip-shortcut'] },
       { id: 'grp-side', title: '支线', kind: 'side', questIds: ['q-side-tusk-a', 'q-side-tusk-b', 'q-optional-offer', 'q-repeat-forger', 'q-wolf-capture'] },
@@ -96,6 +96,10 @@ export function createMiniQuestWorld(): QuestHarnessContent {
     quests: [
       {
         id: 'q-main-hunt',
+        groupId: 'grp-main',
+        eventIds: ['ev-accept-main', 'ev-after-main'],
+        storyEventIds: [],
+        nextQuestIds: [],
         title: '清剿荒原魔物',
         description: '击败试验用精灵并带回灵魂物质交给军需商人。',
         guidance: { available: '找队长', active: '收集灵魂物质' },
@@ -132,6 +136,10 @@ export function createMiniQuestWorld(): QuestHarnessContent {
       },
       {
         id: 'q-side-tusk-a',
+        groupId: 'grp-side',
+        eventIds: [],
+        storyEventIds: [],
+        nextQuestIds: [],
         title: '物质收集甲',
         description: '上交 1 份灵魂物质。',
         guidance: { available: '找队长', active: '收集灵魂物质' },
@@ -154,6 +162,10 @@ export function createMiniQuestWorld(): QuestHarnessContent {
       },
       {
         id: 'q-side-tusk-b',
+        groupId: 'grp-side',
+        eventIds: [],
+        storyEventIds: [],
+        nextQuestIds: [],
         title: '物质收集乙',
         description: '同样需要上交 1 份灵魂物质。',
         guidance: { available: '找军需商人', active: '收集灵魂物质' },
@@ -176,6 +188,10 @@ export function createMiniQuestWorld(): QuestHarnessContent {
       },
       {
         id: 'q-optional-offer',
+        groupId: 'grp-side',
+        eventIds: [],
+        storyEventIds: [],
+        nextQuestIds: [],
         title: '可选侦察委托',
         description: '吹响两处警戒号角。',
         guidance: { available: '询问队长', active: '吹响号角' },
@@ -192,13 +208,17 @@ export function createMiniQuestWorld(): QuestHarnessContent {
         availableWhen: { type: 'flag', flag: 'unlock-optional', value: true },
         handoverItems: [],
         rewards: { experience: 80, money: 40, items: [] },
-        offerScript: 'offer-optional',
-        completeScript: 'complete-optional',
+        offerScript: 'offer:q-optional-offer',
+        completeScript: 'complete:q-optional-offer',
         progressText: '去把两处号角都吹响。',
         completeText: '多谢。',
       },
       {
         id: 'q-repeat-forger',
+        groupId: 'grp-side',
+        eventIds: [],
+        storyEventIds: [],
+        nextQuestIds: [],
         title: '古融合器的燃料',
         description: '可重复向融合器投入灵魂物质。',
         guidance: { available: '查看融合器', active: '投入灵魂物质' },
@@ -221,6 +241,10 @@ export function createMiniQuestWorld(): QuestHarnessContent {
       },
       {
         id: 'q-wolf-capture',
+        groupId: 'grp-side',
+        eventIds: [],
+        storyEventIds: [],
+        nextQuestIds: [],
         title: '活捉受伤灰狼',
         description: '打残灰狼并捕获。',
         guidance: { available: '找队长', active: '活捉灰狼' },
@@ -253,6 +277,10 @@ export function createMiniQuestWorld(): QuestHarnessContent {
       },
       {
         id: 'q-hidden-gate',
+        groupId: 'grp-main',
+        eventIds: ['ev-accept-main'],
+        storyEventIds: [],
+        nextQuestIds: [],
         title: '矿道路障_内部',
         description: '日志外路障任务。',
         journal: false,
@@ -274,6 +302,10 @@ export function createMiniQuestWorld(): QuestHarnessContent {
       },
       {
         id: 'q-equip-shortcut',
+        groupId: 'grp-main',
+        eventIds: [],
+        storyEventIds: [],
+        nextQuestIds: [],
         title: '整备铠甲',
         description: '收集材料或已穿戴板甲。',
         guidance: { available: '整备', active: '整备' },
@@ -299,6 +331,10 @@ export function createMiniQuestWorld(): QuestHarnessContent {
       },
       {
         id: 'q-gate-confirm',
+        groupId: 'grp-main',
+        eventIds: ['ev-after-main', 'ev-seal-confirm', 'ev-seal-prompt'],
+        storyEventIds: [],
+        nextQuestIds: [],
         title: '跨越圣所封印',
         description: '确认跨越章节结界。',
         journal: false,
@@ -325,7 +361,8 @@ export function createMiniQuestWorld(): QuestHarnessContent {
     exitRules: [],
     mapEntryPlacements: [],
     scripts: {
-      'start-intro': {
+      'event-start-intro': {
+        owner: { kind: 'event', event: 'ev-start' },
         entry: 'done',
         nodes: [
           {
@@ -336,7 +373,8 @@ export function createMiniQuestWorld(): QuestHarnessContent {
           },
         ],
       },
-      'ev-accept-main': {
+      'event-accept-main': {
+        owner: { kind: 'event', event: 'ev-accept-main' },
         entry: 'guard',
         nodes: [
           {
@@ -346,8 +384,8 @@ export function createMiniQuestWorld(): QuestHarnessContent {
             exit: {
               type: 'branch',
               condition: { type: 'quest', quest: 'q-main-hunt', status: 'accepted' },
-              then: { script: 'ev-accept-main', node: 'done' },
-              otherwise: { script: 'ev-accept-main', node: 'talk' },
+              then: { script: 'event-accept-main', node: 'done' },
+              otherwise: { script: 'event-accept-main', node: 'talk' },
             },
           },
           {
@@ -361,18 +399,19 @@ export function createMiniQuestWorld(): QuestHarnessContent {
               { type: 'quest', command: { type: 'accept', quest: 'q-hidden-gate' } },
               { type: 'world', command: { kind: 'remove-character', map: 'camp', characterId: 'npc-qm', all: false } },
             ],
-            exit: { type: 'next', target: { script: 'ev-accept-main', node: 'popup' } },
+            exit: { type: 'next', target: { script: 'event-accept-main', node: 'popup' } },
           },
           {
             id: 'popup',
             presentation: [{ type: 'quest-popup', kind: 'start', quest: 'q-main-hunt' }],
             commands: [],
-            exit: { type: 'next', target: { script: 'ev-accept-main', node: 'done' } },
+            exit: { type: 'next', target: { script: 'event-accept-main', node: 'done' } },
           },
           { id: 'done', presentation: [], commands: [], exit: { type: 'end' } },
         ],
       },
-      'ev-after-main': {
+      'event-after-main': {
+        owner: { kind: 'event', event: 'ev-after-main' },
         entry: 'scene',
         nodes: [
           {
@@ -389,7 +428,8 @@ export function createMiniQuestWorld(): QuestHarnessContent {
           },
         ],
       },
-      'offer-optional': {
+      'offer:q-optional-offer': {
+        owner: { kind: 'quest', quest: 'q-optional-offer', role: 'offer' },
         entry: 'ask',
         nodes: [
           {
@@ -410,8 +450,8 @@ export function createMiniQuestWorld(): QuestHarnessContent {
               type: 'choice',
               choice: 'ch-optional',
               cases: {
-                yes: { script: 'offer-optional', node: 'accept' },
-                no: { script: 'offer-optional', node: 'decline' },
+                yes: { script: 'offer:q-optional-offer', node: 'accept' },
+                no: { script: 'offer:q-optional-offer', node: 'decline' },
               },
             },
           },
@@ -419,7 +459,7 @@ export function createMiniQuestWorld(): QuestHarnessContent {
             id: 'accept',
             presentation: [],
             commands: [{ type: 'quest', command: { type: 'accept', quest: 'q-optional-offer' } }],
-            exit: { type: 'next', target: { script: 'offer-optional', node: 'popup' } },
+            exit: { type: 'next', target: { script: 'offer:q-optional-offer', node: 'popup' } },
           },
           {
             id: 'popup',
@@ -430,7 +470,8 @@ export function createMiniQuestWorld(): QuestHarnessContent {
           { id: 'decline', presentation: [{ type: 'dialogue', speaker: '营地队长', actor: 'captain', text: '好，随时再来。' }], commands: [], exit: { type: 'end' } },
         ],
       },
-      'complete-optional': {
+      'complete:q-optional-offer': {
+        owner: { kind: 'quest', quest: 'q-optional-offer', role: 'complete' },
         entry: 'commit',
         nodes: [
           {
@@ -441,7 +482,7 @@ export function createMiniQuestWorld(): QuestHarnessContent {
               { type: 'flag', flag: 'unlock-wolf', value: true },
               { type: 'flag', flag: 'unlock-shortcut', value: true },
             ],
-            exit: { type: 'next', target: { script: 'complete-optional', node: 'popup' } },
+            exit: { type: 'next', target: { script: 'complete:q-optional-offer', node: 'popup' } },
           },
           {
             id: 'popup',
@@ -451,7 +492,8 @@ export function createMiniQuestWorld(): QuestHarnessContent {
           },
         ],
       },
-      'ev-seal-prompt': {
+      'event-seal-prompt': {
+        owner: { kind: 'event', event: 'ev-seal-prompt' },
         entry: 'ask',
         nodes: [
           {
@@ -471,15 +513,16 @@ export function createMiniQuestWorld(): QuestHarnessContent {
               type: 'choice',
               choice: 'ch-seal',
               cases: {
-                'option-0': { script: 'ev-seal-prompt', node: 'done' },
-                'option-1': { script: 'ev-seal-prompt', node: 'done' },
+                'option-0': { script: 'event-seal-prompt', node: 'done' },
+                'option-1': { script: 'event-seal-prompt', node: 'done' },
               },
             },
           },
           { id: 'done', presentation: [], commands: [], exit: { type: 'end' } },
         ],
       },
-      'ev-seal-confirm': {
+      'event-seal-confirm': {
+        owner: { kind: 'event', event: 'ev-seal-confirm' },
         entry: 'battle',
         nodes: [
           {
@@ -497,7 +540,7 @@ export function createMiniQuestWorld(): QuestHarnessContent {
                 status: 'prepared',
                 spawns: [{ id: 'golem-1', enemyId: 'enemy-guardian-golem-1', x: 96, y: 96 }],
               },
-              outcomes: { won: { script: 'ev-seal-confirm', node: 'victory' } },
+              outcomes: { won: { script: 'event-seal-confirm', node: 'victory' } },
             },
           },
           {
@@ -508,7 +551,8 @@ export function createMiniQuestWorld(): QuestHarnessContent {
           },
         ],
       },
-      'ev-seal-cancel': {
+      'event-seal-cancel': {
+        owner: { kind: 'event', event: 'ev-seal-cancel' },
         entry: 'stay',
         nodes: [
           { id: 'stay', presentation: [{ type: 'dialogue', speaker: '凯恩', actor: 'kiyan', text: '先把手头的事办完。' }], commands: [], exit: { type: 'end' } },
@@ -516,11 +560,12 @@ export function createMiniQuestWorld(): QuestHarnessContent {
       },
     },
     events: [
-      { id: 'ev-accept-main', source: 'region', map: 'camp', region: { x: 48, y: 64, width: 32, height: 32 }, script: 'ev-accept-main', place: { type: 'fixed', map: 'camp', x: 64, y: 80, source: 'event-region' } },
-      { id: 'ev-after-main', source: 'quest', key: 'q-main-hunt', script: 'ev-after-main', condition: { type: 'quest', quest: 'q-main-hunt', status: 'completed' }, place: { type: 'current' } },
-      { id: 'ev-seal-prompt', source: 'near', near: 'sealstone', nearCharacterId: 'npc-seal', repeat: true, script: 'ev-seal-prompt', condition: { type: 'quest', quest: 'q-gate-confirm', status: 'ready' }, place: { type: 'fixed', map: 'camp', x: 128, y: 64, source: 'authored-placement' } },
-      { id: 'ev-seal-confirm', source: 'choice', key: 'ch-seal', script: 'ev-seal-confirm', condition: { type: 'choice', choice: 'ch-seal', value: 'option-0' }, place: { type: 'current' } },
-      { id: 'ev-seal-cancel', source: 'choice', key: 'ch-seal', repeat: true, script: 'ev-seal-cancel', condition: { type: 'choice', choice: 'ch-seal', value: 'option-1' }, place: { type: 'current' } },
+      { id: 'ev-start', source: 'start', questIds: [], storyQuestIds: [], script: 'event-start-intro', place: { type: 'fixed', map: 'camp', x: 64, y: 80, source: 'campaign-start' } },
+      { id: 'ev-accept-main', source: 'region', questIds: ['q-hidden-gate', 'q-main-hunt'], storyQuestIds: [], map: 'camp', region: { x: 48, y: 64, width: 32, height: 32 }, script: 'event-accept-main', place: { type: 'fixed', map: 'camp', x: 64, y: 80, source: 'event-region' } },
+      { id: 'ev-after-main', source: 'quest', questIds: ['q-gate-confirm', 'q-main-hunt'], storyQuestIds: [], key: 'q-main-hunt', script: 'event-after-main', condition: { type: 'quest', quest: 'q-main-hunt', status: 'completed' }, place: { type: 'current' } },
+      { id: 'ev-seal-prompt', source: 'near', questIds: ['q-gate-confirm'], storyQuestIds: [], near: 'sealstone', nearCharacterId: 'npc-seal', repeat: true, script: 'event-seal-prompt', condition: { type: 'quest', quest: 'q-gate-confirm', status: 'ready' }, place: { type: 'fixed', map: 'camp', x: 128, y: 64, source: 'authored-placement' } },
+      { id: 'ev-seal-confirm', source: 'choice', questIds: ['q-gate-confirm'], storyQuestIds: [], key: 'ch-seal', script: 'event-seal-confirm', condition: { type: 'choice', choice: 'ch-seal', value: 'option-0' }, place: { type: 'current' } },
+      { id: 'ev-seal-cancel', source: 'choice', questIds: [], storyQuestIds: [], key: 'ch-seal', repeat: true, script: 'event-seal-cancel', condition: { type: 'choice', choice: 'ch-seal', value: 'option-1' }, place: { type: 'current' } },
     ],
   });
 

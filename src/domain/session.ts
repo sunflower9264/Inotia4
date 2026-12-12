@@ -763,8 +763,10 @@ export class Session {
     return script !== undefined && this.runtimeSnapshot.runs.some(run =>
       run.status === 'waiting' && (run.script ?? run.cursor.script) === script);
   }
+  /** 头顶任务图标不等于可对话：纯进行中（active）只显示图标，不进入交互候选。 */
   markerActor(actor: string, characterId?: string, entityId?: string, mapId = this.storyWorld.currentLocation?.map): boolean {
-    return this.marker(actor, characterId, entityId, mapId) !== null;
+    const marker = this.marker(actor, characterId, entityId, mapId);
+    return marker === 'ready' || marker === 'available' || marker === 'talk';
   }
   /** 剧情放置的实例（含移动 NPC 与捕获目标）不受 places.ready 地图门禁。 */
   private isStoryPlaced(entityId: string | undefined, mapId = this.storyWorld.currentLocation?.map): boolean {

@@ -112,6 +112,8 @@ async function talkToNpc(host: StoryNpcInteractionHost, entity: EntityPlacement,
       await host.questNotice('complete', quest);
     }
   } else {
-    await host.dialogue({ actor: entity.actor, speaker: actor.name, text: quest.progressText });
+    const text = entity.hint || actor.description;
+    if (!text) return;
+    await host.dialogue({ actor: entity.actor, speaker: entity.name ?? actor.name, text });
   }
 }
