@@ -327972,8 +327972,8 @@
       "condition": {
         "type": "not",
         "condition": {
-          "type": "event",
-          "event": "event-137",
+          "type": "quest",
+          "quest": "quest-81",
           "status": "completed"
         }
       }
