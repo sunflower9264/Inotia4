@@ -68515,7 +68515,7 @@
       ]
     },
     "event-126": {
-      "entry": "scene-1",
+      "entry": "check-state-126",
       "nodes": [
         {
           "id": "scene-1",
@@ -68623,8 +68623,7 @@
           "commands": [
             {
               "type": "money-take",
-              "amount": 500,
-              "allowPartial": true
+              "amount": 500
             }
           ],
           "exit": {
@@ -68708,6 +68707,133 @@
         {
           "id": "done",
           "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "check-state-126",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-75",
+              "status": "accepted"
+            },
+            "then": {
+              "script": "event-126",
+              "node": "scene-4"
+            },
+            "otherwise": {
+              "script": "event-126",
+              "node": "check-money-126"
+            }
+          }
+        },
+        {
+          "id": "check-money-126",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "money",
+              "atLeast": 500
+            },
+            "then": {
+              "script": "event-126",
+              "node": "scene-1"
+            },
+            "otherwise": {
+              "script": "event-126",
+              "node": "short-126"
+            }
+          }
+        },
+        {
+          "id": "short-126",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "border-gateway-67e044a2",
+              "x": 216,
+              "y": 152,
+              "facing": "south",
+              "playerVisible": true,
+              "cast": [
+                {
+                  "id": "story-tout-be9354dd",
+                  "actor": "story-tout-be9354dd",
+                  "binding": "world",
+                  "characterId": "npc-240",
+                  "x": 2048,
+                  "y": 2048,
+                  "facing": "south",
+                  "visible": false,
+                  "unpositioned": true,
+                  "inheritPosition": true
+                },
+                {
+                  "id": "story-eara-e221699c",
+                  "actor": "story-eara-e221699c",
+                  "binding": "world",
+                  "characterId": "npc-58",
+                  "x": 2048,
+                  "y": 2048,
+                  "facing": "south",
+                  "visible": false,
+                  "unpositioned": true,
+                  "inheritPosition": true
+                }
+              ],
+              "retainPlayerPosition": true
+            },
+            {
+              "type": "dialogue",
+              "text": "现在身上还没那么多钱呢。",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "camera",
+              "target": "story-tout-be9354dd",
+              "motion": "pan"
+            },
+            {
+              "type": "dialogue",
+              "text": "哦，那就去卖点东西吧。这世上可没有免费的午餐哦。",
+              "speaker": "迎宾员",
+              "actor": "story-tout-be9354dd"
+            },
+            {
+              "type": "camera",
+              "target": "player",
+              "motion": "pan"
+            },
+            {
+              "type": "fade",
+              "opacity": 1,
+              "color": 0,
+              "durationMs": 600
+            },
+            {
+              "type": "leave",
+              "target": "story-eara-e221699c"
+            },
+            {
+              "type": "wait",
+              "durationMs": 420
+            },
+            {
+              "type": "fade",
+              "opacity": 0,
+              "color": 0,
+              "durationMs": 600
+            }
+          ],
           "commands": [],
           "exit": {
             "type": "end"
@@ -72820,7 +72946,7 @@
       ]
     },
     "event-138": {
-      "entry": "scene-1",
+      "entry": "check-state-138",
       "nodes": [
         {
           "id": "scene-1",
@@ -72978,8 +73104,7 @@
           "commands": [
             {
               "type": "money-take",
-              "amount": 300,
-              "allowPartial": true
+              "amount": 300
             }
           ],
           "exit": {
@@ -73246,6 +73371,101 @@
         {
           "id": "done",
           "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "check-state-138",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-81",
+              "status": "completed"
+            },
+            "then": {
+              "script": "event-138",
+              "node": "scene-3"
+            },
+            "otherwise": {
+              "script": "event-138",
+              "node": "check-money-138"
+            }
+          }
+        },
+        {
+          "id": "check-money-138",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "money",
+              "atLeast": 300
+            },
+            "then": {
+              "script": "event-138",
+              "node": "scene-1"
+            },
+            "otherwise": {
+              "script": "event-138",
+              "node": "short-138"
+            }
+          }
+        },
+        {
+          "id": "short-138",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "ben-s-mansion-6cab4760",
+              "x": 136,
+              "y": 200,
+              "facing": "south",
+              "playerVisible": true,
+              "cast": [
+                {
+                  "id": "ben-a380d77f",
+                  "actor": "ben-a380d77f",
+                  "binding": "world",
+                  "characterId": "npc-239",
+                  "x": 2048,
+                  "y": 2048,
+                  "facing": "south",
+                  "visible": false,
+                  "unpositioned": true,
+                  "inheritPosition": true
+                }
+              ],
+              "retainPlayerPosition": true
+            },
+            {
+              "type": "camera",
+              "target": "ben-a380d77f",
+              "motion": "pan"
+            },
+            {
+              "type": "dialogue",
+              "text": "就这点钱？连3个银币都拿不出来，还想买消息？",
+              "speaker": "贝恩",
+              "actor": "ben-a380d77f"
+            },
+            {
+              "type": "camera",
+              "target": "player",
+              "motion": "pan"
+            },
+            {
+              "type": "dialogue",
+              "text": "……我会凑够钱再来的。",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            }
+          ],
           "commands": [],
           "exit": {
             "type": "end"
@@ -248927,6 +249147,7 @@
         ]
       },
       "key": "choice-0",
+      "repeat": true,
       "place": {
         "type": "current"
       }
@@ -249190,6 +249411,7 @@
         ]
       },
       "key": "choice-1",
+      "repeat": true,
       "place": {
         "type": "current"
       }
@@ -324974,6 +325196,42 @@
           ]
         }
       }
+    },
+    {
+      "id": "berkel-capital-square-3807c990:empire-capital-alley-5-30743650:560:416:16:16",
+      "map": "berkel-capital-square-3807c990",
+      "condition": {
+        "type": "event",
+        "event": "event-169",
+        "status": "completed"
+      }
+    },
+    {
+      "id": "berkel-capital-square-3807c990:empire-capital-alley-5-30743650:560:432:16:16",
+      "map": "berkel-capital-square-3807c990",
+      "condition": {
+        "type": "event",
+        "event": "event-169",
+        "status": "completed"
+      }
+    },
+    {
+      "id": "berkel-capital-square-3807c990:empire-capital-alley-5-30743650:560:448:16:16",
+      "map": "berkel-capital-square-3807c990",
+      "condition": {
+        "type": "event",
+        "event": "event-169",
+        "status": "completed"
+      }
+    },
+    {
+      "id": "berkel-capital-square-3807c990:empire-capital-alley-5-30743650:560:464:16:16",
+      "map": "berkel-capital-square-3807c990",
+      "condition": {
+        "type": "event",
+        "event": "event-169",
+        "status": "completed"
+      }
     }
   ],
   "mapEntryPlacements": [
@@ -327150,12 +327408,22 @@
       "actor": "berkel-soldier-48d3f50d",
       "characterId": "npc-62",
       "condition": {
-        "type": "not",
-        "condition": {
-          "type": "event",
-          "event": "event-450",
-          "status": "completed"
-        }
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-383",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-450",
+              "status": "completed"
+            }
+          }
+        ]
       }
     },
     {
@@ -327164,12 +327432,22 @@
       "actor": "berkel-soldier-787a0359",
       "characterId": "npc-63",
       "condition": {
-        "type": "not",
-        "condition": {
-          "type": "event",
-          "event": "event-450",
-          "status": "completed"
-        }
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-383",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-450",
+              "status": "completed"
+            }
+          }
+        ]
       }
     },
     {
@@ -328056,12 +328334,32 @@
       "actor": "redhood-bandits-boss-5083cde5",
       "characterId": "npc-261",
       "condition": {
-        "type": "not",
-        "condition": {
-          "type": "event",
-          "event": "event-134",
-          "status": "waiting"
-        }
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-78",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "event",
+                  "event": "event-134",
+                  "status": "waiting"
+                },
+                {
+                  "type": "event",
+                  "event": "event-134",
+                  "status": "completed"
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {

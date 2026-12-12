@@ -2948,11 +2948,14 @@
     "script-node:event-125/done",
     "script-node:event-125/scene-1",
     "script-node:event-125/scene-2",
+    "script-node:event-126/check-money-126",
+    "script-node:event-126/check-state-126",
     "script-node:event-126/done",
     "script-node:event-126/scene-1",
     "script-node:event-126/scene-2",
     "script-node:event-126/scene-3",
     "script-node:event-126/scene-4",
+    "script-node:event-126/short-126",
     "script-node:event-127/done",
     "script-node:event-127/scene-1",
     "script-node:event-128/choice-2",
@@ -3010,6 +3013,8 @@
     "script-node:event-137/scene-1",
     "script-node:event-137/scene-2",
     "script-node:event-137/scene-3",
+    "script-node:event-138/check-money-138",
+    "script-node:event-138/check-state-138",
     "script-node:event-138/done",
     "script-node:event-138/scene-1",
     "script-node:event-138/scene-10",
@@ -3023,6 +3028,7 @@
     "script-node:event-138/scene-7",
     "script-node:event-138/scene-8",
     "script-node:event-138/scene-9",
+    "script-node:event-138/short-138",
     "script-node:event-139/done",
     "script-node:event-139/scene-1",
     "script-node:event-14/done",
@@ -7460,6 +7466,8 @@
     "stage-cast:event-125/scene-2/story-tout-be9354dd",
     "stage-cast:event-126/scene-1/story-eara-e221699c",
     "stage-cast:event-126/scene-1/story-tout-be9354dd",
+    "stage-cast:event-126/short-126/story-eara-e221699c",
+    "stage-cast:event-126/short-126/story-tout-be9354dd",
     "stage-cast:event-127/scene-1/story-eara-e221699c",
     "stage-cast:event-127/scene-1/story-tout-be9354dd",
     "stage-cast:event-129/scene-1/ben-a380d77f",
@@ -7491,6 +7499,7 @@
     "stage-cast:event-136/scene-2/story-eara-e221699c",
     "stage-cast:event-137/scene-1/ben-a380d77f",
     "stage-cast:event-138/scene-1/ben-a380d77f",
+    "stage-cast:event-138/short-138/ben-a380d77f",
     "stage-cast:event-139/scene-1/ben-a380d77f",
     "stage-cast:event-14/scene-2/berkel-soldier-4e2d15b4",
     "stage-cast:event-14/scene-2/collapsed-berkel-soldier-2c527b41",
@@ -9339,7 +9348,7 @@
     "quests": 487,
     "events": 653,
     "scripts": 885,
-    "stages": 797
+    "stages": 799
   },
   "quests": {
     "cardinal-summons": {
@@ -28673,7 +28682,7 @@
       "nearCharacterId": null,
       "entity": null,
       "region": null,
-      "repeat": false,
+      "repeat": true,
       "condition": "(choice:choice-0=option-0)",
       "script": "event-126"
     },
@@ -28829,7 +28838,7 @@
       "nearCharacterId": null,
       "entity": null,
       "region": null,
-      "repeat": false,
+      "repeat": true,
       "condition": "(choice:choice-1=option-0)",
       "script": "event-138"
     },
@@ -40797,8 +40806,14 @@
       }
     },
     "event-126": {
-      "entry": "scene-1",
+      "entry": "check-state-126",
       "nodes": {
+        "check-money-126": {
+          "exit": "branch:money>=500?event-126/scene-1:event-126/short-126"
+        },
+        "check-state-126": {
+          "exit": "branch:quest:quest-75:accepted?event-126/scene-4:event-126/check-money-126"
+        },
         "done": {
           "exit": "end"
         },
@@ -40826,6 +40841,15 @@
         },
         "scene-4": {
           "exit": "next:event-126/done"
+        },
+        "short-126": {
+          "stages": [
+            "border-gateway-67e044a2@216,152:south[pv,retain]{story-tout-be9354dd:story-tout-be9354dd(npc-240)@?:h;story-eara-e221699c:story-eara-e221699c(npc-58)@?:h}"
+          ],
+          "leaves": [
+            "story-eara-e221699c"
+          ],
+          "exit": "end"
         }
       }
     },
@@ -41278,8 +41302,14 @@
       }
     },
     "event-138": {
-      "entry": "scene-1",
+      "entry": "check-state-138",
       "nodes": {
+        "check-money-138": {
+          "exit": "branch:money>=300?event-138/scene-1:event-138/short-138"
+        },
+        "check-state-138": {
+          "exit": "branch:quest:quest-81:completed?event-138/scene-3:event-138/check-money-138"
+        },
         "done": {
           "exit": "end"
         },
@@ -41350,6 +41380,12 @@
         },
         "scene-9": {
           "exit": "branch:quest:quest-80:active?event-138/scene-12:event-138/scene-10"
+        },
+        "short-138": {
+          "stages": [
+            "ben-s-mansion-6cab4760@136,200:south[pv,retain]{ben-a380d77f:ben-a380d77f(npc-239)@?:h}"
+          ],
+          "exit": "end"
         }
       }
     },
@@ -66101,8 +66137,8 @@
     "entity-vis:hall-of-abyss-f7a501f5:npc-82": "collapsed-berkel-soldier-2c527b41(npc-82)@hall-of-abyss-f7a501f5:!(event:event-325:completed)",
     "entity-vis:hall-of-afterlife-0780bd4c:npc-306": "steel-door-185c9338(npc-306)@hall-of-afterlife-0780bd4c:((!(event:event-558:completed)|event:event-331:completed)&!(event:event-354:completed))",
     "entity-vis:hall-of-reality-bf3cc6de:npc-306": "steel-door-185c9338(npc-306)@hall-of-reality-bf3cc6de:!(event:event-477:completed)",
-    "entity-vis:hanun-forest-3-3a1017a4:npc-62": "berkel-soldier-48d3f50d(npc-62)@hanun-forest-3-3a1017a4:!(event:event-450:completed)",
-    "entity-vis:hanun-forest-3-3a1017a4:npc-63": "berkel-soldier-787a0359(npc-63)@hanun-forest-3-3a1017a4:!(event:event-450:completed)",
+    "entity-vis:hanun-forest-3-3a1017a4:npc-62": "berkel-soldier-48d3f50d(npc-62)@hanun-forest-3-3a1017a4:(quest:quest-383:active&!(event:event-450:completed))",
+    "entity-vis:hanun-forest-3-3a1017a4:npc-63": "berkel-soldier-787a0359(npc-63)@hanun-forest-3-3a1017a4:(quest:quest-383:active&!(event:event-450:completed))",
     "entity-vis:hunter-s-house-41096fbb:npc-475": "eara-859b3729(npc-475)@hunter-s-house-41096fbb:((!(event:event-265:completed)|!(event:event-341:idle))&!(event:event-342:completed))",
     "entity-vis:kamuran-wilderness-d37060c8:npc-207": "boulder-obstacle-16f7106b(npc-207)@kamuran-wilderness-d37060c8:((event:event-43:idle|event:event-69:completed)&!(event:event-84:completed))",
     "entity-vis:kamuran-wilderness-d37060c8:npc-208": "boulder-obstacle-60de77cf(npc-208)@kamuran-wilderness-d37060c8:(event:event-43:idle|event:event-84:completed)",
@@ -66152,11 +66188,11 @@
     "entity-vis:oogle-habitat-3-85b56ac1:npc-436": "boulder-49479eb3(npc-436)@oogle-habitat-3-85b56ac1:!(event:event-252:completed)",
     "entity-vis:oogle-habitat-3-85b56ac1:npc-93": "trigger-0d07cb12(npc-93)@oogle-habitat-3-85b56ac1:!(event:event-249:completed)",
     "entity-vis:pendrik-village-14276a64:npc-270": "vigilance-force-member-sina-8301f259(npc-270)@pendrik-village-14276a64:!(event:event-147:completed)",
-    "entity-vis:pendrik-village-14276a64:npc-303": "transparent-boulder-ba4cb42f(npc-303)@pendrik-village-14276a64:!(event:event-137:completed)",
+    "entity-vis:pendrik-village-14276a64:npc-303": "transparent-boulder-ba4cb42f(npc-303)@pendrik-village-14276a64:!(quest:quest-81:completed)",
     "entity-vis:piolren-meadows-2-3af4c9e5:npc-101": "boulder3-dc017f0f(npc-101)@piolren-meadows-2-3af4c9e5:(!(event:event-219:completed)|event:event-222:waiting|event:event-222:completed)",
     "entity-vis:piolren-meadows-4-391c0785:npc-101": "boulder3-dc017f0f(npc-101)@piolren-meadows-4-391c0785:(!(event:event-219:completed)|event:event-222:waiting|event:event-222:completed)",
     "entity-vis:piolren-rocky-mountain-d5173358:npc-627": "mountaineer-vermont-7b536a86(npc-627)@piolren-rocky-mountain-d5173358:!(event:event-quest-477-field-complete:completed)",
-    "entity-vis:redhoods-boss-room-c9f73fd1:npc-261": "redhood-bandits-boss-5083cde5(npc-261)@redhoods-boss-room-c9f73fd1:!(event:event-134:waiting)",
+    "entity-vis:redhoods-boss-room-c9f73fd1:npc-261": "redhood-bandits-boss-5083cde5(npc-261)@redhoods-boss-room-c9f73fd1:(quest:quest-78:active&!((event:event-134:waiting|event:event-134:completed)))",
     "entity-vis:rinoen-safehouse-109e5fcb:npc-575": "shin-d28fab6e(npc-575)@rinoen-safehouse-109e5fcb:!(event:event-256:completed)",
     "entity-vis:rinoen-village-07e6707c:npc-14": "girls-9762b8f5(npc-14)@rinoen-village-07e6707c:!(event:event-210:completed)",
     "entity-vis:rinoen-village-07e6707c:npc-15": "old-man-e1fa97be(npc-15)@rinoen-village-07e6707c:!(event:event-210:completed)",
