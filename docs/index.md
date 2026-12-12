@@ -15,6 +15,7 @@
 |---|---|---|---|
 | 理清启动装配、模块依赖方向、`Session` 事务或三套时钟 | [系统架构、分层与会话核心](architecture.md) | [src/AGENTS.md](../src/AGENTS.md)、[domain/AGENTS.md](../src/domain/AGENTS.md) | `npm test -- tests/domain-dag-and-session-collaborators.test.ts tests/session-lifecycle.test.ts` |
 | 写/改剧情脚本、任务条件、演员绑定、交互距离或跳过演出 | [剧情编排、任务状态机与电影舞台](story-and-quests.md) | [domain/AGENTS.md](../src/domain/AGENTS.md)、[scenes/AGENTS.md](../src/scenes/AGENTS.md) | `npm run validate:content`、`npm run audit:story` |
+| 查某个任务/事件/脚本的归属与关联 | [剧情编排、任务状态机与电影舞台](story-and-quests.md)（“内容归属与关联字段”） | [application/AGENTS.md](../src/application/AGENTS.md)、[tools/AGENTS.md](../tools/AGENTS.md) | `npm run story:map -- --quest quest-301`、`npm run story:audit` |
 | 改普攻/技能范围、伤害反应、刷怪刷新、佣兵跟随/战术或召唤物 | [战斗内核、敌人生命周期与队伍 AI](combat-and-ai.md) | [domain/AGENTS.md](../src/domain/AGENTS.md)、[scenes/AGENTS.md](../src/scenes/AGENTS.md) | `npm test -- tests/combat-kernel.test.ts tests/party-follow.test.ts` |
 | 查/调五维面板、命中闪避减伤、技能/状态/仇恨公式，或查怪物缩放、佣兵掷骰、强化混沌与定价表 | [角色面板与战斗伤害数值](character-and-combat-numbers.md)、[成长、装备强化与经济数值](progression-and-economy-numbers.md) | [domain/AGENTS.md](../src/domain/AGENTS.md) | `npm test -- tests/character-stats.test.ts tests/physical-hit.test.ts tests/enemy-stats.test.ts tests/enhancement.test.ts` |
 | 查/调龙枪武士的长枪武器、技能倍率、被动乘区、仇恨与输出定位 | [龙枪武士数值审计与输出定位](lancer-balance.md)、[角色面板与战斗伤害数值](character-and-combat-numbers.md) | [domain/AGENTS.md](../src/domain/AGENTS.md) | `npm test -- tests/spear-class-integration.test.ts tests/skill-bonus-passives.test.ts` |

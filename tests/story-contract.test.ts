@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { parseCampaign } from '../src/application/world-campaign-validation.ts';
 import type { Campaign } from '../src/domain/campaign.ts';
 import type { StoryCondition } from '../src/domain/story-condition.ts';
 import type { StoryNode } from '../src/domain/story-graph.ts';
@@ -13,7 +14,7 @@ import {
 } from '../tools/audit-story-contract.ts';
 import { FIRST_SAVE_FORMAT, SAVE_FORMAT } from '../src/domain/save-format.ts';
 
-const campaign = JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')) as Campaign;
+const campaign = parseCampaign(JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')));
 const baseline = JSON.parse(readFileSync(new URL('./fixtures/story-contract-snapshot.json', import.meta.url), 'utf8')) as StoryContractSnapshot;
 
 interface CastBinding {

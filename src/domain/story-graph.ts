@@ -44,7 +44,13 @@ export interface StoryNode {
   stage?: StoryStage;
   exit: StoryNodeExit;
 }
-export interface StoryScript { entry: string; nodes: StoryNode[] }
+/** 一段脚本的显式归属；事件、任务接取/完成、任务链或共用脚本。 */
+export type ScriptOwner =
+  | { kind: 'event'; event: string }
+  | { kind: 'quest'; quest: string; role: 'offer' | 'complete' }
+  | { kind: 'quest-chain'; from: string; to: string }
+  | { kind: 'shared'; owners: Exclude<ScriptOwner, { kind: 'shared' }>[] };
+export interface StoryScript { owner?: ScriptOwner; entry: string; nodes: StoryNode[] }
 /** 演出可以由哪些来源触发；内容校验与运行时的快照校验共用这一份。 */
 export const STORY_TRIGGER_SOURCES = ['start', 'map-entry', 'region', 'interaction', 'quest', 'inventory', 'choice', 'battle', 'near', 'event'] as const;
 export type StoryTriggerSource = typeof STORY_TRIGGER_SOURCES[number];
@@ -72,6 +78,12 @@ export interface StoryEvent {
   id: string;
   source: StoryTriggerSource;
   script: string;
+  /** 本事件关联的任务；和任务的 eventIds 双向一致。加载时由校验器强制必填。 */
+  questIds?: string[];
+  /** 剧情归属的任务；用于不直接推进任务的世界场景，和 quest.storyEventIds 双向一致。 */
+  storyQuestIds?: string[];
+  /** 没有任务归属的世界事件；审计按世界事件处理。 */
+  storyRole?: 'world';
   key?: string;
   map?: string;
   /** 事件在哪张图哪个点触发；由导出层按原版证据填。 */

@@ -1,19 +1,20 @@
 import type { BattleCatalog } from '../domain/battle.ts';
 import { BATTLE_BUFF_KEYS } from '../domain/battle-semantics.ts';
-import type { Campaign, EnemyAvailabilityRule, EntityVisibilityRule } from '../domain/campaign.ts';
+import type { Campaign, EnemyAvailabilityRule, EntityVisibilityRule, ParsedCampaign } from '../domain/campaign.ts';
 import { PRIMARY_STATS, type CharacterStatsCatalog } from '../domain/character-stats.ts';
 import type { CompanionGenerationRules } from '../domain/companion-progression.ts';
 import { STORY_POSE_NAMES, type ActorDefinition, type AnimationClip, type DialogueAction, type MapWeatherPlacement, type PlacementAuthority, type WorldIndex, type WorldMap } from '../domain/content.ts';
 import { moneyGain } from '../domain/economy.ts';
 import { blockedNormalAcquisitionIds, EQUIPMENT_SLOTS, reservedAcquisitionIds, type ItemCatalog } from '../domain/items.ts';
 import { PARTY_SKILL_USES, type CompanionCatalog, type CompanionDefinition } from '../domain/party.ts';
-import { questInJournal, type QuestFact } from '../domain/quest-book.ts';
+import type { QuestFact } from '../domain/quest-book.ts';
 import { storyConditionReferences, type StoryCondition } from '../domain/story-condition.ts';
 import { STORY_TRIGGER_SOURCES, validateStoryGraph, type StoryCommand, type StoryNode, type StoryNodeRef } from '../domain/story-graph.ts';
 import { performanceTargets, type PerformanceAction, type StoryCastMember } from '../domain/story-performance.ts';
 import type { StoryEncounter, StoryEncounterBarrier } from '../domain/story-world.ts';
 import { WEATHER_KINDS, WEATHER_MAX_COUNT } from '../domain/weather.ts';
 import { resolvePlacementAuthority } from './placement-authority.ts';
+import { validateStoryOwnership } from './story-ownership-validation.ts';
 import { scriptChoiceAndFlagSources, validateConditionReferences } from './story-reference-validation.ts';
 import {
   actor,
@@ -497,14 +498,29 @@ const moneyRewardAmount: Check = (v, p) => {
   rewardAmount(v, p);
   requireValue(Number.isSafeInteger(moneyGain(v as number)), p, '金币奖励换算后需要安全整数');
 };
+const scriptOwnerEntryVariants = {
+  event: object({ kind: oneOf('event'), event: text }),
+  quest: object({ kind: oneOf('quest'), quest: text, role: oneOf('offer', 'complete') }),
+  'quest-chain': object({ kind: oneOf('quest-chain'), from: text, to: text }),
+};
+const scriptOwnerEntry: Check = variant('kind', scriptOwnerEntryVariants);
+const scriptOwner: Check = variant('kind', {
+  ...scriptOwnerEntryVariants,
+  shared: object({ kind: oneOf('shared'), owners: array(scriptOwnerEntry) }),
+});
+
 const campaignSchema = shape<Campaign>({
   version: (v, p) => requireValue(v === 2, p, '剧情内容需要版本 2'),
   contentVersion: count,
   start: object({ map: text, x: number, y: number, actor: text, facing, script: text }),
-  scripts: record(object({ entry: text, nodes: array(object({ id: text, presentation: array(presentation), commands: array(storyCommand), stage: optional(performanceChecks.stage), exit: nodeExit })) })),
+  scripts: record(object({ owner: scriptOwner, entry: text, nodes: array(object({ id: text, presentation: array(presentation), commands: array(storyCommand), stage: optional(performanceChecks.stage), exit: nodeExit })) })),
   questGroups: array(object({ id: text, title: text, kind: oneOf('main', 'side'), questIds: strings })),
   quests: array(object({
     id: text,
+    groupId: text,
+    eventIds: strings,
+    nextQuestIds: strings,
+    storyEventIds: strings,
     title: text,
     description: text,
     giver: optional(text),
@@ -540,6 +556,9 @@ const campaignSchema = shape<Campaign>({
     id: text,
     source: oneOf(...STORY_TRIGGER_SOURCES),
     script: text,
+    questIds: strings,
+    storyQuestIds: strings,
+    storyRole: optional(oneOf('world')),
     key: optional(text),
     entity: optional(text),
     map: optional(text),
@@ -738,22 +757,20 @@ function collectCastAuthorities(
   }
 }
 
-export function parseCampaign(value: unknown): Campaign {
+export function parseCampaign(value: unknown): ParsedCampaign {
   campaignSchema(value, 'campaign');
-  const result = structuredClone(value) as Campaign;
+  const result = structuredClone(value) as ParsedCampaign;
   validateStoryGraph(result);
+  validateStoryOwnership(result);
   unique(result.quests.map(q => q.id), 'quests');
   unique(result.questGroups.map(group => group.id), 'campaign.questGroups');
-  const groupedQuests = result.questGroups.flatMap(group => group.questIds);
-  unique(groupedQuests, 'campaign.questGroups.questIds');
   const questIds = new Set(result.quests.map(q => q.id));
-  const groupedQuestSet = new Set(groupedQuests);
   for (const group of result.questGroups) {
     requireValue(group.questIds.length > 0, group.id, '任务组需要至少一个任务');
     for (const id of group.questIds) requireValue(questIds.has(id), group.id, `任务不存在 ${id}`);
   }
   for (const quest of result.quests) {
-    requireValue(quest.id && (!questInJournal(quest) || groupedQuestSet.has(quest.id)), quest.id, '任务缺少标识或所属分组');
+    requireValue(quest.id, quest.id, '任务缺少标识');
     unique(quest.goals.map(goal => goal.id), quest.id + '.goals');
     if (quest.completion === 'all') requireValue(quest.goals.length, quest.id, '任务需要完成目标');
     if (quest.completion === 'talk') requireValue(quest.goals.length === 0, quest.id, '对话任务的说明对象应放在 descriptionTargets');

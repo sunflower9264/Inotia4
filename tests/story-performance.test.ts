@@ -113,7 +113,7 @@ test('native reporting defers the next main quest until the tutorial continuatio
 test('all authored performances and acceptance continuations resolve actors, animations, effects and walkable routes', () => {
   const maps = new Map(world.maps.map(m => [m.id, read(m.file)]));
   validateStoryPerformance(world, campaign, maps);
-  const broken=structuredClone(campaign);
+  const broken=structuredClone(campaign) as Campaign;
   broken.scripts.demo=compileScript('demo',[
     {type:'stage',map:'shadow-camp',x:120,y:312,facing:'south',playerVisible:true,cast:[]},
     {type:'camera',target:'missing',motion:'pan'}]);
@@ -124,7 +124,7 @@ test('all authored performances and acceptance continuations resolve actors, ani
   assert.throws(()=>validateStoryPerformance(world,broken,maps),/道路不可达/);
 });
 test('parallel groups reject conflicting camera control and nested stage replacement', () => {
-  const broken = structuredClone(campaign);
+  const broken = structuredClone(campaign) as Campaign;
   broken.scripts.demo = compileScript('demo', [{ type: 'parallel', actions: [{ type: 'walk', target: 'player', x: 8, y: 8, speedPxPerSecond: 100, followCamera: true }, { type: 'camera', target: 'darius', motion: 'pan' }] }]);
   assert.throws(() => parseCampaign(broken));
   broken.scripts.demo = compileScript('demo', [{ type: 'parallel', actions: [{ type: 'parallel', actions: [{ type: 'stage', map: 'shadow-camp', x: 120, y: 312, facing: 'south', playerVisible: true, cast: [] }] }] }]);
@@ -132,7 +132,7 @@ test('parallel groups reject conflicting camera control and nested stage replace
   assert.equal(cameraDuration(24), 120); assert.equal(cameraDuration(240), 600);
 });
 test('performance validation matches stage ghost physics and rejects blocked terrain endpoints including retainPlayerPosition fallbacks', () => {
-  const maps = new Map(world.maps.map(m => [m.id, read(m.file)])), content = structuredClone(campaign);
+  const maps = new Map(world.maps.map(m => [m.id, read(m.file)])), content = structuredClone(campaign) as Campaign;
   const stage = { type: 'stage' as const, map: 'shadow-camp', x: 120, y: 312, facing: 'south' as const, playerVisible: true,
     cast: [{ id: 'soldier', actor: 'shadow-soldier', x: 184, y: 312, facing: 'west' as const, visible: true }] };
   content.scripts.demo = compileScript('demo', [stage, { type: 'walk', target: 'soldier', x: 120, y: 312, speedPxPerSecond: 133 }, { type: 'leave', target: 'soldier' }]);
@@ -144,7 +144,7 @@ test('performance validation matches stage ghost physics and rejects blocked ter
 });
 
 test('resource validation checks every incoming cast at a branch merge and verifies story audio cues', () => {
-  const content = structuredClone(campaign);
+  const content = structuredClone(campaign) as Campaign;
   const stage = { type: 'stage' as const, map: 'shadow-camp', x: 120, y: 312, facing: 'south' as const, playerVisible: true, cast: [] };
   content.scripts.demo = { entry: 'entry', nodes: [
     { id: 'entry', presentation: [stage], commands: [], exit: { type: 'branch', condition: { type: 'always', value: true }, then: { script: 'demo', node: 'with-soldier' }, otherwise: { script: 'demo', node: 'merge' } } },
@@ -162,7 +162,7 @@ test('resource validation checks every incoming cast at a branch merge and verif
 });
 
 test('resource validation returns a called script cast to its caller', () => {
-  const content = structuredClone(campaign);
+  const content = structuredClone(campaign) as Campaign;
   content.scripts.demo = { entry: 'call', nodes: [
     { id: 'call', presentation: [], commands: [], exit: { type: 'call', target: { script: 'callee', node: 'stage' }, then: { script: 'demo', node: 'return' } } },
     { id: 'return', presentation: [{ type: 'face', target: 'soldier', facing: 'east' }], commands: [], exit: { type: 'end' } }

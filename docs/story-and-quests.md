@@ -51,6 +51,7 @@ sources:
   - src/application/content-relations.ts
   - src/application/story-reference-validation.ts
   - src/application/story-performance-validation.ts
+  - src/application/story-ownership-validation.ts
   - tests/quest-definition-contract.test.ts
   - tests/quest-segment-save.test.ts
   - tests/quest-mechanisms.test.ts
@@ -70,7 +71,9 @@ sources:
   - tests/declarative-world-state.test.ts
   - tests/encounter-actor-exclusivity.test.ts
   - tests/world-quest-marker.test.ts
+  - tests/story-ownership.test.ts
   - tools/audit-story-contract.ts
+  - tools/story-map.ts
 related:
   - architecture.md
   - combat-and-ai.md
@@ -138,6 +141,86 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 - **选择事件计数**：`choice` 事件按选择标识的**写入次数**（`choiceWriteRevision`）触发，同一选项再次选中仍产生新发生；一次选择只消费一条选择事件。
 - **待交付人缺席释放**：任务进入待交付时自动解除交付人在本次进图的临时缺席并推进 `visitorReleaseRevision`，导演在交还操作权后补做一次世界投影把人物重建回场景（拾取触发任务就绪与事务回滚同步联动）。
 - **任务阶段地图门禁**：`session-quests.ts` 对 `available` 状态的任务按 `places.available` 过滤地图，对 `ready` 状态的任务按 `places.ready` 过滤地图；声明了 `interactionEvent` 的任务严格以事件地图为准（非事件地图直接拦截，不再回落 `places.ready`）。每座城都摆着的同款 NPC（如路障）只会在交付剧情所在地图亮任务图标，避免在别处交付后被后续剧情拉回原地图。条件门控的 `authority: "registered"` 声明式迁徙摆放（经 `SessionWorldRules.isRegisteredPlacementActive` 判定）及运行时放置实例不受 `places.ready` 地图门禁，按剧情当前所在位置交付；地图原生静态复制实例与常驻居民仍受门禁。`Session.npcQuestSlot` / `marker` / `markerActor` 与 `nearEvent` 一致支持显式 `mapId`。多地图合法交付的任务必须把每个交付点都写进 `places.ready`。
+
+### 内容归属与关联字段
+
+任务、事件、脚本的归属关系直接写在 `campaign.json` 里，不靠命名约定或运行时反查。除可选的 `storyRole` 外，以下字段全部必填；没有关联时显式写空数组，不省略。
+
+| 实体 | 字段 | 含义与规则 |
+|---|---|---|
+| `CampaignQuest` | `groupId` | 所属任务组 ID，必须正好出现在该组的 `questIds` 中 |
+| `CampaignQuest` | `eventIds` | 推进事件 ID 数组，按 ID 排序；等于所有 `questIds` 包含本任务的事件 |
+| `CampaignQuest` | `storyEventIds` | 剧情归属事件 ID 数组；和 `event.storyQuestIds` 双向一致 |
+| `CampaignQuest` | `nextQuestIds` | 后续任务 ID 数组，按 ID 排序；等于所有 `next:<本任务>:<目标>` 链式脚本的目标 |
+| `StoryEvent` | `questIds` | 事件条件与脚本里引用到的全部任务 ID 数组，包含接取、完成、`script-ready`、`quest-popup` 与条件引用 |
+| `StoryEvent` | `storyQuestIds` | 剧情归属任务 ID 数组；用于不直接推进任务的世界场景，和 `quest.storyEventIds` 双向一致 |
+| `StoryEvent` | `storyRole` | 可选 `world`；表示没有任务归属的世界事件，此时两个任务数组都为空 |
+| `StoryScript` | `owner` | 脚本归属，四种形态见下 |
+
+两层关联：
+
+- `questIds` / `eventIds` 是机械引用。事件条件或脚本里真的接取、完成、`script-ready` 或弹窗某个任务，才进这一层，由校验器自动比对。
+- `storyQuestIds` / `storyEventIds` 是剧情归属。世界场景可以不直接推进任务，但剧情上属于某个任务；这一层人工标注，和机械引用不重叠。
+- 两条数组都按 ID 排序去重。删掉一边不改另一边，`validate:content` 和 `story:audit` 都会失败。
+- 确实只是环境演出、没有任务归属的事件写 `storyRole: "world"`，审计按世界事件处理。
+
+世界事件清单（`storyRole: "world"`，没有任务归属）：
+
+| 事件名 | 内容 |
+|---|---|
+| 序幕之后的空事件 | 开场事件播完后的空脚本，没有对白、舞台或任务引用 |
+| 哥布林巢穴监狱旁的空白近身触发 | 监狱旁只有一个空节点的近身触发 |
+| 眼球怪栖息地的机关触发 | 只做场景物件操作的机关 |
+| 眼球怪栖息地的开关触发 | 只切换场景物件的开关 |
+| 第9章任务结束确认的拒绝分支 | 网络任务结束时选“否”，只提示还有事没做完 |
+| 第11章穿越确认的拒绝分支 | 穿越确认时选“否”，纯导航，不推进剧情 |
+| 记忆1层移动确认的拒绝分支 | 记忆1层问是否去下一层时选“否” |
+| 记忆2层移动确认的拒绝分支 | 记忆2层问是否去下一层时选“否” |
+| 记忆3层移动确认的拒绝分支 | 记忆3层问是否去下一层时选“否” |
+| 终局逃亡途中尤希娅的回忆 | 主线终局逃亡时，尤希娅讲小时候住过的村子 |
+| 贝伦多揭示凯恩身世 | 终局演出，贝伦多揭开凯恩的身世并进入结局 |
+| 湖塞伦片尾演职员表 | 湖塞伦播放的制作人员名单 |
+
+需要定位具体条目时，用 `jq -r '.events[] | select(.storyRole == "world") | .id' public/content/campaign.json` 查完整清单。
+
+脚本 `owner`（`ScriptOwner`）：
+
+```ts
+type ScriptOwner =
+  | { kind: 'event'; event: string }
+  | { kind: 'quest'; quest: string; role: 'offer' | 'complete' }
+  | { kind: 'quest-chain'; from: string; to: string }
+  | { kind: 'shared'; owners: Exclude<ScriptOwner, { kind: 'shared' }>[] };
+```
+
+- `event-*` 脚本：`event` 指向唯一一条 `script` 引用它的剧情事件。
+- `offer:quest-X` / `complete:quest-X`：`quest` 指向任务 X，`role` 区分接取与完成。接取脚本还要与任务的 `offerScript` 对上；完成脚本允许任务的 `completeScript` 不指向它（例如只由任务链调用的 `complete:quest-232`），归属仍然明确。
+- `next:quest-A:quest-B`：`from` / `to` 指向任务链两端，并校验脚本确实接取了 B。
+- `shared`：`owners` 列出被多处共用的脚本的全部归属；校验器保留这种形态，但正式内容现在没有共用脚本。
+- `complete:quest-93` 在自己的 `link-95` 分支里用 `accept-95` / `popup-95` 两个节点接取 quest-95，不再借 quest-94 的 `next:quest-94:quest-95`，所以 `complete:quest-94` 和 `next:quest-94:quest-95` 各自只剩一个归属。
+- 没有 owner 的脚本直接判校验失败，不靠命名猜。
+
+双向一致性由 `story-ownership-validation.ts` 在内容加载与构建时强制：
+
+- `event.questIds` 与所有 `quest.eventIds` 互为反向并集，任一边改动而另一边未改都会失败。
+- `event.storyQuestIds` 与所有 `quest.storyEventIds` 互为反向并集，且不能和机械引用重复。
+- `quest.groupId` 必须出现在唯一的 `questGroups[].questIds` 里，组侧 `questIds` 也必须包含该任务。
+- `quest.nextQuestIds` 必须与 `next:` 链式脚本的目标一致。
+- 脚本 `owner` 必须与脚本名前缀，以及父级 `event.script` / `quest.offerScript` / `quest.completeScript` 引用一致；引用的任务或事件必须存在。
+- 演出不单独建表：`脚本名/节点名` 就是演出 ID，节点属于脚本，脚本有 owner，因此“演出 → 脚本 → 任务/事件”的链条完整可追。
+
+查询与审计：
+
+```bash
+npm run story:map -- --quest quest-301      # 推进事件、剧情事件、后续任务、接取/完成脚本与节点演出
+npm run story:map -- --event event-5        # 推进任务、剧情归属、脚本、owner、节点与舞台
+npm run story:map -- --script complete:quest-301
+npm run story:map -- --group native-group-152
+npm run story:map -- --format mermaid       # 实线是推进关系，虚线是剧情归属
+npm run story:audit                         # 归属校验；结构统计不作为错误
+```
+
+剧情归属由内容作者逐条标注，不按地图硬匹配；机械引用与剧情归属都靠校验器守住。本次只新增内容元数据，不新增存档引用 ID，`SAVE_FORMAT` 不变；`complete:quest-93` 的出口调整不删除已有节点，旧存档仍落在原节点上。若契约审计认为恢复口径变化，按 `AGENTS.md` 同批升 `SAVE_FORMAT` 并登记迁移。
 
 ### 任务日志排序
 

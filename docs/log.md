@@ -4,6 +4,27 @@
 
 ---
 
+## [2026-12-12] feat | 拆分共用脚本并补剧情归属
+
+- **脚本拆分（`public/content/campaign.json`）**：`complete:quest-93` 新增 `accept-95` / `popup-95` 节点，`link-95` 直接接取 quest-95，不再借 quest-94 的 `next:quest-94:quest-95`；`complete:quest-94` 与 `next:quest-94:quest-95` 各自只保留一个归属，共用脚本归零。
+- **剧情归属（`StoryEvent.storyQuestIds` / `CampaignQuest.storyEventIds`）**：和机械引用 `questIds` / `eventIds` 分离；机械引用由条件和脚本自动计算，剧情归属由内容作者逐条标注，两边双向一致且不重叠。没有任务归属的世界事件写 `storyRole: "world"`。
+- **审计与查询（`tools/story-map.ts`）**：`story:audit` 把剩余提示改叫“结构统计”，只有归属矛盾才失败；`story:map` 分“推进”和“剧情”两段，mermaid 用虚线表示剧情归属。
+- **内容**：87 条无任务事件逐条补剧情归属，确实只是环境演出的场景标 `world`；跨组事件保留为结构统计，不拆事件。
+- **文档**：在 [story-and-quests.md](story-and-quests.md) 写明 12 条世界事件的名称与内容，以及用 `jq` 查完整清单的方法。
+- 验证：`npm run validate:content`、`npm run story:audit`、`npm test -- tests/story-ownership.test.ts`、`npm run audit:story:fast`、`npm run lint:wiki`。
+
+---
+
+## [2026-12-12] feat | 剧情归属改为内容内显式字段并提供查询与审计命令
+
+- **内容模型（`public/content/campaign.json`）**：`CampaignQuest` 新增必填 `groupId`、`eventIds`、`nextQuestIds`，`StoryEvent` 新增必填 `questIds`，`StoryScript` 新增必填 `owner`（`event` / `quest` / `quest-chain` / `shared` 四种形态）；没有关联时显式写空数组。演出继续以 `脚本名/节点名` 为身份，不新增实体。
+- **迁移与校验**：一次性迁移脚本从现有引用与脚本名前缀生成归属字段；新增 `src/application/story-ownership-validation.ts`，在内容加载与构建时强制 `event.questIds` ↔ `quest.eventIds`、`quest.groupId` ↔ `questGroups[].questIds`、`quest.nextQuestIds` ↔ `next:` 链式脚本，以及脚本 owner 与脚本名、父级 `event.script` / `quest.offerScript` / `quest.completeScript` 一致。本次不改存档引用 ID，`SAVE_FORMAT` 不变。
+- **查询与审计（`tools/story-map.ts`）**：`npm run story:map -- --quest quest-301` 打印组、关联事件、后续任务、接取/完成脚本与节点演出；同类入口有 `--event event-5`、`--script complete:quest-301`、`--group native-group-152`，`--format mermaid` 输出可粘贴的 `graph TD` 图；`npm run story:audit` 只跑归属校验，断链时退出码为 1。
+- **文档**：更新 [story-and-quests.md](story-and-quests.md)、[index.md](index.md)、[tools/AGENTS.md](../tools/AGENTS.md) 与 [src/application/AGENTS.md](../src/application/AGENTS.md)，记录字段表、双向一致性规则与命令用法。
+- 验证入口：文档改动跑 `npm run lint:wiki`；内容与归属改动跑 `npm run validate:content`、`npm run story:audit`。
+
+---
+
 ## [2026-12-12] cleanup | 删除 26 个改造任务的段场景测试
 
 - **删除**：`tests/quest-segment-scenarios.test.ts`。它按 `src/domain/quest-redesign-v3.ts` 的 26 个任务逐个跑接取、目标和交付，但前置全部由段驱动合成，只断言“这一段自己能走完”；任务定义是否达标仍由 `quest-definition-contract.test.ts` 与 `quest-redesign-v3-manifest.test.ts` 静态检查。

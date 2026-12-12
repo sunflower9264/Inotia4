@@ -1,8 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import type { Campaign, CampaignPlacement, CampaignQuest } from '../src/domain/campaign.ts';
+import type { Campaign, CampaignPlacement, CampaignQuest, ParsedCampaign } from '../src/domain/campaign.ts';
+import { parseCampaign } from '../src/application/world-campaign-validation.ts';
 import type { StoryCondition } from '../src/domain/story-condition.ts';
-import type { StoryCommand, StoryEvent, StoryNode, StoryNodeRef, StoryPlace } from '../src/domain/story-graph.ts';
+import type { ScriptOwner, StoryCommand, StoryEvent, StoryNode, StoryNodeRef, StoryPlace } from '../src/domain/story-graph.ts';
 import type { StoryStage } from '../src/domain/story-performance.ts';
 import type { StoryEncounter, StoryEncounterBarrier } from '../src/domain/story-world.ts';
 import { flattenStoryActions } from '../src/domain/story-script.ts';
@@ -11,6 +12,10 @@ import { hasSaveMigrationChain } from '../src/domain/save-migrations.ts';
 import { indexFor } from '../src/debug/quest-jump-index.ts';
 
 export interface QuestContractEntry {
+  groupId: string;
+  eventIds: string[];
+  storyEventIds: string[];
+  nextQuestIds: string[];
   title: string;
   journal: boolean;
   completion: CampaignQuest['completion'];
@@ -31,6 +36,9 @@ export interface QuestContractEntry {
 }
 
 export interface EventContractEntry {
+  questIds: string[];
+  storyQuestIds: string[];
+  storyRole: string | null;
   source: StoryEvent['source'];
   map: string | null;
   key: string | null;
@@ -54,6 +62,7 @@ export interface NodeContractEntry {
 }
 
 export interface ScriptContractEntry {
+  owner: string;
   entry: string;
   nodes: Record<string, NodeContractEntry>;
 }
@@ -167,6 +176,15 @@ function formatBarrier(encounter: StoryEncounter, barrier: StoryEncounterBarrier
 
 function formatRef(ref: StoryNodeRef): string {
   return `${ref.script}/${ref.node}`;
+}
+
+function formatOwner(owner: ScriptOwner): string {
+  switch (owner.kind) {
+    case 'event': return `event:${owner.event}`;
+    case 'quest': return `quest:${owner.quest}:${owner.role}`;
+    case 'quest-chain': return `chain:${owner.from}->${owner.to}`;
+    case 'shared': return `shared(${owner.owners.map(formatOwner).sort().join('|')})`;
+  }
 }
 
 function formatStage(stage: StoryStage): string {
@@ -399,7 +417,7 @@ function goalDefinitionQuestId(definition: string): string | undefined {
   return slash < 0 ? undefined : body.slice(0, slash);
 }
 
-export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSnapshot {
+export function buildStoryContractSnapshot(campaign: ParsedCampaign): StoryContractSnapshot {
   const index = indexFor(campaign);
   const quests: Record<string, QuestContractEntry> = {};
   for (const quest of [...campaign.quests].sort((a, b) => a.id.localeCompare(b.id))) {
@@ -416,6 +434,10 @@ export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSna
       .map(entry => `${entry.item}x${entry.quantity}[${entry.classIds ? [...entry.classIds].sort().join(',') : '*'}]`)
       .sort();
     quests[quest.id] = {
+      groupId: quest.groupId,
+      eventIds: [...quest.eventIds].sort(),
+      storyEventIds: [...quest.storyEventIds].sort(),
+      nextQuestIds: [...quest.nextQuestIds].sort(),
       title: quest.title,
       journal: quest.journal !== false,
       completion: quest.completion,
@@ -443,6 +465,9 @@ export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSna
   const events: Record<string, EventContractEntry> = {};
   for (const event of [...campaign.events].sort((a, b) => a.id.localeCompare(b.id))) {
     events[event.id] = {
+      questIds: [...event.questIds].sort(),
+      storyQuestIds: [...event.storyQuestIds].sort(),
+      storyRole: event.storyRole ?? null,
       source: event.source,
       map: event.map ?? null,
       key: event.key ?? null,
@@ -503,7 +528,7 @@ export function buildStoryContractSnapshot(campaign: Campaign): StoryContractSna
       };
       nodes[node.id] = entry;
     }
-    scripts[scriptId] = { entry: script.entry, nodes };
+    scripts[scriptId] = { owner: formatOwner(script.owner), entry: script.entry, nodes };
   }
 
   const placements: Record<string, string> = {};
@@ -715,7 +740,7 @@ function readSnapshotIfPresent(path: string): StoryContractSnapshot | undefined 
 
 function main(): void {
   const update = process.argv.includes('--update');
-  const campaign = JSON.parse(readFileSync(DEFAULT_CAMPAIGN, 'utf8')) as Campaign;
+  const campaign = parseCampaign(JSON.parse(readFileSync(DEFAULT_CAMPAIGN, 'utf8')));
   const actual = buildStoryContractSnapshot(campaign);
   if (update) {
     const previous = readSnapshotIfPresent(DEFAULT_SNAPSHOT);

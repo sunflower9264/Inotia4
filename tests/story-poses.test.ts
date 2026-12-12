@@ -12,7 +12,7 @@ const read = (file: string) => JSON.parse(fs.readFileSync(new URL(`../public/${f
 const campaign = parseCampaign(read('content/campaign.json')), world = parseWorld(read('content/world.json'));
 const stage: PerformanceAction = { type: 'stage', map: 'shadow-camp', x: 120, y: 312, facing: 'south', playerVisible: true, cast: [] };
 const withDemo = (...actions: PerformanceAction[]): Campaign => {
-  const probe = structuredClone(campaign);
+  const probe = structuredClone(campaign) as Campaign;
   probe.scripts.demo = compileScript('demo', [stage, ...actions]);
   return probe;
 };
