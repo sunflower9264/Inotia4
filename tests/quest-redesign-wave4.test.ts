@@ -284,6 +284,16 @@ test('Wave 4 / quest-93·94·95 贝恩的暴行：等价交换 / 20银币赎回 
       assert.ok(actions.some(a => a.type === 'appear' && a.target === 'guard-left'));
       assert.ok(actions.some(a => a.type === 'leave' && a.target === 'guard-right'));
 
+      // 遭遇战仍挂起时重复与管家交互，不得再拉起第二场同样的护卫战（否则每交互一次叠加一队敌人）
+      h.queueChoices('force');
+      await h.director.interact(butler, content.world.actors[butler.actor]!);
+      await h.settle();
+      assert.equal(
+        h.session.storyWorld.activeEncounters.filter(e => e.definitionId === 'q93-mansion-guards').length,
+        1,
+        '遭遇战等待期间重复交互不得叠加第二场护卫',
+      );
+
       // 首次战败：quest-93 维持 ready，允许重新选择或再战
       await h.director.encounterResult(enc1.id, 'lost', `result:${enc1.id}:lost`);
       await h.settle();

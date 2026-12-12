@@ -429,8 +429,11 @@ export class StoryRuntime {
     return this.enqueue(async (signal, epoch) => {
       const event = eventId ? this.graph.events.find(event => event.id === eventId) : undefined;
       if (eventId && !event) throw new Error(`未找到剧情事件：${eventId}`);
-      const recovering = this.state.runs.find(run => run.status === 'running' && (run.script ?? run.cursor.script) === script && run.eventId === eventId);
+      const matches = (run: StoryRun) => (run.script ?? run.cursor.script) === script && run.eventId === eventId;
+      const recovering = this.state.runs.find(run => run.status === 'running' && matches(run));
       if (recovering) { this.enterPlayback(); return this.execute(recovering.id, signal, epoch); }
+      // 等待遭遇战的同一脚本已经在推进；再次点开只会多开一场遭遇，在同一张图上叠一队敌人。
+      if (this.state.runs.some(run => run.status === 'waiting' && matches(run))) return false;
       if (event && this.handled(event, { id: occurrence, source: event.source })) return false;
       this.enterPlayback();
       return this.execute(this.createRun(script, eventId, occurrence, undefined, node).id, signal, epoch);
