@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
-import { planQuestStart } from '../src/debug/quest-jump.ts';
 import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 import { findVisibleEntity, interactWith, verifyNoDoubleCompleteAndSaveRoundtrip, type QuestHarness as Harness } from './support/quest-content-helpers.ts';
 
@@ -98,18 +97,6 @@ test('Phase 1 / 补给线 230→232→233：拆封核对、空仓库线索、账
       ['supplies-2', 0],
     ]);
     assert.equal(h.log.errors.length, 0);
-  } finally {
-    h.dispose();
-  }
-});
-
-test('Phase 1 / 规划器：quest-233 的接取事件先结算 quest-232，再校验前置', () => {
-  const h = createStoryTestRuntime(content);
-  try {
-    const plan = planQuestStart(content.campaign, h.session, 'quest-233', 'available');
-    assert.deepEqual(plan.conditionPatch.unsatisfied, []);
-    assert.equal(plan.conditionPatch.quests.find(entry => entry.id === 'quest-232')?.status, 'ready');
-    assert.equal(plan.accept?.eventId, 'event-quest-232-depot-truth');
   } finally {
     h.dispose();
   }

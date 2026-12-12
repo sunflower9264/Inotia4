@@ -29,7 +29,7 @@
     "test": "node tools/test.ts",
     "test:all": "node tools/test.ts --all",
     "test:quest-contract": "node tools/test.ts tests/quest-definition-contract.test.ts",
-    "test:quest-scenarios": "node tools/test.ts tests/quest-segment-scenarios.test.ts tests/quest-segment-save.test.ts tests/quest-segment-coverage.test.ts",
+    "test:quest-scenarios": "node tools/test.ts tests/quest-segment-save.test.ts",
     "validate:content": "node tools/validate-content.ts",
     "lint:wiki": "node tools/lint-wiki.ts",
     "lint:code": "node tools/lint-code.ts",

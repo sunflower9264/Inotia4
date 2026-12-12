@@ -16,4 +16,4 @@
 ## 关联 Wiki 与验证
 
 - 关联概念页：[剧情与任务](../../docs/story-and-quests.md)、[战斗与 AI](../../docs/combat-and-ai.md)。
-- 验证：`npm test -- tests/combat-runtime.test.ts tests/quest-mechanisms.test.ts tests/quest-segment-scenarios.test.ts`。
+- 验证：`npm test -- tests/combat-runtime.test.ts tests/quest-mechanisms.test.ts tests/quest-segment-save.test.ts`。

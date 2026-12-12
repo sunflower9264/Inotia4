@@ -53,7 +53,7 @@ related:
 ```text
 domain/        纯 TypeScript 规则层：零 Phaser 依赖，不反向引入任何上层目录（诊断经 domain-diagnostics.ts 端口注入）
   ▲
-  ├── debug/       GM 动作与测试用剧情推导索引：纯逻辑，不引入 Phaser/UI，仅从 application/endpoints.ts 取地址
+  ├── debug/       GM 动作与测试用剧情内容索引：纯逻辑，不引入 Phaser/UI，仅从 application/endpoints.ts 取地址
   ├── application/ 端口契约、内容加载/校验、IndexedDB 存档、云同步与浏览器适配（仅 game-audio/game-timing 引 Phaser；零运行时 debug/ 依赖；device-storage 统一读写本机存储；ui-common-assets 提供共享 UI 图集键）
   ├── rendering/   Phaser 世界、角色、衣柜合成与战斗表现（phaser-internals.ts 统一收口 Phaser 4 未导出字段适配；仅 pickup-messages.ts 允许依赖 ui/item-name-color.ts 与 ui/dom/dom-ui.ts）
   ├── ui/          布局计算、页面控制器与 4 个子层（dom/、panels/、hud/ 严禁引 Phaser；仅 phaser/ 放 3 个画布适配）

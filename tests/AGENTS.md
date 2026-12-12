@@ -6,7 +6,7 @@
 
 - `tests/*.test.ts`：全部测试入口平铺在根目录，按子系统前缀检索：
   - 架构与文档：`domain-dag-and-session-collaborators`、`composition-services`、`session-*`、`wiki-lint`。
-  - 剧情与任务：`quest-definition-contract`、`quest-segment-*`（任务定义契约与段场景，全量覆盖单独运行）、`quest-mechanisms`、`story-*`、`quest-*`、`interaction`、`world-interaction`。
+  - 剧情与任务：`quest-definition-contract`、`quest-segment-save`（任务定义契约与任务段存档回归）、`quest-mechanisms`、`story-*`、`quest-*`、`interaction`、`world-interaction`。
   - 战斗、AI 与职业：`combat-*`、`skill-*`、`action-*`、`buff-*`、`enemy-*`、`party-*`、`mercenary-*`、`spear-class-integration`。
   - 物品与经济：`bag*`、`inventory`、`drops*`、`loot-*`、`reserved-*`、`story-equipment`、`shop*`、`crafting`、`material-gifts`、`lamp-merchant`。
   - 界面、渲染与图集：`dom-*`、`story-menu-interactions`、`world-hud`、`wardrobe`、`texture-lifecycle`、`*-atlas`、`phaser-framebuffer`、`warrior-viewer`。
@@ -20,9 +20,9 @@
 - **平铺入口与可擦除语法**：`tools/test.ts` 只接受 `tests/*.test.ts` 文件参数（不带参数打印用法退出）。Node 直接剥离类型运行 `.ts`；平铺与可擦除语法由 `tools/lint-code.ts` 强制。
 - **行为契约与替身同步**：断言面向外部可观察行为与状态边界，不绑死私有实现；生产共享接口新增/修改方法时同步补齐测试替身；不得通过 `.prototype` 反射篡改生产类私有方法。
 - **验收纪律**：全量 `npm run test:all` 仅在用户明确要求时执行；自动化测试严禁自行启动浏览器或 headless Chrome。
-- **全量段场景单独运行**：`quest-segment-coverage.test.ts` 不进入 `npm run test:all`；用 `npm run test:quest-scenarios` 运行。任务定义静态契约进入 `audit:story:fast`，`audit:story:full` 会串行跑静态契约与全量段场景。
+- **任务段存档回归**：任务定义静态契约进入 `audit:story:fast`，`audit:story:full` 会串行跑静态契约与 `npm run test:quest-scenarios` 的任务段存档回归。
 
 ## 关联 Wiki 与验证
 
 - 关联概念页：[知识库总目录](../docs/index.md)、[剧情与任务](../docs/story-and-quests.md)、[战斗与 AI](../docs/combat-and-ai.md)。
-- 验证：`npm test -- tests/combat.test.ts`；`npm run audit:story`；`npm run test:quest-contract` / `npm run test:quest-scenarios`（任务定义契约与段场景，全量覆盖单独运行）；`npm run test:content-build`；`npm run lint:wiki`。
+- 验证：`npm test -- tests/combat.test.ts`；`npm run audit:story`；`npm run test:quest-contract` / `npm run test:quest-scenarios`（任务定义契约与任务段存档）；`npm run test:content-build`；`npm run lint:wiki`。

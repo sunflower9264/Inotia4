@@ -23,18 +23,12 @@ const runCommand: Execute = (command, args, options) => {
   return spawnSync([quoteForShell(command), ...args.map(quoteForShell)].join(' '), { ...options, shell: true });
 };
 
-/** 全量段场景覆盖单独运行，默认 --all 不加载，避免分钟级耗时。 */
-const SEPARATE_SCENARIOS = new Set([
-  'quest-segment-coverage.test.ts',
-]);
-
 function selectTests(args: string[], root: string): string[] {
   if (!args.length) throw new Error(usage);
   const directory = path.join(root, 'tests');
   if (args.length === 1 && args[0] === '--all') {
     const files = fs.readdirSync(directory, { withFileTypes: true })
-      .filter(entry => entry.isFile() && entry.name.endsWith('.test.ts')
-        && !SEPARATE_SCENARIOS.has(entry.name))
+      .filter(entry => entry.isFile() && entry.name.endsWith('.test.ts'))
       .map(entry => path.join('tests', entry.name)).sort();
     if (!files.length) throw new Error('tests/ 中没有 .test.ts 文件');
     return files;

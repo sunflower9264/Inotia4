@@ -70,7 +70,7 @@ src/                游戏源码
   rendering/        Phaser 世界、战斗、特效与角色表现
   scenes/           地图、剧情舞台与菜单
   ui/               菜单、HUD、对话、DOM 组件与界面逻辑
-  debug/            GM 调试动作层与测试用任务推导
+  debug/            GM 调试动作层与测试用任务内容索引
 public/             随游戏发布的运行时静态资源
   content/          剧情、任务、地图、战斗、物品、音频等内容 JSON
   assets/           运行时图集页、地图、音频和未进图集的独立图片

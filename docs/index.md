@@ -76,7 +76,7 @@
   - [src/ui/panels/AGENTS.md](../src/ui/panels/AGENTS.md) — 纯 DOM 游戏菜单面板、弹层遮挡换算与无分配文本测宽。
   - [src/ui/hud/AGENTS.md](../src/ui/hud/AGENTS.md) — 世界屏幕 HUD 生命周期、状态栏、摇杆轮盘与键盘作用域接线。
   - [src/ui/phaser/AGENTS.md](../src/ui/phaser/AGENTS.md) — 仅有的 3 个 Phaser 画布界面适配模块（职业背景、待机预览、共享截图）。
-- [src/debug/AGENTS.md](../src/debug/AGENTS.md) — 零 Phaser GM 动作层与测试专用任务推导护栏。
+- [src/debug/AGENTS.md](../src/debug/AGENTS.md) — 零 Phaser GM 动作层与测试专用剧情内容索引护栏。
 - [src/generated/AGENTS.md](../src/generated/AGENTS.md) — 五类图集紧凑生成映射文件（只由脚本生成，严禁手改）。
 
 ### 测试与工程工具（`tests/` & `tools/`）

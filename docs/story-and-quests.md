@@ -52,9 +52,7 @@ sources:
   - src/application/story-reference-validation.ts
   - src/application/story-performance-validation.ts
   - tests/quest-definition-contract.test.ts
-  - tests/quest-segment-scenarios.test.ts
   - tests/quest-segment-save.test.ts
-  - tests/quest-segment-coverage.test.ts
   - tests/quest-mechanisms.test.ts
   - tests/story-contract.test.ts
   - tests/story-quest-matrix.test.ts
@@ -184,7 +182,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
   - **首领战挂起结清**：含 `waitEncounter` 的首领战若被后续残血/击败/切图事件（如 `health-below-30:`、`defeat:`）接手收尾，`findSupersededWaitingEncounters`（`domain/story-runtime.ts`，由 `session.ts` 调用）在同一提交内按不动点自动以 `won` 结清挂起运行，防止残留 `waiting` 阻塞后续检查点；
   - **战斗后的舞台重新声明**：`waitEncounter` 节点结算后，下一段演出节点必须显式声明 `stage` 和本幕所需的 `cast`。`story-performance-validation.ts` 把战斗视为本次舞台结束；运行时在等待期间保留旧舞台只是实现细节，不作为内容复用契约。
 
-## 5. 三层内容校验、任务定义契约与段场景门禁
+## 5. 三层内容校验与任务定义契约门禁
 
 内容校验分三层递进（开发服务、测试与构建共用）：
 1. `content-validation.ts`（统一编排门面，协同 `validation-primitives.ts`、`battle-schema-validation.ts`、`battle-validation.ts`、`item-catalog-validation.ts`、`ui-skin-validation.ts`、`world-campaign-validation.ts` 与 `domain/drops.ts` 的 `parseDrops`）：按领域分组完成单文件字段类型/枚举/数值范围（含安全整数奖励上限与 `QuestBook` 对齐）、角色摆放必填 `condition`、锁定装备与 `storyEquipment` 精确相等、`interactionEvent`、职业分支任务奖励全职业覆盖与装备职业匹配、物品/商店/衣柜/伙伴与掉落等基础跨表校验；
@@ -195,15 +193,15 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 
 行为契约与全量自动化校对分两档执行（全部仓库自包含，不依赖外部目录）：
 - **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 487×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互保护矩阵（`story-negative-matrix.test.ts`）+ 885 脚本 / 797 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。
-- **全量段场景与发版门禁（`npm run audit:story:full` / `npm run release:story`）**：叠加任务定义静态契约、段场景覆盖、机制与存读档回归及生产构建。
+- **任务段存档与发版门禁（`npm run audit:story:full` / `npm run release:story`）**：叠加任务定义静态契约、任务段存档回归、机制与存读档回归及生产构建。
 
 行为契约与全量自动化校对分两档执行（全部仓库自包含，不依赖外部目录）：
 ```bash
 npm run audit:story:fast                          # Tier 1：日常改剧情/任务约 40 秒全项校对
 npm run audit:story:contract -- --update          # 审阅行为契约差异确认无误后更新快照基线
 npm run test:quest-contract                       # 任务定义静态契约：全部任务的这一段自己有没有问题
-npm run test:quest-scenarios                      # 段场景：可独立执行的任务逐段跑接取、目标与交付
-npm run audit:story:full                          # 全量审计与段场景串行回归
+npm run test:quest-scenarios                      # 任务段存档往返：进行中目标与待交付状态恢复
+npm run audit:story:full                          # 全量审计与任务段存档串行回归
 npm run release:story                             # 发版门禁：全闭环审计 + 存读档回归 + 生产构建
 ```
 
@@ -255,7 +253,7 @@ npm run release:story                             # 发版门禁：全闭环审�
 2. **用作者已有的句子做锚点**：`completeText`、前后事件里的对白、任务说明里的原句；不新造设定。
 3. **让节拍有物理感**：`stage`、`camera`、`sound`、`effect`、`fade`、`appear`/`leave`，全部用现有资源。
 4. **一次只改一个信息或情绪**：让玩家多知道一件事，或多感受到一层关系，不堆设定。
-5. **不改故事走向、任务链与核心奖励**：主线默认优先补表现形式；在不改故事走向、任务链和核心奖励的前提下，允许替换推进方式（击杀/收集改成调查、交易、机关、对峙、潜入、护送、仪式或纯对话）。改已有任务目标必须同批升 `SAVE_FORMAT`、在 `src/domain/save-migrations.ts` 登记迁移，并用 `npm run audit:story:contract -- --update` 刷新契约基线，改完用任务定义契约与段场景验证。
+5. **不改故事走向、任务链与核心奖励**：主线默认优先补表现形式；在不改故事走向、任务链和核心奖励的前提下，允许替换推进方式（击杀/收集改成调查、交易、机关、对峙、潜入、护送、仪式或纯对话）。改已有任务目标必须同批升 `SAVE_FORMAT`、在 `src/domain/save-migrations.ts` 登记迁移，并用 `npm run audit:story:contract -- --update` 刷新契约基线，改完用任务定义契约与任务段存档回归验证。
 6. **把独白变成对话**：只有主角独白的过场，优先补一句在场角色的回应；没有在场角色时，补一句具体感受，不新增设定。
 7. **能靠对话完成就不要硬塞操作**：任务如果能靠剧情对白完成，就不要强行加一个世界操作；把对白、选择和后果写足，让玩家在对话里做决定并看到结果。
 8. **一批改造用多种推进方式**：同一批任务改造不能只套一个模板，至少覆盖多种推进方式（调查、交易、机关、对峙、潜入、护送、仪式、对话），避免把一种新模板刷成新的重复。

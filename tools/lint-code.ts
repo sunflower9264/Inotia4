@@ -18,7 +18,6 @@ export const COMPLEXITY_RATCHET: Readonly<Record<string, number>> = {
   'src/application/story-reference-validation.ts:validateStoryReferences': 94,
   'src/domain/party-tactics.ts:choosePartyAction': 77,
   'src/domain/story-world.ts:apply': 73,
-  'src/debug/quest-jump-visibility.ts:projectEnemyAvailabilitySwitches': 71,
   'src/debug/quest-jump-index.ts:buildIndex': 68,
   'src/domain/bag.ts:verifyBagState': 67,
 };

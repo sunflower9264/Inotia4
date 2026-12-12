@@ -70,7 +70,7 @@ src/                Game source
   rendering/        Phaser world, combat, effects, character visuals
   scenes/           Map, story stage, menu, and UI scenes
   ui/               Menus, HUD, dialogue, DOM components, UI logic
-  debug/            GM debug actions and test-only quest derivation
+  debug/            GM debug actions and test-only quest content indexing
 public/             Runtime assets shipped with the game
   content/          Story, quests, maps, combat, items, audio
   assets/           Atlas pages, maps, audio, standalone images

@@ -4,6 +4,33 @@
 
 ---
 
+## [2026-12-12] cleanup | 删除 26 个改造任务的段场景测试
+
+- **删除**：`tests/quest-segment-scenarios.test.ts`。它按 `src/domain/quest-redesign-v3.ts` 的 26 个任务逐个跑接取、目标和交付，但前置全部由段驱动合成，只断言“这一段自己能走完”；任务定义是否达标仍由 `quest-definition-contract.test.ts` 与 `quest-redesign-v3-manifest.test.ts` 静态检查。
+- **保留**：`tests/quest-segment-save.test.ts` 继续验证任务段存档往返；`tests/support/quest-segment.ts` 仍被存档测试与主线演出批次测试使用。
+- **同步**：`package.json` 的 `test:quest-scenarios` 只剩存档文件，更新 `AGENTS.md`、`tests/AGENTS.md`、`tests/support/AGENTS.md` 与 `docs/story-and-quests.md` 的“段场景”表述。
+- 验证：`npm run typecheck`、`npm run lint:code`、`npm run lint:wiki`、`npm run test:quest-scenarios`。
+
+---
+
+## [2026-12-12] cleanup | 删除全量任务段场景覆盖测试
+
+- **删除**：`tests/quest-segment-coverage.test.ts`。它把 332 个可独立执行的任务逐个交给段驱动跑一遍，但只断言“不抛错”和数量门槛，其余 155 个任务按静态理由排除；段驱动会跳过 `resolveInteraction` 等真实交互分支，可能像 quest-76 那样掩盖内容冲突，给出虚假通过。
+- **保留**：`tests/quest-segment-scenarios.test.ts` 与 `tests/quest-segment-save.test.ts` 继续跑指定任务的段场景；全量任务定义仍由 `tests/quest-definition-contract.test.ts` 静态契约、奖励矩阵与负向门禁覆盖。
+- **同步**：`package.json` 的 `test:quest-scenarios` 移除该文件，`tools/test.ts` 删除单独排除逻辑，更新 `AGENTS.md`、`tests/AGENTS.md` 与 `docs/story-and-quests.md`。
+- 验证：`npm run typecheck`、`npm run lint:code`、`npm run lint:wiki`、`npm run test:quest-scenarios`。
+
+---
+
+## [2026-12-12] cleanup | 删除已无调用方的任务跳转规划器
+
+- **删除**：`src/debug/quest-jump.ts`、`quest-jump-derivation.ts`、`quest-jump-replay.ts`、`quest-jump-visibility.ts`、`quest-jump-history.ts`，以及无人引用的 `tests/helpers/quest-jump-fixture.ts` 和 `tests/quest-remodel-batch1.test.ts` 中唯一一条 `planQuestStart` 用例。2026-12-08 的清理把这批代码留给“487 E2E harness”和契约审计；当前仓库里该 harness 已不存在，规划器的外部调用只剩这一条单任务断言。
+- **保留**：`src/debug/quest-jump-index.ts`、`story-headless-content.ts`、`story-headless-parity.ts`。它们仍支撑指定任务的段场景回归、任务定义静态契约与 `tools/audit-story-contract.ts`。
+- **同步**：更新 `src/debug/AGENTS.md`、`tests/helpers/AGENTS.md`、`tools/lint-code.ts` 复杂度棘轮与 `docs/{index,architecture}.md`。
+- 验证：`npm run typecheck`、`npm run lint:code`、`npm run lint:wiki`、`npm test -- tests/quest-remodel-batch1.test.ts tests/quest-definition-contract.test.ts tests/declarative-world-state.test.ts`。
+
+---
+
 ## [2026-12-12] fix | 修复 quest-76 空掉的宝箱被普通宝箱劫持并补交互边界门禁与 v5→v6 存档恢复
 
 - **诊断根因**：玩家在德罗斯洞穴（`delos-cave-9172c82a`）上报的状态 `gm:1797002801614`（会话 `mxj4vyfs-gpqzlu3r`）显示 `quest-76`「被抢的交易品」只剩目标 `trace-2`（检查空掉的宝箱 / `q76-trace-2`）未完成。会话时间线 `3:20` 显示 `q76-trace-2` 使用了带 `chest: "ordinary"` 的宝箱演员 `treasure-box-a0caef88`，导致交互命中 `resolveInteraction` 的 `'chest'` 分支并因 `authority: "story"` 被 `isOneTimeChest` 记入 `session.chests.consumed`、渐隐 `alpha=0` 后跨访问与读档永久隐藏。此外 `story-test-runtime.ts`（硬编码 `chest: false, spring: false`）与 `quest-segment.ts`（跳过 `resolveInteraction` 检查）掩盖了该冲突。
