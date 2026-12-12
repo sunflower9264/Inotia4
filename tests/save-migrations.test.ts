@@ -208,11 +208,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.ok(hasSaveMigrationChain(3));
   assert.ok(hasSaveMigrationChain(4));
   assert.ok(hasSaveMigrationChain(5));
+  assert.ok(hasSaveMigrationChain(6));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 6);
+  assert.equal(SAVE_FORMAT, 7);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -438,6 +439,10 @@ test('a failing migration returns unreadable without touching the input', () => 
     from: 5,
     to: 6,
     migrate(record) { return record; },
+  }, {
+    from: 6,
+    to: 7,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
   assert.equal(result.kind, 'unreadable');
@@ -473,6 +478,10 @@ test('migration runner advances to the record returned by each step', () => {
   }, {
     from: 5,
     to: 6,
+    migrate(record) { return record; },
+  }, {
+    from: 6,
+    to: 7,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
@@ -708,7 +717,7 @@ test('v5 migrates to v6, unconsumes q76-trace-2 chest record, swaps it to treasu
   const migrated = result.record as typeof record;
 
   assert.equal(JSON.stringify(record), beforeJson, 'v5→v6 迁移不能修改原输入对象');
-  assert.equal(migrated.format, 6);
+  assert.equal(migrated.format, SAVE_FORMAT);
   assert.deepEqual(migrated.session.chests.consumed, ['silent-cave-entrance:story-object-5-113'], '只撤销 q76-trace-2 一次性消耗');
   assert.deepEqual(migrated.session.chests.opened, [`${cave}:treasure-box-a0caef88-000`], '静态宝箱开启记录不受影响');
   assert.deepEqual(migrated.session.questBook.quests, record.session.questBook.quests, '任务进度保持原状');
@@ -745,5 +754,35 @@ test('v5 migrates to v6, unconsumes q76-trace-2 chest record, swaps it to treasu
   // Tolerates minimal records with missing optional sections
   const minimal = migrateSaveRecord({ format: 5, session: {}, world: {} });
   assert.equal(minimal.kind, 'ok');
-  if (minimal.kind === 'ok') assert.equal(minimal.record.format, 6);
+  if (minimal.kind === 'ok') assert.equal(minimal.record.format, SAVE_FORMAT);
+});
+
+test('v6 migrates to v7 without changing quest progress', () => {
+  const record = {
+    format: 6,
+    summary: { name: '保留槽名' },
+    session: {
+      questBook: {
+        version: 5,
+        quests: [
+          ['quest-130', { status: 'active', cycle: 0, completedCycles: 0, goals: { objective: 3 } }],
+        ],
+        runningQuestIds: ['quest-130'],
+        factSequences: [],
+      },
+    },
+    world: { marker: 2 },
+  };
+  const beforeJson = JSON.stringify(record);
+  const result = migrateSaveRecord(record as unknown as Record<string, unknown>);
+  assert.equal(result.kind, 'ok');
+  if (result.kind !== 'ok') return;
+  assert.equal(JSON.stringify(record), beforeJson, 'v6→v7 迁移不能修改原输入对象');
+  assert.equal(result.record.format, SAVE_FORMAT);
+  assert.deepEqual(result.record.session, record.session, 'quest-130 的抓取计数按击杀计数沿用');
+  assert.deepEqual(result.record.world, record.world);
+
+  const second = migrateSaveRecord(result.record);
+  assert.equal(second.kind, 'ok');
+  assert.deepEqual(second.kind === 'ok' ? second.record : undefined, result.record);
 });

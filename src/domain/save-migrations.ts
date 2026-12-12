@@ -528,6 +528,18 @@ export const saveMigrationV5ToV6: SaveMigration = {
   },
 };
 
+/**
+ * 6 → 7：quest-130 的目标从抓书交互改为击杀同类飞书。
+ * 目标 id 与数量不变，旧档里的抓取计数按击杀计数沿用，其余结构原样透传。
+ */
+export const saveMigrationV6ToV7: SaveMigration = {
+  from: 6,
+  to: 7,
+  migrate(record) {
+    return record;
+  },
+};
+
 export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigrationRegistry {
   const registry = new Map<number, SaveMigration>();
   for (const step of steps) {
@@ -539,7 +551,14 @@ export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigra
   return registry;
 }
 
-export const SAVE_MIGRATIONS = defineSaveMigrations([saveMigrationV1ToV2, saveMigrationV2ToV3, saveMigrationV3ToV4, saveMigrationV4ToV5, saveMigrationV5ToV6]);
+export const SAVE_MIGRATIONS = defineSaveMigrations([
+  saveMigrationV1ToV2,
+  saveMigrationV2ToV3,
+  saveMigrationV3ToV4,
+  saveMigrationV4ToV5,
+  saveMigrationV5ToV6,
+  saveMigrationV6ToV7,
+]);
 
 export function hasSaveMigrationChain(from: number, registry: SaveMigrationRegistry = SAVE_MIGRATIONS): boolean {
   let current = from;

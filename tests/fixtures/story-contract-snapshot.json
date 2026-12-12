@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 6,
+  "saveFormat": 7,
   "saveIdentity": [
     "choice:choice-0",
     "choice:choice-1",
@@ -8916,7 +8916,7 @@
     "quest-goal-definition:quest-126/objective-2:defeat:enemy-contaminated-berkel-priest-1x1",
     "quest-goal-definition:quest-126/objective:defeat:enemy-summoned-pawn-of-hell-1x2",
     "quest-goal-definition:quest-128/objective:item:chapel-keyx1",
-    "quest-goal-definition:quest-130/objective:interact:npc-284x5",
+    "quest-goal-definition:quest-130/objective:defeat:enemy-bizarre-flying-book-1x5",
     "quest-goal-definition:quest-131/objective:item:bauer-s-swordx1",
     "quest-goal-definition:quest-132/objective:defeat:enemy-hybrid-wolf-1x20",
     "quest-goal-definition:quest-133/objective:defeat:enemy-mutinous-benukes-1x1",
@@ -11006,7 +11006,7 @@
         ]
       },
       "goals": [
-        "interact:npc-284x5"
+        "defeat:enemy-bizarre-flying-book-1x5"
       ],
       "handoverItems": [],
       "onAcceptItems": [],

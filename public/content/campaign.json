@@ -280270,21 +280270,10 @@
       "goals": [
         {
           "id": "objective",
-          "kind": "interact",
-          "target": "story-bizarre-flying-book-0a44c5d6",
-          "characterId": "npc-284",
+          "kind": "defeat",
+          "target": "enemy-bizarre-flying-book-1",
           "quantity": 5,
           "label": "会飞的奇异之书"
-        }
-      ],
-      "targetChanges": [
-        {
-          "goal": "objective",
-          "enemyId": "enemy-bizarre-flying-book-1",
-          "actor": "story-bizarre-flying-book-0a44c5d6",
-          "removeAfterInteraction": true,
-          "changedText": "唧~~！",
-          "interactText": "抓到了会飞的奇异之书。"
         }
       ],
       "onAcceptItems": [],

@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-12] fix | 奇异之书改为击杀目标并升 SAVE_FORMAT 7
+
+- **内容（`public/content/campaign.json`）**：`quest-130`「奇异之书」的目标从 `interact` 抓书改为 `defeat` 击杀 `enemy-bizarre-flying-book-1`，数量仍为 5；删除只服务于交互捕获的 `targetChanges`。任务仍是一次性（`repeat: false`），交付 NPC、奖励、任务组与归属字段不变。
+- **存档（`src/domain/save-format.ts`、`src/domain/save-migrations.ts`、`tests/save-migrations.test.ts`）**：`SAVE_FORMAT` 升至 `7`，新增原样透传的 `saveMigrationV6ToV7`；目标 id 与数量未变，旧档中的抓取计数按击杀计数沿用。
+- **契约基线**：`npm run audit:story:contract -- --update` 将 `saveFormat` 更新为 7，`quest-130` 的目标指纹更新为 `defeat:enemy-bizarre-flying-book-1x5`。
+- **文档**：同步 `AGENTS.md`、[save-and-cloud.md](save-and-cloud.md)、[story-and-quests.md](story-and-quests.md) 与 [index.md](index.md) 中的存档格式版本与迁移说明。
+- 验证：`npm run typecheck`、`npm run validate:content`、`npm run lint:code`、`npm run lint:wiki`、`npm run audit:story:contract`、`npm run test:quest-contract`、`npm run test:quest-scenarios`，以及存档迁移与任务定义相关单测。
+
+---
+
 ## [2026-12-12] feat | 拆分共用脚本并补剧情归属
 
 - **脚本拆分（`public/content/campaign.json`）**：`complete:quest-93` 新增 `accept-95` / `popup-95` 节点，`link-95` 直接接取 quest-95，不再借 quest-94 的 `next:quest-94:quest-95`；`complete:quest-94` 与 `next:quest-94:quest-95` 各自只保留一个归属，共用脚本归零。
