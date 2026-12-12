@@ -293,6 +293,10 @@ test('Wave 4 / quest-93·94·95 贝恩的暴行：等价交换 / 20银币赎回 
         1,
         '遭遇战等待期间重复交互不得叠加第二场护卫',
       );
+      assert.equal(h.session.npcQuestSlot(butler.actor, butler.characterId, butler.id), undefined,
+        '遭遇战等待期间管家不应再提供交互');
+      assert.equal(h.session.markerActor(butler.actor, butler.characterId, butler.id), false,
+        '遭遇战等待期间管家不应显示任务标记');
 
       // 首次战败：quest-93 维持 ready，允许重新选择或再战
       await h.director.encounterResult(enc1.id, 'lost', `result:${enc1.id}:lost`);
@@ -300,6 +304,8 @@ test('Wave 4 / quest-93·94·95 贝恩的暴行：等价交换 / 20银币赎回 
       assert.equal(h.session.status('quest-93'), 'ready', '强闯战败后必须保持 ready 允许重来');
       assert.equal(h.session.flags.has('q93-guards-cleared'), false);
       assert.equal(h.session.storyWorld.choice('q93-method'), undefined);
+      assert.equal(h.session.npcQuestSlot(butler.actor, butler.characterId, butler.id)?.id, 'quest-93',
+        '战败后管家恢复交互以便重试');
 
       // 再次强闯并击败两名护卫
       h.queueChoices('force');

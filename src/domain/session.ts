@@ -745,12 +745,23 @@ export class Session {
   forActor(actor: string, characterId?: string): CampaignQuest[] { this.refresh(); return this.questCoordinator.forActor(this.questBook, actor, characterId); }
   npcQuestSlot(actor: string, characterId?: string, entityId?: string, mapId = this.storyWorld.currentLocation?.map): CampaignQuest | undefined {
     this.refresh();
-    return this.questCoordinator.npcQuestSlot(this.questBook, actor, characterId, mapId, this.isStoryPlaced(entityId, mapId));
+    const quest = this.questCoordinator.npcQuestSlot(this.questBook, actor, characterId, mapId, this.isStoryPlaced(entityId, mapId));
+    return quest && !this.questScriptWaiting(quest) ? quest : undefined;
   }
   deliverablesFor(actor: string): CampaignQuest[] { this.refresh(); return this.questCoordinator.deliverablesFor(this.questBook, actor); }
   marker(actor: string, characterId?: string, entityId?: string, mapId = this.storyWorld.currentLocation?.map): ActorMarker | null {
     this.refresh();
-    return this.questCoordinator.marker(this.questBook, actor, characterId, mapId, this.isStoryPlaced(entityId, mapId));
+    const storyPlaced = this.isStoryPlaced(entityId, mapId);
+    const quest = this.questCoordinator.npcQuestSlot(this.questBook, actor, characterId, mapId, storyPlaced);
+    if (quest && this.questScriptWaiting(quest)) return null;
+    return this.questCoordinator.marker(this.questBook, actor, characterId, mapId, storyPlaced);
+  }
+  /** 交付演出已经进入等待遭遇战时，NPC 暂时退出交互与标记，避免在战斗中间重开剧情。 */
+  private questScriptWaiting(quest: CampaignQuest): boolean {
+    const script = quest.completeScript
+      ?? (quest.interactionEvent ? this.campaign.events.find(event => event.id === quest.interactionEvent)?.script : undefined);
+    return script !== undefined && this.runtimeSnapshot.runs.some(run =>
+      run.status === 'waiting' && (run.script ?? run.cursor.script) === script);
   }
   markerActor(actor: string, characterId?: string, entityId?: string, mapId = this.storyWorld.currentLocation?.map): boolean {
     return this.marker(actor, characterId, entityId, mapId) !== null;
