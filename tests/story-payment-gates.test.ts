@@ -120,3 +120,32 @@ test('边境迎宾员：已接取 quest-75 后再触发不会重复扣钱', asyn
   await runEvent(session, 'event-126');
   assert.equal(session.money, 500, '已接取 quest-75 后再次触发不应重复扣钱');
 });
+
+test('贝恩付钱：钱不够后凑够钱可以再次付钱', async () => {
+  const session = createSession();
+  session.questBook.forceAvailable('quest-81', true);
+  assert.equal(session.accept('quest-81'), true, '应能接取 quest-81');
+
+  await runEvent(session, 'event-138');
+  assert.equal(session.status('quest-81'), 'active', '第一次钱不够，quest-81 应保持 active');
+
+  session.applyStoryCommands([{ type: 'money-give', amount: 300 }]);
+  await runEvent(session, 'event-138');
+  assert.equal(session.money, 0, '凑够钱后应扣掉 3 银币');
+  assert.equal(session.status('quest-81'), 'completed', '凑够钱后应完成 quest-81');
+});
+
+test('边境迎宾员：钱不够后凑够钱可以再次付钱', async () => {
+  const session = createSession();
+
+  await runEvent(session, 'event-126');
+  assert.notEqual(session.status('quest-75'), 'active', '第一次钱不够，不应接取 quest-75');
+
+  session.applyStoryCommands([{ type: 'money-give', amount: 500 }]);
+  await runEvent(session, 'event-126');
+  assert.equal(session.money, 0, '凑够钱后应扣掉 5 银币');
+  assert.ok(
+    ['active', 'ready', 'completed'].includes(session.status('quest-75')),
+    '凑够钱后应接取 quest-75',
+  );
+});
