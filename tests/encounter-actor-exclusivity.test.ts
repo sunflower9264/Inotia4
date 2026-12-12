@@ -138,7 +138,7 @@ test('event-60 (werewolf-lair): hides story-npc-197 while waiting and restores a
   }
 });
 
-test('event-134 (redhoods-boss-room): hides static npc-261 while waiting and restores after win or loss', async () => {
+test('event-134 (redhoods-boss-room): hides static npc-261 while waiting, stays hidden after win, restores after loss', async () => {
   const mapId = 'redhoods-boss-room-c9f73fd1';
   const staticId = 'redhood-bandits-boss-5083cde5-004';
   const h = seededPlaythrough(seed => {
@@ -160,7 +160,11 @@ test('event-134 (redhoods-boss-room): hides static npc-261 while waiting and res
     await h.defeat('enemy-redhood-bandits-boss-1');
     await h.updateWorld(roster);
     assert.equal(h.session.conditionContext().eventStatus('event-135'), 'completed');
-    assert.equal(visibleMapActors(h, mapId).some(entity => entity.id === staticId), true);
+    assert.equal(
+      visibleMapActors(h, mapId).some(entity => entity.id === staticId),
+      false,
+      'event-134 胜利结算后 event-135 完成 quest-78，静态首领不应重新出现',
+    );
   } finally {
     h.director.dispose();
   }

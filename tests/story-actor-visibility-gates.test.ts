@@ -25,7 +25,7 @@ function rule(id: string) {
   return found;
 }
 
-test('红帽盗贼团首领只在 quest-78 进行中出现，战斗结束后消失', () => {
+test('红帽盗贼团首领只在 quest-78 进行中出现，胜利后消失、战败后恢复', () => {
   const boss = rule('entity-vis:redhoods-boss-room-c9f73fd1:npc-261');
   assert.equal(
     evaluateStoryCondition(boss.condition, context({ 'quest-78': 'active' })),
@@ -44,12 +44,17 @@ test('红帽盗贼团首领只在 quest-78 进行中出现，战斗结束后消�
   );
   assert.equal(
     evaluateStoryCondition(boss.condition, context({ 'quest-78': 'active' }, { 'event-134': 'completed' })),
+    true,
+    '战败后 quest-78 仍为 active，首领应恢复可见以便重试',
+  );
+  assert.equal(
+    evaluateStoryCondition(boss.condition, context({ 'quest-78': 'completed' }, { 'event-134': 'completed' })),
     false,
-    'event-134 战斗结束后首领不应重新出现',
+    '胜利后 event-135 完成 quest-78，首领不应重新出现',
   );
 });
 
-test('哈怒恩丛林 3 的两名贝勒塞士兵只在 quest-383 进行中出现', () => {
+test('哈怒恩丛林 3 的两名贝勒塞士兵只在 quest-382/383 期间出现', () => {
   for (const id of [
     'entity-vis:hanun-forest-3-3a1017a4:npc-62',
     'entity-vis:hanun-forest-3-3a1017a4:npc-63',
@@ -61,9 +66,14 @@ test('哈怒恩丛林 3 的两名贝勒塞士兵只在 quest-383 进行中出现
       `${id} 在 quest-383 进行中应可见`,
     );
     assert.equal(
+      evaluateStoryCondition(soldiers.condition, context({ 'quest-382': 'active' })),
+      true,
+      `${id} 在 quest-382 的拦路演出中也应可见`,
+    );
+    assert.equal(
       evaluateStoryCondition(soldiers.condition, context({ 'quest-18': 'active' })),
       false,
-      `${id} 在 quest-383 之前不应可见`,
+      `${id} 在 quest-382 之前不应可见`,
     );
     assert.equal(
       evaluateStoryCondition(soldiers.condition, context({ 'quest-383': 'active' }, { 'event-450': 'completed' })),

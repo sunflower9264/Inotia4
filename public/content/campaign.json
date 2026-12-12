@@ -327411,9 +327411,19 @@
         "type": "all",
         "conditions": [
           {
-            "type": "quest",
-            "quest": "quest-383",
-            "status": "active"
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "quest-382",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "quest-383",
+                "status": "active"
+              }
+            ]
           },
           {
             "type": "not",
@@ -327435,9 +327445,19 @@
         "type": "all",
         "conditions": [
           {
-            "type": "quest",
-            "quest": "quest-383",
-            "status": "active"
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "quest-382",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "quest-383",
+                "status": "active"
+              }
+            ]
           },
           {
             "type": "not",
@@ -328344,19 +328364,9 @@
           {
             "type": "not",
             "condition": {
-              "type": "any",
-              "conditions": [
-                {
-                  "type": "event",
-                  "event": "event-134",
-                  "status": "waiting"
-                },
-                {
-                  "type": "event",
-                  "event": "event-134",
-                  "status": "completed"
-                }
-              ]
+              "type": "event",
+              "event": "event-134",
+              "status": "waiting"
             }
           }
         ]

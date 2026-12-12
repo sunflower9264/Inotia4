@@ -80,7 +80,10 @@ test('边境迎宾员：0 铜币时不接取 quest-75', async () => {
   await runEvent(session, 'event-126');
 
   assert.equal(session.money, 0, '没付钱不应扣钱');
-  assert.notEqual(session.status('quest-75'), 'active', '没付钱不应接取 quest-75');
+  assert.ok(
+    !['active', 'ready', 'completed'].includes(session.status('quest-75')),
+    '没付钱不应接取 quest-75',
+  );
 });
 
 test('边境迎宾员：钱够时扣 5 银币并接取 quest-75', async () => {
@@ -139,7 +142,10 @@ test('边境迎宾员：钱不够后凑够钱可以再次付钱', async () => {
   const session = createSession();
 
   await runEvent(session, 'event-126');
-  assert.notEqual(session.status('quest-75'), 'active', '第一次钱不够，不应接取 quest-75');
+  assert.ok(
+    !['active', 'ready', 'completed'].includes(session.status('quest-75')),
+    '第一次钱不够，不应接取 quest-75',
+  );
 
   session.applyStoryCommands([{ type: 'money-give', amount: 500 }]);
   await runEvent(session, 'event-126');
