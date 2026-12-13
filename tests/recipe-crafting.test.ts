@@ -83,6 +83,33 @@ test('missing materials, missing money and stale quotes leave the bag untouched'
   assert.deepEqual(session.captureState(),snapshot);
 });
 
+test('batch recipe quote crafts the requested quantity in one commit',()=>{
+  const {hero,session,crafting}=fixture(),bag=hero.bag,recipe=items.recipes['mix-healing-potion-s'];
+  bag.add('leaf-of-life',recipe.materials[0].quantity*3);
+  const potions=bag.count('healing-potion-s'),money=session.money,quote=crafting.recipeQuote('mix-healing-potion-s',3);
+  assert.equal(quote.quantity,3);
+  assert.equal(quote.cost,recipe.cost*3);
+  crafting.recipeCommit(quote);
+  assert.equal(bag.count('healing-potion-s'),potions+3,'一次提交产出三份');
+  assert.equal(bag.count('leaf-of-life'),0,'材料按三倍扣除');
+  assert.equal(session.money,money-recipe.cost*3,'合成费按三倍扣除');
+  assert.throws(()=>crafting.recipeQuote('mix-healing-potion-s',0),/合成数量无效/);
+});
+
+test('recipe maximum is limited by materials and money',()=>{
+  const {hero,session,crafting}=fixture(),bag=hero.bag,recipe=items.recipes['mix-healing-potion-s'];
+  session.spendMoney(session.money);
+  assert.equal(crafting.recipeMaximum('mix-healing-potion-s'),0,'没有金币时不能合成');
+  assert.equal(crafting.recipeMaximum('craft-angurvadel'),0,'未学会的配方不可合成');
+  bag.add('leaf-of-life',recipe.materials[0].quantity*3);
+  session.gainMoney(1);
+  assert.equal(crafting.recipeMaximum('mix-healing-potion-s'),1,'金币只够一份');
+  session.gainMoney(1);
+  assert.equal(crafting.recipeMaximum('mix-healing-potion-s'),2,'金币比材料先限制');
+  session.gainMoney(8);
+  assert.equal(crafting.recipeMaximum('mix-healing-potion-s'),3,'金币足够时由材料限制');
+});
+
 test('a recipe failure after consuming materials rolls the bag and money back without notifying',()=>{
   const {hero,session,crafting}=fixture(),bag=hero.bag,recipe=items.recipes['mix-life-potion-m'];
   for(const material of recipe.materials)bag.add(material.item,material.quantity);

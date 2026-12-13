@@ -18,6 +18,7 @@ import { drawNativeMessage, type NativeMessageBand } from './native-message.ts';
 import type { UiSurface, ScrollArea } from '../widgets.ts';
 import { GOLD } from '../widgets.ts';
 import type { MenuTextSpec, MenuTextWriter } from '../dom/menu-text.ts';
+import { QUANTITY_HOLD } from './shop-trade-modal.ts';
 
 interface CraftingTextTarget {
   scroll(name: string, x: number, y: number, width: number, height: number, surface?: UiSurface): ScrollArea;
@@ -49,14 +50,20 @@ export class CraftingPanel {
   private bagHighlight?: UiNode;
   private startDrag?: (pointer: UiPointer, entry: string, scroll: ScrollArea) => void;
   private modeTabs = new Map<'recipes' | ChaosTier | 'socket', UiNode>();
+  private recipeQuantity = 1;
+  private quantityMinus?: UiNode;
+  private quantityPlus?: UiNode;
+  private readonly stepperAssets: Record<string, string>;
   private readonly changed: () => void; private readonly sound: () => void; private readonly modalChanged: () => void;
-  constructor(crafting: EquipmentCrafting, panels: MenuPanels, changed: () => void, sound: () => void, grades: ShopCatalog['grades'] = [], modalChanged: () => void = changed) { this.grades = grades; this.crafting = crafting; this.panels = panels; this.changed = changed; this.sound = sound; this.modalChanged = modalChanged; }
+  constructor(crafting: EquipmentCrafting, panels: MenuPanels, changed: () => void, sound: () => void, grades: ShopCatalog['grades'] = [], modalChanged: () => void = changed,
+    stepperAssets: Record<string, string> = {}) { this.grades = grades; this.crafting = crafting; this.panels = panels; this.changed = changed; this.sound = sound; this.modalChanged = modalChanged; this.stepperAssets = stepperAssets; }
   get modalOpen(): boolean { return !!this.message || !!this.confirmation; }
   get messageBand(): NativeMessageBand | undefined { return this.band; }
   captureScroll(): void { this.offset = this.bagScroll?.scrollTop ?? this.offset; this.recipeOffset = this.recipeScroll?.scrollTop ?? this.recipeOffset; }
   close(): void { this.message = undefined; this.confirmation = undefined; }
   cancel(): void { const hadModal = this.modalOpen; this.message = undefined; this.confirmation = undefined; if (hadModal) this.modalChanged(); else this.changed(); }
   chooseMode(mode: 'recipes' | ChaosTier | 'socket'): void {
+    this.recipeQuantity = 1;
     if (mode === 'recipes' || mode === 'socket') { this.mode = mode; this.recipe = undefined; this.target = undefined; }
     else { this.mode = 'chaos'; this.tier = mode; this.target = undefined; }
     const hadModal = this.modalOpen; this.close();
@@ -70,9 +77,9 @@ export class CraftingPanel {
   }
   private selectRecipe(recipe: string): void {
     if (this.modalOpen || this.committing) return;
-    this.recipe = recipe; if (!this.updateWork()) this.changed();
+    this.recipe = recipe; this.recipeQuantity = 1; if (!this.updateWork()) this.changed();
   }
-  private backToRecipes(): void { this.recipe = undefined; if (!this.updateWork()) this.changed(); }
+  private backToRecipes(): void { this.recipe = undefined; this.recipeQuantity = 1; if (!this.updateWork()) this.changed(); }
   private begin(): void {
     if (this.modalOpen || this.committing) return;
     try {
@@ -85,7 +92,7 @@ export class CraftingPanel {
   }
   private beginRecipe(): void {
     if (this.modalOpen || this.committing || !this.recipe) return;
-    try { this.confirmation = { kind: 'recipe', quote: this.crafting.recipeQuote(this.recipe) }; }
+    try { this.confirmation = { kind: 'recipe', quote: this.crafting.recipeQuote(this.recipe, this.recipeQuantity) }; }
     catch (error) { if (error instanceof CraftingError) this.message = this.panels.itemMessages[error.notice]; else throw error; }
     this.modalChanged();
   }
@@ -195,8 +202,8 @@ export class CraftingPanel {
     tab('宝石孔', '宝石孔生成', 360, 112, this.mode === 'socket', 'socket');
   }
   private renderRecipes(v: UiSurface): void {
-    const assets = this.panels.assets, bag = this.crafting.session.bag, recipe = this.recipe ? this.crafting.recipe(this.recipe) : undefined;
-    if (!recipe) {
+    const assets = this.panels.assets, bag = this.crafting.session.bag, recipeId = this.recipe, recipe = recipeId ? this.crafting.recipe(recipeId) : undefined;
+    if (!recipe || !recipeId) {
       const recipes = this.crafting.availableRecipes();
       if (!recipes.length) {
         this.addText('craft-recipes-empty', '还没有学会任何装备配方。\n使用合成套装或在任务中获得配方。', 241, 58, 20, TEXT_COLORS.primary, .5, 0,
@@ -218,25 +225,63 @@ export class CraftingPanel {
       scroll.onScroll = () => { this.recipeOffset = scroll.scrollTop; this.text?.refresh(); };
       return;
     }
-    v.button('', 34, 26, 94, 34, () => this.backToRecipes(), { fontSize: 18 }).setData('label', '返回配方');
-    this.buttonText('craft-recipe-back', '返回', 34, 26, 94, 34, 18);
-    this.addText('craft-recipe-title', recipe.name, 136, 28, 24, TEXT_COLORS.primary, 0, 0, { width: 312, wrap: 'word' });
+    const maximum = this.crafting.recipeMaximum(recipeId);
+    this.recipeQuantity = Math.min(Math.max(1, this.recipeQuantity), Math.max(1, maximum));
+    const quantity = this.recipeQuantity, totalCost = recipe.cost * quantity;
     const result = bag.catalog.items[recipe.result];
     const slot = v.button('', 204, 74, 74, 74, () => { }, { image: assets['inventory-slot'] }).setData('label', result.name);
     v.image(result.icon, 5, 5, 64, 64, slot);
     this.addText('craft-recipe-result', result.name, 241, 158, 22, TEXT_COLORS.primary, .5, 0, { width: 410, align: 'center', wrap: 'word' });
     for (const [index, material] of recipe.materials.entries()) {
-      const x = 49 + index * 104, available = bag.count(material.item), definition = bag.catalog.items[material.item];
+      const x = 49 + index * 104, available = bag.count(material.item), required = material.quantity * quantity, definition = bag.catalog.items[material.item];
       v.image(assets['inventory-slot'], x, 205, 74, 74); v.image(definition.icon, x + 5, 210, 64, 64);
-      this.addText(`craft-recipe-material-count-${index}`, `${available}/${material.quantity}`, x + 37, 288, 22,
-        available < material.quantity ? TEXT_COLORS.requirementUnmet : TEXT_COLORS.primary, .5, 0);
+      this.addText(`craft-recipe-material-count-${index}`, `${available}/${required}`, x + 37, 288, 22,
+        available < required ? TEXT_COLORS.requirementUnmet : TEXT_COLORS.primary, .5, 0);
       this.addText(`craft-recipe-material-name-${index}`, definition.name, x + 37, 310, 13, TEXT_COLORS.secondary, .5, 0,
         { width: 96, align: 'center', wrap: 'word' });
     }
-    this.addText('craft-recipe-cost', `合成费 ${moneyText(recipe.cost)}`, 241, 352, 18, TEXT_COLORS.white, .5, 0,
+    this.addText('craft-recipe-cost', `合成费 ${moneyText(totalCost)}`, 241, 352, 18, TEXT_COLORS.white, .5, 0,
       { width: 300, align: 'center', wrap: 'word' });
-    v.button('', 139, CONFIRM_BUTTON_Y, 205, 62, () => this.beginRecipe()).setData('label', '组合');
-    this.buttonText('craft-recipe-confirm', '组合', 139, CONFIRM_BUTTON_Y, 205, 62);
+    v.button('', 411, 0, 67, 67, () => this.backToRecipes(),
+      { image: assets.close, pressed: assets['close-pressed'] }).setData('label', 'x');
+    this.quantityMinus = v.button('', 126, 405, 46, 44, () => this.stepRecipeQuantity(-1),
+      { image: this.stepperAssets['count-left'], pressed: this.stepperAssets['count-left-pressed'], disabled: quantity <= 1, hold: QUANTITY_HOLD })
+      .setData('label', '减少数量');
+    this.addText('craft-recipe-quantity', String(quantity), 199, 427, 24, TEXT_COLORS.primary, .5, .5);
+    this.quantityPlus = v.button('', 226, 405, 46, 44, () => this.stepRecipeQuantity(1),
+      { image: this.stepperAssets['count-right'], pressed: this.stepperAssets['count-right-pressed'], disabled: quantity >= Math.max(1, maximum), hold: QUANTITY_HOLD })
+      .setData('label', '增加数量');
+    v.button('', 280, CONFIRM_BUTTON_Y, 148, 62, () => this.beginRecipe()).setData('label', '组合');
+    this.buttonText('craft-recipe-confirm', '组合', 280, CONFIRM_BUTTON_Y, 148, 62);
+  }
+  private stepRecipeQuantity(delta: number): void {
+    const recipeId = this.recipe;
+    if (!recipeId) return;
+    const maximum = Math.max(1, this.crafting.recipeMaximum(recipeId));
+    const next = Math.min(maximum, Math.max(1, this.recipeQuantity + delta));
+    if (next === this.recipeQuantity) return;
+    this.recipeQuantity = next;
+    this.syncRecipeQuantity(maximum);
+  }
+  private syncRecipeQuantity(maximum: number): void {
+    const recipe = this.recipe ? this.crafting.recipe(this.recipe) : undefined;
+    if (!recipe) return;
+    const bag = this.crafting.session.bag, quantity = this.recipeQuantity;
+    const count = this.pageText.find(spec => spec.key === 'craft-recipe-quantity');
+    if (count) count.text = String(quantity);
+    const cost = this.pageText.find(spec => spec.key === 'craft-recipe-cost');
+    if (cost) cost.text = `合成费 ${moneyText(recipe.cost * quantity)}`;
+    for (const [index, material] of recipe.materials.entries()) {
+      const spec = this.pageText.find(value => value.key === `craft-recipe-material-count-${index}`);
+      if (!spec) continue;
+      const available = bag.count(material.item), required = material.quantity * quantity;
+      spec.text = `${available}/${required}`;
+      spec.style.color = available < required ? TEXT_COLORS.requirementUnmet : TEXT_COLORS.primary;
+    }
+    this.text?.updatePage?.();
+    const setEnabled = (button: UiNode | undefined, enabled: boolean) => (button?.getData('setEnabled') as ((value: boolean) => void) | undefined)?.(enabled);
+    setEnabled(this.quantityMinus, quantity > 1);
+    setEnabled(this.quantityPlus, quantity < maximum);
   }
   private renderChaos(v: UiSurface): void {
     const { session, catalog } = this.crafting, bag = session.bag, assets = this.panels.assets, op = catalog.operations[this.tier];

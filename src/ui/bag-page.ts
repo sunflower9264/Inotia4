@@ -214,7 +214,7 @@ export class BagPage {
       .setData('label', '整理');
     this.bagTextSpecs.push({
       key: 'bag-organize', text: '整理', x: organize.x + organize.width / 2, y: organize.y + organize.height / 2,
-      style: { size: Math.min(22, organize.height * .42), anchorX: .5, anchorY: .5, width: organize.width - 12, align: 'center', wrap: 'word' }
+      style: { size: SIDE_FILTER_TEXT_SIZE, anchorX: .5, anchorY: .5, width: organize.width - 12, align: 'center', wrap: 'word' }
     });
     const side = layout.sideButtons;
     this.bagFilterHighlight = v.rect(side.x, side.y + side.offsets[INVENTORY_SIDE_FILTERS.indexOf(this.filter)], side.width, side.height, 0xe2c88d, .10);

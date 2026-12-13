@@ -114,7 +114,7 @@ export function bagLayout():BagLayout {
     slot:SLOT,
     sideButtons:{ x:BAG_RAIL.x, y:BAG_RAIL.rowTop, width:BAG_RAIL.width, height:BAG_RAIL.rowHeight,
       offsets:Array.from({length:6},(_,index)=>index*BAG_RAIL.rowStep) },
-    organize:{ x:bagFrame.x+389+(57-84)/2, y:bagFrame.y-50, width:84, height:44 },
+    organize:{ x:BAG_OUTER_FRAME.x+BAG_OUTER_FRAME.width+8, y:BAG_OUTER_FRAME.y, width:57, height:67 },
     money:{ x:bagFrame.x+MONEY.offset.x, y:bagFrame.y+MONEY.offset.y,
       plate:{ x:bagFrame.x+MONEY.plateOffset.x, y:bagFrame.y+MONEY.plateOffset.y, width:MONEY.plateOffset.width, height:34 },
       stride:MONEY.stride, coin:MONEY.coin, digit:MONEY.digit, color:MONEY.color },

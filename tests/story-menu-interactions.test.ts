@@ -885,13 +885,13 @@ test('HUD buttons stay below the minimap name label across resize and recreation
   assert.equal(f.scene.button('菜单').y,120+HUD_SIDE_BUTTON_SIZE+8);
 });
 
-test('organise keeps its position above the category rail without overlapping it', t => {
+test('organise sits outside the bag frame right edge, top aligned with the frame', t => {
   const f=fixture();t.after(f.cleanup);f.menu.show('bag');
   const organize=f.scene.button('整理'),all=f.scene.button('全部');
   const organizeArea=organize.input!.hitArea;
-  assert.equal(organize.x+organizeArea.width/2,913.5,'整理保持原来的横向位置');
-  assert(organize.y+organizeArea.height<=all.y-12,'整理底部让开分类外框上沿');
-  assert.equal(organizeArea.width,84);assert.equal(organizeArea.height,44);
+  assert.deepEqual([organize.x,organize.y],[960,0],'整理在背包外框右缘外侧并与框顶对齐');
+  assert(organize.x>all.x+all.width,'整理不再压在分类栏或页签行上');
+  assert.equal(organizeArea.width,57);assert.equal(organizeArea.height,67);
   assert(f.scene.canHit(organize));f.scene.click(organize);
   f.scene.resize(700,480);assert(f.scene.canHit(f.scene.button('整理')),'重排后仍能点击');
 });
@@ -2576,6 +2576,30 @@ test('fusion recipe detail stays open and crafts again on the next 组合', t =>
   assert.equal(f.session.bag.count('leaf-of-life'),0,'两次合成各扣 3 个材料');
 });
 
+test('fusion recipe detail steps quantity and crafts a batch', t => {
+  const f=fixture();t.after(f.cleanup);
+  f.session.gainMoney(10);f.add('leaf-of-life',9);
+  const machine=Object.keys(world.actors).find(id=>world.actors[id].service==='fusion-machine')!;
+  f.menu.openCrafting(machine);
+  const recipe=f.session.bag.catalog.recipes['mix-healing-potion-s']!;
+  f.scene.click(f.scene.buttons(recipe.name).find(button=>button.input?.hitArea.width===390)!);
+  const back=f.scene.button('x'),combine=f.scene.button('组合');
+  const backArea=back.input!.hitArea;
+  assert.ok(back,'右上角保留 X 按钮');
+  assert.ok(back.x>300,'返回按钮移到左侧面板右半边');
+  assert.ok(back.y<100,'返回按钮移到顶部');
+  assert.notEqual(back.y,combine.y,'返回不再与组合同一排');
+  assert.deepEqual([backArea.width,backArea.height],[67,67]);
+  const before=f.session.bag.count('healing-potion-s'),money=f.session.money;
+  f.scene.click(f.scene.button('增加数量'));f.scene.click(f.scene.button('增加数量'));
+  f.scene.click(f.scene.button('组合'));
+  assert(domTexts(f).includes('是否以当前的配方来合成？'));
+  f.scene.click(f.scene.button('是'));
+  assert.equal(f.session.bag.count('healing-potion-s'),before+3,'一次确认产出三份');
+  assert.equal(f.session.bag.count('leaf-of-life'),0,'材料按三倍扣除');
+  assert.equal(f.session.money,money-recipe.cost*3,'合成费按三倍扣除');
+});
+
 test('crafting recipe list prices use coin units and match the detail page',t=>{
   const f=fixture();t.after(f.cleanup);
   const machine=Object.keys(world.actors).find(id=>world.actors[id].service==='fusion-machine')!;
@@ -2599,7 +2623,7 @@ test('crafting mode and recipe changes retain the tabs and bag',t=>{
   f.scene.click(f.scene.buttons(recipe.name).find(button=>button.input?.hitArea.width===390)!);
   assert.equal(f.scene.button('切换融合模式'),recipeTab);assert.equal(f.internals.scrollNames.get('craft-bag'),scroll);
   assert.equal(f.scene.buttons(items.items[entry.item].name).find(button=>button.parentContainer===scroll.content),item);
-  f.scene.click(f.scene.button('返回配方'));assert(f.scene.buttons(recipe.name).some(button=>button.input?.hitArea.width===390));
+  f.scene.click(f.scene.button('x'));assert(f.scene.buttons(recipe.name).some(button=>button.input?.hitArea.width===390));
   f.scene.click(chaosTab);assert.equal(f.scene.button('混沌合成'),chaosTab);
   assert.equal(f.internals.scrollNames.get('craft-bag'),scroll);
   assert.equal(f.scene.buttons(items.items[entry.item].name).find(button=>button.parentContainer===scroll.content),item);

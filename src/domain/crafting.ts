@@ -18,7 +18,7 @@ export class CraftingError extends Error {
   constructor(notice: CraftingNotice) { super('无法进行合成'); this.notice = notice; }
 }
 export interface CraftingQuote { readonly tier: ChaosTier; readonly target: string; readonly revision: number; readonly cost: number }
-export interface RecipeQuote { readonly recipe: string; readonly revision: number; readonly cost: number }
+export interface RecipeQuote { readonly recipe: string; readonly revision: number; readonly quantity: number; readonly cost: number }
 export interface SocketQuote { readonly target: string; readonly revision: number; readonly cost: number }
 
 export function parseCrafting(value: unknown): CraftingCatalog {
@@ -65,22 +65,30 @@ export class EquipmentCrafting {
       .filter(([id, recipe]) => this.available(id, recipe, learned))
       .map(([id, recipe]) => ({ id, recipe }));
   }
-  recipeQuote(id: string): RecipeQuote {
-    const bag = this.session.bag, recipe = bag.catalog.recipes[id];
-    if (!recipe || !this.available(id, recipe)) throw new CraftingError('craft-recipe');
-    if (recipe.materials.some(m => bag.count(m.item) < m.quantity)) throw new CraftingError('craft-materials');
-    if (this.session.money < recipe.cost) throw new CraftingError('craft-money');
-    return { recipe: id, revision: bag.revision, cost: recipe.cost };
+  recipeMaximum(id: string): number {
+    const bag = this.session.bag, recipe = this.recipe(id);
+    if (!recipe) return 0;
+    const materialLimit = Math.min(...recipe.materials.map(m => Math.floor(bag.count(m.item) / m.quantity)));
+    const moneyLimit = recipe.cost === 0 ? Number.POSITIVE_INFINITY : Math.floor(this.session.money / recipe.cost);
+    return Math.max(0, Math.min(materialLimit, moneyLimit));
+  }
+  recipeQuote(id: string, quantity = 1): RecipeQuote {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new Error('合成数量无效');
+    const bag = this.session.bag, recipe = this.recipe(id);
+    if (!recipe) throw new CraftingError('craft-recipe');
+    if (recipe.materials.some(m => bag.count(m.item) < m.quantity * quantity)) throw new CraftingError('craft-materials');
+    if (this.session.money < recipe.cost * quantity) throw new CraftingError('craft-money');
+    return { recipe: id, revision: bag.revision, quantity, cost: recipe.cost * quantity };
   }
   recipeCommit(quote: RecipeQuote): void {
     const bag = this.session.bag;
     if (bag.revision !== quote.revision) throw new CraftingError('craft-target');
-    const current = this.recipeQuote(quote.recipe), recipe = bag.catalog.recipes[current.recipe];
+    const current = this.recipeQuote(quote.recipe, quote.quantity), recipe = bag.catalog.recipes[current.recipe];
     if (bag.revision !== current.revision) throw new CraftingError('craft-target');
     this.session.atomic(() => {
-      for (const material of recipe.materials) if (!bag.remove(material.item, material.quantity)) throw new CraftingError('craft-materials');
+      for (const material of recipe.materials) if (!bag.remove(material.item, material.quantity * current.quantity)) throw new CraftingError('craft-materials');
       this.session.spendMoney(current.cost);
-      bag.add(recipe.result, 1);
+      bag.add(recipe.result, current.quantity);
     }, ['bag', 'coins']);
   }
   targetProblem(tier: ChaosTier, target?: string): CraftingNotice | undefined {

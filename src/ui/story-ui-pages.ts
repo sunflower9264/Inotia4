@@ -470,7 +470,7 @@ export function buildCraftingPanel(h: StoryUiPagesHost): CraftingPanel {
   return new CraftingPanel(
     new EquipmentCrafting(h.session!, h.app.crafting!),
     h.app.menuPanels, () => h.render(), () => h.app.audio?.ui('craft'),
-    h.app.shops.grades, () => h.updateCraftingModal(),
+    h.app.shops.grades, () => h.updateCraftingModal(), h.app.shops.assets,
   );
 }
 
