@@ -16,6 +16,12 @@ function cloneCampaign(): Campaign {
   return JSON.parse(JSON.stringify(baseCampaign)) as Campaign;
 }
 
+test('the checked-in campaign already matches every dialogue pack', () => {
+  const result = planQuestDialoguePacks(cloneCampaign(), world);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.operations.length, 0, '数据包与 campaign.json 不一致；改包后运行 --apply');
+});
+
 test('planQuestDialoguePacks detects metadata drift on create-offer-script instead of silently passing', () => {
   const campaign = cloneCampaign();
   const briefing = campaign.scripts['offer:quest-353']!.nodes.find(node => node.id === 'briefing')!;

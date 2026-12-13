@@ -1,7 +1,6 @@
 import type { Campaign, CampaignQuest } from '../src/domain/campaign.ts';
 import type { StoryNode } from '../src/domain/story-graph.ts';
 
-/** 完成台词的处理方式。 */
 export type CompleteTextWiringMode =
   | 'keep-npc'
   | 'keep-narration'
@@ -12,13 +11,10 @@ export type CompleteTextWiringMode =
 
 export interface CompleteTextWiringEntry {
   mode: CompleteTextWiringMode;
-  /** 为什么这样处理；写给后来审阅的人看。 */
   reason: string;
   /** keep-npc 时可覆盖说话演员（world.actors 的键）。 */
   actor?: string;
-  /** keep-npc 时可覆盖显示名。 */
   speaker?: string;
-  /** keep-npc 时可指定立绘键。 */
   portrait?: string | null;
 }
 
@@ -330,7 +326,6 @@ export function completionTextSimilarity(campaign: Campaign, quest: CampaignQues
     .reduce((best, text) => Math.max(best, textSimilarity(quest.completeText!, text)), 0);
 }
 
-/** completeText 只是任务名时，当作标题而不是台词。 */
 export function isTitleLikeCompleteText(quest: CampaignQuest): boolean {
   if (!quest.completeText) return false;
   return quest.completeText === quest.title;
@@ -351,10 +346,13 @@ export function autoCompleteTextMode(campaign: Campaign, quest: CampaignQuest): 
   return 'review';
 }
 
-/** 清单优先，其次自动分类。 */
+/** 自动结论只有“已逐字出现”和“日志外任务”可以直接生效，其余必须由清单人工决定。 */
 export function resolveCompleteTextMode(
   campaign: Campaign,
   quest: CampaignQuest,
 ): CompleteTextResolution | undefined {
-  return COMPLETE_TEXT_WIRING[quest.id]?.mode ?? autoCompleteTextMode(campaign, quest);
+  const listed = COMPLETE_TEXT_WIRING[quest.id]?.mode;
+  if (listed) return listed;
+  const auto = autoCompleteTextMode(campaign, quest);
+  return auto === 'already-wired' || auto === 'drop-journal' ? auto : undefined;
 }

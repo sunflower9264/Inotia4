@@ -97,7 +97,7 @@ function toDialogueAction(
     return undefined;
   }
   const portrait = line.portrait ?? null;
-  if (portrait && !world.portraits[portrait]) {
+  if (portrait != null && !world.portraits[portrait]) {
     errors.push(`${label}: NPC 立绘不存在 (${portrait})`);
     return undefined;
   }
@@ -146,6 +146,9 @@ function isStandardOfferScript(script: StoryScript, questId: string, scriptName:
   if (acceptCmd.type !== 'quest' || acceptCmd.command.type !== 'accept' || acceptCmd.command.quest !== questId) {
     return false;
   }
+  if (startPopup.commands.length !== 0 || startPopup.presentation.length !== 1) return false;
+  const popup = startPopup.presentation[0]!;
+  if (popup.type !== 'quest-popup' || popup.kind !== 'start' || popup.quest !== questId) return false;
   return briefing.exit.type === 'next'
     && briefing.exit.target.script === scriptName
     && briefing.exit.target.node === 'start-popup'
@@ -176,6 +179,10 @@ function planInsertNodeDialogue(
   const node = script?.nodes.find(candidate => candidate.id === entry.nodeId);
   if (!script || !node) {
     errors.push(`${entry.questId}: 找不到目标节点 ${entry.script}/${entry.nodeId}`);
+    return;
+  }
+  if (entry.position === 'before-quest-popup' && !node.presentation.some(action => action.type === 'quest-popup')) {
+    errors.push(`${entry.questId}: ${entry.script}/${entry.nodeId} 没有任务弹窗，无法使用 before-quest-popup`);
     return;
   }
   const existing = nodeDialogues(node);
@@ -209,7 +216,6 @@ function planCreateOfferScript(
     errors.push(`${quest.id}: 重复登记了 create-offer-script`);
     return;
   }
-  seenOffers.add(quest.id);
   if (quest.journal === false) {
     errors.push(`${quest.id}: 日志外任务不能使用带 start-popup 的 create-offer-script`);
     return;
@@ -228,6 +234,7 @@ function planCreateOfferScript(
     errors.push(`${quest.id}: 已有非标准脚本 ${scriptName}，拒绝整段覆盖`);
     return;
   }
+  seenOffers.add(quest.id);
   const briefing = existing?.nodes.find(node => node.id === 'briefing');
   if (quest.offerScript === scriptName && briefing && dialogueListsEqual(nodeDialogues(briefing), actions)) {
     return;
@@ -247,7 +254,6 @@ function planCreateCompleteScript(
     errors.push(`${quest.id}: 重复登记了 create-complete-script`);
     return;
   }
-  seenCompletes.add(quest.id);
   if (quest.journal !== false) {
     errors.push(`${quest.id}: 日志内任务不应使用无弹窗 create-complete-script`);
     return;
@@ -270,6 +276,7 @@ function planCreateCompleteScript(
     errors.push(`${quest.id}: 已有非标准脚本 ${scriptName}，拒绝整段覆盖`);
     return;
   }
+  seenCompletes.add(quest.id);
   const settle = existing?.nodes.find(node => node.id === 'settle');
   if (quest.completeScript === scriptName && settle && dialogueListsEqual(nodeDialogues(settle), actions)) {
     return;
@@ -321,8 +328,8 @@ function applyOperations(campaign: Campaign, operations: readonly ApplyOp[]): vo
         node.presentation.unshift(...op.actions);
       } else if (op.position === 'before-quest-popup') {
         const popupIndex = node.presentation.findIndex(action => action.type === 'quest-popup');
-        if (popupIndex === -1) node.presentation.push(...op.actions);
-        else node.presentation.splice(popupIndex, 0, ...op.actions);
+        if (popupIndex === -1) throw new Error(`${op.script}/${op.nodeId} 没有任务弹窗`);
+        node.presentation.splice(popupIndex, 0, ...op.actions);
       } else {
         node.presentation.push(...op.actions);
       }

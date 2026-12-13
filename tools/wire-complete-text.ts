@@ -85,26 +85,18 @@ function nodeFadeAtIndex(campaign: Campaign, scriptName: string, node: StoryNode
   return faded;
 }
 
-function dialogueMatchesExpected(
-  actual: DialogueAction,
-  expected: DialogueAction,
-  entry: CompleteTextWiringEntry,
-): boolean {
-  if (actual.text !== expected.text) return false;
-  if (actual.speaker !== expected.speaker) return false;
-  if ((actual.actor ?? null) !== (expected.actor ?? null)) return false;
-  if (actual.presentation !== expected.presentation) return false;
-  if (entry.mode === 'keep-narration' || entry.portrait !== undefined) {
-    return (actual.portrait ?? null) === (expected.portrait ?? null);
-  }
-  return true;
+function dialogueMatchesExpected(actual: DialogueAction, expected: DialogueAction): boolean {
+  return actual.text === expected.text
+    && actual.speaker === expected.speaker
+    && (actual.actor ?? null) === (expected.actor ?? null)
+    && actual.presentation === expected.presentation
+    && (actual.portrait ?? null) === (expected.portrait ?? null);
 }
 
-function insertBeforeFirstQuestPopup(node: StoryNode, action: DialogueAction): boolean {
+function insertBeforeFirstQuestPopup(node: StoryNode, action: DialogueAction): void {
   const popupIndex = node.presentation.findIndex(candidate => candidate.type === 'quest-popup');
   if (popupIndex === -1) node.presentation.push(action);
   else node.presentation.splice(popupIndex, 0, action);
-  return true;
 }
 
 function planWiring(campaign: Campaign, world: WorldActors): { operations: WiringOperation[]; errors: string[] } {
@@ -149,12 +141,16 @@ function planWiring(campaign: Campaign, world: WorldActors): { operations: Wirin
         errors.push(`${quest.id}: 没有完成脚本、交付人或现成完成事件，无法接入 ${mode}`);
         continue;
       }
-      operations.push({
-        kind: 'create-complete-script',
-        quest,
-        script: completeScriptName(quest.id),
-        action,
-      });
+      if (quest.interactionEvent) {
+        errors.push(`${quest.id}: 已绑定 interactionEvent (${quest.interactionEvent})，不能同时新建完成脚本`);
+        continue;
+      }
+      const scriptName = completeScriptName(quest.id);
+      if (campaign.scripts[scriptName]) {
+        errors.push(`${quest.id}: 完成脚本 ${scriptName} 已存在但没有本任务的完成命令`);
+        continue;
+      }
+      operations.push({ kind: 'create-complete-script', quest, script: scriptName, action });
       continue;
     }
 
@@ -167,7 +163,7 @@ function planWiring(campaign: Campaign, world: WorldActors): { operations: Wirin
         const expected = buildDialogue(quest, entry, world, errors, faded);
         if (!expected) continue;
         const actual = target.node.presentation[existingIndex] as DialogueAction;
-        if (dialogueMatchesExpected(actual, expected, entry)) continue;
+        if (dialogueMatchesExpected(actual, expected)) continue;
         operations.push({
           kind: 'replace-dialogue',
           quest,
@@ -198,11 +194,6 @@ function planWiring(campaign: Campaign, world: WorldActors): { operations: Wirin
 }
 
 function createCompleteScript(campaign: Campaign, operation: Extract<WiringOperation, { kind: 'create-complete-script' }>): void {
-  const existing = campaign.scripts[operation.script];
-  if (existing) {
-    operation.quest.completeScript = operation.script;
-    return;
-  }
   const settle: StoryNode = {
     id: 'settle',
     presentation: [operation.action],
@@ -313,25 +304,31 @@ function check(campaign: Campaign, world: WorldActors): boolean {
   return true;
 }
 
-const argument = process.argv[2];
-const campaign = loadCampaign();
-const world = loadWorld();
+function main(): void {
+  const argument = process.argv[2];
+  const campaign = loadCampaign();
+  const world = loadWorld();
 
-if (argument === '--report') {
-  report(campaign);
-} else if (argument === '--apply') {
-  const { operations, errors } = planWiring(campaign, world);
-  if (errors.length) {
-    for (const error of errors) console.error(`✖ ${error}`);
-    process.exitCode = 1;
+  if (argument === '--report') {
+    report(campaign);
+  } else if (argument === '--apply') {
+    const { operations, errors } = planWiring(campaign, world);
+    if (errors.length) {
+      for (const error of errors) console.error(`✖ ${error}`);
+      process.exitCode = 1;
+    } else {
+      if (operations.length > 0) {
+        applyOperations(campaign, operations);
+        writeCampaign(campaign);
+      }
+      console.log(`✔ 已执行 ${operations.length} 个操作`);
+    }
+  } else if (argument === '--check') {
+    if (!check(campaign, world)) process.exitCode = 1;
   } else {
-    applyOperations(campaign, operations);
-    writeCampaign(campaign);
-    console.log(`✔ 已执行 ${operations.length} 个操作`);
+    console.error('用法：node tools/wire-complete-text.ts --report | --apply | --check');
+    process.exitCode = 2;
   }
-} else if (argument === '--check') {
-  if (!check(campaign, world)) process.exitCode = 1;
-} else {
-  console.error('用法：node tools/wire-complete-text.ts --report | --apply | --check');
-  process.exitCode = 2;
 }
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

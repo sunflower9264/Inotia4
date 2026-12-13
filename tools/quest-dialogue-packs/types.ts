@@ -1,5 +1,3 @@
-/** 声明式任务对白数据包共用类型。 */
-
 export type PackDialogueLine =
   | {
       kind: 'npc';
