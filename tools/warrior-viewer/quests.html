@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>任务剧情工作台 · 艾诺迪亚4 重制版</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./quests.css">
+</head>
+<body class="quests-page">
+  <header class="masthead">
+    <div>
+      <span class="eyebrow">艾诺迪亚4 重制版 · 剧情工作台</span>
+      <h1>任务剧情工作台<span>按正式游玩顺序查看接取、推进与交付</span></h1>
+    </div>
+    <div class="masthead-right">
+      <a class="eyebrow" href="./index.html">← 返回动作与武器调试</a>
+      <p id="status" role="status">正在读取剧情内容…</p>
+    </div>
+  </header>
+
+  <main class="quests-workspace">
+    <aside class="quest-list-panel">
+      <div class="quest-controls">
+        <label class="quest-search-field">
+          <span>搜索</span>
+          <input id="quest-search" type="search" placeholder="任务名、人物名或对白正文">
+        </label>
+        <div id="quest-filters" class="filter-pills" aria-label="任务类型筛选">
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="main" aria-pressed="false">主线</button>
+          <button type="button" data-filter="side" aria-pressed="false">支线</button>
+        </div>
+        <label class="quest-toggle">
+          <input id="hide-journal-outside" type="checkbox">
+          隐藏日志外任务
+        </label>
+        <p id="list-summary" class="hint"></p>
+      </div>
+      <nav id="quest-list" class="quest-list" aria-label="任务列表"></nav>
+    </aside>
+
+    <section id="quest-detail" class="quest-detail" aria-live="polite">
+      <p class="detail-placeholder">正在整理任务数据…</p>
+    </section>
+  </main>
+
+  <script type="module" src="./quests-main.ts"></script>
+</body>
+</html>
