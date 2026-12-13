@@ -253265,6 +253265,1908 @@
         "quest": "quest-495",
         "role": "offer"
       }
+    },
+    "offer:quest-18": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-guard-zone-5f102cfd",
+              "portrait": null,
+              "speaker": "警卫兵 坤特",
+              "text": "哎，这位兄弟留步！我养的狼狗葛莱蓬贪玩跑进了哈怒恩丛林2，我得守着次元之门走不开。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-guard-zone-5f102cfd",
+              "portrait": null,
+              "speaker": "警卫兵 坤特",
+              "text": "这只钢铁笼子你先拿着，见着葛莱蓬后帮我把它装进笼子带回来。它就是性子野了点，可不能丢了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "明白了，我去哈怒恩丛林2找找。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-18"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-18",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-18"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-18",
+        "role": "offer"
+      }
+    },
+    "offer:quest-33": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "生锈的铁栅门上了沉重的锁，牢房深处隐约缩着一道身影，正焦急地向外张望。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "得先把这扇牢门打开……钥匙应该就带在附近的怪物身上，我去搜出来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-33"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-33",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-33"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-33",
+        "role": "offer"
+      }
+    },
+    "offer:quest-34": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "厚重的牢门被粗铁链紧紧扣死，栏杆后传来压抑的啜泣，里面显然还关着无辜的俘虏。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "硬砸只会惊动整座牢房。先去清理周边游荡的怪物，把开锁的钥匙找出来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-34"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-34",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-34"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-34",
+        "role": "offer"
+      }
+    },
+    "offer:quest-86": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "prisoner-izelynn-d7282ce6",
+              "portrait": null,
+              "speaker": "俘虏 艾泽林",
+              "text": "求求您，请救救我的孩子吧！哥布林把我和我的儿子、女儿拆散了，他们俩被分开关在别的牢房里……"
+            },
+            {
+              "type": "dialogue",
+              "actor": "prisoner-izelynn-d7282ce6",
+              "portrait": null,
+              "speaker": "俘虏 艾泽林",
+              "text": "我一个人逃不出去不要紧，只要他们兄妹平安无事，我做牛做马也会报答您的大恩！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "别急，我这就去把别的牢房都查一遍，把你的儿子和女儿救出来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-86"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-86",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-86"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-86",
+        "role": "offer"
+      }
+    },
+    "offer:quest-64": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "rodger-e773e0b6",
+              "portrait": null,
+              "speaker": "洛格",
+              "text": "哟，看你这身打扮，是要往西南边的矮人部落去吧？能不能顺路帮我跑一趟腿？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "rodger-e773e0b6",
+              "portrait": null,
+              "speaker": "洛格",
+              "text": "这是我的铁矿石订货单，麻烦你交给矮人部落的商人米奇科夫！炉子快没料了，我可指望这批铁矿练手呢。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "顺路而已，把订货单给我吧。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-64"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-64",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-64"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-64",
+        "role": "offer"
+      }
+    },
+    "offer:quest-65": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dylan-a44dda29",
+              "portrait": null,
+              "speaker": "迪伦",
+              "text": "请问……你能帮我个忙吗？我母亲病得很重，大夫说配药少了一味沙漠马蜂之蜂窝碎块。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "dylan-a44dda29",
+              "portrait": null,
+              "speaker": "迪伦",
+              "text": "听说矮人部落东部区域就有沙漠马蜂窝，可我根本对付不了那些凶猛的马蜂……只要带回一块碎块，我一定好好酬谢你！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "矮人部落东部区域是吧。我去把蜂窝碎块取回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-65"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-65",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-65"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-65",
+        "role": "offer"
+      }
+    },
+    "offer:quest-67": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "shredder-8bc5b3b6",
+              "portrait": null,
+              "speaker": "霍雷德",
+              "text": "嘿，哥们，能借一步说话吗？我想打一条白金项链，向心爱的姑娘表白！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "shredder-8bc5b3b6",
+              "portrait": null,
+              "speaker": "霍雷德",
+              "text": "可打造项链得用三块坚固的白金，它们都散在矿山地下2层，现在矿坑里乱糟糟的我实在下不去。帮我采三块回来行吗？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "三块坚固的白金……行，我下矿山地下2层时帮你找找。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-67"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-67",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-67"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-67",
+        "role": "offer"
+      }
+    },
+    "offer:quest-68": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "jackie-ddc12ac2",
+              "portrait": null,
+              "speaker": "杰克",
+              "text": "啧，矿山地下1层那群红翼蝙蝠真是讨厌透顶，上回下坑差点把我的帽子连同耳朵一块啄下来！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "jackie-ddc12ac2",
+              "portrait": null,
+              "speaker": "杰克",
+              "text": "我自己是懒得再跟它们较劲了。你替我收拾它们，带回一只红色蝙蝠的翅膀，也算替我出这口恶气！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "……真够记仇的。我去矿山地下1层弄一只回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-68"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-68",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-68"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-68",
+        "role": "offer"
+      }
+    },
+    "offer:quest-69": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "baldwin-4c77766c",
+              "portrait": null,
+              "speaker": "布德尹",
+              "text": "咳咳，年轻的旅人，你听听地下传来的动静——自从矿山乱起来，矿山地下2层窜进不少蓝毛狼，整宿嚎个不停。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "baldwin-4c77766c",
+              "portrait": null,
+              "speaker": "布德尹",
+              "text": "老头子我一把年纪了，实在受不了这帮不速之客。替我去收拾掉五只蓝毛狼，让我耳根子清净清净吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "矿山地下2层的五只蓝毛狼，我这就去清理。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-69"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-69",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-69"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-69",
+        "role": "offer"
+      }
+    },
+    "offer:quest-70": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "merchant-michikoff-16a8f21b",
+              "portrait": null,
+              "speaker": "商人 米奇科夫",
+              "text": "哎呀，好久不见！多亏矿山里的事解决了，采矿总算恢复，卡姆兰村那小子订的铁矿石终于备齐了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "merchant-michikoff-16a8f21b",
+              "portrait": null,
+              "speaker": "商人 米奇科夫",
+              "text": "这袋铁矿石你拿着，要是回卡姆兰村，劳烦帮我交给见习铁匠洛格。那孩子怕是等得望眼欲穿喽~"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "收好了。我回卡姆兰村时一并带给洛格。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-70"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-70",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-70"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-70",
+        "role": "offer"
+      }
+    },
+    "offer:quest-71": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-amarok-eric-2491eaca",
+              "portrait": null,
+              "speaker": "狼人 埃里克",
+              "text": "请等一下……前阵子有个矮人矿工误闯进洞穴，一见我就吓得扭头狂奔，慌乱中落下了这条项链。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-amarok-eric-2491eaca",
+              "portrait": null,
+              "speaker": "狼人 埃里克",
+              "text": "我看上面刻着舒尔伯德的名字，想还给他又怕进村再吓着矮人们……这条项链拜托你带回矮人部落，物归原主吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "我收下了。回矮人部落时，我会交到矿工舒尔伯德手里。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-71"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-71",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-71"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-71",
+        "role": "offer"
+      }
+    },
+    "offer:quest-72": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "amarok-harris-234",
+              "portrait": null,
+              "speaker": "狼人 海力斯",
+              "text": "呼……抱歉，实在不好意思再麻烦你。可我们一直躲在洞穴里不敢露面，族里的存粮早就见底了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "amarok-harris-234",
+              "portrait": null,
+              "speaker": "狼人 海力斯",
+              "text": "矿山地下1层有不少矿山蝙蝠，能不能请你帮忙捕猎一些，带回五块蝙蝠肉给大伙儿充充饥？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "矿山地下1层的五块蝙蝠肉，没问题，我去弄来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-72"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-72",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-72"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-72",
+        "role": "offer"
+      }
+    },
+    "offer:quest-73": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kevin-ba9d5a88",
+              "portrait": null,
+              "speaker": "卡宾",
+              "text": "升降机总算重新动起来了，可下面坑道荒废太久，眼下全是怪物，矿工们根本没法开工！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kevin-ba9d5a88",
+              "portrait": null,
+              "speaker": "卡宾",
+              "text": "麻烦你下到矿山地下3层清掉十只贪婪的蛆虫，再去矿山地下4层收拾八只骚乱的魔箱怪，帮我们把采矿路清出来！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "十只贪婪的蛆虫，八只骚乱的魔箱怪——我去下面走一趟。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-73"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-73",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-73"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-73",
+        "role": "offer"
+      }
+    },
+    "offer:quest-74": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "haiden-iii-427a30fc",
+              "portrait": null,
+              "speaker": "霍尔顿三世",
+              "text": "你正准备下到矿山深处吧？能拜托你一件事吗……很多年前，我祖父在矿山地下4层遭遇塌方，再也没能回来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "haiden-iii-427a30fc",
+              "portrait": null,
+              "speaker": "霍尔顿三世",
+              "text": "他生前总戴着一顶刻着霍尔顿名字的矿工帽。如果你在矿山地下4层见到那顶帽子，请一定帮我带回来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "刻着霍尔顿名字的帽子……我下到四层后会留心寻找。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-74"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-74",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-74"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-74",
+        "role": "offer"
+      }
+    },
+    "offer:quest-87": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "vigilance-force-leader-reims-dfe55364",
+              "portrait": null,
+              "speaker": "治安队队长 莱茵斯",
+              "text": "小伙子，看你身手不凡，对通缉悬赏有兴趣吗？红帽盗贼团的行动队长修米特就藏在他们山寨地下，最近嚣张得很。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "vigilance-force-leader-reims-dfe55364",
+              "portrait": null,
+              "speaker": "治安队队长 莱茵斯",
+              "text": "只要你能收拾掉修米特，把他的双刃大砍刀带回来当凭据，村里的悬赏金一分不少归你！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "红帽盗贼团的山寨地下，行动队长修米特——这趟悬赏我接了。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-87"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-87",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-87"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-87",
+        "role": "offer"
+      }
+    },
+    "offer:quest-88": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "biologist-benzino-a12fad65",
+              "portrait": null,
+              "speaker": "生物学家 本基鲁",
+              "text": "太奇妙了，实在太奇妙了！德罗斯洞穴里居然栖息着好战的魔箱怪——明明像箱子却能行动捕食，简直是未解之谜！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "biologist-benzino-a12fad65",
+              "portrait": null,
+              "speaker": "生物学家 本基鲁",
+              "text": "可惜我手无缚鸡之力，实在进不了洞穴。请你去德罗斯洞穴，替我带回一颗好战的魔箱怪之核，这可是关乎旷世论文的关键样本！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "……学者都是这么拼命的吗。我去德罗斯洞穴取一颗回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-88"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-88",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-88"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-88",
+        "role": "offer"
+      }
+    },
+    "offer:quest-89": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "melanie-the-cook-3b8f4866",
+              "portrait": null,
+              "speaker": "厨师 梅拉妮",
+              "text": "哎呀，这季节可是大饱口福的好时候！我正打算做一锅招牌蒸蛋，就缺德罗斯湿地1湿地乌龟产的新鲜蛋。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "melanie-the-cook-3b8f4866",
+              "portrait": null,
+              "speaker": "厨师 梅拉妮",
+              "text": "替我去德罗斯湿地1弄三个湿地乌龟的蛋回来吧！只要蛋够新鲜，保准让你见识见识什么叫真正的美味。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "三个湿地乌龟的蛋……我去德罗斯湿地1找找。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-89"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-89",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-89"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-89",
+        "role": "offer"
+      }
+    },
+    "offer:quest-92": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "vigilance-force-member-sina-8301f259",
+              "portrait": null,
+              "speaker": "治安队队员 斯诺",
+              "text": "糟、糟了，这下闯大祸了！我一时没看住，队里养的五只战斗乌龟全溜出村，跑去潘德利北部草原了！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "vigilance-force-member-sina-8301f259",
+              "portrait": null,
+              "speaker": "治安队队员 斯诺",
+              "text": "要是被队长发现我非挨顿狠骂不可……拜托你去草原上把那五只战斗乌龟都抓回来吧，实在感激不尽！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "……看管几只乌龟都能跑掉。行，我去潘德利北部草原帮你抓回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-92"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-92",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-92"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-92",
+        "role": "offer"
+      }
+    },
+    "offer:quest-93": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "farmer-jose-c5f09630",
+              "portrait": null,
+              "speaker": "农夫 霍斯",
+              "text": "好心人，求你帮帮我吧……我没能按期还上贝恩的高利贷，他派人把我家干活的农具全搬去抵债了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "farmer-jose-c5f09630",
+              "portrait": null,
+              "speaker": "农夫 霍斯",
+              "text": "没了农具，一家老小可怎么活下去啊！我根本不敢踏进贝恩的大豪宅，能不能求你替我去找贝恩的管家说说情？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "连谋生的农具都要抢么……我去贝恩的大豪宅见见那个管家。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-93"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-93",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-93"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-93",
+        "role": "offer"
+      }
+    },
+    "offer:quest-130": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "guard-turnak-e46028d1",
+              "portrait": null,
+              "speaker": "警备队员 图罗纳克",
+              "text": "喂，人类，帮我个忙！最近钢之兽人沼泽地区1冒出一群会飞的奇异之书，扑棱棱乱撞，连我都靠近不了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "guard-turnak-e46028d1",
+              "portrait": null,
+              "speaker": "警备队员 图罗纳克",
+              "text": "去替我消灭五只会飞的奇异之书吧！等把它们打落下来，我好捡些残页回去好好研究研究这到底是啥玩意儿。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "会飞的书……听起来确实怪异。我去沼泽地区1消灭五只。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-130"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-130",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-130"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-130",
+        "role": "offer"
+      }
+    },
+    "offer:quest-131": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "steel-orc-bauer-908f46c9",
+              "portrait": null,
+              "speaker": "巴乌戈",
+              "text": "喂，小声点，别往马洛德队长那边看！我前几天去霍尔干峡谷洞穴1巡逻，一不小心……把配剑落里头了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "steel-orc-bauer-908f46c9",
+              "portrait": null,
+              "speaker": "巴乌戈",
+              "text": "洞里那帮剧毒蜘蛛烦得要命，我懒得再跑一趟。你去霍尔干峡谷洞穴1宰了剧毒蜘蛛，悄悄把我的剑带回来，千万别声张！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "……“不小心”落在蜘蛛窝里么。知道了，我去帮你拿回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-131"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-131",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-131"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-131",
+        "role": "offer"
+      }
+    },
+    "offer:quest-132": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "steel-orc-shultz-bb82b7e8",
+              "portrait": null,
+              "speaker": "萨兹",
+              "text": "哼，又来个人类。既然你脚程不错，就去把霍尔干峡谷里那群变异狼狗收拾一下吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "steel-orc-shultz-bb82b7e8",
+              "portrait": null,
+              "speaker": "萨兹",
+              "text": "那些不知从哪儿窜出来的怪东西占了整条峡谷，净给我们添堵！去消灭二十只变异狼狗，也算是你们人类出点力。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "霍尔干峡谷的二十只变异狼狗……行，我去清理掉。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-132"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-132",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-132"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-132",
+        "role": "offer"
+      }
+    },
+    "offer:quest-133": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "steel-orc-guste-600ee8f7",
+              "portrait": null,
+              "speaker": "古斯特",
+              "text": "你打算去骨之兽人的地盘吧？那有件事非得拜托你——部落里有个叫贝鲁斯的家伙，竟背叛族人投靠了骨之兽人。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "steel-orc-guste-600ee8f7",
+              "portrait": null,
+              "speaker": "古斯特",
+              "text": "最后得到的消息说他正在悲鸣要塞1层当警卫兵。要是撞见叛变者贝鲁斯，替我们清理门户，除掉他吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "悲鸣要塞1层的叛变者贝鲁斯……我记下了，见到就解决他。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-133"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-133",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-133"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-133",
+        "role": "offer"
+      }
+    },
+    "offer:quest-134": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "guard-hedfeld-51496c08",
+              "portrait": null,
+              "speaker": "警卫兵 哈彼得",
+              "text": "你……神智还是清醒的吗？太好了……我的战友科酷倒在了被污染的神殿入口，连身份牌都落在了被诅咒的恶灵手里。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "guard-hedfeld-51496c08",
+              "portrait": null,
+              "speaker": "警卫兵 哈彼得",
+              "text": "我快撑不住这股邪恶气息了，只求你去神殿入口消灭被诅咒的恶灵，帮我找回科酷的身份牌——那是送战友一程起码的礼仪。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "放心吧。我会去被污染的神殿入口，把科酷的身份牌带回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-134"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-134",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-134"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-134",
+        "role": "offer"
+      }
+    },
+    "offer:quest-135": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "noxious-librarian-brinner-bac5428c",
+              "portrait": null,
+              "speaker": "神殿司书 布兰迪",
+              "text": "听见下面那阵发疯似的咆哮了吗……狂战士曼森已经彻底被邪恶气息吞噬，正在被污染的神殿地下1层肆虐。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "noxious-librarian-brinner-bac5428c",
+              "portrait": null,
+              "speaker": "神殿司书 布兰迪",
+              "text": "书房里连片刻安宁都保不住了。如果你们要往地下走，请顺手除掉狂战士曼森，也算是替他解脱吧……"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "被污染的神殿地下1层的狂战士曼森……我去解决他。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-135"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-135",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-135"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-135",
+        "role": "offer"
+      }
+    },
+    "offer:quest-169": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "weapon-researcher-jeff-154c1083",
+              "portrait": null,
+              "speaker": "武器研究家 杰夫",
+              "text": "哟，小伙子，看你这副装束缺件趁手的防具吧？正好，我这儿缺几样材料，你替我跑趟腿，我给你打件好铠甲！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "weapon-researcher-jeff-154c1083",
+              "portrait": null,
+              "speaker": "武器研究家 杰夫",
+              "text": "出帝国首都往南就是哈怒恩丛林，帮我弄粘液怪之油和树丛怪物的枝条各三个回来，包你满意！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "粘液怪之油和树丛怪物的枝条各三个……好，你可别糊弄我。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-169"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-169",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-169"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-169",
+        "role": "offer"
+      }
+    },
+    "offer:quest-171": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "凯恩，正好帮我搭把手！连地下那批魔法书也跟着发疯了，我得拿到样本才能查清它们暴走的源头。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "从黑暗教团礼堂南边的地下训练场就能通往被封锁的地下城，去收拾那里暴走的魔法书，帮我带回四个暴走的魔法书之核吧！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "……又是你的实验惹出来的麻烦吧。我去收集四个核回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-171"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-171",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-171"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-171",
+        "role": "offer"
+      }
+    },
+    "offer:quest-172": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "maria-a5ef27b3",
+              "portrait": null,
+              "speaker": "露西",
+              "text": "那个……大哥哥，能帮我一个忙吗？我写了一封信，想送给托尼，可自己不好意思拿过去……"
+            },
+            {
+              "type": "dialogue",
+              "actor": "maria-a5ef27b3",
+              "portrait": null,
+              "speaker": "露西",
+              "text": "这封信拜托大哥哥替我转交给托尼吧！他就在首都去往广场的路边。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "行，信我收好了，这就去广场路边找托尼。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-172"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-172",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-172"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-172",
+        "role": "offer"
+      }
+    },
+    "offer:quest-181": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-da3b1c3e",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "凯恩，有空替我跑趟地下吧。最近进训练场的人个个萎靡不振，查了半天，原来是刀针蚊子在暗地里作祟。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-da3b1c3e",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "去黑暗骑士团地下训练场2，帮我消灭五只刀针蚊子。要是不趁早清掉，大伙儿的力气都得被它们吸干。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "黑暗骑士团地下训练场2的五只刀针蚊子……我知道了，这就去处理。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-181"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-181",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-181"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-181",
+        "role": "offer"
+      }
     }
   },
   "events": [
@@ -272556,7 +274458,7 @@
         "money": 50,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-18",
       "completeScript": "complete:quest-18",
       "progressText": "在$R哈怒恩丛林2$B，用钢铁笼子捕获$R狼狗葛莱蓬$B之后，送到$S次元之门警卫兵坤特$B那里去吧。",
       "completeText": "真是太感谢你了，我可不能没有它啊。",
@@ -273968,7 +275870,7 @@
         "money": 0,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-33",
       "completeScript": "complete:quest-33",
       "progressText": "说不定第2个监狱的$R钥匙$B就在$R周边其中一只的怪物$B身上呢。快干掉那些怪物，找到钥匙吧。",
       "completeText": "你用钥匙打开了监狱的门。",
@@ -274131,7 +276033,7 @@
         "money": 0,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-34",
       "completeScript": "complete:quest-34",
       "progressText": "说不定第3个监狱的$R钥匙$B就在$R周边其中一只的怪物$B身上呢。快干掉那些怪物，找到钥匙吧。",
       "completeText": "你用钥匙打开了监狱的门。",
@@ -276770,7 +278672,7 @@
         "money": 100,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-64",
       "completeScript": "complete:quest-64",
       "progressText": "卡姆兰的$R见习铁匠$R洛格$B说，要是去矮人部落，就顺便帮他把$R铁矿石订货单$B，送到矮人部落的商人$S米奇科夫$B那里。",
       "completeText": "哎~这可怎么办啊？现在由于矿山中出现了$R狼人$B，采矿工作都停止了，铁矿石自然也就没有了...无论如何，还是感谢你把订货单送来。下次有需要再麻烦你，我先谢过了哈~",
@@ -276849,7 +278751,7 @@
         "money": 120,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-65",
       "completeScript": "complete:quest-65",
       "progressText": "卡姆兰村里的青年$S迪伦$B，正在寻找可以治疗自己母亲的药物，他委托你去帮他找些$R沙漠马蜂之蜂窝碎块$B。据说沙漠马蜂之蜂窝在$R矮人部落东部区域$B可以找到。",
       "places": {
@@ -277054,7 +278956,7 @@
         "money": 130,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-67",
       "completeScript": "complete:quest-67",
       "progressText": "矮人部落的青年$S霍雷德$B，为了向心爱的女人表白，想制造一条白金项链。他委托你到$R矿山地下2层$B，帮他弄来3个$R坚固的白金$B。",
       "completeText": "真是太感谢你了！如果我能表白成功，到时候一定会请你喝喜酒的！",
@@ -277167,7 +279069,7 @@
         "money": 130,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-68",
       "completeScript": "complete:quest-68",
       "progressText": "矮人部落的矿工$S杰克$B，委托你帮他收集$R红翼蝙蝠的翅膀$B。红翼蝙蝠就住在$R矿山地下1层$B。",
       "completeText": "啊哈~终于出了这口恶气啊！&N辛苦啦。这是你应得的报酬。",
@@ -277245,7 +279147,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-69",
       "completeScript": "complete:quest-69",
       "progressText": "矮人部落的老伯$S布德尹$B，委托你到$R矿山地下2层$B去抓$R5只蓝毛狼。",
       "completeText": "真是辛苦你了。这下子耳根应该可以清净一点了。",
@@ -277357,7 +279259,7 @@
         "money": 140,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-70",
       "completeScript": "complete:quest-70",
       "progressText": "矮人部落的商人$S米奇科夫$B，拜托你把$R铁矿石$B送到卡姆兰村的见习铁匠$S洛格$B那里。",
       "completeText": "哦也~！终于拿到铁矿石了。真是太感谢你了啊。如果我什么时候能成为正式铁匠，肯定会让你享受到特别优惠的~",
@@ -277441,7 +279343,7 @@
         "money": 130,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-71",
       "completeScript": "complete:quest-71",
       "progressText": "狼人洞穴的$S狼人埃里克$B说，不久前有个矮人矿工在看到自己后，被吓得惊慌失措的逃跑了，落下了一条$R项链$B。这个项链好像是矮人矿工$S舒尔伯德$B之物，埃里克拜托你帮他还回去。",
       "places": {
@@ -277519,7 +279421,7 @@
         "money": 0,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-72",
       "completeScript": "complete:quest-72",
       "progressText": "到$R矿山地下1层$B去抓$R矿山蝙蝠$B，并弄到$R5个蝙蝠肉$B，给狼人洞穴的$S狼人海力斯$B吧。",
       "completeText": "真是太感谢你了...你为我们做的实在是太多了...",
@@ -277638,7 +279540,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-73",
       "completeScript": "complete:quest-73",
       "progressText": "矮人矿山地下1层的$S矿山技术员卡宾$B，拜托你去收拾那些游荡在矿山地下的怪兽。到$R矿山地下3层$B和$R矿山地下4层$B，分别消灭$R10只贪婪的蛆虫$B和$R8只骚乱的魔箱怪$B吧。",
       "completeText": "这么快就回来了啊？果然是很有实力啊！",
@@ -277781,7 +279683,7 @@
         "money": 130,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-74",
       "completeScript": "complete:quest-74",
       "progressText": "矮人矿山地下1层的$S矿山技术员霍尔顿3世$B委托你，如果下到$R矿山地下4层$B就帮他寻找一个刻着$S霍尔顿$B名字的帽子。",
       "places": {
@@ -279169,7 +281071,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-86",
       "completeScript": "complete:quest-86",
       "progressText": "$S艾泽林$B请你去救出她的$R儿子$B和$R女儿$B。他们与艾泽林好像被分开关在$R不同的监狱$B里。",
       "completeText": "谢天谢地！您真的救出我的孩子了啊...我真不知道该如何感谢您的大恩大德...",
@@ -279260,7 +281162,7 @@
         "money": 270,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-87",
       "completeScript": "complete:quest-87",
       "progressText": "潘德利村的$S莱茵斯$B说，只要你去抓住$S行动队长修米特$B，并带回他的$R双刃大砍刀$B作为证据的话，就会给你悬赏金。据说修米特就藏在$R红帽盗贼团的山寨地下$B。",
       "places": {
@@ -279345,7 +281247,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-88",
       "completeScript": "complete:quest-88",
       "progressText": "潘德利村的$S生物学家本基鲁$B，委托你去$R德罗斯洞穴$B，从$R好战的魔箱怪$B身上收集魔箱怪之$R核$B。",
       "completeText": "终于得到魔箱怪之核了~！只要好好研究这些发表论文，整个学界都会震惊的！&N能告诉我你的名字吗？只要你愿意，我可以在论文的最后也加上你的名字...",
@@ -279424,7 +281326,7 @@
         "money": 240,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-89",
       "completeScript": "complete:quest-89",
       "progressText": "潘德利村的$S厨师梅拉妮$B，让你去$R湿地乌龟$B生存的地方，收集$R3个湿地乌龟的蛋$B。&N据说湿地乌龟在$R德罗斯湿地1$B可以找到。",
       "places": {
@@ -279751,7 +281653,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-92",
       "completeScript": "complete:quest-92",
       "progressText": "潘德利村的治安队队员$S斯诺$B，让你去$R潘德利草原$B，帮忙抓回$R5只战斗乌龟$B。",
       "completeText": "呼~这下可以放心了，非常感谢~",
@@ -279816,7 +281718,7 @@
         "money": 250,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-93",
       "completeScript": "complete:quest-93",
       "progressText": "潘德利村的$S农夫霍斯$B说，他未能及时还清高利贷，贝恩拿走了他家里的农具抵债，现在一家子没有办法维持生计了，让你帮忙去找$S贝恩的管家$B说说情。",
       "places": {
@@ -283055,7 +284957,7 @@
         "money": 170,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-130",
       "completeScript": "complete:quest-130",
       "progressText": "钢之兽人部落$S警备队员图罗纳克$B，让你消灭$R5只会飞的奇异之书$B，$R会飞的奇异之书$B在$R沼泽地区1$B可以找到。",
       "completeText": "非常感谢！现在可以开始研究了，从哪儿开始好呢？",
@@ -283134,7 +285036,7 @@
         "money": 200,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-131",
       "completeScript": "complete:quest-131",
       "progressText": "钢之兽人部落$S巴乌戈$B说，委托你去$R霍尔干峡谷洞穴1$B消灭$R剧毒蜘蛛$B,帮忙找回他的$R剑$B。",
       "places": {
@@ -283263,7 +285165,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-132",
       "completeScript": "complete:quest-132",
       "progressText": "钢之兽人部落$S萨兹$B请你消灭$R20个变异狼狗$B。$R变异狼狗$B在整个$R霍尔干峡谷$B都可以找到。",
       "completeText": "辛苦了~你可千万不要觉得很委屈，这是你们人类留下的烂摊子，收拾这烂摊子，也是你应该做的。",
@@ -283453,7 +285355,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-133",
       "completeScript": "complete:quest-133",
       "progressText": "钢之兽人$S古斯特$B拜托你，在骨之兽人地区除掉$S叛变者贝鲁斯$B。据最后传过来的消息，他应该在$R悲鸣要塞1层$B当警卫兵。",
       "completeText": "除掉了？！谢谢...贝鲁斯你这个愚蠢的家伙...",
@@ -283532,7 +285434,7 @@
         "money": 200,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-134",
       "completeScript": "complete:quest-134",
       "progressText": "$S被污染的警卫兵哈彼得$B让你在$R被污染的神殿入口，$B消灭$R被诅咒的恶灵$B，找回$R科酷的身份牌$B。",
       "completeText": "非常感谢，我一辈子都不会忘记你的。",
@@ -283725,7 +285627,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-135",
       "completeScript": "complete:quest-135",
       "progressText": "$S被污染的神殿司书布兰迪$B，让你消灭$R被污染的神殿地下1层$B的$S狂战士曼森$B。",
       "completeText": "终于可以安静些了。那现在只等人来拯救我们的灵魂了...",
@@ -287517,7 +289419,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-169",
       "completeScript": "complete:quest-169",
       "progressText": "帮$S武器研究家杰夫$B，收集制作$R铠甲$B所需的材料吧。材料就是$R粘液怪之油$B和$R树丛怪物的枝条$B各$R3个$B，这些都可以在$R帝国首都南边$B的$R哈怒恩丛林$B中找到。",
       "places": {
@@ -287970,7 +289872,7 @@
         "money": 320,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-171",
       "completeScript": "complete:quest-171",
       "progressText": "$S黑魔法师卡茵$B委托你去收集$R4个被封锁的地下城$B的$R暴走的魔法书$B之$R核$B。$R被封锁的地下城$B与$R黑暗教团礼堂$B南边的$R地下训练场$B连在一起。",
       "completeText": "哦哦，非常感谢！凯恩，你果然很厉害啊。&N现在可以找出它们爆走的原因了。",
@@ -288106,7 +290008,7 @@
         "money": 0,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-172",
       "completeScript": "complete:quest-172",
       "progressText": "$R首都$B的$S露西$B委托你把这封$R信$B交给$S托尼$B,他在去往$R广场$B的路边。",
       "completeText": "嗯？哥哥你是谁？&N信？大男人为什么给我这个...啊！这字体不是...！",
@@ -289061,7 +290963,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-181",
       "completeScript": "complete:quest-181",
       "progressText": "$S黑魔法师卡茵$B委托你去消灭$R5只刀针蚊子$B。&N去$R黑暗骑士团地下训练场2$B消灭刀针蚊子吧。",
       "completeText": "这么快就弄好了？太感谢了！",

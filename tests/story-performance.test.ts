@@ -24,7 +24,7 @@ test('black-screen and lit-map narration are marked distinctly and normal dialog
   assert.equal(screenLines.length, 65);
   assert.equal(screenLines.filter(entry => entry.name === 'event-0').length, 6);
   assert.equal(screenLines.filter(entry => entry.name === 'event-2').length, 4);
-  assert.equal(narrationLines.length, 81);
+  assert.equal(narrationLines.length, 83);
   for (const { name, action } of [...screenLines, ...narrationLines]) {
     assert.equal(action.actor, null, `${name} 的旁白不该点角色`);
     assert.ok(!action.portrait, `${name} 的旁白不该带立绘`);

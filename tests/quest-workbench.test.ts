@@ -70,6 +70,7 @@ const SCREEN_STATUS_QUEST = 'quest-32';
 const REWRITTEN_STATUS_QUEST = 'quest-38';
 const NOT_WIRED_STATUS_QUEST = 'test-not-wired';
 const JOURNAL_PENDING_QUEST = 'test-journal-pending';
+const GIVER_FALLBACK_QUEST = 'test-giver-fallback';
 const MISSING_STATUS_QUEST = 'quest-79';
 const npcStatusText = '测试完成台词：作为 NPC 对白说出。';
 const narrationStatusText = '测试完成台词：作为系统旁白显示。';
@@ -148,6 +149,19 @@ syntheticCampaign.scripts[`test-offer:${JOURNAL_PENDING_QUEST}`] = {
     exit: { type: 'end' },
   }],
 };
+
+const giverFallbackTemplate = findQuest(syntheticCampaign, 'quest-18');
+const giverFallbackQuest: CampaignQuest = {
+  ...JSON.parse(JSON.stringify(giverFallbackTemplate)) as CampaignQuest,
+  id: GIVER_FALLBACK_QUEST,
+  title: '测试发布人通用接取',
+  offerScript: undefined,
+  groupId: undefined,
+  eventIds: [],
+  storyEventIds: [],
+  nextQuestIds: [],
+};
+syntheticCampaign.quests.push(giverFallbackQuest);
 
 const missingStatusQuest = findQuest(syntheticCampaign, MISSING_STATUS_QUEST);
 delete (missingStatusQuest as Partial<CampaignQuest>).completeText;
@@ -283,13 +297,20 @@ test('去找费罗赛普妮 is auto-accepted after a prerequisite quest completi
   assert.match(accept.condition ?? '', /完成「黑暗教团教主的差事」/);
 });
 
-test('坤特的狼狗 shows a fallback conversation with the named guard and no dedicated offer dialogue', () => {
+test('坤特的狼狗 has a dedicated offer dialogue with the named guard, and quests without offerScript fall back to giver-fallback', () => {
   const detail = detailFor('quest-18');
   const accept = detail.accept.cards[0];
-  assert.equal(accept.kind, 'giver-fallback');
-  assert.match(accept.label, /警卫兵 坤特/);
-  assert.equal(accept.hasDedicatedDialogue, false);
-  assert.match(accept.detail ?? '', /没有专属接取对白/);
+  assert.equal(accept.kind, 'offer-script');
+  assert.equal(accept.hasDedicatedDialogue, true);
+  assert.ok(accept.script);
+  assert.ok(scriptTexts(accept.script.blocks).includes('警卫兵 坤特'));
+
+  const fallbackDetail = syntheticDetailFor(GIVER_FALLBACK_QUEST);
+  const fallback = fallbackDetail.accept.cards[0];
+  assert.equal(fallback.kind, 'giver-fallback');
+  assert.match(fallback.label, /警卫兵 坤特/);
+  assert.equal(fallback.hasDedicatedDialogue, false);
+  assert.match(fallback.detail ?? '', /没有专属接取对白/);
 });
 
 test('瞎眼的鲸肯 offer script contains a choice, a branch and a direct settlement branch', () => {
@@ -381,9 +402,9 @@ test('完成台词状态区分缺失、NPC 对白、系统旁白、黑幕旁白�
   assert.equal(realNarration.texts.completeTextNote, '已作为系统旁白写入交付剧情');
 });
 
-test('缺口口径排除纯日志外标记、日志外终态路标与即时完成后事件，Batch 3 后全部主线、交付与日志外缺口清零（剩 83 个支线接取缺口）', () => {
+test('缺口口径排除纯日志外标记、日志外终态路标与即时完成后事件，Batch 4a 后主线、交付、日志外与早中期支线缺口清零（剩 54 个支线接取缺口）', () => {
   assert.equal(workbench.total.journalOutside, 135);
-  assert.equal(workbench.total.withGaps, 83);
+  assert.equal(workbench.total.withGaps, 54);
   assert.deepEqual(
     workbench.quests.filter(summary => summary.kind === 'main' && summary.gaps.length > 0).map(summary => summary.id),
     [],
