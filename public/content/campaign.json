@@ -256697,6 +256697,1447 @@
         "quest": "quest-483",
         "role": "offer"
       }
+    },
+    "offer:quest-157": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-lars-ff7d92aa",
+              "portrait": null,
+              "speaker": "巴文迪猎人 拉斯",
+              "text": "嘿，那边的新面孔！看你握兵器的架势挺稳，有没有兴趣接一单$S巴文迪猎人公会$B的入门悬赏？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-lars-ff7d92aa",
+              "portrait": null,
+              "speaker": "巴文迪猎人 拉斯",
+              "text": "目标就在附近：$R哈怒恩丛林1$B的$R盐酸粘液怪$B，还有$R哈怒恩丛林2$B里的$R饥饿的狼首领$B。拿它们练练手，干掉后回来找我领赏靴和赏金吧~"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "两只头目而已，顺手清掉。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-157"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-157",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-157"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-157",
+        "role": "offer"
+      }
+    },
+    "offer:quest-158": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-hugh-6ac8f94d",
+              "portrait": null,
+              "speaker": "巴文迪猎人 霍伊",
+              "text": "这鬼天气热得能烤焦靴底，偏偏沙漠和洞窟里冒出一串难缠的悬赏货：$R哈肯沙漠3$B的$R鳄龟$B、$R蜘蛛巢穴1$B的$R狼蛛$B，还有$R哥布林巢穴1$B的$R食人老鼠$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-hugh-6ac8f94d",
+              "portrait": null,
+              "speaker": "巴文迪猎人 霍伊",
+              "text": "往深处走还有$R哥布林巢穴3$B的$R黑色吸血蝙蝠$B，以及$R哥布林根据地1$B的$R哥布林剑斗士马格纳杜$B。全清完别折返了，直接去$R绿洲$B找巴文迪猎人$S多尔$B领赏，顺便讨口水喝。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "正好要穿过沙漠。解决完我去找$S多尔$B。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-158"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-158",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-158"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-158",
+        "role": "offer"
+      }
+    },
+    "offer:quest-159": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-mowanza-d0d69c26",
+              "portrait": null,
+              "speaker": "巴文迪猎人 乌斯卡",
+              "text": "噢~风尘仆仆地从沙漠那边过来，身手应该不赖吧？卡姆兰外头有两头挡着商路的硬茬，正缺个能打的去拔钉子。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-mowanza-d0d69c26",
+              "portrait": null,
+              "speaker": "巴文迪猎人 乌斯卡",
+              "text": "$R卡姆兰南部区域$B的$R死亡之蝎$B，还有$R卡姆兰荒野$B里的$R刺猬仙人掌$B。把这两只头目收拾干净再回村找我，猎人配剑和赏金都不会少你的。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "蝎子和仙人掌罢了。解决完就回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-159"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-159",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-159"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-159",
+        "role": "offer"
+      }
+    },
+    "offer:quest-160": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-boaz-ffa6cf3b",
+              "portrait": null,
+              "speaker": "巴文迪猎人 贝陀夫",
+              "text": "咳、咳……不好意思，矿洞里的粉尘实在太呛，我这老气管炎一犯就下不了深层，这单矿山悬赏只好拜托路过的能人了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-boaz-ffa6cf3b",
+              "portrait": null,
+              "speaker": "巴文迪猎人 贝陀夫",
+              "text": "目标一共三个：$R矿山地下2层$B的$R狼人杀人魔扎克$B、$R矿山地下3层$B的$R永恒饥饿之蛆虫$B，还有盘踞在$R矿山地下4层$B的$R钢铁魔箱怪$B。劳驾替我清掉，完事回矮人部落找我结算。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "你留在这儿喘口气吧，矿洞里的家伙我去处理。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-160"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-160",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-160"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-160",
+        "role": "offer"
+      }
+    },
+    "offer:quest-161": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-othniel-17ccae6d",
+              "portrait": null,
+              "speaker": "巴文迪猎人 奥多内",
+              "text": "吓——哦，是活人啊！别误会，我才不是怕这神殿太阴森，只是独自守着太久没个伴……这儿压着一单中级硬活，先是$R钢之兽人沼泽地区1$B的$R恶魔典籍$B和$R霍尔干峡谷3$B的$R传说中的银狼$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-othniel-17ccae6d",
+              "portrait": null,
+              "speaker": "巴文迪猎人 奥多内",
+              "text": "其余三个是$R骨之兽人区域1$B的$R霍尔干火熊$B、$R悲鸣要塞3层$B的$R虐杀者兹罗帕斯$B，还有$R被污染的神殿入口$B的$R被下烙印者的亡灵$B。清完记得回来找我交差……顺便多聊两句也行！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "领赏我会回来，闲聊免了。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-161"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-161",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-161"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-161",
+        "role": "offer"
+      }
+    },
+    "offer:quest-162": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-clint-e88c2f99",
+              "portrait": null,
+              "speaker": "巴文迪猎人 克林特",
+              "text": "哟，你就是最近在各地猎人分会传开的那位狠角色吧？刚好，德罗斯一带冒出三头难啃的头目，正适合试一试你的真本事。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-clint-e88c2f99",
+              "portrait": null,
+              "speaker": "巴文迪猎人 克林特",
+              "text": "$R德罗斯洞穴$B里专咬冒险者的$R乱咬东西的魔箱怪$B、$R德罗斯湿地1$B的$R红鼻子湿地乌龟$B，还有$R德罗斯湿地2$B的$R黑色网纹毒蛇$B。全放倒后回潘德利村找我，我这儿还有更棘手的活等你呢。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "先把这三头清了再说。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-162"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-162",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-162"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-162",
+        "role": "offer"
+      }
+    },
+    "offer:quest-347": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-lars-9521311c",
+              "portrait": null,
+              "speaker": "巴文迪猎人 拉斯",
+              "text": "哦呀，好久不见！看你这一身杀气，早不是当初在丛林边热身的新手了~可惜如今这片林子和修道院早就变了天，冒出来的可全是狠茬。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-lars-9521311c",
+              "portrait": null,
+              "speaker": "巴文迪猎人 拉斯",
+              "text": "$R哈怒恩丛林2$B的$R暴走的树丛怪$B、$R哈怒恩丛林4$B的$R恶贼格尔克$B，还有躲在$R贝勒塞教团修道院2$B的$R背叛教团的高级祭司$B。把这三股祸害拔掉再回来找我，猎人公会的勋章就归你了！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "这片林子倒是比以前热闹多了。交给我吧。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-347"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-347",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-347"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-347",
+        "role": "offer"
+      }
+    },
+    "offer:quest-348": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-rubin-520d6d93",
+              "portrait": null,
+              "speaker": "巴文迪猎人 鲁宾",
+              "text": "战事一起，草原到关口全乱了套。艾伦尼那边还没消停，五头最要命的悬赏恶煞先趁乱占了要道：$R比奥利安草原5$B的$R恶徒杰夫$B、$R比奥利安草原7$B的$R草原食人乌龟$B，还有$R亡者的迷宫3$B里的$R艾伦尼突变蝎子$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-rubin-520d6d93",
+              "portrait": null,
+              "speaker": "巴文迪猎人 鲁宾",
+              "text": "再往前还有$R烽火台2层$B的$R癫疯的白发哥布林战士$B，以及堵死$R艾多伦关口$B的$R凶暴的狼人$B。这种硬骨头只有高阶猎手啃得动——一路清过去后，直接到$R艾多伦丛林1$B找巴文迪猎人$S克莱伊$B领赏就行。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "五个麻烦家伙都在前路上。清完我直接找$S克莱伊$B。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-348"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-348",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-348"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-348",
+        "role": "offer"
+      }
+    },
+    "offer:quest-349": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-reeves-2c2e99ce",
+              "portrait": null,
+              "speaker": "巴文迪猎人 利岩",
+              "text": "哎呀，总算见到正主了！各地分会的赏金簿上可早就传遍了你的名号~我特意替你留了一单罗尼恩一带的高阶悬赏。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-reeves-2c2e99ce",
+              "portrait": null,
+              "speaker": "巴文迪猎人 利岩",
+              "text": "$R黑帽盗贼团宿舍2$B的$R黑帽盗贼团副头领$B、$R眼球怪栖息地1$B的$R狂暴的洞穴老鼠$B、$R眼球怪栖息地2$B的$R魅惑之眼球怪$B，以及$R德普尼恩西部$B的$R猛毒丛林蜘蛛$B。解决后回罗尼恩村找我，顺便谈谈进公会的事如何？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "进公会没兴趣，赏金我倒是接了。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-349"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-349",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-349"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-349",
+        "role": "offer"
+      }
+    },
+    "offer:quest-350": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-barlog-59118b14",
+              "portrait": null,
+              "speaker": "巴文迪猎人贝拉",
+              "text": "这片永恒之森绕得人晕头转向，我和搭档$S平陀$B也走散了……偏偏林子深处游荡的几个头目凶得离谱，单凭我一个人可不敢硬闯。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-barlog-59118b14",
+              "portrait": null,
+              "speaker": "巴文迪猎人贝拉",
+              "text": "拜托你顺路除掉$R永恒之森2$B的$R红花树丛怪$B、$R永恒之森4$B的$R暴走的翅膀粘液怪$B，还有$R暗精灵灵魂区域2$B的$R暗精灵精英之灵魂$B。完事后直接去$R永恒之森6$B找巴文迪猎人$S平陀$B领赏——顺带看看他找着出路没。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "迷路了还不忘挂悬赏……行，我会转告$S平陀$B。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-350"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-350",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-350"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-350",
+        "role": "offer"
+      }
+    },
+    "offer:quest-351": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-arnold-42fe291f",
+              "portrait": null,
+              "speaker": "巴文迪猎人伊斯塔",
+              "text": "嘿嘿，总算来了个同样不怕冷的狠角色！我一个人类孤零零站在雪之精灵部落里，总觉得周围的精灵都在瞅我，正想找个靠得住的接下这单冰原高阶悬赏。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-arnold-42fe291f",
+              "portrait": null,
+              "speaker": "巴文迪猎人伊斯塔",
+              "text": "猎物分别是$R清霜平原$B的$R寒牙狼人$B、$R冰之要塞$B的$R冰弹乌龟$B，以及守在$R净化之洞2$B里的$R净化之洞监视者$B。这三头可都是冰原上的硬角色，放倒后回部落找我领赏吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "只要赏金照付，冰天雪地也没什么区别。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-351"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-351",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-351"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-351",
+        "role": "offer"
+      }
+    },
+    "offer:quest-352": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-hunde-452a144f",
+              "portrait": null,
+              "speaker": "巴文迪猎人 旬迪尼",
+              "text": "能在这种浓雾锁死的村子里遇上顶尖好手，倒也稀奇。困在这儿出不去，盯着那些要命的怪物发发悬赏，已经是我最后的消遣了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-hunde-452a144f",
+              "portrait": null,
+              "speaker": "巴文迪猎人 旬迪尼",
+              "text": "敢不敢接我压箱底的赏单？$R浓雾森林2$B的$R食人雪花怪$B、$R浓雾村庄旧宅1$B的$R暴走的日志$B，还有$R封印地下城3-2$B的$R精灵副队长的灵魂$B。全斩了回来找我，这顶前任猎手之头盔才算配得上你。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "正好活动一下筋骨。等我回来吧。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-352"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-352",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-352"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-352",
+        "role": "offer"
+      }
+    },
+    "offer:quest-353": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-3d13b5ee",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "滋滋——想拿$R组合配方$B的话，先去$R黑暗教团的仓库$B替我收集$R5个铁块$B来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-3d13b5ee",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "只要材料管够，这趟差事随时都能反复来交，我手里的配方多着呢。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-353"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-353",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-353"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-353",
+        "role": "offer"
+      }
+    },
+    "offer:quest-354": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-9942e2a8",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "嗨，我正在试新配方，帮我弄来$R3个虚弱仙人掌的汁液$B和$R3个椰子树果实$B吧~~"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-9942e2a8",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "在$R哈肯沙漠5$B消灭$R虚弱的仙人掌$B能拿到汁液，$R绿洲$B里能捡到果实。多送几批也欢迎，每次都有$R组合配方$B当谢礼噢。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-354"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-354",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-354"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-354",
+        "role": "offer"
+      }
+    },
+    "offer:quest-355": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-55b7b351",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "嘎吱……底座又松得直晃！快去$R被污染的神殿地下2层$B帮我找回$R1个融合器固定装置$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-55b7b351",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "老毛病隔阵子就犯，每次帮我修稳，我都拿珍藏几十年的$R组合配方$B报答你。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-355"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-355",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-355"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-355",
+        "role": "offer"
+      }
+    },
+    "offer:quest-356": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-3d13b5ee",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "嗡嗡——新型融合程序刚上线，正缺试机素材！去$R哈怒恩丛林1$B收集$R3个巨石$B，再去$R哈怒恩丛林2$B收集$R3个枯树枝$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-3d13b5ee",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "新机型得反复试造才稳妥，随时都能再带材料过来换$R组合配方$B！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-356"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-356",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-356"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-356",
+        "role": "offer"
+      }
+    },
+    "offer:quest-357": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-abc1ecb0",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "在这悬崖上靠自己升级可不容易……去$R比奥利安草原7$B打$R草原乌龟$B、到$R卢安克峡谷1$B打$R峡谷火熊$B，帮我收集$R草原乌龟的龟壳$B和$R峡谷火熊的胆囊$B各$R3个$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-abc1ecb0",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "独自拼搏的升级工程总要反复调校，你愿意多送几轮来，我就照样拿$R组合配方$B答谢。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-357"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-357",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-357"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-357",
+        "role": "offer"
+      }
+    },
+    "offer:quest-358": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-417ebc09",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "哎哟，又被扎了一下！$R艾多伦丛林4$B周围的$R树丛蝎子$B一经过就戳我外壳，快帮我消灭$R4只$B！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-417ebc09",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "那帮家伙赶走一批又会冒出来，只要你随时再来清一轮，我就拿$R组合配方$B酬谢你。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-358"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-358",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-358"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-358",
+        "role": "offer"
+      }
+    },
+    "offer:quest-362": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-390578f3",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "就算精灵从不用我，自我改造也不能停！去西边$R永恒之森4$B打$R翅膀粘液怪$B拿$R3个粘液怪之碎块$B，再去南边$R永恒之森3$B打$R树丛怪$B拿$R3个树丛怪物的枝干$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-390578f3",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "研发要一遍遍试料，每次带回来我都会送你$R组合配方$B——顺便帮我多多宣传啊。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-362"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-362",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-362"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-362",
+        "role": "offer"
+      }
+    },
+    "offer:quest-363": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-0aa8ba92",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "哼，我可不是非求你不可……既然你碰巧路过，就去$R白色山谷1、2$B和$R冰之要塞$B收集$R红色魔力结晶$B、$R灰色魔力结晶$B、$R绿色魔力结晶$B各$R3个$B吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-0aa8ba92",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "伟大精灵的造物可是要反复调试的，你随时多送几趟也无妨，本机自然会赏你$R组合配方$B。呵呵呵呵~"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-363"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-363",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-363"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-363",
+        "role": "offer"
+      }
+    },
+    "offer:quest-364": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-45caedc2",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "唔……我原本叫什么来着？灵魂被束缚在这台$S融合器$B里久了，连自己的名字都一再模糊……"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-45caedc2",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "请去$R冥河之路2$B，从$R精灵战士们的遗骸$B中替我找回刻着名字的$R融合器管理员的项链$B。记忆总是反复消散，若你愿意再来帮忙，我只能以$R组合配方$B相赠。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-364"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-364",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-364"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-364",
+        "role": "offer"
+      }
+    },
+    "offer:quest-365": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-679fb40c",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "吵死了！外面乱嚎乱窜的，还让不让我专心进行伟大的组合工程了？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-679fb40c",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "去$R宁静平原$B干掉$R3只红眼狼$B，再到东边的$R领悟之森$B解决$R4只澳洲毒蛇$B。只要又吵起来就随时再来清一趟，我拿$R组合配方$B换个清静。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-365"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-365",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-365"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-365",
+        "role": "offer"
+      }
+    },
+    "offer:quest-366": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-d14105d8",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "呼呼呼！本机要挑战一次前所未有的惊人融合，去$R神殿地下3层$B找$R不完整的生命体$B拿$R不完整生命体的鞭毛$B，再到$R巡礼之路$B找$R被诅咒者$B拿$R被诅咒者的刀刃$B，各$R3个$B！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fusion-machine-d14105d8",
+              "portrait": null,
+              "speaker": "融合器",
+              "text": "高危实验可不会一次就满足，你随时再送素材过来，我都照例给你$R组合配方$B！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-366"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-366",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-366"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-366",
+        "role": "offer"
+      }
     }
   },
   "events": [
@@ -289213,7 +290654,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-157",
       "completeScript": "complete:quest-157",
       "progressText": "去消灭$R盐酸粘液怪$B和$R饥饿的狼首领$B之后，回去找巴文迪猎人$S拉斯$B吧。",
       "completeText": "哇哦！辛苦你了哈！巴文迪猎人分布在这个大陆的每一个角落，都在等待着你这样的勇士呢~在旅途中不妨仔细找找巴文迪猎人的身影吧~",
@@ -289323,7 +290764,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-158",
       "completeScript": "complete:quest-158",
       "progressText": "去消灭$R狼蛛$B、$R鳄龟$B、$R黑色吸血蝙蝠$B、$R食人老鼠$B、$R哥布林剑斗士马格纳杜$B后，到$R绿洲$B找巴文迪猎人$S多尔$B吧。",
       "completeText": "辛苦了~！大热天的，真是苦了你了~来喝口水吧~",
@@ -289430,7 +290871,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-159",
       "completeScript": "complete:quest-159",
       "progressText": "去消灭$R死亡之蝎$B和$R刺猬仙人掌$B，之后回去找巴文迪猎人$S乌斯卡$B吧。",
       "completeText": "噢~实力不错嘛~你这是要去矮人部落吗？那里也有我们巴文迪猎人哦。去找他聊聊吧。",
@@ -289526,7 +290967,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-160",
       "completeScript": "complete:quest-160",
       "progressText": "去消灭$R钢铁魔箱怪$B、$R狼人杀人魔扎克$B、$R永恒饥饿之蛆虫$B，之后回去找巴文迪猎人$S贝陀夫$B吧。",
       "completeText": "太感谢你了！这下总算是了却一桩心事了。呵呵~本来是应该由我负责处理的。但是因为我有气管炎，不适合长期呆在矿山中...所以才...",
@@ -289642,7 +291083,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-161",
       "completeScript": "complete:quest-161",
       "progressText": "去消灭$R传说中的银狼$B、$R恶魔典籍$B、$R霍尔干火熊$B、$R虐杀者兹罗帕斯$B、$R被下烙印者的亡灵$B，之后回去找巴文迪猎人$S奥多内$B吧。",
       "completeText": "辛苦了~什么？这么快就要走了？啊，我不是因为害怕，就是有点孤单...",
@@ -289756,7 +291197,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-162",
       "completeScript": "complete:quest-162",
       "progressText": "去消灭$R黑色网纹毒蛇$B、$R乱咬东西的魔箱怪$B、$R红鼻子湿地乌龟$B，之后回去找巴文迪猎人$S克林特$B吧。",
       "completeText": "太棒了！果然是名不虚传啊！哦~对了！要不要挑战一下抓捕那些残暴的恶徒呢？",
@@ -309580,7 +311021,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-347",
       "completeScript": "complete:quest-347",
       "progressText": "去消灭$R爆走的树丛怪物$B、$R贝勒塞教团高级祭司$B、$R恶贼格尔克$B之后，回去找巴文迪猎人$S拉斯$B吧。",
       "completeText": "辛苦了，你的实力大有进步啊~",
@@ -309696,7 +311137,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-348",
       "completeScript": "complete:quest-348",
       "progressText": "去消灭$R恶徒杰夫$B、$R艾伦尼突变蝎子$B、$R草原食人乌龟$B、$R癫疯的白发哥布林战士$B、$R凶暴的狼人$B，之后回去找巴文迪猎人$S克莱伊$B。",
       "completeText": "真是太感谢你了，现在只要等着军队来驱赶这些艾伦尼士兵就好了...",
@@ -309817,7 +311258,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-349",
       "completeScript": "complete:quest-349",
       "progressText": "去消灭$R黑帽盗贼团副头领$B、$R魅惑之眼球怪$B、$R狂暴的洞穴老鼠$B、$R猛毒丛林蜘蛛$B，然后回去找巴文迪猎人$S利岩$B。",
       "completeText": "最近猎人公会里最热门的话题就属你了~怎么样？有没有兴趣加入猎人公会呢？",
@@ -309925,7 +311366,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-350",
       "completeScript": "complete:quest-350",
       "progressText": "去消灭$R红花树丛怪$B、$R暴走的翅膀粘液怪$B、$R暗精灵精英之灵魂$B，之后回去找 $R永恒之森6$B里的巴文迪猎人$S平陀$B吧。",
       "completeText": "辛苦你了~哦，对了~！找到离开这里的出路没啊？",
@@ -310027,7 +311468,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-351",
       "completeScript": "complete:quest-351",
       "progressText": "$S巴文迪猎人公会负责人$B让你消灭$R冰弹乌龟$B、$R寒牙狼人$B、$R净化之洞监视者$B。",
       "completeText": "嘿嘿~辛苦了~话说我一个人类站在这精灵部落，还真是有点不好意思呢。",
@@ -310129,7 +311570,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-352",
       "completeScript": "complete:quest-352",
       "progressText": "去消灭$R食人雪花怪$B、$R精灵副队长的灵魂$B、$R暴走的日志$B，之后去找巴文迪猎人$S旬迪尼$B。",
       "completeText": "哦，都干掉了？真是了不起啊！现在被困在这个村子里，狩猎已经是我唯一的乐趣了~",
@@ -310223,7 +311664,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-353",
       "completeScript": "complete:quest-353",
       "progressText": "$R这是重复任务。$B&N$S融合器$B让你去$S黑暗教团的仓库$B收集$R5个铁块$B。",
       "completeText": "都收集好了，那这个给你。&N这是制作道具所需要的$R组合配方$B。&N按照配方要求收集相应数量的材料给我，我会给你制作物品。&N配方内容非常丰富，好好利用吧。",
@@ -310353,7 +311794,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-354",
       "completeScript": "complete:quest-354",
       "progressText": "$R这是重复任务。$B&N$S融合器$B请我收集$R虚弱仙人掌的汁液3个$B和$R椰子树果实3个$B。消灭$R虚弱仙人掌$B即可获得$R虚弱仙人掌的汁液$B，在$R绿洲$B可以捡到$R椰子树果实$B。",
       "completeText": "谢谢！幸亏有你的帮忙呀~~&N这$R组合配方$B就当做是谢礼，送你了！&N善听他人言，幸福在眼前，乖乖听我融合器的话，就会有配方意外出现噢，所以一路上要善待融合器。",
@@ -310495,7 +311936,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-355",
       "completeScript": "complete:quest-355",
       "progressText": "$R这是重复任务。$B&N$S融合器$B让你去$R被污染的神殿地下2层$B找回$R融合器固定装置$B。",
       "completeText": "谢谢！这是我收藏几十年的$R组合配方$B送给你。&N现在总算固定了...是不是会永远被固定在这该死的神殿中...",
@@ -310591,7 +312032,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-356",
       "completeScript": "complete:quest-356",
       "progressText": "$R这是重复任务。$B&N$S融合器$B让你去$R哈怒恩丛林1、2$R收集$R巨石$B和$R枯树枝$B各$R3个$B。",
       "completeText": "来...放材料启动...&N斧头！用巨石和枯树枝做出斧头了！真了不起！",
@@ -310739,7 +312180,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-357",
       "completeScript": "complete:quest-357",
       "progressText": "$R可重复任务。$B&N$S融合器$B让你收集$R草原乌龟的龟壳$B和$R峡谷火熊的胆囊$B各$R3个$B。&N$R草原乌龟$B在$R比奥利安草原7$B，$R峡谷火熊$B在$R卢安克峡谷1$B。",
       "completeText": "谢谢！多亏你帮忙，可以升级了。&N问我一个人怎么升级？那就是把那些材料放我身体里这样那样混合...&N没关系，不要用那种同情的眼神看我，这世界本来就是独自拼搏的。",
@@ -310869,7 +312310,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-358",
       "completeScript": "complete:quest-358",
       "progressText": "$R可重复任务。$B&N$S融合器$B让你消灭$R4只$B周围的$R树丛蝎子$B。",
       "completeText": "谢谢！那帮无知的家伙只要路过就扎我一下，我还以为我的电路要坏了呢。",
@@ -311329,7 +312770,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-362",
       "completeScript": "complete:quest-362",
       "progressText": "$R可重复任务。$B&N$S融合器$B让你收集$R粘液怪之碎块$B和$R树丛怪物的枝干$B各$R3个$B。去暗精灵灵魂区域西边的$R永恒之森4$B消灭$R翅膀粘液怪$B就能获得$R粘液怪之碎块$B，从永恒之森4的南边走，到$R永恒之森3$B消灭$R树丛怪$B就能获得$R树丛怪物的枝干$B。",
       "completeText": "谢谢，现在可以进行自我改造了。&N但是那些阴森森的精灵从来没用过我，所以升级也不会关注我。&N性能很好...做东西也不错...有没有推广的方法...",
@@ -311555,7 +312996,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-363",
       "completeScript": "complete:quest-363",
       "progressText": "$R可重复任务。$B&N$S融合器$B让你收集$R红色魔力结晶$B、$R灰色魔力结晶$B、$R绿色魔力结晶$B各$R3个$B。这些东西可以在$R白色山谷 1、2和冰之要塞$B中收集到。",
       "completeText": "哦？收集好了？我并没有说务必要弄这些...反正作为答谢送你配方吧。&N你说我说话的语气？我是伟大的精灵的产物！呵呵呵呵~",
@@ -311731,7 +313172,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-364",
       "completeScript": "complete:quest-364",
       "progressText": "$R可重复任务。$B&N被束缚在$S融合器$B上的$R管理人的灵魂$B，拜托你到连接深渊之关与黄泉之关的$R冥河之路2$B，从$R精灵战士们的遗骸$B中找出刻着他名字的项链并带回来。",
       "completeText": "$S拉达德$B。原来这就是我的名字啊。&N谢谢你了。能够记得自己是谁，心情也变得特别舒畅啊。&N现在我身为机器，也没什么可给你了。要不就送你组合配方吧。",
@@ -311850,7 +313291,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-365",
       "completeScript": "complete:quest-365",
       "progressText": "$R可重复任务。$B&N$S融合器$B拜托你去干掉$R3只红眼狼$B和$R4只澳洲毒蛇$B。红眼狼一般在$R宁静平原$B，澳洲毒蛇一般在平原东边的$R领悟之森$B可以找到。",
       "completeText": "这下终于安静了。那么就开始我伟大的组合工程吧...&N...别总是发出踩着雪地的声音。烦死了。",
@@ -312004,7 +313445,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-366",
       "completeScript": "complete:quest-366",
       "progressText": "$R可重复任务。$B&N$S融合器$B拜托你去收集$R不完整生命体的鞭毛$B和$R被诅咒者的刀刃$B各$R3个$B。&N$R不完整生命体$B在$R神殿地下3层$B，$R被诅咒者$B在连接着神殿地下4层的$R巡礼之路$B可以找到。",
       "completeText": "呼呼呼！一会就会有一种惊人的东西诞生哦。拭目以待吧！&N哦哦！有什么东西在我身体里面激烈的沸腾着...有种不好的预感啊...&N吓啊！泡沫进到电路内部了！救命！",

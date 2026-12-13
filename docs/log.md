@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-13] feat | 全量补齐 123 处任务工作台对白缺口（487 个任务缺口清零）
+
+- **对白注入工具与数据包（`tools/apply-quest-dialogues.ts`、`tools/quest-dialogue-packs/`）**：新增幂等对白注入工具（`--check`/`--apply`），强制校验控制码合法性、禁止内部 ID、禁止修改既有 ID 与任务目标、禁止为日志外任务添加 `quest-popup`、禁止为 5 个日志外终态路标添加完成脚本。按四批（Batch 2 静默交付与日志外接取、Batch 3 全部 28 个主线接取、Batch 4a 29 个早中期支线、Batch 4b 31 个中后期与链式支线、Batch 4c 12 个巴文迪猎人与 11 个保留说话人「融合器」的系列支线）共登记并注入 123 条对白数据包。
+- **内容与契约基线（`public/content/campaign.json`、`tests/fixtures/story-contract-snapshot.json`）**：总脚本数从 914 增至 997（舞台保持 799，存档格式 `SAVE_FORMAT` 保持 7 不变），亮地图系统旁白 83 处、黑幕旁白 65 处均保持幂等；487 个任务的工作台缺口由 123 降至 0（顺序违例 0）。
+- **测试与文档**：更新 `tests/quest-workbench.test.ts`（锁定 487 任务 0 缺口、保留合成 `giver-fallback` 覆盖与「融合器」说话人校验）、`tests/story-performance.test.ts`（`narration` 83 处），并同步 [story-and-quests.md](story-and-quests.md) 与 [tools/AGENTS.md](../tools/AGENTS.md)。
+
+---
+
 ## [2026-12-13] feat | 底部系统旁白能力、72 处亮地图旁白迁移与任务工作台缺口口径升级
 
 - **类型与校验（`src/domain/content.ts`、`src/application/world-campaign-validation.ts`、`src/application/story-performance-validation.ts`）**：`DialogueLine.presentation` 扩展为 `'screen' | 'narration'`；`story-performance-validation.ts` 校验所有 `dialogue` 与 `choice.options[].lines`，强制 `'screen'` 与 `'narration'` 旁白必须满足 `actor === null`、`!portrait` 且 `speaker === ''`。

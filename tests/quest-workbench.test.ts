@@ -402,24 +402,24 @@ test('完成台词状态区分缺失、NPC 对白、系统旁白、黑幕旁白�
   assert.equal(realNarration.texts.completeTextNote, '已作为系统旁白写入交付剧情');
 });
 
-test('缺口口径排除纯日志外标记、日志外终态路标与即时完成后事件，Batch 4b 后剩 23 个系列支线接取缺口', () => {
+test('缺口口径排除纯日志外标记、日志外终态路标与即时完成后事件，全量 487 个任务缺口清零', () => {
   assert.equal(workbench.total.journalOutside, 135);
-  assert.equal(workbench.total.withGaps, 23);
+  assert.equal(workbench.total.withGaps, 0);
   assert.deepEqual(
-    workbench.quests.filter(summary => summary.kind === 'main' && summary.gaps.length > 0).map(summary => summary.id),
+    workbench.quests.filter(summary => summary.gaps.length > 0).map(summary => summary.id),
     [],
-    '全部主线任务缺口应已清零',
+    '全部 487 个任务的工作台缺口应已清零',
   );
-  assert.deepEqual(
-    workbench.quests.filter(summary => summary.gaps.some(gap => gap !== '没有专属接取对白。')).map(summary => summary.id),
-    [],
-    '全部交付缺口应已清零',
-  );
-  assert.deepEqual(
-    workbench.quests.filter(summary => summary.journalOutside && summary.gaps.length > 0).map(summary => summary.id),
-    [],
-    '全部日志外任务缺口应已清零',
-  );
+  const fusionQuestIds = [
+    'quest-353', 'quest-354', 'quest-355', 'quest-356', 'quest-357', 'quest-358',
+    'quest-362', 'quest-363', 'quest-364', 'quest-365', 'quest-366',
+  ];
+  for (const id of fusionQuestIds) {
+    const fusionDetail = detailFor(id);
+    const fusionOffer = fusionDetail.accept.cards.find(card => card.kind === 'offer-script');
+    assert.ok(fusionOffer?.script, `${id} 应有专属接取脚本`);
+    assert.ok(scriptTexts(fusionOffer.script.blocks).includes('融合器'), `${id} 接取对白应保留说话人「融合器」`);
+  }
 
   // 纯日志外任务不再计入缺口，但保留日志外标记与正文提示
   for (const summary of workbench.quests) {
