@@ -13,10 +13,16 @@ const campaign=parseCampaign(JSON.parse(readFileSync(new URL('../public/content/
 
 test('four native goblins keep all four registered locations after saving, moving and removing one',()=>{
   const session=new Session(campaign);
-  const commands=campaign.scripts['event-20'].nodes.flatMap(node=>node.commands).filter(command=>command.type==='world'&&command.command.kind==='place');
-  session.applyStoryCommands(commands);
-  const restored=new Session(campaign);restored.restoreState(session.captureState());
   const map='hakan-desert-4-7c711a9e';
+  const positions=[[392,328],[456,328],[392,296],[456,296]];
+  session.applyStoryCommands(positions.map(([x,y],index)=>({
+    type:'world' as const,
+    command:{kind:'place' as const,entity:{
+      id:`story-npc-${154+index}`,map,actor:'story-goblin-cave-4448315c',characterId:`npc-${154+index}`,
+      authority:'registered' as const,x,y,
+    }},
+  })));
+  const restored=new Session(campaign);restored.restoreState(session.captureState());
   const actors=restored.storyWorld.projectEntities(map,[]);
   assert.deepEqual(actors.map(actor=>[actor.x,actor.y]),[[392,328],[456,328],[392,296],[456,296]]);
   assert.equal(new Set(actors.map(actor=>actor.characterId)).size,4);

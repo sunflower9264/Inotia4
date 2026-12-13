@@ -273,10 +273,12 @@ test('a dialogue-only entrance ends the loading wait at its first line',async()=
 });
 
 test('a failed finish commits neither actor placement nor event completion',async()=>{
-  const play=node('play',[{type:'flag',flag:'changed'}]);play.presentation=[stage];
+  const play=node('play',[
+    {type:'flag',flag:'changed'},
+    {type:'world',command:{kind:'place',entity:{id:'actor-instance',map:stage.map,actor:'darius',x:80,y:90}}},
+  ]);play.presentation=[stage];
   let fail=true;
   const h=harness([play],{begin(){},async execute(){},getStageState(){return stageSnapshot(stage);},
-    getWorldChanges(){return [{id:'actor-instance',map:stage.map,actor:'darius',x:80,y:90}];},
     async finish(completed){if(completed&&fail)throw new Error('finish failed');},async release(){}});
   await assert.rejects(h.director.start(),/finish failed/);
   assert.equal(h.session.flags.has('changed'),false);assert.equal(h.session.flags.has('demo-event'),false);
