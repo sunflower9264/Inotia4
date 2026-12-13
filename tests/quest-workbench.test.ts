@@ -61,7 +61,7 @@ function testCompleteScript(
 const NPC_STATUS_QUEST = 'grafton-mission';
 const SCREEN_STATUS_QUEST = 'quest-32';
 const REWRITTEN_STATUS_QUEST = 'quest-38';
-const NOT_WIRED_STATUS_QUEST = 'quest-75';
+const NOT_WIRED_STATUS_QUEST = 'test-not-wired';
 const MISSING_STATUS_QUEST = 'quest-79';
 const npcStatusText = '测试完成台词：作为 NPC 对白说出。';
 const screenStatusText = '测试完成台词：作为屏幕旁白显示。';
@@ -91,9 +91,19 @@ syntheticCampaign.scripts[`test-complete:${REWRITTEN_STATUS_QUEST}`] = testCompl
   { type: 'dialogue', speaker: '测试 NPC', text: '交付剧情换了一种说法，没有逐字引用原文。', actor: 'test-actor' },
 ]);
 
-const notWiredStatusQuest = findQuest(syntheticCampaign, NOT_WIRED_STATUS_QUEST);
-notWiredStatusQuest.completeText = notWiredStatusText;
-notWiredStatusQuest.completeScript = `test-complete:${NOT_WIRED_STATUS_QUEST}`;
+const notWiredTemplate = findQuest(syntheticCampaign, 'quest-75');
+const notWiredStatusQuest: CampaignQuest = {
+  ...JSON.parse(JSON.stringify(notWiredTemplate)) as CampaignQuest,
+  id: NOT_WIRED_STATUS_QUEST,
+  title: '测试尚未接入',
+  completeText: notWiredStatusText,
+  completeScript: `test-complete:${NOT_WIRED_STATUS_QUEST}`,
+  groupId: undefined,
+  eventIds: [],
+  storyEventIds: [],
+  nextQuestIds: [],
+};
+syntheticCampaign.quests.push(notWiredStatusQuest);
 syntheticCampaign.scripts[`test-complete:${NOT_WIRED_STATUS_QUEST}`] = testCompleteScript(NOT_WIRED_STATUS_QUEST, []);
 
 const missingStatusQuest = findQuest(syntheticCampaign, MISSING_STATUS_QUEST);
@@ -210,16 +220,16 @@ test('workbench follows campaign quest order and has no prerequisite direction i
   assert.equal(workbench.total.orderIssues, 0);
 });
 
-test('格里普顿伯爵 is accepted by stepping into a story region and uses a plain delivery fallback', () => {
+test('格里普顿伯爵 is accepted by stepping into a story region and has a dedicated completion dialogue', () => {
   const detail = detailFor('grafton-mission');
   const accept = detail.accept.cards[0];
   assert.equal(accept.type, '区域触发');
   assert.match(accept.label, /剧情区域/);
-  assert.ok(detail.complete.cards.length > 0);
-  const delivery = detail.complete.cards[0];
-  assert.equal(delivery.kind, 'delivery-fallback');
-  assert.equal(delivery.hasDedicatedDialogue, false);
-  assert.match(delivery.detail ?? '', /没有专属交付对白/);
+  const delivery = detail.complete.cards.find(card => card.kind === 'complete-script');
+  assert.ok(delivery);
+  assert.equal(delivery.hasDedicatedDialogue, true);
+  assert.ok(delivery.script);
+  assert.ok(scriptTexts(delivery.script.blocks).some(text => text.includes('嗯，回来了啊？')));
 });
 
 test('去找费罗赛普妮 is auto-accepted after a prerequisite quest completion and names that quest', () => {
