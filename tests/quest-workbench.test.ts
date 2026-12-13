@@ -381,9 +381,14 @@ test('完成台词状态区分缺失、NPC 对白、系统旁白、黑幕旁白�
   assert.equal(realNarration.texts.completeTextNote, '已作为系统旁白写入交付剧情');
 });
 
-test('缺口口径排除纯日志外标记、日志外终态路标与即时完成后事件，Batch 2 后全部交付与日志外缺口清零（剩 111 个接取缺口）', () => {
+test('缺口口径排除纯日志外标记、日志外终态路标与即时完成后事件，Batch 3 后全部主线、交付与日志外缺口清零（剩 83 个支线接取缺口）', () => {
   assert.equal(workbench.total.journalOutside, 135);
-  assert.equal(workbench.total.withGaps, 111);
+  assert.equal(workbench.total.withGaps, 83);
+  assert.deepEqual(
+    workbench.quests.filter(summary => summary.kind === 'main' && summary.gaps.length > 0).map(summary => summary.id),
+    [],
+    '全部主线任务缺口应已清零',
+  );
   assert.deepEqual(
     workbench.quests.filter(summary => summary.gaps.some(gap => gap !== '没有专属接取对白。')).map(summary => summary.id),
     [],

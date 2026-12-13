@@ -6378,6 +6378,12 @@
     "script-node:next:quest-93:quest-94/start-popup",
     "script-node:next:quest-94:quest-95/accept",
     "script-node:next:quest-94:quest-95/start-popup",
+    "script-node:offer:quest-102/briefing",
+    "script-node:offer:quest-102/start-popup",
+    "script-node:offer:quest-105/briefing",
+    "script-node:offer:quest-105/start-popup",
+    "script-node:offer:quest-168/briefing",
+    "script-node:offer:quest-168/start-popup",
     "script-node:offer:quest-170/briefing",
     "script-node:offer:quest-170/start-popup",
     "script-node:offer:quest-225/briefing",
@@ -6387,10 +6393,14 @@
     "script-node:offer:quest-230/inspect",
     "script-node:offer:quest-230/seal",
     "script-node:offer:quest-230/start-popup",
+    "script-node:offer:quest-240/briefing",
+    "script-node:offer:quest-240/start-popup",
     "script-node:offer:quest-277/briefing",
     "script-node:offer:quest-277/start-popup",
     "script-node:offer:quest-278/briefing",
     "script-node:offer:quest-278/start-popup",
+    "script-node:offer:quest-29/briefing",
+    "script-node:offer:quest-29/start-popup",
     "script-node:offer:quest-301/briefing",
     "script-node:offer:quest-301/start-popup",
     "script-node:offer:quest-37/accept-hunt",
@@ -6408,6 +6418,12 @@
     "script-node:offer:quest-478/start-popup",
     "script-node:offer:quest-489/accept",
     "script-node:offer:quest-489/start-popup",
+    "script-node:offer:quest-490/briefing",
+    "script-node:offer:quest-490/start-popup",
+    "script-node:offer:quest-493/briefing",
+    "script-node:offer:quest-493/start-popup",
+    "script-node:offer:quest-495/briefing",
+    "script-node:offer:quest-495/start-popup",
     "script-node:offer:quest-66/briefing",
     "script-node:offer:quest-66/start-popup",
     "script:complete:cardinal-summons",
@@ -7313,17 +7329,25 @@
     "script:next:quest-55:quest-56",
     "script:next:quest-93:quest-94",
     "script:next:quest-94:quest-95",
+    "script:offer:quest-102",
+    "script:offer:quest-105",
+    "script:offer:quest-168",
     "script:offer:quest-170",
     "script:offer:quest-225",
     "script:offer:quest-230",
+    "script:offer:quest-240",
     "script:offer:quest-277",
     "script:offer:quest-278",
+    "script:offer:quest-29",
     "script:offer:quest-301",
     "script:offer:quest-37",
     "script:offer:quest-42",
     "script:offer:quest-471",
     "script:offer:quest-478",
     "script:offer:quest-489",
+    "script:offer:quest-490",
+    "script:offer:quest-493",
+    "script:offer:quest-495",
     "script:offer:quest-66",
     "stage-cast-binding:event-109/scene-1/steel-orc-s-elder-318=story-npc-318",
     "stage-cast-binding:event-123/scene-2/bandit-door-295=story-npc-295",
@@ -9438,7 +9462,7 @@
   "summary": {
     "quests": 487,
     "events": 653,
-    "scripts": 915,
+    "scripts": 923,
     "stages": 799
   },
   "quests": {
@@ -9735,7 +9759,7 @@
       "giver": "npc-322",
       "delivery": "npc-322",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-102",
       "completeScript": "complete:quest-102",
       "places": {
         "available": [
@@ -9859,7 +9883,7 @@
       "giver": "npc-324",
       "delivery": "npc-324",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-105",
       "completeScript": "complete:quest-105",
       "places": {
         "available": [
@@ -12820,7 +12844,7 @@
       "giver": "npc-40",
       "delivery": "npc-40",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-168",
       "completeScript": "complete:quest-168",
       "places": {
         "available": [
@@ -16359,7 +16383,7 @@
       "giver": "npc-411",
       "delivery": "npc-412",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-240",
       "completeScript": "complete:quest-240",
       "places": {
         "available": [
@@ -18754,7 +18778,7 @@
       "giver": "npc-164",
       "delivery": "npc-164",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-29",
       "completeScript": "complete:quest-29",
       "places": {
         "available": [
@@ -29028,7 +29052,7 @@
       "giver": "npc-362",
       "delivery": "npc-362",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-490",
       "completeScript": "complete:quest-490",
       "places": {
         "available": [
@@ -29169,7 +29193,7 @@
       "giver": "npc-363",
       "delivery": "npc-363",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-493",
       "completeScript": "complete:quest-493",
       "places": {
         "available": [
@@ -29260,7 +29284,7 @@
       "giver": "npc-364",
       "delivery": "npc-364",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-495",
       "completeScript": "complete:quest-495",
       "places": {
         "available": [
@@ -74474,6 +74498,51 @@
         }
       }
     },
+    "offer:quest-102": {
+      "owner": "quest:quest-102:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-102"
+          ],
+          "exit": "next:offer:quest-102/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-105": {
+      "owner": "quest:quest-105:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-105"
+          ],
+          "exit": "next:offer:quest-105/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-168": {
+      "owner": "quest:quest-168:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-168"
+          ],
+          "exit": "next:offer:quest-168/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
     "offer:quest-170": {
       "owner": "quest:quest-170:offer",
       "entry": "briefing",
@@ -74534,6 +74603,21 @@
         }
       }
     },
+    "offer:quest-240": {
+      "owner": "quest:quest-240:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-240"
+          ],
+          "exit": "next:offer:quest-240/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
     "offer:quest-277": {
       "owner": "quest:quest-277:offer",
       "entry": "briefing",
@@ -74558,6 +74642,21 @@
             "quest:accept:quest-278"
           ],
           "exit": "next:offer:quest-278/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-29": {
+      "owner": "quest:quest-29:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-29"
+          ],
+          "exit": "next:offer:quest-29/start-popup"
         },
         "start-popup": {
           "exit": "end"
@@ -74673,6 +74772,51 @@
         },
         "start-popup": {
           "exit": "next:offer:quest-489/accept"
+        }
+      }
+    },
+    "offer:quest-490": {
+      "owner": "quest:quest-490:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-490"
+          ],
+          "exit": "next:offer:quest-490/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-493": {
+      "owner": "quest:quest-493:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-493"
+          ],
+          "exit": "next:offer:quest-493/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-495": {
+      "owner": "quest:quest-495:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-495"
+          ],
+          "exit": "next:offer:quest-495/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
         }
       }
     },

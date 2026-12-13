@@ -8583,7 +8583,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "wizard-grumman-fe20dafb",
+              "portrait": null,
+              "speaker": "魔法师 格鲁曼",
+              "text": "……等等！这附近全是$R野狼$B，我这一身法师袍可禁不住咬。你先把$R哈怒恩丛林2$B里那$R5只野狼$B收拾了，我才敢跟你走！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "……真麻烦。在这里别乱跑，我去去就回。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -8737,7 +8752,29 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "我是来找矿山里的$R魔法石$B的。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "dwarf-village-guard-8826e45e",
+              "portrait": null,
+              "speaker": "矮人部落警卫兵",
+              "text": "魔法石？那你可来得不巧了。$R狼人$B闯进了矿山，所有采矿都停了。真有急事的话，进部落找$S村长$B谈谈吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "狼人入侵么……我去见村长。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -8870,7 +8907,29 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "mine-specialist-dolpe-9e540a7c",
+              "portrait": null,
+              "speaker": "矿山技术员 多普",
+              "text": "下到矿山最底层全靠升降机，可它眼下彻底停摆了。我这边走不开，你去$R矿山地下1层西部2区$B帮我修修看吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "mine-specialist-dolpe-9e540a7c",
+              "portrait": null,
+              "speaker": "矿山技术员 多普",
+              "text": "先检查卡死的$R升降机齿轮$B，把断掉的$R铜线$B接好，最后扳动$R启动开关$B就能重新通电。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "齿轮、铜线和启动开关……记住了，我去处理。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -11104,7 +11163,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "herbal-pharmicist-mabel-10b5f0ef",
+              "portrait": null,
+              "speaker": "药剂师 莫贝尔",
+              "text": "我要确认$R植物根须$B、$R蛇蜕$B和$R粘液痕迹$B这三样药性。去$R德普尼恩南部$B和$R眼球怪栖息地$B各取一点样本回来吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "明白了，我这就去取样。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -11258,7 +11332,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "herbal-pharmicist-mabel-10b5f0ef",
+              "portrait": null,
+              "speaker": "药剂师 莫贝尔",
+              "text": "女王就盘踞在$R眼球怪栖息地$B深处。记着别一剑劈碎了魔力袋，把她打到虚弱再逼她交出来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "知道了。我这就去把魔力袋带回来。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -11709,7 +11798,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "drow-leader-412",
+              "portrait": null,
+              "speaker": "暗精灵队长",
+              "text": "好了，$R暗精灵的钥匙$B已经重铸完毕，拿去吧。用它打开北边的$R暗精灵要塞$B，粉碎里面的$R黑色灵魂之石$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "交给我吧。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -11842,7 +11946,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "fey-leader-434",
+              "portrait": null,
+              "speaker": "精灵队长",
+              "text": "当年战死的同胞至今还散落在$R永恒之森7$B。若你们肯帮我将他们的遗体安置回$R坟墓$B，我便告诉你们通过结界石的方法。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "一言为定。我会让他们安息。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -12952,7 +13071,15 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "村子西边的空地么……不管他有多古怪，去问问总比坐以待毙强。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -13099,7 +13226,15 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "多谢了。去$R浓雾村庄空地$B的$R旧宅$B找找吧。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -13549,7 +13684,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "robbins-76d09f5c",
+              "portrait": null,
+              "speaker": "拉宾斯",
+              "text": "毒蛇清干净了，总算能正式收集项链材料啦！先去$R哈怒恩丛林$B收拾饥饿的狼，帮我带回$R15个狼牙$B吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "十五个狼牙。我这就去。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -13682,7 +13832,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "robbins-76d09f5c",
+              "portrait": null,
+              "speaker": "拉宾斯",
+              "text": "现在只差最后两样主料就能完工啦~去$R哈怒恩丛林$B弄来$R15个粘液怪之结晶$B和$R1个红髻狼的心脏$B，我马上为你打造项链！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "最后两样了么。我去凑齐。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -13815,7 +13980,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "milriah-2e303d53",
+              "portrait": null,
+              "speaker": "米莉儿",
+              "text": "不过只要那些逃兵还躲在暗处，胡同里就永远安生不了。能再麻烦您去$R帝国首都胡同$B，把那$R30名凶恶的逃兵$B一并抓获吗？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "斩草除根也好。我去把他们清理干净。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -13948,7 +14128,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "下一步实验得去$R被封闭的地下城$B取样，可里头到处是$R贪婪的魔箱怪$B，实在太碍事了。先帮我把它们清理掉吧！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "知道了。我这就去把路清出来。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -14081,7 +14276,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "趁现在障碍少了，帮我再去$R被封闭的地下城$B除掉恶臭的蛆虫，收集$R20个黑色粘液$B回来。这可是炼成催化剂的关键。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "又是让人反胃的材料……我去收集。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -14214,7 +14424,29 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "就差最后一步了！去$R被封闭的地下城$B除掉$R15个迷路者的亡灵$B、$R15个邪恶的黑暗典籍$B和$R深渊的恶灵$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "把它们的黑暗力量带回来，我就按约定为你召唤一把强力武器。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "话可别说空了。我去把它们解决掉。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -14347,7 +14579,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "milriah-2e303d53",
+              "portrait": null,
+              "speaker": "米莉儿",
+              "text": "武器收齐了，接下来就拜托您再把胡同里剩下的$R30名凶恶的逃兵$B也一并拿下吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "这就去。顺手把胡同彻底清静下来。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -14480,7 +14727,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "对了，要是想让我再为你召唤更犀利的武器，就再备齐$R20个邪恶的蝙蝠翼$B、$R20个坚硬的头骨$B和$R20个黑色粘液$B送来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "好，顺路遇到材料我就一并带回来。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -14613,7 +14875,22 @@
       "nodes": [
         {
           "id": "accept",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "基础材料齐了，老规矩——再去$R被封闭的地下城$B从$R迷路者的亡灵$B、$R邪恶的黑暗典籍$B和$R深渊的恶灵$B身上采集黑暗力量。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "轻车熟路了。等我带回来，别忘了准备武器。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -241719,7 +241996,22 @@
         },
         {
           "id": "scene-4",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "robbins-76d09f5c",
+              "portrait": null,
+              "speaker": "拉宾斯",
+              "text": "这次要做出更上乘的项链，材料得多备些——去$R哈怒恩丛林$B拿$R20个狼牙$B、$R20个粘液怪之结晶$B和$R1个红髻狼的心脏$B来吧~"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "知道了。凑齐就拿回来给你。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -241929,7 +242221,22 @@
         },
         {
           "id": "scene-4",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "milriah-2e303d53",
+              "portrait": null,
+              "speaker": "米莉儿",
+              "text": "太感谢您了！那还是先从$R帝国首都胡同$B收缴$R25个被遗弃的武器$B开始吧，路上一定当心。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "放心，很快回来。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -242139,7 +242446,22 @@
         },
         {
           "id": "scene-4",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "老样子，先去凑齐$R20个邪恶的蝙蝠翼$B、$R20个坚硬的头骨$B和$R20个黑色粘液$B。武器这边我替你留着位子~"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "知道了，很快把材料带回来。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -252413,6 +252735,535 @@
         "kind": "quest",
         "quest": "quest-198",
         "role": "complete"
+      }
+    },
+    "offer:quest-29": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "chef-robbie-3401d91d",
+              "portrait": null,
+              "speaker": "厨师 罗飞",
+              "text": "嘘，小声点~你是想潜进哥布林根据地吧？我知道一条秘密通道，不过天底下可没有白给的情报。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "chef-robbie-3401d91d",
+              "portrait": null,
+              "speaker": "厨师 罗飞",
+              "text": "帮我弄来$R5个石灰洞蛆虫的嫩肉$B和$R5个吸血蝙蝠的脆骨$B，凑齐食材我就把路告诉你。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "……成交。你最好说话算话。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-29"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-29",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-29"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-29",
+        "role": "offer"
+      }
+    },
+    "offer:quest-102": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-leiden-the-alchemist-599a73ef",
+              "portrait": null,
+              "speaker": "炼金术师 雷顿",
+              "text": "给卓拉德大人这副铠甲注魔，还缺地下城里的三样稀有材料——$R十份黑蛆蛋$B、$R十份灵魂石$B和$R十份被污染的百年草$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-leiden-the-alchemist-599a73ef",
+              "portrait": null,
+              "speaker": "炼金术师 雷顿",
+              "text": "要是凑不齐，注魔可就卡在这儿了。你看能不能帮我想想办法？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "三样都是不好找的稀罕货……容我盘算一下，看有没有不用硬凑的法子。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-102"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-102",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-102"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-102",
+        "role": "offer"
+      }
+    },
+    "offer:quest-105": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "trainees-leader-324",
+              "portrait": null,
+              "speaker": "训练兵组长",
+              "text": "凯恩大人，我们队里还有不少伤员，眼下训练场里到处是暴走的怪物，单靠我们自己实在冲不出去。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "trainees-leader-324",
+              "portrait": null,
+              "speaker": "训练兵组长",
+              "text": "请您带我们撤离$R地下训练场$B吧！大家会分头在沿路三处$R集合点$B汇合，麻烦您一路清点确认。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "明白了。让他们在集合点等我，我一个都不会落下。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-105"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-105",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-105"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-105",
+        "role": "offer"
+      }
+    },
+    "offer:quest-168": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "darius",
+              "portrait": "darius",
+              "speaker": "卓拉德",
+              "text": "把这枚$R教团勇士徽章$B收好，用它就能召唤受教团征召的勇士与你同行。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "darius",
+              "portrait": "darius",
+              "speaker": "卓拉德",
+              "text": "光听我说不如亲手试一次。现在就在我面前用用看吧。"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "获得了$R教团勇士徽章$B。打开菜单中的$R物品栏$B使用徽章，召唤第一位同伴吧。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-168"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-168",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-168"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-168",
+        "role": "offer"
+      }
+    },
+    "offer:quest-240": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-drow-adjutant-579de5c2",
+              "portrait": null,
+              "speaker": "暗精灵副官",
+              "text": "挡住$R第二个结界地点$B的那道$R防御墙$B，寻常兵刃根本劈不开，唯有$R暗精灵魔法短剑$B能撕裂它。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-drow-adjutant-579de5c2",
+              "portrait": null,
+              "speaker": "暗精灵副官",
+              "text": "我先一步回去禀报。你们进$R暗精灵灵魂区域$B找$S暗精灵队长$B吧，他手里正有那把短剑。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "明白了。我们这就过去见他。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-240"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-240",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-240"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-240",
+        "role": "offer"
+      }
+    },
+    "offer:quest-490": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "robbins-76d09f5c",
+              "portrait": null,
+              "speaker": "拉宾斯",
+              "text": "嘿，我看你身手不错！我正打算照着大哥的手艺打造一条特别厉害的项链，可$R哈怒恩丛林$B里到处都是毒蛇，根本没法下手采料。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "robbins-76d09f5c",
+              "portrait": null,
+              "speaker": "拉宾斯",
+              "text": "能帮我先清掉$R30只猛毒眼镜蛇$B吗？等凑齐材料做出项链，绝不会亏待你~"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "三十只毒蛇么……知道了，我去清理。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-490"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-490",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-490"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-490",
+        "role": "offer"
+      }
+    },
+    "offer:quest-493": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "milriah-2e303d53",
+              "portrait": null,
+              "speaker": "米莉儿",
+              "text": "不好意思，能请您帮个忙吗？最近$R帝国首都胡同$B里来了不少逃兵，到处丢着他们藏匿的武器，附近居民连门都不敢出。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "milriah-2e303d53",
+              "portrait": null,
+              "speaker": "米莉儿",
+              "text": "请您去胡同里收缴$R25个被遗弃的武器$B交给我，至少别让那些兵器落到坏人手里。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "我知道了。我去胡同里把那些武器清回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-493"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-493",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-493"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-493",
+        "role": "offer"
+      }
+    },
+    "offer:quest-495": {
+      "entry": "briefing",
+      "nodes": [
+        {
+          "id": "briefing",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "哦，凯恩，你来得正好~我正在做一项能召唤稀有武器的新研究，就缺个能打的帮手。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "portrait": null,
+              "speaker": "黑魔法师 卡茵",
+              "text": "去$R黑暗骑士团地下训练场$B帮我弄来$R20个邪恶的蝙蝠翼$B和$R20个坚硬的头骨$B吧。研究成了，少不了你的好处。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "你的研究总让人放心不下……算了，材料我会带回来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-495"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "offer:quest-495",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-495"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-495",
+        "role": "offer"
       }
     }
   },
@@ -272779,7 +273630,7 @@
           }
         ]
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-29",
       "completeScript": "complete:quest-29",
       "progressText": "$S厨师罗飞$B说有一条通往哥布林根据地的秘密通道。&N不过，你要先去搜集$R5个石灰洞蛆虫的嫩肉$B和$R5个吸血蝙蝠的脆骨$B，并交给他，他才会告诉你$R通过秘密通道的方法$B。",
       "completeText": "嗯...这些应该够了。",
@@ -279591,7 +280442,7 @@
         "money": 365,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-102",
       "completeScript": "complete:quest-102",
       "progressText": "$S炼金术师雷顿$B还缺三种稀有材料。&N去$R贝勒塞教团的教会$B找他，商量一个不用硬凑材料的替代方案。",
       "places": {
@@ -279953,7 +280804,7 @@
         "money": 320,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-105",
       "completeScript": "complete:quest-105",
       "progressText": "带训练兵从$R地下训练场$B出去。&N沿路确认三处$R集合点$B的训练兵都跟上了，别把他们丢在怪物中间。",
       "completeText": "凯恩大人，人都到齐了。多亏你一路带着我们。",
@@ -286495,7 +287346,7 @@
         "money": 0,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-168",
       "completeScript": "complete:quest-168",
       "progressText": "$S卓拉德$B给了你可以召唤勇士的$R教团勇士徽章$B，到物品栏中查看并使用一下试试吧。",
       "completeText": "对，就是这么使用的。你可以召唤多个勇士,也可以$R选择$B他们与自己同行，根据任务情况组队吧。",
@@ -294059,7 +294910,7 @@
         "money": 110,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-240",
       "completeScript": "complete:quest-240",
       "progressText": "$R防御墙$B挡住了去往$R第二个结界地点$B的路，只有$R暗精灵魔法短剑$B才能撕破。&N暗精灵副官让我去找$R暗精灵灵魂区域$B的$S暗精灵队长$B看看。",
       "completeText": "好久没有见过人类了。",
@@ -321733,7 +322584,7 @@
         "money": 755,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-490",
       "completeScript": "complete:quest-490",
       "progressText": "为了能顺利地收集项链材料，拉宾斯委托我杀掉30只猛毒眼镜蛇。",
       "completeText": "哇~ 谢谢~办事效率好高啊~",
@@ -322242,7 +323093,7 @@
         "money": 800,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-493",
       "completeScript": "complete:quest-493",
       "progressText": "米莉儿委托我收集帝国首都胡同的被遗弃的武器。收集25个被遗弃的武器交给米莉儿。",
       "completeText": "非常感谢！现在居民们可以安全出行了。",
@@ -322487,7 +323338,7 @@
         "money": 900,
         "items": []
       },
-      "offerScript": null,
+      "offerScript": "offer:quest-495",
       "completeScript": "complete:quest-495",
       "progressText": "在黑暗骑士团地下训练场收集20个邪恶的蝙蝠翼和20个坚硬的头骨，交给卡茵。",
       "completeText": "...这么快~！你的实力不容小觑嘛~",
