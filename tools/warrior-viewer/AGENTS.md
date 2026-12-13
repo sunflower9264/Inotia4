@@ -3,25 +3,26 @@
 角色与剧情的只读调试工作台，共用 `style.css`、Vite 开发服和 `http://localhost:4003` 入口：
 
 - 龙枪武士动作工作台：可视化检查纸娃娃 7 部位切片、14 把长枪武器资产、四向动作、枪芒特效/状态染色叠加、外观测试预设及长枪原型实时导出（`http://localhost:4003/tools/warrior-viewer/index.html`）。
-- 任务剧情工作台：按正式游玩顺序浏览全部任务，查看触发方式、接取对白、任务推进剧情、交付对白与内容缺口（`http://localhost:4003/tools/warrior-viewer/quests.html`）。
+- 任务剧情工作台：覆盖全部 352 条正式任务（主线 253、支线 99）与 82 条 `storyRole: 'world'` 世界事件（聚合成 9 个主题世界剧情组，自动关联 3 条 `campaign.itemDropRules`），合计 100% 覆盖 `campaign.events` 全部 658 条事件；按真实游玩时间线查看触发方式、接取/途中/交付/交付后剧情、完成台词与内容缺口（`http://localhost:4003/tools/warrior-viewer/quests.html`）。
 
 ## 文件
 
 - `index.html`、`style.css`：提供「动作与武器调试」与「龙枪素材总清单」双视图界面。
 - `main.ts`、`model.ts`、`tsconfig.json`：复用领域层 `costumeRecipe` / `townMovementPoses` / `sharedWardrobePoses`，加载拆包或完整内容并驱动 Phaser 不透明底（`transparent: false`，保证 `add/screen/multiply` 黑底特效混合正确）逐帧预览与龙枪全量规格导出。
 - `quests.html`、`quests.css`：任务剧情工作台的页面骨架与两栏布局，承载任务列表、搜索筛选、详情和可折叠剧本卡片。
-- `quests-main.ts`：读取内容 JSON，渲染任务列表与详情，维护 URL `#序号`、搜索筛选和折叠状态。
-- `quest-format.ts`：把任务、人物、地图、物品、敌人、条件与事件来源翻译成玩家可读的名称和文案。
-- `quest-script.ts`：把脚本节点渲染成对白、选择、演出、分支与结果命令等只读剧本卡片。
-- `quest-model.ts`：不依赖 DOM 的纯数据模型，建立索引并扫描脚本命令反查接取与交付，生成任务摘要、触发方式、剧情卡片、缺口与统计。
+- `quests-main.ts`：读取内容 JSON，渲染任务列表、世界剧情组与详情，维护 URL 哈希（`#1..#352` 对应正式任务、`#world-<组键>` 对应世界剧情组）、`全部 / 主线 / 支线 / 世界剧情` 筛选（`全部` 态搜索同时命中世界剧情组）和折叠状态。
+- `quest-format.ts`：由 `campaign.json` 内容图谱自动推导任务、人物、地图、物品、敌人、遭遇战、全部 177 个剧情标记、近身交互、地图条件与事件来源的玩家可读名称和文案。
+- `quest-script.ts`：把脚本节点渲染成对白、选择、演出、分支、遭遇战（含地图/敌人/场地封锁）与结果命令（含 `exp-give`、剧情标记与即时世界命令）等只读剧本卡片。
+- `quest-model.ts`：不依赖 DOM 的纯数据模型，建立索引并扫描脚本命令反查接取与交付，聚合 9 个世界剧情组并关联 3 条 `campaign.itemDropRules`，按真实游玩时间线排序事件，生成三段地点、剧情卡片、缺口与统计。
 - `prototypes/spear/`：龙枪武士可编辑像素与骨骼源数据（`weapons.ts` 及 `weapon-styles-early.ts` / `weapon-styles-mid.ts` / `weapon-styles-endgame.ts` 共 14 把长枪武器款式注册表及 32×32 图标 / 16×16 地面掉落像素网格、`held-slices/style-01-basic.ts` 至 `style-14-sovereign-dragon.ts` 共 14×30=420 张手绘多角度像素图章组装的静态手持动作像素切片、`slice-contract.ts` 与 `verify-spear-slices.ts` 切片像素与握持校验、`source.ts` 动态握把/头披风联动与动作配方、`effects-source.ts` 18 套像素特效、`export.ts` 导出脚本及生成的 `spear-prototype.json` / 透明 PNG）。
 
 ## 红线与不变量
 
 - **只改源数据不手改生成物**：页面内外观覆盖仅限当前浏览会话；修改长枪或新武器切片、握点与特效只改 `prototypes/<weapon>/*source.ts` 与 `export.ts`，导出后必须运行动画工坊技能的 `inspect-animation-quality.ts` 体检脚本。
 - **异步版本校验**：切换动作或装备的异步加载在安装前必须核对当前选择版本，防止过期请求覆盖画面。
-- **任务页只读且不露内部 ID**：`quest-model.ts` / `quest-format.ts` / `quest-script.ts` 不依赖 DOM 或 Phaser；`quests.html` 只读 `public/content/`，不写回内容；所有任务名、人物名、地图名、物品名、战斗遭遇与条件文案都使用玩家可读名称，不显示 `quest-*`、`event-*`、`npc-*`、`story:*` 等内部 ID。改内容仍改 `campaign.json`，刷新页面即可。
-- **完成台词与缺口口径**：全部 352 个任务（主线 253、支线 99）均为正式任务，统一在任务日志与工作台展示。`CampaignQuest.completeText` 是可选字段，工作台按六种状态显示：已作为 NPC 对白写入交付剧情、已作为系统旁白写入交付剧情、已作为黑幕旁白写入交付剧情、原文未逐字出现使用改写版、没有登记完成台词、尚未接入；剧本说话人标签区分「系统旁白」「黑幕旁白」与「旁白」，`encounter` 条件与 `exp-give` 命令均转为可读中文文案。缺口只统计缺少专属接取对白、缺少专属交付对白（有 `source: 'quest'` 即时 `completed` 后续事件的交付归入交付卡片不误报）与任务停在待交付；完成台词不计入缺口。
+- **任务页只读、全覆盖与零退化**：`quest-model.ts` / `quest-format.ts` / `quest-script.ts` 不依赖 DOM 或 Phaser；`quests.html` 只读 `public/content/`，不写回内容，改内容仍改 `public/content/campaign.json` 并刷新页面。工作台覆盖全部 352 条正式任务（主线 253、支线 99）与 82 条 `storyRole: 'world'` 世界事件（聚合成 9 个主题世界剧情组，自动关联 3 条 `campaign.itemDropRules`），合计 100% 覆盖 `campaign.events` 全部 658 条事件；左栏支持 `全部 / 主线 / 支线 / 世界剧情` 筛选（`全部` 态搜索同时命中世界剧情组），URL 哈希 `#1..#352` 对应正式任务、`#world-<组键>` 对应世界剧情组。任务详情按真实游玩时间线排布（接取剧情 → 途中推进与关卡事件 → 交付剧情 → 交付后剧情），「一眼看全」包含可接取 / 进行中 / 待交付三段地点。
+- **语义推导与零内部 ID 泄露**：所有任务名、人物名、地图名、物品名、战斗遭遇、177 个剧情标记、近身交互、地图条件与即时世界命令均由内容图谱自动推导为可读中文，不退化为「这个剧情印记」「战斗中触发」「世界状态符合要求」「场景物件发生了变化」「一段前置剧情」，且全量任务与世界组均保持零内部 ID 泄露（不显示 `quest-*`、`event-*`、`npc-*`、`enemy-*`、`story:*` 等内部 ID）。
+- **完成台词与缺口口径**：全部 352 条正式任务统一在任务日志与工作台展示。`CampaignQuest.completeText` 是可选字段，工作台按六种状态显示：已作为 NPC 对白写入交付剧情、已作为系统旁白写入交付剧情、已作为黑幕旁白写入交付剧情、原文未逐字出现使用改写版、没有登记完成台词、尚未接入；剧本说话人标签区分「系统旁白」「黑幕旁白」与「旁白」，`encounter` 条件与 `exp-give` 命令均转为可读中文文案。缺口只统计缺少专属接取对白、缺少专属交付对白（有 `source: 'quest'` 即时 `completed` 后续事件的交付归入交付卡片不误报）与任务停在待交付；完成台词不计入缺口。
 
 ## 关联 Wiki 与验证
 

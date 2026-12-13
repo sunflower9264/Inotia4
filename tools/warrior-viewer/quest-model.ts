@@ -1,13 +1,13 @@
 import type { BattleCatalog } from '../../src/domain/battle.ts';
-import type { Campaign, CampaignQuest } from '../../src/domain/campaign.ts';
+import type { Campaign, CampaignItemDropRule, CampaignQuest } from '../../src/domain/campaign.ts';
 import type { DialogueLine, QuestGroupDefinition, StoryCondition, WorldIndex } from '../../src/domain/content.ts';
 import type { ItemCatalog } from '../../src/domain/items.ts';
 import { questTextParts, type QuestTextPart } from '../../src/domain/quest-text.ts';
 import { storyConditionReferences } from '../../src/domain/story-condition.ts';
-import type { ScriptOwner, StoryEvent, StoryScript } from '../../src/domain/story-graph.ts';
+import type { ScriptOwner, StoryEvent, StoryNode, StoryScript } from '../../src/domain/story-graph.ts';
 import {
   actorLabel, buildNameBook, completionLabel, eventLabelFor, eventTriggerText,
-  goalText, placeText, questGroupTitle, questTitle, rewardView,
+  goalText, itemLabel, mapLabel, placeText, questGroupTitle, questTitle, rewardView,
   type NameBook, type TriggerDescription,
 } from './quest-format.ts';
 import {
@@ -33,6 +33,7 @@ export interface QuestSummary {
   deliveryType: string;
   giverName: string;
   deliveryName: string;
+  eventCount: number;
   dialogueLines: number;
   stageCount: number;
   gaps: string[];
@@ -49,6 +50,9 @@ export interface WorkbenchTotal {
   quests: number;
   main: number;
   side: number;
+  worldEvents: number;
+  worldGroups: number;
+  itemDropRules: number;
   withGaps: number;
   orderIssues: number;
 }
@@ -63,14 +67,45 @@ export interface TriggerCard {
   script?: ScriptView;
 }
 
+export type EventRelation = 'quest-progress' | 'story-scene' | 'world';
+
 export interface ProgressEventView {
   eventLabel: string;
   triggerType: string;
   triggerLabel: string;
   condition?: string;
-  isAcceptEvent: boolean;
-  isCompleteEvent: boolean;
+  relation: EventRelation;
+  repeat: boolean;
   script?: ScriptView;
+}
+
+export interface ItemDropRuleView {
+  label: string;
+  itemName: string;
+  quantity: number;
+  condition: string;
+}
+
+export interface WorldStoryGroupSummary {
+  order: number;
+  key: string;
+  title: string;
+  subtitle: string;
+  maps: string[];
+  eventCount: number;
+  dialogueLines: number;
+  stageCount: number;
+  repeatCount: number;
+  dropRuleCount: number;
+  searchText: string;
+}
+
+export interface WorldStoryGroupDetail {
+  order: number;
+  total: number;
+  summary: WorldStoryGroupSummary;
+  events: ProgressEventView[];
+  dropRules: ItemDropRuleView[];
 }
 
 export type CompleteTextStatus =
@@ -128,13 +163,14 @@ export interface QuestDetail {
     delivery: string;
     availableWhen: string;
     availablePlace: string;
+    activePlace: string;
     readyPlace: string;
   };
   texts: QuestTextViews;
   accept: { cards: TriggerCard[] };
-  progress: { events: ProgressEventView[] };
+  during: { events: ProgressEventView[] };
   complete: { cards: TriggerCard[] };
-  storyScenes: ProgressEventView[];
+  afterComplete: { events: ProgressEventView[] };
   relations: QuestRelations;
   gaps: string[];
 }
@@ -150,6 +186,8 @@ export interface QuestWorkbenchIndex {
   acceptScripts: ReadonlyMap<string, readonly string[]>;
   completeScripts: ReadonlyMap<string, readonly string[]>;
   postCompleteEvents: ReadonlyMap<string, readonly string[]>;
+  worldGroupEvents: ReadonlyMap<string, readonly string[]>;
+  worldGroupDropRules: ReadonlyMap<string, readonly CampaignItemDropRule[]>;
   scriptStats: ReadonlyMap<string, { dialogueLines: number; stageCount: number }>;
   scriptSearch: ReadonlyMap<string, string>;
 }
@@ -157,6 +195,7 @@ export interface QuestWorkbenchIndex {
 export interface QuestWorkbench {
   names: NameBook;
   quests: QuestSummary[];
+  worldGroups: WorldStoryGroupSummary[];
   orderIssues: OrderIssue[];
   total: WorkbenchTotal;
   index: QuestWorkbenchIndex;
@@ -171,10 +210,259 @@ interface TriggerSeed {
   scriptName?: string;
 }
 
-function addToMap(map: Map<string, string[]>, id: string, script: string): void {
+interface WorldGroupSpec {
+  key: string;
+  title: string;
+  subtitle: string;
+}
+
+const WORLD_GROUP_SPECS: readonly WorldGroupSpec[] = [
+  { key: 'epilogue', title: '终局与片尾演出', subtitle: '主线终局过场、瑟林湖结局与制作人名单' },
+  { key: 'memory-hub', title: '凯恩的记忆 · 入口与跨层传送', subtitle: '开启记忆之门过场、帝国首都记忆之门与 1–5 层选层传送' },
+  { key: 'memory-1', title: '凯恩的记忆 · 第 1 层', subtitle: '第 1 层艾丽尼娅引导、3 场首领战后与通往第 2 层祭坛' },
+  { key: 'memory-2', title: '凯恩的记忆 · 第 2 层', subtitle: '第 2 层艾丽尼娅引导、3 场首领战后与通往第 3 层祭坛' },
+  { key: 'memory-3', title: '凯恩的记忆 · 第 3 层', subtitle: '第 3 层艾丽尼娅引导、3 场首领战后与通往第 4 层祭坛' },
+  { key: 'memory-4', title: '凯恩的记忆 · 第 4 层', subtitle: '第 4 层艾丽尼娅引导、3 场首领战后与通往最终层祭坛' },
+  { key: 'memory-5', title: '凯恩的记忆 · 最终层', subtitle: '最终层艾丽尼娅引导与卓拉德、费罗赛普妮、黑暗的影子三连战' },
+  { key: 'exile-doors', title: '流放之地 6–7 层机关与钥匙掉落', subtitle: '流放之地 6 封门与钥匙掉落规则、流放之地 7 未知开关' },
+  { key: 'world-misc', title: '其他世界机关与确认拒绝分支', subtitle: '地牢机关、眼球怪栖息地开关、过图确认拒绝分支与开局状态' },
+];
+
+interface PositiveConditionDeps {
+  events: Set<string>;
+  encounters: Set<string>;
+  flags: Set<string>;
+  choices: Set<string>;
+}
+
+interface EventScriptOutputs {
+  encounters: Set<string>;
+  flags: Set<string>;
+  allFlags: Set<string>;
+  choices: Set<string>;
+  stageMaps: Set<string>;
+}
+
+interface DisambiguatedNearInfo {
+  baseLabel: string;
+  seq: number;
+}
+
+interface EventEntry {
+  id: string;
+  relation: EventRelation;
+}
+
+function addToMap(map: Map<string, string[]>, id: string, value: string): void {
   const list = map.get(id);
-  if (!list) map.set(id, [script]);
-  else if (!list.includes(script)) list.push(script);
+  if (!list) map.set(id, [value]);
+  else if (!list.includes(value)) list.push(value);
+}
+
+function compareEventIds(left: string, right: string): number {
+  const leftMatch = /^event-(\d+)$/.exec(left);
+  const rightMatch = /^event-(\d+)$/.exec(right);
+  if (leftMatch && rightMatch) return Number(leftMatch[1]) - Number(rightMatch[1]);
+  return left.localeCompare(right, 'en', { numeric: true });
+}
+
+function positiveConditionDeps(
+  condition: StoryCondition | undefined,
+  out: PositiveConditionDeps = {
+    events: new Set(),
+    encounters: new Set(),
+    flags: new Set(),
+    choices: new Set(),
+  },
+): PositiveConditionDeps {
+  if (!condition) return out;
+  switch (condition.type) {
+    case 'all':
+    case 'any':
+      for (const child of condition.conditions) positiveConditionDeps(child, out);
+      break;
+    case 'not':
+      break;
+    case 'event':
+      if (condition.status === 'completed' || condition.status === 'waiting' || condition.status === 'running') {
+        out.events.add(condition.event);
+      }
+      break;
+    case 'encounter':
+      out.encounters.add(condition.encounter);
+      break;
+    case 'flag':
+      if (condition.value !== false) out.flags.add(condition.flag);
+      break;
+    case 'choice':
+      out.choices.add(condition.choice);
+      break;
+    default:
+      break;
+  }
+  return out;
+}
+
+function negatedEventRefs(condition: StoryCondition | undefined, inNot = false, out: string[] = []): string[] {
+  if (!condition) return out;
+  switch (condition.type) {
+    case 'all':
+    case 'any':
+      for (const child of condition.conditions) negatedEventRefs(child, inNot, out);
+      break;
+    case 'not':
+      negatedEventRefs(condition.condition, !inNot, out);
+      break;
+    case 'event':
+      if (inNot && !out.includes(condition.event)) out.push(condition.event);
+      break;
+    default:
+      break;
+  }
+  return out;
+}
+
+function requiresQuestCompletedPositively(condition: StoryCondition | undefined, questId: string): boolean {
+  if (!condition) return false;
+  switch (condition.type) {
+    case 'quest':
+      return condition.quest === questId && condition.status === 'completed';
+    case 'all':
+      return condition.conditions.some(child => requiresQuestCompletedPositively(child, questId));
+    case 'any':
+      return condition.conditions.length > 0
+        && condition.conditions.every(child => requiresQuestCompletedPositively(child, questId));
+    case 'not':
+      return false;
+    default:
+      return false;
+  }
+}
+
+function collectStageMaps(action: StoryNode['presentation'][number], out: Set<string>): void {
+  if (action.type === 'stage') out.add(action.map);
+  else if (action.type === 'parallel') {
+    for (const child of action.actions) collectStageMaps(child, out);
+  }
+}
+
+function scriptOutputs(scriptName: string, campaign: Campaign): EventScriptOutputs {
+  const out: EventScriptOutputs = {
+    encounters: new Set(),
+    flags: new Set(),
+    allFlags: new Set(),
+    choices: new Set(),
+    stageMaps: new Set(),
+  };
+  const script = campaign.scripts[scriptName];
+  if (!script) return out;
+  for (const node of script.nodes) {
+    if (node.stage?.map) out.stageMaps.add(node.stage.map);
+    for (const action of node.presentation) collectStageMaps(action, out.stageMaps);
+    if (node.exit.type === 'waitEncounter') {
+      out.encounters.add(node.exit.encounter.id);
+      if (node.exit.encounter.definitionId) out.encounters.add(node.exit.encounter.definitionId);
+    } else if (node.exit.type === 'choice') {
+      out.choices.add(node.exit.choice);
+    }
+    for (const command of node.commands) {
+      if (command.type === 'encounter') {
+        out.encounters.add(command.encounter.id);
+        if (command.encounter.definitionId) out.encounters.add(command.encounter.definitionId);
+      } else if (command.type === 'world' && command.command.kind === 'encounter') {
+        out.encounters.add(command.command.encounter.id);
+        if (command.command.encounter.definitionId) out.encounters.add(command.command.encounter.definitionId);
+      } else if (command.type === 'flag') {
+        out.allFlags.add(command.flag);
+        if (command.value !== false) out.flags.add(command.flag);
+      } else if (command.type === 'world' && command.command.kind === 'flag') {
+        out.allFlags.add(command.command.id);
+        if (command.command.value !== false) out.flags.add(command.command.id);
+      }
+    }
+  }
+  return out;
+}
+
+function eventScriptOutputs(event: StoryEvent, campaign: Campaign): EventScriptOutputs {
+  return scriptOutputs(event.script, campaign);
+}
+
+/** 按条件依赖做稳定 Kahn 拓扑排序，平手或成环时按自然事件编号顺序兜底。 */
+export function sortEventsChronologically(
+  eventIds: readonly string[],
+  index: Pick<QuestWorkbenchIndex, 'campaign' | 'eventById'>,
+): string[] {
+  const ids = [...new Set(eventIds)].filter(id => index.eventById.has(id));
+  if (ids.length <= 1) return ids;
+  const idSet = new Set(ids);
+  const byEncounter = new Map<string, string[]>();
+  const byFlag = new Map<string, string[]>();
+  const byChoice = new Map<string, string[]>();
+
+  for (const id of ids) {
+    const event = index.eventById.get(id);
+    if (!event) continue;
+    const outputs = eventScriptOutputs(event, index.campaign);
+    for (const enc of outputs.encounters) addToMap(byEncounter, enc, id);
+    for (const flag of outputs.flags) addToMap(byFlag, flag, id);
+    for (const choice of outputs.choices) addToMap(byChoice, choice, id);
+  }
+
+  const outgoing = new Map<string, Set<string>>(ids.map(id => [id, new Set()]));
+  const inDegree = new Map<string, number>(ids.map(id => [id, 0]));
+  const addEdge = (from: string, to: string): void => {
+    if (from === to || !idSet.has(from) || !idSet.has(to)) return;
+    const targets = outgoing.get(from);
+    if (!targets || targets.has(to)) return;
+    targets.add(to);
+    inDegree.set(to, (inDegree.get(to) ?? 0) + 1);
+  };
+
+  for (const id of ids) {
+    const event = index.eventById.get(id);
+    if (!event) continue;
+    const deps = positiveConditionDeps(event.condition);
+    for (const dep of deps.events) addEdge(dep, id);
+    for (const enc of deps.encounters) {
+      for (const from of byEncounter.get(enc) ?? []) addEdge(from, id);
+    }
+    for (const flag of deps.flags) {
+      for (const from of byFlag.get(flag) ?? []) addEdge(from, id);
+    }
+    for (const choice of deps.choices) {
+      for (const from of byChoice.get(choice) ?? []) addEdge(from, id);
+    }
+  }
+
+  const compareCycleCandidates = (left: string, right: string): number => {
+    const leftChoice = index.eventById.get(left)?.source === 'choice' ? 1 : 0;
+    const rightChoice = index.eventById.get(right)?.source === 'choice' ? 1 : 0;
+    if (leftChoice !== rightChoice) return leftChoice - rightChoice;
+    return compareEventIds(left, right);
+  };
+
+  const ready = ids.filter(id => (inDegree.get(id) ?? 0) === 0).sort(compareEventIds);
+  const result: string[] = [];
+  const placed = new Set<string>();
+  while (result.length < ids.length) {
+    const next = ready.length > 0
+      ? ready.shift()
+      : ids.filter(id => !placed.has(id)).sort(compareCycleCandidates)[0];
+    if (!next || placed.has(next)) break;
+    placed.add(next);
+    result.push(next);
+    for (const to of outgoing.get(next) ?? []) {
+      if (placed.has(to)) continue;
+      const deg = (inDegree.get(to) ?? 1) - 1;
+      inDegree.set(to, deg);
+      if (deg === 0) {
+        ready.push(to);
+        ready.sort(compareEventIds);
+      }
+    }
+  }
+  return result;
 }
 
 function collectAllLeaves(condition: StoryCondition | undefined, out: StoryCondition[] = []): StoryCondition[] {
@@ -452,6 +740,177 @@ function summaryGaps(
   return gaps;
 }
 
+function partitionQuestEvents(
+  index: QuestWorkbenchIndex,
+  quest: CampaignQuest,
+  completeCardScripts: ReadonlySet<string>,
+): { during: EventEntry[]; afterComplete: EventEntry[] } {
+  const acceptScriptSet = new Set(index.acceptScripts.get(quest.id) ?? []);
+  const completeScriptSet = new Set(index.completeScripts.get(quest.id) ?? []);
+  const relationById = new Map<string, EventRelation>();
+  const orderedIds: string[] = [];
+  const completeOnlyEventIds = new Set<string>();
+  const completeOnlyScripts = new Set<string>();
+
+  for (const scriptName of [...completeScriptSet, ...completeCardScripts]) {
+    if (!acceptScriptSet.has(scriptName)) completeOnlyScripts.add(scriptName);
+  }
+
+  const collect = (ids: readonly string[] | undefined, relation: EventRelation): void => {
+    for (const eventId of ids ?? []) {
+      if (relationById.has(eventId)) continue;
+      const event = index.eventById.get(eventId);
+      if (!event) continue;
+      const isAccept = acceptScriptSet.has(event.script) || eventId === quest.interactionEvent;
+      const isComplete = completeScriptSet.has(event.script) || completeCardScripts.has(event.script);
+      if (isAccept) continue;
+      if (isComplete) {
+        completeOnlyEventIds.add(eventId);
+        completeOnlyScripts.add(event.script);
+        continue;
+      }
+      relationById.set(eventId, relation);
+      orderedIds.push(eventId);
+    }
+  };
+  collect(quest.eventIds, 'quest-progress');
+  collect(quest.storyEventIds, 'story-scene');
+
+  const afterSet = new Set<string>();
+  for (const eventId of orderedIds) {
+    const event = index.eventById.get(eventId);
+    if (event && requiresQuestCompletedPositively(event.condition, quest.id)) afterSet.add(eventId);
+  }
+  const seedEncounters = new Set<string>();
+  const seedFlags = new Set<string>();
+  const seedChoices = new Set<string>();
+  for (const scriptName of completeOnlyScripts) {
+    const outputs = scriptOutputs(scriptName, index.campaign);
+    for (const enc of outputs.encounters) seedEncounters.add(enc);
+    for (const flag of outputs.flags) seedFlags.add(flag);
+    for (const choice of outputs.choices) seedChoices.add(choice);
+  }
+
+  if (afterSet.size > 0 || completeOnlyEventIds.size > 0 || seedEncounters.size > 0 || seedFlags.size > 0 || seedChoices.size > 0) {
+    const outputsById = new Map<string, EventScriptOutputs>();
+    for (const eventId of orderedIds) {
+      const event = index.eventById.get(eventId);
+      if (event) outputsById.set(eventId, eventScriptOutputs(event, index.campaign));
+    }
+    let changed = true;
+    while (changed) {
+      changed = false;
+      const afterEncounters = new Set(seedEncounters);
+      const afterFlags = new Set(seedFlags);
+      const afterChoices = new Set(seedChoices);
+      for (const afterId of afterSet) {
+        const outputs = outputsById.get(afterId);
+        if (!outputs) continue;
+        for (const enc of outputs.encounters) afterEncounters.add(enc);
+        for (const flag of outputs.flags) afterFlags.add(flag);
+        for (const choice of outputs.choices) afterChoices.add(choice);
+      }
+      for (const eventId of orderedIds) {
+        if (afterSet.has(eventId)) continue;
+        const event = index.eventById.get(eventId);
+        if (!event) continue;
+        const deps = positiveConditionDeps(event.condition);
+        const followsAfter = [...deps.events].some(dep => afterSet.has(dep) || completeOnlyEventIds.has(dep))
+          || [...deps.encounters].some(enc => afterEncounters.has(enc))
+          || [...deps.flags].some(flag => afterFlags.has(flag))
+          || [...deps.choices].some(choice => afterChoices.has(choice));
+        if (followsAfter) {
+          afterSet.add(eventId);
+          changed = true;
+        }
+      }
+    }
+  }
+
+  const duringIds = sortEventsChronologically(
+    orderedIds.filter(id => !afterSet.has(id)),
+    index,
+  );
+  const afterIds = sortEventsChronologically(
+    orderedIds.filter(id => afterSet.has(id)),
+    index,
+  );
+  const toEntry = (id: string): EventEntry => ({ id, relation: relationById.get(id) ?? 'story-scene' });
+  return {
+    during: duringIds.map(toEntry),
+    afterComplete: afterIds.map(toEntry),
+  };
+}
+
+function formatDisambiguatedEventName(info: DisambiguatedNearInfo): string {
+  const match = /^在「(.+?)」与「(.+?)」交互$/.exec(info.baseLabel);
+  if (match) return `「${match[1]}」「${match[2]} #${info.seq}」交互`;
+  return `${info.baseLabel}（#${info.seq}）`;
+}
+
+function withDisambiguatedEvents(
+  names: NameBook,
+  disambiguatedNear: ReadonlyMap<string, DisambiguatedNearInfo>,
+): NameBook {
+  if (!disambiguatedNear.size) return names;
+  const overriddenEvents: Record<string, string> = { ...names.events };
+  for (const [eventId, info] of disambiguatedNear) {
+    overriddenEvents[eventId] = formatDisambiguatedEventName(info);
+  }
+  return { ...names, events: overriddenEvents };
+}
+
+function buildEventViews(
+  entries: readonly EventEntry[],
+  index: QuestWorkbenchIndex,
+  renderScripts: boolean,
+): { views: ProgressEventView[]; disambiguatedNear: Map<string, DisambiguatedNearInfo> } {
+  const raw: { event: StoryEvent; relation: EventRelation; trigger: TriggerDescription }[] = [];
+  const nearLabelCount = new Map<string, number>();
+
+  for (const entry of entries) {
+    const event = index.eventById.get(entry.id);
+    if (!event) continue;
+    const trigger = eventTriggerText(event, index.names);
+    raw.push({ event, relation: entry.relation, trigger });
+    if (event.source === 'near') {
+      nearLabelCount.set(trigger.label, (nearLabelCount.get(trigger.label) ?? 0) + 1);
+    }
+  }
+
+  const nearLabelSeq = new Map<string, number>();
+  const disambiguatedNear = new Map<string, DisambiguatedNearInfo>();
+  const resolvedTriggerLabels: string[] = [];
+
+  for (const item of raw) {
+    let triggerLabel = item.trigger.label;
+    if (item.event.source === 'near' && (nearLabelCount.get(triggerLabel) ?? 0) > 1) {
+      const seq = (nearLabelSeq.get(triggerLabel) ?? 0) + 1;
+      nearLabelSeq.set(triggerLabel, seq);
+      disambiguatedNear.set(item.event.id, { baseLabel: triggerLabel, seq });
+      triggerLabel = `${triggerLabel} #${seq}`;
+    }
+    resolvedTriggerLabels.push(triggerLabel);
+  }
+
+  const namesForConditions = withDisambiguatedEvents(index.names, disambiguatedNear);
+  const views: ProgressEventView[] = raw.map((item, position) => ({
+    eventLabel: eventLabelFor(index.names, item.event.id),
+    triggerType: item.trigger.type,
+    triggerLabel: resolvedTriggerLabels[position],
+    condition: item.event.condition
+      ? storyConditionText(item.event.condition, namesForConditions, index.encounterLabels)
+      : undefined,
+    relation: item.relation,
+    repeat: item.event.repeat === true,
+    script: renderScripts
+      ? renderScript(item.event.script, index.campaign, index.names, index.encounterLabels)
+      : undefined,
+  }));
+
+  return { views, disambiguatedNear };
+}
+
 function questSummary(
   index: QuestWorkbenchIndex,
   quest: CampaignQuest,
@@ -460,6 +919,10 @@ function questSummary(
   const group = quest.groupId ? index.groupById.get(quest.groupId) : undefined;
   const accept = acceptSeeds(index, quest);
   const complete = completeSeeds(index, quest);
+  const completeCardScripts = new Set(
+    complete.map(seed => seed.scriptName).filter((name): name is string => name !== undefined),
+  );
+  const partitioned = partitionQuestEvents(index, quest, completeCardScripts);
   const related = relatedScripts(index, quest, complete);
   let dialogueLines = 0;
   let stageCount = 0;
@@ -491,11 +954,319 @@ function questSummary(
     deliveryType: triggerType(complete, '停在待交付'),
     giverName: personName(index.names, quest.giver ?? quest.giverCharacterId, '没有发布人'),
     deliveryName: personName(index.names, quest.delivery ?? quest.deliveryCharacterId, '没有交付人'),
+    eventCount: partitioned.during.length + partitioned.afterComplete.length,
     dialogueLines,
     stageCount,
     gaps: summaryGaps(complete, hasAcceptDialogue, hasCompleteDialogue),
     searchText,
   };
+}
+
+function eventPrimaryMap(event: StoryEvent): string | undefined {
+  return event.map ?? (event.place?.type === 'fixed' ? event.place.map : undefined);
+}
+
+function classifyWorldEvents(
+  campaign: Campaign,
+  eventById: ReadonlyMap<string, StoryEvent>,
+): Map<string, string[]> {
+  const worldEvents = campaign.events.filter(event => event.storyRole === 'world');
+  const outputsById = new Map<string, EventScriptOutputs>(
+    worldEvents.map(event => [event.id, eventScriptOutputs(event, campaign)]),
+  );
+  const groupOf = new Map<string, string>();
+  const doorChoices = new Set<string>();
+  const layerChoices = new Map<string, string>();
+
+  for (const event of worldEvents) {
+    const outputs = outputsById.get(event.id);
+    if (!outputs) continue;
+    if (outputs.flags.has('story:mem:door-unlocked') || event.near?.startsWith('door-of-memories')) {
+      groupOf.set(event.id, 'memory-hub');
+      for (const choice of outputs.choices) doorChoices.add(choice);
+    }
+  }
+
+  for (const event of worldEvents) {
+    if (groupOf.has(event.id)) continue;
+    const deps = positiveConditionDeps(event.condition);
+    let layer: string | undefined;
+    for (const flag of deps.flags) {
+      const match = /^story:mem([1-5]):/.exec(flag);
+      if (match) {
+        layer = match[1];
+        break;
+      }
+    }
+    if (!layer) continue;
+    groupOf.set(event.id, `memory-${layer}`);
+    const outputs = outputsById.get(event.id);
+    if (outputs) {
+      for (const choice of outputs.choices) layerChoices.set(choice, layer);
+    }
+  }
+
+  for (const event of worldEvents) {
+    if (groupOf.has(event.id)) continue;
+    const outputs = outputsById.get(event.id);
+    const deps = positiveConditionDeps(event.condition);
+    let assigned: string | undefined;
+    for (const choice of deps.choices) {
+      const layer = layerChoices.get(choice);
+      if (layer) {
+        assigned = `memory-${layer}`;
+        break;
+      }
+      if (doorChoices.has(choice)) {
+        assigned = 'memory-hub';
+        break;
+      }
+    }
+    if (!assigned && outputs) {
+      for (const flag of outputs.allFlags) {
+        const match = /^story:mem([1-5]):/.exec(flag);
+        if (match) {
+          assigned = `memory-${match[1]}`;
+          break;
+        }
+      }
+    }
+    if (!assigned) {
+      const map = eventPrimaryMap(event);
+      if (map && /^land-of-exile-[67]/.test(map)) {
+        assigned = 'exile-doors';
+      } else if (
+        (map && /^(?:phantom-forest-2|sellen-meadows-2|lake-sellen)/.test(map))
+        || [...(outputs?.stageMaps ?? [])].some(stageMap => /^(?:phantom-forest-2|sellen-meadows-2|lake-sellen)/.test(stageMap))
+      ) {
+        assigned = 'epilogue';
+      } else {
+        assigned = 'world-misc';
+      }
+    }
+    groupOf.set(event.id, assigned);
+  }
+
+  const grouped = new Map<string, string[]>(WORLD_GROUP_SPECS.map(spec => [spec.key, []]));
+  for (const event of worldEvents) {
+    const key = groupOf.get(event.id) ?? 'world-misc';
+    grouped.get(key)?.push(event.id);
+  }
+  const sortCtx = { campaign, eventById };
+  for (const [key, ids] of grouped) {
+    grouped.set(
+      key,
+      key === 'memory-hub'
+        ? sortMemoryHubEvents(ids, eventById, outputsById)
+        : sortEventsChronologically(ids, sortCtx),
+    );
+  }
+  return grouped;
+}
+
+function choiceConditionDetail(condition: StoryCondition | undefined): { choice: string; optionIndex: number } | undefined {
+  if (!condition) return undefined;
+  switch (condition.type) {
+    case 'choice': {
+      const match = /^option-(\d+)$/.exec(condition.value);
+      return { choice: condition.choice, optionIndex: match ? Number(match[1]) : 99 };
+    }
+    case 'all':
+    case 'any':
+      for (const child of condition.conditions) {
+        const found = choiceConditionDetail(child);
+        if (found) return found;
+      }
+      return undefined;
+    default:
+      return undefined;
+  }
+}
+
+/** 记忆之门入口组按推进层序排布：开启过场 → 首次开门 → 1–5 层门，各层选层/返回分支紧跟所属门后。 */
+function sortMemoryHubEvents(
+  ids: readonly string[],
+  eventById: ReadonlyMap<string, StoryEvent>,
+  outputsById: ReadonlyMap<string, EventScriptOutputs>,
+): string[] {
+  const tierByChoice = new Map<string, number>();
+  const tierOf = (event: StoryEvent): { tier: number; sub: number } => {
+    const outputs = outputsById.get(event.id);
+    if (outputs?.flags.has('story:mem:door-unlocked')) return { tier: 0, sub: 0 };
+    const deps = positiveConditionDeps(event.condition);
+    if (deps.flags.has('story:mem:door-unlocked')) return { tier: 1, sub: 0 };
+    for (const flag of deps.flags) {
+      const match = /^story:mem([1-5]):active$/.exec(flag);
+      if (match) return { tier: 1 + Number(match[1]), sub: 0 };
+    }
+    const choiceInfo = choiceConditionDetail(event.condition);
+    if (choiceInfo && tierByChoice.has(choiceInfo.choice)) {
+      return { tier: tierByChoice.get(choiceInfo.choice) ?? 99, sub: 1 + choiceInfo.optionIndex };
+    }
+    return { tier: 99, sub: 0 };
+  };
+
+  for (const id of ids) {
+    const event = eventById.get(id);
+    if (!event) continue;
+    const rank = tierOf(event);
+    if (rank.tier >= 1 && rank.tier <= 6) {
+      for (const choice of outputsById.get(id)?.choices ?? []) {
+        tierByChoice.set(choice, rank.tier);
+      }
+    }
+  }
+
+  return [...ids].sort((left, right) => {
+    const leftEvent = eventById.get(left);
+    const rightEvent = eventById.get(right);
+    const leftRank = leftEvent ? tierOf(leftEvent) : { tier: 99, sub: 0 };
+    const rightRank = rightEvent ? tierOf(rightEvent) : { tier: 99, sub: 0 };
+    if (leftRank.tier !== rightRank.tier) return leftRank.tier - rightRank.tier;
+    if (leftRank.sub !== rightRank.sub) return leftRank.sub - rightRank.sub;
+    return compareEventIds(left, right);
+  });
+}
+
+function assignItemDropRules(
+  campaign: Campaign,
+  worldGroupEvents: ReadonlyMap<string, readonly string[]>,
+): Map<string, CampaignItemDropRule[]> {
+  const eventToGroup = new Map<string, string>();
+  for (const [key, ids] of worldGroupEvents) {
+    for (const id of ids) eventToGroup.set(id, key);
+  }
+  const byGroup = new Map<string, CampaignItemDropRule[]>(WORLD_GROUP_SPECS.map(spec => [spec.key, []]));
+  for (const rule of campaign.itemDropRules ?? []) {
+    let targetGroup = 'world-misc';
+    for (const eventId of storyConditionReferences(rule.condition).events) {
+      const matched = eventToGroup.get(eventId);
+      if (matched) {
+        targetGroup = matched;
+        break;
+      }
+    }
+    byGroup.get(targetGroup)?.push(rule);
+  }
+  return byGroup;
+}
+
+function buildDropRuleViews(
+  rules: readonly CampaignItemDropRule[],
+  disambiguatedNear: ReadonlyMap<string, DisambiguatedNearInfo>,
+  index: QuestWorkbenchIndex,
+): ItemDropRuleView[] {
+  if (!rules.length) return [];
+  const namesForRules = withDisambiguatedEvents(index.names, disambiguatedNear);
+
+  const itemTotals = new Map<string, number>();
+  for (const rule of rules) {
+    const name = itemLabel(index.names, rule.item);
+    itemTotals.set(name, (itemTotals.get(name) ?? 0) + 1);
+  }
+  const itemSeq = new Map<string, number>();
+
+  return rules.map(rule => {
+    const itemName = itemLabel(index.names, rule.item);
+    const negated = negatedEventRefs(rule.condition);
+    const allRefs = [...storyConditionReferences(rule.condition).events];
+    const matchedInfo = negated.map(id => disambiguatedNear.get(id)).find(Boolean)
+      ?? allRefs.map(id => disambiguatedNear.get(id)).find(Boolean);
+
+    let label: string;
+    if (matchedInfo) {
+      const match = /^在「(.+?)」与「(.+?)」交互$/.exec(matchedInfo.baseLabel);
+      label = match
+        ? `${match[1]}「${match[2]} #${matchedInfo.seq}」${itemName}`
+        : `${matchedInfo.baseLabel} #${matchedInfo.seq} ${itemName}`;
+    } else if ((itemTotals.get(itemName) ?? 0) > 1) {
+      const seq = (itemSeq.get(itemName) ?? 0) + 1;
+      itemSeq.set(itemName, seq);
+      label = `「${itemName}」关联掉落 #${seq}`;
+    } else {
+      label = `「${itemName}」剧情掉落`;
+    }
+
+    return {
+      label,
+      itemName,
+      quantity: rule.quantity,
+      condition: storyConditionText(rule.condition, namesForRules, index.encounterLabels),
+    };
+  });
+}
+
+function worldGroupMaps(eventIds: readonly string[], index: QuestWorkbenchIndex): string[] {
+  const maps: string[] = [];
+  const seen = new Set<string>();
+  const addMap = (mapId: string | undefined): void => {
+    if (!mapId || !index.names.maps[mapId] || seen.has(mapId)) return;
+    seen.add(mapId);
+    maps.push(mapLabel(index.names, mapId));
+  };
+  for (const eventId of eventIds) {
+    const event = index.eventById.get(eventId);
+    if (!event) continue;
+    addMap(event.map);
+    if (event.place?.type === 'fixed') addMap(event.place.map);
+    else if (event.place?.type === 'alternatives') {
+      for (const spot of event.place.spots) addMap(spot.map);
+    }
+    const outputs = eventScriptOutputs(event, index.campaign);
+    for (const stageMap of outputs.stageMaps) addMap(stageMap);
+  }
+  return maps;
+}
+
+function buildWorldGroupSummaries(index: QuestWorkbenchIndex): WorldStoryGroupSummary[] {
+  return WORLD_GROUP_SPECS.map((spec, position) => {
+    const eventIds = index.worldGroupEvents.get(spec.key) ?? [];
+    const rules = index.worldGroupDropRules.get(spec.key) ?? [];
+    const maps = worldGroupMaps(eventIds, index);
+    const { views, disambiguatedNear } = buildEventViews(
+      eventIds.map(id => ({ id, relation: 'world' as const })),
+      index,
+      false,
+    );
+    const dropRules = buildDropRuleViews(rules, disambiguatedNear, index);
+
+    let dialogueLines = 0;
+    let stageCount = 0;
+    let repeatCount = 0;
+    const scriptSearchParts: string[] = [];
+    for (const eventId of eventIds) {
+      const event = index.eventById.get(eventId);
+      if (!event) continue;
+      if (event.repeat) repeatCount++;
+      const stats = scriptStat(index, event.script);
+      dialogueLines += stats.dialogueLines;
+      stageCount += stats.stageCount;
+      scriptSearchParts.push(scriptSearch(index, event.script));
+    }
+
+    const searchText = [
+      spec.title,
+      spec.subtitle,
+      ...maps,
+      ...views.flatMap(view => [view.triggerLabel, view.eventLabel, view.condition ?? '']),
+      ...scriptSearchParts,
+      ...dropRules.flatMap(rule => [rule.label, rule.itemName, rule.condition]),
+    ].join('\n');
+
+    return {
+      order: position + 1,
+      key: spec.key,
+      title: spec.title,
+      subtitle: spec.subtitle,
+      maps,
+      eventCount: eventIds.length,
+      dialogueLines,
+      stageCount,
+      repeatCount,
+      dropRuleCount: rules.length,
+      searchText,
+    };
+  });
 }
 
 function linksFor(index: QuestWorkbenchIndex, questIds: readonly string[]): QuestLink[] {
@@ -544,7 +1315,7 @@ function orderIssuesFor(index: QuestWorkbenchIndex): OrderIssue[] {
   return issues;
 }
 
-/** 建立任务索引、写出一行摘要，并按正式游玩顺序检查前置与后续方向。 */
+/** 建立任务与世界剧情索引、写出一行摘要，并按正式游玩顺序检查前置与后续方向。 */
 export function buildQuestWorkbench(
   campaign: Campaign,
   world: WorldIndex,
@@ -586,6 +1357,9 @@ export function buildQuestWorkbench(
     if (triggerQuest) addToMap(postCompleteEvents, triggerQuest, event.id);
   }
 
+  const worldGroupEvents = classifyWorldEvents(campaign, eventById);
+  const worldGroupDropRules = assignItemDropRules(campaign, worldGroupEvents);
+
   const index: QuestWorkbenchIndex = {
     campaign,
     names,
@@ -597,20 +1371,28 @@ export function buildQuestWorkbench(
     acceptScripts,
     completeScripts,
     postCompleteEvents,
+    worldGroupEvents,
+    worldGroupDropRules,
     scriptStats: scriptStatsCache,
     scriptSearch: scriptSearchCache,
   };
 
   const quests = campaign.quests.map((quest, position) => questSummary(index, quest, position + 1));
+  const worldGroups = buildWorldGroupSummaries(index);
   const orderIssues = orderIssuesFor(index);
+  const worldEventsCount = worldGroups.reduce((sum, group) => sum + group.eventCount, 0);
+  const itemDropRulesCount = (campaign.itemDropRules ?? []).length;
   const total: WorkbenchTotal = {
     quests: quests.length,
     main: quests.filter(quest => quest.kind === 'main').length,
     side: quests.filter(quest => quest.kind === 'side').length,
+    worldEvents: worldEventsCount,
+    worldGroups: worldGroups.length,
+    itemDropRules: itemDropRulesCount,
     withGaps: quests.filter(quest => quest.gaps.length > 0).length,
     orderIssues: orderIssues.length,
   };
-  return { names, quests, orderIssues, total, index };
+  return { names, quests, worldGroups, orderIssues, total, index };
 }
 
 function toCard(index: QuestWorkbenchIndex, seed: TriggerSeed): TriggerCard {
@@ -619,28 +1401,6 @@ function toCard(index: QuestWorkbenchIndex, seed: TriggerSeed): TriggerCard {
   let detail = seed.detail;
   if (!detail && script && !hasDedicatedDialogue) detail = '这段剧情里没有对白。';
   return { ...seed, detail, hasDedicatedDialogue, script };
-}
-
-function progressEvent(
-  index: QuestWorkbenchIndex,
-  eventId: string,
-  quest: CampaignQuest,
-  completeCardScripts: ReadonlySet<string>,
-): ProgressEventView | undefined {
-  const event = index.eventById.get(eventId);
-  if (!event) return undefined;
-  const trigger: TriggerDescription = eventTriggerText(event, index.names);
-  return {
-    eventLabel: eventLabelFor(index.names, event.id),
-    triggerType: trigger.type,
-    triggerLabel: trigger.label,
-    condition: event.condition ? storyConditionText(event.condition, index.names, index.encounterLabels) : undefined,
-    isAcceptEvent: (index.acceptScripts.get(quest.id) ?? []).includes(event.script)
-      || eventId === quest.interactionEvent,
-    isCompleteEvent: (index.completeScripts.get(quest.id) ?? []).includes(event.script)
-      || completeCardScripts.has(event.script),
-    script: renderScript(event.script, index.campaign, index.names, index.encounterLabels),
-  };
 }
 
 interface CompleteDialogueScan {
@@ -741,14 +1501,9 @@ export function buildQuestDetail(workbench: QuestWorkbench, order: number): Ques
   const completeCardScripts = new Set(
     complete.map(seed => seed.scriptName).filter((name): name is string => name !== undefined),
   );
-  const progress = (quest.eventIds ?? [])
-    .map(eventId => progressEvent(index, eventId, quest, completeCardScripts))
-    .filter((view): view is ProgressEventView =>
-      view !== undefined && !view.isAcceptEvent && !view.isCompleteEvent);
-  const storyScenes = (quest.storyEventIds ?? [])
-    .map(eventId => progressEvent(index, eventId, quest, completeCardScripts))
-    .filter((view): view is ProgressEventView =>
-      view !== undefined && !view.isAcceptEvent && !view.isCompleteEvent);
+  const partitioned = partitionQuestEvents(index, quest, completeCardScripts);
+  const duringEvents = buildEventViews(partitioned.during, index, true).views;
+  const afterCompleteEvents = buildEventViews(partitioned.afterComplete, index, true).views;
   const previous = linksFor(index, [...storyConditionReferences(quest.availableWhen).quests]);
   const next = linksFor(index, quest.nextQuestIds ?? []);
   const groupLinks = linksFor(index, group?.questIds ?? []).filter(link => link.order !== order);
@@ -782,14 +1537,37 @@ export function buildQuestDetail(workbench: QuestWorkbench, order: number): Ques
       delivery: personName(index.names, quest.delivery ?? quest.deliveryCharacterId, '没有交付人'),
       availableWhen: storyConditionText(quest.availableWhen, index.names, index.encounterLabels),
       availablePlace: placeText(quest.places?.available, index.names),
+      activePlace: placeText(quest.places?.active, index.names),
       readyPlace: placeText(quest.places?.ready, index.names),
     },
     texts: textViews(index, quest),
     accept: { cards: acceptCards },
-    progress: { events: progress },
+    during: { events: duringEvents },
     complete: { cards: completeCards },
-    storyScenes,
+    afterComplete: { events: afterCompleteEvents },
     relations: { previous, next, group: groupLinks },
     gaps: summary.gaps,
+  };
+}
+
+/** 按世界剧情组键取该组详情（含按时间线排序的完整剧本与关联掉落规则）。 */
+export function buildWorldStoryDetail(workbench: QuestWorkbench, key: string): WorldStoryGroupDetail | undefined {
+  const summary = workbench.worldGroups.find(group => group.key === key);
+  if (!summary) return undefined;
+  const index = workbench.index;
+  const eventIds = index.worldGroupEvents.get(key) ?? [];
+  const rules = index.worldGroupDropRules.get(key) ?? [];
+  const { views, disambiguatedNear } = buildEventViews(
+    eventIds.map(id => ({ id, relation: 'world' as const })),
+    index,
+    true,
+  );
+  const dropRules = buildDropRuleViews(rules, disambiguatedNear, index);
+  return {
+    order: summary.order,
+    total: workbench.worldGroups.length,
+    summary,
+    events: views,
+    dropRules,
   };
 }

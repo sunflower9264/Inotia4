@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-14] feat | 任务剧情工作台全量同步 v8 剧情架构（世界事件、语义标记与游玩时间线）
+
+- **语义标签与剧本渲染（`tools/warrior-viewer/quest-format.ts`、`tools/warrior-viewer/quest-script.ts`）**：建立遭遇战元信息表与全量 177 个剧情标记（`flag`）的内容图谱自动推导，彻底消除「这个剧情印记」「一个剧情印记」「战斗中触发」「世界状态符合要求」「场景物件发生了变化」「一段前置剧情」等退化文案；补齐 `waitEncounter` 地图/敌人/场地封锁、`source: 'near'` 地图名与同图多机关消歧编号、`world.map` 地图条件及 `remove-enemy` / `actor-appearance` / `party-buff` 即时世界命令的可读中文翻译。
+- **世界剧情组与掉落规则建模（`tools/warrior-viewer/quest-model.ts`）**：将全部 82 条 `storyRole: 'world'` 世界事件聚合成 9 个主题世界剧情组（终局与片尾、凯恩的记忆入口与 1–5 层、流放之地 6–7 层机关、其他世界机关与确认拒绝分支），按事件条件自动关联 3 条 `campaign.itemDropRules` 钥匙掉落规则，与 352 条正式任务（主线 253、支线 99）合计 100% 覆盖 `campaign.events` 全部 658 条事件。
+- **游玩时间线与页面交互（`tools/warrior-viewer/quest-model.ts`、`tools/warrior-viewer/quests.html`、`tools/warrior-viewer/quests-main.ts`、`tools/warrior-viewer/quests.css`）**：任务详情「一眼看全」补齐可接取 / 进行中 / 待交付三段地点，事件按依赖拓扑与自然序号排布为「接取剧情 → 途中推进与关卡事件 → 交付剧情 → 交付后剧情」并区分「推进事件」「关卡场景」「可重复」徽章；左栏新增 `世界剧情` 筛选（`全部 / 主线 / 支线 / 世界剧情`，`全部` 态搜索同时命中世界剧情组），支持 `#1..#352` 与 `#world-<组键>` 哈希路由及世界剧情组详情页。
+- **门禁覆盖与文档同步**：`tests/quest-workbench.test.ts` 覆盖 658 事件与 3 条 `itemDropRules` 全覆盖、零退化文案、零内部 ID 泄露及代表性时间线与机关断言；清除文档中过时的 487 任务与日志外口径，同步更新 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)、[story-and-quests.md](story-and-quests.md) 与 [index.md](index.md)。
+
+---
+
 ## [2026-12-13] refactor | 彻底退役全部 135 条日志外任务并升档 SAVE_FORMAT = 8
 
 - **根因与架构收束**：历史导出的 135 条 `journal: false` 日志外任务把关卡伏兵/Boss 计数（57 条）、路障/铁门/开关/确认门/对话触点（31 条）与剧情/记忆层/问答开关（47 条）伪装成任务条目，导致领域模型充斥 `journal`/`internal` 特判、剧情归属割裂（如「刺杀格里普顿伯爵」被拆成 4 条任务）且多图路障易串图。

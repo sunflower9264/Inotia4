@@ -4,12 +4,19 @@ import type { WorldIndex } from '../../src/domain/content.ts';
 import type { ItemCatalog } from '../../src/domain/items.ts';
 import type { QuestTextPart } from '../../src/domain/quest-text.ts';
 import {
-  buildQuestDetail, buildQuestWorkbench,
-  type ProgressEventView, type QuestDetail, type QuestSummary, type QuestWorkbench, type TriggerCard,
+  buildQuestDetail, buildQuestWorkbench, buildWorldStoryDetail,
+  type ItemDropRuleView, type ProgressEventView, type QuestDetail, type QuestSummary,
+  type QuestWorkbench, type TriggerCard, type WorldStoryGroupDetail, type WorldStoryGroupSummary,
 } from './quest-model.ts';
 import { dialogueSpeakerLabel, type DialogueBlock, type ScriptBlock } from './quest-script.ts';
 
-type QuestFilter = 'all' | 'main' | 'side';
+type QuestFilter = 'all' | 'main' | 'side' | 'world';
+
+type Selection =
+  | { kind: 'quest'; order: number }
+  | { kind: 'world'; key: string };
+
+type HistoryMode = 'push' | 'replace' | 'none';
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -35,7 +42,7 @@ async function readJson<T>(url: string): Promise<T> {
 }
 
 let workbench: QuestWorkbench | undefined;
-let selectedOrder = 1;
+let selected: Selection = { kind: 'quest', order: 1 };
 let filter: QuestFilter = 'all';
 let query = '';
 
@@ -51,62 +58,123 @@ function setStatus(text: string, error = false): void {
   statusElement.classList.toggle('error', error);
 }
 
-function orderFromHash(): number | undefined {
+function selectionFromHash(): Selection | undefined {
   if (!workbench) return undefined;
-  const value = Number(window.location.hash.replace(/^#/, ''));
+  const raw = window.location.hash.replace(/^#/, '');
+  if (!raw) return undefined;
+  if (raw.startsWith('world-')) {
+    const key = raw.slice('world-'.length);
+    if (workbench.worldGroups.some(group => group.key === key)) {
+      return { kind: 'world', key };
+    }
+    return undefined;
+  }
+  const value = Number(raw);
   if (!Number.isInteger(value) || value < 1 || value > workbench.quests.length) return undefined;
-  return value;
+  return { kind: 'quest', order: value };
 }
 
-function matchesQuery(summary: QuestSummary): boolean {
+function matchesSearch(searchText: string): boolean {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
-  return summary.searchText.toLowerCase().includes(needle);
+  return searchText.toLowerCase().includes(needle);
 }
 
 function visibleQuests(): QuestSummary[] {
-  if (!workbench) return [];
+  if (!workbench || filter === 'world') return [];
   return workbench.quests.filter(summary =>
     (filter === 'all' || summary.kind === filter)
-    && matchesQuery(summary));
+    && matchesSearch(summary.searchText));
+}
+
+function visibleWorldGroups(): WorldStoryGroupSummary[] {
+  if (!workbench) return [];
+  return workbench.worldGroups.filter(summary => matchesSearch(summary.searchText));
 }
 
 function markActiveRow(): void {
   for (const row of listElement.querySelectorAll<HTMLButtonElement>('.quest-row')) {
-    const active = Number(row.dataset.order) === selectedOrder;
+    const active = selected.kind === 'quest'
+      ? row.dataset.order !== undefined && Number(row.dataset.order) === selected.order
+      : row.dataset.worldKey !== undefined && row.dataset.worldKey === selected.key;
     row.setAttribute('aria-current', String(active));
   }
 }
 
+function questRow(summary: QuestSummary): HTMLButtonElement {
+  const row = create('button', 'quest-row');
+  row.type = 'button';
+  row.dataset.order = String(summary.order);
+  row.append(create('span', 'quest-row-order', String(summary.order)));
+  const body = create('span', 'quest-row-body');
+  body.append(create('strong', 'quest-row-title', summary.title));
+  const subtitle = create('span', 'quest-row-subtitle');
+  subtitle.append(create('span', 'badge muted', summary.kindLabel));
+  subtitle.append(create('span', undefined, summary.groupTitle));
+  body.append(subtitle);
+  row.append(body);
+  const meta = create('span', 'quest-row-meta');
+  meta.append(create('span', undefined, `接取：${summary.acceptType}`));
+  meta.append(create('span', undefined, `交付：${summary.deliveryType}`));
+  if (summary.eventCount > 0) meta.append(create('span', undefined, `事件 ${summary.eventCount} 段`));
+  meta.append(create('span', undefined, `对白 ${summary.dialogueLines} 行 · 舞台 ${summary.stageCount}`));
+  row.append(meta);
+  row.append(create(
+    'span',
+    summary.gaps.length ? 'quest-gap' : 'quest-gap complete',
+    summary.gaps.length ? `缺口 ${summary.gaps.length}` : '完整',
+  ));
+  row.addEventListener('click', () => selectOrder(summary.order));
+  return row;
+}
+
+function worldGroupRow(summary: WorldStoryGroupSummary): HTMLButtonElement {
+  const row = create('button', 'quest-row world-row');
+  row.type = 'button';
+  row.dataset.worldKey = summary.key;
+  row.append(create('span', 'quest-row-order', `世${summary.order}`));
+  const body = create('span', 'quest-row-body');
+  body.append(create('strong', 'quest-row-title', summary.title));
+  const subtitle = create('span', 'quest-row-subtitle');
+  subtitle.append(create('span', 'badge world', '世界剧情'));
+  const mapsText = summary.maps.length
+    ? `${summary.maps.slice(0, 3).join('、')}${summary.maps.length > 3 ? ` 等 ${summary.maps.length} 图` : ''}`
+    : summary.subtitle;
+  subtitle.append(create('span', undefined, mapsText));
+  body.append(subtitle);
+  row.append(body);
+  const meta = create('span', 'quest-row-meta');
+  meta.append(create('span', undefined, `事件 ${summary.eventCount} 条 · 对白 ${summary.dialogueLines} 行`));
+  if (summary.dropRuleCount > 0) meta.append(create('span', undefined, `掉落规则 ${summary.dropRuleCount} 条`));
+  row.append(meta);
+  row.append(create('span', 'quest-gap complete', `${summary.eventCount} 条`));
+  row.addEventListener('click', () => selectWorldGroup(summary.key));
+  return row;
+}
+
 function renderList(): void {
   if (!workbench) return;
+  if (filter === 'world') {
+    const visibleWorlds = visibleWorldGroups();
+    const matchedEvents = visibleWorlds.reduce((sum, group) => sum + group.eventCount, 0);
+    listElement.replaceChildren(...visibleWorlds.map(worldGroupRow));
+    listSummary.textContent = `显示 ${visibleWorlds.length} / ${workbench.worldGroups.length} 组世界剧情（共 ${matchedEvents} 条事件）`;
+    markActiveRow();
+    return;
+  }
+
   const visible = visibleQuests();
-  listElement.replaceChildren(...visible.map(summary => {
-    const row = create('button', 'quest-row');
-    row.type = 'button';
-    row.dataset.order = String(summary.order);
-    row.append(create('span', 'quest-row-order', String(summary.order)));
-    const body = create('span', 'quest-row-body');
-    body.append(create('strong', 'quest-row-title', summary.title));
-    const subtitle = create('span', 'quest-row-subtitle');
-    subtitle.append(create('span', 'badge muted', summary.kindLabel));
-    subtitle.append(create('span', undefined, summary.groupTitle));
-    body.append(subtitle);
-    row.append(body);
-    const meta = create('span', 'quest-row-meta');
-    meta.append(create('span', undefined, `接取：${summary.acceptType}`));
-    meta.append(create('span', undefined, `交付：${summary.deliveryType}`));
-    meta.append(create('span', undefined, `对白 ${summary.dialogueLines} 行 · 舞台 ${summary.stageCount}`));
-    row.append(meta);
-    row.append(create(
-      'span',
-      summary.gaps.length ? 'quest-gap' : 'quest-gap complete',
-      summary.gaps.length ? `缺口 ${summary.gaps.length}` : '完整',
-    ));
-    row.addEventListener('click', () => selectOrder(summary.order));
-    return row;
-  }));
-  listSummary.textContent = `显示 ${visible.length} / ${workbench.quests.length} 个任务`;
+  const hasQuery = query.trim().length > 0;
+  const matchedWorlds = filter === 'all' && hasQuery ? visibleWorldGroups() : [];
+  const items: HTMLElement[] = visible.map(questRow);
+  if (matchedWorlds.length > 0) {
+    items.push(create('div', 'quest-list-divider', `世界剧情 · ${matchedWorlds.length} 组`));
+    items.push(...matchedWorlds.map(worldGroupRow));
+    listSummary.textContent = `显示 ${visible.length} / ${workbench.quests.length} 个任务 · 世界剧情 ${matchedWorlds.length} 组`;
+  } else {
+    listSummary.textContent = `显示 ${visible.length} / ${workbench.quests.length} 个任务`;
+  }
+  listElement.replaceChildren(...items);
   markActiveRow();
 }
 
@@ -235,7 +303,7 @@ function scriptCard(card: TriggerCard, open: boolean): HTMLElement {
   if (card.condition) summary.append(create('span', 'script-card-condition', `条件：${card.condition}`));
   wrap.append(summary);
   const body = create('div', 'script-card-body');
-  if (card.script) {
+  if (card.script && card.script.blocks.length) {
     appendScriptBlocks(body, card.script.blocks);
   } else if (card.kind === 'pending') {
     body.append(create('p', 'detail-note', '任务进入待交付后不会自动弹完成面板，由后续剧情读取这个状态。'));
@@ -253,15 +321,26 @@ function eventCard(event: ProgressEventView, open: boolean): HTMLElement {
   summary.append(create('span', 'script-card-kind', event.triggerType));
   summary.append(create('strong', undefined, event.triggerLabel));
   summary.append(create('span', 'script-card-detail', event.eventLabel));
-  if (event.isAcceptEvent) summary.append(create('span', 'badge', '接取事件'));
-  if (event.isCompleteEvent) summary.append(create('span', 'badge', '交付事件'));
+  if (event.relation === 'quest-progress') summary.append(create('span', 'badge', '推进事件'));
+  else if (event.relation === 'story-scene') summary.append(create('span', 'badge scene', '关卡场景'));
+  if (event.repeat) summary.append(create('span', 'badge repeat', '可重复'));
   if (event.condition) summary.append(create('span', 'script-card-condition', `条件：${event.condition}`));
   wrap.append(summary);
   const body = create('div', 'script-card-body');
-  if (event.script) appendScriptBlocks(body, event.script.blocks);
-  else body.append(create('p', 'detail-note', '这段剧情没有内容。'));
+  if (event.script && event.script.blocks.length) appendScriptBlocks(body, event.script.blocks);
+  else body.append(create('p', 'detail-note', '这段剧情没有对白或演出节点。'));
   wrap.append(body);
   return wrap;
+}
+
+function dropRuleCard(rule: ItemDropRuleView): HTMLElement {
+  const card = create('article', 'drop-rule-card');
+  const head = create('div', 'drop-rule-head');
+  head.append(create('strong', undefined, rule.label));
+  head.append(create('span', 'badge', `「${rule.itemName}」×${rule.quantity}`));
+  card.append(head);
+  card.append(create('p', 'script-card-condition', `触发条件：${rule.condition}`));
+  return card;
 }
 
 function relationList(title: string, links: readonly { order: number; title: string }[]): HTMLElement {
@@ -282,7 +361,21 @@ function relationList(title: string, links: readonly { order: number; title: str
   return block;
 }
 
-function renderDetail(detail: QuestDetail): void {
+function appendExpandCollapseButtons(toolbar: HTMLElement): void {
+  const expand = create('button', 'text-button', '展开全部剧情');
+  expand.type = 'button';
+  const collapse = create('button', 'text-button', '收起全部剧情');
+  collapse.type = 'button';
+  expand.addEventListener('click', () => {
+    for (const item of detailElement.querySelectorAll<HTMLDetailsElement>('details.script-card')) item.open = true;
+  });
+  collapse.addEventListener('click', () => {
+    for (const item of detailElement.querySelectorAll<HTMLDetailsElement>('details.script-card')) item.open = false;
+  });
+  toolbar.append(expand, collapse);
+}
+
+function renderQuestDetail(detail: QuestDetail): void {
   detailElement.replaceChildren();
 
   const header = create('header', 'quest-detail-header');
@@ -290,7 +383,7 @@ function renderDetail(detail: QuestDetail): void {
   eyebrow.append(create('span', 'eyebrow', `第 ${detail.order} / ${detail.total} 个任务`));
   eyebrow.append(create('span', 'badge', detail.header.kindLabel));
   eyebrow.append(create('span', 'badge muted', detail.header.groupTitle));
-  if (detail.summary.repeat) eyebrow.append(create('span', 'badge muted', '可重复'));
+  if (detail.summary.repeat) eyebrow.append(create('span', 'badge repeat', '可重复'));
   header.append(eyebrow);
   header.append(create('h2', undefined, detail.header.title));
   const headerMeta = create('p', 'detail-meta');
@@ -309,17 +402,8 @@ function renderDetail(detail: QuestDetail): void {
   next.disabled = detail.order >= detail.total;
   next.title = detail.order < detail.total ? workbench?.quests[detail.order]?.title ?? '' : '';
   next.addEventListener('click', () => selectOrder(detail.order + 1));
-  const expand = create('button', 'text-button', '展开全部剧情');
-  expand.type = 'button';
-  const collapse = create('button', 'text-button', '收起全部剧情');
-  collapse.type = 'button';
-  expand.addEventListener('click', () => {
-    for (const item of detailElement.querySelectorAll<HTMLDetailsElement>('details.script-card')) item.open = true;
-  });
-  collapse.addEventListener('click', () => {
-    for (const item of detailElement.querySelectorAll<HTMLDetailsElement>('details.script-card')) item.open = false;
-  });
-  toolbar.append(previous, next, expand, collapse);
+  toolbar.append(previous, next);
+  appendExpandCollapseButtons(toolbar);
   header.append(toolbar);
   detailElement.append(header);
 
@@ -334,6 +418,7 @@ function renderDetail(detail: QuestDetail): void {
     overviewItem('交付人', detail.overview.delivery),
     overviewItem('开放条件', detail.overview.availableWhen),
     overviewItem('可接取地点', detail.overview.availablePlace),
+    overviewItem('进行中地点', detail.overview.activePlace),
     overviewItem('待交付地点', detail.overview.readyPlace),
   );
   overview.append(overviewGrid);
@@ -373,19 +458,22 @@ function renderDetail(detail: QuestDetail): void {
   for (const card of detail.accept.cards) accept.append(scriptCard(card, true));
   detailElement.append(accept);
 
-  const progressSection = detailSection('任务推进剧情', '默认收起');
-  if (!detail.progress.events.length) progressSection.append(create('p', 'detail-note', '没有单独的推进剧情。'));
-  for (const event of detail.progress.events) progressSection.append(eventCard(event, false));
-  detailElement.append(progressSection);
+  const duringSection = detailSection('途中推进与关卡事件', '默认收起');
+  if (!detail.during.events.length) {
+    duringSection.append(create('p', 'detail-note', '没有单独的途中推进或关卡事件。'));
+  }
+  for (const event of detail.during.events) duringSection.append(eventCard(event, false));
+  detailElement.append(duringSection);
 
   const completeSection = detailSection('交付剧情', '默认展开');
   for (const card of detail.complete.cards) completeSection.append(scriptCard(card, true));
   detailElement.append(completeSection);
 
-  const scenes = detailSection('剧情归属场景', '默认收起');
-  if (!detail.storyScenes.length) scenes.append(create('p', 'detail-note', '没有单独归属这个任务的世界场景。'));
-  for (const event of detail.storyScenes) scenes.append(eventCard(event, false));
-  detailElement.append(scenes);
+  if (detail.afterComplete.events.length > 0) {
+    const afterSection = detailSection('交付后剧情', '默认收起');
+    for (const event of detail.afterComplete.events) afterSection.append(eventCard(event, false));
+    detailElement.append(afterSection);
+  }
 
   const relations = detailSection('前置、后续与同组任务');
   const relationGrid = create('div', 'relation-grid');
@@ -408,15 +496,128 @@ function renderDetail(detail: QuestDetail): void {
   detailElement.append(gaps);
 }
 
-function selectOrder(order: number, updateHash = true): void {
+function renderWorldDetail(detail: WorldStoryGroupDetail): void {
+  detailElement.replaceChildren();
+
+  const header = create('header', 'quest-detail-header');
+  const eyebrow = create('div', 'quest-detail-eyebrow');
+  eyebrow.append(create('span', 'eyebrow', `第 ${detail.order} / ${detail.total} 组世界剧情`));
+  eyebrow.append(create('span', 'badge world', '世界剧情'));
+  if (detail.summary.dropRuleCount > 0) {
+    eyebrow.append(create('span', 'badge scene', `含 ${detail.summary.dropRuleCount} 条掉落规则`));
+  }
+  header.append(eyebrow);
+  header.append(create('h2', undefined, detail.summary.title));
+  const headerMeta = create('p', 'detail-meta');
+  headerMeta.append(create('span', undefined, detail.summary.subtitle));
+  headerMeta.append(create(
+    'span',
+    undefined,
+    `事件 ${detail.summary.eventCount} 条 · 对白 ${detail.summary.dialogueLines} 行 · 舞台 ${detail.summary.stageCount}`,
+  ));
+  header.append(headerMeta);
+
+  const toolbar = create('div', 'detail-toolbar');
+  const prevGroup = detail.order > 1 ? workbench?.worldGroups[detail.order - 2] : undefined;
+  const nextGroup = detail.order < detail.total ? workbench?.worldGroups[detail.order] : undefined;
+  const previous = create('button', undefined, '← 上一组');
+  previous.type = 'button';
+  previous.disabled = !prevGroup;
+  previous.title = prevGroup?.title ?? '';
+  previous.addEventListener('click', () => {
+    if (prevGroup) selectWorldGroup(prevGroup.key);
+  });
+  const next = create('button', undefined, '下一组 →');
+  next.type = 'button';
+  next.disabled = !nextGroup;
+  next.title = nextGroup?.title ?? '';
+  next.addEventListener('click', () => {
+    if (nextGroup) selectWorldGroup(nextGroup.key);
+  });
+  toolbar.append(previous, next);
+  appendExpandCollapseButtons(toolbar);
+  header.append(toolbar);
+  detailElement.append(header);
+
+  const overview = detailSection('一眼看全');
+  const overviewGrid = create('dl', 'overview-grid');
+  overviewGrid.append(
+    overviewItem('涉及地图', detail.summary.maps.length ? detail.summary.maps.map(name => `「${name}」`).join('、') : '没有固定地图'),
+    overviewItem('事件数量', `${detail.summary.eventCount} 条`),
+    overviewItem('对白行数', `${detail.summary.dialogueLines} 行`),
+    overviewItem('舞台演出', `${detail.summary.stageCount} 处`),
+    overviewItem('可重复触发', `${detail.summary.repeatCount} / ${detail.summary.eventCount} 条`),
+    overviewItem('关联掉落规则', detail.summary.dropRuleCount > 0 ? `${detail.summary.dropRuleCount} 条` : '无'),
+  );
+  overview.append(overviewGrid);
+  detailElement.append(overview);
+
+  if (detail.dropRules.length > 0) {
+    const drops = detailSection('关联掉落规则', `${detail.dropRules.length} 条`);
+    const list = create('div', 'drop-rule-list');
+    for (const rule of detail.dropRules) list.append(dropRuleCard(rule));
+    drops.append(list);
+    detailElement.append(drops);
+  }
+
+  const eventsSection = detailSection('世界剧情与机关事件', '默认收起');
+  if (!detail.events.length) {
+    eventsSection.append(create('p', 'detail-note', '这一组没有世界剧情事件。'));
+  }
+  for (const event of detail.events) eventsSection.append(eventCard(event, false));
+  detailElement.append(eventsSection);
+}
+
+function updateLocationHash(hash: string, mode: HistoryMode): void {
+  if (mode === 'none') return;
+  if (mode === 'push') {
+    if (window.location.hash !== hash) history.pushState(null, '', hash);
+  } else {
+    history.replaceState(null, '', hash);
+  }
+}
+
+function selectOrder(order: number, historyMode: HistoryMode = 'push'): void {
   if (!workbench) return;
   const detail = buildQuestDetail(workbench, order);
   if (!detail) return;
-  selectedOrder = order;
-  if (updateHash) history.replaceState(null, '', `#${order}`);
-  renderDetail(detail);
+  selected = { kind: 'quest', order };
+  updateLocationHash(`#${order}`, historyMode);
+  if (filter === 'world' || (filter !== 'all' && detail.summary.kind !== filter)) {
+    filter = 'all';
+    renderFilters();
+    renderList();
+  }
+  renderQuestDetail(detail);
   detailElement.scrollTop = 0;
   markActiveRow();
+}
+
+function selectWorldGroup(key: string, historyMode: HistoryMode = 'push'): void {
+  if (!workbench) return;
+  const detail = buildWorldStoryDetail(workbench, key);
+  if (!detail) return;
+  selected = { kind: 'world', key };
+  updateLocationHash(`#world-${key}`, historyMode);
+  const shownInAllSearch = filter === 'all' && query.trim().length > 0 && matchesSearch(detail.summary.searchText);
+  if (filter !== 'world' && !shownInAllSearch) {
+    filter = 'world';
+    renderFilters();
+    renderList();
+  }
+  renderWorldDetail(detail);
+  detailElement.scrollTop = 0;
+  markActiveRow();
+}
+
+function syncFromHash(): void {
+  const target = selectionFromHash();
+  if (!target) return;
+  if (target.kind === 'quest') {
+    if (selected.kind !== 'quest' || selected.order !== target.order) selectOrder(target.order, 'none');
+  } else if (selected.kind !== 'world' || selected.key !== target.key) {
+    selectWorldGroup(target.key, 'none');
+  }
 }
 
 function renderFilters(): void {
@@ -433,15 +634,13 @@ function wireControls(): void {
   for (const button of filterButtons) {
     button.addEventListener('click', () => {
       const value = button.dataset.filter;
-      if (value === 'all' || value === 'main' || value === 'side') filter = value;
+      if (value === 'all' || value === 'main' || value === 'side' || value === 'world') filter = value;
       renderFilters();
       renderList();
     });
   }
-  window.addEventListener('hashchange', () => {
-    const order = orderFromHash();
-    if (order && order !== selectedOrder) selectOrder(order, false);
-  });
+  window.addEventListener('hashchange', syncFromHash);
+  window.addEventListener('popstate', syncFromHash);
 }
 
 async function boot(): Promise<void> {
@@ -453,6 +652,9 @@ async function boot(): Promise<void> {
     readJson<BattleCatalog>('/content/battle.json'),
   ]);
   workbench = buildQuestWorkbench(campaign, world, items, battle);
+  const fromHash = selectionFromHash();
+  const initial = fromHash ?? { kind: 'quest', order: 1 };
+  if (initial.kind === 'world') filter = 'world';
   renderFilters();
   wireControls();
   renderList();
@@ -461,9 +663,11 @@ async function boot(): Promise<void> {
     : ' · 顺序检查通过';
   setStatus(
     `共 ${workbench.total.quests} 个任务 · 主线 ${workbench.total.main} · 支线 ${workbench.total.side}`
-    + ` · 有缺口 ${workbench.total.withGaps}${orderIssues}`,
+    + ` · 世界剧情 ${workbench.total.worldEvents} 条 · 有缺口 ${workbench.total.withGaps}${orderIssues}`,
   );
-  selectOrder(orderFromHash() ?? 1);
+  const initialMode: HistoryMode = fromHash ? 'none' : 'replace';
+  if (initial.kind === 'world') selectWorldGroup(initial.key, initialMode);
+  else selectOrder(initial.order, initialMode);
 }
 
 void boot().catch(error => {

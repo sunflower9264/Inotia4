@@ -138,6 +138,60 @@
   color: #244f40;
 }
 
+.quest-list-divider {
+  margin: 10px 4px 4px;
+  padding: 8px 6px 4px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.badge.scene {
+  background: #e5eff6;
+  color: #1c4c70;
+}
+
+.badge.repeat {
+  background: #f5ebd2;
+  color: #734e11;
+}
+
+.badge.world {
+  background: #ddeae8;
+  color: #1b4f4a;
+}
+
+.drop-rule-list {
+  display: grid;
+  gap: 8px;
+}
+
+.drop-rule-card {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fffefa;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.drop-rule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.drop-rule-head strong {
+  font-size: 13px;
+}
+
+.drop-rule-card .script-card-condition {
+  width: fit-content;
+}
+
 .quest-detail {
   background: var(--paper);
   padding: 24px 30px 70px;
@@ -530,5 +584,9 @@
 
   .script-card-body {
     padding: 4px 10px 10px;
+  }
+
+  .drop-rule-card {
+    padding: 8px 10px;
   }
 }

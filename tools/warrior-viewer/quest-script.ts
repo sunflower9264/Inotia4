@@ -4,9 +4,12 @@ import type { QuestCommand } from '../../src/domain/quest-book.ts';
 import { moneyText } from '../../src/domain/money.ts';
 import type { StoryCommand, StoryNode, StoryNodeRef } from '../../src/domain/story-graph.ts';
 import type { PerformanceAction, StoryStage } from '../../src/domain/story-performance.ts';
-import type { StoryEncounter } from '../../src/domain/story-world.ts';
+import type { StoryEncounter, StoryWorldCommand } from '../../src/domain/story-world.ts';
 import { textRuns } from '../../src/domain/text-markup.ts';
-import { actorLabel, conditionText, enemyLabel, itemLabel, mapLabel, plainText, questTitle, type NameBook } from './quest-format.ts';
+import {
+  actorLabel, conditionText, encounterMeta, enemyLabel, flagLabel,
+  itemLabel, mapLabel, plainText, questTitle, type NameBook,
+} from './quest-format.ts';
 
 export interface TextRunView {
   text: string;
@@ -111,14 +114,22 @@ function encounterEnemyLabel(encounter: StoryEncounter, names: NameBook): string
   return enemies.length ? enemies.join('、') : undefined;
 }
 
+function encounterActionText(encounter: StoryEncounter, names: NameBook): string {
+  const enemies = encounterEnemyLabel(encounter, names) ?? '敌人';
+  const map = encounter.map ? names.maps[encounter.map] : undefined;
+  const base = map ? `进入剧情战斗：「${map}」对抗「${enemies}」` : `进入剧情战斗：对抗「${enemies}」`;
+  return encounter.barriers?.length ? `${base}（战斗期间封锁场地）` : base;
+}
+
 /** 从剧本的战斗命令与等待战斗节点提取每场战斗对应的敌人中文名，避免展示内部 encounter id。 */
 export function buildEncounterLabels(campaign: Campaign, names: NameBook): Map<string, string> {
   const labels = new Map<string, string>();
+  for (const [id, meta] of Object.entries(names.encounters)) labels.set(id, meta.enemies);
   const record = (encounter: StoryEncounter): void => {
     const label = encounterEnemyLabel(encounter, names);
     if (!label) return;
-    labels.set(encounter.id, label);
-    if (encounter.definitionId) labels.set(encounter.definitionId, label);
+    if (!labels.has(encounter.id)) labels.set(encounter.id, label);
+    if (encounter.definitionId && !labels.has(encounter.definitionId)) labels.set(encounter.definitionId, label);
   };
   for (const script of Object.values(campaign.scripts)) {
     for (const node of script.nodes) {
@@ -135,9 +146,10 @@ export function buildEncounterLabels(campaign: Campaign, names: NameBook): Map<s
 function encounterStatusText(
   encounterId: string,
   status: StoryEncounterConditionStatus,
+  names: NameBook,
   encounterLabels?: ReadonlyMap<string, string>,
 ): string {
-  const label = encounterLabels?.get(encounterId);
+  const label = encounterMeta(names, encounterId)?.enemies ?? encounterLabels?.get(encounterId);
   if (label) {
     if (status === 'won') return `在「${label}」战斗中获胜`;
     if (status === 'lost') return `在「${label}」战斗中落败`;
@@ -148,7 +160,7 @@ function encounterStatusText(
   return '正在进行剧情战斗';
 }
 
-/** 补齐 encounter 条件的中文文案，其余条件复用 quest-format 翻译，绝不暴露内部标识。 */
+/** 补齐 encounter 条件的中文文案，优先读取 NameBook.encounters 并兼容传入的 encounterLabels。 */
 export function storyConditionText(
   condition: StoryCondition | undefined,
   names: NameBook,
@@ -167,7 +179,7 @@ export function storyConditionText(
     case 'not':
       return `不满足（${storyConditionText(condition.condition, names, encounterLabels)}）`;
     case 'encounter':
-      return encounterStatusText(condition.encounter, condition.status, encounterLabels);
+      return encounterStatusText(condition.encounter, condition.status, names, encounterLabels);
     default:
       return conditionText(condition, names);
   }
@@ -289,6 +301,37 @@ function questCommandBlock(command: QuestCommand, names: NameBook): EffectBlock 
   }
 }
 
+function worldCommandEffect(command: StoryWorldCommand, names: NameBook): EffectBlock {
+  switch (command.kind) {
+    case 'remove-enemy': {
+      const enemy = enemyLabel(names, command.enemyId);
+      const enemyText = enemy === '未知敌人' ? '敌人' : enemy;
+      return {
+        type: 'effect',
+        text: command.map ? `撤除「${mapLabel(names, command.map)}」的「${enemyText}」` : `撤除「${enemyText}」`,
+      };
+    }
+    case 'actor-appearance': {
+      const actor = actorLabel(names, command.actor);
+      const actorText = actor === '未知人物' ? '角色' : actor;
+      return { type: 'effect', text: `切换「${actorText}」的外观造型` };
+    }
+    case 'party-buff':
+      return {
+        type: 'effect',
+        text: command.buff === 'story-trap' ? '触发剧情陷阱效果' : '施加队伍状态效果',
+      };
+    case 'encounter':
+      return { type: 'effect', text: encounterActionText(command.encounter, names) };
+    case 'flag': {
+      const label = flagLabel(names, command.id);
+      return { type: 'effect', text: command.value ? `记录状态「${label}」` : `清除状态「${label}」` };
+    }
+    default:
+      return { type: 'effect', text: '世界状态发生变化' };
+  }
+}
+
 function commandEffect(command: StoryCommand, names: NameBook): EffectBlock | undefined {
   switch (command.type) {
     case 'quest':
@@ -318,9 +361,11 @@ function commandEffect(command: StoryCommand, names: NameBook): EffectBlock | un
     case 'party-control':
       return { type: 'effect', text: '切换了操控角色' };
     case 'world':
-      return { type: 'effect', text: '场景物件发生了变化' };
-    case 'flag':
-      return { type: 'effect', text: command.value === false ? '清除一个剧情印记' : '留下一个剧情印记' };
+      return worldCommandEffect(command.command, names);
+    case 'flag': {
+      const label = flagLabel(names, command.flag);
+      return { type: 'effect', text: command.value === false ? `清除状态「${label}」` : `记录状态「${label}」` };
+    }
     case 'choice':
       return { type: 'effect', text: '记录一次选择' };
     case 'item-drop':
@@ -328,7 +373,7 @@ function commandEffect(command: StoryCommand, names: NameBook): EffectBlock | un
     case 'travel':
       return { type: 'effect', text: `前往「${mapLabel(names, command.destination.map)}」` };
     case 'encounter':
-      return { type: 'effect', text: '进入战斗' };
+      return { type: 'effect', text: encounterActionText(command.encounter, names) };
     case 'interaction':
     case 'talk':
       return { type: 'effect', text: '推进任务进度' };
@@ -503,7 +548,7 @@ function renderExit(
       renderChoiceExit(campaign, names, exit.cases, exit.otherwise, choiceBlock, depth, path, state, aliasNames, encounterLabels);
       break;
     case 'waitEncounter': {
-      state.blocks.push({ type: 'note', text: '进入战斗，等待战斗结果。' });
+      state.blocks.push({ type: 'note', text: `${encounterActionText(exit.encounter, names)}，等待战斗结果。` });
       const wonBlocks: ScriptBlock[] = [];
       const lostBlocks: ScriptBlock[] = [];
       const wonState: RenderState = { blocks: wonBlocks, lineCount: 0, stageCount: 0, truncated: false };

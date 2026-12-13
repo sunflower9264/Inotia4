@@ -36,7 +36,7 @@
 - [architecture.md](architecture.md) — `StoryApp` 运行上下文与 `session-lifecycle`/`session-handover`/`pressure-lifecycle` 协调器、全仓 0-SCC 无环分层与 `tools/lint-code.ts` AST 门禁、`domain-diagnostics` 端口、`Session` 协作者与原子事务、规则/物理双坐标、三套时钟与版本号缓存模式。
 
 ### 核心子系统（`subsystem`）
-- [story-and-quests.md](story-and-quests.md) — `campaign.json` 节点规范、`QuestBook` 状态机与双版本号、`StoryRuntime`/`StoryDirector`、`ActorRef`/`ScenePlan`/`authority`、舞台隔离与跳过补画、交互优先级与 487 任务闭环校验。
+- [story-and-quests.md](story-and-quests.md) — `campaign.json` 节点规范、`QuestBook` 状态机与双版本号、`StoryRuntime`/`StoryDirector`、`ActorRef`/`ScenePlan`/`authority`、舞台隔离与跳过补画、交互优先级及 352 任务与 82 条世界事件闭环校验。
 - [combat-and-ai.md](combat-and-ai.md) — 战斗动作与几何范围、属性聚合与命中反应、敌人名册与死亡单唯一结算、佣兵职责跟随/共享流场/A* 预算与战术 AI、友方召唤物、三套技能成长与压测模式。
 - [character-and-combat-numbers.md](character-and-combat-numbers.md) — 60ms 帧与千分比掷骰口径、7 职业初始属性与五维武器折算、角色面板全套派生公式、物理/魔法分段命中与 5 步减伤暴击乘区、双持、攻速移速冷却蓝耗、1860ms 资源脉冲、6 阶攻击触发/异常帧龄/召唤派生与仇恨账本公式。
 - [lancer-balance.md](lancer-balance.md) — 龙枪武士的五维、成长、长枪 1-105 级武器阶梯与 86.6% 标准档、8 帧三段普攻、6 输出主动/3 自增益/6 被动全表、穿甲枪劲全破防覆盖率、105 级推演与输出定位取舍。
@@ -85,7 +85,7 @@
   - [tests/helpers/AGENTS.md](../tests/helpers/AGENTS.md) — 确定性无头剧情跑图与舞台快照测试驱动。
   - [tests/support/AGENTS.md](../tests/support/AGENTS.md) — 战斗/场景/DOM 测试替身、官方内容索引与段场景驱动。
 - [tools/AGENTS.md](../tools/AGENTS.md) — 构建、内容编译、五类无损 WebP 图集、静态服务、热更新、APK 与 `lint-wiki` 脚本护栏。
-  - [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md) — 角色与剧情只读调试工作台（龙枪武士 7 部位、14 把长枪、四向动作与原型导出；任务剧情工作台按游玩顺序查触发、对白、完成台词接入状态与缺口）。
+  - [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md) — 角色与剧情只读调试工作台（龙枪武士 7 部位、14 把长枪、四向动作与原型导出；任务剧情工作台覆盖全部 352 条正式任务与 9 个世界剧情组，按真实游玩时间线查触发、对白、完成台词接入状态与缺口）。
 
 ### 项目内置 Agent 技能（`.agents/skills/`）
 - [角色动画与特效工坊（character-animation-craft）](../.agents/skills/character-animation-craft/SKILL.md) — 2.5D 像素角色纸娃娃握把、遮挡层序、刀光/枪芒特效制作与 `inspect-animation-quality.ts` 自动化几何验收（改角色动作或新做武器样板前必读）。

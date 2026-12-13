@@ -1,15 +1,23 @@
 import type { BattleCatalog } from '../../src/domain/battle.ts';
 import type { Campaign } from '../../src/domain/campaign.ts';
-import type { QuestReward, StoryCondition, WorldIndex } from '../../src/domain/content.ts';
+import type { QuestReward, StoryCondition, StoryEncounterConditionStatus, WorldIndex } from '../../src/domain/content.ts';
 import type { ItemCatalog } from '../../src/domain/items.ts';
 import type { QuestGoal } from '../../src/domain/quest-book.ts';
-import type { StoryEvent, StoryPlace } from '../../src/domain/story-graph.ts';
+import { storyConditionReferences } from '../../src/domain/story-condition.ts';
+import type { StoryEvent, StoryNode, StoryNodeRef, StoryPlace, StoryScript } from '../../src/domain/story-graph.ts';
+import type { StoryEncounter } from '../../src/domain/story-world.ts';
 import { moneyText } from '../../src/domain/money.ts';
 import { textRuns } from '../../src/domain/text-markup.ts';
 
 /** 去掉文本里的颜色与格式控制码，只留玩家看得到的字。 */
 export function plainText(value: string): string {
   return textRuns(value).map(run => run.text).join('');
+}
+
+/** 剧情遭遇战的可读摘要：去重敌人中文名与所在地图中文名。 */
+export interface EncounterMeta {
+  enemies: string;
+  map?: string;
 }
 
 /** 任务页只读名称簿：所有展示都经过这里，内部标识不直接出现在页面上。 */
@@ -19,48 +27,555 @@ export interface NameBook {
   questGroups: Readonly<Record<string, string>>;
   maps: Readonly<Record<string, string>>;
   actors: Readonly<Record<string, string>>;
+  mapActors?: Readonly<Record<string, string>>;
   items: Readonly<Record<string, string>>;
   enemies: Readonly<Record<string, string>>;
   classes: Readonly<Record<string, string>>;
   events: Readonly<Record<string, string>>;
   choices: Readonly<Record<string, string>>;
+  encounters: Readonly<Record<string, EncounterMeta>>;
+  flags: Readonly<Record<string, string>>;
 }
+
+const STORY_STATE_FLAG_LABELS: Readonly<Record<string, string>> = {
+  'story:state:ben-negotiation-done': '贝恩的大豪宅谈判已完成',
+  'story:state:ch1-barricade-cleared': '帝国首都外围路障已解除',
+  'story:state:ch6a-shadow-hall-exit': '黑暗教团礼堂撤离阶段',
+  'story:state:deponin-checkpoint-blocked': '德普尼恩关卡暂时封锁',
+  'story:state:goblin-lair-switch-pending': '哥布林根据地2开关待开启',
+  'story:state:hanun-forest-blocked': '哈怒恩丛林3道路封锁中',
+  'story:state:hanun-forest-breach': '哈怒恩丛林3突围阶段',
+  'story:state:house-riddle-1': '浓雾村庄旧宅2第 1 处封印祭坛谜题已解开',
+  'story:state:house-riddle-2': '浓雾村庄旧宅2第 2 处封印祭坛谜题已解开',
+  'story:state:house-riddle-3': '浓雾村庄旧宅2第 3 处封印祭坛谜题已解开',
+  'story:state:house-riddle-4': '浓雾村庄旧宅2第 4 处封印祭坛谜题已解开',
+  'story:state:mayor-riddle-1': '村长之家地下室白熊雕像谜题已解开',
+  'story:state:mayor-riddle-2': '村长之家地下室黑熊雕像谜题已解开',
+  'story:state:mayor-riddle-3': '村长之家地下室赫熊雕像谜题已解开',
+  'story:state:mayor-riddle-4': '村长之家地下室红熊雕像谜题已解开',
+  'story:state:oogle-boulder-blocked': '眼球怪栖息地3巨石阻路',
+};
+
+const STORY_MEM5_FLAG_LABELS: Readonly<Record<string, string>> = {
+  'story:mem5:active': '凯恩的记忆最终层已开启',
+  'story:mem5:idle': '凯恩的记忆最终层待出发',
+  'story:mem5:darius-pending': '凯恩的记忆最终层待挑战「卓拉德」',
+  'story:mem5:portia-pending': '凯恩的记忆最终层待挑战「费罗赛普妮」',
+  'story:mem5:darkgod-pending': '凯恩的记忆最终层待挑战「黑暗的影子」',
+};
 
 export function choiceLabelKey(choice: string, value: string): string {
   return `${choice}\u0000${value}`;
+}
+
+function mapActorKey(map: string, actor: string): string {
+  return `${map}\u0000${actor}`;
 }
 
 function eventPlaceMap(event: StoryEvent): string | undefined {
   return event.map ?? (event.place?.type === 'fixed' ? event.place.map : undefined);
 }
 
+function resolveNearActor(
+  event: StoryEvent,
+  actors: Readonly<Record<string, string>>,
+  mapActors?: Readonly<Record<string, string>>,
+): string | undefined {
+  if (event.nearCharacterId && actors[event.nearCharacterId]) return actors[event.nearCharacterId];
+  const map = eventPlaceMap(event);
+  if (map && event.near && mapActors) {
+    const mapSpecific = mapActors[mapActorKey(map, event.near)];
+    if (mapSpecific) return mapSpecific;
+  }
+  if (event.near && actors[event.near]) return actors[event.near];
+  return undefined;
+}
+
+function encounterMetaFrom(
+  encounter: StoryEncounter,
+  maps: Readonly<Record<string, string>>,
+  enemies: Readonly<Record<string, string>>,
+): EncounterMeta {
+  const enemyList = [...new Set(encounter.spawns.map(spawn => enemies[spawn.enemyId] ?? '敌人'))];
+  return {
+    enemies: enemyList.length ? enemyList.join('、') : '敌人',
+    ...(maps[encounter.map] ? { map: maps[encounter.map] } : {}),
+  };
+}
+
+function buildEncounters(
+  campaign: Campaign,
+  maps: Readonly<Record<string, string>>,
+  enemies: Readonly<Record<string, string>>,
+): Record<string, EncounterMeta> {
+  const encounters: Record<string, EncounterMeta> = {};
+  const record = (encounter: StoryEncounter): void => {
+    const meta = encounterMetaFrom(encounter, maps, enemies);
+    encounters[encounter.id] = meta;
+    if (encounter.definitionId) encounters[encounter.definitionId] = meta;
+  };
+  for (const script of Object.values(campaign.scripts)) {
+    for (const node of script.nodes) {
+      for (const command of node.commands) {
+        if (command.type === 'encounter') record(command.encounter);
+        else if (command.type === 'world' && command.command.kind === 'encounter') record(command.command.encounter);
+      }
+      if (node.exit.type === 'waitEncounter') record(node.exit.encounter);
+    }
+  }
+  return encounters;
+}
+
+function scriptStageMaps(
+  script: StoryScript | undefined,
+  maps: Readonly<Record<string, string>>,
+): string[] {
+  if (!script) return [];
+  const result: string[] = [];
+  const seen = new Set<string>();
+  const add = (mapId: string | undefined): void => {
+    if (!mapId || !maps[mapId] || seen.has(mapId)) return;
+    seen.add(mapId);
+    result.push(mapId);
+  };
+  const visitAction = (action: StoryNode['presentation'][number]): void => {
+    if (action.type === 'stage') add(action.map);
+    else if (action.type === 'parallel') {
+      for (const child of action.actions) visitAction(child);
+    }
+  };
+  for (const node of script.nodes) {
+    add(node.stage?.map);
+    for (const action of node.presentation) visitAction(action);
+  }
+  return result;
+}
+
+function singleChoiceConditionLabel(
+  condition: StoryCondition | undefined,
+  choices: Readonly<Record<string, string>>,
+): string | undefined {
+  if (!condition) return undefined;
+  const found: string[] = [];
+  const visit = (cond: StoryCondition): void => {
+    if (cond.type === 'choice') {
+      const label = choices[choiceLabelKey(cond.choice, cond.value)];
+      if (label) found.push(label);
+    } else if (cond.type === 'all' || cond.type === 'any') {
+      for (const child of cond.conditions) visit(child);
+    }
+  };
+  visit(condition);
+  return found.length === 1 ? found[0] : undefined;
+}
+
 function battleKeyLabel(key: string | undefined, enemies: Readonly<Record<string, string>>): string {
-  if (!key) return '战斗中触发';
+  if (!key) return '战斗触发剧情';
   const separator = key.indexOf(':');
   const kind = separator >= 0 ? key.slice(0, separator) : key;
   const target = separator >= 0 ? key.slice(separator + 1) : '';
   const enemy = target ? (enemies[target] ?? '敌人') : '敌人';
   if (kind === 'defeat') return `战斗中击败「${enemy}」`;
   if (kind === 'health-below-30') return `「${enemy}」生命低于 30% 时`;
-  return '战斗中触发';
+  return '战斗触发剧情';
 }
 
 function eventLabel(
   event: StoryEvent,
+  campaign: Campaign,
   maps: Readonly<Record<string, string>>,
   enemies: Readonly<Record<string, string>>,
   actors: Readonly<Record<string, string>>,
+  mapActors: Readonly<Record<string, string>>,
+  questTitles: Readonly<Record<string, string>>,
+  encounters: Readonly<Record<string, EncounterMeta>>,
+  choices: Readonly<Record<string, string>>,
 ): string {
-  if (event.source === 'battle') return battleKeyLabel(event.key, enemies);
+  if (event.source === 'battle') {
+    const enc = event.key ? encounters[event.key] : undefined;
+    if (enc) return enc.map ? `「${enc.map}」「${enc.enemies}」战后剧情` : `「${enc.enemies}」战后剧情`;
+    return battleKeyLabel(event.key, enemies);
+  }
   const map = eventPlaceMap(event);
   if (map) return `「${maps[map] ?? '某张地图'}」的剧情`;
-  if (event.source === 'near') {
-    const actor = event.near ?? event.nearCharacterId;
-    if (actor) return `与「${actors[actor] ?? '人物'}」的交谈`;
-    return '一次近身交谈';
+
+  const stageMaps = scriptStageMaps(campaign.scripts[event.script], maps);
+  if (event.storyQuestIds?.length === 1 && stageMaps.length > 1) {
+    const title = questTitles[event.storyQuestIds[0]];
+    if (title) return `「${title}」汇聚剧情`;
   }
-  if (event.source === 'choice') return '一次选择之后的剧情';
-  return '一段前置剧情';
+  if (stageMaps.length > 0) return `「${maps[stageMaps[0]]}」的剧情`;
+
+  if (event.source === 'near') {
+    const actor = resolveNearActor(event, actors, mapActors);
+    return actor ? `与「${actor}」的交谈` : '一次近身交谈';
+  }
+  const ownerQuests = [...new Set([...(event.questIds ?? []), ...(event.storyQuestIds ?? [])])];
+  if (event.source === 'choice') {
+    const choiceText = singleChoiceConditionLabel(event.condition, choices);
+    if (ownerQuests.length === 1 && questTitles[ownerQuests[0]] && choiceText) {
+      return `「${questTitles[ownerQuests[0]]}」选择「${choiceText}」后的剧情`;
+    }
+    if (choiceText) return `选择「${choiceText}」后的剧情`;
+    return '一次选择之后的剧情';
+  }
+  if (ownerQuests.length === 1 && questTitles[ownerQuests[0]]) {
+    return `「${questTitles[ownerQuests[0]]}」的前置剧情`;
+  }
+  if (event.storyRole === 'world') return '世界后续剧情';
+  return '相关前置剧情';
+}
+
+interface FlagWriter {
+  scriptName: string;
+  node: StoryNode;
+}
+
+interface ChoiceReachHit {
+  label: string;
+  branchSide?: 'then' | 'otherwise';
+}
+
+function findChoiceReaching(
+  campaign: Campaign,
+  scriptName: string,
+  targetNodeId: string,
+  includeWaitEncounter = false,
+): ChoiceReachHit[] {
+  const script = campaign.scripts[scriptName];
+  if (!script) return [];
+  const hits: ChoiceReachHit[] = [];
+  for (const node of script.nodes) {
+    if (node.exit.type !== 'choice') continue;
+    const presentation = node.presentation.find(action => action.type === 'choice');
+    if (!presentation || presentation.type !== 'choice') continue;
+    for (const option of presentation.options) {
+      const start = node.exit.cases[option.value] ?? node.exit.otherwise;
+      if (!start) continue;
+      const queue: { ref: StoryNodeRef; branchSide?: 'then' | 'otherwise' }[] = [{ ref: start }];
+      const seen = new Set<string>();
+      while (queue.length > 0) {
+        const current = queue.shift();
+        if (!current) break;
+        const visitKey = `${current.ref.script}\u0000${current.ref.node}\u0000${current.branchSide ?? ''}`;
+        if (seen.has(visitKey)) continue;
+        seen.add(visitKey);
+        if (current.ref.script === scriptName && current.ref.node === targetNodeId) {
+          hits.push({ label: plainText(option.label), branchSide: current.branchSide });
+          break;
+        }
+        const targetScript = campaign.scripts[current.ref.script];
+        const targetNode = targetScript?.nodes.find(candidate => candidate.id === current.ref.node);
+        if (!targetNode) continue;
+        const exit = targetNode.exit;
+        if (exit.type === 'next') queue.push({ ref: exit.target, branchSide: current.branchSide });
+        else if (exit.type === 'call') {
+          queue.push({ ref: exit.target, branchSide: current.branchSide });
+          queue.push({ ref: exit.then, branchSide: current.branchSide });
+        } else if (exit.type === 'branch') {
+          queue.push({ ref: exit.then, branchSide: 'then' });
+          queue.push({ ref: exit.otherwise, branchSide: 'otherwise' });
+        } else if (includeWaitEncounter && exit.type === 'waitEncounter') {
+          for (const outcome of Object.values(exit.outcomes)) {
+            queue.push({ ref: outcome, branchSide: current.branchSide });
+          }
+        }
+      }
+    }
+  }
+  return hits;
+}
+
+function buildChoices(campaign: Campaign): Record<string, string> {
+  const choices: Record<string, string> = {};
+  const commandWriters = new Map<string, { scriptName: string; nodeId: string }[]>();
+  const addCommandWriter = (key: string, scriptName: string, nodeId: string): void => {
+    const list = commandWriters.get(key);
+    if (list) list.push({ scriptName, nodeId });
+    else commandWriters.set(key, [{ scriptName, nodeId }]);
+  };
+  for (const [scriptName, script] of Object.entries(campaign.scripts)) {
+    for (const node of script.nodes) {
+      if (node.exit.type === 'choice') {
+        const choice = node.exit.choice;
+        const presentation = node.presentation.find(action => action.type === 'choice');
+        if (presentation && presentation.type === 'choice') {
+          for (const option of presentation.options) {
+            choices[choiceLabelKey(choice, option.value)] = plainText(option.label);
+          }
+        }
+      }
+      for (const command of node.commands) {
+        if (command.type === 'choice') {
+          addCommandWriter(choiceLabelKey(command.choice, command.value), scriptName, node.id);
+        } else if (command.type === 'world' && command.command.kind === 'choice') {
+          addCommandWriter(choiceLabelKey(command.command.id, command.command.value), scriptName, node.id);
+        }
+      }
+    }
+  }
+  for (const [key, writers] of commandWriters) {
+    if (choices[key]) continue;
+    const labels = [...new Set(
+      writers.flatMap(writer => findChoiceReaching(campaign, writer.scriptName, writer.nodeId, true).map(hit => hit.label)),
+    )];
+    if (labels.length === 1) choices[key] = labels[0];
+  }
+  return choices;
+}
+
+function findWaitEncounterForWonNode(
+  campaign: Campaign,
+  scriptName: string,
+  targetNodeId: string,
+  maps: Readonly<Record<string, string>>,
+  enemies: Readonly<Record<string, string>>,
+): EncounterMeta | undefined {
+  const script = campaign.scripts[scriptName];
+  if (!script) return undefined;
+  for (const node of script.nodes) {
+    if (node.exit.type !== 'waitEncounter') continue;
+    const won = node.exit.outcomes.won;
+    if (won && won.script === scriptName && won.node === targetNodeId) {
+      return encounterMetaFrom(node.exit.encounter, maps, enemies);
+    }
+  }
+  return undefined;
+}
+
+function battleFlagLabel(
+  writers: readonly FlagWriter[],
+  eventsByScript: ReadonlyMap<string, readonly StoryEvent[]>,
+  encounters: Readonly<Record<string, EncounterMeta>>,
+  maps: Readonly<Record<string, string>>,
+  enemies: Readonly<Record<string, string>>,
+): string | undefined {
+  for (const writer of writers) {
+    for (const event of eventsByScript.get(writer.scriptName) ?? []) {
+      const eventMap = eventPlaceMap(event);
+      if (event.key && encounters[event.key]) {
+        const enc = encounters[event.key];
+        const map = enc.map ?? (eventMap ? maps[eventMap] : undefined);
+        return map ? `击败「${map}」的「${enc.enemies}」` : `击败「${enc.enemies}」`;
+      }
+      if (event.key?.startsWith('defeat:')) {
+        const enemy = enemies[event.key.slice('defeat:'.length)];
+        const map = eventMap ? maps[eventMap] : undefined;
+        if (enemy) return map ? `击败「${map}」的「${enemy}」` : `击败「${enemy}」`;
+      }
+      for (const encId of storyConditionReferences(event.condition).encounters) {
+        const enc = encounters[encId];
+        if (!enc) continue;
+        const map = enc.map ?? (eventMap ? maps[eventMap] : undefined);
+        return map ? `击败「${map}」的「${enc.enemies}」` : `击败「${enc.enemies}」`;
+      }
+    }
+  }
+  return undefined;
+}
+
+function memoryLayerFlagLabel(
+  layer: string,
+  sub: string,
+  writers: readonly FlagWriter[],
+  readers: readonly StoryEvent[],
+  eventsByScript: ReadonlyMap<string, readonly StoryEvent[]>,
+  encounters: Readonly<Record<string, EncounterMeta>>,
+  questTitles: Readonly<Record<string, string>>,
+): string | undefined {
+  if (sub === 'active') return `凯恩的记忆第 ${layer} 层已开启`;
+  if (sub === 'idle') return `凯恩的记忆第 ${layer} 层待出发`;
+  if (sub === 'altar-open') return `凯恩的记忆第 ${layer} 层通往下一层的祭坛已开启`;
+  if (/^boss-\d+:done$/.test(sub)) {
+    for (const writer of writers) {
+      for (const event of eventsByScript.get(writer.scriptName) ?? []) {
+        const enc = event.key ? encounters[event.key] : undefined;
+        if (enc) return `凯恩的记忆第 ${layer} 层击败「${enc.enemies}」`;
+      }
+    }
+  }
+  if (/^report-\d+$/.test(sub)) {
+    const singleQuestNear = readers.find(event => event.source === 'near' && event.questIds?.length === 1);
+    const anyNear = singleQuestNear ?? readers.find(event => event.source === 'near' && (event.questIds?.length ?? 0) > 0);
+    const questId = anyNear?.questIds?.[0];
+    if (questId && questTitles[questId]) return `凯恩的记忆第 ${layer} 层「${questTitles[questId]}」待汇报`;
+  }
+  return undefined;
+}
+
+function buildFlags(
+  campaign: Campaign,
+  maps: Readonly<Record<string, string>>,
+  actors: Readonly<Record<string, string>>,
+  mapActors: Readonly<Record<string, string>>,
+  enemies: Readonly<Record<string, string>>,
+  questTitles: Readonly<Record<string, string>>,
+  encounters: Readonly<Record<string, EncounterMeta>>,
+): Record<string, string> {
+  const allFlags = new Set<string>();
+  const trueWriters = new Map<string, FlagWriter[]>();
+  const readerEvents = new Map<string, StoryEvent[]>();
+  const eventsByScript = new Map<string, StoryEvent[]>();
+
+  for (const event of campaign.events) {
+    const list = eventsByScript.get(event.script);
+    if (list) list.push(event);
+    else eventsByScript.set(event.script, [event]);
+  }
+
+  const recordWriter = (flag: string, writer: FlagWriter): void => {
+    const list = trueWriters.get(flag);
+    if (list) list.push(writer);
+    else trueWriters.set(flag, [writer]);
+  };
+
+  const scanCondition = (condition: StoryCondition | undefined, reader?: StoryEvent): void => {
+    if (!condition) return;
+    for (const flag of storyConditionReferences(condition).flags) {
+      allFlags.add(flag);
+      if (!reader) continue;
+      const list = readerEvents.get(flag);
+      if (!list) readerEvents.set(flag, [reader]);
+      else if (!list.includes(reader)) list.push(reader);
+    }
+  };
+
+  for (const [scriptName, script] of Object.entries(campaign.scripts)) {
+    for (const node of script.nodes) {
+      for (const command of node.commands) {
+        if (command.type === 'flag') {
+          allFlags.add(command.flag);
+          if (command.value !== false) recordWriter(command.flag, { scriptName, node });
+        } else if (command.type === 'world' && command.command.kind === 'flag') {
+          allFlags.add(command.command.id);
+          if (command.command.value !== false) recordWriter(command.command.id, { scriptName, node });
+        }
+      }
+      if (node.exit.type === 'branch') scanCondition(node.exit.condition);
+    }
+  }
+  for (const event of campaign.events) scanCondition(event.condition, event);
+  for (const quest of campaign.quests) scanCondition(quest.availableWhen);
+  for (const rule of campaign.itemDropRules ?? []) scanCondition(rule.condition);
+  for (const rule of campaign.exitRules ?? []) scanCondition(rule.condition);
+  for (const rule of campaign.entityRules ?? []) scanCondition(rule.condition);
+  for (const rule of campaign.enemyRules ?? []) scanCondition(rule.condition);
+  for (const placement of campaign.placements) scanCondition(placement.condition);
+  for (const placement of campaign.mapEntryPlacements ?? []) scanCondition(placement.condition);
+
+  const flags: Record<string, string> = {};
+  const pendingChoices: { flag: string; base: string; branchSide?: 'then' | 'otherwise' }[] = [];
+  const choiceBaseCount = new Map<string, number>();
+
+  for (const flag of allFlags) {
+    const switchMatch = /^story:bandit-switch-(\d+)$/.exec(flag);
+    if (switchMatch) {
+      flags[flag] = `红帽盗贼团山寨地下开关 #${switchMatch[1]} 已开启`;
+      continue;
+    }
+    if (flag === 'story:mem:door-unlocked') {
+      flags[flag] = '帝国首都记忆之门已开启';
+      continue;
+    }
+    if (STORY_MEM5_FLAG_LABELS[flag]) {
+      flags[flag] = STORY_MEM5_FLAG_LABELS[flag];
+      continue;
+    }
+    if (STORY_STATE_FLAG_LABELS[flag]) {
+      flags[flag] = STORY_STATE_FLAG_LABELS[flag];
+      continue;
+    }
+
+    const writers = trueWriters.get(flag) ?? [];
+    const readers = readerEvents.get(flag) ?? [];
+
+    const memMatch = /^story:mem([1-4]):(.+)$/.exec(flag);
+    if (memMatch) {
+      const label = memoryLayerFlagLabel(memMatch[1], memMatch[2], writers, readers, eventsByScript, encounters, questTitles);
+      if (label) {
+        flags[flag] = label;
+        continue;
+      }
+    }
+
+    if (flag.startsWith('story:battle:')) {
+      const label = battleFlagLabel(writers, eventsByScript, encounters, maps, enemies);
+      if (label) {
+        flags[flag] = label;
+        continue;
+      }
+    }
+
+    if (flag.startsWith('story:gate:')) {
+      const nearEvent = readers.find(event => event.source === 'near');
+      if (nearEvent) {
+        const map = eventPlaceMap(nearEvent);
+        const actor = resolveNearActor(nearEvent, actors, mapActors);
+        if (map && maps[map] && actor) {
+          flags[flag] = `开启「${maps[map]}」「${actor}」通行确认`;
+          continue;
+        }
+        if (actor) {
+          flags[flag] = `开启「${actor}」通行确认`;
+          continue;
+        }
+      }
+    }
+
+    const questMatch = /^(?:q|quest-)(\d+)-/.exec(flag);
+    const title = questMatch ? questTitles[`quest-${questMatch[1]}`] : undefined;
+    const prefix = title ? `「${title}」` : '';
+
+    let encounterLabel: string | undefined;
+    for (const writer of writers) {
+      if (writer.node.exit.type === 'waitEncounter') {
+        const meta = encounterMetaFrom(writer.node.exit.encounter, maps, enemies);
+        encounterLabel = `${prefix}正在与「${meta.enemies}」战斗`;
+        break;
+      }
+      const wonMeta = findWaitEncounterForWonNode(campaign, writer.scriptName, writer.node.id, maps, enemies);
+      if (wonMeta) {
+        encounterLabel = `${prefix}已击败「${wonMeta.enemies}」`;
+        break;
+      }
+    }
+    if (encounterLabel) {
+      flags[flag] = encounterLabel;
+      continue;
+    }
+
+    const choiceHits = writers.flatMap(writer => findChoiceReaching(campaign, writer.scriptName, writer.node.id));
+    const uniqueChoiceLabels = [...new Set(choiceHits.map(hit => hit.label))];
+    if (uniqueChoiceLabels.length === 1) {
+      const base = `${prefix}选择「${uniqueChoiceLabels[0]}」`;
+      const branchSide = choiceHits.length === 1 ? choiceHits[0].branchSide : undefined;
+      pendingChoices.push({ flag, base, branchSide });
+      choiceBaseCount.set(base, (choiceBaseCount.get(base) ?? 0) + 1);
+      continue;
+    }
+
+    const nearActors = [...new Set(
+      writers
+        .flatMap(writer => (eventsByScript.get(writer.scriptName) ?? []).filter(event => event.source === 'near'))
+        .map(event => resolveNearActor(event, actors, mapActors))
+        .filter((name): name is string => Boolean(name)),
+    )];
+    if (nearActors.length === 1) {
+      flags[flag] = `${prefix}完成「${nearActors[0]}」交互`;
+      continue;
+    }
+
+    flags[flag] = prefix ? `${prefix}剧情状态` : '剧情状态';
+  }
+
+  for (const item of pendingChoices) {
+    const count = choiceBaseCount.get(item.base) ?? 0;
+    if (count > 1 && item.branchSide === 'then') flags[item.flag] = `${item.base}（达成前置条件）`;
+    else if (count > 1 && item.branchSide === 'otherwise') flags[item.flag] = `${item.base}（未达成前置条件）`;
+    else flags[item.flag] = item.base;
+  }
+
+  return flags;
 }
 
 export function buildNameBook(
@@ -73,14 +588,18 @@ export function buildNameBook(
   for (const map of world.maps) maps[map.id] = map.name;
 
   const actors: Record<string, string> = {};
+  const mapActors: Record<string, string> = {};
   for (const actor of Object.values(world.actors)) actors[actor.id] = actor.name;
   for (const placement of [...campaign.placements, ...(campaign.mapEntryPlacements ?? [])]) {
     const name = placement.name
-      ?? actors[placement.actor]
+      ?? world.actors[placement.actor]?.name
       ?? (placement.characterId ? actors[placement.characterId] : undefined);
     if (!name) continue;
-    actors[placement.actor] = name;
+    if (!actors[placement.actor]) actors[placement.actor] = name;
     if (placement.characterId) actors[placement.characterId] = name;
+    if (placement.name && !placement.characterId) {
+      mapActors[mapActorKey(placement.map, placement.actor)] = placement.name;
+    }
   }
 
   const itemNames: Record<string, string> = {};
@@ -102,19 +621,18 @@ export function buildNameBook(
   const questGroups: Record<string, string> = {};
   for (const group of campaign.questGroups) questGroups[group.id] = group.title;
 
-  const events: Record<string, string> = {};
-  for (const event of campaign.events) events[event.id] = eventLabel(event, maps, enemyNames, actors);
+  const choices = buildChoices(campaign);
 
-  const choices: Record<string, string> = {};
-  for (const script of Object.values(campaign.scripts)) {
-    for (const node of script.nodes) {
-      if (node.exit.type !== 'choice') continue;
-      const choice = node.exit.choice;
-      const presentation = node.presentation.find(action => action.type === 'choice');
-      if (!presentation || presentation.type !== 'choice') continue;
-      for (const option of presentation.options) choices[choiceLabelKey(choice, option.value)] = plainText(option.label);
-    }
+  const encounters = buildEncounters(campaign, maps, enemyNames);
+
+  const events: Record<string, string> = {};
+  for (const event of campaign.events) {
+    events[event.id] = eventLabel(
+      event, campaign, maps, enemyNames, actors, mapActors, questTitles, encounters, choices,
+    );
   }
+
+  const flags = buildFlags(campaign, maps, actors, mapActors, enemyNames, questTitles, encounters);
 
   return {
     questOrder,
@@ -122,11 +640,14 @@ export function buildNameBook(
     questGroups,
     maps,
     actors,
+    mapActors,
     items: itemNames,
     enemies: enemyNames,
     classes: classNames,
     events,
     choices,
+    encounters,
+    flags,
   };
 }
 
@@ -167,11 +688,19 @@ export function classLabel(names: NameBook, id: string | undefined): string {
 
 export function eventLabelFor(names: NameBook, id: string | undefined): string {
   if (!id) return '一段剧情';
-  return names.events[id] ?? '一段前置剧情';
+  return names.events[id] ?? '相关前置剧情';
 }
 
 export function choiceLabel(names: NameBook, choice: string, value: string): string {
   return names.choices[choiceLabelKey(choice, value)] ?? '某个选择';
+}
+
+export function flagLabel(names: NameBook, flag: string): string {
+  return names.flags[flag] ?? '剧情状态';
+}
+
+export function encounterMeta(names: NameBook, encounterId: string): EncounterMeta | undefined {
+  return names.encounters[encounterId];
 }
 
 function questStatusText(names: NameBook, quest: string, status: string): string {
@@ -199,6 +728,22 @@ function eventStatusText(names: NameBook, event: string, status: string): string
   }
 }
 
+function encounterConditionText(
+  names: NameBook,
+  encounterId: string,
+  status: StoryEncounterConditionStatus,
+): string {
+  const meta = encounterMeta(names, encounterId);
+  if (meta) {
+    if (status === 'won') return `在「${meta.enemies}」战斗中获胜`;
+    if (status === 'lost') return `在「${meta.enemies}」战斗中落败`;
+    return `正在与「${meta.enemies}」战斗`;
+  }
+  if (status === 'won') return '在剧情战斗中获胜';
+  if (status === 'lost') return '在剧情战斗中落败';
+  return '正在进行剧情战斗';
+}
+
 /** 把剧情条件翻译成玩家能读懂的中文。任务、人物、地图和物品都显示名称。 */
 export function conditionText(condition: StoryCondition | undefined, names: NameBook): string {
   if (!condition) return '没有额外条件';
@@ -219,12 +764,19 @@ export function conditionText(condition: StoryCondition | undefined, names: Name
       return questStatusText(names, condition.quest, condition.status);
     case 'event':
       return eventStatusText(names, condition.event, condition.status);
+    case 'encounter':
+      return encounterConditionText(names, condition.encounter, condition.status);
     case 'choice':
       return `选择「${choiceLabel(names, condition.choice, condition.value)}」`;
-    case 'flag':
-      return condition.value === false ? '这个剧情印记没有留下' : '已经留下这个剧情印记';
+    case 'flag': {
+      const label = flagLabel(names, condition.flag);
+      return condition.value === false ? `尚未达成「${label}」` : `已达成「${label}」`;
+    }
     case 'world':
-      return '世界状态符合要求';
+      if (condition.key === 'map' && typeof condition.value === 'string') {
+        return `身处「${mapLabel(names, condition.value)}」`;
+      }
+      return '特定世界条件满足';
     case 'money':
       return `持有至少 ${moneyText(condition.atLeast)}`;
     case 'item':
@@ -249,15 +801,26 @@ export function eventTriggerText(event: StoryEvent, names: NameBook): TriggerDes
     case 'region':
       return { type: '区域触发', label: map ? `踏入「${mapLabel(names, map)}」的剧情区域` : '踏入剧情区域' };
     case 'near': {
-      const actor = event.near ?? event.nearCharacterId;
-      return { type: '交互触发', label: actor ? `与「${actorLabel(names, actor)}」交互` : '与角色交互' };
+      const actor = resolveNearActor(event, names.actors, names.mapActors);
+      if (map && actor) return { type: '交互触发', label: `在「${mapLabel(names, map)}」与「${actor}」交互` };
+      if (actor) return { type: '交互触发', label: `与「${actor}」交互` };
+      if (map) return { type: '交互触发', label: `在「${mapLabel(names, map)}」与角色交互` };
+      return { type: '交互触发', label: '与角色交互' };
     }
     case 'quest':
       return { type: '剧情触发', label: '剧情推进时自动播放' };
     case 'choice':
       return { type: '选择触发', label: '做出选择后' };
-    case 'battle':
+    case 'battle': {
+      const enc = event.key ? encounterMeta(names, event.key) : undefined;
+      if (enc) {
+        return {
+          type: '战斗触发',
+          label: enc.map ? `「${enc.map}」与「${enc.enemies}」的剧情战斗结束后` : `与「${enc.enemies}」的剧情战斗结束后`,
+        };
+      }
       return { type: '战斗触发', label: battleKeyLabel(event.key, names.enemies) };
+    }
     case 'event':
       return { type: '前置剧情触发', label: '前置剧情结束后' };
     case 'interaction':
