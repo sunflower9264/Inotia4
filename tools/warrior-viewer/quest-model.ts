@@ -168,6 +168,7 @@ function ownerSeeds(
   owner: ScriptOwner | undefined,
   scriptName: string,
   context: 'accept' | 'complete',
+  questId: string,
   index: QuestWorkbenchIndex,
 ): TriggerSeed[] {
   if (!owner) {
@@ -194,19 +195,41 @@ function ownerSeeds(
       }];
     }
     case 'quest': {
-      const quest = index.campaign.quests.find(candidate => candidate.id === owner.quest);
-      if (context === 'accept') {
+      const ownerQuest = index.campaign.quests.find(candidate => candidate.id === owner.quest);
+      const ownerTitle = questTitle(index.names, owner.quest);
+      const sameQuest = owner.quest === questId;
+      if (owner.role === 'offer' && context === 'accept' && sameQuest) {
         return [{
           kind: 'offer-script',
           type: '对话接取',
-          label: `与「${personName(index.names, quest?.giver ?? quest?.giverCharacterId, '发布人')}」对话接取`,
+          label: `与「${personName(index.names, ownerQuest?.giver ?? ownerQuest?.giverCharacterId, '发布人')}」对话接取`,
+          scriptName,
+        }];
+      }
+      if (owner.role === 'complete' && context === 'complete' && sameQuest) {
+        return [{
+          kind: 'complete-script',
+          type: '对话交付',
+          label: `与「${personName(index.names, ownerQuest?.delivery ?? ownerQuest?.deliveryCharacterId, '交付人')}」对话交付`,
+          scriptName,
+        }];
+      }
+      if (owner.role === 'offer') {
+        return [{
+          kind: context === 'accept' ? 'offer-script' : 'complete-script',
+          type: context === 'accept' ? '剧情接取' : '剧情交付',
+          label: context === 'accept'
+            ? `在「${ownerTitle}」的接取剧情中接取`
+            : `在「${ownerTitle}」的接取剧情中结算`,
           scriptName,
         }];
       }
       return [{
-        kind: 'complete-script',
-        type: '对话交付',
-        label: `与「${personName(index.names, quest?.delivery ?? quest?.deliveryCharacterId, '交付人')}」对话交付`,
+        kind: context === 'accept' ? 'offer-script' : 'complete-script',
+        type: context === 'accept' ? '剧情接取' : '剧情交付',
+        label: context === 'accept'
+          ? `完成「${ownerTitle}」后自动接取`
+          : `完成「${ownerTitle}」后自动交付`,
         scriptName,
       }];
     }
@@ -220,7 +243,7 @@ function ownerSeeds(
         scriptName,
       }];
     case 'shared':
-      return owner.owners.flatMap(child => ownerSeeds(child, scriptName, context, index));
+      return owner.owners.flatMap(child => ownerSeeds(child, scriptName, context, questId, index));
     default:
       return [];
   }
@@ -230,23 +253,32 @@ function acceptSeeds(index: QuestWorkbenchIndex, quest: CampaignQuest): TriggerS
   const scripts = index.acceptScripts.get(quest.id) ?? [];
   const seeds = scripts.flatMap(scriptName => {
     const definition: StoryScript | undefined = index.campaign.scripts[scriptName];
-    return ownerSeeds(definition?.owner, scriptName, 'accept', index);
+    return ownerSeeds(definition?.owner, scriptName, 'accept', quest.id, index);
   });
-  if (!scripts.length) {
+  if (!quest.interactionEvent) {
     const giver = quest.giver ?? quest.giverCharacterId;
-    if (giver) {
+    if (!scripts.length) {
+      if (giver) {
+        seeds.push({
+          kind: 'giver-fallback',
+          type: '对话接取',
+          label: `与「${personName(index.names, giver, '发布人')}」对话接取`,
+          detail: '没有专属接取对白',
+        });
+      } else {
+        seeds.push({
+          kind: 'none',
+          type: '没有接取剧情',
+          label: '没有找到接取剧情',
+          detail: '这个任务没有接取脚本，也没有发布人。',
+        });
+      }
+    } else if (!quest.offerScript && giver) {
       seeds.push({
         kind: 'giver-fallback',
         type: '对话接取',
-        label: `与「${personName(index.names, giver, '发布人')}」对话接取`,
+        label: `也可以与「${personName(index.names, giver, '发布人')}」对话直接接取`,
         detail: '没有专属接取对白',
-      });
-    } else if (!quest.interactionEvent) {
-      seeds.push({
-        kind: 'none',
-        type: '没有接取剧情',
-        label: '没有找到接取剧情',
-        detail: '这个任务没有接取脚本，也没有发布人。',
       });
     }
   }
@@ -261,6 +293,13 @@ function acceptSeeds(index: QuestWorkbenchIndex, quest: CampaignQuest): TriggerS
         condition: event.condition ? conditionText(event.condition, index.names) : undefined,
         scriptName: event.script,
       });
+    } else if (!event) {
+      seeds.push({
+        kind: 'none',
+        type: '没有接取剧情',
+        label: '确认事件没有找到',
+        detail: '任务声明了确认事件，但内容里没有这个事件。',
+      });
     }
   }
   return seeds;
@@ -270,10 +309,10 @@ function completeSeeds(index: QuestWorkbenchIndex, quest: CampaignQuest): Trigge
   const scripts = index.completeScripts.get(quest.id) ?? [];
   const seeds = scripts.flatMap(scriptName => {
     const definition: StoryScript | undefined = index.campaign.scripts[scriptName];
-    return ownerSeeds(definition?.owner, scriptName, 'complete', index);
+    return ownerSeeds(definition?.owner, scriptName, 'complete', quest.id, index);
   });
+  const delivery = quest.delivery ?? quest.deliveryCharacterId;
   if (!scripts.length) {
-    const delivery = quest.delivery ?? quest.deliveryCharacterId;
     if (delivery) {
       seeds.push({
         kind: 'delivery-fallback',
@@ -288,6 +327,13 @@ function completeSeeds(index: QuestWorkbenchIndex, quest: CampaignQuest): Trigge
         label: '任务会停在待交付，由后续剧情读取这个状态',
       });
     }
+  } else if (!quest.completeScript && delivery) {
+    seeds.push({
+      kind: 'delivery-fallback',
+      type: '对话交付',
+      label: `也可以与「${personName(index.names, delivery, '交付人')}」对话直接交付`,
+      detail: '没有专属交付对白',
+    });
   }
   return seeds;
 }
@@ -295,10 +341,6 @@ function completeSeeds(index: QuestWorkbenchIndex, quest: CampaignQuest): Trigge
 function triggerType(seeds: readonly TriggerSeed[], fallback: string): string {
   const types = [...new Set(seeds.map(seed => seed.type))];
   return types.length ? types.join(' / ') : fallback;
-}
-
-function uniqueScripts(names: Iterable<string>): string[] {
-  return [...new Set(names)];
 }
 
 function relatedScripts(index: QuestWorkbenchIndex, quest: CampaignQuest): string[] {
@@ -315,7 +357,7 @@ function relatedScripts(index: QuestWorkbenchIndex, quest: CampaignQuest): strin
     const event = index.eventById.get(eventId);
     if (event) scripts.push(event.script);
   }
-  return uniqueScripts(scripts);
+  return [...new Set(scripts)];
 }
 
 function scriptStat(index: QuestWorkbenchIndex, scriptName: string): { dialogueLines: number; stageCount: number } {
@@ -562,10 +604,12 @@ export function buildQuestDetail(workbench: QuestWorkbench, order: number): Ques
   const completeCards = complete.map(seed => toCard(index, seed));
   const progress = (quest.eventIds ?? [])
     .map(eventId => progressEvent(index, eventId, quest))
-    .filter((view): view is ProgressEventView => view !== undefined);
+    .filter((view): view is ProgressEventView =>
+      view !== undefined && !view.isAcceptEvent && !view.isCompleteEvent);
   const storyScenes = (quest.storyEventIds ?? [])
     .map(eventId => progressEvent(index, eventId, quest))
-    .filter((view): view is ProgressEventView => view !== undefined);
+    .filter((view): view is ProgressEventView =>
+      view !== undefined && !view.isAcceptEvent && !view.isCompleteEvent);
   const previous = linksFor(index, [...storyConditionReferences(quest.availableWhen).quests]);
   const next = linksFor(index, quest.nextQuestIds ?? []);
   const groupLinks = linksFor(index, group?.questIds ?? []).filter(link => link.order !== order);

@@ -170,6 +170,44 @@ test('瞎眼的鲸肯 offer script contains a choice, a branch and a direct sett
   assert.ok(detail.complete.cards.some(card => card.script && card.script.lineCount > 0));
 });
 
+test('完成其他任务后自动接取时按前置任务显示，不冒充发布人对话', () => {
+  const detail = detailFor('quest-95');
+  const fromComplete = detail.accept.cards.find(card => card.script?.scriptName === 'complete:quest-93');
+  assert.ok(fromComplete);
+  assert.match(fromComplete.label, /完成「贝恩的暴行」后自动接取/);
+});
+
+test('确认门任务不额外显示发布人通用接取', () => {
+  const detail = detailFor('quest-164');
+  assert.ok(detail.accept.cards.length > 0);
+  assert.equal(detail.accept.cards.some(card => card.kind === 'giver-fallback'), false);
+});
+
+test('有事件接取但没有专属接取脚本时保留发布人对话这条真实路径', () => {
+  const detail = detailFor('knight-uniform');
+  const fallback = detail.accept.cards.find(card => card.kind === 'giver-fallback');
+  assert.ok(fallback);
+  assert.match(fallback.label, /也可以与「费罗赛普妮」对话直接接取/);
+  assert.match(fallback.detail ?? '', /没有专属接取对白/);
+});
+
+test('剧本结果卡片显示选择和剧情印记等状态变化', () => {
+  const detail = detailFor('quest-37');
+  const offer = detail.accept.cards.find(card => card.script);
+  assert.ok(offer?.script);
+  assert.ok(scriptTexts(offer.script.blocks).includes('记录一次选择'));
+});
+
+test('接取和交付事件不会在推进剧情里重复出现', () => {
+  const detail = detailFor('meet-portia');
+  const acceptScripts = new Set(
+    detail.accept.cards.map(card => card.script?.scriptName).filter((name): name is string => name !== undefined),
+  );
+  for (const event of detail.progress.events) {
+    if (event.script) assert.ok(!acceptScripts.has(event.script.scriptName));
+  }
+});
+
 test('displayed quest detail text never exposes internal ids', () => {
   const forbidden = /(?:quest|event|npc|enemy|native-group)-/;
   for (const id of ['grafton-mission', 'meet-portia', 'quest-18', 'quest-37']) {
@@ -179,5 +217,15 @@ test('displayed quest detail text never exposes internal ids', () => {
     assert.ok(!text.includes('grafton-mission'));
     assert.ok(!text.includes('shadow-camp'));
     assert.ok(!text.includes('story-guard-zone'));
+  }
+});
+
+test('全部任务的详情展示文本都不出现内部 id', () => {
+  const forbidden = /(?:quest|event|npc|enemy|native-group)-/;
+  for (const summary of workbench.quests) {
+    const detail = buildQuestDetail(workbench, summary.order);
+    assert.ok(detail);
+    const text = displayTexts(detail).join('\n');
+    assert.doesNotMatch(text, forbidden, `第 ${summary.order} 个任务「${summary.title}」的展示文本出现了内部标识`);
   }
 });

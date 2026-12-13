@@ -109,7 +109,9 @@ function stageDirection(stage: StoryStage, names: NameBook): DirectionBlock {
   const cast = [...new Set(stage.cast.map(member => castNameForMember(member, names)))];
   const details = [`地图「${mapLabel(names, stage.map)}」`];
   if (!stage.playerVisible) details.push('主角不在画面里');
-  details.push(cast.length ? `出场人物：${cast.join('、')}` : '画面里只有主角');
+  if (cast.length) details.push(`出场人物：${cast.join('、')}`);
+  else if (stage.playerVisible) details.push('画面里只有主角');
+  else details.push('画面里没有其他人物');
   if (stage.camera) details.push(`镜头对准 (${stage.camera.x}, ${stage.camera.y})`);
   return { type: 'direction', label: '舞台', text: details.join('；') };
 }
@@ -194,6 +196,10 @@ function questCommandBlock(command: QuestCommand, names: NameBook): EffectBlock 
       return { type: 'effect', text: `任务「${questTitle(names, command.quest)}」进入待交付` };
     case 'reset':
       return { type: 'effect', text: `重置任务「${questTitle(names, command.quest)}」` };
+    case 'reset-side-quests':
+      return { type: 'effect', text: '重置进行中的支线任务' };
+    case 'fact':
+      return { type: 'effect', text: '推进任务进度' };
     default:
       return undefined;
   }
@@ -227,6 +233,19 @@ function commandEffect(command: StoryCommand, names: NameBook): EffectBlock | un
       return { type: 'effect', text: '切换了操控角色' };
     case 'world':
       return { type: 'effect', text: '场景物件发生了变化' };
+    case 'flag':
+      return { type: 'effect', text: command.value === false ? '清除一个剧情印记' : '留下一个剧情印记' };
+    case 'choice':
+      return { type: 'effect', text: '记录一次选择' };
+    case 'item-drop':
+      return { type: 'effect', text: `掉落「${itemLabel(names, command.item)}」×${command.quantity}` };
+    case 'travel':
+      return { type: 'effect', text: `前往「${mapLabel(names, command.destination.map)}」` };
+    case 'encounter':
+      return { type: 'effect', text: '进入战斗' };
+    case 'interaction':
+    case 'talk':
+      return { type: 'effect', text: '推进任务进度' };
     default:
       return undefined;
   }
@@ -278,6 +297,23 @@ function renderNode(
     state.blocks.push(block);
   };
 
+  const pushPerformance = (action: PerformanceAction): void => {
+    if (action.type === 'stage') {
+      state.stageCount++;
+      for (const member of action.cast) {
+        if (member.id !== 'player') aliasNames.set(member.id, castNameForMember(member, names));
+      }
+      push(stageDirection(action, names));
+      return;
+    }
+    if (action.type === 'parallel') {
+      for (const child of action.actions) pushPerformance(child);
+      return;
+    }
+    const direction = performanceDirection(action, names, aliasNames);
+    if (direction) push(direction);
+  };
+
   let choiceBlock: ChoiceBlock | undefined;
   for (const action of node.presentation) {
     if (state.truncated) return;
@@ -289,12 +325,6 @@ function renderNode(
       choiceBlock = choiceView(action);
       push(choiceBlock);
       state.lineCount += choiceBlock.options.reduce((count, option) => count + option.lines.length, 0);
-    } else if (action.type === 'stage') {
-      state.stageCount++;
-      for (const member of action.cast) {
-        if (member.id !== 'player') aliasNames.set(member.id, castNameForMember(member, names));
-      }
-      push(stageDirection(action, names));
     } else if (action.type === 'quest-popup') {
       push({
         type: 'effect',
@@ -302,19 +332,8 @@ function renderNode(
           ? `任务面板弹出：接取「${questTitle(names, action.quest)}」`
           : `任务面板弹出：完成「${questTitle(names, action.quest)}」`,
       });
-    } else if (action.type === 'parallel') {
-      for (const child of action.actions) {
-        if (child.type === 'stage') {
-          state.stageCount++;
-          push(stageDirection(child, names));
-          continue;
-        }
-        const direction = performanceDirection(child, names, aliasNames);
-        if (direction) push(direction);
-      }
     } else {
-      const direction = performanceDirection(action, names, aliasNames);
-      if (direction) push(direction);
+      pushPerformance(action);
     }
   }
 
@@ -398,6 +417,7 @@ function renderExit(
       renderChoiceExit(campaign, names, exit.cases, exit.otherwise, choiceBlock, depth, path, state, aliasNames);
       break;
     case 'waitEncounter': {
+      state.blocks.push({ type: 'note', text: '进入战斗，等待战斗结果。' });
       const wonBlocks: ScriptBlock[] = [];
       const lostBlocks: ScriptBlock[] = [];
       const wonState: RenderState = { blocks: wonBlocks, lineCount: 0, stageCount: 0, truncated: false };

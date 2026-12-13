@@ -277,9 +277,10 @@ function goalTarget(goal: QuestGoal, names: NameBook): string {
 export function goalText(goal: QuestGoal, names: NameBook): string {
   const target = goalTarget(goal, names);
   switch (goal.kind) {
-    case 'talk': return `找「${target}」对话`;
+    case 'talk':
+    case 'interact':
+      return target;
     case 'item': return `收集「${target}」×${goal.quantity}`;
-    case 'interact': return `与「${target}」交互`;
     case 'defeat': return `击败「${target}」×${goal.quantity}`;
     case 'recruit': return `招募「${target}」`;
     default: return `完成「${target}」`;

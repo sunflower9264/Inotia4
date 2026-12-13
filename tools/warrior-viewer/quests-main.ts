@@ -165,7 +165,7 @@ const LIGHT_BACKGROUND_COLORS: Readonly<Record<string, string>> = {
 
 function appendDialogue(parent: HTMLElement, speaker: string, runs: readonly { text: string; color: string }[]): void {
   const line = create('p', 'script-dialogue');
-  line.append(create('span', 'script-speaker', speaker));
+  line.append(create('span', speaker.trim() ? 'script-speaker' : 'script-speaker narration', speaker.trim() ? speaker : '旁白'));
   const body = create('span', 'script-line');
   for (const run of runs) {
     const span = create('span', undefined, run.text);
@@ -296,7 +296,7 @@ function renderDetail(detail: QuestDetail): void {
   if (detail.summary.journalOutside) eyebrow.append(create('span', 'badge warn', '日志外任务'));
   if (detail.summary.repeat) eyebrow.append(create('span', 'badge muted', '可重复'));
   header.append(eyebrow);
-  header.append(create('h1', undefined, detail.header.title));
+  header.append(create('h2', undefined, detail.header.title));
   const headerMeta = create('p', 'detail-meta');
   headerMeta.append(create('span', undefined, `完成方式：${detail.header.completionText}`));
   headerMeta.append(create('span', undefined, detail.header.journalText));
@@ -417,6 +417,7 @@ function selectOrder(order: number, updateHash = true): void {
   selectedOrder = order;
   if (updateHash) history.replaceState(null, '', `#${order}`);
   renderDetail(detail);
+  detailElement.scrollTop = 0;
   markActiveRow();
 }
 
@@ -466,7 +467,7 @@ async function boot(): Promise<void> {
     : ' · 顺序检查通过';
   setStatus(
     `共 ${workbench.total.quests} 个任务 · 主线 ${workbench.total.main} · 支线 ${workbench.total.side}`
-    + ` · 日志外 ${workbench.total.journalOutside}${orderIssues}`,
+    + ` · 日志外 ${workbench.total.journalOutside} · 有缺口 ${workbench.total.withGaps}${orderIssues}`,
   );
   selectOrder(orderFromHash() ?? 1);
 }
