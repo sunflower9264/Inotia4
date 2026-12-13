@@ -296,7 +296,6 @@ export function completionLabel(completion: string): string {
     case 'talk': return '对话即完成';
     case 'all': return '完成目标后交付';
     case 'story': return '顺着剧情交付';
-    case 'internal': return '剧情内直接结算';
     default: return '按剧情结算';
   }
 }

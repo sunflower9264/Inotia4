@@ -1,11 +1,12 @@
-import type { QuestStatus, StoryCondition, StoryEventConditionStatus, StoryWorldValue } from './content.ts';
+import type { QuestStatus, StoryCondition, StoryEncounterConditionStatus, StoryEventConditionStatus, StoryWorldValue } from './content.ts';
 
-export type { StoryCondition, StoryEventConditionStatus, StoryWorldValue } from './content.ts';
+export type { StoryCondition, StoryEncounterConditionStatus, StoryEventConditionStatus, StoryWorldValue } from './content.ts';
 
 export interface StoryConditionContext {
   questStatus(id: string): QuestStatus;
   questCompletedCycles?(id: string): number;
   eventStatus(id: string): StoryEventConditionStatus;
+  encounterStatus?(id: string): 'prepared' | StoryEncounterConditionStatus | undefined;
   choice(id: string): string | undefined;
   flag(id: string): boolean;
   world(key: string): StoryWorldValue | undefined;
@@ -27,6 +28,7 @@ export function evaluateStoryCondition(condition: StoryCondition | undefined, co
       return status === condition.status;
     }
     case 'event': return context.eventStatus(condition.event) === condition.status;
+    case 'encounter': return context.encounterStatus?.(condition.encounter) === condition.status;
     case 'choice': return context.choice(condition.choice) === condition.value;
     case 'flag': return context.flag(condition.flag) === (condition.value ?? true);
     case 'world': return context.world(condition.key) === condition.value;
@@ -38,6 +40,7 @@ export function evaluateStoryCondition(condition: StoryCondition | undefined, co
 interface StoryConditionReferences {
   quests: Set<string>;
   events: Set<string>;
+  encounters: Set<string>;
   choices: Set<string>;
   flags: Set<string>;
   world: Set<string>;
@@ -48,7 +51,7 @@ interface StoryConditionReferences {
 /** Used by content validation and indexing, without evaluating a player's state. */
 export function storyConditionReferences(condition: StoryCondition | undefined): StoryConditionReferences {
   const result: StoryConditionReferences = {
-    quests: new Set(), events: new Set(), choices: new Set(), flags: new Set(), world: new Set(),
+    quests: new Set(), events: new Set(), encounters: new Set(), choices: new Set(), flags: new Set(), world: new Set(),
     items: new Set(), money: false,
   };
   const visit = (value: StoryCondition): void => {
@@ -57,6 +60,7 @@ export function storyConditionReferences(condition: StoryCondition | undefined):
       case 'not': visit(value.condition); break;
       case 'quest': result.quests.add(value.quest); break;
       case 'event': result.events.add(value.event); break;
+      case 'encounter': result.encounters.add(value.encounter); break;
       case 'choice': result.choices.add(value.choice); break;
       case 'flag': result.flags.add(value.flag); break;
       case 'world': result.world.add(value.key); break;

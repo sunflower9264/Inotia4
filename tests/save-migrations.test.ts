@@ -7,10 +7,14 @@ import {
   migrateSaveRecord,
   saveFormatStatus,
   saveMigrationV2ToV3,
+  saveMigrationV7ToV8,
 } from '../src/domain/save-migrations.ts';
+import { readSaveRecord } from '../src/domain/save-game.ts';
+import type { StoryWorldViewSnapshot } from '../src/application/world-snapshot.ts';
 import type { SceneSnapshot } from '../src/domain/scene-snapshot.ts';
 import { findSceneActor } from '../src/domain/story-scene.ts';
 import { StoryWorldState, type StoryWorldSnapshot } from '../src/domain/story-world.ts';
+import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 
 interface SampleEntity {
   id: string;
@@ -209,11 +213,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.ok(hasSaveMigrationChain(4));
   assert.ok(hasSaveMigrationChain(5));
   assert.ok(hasSaveMigrationChain(6));
+  assert.ok(hasSaveMigrationChain(7));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 7);
+  assert.equal(SAVE_FORMAT, 8);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -443,6 +448,10 @@ test('a failing migration returns unreadable without touching the input', () => 
     from: 6,
     to: 7,
     migrate(record) { return record; },
+  }, {
+    from: 7,
+    to: 8,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
   assert.equal(result.kind, 'unreadable');
@@ -482,6 +491,10 @@ test('migration runner advances to the record returned by each step', () => {
   }, {
     from: 6,
     to: 7,
+    migrate(record) { return record; },
+  }, {
+    from: 7,
+    to: 8,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
@@ -785,4 +798,549 @@ test('v6 migrates to v7 without changing quest progress', () => {
   const second = migrateSaveRecord(result.record);
   assert.equal(second.kind, 'ok');
   assert.deepEqual(second.kind === 'ok' ? second.record : undefined, result.record);
+});
+
+interface V7Record {
+  format: number;
+  summary?: Record<string, unknown>;
+  session: {
+    questBook: {
+      version: number;
+      quests: [string, QuestProgressSample][];
+      runningQuestIds: string[];
+      factSequences: unknown[];
+    };
+    receipts: { quest: string; cycle: number; reward: { experience: number; money: number; items: unknown[] } }[];
+    trackedQuest?: string;
+    storyWorld: {
+      entities: unknown[];
+      exits: unknown[];
+      flags: string[];
+      choices: unknown[];
+      encounters: { id: string; definitionId?: string; map: string; status: string; spawns: unknown[] }[];
+      mapVisit: number;
+    };
+    runtime: {
+      completedEvents: string[];
+      runs: { id: string; script?: string; cursor?: { script: string; node: string }; status?: string }[];
+    };
+  };
+  world?: Record<string, unknown>;
+}
+
+function progressOf(status: string, goals: Record<string, number> = {}): QuestProgressSample {
+  return {
+    status,
+    cycle: status === 'completed' ? 1 : 0,
+    completedCycles: status === 'completed' ? 1 : 0,
+    goals,
+  };
+}
+
+function v7Record(
+  quests: [string, QuestProgressSample][],
+  options: {
+    runningQuestIds?: string[];
+    receipts?: V7Record['session']['receipts'];
+    trackedQuest?: string;
+    flags?: string[];
+    completedEvents?: string[];
+    encounters?: V7Record['session']['storyWorld']['encounters'];
+    runs?: V7Record['session']['runtime']['runs'];
+  } = {},
+): V7Record {
+  return {
+    format: 7,
+    summary: { name: 'v7 存档' },
+    session: {
+      questBook: {
+        version: 5,
+        quests,
+        runningQuestIds: options.runningQuestIds ?? quests
+          .filter(([, p]) => p.status === 'active' || p.status === 'ready')
+          .map(([id]) => id),
+        factSequences: [],
+      },
+      receipts: options.receipts ?? [],
+      ...(options.trackedQuest !== undefined ? { trackedQuest: options.trackedQuest } : {}),
+      storyWorld: {
+        entities: [],
+        exits: [],
+        flags: options.flags ?? [],
+        choices: [],
+        encounters: options.encounters ?? [],
+        mapVisit: 1,
+      },
+      runtime: {
+        completedEvents: options.completedEvents ?? [],
+        runs: options.runs ?? [],
+      },
+    },
+    world: { location: { map: 'shadow-camp', x: 64, y: 64, facing: 'south' } },
+  };
+}
+
+function migrateV7(record: V7Record): V7Record {
+  const result = migrateSaveRecord(record as unknown as Record<string, unknown>);
+  if (result.kind !== 'ok') throw new Error(result.reason);
+  return result.record as unknown as V7Record;
+}
+
+test('v7→v8 迁移序章中段进度（quest-381 / quest-21 / quest-22），清理退役任务槽、收据、追踪与脚本运行', () => {
+  const midReady = v7Record(
+    [
+      ['grafton-mission', progressOf('active', { earl: 0 })],
+      ['quest-381', progressOf('ready')],
+      ['quest-21', progressOf('ready')],
+      ['quest-22', progressOf('completed')],
+    ],
+    {
+      runningQuestIds: ['grafton-mission', 'quest-381', 'quest-21'],
+      receipts: [
+        { quest: 'quest-22', cycle: 0, reward: { experience: 0, money: 0, items: [] } },
+        { quest: 'grafton-mission', cycle: 0, reward: { experience: 100, money: 50, items: [] } },
+      ],
+      trackedQuest: 'quest-381',
+      runs: [
+        { id: 'story:1', script: 'complete:quest-90', cursor: { script: 'complete:quest-90', node: 'done' }, status: 'running' },
+        { id: 'story:2', script: 'event-1', cursor: { script: 'event-1', node: 'done' }, status: 'completed' },
+      ],
+    },
+  );
+  const beforeJson = JSON.stringify(midReady);
+  const migrated = migrateV7(midReady);
+
+  assert.equal(JSON.stringify(midReady), beforeJson, 'v7→v8 迁移不得修改输入记录');
+  assert.equal(migrated.format, SAVE_FORMAT);
+  assert.deepEqual(migrated.session.questBook.quests.map(([id]) => id), ['grafton-mission']);
+  assert.deepEqual(migrated.session.questBook.runningQuestIds, ['grafton-mission']);
+  assert.deepEqual(migrated.session.receipts.map(r => r.quest), ['grafton-mission']);
+  assert.equal('trackedQuest' in migrated.session, false, '退役任务作为追踪槽时必须清空');
+  assert.deepEqual(migrated.session.runtime.runs.map(r => r.id), ['story:2'], '退役 complete:quest-90 脚本运行应被清理');
+  assert.ok(migrated.session.runtime.completedEvents.includes('event-2'), 'quest-381 ready 应迁出激活事件 event-2');
+  assert.ok(migrated.session.runtime.completedEvents.includes('event-5'), 'quest-22 completed 应迁出胜利事件 event-5');
+  assert.deepEqual(migrated.session.storyWorld.encounters, [
+    { id: 'event-13-battle', definitionId: 'event-13-battle', map: 'shadow-forest-east', status: 'won', spawns: [] },
+  ], 'quest-21 ready 应迁出已获胜遭遇 event-13-battle');
+
+  const completedQ21 = migrateV7(v7Record([
+    ['grafton-mission', progressOf('active')],
+    ['quest-21', progressOf('completed')],
+  ], { trackedQuest: 'grafton-mission' }));
+  assert.equal(completedQ21.session.trackedQuest, 'grafton-mission', '正式任务作为追踪槽时应原样保留');
+  assert.ok(completedQ21.session.runtime.completedEvents.includes('event-14'), 'quest-21 completed 应迁出胜利事件 event-14');
+  assert.deepEqual(completedQ21.session.storyWorld.encounters, [], 'quest-21 已完成时无需补写 won 遭遇');
+});
+
+test('v7→v8 迁移盗贼团地下室四开关（quest-150）：2/4、ready、completed 精确映射旗标与事件', () => {
+  const partial = migrateV7(v7Record([
+    ['quest-150', progressOf('active', { objective: 1, 'objective-1': 0, 'objective-2': 1, 'objective-3': 0 })],
+  ]));
+  assert.deepEqual(partial.session.storyWorld.flags.sort(), ['story:bandit-switch-1', 'story:bandit-switch-3']);
+  assert.deepEqual(
+    partial.session.runtime.completedEvents.sort(),
+    ['event-123', 'event-bandit-switch-1', 'event-bandit-switch-3'],
+  );
+
+  const ready = migrateV7(v7Record([
+    ['quest-150', progressOf('ready', { objective: 1, 'objective-1': 1, 'objective-2': 1, 'objective-3': 1 })],
+  ]));
+  assert.deepEqual(ready.session.storyWorld.flags.sort(), [
+    'story:bandit-switch-1',
+    'story:bandit-switch-2',
+    'story:bandit-switch-3',
+    'story:bandit-switch-4',
+  ]);
+  assert.deepEqual(ready.session.runtime.completedEvents.sort(), [
+    'event-123',
+    'event-bandit-switch-1',
+    'event-bandit-switch-2',
+    'event-bandit-switch-3',
+    'event-bandit-switch-4',
+  ]);
+  assert.equal(ready.session.runtime.completedEvents.includes('event-124'), false, 'ready 尚未开门，不得补 event-124');
+
+  const done = migrateV7(v7Record([
+    ['quest-150', progressOf('completed', { objective: 1, 'objective-1': 1, 'objective-2': 1, 'objective-3': 1 })],
+  ]));
+  assert.deepEqual(done.session.storyWorld.flags.sort(), [
+    'story:bandit-switch-1',
+    'story:bandit-switch-2',
+    'story:bandit-switch-3',
+    'story:bandit-switch-4',
+  ]);
+  assert.ok(done.session.runtime.completedEvents.includes('event-124'), 'completed 应标记开门事件 event-124');
+  for (let i = 1; i <= 4; i++) {
+    assert.ok(done.session.runtime.completedEvents.includes(`event-bandit-switch-${i}`));
+  }
+});
+
+test('v7→v8 迁移谜题进度（quest-367..370 与 quest-484..487）：2/4 已解时只置位对应两枚旗标', () => {
+  const migrated = migrateV7(v7Record([
+    ['quest-367', progressOf('completed')],
+    ['quest-368', progressOf('active')],
+    ['quest-369', progressOf('completed')],
+    ['quest-370', progressOf('active')],
+    ['quest-484', progressOf('active')],
+    ['quest-485', progressOf('completed')],
+    ['quest-486', progressOf('active')],
+    ['quest-487', progressOf('completed')],
+  ]));
+  assert.deepEqual(migrated.session.storyWorld.flags.sort(), [
+    'story:state:house-riddle-2',
+    'story:state:house-riddle-4',
+    'story:state:mayor-riddle-1',
+    'story:state:mayor-riddle-3',
+  ]);
+  assert.deepEqual(migrated.session.runtime.completedEvents.sort(), ['event-380', 'event-591']);
+  assert.deepEqual(migrated.session.questBook.quests, []);
+});
+
+test('v7→v8 迁移确认门（quest-164 / quest-167）：ready 置位旗标、completed 不留旗标', () => {
+  const ready = migrateV7(v7Record([
+    ['quest-164', progressOf('ready')],
+    ['quest-167', progressOf('ready')],
+  ]));
+  assert.deepEqual(ready.session.storyWorld.flags.sort(), ['story:gate:q164', 'story:gate:q167']);
+
+  const completed = migrateV7(v7Record([
+    ['quest-164', progressOf('completed')],
+    ['quest-167', progressOf('completed')],
+  ]));
+  assert.deepEqual(completed.session.storyWorld.flags, []);
+});
+
+test('v7→v8 迁移记忆第 1 层（quest-399 / 402 / 403 / 386..388）：active 与 completed 极性与可重复首领规则准确', () => {
+  const activeRun = migrateV7(v7Record([
+    ['quest-399', progressOf('active')],
+    ['quest-402', progressOf('active')],
+    ['quest-403', progressOf('active')],
+    ['quest-386', progressOf('active')],
+    ['quest-387', progressOf('ready')],
+    ['quest-388', progressOf('completed')],
+  ]));
+  assert.deepEqual(activeRun.session.storyWorld.flags.sort(), [
+    'story:mem1:active',
+    'story:mem1:boss-3:done',
+    'story:mem1:idle',
+  ]);
+  assert.deepEqual(activeRun.session.storyWorld.encounters, [
+    { id: 'event-460-battle', definitionId: 'event-460-battle', map: 'dark-woods-3-2bda69eb', status: 'won', spawns: [] },
+  ]);
+  assert.equal(
+    activeRun.session.runtime.completedEvents.includes('event-464'),
+    false,
+    '可重复记忆首领胜利事件 event-464 不应被永久写入 completedEvents',
+  );
+
+  const completedRun = migrateV7(v7Record([
+    ['quest-399', progressOf('completed')],
+    ['quest-402', progressOf('completed')],
+    ['quest-403', progressOf('completed')],
+    ['quest-386', progressOf('completed')],
+    ['quest-387', progressOf('completed')],
+    ['quest-388', progressOf('completed')],
+  ]));
+  assert.deepEqual(completedRun.session.storyWorld.flags.sort(), [
+    'story:mem1:boss-1:done',
+    'story:mem1:boss-2:done',
+    'story:mem1:boss-3:done',
+    'story:mem1:report-1',
+  ]);
+  assert.deepEqual(completedRun.session.runtime.completedEvents, []);
+});
+
+test('v7→v8 迁移第一章路障（quest-180）：active 不置位，completed 置位 story:state:ch1-barricade-cleared', () => {
+  const active = migrateV7(v7Record([['quest-180', progressOf('active')]]));
+  assert.deepEqual(active.session.storyWorld.flags, []);
+
+  const completed = migrateV7(v7Record([['quest-180', progressOf('completed')]]));
+  assert.deepEqual(completed.session.storyWorld.flags, ['story:state:ch1-barricade-cleared']);
+});
+
+test('v7→v8 实机存档往返：伪造含退役任务的 v7 存档经 readSaveRecord 升级后可零错误拉起正式运行时', () => {
+  const content = loadOfficialQuestContent();
+  const h = createStoryTestRuntime(content);
+  let restored: ReturnType<typeof createStoryTestRuntime> | undefined;
+  try {
+    assert.equal(h.session.accept('grafton-mission'), true);
+    const v8 = h.saveGame();
+    assert.equal(v8.format, SAVE_FORMAT);
+
+    // 伪造一份 v7 旧档，注入多类退役日志外任务、收据、追踪槽与退役脚本运行
+    const forged = structuredClone(v8) as unknown as Record<string, unknown> & {
+      format: number;
+      session: {
+        questBook: { quests: [string, QuestProgressSample][]; runningQuestIds: string[] };
+        receipts: { quest: string; cycle: number; reward: { experience: number; money: number; items: unknown[] } }[];
+        trackedQuest?: string;
+        runtime: { runs: unknown[] };
+      };
+    };
+    forged.format = 7;
+    forged.session.questBook.quests.push(
+      ['quest-381', progressOf('ready')],
+      ['quest-21', progressOf('ready')],
+      ['quest-150', progressOf('active', { objective: 1, 'objective-1': 1, 'objective-2': 0, 'objective-3': 0 })],
+      ['quest-164', progressOf('ready')],
+      ['quest-180', progressOf('completed')],
+      ['quest-399', progressOf('completed')],
+      ['quest-403', progressOf('active')],
+    );
+    forged.session.questBook.runningQuestIds.push('quest-381', 'quest-21', 'quest-150', 'quest-164', 'quest-403');
+    forged.session.receipts.push({
+      quest: 'quest-180',
+      cycle: 0,
+      reward: { experience: 0, money: 0, items: [] },
+    });
+    forged.session.trackedQuest = 'quest-381';
+    forged.session.runtime.runs.push({
+      id: 'story:999',
+      script: 'complete:quest-198',
+      occurrence: 'legacy:1',
+      cursor: { script: 'complete:quest-198', node: 'done' },
+      status: 'running',
+    });
+
+    const reading = readSaveRecord<StoryWorldViewSnapshot>(forged);
+    assert.equal(reading.kind, 'ok', reading.kind === 'ok' ? '' : reading.reason);
+    if (reading.kind !== 'ok') return;
+    assert.equal(reading.game.format, SAVE_FORMAT);
+
+    restored = createStoryTestRuntime(content, { saved: reading.game });
+    assert.deepEqual(restored.log.errors, []);
+    assert.equal(restored.session.status('grafton-mission'), 'active');
+    assert.equal(restored.session.captureState().trackedQuest, undefined);
+    assert.equal(restored.session.flags.has('story:bandit-switch-1'), true);
+    assert.equal(restored.session.flags.has('story:bandit-switch-2'), true);
+    assert.equal(restored.session.flags.has('story:bandit-switch-3'), false);
+    assert.equal(restored.session.flags.has('story:gate:q164'), true);
+    assert.equal(restored.session.flags.has('story:state:ch1-barricade-cleared'), true);
+    assert.equal(restored.session.flags.has('story:mem1:report-1'), true);
+    assert.equal(restored.session.flags.has('story:mem1:active'), true);
+    assert.ok(restored.session.runtimeState.completedEvents.includes('event-2'));
+    assert.ok(restored.session.runtimeState.completedEvents.includes('event-123'));
+    assert.equal(restored.session.storyWorld.encounter('event-13-battle')?.status, 'won');
+  } finally {
+    restored?.dispose();
+    h.dispose();
+  }
+});
+
+test('v7→v8 幂等性与 v1→v8 完整迁移链校验', () => {
+  const sampleV7 = v7Record(
+    [
+      ['grafton-mission', progressOf('active')],
+      ['quest-381', progressOf('ready')],
+      ['quest-21', progressOf('ready')],
+      ['quest-150', progressOf('active', { objective: 1, 'objective-1': 0, 'objective-2': 0, 'objective-3': 1 })],
+      ['quest-180', progressOf('completed')],
+    ],
+    { trackedQuest: 'quest-381' },
+  );
+  const once = saveMigrationV7ToV8.migrate(sampleV7 as unknown as Record<string, unknown>);
+  const twice = saveMigrationV7ToV8.migrate(once);
+  assert.deepEqual(twice, once, 'saveMigrationV7ToV8 必须严格幂等');
+
+  // v1 → v8 全链：同时携带 v1 实体改名、v2 重构任务、v4 国境关口残留、v5 宝箱修复、v7 日志外任务
+  const chainInput = {
+    format: 1,
+    summary: { name: 'v1全链存档' },
+    session: {
+      chests: {
+        map: 'delos-cave-9172c82a',
+        visit: 1,
+        opened: ['delos-cave-9172c82a:q76-trace-2'],
+        consumed: ['delos-cave-9172c82a:q76-trace-2'],
+        enemies: [],
+      },
+      questBook: {
+        version: 5,
+        quests: [
+          ['quest-215', progressOf('active', { objective: 2, 'objective-1': 1, 'objective-2': 3 })],
+          ['quest-381', progressOf('ready')],
+          ['quest-180', progressOf('completed')],
+        ],
+        runningQuestIds: ['quest-215', 'quest-381'],
+        factSequences: [],
+      },
+      receipts: [{ quest: 'quest-180', cycle: 0, reward: { experience: 0, money: 0, items: [] } }],
+      trackedQuest: 'quest-381',
+      storyWorld: {
+        entities: [
+          { id: OLD, actor: 'amarok-walter-197', characterId: 'npc-197', map: MAP, x: 120, y: 184, authority: 'registered' },
+          { id: 'story-character-npc-58', actor: 'eara', map: 'border-gateway-67e044a2', x: 136, y: 120, authority: 'registered' },
+          { id: 'q76-trace-2', actor: 'treasure-box-a0caef88', map: 'delos-cave-9172c82a', x: 264, y: 88, authority: 'story' },
+        ],
+        exits: [],
+        flags: [] as string[],
+        choices: [],
+        encounters: [],
+        mapVisit: 1,
+      },
+      runtime: {
+        completedEvents: [] as string[],
+        runs: [],
+      },
+    },
+    world: { location: { map: MAP, x: 120, y: 184, facing: 'south' }, generatedEntities: [] },
+  };
+  const chainResult = migrateSaveRecord(chainInput as unknown as Record<string, unknown>);
+  assert.equal(chainResult.kind, 'ok');
+  if (chainResult.kind !== 'ok') return;
+  const out = chainResult.record as typeof chainInput;
+  assert.equal(out.format, SAVE_FORMAT);
+  assert.deepEqual(
+    out.session.storyWorld.entities.map(e => [e.id, e.actor]),
+    [[NEW, 'amarok-walter-197'], ['q76-trace-2', 'treasure-box-5ea1dd1f']],
+  );
+  assert.deepEqual(out.session.chests.consumed, []);
+  assert.deepEqual(out.session.questBook.quests, [
+    ['quest-215', { status: 'active', cycle: 0, completedCycles: 0, goals: { 'trace-1': 0, 'trace-2': 0, 'trace-3': 0 } }],
+  ]);
+  assert.deepEqual(out.session.questBook.runningQuestIds, ['quest-215']);
+  assert.deepEqual(out.session.receipts, []);
+  assert.equal('trackedQuest' in out.session, false);
+  assert.ok(out.session.storyWorld.flags.includes('story:state:ch1-barricade-cleared'));
+  assert.ok(out.session.runtime.completedEvents.includes('event-2'));
+});
+
+test('v7→v8 击杀瞬间存盘（encounter-battle 与 world-kill ready）读档后自动续播战后剧情不软锁', async () => {
+  const content = loadOfficialQuestContent();
+  const h = createStoryTestRuntime(content);
+  let restoredEnc: ReturnType<typeof createStoryTestRuntime> | undefined;
+  let restoredKill: ReturnType<typeof createStoryTestRuntime> | undefined;
+  try {
+    // 1. encounter-battle: quest-21 ready，event-13 已完成但 event-14 尚未播放
+    const baseEnc = h.saveGame();
+    const forgedEnc = structuredClone(baseEnc) as unknown as Record<string, unknown>;
+    forgedEnc.format = 7;
+    const encSession = forgedEnc.session as Record<string, unknown>;
+    const encQb = encSession.questBook as { quests: [string, unknown][]; runningQuestIds: string[] };
+    encQb.quests.push(['quest-21', progressOf('ready')]);
+    encQb.runningQuestIds.push('quest-21');
+    (encSession.runtime as { completedEvents: string[] }).completedEvents.push('event-1', 'event-2', 'event-13');
+
+    const readEnc = readSaveRecord<StoryWorldViewSnapshot>(forgedEnc);
+    assert.equal(readEnc.kind, 'ok', readEnc.kind === 'ok' ? '' : readEnc.reason);
+    if (readEnc.kind !== 'ok') return;
+    restoredEnc = createStoryTestRuntime(content, { saved: readEnc.game });
+    await restoredEnc.director.runtime.resume();
+    await restoredEnc.settle();
+    assert.ok(
+      restoredEnc.session.runtimeState.completedEvents.includes('event-14'),
+      'quest-21 ready 旧档恢复后必须自动续播 event-14 防软锁',
+    );
+
+    // 2. world-kill: quest-326 ready，敌怪已永久阵亡，玩家仍在封印地下城 1-3，event-373 已完成但 event-374 未播
+    h.director.holdTriggers();
+    h.placeAtDestination({ map: 'sealed-dungeon-1-3-3275afd4', x: 216, y: 248, facing: 'south' });
+    const baseKill = h.saveGame();
+    h.director.releaseTriggers();
+    const forgedKill = structuredClone(baseKill) as unknown as Record<string, unknown>;
+    forgedKill.format = 7;
+    const killSession = forgedKill.session as Record<string, unknown>;
+    const killQb = killSession.questBook as { quests: [string, unknown][]; runningQuestIds: string[] };
+    killQb.quests.push(['quest-326', progressOf('ready')]);
+    killQb.runningQuestIds.push('quest-326');
+    (killSession.runtime as { completedEvents: string[] }).completedEvents.push('event-373');
+
+    const readKill = readSaveRecord<StoryWorldViewSnapshot>(forgedKill);
+    assert.equal(readKill.kind, 'ok', readKill.kind === 'ok' ? '' : readKill.reason);
+    if (readKill.kind !== 'ok') return;
+    restoredKill = createStoryTestRuntime(content, { saved: readKill.game });
+    await restoredKill.director.runtime.resume();
+    await restoredKill.settle();
+    assert.ok(
+      restoredKill.session.runtimeState.completedEvents.includes('event-374'),
+      'quest-326 ready 旧档恢复后必须自动续播 event-374 防软锁',
+    );
+  } finally {
+    restoredEnc?.dispose();
+    restoredKill?.dispose();
+    h.dispose();
+  }
+});
+
+test('v7→v8 防护：进行中双任务遭遇不注入伪 won、越界 pendingOccurrences 归零、waiting 事件不写入 completedEvents', () => {
+  const content = loadOfficialQuestContent();
+  const h = createStoryTestRuntime(content);
+  let restored: ReturnType<typeof createStoryTestRuntime> | undefined;
+  try {
+    const base = h.saveGame();
+    const forged = structuredClone(base) as unknown as Record<string, unknown>;
+    forged.format = 7;
+    const session = forged.session as Record<string, unknown>;
+    const qb = session.questBook as { quests: [string, unknown][]; runningQuestIds: string[] };
+    // 1. 双任务遭遇：event-4-battle 仍处于 active（伯爵未死），但护卫兵 quest-22 已 ready
+    qb.quests.push(['quest-22', progressOf('ready')]);
+    qb.runningQuestIds.push('quest-22');
+    // 2. waiting 中的 event-13 与已完成的 quest-381 同时存在
+    qb.quests.push(['quest-381', progressOf('completed')]);
+
+    const sw = session.storyWorld as { encounters: unknown[] };
+    sw.encounters.push({
+      id: 'event-4-battle#1',
+      definitionId: 'event-4-battle',
+      map: 'silent-cave-depths',
+      status: 'active',
+      spawns: [{ id: 's1', enemyId: 'enemy-earl-grafton-1', x: 184, y: 184 }],
+    });
+
+    const rt = session.runtime as {
+      completedEvents: string[];
+      runs: unknown[];
+      pendingOccurrences: unknown[];
+    };
+    rt.runs.push({
+      id: 'run:event-13',
+      eventId: 'event-13',
+      occurrence: 'occ:event-13',
+      cursor: { script: 'event-13', node: 'done' },
+      status: 'waiting',
+      waiting: {
+        encounter: 'run:event-13:done:event-13-battle',
+        outcomes: {
+          won: { script: 'event-13', node: 'battle-won' },
+          lost: { script: 'event-13', node: 'battle-lost' },
+        },
+      },
+    });
+    sw.encounters.push({
+      id: 'run:event-13:done:event-13-battle',
+      definitionId: 'event-13-battle',
+      map: 'shadow-forest-east',
+      status: 'active',
+      spawns: [{ id: 's1', enemyId: 'enemy-berkel-soldier-2', x: 312, y: 152 }],
+    });
+    // 3. v7 中 196 条 source:'quest' 事件产生的 nextEventIndex=180（超出 v8 的 115）与退役任务 key
+    rt.pendingOccurrences.push(
+      { occurrence: { id: 'pending-real', source: 'quest', key: 'grafton-mission', sequence: 1 }, nextEventIndex: 180 },
+      { occurrence: { id: 'pending-retired', source: 'quest', key: 'quest-381', sequence: 2 }, nextEventIndex: 190 },
+    );
+
+    const reading = readSaveRecord<StoryWorldViewSnapshot>(forged);
+    assert.equal(reading.kind, 'ok', reading.kind === 'ok' ? '' : reading.reason);
+    if (reading.kind !== 'ok') return;
+
+    restored = createStoryTestRuntime(content, { saved: reading.game });
+    // 不得给 active 中的 event-4-battle 注入伪 won 或排队 battle occurrence
+    assert.equal(restored.session.evaluateCondition({ type: 'encounter', encounter: 'event-4-battle', status: 'active' }), true);
+    assert.equal(restored.session.evaluateCondition({ type: 'encounter', encounter: 'event-4-battle', status: 'won' }), false);
+    assert.equal(
+      reading.game.session.runtime.pendingOccurrences.some(p => p.occurrence.key === 'event-4-battle'),
+      false,
+    );
+    // waiting 中的 event-13 不得同时出现在 completedEvents
+    assert.equal(reading.game.session.runtime.completedEvents.includes('event-13'), false);
+    // 退役任务 pending 被清理，正式任务 pending 的 nextEventIndex 已重置为 0 且不抛 剧情待处理候选无效
+    const remainingQuestPending = reading.game.session.runtime.pendingOccurrences.filter(p => p.occurrence.source === 'quest');
+    assert.deepEqual(
+      remainingQuestPending.map(p => [p.occurrence.key, p.nextEventIndex]),
+      [['grafton-mission', 0]],
+    );
+  } finally {
+    restored?.dispose();
+    h.dispose();
+  }
 });

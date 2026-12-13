@@ -15,13 +15,11 @@ const KNOWN_REMOVALS = [
   'knight-uniform|shadow-training-dungeon-2-a6b8293b|enemy-reagents-1|disabled',
   'quest-11|training-dungeon-two|enemy-wild-wolf-1|disabled',
   'quest-18|training-dungeon-two|enemy-shaggy-grayfang-1|disabled',
-  'quest-141|hanun-forest-4-3a7b18ae|enemy-berkel-soldier-9|disabled',
   'quest-157|training-dungeon-one|enemy-acid-slime-1|disabled',
   'quest-157|training-dungeon-two|enemy-starving-boss-wolf-1|disabled',
   'quest-170|hanun-forest-4-3a7b18ae|enemy-berkel-soldier-9|disabled',
   'quest-171|closed-dungeon-2-563efc16|enemy-enraged-magic-book-1|disabled',
   'quest-181|shadow-training-dungeon-2-a6b8293b|enemy-knife-needled-mosquitoes-1|disabled',
-  'quest-182|blackhoods-hideout-86afa206|enemy-blackhood-thieves-2|disabled',
   'quest-225|piolren-meadows-4-391c0785|enemy-convict-1|remove-all',
   'quest-347|hanun-forest-4-3a7b18ae|enemy-geyorgk-the-cruel-enemy-1|disabled',
   'quest-357|piolren-meadows-7-4c61d9fe|enemy-meadow-turtle-1|remove-all',
@@ -42,6 +40,8 @@ function permanentlyDisabledAtEndgame(condition: StoryCondition): boolean {
         return phase === 'endgame' && (c.status === 'completed' || c.status === 'accepted' || c.status === 'settled');
       case 'event':
         return phase === 'endgame' ? c.status === 'completed' : c.status === 'idle';
+      case 'flag':
+        return phase === 'endgame' ? (c.value ?? true) : !(c.value ?? true);
       default: return true;
     }
   };

@@ -117,7 +117,7 @@ function planWiring(campaign: Campaign, world: WorldActors): { operations: Wirin
       continue;
     }
 
-    if (mode === 'drop-covered' || mode === 'drop-title' || mode === 'drop-journal') {
+    if (mode === 'drop-covered' || mode === 'drop-title') {
       operations.push({ kind: 'delete-complete-text', quest });
       continue;
     }
@@ -250,7 +250,7 @@ function formatMode(mode: CompleteTextWiringMode | 'review' | undefined): string
 function report(campaign: Campaign): void {
   console.log([
     'id', 'title', 'group', 'completion', 'delivery', 'interactionEvent', 'completeScript',
-    'journal', 'state', 'completeText', 'existingDialogue', 'auto', 'similarity', 'suggested',
+    'state', 'completeText', 'existingDialogue', 'auto', 'similarity', 'suggested',
   ].join('\t'));
   const counts = new Map<string, number>();
   for (const quest of campaign.quests) {
@@ -266,7 +266,6 @@ function report(campaign: Campaign): void {
       quest.delivery ?? '',
       quest.interactionEvent ?? '',
       quest.completeScript ?? '',
-      quest.journal === false ? 'false' : 'true',
       quest.completeText === undefined ? 'deleted' : 'present',
       quest.completeText ?? '',
       existingCompletionDialogues(campaign, quest).join(' | '),

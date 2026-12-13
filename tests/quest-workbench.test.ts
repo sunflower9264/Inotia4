@@ -16,6 +16,7 @@ import {
 import {
   dialogueSpeakerLabel,
   renderScript,
+  storyConditionText,
   type DialogueBlock,
   type ScriptBlock,
   type ScriptView,
@@ -69,8 +70,9 @@ const NARRATION_STATUS_QUEST = 'quest-33';
 const SCREEN_STATUS_QUEST = 'quest-32';
 const REWRITTEN_STATUS_QUEST = 'quest-38';
 const NOT_WIRED_STATUS_QUEST = 'test-not-wired';
-const JOURNAL_PENDING_QUEST = 'test-journal-pending';
+const PENDING_DELIVERY_QUEST = 'test-pending-delivery';
 const GIVER_FALLBACK_QUEST = 'test-giver-fallback';
+const INTERACTION_GATE_QUEST = 'test-interaction-gate';
 const POST_COMPLETE_MULTI_GATE_QUEST = 'test-multi-gate-delivery';
 const POST_COMPLETE_TEXT_QUEST = 'test-post-complete-text';
 const MISSING_STATUS_QUEST = 'quest-79';
@@ -125,29 +127,28 @@ const notWiredStatusQuest: CampaignQuest = {
 syntheticCampaign.quests.push(notWiredStatusQuest);
 syntheticCampaign.scripts[`test-complete:${NOT_WIRED_STATUS_QUEST}`] = testCompleteScript(NOT_WIRED_STATUS_QUEST, []);
 
-const journalPendingQuest: CampaignQuest = {
+const pendingDeliveryQuest: CampaignQuest = {
   ...JSON.parse(JSON.stringify(notWiredTemplate)) as CampaignQuest,
-  id: JOURNAL_PENDING_QUEST,
-  title: '测试日志内停在待交付',
-  journal: true,
+  id: PENDING_DELIVERY_QUEST,
+  title: '测试停在待交付',
   completion: 'all',
   delivery: undefined,
   deliveryCharacterId: undefined,
   completeScript: undefined,
-  offerScript: `test-offer:${JOURNAL_PENDING_QUEST}`,
+  offerScript: `test-offer:${PENDING_DELIVERY_QUEST}`,
   groupId: undefined,
   eventIds: [],
   storyEventIds: [],
   nextQuestIds: [],
 };
-syntheticCampaign.quests.push(journalPendingQuest);
-syntheticCampaign.scripts[`test-offer:${JOURNAL_PENDING_QUEST}`] = {
-  owner: { kind: 'quest', quest: JOURNAL_PENDING_QUEST, role: 'offer' },
+syntheticCampaign.quests.push(pendingDeliveryQuest);
+syntheticCampaign.scripts[`test-offer:${PENDING_DELIVERY_QUEST}`] = {
+  owner: { kind: 'quest', quest: PENDING_DELIVERY_QUEST, role: 'offer' },
   entry: 'briefing',
   nodes: [{
     id: 'briefing',
     presentation: [{ type: 'dialogue', speaker: '测试 NPC', text: '接取对白。', actor: 'test-actor' }],
-    commands: [{ type: 'quest', command: { type: 'accept', quest: JOURNAL_PENDING_QUEST } }],
+    commands: [{ type: 'quest', command: { type: 'accept', quest: PENDING_DELIVERY_QUEST } }],
     exit: { type: 'end' },
   }],
 };
@@ -165,9 +166,38 @@ const giverFallbackQuest: CampaignQuest = {
 };
 syntheticCampaign.quests.push(giverFallbackQuest);
 
-const postCompleteTextQuest = findQuest(syntheticCampaign, 'quest-50');
+const interactionGateQuest: CampaignQuest = {
+  ...JSON.parse(JSON.stringify(giverFallbackTemplate)) as CampaignQuest,
+  id: INTERACTION_GATE_QUEST,
+  title: '测试确认门接取',
+  offerScript: undefined,
+  interactionEvent: 'test-interaction-gate-event',
+  groupId: undefined,
+  eventIds: ['test-interaction-gate-event'],
+  storyEventIds: [],
+  nextQuestIds: [],
+};
+syntheticCampaign.quests.push(interactionGateQuest);
+syntheticCampaign.scripts['test-interaction-gate-event'] = {
+  owner: { kind: 'event', event: 'test-interaction-gate-event' },
+  entry: 'scene-1',
+  nodes: [{
+    id: 'scene-1',
+    presentation: [{ type: 'dialogue', speaker: '测试 NPC', text: '确认是否通过此处？', actor: 'test-actor' }],
+    commands: [{ type: 'quest', command: { type: 'complete', quest: INTERACTION_GATE_QUEST } }],
+    exit: { type: 'end' },
+  }],
+};
+syntheticCampaign.events.push({
+  id: 'test-interaction-gate-event',
+  source: 'near',
+  script: 'test-interaction-gate-event',
+  questIds: [INTERACTION_GATE_QUEST],
+  storyQuestIds: [],
+} as Campaign['events'][number]);
+
 const postCompleteTextClone: CampaignQuest = {
-  ...JSON.parse(JSON.stringify(postCompleteTextQuest)) as CampaignQuest,
+  ...JSON.parse(JSON.stringify(giverFallbackTemplate)) as CampaignQuest,
   id: POST_COMPLETE_TEXT_QUEST,
   title: '测试完成后事件覆盖完成台词',
   completeScript: undefined,
@@ -198,7 +228,7 @@ syntheticCampaign.events.push({
 } as Campaign['events'][number]);
 
 const multiGateQuest: CampaignQuest = {
-  ...JSON.parse(JSON.stringify(postCompleteTextQuest)) as CampaignQuest,
+  ...JSON.parse(JSON.stringify(giverFallbackTemplate)) as CampaignQuest,
   id: POST_COMPLETE_MULTI_GATE_QUEST,
   title: '测试多任务汇聚事件不掩盖交付缺口',
   completeScript: undefined,
@@ -299,7 +329,6 @@ function displayTexts(detail: QuestDetail): string[] {
     detail.header.title,
     detail.header.groupTitle,
     detail.header.kindLabel,
-    detail.header.journalText,
     detail.header.repeatText,
     detail.header.completionText,
     detail.overview.acceptText,
@@ -322,7 +351,6 @@ function displayTexts(detail: QuestDetail): string[] {
     detail.texts.progressNote,
     ...textPartTexts(detail.texts.completeText),
     detail.texts.completeTextNote,
-    detail.texts.journalNote ?? '',
     ...detail.summary.gaps,
     ...detail.relations.previous.map(link => link.title),
     ...detail.relations.next.map(link => link.title),
@@ -340,7 +368,12 @@ function displayTexts(detail: QuestDetail): string[] {
 }
 
 test('workbench follows campaign quest order and has no prerequisite direction issues', () => {
+  assert.equal(workbench.total.quests, 352);
+  assert.equal(workbench.total.main, 253);
+  assert.equal(workbench.total.side, 99);
+  assert.equal(workbench.total.withGaps, 0);
   assert.equal(workbench.total.quests, campaign.quests.length);
+  assert.equal('journalOutside' in workbench.total, false);
   assert.deepEqual(workbench.quests.map(quest => quest.id), campaign.quests.map(quest => quest.id));
   assert.deepEqual(workbench.quests.map(quest => quest.title), campaign.quests.map(quest => quest.title));
   assert.deepEqual(workbench.quests.map(quest => quest.order), campaign.quests.map((_, index) => index + 1));
@@ -348,7 +381,7 @@ test('workbench follows campaign quest order and has no prerequisite direction i
   assert.equal(workbench.total.orderIssues, 0);
 });
 
-test('格里普顿伯爵 is accepted by stepping into a story region and has a dedicated completion dialogue', () => {
+test('刺杀格里普顿伯爵包含完整序章剧情事件与干净的地点和战斗条件文案', () => {
   const detail = detailFor('grafton-mission');
   assert.equal(detail.overview.availablePlace, '「影子丛林1」');
   assert.equal(detail.overview.readyPlace, '「黑暗骑士团营地」');
@@ -360,6 +393,52 @@ test('格里普顿伯爵 is accepted by stepping into a story region and has a d
   assert.equal(delivery.hasDedicatedDialogue, true);
   assert.ok(delivery.script);
   assert.ok(scriptTexts(delivery.script.blocks).some(text => text.includes('嗯，回来了啊？')));
+
+  const detailEventScripts = new Set([
+    ...detail.accept.cards.map(card => card.script?.scriptName),
+    ...detail.progress.events.map(event => event.script?.scriptName),
+    ...detail.complete.cards.map(card => card.script?.scriptName),
+    ...detail.storyScenes.map(event => event.script?.scriptName),
+  ].filter((name): name is string => name !== undefined));
+  for (const eventId of [
+    'event-1', 'event-11', 'event-2', 'event-13', 'event-14',
+    'event-3', 'event-4', 'event-5', 'event-6',
+  ]) {
+    assert.ok(detailEventScripts.has(eventId), `刺杀格里普顿伯爵详情应包含剧情事件 ${eventId}`);
+  }
+
+  const event14 = detail.storyScenes.find(event => event.script?.scriptName === 'event-14');
+  assert.ok(event14);
+  assert.equal(event14.condition, '在「贝勒塞士兵、贝勒塞派遣骑士」战斗中获胜');
+
+  const event5 = detail.progress.events.find(event => event.script?.scriptName === 'event-5');
+  assert.ok(event5);
+  assert.equal(event5.condition, '「刺杀格里普顿伯爵」等待交付，并且在「格里普顿伯爵、贝勒塞士兵」战斗中获胜');
+});
+
+test('encounter 条件与 exp-give 命令均渲染为可读中文文案且不泄露内部 id', () => {
+  assert.equal(
+    storyConditionText({ type: 'encounter', encounter: 'event-13-battle', status: 'won' }, workbench.names, workbench.index.encounterLabels),
+    '在「贝勒塞士兵、贝勒塞派遣骑士」战斗中获胜',
+  );
+  assert.equal(
+    storyConditionText({ type: 'encounter', encounter: 'unknown-battle-id', status: 'lost' }, workbench.names, workbench.index.encounterLabels),
+    '在剧情战斗中落败',
+  );
+  assert.equal(
+    storyConditionText({ type: 'encounter', encounter: 'unknown-battle-id', status: 'active' }, workbench.names, workbench.index.encounterLabels),
+    '正在进行剧情战斗',
+  );
+
+  const mineDoorDetail = detailFor('quest-48');
+  const event63 = mineDoorDetail.storyScenes.find(event => event.script?.scriptName === 'event-63');
+  assert.ok(event63?.script);
+  assert.ok(scriptTexts(event63.script.blocks).includes('获得经验值 500'));
+
+  const wellDetail = detailFor('quest-197');
+  const wellEvent = wellDetail.storyScenes.find(event => event.script?.scriptName === 'event-quest-198-well');
+  assert.ok(wellEvent?.script);
+  assert.ok(scriptTexts(wellEvent.script.blocks).includes('获得经验值 2134'));
 });
 
 test('去找费罗赛普妮 is auto-accepted after a prerequisite quest completion and names that quest', () => {
@@ -407,7 +486,7 @@ test('完成其他任务后自动接取时按前置任务显示，不冒充发�
 });
 
 test('确认门任务不额外显示发布人通用接取', () => {
-  const detail = detailFor('quest-164');
+  const detail = syntheticDetailFor(INTERACTION_GATE_QUEST);
   assert.ok(detail.accept.cards.length > 0);
   assert.equal(detail.accept.cards.some(card => card.kind === 'giver-fallback'), false);
 });
@@ -475,13 +554,15 @@ test('完成台词状态区分缺失、NPC 对白、系统旁白、黑幕旁白�
   assert.equal(realNarration.texts.completeTextNote, '已作为系统旁白写入交付剧情');
 });
 
-test('缺口口径排除纯日志外标记、日志外终态路标与即时完成后事件，全量 487 个任务缺口清零', () => {
-  assert.equal(workbench.total.journalOutside, 135);
+test('全量 352 个任务缺口清零，且待交付与即时完成后事件口径正确', () => {
+  assert.equal(workbench.total.quests, 352);
+  assert.equal(workbench.total.main, 253);
+  assert.equal(workbench.total.side, 99);
   assert.equal(workbench.total.withGaps, 0);
   assert.deepEqual(
     workbench.quests.filter(summary => summary.gaps.length > 0).map(summary => summary.id),
     [],
-    '全部 487 个任务的工作台缺口应已清零',
+    '全部 352 个任务的工作台缺口应已清零',
   );
   const fusionQuestIds = [
     'quest-353', 'quest-354', 'quest-355', 'quest-356', 'quest-357', 'quest-358',
@@ -494,54 +575,27 @@ test('缺口口径排除纯日志外标记、日志外终态路标与即时完�
     assert.ok(scriptTexts(fusionOffer.script.blocks).includes('融合器'), `${id} 接取对白应保留说话人「融合器」`);
   }
 
-  // 纯日志外任务不再计入缺口，但保留日志外标记与正文提示
-  for (const summary of workbench.quests) {
-    assert.ok(
-      !summary.gaps.some(gap => gap.includes('日志外任务')),
-      `第 ${summary.order} 个任务「${summary.title}」不应把日志外本身计入缺口`,
-    );
-  }
-  const cleanJournalOutside = workbench.quests.find(summary => summary.journalOutside && summary.gaps.length === 0);
-  assert.ok(cleanJournalOutside);
-  const cleanDetail = buildQuestDetail(workbench, cleanJournalOutside.order);
-  assert.ok(cleanDetail?.texts.journalNote?.includes('日志外任务'));
+  // 任务若没有交付剧情且停在待交付，应报缺口
+  const pendingDelivery = syntheticDetailFor(PENDING_DELIVERY_QUEST);
+  assert.ok(pendingDelivery.gaps.some(gap => gap.includes('停在待交付')));
 
-  // 5 个日志外终态路标任务不计「停在待交付」缺口，但交付卡片仍保留 pending 说明
-  for (const id of ['quest-178', 'quest-296', 'quest-297', 'quest-459', 'quest-472']) {
-    const detail = detailFor(id);
-    assert.equal(detail.summary.journalOutside, true);
-    assert.deepEqual(detail.gaps, [], `${id} 为日志外终态路标，不应计入缺口`);
-    assert.ok(detail.complete.cards.some(card => card.kind === 'pending' && card.type === '停在待交付'));
-  }
-
-  // 若日志内任务意外停在待交付，仍应报缺口
-  const journalPending = syntheticDetailFor(JOURNAL_PENDING_QUEST);
-  assert.equal(journalPending.summary.journalOutside, false);
-  assert.ok(journalPending.gaps.some(gap => gap.includes('停在待交付')));
-
-  // 20 个交付后立即触发单一任务 completed 后续事件的任务不误报交付缺口，也不在推进剧情里重复显示
-  const postCompleteQuestIds = [
-    'quest-50', 'quest-61', 'quest-62', 'quest-150', 'quest-153', 'quest-154',
-    'quest-203', 'quest-252', 'quest-414', 'quest-460', 'quest-461', 'quest-462',
-    'quest-463', 'quest-464', 'quest-465', 'quest-466', 'quest-467', 'quest-468',
-    'quest-474', 'quest-481',
-  ];
-  for (const id of postCompleteQuestIds) {
-    const detail = detailFor(id);
-    assert.ok(
-      !detail.gaps.some(gap => gap.includes('交付')),
-      `${id} 已有即时完成后事件，不应误报交付缺口`,
-    );
-    const postCards = detail.complete.cards.filter(card => card.kind === 'post-complete-event');
-    assert.ok(postCards.length > 0, `${id} 应在交付卡片中包含 post-complete-event`);
-    assert.ok(postCards.every(card => card.type === '完成后触发' && card.hasDedicatedDialogue && (card.script?.lineCount ?? 0) > 0));
-    const postScripts = new Set(postCards.map(card => card.script?.scriptName).filter((name): name is string => name !== undefined));
-    for (const event of [...detail.progress.events, ...detail.storyScenes]) {
-      if (event.script) {
-        assert.ok(!postScripts.has(event.script.scriptName), `${id} 的完成后事件 ${event.script.scriptName} 不应在推进剧情重复显示`);
-      }
+  // 单任务 post-complete-event 归入交付卡片、不重复出现在推进剧情中、不误报交付缺口，并计入 completeTextStatus
+  const postTextDetail = syntheticDetailFor(POST_COMPLETE_TEXT_QUEST);
+  assert.ok(
+    !postTextDetail.gaps.some(gap => gap.includes('交付')),
+    '已有即时完成后事件的任务不应误报交付缺口',
+  );
+  const postCards = postTextDetail.complete.cards.filter(card => card.kind === 'post-complete-event');
+  assert.ok(postCards.length > 0);
+  assert.ok(postCards.every(card => card.type === '完成后触发' && card.hasDedicatedDialogue && (card.script?.lineCount ?? 0) > 0));
+  const postScripts = new Set(postCards.map(card => card.script?.scriptName).filter((name): name is string => name !== undefined));
+  for (const event of [...postTextDetail.progress.events, ...postTextDetail.storyScenes]) {
+    if (event.script) {
+      assert.ok(!postScripts.has(event.script.scriptName), `完成后事件 ${event.script.scriptName} 不应在推进剧情重复显示`);
     }
   }
+  assert.equal(postTextDetail.texts.completeTextStatus, 'narration');
+  assert.equal(postTextDetail.texts.completeTextNote, '已作为系统旁白写入交付剧情');
 
   // 多任务汇聚事件不会掩盖单个任务的交付对白缺口
   const multiGateDetail = syntheticDetailFor(POST_COMPLETE_MULTI_GATE_QUEST);
@@ -550,11 +604,6 @@ test('缺口口径排除纯日志外标记、日志外终态路标与即时完�
     '多任务汇聚的 source:quest 事件不应掩盖单个任务的交付缺口',
   );
   assert.equal(multiGateDetail.complete.cards.some(card => card.kind === 'post-complete-event'), false);
-
-  // 单任务 post-complete-event 的对白同步计入 completeTextStatus，不会误报「尚未接入」
-  const postTextDetail = syntheticDetailFor(POST_COMPLETE_TEXT_QUEST);
-  assert.equal(postTextDetail.texts.completeTextStatus, 'narration');
-  assert.equal(postTextDetail.texts.completeTextNote, '已作为系统旁白写入交付剧情');
 });
 
 test('剧本渲染保留旁白表现类型并映射为系统旁白、黑幕旁白与兜底旁白标签', () => {
@@ -592,8 +641,8 @@ test('缺口列表不再把完成台词算成缺口', () => {
 });
 
 test('displayed quest detail text never exposes internal ids', () => {
-  const forbidden = /(?:quest|event|npc|enemy|native-group)-|[$&][A-Z]/;
-  for (const id of ['grafton-mission', 'meet-portia', 'quest-18', 'quest-37']) {
+  const forbidden = /(?:quest|event|npc|enemy|native-group|barricade|bandit-door|well)-|story:|[$&][A-Z]/;
+  for (const id of ['grafton-mission', 'meet-portia', 'quest-18', 'quest-37', 'quest-48', 'quest-78', 'quest-197']) {
     const detail = detailFor(id);
     const text = displayTexts(detail).join('\n');
     assert.doesNotMatch(text, forbidden, `${id} 的展示文本出现了内部标识`);
@@ -604,7 +653,8 @@ test('displayed quest detail text never exposes internal ids', () => {
 });
 
 test('全部任务的详情展示文本都不出现内部 id', () => {
-  const forbidden = /(?:quest|event|npc|enemy|native-group)-|[$&][A-Z]/;
+  const forbidden = /(?:quest|event|npc|enemy|native-group|barricade|bandit-door|well)-|story:|[$&][A-Z]/;
+  assert.equal(workbench.quests.length, 352);
   for (const summary of workbench.quests) {
     const detail = buildQuestDetail(workbench, summary.order);
     assert.ok(detail);

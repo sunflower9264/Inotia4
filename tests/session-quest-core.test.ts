@@ -107,7 +107,7 @@ test('unchanged quest inputs skip incremental refreshes across repeated NPC quer
   const session=new Session(campaign([quest('one')]),undefined,undefined,items,hero,battle,stats,companions);
   const calls=refreshCounter(t,session);
   for(let index=0;index<50;index++){
-    session.refresh();session.forActor('npc');session.deliverablesFor(`npc-${index}`);
+    session.refresh();session.forActor('npc');session.npcQuestSlot(`npc-${index}`);
   }
   session.gainMoney(1);hero.setHealth(1);hero.setMana(0);session.emit();
   assert.equal(calls(),0);
@@ -118,7 +118,7 @@ test('silent bag writes refresh item goals once and reuse the resulting quest re
   session.accept('letter');const calls=refreshCounter(t,session);let notifications=0;session.subscribe(()=>notifications++);
   session.bag.add('letter');session.forActor('npc');
   assert.equal(session.status('letter'),'ready');assert.equal(calls(),1);
-  session.refresh();session.deliverablesFor('npc');assert.equal(calls(),1);
+  session.refresh();session.npcQuestSlot('npc');assert.equal(calls(),1);
   session.bag.remove('letter',1);session.forActor('npc');
   assert.equal(session.status('letter'),'active');assert.equal(calls(),2);assert.equal(notifications,0);
 });
@@ -209,27 +209,27 @@ test('quest menus use the acceptance NPC before admission and the delivery NPC a
   assert.deepEqual(session.forActor('recipient').map(value=>value.id),['letter']);
   session.accept('event-only');
   assert.deepEqual(session.forActor('recipient').map(value=>value.id),['letter','event-only']);
-  assert.deepEqual(session.deliverablesFor('recipient'),[]);
 });
 
 test('NPC interaction executes one native quest slot instead of listing every related quest',()=>{
   const content=campaign([
     quest('main-offer',{giver:'npc'}),
     quest('side-offer',{giver:'npc'}),
-    quest('journal-external-delivery',{delivery:'npc',journal:false}),
+    quest('delivery-ready',{giver:undefined,delivery:'npc'}),
     quest('ongoing',{giver:'npc',completion:'all',goals:[{id:'token',kind:'item',target:'token',quantity:2}]}),
   ]);
   content.questGroups=[
-    {id:'g-main',title:'main',kind:'main',questIds:['main-offer','journal-external-delivery']},
+    {id:'g-main',title:'main',kind:'main',questIds:['main-offer','delivery-ready']},
     {id:'g-side',title:'side',kind:'side',questIds:['side-offer','ongoing']},
   ];
   const session=new Session(content);
   assert.equal(session.npcQuestSlot('npc')?.id,'main-offer','可接主线优先于支线');
-  session.accept('journal-external-delivery');
-  assert.equal(session.status('journal-external-delivery'),'ready');
-  assert.equal(session.npcQuestSlot('npc')?.id,'journal-external-delivery','日志外待交付压过可接任务');
-  assert.equal(session.forActor('npc').some(value=>value.id==='journal-external-delivery'),false,'完整列表仍只含日志内任务');
-  session.complete('journal-external-delivery');
+  assert.equal(session.forActor('npc').some(value=>value.id==='delivery-ready'),false,'无发布人的任务接取前不出现在交付人列表');
+  session.accept('delivery-ready');
+  assert.equal(session.status('delivery-ready'),'ready');
+  assert.equal(session.npcQuestSlot('npc')?.id,'delivery-ready','待交付任务压过可接主线');
+  assert.equal(session.forActor('npc').some(value=>value.id==='delivery-ready'),true,'接取后出现在交付人列表');
+  session.complete('delivery-ready');
   assert.equal(session.npcQuestSlot('npc')?.id,'main-offer');
   session.accept('main-offer');
   assert.equal(session.npcQuestSlot('npc')?.id,'main-offer','对话任务接取即待交付');

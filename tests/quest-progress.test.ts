@@ -81,20 +81,6 @@ test('a quest that becomes ready straight from available still reports completio
   assert.deepEqual(result.completions, ['任务完成：猎狼']);
 });
 
-test('journal-external quests neither report nor enter the snapshot', () => {
-  const secret = quest({
-    id: 'secret', journal: false,
-    goals: [{ id: 'wolf', kind: 'defeat', target: 'wolf', quantity: 5, label: '野狼' }],
-  });
-  const result = notices(
-    new Map([['secret', state('active', { wolf: 2 })]]),
-    new Map([['secret', view('active', { wolf: 3 })]]),
-    [secret],
-  );
-  assert.equal(result.progress, undefined);
-  assert.equal(result.snapshot.has('secret'), false);
-});
-
 test('multiple increases share one line and stop after three goals', () => {
   const mixed = quest({
     id: 'mixed', title: '混合',

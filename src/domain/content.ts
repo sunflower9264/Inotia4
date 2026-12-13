@@ -130,6 +130,7 @@ export interface MapExit {
 
 export type StoryWorldValue = string | number | boolean;
 export type StoryEventConditionStatus = 'idle' | 'running' | 'waiting' | 'completed';
+export type StoryEncounterConditionStatus = 'active' | 'won' | 'lost';
 
 export type StoryCondition =
   | { type: 'always'; value: boolean }
@@ -137,6 +138,7 @@ export type StoryCondition =
   | { type: 'not'; condition: StoryCondition }
   | { type: 'quest'; quest: string; status: QuestStatus | 'accepted' | 'settled' }
   | { type: 'event'; event: string; status: StoryEventConditionStatus }
+  | { type: 'encounter'; encounter: string; status: StoryEncounterConditionStatus }
   | { type: 'choice'; choice: string; value: string }
   | { type: 'flag'; flag: string; value?: boolean }
   | { type: 'world'; key: string; value: StoryWorldValue }

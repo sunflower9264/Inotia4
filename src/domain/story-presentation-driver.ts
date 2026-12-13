@@ -245,7 +245,6 @@ export class StoryPresentationDriver {
   }
 
   async showQuestNotice(kind: 'start' | 'complete', quest: CampaignQuest, signal: AbortSignal): Promise<void> {
-    if (quest.journal === false) return;
     signal.throwIfAborted();
     this.confirming = true;
     try {
@@ -309,7 +308,6 @@ export class StoryPresentationDriver {
       } else if (action.type === 'quest-popup') {
         const quest = this.host.session.definition(action.quest);
         if (!quest) throw new Error(`任务不存在：${action.quest}`);
-        if (quest.journal === false) continue;
         this.markPresentationStarted();
         const receipt = action.kind === 'complete' ? this.host.session.rewardReceiptFor(quest.id) : undefined;
         if (action.kind === 'complete' && !receipt) throw new Error(`任务尚未结算，无法展示奖励：${quest.id}`);

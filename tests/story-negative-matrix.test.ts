@@ -5,6 +5,7 @@ import type { EntityPlacement } from '../src/domain/content.ts';
 import type { StoryPlace } from '../src/domain/story-graph.ts';
 import { newStorySession } from '../src/domain/story-class.ts';
 import { StoryDirector, type StoryUI } from '../src/domain/story-director.ts';
+import { buildStoryTriggerIndex } from '../src/domain/story-trigger-index.ts';
 import { headlessContent } from './helpers/story-playthrough.ts';
 
 function placeMaps(place: StoryPlace | undefined): string[] {
@@ -87,15 +88,15 @@ test('负向矩阵 1：全部任务在非合法交付地图的同款 NPC/路障�
   assert.deepEqual(leaks, [], `发现跨图待交付门禁穿透：\n${leaks.join('\n')}`);
 });
 
-test('负向矩阵 1 反作弊自证：把 quest-50 的 places.ready 放宽到无关矿山图时必检出串图', () => {
+test('负向矩阵 1 反作弊自证：把 quest-12 的 places.ready 放宽到无关城堡图时必检出串图', () => {
   const staticByMap = buildStaticEntitiesByMap();
   const mutated = structuredClone(headlessContent.campaign);
-  const q50 = mutated.quests.find(q => q.id === 'quest-50')!;
+  const q12 = mutated.quests.find(q => q.id === 'quest-12')!;
   const otherMapWithSameNpc = [...staticByMap.entries()].find(([mapId, entities]) =>
-    mapId !== 'mine-undergrounds-b1-2a701c06' && entities.some(e => e.characterId === q50.deliveryCharacterId))?.[0];
-  assert.ok(otherMapWithSameNpc, '应存在其他地图拥有同编号路障');
-  // 模拟回归：故意将 quest-50 的 interactionEvent 清掉并放宽 places.ready
-  delete q50.places!.ready;
+    mapId !== 'training-dungeon-one' && entities.some(e => e.characterId === q12.deliveryCharacterId))?.[0];
+  assert.ok(otherMapWithSameNpc, '应存在其他地图拥有同编号雷曼 NPC');
+  // 模拟回归：故意将 quest-12 的 places.ready 删掉
+  delete q12.places!.ready;
   // 没有 places.ready 约束时，在 otherMapWithSameNpc 上一定会漏出交付槽
   const session = newStorySession(
     mutated,
@@ -106,12 +107,12 @@ test('负向矩阵 1 反作弊自证：把 quest-50 的 places.ready 放宽到�
     headlessContent.battle,
     headlessContent.companions,
   );
-  session.questBook.forceAvailable(q50.id, true);
-  session.accept(q50.id);
-  const st = session.questBook.state(q50.id)!;
-  session.questBook.forceProgress(q50.id, { ...st, status: 'ready', goals: Object.fromEntries(q50.goals.map(g => [g.id, g.quantity])) });
-  const wrongEntity = staticByMap.get(otherMapWithSameNpc)!.find(e => e.characterId === q50.deliveryCharacterId)!;
-  assert.equal(session.npcQuestSlot(wrongEntity.actor, wrongEntity.characterId, wrongEntity.id, otherMapWithSameNpc)?.id, q50.id);
+  session.questBook.forceAvailable(q12.id, true);
+  session.accept(q12.id);
+  const st = session.questBook.state(q12.id)!;
+  session.questBook.forceProgress(q12.id, { ...st, status: 'ready', goals: Object.fromEntries(q12.goals.map(g => [g.id, g.quantity])) });
+  const wrongEntity = staticByMap.get(otherMapWithSameNpc)!.find(e => e.characterId === q12.deliveryCharacterId)!;
+  assert.equal(session.npcQuestSlot(wrongEntity.actor, wrongEntity.characterId, wrongEntity.id, otherMapWithSameNpc)?.id, q12.id);
 });
 
 async function verifyCancelReentry(campaign: Campaign): Promise<number> {
@@ -264,4 +265,67 @@ test('负向矩阵 3 反作弊自证：删掉 event-263（猎手的遗物）前�
   } finally {
     director.dispose();
   }
+});
+
+function auditWrongMapNearLeaks(campaign: Campaign, staticByMap: Map<string, EntityPlacement[]>): { checked: number; leaks: string[] } {
+  const { world, items, stats, battle, storyClasses, companions } = headlessContent;
+  // 克隆一份把所有 near 事件的条件放开为 always:true，验证单靠 map 门禁就足以拦截全部跨图误触发
+  const unconditional = structuredClone(campaign);
+  for (const ev of unconditional.events) {
+    if (ev.source === 'near' && ev.map) ev.condition = { type: 'always', value: true };
+  }
+  const session = newStorySession(
+    unconditional,
+    world.actors[unconditional.start.actor],
+    storyClasses.classes[0],
+    items,
+    stats,
+    battle,
+    companions,
+  );
+
+  const leaks: string[] = [];
+  let checked = 0;
+  const scopedNearEvents = campaign.events.filter(ev => ev.source === 'near' && !!ev.map && (ev.near || ev.nearCharacterId));
+  for (const ev of scopedNearEvents) {
+    for (const [mapId, entities] of staticByMap) {
+      if (mapId === ev.map) continue;
+      const wrongEntity = entities.find(entity =>
+        ev.nearCharacterId && entity.characterId
+          ? entity.characterId === ev.nearCharacterId
+          : entity.actor === ev.near,
+      );
+      if (!wrongEntity) continue;
+      checked++;
+      const indexed = buildStoryTriggerIndex(campaign, mapId, [{ entity: wrongEntity, container: { visible: true } }]);
+      const indexedIds = indexed.nearCharacters.flatMap(group => group.events.map(item => item.id));
+      if (indexedIds.includes(ev.id)) {
+        leaks.push(`触发索引漏入：${ev.id}（限定 ${ev.map}）串入 ${mapId} 的 ${wrongEntity.id}`);
+      }
+      if (session.nearEvent(wrongEntity, mapId)?.id === ev.id) {
+        leaks.push(`会话近身门禁穿透：${ev.id}（限定 ${ev.map}）在 ${mapId} 的 ${wrongEntity.id} 上激活`);
+      }
+    }
+  }
+  return { checked, leaks };
+}
+
+test('负向矩阵 4：全部限定地图的近身路障/门/开关在非所属地图的同款实体上绝不触发', () => {
+  const staticByMap = buildStaticEntitiesByMap();
+  const { checked, leaks } = auditWrongMapNearLeaks(headlessContent.campaign, staticByMap);
+  assert.ok(checked >= 30, `应覆盖多张跨图共用机关/路障/门/开关组合，实际 ${checked}`);
+  assert.deepEqual(leaks, [], `发现跨图近身机关穿透：\n${leaks.join('\n')}`);
+});
+
+test('负向矩阵 4 反作弊自证：删掉 event-13 的 map 限定后会在首都同款路障上串图穿透', () => {
+  const staticByMap = buildStaticEntitiesByMap();
+  const mutated = structuredClone(headlessContent.campaign);
+  const ev13 = mutated.events.find(e => e.id === 'event-13')!;
+  delete ev13.map;
+  ev13.condition = { type: 'always', value: true };
+  const capitalBarricade = staticByMap.get('berkel-capital')!.find(e => e.characterId === 'npc-120')!;
+  assert.ok(capitalBarricade, '贝勒塞首都应存在同编号路障');
+  const { world, items, stats, battle, storyClasses, companions } = headlessContent;
+  const session = newStorySession(mutated, world.actors[mutated.start.actor], storyClasses.classes[0], items, stats, battle, companions);
+  assert.equal(session.nearEvent(capitalBarricade, 'berkel-capital')?.id, 'event-13', '删掉 map 限定后应在首都串图激活');
 });

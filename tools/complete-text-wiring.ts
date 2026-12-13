@@ -6,7 +6,6 @@ export type CompleteTextWiringMode =
   | 'keep-narration'
   | 'drop-covered'
   | 'drop-title'
-  | 'drop-journal'
   | 'already-wired';
 
 export interface CompleteTextWiringEntry {
@@ -21,7 +20,7 @@ export interface CompleteTextWiringEntry {
 /**
  * 完成台词的唯一人工分类清单。
  *
- * 自动分类只负责两件事：脚本里已经逐字出现（already-wired）和日志外任务（drop-journal）。
+ * 自动分类只负责脚本里已经逐字出现（already-wired）。
  * 其余任务必须在这里明确写出模式与原因；新增任务出现没分类的 completeText 时，
  * `node tools/wire-complete-text.ts --check` 会直接失败。
  */
@@ -339,14 +338,13 @@ export function autoCompleteTextMode(campaign: Campaign, quest: CampaignQuest): 
   if (!completeText) return undefined;
   const existing = existingCompletionDialogues(campaign, quest);
   if (existing.some(text => text === completeText)) return 'already-wired';
-  if (quest.journal === false) return 'drop-journal';
   if (isTitleLikeCompleteText(quest)) return 'drop-title';
   if (!existing.length) return 'review';
   if (completionTextSimilarity(campaign, quest) >= 0.6) return 'drop-covered';
   return 'review';
 }
 
-/** 自动结论只有“已逐字出现”和“日志外任务”可以直接生效，其余必须由清单人工决定。 */
+/** 自动结论只有“已逐字出现”可以直接生效，其余必须由清单人工决定。 */
 export function resolveCompleteTextMode(
   campaign: Campaign,
   quest: CampaignQuest,
@@ -354,5 +352,5 @@ export function resolveCompleteTextMode(
   const listed = COMPLETE_TEXT_WIRING[quest.id]?.mode;
   if (listed) return listed;
   const auto = autoCompleteTextMode(campaign, quest);
-  return auto === 'already-wired' || auto === 'drop-journal' ? auto : undefined;
+  return auto === 'already-wired' ? auto : undefined;
 }

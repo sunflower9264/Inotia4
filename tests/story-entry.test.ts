@@ -74,13 +74,13 @@ test('afterInteractScript on a map entity is preloaded even without an event', (
 });
 
 test('a quest event whose active quest can play out on this map is prefetched, but not on unrelated maps', () => {
-  const questStatus = (id: string) => id === 'quest-22' ? 'active' : 'locked';
-  const cave = localStoryScripts({ campaign: realCampaign, map: { id: 'silent-cave-depths', entities: [] }, completedEvents: completed(true), questStatus });
-  assert.ok(cave.includes('event-5'), '洞穴里的任务事件应在进图时一起预取，战斗结束后不再等加载');
+  const questStatus = (id: string) => id === 'quest-52' ? 'active' : 'locked';
+  const mine = localStoryScripts({ campaign: realCampaign, map: { id: 'mines-lowest-floor-22a46945', entities: [] }, completedEvents: completed(true), questStatus });
+  assert.ok(mine.includes('event-66'), '矿井最底层里的任务事件应在进图时一起预取，战斗结束后不再等加载');
   const camp = localStoryScripts({ campaign: realCampaign, map: { id: 'shadow-camp', entities: [] }, completedEvents: completed(true), questStatus });
-  assert.ok(!camp.includes('event-5'), '与这张图无关的任务事件不应拖累入口加载');
-  const idle = localStoryScripts({ campaign: realCampaign, map: { id: 'silent-cave-depths', entities: [] }, completedEvents: completed(true), questStatus: () => 'locked' });
-  assert.ok(!idle.includes('event-5'), '任务没在进行中时不预取');
+  assert.ok(!camp.includes('event-66'), '与这张图无关的任务事件不应拖累入口加载');
+  const idle = localStoryScripts({ campaign: realCampaign, map: { id: 'mines-lowest-floor-22a46945', entities: [] }, completedEvents: completed(true), questStatus: () => 'locked' });
+  assert.ok(!idle.includes('event-66'), '任务没在进行中时不预取');
 });
 
 test('reachable scripts follow called scripts as well as the caller continuation', () => {

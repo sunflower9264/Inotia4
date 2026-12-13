@@ -334,7 +334,6 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
           seenQuestObj = ui.quest;
           const currentPopup = ui.quest;
           const qid = currentPopup.definition.id;
-          assert.notEqual(currentPopup.definition.journal, false, `日志外任务 ${qid} 不应弹出任务窗口`);
           const record: PopupRecord = {
             kind: currentPopup.kind,
             questId: qid,

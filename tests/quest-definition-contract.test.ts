@@ -16,7 +16,6 @@ import {
   type SpeakerSource,
 } from './support/quest-definition-index.ts';
 
-const TERMINAL_LANDMARKS = new Set(['quest-178', 'quest-296', 'quest-297', 'quest-459', 'quest-472']);
 const DIALOGUE_ONLY = new Set(QUEST_REDESIGN_V3.filter(entry => entry.dialogueOnly).map(entry => entry.quest));
 
 interface CheckContext {
@@ -234,20 +233,14 @@ function checkQuest(ctx: CheckContext, quest: CampaignQuest): void {
 
   const completionEvents = ctx.index.eventsCompletingQuest.get(quest.id) ?? [];
   const hasCompletionPath = !!quest.delivery || !!quest.completeScript || !!quest.interactionEvent || completionEvents.length > 0;
-  if (!hasCompletionPath && !TERMINAL_LANDMARKS.has(quest.id)) {
+  if (!hasCompletionPath) {
     fail(ctx, quest, '没有交付、完成脚本、完成事件或 interactionEvent');
-  }
-  if (TERMINAL_LANDMARKS.has(quest.id)) {
-    if (quest.delivery || quest.completeScript || quest.interactionEvent || completionEvents.length) {
-      fail(ctx, quest, '已登记的终态路标出现了新的完成出口');
-    }
   }
 
   const availableMaps = placesToMaps(quest.places?.available);
   const readyMaps = placesToMaps(quest.places?.ready);
   checkSpeaker(ctx, quest, quest.giver, quest.giverCharacterId, availableMaps, '发布人', false);
   const needsPhysicalDelivery = quest.completion !== 'story'
-    && quest.completion !== 'internal'
     && !quest.interactionEvent;
   if (needsPhysicalDelivery) {
     checkSpeaker(ctx, quest, quest.delivery ?? quest.giver, quest.deliveryCharacterId ?? quest.giverCharacterId, readyMaps, '交付人', true);
@@ -287,7 +280,7 @@ function checkQuest(ctx: CheckContext, quest: CampaignQuest): void {
     }
   }
 
-  if (quest.completion === 'story' && !TERMINAL_LANDMARKS.has(quest.id)) {
+  if (quest.completion === 'story') {
     const produced = (ctx.index.eventsReadyingQuest.get(quest.id)?.length ?? 0) > 0
       || (ctx.index.eventsCompletingQuest.get(quest.id)?.length ?? 0) > 0
       || (ctx.index.questCommands.get(quest.id) ?? []).some(source =>
@@ -296,14 +289,6 @@ function checkQuest(ctx: CheckContext, quest: CampaignQuest): void {
       || !!quest.completeScript
       || !!quest.interactionEvent;
     if (!produced) fail(ctx, quest, 'completion=story 但没有就绪或完成生产者');
-  }
-  if (quest.completion === 'internal') {
-    const accept = (ctx.index.questCommands.get(quest.id) ?? []).some(source =>
-      source.command.type === 'accept' && source.command.source === 'script',
-    );
-    const settle = (ctx.index.questCommands.get(quest.id) ?? []).some(source => source.command.type === 'script-complete');
-    if (!accept) fail(ctx, quest, 'completion=internal 但没有脚本接取命令');
-    if (!settle) fail(ctx, quest, 'completion=internal 但没有 script-complete 命令');
   }
 
   if (quest.repeat) {
@@ -320,17 +305,6 @@ function checkQuest(ctx: CheckContext, quest: CampaignQuest): void {
   const dialogueScript = quest.completeScript ?? (quest.interactionEvent
     ? ctx.content.campaign.events.find(event => event.id === quest.interactionEvent)?.script
     : undefined);
-  if (quest.journal === false) {
-    for (const [scriptName, script] of Object.entries(ctx.content.campaign.scripts)) {
-      for (const node of script.nodes) {
-        for (const action of node.presentation) {
-          if (action.type === 'quest-popup' && action.quest === quest.id) {
-            fail(ctx, quest, `日志外任务在脚本 ${scriptName}/${node.id} 弹了任务面板`);
-          }
-        }
-      }
-    }
-  }
 
   if (DIALOGUE_ONLY.has(quest.id)) {
     if (!scriptExists(ctx, dialogueScript)) {
@@ -435,8 +409,21 @@ test('任务定义静态契约反作弊：事件完成链被破坏时必须重�
   const base = loadOfficialQuestContent();
 
   const choiceCampaign = structuredClone(base.campaign);
+  const choiceQuest = choiceCampaign.quests.find(quest => quest.id === 'quest-12');
+  assert.ok(choiceQuest, '反作弊种子需要 quest-12');
+  choiceQuest.completeScript = null;
+  choiceQuest.interactionEvent = 'event-186';
   const choiceCompleter = choiceCampaign.events.find(event => event.id === 'event-49');
   assert.ok(choiceCompleter, '反作弊种子需要 event-49');
+  const completerNode = choiceCampaign.scripts[choiceCompleter.script]?.nodes[0];
+  assert.ok(completerNode, 'event-49 脚本缺少节点');
+  completerNode.commands.push({ type: 'quest', command: { type: 'script-complete', quest: 'quest-12' } });
+  const intactIssues = collectIssues({ ...base, campaign: choiceCampaign }, [choiceQuest]);
+  assert.equal(
+    intactIssues.warnings.some(line => line.includes('interactionEvent 脚本')),
+    false,
+    `完整选择链不应误报警告，实际：${intactIssues.warnings.join('；')}`,
+  );
   const choiceCondition = choiceCompleter.condition;
   assert.ok(choiceCondition?.type === 'all', 'event-49 条件应为 all');
   const choiceRef = choiceCondition.conditions.find(
@@ -444,8 +431,6 @@ test('任务定义静态契约反作弊：事件完成链被破坏时必须重�
   );
   assert.ok(choiceRef, 'event-49 条件里需要 choice');
   choiceRef.choice = 'choice-not-in-content';
-  const choiceQuest = choiceCampaign.quests.find(quest => quest.id === 'quest-164');
-  assert.ok(choiceQuest, '反作弊种子需要 quest-164');
   const choiceIssues = collectIssues({ ...base, campaign: choiceCampaign }, [choiceQuest]);
   assert.ok(
     choiceIssues.warnings.some(line => line.includes('interactionEvent 脚本')),

@@ -64,7 +64,8 @@ function verifyQuestRewardMatrix(campaign: Campaign): { checkedPairs: number; br
   return { checkedPairs, branchedQuests };
 }
 
-test('全部 487 条任务 × 7 个正式职业的奖励与结算契约全覆盖', () => {
+test('全部 352 条任务 × 7 个正式职业的奖励与结算契约全覆盖', () => {
+  assert.equal(headlessContent.campaign.quests.length, 352);
   const result = verifyQuestRewardMatrix(headlessContent.campaign);
   assert.equal(result.checkedPairs, headlessContent.campaign.quests.length * headlessContent.storyClasses.classes.length);
   assert.ok(result.branchedQuests >= 8, `至少应覆盖 8 条分职业发奖任务，当前 ${result.branchedQuests}`);

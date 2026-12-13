@@ -18,6 +18,7 @@ export type StoryCommand =
   | { type: 'item-give' | 'item-take'; item: string; quantity: number; allowPartial?: boolean }
   /** 金币的给与取。原版把金币当 ITEMDATABASE 的 0 号记录，事件里用 0x11/0x44 收发。 */
   | { type: 'money-give' | 'money-take'; amount: number; allowPartial?: boolean }
+  | { type: 'exp-give'; amount: number }
   | { type: 'item-drop'; item: string; quantity: 1; map?: string; x: number; y: number }
   | { type: 'flag'; flag: string; value?: boolean }
   | { type: 'choice'; choice: string; value: string }

@@ -420,8 +420,6 @@ function validateNodePresentation(ctx: ScriptValidationContext, node: Campaign['
       action.options.flatMap(option => option.lines ?? []).forEach(validateLine);
     } else if (action.type === 'quest-popup') {
       ctx.freshAppears.clear();
-      const quest = ctx.campaign.quests.find(q => q.id === action.quest);
-      ensureScript(ctx, quest?.journal !== false, `日志外任务不应有任务面板 ${action.quest}`);
     } else visitPerformanceAction(ctx, action);
   }
 }

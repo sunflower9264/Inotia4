@@ -2,7 +2,7 @@ import type { Campaign, CampaignQuest } from './campaign.ts';
 import type { ActorMarker, QuestRewardReceipt, QuestStatus } from './content.ts';
 import type { QuestDropRequirement } from './drops.ts';
 import type { QuestBook, QuestFact, QuestGoal, QuestProgress, QuestSettlement } from './quest-book.ts';
-import { storyConditionReferences, type StoryConditionContext, type StoryWorldValue } from './story-condition.ts';
+import { storyConditionReferences, type StoryCondition, type StoryConditionContext, type StoryWorldValue } from './story-condition.ts';
 import type { StoryPlace } from './story-graph.ts';
 import type { StoryWorldState } from './story-world.ts';
 
@@ -69,7 +69,7 @@ export class SessionQuestCoordinator {
       else placementMaps.set(placement.characterId, new Set([placement.map]));
     }
     this.characterPlacementMaps = new Map([...placementMaps].map(([id, maps]) => [id, [...maps]]));
-    const inputs = { events: new Set<string>(), choices: new Set<string>(), flags: new Set<string>(), world: new Set<string>() };
+    const inputs = { events: new Set<string>(), encounters: new Set<string>(), choices: new Set<string>(), flags: new Set<string>(), world: new Set<string>() };
     for (const quest of campaign.quests) {
       const references = storyConditionReferences(quest.availableWhen);
       for (const key of Object.keys(inputs) as (keyof typeof inputs)[]) {
@@ -77,6 +77,7 @@ export class SessionQuestCoordinator {
       }
     }
     for (const id of inputs.events) this.questConditionInputs.push({ key: `event:${id}`, read: context => context.eventStatus(id) });
+    for (const id of inputs.encounters) this.questConditionInputs.push({ key: `encounter:${id}`, read: context => context.encounterStatus?.(id) });
     for (const id of inputs.choices) this.questConditionInputs.push({ key: `choice:${id}`, read: context => context.choice(id) });
     for (const id of inputs.flags) this.questConditionInputs.push({ key: `flag:${id}`, read: context => context.flag(id) });
     for (const key of inputs.world) this.questConditionInputs.push({ key: `world:${key}`, read: context => context.world(key) });
@@ -256,14 +257,21 @@ export class SessionQuestCoordinator {
     questBook: QuestBook,
     itemCount: (id: string) => number,
     pending: ReadonlyMap<string, number>,
+    evaluateCondition: (condition: StoryCondition) => boolean = () => false,
   ): readonly (readonly QuestDropRequirement[])[] {
-    return questBook.runningQuestIds.flatMap(id => {
+    const groups: (readonly QuestDropRequirement[])[] = questBook.runningQuestIds.flatMap(id => {
       const quest = this.definition(id)!;
       if (questBook.status(id) !== 'active' || quest.completion !== 'all') return [];
       const goals = quest.goals.filter(goal => goal.kind === 'item')
         .map(goal => ({ item: goal.target, quantity: goal.quantity, owned: itemCount(goal.target) + (pending.get(goal.target) ?? 0) }));
       return goals.length ? [goals] : [];
     });
+    for (const rule of this.campaign.itemDropRules ?? []) {
+      if (!evaluateCondition(rule.condition)) continue;
+      const owned = itemCount(rule.item) + (pending.get(rule.item) ?? 0);
+      if (owned < rule.quantity) groups.push([{ item: rule.item, quantity: rule.quantity, owned }]);
+    }
+    return groups;
   }
 
   questItemRemaining(
@@ -277,13 +285,23 @@ export class SessionQuestCoordinator {
     return goal ? Math.max(0, goal.quantity - itemCount(item) - pendingCount) : 0;
   }
 
-  questItemPickupRemaining(questBook: QuestBook, item: string, held: number): number | undefined {
+  questItemPickupRemaining(
+    questBook: QuestBook,
+    item: string,
+    held: number,
+    evaluateCondition: (condition: StoryCondition) => boolean = () => false,
+  ): number | undefined {
     let needed = false, remaining = 0;
     for (const quest of questBook.runningQuestIds) {
       const goal = this.itemGoal(questBook, quest, item);
       if (!goal) continue;
       needed = true;
       remaining = Math.max(remaining, goal.quantity - held);
+    }
+    for (const rule of this.campaign.itemDropRules ?? []) {
+      if (rule.item !== item || !evaluateCondition(rule.condition)) continue;
+      needed = true;
+      remaining = Math.max(remaining, rule.quantity - held);
     }
     return needed ? remaining : undefined;
   }
@@ -396,7 +414,7 @@ export class SessionQuestCoordinator {
     const priority: Record<QuestStatus, number> = { ready: 0, available: 1, active: 2, locked: 3, completed: 4 };
     return this.campaign.quests.filter(quest =>
       this.matchesQuestActor(quest, actor, characterId, this.status(questBook, quest.id) !== 'available')
-      && questBook.journalVisible(quest.id) && ['ready', 'available', 'active'].includes(this.status(questBook, quest.id)))
+      && ['ready', 'available', 'active'].includes(this.status(questBook, quest.id)))
       .sort((a, b) => priority[this.status(questBook, a.id)] - priority[this.status(questBook, b.id)]);
   }
 
@@ -429,13 +447,6 @@ export class SessionQuestCoordinator {
       if (quest && allowed(quest, 'active') && this.matchesQuestActor(quest, actor, characterId, true)) return quest;
     }
     return undefined;
-  }
-
-  deliverablesFor(questBook: QuestBook, actor: string): CampaignQuest[] {
-    return this.campaign.quests.filter(quest =>
-      this.status(questBook, quest.id) === 'ready'
-      && this.matchesQuestActor(quest, actor, undefined, true)
-      && !questBook.journalVisible(quest.id));
   }
 
   marker(questBook: QuestBook, actor: string, characterId?: string, map?: string, storyPlaced = false): ActorMarker | null {
@@ -478,14 +489,14 @@ export class SessionQuestCoordinator {
   }
 
   currentQuest(questBook: QuestBook): CampaignQuest | undefined {
-    if (this.trackedQuest && questBook.journalVisible(this.trackedQuest) && ['active', 'ready'].includes(this.status(questBook, this.trackedQuest))) {
+    if (this.trackedQuest && ['active', 'ready'].includes(this.status(questBook, this.trackedQuest))) {
       return this.definition(this.trackedQuest);
     }
-    return this.campaign.quests.find(quest => questBook.journalVisible(quest.id) && ['active', 'ready'].includes(this.status(questBook, quest.id)));
+    return this.campaign.quests.find(quest => ['active', 'ready'].includes(this.status(questBook, quest.id)));
   }
 
   trackQuest(questBook: QuestBook, id: string): boolean {
-    if (!questBook.journalVisible(id) || !['active', 'ready'].includes(this.status(questBook, id))) return false;
+    if (!['active', 'ready'].includes(this.status(questBook, id))) return false;
     this.trackedQuest = id;
     return true;
   }

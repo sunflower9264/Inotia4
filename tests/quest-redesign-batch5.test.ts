@@ -371,12 +371,4 @@ test('Batch 5 / 删除类完成台词不再留在任务对象里，保留类必�
       `${quest.id} 保留了 completeText，但没有逐字出现在通往结算的路径上`,
     );
   }
-
-  for (const quest of content.campaign.quests) {
-    if (quest.journal !== false || quest.completeText === undefined) continue;
-    assert.ok(
-      hasWiredCompleteText(quest.id, quest.completeText),
-      `日志外任务 ${quest.id} 没有逐字对白时必须删除 completeText`,
-    );
-  }
 });

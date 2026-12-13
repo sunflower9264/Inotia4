@@ -8,10 +8,6 @@ export function sideQuestIds(groups: readonly QuestGroupDefinition[]): ReadonlyS
   return new Set(groups.filter(group => group.kind === 'side').flatMap(group => group.questIds));
 }
 
-export function questInJournal(definition: QuestRules): boolean {
-  return definition.journal !== false && definition.completion !== 'internal';
-}
-
 interface QuestItemAmount { item: string; quantity: number }
 interface QuestHandoverItem extends QuestItemAmount { removal?: 'quantity' | 'all-matching' }
 export interface QuestGoal {
@@ -27,11 +23,9 @@ export interface QuestRules {
   id: string;
   goals: QuestGoal[];
   availableWhen?: StoryCondition;
-  completion: 'talk' | 'all' | 'story' | 'internal';
+  completion: 'talk' | 'all' | 'story';
   /** 对象交互交给此剧情事件；完成状态由剧情命令提交。 */
   interactionEvent?: string;
-  /** 缺省 true；false 表示日志外任务：不进任务日志，也不弹任务面板与任务提示。 */
-  journal?: boolean;
   repeat?: boolean;
   onAcceptItems?: QuestItemAmount[];
   handoverItems?: QuestHandoverItem[];
@@ -163,12 +157,10 @@ function runSingleQuestCommand(
 ): void {
   switch (action.type) {
     case 'accept': {
-      if (quest.completion === 'internal' && action.source !== 'script') throw new Error('内部任务只能由剧情授予');
       if (state.status === 'active') break;
       if (state.status === 'ready') { ctx.write(quest.id, { status: 'active' }); break; }
       const goals = state.status === 'completed' ? initialProgress(quest).goals : state.goals;
-      if (state.status !== 'completed' && state.status !== 'available'
-        && !(quest.completion === 'internal' && action.source === 'script' && state.status === 'locked'))
+      if (state.status !== 'completed' && state.status !== 'available')
         throw new Error('任务尚不可接取');
       const cycle = state.cycle + (state.status === 'completed' ? 1 : 0);
       integer(cycle, 0, '任务周期');
@@ -210,7 +202,7 @@ export interface QuestBookCheckpoint {
 }
 
 interface QuestRefreshChanges {
-  /** 变化的条件键，格式见 `conditionKey`（`quest:`、`event:`、`choice:`、`flag:`、`world:`）。 */
+  /** 变化的条件键，格式见 `conditionKey`（`quest:`、`event:`、`encounter:`、`choice:`、`flag:`、`world:`）。 */
   keys?: Iterable<string>;
   /** 背包修订号变了：进行中任务的物品目标要重算。 */
   bagChanged?: boolean;
@@ -250,8 +242,7 @@ const EMPTY_IDS: ReadonlySet<string> = new Set();
 function evaluateProgress(quest: QuestRules, state: QuestProgress, view: QuestEvaluationView): QuestProgress {
   const forced = view.forcedProgress?.get(quest.id);
   if (forced) return forced;
-  const available = quest.completion !== 'internal'
-    && (evaluateStoryCondition(quest.availableWhen, view.conditionContext) || view.forcedAvailable?.has(quest.id) === true);
+  const available = evaluateStoryCondition(quest.availableWhen, view.conditionContext) || view.forcedAvailable?.has(quest.id) === true;
   let status = state.status;
   if (status === 'available' && !available) status = 'locked';
   else if (status === 'locked' && available) status = 'available';
@@ -356,6 +347,7 @@ function preparedDefinitions(definitions: readonly QuestRules[]): PreparedDefini
     const references = storyConditionReferences(quest.availableWhen);
     for (const id of references.quests) { addUser(`quest:${id}`, quest.id); addDependent(id, quest.id); }
     for (const id of references.events) addUser(`event:${id}`, quest.id);
+    for (const id of references.encounters) addUser(`encounter:${id}`, quest.id);
     for (const id of references.choices) addUser(`choice:${id}`, quest.id);
     for (const id of references.flags) addUser(`flag:${id}`, quest.id);
     for (const key of references.world) addUser(`world:${key}`, quest.id);
@@ -400,7 +392,6 @@ export class QuestBook {
   status(id: string): QuestStatus { return this.states.get(id)?.status ?? 'locked'; }
   accepted(id: string): boolean { return ACCEPTED_QUEST_STATUSES.includes(this.status(id)); }
   completedCycles(id: string): number { return this.states.get(id)?.completedCycles ?? 0; }
-  journalVisible(id: string): boolean { const definition = this.definitions.get(id); return !!definition && questInJournal(definition); }
   forceAvailable(id: string, enabled: boolean): void {
     if (enabled) this.forcedAvailable.add(id); else this.forcedAvailable.delete(id);
     this.commit(this.plan({ type: 'refresh' }));
@@ -496,7 +487,9 @@ export class QuestBook {
   ): StoryConditionContext {
     return {
       questStatus: id => states.get(id)?.status ?? 'locked', questCompletedCycles: id => states.get(id)?.completedCycles ?? 0,
-      eventStatus: id => context.eventStatus(id), choice: id => context.choice(id), flag: id => context.flag(id), world: key => context.world(key),
+      eventStatus: id => context.eventStatus(id),
+      encounterStatus: context.encounterStatus ? id => context.encounterStatus!(id) : undefined,
+      choice: id => context.choice(id), flag: id => context.flag(id), world: key => context.world(key),
       money: context.money ? () => context.money!() : undefined, itemCount,
     };
   }

@@ -148,11 +148,12 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
   assert.ok(dialogueTexts('event-563', 'scene-1').includes('害怕也好，不想看也好...都已经走到这里了。'));
   assert.deepEqual(scriptNode('event-563', 'scene-1').commands, []);
   assert.deepEqual(scriptNode('event-563', 'scene-1').exit, {
-    type: 'branch',
-    condition: { type: 'quest', quest: 'quest-454', status: 'active' },
-    then: { script: 'event-563', node: 'scene-3' },
-    otherwise: { script: 'event-563', node: 'scene-2' },
+    type: 'next',
+    target: { script: 'event-563', node: 'scene-2' },
   });
+  assert.deepEqual(scriptNode('event-563', 'scene-2').commands, [
+    { type: 'flag', flag: 'story:mem5:darius-pending', value: true },
+  ]);
 
   assert.ok(dialogueTexts('event-190', 'scene-1').includes('$G（可这股阴森森的气息...怎么比刚才还要浓。）$B'));
   assert.ok(dialogueTexts('event-190', 'scene-1').includes('$G（昏暗的走廊一直伸向深处...总觉得有点不对劲。）$B'));
@@ -175,10 +176,13 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
     otherwise: { script: 'event-313', node: 'scene-2' },
   });
 
-  for (const eventId of ['event-28', 'event-280']) {
-    const nodes = content.campaign.scripts[eventId]!.nodes;
-    const dialogueCount = nodes.reduce((count, node) =>
-      count + (node.presentation ?? []).filter(action => action.type === 'dialogue').length, 0);
-    assert.equal(dialogueCount, 0, `${eventId} 是无对白转场，不应补对白`);
-  }
+  const event28Dialogues = content.campaign.scripts['event-28']!.nodes.flatMap(node =>
+    (node.presentation ?? []).filter(action => action.type === 'dialogue').map(action => action.text),
+  );
+  assert.ok(event28Dialogues.some(text => text.includes('蜘蛛女王')), 'event-28 应保留战后对白');
+
+  const event280Dialogues = content.campaign.scripts['event-280']!.nodes.flatMap(node =>
+    (node.presentation ?? []).filter(action => action.type === 'dialogue').map(action => action.text),
+  );
+  assert.ok(event280Dialogues.some(text => text.includes('暗精灵魔法短剑')), 'event-280 应保留开路旁白');
 });

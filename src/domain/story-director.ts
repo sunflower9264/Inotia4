@@ -623,7 +623,7 @@ export class StoryDirector {
     return name ? this.request(this.runtime.start(name)) : false;
   }
 
-  /** 调试入口在同步结算后补播正式完成提示；走 run() 持锁并延后自动剧情，日志外任务由展示驱动跳过。 */
+  /** 调试入口在同步结算后补播正式完成提示；走 run() 持锁并延后自动剧情。 */
   questNotice(kind: 'start' | 'complete', quest: CampaignQuest): Promise<void> {
     const show = () => this.driver.showQuestNotice(kind, quest, this.context?.signal ?? this.manual.signal);
     if (this.manualBusy) return show();

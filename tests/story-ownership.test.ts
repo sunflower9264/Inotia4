@@ -65,9 +65,9 @@ function serializeOwnership(ownership: ComputedStoryOwnership): string {
 }
 
 test('任务、事件与脚本都带显式归属字段', () => {
-  assert.equal(campaign.quests.length, 487);
-  assert.equal(campaign.events.length, 653);
-  assert.equal(Object.keys(campaign.scripts).length, 997);
+  assert.equal(campaign.quests.length, 352);
+  assert.equal(campaign.events.length, 658);
+  assert.equal(Object.keys(campaign.scripts).length, 998);
 
   for (const quest of campaign.quests) {
     assert.ok(typeof quest.groupId === 'string' && quest.groupId.length > 0, `${quest.id} 缺少 groupId`);
@@ -200,8 +200,9 @@ test('关键归属字段与拆开的脚本保持稳定', () => {
 
   const event5 = eventById.get('event-5');
   assert.ok(event5);
-  assert.ok(event5.questIds?.includes('grafton-mission'));
-  assert.ok(event5.questIds?.includes('quest-22'));
+  assert.deepEqual(event5.questIds, ['grafton-mission']);
+  assert.deepEqual(eventById.get('event-13')?.storyQuestIds, ['grafton-mission']);
+  assert.deepEqual(eventById.get('event-14')?.storyQuestIds, ['grafton-mission']);
 
   assert.deepEqual(ownerOf('complete:quest-232'), { kind: 'quest', quest: 'quest-232', role: 'complete' });
   assert.deepEqual(ownerOf('event-quest-65-beehive'), { kind: 'event', event: 'event-quest-65-beehive' });
@@ -226,12 +227,12 @@ test('关键归属字段与拆开的脚本保持稳定', () => {
 
   const event3 = eventById.get('event-3');
   assert.ok(event3);
-  assert.deepEqual([...(event3.storyQuestIds ?? [])].sort(), ['grafton-mission', 'quest-22']);
+  assert.deepEqual([...(event3.storyQuestIds ?? [])].sort(), ['grafton-mission']);
   assert.equal(eventById.get('event-41')?.storyRole, 'world');
   assert.equal(eventById.get('event-559')?.storyRole, 'world');
   assert.deepEqual(eventById.get('event-328')?.storyQuestIds, ['quest-290']);
-  assert.deepEqual(eventById.get('event-578')?.storyQuestIds, ['quest-484']);
-  assert.ok(questById.get('quest-484')?.storyEventIds?.includes('event-578'));
+  assert.deepEqual(eventById.get('event-578')?.storyQuestIds, ['quest-336']);
+  assert.ok(questById.get('quest-336')?.storyEventIds?.includes('event-578'));
 });
 
 test('归属字段与计算规则不一致时校验失败', () => {
@@ -260,7 +261,7 @@ test('归属字段与计算规则不一致时校验失败', () => {
   });
 
   expectInvalid(candidate => {
-    const quest = candidate.quests.find(candidateQuest => candidateQuest.id === 'quest-22');
+    const quest = candidate.quests.find(candidateQuest => candidateQuest.id === 'grafton-mission');
     assert.ok(quest?.eventIds);
     quest.eventIds.splice(quest.eventIds.indexOf('event-5'), 1);
   });

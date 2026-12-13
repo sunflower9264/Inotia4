@@ -1,6 +1,6 @@
 import type { BattleCatalog } from '../domain/battle.ts';
 import { BATTLE_BUFF_KEYS } from '../domain/battle-semantics.ts';
-import type { Campaign, EnemyAvailabilityRule, EntityVisibilityRule, ParsedCampaign } from '../domain/campaign.ts';
+import type { Campaign, CampaignItemDropRule, EnemyAvailabilityRule, EntityVisibilityRule, ParsedCampaign } from '../domain/campaign.ts';
 import { PRIMARY_STATS, type CharacterStatsCatalog } from '../domain/character-stats.ts';
 import type { CompanionGenerationRules } from '../domain/companion-progression.ts';
 import { STORY_POSE_NAMES, type ActorDefinition, type AnimationClip, type DialogueAction, type MapWeatherPlacement, type PlacementAuthority, type WorldIndex, type WorldMap } from '../domain/content.ts';
@@ -197,6 +197,9 @@ export function validateStoryItems(campaign: Campaign, content: ItemCatalog): vo
     requireValue(!!content.items[enemy.rewardItem], enemy.id, '任务敌人的奖励物品不存在');
     requireValue(!blockedNormal.has(enemy.rewardItem), enemy.id, `任务敌人的奖励不能是不可正常获取的物品 ${enemy.rewardItem}`);
   }
+  for (const rule of campaign.itemDropRules ?? []) {
+    requireValue(!!content.items[rule.item], rule.id, `掉落规则物品不存在 ${rule.item}`);
+  }
   for (const script of Object.values(campaign.scripts)) {
     for (const node of script.nodes) {
       for (const command of node.commands) {
@@ -227,6 +230,7 @@ const storyCondition: Check = (v, p) => {
     not: object({ type: oneOf('not'), condition: storyCondition }),
     quest: object({ type: oneOf('quest'), quest: text, status: oneOf('locked', 'available', 'active', 'ready', 'completed', 'accepted', 'settled') }),
     event: object({ type: oneOf('event'), event: text, status: oneOf('idle', 'running', 'waiting', 'completed') }),
+    encounter: object({ type: oneOf('encounter'), encounter: nonEmptyText, status: oneOf('active', 'won', 'lost') }),
     choice: object({ type: oneOf('choice'), choice: text, value: text }),
     flag: object({ type: oneOf('flag'), flag: text, value: optional(boolean) }),
     world: object({ type: oneOf('world'), key: text, value: (value, path) => requireValue(typeof value === 'string' || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)), path, '世界条件值无效') }),
@@ -257,8 +261,13 @@ const entity = {
 };
 const enemySpawn = { respawn: optional((v, p) => requireValue(v === false, p, '一次性敌人不可刷新')), id: text, enemyId: text, x: number, y: number, breakableEligible: optional(boolean) };
 const campaignEnemy = { ...enemySpawn, map: text, activeQuest: optional(nonEmptyText), rewardItem: optional(nonEmptyText), condition: optional(storyCondition) };
+const positiveSafeInteger: Check = (v, p) => {
+  count(v, p);
+  requireValue(Number.isSafeInteger(v), p, '需要安全正整数');
+};
 const enemyRule = shape<EnemyAvailabilityRule>({ id: nonEmptyText, map: nonEmptyText, enemyId: nonEmptyText, condition: storyCondition });
 const entityRule = shape<EntityVisibilityRule>({ id: nonEmptyText, map: nonEmptyText, actor: nonEmptyText, characterId: optional(nonEmptyText), condition: storyCondition });
+const itemDropRule = shape<CampaignItemDropRule>({ id: nonEmptyText, item: nonEmptyText, quantity: positiveSafeInteger, condition: storyCondition });
 const worldSchema = shape<WorldIndex>({
   storyEffects: optional(record(object({ clips: record(effectClip), placement: optional(oneOf('ground', 'above-characters')) }))),
   version: integer,
@@ -444,6 +453,7 @@ const storyCommand: Check = (v, p) => {
     'item-drop': object({ type: oneOf('item-drop'), item: text, quantity: count, map: optional(text), x: number, y: number }),
     'money-give': object({ type: oneOf('money-give'), amount: count }),
     'money-take': object({ type: oneOf('money-take'), amount: count, allowPartial: optional(boolean) }),
+    'exp-give': object({ type: oneOf('exp-give'), amount: positiveSafeInteger }),
     flag: object({ type: oneOf('flag'), flag: text, value: optional(boolean) }),
     choice: object({ type: oneOf('choice'), choice: text, value: text }),
     'party-join': partyAction,
@@ -533,8 +543,7 @@ const campaignSchema = shape<Campaign>({
     descriptionTargets: optional(array(object({ target: text, characterId: optional(text), label: optional(text) }))),
     goals: array(object({ id: text, kind: oneOf('talk', 'item', 'interact', 'defeat', 'recruit'), target: text, characterId: optional(text), quantity: count, label: optional(text) })),
     availableWhen: optional(storyCondition),
-    completion: oneOf('talk', 'all', 'story', 'internal'),
-    journal: optional(boolean),
+    completion: oneOf('talk', 'all', 'story'),
     repeat: optional(boolean),
     onAcceptItems: optional(array(object({ item: text, quantity: count }))),
     handoverItems: optional(array(object({ item: text, quantity: count, removal: optional(oneOf('quantity', 'all-matching')) }))),
@@ -552,6 +561,7 @@ const campaignSchema = shape<Campaign>({
   enemyPlacements: optional(array(object(campaignEnemy))),
   enemyRules: optional(array(enemyRule)),
   entityRules: optional(array(entityRule)),
+  itemDropRules: optional(array(itemDropRule)),
   events: array(object({
     id: text,
     source: oneOf(...STORY_TRIGGER_SOURCES),
@@ -631,6 +641,24 @@ export function parseMap(value: unknown): WorldMap {
   return result;
 }
 
+function collectDeclaredEncounterIds(campaign: Campaign): Set<string> {
+  const encounters = new Set<string>();
+  const add = (value: StoryEncounter): void => {
+    encounters.add(value.id);
+    if (value.definitionId) encounters.add(value.definitionId);
+  };
+  for (const script of Object.values(campaign.scripts)) {
+    for (const node of script.nodes) {
+      if (node.exit.type === 'waitEncounter') add(node.exit.encounter);
+      for (const command of node.commands) {
+        if (command.type === 'encounter') add(command.encounter);
+        else if (command.type === 'world' && command.command.kind === 'encounter') add(command.command.encounter);
+      }
+    }
+  }
+  return encounters;
+}
+
 function validateCampaignReferences(result: Campaign, questIds: Set<string>, eventIds: Set<string>): void {
   const conditions: { owner: string; value: StoryCondition | undefined }[] = [];
   const commands: StoryCommand[] = [];
@@ -678,6 +706,7 @@ function validateCampaignReferences(result: Campaign, questIds: Set<string>, eve
   for (const enemy of result.enemyPlacements ?? []) if (enemy.condition) conditions.push({ owner: enemy.id, value: enemy.condition });
   for (const rule of result.enemyRules ?? []) conditions.push({ owner: rule.id, value: rule.condition });
   for (const rule of result.entityRules ?? []) conditions.push({ owner: rule.id, value: rule.condition });
+  for (const rule of result.itemDropRules ?? []) conditions.push({ owner: rule.id, value: rule.condition });
   for (const exit of result.exitRules ?? []) conditions.push({ owner: exit.id, value: exit.condition });
   const { choices, flags } = scriptChoiceAndFlagSources(result);
   validateConditionReferences(conditions, {
@@ -688,6 +717,12 @@ function validateCampaignReferences(result: Campaign, questIds: Set<string>, eve
     worldKey: key => ['map', 'near-actor', 'near-entity', 'interaction'].includes(key)
       || (key.startsWith('region:') && eventIds.has(key.slice('region:'.length))),
   }, (owner, message) => requireValue(false, owner, message));
+  const encounters = collectDeclaredEncounterIds(result);
+  for (const { owner, value } of conditions) {
+    for (const id of storyConditionReferences(value).encounters) {
+      requireValue(encounters.has(id), owner, `条件遭遇不存在 ${id}`);
+    }
+  }
 }
 
 function validateQuestDependencies(result: Campaign, questIds: Set<string>): void {
@@ -708,7 +743,7 @@ function validateQuestDependencies(result: Campaign, questIds: Set<string>): voi
     requireValue(!visiting.has(id), id, '任务前置条件形成无入口循环');
     visiting.add(id);
     const definition = result.quests.find(quest => quest.id === id)!;
-    if (definition.completion !== 'internal') for (const dependency of mandatory(definition.availableWhen)) visit(dependency);
+    for (const dependency of mandatory(definition.availableWhen)) visit(dependency);
     visiting.delete(id);
     visited.add(id);
   };
@@ -784,6 +819,7 @@ export function parseCampaign(value: unknown): ParsedCampaign {
   unique((result.enemyPlacements ?? []).map(enemy => enemy.id), 'campaign.enemyPlacements');
   unique((result.enemyRules ?? []).map(rule => rule.id), 'campaign.enemyRules');
   unique((result.entityRules ?? []).map(rule => rule.id), 'campaign.entityRules');
+  unique((result.itemDropRules ?? []).map(rule => rule.id), 'campaign.itemDropRules');
   unique((result.exitRules ?? []).map(exit => exit.id), 'campaign.exitRules');
   const eventIds = new Set(result.events.map(event => event.id));
   validateCampaignReferences(result, questIds, eventIds);

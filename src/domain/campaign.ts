@@ -8,6 +8,7 @@ type QuestAcceptance = 'automatic' | 'optional';
 interface ExitRule { id:string; map:string; condition:StoryCondition }
 export interface EnemyAvailabilityRule { id:string; map:string; enemyId:string; condition:StoryCondition }
 export interface EntityVisibilityRule { id:string; map:string; actor:string; characterId?:string; condition:StoryCondition }
+export interface CampaignItemDropRule { id:string; item:string; quantity:number; condition:StoryCondition }
 
 export interface CampaignQuest extends QuestRules {
   title:string;
@@ -50,6 +51,7 @@ export interface Campaign extends StoryGraph {
   enemyPlacements?:CampaignEnemyPlacement[];
   enemyRules?:EnemyAvailabilityRule[];
   entityRules?:EntityVisibilityRule[];
+  itemDropRules?:CampaignItemDropRule[];
   exitRules?:ExitRule[];
 }
 

@@ -22,6 +22,7 @@ interface CandidateEntity {
 interface ScriptEffects {
   readonly choices: string[];
   readonly flags: string[];
+  readonly encounters: string[];
   readonly accepts: string[];
   readonly completes: string[];
   readonly travels: string[];
@@ -30,6 +31,7 @@ interface ScriptEffects {
 interface ReachState {
   readonly maps: Set<string>;
   readonly events: Set<string>;
+  readonly encounters: Set<string>;
   readonly questsAccepted: Set<string>;
   readonly questsCompleted: Set<string>;
   readonly choices: Set<string>;
@@ -122,6 +124,7 @@ function canBeSatisfied(cond: StoryCondition | undefined, reached: ReachState): 
     case 'event':
       if (cond.status === 'completed' || cond.status === 'waiting') return reached.events.has(cond.event);
       return true;
+    case 'encounter': return reached.encounters.has(cond.encounter);
     case 'quest':
       if (cond.status === 'completed') return reached.questsCompleted.has(cond.quest);
       if (cond.status === 'active' || cond.status === 'ready' || cond.status === 'accepted') {
@@ -170,6 +173,10 @@ function evalCond3(
       if (isEventDom(cond.event)) return true;
     }
     if (cond.status === 'waiting' && !reachUpper.events.has(cond.event)) return false;
+    return undefined;
+  }
+  if (cond.type === 'encounter') {
+    if (!reachUpper.encounters.has(cond.encounter)) return false;
     return undefined;
   }
   if (cond.type === 'quest') {
@@ -321,13 +328,20 @@ class WorldPhaseModel {
     const script = this.campaign.scripts[scriptName];
     const choices: string[] = [];
     const flags: string[] = [];
+    const encounters: string[] = [];
     const accepts: string[] = [];
     const completes: string[] = [];
     const travels: string[] = [];
-    if (!script) return { choices, flags, accepts, completes, travels };
+    const addEncounter = (encounter: { id: string; definitionId?: string }): void => {
+      encounters.push(encounter.id);
+      if (encounter.definitionId) encounters.push(encounter.definitionId);
+    };
+    if (!script) return { choices, flags, encounters, accepts, completes, travels };
     for (const node of script.nodes) {
       if (node.exit.type === 'choice') {
         for (const value of Object.keys(node.exit.cases)) choices.push(`${node.exit.choice}:${value}`);
+      } else if (node.exit.type === 'waitEncounter') {
+        addEncounter(node.exit.encounter);
       }
       const stages = collectNodeStages(node);
       if (stages.length) {
@@ -338,10 +352,12 @@ class WorldPhaseModel {
         if (cmd.type === 'flag' && cmd.value !== false) flags.push(cmd.flag);
         if (cmd.type === 'choice') choices.push(`${cmd.choice}:${cmd.value}`);
         if (cmd.type === 'travel') travels.push(cmd.destination.map);
+        if (cmd.type === 'encounter') addEncounter(cmd.encounter);
         if (cmd.type === 'world') {
           if (cmd.command.kind === 'flag' && cmd.command.value) flags.push(cmd.command.id);
           if (cmd.command.kind === 'choice') choices.push(`${cmd.command.id}:${cmd.command.value}`);
           if (cmd.command.kind === 'travel') travels.push(cmd.command.destination.map);
+          if (cmd.command.kind === 'encounter') addEncounter(cmd.command.encounter);
         }
         if (cmd.type === 'quest') {
           if (cmd.command.type === 'accept') accepts.push(cmd.command.quest);
@@ -349,14 +365,14 @@ class WorldPhaseModel {
         }
       }
     }
-    return { choices, flags, accepts, completes, travels };
+    return { choices, flags, encounters, accepts, completes, travels };
   }
 
   private indexScriptsAndEvents(): void {
     for (const quest of this.campaign.quests) {
       this.questById.set(quest.id, quest);
-      this.questCompleteEffects.set(quest.id, quest.completeScript ? this.collectScriptEffects(quest.completeScript) : { choices: [], flags: [], accepts: [], completes: [], travels: [] });
-      this.questOfferEffects.set(quest.id, quest.offerScript ? this.collectScriptEffects(quest.offerScript) : { choices: [], flags: [], accepts: [], completes: [], travels: [] });
+      this.questCompleteEffects.set(quest.id, quest.completeScript ? this.collectScriptEffects(quest.completeScript) : { choices: [], flags: [], encounters: [], accepts: [], completes: [], travels: [] });
+      this.questOfferEffects.set(quest.id, quest.offerScript ? this.collectScriptEffects(quest.offerScript) : { choices: [], flags: [], encounters: [], accepts: [], completes: [], travels: [] });
       this.questEntsGiver.set(quest.id, quest.giver ? this.entitiesFor(quest.giver, quest.giverCharacterId) : []);
       const deliveryActor = quest.delivery ?? quest.giver;
       const deliveryChar = quest.delivery ? quest.deliveryCharacterId : quest.giverCharacterId;
@@ -620,6 +636,7 @@ class WorldPhaseModel {
     const reached: ReachState = {
       maps: new Set([this.campaign.start.map]),
       events: new Set(),
+      encounters: new Set(),
       questsAccepted: new Set(),
       questsCompleted: new Set(),
       choices: new Set(),
@@ -655,6 +672,7 @@ class WorldPhaseModel {
       for (const mapId of effects.travels) if (addMap(mapId)) changed = true;
       for (const choice of effects.choices) if (!reached.choices.has(choice)) { reached.choices.add(choice); changed = true; }
       for (const flag of effects.flags) if (!reached.flags.has(flag)) { reached.flags.add(flag); changed = true; }
+      for (const encounter of effects.encounters) if (!reached.encounters.has(encounter)) { reached.encounters.add(encounter); changed = true; }
       for (const questId of effects.accepts) {
         if (!(blockedType === 'qa' && blockedId === questId) && !reached.questsAccepted.has(questId)) {
           reached.questsAccepted.add(questId);
@@ -711,7 +729,7 @@ class WorldPhaseModel {
           let canComplete = false;
           if (quest.interactionEvent) {
             canComplete = reached.events.has(quest.interactionEvent);
-          } else if (quest.completion !== 'internal' && (quest.completion !== 'story' || Boolean(quest.completeScript))) {
+          } else if (quest.completion !== 'story' || Boolean(quest.completeScript)) {
             const ents = this.questEntsDelivery.get(quest.id) ?? [];
             canComplete = ents.some(ent => reached.maps.has(ent.map) && canBeSatisfied(ent.condition, reached));
           }
@@ -874,7 +892,6 @@ function deriveReadyPlace(
   const isEventCompleted = completeEvents.length > 0
     && (!quest.delivery
       || quest.completion === 'story'
-      || quest.completion === 'internal'
       || existingSources.has('quest-ready-event')
       || !existingOnDelivery);
   if (isEventCompleted) {

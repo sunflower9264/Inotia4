@@ -69,7 +69,7 @@ test('reused dungeons follow declarative enemyRules across chapters regardless o
   assert.deepEqual(enemyIds(dungeon2),['enemy-knife-needled-mosquitoes-1','enemy-reagents-1']);
 
   completeEvents(session,'event-55','event-156');
-  session.questBook.forceProgress('quest-180',{status:'completed',cycle:1,completedCycles:1,goals:{}});
+  session.mark('story:state:ch1-barricade-cleared');
   const records:{kind:string;detail:unknown}[]=[];
   const previous=globalThis.storyDiagnostics;
   globalThis.storyDiagnostics={record:(kind:string,detail:unknown)=>records.push({kind,detail})} as unknown as typeof globalThis.storyDiagnostics;

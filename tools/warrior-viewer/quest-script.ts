@@ -1,11 +1,12 @@
 import type { Campaign } from '../../src/domain/campaign.ts';
-import type { ChoiceAction, DialogueLine, Facing } from '../../src/domain/content.ts';
+import type { ChoiceAction, DialogueLine, Facing, StoryCondition, StoryEncounterConditionStatus } from '../../src/domain/content.ts';
 import type { QuestCommand } from '../../src/domain/quest-book.ts';
 import { moneyText } from '../../src/domain/money.ts';
 import type { StoryCommand, StoryNode, StoryNodeRef } from '../../src/domain/story-graph.ts';
 import type { PerformanceAction, StoryStage } from '../../src/domain/story-performance.ts';
+import type { StoryEncounter } from '../../src/domain/story-world.ts';
 import { textRuns } from '../../src/domain/text-markup.ts';
-import { actorLabel, conditionText, itemLabel, mapLabel, plainText, questTitle, type NameBook } from './quest-format.ts';
+import { actorLabel, conditionText, enemyLabel, itemLabel, mapLabel, plainText, questTitle, type NameBook } from './quest-format.ts';
 
 export interface TextRunView {
   text: string;
@@ -101,6 +102,76 @@ const POSE_LABELS: Record<string, string> = {
   'demon-lord-skill': '魔王技能',
   'skill-2': '技能动作',
 };
+
+function encounterEnemyLabel(encounter: StoryEncounter, names: NameBook): string | undefined {
+  const enemies = [...new Set(encounter.spawns.map(spawn => {
+    const label = enemyLabel(names, spawn.enemyId);
+    return label === '未知敌人' ? '敌人' : label;
+  }))];
+  return enemies.length ? enemies.join('、') : undefined;
+}
+
+/** 从剧本的战斗命令与等待战斗节点提取每场战斗对应的敌人中文名，避免展示内部 encounter id。 */
+export function buildEncounterLabels(campaign: Campaign, names: NameBook): Map<string, string> {
+  const labels = new Map<string, string>();
+  const record = (encounter: StoryEncounter): void => {
+    const label = encounterEnemyLabel(encounter, names);
+    if (!label) return;
+    labels.set(encounter.id, label);
+    if (encounter.definitionId) labels.set(encounter.definitionId, label);
+  };
+  for (const script of Object.values(campaign.scripts)) {
+    for (const node of script.nodes) {
+      for (const command of node.commands) {
+        if (command.type === 'encounter') record(command.encounter);
+        else if (command.type === 'world' && command.command.kind === 'encounter') record(command.command.encounter);
+      }
+      if (node.exit.type === 'waitEncounter') record(node.exit.encounter);
+    }
+  }
+  return labels;
+}
+
+function encounterStatusText(
+  encounterId: string,
+  status: StoryEncounterConditionStatus,
+  encounterLabels?: ReadonlyMap<string, string>,
+): string {
+  const label = encounterLabels?.get(encounterId);
+  if (label) {
+    if (status === 'won') return `在「${label}」战斗中获胜`;
+    if (status === 'lost') return `在「${label}」战斗中落败`;
+    return `正在与「${label}」战斗`;
+  }
+  if (status === 'won') return '在剧情战斗中获胜';
+  if (status === 'lost') return '在剧情战斗中落败';
+  return '正在进行剧情战斗';
+}
+
+/** 补齐 encounter 条件的中文文案，其余条件复用 quest-format 翻译，绝不暴露内部标识。 */
+export function storyConditionText(
+  condition: StoryCondition | undefined,
+  names: NameBook,
+  encounterLabels?: ReadonlyMap<string, string>,
+): string {
+  if (!condition) return conditionText(condition, names);
+  switch (condition.type) {
+    case 'all':
+      return condition.conditions.length
+        ? condition.conditions.map(child => storyConditionText(child, names, encounterLabels)).join('，并且')
+        : '始终满足';
+    case 'any':
+      return condition.conditions.length
+        ? condition.conditions.map(child => storyConditionText(child, names, encounterLabels)).join('，或者')
+        : '不会满足';
+    case 'not':
+      return `不满足（${storyConditionText(condition.condition, names, encounterLabels)}）`;
+    case 'encounter':
+      return encounterStatusText(condition.encounter, condition.status, encounterLabels);
+    default:
+      return conditionText(condition, names);
+  }
+}
 
 
 function dialogueBlock(action: DialogueLine): DialogueBlock {
@@ -230,6 +301,8 @@ function commandEffect(command: StoryCommand, names: NameBook): EffectBlock | un
       return { type: 'effect', text: `获得 ${moneyText(command.amount)}` };
     case 'money-take':
       return { type: 'effect', text: `失去 ${moneyText(command.amount)}` };
+    case 'exp-give':
+      return { type: 'effect', text: `获得经验值 ${command.amount}` };
     case 'party-join':
       return { type: 'effect', text: `「${actorLabel(names, command.companion) === '未知人物' ? '伙伴' : actorLabel(names, command.companion)}」加入队伍` };
     case 'party-leave':
@@ -279,6 +352,7 @@ function renderNode(
   path: ReadonlySet<string>,
   state: RenderState,
   aliasNames: Map<string, string>,
+  encounterLabels?: ReadonlyMap<string, string>,
 ): void {
   if (state.truncated) return;
   if (depth > MAX_SCRIPT_DEPTH) {
@@ -356,7 +430,7 @@ function renderNode(
     if (effect) push(effect);
   }
 
-  renderExit(campaign, names, node, choiceBlock, depth, nextPath, state, aliasNames);
+  renderExit(campaign, names, node, choiceBlock, depth, nextPath, state, aliasNames, encounterLabels);
 }
 
 function choiceView(action: ChoiceAction): ChoiceBlock {
@@ -380,8 +454,9 @@ function renderRef(
   path: ReadonlySet<string>,
   state: RenderState,
   aliasNames: Map<string, string>,
+  encounterLabels?: ReadonlyMap<string, string>,
 ): void {
-  renderNode(campaign, names, ref, depth + 1, path, state, aliasNames);
+  renderNode(campaign, names, ref, depth + 1, path, state, aliasNames, encounterLabels);
 }
 
 function renderExit(
@@ -393,28 +468,29 @@ function renderExit(
   path: ReadonlySet<string>,
   state: RenderState,
   aliasNames: Map<string, string>,
+  encounterLabels?: ReadonlyMap<string, string>,
 ): void {
   const exit = node.exit;
   if (state.truncated) return;
   switch (exit.type) {
     case 'next':
-      renderRef(campaign, names, exit.target, depth, path, state, aliasNames);
+      renderRef(campaign, names, exit.target, depth, path, state, aliasNames, encounterLabels);
       break;
     case 'call':
-      renderRef(campaign, names, exit.target, depth, path, state, aliasNames);
-      renderRef(campaign, names, exit.then, depth, path, state, aliasNames);
+      renderRef(campaign, names, exit.target, depth, path, state, aliasNames, encounterLabels);
+      renderRef(campaign, names, exit.then, depth, path, state, aliasNames, encounterLabels);
       break;
     case 'branch': {
       const thenBlocks: ScriptBlock[] = [];
       const otherwiseBlocks: ScriptBlock[] = [];
       const thenState: RenderState = { blocks: thenBlocks, lineCount: 0, stageCount: 0, truncated: false };
       const otherwiseState: RenderState = { blocks: otherwiseBlocks, lineCount: 0, stageCount: 0, truncated: false };
-      renderRef(campaign, names, exit.then, depth, new Set(path), thenState, new Map(aliasNames));
-      renderRef(campaign, names, exit.otherwise, depth, new Set(path), otherwiseState, new Map(aliasNames));
+      renderRef(campaign, names, exit.then, depth, new Set(path), thenState, new Map(aliasNames), encounterLabels);
+      renderRef(campaign, names, exit.otherwise, depth, new Set(path), otherwiseState, new Map(aliasNames), encounterLabels);
       state.blocks.push({
         type: 'branch',
         kind: 'condition',
-        condition: conditionText(exit.condition, names),
+        condition: storyConditionText(exit.condition, names, encounterLabels),
         then: thenBlocks,
         otherwise: otherwiseBlocks,
       });
@@ -424,7 +500,7 @@ function renderExit(
       break;
     }
     case 'choice':
-      renderChoiceExit(campaign, names, exit.cases, exit.otherwise, choiceBlock, depth, path, state, aliasNames);
+      renderChoiceExit(campaign, names, exit.cases, exit.otherwise, choiceBlock, depth, path, state, aliasNames, encounterLabels);
       break;
     case 'waitEncounter': {
       state.blocks.push({ type: 'note', text: '进入战斗，等待战斗结果。' });
@@ -432,8 +508,8 @@ function renderExit(
       const lostBlocks: ScriptBlock[] = [];
       const wonState: RenderState = { blocks: wonBlocks, lineCount: 0, stageCount: 0, truncated: false };
       const lostState: RenderState = { blocks: lostBlocks, lineCount: 0, stageCount: 0, truncated: false };
-      if (exit.outcomes.won) renderRef(campaign, names, exit.outcomes.won, depth, new Set(path), wonState, new Map(aliasNames));
-      if (exit.outcomes.lost) renderRef(campaign, names, exit.outcomes.lost, depth, new Set(path), lostState, new Map(aliasNames));
+      if (exit.outcomes.won) renderRef(campaign, names, exit.outcomes.won, depth, new Set(path), wonState, new Map(aliasNames), encounterLabels);
+      if (exit.outcomes.lost) renderRef(campaign, names, exit.outcomes.lost, depth, new Set(path), lostState, new Map(aliasNames), encounterLabels);
       state.blocks.push({ type: 'branch', kind: 'won', condition: '战斗胜利后', then: wonBlocks, otherwise: [] });
       state.blocks.push({ type: 'branch', kind: 'lost', condition: '战斗失败后', then: lostBlocks, otherwise: [] });
       state.lineCount += wonState.lineCount + lostState.lineCount;
@@ -456,6 +532,7 @@ function renderChoiceExit(
   path: ReadonlySet<string>,
   state: RenderState,
   aliasNames: Map<string, string>,
+  encounterLabels?: ReadonlyMap<string, string>,
 ): void {
   const options = choiceBlock?.options ?? [];
   const rendered = new Set<string>();
@@ -465,7 +542,7 @@ function renderChoiceExit(
     rendered.add(option.value);
     const branchBlocks: ScriptBlock[] = [];
     const branchState: RenderState = { blocks: branchBlocks, lineCount: 0, stageCount: 0, truncated: false };
-    renderRef(campaign, names, target, depth, new Set(path), branchState, new Map(aliasNames));
+    renderRef(campaign, names, target, depth, new Set(path), branchState, new Map(aliasNames), encounterLabels);
     state.blocks.push({ type: 'branch', kind: 'condition', condition: `选择「${plainText(option.label)}」`, then: branchBlocks, otherwise: [] });
     state.lineCount += branchState.lineCount;
     state.stageCount += branchState.stageCount;
@@ -475,7 +552,7 @@ function renderChoiceExit(
   if (otherwise) {
     const branchBlocks: ScriptBlock[] = [];
     const branchState: RenderState = { blocks: branchBlocks, lineCount: 0, stageCount: 0, truncated: false };
-    renderRef(campaign, names, otherwise, depth, new Set(path), branchState, new Map(aliasNames));
+    renderRef(campaign, names, otherwise, depth, new Set(path), branchState, new Map(aliasNames), encounterLabels);
     state.blocks.push({
       type: 'branch',
       kind: 'otherwise',
@@ -490,7 +567,12 @@ function renderChoiceExit(
 }
 
 /** 从脚本入口开始展开，遇到分支、选择和多选剧情就分别列出。 */
-export function renderScript(scriptName: string, campaign: Campaign, names: NameBook): ScriptView {
+export function renderScript(
+  scriptName: string,
+  campaign: Campaign,
+  names: NameBook,
+  encounterLabels?: ReadonlyMap<string, string>,
+): ScriptView {
   const script = campaign.scripts[scriptName];
   if (!script) {
     return {
@@ -502,7 +584,7 @@ export function renderScript(scriptName: string, campaign: Campaign, names: Name
     };
   }
   const state: RenderState = { blocks: [], lineCount: 0, stageCount: 0, truncated: false };
-  renderNode(campaign, names, { script: scriptName, node: script.entry }, 0, new Set(), state, new Map());
+  renderNode(campaign, names, { script: scriptName, node: script.entry }, 0, new Set(), state, new Map(), encounterLabels);
   return {
     scriptName,
     blocks: state.blocks,

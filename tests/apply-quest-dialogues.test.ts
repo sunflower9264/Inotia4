@@ -42,7 +42,7 @@ test('planQuestDialoguePacks rejects partial overlap on insert-node-dialogue ins
   const campaign = cloneCampaign();
   const entries: DialoguePackEntry[] = [{
     kind: 'insert-node-dialogue',
-    questId: 'quest-151',
+    questId: 'quest-35',
     script: 'event-36',
     nodeId: 'scene-1',
     position: 'end',

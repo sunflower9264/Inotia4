@@ -130,7 +130,7 @@ test('the minimap receives quest characters on the first refresh after it is cre
   assert.deepEqual(taskLists, [[{ id: 'npc-1', x: 64, y: 96, status: 'available' }]]);
 });
 
-test('journal-external ready deliveries still light the overhead marker and the minimap', () => {
+test('ready deliveries light the overhead marker and the minimap', () => {
   type Status = 'available' | 'ready';
   let status: Status = 'available', marked = true, version = 1;
   let markerFile: string | undefined = 'available.png';
@@ -140,7 +140,7 @@ test('journal-external ready deliveries still light the overhead marker and the 
     setVisible(value: boolean) { container.visible = value; },
   };
   const character = {
-    entity: { id: 'npc-journal-external', actor: 'well', characterId: 'npc-137' },
+    entity: { id: 'npc-delivery', actor: 'well', characterId: 'npc-137' },
     actor: { id: 'well' }, container, marker: undefined as Marker | undefined,
   };
   const session = {
@@ -169,12 +169,12 @@ test('journal-external ready deliveries still light the overhead marker and the 
 
   scene.refreshState();
   assert.equal(created.length, 1);
-  assert.equal(markerFile, 'available.png', '普通任务仍显示头顶标记');
+  assert.equal(markerFile, 'available.png', '可接取任务显示头顶标记');
 
   status = 'ready'; marked = true; version += 1; session.questBook.version = version;
   scene.refreshState();
-  assert.equal(markerFile, 'ready.png', '日志外待交付仍显示头顶图标');
-  assert.deepEqual(taskLists.at(-1), [{ id: 'npc-journal-external', x: 32, y: 48, status: 'ready' }], '小地图也显示日志外待交付');
+  assert.equal(markerFile, 'ready.png', '待交付状态显示头顶图标');
+  assert.deepEqual(taskLists.at(-1), [{ id: 'npc-delivery', x: 32, y: 48, status: 'ready' }], '小地图也显示待交付图标');
 });
 
 test('quest markers live in their own high-depth layer and follow the character', () => {

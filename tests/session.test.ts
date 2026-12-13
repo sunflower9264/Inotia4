@@ -41,33 +41,33 @@ test('native assassination progress requires a defeat and markers follow its del
  assert.equal(session.status('cardinal-summons'),'available');
  assert.equal(session.marker('janus','npc-55'),null,'event-granted quests have no offer marker before their script grants them');
 });
-test('拦路任务的进行中交付人不可对话，任务就绪后才恢复交付交互',()=>{
+test('进行中交付人不可对话，收集齐全后才恢复交付交互',()=>{
  const session=new Session(campaign);
- assert.equal(session.accept('quest-90'),true);
- assert.equal(session.status('quest-90'),'active');
- assert.equal(session.marker('ben-a380d77f','npc-239'),'active','进行中仍保留头顶任务图标');
- assert.equal(session.markerActor('ben-a380d77f','npc-239'),false,'进行中不进入对话候选');
- for(const enemyId of ['enemy-ben-s-men-1','enemy-ben-s-men-2','enemy-ben-s-men-3','enemy-ben-s-men-4']){
-   session.enemyDefeated({id:enemyId,enemyId,x:0,y:0});
- }
- assert.equal(session.status('quest-90'),'ready');
- assert.equal(session.markerActor('ben-a380d77f','npc-239'),true,'待交付时恢复交互');
+ session.storyWorld.apply({kind:'travel',destination:{map:'shadow-hall',x:16,y:16,facing:'south'}});
+ assert.equal(session.accept('knight-uniform'),true);
+ assert.equal(session.status('knight-uniform'),'active');
+ assert.equal(session.marker('portia','npc-54'),'active','进行中仍保留头顶任务图标');
+ assert.equal(session.markerActor('portia','npc-54'),false,'进行中不进入对话候选');
+ session.bag.add('ectoplasm',5);
+ session.refresh();
+ assert.equal(session.status('knight-uniform'),'ready');
+ assert.equal(session.marker('portia','npc-54'),'ready');
+ assert.equal(session.markerActor('portia','npc-54'),true,'待交付时恢复交互');
 });
-test('journal-external quests keep scene markers because journal: false only hides the journal',()=>{
+test('迁移后的路障与密室开关走原生 near 事件且受地图与旗标门控',()=>{
  const session=new Session(campaign);
- assert.equal(session.questBook.journalVisible('quest-381'),false);
- assert.equal(session.accept('quest-381'),true);
- assert.equal(session.status('quest-381'),'ready');
- assert.equal(session.marker('barricade-a1eb664e','npc-120'),'ready');
- assert.equal(session.markerActor('barricade-a1eb664e','npc-120'),true,'日志外待交付仍要挂头顶标记');
-});
+ const barricade={id:'barricade-a1eb664e-006',actor:'barricade-a1eb664e',characterId:'npc-120',x:312,y:152};
+ assert.equal(session.hasNearEvent(barricade,'shadow-forest-east'),false,'event-2 完成前路障未激活');
+ session.adoptRuntime({...session.runtimeState,completedEvents:[...session.runtimeState.completedEvents,'event-2']});
+ assert.equal(session.hasNearEvent(barricade,'shadow-forest-east'),true,'event-2 完成后路障激活 event-13');
+ assert.equal(session.hasNearEvent(barricade,'berkel-capital'),false,'同编号路障在其他地图不激活');
 
-test('journal-external active goal targets keep scene markers until the goal is done',()=>{
- const session=new Session(campaign);
- assert.equal(session.accept('quest-150'),true);
- assert.equal(session.status('quest-150'),'active');
- assert.equal(session.marker('switch-81c1a471','npc-297'),'talk');
- assert.equal(session.markerActor('switch-81c1a471','npc-297'),true);
+ const sw={id:'switch-81c1a471-014',actor:'switch-81c1a471',characterId:'npc-297',x:104,y:488};
+ assert.equal(session.hasNearEvent(sw,'redhoods-hideout-basement-6ad1e625'),false,'event-123 完成前开关未激活');
+ session.adoptRuntime({...session.runtimeState,completedEvents:[...session.runtimeState.completedEvents,'event-123']});
+ assert.equal(session.hasNearEvent(sw,'redhoods-hideout-basement-6ad1e625'),true,'event-123 完成后开关激活 event-bandit-switch-1');
+ session.mark('story:bandit-switch-1');
+ assert.equal(session.hasNearEvent(sw,'redhoods-hideout-basement-6ad1e625'),false,'按下开关设置旗标后不再激活');
 });
 
 test('talk and interact goal markers disappear once the goal is complete',()=>{

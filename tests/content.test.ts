@@ -288,7 +288,7 @@ test('ancient swords and innkeepers carry their interaction services',()=>{
 });
 
 test('native quest state commands commit before their popup and same-state guards bypass both',()=>{
- let journaled=0,journalExternal=0;
+ let journaled=0;
  for(const [name,script] of Object.entries(campaign.scripts)){
   if(!/^event-\d+$/.test(name))continue;
   for(const node of script.nodes)for(const command of node.commands){
@@ -300,7 +300,6 @@ test('native quest state commands commit before their popup and same-state guard
    assert.ok(node.exit.type==='next');
    const next=script.nodes.find(candidate=>candidate.id===(node.exit.type==='next'?node.exit.target.node:''))!;
    const popup=next.presentation.find(action=>action.type==='quest-popup'&&action.quest===quest.id);
-   if(quest.journal===false){journalExternal++;assert.equal(popup,undefined,`${name}/${quest.id}`);continue;}
    journaled++;
    assert.deepEqual(popup,{type:'quest-popup',kind:command.command.type==='accept'?'start':'complete',quest:quest.id});
    assert.deepEqual(next.commands,[],'confirming the popup cannot commit the reward again');
@@ -309,7 +308,7 @@ test('native quest state commands commit before their popup and same-state guard
     &&guard.exit.then.node===(next.exit.type==='next'?next.exit.target.node:'')),`${name}/${quest.id}: missing same-state guard`);
   }
  }
- assert.ok(journaled>0);assert.ok(journalExternal>0);
+ assert.ok(journaled>0);
 });
 
 test('content validation rejects broken story interface assets, invalid quest quantities, broken item references, and mismatched interactionEvent',()=>{
@@ -326,12 +325,35 @@ test('content validation rejects broken story interface assets, invalid quest qu
  const withFeedback=structuredClone(campaign) as unknown as {quests:{goals:Record<string,unknown>[]}[]};
  withFeedback.quests[0]!.goals[0]!.feedbackText='破坏号角';
  assert.throws(()=>parseCampaign(withFeedback),/未定义字段/);
- for(const value of ['missing-event','event-285','event-186',undefined]){
-  const copy=structuredClone(campaign) as unknown as Record<string,unknown>;
-  const target=(copy.quests as {id:string;interactionEvent?:string}[]).find(q=>q.id==='quest-371')!;
+ for(const value of ['missing-event','event-285','event-189',undefined]){
+  const copy=structuredClone(campaign) as unknown as {
+   quests:{id:string;interactionEvent?:string;completeScript?:string|null;eventIds?:string[]}[];
+   events:Record<string,unknown>[];
+   scripts:Record<string,unknown>;
+  };
+  copy.scripts['event-synthetic-q12-gate']={
+   owner:{kind:'event',event:'synthetic-q12-gate'},
+   entry:'done',
+   nodes:[{id:'done',presentation:[],commands:[],exit:{type:'end'}}],
+  };
+  copy.events.push({
+   id:'synthetic-q12-gate',source:'near',repeat:true,script:'event-synthetic-q12-gate',
+   map:'training-dungeon-one',near:'story-lehman-90989efd',nearCharacterId:'npc-59',
+   questIds:['quest-12'],storyQuestIds:[],
+   condition:{type:'quest',quest:'quest-12',status:'ready'},
+  });
+  const target=copy.quests.find(q=>q.id==='quest-12')!;
+  target.completeScript=null;
+  target.eventIds=[...(target.eventIds??[]),'synthetic-q12-gate'];
   target.interactionEvent=value;
   assert.throws(()=>parseCampaign(copy),/剧情交互/);
  }
+ const withJournal=structuredClone(campaign) as unknown as {quests:Record<string,unknown>[]};
+ withJournal.quests[0]!.journal=false;
+ assert.throws(()=>parseCampaign(withJournal),/未定义字段|journal|日志/);
+ const withInternal=structuredClone(campaign) as unknown as {quests:Record<string,unknown>[]};
+ withInternal.quests[0]!.completion='internal';
+ assert.throws(()=>parseCampaign(withInternal),/完成方式|completion|枚举|应为/);
 });
 
 test('parseMap rejects invalid weather entries, empty arrays, over-cap counts, and out-of-bounds coordinates',()=>{
@@ -409,9 +431,10 @@ function syntheticReferenceFixture() {
  const synthCampaign: Campaign = {
   version: 2,
   contentVersion: 1,
-  start: { map: 'map-a', x: 32, y: 32, actor: 'kiyan', facing: 'south', script: 'intro' },
+  start: { map: 'map-a', x: 32, y: 32, actor: 'kiyan', facing: 'south', script: 'event-intro' },
   scripts: {
-   intro: {
+   'event-intro': {
+    owner: { kind: 'event', event: 'ev-start' },
     entry: 'n1',
     nodes: [{
      id: 'n1',
@@ -426,12 +449,13 @@ function syntheticReferenceFixture() {
   },
   questGroups: [{ id: 'g1', title: '主线', kind: 'main', questIds: ['q1'] }],
   quests: [{
-   id: 'q1', title: '测试任务', description: '测试', giver: 'darius', giverCharacterId: 'npc-a',
+   id: 'q1', groupId: 'g1', eventIds: [], storyEventIds: [], nextQuestIds: [],
+   title: '测试任务', description: '测试', giver: 'darius', giverCharacterId: 'npc-a',
    guidance: { available: '接', active: '做' }, goals: [], completion: 'talk',
    progressText: '继续', completeText: '完成',
   }],
   placements: [],
-  events: [],
+  events: [{ id: 'ev-start', source: 'start', script: 'event-intro', questIds: [], storyQuestIds: [], storyRole: 'world' }],
  };
  const maps = new Map<string, WorldMap>([['map-a', mapA], ['map-b', mapB]]);
  return { synthWorld, battle, synthCampaign, maps, items: baseItems };
@@ -519,11 +543,18 @@ test('parseCampaign aligns reward bounds, talk/shortcut rules, and giverCharacte
 
  // deliveryCharacterId ?? giverCharacterId matching for interactionEvent
  const withGate = structuredClone(synthCampaign);
+ withGate.scripts['event-ev-gate'] = {
+  owner: { kind: 'event', event: 'ev-gate' },
+  entry: 'done',
+  nodes: [{ id: 'done', presentation: [], commands: [], exit: { type: 'end' } }],
+ };
  withGate.events.push({
-  id: 'ev-gate', source: 'near', script: 'intro', repeat: true,
+  id: 'ev-gate', source: 'near', script: 'event-ev-gate', repeat: true,
   near: 'portia', nearCharacterId: 'npc-a',
+  questIds: ['q1'], storyQuestIds: [],
   condition: { type: 'quest', quest: 'q1', status: 'ready' },
  });
+ withGate.quests[0]!.eventIds = ['ev-gate'];
  assert.throws(() => parseCampaign(withGate), /剧情交互入口需要声明事件/);
  withGate.quests[0]!.interactionEvent = 'ev-gate';
  assert.doesNotThrow(() => parseCampaign(withGate));
@@ -532,18 +563,18 @@ test('parseCampaign aligns reward bounds, talk/shortcut rules, and giverCharacte
 test('storyActions recurses into parallel and validateStoryReferences closes parallel/near/encounter/map/entityMap blind spots', () => {
  const { synthWorld, battle, synthCampaign, maps, items } = syntheticReferenceFixture();
  assert.doesNotThrow(() => validateStoryReferences(synthCampaign, synthWorld, battle, maps, items));
- assert.equal(flattenStoryActions(synthCampaign.scripts.intro.nodes[0]!.presentation).length, 1);
+ assert.equal(flattenStoryActions(synthCampaign.scripts['event-intro'].nodes[0]!.presentation).length, 1);
 
  // 1. parallel appear with missing worldEntityId
  const badParallel = structuredClone(synthCampaign);
- badParallel.scripts.intro.nodes[0]!.presentation = [
+ badParallel.scripts['event-intro'].nodes[0]!.presentation = [
   { type: 'parallel', actions: [{ type: 'appear', target: 'd', x: 48, y: 32, facing: 'south', worldEntityId: 'missing-entity' }] },
  ];
  assert.throws(() => validateStoryReferences(badParallel, synthWorld, battle, maps, items), /出场实体不存在 missing-entity/);
 
  // 2. invalid event.near actor
  const badNearActor = structuredClone(synthCampaign);
- badNearActor.events.push({ id: 'ev-near', source: 'near', script: 'intro', near: 'ghost-actor' });
+ badNearActor.events.push({ id: 'ev-near', source: 'near', script: 'event-intro', near: 'ghost-actor' });
  assert.throws(() => validateStoryReferences(badNearActor, synthWorld, battle, maps, items), /近身人物不存在 ghost-actor/);
 
  // 3. multi-map near check includes scope:'visit' and mapFromStage places
@@ -561,9 +592,9 @@ test('storyActions recurses into parallel and validateStoryReferences closes par
    exit: { type: 'end' },
   }],
  };
- visitMultiMap.events.push({ id: 'ev-near-multi', source: 'near', script: 'intro', near: 'darius', nearCharacterId: 'npc-a' });
+ visitMultiMap.events.push({ id: 'ev-near-multi', source: 'near', script: 'event-intro', near: 'darius', nearCharacterId: 'npc-a' });
  assert.throws(() => validateStoryReferences(visitMultiMap, synthWorld, battle, maps, items), /多图共用目标的近身事件缺少地图限定 ev-near-multi/);
- visitMultiMap.events[0]!.map = 'map-a';
+ visitMultiMap.events.at(-1)!.map = 'map-a';
  assert.doesNotThrow(() => validateStoryReferences(visitMultiMap, synthWorld, battle, maps, items));
 
  // 4. mapFromStage encounter stale map & spawn bounds check
@@ -601,17 +632,17 @@ test('storyActions recurses into parallel and validateStoryReferences closes par
 
  // 5. item-drop.map and remove-enemy.map validated and included in storyReferenceMaps
  const withDropMap = structuredClone(synthCampaign);
- withDropMap.scripts.intro.nodes[0]!.commands.push({ type: 'item-drop', item: 'potion', quantity: 1, map: 'map-b', x: 32, y: 32 });
- withDropMap.scripts.intro.nodes[0]!.commands.push({ type: 'world', command: { kind: 'remove-enemy', enemyId: 'slime', map: 'map-b', all: true } });
+ withDropMap.scripts['event-intro'].nodes[0]!.commands.push({ type: 'item-drop', item: 'potion', quantity: 1, map: 'map-b', x: 32, y: 32 });
+ withDropMap.scripts['event-intro'].nodes[0]!.commands.push({ type: 'world', command: { kind: 'remove-enemy', enemyId: 'slime', map: 'map-b', all: true } });
  assert.ok(storyReferenceMaps(withDropMap).has('map-b'));
  assert.doesNotThrow(() => validateStoryReferences(withDropMap, synthWorld, battle, maps, items));
 
  const badDropMap = structuredClone(synthCampaign);
- badDropMap.scripts.intro.nodes[0]!.commands.push({ type: 'item-drop', item: 'potion', quantity: 1, map: 'no-such-map', x: 32, y: 32 });
+ badDropMap.scripts['event-intro'].nodes[0]!.commands.push({ type: 'item-drop', item: 'potion', quantity: 1, map: 'no-such-map', x: 32, y: 32 });
  assert.throws(() => validateStoryReferences(badDropMap, synthWorld, battle, maps, items), /地图不存在 no-such-map/);
 
  const badRemoveEnemyMap = structuredClone(synthCampaign);
- badRemoveEnemyMap.scripts.intro.nodes[0]!.commands.push({ type: 'world', command: { kind: 'remove-enemy', enemyId: 'slime', map: 'no-such-map', all: true } });
+ badRemoveEnemyMap.scripts['event-intro'].nodes[0]!.commands.push({ type: 'world', command: { kind: 'remove-enemy', enemyId: 'slime', map: 'no-such-map', all: true } });
  assert.throws(() => validateStoryReferences(badRemoveEnemyMap, synthWorld, battle, maps, items), /地图不存在 no-such-map/);
 
  // 6. entityMaps updated for placed entities & mid-node stage switches tracked
@@ -624,7 +655,7 @@ test('storyActions recurses into parallel and validateStoryReferences closes par
    exit: { type: 'end' },
   }],
  };
- midNodeSwitch.scripts.intro.nodes[0]!.presentation = [
+ midNodeSwitch.scripts['event-intro'].nodes[0]!.presentation = [
   { type: 'stage', map: 'map-a', x: 32, y: 32, facing: 'south', playerVisible: true, cast: [{ id: 'd', actor: 'darius', x: 48, y: 32, facing: 'south', visible: false }] },
   { type: 'stage', map: 'map-b', x: 32, y: 32, facing: 'south', playerVisible: true, cast: [{ id: 'd', actor: 'darius', x: 48, y: 32, facing: 'south', visible: false }] },
   { type: 'parallel', actions: [{ type: 'appear', target: 'd', x: 48, y: 32, facing: 'south', worldEntityId: 'placed-on-a' }] },

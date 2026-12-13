@@ -17,7 +17,6 @@ export interface QuestContractEntry {
   storyEventIds: string[];
   nextQuestIds: string[];
   title: string;
-  journal: boolean;
   completion: CampaignQuest['completion'];
   repeat: boolean;
   availableWhen: string;
@@ -82,6 +81,7 @@ export interface StoryContractSnapshot {
   enemyPlacements?: Record<string, string>;
   enemyRules?: Record<string, string>;
   entityRules?: Record<string, string>;
+  itemDropRules?: Record<string, string>;
   placements?: Record<string, string>;
   mapEntryPlacements?: Record<string, string>;
   barriers?: Record<string, string>;
@@ -89,7 +89,7 @@ export interface StoryContractSnapshot {
 
 export interface StoryContractDiff {
   section: 'saveFormat' | 'saveIdentity' | 'summary' | 'quests' | 'events' | 'scripts' | 'enemyPlacements'
-    | 'enemyRules' | 'entityRules' | 'placements' | 'mapEntryPlacements' | 'barriers';
+    | 'enemyRules' | 'entityRules' | 'itemDropRules' | 'placements' | 'mapEntryPlacements' | 'barriers';
   id: string;
   field: string;
   expected: unknown;
@@ -118,6 +118,7 @@ function formatCondition(condition: StoryCondition | undefined): string {
     case 'quest': return `quest:${condition.quest}:${condition.status}`;
     case 'choice': return `choice:${condition.choice}=${condition.value}`;
     case 'event': return `event:${condition.event}:${condition.status}`;
+    case 'encounter': return `encounter:${condition.encounter}:${condition.status}`;
     case 'world': return `world:${condition.key}=${String(condition.value)}`;
     case 'money': return `money>=${condition.atLeast}`;
     case 'item': return `item:${condition.item}>=${condition.atLeast}`;
@@ -229,6 +230,8 @@ function formatCommand(command: StoryCommand): string {
     case 'money-give':
     case 'money-take':
       return `${command.type}:${command.amount}`;
+    case 'exp-give':
+      return `exp-give:${command.amount}`;
     case 'party-join':
     case 'party-leave':
       return `${command.type}:${command.companion}`;
@@ -364,6 +367,7 @@ function buildSaveIdentity(campaign: Campaign): string[] {
   }
   for (const rule of campaign.entityRules ?? []) collectConditionReferences(rule.condition, add);
   for (const rule of campaign.enemyRules ?? []) collectConditionReferences(rule.condition, add);
+  for (const rule of campaign.itemDropRules ?? []) collectConditionReferences(rule.condition, add);
   for (const quest of campaign.quests) {
     identity.add(`quest:${quest.id}`);
     for (const goal of quest.goals) identity.add(`quest-goal:${quest.id}/${goal.id}`);
@@ -439,7 +443,6 @@ export function buildStoryContractSnapshot(campaign: ParsedCampaign): StoryContr
       storyEventIds: [...quest.storyEventIds].sort(),
       nextQuestIds: [...quest.nextQuestIds].sort(),
       title: quest.title,
-      journal: quest.journal !== false,
       completion: quest.completion,
       repeat: !!quest.repeat,
       availableWhen: formatCondition(quest.availableWhen),
@@ -552,6 +555,10 @@ export function buildStoryContractSnapshot(campaign: ParsedCampaign): StoryContr
   for (const r of [...(campaign.entityRules ?? [])].sort((a, b) => a.id.localeCompare(b.id))) {
     entityRules[r.id] = `${r.actor}${r.characterId ? `(${r.characterId})` : ''}@${r.map}:${formatCondition(r.condition)}`;
   }
+  const itemDropRules: Record<string, string> = {};
+  for (const r of [...(campaign.itemDropRules ?? [])].sort((a, b) => a.id.localeCompare(b.id))) {
+    itemDropRules[r.id] = `${r.item}x${r.quantity}:${formatCondition(r.condition)}`;
+  }
 
   return {
     version: 1,
@@ -565,6 +572,7 @@ export function buildStoryContractSnapshot(campaign: ParsedCampaign): StoryContr
     ...(Object.keys(enemyPlacements).length ? { enemyPlacements } : {}),
     ...(Object.keys(enemyRules).length ? { enemyRules } : {}),
     ...(Object.keys(entityRules).length ? { entityRules } : {}),
+    ...(Object.keys(itemDropRules).length ? { itemDropRules } : {}),
     ...(Object.keys(placements).length ? { placements } : {}),
     ...(Object.keys(mapEntryPlacements).length ? { mapEntryPlacements } : {}),
     ...(Object.keys(barriers).length ? { barriers } : {}),
@@ -644,7 +652,7 @@ export function reviewContractUpdate(
 }
 
 function diffStringRecord(
-  section: 'enemyPlacements' | 'enemyRules' | 'entityRules' | 'placements' | 'mapEntryPlacements' | 'barriers',
+  section: 'enemyPlacements' | 'enemyRules' | 'entityRules' | 'itemDropRules' | 'placements' | 'mapEntryPlacements' | 'barriers',
   expected: Record<string, string> | undefined,
   actual: Record<string, string> | undefined,
 ): StoryContractDiff[] {
@@ -716,6 +724,7 @@ export function diffStoryContractSnapshots(
   diffs.push(...diffStringRecord('enemyPlacements', expected.enemyPlacements, actual.enemyPlacements));
   diffs.push(...diffStringRecord('enemyRules', expected.enemyRules, actual.enemyRules));
   diffs.push(...diffStringRecord('entityRules', expected.entityRules, actual.entityRules));
+  diffs.push(...diffStringRecord('itemDropRules', expected.itemDropRules, actual.itemDropRules));
   diffs.push(...diffStringRecord('placements', expected.placements, actual.placements));
   diffs.push(...diffStringRecord('mapEntryPlacements', expected.mapEntryPlacements, actual.mapEntryPlacements));
   diffs.push(...diffStringRecord('barriers', expected.barriers, actual.barriers));

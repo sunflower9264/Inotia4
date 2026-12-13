@@ -22,7 +22,6 @@ function gatedDefinitions(): QuestRules[] {
     rules('pre', { completion: 'story' }),
     rules('gated', { completion: 'story', availableWhen: { type: 'quest', quest: 'pre', status: 'completed' } }),
     rules('other', { completion: 'story', availableWhen: { type: 'quest', quest: 'pre', status: 'completed' } }),
-    rules('internal', { completion: 'internal', availableWhen: { type: 'all', conditions: [] } }),
   ];
 }
 
@@ -58,12 +57,6 @@ test('an explicit completion releases the pinned ready progress', () => {
 
   commit({ type: 'script-complete', quest: 'pre' });
   assert.equal(book.status('pre'), 'completed', '正式完成不能被调试用的 ready 钉住');
-});
-
-test('forcing availability never opens internal quests', () => {
-  const { book } = fixture(gatedDefinitions());
-  book.forceAvailable('internal', true);
-  assert.equal(book.status('internal'), 'locked');
 });
 
 test('the incremental refresh path also reads the forced set and keeps it out of state snapshots', () => {

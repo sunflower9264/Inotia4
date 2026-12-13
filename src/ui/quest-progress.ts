@@ -40,7 +40,7 @@ export function questNotices(
 
   for (const [id, state] of quests) {
     const quest = definition(id);
-    if (!quest || quest.completion !== 'all' || quest.journal === false) continue;
+    if (!quest || quest.completion !== 'all') continue;
 
     const tracked = state.status === 'active' || state.status === 'ready';
     const goals = tracked ? state.goals : undefined;

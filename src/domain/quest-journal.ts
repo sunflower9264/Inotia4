@@ -1,6 +1,6 @@
 import type { QuestGroupDefinition } from './content.ts';
 import type { Campaign, CampaignQuest } from './campaign.ts';
-import { ACCEPTED_QUEST_STATUSES, questInJournal, type QuestProgress } from './quest-book.ts';
+import { ACCEPTED_QUEST_STATUSES, type QuestProgress } from './quest-book.ts';
 
 interface QuestJournalEntry {
   quest: CampaignQuest;
@@ -25,7 +25,7 @@ export function questJournal(campaign: Campaign, states: ReadonlyMap<string, Rea
     const entries = definition.questIds.flatMap(id => {
       const state = states.get(id), quest = definitions.get(id);
       if (!quest || !state) return [];
-      return questInJournal(quest) && ACCEPTED_QUEST_STATUSES.includes(state.status) ? [{ quest, state }] : [];
+      return ACCEPTED_QUEST_STATUSES.includes(state.status) ? [{ quest, state }] : [];
     }).reverse();
     if (!entries.length) return [];
     if (!entries.some(entry => entry.state.status === 'active' || entry.state.status === 'ready')) return [];

@@ -543,8 +543,7 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
       assert.equal(h.session.status(quest.id), 'completed', `任务 ${quest.id} 未完成`);
       assert.ok(h.session.rewardReceiptFor(quest.id), `任务 ${quest.id} 没有奖励收据`);
       const popups = h.popups.filter(popup => popup === `complete:${quest.id}`);
-      if (quest.journal === false) assert.equal(popups.length, 0, `日志外任务 ${quest.id} 不应弹完成面板`);
-      else assert.ok(popups.length >= 1, `任务 ${quest.id} 没有完成弹窗`);
+      assert.ok(popups.length >= 1, `任务 ${quest.id} 没有完成弹窗`);
     },
   };
   return segment;

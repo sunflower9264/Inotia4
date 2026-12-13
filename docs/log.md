@@ -4,6 +4,18 @@
 
 ---
 
+## [2026-12-13] refactor | 彻底退役全部 135 条日志外任务并升档 SAVE_FORMAT = 8
+
+- **根因与架构收束**：历史导出的 135 条 `journal: false` 日志外任务把关卡伏兵/Boss 计数（57 条）、路障/铁门/开关/确认门/对话触点（31 条）与剧情/记忆层/问答开关（47 条）伪装成任务条目，导致领域模型充斥 `journal`/`internal` 特判、剧情归属割裂（如「刺杀格里普顿伯爵」被拆成 4 条任务）且多图路障易串图。
+- **最小原生引擎原语**：
+  - `StoryCondition` 新增 `{ type: 'encounter', encounter, status }`（按 `encounterRevision` 缓存并同步支持 `instanceId` 与 `definitionId` 可重复遭遇）；
+  - `StoryCommand` 新增 `{ type: 'exp-give', amount }`（与 `QuestBook` 共享经验发放口径并纳入 `['hero', 'skills', 'party']` 原子回滚）；
+  - `Campaign` 新增声明式 `itemDropRules`（`exile-door-1..3-key`），由 `SessionQuestCoordinator.questDropRequirements` / `questItemPickupRemaining` 与校验器统一消费。
+- **全量内容迁移与 `SAVE_FORMAT = 8`**：建立单一事实源 `src/domain/off-journal-migration-v8.ts` 与确定性迁移脚本 `tools/eliminate-off-journal-quests.ts`，全量改写 `public/content/campaign.json`（任务 `487 -> 352`、分组 `230 -> 186`、事件 `653 -> 658`、脚本 `997 -> 998`、舞台 `799 -> 804`、跨组事件 `211 -> 96`、新增 80 个单布尔语义 `story:*` 标记）；全部原属日志外任务的途中演出、拆路障与战斗事件归入所属真实任务的 `storyEventIds`（记忆层与放逐之地标为 `storyRole: 'world'`）。递增 `SAVE_FORMAT` 至 `8` 并登记 `saveMigrationV7ToV8`（涵盖击杀瞬间 `ready` 自动续播战后事件、不覆盖 `active` 遭遇、`pendingOccurrences` 索引归零防越界与排除 `waiting` 事件）。
+- **彻底删除旧抽象与门禁刷新**：从 `src/domain/`、`src/application/`、`src/ui/` 与 `tools/`（含任务工作台 `tools/warrior-viewer/`）移除 `journal?: boolean`、`completion: 'internal'`、`questInJournal`、`journalVisible`、`deliverablesFor` 与 `TERMINAL_LANDMARKS`，校验器严格拒绝未定义字段 `journal`；刷新 `story-contract-snapshot.json` 与 `story-actor-ledger.json`；新增 `tests/off-journal-runtime-e2e.test.ts` 与 `tests/save-migrations.test.ts` v7→v8 全场景回归，并在 `tests/story-negative-matrix.test.ts` 新增近身路障/门/开关跨图隔离矩阵（负向矩阵 4）。同步更新 [AGENTS.md](../AGENTS.md)、[story-and-quests.md](story-and-quests.md)、[save-and-cloud.md](save-and-cloud.md)、[tools/AGENTS.md](../tools/AGENTS.md) 与 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)。
+
+---
+
 ## [2026-12-13] fix | 按剧情阶段与世界可达性收窄 144 处跨阶段任务地点并纳入快速门禁
 
 - **根因**：`public/content/campaign.json` 中历史生成的 `quest.places.available` / `places.ready` 把跨章节迁徙 NPC（如卓拉德、费罗赛普妮、亚努斯、贝恩、雷顿、艾伦尼追击队长等）在全战役出现过的所有地图以及事件前置的多余地图全部汇总进了 `alternatives`，导致工作台显示未来阶段地图、运行时 `session-quests.ts` 交付/接取门禁过宽（如 `quest-230`/`quest-233` 原本可在第 2 章警卫哨所 3 层跨图触发）、`story-entry.ts` 预热无关剧情脚本。

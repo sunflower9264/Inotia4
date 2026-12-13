@@ -1,5 +1,10 @@
 import { FIRST_SAVE_FORMAT, SAVE_FORMAT, type SaveFormatStatus } from './save-format.ts';
 import { QUEST_REDESIGN_V3, type QuestRedesignV3 } from './quest-redesign-v3.ts';
+import {
+  collectV7ToV8QuestEffects,
+  RETIRED_OFF_JOURNAL_BY_ID_V8,
+  type V7ToV8PendingBattleOccurrence,
+} from './off-journal-migration-v8.ts';
 
 export interface SaveMigration {
   readonly from: number;
@@ -540,6 +545,185 @@ export const saveMigrationV6ToV7: SaveMigration = {
   },
 };
 
+const RETIRED_COMPLETE_SCRIPTS_V8: ReadonlySet<string> = new Set([
+  'complete:quest-90',
+  'complete:quest-198',
+  'complete:quest-221',
+  'complete:quest-293',
+]);
+
+function appendUniqueStrings(target: unknown[], additions: Iterable<string>): void {
+  const existing = new Set(target.filter((entry): entry is string => typeof entry === 'string'));
+  for (const value of additions) {
+    if (existing.has(value)) continue;
+    existing.add(value);
+    target.push(value);
+  }
+}
+
+function parseGoalCounts(value: unknown): Readonly<Record<string, number>> | undefined {
+  if (!isObject(value)) return undefined;
+  const counts: Record<string, number> = {};
+  for (const [goalId, count] of Object.entries(value)) {
+    if (typeof count === 'number' && Number.isFinite(count)) counts[goalId] = count;
+  }
+  return counts;
+}
+
+function migrateSessionV7ToV8(session: JsonObject): void {
+  const flagsToAdd = new Set<string>();
+  const eventsToAdd = new Set<string>();
+  const wonEncounters = new Map<string, { definitionId: string; map: string }>();
+  const pendingBattleOccurrences = new Map<string, V7ToV8PendingBattleOccurrence>();
+
+  const questBook = isObject(session.questBook) ? session.questBook : undefined;
+  if (questBook && Array.isArray(questBook.quests)) {
+    const kept: unknown[] = [];
+    for (const pair of questBook.quests) {
+      if (Array.isArray(pair) && typeof pair[0] === 'string' && RETIRED_OFF_JOURNAL_BY_ID_V8.has(pair[0])) {
+        const progress = isObject(pair[1]) ? pair[1] : undefined;
+        const status = typeof progress?.status === 'string' ? progress.status : '';
+        const effects = collectV7ToV8QuestEffects(pair[0], status, parseGoalCounts(progress?.goals));
+        for (const flag of effects.setFlags) flagsToAdd.add(flag);
+        for (const eventId of effects.completedEvents) eventsToAdd.add(eventId);
+        for (const encounter of effects.wonEncounters) wonEncounters.set(encounter.definitionId, encounter);
+        for (const pending of effects.pendingBattleOccurrences) pendingBattleOccurrences.set(pending.key, pending);
+        continue;
+      }
+      kept.push(pair);
+    }
+    questBook.quests = kept;
+  }
+  if (questBook) {
+    filterInPlace<unknown>(
+      questBook.runningQuestIds,
+      id => !(typeof id === 'string' && RETIRED_OFF_JOURNAL_BY_ID_V8.has(id)),
+    );
+  }
+  filterInPlace<unknown>(
+    session.receipts,
+    receipt => !(isObject(receipt) && typeof receipt.quest === 'string' && RETIRED_OFF_JOURNAL_BY_ID_V8.has(receipt.quest)),
+  );
+  if (typeof session.trackedQuest === 'string' && RETIRED_OFF_JOURNAL_BY_ID_V8.has(session.trackedQuest)) {
+    delete session.trackedQuest;
+  }
+
+  const activeEncounterIds = new Set<string>();
+  const storyWorld = isObject(session.storyWorld) ? session.storyWorld : undefined;
+  if (storyWorld) {
+    if (flagsToAdd.size > 0) {
+      const flags: unknown[] = Array.isArray(storyWorld.flags) ? storyWorld.flags : (storyWorld.flags = []);
+      appendUniqueStrings(flags, flagsToAdd);
+    }
+    const existingEncounters = Array.isArray(storyWorld.encounters) ? storyWorld.encounters : undefined;
+    const existingActiveOrWon = new Set<string>();
+    if (existingEncounters) {
+      for (const entry of existingEncounters) {
+        if (!isObject(entry)) continue;
+        if (entry.status === 'active') {
+          if (typeof entry.id === 'string') { activeEncounterIds.add(entry.id); existingActiveOrWon.add(entry.id); }
+          if (typeof entry.definitionId === 'string') { activeEncounterIds.add(entry.definitionId); existingActiveOrWon.add(entry.definitionId); }
+        } else if (entry.status === 'won') {
+          if (typeof entry.id === 'string') existingActiveOrWon.add(entry.id);
+          if (typeof entry.definitionId === 'string') existingActiveOrWon.add(entry.definitionId);
+        }
+      }
+    }
+    if (wonEncounters.size > 0) {
+      const encounters: unknown[] = existingEncounters ?? (storyWorld.encounters = []);
+      for (const { definitionId, map } of wonEncounters.values()) {
+        if (existingActiveOrWon.has(definitionId)) continue;
+        existingActiveOrWon.add(definitionId);
+        encounters.push({ id: definitionId, definitionId, map, status: 'won', spawns: [] });
+      }
+    }
+  }
+
+  const runtime = isObject(session.runtime) ? session.runtime : undefined;
+  if (runtime) {
+    filterInPlace<unknown>(
+      runtime.runs,
+      run => !(isObject(run) && isObject(run.cursor) && typeof run.cursor.script === 'string'
+        && RETIRED_COMPLETE_SCRIPTS_V8.has(run.cursor.script)),
+    );
+    const activeRunEvents = new Set<string>();
+    if (Array.isArray(runtime.runs)) {
+      for (const run of runtime.runs) {
+        if (isObject(run) && typeof run.eventId === 'string' && (run.status === 'running' || run.status === 'waiting')) {
+          activeRunEvents.add(run.eventId);
+        }
+      }
+    }
+    const filteredEventsToAdd = [...eventsToAdd].filter(eventId => !activeRunEvents.has(eventId));
+    if (filteredEventsToAdd.length > 0) {
+      const completedEvents: unknown[] = Array.isArray(runtime.completedEvents)
+        ? runtime.completedEvents
+        : (runtime.completedEvents = []);
+      appendUniqueStrings(completedEvents, filteredEventsToAdd);
+    }
+    const completedSet = new Set(
+      (Array.isArray(runtime.completedEvents) ? runtime.completedEvents : [])
+        .filter((entry): entry is string => typeof entry === 'string'),
+    );
+    if (Array.isArray(runtime.pendingOccurrences)) {
+      filterInPlace<unknown>(runtime.pendingOccurrences, pending => {
+        if (!isObject(pending) || !isObject(pending.occurrence)) return true;
+        if (pending.occurrence.source === 'quest') {
+          if (typeof pending.occurrence.key === 'string' && RETIRED_OFF_JOURNAL_BY_ID_V8.has(pending.occurrence.key)) {
+            return false;
+          }
+          // v7 有 196 条 source: 'quest' 事件，v8 缩减到 115 条；重置索引避免 nextEventIndex 越界，已处理事件由 handledOccurrences 去重。
+          pending.nextEventIndex = 0;
+        }
+        return true;
+      });
+    }
+    if (pendingBattleOccurrences.size > 0) {
+      const pendingList: unknown[] = Array.isArray(runtime.pendingOccurrences)
+        ? runtime.pendingOccurrences
+        : (runtime.pendingOccurrences = []);
+      const existingPendingIds = new Set<string>();
+      for (const entry of pendingList) {
+        if (isObject(entry) && isObject(entry.occurrence) && typeof entry.occurrence.id === 'string') {
+          existingPendingIds.add(entry.occurrence.id);
+        }
+      }
+      for (const pending of pendingBattleOccurrences.values()) {
+        if (completedSet.has(pending.eventId) || activeRunEvents.has(pending.eventId)) continue;
+        if (pending.encounterId && activeEncounterIds.has(pending.encounterId)) continue;
+        const occurrenceId = `migrate-v8:battle:${pending.key}`;
+        if (existingPendingIds.has(occurrenceId)) continue;
+        existingPendingIds.add(occurrenceId);
+        pendingList.push({
+          occurrence: {
+            id: occurrenceId,
+            source: 'battle',
+            key: pending.key,
+            sequence: 0,
+            ...(pending.map ? { map: pending.map } : {}),
+          },
+          nextEventIndex: 0,
+        });
+      }
+    }
+  }
+}
+
+/**
+ * 7 → 8：全部 135 条日志外任务退役为原生遭遇战、近身事件与语义标记。
+ * 将旧档中的退役任务状态无损翻译到 `storyWorld.flags`、`storyWorld.encounters` 与 `runtime.completedEvents`，
+ * 并从任务簿、收据与追踪槽中移除退役任务 ID。
+ */
+export const saveMigrationV7ToV8: SaveMigration = {
+  from: 7,
+  to: 8,
+  migrate(record) {
+    const next = structuredClone(record);
+    if (isObject(next.session)) migrateSessionV7ToV8(next.session);
+    return next;
+  },
+};
+
 export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigrationRegistry {
   const registry = new Map<number, SaveMigration>();
   for (const step of steps) {
@@ -558,6 +742,7 @@ export const SAVE_MIGRATIONS = defineSaveMigrations([
   saveMigrationV4ToV5,
   saveMigrationV5ToV6,
   saveMigrationV6ToV7,
+  saveMigrationV7ToV8,
 ]);
 
 export function hasSaveMigrationChain(from: number, registry: SaveMigrationRegistry = SAVE_MIGRATIONS): boolean {

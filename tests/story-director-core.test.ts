@@ -184,19 +184,6 @@ test('a story that ends into waitEncounter still settles while the encounter is 
   assert.deepEqual(order.slice(-2),['settle','checkpoint'],'收拢发生在检查点之前');
 });
 
-test('a journal-external quest popup action is skipped without blocking the node',async()=>{
-  const popup=node('popup',[],{type:'next',target:{script:'demo',node:'after'}});
-  popup.presentation=[{type:'quest-popup',kind:'complete',quest:'quest-61'}];
-  const h=harness([popup,node('after')]);
-  assert.equal(h.session.accept('quest-61'),true);
-  assert.equal(h.session.complete('quest-61'),true);
-  assert.ok(h.session.rewardReceiptFor('quest-61'));
-  let shown=0;h.ui.questPopup=async()=>{shown++;};
-  assert.equal(await h.director.start(),true);
-  assert.equal(shown,0,'日志外任务面板不显示');
-  assert.equal(h.director.runtime.eventStatus('demo-event'),'completed');
-});
-
 test('a quest completion popup finishes before the follow-up story starts',async()=>{
   const session=new Session(base);
   session.accept('grafton-mission');
@@ -216,7 +203,7 @@ test('a quest completion popup finishes before the follow-up story starts',async
   const errors:unknown[]=[];director.onError=error=>errors.push(error);
   const running=director.interact({id:'quest-npc-located-npc-40',actor:'darius',characterId:'npc-40',x:392,y:328},worldBase.actors.darius);
   for(let index=0;index<20;index++)await tick();
-  assert.deepEqual(log,['popup:complete:grafton-mission'],'奖励弹窗还开着时不能开演后续事件');
+  assert.deepEqual(log,['dialogue:嗯，回来','popup:complete:grafton-mission'],'奖励弹窗还开着时不能开演后续事件');
   assert.equal(director.runtime.eventStatus('event-6'),'idle');
   closePopup();
   await running;

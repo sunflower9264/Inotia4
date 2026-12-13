@@ -118,9 +118,9 @@ test('主线接取、商人让位、交付弹窗挂起后续剧情、按职业�
 
       const popupsBeforeGate = h.log.popups.length;
       await h.interactByIdentity('barricade', 'npc-barricade');
-      assert.equal(h.session.status('q-hidden-gate'), 'completed');
+      assert.equal(h.session.storyWorld.hasFlag('barricade-opened'), true);
       assert.equal(h.session.itemCount('west-mine-key'), 0);
-      assert.equal(h.log.popups.length, popupsBeforeGate, '日志外任务交付绝不弹出面板');
+      assert.equal(h.log.popups.length, popupsBeforeGate, '原生机关路障解锁绝不弹出任务面板');
 
       const mainQuest = miniContent.campaign.quests.find(q => q.id === 'q-main-hunt')!;
       const reagentDef = miniContent.battle.enemies.find(e => e.id === 'enemy-reagents-1')!;

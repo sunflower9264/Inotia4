@@ -38,7 +38,6 @@ let workbench: QuestWorkbench | undefined;
 let selectedOrder = 1;
 let filter: QuestFilter = 'all';
 let query = '';
-let hideJournalOutside = false;
 
 const statusElement = element('status');
 const listElement = element('quest-list');
@@ -46,7 +45,6 @@ const listSummary = element('list-summary');
 const detailElement = element('quest-detail');
 const searchInput = element<HTMLInputElement>('quest-search');
 const filterButtons = [...element('quest-filters').querySelectorAll<HTMLButtonElement>('button')];
-const hideJournalInput = element<HTMLInputElement>('hide-journal-outside');
 
 function setStatus(text: string, error = false): void {
   statusElement.textContent = text;
@@ -70,7 +68,6 @@ function visibleQuests(): QuestSummary[] {
   if (!workbench) return [];
   return workbench.quests.filter(summary =>
     (filter === 'all' || summary.kind === filter)
-    && (!hideJournalOutside || !summary.journalOutside)
     && matchesQuery(summary));
 }
 
@@ -94,7 +91,6 @@ function renderList(): void {
     const subtitle = create('span', 'quest-row-subtitle');
     subtitle.append(create('span', 'badge muted', summary.kindLabel));
     subtitle.append(create('span', undefined, summary.groupTitle));
-    if (summary.journalOutside) subtitle.append(create('span', 'badge warn', '日志外'));
     body.append(subtitle);
     row.append(body);
     const meta = create('span', 'quest-row-meta');
@@ -294,13 +290,11 @@ function renderDetail(detail: QuestDetail): void {
   eyebrow.append(create('span', 'eyebrow', `第 ${detail.order} / ${detail.total} 个任务`));
   eyebrow.append(create('span', 'badge', detail.header.kindLabel));
   eyebrow.append(create('span', 'badge muted', detail.header.groupTitle));
-  if (detail.summary.journalOutside) eyebrow.append(create('span', 'badge warn', '日志外任务'));
   if (detail.summary.repeat) eyebrow.append(create('span', 'badge muted', '可重复'));
   header.append(eyebrow);
   header.append(create('h2', undefined, detail.header.title));
   const headerMeta = create('p', 'detail-meta');
   headerMeta.append(create('span', undefined, `完成方式：${detail.header.completionText}`));
-  headerMeta.append(create('span', undefined, detail.header.journalText));
   headerMeta.append(create('span', undefined, detail.header.repeatText));
   header.append(headerMeta);
 
@@ -373,7 +367,6 @@ function renderDetail(detail: QuestDetail): void {
   } else {
     texts.append(create('p', 'detail-note', detail.texts.completeTextNote));
   }
-  if (detail.texts.journalNote) texts.append(create('p', 'detail-note warn-note', detail.texts.journalNote));
   detailElement.append(texts);
 
   const accept = detailSection('接取剧情', '默认展开');
@@ -445,10 +438,6 @@ function wireControls(): void {
       renderList();
     });
   }
-  hideJournalInput.addEventListener('change', () => {
-    hideJournalOutside = hideJournalInput.checked;
-    renderList();
-  });
   window.addEventListener('hashchange', () => {
     const order = orderFromHash();
     if (order && order !== selectedOrder) selectOrder(order, false);
@@ -472,7 +461,7 @@ async function boot(): Promise<void> {
     : ' · 顺序检查通过';
   setStatus(
     `共 ${workbench.total.quests} 个任务 · 主线 ${workbench.total.main} · 支线 ${workbench.total.side}`
-    + ` · 日志外 ${workbench.total.journalOutside} · 有缺口 ${workbench.total.withGaps}${orderIssues}`,
+    + ` · 有缺口 ${workbench.total.withGaps}${orderIssues}`,
   );
   selectOrder(orderFromHash() ?? 1);
 }

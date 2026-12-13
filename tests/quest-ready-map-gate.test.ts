@@ -20,31 +20,70 @@ function atMap(h: ReturnType<typeof playthrough>, map: string): void {
   h.session.storyWorld.apply({ kind: 'travel', destination: { map, x: 0, y: 0, facing: 'south' } });
 }
 
-test('每座城都摆着的路障，只在任务声明的交付地图亮起', () => {
+test('跨图复用的交付 NPC，只在任务声明的交付地图亮起', () => {
   const h = playthrough();
   try {
-    acceptReady(h, 'quest-381');
-    atMap(h, 'berkel-capital');
-    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120'), undefined,
-      '首都路障不能接丛林路障的交付');
-    assert.equal(h.session.marker('barricade-a1eb664e', 'npc-120'), null);
-    assert.equal(h.session.markerActor('barricade-a1eb664e', 'npc-120'), false);
-    atMap(h, 'shadow-forest-east');
-    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120')?.id, 'quest-381',
-      '丛林路障仍是正式交付点');
-    assert.equal(h.session.marker('barricade-a1eb664e', 'npc-120'), 'ready');
+    acceptReady(h, 'quest-12');
+    atMap(h, 'inside-arnen-castle01-8b6ce276');
+    assert.equal(h.session.npcQuestSlot('story-lehman-90989efd', 'npc-59'), undefined,
+      '城堡内的雷曼不能接训练场的交付');
+    assert.equal(h.session.marker('story-lehman-90989efd', 'npc-59'), null);
+    assert.equal(h.session.markerActor('story-lehman-90989efd', 'npc-59'), false);
+    atMap(h, 'training-dungeon-one');
+    assert.equal(h.session.npcQuestSlot('story-lehman-90989efd', 'npc-59')?.id, 'quest-12',
+      '训练场雷曼仍是正式交付点');
+    assert.equal(h.session.marker('story-lehman-90989efd', 'npc-59'), 'ready');
 
-    acceptReady(h, 'quest-467');
-    atMap(h, 'berkel-capital');
-    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120'), undefined);
-    atMap(h, 'blackhoods-hideout-86afa206');
-    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120')?.id, 'quest-467');
+    acceptReady(h, 'cardinal-summons');
+    atMap(h, 'cardinal-study');
+    assert.equal(h.session.npcQuestSlot('janus', 'npc-55'), undefined);
+    atMap(h, 'sanctus-church');
+    assert.equal(h.session.npcQuestSlot('janus', 'npc-55')?.id, 'cardinal-summons');
 
-    acceptReady(h, 'quest-474');
-    atMap(h, 'berkel-capital');
-    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120'), undefined);
-    atMap(h, 'drow-s-soul-district-1-0a15bce1');
-    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120')?.id, 'quest-474');
+    acceptReady(h, 'meet-portia');
+    atMap(h, 'leiden-s-house-42b05b3c');
+    assert.equal(h.session.npcQuestSlot('portia', 'npc-54'), undefined);
+    atMap(h, 'shadow-hall');
+    assert.equal(h.session.npcQuestSlot('portia', 'npc-54')?.id, 'meet-portia');
+  } finally {
+    h.director.dispose();
+  }
+});
+
+test('原生 near 路障只在各自所属地图激活，绝不在贝勒塞首都串图触发', () => {
+  const h = playthrough();
+  try {
+    const barricadeEntity = { id: 'barricade-probe', actor: 'barricade-a1eb664e', characterId: 'npc-120', x: 0, y: 0 };
+
+    // 1. 影子丛林2 路障（event-13，前置 event-2 完成）
+    h.session.adoptRuntime({
+      ...h.session.runtimeState,
+      completedEvents: [...h.session.runtimeState.completedEvents, 'event-2'],
+    });
+    assert.equal(h.session.hasNearEvent(barricadeEntity, 'shadow-forest-east'), true, '影子丛林2 路障应激活 event-13');
+    assert.equal(h.session.nearEvent(barricadeEntity, 'shadow-forest-east')?.id, 'event-13');
+    assert.equal(h.session.hasNearEvent(barricadeEntity, 'berkel-capital'), false, '首都同款路障绝不激活 event-13');
+
+    // 2. 黑帽盗贼团老巢 路障（event-247，前置 event-215 完成）
+    h.session.adoptRuntime({
+      ...h.session.runtimeState,
+      completedEvents: [...h.session.runtimeState.completedEvents, 'event-215'],
+    });
+    assert.equal(h.session.hasNearEvent(barricadeEntity, 'blackhoods-hideout-86afa206'), true, '黑帽盗贼团路障应激活 event-247');
+    assert.equal(h.session.nearEvent(barricadeEntity, 'blackhoods-hideout-86afa206')?.id, 'event-247');
+    assert.equal(h.session.hasNearEvent(barricadeEntity, 'berkel-capital'), false, '首都同款路障绝不激活 event-247');
+
+    // 3. 暗精灵魂之区域1 路障（event-276，前置 quest-242 active + event-561 完成）
+    h.session.questBook.forceAvailable('quest-242', true);
+    assert.equal(h.session.accept('quest-242'), true);
+    h.session.questBook.forceAvailable('quest-242', false);
+    h.session.adoptRuntime({
+      ...h.session.runtimeState,
+      completedEvents: [...h.session.runtimeState.completedEvents, 'event-561'],
+    });
+    assert.equal(h.session.hasNearEvent(barricadeEntity, 'drow-s-soul-district-1-0a15bce1'), true, '暗精灵区域路障应激活 event-276');
+    assert.equal(h.session.nearEvent(barricadeEntity, 'drow-s-soul-district-1-0a15bce1')?.id, 'event-276');
+    assert.equal(h.session.hasNearEvent(barricadeEntity, 'berkel-capital'), false, '首都同款路障绝不激活 event-276');
   } finally {
     h.director.dispose();
   }
@@ -53,19 +92,19 @@ test('每座城都摆着的路障，只在任务声明的交付地图亮起', ()
 test('剧情亲手放置的实例按剧情位置交付，不受 places.ready 门禁', () => {
   const h = playthrough();
   try {
-    acceptReady(h, 'quest-381');
-    atMap(h, 'berkel-capital');
+    acceptReady(h, 'quest-12');
+    atMap(h, 'inside-arnen-castle01-8b6ce276');
     h.session.storyWorld.apply({
       kind: 'place',
       scope: 'visit',
       entity: {
-        id: 'story-barricade-test', actor: 'barricade-a1eb664e', characterId: 'npc-120',
-        map: 'berkel-capital', x: 40, y: 696, visible: true, authority: 'story',
+        id: 'story-lehman-test', actor: 'story-lehman-90989efd', characterId: 'npc-59',
+        map: 'inside-arnen-castle01-8b6ce276', x: 200, y: 376, visible: true, authority: 'story',
       },
     });
-    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120', 'story-barricade-test')?.id, 'quest-381',
+    assert.equal(h.session.npcQuestSlot('story-lehman-90989efd', 'npc-59', 'story-lehman-test')?.id, 'quest-12',
       '剧情放置的实例允许在原地交付');
-    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120', 'native-barricade-elsewhere'), undefined,
+    assert.equal(h.session.npcQuestSlot('story-lehman-90989efd', 'npc-59', 'native-lehman-elsewhere'), undefined,
       '地图原生实例仍受 places.ready 门禁');
   } finally {
     h.director.dispose();
@@ -131,34 +170,34 @@ test('places.ready 列出多张地图的任务，在每张声明地图都能交�
 test('removed, static-authority, and other-map story entities do not bypass places.ready', () => {
   const h = playthrough();
   try {
-    acceptReady(h, 'quest-381');
-    atMap(h, 'shadow-forest-east');
-    h.session.storyWorld.apply({ kind: 'remove', id: 'barricade-a1eb664e-006' });
+    acceptReady(h, 'quest-12');
+    atMap(h, 'training-dungeon-one');
+    h.session.storyWorld.apply({ kind: 'remove', id: 'story-npc-59' });
     h.session.storyWorld.apply({
       kind: 'place',
       entity: {
-        id: 'forest-story-barricade', actor: 'barricade-a1eb664e', characterId: 'npc-120',
-        map: 'shadow-forest-east', x: 40, y: 40, visible: true, authority: 'story',
+        id: 'dungeon-story-lehman', actor: 'story-lehman-90989efd', characterId: 'npc-59',
+        map: 'training-dungeon-one', x: 200, y: 408, visible: true, authority: 'story',
       },
     });
-    atMap(h, 'berkel-capital');
-    assert.equal(h.session.storyWorld.isPlaced('barricade-a1eb664e-006', 'berkel-capital'), false);
-    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120', 'barricade-a1eb664e-006'), undefined);
-    assert.equal(h.session.marker('barricade-a1eb664e', 'npc-120', 'barricade-a1eb664e-006'), null);
+    atMap(h, 'inside-arnen-castle01-8b6ce276');
+    assert.equal(h.session.storyWorld.isPlaced('story-npc-59', 'inside-arnen-castle01-8b6ce276'), false);
+    assert.equal(h.session.npcQuestSlot('story-lehman-90989efd', 'npc-59', 'story-npc-59'), undefined);
+    assert.equal(h.session.marker('story-lehman-90989efd', 'npc-59', 'story-npc-59'), null);
 
-    assert.equal(h.session.storyWorld.isPlaced('forest-story-barricade', 'berkel-capital'), false);
-    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120', 'forest-story-barricade'), undefined);
+    assert.equal(h.session.storyWorld.isPlaced('dungeon-story-lehman', 'inside-arnen-castle01-8b6ce276'), false);
+    assert.equal(h.session.npcQuestSlot('story-lehman-90989efd', 'npc-59', 'dungeon-story-lehman'), undefined);
 
     h.session.storyWorld.apply({
       kind: 'place',
       scope: 'visit',
       entity: {
-        id: 'capital-static-barricade', actor: 'barricade-a1eb664e', characterId: 'npc-120',
-        map: 'berkel-capital', x: 40, y: 696, visible: true, authority: 'static',
+        id: 'castle-static-lehman', actor: 'story-lehman-90989efd', characterId: 'npc-59',
+        map: 'inside-arnen-castle01-8b6ce276', x: 200, y: 376, visible: true, authority: 'static',
       },
     });
-    assert.equal(h.session.storyWorld.isPlaced('capital-static-barricade', 'berkel-capital'), false);
-    assert.equal(h.session.npcQuestSlot('barricade-a1eb664e', 'npc-120', 'capital-static-barricade'), undefined);
+    assert.equal(h.session.storyWorld.isPlaced('castle-static-lehman', 'inside-arnen-castle01-8b6ce276'), false);
+    assert.equal(h.session.npcQuestSlot('story-lehman-90989efd', 'npc-59', 'castle-static-lehman'), undefined);
   } finally {
     h.director.dispose();
   }

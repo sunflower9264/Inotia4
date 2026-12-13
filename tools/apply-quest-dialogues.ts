@@ -10,7 +10,6 @@ import type { DialoguePackEntry, PackDialogueLine } from './quest-dialogue-packs
 const CAMPAIGN_PATH = fileURLToPath(new URL('../public/content/campaign.json', import.meta.url));
 const WORLD_PATH = fileURLToPath(new URL('../public/content/world.json', import.meta.url));
 const FORBIDDEN_INTERNAL_ID = /(?:quest|event|npc|enemy|native-group)-/;
-const TERMINAL_LANDMARKS = new Set(['quest-178', 'quest-296', 'quest-297', 'quest-459', 'quest-472']);
 
 type ApplyOp =
   | {
@@ -216,10 +215,6 @@ function planCreateOfferScript(
     errors.push(`${quest.id}: 重复登记了 create-offer-script`);
     return;
   }
-  if (quest.journal === false) {
-    errors.push(`${quest.id}: 日志外任务不能使用带 start-popup 的 create-offer-script`);
-    return;
-  }
   if (!quest.giver) {
     errors.push(`${quest.id}: 缺少发布人 giver，创建 offer 脚本将不可达`);
     return;
@@ -252,10 +247,6 @@ function planCreateCompleteScript(
 ): void {
   if (seenCompletes.has(quest.id)) {
     errors.push(`${quest.id}: 重复登记了 create-complete-script`);
-    return;
-  }
-  if (quest.journal !== false) {
-    errors.push(`${quest.id}: 日志内任务不应使用无弹窗 create-complete-script`);
     return;
   }
   if (!quest.delivery) {
@@ -296,10 +287,6 @@ export function planQuestDialoguePacks(
   const seenCompletes = new Set<string>();
 
   for (const entry of entries) {
-    if (TERMINAL_LANDMARKS.has(entry.questId)) {
-      errors.push(`${entry.questId}: 终态路标任务禁止注入交付/对白脚本`);
-      continue;
-    }
     const quest = questById.get(entry.questId);
     if (!quest) {
       errors.push(`${entry.questId}: 任务不存在`);

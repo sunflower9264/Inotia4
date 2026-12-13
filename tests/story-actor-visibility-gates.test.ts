@@ -9,12 +9,14 @@ const content = loadOfficialQuestContent();
 function context(
   quests: Record<string, QuestStatus>,
   events: Record<string, StoryEventConditionStatus> = {},
+  flags: readonly string[] = [],
 ): StoryConditionContext {
+  const flagSet = new Set(flags);
   return {
     questStatus: id => quests[id] ?? 'locked',
     eventStatus: id => events[id] ?? 'idle',
     choice: () => undefined,
-    flag: () => false,
+    flag: id => flagSet.has(id),
     world: () => undefined,
   };
 }
@@ -54,29 +56,32 @@ test('红帽盗贼团首领只在 quest-78 进行中出现，胜利后消失、�
   );
 });
 
-test('哈怒恩丛林 3 的两名贝勒塞士兵只在 quest-382/383 期间出现', () => {
+test('哈怒恩丛林 3 的两名贝勒塞士兵只在封锁与突破窗口旗标激活期间出现', () => {
   for (const id of [
     'entity-vis:hanun-forest-3-3a1017a4:npc-62',
     'entity-vis:hanun-forest-3-3a1017a4:npc-63',
   ]) {
     const soldiers = rule(id);
     assert.equal(
-      evaluateStoryCondition(soldiers.condition, context({ 'quest-383': 'active' })),
+      evaluateStoryCondition(soldiers.condition, context({}, {}, ['story:state:hanun-forest-breach'])),
       true,
-      `${id} 在 quest-383 进行中应可见`,
+      `${id} 在突破阶段旗标激活时应可见`,
     );
     assert.equal(
-      evaluateStoryCondition(soldiers.condition, context({ 'quest-382': 'active' })),
+      evaluateStoryCondition(soldiers.condition, context({}, {}, ['story:state:hanun-forest-blocked'])),
       true,
-      `${id} 在 quest-382 的拦路演出中也应可见`,
+      `${id} 在拦路阶段旗标激活时也应可见`,
     );
     assert.equal(
       evaluateStoryCondition(soldiers.condition, context({ 'quest-18': 'active' })),
       false,
-      `${id} 在 quest-382 之前不应可见`,
+      `${id} 在封锁窗口之前不应可见`,
     );
     assert.equal(
-      evaluateStoryCondition(soldiers.condition, context({ 'quest-383': 'active' }, { 'event-450': 'completed' })),
+      evaluateStoryCondition(
+        soldiers.condition,
+        context({}, { 'event-450': 'completed' }, ['story:state:hanun-forest-breach']),
+      ),
       false,
       `${id} 在 event-450 完成后不应可见`,
     );

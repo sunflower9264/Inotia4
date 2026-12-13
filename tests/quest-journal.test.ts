@@ -101,10 +101,10 @@ test('campaign validation rejects missing, duplicate, or unknown journal group r
     const content = structuredClone(campaign); change(content);
     assert.throws(() => parseCampaign(content), message);
   };
-  invalid(content => { content.questGroups = []; }, /所属分组/);
-  invalid(content => { content.questGroups[0].questIds.push('grafton-mission'); }, /标识重复/);
+  invalid(content => { content.questGroups = []; }, /所属分组|缺少分组/);
+  invalid(content => { content.questGroups[0].questIds.push('grafton-mission'); }, /标识重复|重复分组/);
   invalid(content => { content.questGroups[0].questIds.push('unknown'); }, /任务不存在/);
-  invalid(content => { content.questGroups[0].questIds = []; }, /至少一个任务/);
+  invalid(content => { content.questGroups[0].questIds = []; }, /至少一个任务|缺少分组/);
   invalid(content => { content.quests[0].goals[0].target=''; }, /目标标识/);
 });
 
@@ -117,9 +117,7 @@ test('multiple goals display independent counts and colors, without inferring co
   assert.equal(group.ready,false);assert.ok(visibleQuestText(text).includes('蛆虫肉: 5/5\n蝙蝠脆骨: 2/5'));
 });
 
-test('journal-external and internal tasks keep their progress outside the player journal',()=>{
-  const content=structuredClone(campaign);
-  content.quests[0].journal=false;content.quests[1].completion='internal';
-  const groups=questJournal(content,states({[content.quests[0].id]:questProgress('active'),[content.quests[1].id]:questProgress('ready'),[content.quests[2].id]:questProgress('active')}));
-  assert.deepEqual(groups.flatMap(group=>group.entries.map(entry=>entry.quest.id)),[content.quests[2].id]);
+test('all campaign quests enter the player journal when active or ready',()=>{
+  const groups=questJournal(campaign,states({[campaign.quests[0].id]:questProgress('active'),[campaign.quests[1].id]:questProgress('ready')}));
+  assert.deepEqual(groups.flatMap(group=>group.entries.map(entry=>entry.quest.id)).sort(),[campaign.quests[0].id,campaign.quests[1].id].sort());
 });

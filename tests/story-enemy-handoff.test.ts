@@ -20,19 +20,20 @@ const fixture = async () => {
   return h;
 };
 
-test('native event 373 ends and declarative enemyPlacement spawns the live seal protector; killing advances the quest', async () => {
+test('native event 373 ends and declarative enemyPlacement spawns the live seal protector; killing triggers event 374', async () => {
   const h = await fixture();
   let restored: ReturnType<typeof playthrough> | undefined;
   try {
     assert.ok(h.session.runtimeState.completedEvents.includes('event-373'));
-    assert.equal(h.session.status('quest-326'), 'active');
+    assert.equal(h.session.runtimeState.completedEvents.includes('event-374'), false);
     const spawn = rosterOn(h).spawns.find(entry => entry.enemyId === 'enemy-elf-seal-protector-1')!;
     assert.ok(spawn);
     assert.deepEqual([spawn.x, spawn.y, spawn.respawn], [216, 184, false]);
     restored = playthrough(JSON.parse(JSON.stringify(h.session.captureState())));
     assert.ok(rosterOn(restored).spawns.some(entry => entry.enemyId === 'enemy-elf-seal-protector-1'));
     await restored.defeat('enemy-elf-seal-protector-1');
-    assert.equal(restored.session.status('quest-326'), 'completed');
+    assert.ok(restored.session.runtimeState.completedEvents.includes('event-374'));
+    assert.equal(restored.session.status('quest-325'), 'completed');
     assert.equal(restored.session.status('quest-327'), 'ready');
     await restored.wait(DEFAULT_ENEMY_RESPAWN_MS);
     await assert.rejects(restored.defeat('enemy-elf-seal-protector-1'), /当前地图敌人/);
@@ -42,7 +43,7 @@ test('native event 373 ends and declarative enemyPlacement spawns the live seal 
   }
 });
 
-test('the declarative seal protector remains available if leaving before defeat and disappears once quest-326 completes', async () => {
+test('the declarative seal protector remains available if leaving before defeat and disappears once event-374 completes', async () => {
   const h = await fixture();
   try {
     h.session.applyStoryCommands([{ type: 'travel', destination: { map: 'shadow-camp', x: 24, y: 24, facing: 'south' } }]);
@@ -50,7 +51,7 @@ test('the declarative seal protector remains available if leaving before defeat 
     assert.ok(rosterOn(h).spawns.some(entry => entry.enemyId === 'enemy-elf-seal-protector-1'));
     assert.ok(h.session.runtimeState.completedEvents.includes('event-373'));
     await h.defeat('enemy-elf-seal-protector-1');
-    assert.equal(h.session.status('quest-326'), 'completed');
+    assert.ok(h.session.runtimeState.completedEvents.includes('event-374'));
     assert.equal(rosterOn(h).spawns.some(entry => entry.enemyId === 'enemy-elf-seal-protector-1'), false);
   } finally {
     h.director.dispose();

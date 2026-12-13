@@ -38,11 +38,11 @@ test('persistent snapshots reuse unchanged subsystem clones',()=>{
 test('a settled reward invalidates the cached receipt snapshot',()=>{
   const {session}=fixture();
   const before=session.capturePersistentState();
-  assert.equal(session.accept('quest-61'),true);
-  assert.equal(session.complete('quest-61'),true);
+  assert.equal(session.accept('cardinal-summons'),true);
+  assert.equal(session.complete('cardinal-summons'),true);
   const after=session.capturePersistentState();
   assert.notEqual(after.receipts,before.receipts,'结算后重新克隆收据');
-  assert.deepEqual(after.receipts.map(receipt=>receipt.quest),['quest-61']);
+  assert.deepEqual(after.receipts.map(receipt=>receipt.quest),['cardinal-summons']);
 });
 
 test('restoring a snapshot clears the cache so the next capture is fresh',()=>{

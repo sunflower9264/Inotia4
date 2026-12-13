@@ -18,7 +18,7 @@ import type { ActorDefinition, ActorMarker, CampaignEnemyPlacement, ChestKind, E
 import type { Campaign, CampaignQuest } from './campaign.ts';
 import { QuestBook, sideQuestIds, type QuestCommand, type QuestFact, type QuestProgress } from './quest-book.ts';
 import { evaluateStoryCondition, type StoryCondition, type StoryConditionContext, type StoryWorldValue } from './story-condition.ts';
-import { StoryWorldState, encounterSpawnId } from './story-world.ts';
+import { StoryWorldState, encounterSpawnId, type StoryEncounter } from './story-world.ts';
 import type { StoryCommand, StoryEvent } from './story-graph.ts';
 import { StoryRuntime, type StoryRuntimeSnapshot } from './story-runtime.ts';
 import { toPlaybackCheckpoint } from './playback-checkpoint.ts';
@@ -32,7 +32,7 @@ import { DEFAULT_ENEMY_RESPAWN_MS, OFFSCREEN_ENEMY_RESPAWN_MS, SessionEnemyStore
 import { SessionQuestCoordinator } from './session-quests.ts';
 import { validateSessionStoryLinks } from './session-state-validation.ts';
 import { SessionStateSnapshotter, type SessionState } from './session-state-snapshot.ts';
-import { applySessionStoryCommands, buildSupersededEncounterRepair, buildWeakenQuestTargetCommand, resolveNearStoryEvent, type AtomicSubsystem, type StoryCommitReceipt } from './session-story-commands.ts';
+import { applySessionStoryCommands, buildSupersededEncounterRepair, buildWeakenQuestTargetCommand, indexEncounterStatuses, resolveNearStoryEvent, type AtomicSubsystem, type StoryCommitReceipt } from './session-story-commands.ts';
 import { SessionTransactionCoordinator, type SessionCorePort } from './session-transactions.ts';
 import { openSessionChest, placeSessionGroundRewards, reviseOutOfBoundsLocation, settleSessionEnemyDefeat, type EnemyDefeatInput, type EnemyDefeatResult, type MapBoundary } from './session-settlement.ts';
 import { SessionWorldRules, type ActorVisibilityTarget } from './session-world-rules.ts';
@@ -99,6 +99,7 @@ export class Session {
   private worldContext: () => Record<string, StoryWorldValue> = () => ({});
   private storyConditionContext?: StoryConditionContext;
   private completedEventsProjection?: { events: readonly string[]; set: ReadonlySet<string> };
+  private encounterStatusProjection?: { revision: number; statuses: ReadonlyMap<string, StoryEncounter['status']> };
   private readonly battle?: BattleCatalog;
   private readonly stats?: CharacterStatsCatalog;
   private readonly companions?: CompanionCatalog;
@@ -359,7 +360,7 @@ export class Session {
 
   questDropRequirements(pending: ReadonlyMap<string, number> = groundLootFor(this).pendingItemCounts()): readonly (readonly QuestDropRequirement[])[] {
     this.refresh();
-    return this.questCoordinator.questDropRequirements(this.questBook, id => this.itemCount(id), pending);
+    return this.questCoordinator.questDropRequirements(this.questBook, id => this.itemCount(id), pending, condition => this.evaluateCondition(condition));
   }
   questItemRemaining(quest: string, item: string): number {
     this.refresh();
@@ -368,7 +369,7 @@ export class Session {
   }
   questItemPickupRemaining(item: string): number | undefined {
     this.refresh();
-    return this.questCoordinator.questItemPickupRemaining(this.questBook, item, this.itemCount(item));
+    return this.questCoordinator.questItemPickupRemaining(this.questBook, item, this.itemCount(item), condition => this.evaluateCondition(condition));
   }
 
   /** 每个选择标识被选中过多少次；导演用次数变化派发选择剧情，值相同也算一次。 */
@@ -398,6 +399,7 @@ export class Session {
         }
         return this.completedEventSet().has(id) ? 'completed' : 'idle';
       },
+      encounterStatus: id => this.encounterStatus(id),
       choice: id => this.storyWorld.choice(id),
       flag: id => this.storyWorld.hasFlag(id),
       world: key => this.worldValue(this.storyWorld, key),
@@ -413,6 +415,12 @@ export class Session {
     const set = new Set(events);
     this.completedEventsProjection = { events, set };
     return set;
+  }
+
+  private encounterStatus(id: string): StoryEncounter['status'] | undefined {
+    const rev = this.storyWorld.encounterRevision;
+    if (this.encounterStatusProjection?.revision !== rev) this.encounterStatusProjection = { revision: rev, statuses: indexEncounterStatuses(this.storyWorld.encounterStatuses()) };
+    return this.encounterStatusProjection.statuses.get(id);
   }
 
   private worldValue(world: StoryWorldState, key: string): StoryWorldValue | undefined {
@@ -748,7 +756,6 @@ export class Session {
     const quest = this.questCoordinator.npcQuestSlot(this.questBook, actor, characterId, mapId, this.isStoryPlaced(entityId, mapId));
     return quest && !this.questScriptWaiting(quest) ? quest : undefined;
   }
-  deliverablesFor(actor: string): CampaignQuest[] { this.refresh(); return this.questCoordinator.deliverablesFor(this.questBook, actor); }
   marker(actor: string, characterId?: string, entityId?: string, mapId = this.storyWorld.currentLocation?.map): ActorMarker | null {
     this.refresh();
     const storyPlaced = this.isStoryPlaced(entityId, mapId);
@@ -825,15 +832,18 @@ export class Session {
     if (this.runtimeSnapshot !== prev) this.runtimeRevisionValue++;
   }
 
+  private grantStoryExperience(amount: number): void {
+    if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error('剧情经验数量无效');
+    this.transactions.recordPerformance(['hero', 'skills', 'party']);
+    this.hero?.addExperience(amount);
+  }
+
   private applyQuestCommand(command: QuestCommand): void {
     const plan = this.questBook.plan(command, { stateIsCurrent: true });
     for (const item of plan.itemRemovals) if (!this.bag.remove(item.item, item.quantity)) throw new Error('剧情物品不足');
     for (const item of plan.itemGrants) { this.bag.add(item.item, item.quantity); this.noteReservedGrant(item.item); }
     for (const receipt of plan.rewards) {
-      this.questCoordinator.recordReceipt(receipt, {
-        addExperience: amount => this.hero?.addExperience(amount),
-        gainMoney: amount => this.gainMoney(amount),
-      });
+      this.questCoordinator.recordReceipt(receipt, { addExperience: amount => this.grantStoryExperience(amount), gainMoney: amount => this.gainMoney(amount) });
     }
     this.questBook.commit(plan);
     if (this.questBook.conditionUsersFor('money').size && plan.rewards.some(receipt => receipt.reward.money > 0)) {
@@ -856,6 +866,7 @@ export class Session {
       leaveBaselineState: () => this.transactions.leaveCompanionBaselineState(),
       gainMoney: amount => this.gainMoney(amount),
       spendMoney: amount => this.spendMoney(amount),
+      gainExperience: amount => this.grantStoryExperience(amount),
       noteReservedGrant: item => this.noteReservedGrant(item),
       adoptRuntime: snapshot => this.adoptRuntime(snapshot),
       getPendingNotification: () => this.pendingNotification,

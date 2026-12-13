@@ -90,6 +90,7 @@ export function storyCommandSubsystems(command: StoryCommand): readonly StorySub
     case 'item-give': return ['bag', 'reservedDrops'];
     case 'item-take': return ['bag'];
     case 'money-give': case 'money-take': return ['coins'];
+    case 'exp-give': return ['hero', 'skills', 'party'];
     case 'item-drop': return ['groundLoot'];
     case 'flag': case 'choice': case 'travel': case 'encounter': return ['storyWorld'];
     case 'world': return command.command.kind === 'encounter-result' ? ['storyWorld', 'enemies'] : ['storyWorld'];
@@ -230,6 +231,7 @@ export interface StoryCommandExecutionContext {
   getCoins(): number;
   gainMoney(amount: number): void;
   spendMoney(amount: number): void;
+  gainExperience(amount: number): void;
   noteReservedGrant(item: string): void;
   bumpChoiceWriteRevision(): void;
   refresh(): void;
@@ -291,6 +293,10 @@ export function executeStoryCommand(command: StoryCommand, ctx: StoryCommandExec
       } else {
         ctx.gainMoney(command.amount);
       }
+      return;
+    case 'exp-give':
+      if (!Number.isSafeInteger(command.amount) || command.amount <= 0) throw new Error('剧情经验数量无效');
+      ctx.gainExperience(command.amount);
       return;
     case 'item-drop':
       if (
@@ -472,6 +478,7 @@ export interface ApplyStoryCommandsHost {
   getCoins(): number;
   gainMoney(amount: number): void;
   spendMoney(amount: number): void;
+  gainExperience(amount: number): void;
   noteReservedGrant(item: string): void;
   bumpChoiceWriteRevision(): void;
   getPlayerState(): Readonly<StoryPlayerState> | undefined;
@@ -562,6 +569,7 @@ export function applySessionStoryCommands(
           getCoins: () => host.getCoins(),
           gainMoney: amount => host.gainMoney(amount),
           spendMoney: amount => host.spendMoney(amount),
+          gainExperience: amount => host.gainExperience(amount),
           noteReservedGrant: item => host.noteReservedGrant(item),
           bumpChoiceWriteRevision: () => host.bumpChoiceWriteRevision(),
           refresh: () => host.refresh(),
@@ -592,6 +600,18 @@ export function applySessionStoryCommands(
   });
   if (!options.deferFinalize) active = false;
   return receipt;
+}
+
+/** 按遭遇实例的插入顺序建立 id 与 definitionId 到最新状态的索引，确保重播遭遇时读取最新实例。 */
+export function indexEncounterStatuses(
+  statuses: ReadonlyMap<string, { status: 'prepared' | 'active' | 'won' | 'lost'; definitionId?: string }>,
+): ReadonlyMap<string, 'prepared' | 'active' | 'won' | 'lost'> {
+  const index = new Map<string, 'prepared' | 'active' | 'won' | 'lost'>();
+  for (const [instanceId, entry] of statuses) {
+    index.set(instanceId, entry.status);
+    if (entry.definitionId) index.set(entry.definitionId, entry.status);
+  }
+  return index;
 }
 
 /** 构造“削弱任务目标变成同格可交互角色”的剧情摆放命令。 */

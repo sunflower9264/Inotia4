@@ -6,11 +6,14 @@ import { questTextParts, type QuestTextPart } from '../../src/domain/quest-text.
 import { storyConditionReferences } from '../../src/domain/story-condition.ts';
 import type { ScriptOwner, StoryEvent, StoryScript } from '../../src/domain/story-graph.ts';
 import {
-  actorLabel, buildNameBook, completionLabel, conditionText, eventLabelFor, eventTriggerText,
+  actorLabel, buildNameBook, completionLabel, eventLabelFor, eventTriggerText,
   goalText, placeText, questGroupTitle, questTitle, rewardView,
   type NameBook, type TriggerDescription,
 } from './quest-format.ts';
-import { renderScript, scriptSearchText, scriptStats, type ScriptView } from './quest-script.ts';
+import {
+  buildEncounterLabels, renderScript, scriptSearchText, scriptStats, storyConditionText,
+  type ScriptView,
+} from './quest-script.ts';
 
 export interface QuestLink {
   order: number;
@@ -24,7 +27,6 @@ export interface QuestSummary {
   groupTitle: string;
   kind: 'main' | 'side';
   kindLabel: string;
-  journalOutside: boolean;
   repeat: boolean;
   completion: string;
   acceptType: string;
@@ -47,7 +49,6 @@ export interface WorkbenchTotal {
   quests: number;
   main: number;
   side: number;
-  journalOutside: number;
   withGaps: number;
   orderIssues: number;
 }
@@ -97,7 +98,6 @@ export interface QuestTextViews {
   completeText: QuestTextPart[];
   completeTextStatus: CompleteTextStatus;
   completeTextNote: string;
-  journalNote?: string;
 }
 
 export interface QuestRelations {
@@ -114,7 +114,6 @@ export interface QuestDetail {
     title: string;
     groupTitle: string;
     kindLabel: string;
-    journalText: string;
     repeatText: string;
     completionText: string;
   };
@@ -143,6 +142,7 @@ export interface QuestDetail {
 export interface QuestWorkbenchIndex {
   campaign: Campaign;
   names: NameBook;
+  encounterLabels: ReadonlyMap<string, string>;
   quests: readonly CampaignQuest[];
   orderById: ReadonlyMap<string, number>;
   groupById: ReadonlyMap<string, QuestGroupDefinition>;
@@ -238,7 +238,7 @@ function ownerSeeds(
         kind: 'event',
         type: trigger.type,
         label: trigger.label,
-        condition: event.condition ? conditionText(event.condition, index.names) : undefined,
+        condition: event.condition ? storyConditionText(event.condition, index.names, index.encounterLabels) : undefined,
         scriptName,
       }];
     }
@@ -338,7 +338,7 @@ function acceptSeeds(index: QuestWorkbenchIndex, quest: CampaignQuest): TriggerS
         kind: 'interaction',
         type: '确认事件',
         label: `确认事件：${trigger.label}`,
-        condition: event.condition ? conditionText(event.condition, index.names) : undefined,
+        condition: event.condition ? storyConditionText(event.condition, index.names, index.encounterLabels) : undefined,
         scriptName: event.script,
       });
     } else if (!event) {
@@ -378,7 +378,7 @@ function completeSeeds(index: QuestWorkbenchIndex, quest: CampaignQuest): Trigge
           kind: 'post-complete-event',
           type: '完成后触发',
           label: '交付后立即触发后续剧情',
-          condition: event.condition ? conditionText(event.condition, index.names) : undefined,
+          condition: event.condition ? storyConditionText(event.condition, index.names, index.encounterLabels) : undefined,
           scriptName: event.script,
         });
       }
@@ -439,15 +439,12 @@ function summaryGaps(
   complete: readonly TriggerSeed[],
   hasAcceptDialogue: boolean,
   hasCompleteDialogue: boolean,
-  journalOutside: boolean,
 ): string[] {
   const gaps: string[] = [];
   if (!hasAcceptDialogue) gaps.push('没有专属接取对白。');
   if (!hasCompleteDialogue) {
     if (complete.some(seed => seed.kind === 'pending')) {
-      if (!journalOutside) {
-        gaps.push('任务没有交付剧情，会停在待交付，由后续剧情读取这个状态。');
-      }
+      gaps.push('任务没有交付剧情，会停在待交付，由后续剧情读取这个状态。');
     } else {
       gaps.push('没有专属交付对白。');
     }
@@ -473,7 +470,6 @@ function questSummary(
   }
   const hasAcceptDialogue = accept.some(seed => seed.scriptName && scriptStat(index, seed.scriptName).dialogueLines > 0);
   const hasCompleteDialogue = complete.some(seed => seed.scriptName && scriptStat(index, seed.scriptName).dialogueLines > 0);
-  const journalOutside = quest.journal === false || quest.completion === 'internal';
   const searchText = [
     quest.title,
     questGroupTitle(index.names, quest.groupId),
@@ -489,7 +485,6 @@ function questSummary(
     groupTitle: questGroupTitle(index.names, quest.groupId),
     kind: group?.kind ?? 'side',
     kindLabel: group?.kind === 'main' ? '主线' : '支线',
-    journalOutside,
     repeat: quest.repeat === true,
     completion: completionLabel(quest.completion),
     acceptType: triggerType(accept, '没有接取剧情'),
@@ -498,7 +493,7 @@ function questSummary(
     deliveryName: personName(index.names, quest.delivery ?? quest.deliveryCharacterId, '没有交付人'),
     dialogueLines,
     stageCount,
-    gaps: summaryGaps(complete, hasAcceptDialogue, hasCompleteDialogue, journalOutside),
+    gaps: summaryGaps(complete, hasAcceptDialogue, hasCompleteDialogue),
     searchText,
   };
 }
@@ -557,6 +552,7 @@ export function buildQuestWorkbench(
   battle: BattleCatalog,
 ): QuestWorkbench {
   const names = buildNameBook(campaign, world, items, battle);
+  const encounterLabels = buildEncounterLabels(campaign, names);
   const orderById = new Map(campaign.quests.map((quest, position) => [quest.id, position + 1]));
   const groupById = new Map(campaign.questGroups.map(group => [group.id, group]));
   const eventById = new Map(campaign.events.map(event => [event.id, event]));
@@ -593,6 +589,7 @@ export function buildQuestWorkbench(
   const index: QuestWorkbenchIndex = {
     campaign,
     names,
+    encounterLabels,
     quests: campaign.quests,
     orderById,
     groupById,
@@ -610,7 +607,6 @@ export function buildQuestWorkbench(
     quests: quests.length,
     main: quests.filter(quest => quest.kind === 'main').length,
     side: quests.filter(quest => quest.kind === 'side').length,
-    journalOutside: quests.filter(quest => quest.journalOutside).length,
     withGaps: quests.filter(quest => quest.gaps.length > 0).length,
     orderIssues: orderIssues.length,
   };
@@ -618,7 +614,7 @@ export function buildQuestWorkbench(
 }
 
 function toCard(index: QuestWorkbenchIndex, seed: TriggerSeed): TriggerCard {
-  const script = seed.scriptName ? renderScript(seed.scriptName, index.campaign, index.names) : undefined;
+  const script = seed.scriptName ? renderScript(seed.scriptName, index.campaign, index.names, index.encounterLabels) : undefined;
   const hasDedicatedDialogue = script ? script.lineCount > 0 : false;
   let detail = seed.detail;
   if (!detail && script && !hasDedicatedDialogue) detail = '这段剧情里没有对白。';
@@ -638,12 +634,12 @@ function progressEvent(
     eventLabel: eventLabelFor(index.names, event.id),
     triggerType: trigger.type,
     triggerLabel: trigger.label,
-    condition: event.condition ? conditionText(event.condition, index.names) : undefined,
+    condition: event.condition ? storyConditionText(event.condition, index.names, index.encounterLabels) : undefined,
     isAcceptEvent: (index.acceptScripts.get(quest.id) ?? []).includes(event.script)
       || eventId === quest.interactionEvent,
     isCompleteEvent: (index.completeScripts.get(quest.id) ?? []).includes(event.script)
       || completeCardScripts.has(event.script),
-    script: renderScript(event.script, index.campaign, index.names),
+    script: renderScript(event.script, index.campaign, index.names, index.encounterLabels),
   };
 }
 
@@ -713,7 +709,6 @@ function completeTextStatus(quest: CampaignQuest, scan: CompleteDialogueScan): C
 }
 
 function textViews(index: QuestWorkbenchIndex, quest: CampaignQuest): QuestTextViews {
-  const journalOutside = quest.journal === false || quest.completion === 'internal';
   const status = completeTextStatus(quest, scanCompleteDialogue(index, quest));
   return {
     description: questTextParts(quest.description),
@@ -728,7 +723,6 @@ function textViews(index: QuestWorkbenchIndex, quest: CampaignQuest): QuestTextV
     completeText: quest.completeText ? questTextParts(quest.completeText) : [],
     completeTextStatus: status,
     completeTextNote: COMPLETE_TEXT_STATUS_LABELS[status],
-    journalNote: journalOutside ? '日志外任务：不进任务日志，也不弹接取、完成和进度提示。' : undefined,
   };
 }
 
@@ -742,7 +736,6 @@ export function buildQuestDetail(workbench: QuestWorkbench, order: number): Ques
   const complete = completeSeeds(index, quest);
   const group = quest.groupId ? index.groupById.get(quest.groupId) : undefined;
   const kindLabel = group?.kind === 'main' ? '主线' : '支线';
-  const journalOutside = quest.journal === false || quest.completion === 'internal';
   const acceptCards = accept.map(seed => toCard(index, seed));
   const completeCards = complete.map(seed => toCard(index, seed));
   const completeCardScripts = new Set(
@@ -759,7 +752,6 @@ export function buildQuestDetail(workbench: QuestWorkbench, order: number): Ques
   const previous = linksFor(index, [...storyConditionReferences(quest.availableWhen).quests]);
   const next = linksFor(index, quest.nextQuestIds ?? []);
   const groupLinks = linksFor(index, group?.questIds ?? []).filter(link => link.order !== order);
-  const journalText = journalOutside ? '日志外任务，不进任务日志' : '在任务日志里显示';
   const fallbackAccept = acceptCards.find(card => card.kind === 'giver-fallback' || card.kind === 'none');
   const fallbackComplete = completeCards.find(card => card.kind === 'delivery-fallback' || card.kind === 'pending');
   const goals = quest.goals.length
@@ -776,7 +768,6 @@ export function buildQuestDetail(workbench: QuestWorkbench, order: number): Ques
       title: quest.title,
       groupTitle: questGroupTitle(index.names, quest.groupId),
       kindLabel,
-      journalText,
       repeatText: quest.repeat ? '可以重复接取' : '只能完成一次',
       completionText: completionLabel(quest.completion),
     },
@@ -789,7 +780,7 @@ export function buildQuestDetail(workbench: QuestWorkbench, order: number): Ques
       rewards: rewardView(quest.rewards, index.names).text,
       giver: personName(index.names, quest.giver ?? quest.giverCharacterId, '没有发布人'),
       delivery: personName(index.names, quest.delivery ?? quest.deliveryCharacterId, '没有交付人'),
-      availableWhen: conditionText(quest.availableWhen, index.names),
+      availableWhen: storyConditionText(quest.availableWhen, index.names, index.encounterLabels),
       availablePlace: placeText(quest.places?.available, index.names),
       readyPlace: placeText(quest.places?.ready, index.names),
     },

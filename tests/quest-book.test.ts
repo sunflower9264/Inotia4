@@ -176,24 +176,23 @@ test('equipped-item shortcut preserves original ordered success and does not pas
   equipped.clear(); commit({ type: 'refresh' }); assert.equal(book.status(definition.id), 'active');
 });
 
-test('journal-external, internal and script-controlled quests have distinct admission and completion rules', () => {
-  const { book, commit } = fixture([rules('journal-external', { journal: false }), rules('internal', { completion: 'internal' }), rules('story', { completion: 'story' })]);
-  assert.equal(book.journalVisible('journal-external'), false); assert.equal(book.status('journal-external'), 'available');
-  assert.equal(book.journalVisible('internal'), false); assert.equal(book.status('internal'), 'locked');
-  assert.throws(() => book.plan({ type: 'accept', quest: 'internal' }), /内部任务/);
-  commit({ type: 'accept', quest: 'internal', source: 'script' });
-  commit({ type: 'script-ready', quest: 'internal' }); assert.equal(book.status('internal'), 'ready');
+test('talk and script-controlled quests have distinct admission and completion rules', () => {
+  const { book, commit } = fixture([rules('talk-quest', { completion: 'talk' }), rules('story', { completion: 'story' })]);
+  assert.equal(book.status('talk-quest'), 'available');
+  assert.equal(book.status('story'), 'available');
+  commit({ type: 'accept', quest: 'talk-quest' });
+  assert.equal(book.status('talk-quest'), 'ready');
   commit({ type: 'accept', quest: 'story' }); assert.equal(book.status('story'), 'active');
   commit({ type: 'script-ready', quest: 'story' }); assert.equal(book.status('story'), 'ready');
-  commit([{ type: 'script-complete', quest: 'internal' }, { type: 'script-complete', quest: 'story' }]);
-  assert.equal(book.status('internal'), 'completed'); assert.equal(book.status('story'), 'completed');
+  commit([{ type: 'complete', quest: 'talk-quest' }, { type: 'script-complete', quest: 'story' }]);
+  assert.equal(book.status('talk-quest'), 'completed'); assert.equal(book.status('story'), 'completed');
   // 原版 ChangeQuestState 对「已经就是目标状态」直接返回，重复结算不再发奖，也不报错。
   const repeat = commit({ type: 'script-complete', quest: 'story' });
   assert.equal(book.status('story'), 'completed'); assert.equal(repeat.rewards.length, 0);
 });
 
 test('a dialogue-free event can settle two quests in one atomic plan', () => {
-  const { book, commit } = fixture([rules('thirty', { completion: 'internal' }), rules('thirty-one', { completion: 'story' })]);
+  const { book, commit } = fixture([rules('thirty', { completion: 'story' }), rules('thirty-one', { completion: 'story' })]);
   commit({ type: 'accept', quest: 'thirty-one' }); commit({ type: 'script-ready', quest: 'thirty-one' });
   const plan = commit([{ type: 'script-complete', quest: 'thirty' }, { type: 'script-complete', quest: 'thirty-one' }]);
   assert.equal(plan.rewards.length, 2); assert.equal(book.status('thirty'), 'completed'); assert.equal(book.status('thirty-one'), 'completed');

@@ -2,6 +2,7 @@ import type { BattleCatalog } from '../domain/battle.ts';
 import type { WorldIndex, WorldMap } from '../domain/content.ts';
 import type { Campaign } from '../domain/campaign.ts';
 import type { ItemCatalog } from '../domain/items.ts';
+import { storyConditionReferences, type StoryCondition } from '../domain/story-condition.ts';
 import { storyActions } from '../domain/story-script.ts';
 import type { StoryPlace, StorySpot } from '../domain/story-graph.ts';
 import type { WardrobeCatalog } from '../domain/wardrobe.ts';
@@ -20,6 +21,45 @@ interface ContentRelations {
   audio: AudioCatalog;
   /** 已解析的地图，键是地图标识。 */
   maps: ReadonlyMap<string, WorldMap>;
+}
+
+function validateEncounterConditionReferences(
+  campaign: Campaign,
+  maps: ReadonlyMap<string, WorldMap>,
+  declaredEncounters: ReadonlySet<string>,
+  ensure: (value: unknown, message: string) => void,
+): void {
+  const check = (condition: StoryCondition | undefined): void => {
+    for (const id of storyConditionReferences(condition).encounters) {
+      ensure(declaredEncounters.has(id), `条件遭遇不存在 ${id}`);
+    }
+  };
+  for (const map of maps.values()) for (const entity of map.entities) check(entity.condition);
+  for (const script of Object.values(campaign.scripts)) {
+    for (const node of script.nodes) if (node.exit.type === 'branch') check(node.exit.condition);
+  }
+  for (const quest of campaign.quests) check(quest.availableWhen);
+  for (const event of campaign.events) check(event.condition);
+  for (const placement of [...campaign.placements, ...(campaign.mapEntryPlacements ?? [])]) check(placement.condition);
+  for (const enemy of campaign.enemyPlacements ?? []) check(enemy.condition);
+  for (const rule of campaign.enemyRules ?? []) check(rule.condition);
+  for (const rule of campaign.entityRules ?? []) check(rule.condition);
+  for (const rule of campaign.itemDropRules ?? []) check(rule.condition);
+  for (const exit of campaign.exitRules ?? []) check(exit.condition);
+}
+
+function validateCampaignItemDropRules(
+  campaign: Campaign,
+  items: ItemCatalog,
+  ensure: (value: unknown, message: string) => void,
+): void {
+  const ids = new Set<string>();
+  for (const rule of campaign.itemDropRules ?? []) {
+    ensure(rule.id && !ids.has(rule.id), `物品掉落规则标识无效或重复 ${rule.id}`);
+    ids.add(rule.id);
+    ensure(!!items.items[rule.item], `物品掉落规则物品不存在 ${rule.item}`);
+    ensure(Number.isSafeInteger(rule.quantity) && rule.quantity > 0, `物品掉落规则数量无效 ${rule.id}`);
+  }
 }
 
 export function validateContentRelations(input: ContentRelations): void {
@@ -129,7 +169,10 @@ export function validateContentRelations(input: ContentRelations): void {
   // 同一场遭遇里两条摆位完全一样，只会多出一只同样的敌人：那是复制出来的记录，不是设计。
   // 跨摆位的重复（演出位 + 参战位）在这里判断不了——原版把同一只怪先摆台前、开打前撤下再摆到
   // 开打格，两条记录的坐标本来就不同；那类重复由导出脚本的「切图作废旧单位」规则和剧情用例兜住。
+  const declaredEncounters = new Set<string>();
   const checkEncounter = (owner: string, encounter: StoryEncounter): void => {
+    declaredEncounters.add(encounter.id);
+    if (encounter.definitionId) declaredEncounters.add(encounter.definitionId);
     const seen = new Set<string>();
     for (const spawn of encounter.spawns) {
       const key = `${spawn.enemyId}|${spawn.x}|${spawn.y}`;
@@ -140,8 +183,13 @@ export function validateContentRelations(input: ContentRelations): void {
   for (const [name, script] of Object.entries(campaign.scripts))
     for (const node of script.nodes) {
       if (node.exit.type === 'waitEncounter') checkEncounter(`${name}/${node.id}`, node.exit.encounter);
-      for (const command of node.commands) if (command.type === 'encounter') checkEncounter(`${name}/${node.id}`, command.encounter);
+      for (const command of node.commands) {
+        if (command.type === 'encounter') checkEncounter(`${name}/${node.id}`, command.encounter);
+        else if (command.type === 'world' && command.command.kind === 'encounter') checkEncounter(`${name}/${node.id}`, command.command.encounter);
+      }
     }
+  validateEncounterConditionReferences(campaign, maps, declaredEncounters, ensure);
+  validateCampaignItemDropRules(campaign, items, ensure);
 
   for (const overflow of questItemOverflows(campaign))
     ensure(false, `任务 ${overflow.quest} 的 ${overflow.item} 发了 ${overflow.granted} 件，交付只需要 ${overflow.required} 件`);
