@@ -2,7 +2,7 @@
   "schema": 1,
   "summary": {
     "maps": 416,
-    "scripts": 885,
+    "scripts": 914,
     "stages": 799,
     "castMembers": 1521,
     "placeIds": 484
@@ -17,5 +17,5 @@
     "duplicatePlaceCharacterIds": 0,
     "ambiguous": 0
   },
-  "reportHash": "8fcff12261fb47554b11c87d59f2af681d62a66b908b6d90a26070ce367daed8"
+  "reportHash": "70c251ffc0dccc3758cbe8a0b36f324755551519c2eadfc0875a4db2a5cb83dc"
 }
