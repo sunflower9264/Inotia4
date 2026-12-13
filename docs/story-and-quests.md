@@ -74,7 +74,11 @@ sources:
   - tests/story-ownership.test.ts
   - tools/audit-story-contract.ts
   - tools/story-map.ts
-  - tools/warrior-viewer/
+  - tools/warrior-viewer/quest-model.ts
+  - tools/warrior-viewer/quest-format.ts
+  - tools/warrior-viewer/quest-script.ts
+  - tools/warrior-viewer/quests-main.ts
+  - tests/quest-workbench.test.ts
 related:
   - architecture.md
   - combat-and-ai.md
