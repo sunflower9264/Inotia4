@@ -4,6 +4,19 @@
 
 ---
 
+## [2026-12-13] feat | 完成台词接入交付剧情与删除未使用文本
+
+- **分类清单（`tools/complete-text-wiring.ts`）**：为 487 个任务的作者完成台词登记唯一处理方式：`already-wired` 147、`keep-npc` 31、`keep-narration` 23、`drop-covered` 33、`drop-title` 120、`drop-journal` 133。
+- **写入工具（`tools/wire-complete-text.ts`）**：提供 `--report` 逐条审阅、`--apply` 按清单写入或删除、`--check` 确认分类完整且幂等。`keep-npc` 用交付人写成 NPC 对白；`keep-narration` 用 `speaker: ""`、`actor: null`、`portrait: null`、`presentation: "screen"` 的屏幕旁白。对白和旁白都插在完成弹层之前。
+- **内容结果（`public/content/campaign.json`）**：删除 286 条不再展示的 `completeText`；新建 29 个 `complete:<questId>` 脚本，向已有或新建的完成脚本插入 38 处对白/旁白。脚本总数从 885 变为 914，舞台仍为 799。
+- **内容模型（`src/domain/campaign.ts`、`src/application/world-campaign-validation.ts`）**：`CampaignQuest.completeText` 改为可选字段，缺失时校验器通过。
+- **任务工作台（`tools/warrior-viewer/quest-model.ts`、`quests-main.ts`）**：完成台词区分五种状态：已作为 NPC 对白写入交付剧情、已作为屏幕旁白写入交付剧情、原文未逐字出现使用改写版、没有登记完成台词、尚未接入；缺口列表不再统计完成台词，日志外任务仍保留单独标记。
+- **测试**：`tests/quest-redesign-batch5.test.ts` 改为从清单读取，分别断言 NPC 对白和屏幕旁白；`tests/quest-workbench.test.ts` 覆盖五种状态且缺口不含完成台词；`tests/text-markup.test.ts`、`tests/quest-delivery-text-consistency.test.ts` 与 `tests/fixtures/story-contract-snapshot.json` 同步可选字段和脚本基线。
+- **文档**：同步 [story-and-quests.md](story-and-quests.md)、[index.md](index.md) 与 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)。
+- 验证：`node tools/wire-complete-text.ts --check`、`npm run validate:content`、`npm test -- tests/quest-redesign-batch5.test.ts`、`npm test -- tests/quest-workbench.test.ts tests/text-markup.test.ts`、`npm run test:quest-contract`、`npm run audit:story:contract`、`npm run audit:story:fast`、`npm run typecheck`、`npm run lint:code`、`npm run lint:wiki`。
+
+---
+
 ## [2026-12-13] feat | 新增任务剧情工作台
 
 - **页面（`tools/warrior-viewer/quests.html`、`quests.css`、`quests-main.ts`）**：新增独立的只读任务页 `http://localhost:4003/tools/warrior-viewer/quests.html`，按 `campaign.quests` 正式游玩顺序展示全部 487 个任务。左栏列表提供任务名、人物名和对白正文搜索，全部/主线/支线筛选与「隐藏日志外任务」开关；右栏详情用可折叠剧本卡片显示任务头、接取方式、目标、推进剧情、交付对白、奖励、任务链与缺口提示。
