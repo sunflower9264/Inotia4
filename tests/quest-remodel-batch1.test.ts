@@ -20,20 +20,24 @@ function openAt(h: Harness, mapId: string, x: number, y: number) {
 
 const CAPTAIN = 'captain-of-arnen-chasers-c9df1bc7';
 const CHIEF = 'deponin-s-supply-chief-d3772532';
-const GUARDPOST = 'guardpost-floor-3-de2fa89d';
+const RINOEN = 'rinoen-village-07e6707c';
 const UNION = 'deponin-dealers-union-d78b718f';
 const WEST = 'western-deponin-9159ab84';
 
 test('Phase 1 / 补给线 230→232→233：拆封核对、空仓库线索、账本与揭发', async () => {
-  const h = createStoryTestRuntime(content);
+  // 230：队长在罗尼恩村（event-211 完成后迁入）接取，选择拆封核对。
+  const seed = createStoryTestRuntime(content);
+  const saved = seed.saveGame();
+  saved.session.runtime.completedEvents.push('event-211');
+  seed.dispose();
+  const h = createStoryTestRuntime(content, { saved });
   try {
-    // 230：队长接取，选择拆封核对。
     h.director.holdTriggers();
     h.session.questBook.forceAvailable('quest-230', true);
-    h.placeAtDestination({ map: GUARDPOST, x: 152, y: 104, facing: 'south' });
+    h.placeAtDestination({ map: RINOEN, x: 136, y: 264, facing: 'south' });
     h.director.releaseTriggers();
 
-    const captain = findVisibleEntity(h, GUARDPOST, CAPTAIN, 'npc-205');
+    const captain = findVisibleEntity(h, RINOEN, CAPTAIN, 'npc-205');
     h.queueChoices('inspect');
     await interactWith(h, captain);
     h.session.questBook.forceAvailable('quest-230', false);
@@ -75,9 +79,9 @@ test('Phase 1 / 补给线 230→232→233：拆封核对、空仓库线索、账
     assert.equal(h.session.itemCount('supplies-2'), 1);
     assert.equal(h.log.popups.filter(p => p.kind === 'start' && p.questId === 'quest-233').length, 1);
 
-    // 233：带着账本揭发调包。
-    openAt(h, GUARDPOST, 152, 104);
-    const captainAgain = findVisibleEntity(h, GUARDPOST, CAPTAIN, 'npc-205');
+    // 233：回到罗尼恩村带着账本揭发调包。
+    openAt(h, RINOEN, 136, 264);
+    const captainAgain = findVisibleEntity(h, RINOEN, CAPTAIN, 'npc-205');
     h.queueChoices('expose');
     await interactWith(h, captainAgain);
 
@@ -93,7 +97,7 @@ test('Phase 1 / 补给线 230→232→233：拆封核对、空仓库线索、账
     assert.equal(h.session.itemCount('supplies-2'), 0);
     assert.equal(h.log.popups.filter(p => p.kind === 'complete' && p.questId === 'quest-233').length, 1);
 
-    await verifyNoDoubleCompleteAndSaveRoundtrip(h, 'quest-233', GUARDPOST, captainAgain, [
+    await verifyNoDoubleCompleteAndSaveRoundtrip(h, 'quest-233', RINOEN, captainAgain, [
       ['supplies-2', 0],
     ]);
     assert.equal(h.log.errors.length, 0);

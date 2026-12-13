@@ -9717,7 +9717,6 @@
           "sanctus-church"
         ],
         "ready": [
-          "cardinal-study",
           "sanctus-church"
         ]
       },
@@ -9765,9 +9764,7 @@
           "silent-cave-depths"
         ],
         "ready": [
-          "noxious-sanctum-floor-b2-06be5919",
-          "shadow-camp",
-          "shadow-hall"
+          "shadow-camp"
         ]
       },
       "goals": [
@@ -9803,18 +9800,12 @@
       "completeScript": "complete:knight-uniform",
       "places": {
         "available": [
-          "cardinal-study",
-          "leiden-s-house-42b05b3c",
-          "noxious-sanctum-floor-b4-17f15794",
           "shadow-hall"
         ],
         "active": [
           "shadow-training-dungeon-2-a6b8293b"
         ],
         "ready": [
-          "cardinal-study",
-          "leiden-s-house-42b05b3c",
-          "noxious-sanctum-floor-b4-17f15794",
           "shadow-hall"
         ]
       },
@@ -9866,9 +9857,6 @@
           "shadow-hall"
         ],
         "ready": [
-          "cardinal-study",
-          "leiden-s-house-42b05b3c",
-          "noxious-sanctum-floor-b4-17f15794",
           "shadow-hall"
         ]
       },
@@ -9951,7 +9939,6 @@
           "kiyan-s-room-3b44ed56"
         ],
         "ready": [
-          "berkel-church-monastery-4-73f46059",
           "shadow-warehouse-364a26cb"
         ]
       },
@@ -9985,7 +9972,6 @@
       "completeScript": "complete:quest-102",
       "places": {
         "available": [
-          "berkel-church-monastery-4-73f46059",
           "shadow-warehouse-364a26cb"
         ],
         "active": [
@@ -9993,7 +9979,6 @@
           "closed-dungeon-2-563efc16"
         ],
         "ready": [
-          "berkel-church-monastery-4-73f46059",
           "shadow-warehouse-364a26cb"
         ]
       },
@@ -10298,10 +10283,7 @@
           "leiden-s-house-42b05b3c"
         ],
         "ready": [
-          "cardinal-study",
-          "leiden-s-house-42b05b3c",
-          "noxious-sanctum-floor-b4-17f15794",
-          "shadow-hall"
+          "leiden-s-house-42b05b3c"
         ]
       },
       "goals": [
@@ -10615,7 +10597,6 @@
           "steel-orc-village-guardpost-296888b5"
         ],
         "ready": [
-          "steel-orc-village-57c67f8c",
           "steel-orc-village-guardpost-296888b5"
         ]
       },
@@ -10651,7 +10632,6 @@
       "completeScript": "complete:quest-116",
       "places": {
         "available": [
-          "steel-orc-village-57c67f8c",
           "steel-orc-village-guardpost-296888b5"
         ],
         "active": [
@@ -10659,8 +10639,7 @@
           "stranger-s-house-b201c183"
         ],
         "ready": [
-          "hwagan-canyon-2-c2fa2ee1",
-          "stranger-s-house-b201c183"
+          "hwagan-canyon-2-c2fa2ee1"
         ]
       },
       "goals": [],
@@ -10694,14 +10673,12 @@
       "completeScript": "complete:quest-117",
       "places": {
         "available": [
-          "hwagan-canyon-2-c2fa2ee1",
-          "stranger-s-house-b201c183"
+          "hwagan-canyon-2-c2fa2ee1"
         ],
         "active": [
           "hwagan-canyon-3-3ce58aef"
         ],
         "ready": [
-          "hwagan-canyon-2-c2fa2ee1",
           "stranger-s-house-b201c183"
         ]
       },
@@ -10744,7 +10721,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "hwagan-canyon-2-c2fa2ee1",
           "stranger-s-house-b201c183"
         ],
         "active": [
@@ -10844,7 +10820,6 @@
           "training-dungeon-one"
         ],
         "ready": [
-          "inside-arnen-castle01-8b6ce276",
           "training-dungeon-one"
         ]
       },
@@ -11020,10 +10995,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "blackhoods-stronghold-2-4dc049d1",
-          "fort-of-screams-floor-3-c78c50b3",
-          "kiyan-s-final-memory-layer-2-ecc3d1ca",
-          "noxious-sanctum-hall-94557645"
+          "fort-of-screams-floor-3-c78c50b3"
         ],
         "active": [
           "fort-of-screams-top-floor-91c86054"
@@ -11073,8 +11045,7 @@
           "fort-of-screams-top-floor-91c86054"
         ],
         "ready": [
-          "fort-of-screams-floor-3-c78c50b3",
-          "steel-orc-elder-s-house-8c51a1ae"
+          "fort-of-screams-floor-3-c78c50b3"
         ]
       },
       "goals": [],
@@ -11586,10 +11557,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "cardinal-study",
-          "leiden-s-house-42b05b3c",
-          "noxious-sanctum-floor-b4-17f15794",
-          "shadow-hall"
+          "leiden-s-house-42b05b3c"
         ],
         "active": [
           "cardinal-study",
@@ -11785,11 +11753,7 @@
           "berkel-capital-square-3807c990"
         ],
         "ready": [
-          "berkel-church-monastery-1-16c1f7e2",
-          "berkel-church-monastery-2-9be24245",
-          "berkel-church-monastery-3-2a901d11",
-          "empire-capital-alley-4-6f3073bb",
-          "hanun-forest-4-3a7b18ae"
+          "empire-capital-alley-4-6f3073bb"
         ]
       },
       "goals": [],
@@ -11837,11 +11801,7 @@
           "hanun-forest-4-3a7b18ae"
         ],
         "ready": [
-          "berkel-church-monastery-1-16c1f7e2",
-          "berkel-church-monastery-2-9be24245",
-          "berkel-church-monastery-3-2a901d11",
-          "empire-capital-alley-4-6f3073bb",
-          "hanun-forest-4-3a7b18ae"
+          "empire-capital-alley-4-6f3073bb"
         ]
       },
       "goals": [
@@ -11882,11 +11842,7 @@
       "completeScript": "complete:quest-142",
       "places": {
         "available": [
-          "berkel-church-monastery-1-16c1f7e2",
-          "berkel-church-monastery-2-9be24245",
-          "berkel-church-monastery-3-2a901d11",
-          "empire-capital-alley-4-6f3073bb",
-          "hanun-forest-4-3a7b18ae"
+          "empire-capital-alley-4-6f3073bb"
         ],
         "active": [
           "cardinal-study",
@@ -11895,9 +11851,6 @@
           "shadow-hall"
         ],
         "ready": [
-          "cardinal-study",
-          "leiden-s-house-42b05b3c",
-          "noxious-sanctum-floor-b4-17f15794",
           "shadow-hall"
         ]
       },
@@ -11939,9 +11892,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "cardinal-study",
-          "leiden-s-house-42b05b3c",
-          "noxious-sanctum-floor-b4-17f15794",
           "shadow-hall"
         ],
         "active": [
@@ -12036,9 +11986,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "cardinal-study",
-          "leiden-s-house-42b05b3c",
-          "noxious-sanctum-floor-b4-17f15794",
           "shadow-hall"
         ],
         "active": [
@@ -12266,8 +12213,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "goblin-prison-1-cee53ab6",
-          "goblin-s-lair-2-49c1710f"
+          "goblin-prison-1-cee53ab6"
         ],
         "active": [
           "goblin-prison-1-cee53ab6",
@@ -12435,10 +12381,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "leap-gate-district-1da2f793",
-          "leap-gate-district-a474941a",
-          "old-sanctuary-54cffd62",
-          "training-dungeon-one"
+          "leap-gate-district-1da2f793"
         ],
         "active": [
           "east-kamuran-b52d2b0e",
@@ -12448,11 +12391,7 @@
           "training-dungeon-one"
         ],
         "ready": [
-          "east-kamuran-b52d2b0e",
-          "leap-gate-district-1da2f793",
-          "leap-gate-district-a474941a",
-          "old-sanctuary-54cffd62",
-          "training-dungeon-one"
+          "leap-gate-district-1da2f793"
         ]
       },
       "goals": [
@@ -13070,8 +13009,6 @@
       "completeScript": "complete:quest-168",
       "places": {
         "available": [
-          "noxious-sanctum-floor-b2-06be5919",
-          "shadow-camp",
           "shadow-hall"
         ],
         "active": [
@@ -13080,8 +13017,6 @@
           "shadow-hall"
         ],
         "ready": [
-          "noxious-sanctum-floor-b2-06be5919",
-          "shadow-camp",
           "shadow-hall"
         ]
       },
@@ -13576,13 +13511,7 @@
           "eldorn-forest-4-280f2bf7"
         ],
         "ready": [
-          "blackhoods-hideout-86afa206",
-          "blackhoods-prison-1edb468e",
-          "blackhoods-storage-0bf7e1a1",
-          "blackhoods-stronghold-1-734bd36d",
-          "blackhoods-stronghold-2-4dc049d1",
-          "eldorn-forest-clearings-9c7ba488",
-          "rinoen-forest-4e3bc80a"
+          "eldorn-forest-clearings-9c7ba488"
         ]
       },
       "goals": [],
@@ -13758,13 +13687,7 @@
           "rinoen-forest-4e3bc80a"
         ],
         "ready": [
-          "blackhoods-hideout-86afa206",
-          "blackhoods-prison-1edb468e",
-          "blackhoods-storage-0bf7e1a1",
-          "blackhoods-stronghold-1-734bd36d",
-          "blackhoods-stronghold-2-4dc049d1",
-          "eldorn-forest-clearings-9c7ba488",
-          "rinoen-forest-4e3bc80a"
+          "eldorn-forest-clearings-9c7ba488"
         ]
       },
       "goals": [
@@ -13978,7 +13901,6 @@
           "rinoen-village-07e6707c"
         ],
         "ready": [
-          "guardpost-floor-3-de2fa89d",
           "rinoen-village-07e6707c"
         ]
       },
@@ -14029,8 +13951,7 @@
           "eldorn-forest-clearings-9c7ba488"
         ],
         "ready": [
-          "blackhoods-hideout-86afa206",
-          "eldorn-forest-clearings-9c7ba488"
+          "blackhoods-hideout-86afa206"
         ]
       },
       "goals": [
@@ -14124,9 +14045,7 @@
           "ronarck-cliffs-4f1b6c32"
         ],
         "ready": [
-          "piolren-meadows-1-b925efce",
-          "piolren-meadows-6-24b3a457",
-          "ronarck-cliffs-4f1b6c32"
+          "piolren-meadows-1-b925efce"
         ]
       },
       "goals": [],
@@ -14160,9 +14079,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "piolren-meadows-1-b925efce",
-          "piolren-meadows-6-24b3a457",
-          "ronarck-cliffs-4f1b6c32"
+          "piolren-meadows-1-b925efce"
         ],
         "active": [
           "piolren-meadows-1-b925efce",
@@ -15026,18 +14943,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "berkel-capital",
-          "berkel-church-monastery-1-16c1f7e2",
-          "blackhoods-hideout-86afa206",
-          "drow-fortress-1-b648f447",
-          "drow-fortress-3-ed91ddeb",
-          "drow-s-soul-district-1-0a15bce1",
-          "fort-of-screams-floor-3-c78c50b3",
-          "goblin-s-lair-2-49c1710f",
-          "mayor-s-house-basement-1-474a8755",
-          "oogle-habitat-3-85b56ac1",
-          "sealed-dungeon-1-1-78024c9d",
-          "sealed-dungeon-1-2-c824bb14",
           "shadow-forest-east"
         ],
         "active": [
@@ -15105,8 +15010,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "blackhoods-hideout-86afa206",
-          "eldorn-forest-clearings-9c7ba488"
+          "blackhoods-hideout-86afa206"
         ],
         "active": [
           "blackhoods-hideout-86afa206",
@@ -15204,7 +15108,6 @@
           "rinoen-village-07e6707c"
         ],
         "ready": [
-          "guardpost-floor-3-de2fa89d",
           "rinoen-village-07e6707c"
         ]
       },
@@ -15239,7 +15142,6 @@
       "completeScript": "complete:quest-213",
       "places": {
         "available": [
-          "guardpost-floor-3-de2fa89d",
           "rinoen-village-07e6707c"
         ],
         "active": [
@@ -15249,9 +15151,6 @@
           "rinoen-safehouse-109e5fcb"
         ],
         "ready": [
-          "eldorn-forest-3-6672bfd8",
-          "kamuran-wilderness-cave-018dc18d",
-          "pendrik-village-safehouse-b26c31d1",
           "rinoen-safehouse-109e5fcb"
         ]
       },
@@ -15289,9 +15188,6 @@
       "completeScript": "complete:quest-214",
       "places": {
         "available": [
-          "eldorn-forest-3-6672bfd8",
-          "kamuran-wilderness-cave-018dc18d",
-          "pendrik-village-safehouse-b26c31d1",
           "rinoen-safehouse-109e5fcb"
         ],
         "active": [
@@ -16120,7 +16016,6 @@
       "completeScript": "complete:quest-230",
       "places": {
         "available": [
-          "guardpost-floor-3-de2fa89d",
           "rinoen-village-07e6707c"
         ],
         "active": [
@@ -16263,7 +16158,6 @@
           "rinoen-village-07e6707c"
         ],
         "ready": [
-          "guardpost-floor-3-de2fa89d",
           "rinoen-village-07e6707c"
         ]
       },
@@ -16754,8 +16648,7 @@
           "white-valley-2-4d816430"
         ],
         "ready": [
-          "cure-room-f01a2e90",
-          "healer-s-house-d95340da"
+          "cure-room-f01a2e90"
         ]
       },
       "goals": [],
@@ -16792,8 +16685,7 @@
       "completeScript": "complete:quest-244",
       "places": {
         "available": [
-          "cure-room-f01a2e90",
-          "healer-s-house-d95340da"
+          "cure-room-f01a2e90"
         ],
         "active": [
           "sage-s-house-e9fc38c1"
@@ -17141,8 +17033,7 @@
           "white-valley-2-4d816430"
         ],
         "ready": [
-          "purification-cave-3-f9fbfeae",
-          "takal-woods-51810b26"
+          "purification-cave-3-f9fbfeae"
         ]
       },
       "goals": [],
@@ -17220,16 +17111,14 @@
       "completeScript": "complete:quest-253",
       "places": {
         "available": [
-          "purification-cave-3-f9fbfeae",
-          "takal-woods-51810b26"
+          "purification-cave-3-f9fbfeae"
         ],
         "active": [
           "cure-room-f01a2e90",
           "healer-s-house-d95340da"
         ],
         "ready": [
-          "cure-room-f01a2e90",
-          "healer-s-house-d95340da"
+          "cure-room-f01a2e90"
         ]
       },
       "goals": [
@@ -17271,8 +17160,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "cure-room-f01a2e90",
-          "healer-s-house-d95340da"
+          "cure-room-f01a2e90"
         ],
         "active": [
           "cure-room-f01a2e90",
@@ -18039,11 +17927,7 @@
           "snowfield-west-crossroad-c7b20634"
         ],
         "ready": [
-          "snowfield-1-2c795118",
-          "snowfield-2-669b8e3a",
-          "snowfield-east-crossroad-45fcbc15",
-          "snowfield-north-crossroad-1ebeeab2",
-          "snowfield-west-crossroad-c7b20634"
+          "snowfield-east-crossroad-45fcbc15"
         ]
       },
       "goals": [
@@ -18093,11 +17977,7 @@
           "snowfield-west-crossroad-c7b20634"
         ],
         "ready": [
-          "snowfield-1-2c795118",
-          "snowfield-2-669b8e3a",
-          "snowfield-east-crossroad-45fcbc15",
-          "snowfield-north-crossroad-1ebeeab2",
-          "snowfield-west-crossroad-c7b20634"
+          "snowfield-north-crossroad-1ebeeab2"
         ]
       },
       "goals": [
@@ -18147,10 +18027,6 @@
           "snowfield-west-crossroad-c7b20634"
         ],
         "ready": [
-          "snowfield-1-2c795118",
-          "snowfield-2-669b8e3a",
-          "snowfield-east-crossroad-45fcbc15",
-          "snowfield-north-crossroad-1ebeeab2",
           "snowfield-west-crossroad-c7b20634"
         ]
       },
@@ -18247,11 +18123,7 @@
           "snowfield-west-crossroad-c7b20634"
         ],
         "ready": [
-          "snowfield-1-2c795118",
-          "snowfield-2-669b8e3a",
-          "snowfield-east-crossroad-45fcbc15",
-          "snowfield-north-crossroad-1ebeeab2",
-          "snowfield-west-crossroad-c7b20634"
+          "snowfield-1-2c795118"
         ]
       },
       "goals": [
@@ -18293,11 +18165,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "snowfield-1-2c795118",
-          "snowfield-2-669b8e3a",
-          "snowfield-east-crossroad-45fcbc15",
-          "snowfield-north-crossroad-1ebeeab2",
-          "snowfield-west-crossroad-c7b20634"
+          "snowfield-1-2c795118"
         ],
         "active": [
           "snowfield-1-2c795118",
@@ -18909,10 +18777,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "eldorn-gateway-ccbaaf87",
-          "hall-of-abyss-f7a501f5",
-          "leap-gate-district-1da2f793",
-          "piolren-meadows-6-24b3a457"
+          "hall-of-abyss-f7a501f5"
         ],
         "active": [
           "eldorn-gateway-ccbaaf87",
@@ -19806,9 +19671,7 @@
           "eternal-snowy-forest-2-b7e43e5f"
         ],
         "ready": [
-          "eternal-snowy-forest-3-d519c1d9",
-          "eternal-snowy-valley-f39c6607",
-          "hunter-s-house-41096fbb"
+          "eternal-snowy-forest-3-d519c1d9"
         ]
       },
       "goals": [],
@@ -19852,8 +19715,6 @@
           "eternal-snowy-forest-3-d519c1d9"
         ],
         "ready": [
-          "eternal-snowy-forest-3-d519c1d9",
-          "eternal-snowy-valley-f39c6607",
           "hunter-s-house-41096fbb"
         ]
       },
@@ -20220,7 +20081,6 @@
           "lonely-plains-2171f652"
         ],
         "ready": [
-          "hunter-s-cabin-2b338220",
           "lonely-plains-2171f652"
         ]
       },
@@ -20262,7 +20122,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "hunter-s-cabin-2b338220",
           "lonely-plains-2171f652"
         ],
         "active": [
@@ -20360,9 +20219,7 @@
           "eternal-snowy-forest-3-d519c1d9"
         ],
         "ready": [
-          "eternal-snowy-forest-3-d519c1d9",
-          "eternal-snowy-valley-f39c6607",
-          "hunter-s-house-41096fbb"
+          "eternal-snowy-valley-f39c6607"
         ]
       },
       "goals": [
@@ -20402,9 +20259,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "eternal-snowy-forest-3-d519c1d9",
-          "eternal-snowy-valley-f39c6607",
-          "hunter-s-house-41096fbb"
+          "eternal-snowy-valley-f39c6607"
         ],
         "active": [
           "eternal-snowy-forest-3-d519c1d9",
@@ -20461,7 +20316,6 @@
           "abandoned-camp-6126dbdc"
         ],
         "ready": [
-          "mayor-s-house-basement-3-b330d29e",
           "sealed-dungeon-3-3-11ff2101"
         ]
       },
@@ -20635,8 +20489,7 @@
           "mist-village-1b503cf0"
         ],
         "ready": [
-          "forest-graveyard-5c61d015",
-          "sealed-dungeon-3-3-11ff2101"
+          "forest-graveyard-5c61d015"
         ]
       },
       "goals": [],
@@ -20718,7 +20571,6 @@
           "mist-village-1b503cf0"
         ],
         "ready": [
-          "forest-graveyard-5c61d015",
           "mist-village-clearings-c1defcd5"
         ]
       },
@@ -20759,7 +20611,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "forest-graveyard-5c61d015",
           "mist-village-clearings-c1defcd5"
         ],
         "active": [
@@ -20767,10 +20618,7 @@
           "mist-village-clearings-c1defcd5"
         ],
         "ready": [
-          "final-seal-s-center-93cc4231",
-          "sealed-dungeon-1-3-3275afd4",
-          "sealed-dungeon-2-3-cdbbbb1d",
-          "sealed-dungeon-3-3-11ff2101"
+          "sealed-dungeon-1-3-3275afd4"
         ]
       },
       "goals": [],
@@ -20808,10 +20656,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "final-seal-s-center-93cc4231",
-          "sealed-dungeon-1-3-3275afd4",
-          "sealed-dungeon-2-3-cdbbbb1d",
-          "sealed-dungeon-3-3-11ff2101"
+          "sealed-dungeon-1-3-3275afd4"
         ],
         "active": [
           "final-seal-s-center-93cc4231",
@@ -20820,10 +20665,7 @@
           "sealed-dungeon-3-3-11ff2101"
         ],
         "ready": [
-          "final-seal-s-center-93cc4231",
-          "sealed-dungeon-1-3-3275afd4",
-          "sealed-dungeon-2-3-cdbbbb1d",
-          "sealed-dungeon-3-3-11ff2101"
+          "sealed-dungeon-1-3-3275afd4"
         ]
       },
       "goals": [
@@ -20863,10 +20705,7 @@
       "completeScript": "complete:quest-327",
       "places": {
         "available": [
-          "final-seal-s-center-93cc4231",
-          "sealed-dungeon-1-3-3275afd4",
-          "sealed-dungeon-2-3-cdbbbb1d",
-          "sealed-dungeon-3-3-11ff2101"
+          "sealed-dungeon-1-3-3275afd4"
         ],
         "active": [
           "final-seal-s-center-93cc4231",
@@ -20916,10 +20755,7 @@
           "mist-village-healing-center-dcf13e21"
         ],
         "ready": [
-          "final-seal-s-center-93cc4231",
-          "sealed-dungeon-1-3-3275afd4",
-          "sealed-dungeon-2-3-cdbbbb1d",
-          "sealed-dungeon-3-3-11ff2101"
+          "sealed-dungeon-2-3-cdbbbb1d"
         ]
       },
       "goals": [],
@@ -20958,10 +20794,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "final-seal-s-center-93cc4231",
-          "sealed-dungeon-1-3-3275afd4",
-          "sealed-dungeon-2-3-cdbbbb1d",
-          "sealed-dungeon-3-3-11ff2101"
+          "sealed-dungeon-2-3-cdbbbb1d"
         ],
         "active": [
           "final-seal-s-center-93cc4231",
@@ -21100,8 +20933,7 @@
           "mayor-s-house-7dcaf242"
         ],
         "ready": [
-          "mayor-s-house-basement-3-b330d29e",
-          "sealed-dungeon-3-3-11ff2101"
+          "mayor-s-house-basement-3-b330d29e"
         ]
       },
       "goals": [],
@@ -21146,8 +20978,7 @@
           "sealed-dungeon-3-3-11ff2101"
         ],
         "ready": [
-          "mayor-s-house-basement-3-b330d29e",
-          "sealed-dungeon-3-3-11ff2101"
+          "mayor-s-house-basement-3-b330d29e"
         ]
       },
       "goals": [
@@ -21189,8 +21020,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "mayor-s-house-basement-3-b330d29e",
-          "sealed-dungeon-3-3-11ff2101"
+          "mayor-s-house-basement-3-b330d29e"
         ],
         "active": [
           "mayor-s-house-basement-3-b330d29e",
@@ -21374,7 +21204,6 @@
           "mist-village-deserted-house-3-cb62c9f2"
         ],
         "ready": [
-          "mayor-s-house-basement-3-b330d29e",
           "sealed-dungeon-3-3-11ff2101"
         ]
       },
@@ -21420,7 +21249,6 @@
           "sealed-dungeon-3-3-11ff2101"
         ],
         "ready": [
-          "mayor-s-house-basement-3-b330d29e",
           "sealed-dungeon-3-3-11ff2101"
         ]
       },
@@ -21465,7 +21293,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "mayor-s-house-basement-3-b330d29e",
           "sealed-dungeon-3-3-11ff2101"
         ],
         "active": [
@@ -21602,8 +21429,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "eternal-world-3-9676ac48",
-          "mist-village-deserted-house-2-cfd8b6d3",
           "sealed-room-east-eeb848fc"
         ],
         "active": [
@@ -21618,15 +21443,7 @@
           "sealed-room-west-a0be4dae"
         ],
         "ready": [
-          "abandoned-mines-3-219fbb39",
-          "dark-woods-3-2bda69eb",
-          "eternal-world-3-9676ac48",
-          "goblin-s-lair-3-c47d6e5f",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-east-eeb848fc",
-          "sealed-room-north-83f01435",
-          "sealed-room-south-52aee6b4",
-          "sealed-room-west-a0be4dae"
+          "sealed-room-east-eeb848fc"
         ]
       },
       "goals": [
@@ -21665,8 +21482,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "dark-woods-3-2bda69eb",
-          "mist-village-deserted-house-2-cfd8b6d3",
           "sealed-room-south-52aee6b4"
         ],
         "active": [
@@ -21681,15 +21496,7 @@
           "sealed-room-west-a0be4dae"
         ],
         "ready": [
-          "abandoned-mines-3-219fbb39",
-          "dark-woods-3-2bda69eb",
-          "eternal-world-3-9676ac48",
-          "goblin-s-lair-3-c47d6e5f",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-east-eeb848fc",
-          "sealed-room-north-83f01435",
-          "sealed-room-south-52aee6b4",
-          "sealed-room-west-a0be4dae"
+          "sealed-room-south-52aee6b4"
         ]
       },
       "goals": [
@@ -21728,8 +21535,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "goblin-s-lair-3-c47d6e5f",
-          "mist-village-deserted-house-2-cfd8b6d3",
           "sealed-room-west-a0be4dae"
         ],
         "active": [
@@ -21744,14 +21549,6 @@
           "sealed-room-west-a0be4dae"
         ],
         "ready": [
-          "abandoned-mines-3-219fbb39",
-          "dark-woods-3-2bda69eb",
-          "eternal-world-3-9676ac48",
-          "goblin-s-lair-3-c47d6e5f",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-east-eeb848fc",
-          "sealed-room-north-83f01435",
-          "sealed-room-south-52aee6b4",
           "sealed-room-west-a0be4dae"
         ]
       },
@@ -21791,8 +21588,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "abandoned-mines-3-219fbb39",
-          "mist-village-deserted-house-2-cfd8b6d3",
           "sealed-room-north-83f01435"
         ],
         "active": [
@@ -21807,15 +21602,7 @@
           "sealed-room-west-a0be4dae"
         ],
         "ready": [
-          "abandoned-mines-3-219fbb39",
-          "dark-woods-3-2bda69eb",
-          "eternal-world-3-9676ac48",
-          "goblin-s-lair-3-c47d6e5f",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-east-eeb848fc",
-          "sealed-room-north-83f01435",
-          "sealed-room-south-52aee6b4",
-          "sealed-room-west-a0be4dae"
+          "sealed-room-north-83f01435"
         ]
       },
       "goals": [
@@ -23269,9 +23056,7 @@
           "eternal-world-2-918657cd"
         ],
         "ready": [
-          "eternal-world-3-9676ac48",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-east-eeb848fc"
+          "eternal-world-3-9676ac48"
         ]
       },
       "goals": [
@@ -23320,9 +23105,7 @@
           "eternal-world-2-918657cd"
         ],
         "ready": [
-          "eternal-world-3-9676ac48",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-east-eeb848fc"
+          "eternal-world-3-9676ac48"
         ]
       },
       "goals": [
@@ -23425,9 +23208,7 @@
           "dark-woods-2-02c7c690"
         ],
         "ready": [
-          "dark-woods-3-2bda69eb",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-south-52aee6b4"
+          "dark-woods-3-2bda69eb"
         ]
       },
       "goals": [
@@ -23476,9 +23257,7 @@
           "dark-woods-2-02c7c690"
         ],
         "ready": [
-          "dark-woods-3-2bda69eb",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-south-52aee6b4"
+          "dark-woods-3-2bda69eb"
         ]
       },
       "goals": [
@@ -23581,9 +23360,7 @@
           "goblin-s-lair-2-50b32f60"
         ],
         "ready": [
-          "goblin-s-lair-3-c47d6e5f",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-west-a0be4dae"
+          "goblin-s-lair-3-c47d6e5f"
         ]
       },
       "goals": [
@@ -23632,7 +23409,6 @@
           "nirniti-s-house-96a77301"
         ],
         "ready": [
-          "kamuran-wilderness-cave-018dc18d",
           "nirniti-s-house-96a77301"
         ]
       },
@@ -23674,9 +23450,7 @@
           "goblin-s-lair-2-50b32f60"
         ],
         "ready": [
-          "goblin-s-lair-3-c47d6e5f",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-west-a0be4dae"
+          "goblin-s-lair-3-c47d6e5f"
         ]
       },
       "goals": [
@@ -23765,10 +23539,7 @@
           "heket-greenlands-38fa92bf"
         ],
         "ready": [
-          "cardinal-study",
-          "leiden-s-house-42b05b3c",
-          "noxious-sanctum-floor-b4-17f15794",
-          "shadow-hall"
+          "leiden-s-house-42b05b3c"
         ]
       },
       "goals": [],
@@ -23807,10 +23578,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "cardinal-study",
-          "leiden-s-house-42b05b3c",
-          "noxious-sanctum-floor-b4-17f15794",
-          "shadow-hall"
+          "leiden-s-house-42b05b3c"
         ],
         "active": [
           "cardinal-study",
@@ -23856,9 +23624,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "eldorn-forest-3-6672bfd8",
-          "kamuran-wilderness-cave-018dc18d",
-          "pendrik-village-safehouse-b26c31d1",
           "rinoen-safehouse-109e5fcb"
         ],
         "active": [
@@ -23950,9 +23715,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "eternal-world-3-9676ac48",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-east-eeb848fc"
+          "eternal-world-3-9676ac48"
         ],
         "active": [
           "eternal-world-3-9676ac48",
@@ -23960,9 +23723,7 @@
           "sealed-room-east-eeb848fc"
         ],
         "ready": [
-          "eternal-world-3-9676ac48",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-east-eeb848fc"
+          "eternal-world-3-9676ac48"
         ]
       },
       "goals": [
@@ -24001,9 +23762,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "dark-woods-3-2bda69eb",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-south-52aee6b4"
+          "dark-woods-3-2bda69eb"
         ],
         "active": [
           "dark-woods-3-2bda69eb",
@@ -24011,9 +23770,7 @@
           "sealed-room-south-52aee6b4"
         ],
         "ready": [
-          "dark-woods-3-2bda69eb",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-south-52aee6b4"
+          "dark-woods-3-2bda69eb"
         ]
       },
       "goals": [
@@ -24052,9 +23809,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "goblin-s-lair-3-c47d6e5f",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-west-a0be4dae"
+          "goblin-s-lair-3-c47d6e5f"
         ],
         "active": [
           "goblin-s-lair-3-c47d6e5f",
@@ -24062,9 +23817,7 @@
           "sealed-room-west-a0be4dae"
         ],
         "ready": [
-          "goblin-s-lair-3-c47d6e5f",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-west-a0be4dae"
+          "goblin-s-lair-3-c47d6e5f"
         ]
       },
       "goals": [
@@ -24157,9 +23910,7 @@
           "northwest-side-of-arnen-castle-1b3a4e22"
         ],
         "ready": [
-          "inside-arnen-castle01-8b6ce276",
-          "inside-arnen-castle02-9a1430d7",
-          "northwest-side-of-arnen-castle-1b3a4e22"
+          "inside-arnen-castle01-8b6ce276"
         ]
       },
       "goals": [
@@ -24262,9 +24013,7 @@
           "abandoned-mines-2-2fa7e35c"
         ],
         "ready": [
-          "abandoned-mines-3-219fbb39",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-north-83f01435"
+          "abandoned-mines-3-219fbb39"
         ]
       },
       "goals": [
@@ -24313,9 +24062,7 @@
           "abandoned-mines-2-2fa7e35c"
         ],
         "ready": [
-          "abandoned-mines-3-219fbb39",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-north-83f01435"
+          "abandoned-mines-3-219fbb39"
         ]
       },
       "goals": [
@@ -24667,9 +24414,7 @@
           "sealed-room-east-eeb848fc"
         ],
         "ready": [
-          "eternal-world-3-9676ac48",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-east-eeb848fc"
+          "eternal-world-3-9676ac48"
         ]
       },
       "goals": [
@@ -24715,7 +24460,6 @@
           "inside-arnen-castle01-8b6ce276"
         ],
         "ready": [
-          "channel-s-room-7b015862",
           "inside-arnen-castle01-8b6ce276"
         ]
       },
@@ -24764,9 +24508,7 @@
           "sealed-room-south-52aee6b4"
         ],
         "ready": [
-          "dark-woods-3-2bda69eb",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-south-52aee6b4"
+          "dark-woods-3-2bda69eb"
         ]
       },
       "goals": [
@@ -24814,9 +24556,7 @@
           "sealed-room-west-a0be4dae"
         ],
         "ready": [
-          "goblin-s-lair-3-c47d6e5f",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-west-a0be4dae"
+          "goblin-s-lair-3-c47d6e5f"
         ]
       },
       "goals": [
@@ -24971,9 +24711,7 @@
           "sealed-room-north-83f01435"
         ],
         "ready": [
-          "abandoned-mines-3-219fbb39",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-north-83f01435"
+          "abandoned-mines-3-219fbb39"
         ]
       },
       "goals": [
@@ -25353,9 +25091,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "abandoned-mines-3-219fbb39",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-north-83f01435"
+          "abandoned-mines-3-219fbb39"
         ],
         "active": [
           "abandoned-mines-3-219fbb39",
@@ -25363,9 +25099,7 @@
           "sealed-room-north-83f01435"
         ],
         "ready": [
-          "abandoned-mines-3-219fbb39",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-north-83f01435"
+          "abandoned-mines-3-219fbb39"
         ]
       },
       "goals": [
@@ -25500,7 +25234,6 @@
           "rinoen-safehouse-109e5fcb"
         ],
         "ready": [
-          "eldorn-forest-3-6672bfd8",
           "rinoen-safehouse-109e5fcb"
         ]
       },
@@ -27466,7 +27199,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "berkel-capital",
           "kiyan-s-final-memory-layer-1-3f5f502a"
         ],
         "active": [
@@ -28130,7 +27862,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "ben-s-mansion-6cab4760",
           "south-pendrik-6312caf9"
         ],
         "active": [
@@ -28212,19 +27943,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "berkel-capital",
-          "berkel-church-monastery-1-16c1f7e2",
-          "blackhoods-hideout-86afa206",
-          "drow-fortress-1-b648f447",
-          "drow-fortress-3-ed91ddeb",
-          "drow-s-soul-district-1-0a15bce1",
-          "fort-of-screams-floor-3-c78c50b3",
-          "goblin-s-lair-2-49c1710f",
-          "mayor-s-house-basement-1-474a8755",
-          "oogle-habitat-3-85b56ac1",
-          "sealed-dungeon-1-1-78024c9d",
-          "sealed-dungeon-1-2-c824bb14",
-          "shadow-forest-east"
+          "blackhoods-hideout-86afa206"
         ],
         "active": [
           "blackhoods-storage-0bf7e1a1"
@@ -28473,9 +28192,6 @@
           "eldorn-forest-4-280f2bf7"
         ],
         "ready": [
-          "eldorn-forest-3-6672bfd8",
-          "kamuran-wilderness-cave-018dc18d",
-          "pendrik-village-safehouse-b26c31d1",
           "rinoen-safehouse-109e5fcb"
         ]
       },
@@ -29005,9 +28721,7 @@
           "mist-village-deserted-house-2-cfd8b6d3"
         ],
         "ready": [
-          "eternal-world-3-9676ac48",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-east-eeb848fc"
+          "mist-village-deserted-house-2-cfd8b6d3"
         ]
       },
       "goals": [],
@@ -29054,9 +28768,7 @@
           "mist-village-deserted-house-2-cfd8b6d3"
         ],
         "ready": [
-          "dark-woods-3-2bda69eb",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-south-52aee6b4"
+          "mist-village-deserted-house-2-cfd8b6d3"
         ]
       },
       "goals": [],
@@ -29103,9 +28815,7 @@
           "mist-village-deserted-house-2-cfd8b6d3"
         ],
         "ready": [
-          "goblin-s-lair-3-c47d6e5f",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-west-a0be4dae"
+          "mist-village-deserted-house-2-cfd8b6d3"
         ]
       },
       "goals": [],
@@ -29152,9 +28862,7 @@
           "mist-village-deserted-house-2-cfd8b6d3"
         ],
         "ready": [
-          "abandoned-mines-3-219fbb39",
-          "mist-village-deserted-house-2-cfd8b6d3",
-          "sealed-room-north-83f01435"
+          "mist-village-deserted-house-2-cfd8b6d3"
         ]
       },
       "goals": [],
@@ -30160,7 +29868,6 @@
           "nirniti-s-house-96a77301"
         ],
         "ready": [
-          "kamuran-wilderness-cave-018dc18d",
           "nirniti-s-house-96a77301"
         ]
       },
@@ -30201,7 +29908,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "kamuran-wilderness-cave-018dc18d",
           "nirniti-s-house-96a77301"
         ],
         "active": [
@@ -30345,8 +30051,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "kamuran-wilderness-cave-018dc18d",
-          "nirniti-s-house-96a77301"
+          "kamuran-wilderness-cave-018dc18d"
         ],
         "active": [
           "kamuran-wilderness-cave-018dc18d",
@@ -31039,8 +30744,7 @@
           "south-pendrik-6312caf9"
         ],
         "ready": [
-          "ben-s-mansion-6cab4760",
-          "south-pendrik-6312caf9"
+          "ben-s-mansion-6cab4760"
         ]
       },
       "goals": [],
@@ -31077,15 +30781,13 @@
       "completeScript": "complete:quest-76",
       "places": {
         "available": [
-          "ben-s-mansion-6cab4760",
-          "south-pendrik-6312caf9"
+          "ben-s-mansion-6cab4760"
         ],
         "active": [
           "delos-cave-9172c82a"
         ],
         "ready": [
-          "ben-s-mansion-6cab4760",
-          "south-pendrik-6312caf9"
+          "ben-s-mansion-6cab4760"
         ]
       },
       "goals": [
@@ -31124,16 +30826,14 @@
       "completeScript": "complete:quest-77",
       "places": {
         "available": [
-          "ben-s-mansion-6cab4760",
-          "south-pendrik-6312caf9"
+          "ben-s-mansion-6cab4760"
         ],
         "active": [
           "delos-highlands-fe5f9057",
           "delos-swamps-2-a4b229dc"
         ],
         "ready": [
-          "ben-s-mansion-6cab4760",
-          "south-pendrik-6312caf9"
+          "ben-s-mansion-6cab4760"
         ]
       },
       "goals": [
@@ -31172,8 +30872,7 @@
       "completeScript": "complete:quest-78",
       "places": {
         "available": [
-          "ben-s-mansion-6cab4760",
-          "south-pendrik-6312caf9"
+          "ben-s-mansion-6cab4760"
         ],
         "active": [
           "ben-s-mansion-6cab4760",
@@ -31226,8 +30925,7 @@
           "south-pendrik-6312caf9"
         ],
         "ready": [
-          "ben-s-mansion-6cab4760",
-          "south-pendrik-6312caf9"
+          "ben-s-mansion-6cab4760"
         ]
       },
       "goals": [
@@ -31270,9 +30968,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "ben-s-mansion-6cab4760",
-          "pendrik-village-14276a64",
-          "south-pendrik-6312caf9"
+          "ben-s-mansion-6cab4760"
         ],
         "active": [
           "ben-s-mansion-6cab4760",
@@ -31280,8 +30976,6 @@
           "south-pendrik-6312caf9"
         ],
         "ready": [
-          "guardpost-floor-1-6dd871eb",
-          "guardpost-floor-2-8ffd8a17",
           "guardpost-floor-3-de2fa89d"
         ]
       },
@@ -31323,17 +31017,14 @@
       "completeScript": null,
       "places": {
         "available": [
-          "ben-s-mansion-6cab4760",
-          "south-pendrik-6312caf9"
+          "ben-s-mansion-6cab4760"
         ],
         "active": [
           "ben-s-mansion-6cab4760",
           "south-pendrik-6312caf9"
         ],
         "ready": [
-          "ben-s-mansion-6cab4760",
-          "pendrik-village-14276a64",
-          "south-pendrik-6312caf9"
+          "ben-s-mansion-6cab4760"
         ]
       },
       "goals": [],
@@ -31379,8 +31070,6 @@
           "guardpost-floor-3-de2fa89d"
         ],
         "ready": [
-          "guardpost-floor-1-6dd871eb",
-          "guardpost-floor-2-8ffd8a17",
           "guardpost-floor-3-de2fa89d"
         ]
       },
@@ -31431,10 +31120,7 @@
           "rinoen-safehouse-109e5fcb"
         ],
         "ready": [
-          "eldorn-forest-3-6672bfd8",
-          "kamuran-wilderness-cave-018dc18d",
-          "pendrik-village-safehouse-b26c31d1",
-          "rinoen-safehouse-109e5fcb"
+          "pendrik-village-safehouse-b26c31d1"
         ]
       },
       "goals": [],
@@ -31469,10 +31155,7 @@
       "completeScript": null,
       "places": {
         "available": [
-          "eldorn-forest-3-6672bfd8",
-          "kamuran-wilderness-cave-018dc18d",
-          "pendrik-village-safehouse-b26c31d1",
-          "rinoen-safehouse-109e5fcb"
+          "pendrik-village-safehouse-b26c31d1"
         ],
         "active": [
           "eldorn-forest-3-6672bfd8",
@@ -31481,7 +31164,6 @@
           "rinoen-safehouse-109e5fcb"
         ],
         "ready": [
-          "ben-s-mansion-6cab4760",
           "south-pendrik-6312caf9"
         ]
       },
@@ -31741,8 +31423,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "noxious-sanctum-floor-b2-06be5919",
-          "shadow-camp",
           "shadow-hall"
         ],
         "active": [
@@ -31795,7 +31475,6 @@
           "south-pendrik-6312caf9"
         ],
         "ready": [
-          "ben-s-mansion-6cab4760",
           "south-pendrik-6312caf9"
         ]
       },
@@ -31835,7 +31514,6 @@
       "completeScript": null,
       "places": {
         "available": [
-          "ben-s-mansion-6cab4760",
           "south-pendrik-6312caf9"
         ],
         "active": [
@@ -32149,8 +31827,6 @@
           "guardpost-floor-3-de2fa89d"
         ],
         "ready": [
-          "guardpost-floor-1-6dd871eb",
-          "guardpost-floor-2-8ffd8a17",
           "guardpost-floor-3-de2fa89d"
         ]
       },
@@ -32198,8 +31874,7 @@
           "sanctus-church"
         ],
         "ready": [
-          "cardinal-study",
-          "sanctus-church"
+          "cardinal-study"
         ]
       },
       "goals": [],

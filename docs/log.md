@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-13] fix | 按剧情阶段与世界可达性收窄 144 处跨阶段任务地点并纳入快速门禁
+
+- **根因**：`public/content/campaign.json` 中历史生成的 `quest.places.available` / `places.ready` 把跨章节迁徙 NPC（如卓拉德、费罗赛普妮、亚努斯、贝恩、雷顿、艾伦尼追击队长等）在全战役出现过的所有地图以及事件前置的多余地图全部汇总进了 `alternatives`，导致工作台显示未来阶段地图、运行时 `session-quests.ts` 交付/接取门禁过宽（如 `quest-230`/`quest-233` 原本可在第 2 章警卫哨所 3 层跨图触发）、`story-entry.ts` 预热无关剧情脚本。
+- **结构化工具与门禁（`tools/derive-quest-places.ts`、`tests/quest-places.test.ts`）**：新增幂等推导与审计工具（`--report`/`--check`/`--apply`），基于地图出口与 `exitRules` 连通、战斗刷怪/遭遇战、事件/选择/标记、同 NPC 优先交付规则与同步 `source: 'quest'` 支配闭包，以三值逻辑过滤 `campaign.placements` 与 `entityRules`，并按脚本控制流（CFG）定位完成/接取命令的真实执行舞台同时过滤已激活空操作事件。全量收窄 144 处跨阶段地点后，487 个任务的 `ready` 多图数从 89 归零，`available` 多图数从 55 归零（`SAVE_FORMAT` 保持 7 不变）。
+- **测试、基线与文档**：`tests/quest-places.test.ts` 含多图与错误单图反作弊种子测试并接入 `npm run audit:story:fast`；刷新 `tests/fixtures/story-contract-snapshot.json`（仅 `quest.*.places` 变更，`saveIdentity` 零改动）；同步更新 `tests/quest-remodel-batch1.test.ts` 中 `quest-230`/`quest-233` 到真实地图罗尼恩村、`tests/quest-ready-map-gate.test.ts` 用合成战役测试多图交付门禁并锁定 `quest-115` 仅在守备哨所亮起，并在 `tests/quest-workbench.test.ts` 锁定「刺杀格里普顿伯爵」待交付地点为「黑暗骑士团营地」；同步更新 [story-and-quests.md](story-and-quests.md) 与 [tools/AGENTS.md](../tools/AGENTS.md)。
+
+---
+
 ## [2026-12-13] feat | 全量补齐 123 处任务工作台对白缺口（487 个任务缺口清零）
 
 - **对白注入工具与数据包（`tools/apply-quest-dialogues.ts`、`tools/quest-dialogue-packs/`）**：新增幂等对白注入工具（`--check`/`--apply`），按完整对白字段（正文、说话人、演员、立绘、表现模式）校验幂等，拒绝控制码非法、内部 ID 泄露、节点部分重叠重复追加、脚本覆盖冲突、缺发布人/交付人、日志外 `quest-popup` 与终态路标脚本注入。按五批（Batch 2 静默交付与日志外接取、Batch 3 全部 28 个主线接取、Batch 4a 29 个早中期支线、Batch 4b 31 个中后期与链式支线、Batch 4c 12 个巴文迪猎人与 11 个保留说话人「融合器」的系列支线）共登记并注入 123 条对白数据包。

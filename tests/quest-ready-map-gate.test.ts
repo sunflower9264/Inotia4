@@ -73,14 +73,55 @@ test('剧情亲手放置的实例按剧情位置交付，不受 places.ready 门
 });
 
 test('places.ready 列出多张地图的任务，在每张声明地图都能交付', () => {
+  const campaign: Campaign = {
+    version: 2,
+    contentVersion: 1,
+    start: { map: 'map-a', actor: 'player', x: 16, y: 16, facing: 'south', script: 'opening' },
+    quests: [{
+      id: 'multi-ready-quest',
+      title: '多图交付',
+      description: '',
+      giver: 'guard',
+      giverCharacterId: 'npc-1',
+      delivery: 'guard',
+      deliveryCharacterId: 'npc-1',
+      guidance: { available: '', active: '' },
+      goals: [],
+      completion: 'talk',
+      places: {
+        ready: {
+          type: 'alternatives',
+          spots: [
+            { map: 'map-a', x: 16, y: 16, source: 'test' },
+            { map: 'map-b', x: 32, y: 32, source: 'test' },
+          ],
+        },
+      },
+      progressText: '',
+      completeText: '',
+    }],
+    placements: [],
+    questGroups: [],
+    events: [],
+    scripts: { opening: { entry: 'entry', nodes: [{ id: 'entry', presentation: [], commands: [], exit: { type: 'end' } }] } },
+  };
+  const session = new Session(campaign);
+  session.storyWorld.apply({ kind: 'travel', destination: { map: 'map-a', x: 0, y: 0, facing: 'south' } });
+  assert.equal(session.accept('multi-ready-quest'), true);
+  for (const map of ['map-a', 'map-b']) {
+    session.storyWorld.apply({ kind: 'travel', destination: { map, x: 0, y: 0, facing: 'south' } });
+    assert.equal(session.npcQuestSlot('guard', 'npc-1')?.id, 'multi-ready-quest', map);
+  }
+  session.storyWorld.apply({ kind: 'travel', destination: { map: 'map-c', x: 0, y: 0, facing: 'south' } });
+  assert.equal(session.npcQuestSlot('guard', 'npc-1'), undefined);
+
+  // 正式内容中长老的起居（quest-115）已收窄到守备哨所，不再于旧阶段地图亮起。
   const h = playthrough();
   try {
     acceptReady(h, 'quest-115');
-    for (const map of ['steel-orc-village-57c67f8c', 'steel-orc-village-guardpost-296888b5']) {
-      atMap(h, map);
-      assert.equal(h.session.npcQuestSlot('story-chief-guard-marduk-9f22e5ce', 'npc-250')?.id, 'quest-115', map);
-    }
-    atMap(h, 'berkel-capital');
+    atMap(h, 'steel-orc-village-guardpost-296888b5');
+    assert.equal(h.session.npcQuestSlot('story-chief-guard-marduk-9f22e5ce', 'npc-250')?.id, 'quest-115');
+    atMap(h, 'steel-orc-village-57c67f8c');
     assert.equal(h.session.npcQuestSlot('story-chief-guard-marduk-9f22e5ce', 'npc-250'), undefined);
   } finally {
     h.director.dispose();

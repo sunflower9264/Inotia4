@@ -276623,27 +276623,11 @@
           "source": "enemy-spawn"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "noxious-sanctum-floor-b2-06be5919",
-              "x": 248,
-              "y": 248,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "shadow-camp",
-              "x": 264,
-              "y": 344,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 264,
-              "y": 344,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-camp",
+          "x": 264,
+          "y": 344,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-2",
@@ -276722,27 +276706,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cardinal-study",
-              "x": 200,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "cardinal-study",
-              "x": 232,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "sanctus-church",
-              "x": 408,
-              "y": 168,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "sanctus-church",
+          "x": 408,
+          "y": 168,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -276829,33 +276797,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cardinal-study",
-              "x": 280,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "leiden-s-house-42b05b3c",
-              "x": 152,
-              "y": 216,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "noxious-sanctum-floor-b4-17f15794",
-              "x": 200,
-              "y": 232,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 216,
-              "y": 264,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-hall",
+          "x": 216,
+          "y": 264,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -276946,33 +276892,11 @@
       "completeText": "这么快啊？做得好，凯恩。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cardinal-study",
-              "x": 280,
-              "y": 104,
-              "source": "quest-available"
-            },
-            {
-              "map": "leiden-s-house-42b05b3c",
-              "x": 152,
-              "y": 216,
-              "source": "quest-available"
-            },
-            {
-              "map": "noxious-sanctum-floor-b4-17f15794",
-              "x": 200,
-              "y": 232,
-              "source": "quest-available"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 216,
-              "y": 264,
-              "source": "quest-available"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-hall",
+          "x": 216,
+          "y": 264,
+          "source": "quest-available"
         },
         "active": {
           "type": "alternatives",
@@ -277010,33 +276934,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cardinal-study",
-              "x": 280,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "leiden-s-house-42b05b3c",
-              "x": 152,
-              "y": 216,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "noxious-sanctum-floor-b4-17f15794",
-              "x": 200,
-              "y": 232,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 216,
-              "y": 264,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-hall",
+          "x": 216,
+          "y": 264,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-4",
@@ -277075,27 +276977,11 @@
       "progressText": "为了加入圣女救援队，需要把$R贝伦多的推荐书$B送给$R哈怒恩丛林1$B里的$S莱曼$B。$R哈怒恩丛林1$B就在$R帝国首都$B的$R东南边$B。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "noxious-sanctum-floor-b2-06be5919",
-              "x": 200,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "shadow-camp",
-              "x": 360,
-              "y": 344,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 440,
-              "y": 184,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-hall",
+          "x": 440,
+          "y": 184,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -277379,27 +277265,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 200,
-              "y": 376,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 520,
-              "y": 424,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "training-dungeon-one",
-              "x": 200,
-              "y": 408,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "training-dungeon-one",
+          "x": 200,
+          "y": 408,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -277547,87 +277417,11 @@
       "progressText": "导入战斗03任务",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "berkel-capital",
-              "x": 520,
-              "y": 216,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "berkel-church-monastery-1-16c1f7e2",
-              "x": 424,
-              "y": 72,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 152,
-              "y": 552,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "drow-fortress-1-b648f447",
-              "x": 72,
-              "y": 40,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "drow-fortress-3-ed91ddeb",
-              "x": 184,
-              "y": 344,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "drow-s-soul-district-1-0a15bce1",
-              "x": 56,
-              "y": 360,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "fort-of-screams-floor-3-c78c50b3",
-              "x": 328,
-              "y": 584,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "goblin-s-lair-2-49c1710f",
-              "x": 616,
-              "y": 152,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "mayor-s-house-basement-1-474a8755",
-              "x": 520,
-              "y": 360,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "oogle-habitat-3-85b56ac1",
-              "x": 264,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-1-1-78024c9d",
-              "x": 728,
-              "y": 296,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-1-2-c824bb14",
-              "x": 696,
-              "y": 280,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "shadow-forest-east",
-              "x": 568,
-              "y": 440,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-forest-east",
+          "x": 568,
+          "y": 440,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -279469,21 +279263,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-wilderness-cave-018dc18d",
-              "x": 88,
-              "y": 200,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "nirniti-s-house-96a77301",
-              "x": 136,
-              "y": 120,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "nirniti-s-house-96a77301",
+          "x": 136,
+          "y": 120,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -279717,27 +279501,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 600,
-              "y": 504,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "inside-arnen-castle02-9a1430d7",
-              "x": 584,
-              "y": 40,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "northwest-side-of-arnen-castle-1b3a4e22",
-              "x": 136,
-              "y": 136,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "inside-arnen-castle01-8b6ce276",
+          "x": 600,
+          "y": 504,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-7",
@@ -279793,21 +279561,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "channel-s-room-7b015862",
-              "x": 216,
-              "y": 184,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 200,
-              "y": 280,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "inside-arnen-castle01-8b6ce276",
+          "x": 200,
+          "y": 280,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-7",
@@ -280985,21 +280743,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-wilderness-cave-018dc18d",
-              "x": 88,
-              "y": 200,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "nirniti-s-house-96a77301",
-              "x": 136,
-              "y": 120,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "nirniti-s-house-96a77301",
+          "x": 136,
+          "y": 120,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-17",
@@ -281048,21 +280796,11 @@
       "progressText": "$R次元之门$B修复工作已准备就绪。&N已经没多少时间了，还是赶快前往次元之门的所在地吧。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-wilderness-cave-018dc18d",
-              "x": 88,
-              "y": 200,
-              "source": "quest-available"
-            },
-            {
-              "map": "nirniti-s-house-96a77301",
-              "x": 136,
-              "y": 120,
-              "source": "quest-available"
-            }
-          ]
+          "type": "fixed",
+          "map": "nirniti-s-house-96a77301",
+          "x": 136,
+          "y": 120,
+          "source": "quest-available"
         },
         "active": {
           "type": "alternatives",
@@ -281324,21 +281062,11 @@
       "progressText": "在尼罗妮蒂的帮助下，做出了$R毒刺仙人掌之油的浓缩液$B。&N是时候该行动了，你现在就去卡姆兰荒野东部的$R军用仓库$B，突破艾伦尼士兵的防御线，并点燃仓库吧。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-wilderness-cave-018dc18d",
-              "x": 264,
-              "y": 248,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "nirniti-s-house-96a77301",
-              "x": 280,
-              "y": 184,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "kamuran-wilderness-cave-018dc18d",
+          "x": 264,
+          "y": 248,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -282779,21 +282507,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 136,
-              "y": 200,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 376,
-              "y": 248,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "ben-s-mansion-6cab4760",
+          "x": 136,
+          "y": 200,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -282871,21 +282589,11 @@
       "progressText": "潘德利村的$S贝恩$B，委托你查明被$R狡猾的魔箱怪$B劫走的交易品下落。&N去村庄东北部的$R德罗斯湿地1$B进入洞穴，沿着魔箱怪留下的$R痕迹$B摸出它的巢口，再回去向贝恩复命。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 360,
-              "y": 312,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 152,
-              "y": 24,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "ben-s-mansion-6cab4760",
+          "x": 360,
+          "y": 312,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -282941,21 +282649,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 136,
-              "y": 200,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 376,
-              "y": 248,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "ben-s-mansion-6cab4760",
+          "x": 136,
+          "y": 200,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-233",
@@ -283009,21 +282707,11 @@
       "completeText": "呵呵。回来了啊~ 蛇王没把你留下，算你命硬。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 360,
-              "y": 312,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 152,
-              "y": 24,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "ben-s-mansion-6cab4760",
+          "x": 360,
+          "y": 312,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -283103,21 +282791,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 136,
-              "y": 200,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 376,
-              "y": 248,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "ben-s-mansion-6cab4760",
+          "x": 136,
+          "y": 200,
+          "source": "quest-delivery"
         }
       },
       "targetChanges": [
@@ -283167,21 +282845,11 @@
       "progressText": "$S贝恩$B没有信守承诺，而是让你再去办一件事。他叫你去杀掉$R红帽盗贼团$B的头领，并将他的$R头巾$B拿回来。$R红帽盗贼团$B的根据地，可以在德罗斯湿地东部的$R德罗斯高原$B中找到。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 360,
-              "y": 312,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 152,
-              "y": 24,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "ben-s-mansion-6cab4760",
+          "x": 360,
+          "y": 312,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -283293,21 +282961,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 136,
-              "y": 200,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 376,
-              "y": 248,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "ben-s-mansion-6cab4760",
+          "x": 136,
+          "y": 200,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-233",
@@ -283347,27 +283005,11 @@
       "progressText": "艾伦尼士兵现在就驻扎在$R警卫哨所$B中。听说村子东部的$R旧宅$B里，有个通往警卫哨所地下室的$R秘密入口$B，赶紧去看看吧。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 360,
-              "y": 312,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "pendrik-village-14276a64",
-              "x": 88,
-              "y": 504,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 152,
-              "y": 24,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "ben-s-mansion-6cab4760",
+          "x": 360,
+          "y": 312,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -283393,27 +283035,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "guardpost-floor-1-6dd871eb",
-              "x": 56,
-              "y": 584,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "guardpost-floor-2-8ffd8a17",
-              "x": 680,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "guardpost-floor-3-de2fa89d",
-              "x": 136,
-              "y": 280,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "guardpost-floor-3-de2fa89d",
+          "x": 136,
+          "y": 280,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-27",
@@ -283456,21 +283082,11 @@
       "progressText": "与贝恩的协商",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 360,
-              "y": 312,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 152,
-              "y": 24,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "ben-s-mansion-6cab4760",
+          "x": 360,
+          "y": 312,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -283490,27 +283106,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 360,
-              "y": 312,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "pendrik-village-14276a64",
-              "x": 88,
-              "y": 504,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 152,
-              "y": 24,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "ben-s-mansion-6cab4760",
+          "x": 360,
+          "y": 312,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-27",
@@ -283675,27 +283275,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "guardpost-floor-1-6dd871eb",
-              "x": 56,
-              "y": 584,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "guardpost-floor-2-8ffd8a17",
-              "x": 680,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "guardpost-floor-3-de2fa89d",
-              "x": 136,
-              "y": 280,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "guardpost-floor-3-de2fa89d",
+          "x": 136,
+          "y": 280,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-27",
@@ -283779,39 +283363,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eldorn-forest-3-6672bfd8",
-              "x": 456,
-              "y": 264,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "kamuran-wilderness-cave-018dc18d",
-              "x": 136,
-              "y": 232,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "pendrik-village-safehouse-b26c31d1",
-              "x": 152,
-              "y": 120,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "rinoen-safehouse-109e5fcb",
-              "x": 152,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "rinoen-safehouse-109e5fcb",
-              "x": 184,
-              "y": 104,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "pendrik-village-safehouse-b26c31d1",
+          "x": 152,
+          "y": 120,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -283858,33 +283414,11 @@
       "progressText": "救出圣女了，现在根据贝恩所说的情报，到$R潘德利南部$B的$R秘密通道入口$B去吧。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eldorn-forest-3-6672bfd8",
-              "x": 280,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "kamuran-wilderness-cave-018dc18d",
-              "x": 264,
-              "y": 248,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "pendrik-village-safehouse-b26c31d1",
-              "x": 216,
-              "y": 184,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "rinoen-safehouse-109e5fcb",
-              "x": 248,
-              "y": 168,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "pendrik-village-safehouse-b26c31d1",
+          "x": 216,
+          "y": 184,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -283916,21 +283450,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 360,
-              "y": 312,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 152,
-              "y": 24,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "south-pendrik-6312caf9",
+          "x": 152,
+          "y": 24,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-26",
@@ -284500,21 +284024,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 136,
-              "y": 200,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 376,
-              "y": 248,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "south-pendrik-6312caf9",
+          "x": 376,
+          "y": 248,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-26",
@@ -284553,21 +284067,11 @@
       "progressText": "$S贝恩$B带着一群士兵阻拦，本想一举消灭了贝恩部队，但圣女一再劝阻，最后只是打昏了贝恩。&N在艾伦尼士兵赶过来之前，赶紧通过$R秘密洞穴$B返回$R贝勒塞$B吧。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 360,
-              "y": 312,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 152,
-              "y": 24,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "south-pendrik-6312caf9",
+          "x": 152,
+          "y": 24,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -285123,27 +284627,11 @@
           "source": "enemy-spawn"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "guardpost-floor-1-6dd871eb",
-              "x": 56,
-              "y": 584,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "guardpost-floor-2-8ffd8a17",
-              "x": 680,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "guardpost-floor-3-de2fa89d",
-              "x": 136,
-              "y": 280,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "guardpost-floor-3-de2fa89d",
+          "x": 136,
+          "y": 280,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-27",
@@ -285228,12 +284716,6 @@
               "x": 232,
               "y": 104,
               "source": "quest-delivery"
-            },
-            {
-              "map": "sanctus-church",
-              "x": 408,
-              "y": 168,
-              "source": "quest-delivery"
             }
           ]
         }
@@ -285298,21 +284780,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "berkel-church-monastery-4-73f46059",
-              "x": 184,
-              "y": 200,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "shadow-warehouse-364a26cb",
-              "x": 136,
-              "y": 168,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-warehouse-364a26cb",
+          "x": 136,
+          "y": 168,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [],
@@ -285355,21 +284827,11 @@
       "progressText": "$S炼金术师雷顿$B还缺三种稀有材料。&N去$R贝勒塞教团的教会$B找他，商量一个不用硬凑材料的替代方案。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "berkel-church-monastery-4-73f46059",
-              "x": 184,
-              "y": 200,
-              "source": "quest-giver"
-            },
-            {
-              "map": "shadow-warehouse-364a26cb",
-              "x": 136,
-              "y": 168,
-              "source": "quest-giver"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-warehouse-364a26cb",
+          "x": 136,
+          "y": 168,
+          "source": "quest-giver"
         },
         "active": {
           "type": "alternatives",
@@ -285503,21 +284965,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "berkel-church-monastery-4-73f46059",
-              "x": 184,
-              "y": 200,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "shadow-warehouse-364a26cb",
-              "x": 136,
-              "y": 168,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-warehouse-364a26cb",
+          "x": 136,
+          "y": 168,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-34",
@@ -286099,33 +285551,11 @@
           "source": "quest-active-nearby"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cardinal-study",
-              "x": 280,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "leiden-s-house-42b05b3c",
-              "x": 152,
-              "y": 216,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "noxious-sanctum-floor-b4-17f15794",
-              "x": 200,
-              "y": 232,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 216,
-              "y": 264,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "leiden-s-house-42b05b3c",
+          "x": 152,
+          "y": 216,
+          "source": "quest-delivery"
         }
       },
       "onAcceptItems": [],
@@ -286535,21 +285965,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "steel-orc-village-57c67f8c",
-              "x": 184,
-              "y": 472,
-              "source": "quest-ready"
-            },
-            {
-              "map": "steel-orc-village-guardpost-296888b5",
-              "x": 120,
-              "y": 168,
-              "source": "quest-ready"
-            }
-          ]
+          "type": "fixed",
+          "map": "steel-orc-village-guardpost-296888b5",
+          "x": 120,
+          "y": 168,
+          "source": "quest-ready"
         }
       },
       "descriptionTargets": [
@@ -286598,21 +286018,11 @@
       "completeText": "怎么回事...？&N恩...你是？",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "steel-orc-village-57c67f8c",
-              "x": 88,
-              "y": 472,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "steel-orc-village-guardpost-296888b5",
-              "x": 328,
-              "y": 216,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "steel-orc-village-guardpost-296888b5",
+          "x": 328,
+          "y": 216,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -286632,21 +286042,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "hwagan-canyon-2-c2fa2ee1",
-              "x": 664,
-              "y": 152,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "stranger-s-house-b201c183",
-              "x": 216,
-              "y": 136,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "hwagan-canyon-2-c2fa2ee1",
+          "x": 664,
+          "y": 152,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -286715,21 +286115,11 @@
       "completeText": "$R钛金$B都收集了吗？",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "hwagan-canyon-2-c2fa2ee1",
-              "x": 808,
-              "y": 248,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "stranger-s-house-b201c183",
-              "x": 120,
-              "y": 184,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "hwagan-canyon-2-c2fa2ee1",
+          "x": 808,
+          "y": 248,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -286779,21 +286169,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "hwagan-canyon-2-c2fa2ee1",
-              "x": 664,
-              "y": 152,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "stranger-s-house-b201c183",
-              "x": 216,
-              "y": 136,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "stranger-s-house-b201c183",
+          "x": 216,
+          "y": 136,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-42",
@@ -286832,21 +286212,11 @@
       "progressText": "收集$R钛金$B，修好了$R怪人$B的剑。&N现在，与怪人一同前往，打败洞穴的$R石魔$B。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "hwagan-canyon-2-c2fa2ee1",
-              "x": 808,
-              "y": 248,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "stranger-s-house-b201c183",
-              "x": 120,
-              "y": 184,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "stranger-s-house-b201c183",
+          "x": 120,
+          "y": 184,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -287372,33 +286742,11 @@
       "completeText": "呀呼~这不是钢之兽人部落的沃尔达克嘛~~还有带着血腥味的这些人类又是什么东西？",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "blackhoods-stronghold-2-4dc049d1",
-              "x": 536,
-              "y": 456,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "fort-of-screams-floor-3-c78c50b3",
-              "x": 328,
-              "y": 584,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "kiyan-s-final-memory-layer-2-ecc3d1ca",
-              "x": 72,
-              "y": 680,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "noxious-sanctum-hall-94557645",
-              "x": 568,
-              "y": 328,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "fort-of-screams-floor-3-c78c50b3",
+          "x": 328,
+          "y": 584,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "fixed",
@@ -287520,21 +286868,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "fort-of-screams-floor-3-c78c50b3",
-              "x": 360,
-              "y": 328,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "steel-orc-elder-s-house-8c51a1ae",
-              "x": 216,
-              "y": 136,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "fort-of-screams-floor-3-c78c50b3",
+          "x": 360,
+          "y": 328,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [],
@@ -288693,33 +288031,11 @@
       "progressText": "雷顿被劫持到$R哈怒恩丛林$B的神圣教团$R修道院$B里。赶紧救出被困在修道院的$S雷顿$B。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cardinal-study",
-              "x": 200,
-              "y": 360,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "leiden-s-house-42b05b3c",
-              "x": 56,
-              "y": 328,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "noxious-sanctum-floor-b4-17f15794",
-              "x": 264,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 440,
-              "y": 184,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "leiden-s-house-42b05b3c",
+          "x": 56,
+          "y": 328,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -289048,39 +288364,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "berkel-church-monastery-1-16c1f7e2",
-              "x": 424,
-              "y": 72,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "berkel-church-monastery-2-9be24245",
-              "x": 520,
-              "y": 40,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "berkel-church-monastery-3-2a901d11",
-              "x": 392,
-              "y": 712,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "empire-capital-alley-4-6f3073bb",
-              "x": 56,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 440,
-              "y": 120,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "empire-capital-alley-4-6f3073bb",
+          "x": 56,
+          "y": 24,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-47",
@@ -289277,39 +288565,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "berkel-church-monastery-1-16c1f7e2",
-              "x": 424,
-              "y": 72,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "berkel-church-monastery-2-9be24245",
-              "x": 520,
-              "y": 40,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "berkel-church-monastery-3-2a901d11",
-              "x": 392,
-              "y": 712,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "empire-capital-alley-4-6f3073bb",
-              "x": 56,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 440,
-              "y": 120,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "empire-capital-alley-4-6f3073bb",
+          "x": 56,
+          "y": 24,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-48",
@@ -289395,39 +288655,11 @@
       "completeText": "凯恩回来了~太好了。事情办得如何？",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "berkel-church-monastery-1-16c1f7e2",
-              "x": 424,
-              "y": 72,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "berkel-church-monastery-2-9be24245",
-              "x": 520,
-              "y": 40,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "berkel-church-monastery-3-2a901d11",
-              "x": 392,
-              "y": 712,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "empire-capital-alley-4-6f3073bb",
-              "x": 56,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 440,
-              "y": 120,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "empire-capital-alley-4-6f3073bb",
+          "x": 56,
+          "y": 24,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -289459,33 +288691,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cardinal-study",
-              "x": 280,
-              "y": 104,
-              "source": "quest-ready"
-            },
-            {
-              "map": "leiden-s-house-42b05b3c",
-              "x": 152,
-              "y": 216,
-              "source": "quest-ready"
-            },
-            {
-              "map": "noxious-sanctum-floor-b4-17f15794",
-              "x": 200,
-              "y": 232,
-              "source": "quest-ready"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 216,
-              "y": 264,
-              "source": "quest-ready"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-hall",
+          "x": 216,
+          "y": 264,
+          "source": "quest-ready"
         }
       },
       "descriptionTargets": [
@@ -289531,33 +288741,11 @@
       "progressText": "完成了所有的任务，现在回$R房间$B休息一下。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cardinal-study",
-              "x": 200,
-              "y": 360,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "leiden-s-house-42b05b3c",
-              "x": 56,
-              "y": 328,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "noxious-sanctum-floor-b4-17f15794",
-              "x": 264,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 440,
-              "y": 184,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-hall",
+          "x": 440,
+          "y": 184,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -289690,33 +288878,11 @@
       "progressText": "网络任务结束_EP6A",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cardinal-study",
-              "x": 200,
-              "y": 360,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "leiden-s-house-42b05b3c",
-              "x": 56,
-              "y": 328,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "noxious-sanctum-floor-b4-17f15794",
-              "x": 264,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 440,
-              "y": 184,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-hall",
+          "x": 440,
+          "y": 184,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -290083,21 +289249,11 @@
       "progressText": "哥布林根据地的机关",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "goblin-prison-1-cee53ab6",
-              "x": 456,
-              "y": 472,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "goblin-s-lair-2-49c1710f",
-              "x": 248,
-              "y": 568,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "goblin-prison-1-cee53ab6",
+          "x": 456,
+          "y": 472,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -290376,33 +289532,11 @@
       "progressText": "卡娜_战斗",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "leap-gate-district-1da2f793",
-              "x": 200,
-              "y": 472,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "leap-gate-district-a474941a",
-              "x": 192,
-              "y": 248,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "old-sanctuary-54cffd62",
-              "x": 88,
-              "y": 88,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "training-dungeon-one",
-              "x": 600,
-              "y": 664,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "leap-gate-district-1da2f793",
+          "x": 200,
+          "y": 472,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -290542,39 +289676,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "east-kamuran-b52d2b0e",
-              "x": 24,
-              "y": 392,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "leap-gate-district-1da2f793",
-              "x": 200,
-              "y": 472,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "leap-gate-district-a474941a",
-              "x": 192,
-              "y": 248,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "old-sanctuary-54cffd62",
-              "x": 88,
-              "y": 88,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "training-dungeon-one",
-              "x": 600,
-              "y": 664,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "leap-gate-district-1da2f793",
+          "x": 200,
+          "y": 472,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-17",
@@ -292260,27 +291366,11 @@
       "completeText": "对，就是这么使用的。你可以召唤多个勇士，也可以$R选择$B他们与自己同行，根据任务情况组队吧。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "noxious-sanctum-floor-b2-06be5919",
-              "x": 248,
-              "y": 248,
-              "source": "quest-giver"
-            },
-            {
-              "map": "shadow-camp",
-              "x": 264,
-              "y": 344,
-              "source": "quest-giver"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 264,
-              "y": 344,
-              "source": "quest-giver"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-hall",
+          "x": 264,
+          "y": 344,
+          "source": "quest-giver"
         },
         "active": {
           "type": "alternatives",
@@ -292306,27 +291396,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "noxious-sanctum-floor-b2-06be5919",
-              "x": 248,
-              "y": 248,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "shadow-camp",
-              "x": 264,
-              "y": 344,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 264,
-              "y": 344,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-hall",
+          "x": 264,
+          "y": 344,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-58",
@@ -293807,51 +292881,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 152,
-              "y": 552,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "blackhoods-prison-1edb468e",
-              "x": 280,
-              "y": 536,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "blackhoods-storage-0bf7e1a1",
-              "x": 264,
-              "y": 600,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "blackhoods-stronghold-1-734bd36d",
-              "x": 104,
-              "y": 488,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "blackhoods-stronghold-2-4dc049d1",
-              "x": 536,
-              "y": 456,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "eldorn-forest-clearings-9c7ba488",
-              "x": 216,
-              "y": 376,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "rinoen-forest-4e3bc80a",
-              "x": 24,
-              "y": 392,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "eldorn-forest-clearings-9c7ba488",
+          "x": 216,
+          "y": 376,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-89",
@@ -294417,51 +293451,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 152,
-              "y": 552,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "blackhoods-prison-1edb468e",
-              "x": 280,
-              "y": 536,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "blackhoods-storage-0bf7e1a1",
-              "x": 264,
-              "y": 600,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "blackhoods-stronghold-1-734bd36d",
-              "x": 104,
-              "y": 488,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "blackhoods-stronghold-2-4dc049d1",
-              "x": 536,
-              "y": 456,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "eldorn-forest-clearings-9c7ba488",
-              "x": 216,
-              "y": 376,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "rinoen-forest-4e3bc80a",
-              "x": 24,
-              "y": 392,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "eldorn-forest-clearings-9c7ba488",
+          "x": 216,
+          "y": 376,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-90",
@@ -294799,21 +293793,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "guardpost-floor-3-de2fa89d",
-              "x": 136,
-              "y": 280,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "rinoen-village-07e6707c",
-              "x": 552,
-              "y": 456,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "rinoen-village-07e6707c",
+          "x": 552,
+          "y": 456,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-93",
@@ -294951,21 +293935,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 152,
-              "y": 552,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "eldorn-forest-clearings-9c7ba488",
-              "x": 216,
-              "y": 376,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "blackhoods-hideout-86afa206",
+          "x": 152,
+          "y": 552,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-93",
@@ -295097,27 +294071,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "piolren-meadows-1-b925efce",
-              "x": 264,
-              "y": 264,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "piolren-meadows-6-24b3a457",
-              "x": 504,
-              "y": 552,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "ronarck-cliffs-4f1b6c32",
-              "x": 360,
-              "y": 120,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "piolren-meadows-1-b925efce",
+          "x": 264,
+          "y": 264,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -295163,27 +294121,11 @@
       "progressText": "赶紧去$R比奥利安草原2$B，他们就在前面。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "piolren-meadows-1-b925efce",
-              "x": 24,
-              "y": 504,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "piolren-meadows-6-24b3a457",
-              "x": 152,
-              "y": 648,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "ronarck-cliffs-4f1b6c32",
-              "x": 88,
-              "y": 504,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "piolren-meadows-1-b925efce",
+          "x": 24,
+          "y": 504,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -296657,21 +295599,11 @@
       "progressText": "$R补给品$B在$R黑帽盗贼团$B的$R仓库$B。去$R黑帽盗贼团宿舍$B找出$R黑帽盗贼团头领$B夺取$R仓库钥匙$B吧。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 152,
-              "y": 552,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "eldorn-forest-clearings-9c7ba488",
-              "x": 216,
-              "y": 376,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "blackhoods-hideout-86afa206",
+          "x": 152,
+          "y": 552,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -296833,21 +295765,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "guardpost-floor-3-de2fa89d",
-              "x": 152,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "rinoen-village-07e6707c",
-              "x": 136,
-              "y": 264,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "rinoen-village-07e6707c",
+          "x": 136,
+          "y": 264,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -296902,21 +295824,11 @@
       "completeText": "凯恩，你回来了！",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "guardpost-floor-3-de2fa89d",
-              "x": 136,
-              "y": 280,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "rinoen-village-07e6707c",
-              "x": 552,
-              "y": 456,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "rinoen-village-07e6707c",
+          "x": 552,
+          "y": 456,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -296956,24 +295868,6 @@
         "ready": {
           "type": "alternatives",
           "spots": [
-            {
-              "map": "eldorn-forest-3-6672bfd8",
-              "x": 456,
-              "y": 264,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "kamuran-wilderness-cave-018dc18d",
-              "x": 136,
-              "y": 232,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "pendrik-village-safehouse-b26c31d1",
-              "x": 152,
-              "y": 120,
-              "source": "quest-delivery"
-            },
             {
               "map": "rinoen-safehouse-109e5fcb",
               "x": 152,
@@ -297050,33 +295944,11 @@
       "progressText": "受伤的$S鑫迪$B还昏迷不醒。&N在$R德普尼恩药店$B检查$R药袋$B，看清$R鑫迪的伤处$B，帮$S药剂师莫贝尔$B判断该配什么药。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eldorn-forest-3-6672bfd8",
-              "x": 280,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "kamuran-wilderness-cave-018dc18d",
-              "x": 264,
-              "y": 248,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "pendrik-village-safehouse-b26c31d1",
-              "x": 216,
-              "y": 184,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "rinoen-safehouse-109e5fcb",
-              "x": 248,
-              "y": 168,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "rinoen-safehouse-109e5fcb",
+          "x": 248,
+          "y": 168,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -298955,21 +297827,11 @@
       "completeText": "从罗尼恩村来的？罗尼恩村的补给品早就发给他们了...",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "guardpost-floor-3-de2fa89d",
-              "x": 152,
-              "y": 104,
-              "source": "quest-giver"
-            },
-            {
-              "map": "rinoen-village-07e6707c",
-              "x": 136,
-              "y": 264,
-              "source": "quest-giver"
-            }
-          ]
+          "type": "fixed",
+          "map": "rinoen-village-07e6707c",
+          "x": 136,
+          "y": 264,
+          "source": "quest-giver"
         },
         "active": {
           "type": "fixed",
@@ -299252,21 +298114,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "guardpost-floor-3-de2fa89d",
-              "x": 152,
-              "y": 104,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "rinoen-village-07e6707c",
-              "x": 136,
-              "y": 264,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "rinoen-village-07e6707c",
+          "x": 136,
+          "y": 264,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-110",
@@ -300300,21 +299152,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cure-room-f01a2e90",
-              "x": 184,
-              "y": 120,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "healer-s-house-d95340da",
-              "x": 152,
-              "y": 152,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "cure-room-f01a2e90",
+          "x": 184,
+          "y": 120,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-119",
@@ -300356,21 +299198,11 @@
       "completeText": "嗯，莲花池的石头是一个、两个、三个、四个...&N数数。嗯？你是谁？",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cure-room-f01a2e90",
-              "x": 248,
-              "y": 168,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "healer-s-house-d95340da",
-              "x": 216,
-              "y": 104,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "cure-room-f01a2e90",
+          "x": 248,
+          "y": 168,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "fixed",
@@ -301071,21 +299903,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "purification-cave-3-f9fbfeae",
-              "x": 232,
-              "y": 392,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 8,
-              "y": 296,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "purification-cave-3-f9fbfeae",
+          "x": 232,
+          "y": 392,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-119",
@@ -301234,21 +300056,11 @@
       "completeText": "弄到了~请稍等。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "purification-cave-3-f9fbfeae",
-              "x": 232,
-              "y": 392,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 8,
-              "y": 296,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "purification-cave-3-f9fbfeae",
+          "x": 232,
+          "y": 392,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -301268,21 +300080,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cure-room-f01a2e90",
-              "x": 184,
-              "y": 120,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "healer-s-house-d95340da",
-              "x": 152,
-              "y": 152,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "cure-room-f01a2e90",
+          "x": 184,
+          "y": 120,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-248",
@@ -301321,21 +300123,11 @@
       "progressText": "雪之精灵部落$S长老$B要帮助凯恩一行，但是尤希娅还是非常担忧。让尤希娅一个人静一静吧。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cure-room-f01a2e90",
-              "x": 248,
-              "y": 168,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "healer-s-house-d95340da",
-              "x": 216,
-              "y": 104,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "cure-room-f01a2e90",
+          "x": 248,
+          "y": 168,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -302589,39 +301381,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 24,
-              "y": 296,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 328,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-east-crossroad-45fcbc15",
-              "x": 24,
-              "y": 184,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-north-crossroad-1ebeeab2",
-              "x": 168,
-              "y": 376,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-west-crossroad-c7b20634",
-              "x": 376,
-              "y": 168,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "snowfield-east-crossroad-45fcbc15",
+          "x": 24,
+          "y": 184,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-133",
@@ -302857,39 +301621,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 24,
-              "y": 296,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 328,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-east-crossroad-45fcbc15",
-              "x": 24,
-              "y": 184,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-north-crossroad-1ebeeab2",
-              "x": 168,
-              "y": 376,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-west-crossroad-c7b20634",
-              "x": 376,
-              "y": 168,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "snowfield-north-crossroad-1ebeeab2",
+          "x": 168,
+          "y": 376,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-134",
@@ -303125,39 +301861,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 24,
-              "y": 296,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 328,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-east-crossroad-45fcbc15",
-              "x": 24,
-              "y": 184,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-north-crossroad-1ebeeab2",
-              "x": 168,
-              "y": 376,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-west-crossroad-c7b20634",
-              "x": 376,
-              "y": 168,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "snowfield-west-crossroad-c7b20634",
+          "x": 376,
+          "y": 168,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-135",
@@ -303519,39 +302227,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 24,
-              "y": 296,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 328,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-east-crossroad-45fcbc15",
-              "x": 24,
-              "y": 184,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-north-crossroad-1ebeeab2",
-              "x": 168,
-              "y": 376,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "snowfield-west-crossroad-c7b20634",
-              "x": 376,
-              "y": 168,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "snowfield-1-2c795118",
+          "x": 24,
+          "y": 296,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-137",
@@ -303593,39 +302273,11 @@
       "progressText": "驻地里的三处引线都已布置妥当。到$R雪原2$B$R北边$B的$R雪原山丘$B架好主起爆点吧。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 24,
-              "y": 296,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 328,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "snowfield-east-crossroad-45fcbc15",
-              "x": 24,
-              "y": 184,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "snowfield-north-crossroad-1ebeeab2",
-              "x": 168,
-              "y": 376,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "snowfield-west-crossroad-c7b20634",
-              "x": 376,
-              "y": 168,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "snowfield-1-2c795118",
+          "x": 24,
+          "y": 296,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -304892,33 +303544,11 @@
       "progressText": "没想到$S多巴洛克$B他们先去神殿地下了。&N即使是那样也得治疗尤希娅。先找找去下一层的方法。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eldorn-gateway-ccbaaf87",
-              "x": 104,
-              "y": 632,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "hall-of-abyss-f7a501f5",
-              "x": 616,
-              "y": 248,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "leap-gate-district-1da2f793",
-              "x": 200,
-              "y": 472,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "piolren-meadows-6-24b3a457",
-              "x": 152,
-              "y": 648,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "hall-of-abyss-f7a501f5",
+          "x": 616,
+          "y": 248,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -306804,27 +305434,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 88,
-              "y": 168,
-              "source": "quest-ready"
-            },
-            {
-              "map": "eternal-snowy-valley-f39c6607",
-              "x": 424,
-              "y": 552,
-              "source": "quest-ready"
-            },
-            {
-              "map": "hunter-s-house-41096fbb",
-              "x": 232,
-              "y": 152,
-              "source": "quest-ready"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-snowy-forest-3-d519c1d9",
+          "x": 88,
+          "y": 168,
+          "source": "quest-ready"
         }
       },
       "descriptionTargets": [],
@@ -307032,27 +305646,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 88,
-              "y": 168,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "eternal-snowy-valley-f39c6607",
-              "x": 424,
-              "y": 552,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "hunter-s-house-41096fbb",
-              "x": 232,
-              "y": 152,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "hunter-s-house-41096fbb",
+          "x": 232,
+          "y": 152,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-155",
@@ -307716,21 +306314,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "hunter-s-cabin-2b338220",
-              "x": 152,
-              "y": 136,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "lonely-plains-2171f652",
-              "x": 136,
-              "y": 408,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "lonely-plains-2171f652",
+          "x": 136,
+          "y": 408,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-156",
@@ -307769,21 +306357,11 @@
       "progressText": "黑暗教团要凯恩回教团，但是凯恩为了寻找自己遗失的东西要去$R古代精灵神殿$B。&N$S退役骑士$B说古代精灵神殿在$R领悟之森$B尽头。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "hunter-s-cabin-2b338220",
-              "x": 280,
-              "y": 168,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "lonely-plains-2171f652",
-              "x": 760,
-              "y": 408,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "lonely-plains-2171f652",
+          "x": 760,
+          "y": 408,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -308000,27 +306578,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 88,
-              "y": 168,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "eternal-snowy-valley-f39c6607",
-              "x": 424,
-              "y": 552,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "hunter-s-house-41096fbb",
-              "x": 232,
-              "y": 152,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-snowy-valley-f39c6607",
+          "x": 424,
+          "y": 552,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-157",
@@ -308106,27 +306668,11 @@
       "progressText": "桥修好了，穿越万年雪峡谷去$R古代精灵神殿$B吧。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 120,
-              "y": 136,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "eternal-snowy-valley-f39c6607",
-              "x": 136,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "hunter-s-house-41096fbb",
-              "x": 296,
-              "y": 168,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-snowy-valley-f39c6607",
+          "x": 136,
+          "y": 24,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -308211,21 +306757,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "mayor-s-house-basement-3-b330d29e",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-dungeon-3-3-11ff2101",
+          "x": 376,
+          "y": 88,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-159",
@@ -308413,12 +306949,6 @@
               "x": 168,
               "y": 152,
               "source": "quest-delivery"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 216,
-              "y": 184,
-              "source": "quest-delivery"
             }
           ]
         }
@@ -308547,21 +307077,11 @@
           "source": "quest-active-nearby"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "forest-graveyard-5c61d015",
-              "x": 120,
-              "y": 152,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "mist-village-clearings-c1defcd5",
-              "x": 120,
-              "y": 216,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "mist-village-clearings-c1defcd5",
+          "x": 120,
+          "y": 216,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [],
@@ -308600,21 +307120,11 @@
       "progressText": "多米尼克说收集$R4个封印石$B解开$R最后的封印$B的话，这个村庄的封印也会被解，可以往外出去。&N按照他说的话，去村庄$R东边$B的洞穴中寻找其他$R封印石$B。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "forest-graveyard-5c61d015",
-              "x": 344,
-              "y": 152,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "mist-village-clearings-c1defcd5",
-              "x": 104,
-              "y": 152,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "mist-village-clearings-c1defcd5",
+          "x": 104,
+          "y": 152,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -308634,33 +307144,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "final-seal-s-center-93cc4231",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-1-3-3275afd4",
-              "x": 24,
-              "y": 344,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-2-3-cdbbbb1d",
-              "x": 24,
-              "y": 72,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-dungeon-1-3-3275afd4",
+          "x": 24,
+          "y": 344,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-164",
@@ -308714,33 +307202,11 @@
       "progressText": "封印地下城_战斗1",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "final-seal-s-center-93cc4231",
-              "x": 24,
-              "y": 152,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-1-3-3275afd4",
-              "x": 24,
-              "y": 344,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-2-3-cdbbbb1d",
-              "x": 24,
-              "y": 72,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-dungeon-1-3-3275afd4",
+          "x": 24,
+          "y": 344,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -308772,33 +307238,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "final-seal-s-center-93cc4231",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-1-3-3275afd4",
-              "x": 24,
-              "y": 344,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-2-3-cdbbbb1d",
-              "x": 24,
-              "y": 72,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-dungeon-1-3-3275afd4",
+          "x": 24,
+          "y": 344,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-165",
@@ -308840,33 +307284,11 @@
       "completeText": "是什么事呢？",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "final-seal-s-center-93cc4231",
-              "x": 24,
-              "y": 152,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-1-3-3275afd4",
-              "x": 24,
-              "y": 344,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-2-3-cdbbbb1d",
-              "x": 24,
-              "y": 72,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-dungeon-1-3-3275afd4",
+          "x": 24,
+          "y": 344,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -308956,33 +307378,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "final-seal-s-center-93cc4231",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-1-3-3275afd4",
-              "x": 24,
-              "y": 344,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-2-3-cdbbbb1d",
-              "x": 24,
-              "y": 72,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-dungeon-2-3-cdbbbb1d",
+          "x": 24,
+          "y": 72,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-167",
@@ -309024,33 +307424,11 @@
       "progressText": "北边洞穴祭坛中发现被撕掉的纸条，纸条上写着这里的封印石是$S艾尔凡$B拿走了。&N趁深夜潜入浓雾村庄的$R艾尔凡的家$B。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "final-seal-s-center-93cc4231",
-              "x": 24,
-              "y": 152,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-1-3-3275afd4",
-              "x": 24,
-              "y": 344,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-2-3-cdbbbb1d",
-              "x": 24,
-              "y": 72,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-dungeon-2-3-cdbbbb1d",
+          "x": 24,
+          "y": 72,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -309202,21 +307580,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "mayor-s-house-basement-3-b330d29e",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "mayor-s-house-basement-3-b330d29e",
+          "x": 168,
+          "y": 328,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-168",
@@ -309328,21 +307696,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "mayor-s-house-basement-3-b330d29e",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "mayor-s-house-basement-3-b330d29e",
+          "x": 168,
+          "y": 328,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-169",
@@ -309381,21 +307739,11 @@
       "progressText": "获得了艾尔凡隐藏的封印石，趁他回来之前赶紧离开。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "mayor-s-house-basement-3-b330d29e",
-              "x": 168,
-              "y": 328,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "mayor-s-house-basement-3-b330d29e",
+          "x": 168,
+          "y": 328,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -309660,21 +308008,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "mayor-s-house-basement-3-b330d29e",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-dungeon-3-3-11ff2101",
+          "x": 376,
+          "y": 88,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-172",
@@ -309811,21 +308149,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "mayor-s-house-basement-3-b330d29e",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-dungeon-3-3-11ff2101",
+          "x": 376,
+          "y": 88,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-173",
@@ -309866,21 +308194,11 @@
       "progressText": "在废弃的空地上遇见的女人是村长艾尔凡的妻子。&N去$R丛林深处坟场$B找找$S艾尔凡$B。",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "mayor-s-house-basement-3-b330d29e",
-              "x": 168,
-              "y": 328,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-3-3-11ff2101",
-              "x": 376,
-              "y": 88,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-dungeon-3-3-11ff2101",
+          "x": 376,
+          "y": 88,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -310024,27 +308342,11 @@
       "progressText": "东部_战斗",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-world-3-9676ac48",
-              "x": 200,
-              "y": 264,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-room-east-eeb848fc",
-              "x": 24,
-              "y": 152,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-room-east-eeb848fc",
+          "x": 24,
+          "y": 152,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -310124,63 +308426,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abandoned-mines-3-219fbb39",
-              "x": 168,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "dark-woods-3-2bda69eb",
-              "x": 456,
-              "y": 248,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "eternal-world-3-9676ac48",
-              "x": 200,
-              "y": 264,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "goblin-s-lair-3-c47d6e5f",
-              "x": 232,
-              "y": 424,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-east-eeb848fc",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-north-83f01435",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-south-52aee6b4",
-              "x": 168,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-west-a0be4dae",
-              "x": 360,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-room-east-eeb848fc",
+          "x": 24,
+          "y": 152,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-176",
@@ -310229,27 +308479,11 @@
       "progressText": "南部_战斗",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "dark-woods-3-2bda69eb",
-              "x": 456,
-              "y": 248,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-room-south-52aee6b4",
-              "x": 168,
-              "y": 24,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-room-south-52aee6b4",
+          "x": 168,
+          "y": 24,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -310329,63 +308563,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abandoned-mines-3-219fbb39",
-              "x": 168,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "dark-woods-3-2bda69eb",
-              "x": 456,
-              "y": 248,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "eternal-world-3-9676ac48",
-              "x": 200,
-              "y": 264,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "goblin-s-lair-3-c47d6e5f",
-              "x": 232,
-              "y": 424,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-east-eeb848fc",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-north-83f01435",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-south-52aee6b4",
-              "x": 168,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-west-a0be4dae",
-              "x": 360,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-room-south-52aee6b4",
+          "x": 168,
+          "y": 24,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-176",
@@ -310434,27 +308616,11 @@
       "progressText": "西部_战斗",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "goblin-s-lair-3-c47d6e5f",
-              "x": 232,
-              "y": 424,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-room-west-a0be4dae",
-              "x": 360,
-              "y": 152,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-room-west-a0be4dae",
+          "x": 360,
+          "y": 152,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -310534,63 +308700,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abandoned-mines-3-219fbb39",
-              "x": 168,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "dark-woods-3-2bda69eb",
-              "x": 456,
-              "y": 248,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "eternal-world-3-9676ac48",
-              "x": 200,
-              "y": 264,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "goblin-s-lair-3-c47d6e5f",
-              "x": 232,
-              "y": 424,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-east-eeb848fc",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-north-83f01435",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-south-52aee6b4",
-              "x": 168,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-west-a0be4dae",
-              "x": 360,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-room-west-a0be4dae",
+          "x": 360,
+          "y": 152,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-176",
@@ -310639,27 +308753,11 @@
       "progressText": "北部_战斗",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abandoned-mines-3-219fbb39",
-              "x": 168,
-              "y": 360,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-room-north-83f01435",
-              "x": 168,
-              "y": 328,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-room-north-83f01435",
+          "x": 168,
+          "y": 328,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -310739,63 +308837,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abandoned-mines-3-219fbb39",
-              "x": 168,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "dark-woods-3-2bda69eb",
-              "x": 456,
-              "y": 248,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "eternal-world-3-9676ac48",
-              "x": 200,
-              "y": 264,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "goblin-s-lair-3-c47d6e5f",
-              "x": 232,
-              "y": 424,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-east-eeb848fc",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-north-83f01435",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-south-52aee6b4",
-              "x": 168,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-west-a0be4dae",
-              "x": 360,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "sealed-room-north-83f01435",
+          "x": 168,
+          "y": 328,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-176",
@@ -314174,27 +312220,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-world-3-9676ac48",
-              "x": 200,
-              "y": 264,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-east-eeb848fc",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-world-3-9676ac48",
+          "x": 200,
+          "y": 264,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-183",
@@ -314429,27 +312459,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-world-3-9676ac48",
-              "x": 200,
-              "y": 264,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-east-eeb848fc",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-world-3-9676ac48",
+          "x": 200,
+          "y": 264,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-183",
@@ -314749,27 +312763,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "dark-woods-3-2bda69eb",
-              "x": 456,
-              "y": 248,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-south-52aee6b4",
-              "x": 168,
-              "y": 24,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "dark-woods-3-2bda69eb",
+          "x": 456,
+          "y": 248,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-184",
@@ -314992,27 +312990,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "dark-woods-3-2bda69eb",
-              "x": 456,
-              "y": 248,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-south-52aee6b4",
-              "x": 168,
-              "y": 24,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "dark-woods-3-2bda69eb",
+          "x": 456,
+          "y": 248,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-184",
@@ -315300,27 +313282,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "goblin-s-lair-3-c47d6e5f",
-              "x": 232,
-              "y": 424,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-west-a0be4dae",
-              "x": 360,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "goblin-s-lair-3-c47d6e5f",
+          "x": 232,
+          "y": 424,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-232",
@@ -315531,27 +313497,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "goblin-s-lair-3-c47d6e5f",
-              "x": 232,
-              "y": 424,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-west-a0be4dae",
-              "x": 360,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "goblin-s-lair-3-c47d6e5f",
+          "x": 232,
+          "y": 424,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-232",
@@ -315672,33 +313622,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cardinal-study",
-              "x": 200,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "leiden-s-house-42b05b3c",
-              "x": 56,
-              "y": 328,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "noxious-sanctum-floor-b4-17f15794",
-              "x": 264,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 440,
-              "y": 184,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "leiden-s-house-42b05b3c",
+          "x": 56,
+          "y": 328,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-37",
@@ -315739,33 +313667,11 @@
       "progressText": "哈怒恩丛林04强行出入",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "cardinal-study",
-              "x": 200,
-              "y": 360,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "leiden-s-house-42b05b3c",
-              "x": 56,
-              "y": 328,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "noxious-sanctum-floor-b4-17f15794",
-              "x": 264,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "shadow-hall",
-              "x": 440,
-              "y": 184,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "leiden-s-house-42b05b3c",
+          "x": 56,
+          "y": 328,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -315841,33 +313747,11 @@
       "progressText": "调查眼球怪栖息地的巨石",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eldorn-forest-3-6672bfd8",
-              "x": 280,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "kamuran-wilderness-cave-018dc18d",
-              "x": 264,
-              "y": 248,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "pendrik-village-safehouse-b26c31d1",
-              "x": 216,
-              "y": 184,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "rinoen-safehouse-109e5fcb",
-              "x": 248,
-              "y": 168,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "rinoen-safehouse-109e5fcb",
+          "x": 248,
+          "y": 168,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -316011,27 +313895,11 @@
       "progressText": "灵界_BOSS战",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-world-3-9676ac48",
-              "x": 200,
-              "y": 264,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-room-east-eeb848fc",
-              "x": 24,
-              "y": 152,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-world-3-9676ac48",
+          "x": 200,
+          "y": 264,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -316057,27 +313925,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-world-3-9676ac48",
-              "x": 200,
-              "y": 264,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-east-eeb848fc",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-world-3-9676ac48",
+          "x": 200,
+          "y": 264,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-187",
@@ -316126,27 +313978,11 @@
       "progressText": "黑暗降临的丛林_BOSS战",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "dark-woods-3-2bda69eb",
-              "x": 456,
-              "y": 248,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-room-south-52aee6b4",
-              "x": 168,
-              "y": 24,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "dark-woods-3-2bda69eb",
+          "x": 456,
+          "y": 248,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -316172,27 +314008,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "dark-woods-3-2bda69eb",
-              "x": 456,
-              "y": 248,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-south-52aee6b4",
-              "x": 168,
-              "y": 24,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "dark-woods-3-2bda69eb",
+          "x": 456,
+          "y": 248,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-188",
@@ -316241,27 +314061,11 @@
       "progressText": "哥布林巢穴_BOSS战",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "goblin-s-lair-3-c47d6e5f",
-              "x": 232,
-              "y": 424,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-room-west-a0be4dae",
-              "x": 360,
-              "y": 152,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "goblin-s-lair-3-c47d6e5f",
+          "x": 232,
+          "y": 424,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -316287,27 +314091,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "goblin-s-lair-3-c47d6e5f",
-              "x": 232,
-              "y": 424,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-west-a0be4dae",
-              "x": 360,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "goblin-s-lair-3-c47d6e5f",
+          "x": 232,
+          "y": 424,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-189",
@@ -316590,27 +314378,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abandoned-mines-3-219fbb39",
-              "x": 168,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-north-83f01435",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "abandoned-mines-3-219fbb39",
+          "x": 168,
+          "y": 360,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-191",
@@ -316827,27 +314599,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abandoned-mines-3-219fbb39",
-              "x": 168,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-north-83f01435",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "abandoned-mines-3-219fbb39",
+          "x": 168,
+          "y": 360,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-191",
@@ -317775,27 +315531,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-world-3-9676ac48",
-              "x": 200,
-              "y": 264,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-east-eeb848fc",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-world-3-9676ac48",
+          "x": 200,
+          "y": 264,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-194",
@@ -317875,27 +315615,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "dark-woods-3-2bda69eb",
-              "x": 456,
-              "y": 248,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-south-52aee6b4",
-              "x": 168,
-              "y": 24,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "dark-woods-3-2bda69eb",
+          "x": 456,
+          "y": 248,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-194",
@@ -317975,27 +315699,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "goblin-s-lair-3-c47d6e5f",
-              "x": 232,
-              "y": 424,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-west-a0be4dae",
-              "x": 360,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "goblin-s-lair-3-c47d6e5f",
+          "x": 232,
+          "y": 424,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-194",
@@ -318197,27 +315905,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abandoned-mines-3-219fbb39",
-              "x": 168,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-north-83f01435",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "abandoned-mines-3-219fbb39",
+          "x": 168,
+          "y": 360,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-190",
@@ -318653,27 +316345,11 @@
       "progressText": "被遗弃的矿山_BOSS战",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abandoned-mines-3-219fbb39",
-              "x": 168,
-              "y": 360,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-room-north-83f01435",
-              "x": 168,
-              "y": 328,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "abandoned-mines-3-219fbb39",
+          "x": 168,
+          "y": 360,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -318699,27 +316375,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abandoned-mines-3-219fbb39",
-              "x": 168,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-north-83f01435",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "abandoned-mines-3-219fbb39",
+          "x": 168,
+          "y": 360,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-190",
@@ -318920,21 +316580,11 @@
           ]
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eldorn-forest-3-6672bfd8",
-              "x": 392,
-              "y": 264,
-              "source": "quest-delivery"
-            },
-            {
-              "map": "rinoen-safehouse-109e5fcb",
-              "x": 200,
-              "y": 120,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "rinoen-safehouse-109e5fcb",
+          "x": 200,
+          "y": 120,
+          "source": "quest-delivery"
         }
       },
       "descriptionTargets": [
@@ -323236,21 +320886,11 @@
       "progressText": "保留5",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "berkel-capital",
-              "x": 520,
-              "y": 216,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "kiyan-s-final-memory-layer-1-3f5f502a",
-              "x": 200,
-              "y": 40,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "kiyan-s-final-memory-layer-1-3f5f502a",
+          "x": 200,
+          "y": 40,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -324803,21 +322443,11 @@
       "progressText": "与巨石对话",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ben-s-mansion-6cab4760",
-              "x": 360,
-              "y": 312,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "south-pendrik-6312caf9",
-              "x": 152,
-              "y": 24,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "south-pendrik-6312caf9",
+          "x": 152,
+          "y": 24,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "alternatives",
@@ -324963,87 +322593,11 @@
       "progressText": "回收补给品",
       "places": {
         "available": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "berkel-capital",
-              "x": 520,
-              "y": 216,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "berkel-church-monastery-1-16c1f7e2",
-              "x": 424,
-              "y": 72,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 152,
-              "y": 552,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "drow-fortress-1-b648f447",
-              "x": 72,
-              "y": 40,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "drow-fortress-3-ed91ddeb",
-              "x": 184,
-              "y": 344,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "drow-s-soul-district-1-0a15bce1",
-              "x": 56,
-              "y": 360,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "fort-of-screams-floor-3-c78c50b3",
-              "x": 328,
-              "y": 584,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "goblin-s-lair-2-49c1710f",
-              "x": 616,
-              "y": 152,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "mayor-s-house-basement-1-474a8755",
-              "x": 520,
-              "y": 360,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "oogle-habitat-3-85b56ac1",
-              "x": 264,
-              "y": 24,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-1-1-78024c9d",
-              "x": 728,
-              "y": 296,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "sealed-dungeon-1-2-c824bb14",
-              "x": 696,
-              "y": 280,
-              "source": "quest-available-event"
-            },
-            {
-              "map": "shadow-forest-east",
-              "x": 568,
-              "y": 440,
-              "source": "quest-available-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "blackhoods-hideout-86afa206",
+          "x": 152,
+          "y": 552,
+          "source": "quest-available-event"
         },
         "active": {
           "type": "fixed",
@@ -325593,33 +323147,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eldorn-forest-3-6672bfd8",
-              "x": 280,
-              "y": 24,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "kamuran-wilderness-cave-018dc18d",
-              "x": 264,
-              "y": 248,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "pendrik-village-safehouse-b26c31d1",
-              "x": 216,
-              "y": 184,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "rinoen-safehouse-109e5fcb",
-              "x": 248,
-              "y": 168,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "rinoen-safehouse-109e5fcb",
+          "x": 248,
+          "y": 168,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-93",
@@ -327102,27 +324634,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-world-3-9676ac48",
-              "x": 200,
-              "y": 264,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-east-eeb848fc",
-              "x": 24,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "mist-village-deserted-house-2-cfd8b6d3",
+          "x": 392,
+          "y": 440,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-231",
@@ -327181,27 +324697,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "dark-woods-3-2bda69eb",
-              "x": 456,
-              "y": 248,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-south-52aee6b4",
-              "x": 168,
-              "y": 24,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "mist-village-deserted-house-2-cfd8b6d3",
+          "x": 392,
+          "y": 440,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-231",
@@ -327260,27 +324760,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "goblin-s-lair-3-c47d6e5f",
-              "x": 232,
-              "y": 424,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-west-a0be4dae",
-              "x": 360,
-              "y": 152,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "mist-village-deserted-house-2-cfd8b6d3",
+          "x": 392,
+          "y": 440,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-231",
@@ -327339,27 +324823,11 @@
           "source": "quest-active-event"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abandoned-mines-3-219fbb39",
-              "x": 168,
-              "y": 360,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "mist-village-deserted-house-2-cfd8b6d3",
-              "x": 392,
-              "y": 440,
-              "source": "quest-ready-event"
-            },
-            {
-              "map": "sealed-room-north-83f01435",
-              "x": 168,
-              "y": 328,
-              "source": "quest-ready-event"
-            }
-          ]
+          "type": "fixed",
+          "map": "mist-village-deserted-house-2-cfd8b6d3",
+          "x": 392,
+          "y": 440,
+          "source": "quest-ready-event"
         }
       },
       "groupId": "native-group-231",

@@ -350,6 +350,8 @@ test('workbench follows campaign quest order and has no prerequisite direction i
 
 test('格里普顿伯爵 is accepted by stepping into a story region and has a dedicated completion dialogue', () => {
   const detail = detailFor('grafton-mission');
+  assert.equal(detail.overview.availablePlace, '「影子丛林1」');
+  assert.equal(detail.overview.readyPlace, '「黑暗骑士团营地」');
   const accept = detail.accept.cards[0];
   assert.equal(accept.type, '区域触发');
   assert.match(accept.label, /剧情区域/);
