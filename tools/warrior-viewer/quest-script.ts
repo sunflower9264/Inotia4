@@ -5,7 +5,7 @@ import { moneyText } from '../../src/domain/money.ts';
 import type { StoryCommand, StoryNode, StoryNodeRef } from '../../src/domain/story-graph.ts';
 import type { PerformanceAction, StoryStage } from '../../src/domain/story-performance.ts';
 import { textRuns } from '../../src/domain/text-markup.ts';
-import { actorLabel, conditionText, itemLabel, mapLabel, questTitle, type NameBook } from './quest-format.ts';
+import { actorLabel, conditionText, itemLabel, mapLabel, plainText, questTitle, type NameBook } from './quest-format.ts';
 
 export interface TextRunView {
   text: string;
@@ -55,8 +55,11 @@ export interface EffectBlock {
   text: string;
 }
 
+export type BranchKind = 'condition' | 'won' | 'lost' | 'otherwise';
+
 export interface BranchBlock {
   type: 'branch';
+  kind: BranchKind;
   condition: string;
   then: ScriptBlock[];
   otherwise: ScriptBlock[];
@@ -99,9 +102,6 @@ const POSE_LABELS: Record<string, string> = {
   'skill-2': '技能动作',
 };
 
-function plainText(value: string): string {
-  return textRuns(value).map(run => run.text).join('');
-}
 
 function dialogueBlock(action: DialogueLine): DialogueBlock {
   return {
@@ -362,10 +362,10 @@ function renderNode(
 function choiceView(action: ChoiceAction): ChoiceBlock {
   return {
     type: 'choice',
-    prompt: action.prompt,
-    description: action.description,
+    prompt: plainText(action.prompt),
+    description: action.description ? plainText(action.description) : undefined,
     options: action.options.map(option => ({
-      label: option.label,
+      label: plainText(option.label),
       value: option.value,
       lines: (option.lines ?? []).map(line => dialogueBlock(line)),
     })),
@@ -413,6 +413,7 @@ function renderExit(
       renderRef(campaign, names, exit.otherwise, depth, new Set(path), otherwiseState, new Map(aliasNames));
       state.blocks.push({
         type: 'branch',
+        kind: 'condition',
         condition: conditionText(exit.condition, names),
         then: thenBlocks,
         otherwise: otherwiseBlocks,
@@ -433,8 +434,8 @@ function renderExit(
       const lostState: RenderState = { blocks: lostBlocks, lineCount: 0, stageCount: 0, truncated: false };
       if (exit.outcomes.won) renderRef(campaign, names, exit.outcomes.won, depth, new Set(path), wonState, new Map(aliasNames));
       if (exit.outcomes.lost) renderRef(campaign, names, exit.outcomes.lost, depth, new Set(path), lostState, new Map(aliasNames));
-      state.blocks.push({ type: 'branch', condition: '战斗胜利后', then: wonBlocks, otherwise: [] });
-      state.blocks.push({ type: 'branch', condition: '战斗失败后', then: lostBlocks, otherwise: [] });
+      state.blocks.push({ type: 'branch', kind: 'won', condition: '战斗胜利后', then: wonBlocks, otherwise: [] });
+      state.blocks.push({ type: 'branch', kind: 'lost', condition: '战斗失败后', then: lostBlocks, otherwise: [] });
       state.lineCount += wonState.lineCount + lostState.lineCount;
       state.stageCount += wonState.stageCount + lostState.stageCount;
       if (wonState.truncated || lostState.truncated) state.truncated = true;
@@ -465,7 +466,7 @@ function renderChoiceExit(
     const branchBlocks: ScriptBlock[] = [];
     const branchState: RenderState = { blocks: branchBlocks, lineCount: 0, stageCount: 0, truncated: false };
     renderRef(campaign, names, target, depth, new Set(path), branchState, new Map(aliasNames));
-    state.blocks.push({ type: 'branch', condition: `选择「${option.label}」`, then: branchBlocks, otherwise: [] });
+    state.blocks.push({ type: 'branch', kind: 'condition', condition: `选择「${plainText(option.label)}」`, then: branchBlocks, otherwise: [] });
     state.lineCount += branchState.lineCount;
     state.stageCount += branchState.stageCount;
     if (branchState.truncated) state.truncated = true;
@@ -477,7 +478,8 @@ function renderChoiceExit(
     renderRef(campaign, names, otherwise, depth, new Set(path), branchState, new Map(aliasNames));
     state.blocks.push({
       type: 'branch',
-      condition: unhandled.length ? `其他选择（${unhandled.map(option => option.label).join('、')}）` : '其他情况',
+      kind: 'otherwise',
+      condition: unhandled.length ? `其他选择（${unhandled.map(option => plainText(option.label)).join('、')}）` : '其他情况',
       then: branchBlocks,
       otherwise: [],
     });
@@ -536,9 +538,9 @@ export function scriptSearchText(scriptName: string, campaign: Campaign, names: 
     for (const action of node.presentation) {
       if (action.type === 'dialogue') parts.push(`${action.speaker} ${plainText(action.text)}`);
       else if (action.type === 'choice') {
-        parts.push(action.prompt);
+        parts.push(plainText(action.prompt));
         for (const option of action.options) {
-          parts.push(option.label);
+          parts.push(plainText(option.label));
           for (const line of option.lines ?? []) parts.push(`${line.speaker} ${plainText(line.text)}`);
         }
       } else if (action.type === 'stage') {

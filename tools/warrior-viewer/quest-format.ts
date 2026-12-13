@@ -5,6 +5,12 @@ import type { ItemCatalog } from '../../src/domain/items.ts';
 import type { QuestGoal } from '../../src/domain/quest-book.ts';
 import type { StoryEvent, StoryPlace } from '../../src/domain/story-graph.ts';
 import { moneyText } from '../../src/domain/money.ts';
+import { textRuns } from '../../src/domain/text-markup.ts';
+
+/** 去掉文本里的颜色与格式控制码，只留玩家看得到的字。 */
+export function plainText(value: string): string {
+  return textRuns(value).map(run => run.text).join('');
+}
 
 /** 任务页只读名称簿：所有展示都经过这里，内部标识不直接出现在页面上。 */
 export interface NameBook {
@@ -106,7 +112,7 @@ export function buildNameBook(
       const choice = node.exit.choice;
       const presentation = node.presentation.find(action => action.type === 'choice');
       if (!presentation || presentation.type !== 'choice') continue;
-      for (const option of presentation.options) choices[choiceLabelKey(choice, option.value)] = option.label;
+      for (const option of presentation.options) choices[choiceLabelKey(choice, option.value)] = plainText(option.label);
     }
   }
 
@@ -233,7 +239,6 @@ export interface TriggerDescription {
   label: string;
 }
 
-/** 剧情事件来源到页面文案的映射。 */
 export function eventTriggerText(event: StoryEvent, names: NameBook): TriggerDescription {
   const map = eventPlaceMap(event);
   switch (event.source) {
@@ -273,7 +278,6 @@ function goalTarget(goal: QuestGoal, names: NameBook): string {
   }
 }
 
-/** 任务目标的人话描述。 */
 export function goalText(goal: QuestGoal, names: NameBook): string {
   const target = goalTarget(goal, names);
   switch (goal.kind) {

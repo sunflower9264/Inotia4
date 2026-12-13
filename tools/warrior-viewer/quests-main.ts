@@ -202,9 +202,9 @@ function appendScriptBlocks(parent: HTMLElement, blocks: readonly ScriptBlock[])
       parent.append(wrap);
     } else if (block.type === 'branch') {
       const wrap = create('div', 'script-branch');
-      const label = block.condition === '战斗胜利后' || block.condition === '战斗失败后'
+      const label = block.kind === 'won' || block.kind === 'lost'
         ? block.condition
-        : block.condition.startsWith('其他')
+        : block.kind === 'otherwise'
           ? `否则：${block.condition}`
           : `如果${block.condition}`;
       wrap.append(create('p', 'script-branch-label', label));

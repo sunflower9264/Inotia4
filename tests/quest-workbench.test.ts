@@ -592,7 +592,7 @@ test('缺口列表不再把完成台词算成缺口', () => {
 });
 
 test('displayed quest detail text never exposes internal ids', () => {
-  const forbidden = /(?:quest|event|npc|enemy|native-group)-/;
+  const forbidden = /(?:quest|event|npc|enemy|native-group)-|[$&][A-Z]/;
   for (const id of ['grafton-mission', 'meet-portia', 'quest-18', 'quest-37']) {
     const detail = detailFor(id);
     const text = displayTexts(detail).join('\n');
@@ -604,11 +604,16 @@ test('displayed quest detail text never exposes internal ids', () => {
 });
 
 test('全部任务的详情展示文本都不出现内部 id', () => {
-  const forbidden = /(?:quest|event|npc|enemy|native-group)-/;
+  const forbidden = /(?:quest|event|npc|enemy|native-group)-|[$&][A-Z]/;
   for (const summary of workbench.quests) {
     const detail = buildQuestDetail(workbench, summary.order);
     assert.ok(detail);
     const text = displayTexts(detail).join('\n');
-    assert.doesNotMatch(text, forbidden, `第 ${summary.order} 个任务「${summary.title}」的展示文本出现了内部标识`);
+    assert.doesNotMatch(text, forbidden, `第 ${summary.order} 个任务「${summary.title}」的展示文本出现了内部标识或控制码`);
+    const listText = [
+      summary.title, summary.groupTitle, summary.kindLabel, summary.acceptType,
+      summary.deliveryType, summary.giverName, summary.deliveryName,
+    ].join('\n');
+    assert.doesNotMatch(listText, forbidden, `第 ${summary.order} 个任务的列表文本出现了内部标识或控制码`);
   }
 });

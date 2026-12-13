@@ -24,7 +24,6 @@ export interface QuestSummary {
   groupTitle: string;
   kind: 'main' | 'side';
   kindLabel: string;
-  journal: boolean;
   journalOutside: boolean;
   repeat: boolean;
   completion: string;
@@ -73,7 +72,6 @@ export interface ProgressEventView {
   script?: ScriptView;
 }
 
-/** 作者完成台词在交付剧情里的接入状态。 */
 export type CompleteTextStatus =
   | 'npc-dialogue'
   | 'narration'
@@ -361,6 +359,8 @@ function completeSeeds(index: QuestWorkbenchIndex, quest: CampaignQuest): Trigge
     const definition: StoryScript | undefined = index.campaign.scripts[scriptName];
     return ownerSeeds(definition?.owner, scriptName, 'complete', quest.id, index);
   });
+  // 确认门任务通过交互触发事件结算，运行时不会进入 NPC 对话交付分支。
+  if (quest.interactionEvent) return seeds;
   const delivery = quest.delivery ?? quest.deliveryCharacterId;
   if (!scripts.length) {
     if (delivery) {
@@ -489,7 +489,6 @@ function questSummary(
     groupTitle: questGroupTitle(index.names, quest.groupId),
     kind: group?.kind ?? 'side',
     kindLabel: group?.kind === 'main' ? '主线' : '支线',
-    journal: !journalOutside,
     journalOutside,
     repeat: quest.repeat === true,
     completion: completionLabel(quest.completion),
@@ -640,7 +639,8 @@ function progressEvent(
     triggerType: trigger.type,
     triggerLabel: trigger.label,
     condition: event.condition ? conditionText(event.condition, index.names) : undefined,
-    isAcceptEvent: (index.acceptScripts.get(quest.id) ?? []).includes(event.script),
+    isAcceptEvent: (index.acceptScripts.get(quest.id) ?? []).includes(event.script)
+      || eventId === quest.interactionEvent,
     isCompleteEvent: (index.completeScripts.get(quest.id) ?? []).includes(event.script)
       || completeCardScripts.has(event.script),
     script: renderScript(event.script, index.campaign, index.names),
