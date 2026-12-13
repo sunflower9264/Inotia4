@@ -2381,6 +2381,7 @@
     "script-node:complete:quest-190/settle",
     "script-node:complete:quest-197/reward-popup",
     "script-node:complete:quest-197/settle",
+    "script-node:complete:quest-198/settle",
     "script-node:complete:quest-205/reward-popup",
     "script-node:complete:quest-205/settle",
     "script-node:complete:quest-207/reward-popup",
@@ -6465,6 +6466,7 @@
     "script:complete:quest-187",
     "script:complete:quest-190",
     "script:complete:quest-197",
+    "script:complete:quest-198",
     "script:complete:quest-205",
     "script:complete:quest-207",
     "script:complete:quest-208",
@@ -9436,7 +9438,7 @@
   "summary": {
     "quests": 487,
     "events": 653,
-    "scripts": 914,
+    "scripts": 915,
     "stages": 799
   },
   "quests": {
@@ -14246,7 +14248,7 @@
       "delivery": "npc-137",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-198",
       "places": {
         "available": [
           "piolren-meadows-6-24b3a457"
@@ -44487,6 +44489,18 @@
             "quest:complete:quest-197"
           ],
           "exit": "next:complete:quest-197/reward-popup"
+        }
+      }
+    },
+    "complete:quest-198": {
+      "owner": "quest:quest-198:complete",
+      "entry": "settle",
+      "nodes": {
+        "settle": {
+          "commands": [
+            "quest:complete:quest-198"
+          ],
+          "exit": "end"
         }
       }
     },

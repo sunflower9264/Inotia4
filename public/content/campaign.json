@@ -27750,6 +27750,13 @@
             {
               "type": "wait",
               "durationMs": 600
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "多亏罗飞的解毒剂，总算摆平了这只蜘蛛女王。前面就是$R哥布林根据地$B了。"
             }
           ],
           "commands": [],
@@ -29067,6 +29074,21 @@
               "type": "camera",
               "target": "player",
               "motion": "pan"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "拉动$R开关$B后，石壁深处传来一阵机括闷响，远处的暗门缓缓敞开了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "路开了。过去看看。"
             }
           ],
           "commands": [],
@@ -44453,6 +44475,14 @@
               "type": "camera",
               "target": "player",
               "motion": "pan"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "用$R矿山西区的钥匙$B解开锁扣，挡路的木栅栏轰然移开，通往矿山西部区域的路打开了。"
             }
           ],
           "commands": [],
@@ -143660,6 +143690,14 @@
                 "mapFromStage": true,
                 "all": true
               }
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "挥动$R暗精灵魔法短剑$B劈开粘稠的防御墙，通往$R第二结界石$B的通道显现出来。"
             }
           ],
           "commands": [
@@ -207444,6 +207482,20 @@
             {
               "type": "wait",
               "durationMs": 300
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "我没有背叛教团……只是在找回那件遗失的东西之前，我不能停在这里。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "通往$R古代精灵神殿$B的路开了。答案一定就在里面。"
             }
           ],
           "commands": [],
@@ -236606,6 +236658,14 @@
             {
               "type": "wait",
               "durationMs": 300
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "将$R钥匙$B插入锈蚀的锁孔，这扇紧闭的大门伴着沉闷的摩擦声向一侧敞开。"
             }
           ],
           "commands": [],
@@ -236686,6 +236746,14 @@
             {
               "type": "wait",
               "durationMs": 300
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "转动$R钥匙$B解开暗锁，厚重的门扉缓缓退开，露出了门后的通道。"
             }
           ],
           "commands": [],
@@ -236766,6 +236834,14 @@
             {
               "type": "wait",
               "durationMs": 300
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "清脆的落锁声响起，沉重的门闩随之松开，面前的封门终于打开了。"
             }
           ],
           "commands": [],
@@ -237188,6 +237264,21 @@
             {
               "type": "wait",
               "durationMs": 300
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "扳下$R未知的开关$B后，机关发出低沉的回响，远处封路的大门缓缓敞开。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "没被传回前面，大门也真的开了……看来这一个才是真正的机关。"
             }
           ],
           "commands": [],
@@ -238608,6 +238699,13 @@
             {
               "type": "wait",
               "durationMs": 60
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "$R暗精灵的钥匙$B到手了。去北边把要塞大门打开吧。"
             }
           ],
           "commands": [],
@@ -252279,6 +252377,41 @@
       "owner": {
         "kind": "quest",
         "quest": "quest-453",
+        "role": "complete"
+      }
+    },
+    "complete:quest-198": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "从塔拉加丛林的古井中打起一桶$R清澈的水$B，井水冰凉透亮，正好用来配制药剂。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-198"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-198",
         "role": "complete"
       }
     }
@@ -289911,7 +290044,7 @@
         ]
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-198",
       "progressText": "盛水",
       "places": {
         "available": {
