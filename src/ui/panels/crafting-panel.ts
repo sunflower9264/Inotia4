@@ -240,19 +240,19 @@ export class CraftingPanel {
       this.addText(`craft-recipe-material-name-${index}`, definition.name, x + 37, 310, 13, TEXT_COLORS.secondary, .5, 0,
         { width: 96, align: 'center', wrap: 'word' });
     }
-    this.addText('craft-recipe-cost', `合成费 ${moneyText(totalCost)}`, 241, 352, 18, TEXT_COLORS.white, .5, 0,
-      { width: 300, align: 'center', wrap: 'word' });
+    this.addText('craft-recipe-cost', `合成费 ${moneyText(totalCost)}`, 241, 352, 18, TEXT_COLORS.white, 0, 0,
+      { width: 160, wrap: 'word' });
     v.button('', 411, 0, 67, 67, () => this.backToRecipes(),
       { image: assets.close, pressed: assets['close-pressed'] }).setData('label', 'x');
-    this.quantityMinus = v.button('', 126, 405, 46, 44, () => this.stepRecipeQuantity(-1),
+    this.quantityMinus = v.button('', 81, 339, 46, 44, () => this.stepRecipeQuantity(-1),
       { image: this.stepperAssets['count-left'], pressed: this.stepperAssets['count-left-pressed'], disabled: quantity <= 1, hold: QUANTITY_HOLD })
       .setData('label', '减少数量');
-    this.addText('craft-recipe-quantity', String(quantity), 199, 427, 24, TEXT_COLORS.primary, .5, .5);
-    this.quantityPlus = v.button('', 226, 405, 46, 44, () => this.stepRecipeQuantity(1),
+    this.addText('craft-recipe-quantity', String(quantity), 154, 361, 24, TEXT_COLORS.primary, .5, .5);
+    this.quantityPlus = v.button('', 181, 339, 46, 44, () => this.stepRecipeQuantity(1),
       { image: this.stepperAssets['count-right'], pressed: this.stepperAssets['count-right-pressed'], disabled: quantity >= Math.max(1, maximum), hold: QUANTITY_HOLD })
       .setData('label', '增加数量');
-    v.button('', 280, CONFIRM_BUTTON_Y, 148, 62, () => this.beginRecipe()).setData('label', '组合');
-    this.buttonText('craft-recipe-confirm', '组合', 280, CONFIRM_BUTTON_Y, 148, 62);
+    v.button('', 167, CONFIRM_BUTTON_Y, 148, 62, () => this.beginRecipe()).setData('label', '组合');
+    this.buttonText('craft-recipe-confirm', '组合', 167, CONFIRM_BUTTON_Y, 148, 62);
   }
   private stepRecipeQuantity(delta: number): void {
     const recipeId = this.recipe;

@@ -38,7 +38,7 @@ test('bag side rows and money follow the shared right frame', () => {
   const layout = bagLayout();
   assert.deepEqual(layout.sideButtons, { x:869, y:36, width:57, height:67,
     offsets:[0,69,138,207,276,345] });
-  assert.deepEqual(layout.organize, { x:960, y:0, width:57, height:67 }, '整理在背包外框右缘外侧并与框顶对齐');
+  assert.deepEqual(layout.organize, { x:926, y:0, width:110, height:44 }, '整理紧贴分类栏右侧并占用足够宽度显示文字');
   assert.equal(layout.sideButtons.offsets.length, 6);
   assert.deepEqual(layout.money, { x:530, y:425, plate:{ x:530, y:428, width:323, height:34 },
     stride:103, coin:{ width:44, height:40 }, digit:{ x:44, y:6 }, color:'#ffffff' });

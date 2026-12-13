@@ -889,9 +889,9 @@ test('organise sits outside the bag frame right edge, top aligned with the frame
   const f=fixture();t.after(f.cleanup);f.menu.show('bag');
   const organize=f.scene.button('整理'),all=f.scene.button('全部');
   const organizeArea=organize.input!.hitArea;
-  assert.deepEqual([organize.x,organize.y],[960,0],'整理在背包外框右缘外侧并与框顶对齐');
-  assert(organize.x>all.x+all.width,'整理不再压在分类栏或页签行上');
-  assert.equal(organizeArea.width,57);assert.equal(organizeArea.height,67);
+  assert.deepEqual([organize.x,organize.y],[926,0],'整理紧贴分类栏右侧并与框顶对齐');
+  assert.equal(organize.x,all.x+all.width,'整理不再压在分类栏或页签行上');
+  assert.equal(organizeArea.width,110);assert.equal(organizeArea.height,44);
   assert(f.scene.canHit(organize));f.scene.click(organize);
   f.scene.resize(700,480);assert(f.scene.canHit(f.scene.button('整理')),'重排后仍能点击');
 });
@@ -2590,6 +2590,10 @@ test('fusion recipe detail steps quantity and crafts a batch', t => {
   assert.ok(back.y<100,'返回按钮移到顶部');
   assert.notEqual(back.y,combine.y,'返回不再与组合同一排');
   assert.deepEqual([backArea.width,backArea.height],[67,67]);
+  const minus=f.scene.button('减少数量'),plus=f.scene.button('增加数量');
+  assert.equal(minus.y,339);assert.equal(plus.y,339);
+  assert(minus.y+minus.input!.hitArea.height<combine.y,'数量步进放在花费行，组合按钮独占下方');
+  assert.equal(combine.x+combine.input!.hitArea.width/2,241,'组合按钮居中');
   const before=f.session.bag.count('healing-potion-s'),money=f.session.money;
   f.scene.click(f.scene.button('增加数量'));f.scene.click(f.scene.button('增加数量'));
   f.scene.click(f.scene.button('组合'));
