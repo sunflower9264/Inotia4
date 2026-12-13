@@ -403,6 +403,11 @@ function validateNodePresentation(ctx: ScriptValidationContext, node: Campaign['
   const validateLine = (line: DialogueLine): void => {
     ensureScript(ctx, !line.actor || ctx.world.actors[line.actor], `对白人物缺失 ${line.actor}`);
     ensureScript(ctx, !line.portrait || ctx.world.portraits[line.portrait], `对白立绘缺失 ${line.portrait}`);
+    if (line.presentation === 'screen' || line.presentation === 'narration') {
+      ensureScript(ctx, line.actor === null, `旁白不应指定人物 ${line.actor}`);
+      ensureScript(ctx, !line.portrait, `旁白不应携带立绘 ${line.portrait}`);
+      ensureScript(ctx, line.speaker === '', `旁白不应设置说话人 ${line.speaker}`);
+    }
     validateMarkup('对白', line.text);
   };
   for (const action of node.presentation) {

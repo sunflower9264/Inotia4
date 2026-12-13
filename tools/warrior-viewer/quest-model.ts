@@ -1,6 +1,6 @@
 import type { BattleCatalog } from '../../src/domain/battle.ts';
 import type { Campaign, CampaignQuest } from '../../src/domain/campaign.ts';
-import type { QuestGroupDefinition, WorldIndex } from '../../src/domain/content.ts';
+import type { DialogueLine, QuestGroupDefinition, StoryCondition, WorldIndex } from '../../src/domain/content.ts';
 import type { ItemCatalog } from '../../src/domain/items.ts';
 import { questTextParts, type QuestTextPart } from '../../src/domain/quest-text.ts';
 import { storyConditionReferences } from '../../src/domain/story-condition.ts';
@@ -54,7 +54,7 @@ export interface WorkbenchTotal {
 }
 
 export interface TriggerCard {
-  kind: 'event' | 'offer-script' | 'complete-script' | 'chain' | 'giver-fallback' | 'delivery-fallback' | 'pending' | 'interaction' | 'none';
+  kind: 'event' | 'offer-script' | 'complete-script' | 'post-complete-event' | 'chain' | 'giver-fallback' | 'delivery-fallback' | 'pending' | 'interaction' | 'none';
   type: string;
   label: string;
   detail?: string;
@@ -76,6 +76,7 @@ export interface ProgressEventView {
 /** 作者完成台词在交付剧情里的接入状态。 */
 export type CompleteTextStatus =
   | 'npc-dialogue'
+  | 'narration'
   | 'screen-narration'
   | 'rewritten'
   | 'missing'
@@ -83,7 +84,8 @@ export type CompleteTextStatus =
 
 const COMPLETE_TEXT_STATUS_LABELS: Record<CompleteTextStatus, string> = {
   'npc-dialogue': '已作为 NPC 对白写入交付剧情',
-  'screen-narration': '已作为屏幕旁白写入交付剧情',
+  narration: '已作为系统旁白写入交付剧情',
+  'screen-narration': '已作为黑幕旁白写入交付剧情',
   rewritten: '原文未逐字出现，交付剧情使用改写版',
   missing: '没有登记完成台词',
   'not-wired': '尚未接入',
@@ -149,6 +151,7 @@ export interface QuestWorkbenchIndex {
   eventById: ReadonlyMap<string, StoryEvent>;
   acceptScripts: ReadonlyMap<string, readonly string[]>;
   completeScripts: ReadonlyMap<string, readonly string[]>;
+  postCompleteEvents: ReadonlyMap<string, readonly string[]>;
   scriptStats: ReadonlyMap<string, { dialogueLines: number; stageCount: number }>;
   scriptSearch: ReadonlyMap<string, string>;
 }
@@ -174,6 +177,17 @@ function addToMap(map: Map<string, string[]>, id: string, script: string): void 
   const list = map.get(id);
   if (!list) map.set(id, [script]);
   else if (!list.includes(script)) list.push(script);
+}
+
+/** 收集条件中（顶层或 `all` 内，排除 `not`）明确要求 `status === 'completed'` 的任务。 */
+function requiredCompletedQuests(condition: StoryCondition | undefined, out = new Set<string>()): Set<string> {
+  if (!condition) return out;
+  if (condition.type === 'quest' && condition.status === 'completed') {
+    out.add(condition.quest);
+  } else if (condition.type === 'all') {
+    for (const child of condition.conditions) requiredCompletedQuests(child, out);
+  }
+  return out;
 }
 
 function personName(names: NameBook, id: string | undefined, fallback: string): string {
@@ -331,12 +345,24 @@ function completeSeeds(index: QuestWorkbenchIndex, quest: CampaignQuest): Trigge
   const delivery = quest.delivery ?? quest.deliveryCharacterId;
   if (!scripts.length) {
     if (delivery) {
+      const postEvents = index.postCompleteEvents.get(quest.id) ?? [];
       seeds.push({
         kind: 'delivery-fallback',
         type: '对话交付',
         label: `与「${personName(index.names, delivery, '交付人')}」对话完成`,
-        detail: '没有专属交付对白',
+        detail: postEvents.length ? undefined : '没有专属交付对白',
       });
+      for (const eventId of postEvents) {
+        const event = index.eventById.get(eventId);
+        if (!event) continue;
+        seeds.push({
+          kind: 'post-complete-event',
+          type: '完成后触发',
+          label: '交付后立即触发后续剧情',
+          condition: event.condition ? conditionText(event.condition, index.names) : undefined,
+          scriptName: event.script,
+        });
+      }
     } else {
       seeds.push({
         kind: 'pending',
@@ -360,10 +386,15 @@ function triggerType(seeds: readonly TriggerSeed[], fallback: string): string {
   return types.length ? types.join(' / ') : fallback;
 }
 
-function relatedScripts(index: QuestWorkbenchIndex, quest: CampaignQuest): string[] {
+function relatedScripts(
+  index: QuestWorkbenchIndex,
+  quest: CampaignQuest,
+  complete: readonly TriggerSeed[],
+): string[] {
   const scripts: string[] = [];
   scripts.push(...(index.acceptScripts.get(quest.id) ?? []));
   scripts.push(...(index.completeScripts.get(quest.id) ?? []));
+  for (const seed of complete) if (seed.scriptName) scripts.push(seed.scriptName);
   if (quest.offerScript) scripts.push(quest.offerScript);
   if (quest.completeScript) scripts.push(quest.completeScript);
   for (const eventId of quest.eventIds ?? []) {
@@ -395,12 +426,13 @@ function summaryGaps(
   if (!hasAcceptDialogue) gaps.push('没有专属接取对白。');
   if (!hasCompleteDialogue) {
     if (complete.some(seed => seed.kind === 'pending')) {
-      gaps.push('任务没有交付剧情，会停在待交付，由后续剧情读取这个状态。');
+      if (!journalOutside) {
+        gaps.push('任务没有交付剧情，会停在待交付，由后续剧情读取这个状态。');
+      }
     } else {
       gaps.push('没有专属交付对白。');
     }
   }
-  if (journalOutside) gaps.push('日志外任务：不进任务日志，也不弹接取、完成和进度提示。');
   return gaps;
 }
 
@@ -412,7 +444,7 @@ function questSummary(
   const group = quest.groupId ? index.groupById.get(quest.groupId) : undefined;
   const accept = acceptSeeds(index, quest);
   const complete = completeSeeds(index, quest);
-  const related = relatedScripts(index, quest);
+  const related = relatedScripts(index, quest, complete);
   let dialogueLines = 0;
   let stageCount = 0;
   for (const scriptName of related) {
@@ -512,6 +544,7 @@ export function buildQuestWorkbench(
   const eventById = new Map(campaign.events.map(event => [event.id, event]));
   const acceptScripts = new Map<string, string[]>();
   const completeScripts = new Map<string, string[]>();
+  const postCompleteEvents = new Map<string, string[]>();
   const scriptStatsCache = new Map<string, { dialogueLines: number; stageCount: number }>();
   const scriptSearchCache = new Map<string, string>();
 
@@ -532,6 +565,13 @@ export function buildQuestWorkbench(
   for (const quest of campaign.quests) {
     if (quest.completeScript) addToMap(completeScripts, quest.id, quest.completeScript);
   }
+  for (const event of campaign.events) {
+    if (event.source !== 'quest') continue;
+    if ((scriptStatsCache.get(event.script)?.dialogueLines ?? 0) <= 0) continue;
+    for (const questId of requiredCompletedQuests(event.condition)) {
+      addToMap(postCompleteEvents, questId, event.id);
+    }
+  }
 
   const index: QuestWorkbenchIndex = {
     campaign,
@@ -542,6 +582,7 @@ export function buildQuestWorkbench(
     eventById,
     acceptScripts,
     completeScripts,
+    postCompleteEvents,
     scriptStats: scriptStatsCache,
     scriptSearch: scriptSearchCache,
   };
@@ -571,6 +612,7 @@ function progressEvent(
   index: QuestWorkbenchIndex,
   eventId: string,
   quest: CampaignQuest,
+  completeCardScripts: ReadonlySet<string>,
 ): ProgressEventView | undefined {
   const event = index.eventById.get(eventId);
   if (!event) return undefined;
@@ -581,7 +623,8 @@ function progressEvent(
     triggerLabel: trigger.label,
     condition: event.condition ? conditionText(event.condition, index.names) : undefined,
     isAcceptEvent: (index.acceptScripts.get(quest.id) ?? []).includes(event.script),
-    isCompleteEvent: (index.completeScripts.get(quest.id) ?? []).includes(event.script),
+    isCompleteEvent: (index.completeScripts.get(quest.id) ?? []).includes(event.script)
+      || completeCardScripts.has(event.script),
     script: renderScript(event.script, index.campaign, index.names),
   };
 }
@@ -589,6 +632,7 @@ function progressEvent(
 interface CompleteDialogueScan {
   hasDialogue: boolean;
   hasNpcMatch: boolean;
+  hasNarrationMatch: boolean;
   hasScreenMatch: boolean;
 }
 
@@ -598,15 +642,21 @@ function completeScriptNames(index: QuestWorkbenchIndex, quest: CampaignQuest): 
   return names;
 }
 
-/** 在交付剧情里找逐字相同的对白，并区分 NPC 对白和屏幕旁白。 */
+/** 在交付剧情里找逐字相同的对白，并区分 NPC 对白、系统旁白和黑幕旁白。 */
 function scanCompleteDialogue(index: QuestWorkbenchIndex, quest: CampaignQuest): CompleteDialogueScan {
-  const scan: CompleteDialogueScan = { hasDialogue: false, hasNpcMatch: false, hasScreenMatch: false };
+  const scan: CompleteDialogueScan = {
+    hasDialogue: false,
+    hasNpcMatch: false,
+    hasNarrationMatch: false,
+    hasScreenMatch: false,
+  };
   const completeText = quest.completeText;
   if (!completeText) return scan;
-  const record = (text: string, presentation: 'screen' | undefined): void => {
+  const record = (text: string, presentation: DialogueLine['presentation']): void => {
     scan.hasDialogue = true;
     if (text !== completeText) return;
     if (presentation === 'screen') scan.hasScreenMatch = true;
+    else if (presentation === 'narration') scan.hasNarrationMatch = true;
     else scan.hasNpcMatch = true;
   };
   for (const scriptName of completeScriptNames(index, quest)) {
@@ -630,6 +680,7 @@ function scanCompleteDialogue(index: QuestWorkbenchIndex, quest: CampaignQuest):
 function completeTextStatus(quest: CampaignQuest, scan: CompleteDialogueScan): CompleteTextStatus {
   if (!quest.completeText) return 'missing';
   if (scan.hasNpcMatch) return 'npc-dialogue';
+  if (scan.hasNarrationMatch) return 'narration';
   if (scan.hasScreenMatch) return 'screen-narration';
   if (scan.hasDialogue) return 'rewritten';
   return 'not-wired';
@@ -668,12 +719,15 @@ export function buildQuestDetail(workbench: QuestWorkbench, order: number): Ques
   const journalOutside = quest.journal === false || quest.completion === 'internal';
   const acceptCards = accept.map(seed => toCard(index, seed));
   const completeCards = complete.map(seed => toCard(index, seed));
+  const completeCardScripts = new Set(
+    complete.map(seed => seed.scriptName).filter((name): name is string => name !== undefined),
+  );
   const progress = (quest.eventIds ?? [])
-    .map(eventId => progressEvent(index, eventId, quest))
+    .map(eventId => progressEvent(index, eventId, quest, completeCardScripts))
     .filter((view): view is ProgressEventView =>
       view !== undefined && !view.isAcceptEvent && !view.isCompleteEvent);
   const storyScenes = (quest.storyEventIds ?? [])
-    .map(eventId => progressEvent(index, eventId, quest))
+    .map(eventId => progressEvent(index, eventId, quest, completeCardScripts))
     .filter((view): view is ProgressEventView =>
       view !== undefined && !view.isAcceptEvent && !view.isCompleteEvent);
   const previous = linksFor(index, [...storyConditionReferences(quest.availableWhen).quests]);

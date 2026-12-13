@@ -13,7 +13,13 @@ import {
   type QuestDetail,
   type QuestWorkbench,
 } from '../tools/warrior-viewer/quest-model.ts';
-import type { ScriptBlock, ScriptView } from '../tools/warrior-viewer/quest-script.ts';
+import {
+  dialogueSpeakerLabel,
+  renderScript,
+  type DialogueBlock,
+  type ScriptBlock,
+  type ScriptView,
+} from '../tools/warrior-viewer/quest-script.ts';
 
 const root = new URL('../public/', import.meta.url);
 const readJson = <T>(file: string): T => JSON.parse(fs.readFileSync(new URL(file, root), 'utf8')) as T;
@@ -59,12 +65,15 @@ function testCompleteScript(
 }
 
 const NPC_STATUS_QUEST = 'grafton-mission';
+const NARRATION_STATUS_QUEST = 'quest-33';
 const SCREEN_STATUS_QUEST = 'quest-32';
 const REWRITTEN_STATUS_QUEST = 'quest-38';
 const NOT_WIRED_STATUS_QUEST = 'test-not-wired';
+const JOURNAL_PENDING_QUEST = 'test-journal-pending';
 const MISSING_STATUS_QUEST = 'quest-79';
 const npcStatusText = '测试完成台词：作为 NPC 对白说出。';
-const screenStatusText = '测试完成台词：作为屏幕旁白显示。';
+const narrationStatusText = '测试完成台词：作为系统旁白显示。';
+const screenStatusText = '测试完成台词：作为黑幕旁白显示。';
 const rewrittenStatusText = '测试完成台词：作者原文。';
 const notWiredStatusText = '测试完成台词：内容登记了，但交付剧情没有对白。';
 
@@ -75,6 +84,13 @@ npcStatusQuest.completeText = npcStatusText;
 npcStatusQuest.completeScript = `test-complete:${NPC_STATUS_QUEST}`;
 syntheticCampaign.scripts[`test-complete:${NPC_STATUS_QUEST}`] = testCompleteScript(NPC_STATUS_QUEST, [
   { type: 'dialogue', speaker: '测试 NPC', text: npcStatusText, actor: 'test-actor' },
+]);
+
+const narrationStatusQuest = findQuest(syntheticCampaign, NARRATION_STATUS_QUEST);
+narrationStatusQuest.completeText = narrationStatusText;
+narrationStatusQuest.completeScript = `test-complete:${NARRATION_STATUS_QUEST}`;
+syntheticCampaign.scripts[`test-complete:${NARRATION_STATUS_QUEST}`] = testCompleteScript(NARRATION_STATUS_QUEST, [
+  { type: 'dialogue', speaker: '', text: narrationStatusText, actor: null, portrait: null, presentation: 'narration' },
 ]);
 
 const screenStatusQuest = findQuest(syntheticCampaign, SCREEN_STATUS_QUEST);
@@ -105,6 +121,33 @@ const notWiredStatusQuest: CampaignQuest = {
 };
 syntheticCampaign.quests.push(notWiredStatusQuest);
 syntheticCampaign.scripts[`test-complete:${NOT_WIRED_STATUS_QUEST}`] = testCompleteScript(NOT_WIRED_STATUS_QUEST, []);
+
+const journalPendingQuest: CampaignQuest = {
+  ...JSON.parse(JSON.stringify(notWiredTemplate)) as CampaignQuest,
+  id: JOURNAL_PENDING_QUEST,
+  title: '测试日志内停在待交付',
+  journal: true,
+  completion: 'all',
+  delivery: undefined,
+  deliveryCharacterId: undefined,
+  completeScript: undefined,
+  offerScript: `test-offer:${JOURNAL_PENDING_QUEST}`,
+  groupId: undefined,
+  eventIds: [],
+  storyEventIds: [],
+  nextQuestIds: [],
+};
+syntheticCampaign.quests.push(journalPendingQuest);
+syntheticCampaign.scripts[`test-offer:${JOURNAL_PENDING_QUEST}`] = {
+  owner: { kind: 'quest', quest: JOURNAL_PENDING_QUEST, role: 'offer' },
+  entry: 'briefing',
+  nodes: [{
+    id: 'briefing',
+    presentation: [{ type: 'dialogue', speaker: '测试 NPC', text: '接取对白。', actor: 'test-actor' }],
+    commands: [{ type: 'quest', command: { type: 'accept', quest: JOURNAL_PENDING_QUEST } }],
+    exit: { type: 'end' },
+  }],
+};
 
 const missingStatusQuest = findQuest(syntheticCampaign, MISSING_STATUS_QUEST);
 delete (missingStatusQuest as Partial<CampaignQuest>).completeText;
@@ -300,15 +343,20 @@ test('接取和交付事件不会在推进剧情里重复出现', () => {
   }
 });
 
-test('完成台词状态区分缺失、NPC 对白、屏幕旁白、改写和尚未接入', () => {
+test('完成台词状态区分缺失、NPC 对白、系统旁白、黑幕旁白、改写和尚未接入', () => {
   const npc = syntheticDetailFor(NPC_STATUS_QUEST);
   assert.equal(npc.texts.completeTextStatus, 'npc-dialogue');
   assert.equal(npc.texts.completeTextNote, '已作为 NPC 对白写入交付剧情');
   assert.deepEqual(textPartTexts(npc.texts.completeText), [npcStatusText]);
 
+  const narration = syntheticDetailFor(NARRATION_STATUS_QUEST);
+  assert.equal(narration.texts.completeTextStatus, 'narration');
+  assert.equal(narration.texts.completeTextNote, '已作为系统旁白写入交付剧情');
+  assert.deepEqual(textPartTexts(narration.texts.completeText), [narrationStatusText]);
+
   const screen = syntheticDetailFor(SCREEN_STATUS_QUEST);
   assert.equal(screen.texts.completeTextStatus, 'screen-narration');
-  assert.equal(screen.texts.completeTextNote, '已作为屏幕旁白写入交付剧情');
+  assert.equal(screen.texts.completeTextNote, '已作为黑幕旁白写入交付剧情');
   assert.deepEqual(textPartTexts(screen.texts.completeText), [screenStatusText]);
 
   const rewritten = syntheticDetailFor(REWRITTEN_STATUS_QUEST);
@@ -326,6 +374,80 @@ test('完成台词状态区分缺失、NPC 对白、屏幕旁白、改写和尚�
   assert.equal(missing.texts.completeTextNote, '没有登记完成台词');
   assert.deepEqual(missing.texts.completeText, []);
   assert.doesNotMatch(missing.texts.completeTextNote, /不会在运行时显示/);
+
+  // 真实内容中迁移为 narration 的完成台词任务显示「已作为系统旁白写入交付剧情」
+  const realNarration = detailFor('quest-32');
+  assert.equal(realNarration.texts.completeTextStatus, 'narration');
+  assert.equal(realNarration.texts.completeTextNote, '已作为系统旁白写入交付剧情');
+});
+
+test('缺口口径排除纯日志外标记、日志外终态路标与即时完成后事件，当前共 123 个有缺口任务', () => {
+  assert.equal(workbench.total.journalOutside, 135);
+  assert.equal(workbench.total.withGaps, 123);
+
+  // 纯日志外任务不再计入缺口，但保留日志外标记与正文提示
+  for (const summary of workbench.quests) {
+    assert.ok(
+      !summary.gaps.some(gap => gap.includes('日志外任务')),
+      `第 ${summary.order} 个任务「${summary.title}」不应把日志外本身计入缺口`,
+    );
+  }
+  const cleanJournalOutside = workbench.quests.find(summary => summary.journalOutside && summary.gaps.length === 0);
+  assert.ok(cleanJournalOutside);
+  const cleanDetail = buildQuestDetail(workbench, cleanJournalOutside.order);
+  assert.ok(cleanDetail?.texts.journalNote?.includes('日志外任务'));
+
+  // 5 个日志外终态路标任务不计「停在待交付」缺口，但交付卡片仍保留 pending 说明
+  for (const id of ['quest-178', 'quest-296', 'quest-297', 'quest-459', 'quest-472']) {
+    const detail = detailFor(id);
+    assert.equal(detail.summary.journalOutside, true);
+    assert.deepEqual(detail.gaps, [], `${id} 为日志外终态路标，不应计入缺口`);
+    assert.ok(detail.complete.cards.some(card => card.kind === 'pending' && card.type === '停在待交付'));
+  }
+
+  // 若日志内任务意外停在待交付，仍应报缺口
+  const journalPending = syntheticDetailFor(JOURNAL_PENDING_QUEST);
+  assert.equal(journalPending.summary.journalOutside, false);
+  assert.ok(journalPending.gaps.some(gap => gap.includes('停在待交付')));
+
+  // 15 个交付后立即触发 on-completed 事件的任务不误报交付缺口，也不在推进剧情里重复显示
+  const postCompleteQuestIds = [
+    'quest-61', 'quest-62', 'quest-150', 'quest-153', 'quest-154',
+    'quest-203', 'quest-252', 'quest-414', 'quest-464', 'quest-465',
+    'quest-466', 'quest-467', 'quest-468', 'quest-474', 'quest-481',
+  ];
+  for (const id of postCompleteQuestIds) {
+    const detail = detailFor(id);
+    assert.ok(
+      !detail.gaps.some(gap => gap.includes('交付')),
+      `${id} 已有即时完成后事件，不应误报交付缺口`,
+    );
+    const postCards = detail.complete.cards.filter(card => card.kind === 'post-complete-event');
+    assert.ok(postCards.length > 0, `${id} 应在交付卡片中包含 post-complete-event`);
+    assert.ok(postCards.every(card => card.type === '完成后触发' && card.hasDedicatedDialogue && (card.script?.lineCount ?? 0) > 0));
+    const postScripts = new Set(postCards.map(card => card.script?.scriptName).filter((name): name is string => name !== undefined));
+    for (const event of [...detail.progress.events, ...detail.storyScenes]) {
+      if (event.script) {
+        assert.ok(!postScripts.has(event.script.scriptName), `${id} 的完成后事件 ${event.script.scriptName} 不应在推进剧情重复显示`);
+      }
+    }
+  }
+});
+
+test('剧本渲染保留旁白表现类型并映射为系统旁白、黑幕旁白与兜底旁白标签', () => {
+  const narrationView = renderScript('complete:quest-32', campaign, workbench.names);
+  const narrationBlock = narrationView.blocks.find((block): block is DialogueBlock => block.type === 'dialogue');
+  assert.ok(narrationBlock);
+  assert.equal(narrationBlock.presentation, 'narration');
+  assert.equal(dialogueSpeakerLabel(narrationBlock), '系统旁白');
+
+  const screenView = renderScript('event-0', campaign, workbench.names);
+  const screenBlock = screenView.blocks.find((block): block is DialogueBlock => block.type === 'dialogue' && block.presentation === 'screen');
+  assert.ok(screenBlock);
+  assert.equal(dialogueSpeakerLabel(screenBlock), '黑幕旁白');
+
+  assert.equal(dialogueSpeakerLabel({ speaker: '', presentation: undefined }), '旁白');
+  assert.equal(dialogueSpeakerLabel({ speaker: '凯恩', presentation: undefined }), '凯恩');
 });
 
 test('缺口列表不再把完成台词算成缺口', () => {

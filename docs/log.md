@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-13] feat | 底部系统旁白能力、72 处亮地图旁白迁移与任务工作台缺口口径升级
+
+- **类型与校验（`src/domain/content.ts`、`src/application/world-campaign-validation.ts`、`src/application/story-performance-validation.ts`）**：`DialogueLine.presentation` 扩展为 `'screen' | 'narration'`；`story-performance-validation.ts` 校验所有 `dialogue` 与 `choice.options[].lines`，强制 `'screen'` 与 `'narration'` 旁白必须满足 `actor === null`、`!portrait` 且 `speaker === ''`。
+- **底部系统旁白渲染（`src/ui/formal-ui-view.ts`、`tests/formal-ui-narration.test.ts`）**：`presentation: 'narration'` 兼容复用现有底部对话框（原 `#f5eedf` 字色、24px、无立绘左对齐 `{ x: edges.left + 30, y: 478, width: usable - 60, lines: 3 }`），与角色对白共享 `'box'` 外壳避免切换时重建黑框，并显式隐藏立绘与说话人；`'screen'` 黑幕无框 28px 居中样式保持不变。
+- **亮地图旁白迁移（`tools/migrate-lit-narration.ts`、`tools/wire-complete-text.ts`、`public/content/campaign.json`）**：新增幂等迁移工具 `--check`/`--apply`，保留 16 个黑幕脚本/节点共 65 处 `presentation: 'screen'`，将其余 72 处亮地图旁白迁为 `presentation: 'narration'`；`wire-complete-text.ts` 的 `keep-narration` 同步输出 `presentation: 'narration'`。
+- **任务工作台（`tools/warrior-viewer/quest-model.ts`、`quest-script.ts`、`quests-main.ts`）**：缺口列表不再计入纯日志外任务与 5 个日志外终态路标（仍保留日志外徽章/提示与交付卡片说明）；新增 `postCompleteEvents` 索引，将 15 个交付后立即触发 `source: 'quest'` `completed` 后续事件的任务归入交付卡片「完成后触发」（且不在推进剧情重复显示），不再误报交付缺口；`CompleteTextStatus` 新增 `'narration'`（已作为系统旁白写入交付剧情）并将 `'screen-narration'` 更新为「已作为黑幕旁白写入交付剧情」，剧本说话人标签区分「系统旁白」「黑幕旁白」与「旁白」。当前 `workbench.total.withGaps === 123`。
+- **测试与文档**：同步 `tests/formal-ui-narration.test.ts`、`tests/story-performance.test.ts`、`tests/quest-redesign-batch5.test.ts`、`tests/quest-workbench.test.ts`，以及 [story-and-quests.md](story-and-quests.md) 与 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)。
+
+---
+
 ## [2026-12-13] feat | 完成台词接入交付剧情与删除未使用文本
 
 - **分类清单（`tools/complete-text-wiring.ts`）**：为 487 个任务的作者完成台词登记唯一处理方式：`already-wired` 147、`keep-npc` 31、`keep-narration` 23、`drop-covered` 33、`drop-title` 120、`drop-journal` 133。

@@ -137,6 +137,7 @@ export class FormalUiView implements GameUiView {
   private textBox(ui: GameUI): { x: number; y: number; width: number; lines: number; size: number } {
     const edges = this.dialogueSafeEdges(), usable = edges.right - edges.left;
     if (ui.dialogueLine?.presentation === 'screen') return { x: edges.left + 60, y: 240, width: usable - 120, lines: 4, size: 28 };
+    if (ui.dialogueLine?.presentation === 'narration') return { x: edges.left + 30, y: 478, width: usable - 60, lines: 3, size: 24 };
     const left = ui.dialogueLine?.actor === ui.playerActor && !!ui.portraitFile;
     return { x: edges.left + (left ? 452 : 30), y: 478, width: usable - (ui.portraitFile ? 482 : 60), lines: 3, size: 24 };
   }
@@ -196,6 +197,11 @@ export class FormalUiView implements GameUiView {
   private syncDialogueSpeaker(ui: GameUI, signature: string): void {
     this.dialogueSpeakerSignature = signature;
     const parent = this.dialoguePortraitParent, v = this.surface, line = ui.dialogueLine; if (!parent || !v || !line) return;
+    if (line.presentation === 'narration') {
+      this.dialoguePortrait?.setVisible(false);
+      this.domSpeaker?.setVisible(false);
+      return;
+    }
     const edges = this.dialogueSafeEdges(), left = line.actor === ui.playerActor;
     if (ui.portraitFile) {
       if (!this.dialoguePortrait) this.dialoguePortrait = v.image(ui.portraitFile, left ? edges.left : edges.right, 606, undefined, 516, parent);
@@ -219,9 +225,9 @@ export class FormalUiView implements GameUiView {
     const defeat = ui.defeatState;
     this.app.domUi?.setOccluded(uiOcclusion(ui));
     const shell = ui.dialogueLine
-      ? JSON.stringify([ui.dialogueLine.presentation ?? 'box'])
+      ? JSON.stringify([ui.dialogueLine.presentation === 'screen' ? 'screen' : 'box'])
       : null;
-    const speakerSignature = JSON.stringify([ui.dialogueLine?.speaker, ui.dialogueLine?.actor, ui.portraitFile, ui.playerActor]);
+    const speakerSignature = JSON.stringify([ui.dialogueLine?.presentation, ui.dialogueLine?.speaker, ui.dialogueLine?.actor, ui.portraitFile, ui.playerActor]);
     const bodySignature = JSON.stringify([ui.dialoguePageMarkup, ui.dialogueLine?.presentation, speakerSignature]);
     const signature = JSON.stringify([ui.mode, ui.loadingState?.label, !!ui.loadingState?.retry, ui.failed, ui.suspended, portrait, cover, skipBackdrop, defeat, shell, ui.dialogueLine ? null : ui.portraitFile, showSkip, ui.choices?.prompt, ui.choices?.description, ui.choices?.options, ui.quest?.definition.id, ui.quest?.kind]);
     if (signature === this.signature) {

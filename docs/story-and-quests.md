@@ -76,11 +76,14 @@ sources:
   - tools/story-map.ts
   - tools/wire-complete-text.ts
   - tools/complete-text-wiring.ts
+  - tools/migrate-lit-narration.ts
+  - src/ui/formal-ui-view.ts
   - tools/warrior-viewer/quest-model.ts
   - tools/warrior-viewer/quest-format.ts
   - tools/warrior-viewer/quest-script.ts
   - tools/warrior-viewer/quests-main.ts
   - tests/quest-workbench.test.ts
+  - tests/formal-ui-narration.test.ts
 related:
   - architecture.md
   - combat-and-ai.md
@@ -129,7 +132,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 |---|---|
 | `availableWhen` | 开放条件（`StoryCondition`，定义在 `src/domain/story-condition.ts`）；支持 `quest`（`accepted` 已接取、`completed` 当前周期已结算、`settled` 曾结算过）、`event`、`choice`、`flag`、`world`、`money`（原始铜币下限 `atLeast`）与 `item`（指定物品背包持有数下限 `atLeast`） |
 | `completion` | `talk`（接取即待交付）、`all`（全部目标达成后交付）、`story`（由 `script-ready` 推进后交付）、`internal`（剧情内部进度，由 `script-complete` 直接结算）；脚本结算命令 `script-complete` 支持可选 `skipHandover: true`（跳过常规 `handoverItems` 校验与扣除，只用于非重复任务的药水/替代方案捷径交付；可重复任务禁止使用，避免每周期无成本刷奖励，不改动核心奖励与 `SAVE_FORMAT`） |
-| `completeText` | 作者写好的任务完成台词，可选字段。保留时必须逐字写进交付剧情的 `dialogue` 节点，玩家才会在交付时看到；旁白、环境描写和教程类台词用 `presentation: "screen"` 的屏幕旁白。已有交付对白改写覆盖原意、原文只是任务名或导航提示、或日志外任务不展示时，直接删除字段。工作台按五种状态显示接入情况：已作为 NPC 对白写入、已作为屏幕旁白写入、原文未逐字出现使用改写版、没有登记完成台词、尚未接入 |
+| `completeText` | 作者写好的任务完成台词，可选字段。保留时必须逐字写进交付剧情的 `dialogue` 节点，玩家才会在交付时看到；亮地图上的系统提示、环境描写与教程旁白用 `presentation: "narration"`（复用现有底部经典对话框，隐藏立绘与说话人，与角色对白共享底部框壳层），黑幕独白/日记/时间转场/演职员表保留 `presentation: "screen"`（无框 28px 居中黑幕旁白），两种旁白均强制 `actor: null`、`!portrait` 且 `speaker: ""`。已有交付对白改写覆盖原意、原文只是任务名或导航提示、或日志外任务不展示时，直接删除字段。工作台按六种状态显示接入情况：已作为 NPC 对白写入、已作为系统旁白写入、已作为黑幕旁白写入、原文未逐字出现使用改写版、没有登记完成台词、尚未接入 |
 | `journal: false` | **日志外任务**：照常存档、计数、驱动剧情并在头顶/小地图显示任务图标（`Session.markerActor` 不按日志可见性过滤），但不进任务日志、不弹接取/完成面板、不发屏幕进度提示 |
 | `repeat` | 可重复任务每次接取开启新周期，奖励收据每个任务只保留最新周期的一张防重 |
 | `interactionEvent` | 确认门任务显式指定承接点击/靠近的近身事件；由 `script-complete` 结算，取消确认后保留再次进入资格 |
@@ -244,9 +247,9 @@ npm run story:audit                         # 归属校验；结构统计不作�
 3. 任务文本：日志说明、追踪提示、进度文本、作者完成台词和完成台词接入状态。
 4. 接取剧情、任务推进剧情、交付剧情和剧情归属场景。
 5. 前置任务、后续任务和同组任务，按任务名跳转。
-6. 缺口提示：没有专属接取对白、没有专属交付对白、进度文本只是内部占位、日志外任务不进任务日志，以及没有交付人也没有完成脚本的任务会停在待交付。完成台词不计入缺口。
+6. 缺口提示：只统计真正待补全的对白与流程缺口——没有专属接取对白、没有专属交付对白（若任务走默认交付人交付但存在条件要求该任务 `completed` 且含对白的 `source: "quest"` 即时后续事件，则归入交付卡片「完成后触发」而不误报交付缺口），以及日志内任务意外缺少交付人与完成脚本而停在待交付。日志外任务与日志外终态路标（停在待交付）只在徽章、交付卡片与正文提示中保留说明，不再计入缺口；进度文本（仅内部占位）与完成台词同样不计入缺口。
 
-完成台词按五种状态显示：已作为 NPC 对白写入交付剧情、已作为屏幕旁白写入交付剧情、原文未逐字出现使用改写版、没有登记完成台词、尚未接入。前三种说明这条台词已经决定好去向；「尚未接入」只应出现在分类清单里还没处理的任务上。缺口列表不再把完成台词算成待办，日志外任务仍保留单独标记。
+完成台词按六种状态显示：已作为 NPC 对白写入交付剧情、已作为系统旁白写入交付剧情、已作为黑幕旁白写入交付剧情、原文未逐字出现使用改写版、没有登记完成台词、尚未接入。前四种说明这条台词已经决定好去向；「尚未接入」只应出现在分类清单里还没处理的任务上。剧本卡片说话人标签同步区分「系统旁白」（`narration`）、「黑幕旁白」（`screen`）与无说话人兜底「旁白」。
 
 触发方式、接取对白、推进剧情和交付对白都从脚本命令反查，不靠命名猜测。接取和交付分别扫描 `accept` 与 `complete` / `script-complete` 命令，再按脚本归属区分与发布人对话、进入地图、踏入剧情区域、剧情推进时自动播放、战斗中触发等来源；事件条件、任务开放条件和目标都翻译成人话。
 

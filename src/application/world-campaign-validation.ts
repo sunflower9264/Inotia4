@@ -293,7 +293,7 @@ const mapSchema = shape<WorldMap>({
   exits: array(object({ ...box, id: optional(text), destination: text, spawn: object({ x: number, y: number }), exitFacing, facing: exitFacing })),
 });
 
-const line = { speaker: text, text, actor: nullable(text), portrait: optional(nullable(text)), presentation: optional(oneOf('screen')) };
+const line = { speaker: text, text, actor: nullable(text), portrait: optional(nullable(text)), presentation: optional(oneOf('screen', 'narration')) };
 const dialogue = shape<DialogueAction>({ ...line, type: oneOf('dialogue') });
 const choice: Check = (v, p) => {
   object({ type: oneOf('choice'), prompt: text, description: optional(text), options: array(object({ label: text, value: text, lines: optional(array(object(line))) })) })(v, p);

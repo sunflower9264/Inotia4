@@ -21,9 +21,9 @@
 - **只改源数据不手改生成物**：页面内外观覆盖仅限当前浏览会话；修改长枪或新武器切片、握点与特效只改 `prototypes/<weapon>/*source.ts` 与 `export.ts`，导出后必须运行动画工坊技能的 `inspect-animation-quality.ts` 体检脚本。
 - **异步版本校验**：切换动作或装备的异步加载在安装前必须核对当前选择版本，防止过期请求覆盖画面。
 - **任务页只读且不露内部 ID**：`quest-model.ts` / `quest-format.ts` / `quest-script.ts` 不依赖 DOM 或 Phaser；`quests.html` 只读 `public/content/`，不写回内容；所有任务名、人物名、地图名、物品名和条件文案都使用玩家可读名称，不显示 `quest-*`、`event-*`、`npc-*` 等内部 ID。改内容仍改 `campaign.json`，刷新页面即可。
-- **完成台词按接入状态显示**：`CampaignQuest.completeText` 是可选字段。工作台按五种状态显示：已作为 NPC 对白写入交付剧情、已作为屏幕旁白写入交付剧情、原文未逐字出现使用改写版、没有登记完成台词、尚未接入。缺口列表不统计完成台词，日志外任务仍保留单独标记。
+- **完成台词与缺口口径**：`CampaignQuest.completeText` 是可选字段，工作台按六种状态显示：已作为 NPC 对白写入交付剧情、已作为系统旁白写入交付剧情、已作为黑幕旁白写入交付剧情、原文未逐字出现使用改写版、没有登记完成台词、尚未接入；剧本说话人标签区分「系统旁白」「黑幕旁白」与「旁白」。缺口只统计缺少专属接取对白、缺少专属交付对白（有 `source: 'quest'` 即时 `completed` 后续事件的交付归入交付卡片不误报）与日志内任务停在待交付；完成台词、纯日志外标记与日志外终态路标均不计入缺口，但保留徽章与说明。
 
 ## 关联 Wiki 与验证
 
 - 关联概念页与技能：[剧情与任务](../../docs/story-and-quests.md)、[音频与资产管线](../../docs/audio-and-assets.md)、[角色动画与特效工坊技能](../../.agents/skills/character-animation-craft/SKILL.md)。
-- 验证：`npx tsc --noEmit -p tools/warrior-viewer/tsconfig.json`；`npm test -- tests/warrior-viewer.test.ts tests/spear-class-integration.test.ts`；`npm test -- tests/quest-workbench.test.ts`；`npm test -- tests/quest-redesign-batch5.test.ts`；`node tools/wire-complete-text.ts --check`；`npm run validate:content`。
+- 验证：`npx tsc --noEmit -p tools/warrior-viewer/tsconfig.json`；`npm test -- tests/warrior-viewer.test.ts tests/spear-class-integration.test.ts`；`npm test -- tests/quest-workbench.test.ts`；`npm test -- tests/quest-redesign-batch5.test.ts`；`node tools/migrate-lit-narration.ts --check`；`node tools/wire-complete-text.ts --check`；`npm run validate:content`。

@@ -16,20 +16,48 @@ import type { ScriptAction } from '../src/domain/story-performance.ts';
 const read = (file: string) => JSON.parse(fs.readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8'));
 const campaign = parseCampaign(read('content/campaign.json')), world = parseWorld(read('content/world.json'));
 const tick = () => new Promise(resolve => setImmediate(resolve));
-test('black-screen narration is marked in both scenes and normal dialogue keeps its frame', () => {
-  const screenLines = Object.keys(campaign.scripts).flatMap(name => storyScriptActions(campaign, name)
-    .filter(action => action.type === 'dialogue' && action.presentation === 'screen').map(action => ({ name, action })));
-  assert.equal(screenLines.filter(entry => entry.name === 'event-0').length,6);
-  assert.equal(screenLines.filter(entry => entry.name === 'event-2').length,4);
-  for (const { name, action } of screenLines) {
-    assert.ok(action.type === 'dialogue' && !action.actor, `${name} 的屏幕文本不该点角色`);
-    assert.ok(action.type === 'dialogue' && !action.portrait, `${name} 的屏幕文本不该带立绘`);
+test('black-screen and lit-map narration are marked distinctly and normal dialogue keeps its frame', () => {
+  const allDialogues = Object.keys(campaign.scripts).flatMap(name => storyScriptActions(campaign, name)
+    .filter(action => action.type === 'dialogue').map(action => ({ name, action })));
+  const screenLines = allDialogues.filter(entry => entry.action.presentation === 'screen');
+  const narrationLines = allDialogues.filter(entry => entry.action.presentation === 'narration');
+  assert.equal(screenLines.length, 65);
+  assert.equal(screenLines.filter(entry => entry.name === 'event-0').length, 6);
+  assert.equal(screenLines.filter(entry => entry.name === 'event-2').length, 4);
+  assert.equal(narrationLines.length, 72);
+  for (const { name, action } of [...screenLines, ...narrationLines]) {
+    assert.equal(action.actor, null, `${name} 的旁白不该点角色`);
+    assert.ok(!action.portrait, `${name} 的旁白不该带立绘`);
+    assert.equal(action.speaker, '', `${name} 的旁白不该设说话人`);
   }
   const firstCharacterLine = storyScriptActions(campaign, 'event-0').find(action => action.type === 'dialogue' && action.actor === 'kiyan');
-  assert.equal(firstCharacterLine?.type === 'dialogue' ? firstCharacterLine.presentation : undefined,undefined);
+  assert.equal(firstCharacterLine?.type === 'dialogue' ? firstCharacterLine.presentation : undefined, undefined);
   const invalid = read('content/campaign.json');
   invalid.scripts['event-0'].nodes.flatMap((node: { presentation: { type: string; presentation?: string }[] }) => node.presentation).find((action: { type: string }) => action.type === 'dialogue').presentation = 'unknown';
-  assert.throws(() => parseCampaign(invalid),/presentation/);
+  assert.throws(() => parseCampaign(invalid), /presentation/);
+
+  const validPortrait = Object.keys(world.portraits)[0]!;
+  for (const presentation of ['screen', 'narration'] as const) {
+    const withActor = structuredClone(campaign) as Campaign;
+    withActor.scripts.demo = compileScript('demo', [{ type: 'dialogue', speaker: '', actor: 'kiyan', portrait: null, presentation, text: '测试' }]);
+    assert.throws(() => validateStoryPerformance(world, withActor), /旁白不应指定人物/);
+
+    const withPortrait = structuredClone(campaign) as Campaign;
+    withPortrait.scripts.demo = compileScript('demo', [{ type: 'dialogue', speaker: '', actor: null, portrait: validPortrait, presentation, text: '测试' }]);
+    assert.throws(() => validateStoryPerformance(world, withPortrait), /旁白不应携带立绘/);
+
+    const withSpeaker = structuredClone(campaign) as Campaign;
+    withSpeaker.scripts.demo = compileScript('demo', [{ type: 'dialogue', speaker: '旁白', actor: null, portrait: null, presentation, text: '测试' }]);
+    assert.throws(() => validateStoryPerformance(world, withSpeaker), /旁白不应设置说话人/);
+
+    const inChoice = structuredClone(campaign) as Campaign;
+    inChoice.scripts.demo = compileScript('demo', [{
+      type: 'choice',
+      prompt: '测试',
+      options: [{ label: '确认', value: 'yes', lines: [{ speaker: '旁白', actor: null, portrait: null, presentation, text: '测试' }] }],
+    }]);
+    assert.throws(() => validateStoryPerformance(world, inChoice), /旁白不应设置说话人/);
+  }
 });
 function harness(actions: ScriptAction[], presentation: StoryPresentationPort) {
   const content: Campaign = { ...campaign, scripts: { ...campaign.scripts, demo: compileScript('demo', actions) } };

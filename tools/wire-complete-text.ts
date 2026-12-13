@@ -56,7 +56,7 @@ function buildDialogue(
     return undefined;
   }
   if (entry.mode === 'keep-narration') {
-    return { type: 'dialogue', speaker: '', actor: null, portrait: null, presentation: 'screen', text };
+    return { type: 'dialogue', speaker: '', actor: null, portrait: null, presentation: 'narration', text };
   }
   const actor = entry.actor ?? quest.delivery;
   const speaker = speakerFor(quest, entry, world);

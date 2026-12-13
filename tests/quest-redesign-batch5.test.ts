@@ -299,7 +299,7 @@ function hasWiredCompleteText(questId: string, text: string): boolean {
 
 const KEEP_MODES = new Set(['keep-npc', 'keep-narration'] as const);
 
-test('Batch 5 / 全量完成演出结构：清单里的完成台词按 NPC 对白或屏幕旁白接入结算前', () => {
+test('Batch 5 / 全量完成演出结构：清单里的完成台词按 NPC 对白或系统旁白接入结算前', () => {
   let npcQuests = 0;
   let narrationQuests = 0;
 
@@ -321,12 +321,12 @@ test('Batch 5 / 全量完成演出结构：清单里的完成台词按 NPC 对�
         if (entry.mode === 'keep-npc') {
           assert.notEqual(action.speaker, '', `${questId} 的 NPC 对白必须有说话人`);
           assert.ok(action.actor, `${questId} 的 NPC 对白必须有演员`);
-          assert.notEqual(action.presentation, 'screen', `${questId} 的 NPC 对白不能用屏幕旁白模式`);
+          assert.equal(action.presentation, undefined, `${questId} 的 NPC 对白不能使用旁白模式`);
         } else {
-          assert.equal(action.speaker, '', `${questId} 的屏幕旁白不显示说话人`);
-          assert.equal(action.actor, null, `${questId} 的屏幕旁白不绑定演员`);
-          assert.equal(action.portrait, null, `${questId} 的屏幕旁白不显示头像`);
-          assert.equal(action.presentation, 'screen', `${questId} 必须标记为屏幕旁白`);
+          assert.equal(action.speaker, '', `${questId} 的系统旁白不显示说话人`);
+          assert.equal(action.actor, null, `${questId} 的系统旁白不绑定演员`);
+          assert.equal(action.portrait, null, `${questId} 的系统旁白不显示头像`);
+          assert.equal(action.presentation, 'narration', `${questId} 必须标记为系统旁白`);
         }
       }
     }
@@ -338,7 +338,7 @@ test('Batch 5 / 全量完成演出结构：清单里的完成台词按 NPC 对�
   const narrationEntries = Object.values(COMPLETE_TEXT_WIRING).filter(entry => entry.mode === 'keep-narration').length;
   assert.equal(npcQuests, npcEntries, '每条 keep-npc 都必须完成接入');
   assert.equal(narrationQuests, narrationEntries, '每条 keep-narration 都必须完成接入');
-  assert.ok(npcQuests > 0 && narrationQuests > 0, 'NPC 对白和屏幕旁白都应有样例');
+  assert.ok(npcQuests > 0 && narrationQuests > 0, 'NPC 对白和系统旁白都应有样例');
 });
 
 test('Batch 5 / 删除类完成台词不再留在任务对象里，保留类必须逐字出现在结算路径上', () => {

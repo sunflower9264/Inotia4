@@ -232,7 +232,7 @@ export interface DialogueLine {
   text: string;
   actor: string | null;
   portrait?: string | null;
-  presentation?: 'screen';
+  presentation?: 'screen' | 'narration';
 }
 
 export interface DialogueAction extends DialogueLine {

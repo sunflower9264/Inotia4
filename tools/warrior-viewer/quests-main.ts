@@ -7,7 +7,7 @@ import {
   buildQuestDetail, buildQuestWorkbench,
   type ProgressEventView, type QuestDetail, type QuestSummary, type QuestWorkbench, type TriggerCard,
 } from './quest-model.ts';
-import type { ScriptBlock } from './quest-script.ts';
+import { dialogueSpeakerLabel, type DialogueBlock, type ScriptBlock } from './quest-script.ts';
 
 type QuestFilter = 'all' | 'main' | 'side';
 
@@ -163,11 +163,12 @@ const LIGHT_BACKGROUND_COLORS: Readonly<Record<string, string>> = {
   '#ff0000': '#bf0000',
 };
 
-function appendDialogue(parent: HTMLElement, speaker: string, runs: readonly { text: string; color: string }[]): void {
+function appendDialogue(parent: HTMLElement, block: DialogueBlock): void {
   const line = create('p', 'script-dialogue');
-  line.append(create('span', speaker.trim() ? 'script-speaker' : 'script-speaker narration', speaker.trim() ? speaker : '旁白'));
+  const isNarration = block.presentation === 'narration' || block.presentation === 'screen' || !block.speaker.trim();
+  line.append(create('span', isNarration ? 'script-speaker narration' : 'script-speaker', dialogueSpeakerLabel(block)));
   const body = create('span', 'script-line');
-  for (const run of runs) {
+  for (const run of block.runs) {
     const span = create('span', undefined, run.text);
     const color = LIGHT_BACKGROUND_COLORS[run.color.toLowerCase()] ?? run.color;
     if (color !== 'inherit') span.style.color = color;
@@ -180,7 +181,7 @@ function appendDialogue(parent: HTMLElement, speaker: string, runs: readonly { t
 function appendScriptBlocks(parent: HTMLElement, blocks: readonly ScriptBlock[]): void {
   for (const block of blocks) {
     if (block.type === 'dialogue') {
-      appendDialogue(parent, block.speaker, block.runs);
+      appendDialogue(parent, block);
     } else if (block.type === 'direction') {
       const line = create('p', 'script-direction');
       line.append(create('span', 'script-tag', block.label));

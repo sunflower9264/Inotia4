@@ -10518,7 +10518,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "沾满血的书本中有一本'$R日志$B'。拿出来看看。"
             }
           ],
@@ -36832,7 +36832,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "门都开了？好，趁哨兵还没换岗，快走。"
             }
           ],
@@ -44927,7 +44927,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -66660,7 +66660,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "沾满血的书本中有一本'$R日志$B'。拿出来看看。"
             }
           ],
@@ -66825,7 +66825,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "world-object",
@@ -103603,7 +103603,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "……撤。今天算你们走运。"
             }
           ],
@@ -112027,7 +112027,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "线索对上了。补给品就在后山，趁他们还没转移，走。"
             }
           ],
@@ -117025,7 +117025,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "锚点断了，元素之灵正在消散。趁现在离开这里。"
             }
           ],
@@ -121049,7 +121049,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "落脚点连起来了，蝎群还没发现我们。走这条路。"
             }
           ],
@@ -125882,7 +125882,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -130148,7 +130148,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -131283,7 +131283,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "sound",
@@ -140640,7 +140640,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -142343,7 +142343,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -143849,7 +143849,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -144174,7 +144174,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -152590,7 +152590,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "dialogue",
@@ -152598,7 +152598,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "dialogue",
@@ -152606,7 +152606,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "fade",
@@ -162258,7 +162258,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "dialogue",
@@ -162266,7 +162266,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -162715,7 +162715,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "effect",
@@ -162728,7 +162728,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "camera-point",
@@ -164649,7 +164649,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "effect",
@@ -164672,7 +164672,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "camera-point",
@@ -171986,7 +171986,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "熊的尸体上有箭矢。"
             }
           ],
@@ -177416,7 +177416,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -177599,7 +177599,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "effect",
@@ -178167,7 +178167,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -179077,7 +179077,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "walk",
@@ -182802,7 +182802,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "dialogue",
@@ -182810,7 +182810,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "dialogue",
@@ -182818,7 +182818,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -190068,7 +190068,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -192329,7 +192329,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "看起来很普通的书柜。"
             }
           ],
@@ -198336,7 +198336,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -198566,7 +198566,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -198803,7 +198803,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -199033,7 +199033,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -209929,7 +209929,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -210106,7 +210106,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -210283,7 +210283,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -210460,7 +210460,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -214723,7 +214723,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             }
           ],
           "commands": [],
@@ -219208,7 +219208,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             }
           ],
           "commands": [],
@@ -225503,7 +225503,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             }
           ],
           "commands": [],
@@ -230327,7 +230327,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             }
           ],
           "commands": [],
@@ -235430,7 +235430,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "dialogue",
@@ -235438,7 +235438,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "dialogue",
@@ -235446,7 +235446,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "fade",
@@ -235666,7 +235666,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "dialogue",
@@ -235674,7 +235674,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "dialogue",
@@ -235682,7 +235682,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "leave",
@@ -240383,7 +240383,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -240560,7 +240560,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -240737,7 +240737,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -240914,7 +240914,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "wait",
@@ -250822,7 +250822,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "你用钥匙打开了监狱的门。"
             }
           ],
@@ -250875,7 +250875,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "你用钥匙打开了监狱的门。"
             }
           ],
@@ -250928,7 +250928,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "你用钥匙打开了监狱的门。"
             }
           ],
@@ -251033,7 +251033,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "发出神秘光彩的巨石。这好像就是狼人所说的$R净化石$B吧。"
             }
           ],
@@ -251190,7 +251190,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "清澈的泉水，足以使用钢之兽人的秘传咒术。"
             }
           ],
@@ -251243,7 +251243,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "监狱的门，渐渐打开。"
             }
           ],
@@ -251296,7 +251296,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "打开礼堂大门，一股阴森森的气息，扑面而来。"
             }
           ],
@@ -251401,7 +251401,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "对，就是这么使用的。你可以召唤多个勇士,也可以$R选择$B他们与自己同行，根据任务情况组队吧。"
             }
           ],
@@ -251454,7 +251454,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "$R肉体之容器$B透出$R亮光$B。"
             }
           ],
@@ -251507,7 +251507,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "$R灵魂之容器$B透出$R亮光$B。"
             }
           ],
@@ -251560,7 +251560,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "阳光照射下水晶越来越热，现在应该可以点火了。"
             }
           ],
@@ -251769,7 +251769,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "$R结界石$B透出$R亮光$B，第一道结界散开了。"
             }
           ],
@@ -251822,7 +251822,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "$R防御墙$B挡住了去路，只有$R精灵的树枝$B有反映。"
             }
           ],
@@ -251979,7 +251979,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "在眼球怪的防御墙上使用短剑。"
             }
           ],
@@ -252084,7 +252084,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen",
+              "presentation": "narration",
               "text": "把王室的短剑插在祭坛上..."
             }
           ],

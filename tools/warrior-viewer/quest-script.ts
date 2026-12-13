@@ -1,5 +1,5 @@
 import type { Campaign } from '../../src/domain/campaign.ts';
-import type { ChoiceAction, DialogueAction, Facing } from '../../src/domain/content.ts';
+import type { ChoiceAction, DialogueLine, Facing } from '../../src/domain/content.ts';
 import type { QuestCommand } from '../../src/domain/quest-book.ts';
 import { moneyText } from '../../src/domain/money.ts';
 import type { StoryCommand, StoryNode, StoryNodeRef } from '../../src/domain/story-graph.ts';
@@ -15,7 +15,15 @@ export interface TextRunView {
 export interface DialogueBlock {
   type: 'dialogue';
   speaker: string;
+  presentation?: 'screen' | 'narration';
   runs: TextRunView[];
+}
+
+/** 剧本卡片中显示的说话人标签：系统旁白、黑幕旁白、角色名或兜底「旁白」。 */
+export function dialogueSpeakerLabel(block: Pick<DialogueBlock, 'speaker' | 'presentation'>): string {
+  if (block.presentation === 'narration') return '系统旁白';
+  if (block.presentation === 'screen') return '黑幕旁白';
+  return block.speaker.trim() || '旁白';
 }
 
 export interface DirectionBlock {
@@ -95,8 +103,13 @@ function plainText(value: string): string {
   return textRuns(value).map(run => run.text).join('');
 }
 
-function dialogueBlock(action: DialogueAction): DialogueBlock {
-  return { type: 'dialogue', speaker: action.speaker, runs: textRuns(action.text) };
+function dialogueBlock(action: DialogueLine): DialogueBlock {
+  return {
+    type: 'dialogue',
+    speaker: action.speaker,
+    ...(action.presentation ? { presentation: action.presentation } : {}),
+    runs: textRuns(action.text),
+  };
 }
 
 function aliasFallback(names: NameBook, target: string): string {
@@ -354,11 +367,7 @@ function choiceView(action: ChoiceAction): ChoiceBlock {
     options: action.options.map(option => ({
       label: option.label,
       value: option.value,
-      lines: (option.lines ?? []).map(line => ({
-        type: 'dialogue',
-        speaker: line.speaker,
-        runs: textRuns(line.text),
-      })),
+      lines: (option.lines ?? []).map(line => dialogueBlock(line)),
     })),
   };
 }
