@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 剧情编排、任务状态机与电影舞台
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - public/content/campaign.json
   - src/domain/content.ts
@@ -74,6 +74,7 @@ sources:
   - tests/story-ownership.test.ts
   - tools/audit-story-contract.ts
   - tools/story-map.ts
+  - tools/warrior-viewer/
 related:
   - architecture.md
   - combat-and-ai.md
@@ -225,6 +226,25 @@ npm run story:audit                         # 归属校验；结构统计不作�
 ### 任务日志排序
 
 玩家任务日志（`ui/panels/quest-panel.ts`）保持原来的单列表：主线组在前、支线组在后，各自按任务在 `campaign.quests` 里的位置排列。
+
+### 任务剧情工作台
+
+改任务对白和表现形式前，先打开任务剧情工作台看全貌。开发服运行 `npm run dev` 后访问 `http://localhost:4003/tools/warrior-viewer/quests.html`。
+
+页面按 `campaign.quests` 数组顺序展示全部 487 个任务，这个顺序就是正式游玩顺序，左栏列表从 1 开始编号。选中任务后，右栏用可折叠剧本卡片分成六块：
+
+1. 任务头：序号、任务名、任务组、主线或支线、日志内或日志外、是否可重复、完成方式。
+2. 一眼看全：接取方式、任务目标、交付方式、奖励、发布人和交付人、开放条件。
+3. 任务文本：日志说明、追踪提示、进度文本和作者完成台词。
+4. 接取剧情、任务推进剧情、交付剧情和剧情归属场景。
+5. 前置任务、后续任务和同组任务，按任务名跳转。
+6. 缺口提示：没有专属接取对白、没有专属交付对白、作者完成台词运行时不会显示、进度文本只是内部占位、日志外任务不进任务日志，以及没有交付人也没有完成脚本的任务会停在待交付。
+
+触发方式、接取对白、推进剧情和交付对白都从脚本命令反查，不靠命名猜测。接取和交付分别扫描 `accept` 与 `complete` / `script-complete` 命令，再按脚本归属区分与发布人对话、进入地图、踏入剧情区域、剧情推进时自动播放、战斗中触发等来源；事件条件、任务开放条件和目标都翻译成人话。
+
+左栏搜索覆盖任务名、人物名和对白正文，另有全部、主线、支线筛选和「隐藏日志外任务」开关；URL 的 `#序号` 记住当前任务。所有任务名、人物名、地图名、物品名和敌人都使用玩家可读名称，不显示 `quest-*`、`event-*`、`npc-*`、`map-*` 等内部 ID。
+
+工作台只读：它不修改 `campaign.json`，也不影响游戏运行时。要改任务、对白或演出，仍然编辑 `public/content/campaign.json`，刷新页面即可看到最新内容。页面源码是 `quest-model.ts`、`quest-format.ts`、`quest-script.ts`、`quests-main.ts`、`quests.html` 与 `quests.css`，职责见 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)，回归测试用 `npm test -- tests/quest-workbench.test.ts` 运行。
 
 ## 3. 演员身份（`ActorRef`）、来源（`authority`）与舞台隔离
 

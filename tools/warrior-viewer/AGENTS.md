@@ -1,19 +1,28 @@
 # tools/warrior-viewer
 
-龙枪武士专属调试工作台页面：可视化检查纸娃娃 7 部位切片、14 把长枪武器资产、四向动作、枪芒特效/状态染色叠加、外观测试预设及长枪原型实时导出（入口：`http://localhost:4003/tools/warrior-viewer/index.html`）。
+角色与剧情的只读调试工作台，共用 `style.css`、Vite 开发服和 `http://localhost:4003` 入口：
+
+- 龙枪武士动作工作台：可视化检查纸娃娃 7 部位切片、14 把长枪武器资产、四向动作、枪芒特效/状态染色叠加、外观测试预设及长枪原型实时导出（`http://localhost:4003/tools/warrior-viewer/index.html`）。
+- 任务剧情工作台：按正式游玩顺序浏览全部任务，查看触发方式、接取对白、任务推进剧情、交付对白与内容缺口（`http://localhost:4003/tools/warrior-viewer/quests.html`）。
 
 ## 文件
 
 - `index.html`、`style.css`：提供「动作与武器调试」与「龙枪素材总清单」双视图界面。
 - `main.ts`、`model.ts`、`tsconfig.json`：复用领域层 `costumeRecipe` / `townMovementPoses` / `sharedWardrobePoses`，加载拆包或完整内容并驱动 Phaser 不透明底（`transparent: false`，保证 `add/screen/multiply` 黑底特效混合正确）逐帧预览与龙枪全量规格导出。
+- `quests.html`、`quests.css`：任务剧情工作台的页面骨架与两栏布局，承载任务列表、搜索筛选、详情和可折叠剧本卡片。
+- `quests-main.ts`：读取内容 JSON，渲染任务列表与详情，维护 URL `#序号`、搜索筛选和折叠状态。
+- `quest-format.ts`：把任务、人物、地图、物品、敌人、条件与事件来源翻译成玩家可读的名称和文案。
+- `quest-script.ts`：把脚本节点渲染成对白、选择、演出、分支与结果命令等只读剧本卡片。
+- `quest-model.ts`：不依赖 DOM 的纯数据模型，建立索引并扫描脚本命令反查接取与交付，生成任务摘要、触发方式、剧情卡片、缺口与统计。
 - `prototypes/spear/`：龙枪武士可编辑像素与骨骼源数据（`weapons.ts` 及 `weapon-styles-early.ts` / `weapon-styles-mid.ts` / `weapon-styles-endgame.ts` 共 14 把长枪武器款式注册表及 32×32 图标 / 16×16 地面掉落像素网格、`held-slices/style-01-basic.ts` 至 `style-14-sovereign-dragon.ts` 共 14×30=420 张手绘多角度像素图章组装的静态手持动作像素切片、`slice-contract.ts` 与 `verify-spear-slices.ts` 切片像素与握持校验、`source.ts` 动态握把/头披风联动与动作配方、`effects-source.ts` 18 套像素特效、`export.ts` 导出脚本及生成的 `spear-prototype.json` / 透明 PNG）。
 
 ## 红线与不变量
 
 - **只改源数据不手改生成物**：页面内外观覆盖仅限当前浏览会话；修改长枪或新武器切片、握点与特效只改 `prototypes/<weapon>/*source.ts` 与 `export.ts`，导出后必须运行动画工坊技能的 `inspect-animation-quality.ts` 体检脚本。
 - **异步版本校验**：切换动作或装备的异步加载在安装前必须核对当前选择版本，防止过期请求覆盖画面。
+- **任务页只读且不露内部 ID**：`quest-model.ts` / `quest-format.ts` / `quest-script.ts` 不依赖 DOM 或 Phaser；`quests.html` 只读 `public/content/`，不写回内容；所有任务名、人物名、地图名、物品名和条件文案都使用玩家可读名称，不显示 `quest-*`、`event-*`、`npc-*` 等内部 ID。改内容仍改 `campaign.json`，刷新页面即可。
 
 ## 关联 Wiki 与验证
 
-- 关联概念页与技能：[音频与资产管线](../../docs/audio-and-assets.md)、[角色动画与特效工坊技能](../../.agents/skills/character-animation-craft/SKILL.md)。
-- 验证：`npx tsc --noEmit -p tools/warrior-viewer/tsconfig.json`；`npm test -- tests/warrior-viewer.test.ts tests/spear-class-integration.test.ts`；`npm run validate:content`。
+- 关联概念页与技能：[剧情与任务](../../docs/story-and-quests.md)、[音频与资产管线](../../docs/audio-and-assets.md)、[角色动画与特效工坊技能](../../.agents/skills/character-animation-craft/SKILL.md)。
+- 验证：`npx tsc --noEmit -p tools/warrior-viewer/tsconfig.json`；`npm test -- tests/warrior-viewer.test.ts tests/spear-class-integration.test.ts`；`npm test -- tests/quest-workbench.test.ts`；`npm run validate:content`。

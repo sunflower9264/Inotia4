@@ -4,6 +4,17 @@
 
 ---
 
+## [2026-12-13] feat | 新增任务剧情工作台
+
+- **页面（`tools/warrior-viewer/quests.html`、`quests.css`、`quests-main.ts`）**：新增独立的只读任务页 `http://localhost:4003/tools/warrior-viewer/quests.html`，按 `campaign.quests` 正式游玩顺序展示全部 487 个任务。左栏列表提供任务名、人物名和对白正文搜索，全部/主线/支线筛选与「隐藏日志外任务」开关；右栏详情用可折叠剧本卡片显示任务头、接取方式、目标、推进剧情、交付对白、奖励、任务链与缺口提示。
+- **模型（`tools/warrior-viewer/quest-model.ts`、`quest-format.ts`、`quest-script.ts`）**：`quest-model.ts` 是不依赖 DOM 的纯数据模型，读取 `campaign.json`、`world.json`、`items.json` 与 `battle.json`，扫描脚本命令反查接取和交付来源，生成任务摘要、触发文案、只读剧本、缺口与统计；`quest-format.ts` 负责任务、人物、地图、物品、敌人与条件文案，`quest-script.ts` 负责对白、选择、演出、分支和结果命令卡片。
+- **展示口径**：页面只读，不修改内容 JSON，也不影响游戏运行时；任务、人物、地图、物品和条件都使用玩家可读名称，不显示 `quest-*`、`event-*`、`npc-*` 等内部 ID。改内容仍编辑 `public/content/campaign.json`。
+- **测试（`tests/quest-workbench.test.ts`）**：覆盖任务数量、标题和顺序与 `campaign.quests` 一致，前置/后续任务方向无违例，区域触发接取、前置任务自动接取、与发布人对话接取、选择与分支剧本、交付剧情，以及详情文本不出现内部 ID。
+- **文档**：更新 [story-and-quests.md](story-and-quests.md)、[index.md](index.md) 与 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)。
+- 验证：`npm test -- tests/quest-workbench.test.ts`、`npm run lint:wiki`。
+
+---
+
 ## [2026-12-12] fix | 奇异之书改为击杀目标并升 SAVE_FORMAT 7
 
 - **内容（`public/content/campaign.json`）**：`quest-130`「奇异之书」的目标从 `interact` 抓书改为 `defeat` 击杀 `enemy-bizarre-flying-book-1`，数量仍为 5；删除只服务于交互捕获的 `targetChanges`。任务仍是一次性（`repeat: false`），交付 NPC、奖励、任务组与归属字段不变。
