@@ -9448,7 +9448,15 @@
       "nodes": [
         {
           "id": "settle",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "ben-a380d77f",
+              "portrait": null,
+              "speaker": "贝恩",
+              "text": "呵呵。回来了啊~ 蛇王没把你留下，算你命硬。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -10504,7 +10512,16 @@
       "nodes": [
         {
           "id": "settle",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "沾满血的书本中有一本'$R日志$B'。拿出来看看。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -13229,7 +13246,15 @@
       "nodes": [
         {
           "id": "settle",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dominique-850ecc9b",
+              "portrait": null,
+              "speaker": "多米尼克",
+              "text": "哼哼，你们是？？"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -13285,7 +13310,15 @@
       "nodes": [
         {
           "id": "settle",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "healer-franz-478",
+              "portrait": null,
+              "speaker": "医生 法兰兹",
+              "text": "是什么事呢？"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -36793,7 +36826,16 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "门都开了？好，趁哨兵还没换岗，快走。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -63333,7 +63375,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "zahad-kuruhatt-319",
+              "portrait": null,
+              "speaker": "兹赫库鲁夏",
+              "text": "呀呼~这不是钢之兽人部落的沃尔达克嘛~~还有带着血腥味的这些人类又是什么东西？"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -66604,7 +66654,16 @@
         },
         {
           "id": "scene-5",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "沾满血的书本中有一本'$R日志$B'。拿出来看看。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -103538,7 +103597,16 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "……撤。今天算你们走运。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -111953,7 +112021,16 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "线索对上了。补给品就在后山，趁他们还没转移，走。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -116942,7 +117019,16 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "锚点断了，元素之灵正在消散。趁现在离开这里。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -120957,7 +121043,16 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "落脚点连起来了，蝎群还没发现我们。走这条路。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -171885,7 +171980,16 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "熊的尸体上有箭矢。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -192219,7 +192323,16 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "看起来很普通的书柜。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -213323,7 +213436,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -213382,7 +213503,15 @@
         },
         {
           "id": "scene-5",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -213441,7 +213570,15 @@
         },
         {
           "id": "scene-8",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -213851,7 +213988,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -214093,7 +214238,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -214335,7 +214488,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -217760,7 +217921,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -217819,7 +217988,15 @@
         },
         {
           "id": "scene-5",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -217878,7 +218055,15 @@
         },
         {
           "id": "scene-8",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -218288,7 +218473,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -218530,7 +218723,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -218772,7 +218973,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -224212,7 +224421,15 @@
         },
         {
           "id": "scene-12",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -224271,7 +224488,15 @@
         },
         {
           "id": "scene-15",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -224330,7 +224555,15 @@
         },
         {
           "id": "scene-18",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -224535,7 +224768,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -224777,7 +225018,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -225019,7 +225268,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -228779,7 +229036,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -228838,7 +229103,15 @@
         },
         {
           "id": "scene-5",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -228897,7 +229170,15 @@
         },
         {
           "id": "scene-8",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -229311,7 +229592,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -229553,7 +229842,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -229795,7 +230092,15 @@
         },
         {
           "id": "scene-2",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -246134,7 +246439,15 @@
         },
         {
           "id": "settle",
-          "presentation": [],
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "deponin-s-supply-chief-d3772532",
+              "portrait": null,
+              "speaker": "德普尼恩 补给品商人",
+              "text": "账本和货签都对上了，补给根本没有发去罗尼恩。"
+            }
+          ],
           "commands": [
             {
               "type": "quest",
@@ -250444,6 +250757,1529 @@
       "owner": {
         "kind": "event",
         "event": "event-q224-chasers-adjutant"
+      }
+    },
+    "complete:grafton-mission": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "darius",
+              "portrait": null,
+              "speaker": "卓拉德",
+              "text": "嗯，回来了啊？"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "grafton-mission"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:grafton-mission",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "grafton-mission"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "grafton-mission",
+        "role": "complete"
+      }
+    },
+    "complete:quest-32": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "你用钥匙打开了监狱的门。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-32"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-32",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-32"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-32",
+        "role": "complete"
+      }
+    },
+    "complete:quest-33": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "你用钥匙打开了监狱的门。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-33"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-33",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-33"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-33",
+        "role": "complete"
+      }
+    },
+    "complete:quest-34": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "你用钥匙打开了监狱的门。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-34"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-34",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-34"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-34",
+        "role": "complete"
+      }
+    },
+    "complete:quest-38": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "nirniti-3c3ca603",
+              "portrait": null,
+              "speaker": "尼罗妮蒂",
+              "text": "你找我有什么事吗？"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-38"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-38",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-38"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-38",
+        "role": "complete"
+      }
+    },
+    "complete:quest-51": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "发出神秘光彩的巨石。这好像就是狼人所说的$R净化石$B吧。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-51"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-51",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-51"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-51",
+        "role": "complete"
+      }
+    },
+    "complete:quest-75": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "ben-a380d77f",
+              "portrait": null,
+              "speaker": "贝恩",
+              "text": "嗯~你是谁啊？"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-75"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-75",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-75"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-75",
+        "role": "complete"
+      }
+    },
+    "complete:quest-79": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "ben-a380d77f",
+              "portrait": null,
+              "speaker": "贝恩",
+              "text": "你，你这是...？"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-79"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-79",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-79"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-79",
+        "role": "complete"
+      }
+    },
+    "complete:quest-119": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "清澈的泉水，足以使用钢之兽人的秘传咒术。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-119"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-119",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-119"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-119",
+        "role": "complete"
+      }
+    },
+    "complete:quest-122": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "监狱的门，渐渐打开。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-122"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-122",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-122"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-122",
+        "role": "complete"
+      }
+    },
+    "complete:quest-128": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "打开礼堂大门，一股阴森森的气息，扑面而来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-128"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-128",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-128"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-128",
+        "role": "complete"
+      }
+    },
+    "complete:quest-130": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "guard-turnak-e46028d1",
+              "portrait": null,
+              "speaker": "警备队员 图罗纳克",
+              "text": "非常感谢！现在可以开始研究了，从哪儿开始好呢？"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-130"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-130",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-130"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-130",
+        "role": "complete"
+      }
+    },
+    "complete:quest-168": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "对，就是这么使用的。你可以召唤多个勇士,也可以$R选择$B他们与自己同行，根据任务情况组队吧。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-168"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-168",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-168"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-168",
+        "role": "complete"
+      }
+    },
+    "complete:quest-175": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "$R肉体之容器$B透出$R亮光$B。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-175"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-175",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-175"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-175",
+        "role": "complete"
+      }
+    },
+    "complete:quest-176": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "$R灵魂之容器$B透出$R亮光$B。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-176"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-176",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-176"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-176",
+        "role": "complete"
+      }
+    },
+    "complete:quest-205": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "阳光照射下水晶越来越热，现在应该可以点火了。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-205"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-205",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-205"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-205",
+        "role": "complete"
+      }
+    },
+    "complete:quest-207": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-chasers-adjutant-c69e578f",
+              "portrait": null,
+              "speaker": "圣女追击队副官",
+              "text": "哇~欢迎你归来。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-207"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-207",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-207"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-207",
+        "role": "complete"
+      }
+    },
+    "complete:quest-213": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "凯恩，你回来了！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-213"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-213",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-213"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-213",
+        "role": "complete"
+      }
+    },
+    "complete:quest-235": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-sailen-81e5bc90",
+              "portrait": null,
+              "speaker": "塞伊莲",
+              "text": "哦，这么快？"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-235"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-235",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-235"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-235",
+        "role": "complete"
+      }
+    },
+    "complete:quest-238": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "$R结界石$B透出$R亮光$B，第一道结界散开了。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-238"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-238",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-238"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-238",
+        "role": "complete"
+      }
+    },
+    "complete:quest-239": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "$R防御墙$B挡住了去路，只有$R精灵的树枝$B有反映。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-239"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-239",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-239"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-239",
+        "role": "complete"
+      }
+    },
+    "complete:quest-253": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-healer-0ea2b701",
+              "portrait": null,
+              "speaker": "治愈师",
+              "text": "弄到了~请稍等。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-253"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-253",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-253"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-253",
+        "role": "complete"
+      }
+    },
+    "complete:quest-257": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "drow-leader-412",
+              "portrait": null,
+              "speaker": "暗精灵队长",
+              "text": "...回来了."
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-257"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-257",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-257"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-257",
+        "role": "complete"
+      }
+    },
+    "complete:quest-258": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "在眼球怪的防御墙上使用短剑。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-258"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-258",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-258"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-258",
+        "role": "complete"
+      }
+    },
+    "complete:quest-289": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "dominique-632",
+              "portrait": null,
+              "speaker": "多米尼克",
+              "text": "稍等，慢工出细活~"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-289"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-289",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-289"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-289",
+        "role": "complete"
+      }
+    },
+    "complete:quest-295": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "screen",
+              "text": "把王室的短剑插在祭坛上..."
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-295"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-295",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-295"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-295",
+        "role": "complete"
+      }
+    },
+    "complete:quest-307": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "story-hunter-a227ec65",
+              "portrait": null,
+              "speaker": "猎手",
+              "text": "弄好了？那稍等。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-307"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-307",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-307"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-307",
+        "role": "complete"
+      }
+    },
+    "complete:quest-322": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "ivan-451",
+              "portrait": null,
+              "speaker": "艾尔凡",
+              "text": "...你们是?"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-322"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-322",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-322"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-322",
+        "role": "complete"
+      }
+    },
+    "complete:quest-453": {
+      "entry": "settle",
+      "nodes": [
+        {
+          "id": "settle",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "elinia-606",
+              "portrait": null,
+              "speaker": "艾丽尼娅",
+              "text": "回来了啊。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "complete",
+                "quest": "quest-453"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "complete:quest-453",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-453"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ],
+      "owner": {
+        "kind": "quest",
+        "quest": "quest-453",
+        "role": "complete"
       }
     }
   },
@@ -268876,7 +270712,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:grafton-mission",
       "progressText": "黑暗骑士团团长$S卓拉德$B命令：$R刺杀格里普顿伯爵$B。&N沿着伯爵一伙的踪迹找到并杀死伯爵之后，回到卓拉德处复命吧。",
       "completeText": "嗯，回来了啊？",
       "places": {
@@ -269345,7 +271181,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "为了加入圣女救援队，需要把$R贝伦多的推荐书$B送给$R哈怒恩丛林1$B里的$S莱曼$B。$R哈怒恩丛林1$B就在$R帝国首都$B的$R东南边$B。",
-      "completeText": "汇合圣女救援队",
       "places": {
         "available": {
           "type": "alternatives",
@@ -269818,7 +271653,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "导入战斗03任务",
-      "completeText": "导入战斗03任务",
       "places": {
         "available": {
           "type": "alternatives",
@@ -270212,7 +272046,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "格里普顿伯爵护卫兵_战斗",
-      "completeText": "格里普顿伯爵护卫兵_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -270444,7 +272277,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "你必须通过备用次元之门，才能带着圣女回到神圣贝勒塞帝国。&N而为了使用$R备用次元之门$B，必须先前往$R卡姆兰秘密基地$B。",
-      "completeText": "前往卡姆兰秘密基地",
       "places": {
         "available": {
           "type": "fixed",
@@ -270502,7 +272334,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$R圣女$B消失了！有可能是朝着东部的火光而去了。&N去$R东部$B寻找圣女的踪迹吧。",
-      "completeText": "消失的圣女1",
       "places": {
         "available": {
           "type": "fixed",
@@ -270590,7 +272421,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "第2章战斗01",
-      "completeText": "第2章战斗01",
       "places": {
         "available": {
           "type": "fixed",
@@ -270670,7 +272500,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "据说$R圣女$B被哥布林抓进了$R北边的洞穴$B。快去洞穴寻找圣女的踪迹吧。",
-      "completeText": "消失的圣女2",
       "places": {
         "available": {
           "type": "fixed",
@@ -270728,7 +272557,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "通往$R哥布林根据地$B的关口被关闭了，或许还有别的方法可以进去，去找找$R别的入口$B吧。",
-      "completeText": "分毫之差",
       "places": {
         "available": {
           "type": "fixed",
@@ -270944,7 +272772,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "要到哥布林根据地，就必须通过$R蜘蛛洞穴$B。穿过$R北边$B的蜘蛛洞穴吧。",
-      "completeText": "通过蜘蛛洞穴",
       "places": {
         "available": {
           "type": "fixed",
@@ -271011,7 +272838,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "第2章战斗_蜘蛛女王",
-      "completeText": "第2章战斗_蜘蛛女王",
       "places": {
         "available": {
           "type": "fixed",
@@ -271083,7 +272909,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-32",
       "progressText": "被关在哥布林监狱的俘虏乔尔说，如果你能帮他逃出监狱，他就告诉你圣女的行踪。&N$R监狱钥匙$B也许就在某个$R哥布林守卫$B身上。&N干掉哥布林守卫，获得打开监狱的钥匙吧。",
       "completeText": "你用钥匙打开了监狱的门。",
       "places": {
@@ -271159,7 +272985,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-33",
       "progressText": "说不定第2个监狱的$R钥匙$B就在$R周边其中一只的怪物$B身上呢。快干掉那些怪物，找到钥匙吧。",
       "completeText": "你用钥匙打开了监狱的门。",
       "places": {
@@ -271322,7 +273148,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-34",
       "progressText": "说不定第3个监狱的$R钥匙$B就在$R周边其中一只的怪物$B身上呢。快干掉那些怪物，找到钥匙吧。",
       "completeText": "你用钥匙打开了监狱的门。",
       "places": {
@@ -271469,7 +273295,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "据说$S圣女$B被关在$R哥布林队长之屋$B的特殊监狱里。赶紧去哥布林队长之屋，救出圣女吧。",
-      "completeText": "消失的圣女3",
       "places": {
         "available": {
           "type": "fixed",
@@ -271537,7 +273362,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "哥布林队长_战斗_BOSS战",
-      "completeText": "哥布林队长_战斗_BOSS战",
       "places": {
         "available": {
           "type": "fixed",
@@ -271618,7 +273442,6 @@
       "offerScript": "offer:quest-37",
       "completeScript": "complete:quest-37",
       "progressText": "$S瞎眼的鲸肯$B说，只要把$R4份洞穴老鼠的肉$B带给他，他就会把$R自己的宝物$B送给你。",
-      "completeText": "肉，是肉？！哈哈！谢谢你！宝物，我的宝物就送给你了...",
       "places": {
         "available": {
           "type": "fixed",
@@ -271725,7 +273548,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-38",
       "progressText": "$R卡姆兰秘密基地$B遭到了袭击，已被破坏。要修复秘密基地的$R次元之门$B，就必须有$R魔法师尼罗妮蒂$B的帮助。在卡姆兰村寻找尼罗妮蒂吧。",
       "completeText": "你找我有什么事吗？",
       "places": {
@@ -272062,7 +273885,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "艾伦尼士兵源源不断的袭来，莱曼觉得正面突破已没什么可能了。于是就命令你独自潜入并救出圣女。",
-      "completeText": "单独潜入",
       "places": {
         "available": {
           "type": "fixed",
@@ -272132,7 +273954,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "虽然带出了晕倒的圣女，但是艾伦尼士兵实在是太多了。趁着莱曼一伙帮你抵挡的空隙，赶紧带着圣女从$R次元之门$B逃出去吧。",
-      "completeText": "逃出艾伦尼城",
       "places": {
         "available": {
           "type": "fixed",
@@ -272207,7 +274028,6 @@
       "offerScript": "offer:quest-42",
       "completeScript": null,
       "progressText": "干掉$R2名艾伦尼警卫小队长$B，打击一下敌人的士气吧。",
-      "completeText": "年轻人，做得不错啊！&N接下来就让他们尝尝我的厉害吧。",
       "places": {
         "available": {
           "type": "alternatives",
@@ -272294,7 +274114,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "根据莱曼的描述，$R圣女$B似乎被关在$R艾伦尼城$B的最深处。去救出圣女之后，带着圣女从此处的次元之门回到帝国吧。",
-      "completeText": "潜入艾伦尼城",
       "places": {
         "available": {
           "type": "fixed",
@@ -272494,7 +274313,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-46",
       "progressText": "矮人部落的村长答应，只要把侵入矿山的$R狼人$B赶走，他就会帮你找魔法石。&N据可靠的消息，狼人的巢穴就在$R矿山地下2层$B。",
-      "completeText": "打退狼人",
       "places": {
         "available": {
           "type": "fixed",
@@ -272876,7 +274694,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "打开地下矿山之门",
-      "completeText": "插入钥匙，路障开始自行移动。",
       "places": {
         "available": {
           "type": "fixed",
@@ -272934,7 +274751,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-51",
       "progressText": "现在可以下到$R矿山最底层$B了。&N在最底层寻找并带回可以帮狼人维持理智的$S净化石$B吧。",
       "completeText": "发出神秘光彩的巨石。这好像就是狼人所说的$R净化石$B吧。",
       "places": {
@@ -273009,7 +274826,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "就在即将碰到$R净化石原石$B之际，守护原石的$R守护灵$B突然出现，并拦在了你的面前。看来要先把$R5个守护灵$B解决掉。",
-      "completeText": "净化石的守护灵",
       "places": {
         "available": {
           "type": "fixed",
@@ -273338,7 +275154,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$R次元之门$B修复工作已准备就绪。&N已经没多少时间了，还是赶快前往次元之门的所在地吧。",
-      "completeText": "修理次元之门",
       "places": {
         "available": {
           "type": "alternatives",
@@ -273416,7 +275231,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "尼罗妮蒂建议，暂时先躲到$R卡姆兰荒野$B的$R洞穴$B里，避开与艾伦尼士兵的正面冲突。",
-      "completeText": "出现伏兵",
       "places": {
         "available": {
           "type": "fixed",
@@ -273616,7 +275430,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在尼罗妮蒂的帮助下，做出了$R毒刺仙人掌之油的浓缩液$B。&N是时候该行动了，你现在就去卡姆兰荒野东部的$R军用仓库$B，突破艾伦尼士兵的防御线，并点燃仓库吧。",
-      "completeText": "无谓的突进",
       "places": {
         "available": {
           "type": "alternatives",
@@ -273697,7 +275510,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "引诱作战相当成功。现在赶快前往$R次元之门$B，做好逃离的准备吧。",
-      "completeText": "逃出卡姆兰",
       "places": {
         "available": {
           "type": "fixed",
@@ -273758,7 +275570,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "突破军用仓库01",
-      "completeText": "用强力的一击，破坏掉路障。",
       "places": {
         "available": {
           "type": "fixed",
@@ -273826,7 +275637,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "突破军用仓库02",
-      "completeText": "利用仙人掌之油，点燃干草堆。",
       "places": {
         "available": {
           "type": "fixed",
@@ -273891,7 +275701,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "成功$R点燃$B军用仓库。暂时到卡姆兰荒野的$R洞穴$B里躲一下，顺便观察艾伦尼士兵的动向吧。",
-      "completeText": "甩掉艾伦尼追击兵",
       "places": {
         "available": {
           "type": "fixed",
@@ -274059,7 +275868,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-65",
       "progressText": "卡姆兰村里的青年$S迪伦$B，正在寻找可以治疗自己母亲的药物，他委托你去帮他找些$R沙漠马蜂之蜂窝碎块$B。据说沙漠马蜂之蜂窝在$R矮人部落东部区域$B可以找到。",
-      "completeText": "真是太感谢你了！我母亲的病有救了！&N真是不知道该怎么报答你啊...",
       "places": {
         "available": {
           "type": "fixed",
@@ -274652,7 +276460,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-71",
       "progressText": "狼人洞穴的$S狼人埃里克$B说，不久前有个矮人矿工在看到自己后，被吓得惊慌失措的逃跑了，落下了一条$R项链$B。这个项链好像是矮人矿工$S舒尔伯德$B之物，埃里克拜托你帮他还回去。",
-      "completeText": "我的项链！我的项链！啊！太好了！我还以为弄丢了，找遍了整个村子都没找到，你在哪里找到的啊？&N...啊？你说狼人？不，不可能吧...我听说狼人都是十分凶暴、残忍的啊...&N啊，不管怎样，还是非常的感谢你。",
       "places": {
         "available": {
           "type": "fixed",
@@ -274993,7 +276800,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-74",
       "progressText": "矮人矿山地下1层的$S矿山技术员霍尔顿3世$B委托你，如果下到$R矿山地下4层$B就帮他寻找一个刻着$S霍尔顿$B名字的帽子。",
-      "completeText": "啊！我的祖父啊...&N谢谢你，真是太感谢你了...",
       "places": {
         "available": {
           "type": "fixed",
@@ -275052,7 +276858,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-75",
       "progressText": "从一个迎宾员口中得知，$R潘德利村$B有个叫$S贝恩$B的人，有办法不经关口就跨过国境线。去找潘德利村的贝恩谈谈吧。",
       "completeText": "嗯~你是谁啊？",
       "places": {
@@ -275171,7 +276977,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-76",
       "progressText": "潘德利村的$S贝恩$B，委托你查明被$R狡猾的魔箱怪$B劫走的交易品下落。&N去村庄东北部的$R德罗斯湿地1$B进入洞穴，沿着魔箱怪留下的$R痕迹$B摸出它的巢口，再回去向贝恩复命。",
-      "completeText": "嘿~挺快嘛。看来还挺有实力呢~巢口位置我记下了，回头就派人去把货抬回来。",
       "places": {
         "available": {
           "type": "alternatives",
@@ -275468,7 +277273,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-78",
       "progressText": "$S贝恩$B没有信守承诺，而是让你再去办一件事。他叫你去杀掉$R红帽盗贼团$B的头领，并将他的$R头巾$B拿回来。$R红帽盗贼团$B的根据地，可以在德罗斯湿地东部的$R德罗斯高原$B中找到。",
-      "completeText": "刺杀盗贼团首领",
       "places": {
         "available": {
           "type": "alternatives",
@@ -275568,7 +277372,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-79",
       "progressText": "从盗贼团头领那里了解到贝恩的真实面目，所以最后只拿了$R盗贼团头领的头巾$B。现在就将这个头巾拿给$S贝恩$B，换取跨过国境线的方法吧。",
       "completeText": "你，你这是...？",
       "places": {
@@ -275649,7 +277453,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "艾伦尼士兵现在就驻扎在$R警卫哨所$B中。听说村子东部的$R旧宅$B里，有个通往警卫哨所地下室的$R秘密入口$B，赶紧去看看吧。",
-      "completeText": "潜入警卫哨所",
       "places": {
         "available": {
           "type": "alternatives",
@@ -275759,7 +277562,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "与贝恩的协商",
-      "completeText": "与贝恩的协商",
       "places": {
         "available": {
           "type": "alternatives",
@@ -275865,7 +277667,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "警卫哨所_战斗",
-      "completeText": "警卫哨所_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -276163,7 +277964,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "救出圣女了，现在根据贝恩所说的情报，到$R潘德利南部$B的$R秘密通道入口$B去吧。",
-      "completeText": "走私用秘密洞穴",
       "places": {
         "available": {
           "type": "alternatives",
@@ -276276,7 +278076,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在穿行走私用秘密通道的时候，为了躲避$S鑫迪$B和$S卡娜$B的追击，不慎掉入一个地方。曾听$S贝恩$B说过，这里是古代$R魔族$B们隐居的$R地下城$B。还是先去找找地下城的$R出口$B吧。",
-      "completeText": "古老的地下城",
       "places": {
         "available": {
           "type": "fixed",
@@ -276480,7 +278279,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-87",
       "progressText": "潘德利村的$S莱茵斯$B说，只要你去抓住$S行动队长修米特$B，并带回他的$R双刃大砍刀$B作为证据的话，就会给你悬赏金。据说修米特就藏在$R红帽盗贼团的山寨地下$B。",
-      "completeText": "没错！确实是他的东西！没想到年纪轻轻，本事却不小啊！&N小伙子，怎么样？想不想加入我们治安队啊？",
       "places": {
         "available": {
           "type": "fixed",
@@ -276645,7 +278443,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-89",
       "progressText": "潘德利村的$S厨师梅拉妮$B，让你去$R湿地乌龟$B生存的地方，收集$R3个湿地乌龟的蛋$B。&N据说湿地乌龟在$R德罗斯湿地1$B可以找到。",
-      "completeText": "好~现在把蛋放蒸锅里，再撒点各种调料就差不多了...香味不错吧？要不要你也来一个？",
       "places": {
         "available": {
           "type": "fixed",
@@ -276862,7 +278659,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$S贝恩$B带着一群士兵阻拦，本想一举消灭了贝恩部队，但圣女一再劝阻，最后只是打昏了贝恩。&N在艾伦尼士兵赶过来之前，赶紧通过$R秘密洞穴$B返回$R贝勒塞$B吧。",
-      "completeText": "前往贝勒塞",
       "places": {
         "available": {
           "type": "alternatives",
@@ -277039,7 +278835,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-93",
       "progressText": "潘德利村的$S农夫霍斯$B说，他未能及时还清高利贷，贝恩拿走了他家里的农具抵债，现在一家子没有办法维持生计了，让你帮忙去找$S贝恩的管家$B说说情。",
-      "completeText": "嗯?不是来找主人的？找我的？",
       "places": {
         "available": {
           "type": "fixed",
@@ -277239,7 +279034,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-95",
       "progressText": "$S贝恩的管家$B将$R霍斯的农具$B给你了。&N现在就去还给$S霍斯$B吧。",
-      "completeText": "哇塞!你帮我还清债务了？！真不知道该怎么谢你...请稍等..&N这$R戒指$B就送你吧。很久以前平息艾诺迪亚战乱英雄之一$S哈尔迪特$B的戒指，我们的祖先是他的侍从，是他将戒指赐给祖先的。&N这是我们的传家之宝，再穷也没抵押过，现在就把它送给你吧。",
       "places": {
         "available": {
           "type": "fixed",
@@ -277294,7 +279088,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$R地下城$B被困3日，不知何故，通道被打开了。&N这是唯一的$R出口$B。速速离开这里吧。",
-      "completeText": "意外的幸运",
       "places": {
         "available": {
           "type": "fixed",
@@ -277356,7 +279149,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "脱离$R地下城$B，终于来到了$R贝勒塞帝国岭$B的$R海哥特草原$B。赶紧找找去贝勒塞帝国$R首都$B的路。",
-      "completeText": "前往首都的路",
       "places": {
         "available": {
           "type": "fixed",
@@ -277423,7 +279215,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "追击队队长_战斗",
-      "completeText": "追击队队长_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -277670,7 +279461,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-102",
       "progressText": "$S炼金术师雷顿$B还缺三种稀有材料。&N去$R贝勒塞教团的教会$B找他，商量一个不用硬凑材料的替代方案。",
-      "completeText": "雷顿接受了你的方案，委托总算有了着落。",
       "places": {
         "available": {
           "type": "alternatives",
@@ -278190,7 +279980,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$S炼金术师雷顿$B几天前说，有个行迹可疑的人问过费罗赛普妮，去帝国首都南边，$R哈怒恩丛林$B深处的$R雷顿之家$B看看。",
-      "completeText": "行踪不明的雷顿",
       "places": {
         "available": {
           "type": "fixed",
@@ -278297,7 +280086,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "抓走雷顿的士兵",
-      "completeText": "抓走雷顿的士兵",
       "places": {
         "available": {
           "type": "fixed",
@@ -278403,7 +280191,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-109",
       "progressText": "为了寻找雷顿，决定使用$R降灵术$B。&N在$R雷顿之家$B布置3处$R仪式点$B，帮$S费罗赛普妮$B完成降灵仪式。",
-      "completeText": "三处仪式点都就位了。剩下的交给我，我这就起阵唤魂。",
       "places": {
         "available": {
           "type": "fixed",
@@ -278487,7 +280274,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "多亏$S尼罗妮蒂$B,空间转移成功。&N但却到了一个满地都是$R怪物$B的地方。赶紧找找$R出口$B。",
-      "completeText": "被污染的寺院",
       "places": {
         "available": {
           "type": "fixed",
@@ -278545,7 +280331,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-111",
       "progressText": "在神殿拯救了叫$S沃尔达克$B的兽人，与他一同前往$R钢之兽人部落$B。&N走出神殿后，在$R钢之兽人沼泽地区2$B，往$R北边$B走就到了。",
-      "completeText": "前往钢之兽人部落",
       "places": {
         "available": {
           "type": "fixed",
@@ -278603,7 +280388,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$R长老$B被劫走了！去长老被劫持的$R钢之祭坛$B寻找线索。&N钢之祭坛在$R钢之兽人沼泽地区2的东边$B。",
-      "completeText": "被绑架的兽人长老",
       "places": {
         "available": {
           "type": "fixed",
@@ -278663,7 +280447,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$R钢之兽人部落$B长老好像是被$R影子猎人部队$B劫持了。&N在$R钢之兽人沼泽地区1南边$B的$R影子沼泽$B事先埋伏，等待影子猎人部队。",
-      "completeText": "影子沼泽的埋伏",
       "places": {
         "available": {
           "type": "fixed",
@@ -278752,7 +280535,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "第4章战斗01",
-      "completeText": "第4章战斗01",
       "places": {
         "available": {
           "type": "fixed",
@@ -279156,7 +280938,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "收集$R钛金$B，修好了$R怪人$B的剑。&N现在，与怪人一同前往，打败洞穴的$R石魔$B。",
-      "completeText": "霍尔干峡谷的石魔",
       "places": {
         "available": {
           "type": "alternatives",
@@ -279268,7 +281049,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-119",
       "progressText": "沃尔达克说利用$R咒术$B可以蒙骗骨之兽人。&N在这一带收集$R怪味的泥土$B和$R红爪熊的头骨$B各$R7个$B后，前往$R东北边$B的$R泉水$B处。",
       "completeText": "清澈的泉水，足以使用钢之兽人的秘传咒术。",
       "places": {
@@ -279537,7 +281318,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "警卫兵说，$R长老$B被困在$R悲鸣要塞3层$B的$R悲鸣监狱$B。沃尔达克说要塞的$R通讯联络$B是吹$R4个号角$B，先要毁灭号角，让它们无法联络才行。号角在$R悲鸣之要塞2层$B。",
-      "completeText": "悲鸣之要塞",
       "places": {
         "available": {
           "type": "fixed",
@@ -279633,7 +281413,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-122",
       "progressText": "找到$R长老$B被困的地方，但是门被施$R咒术$B，无法打开。长老说$R守卫队长$B有钥匙。&N就近找找守卫队长获得$R钥匙$B。",
       "completeText": "监狱的门，渐渐打开。",
       "places": {
@@ -279900,7 +281680,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$R长老$B说，通往人间村子的通道在$R秘密神殿$B，但不久之前，那里开始散发着$R邪恶的气息$B，后来入口就用咒术$R封印$B了。&N长老给了解开封印的$R咒术卷轴$B，赶快回$R秘密神殿2$B，打开出口。",
-      "completeText": "被封印的出口",
       "places": {
         "available": {
           "type": "fixed",
@@ -279981,7 +281760,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "被污染的神殿_战斗",
-      "completeText": "被污染的神殿_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -280142,7 +281920,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-128",
       "progressText": "要去$R帝国$B，必须经过$R礼堂$B，但那里已经被变成$R怪物$B的$R修道院院长$B封闭起来了。听说礼堂的钥匙在神殿$R地下2层疯掉的警卫队长$B身上。从大堂$R南边$B下去，在地下找到$R礼堂的钥匙$B后，再去$R礼堂$B。",
       "completeText": "打开礼堂大门，一股阴森森的气息，扑面而来。",
       "places": {
@@ -280221,7 +281999,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "打开$R礼堂$B大门了，经过礼堂去$R人类$B的村子吧。",
-      "completeText": "前往人类领地",
       "places": {
         "available": {
           "type": "fixed",
@@ -280295,7 +282072,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-130",
       "progressText": "钢之兽人部落$S警备队员图罗纳克$B，让你消灭$R5只会飞的奇异之书$B，$R会飞的奇异之书$B在$R沼泽地区1$B可以找到。",
       "completeText": "非常感谢！现在可以开始研究了，从哪儿开始好呢？",
       "places": {
@@ -280376,7 +282153,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-131",
       "progressText": "钢之兽人部落$S巴乌戈$B说，委托你去$R霍尔干峡谷洞穴1$B消灭$R剧毒蜘蛛$B,帮忙找回他的$R剑$B。",
-      "completeText": "嘘！小声点！马洛德队长，没什么。因为我的剑太棒了，他想看看...嘿嘿...",
       "places": {
         "available": {
           "type": "fixed",
@@ -281023,7 +282799,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "雷顿被劫持到$R哈怒恩丛林$B的神圣教团$R修道院$B里。赶紧救出被困在修道院的$S雷顿$B。",
-      "completeText": "救出雷顿",
       "places": {
         "available": {
           "type": "alternatives",
@@ -281163,7 +282938,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "异教徒审问官_战斗",
-      "completeText": "异教徒审问官_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -281251,7 +283025,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-138",
       "progressText": "成功救出被$R贝勒塞教团$B劫持的$S雷顿$B。再次回到$R雷顿之家$B。",
-      "completeText": "前往雷顿之家",
       "places": {
         "available": {
           "type": "fixed",
@@ -281310,7 +283083,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "叛徒可能是潜入在神圣骑士团里的$S博鲁扎男爵$B。他的家在$R首都南边广场$B，去$S博鲁扎男爵的家$B进行调查。",
-      "completeText": "调查博鲁扎男爵",
       "places": {
         "available": {
           "type": "fixed",
@@ -281368,7 +283140,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$S博鲁扎男爵$B和帝国士兵消失在胡同里，赶紧追！",
-      "completeText": "追踪博鲁扎男爵",
       "places": {
         "available": {
           "type": "fixed",
@@ -281474,7 +283245,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "博鲁扎男爵_战斗",
-      "completeText": "博鲁扎男爵_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -281867,7 +283637,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "完成了所有的任务，现在回$R房间$B休息一下。",
-      "completeText": "休息",
       "places": {
         "available": {
           "type": "alternatives",
@@ -281969,7 +283738,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$S教皇$B和$S圣女$B在$R首都西南边$B的$R广场$B进行$R演讲$B。为了执行$R警卫$B任务，马上去$R广场$B。",
-      "completeText": "守护圣女",
       "places": {
         "available": {
           "type": "fixed",
@@ -282028,7 +283796,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "网络任务结束_EP6A",
-      "completeText": "网络任务结束_EP6A",
       "places": {
         "available": {
           "type": "alternatives",
@@ -282133,7 +283900,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "圣女演讲途中，貌似是圣女$S警卫$B的人，消失在首都$R胡同$B里，赶紧追！",
-      "completeText": "追击圣女的护卫骑士",
       "places": {
         "available": {
           "type": "fixed",
@@ -282192,7 +283958,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "已回$R广场$B，但$R圣女的演讲$B早已结束。先回$R神圣骑士团$B。",
-      "completeText": "前往神圣骑士团",
       "places": {
         "available": {
           "type": "fixed",
@@ -282251,7 +284016,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "神圣骑士团下令$R立即处决$B背叛帝国与间谍一同$R逃跑$B的$S光之圣女$B。需要回$R黑暗教团礼堂$B，告诉$S费罗赛普妮$B。",
-      "completeText": "向费罗赛普妮报告",
       "places": {
         "available": {
           "type": "fixed",
@@ -282345,7 +284109,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "打开山寨地下之门",
-      "completeText": "已经被解锁了，现在只要一伸手就可以打开了。",
       "places": {
         "available": {
           "type": "fixed",
@@ -282426,7 +284189,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "哥布林根据地的机关",
-      "completeText": "哥布林根据地的机关",
       "places": {
         "available": {
           "type": "alternatives",
@@ -282505,7 +284267,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "经历千辛万苦终于救出圣女。通过$R卡姆兰村北边$B的$R备用次元之门$B返回帝国。",
-      "completeText": "备用次元之门",
       "places": {
         "available": {
           "type": "fixed",
@@ -282567,7 +284328,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "与莱曼对话",
-      "completeText": "咳...你是？",
       "places": {
         "available": {
           "type": "fixed",
@@ -282635,7 +284395,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "修复次元之门",
-      "completeText": "利用魔法石修理次元之门。",
       "places": {
         "available": {
           "type": "fixed",
@@ -282723,7 +284482,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "卡娜_战斗",
-      "completeText": "卡娜_战斗",
       "places": {
         "available": {
           "type": "alternatives",
@@ -282961,7 +284719,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "接到$R追击光之圣女$B的命令时，她正在往$R艾伦尼$B方向$R逃跑$B。快回$R神圣骑士团总部$B，与$R追击部队$B会合。",
-      "completeText": "汇合圣女追击队",
       "places": {
         "available": {
           "type": "fixed",
@@ -283758,7 +285515,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "第1章选择地",
-      "completeText": "第1章选择地",
       "places": {
         "available": {
           "type": "fixed",
@@ -283830,7 +285586,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "第3章选择地",
-      "completeText": "第3章选择地",
       "places": {
         "available": {
           "type": "fixed",
@@ -283902,7 +285657,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "第4章选择地",
-      "completeText": "第4章选择地",
       "places": {
         "available": {
           "type": "fixed",
@@ -283971,7 +285725,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "第5章选择地",
-      "completeText": "第5章选择地",
       "places": {
         "available": {
           "type": "fixed",
@@ -284610,7 +286363,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-168",
       "progressText": "$S卓拉德$B给了你可以召唤勇士的$R教团勇士徽章$B，到物品栏中查看并使用一下试试吧。",
       "completeText": "对，就是这么使用的。你可以召唤多个勇士,也可以$R选择$B他们与自己同行，根据任务情况组队吧。",
       "places": {
@@ -284783,7 +286536,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-169",
       "progressText": "帮$S武器研究家杰夫$B，收集制作$R铠甲$B所需的材料吧。材料就是$R粘液怪之油$B和$R树丛怪物的枝条$B各$R3个$B，这些都可以在$R帝国首都南边$B的$R哈怒恩丛林$B中找到。",
-      "completeText": "哦哦~你都弄好了！小伙子不错嘛~&N嗯？铠甲？啊~是啊，我说好给你做的啊。让我找找...应该有陈旧的铠甲的...&N啊？嗯？啊，不是不是，这个给你，谢谢了。",
       "places": {
         "available": {
           "type": "fixed",
@@ -284951,7 +286703,6 @@
       "offerScript": "offer:quest-170",
       "completeScript": "complete:quest-170",
       "progressText": "那两个人就在修道院里。别急着下死手，先问清楚当年的事。",
-      "completeText": "回来了啊...&N没我想的那么痛快啊...只是我太想念他们了。&N不说了，给你，我能给的就这些了。",
       "places": {
         "available": {
           "type": "fixed",
@@ -285721,7 +287472,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-175",
       "progressText": "若不想被$R次元的缝隙吸收$B，&N就必须收集$R肉身的碎片$B填满$R肉体之容器$B。&N消灭游荡在$R灵界$B的$R生物$B，&N获得$R肉身的碎片$B并填满$R容器$B吧。",
       "completeText": "$R肉体之容器$B透出$R亮光$B。",
       "places": {
@@ -285932,7 +287683,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-176",
       "progressText": "消灭游荡在$R灵界$B的$R罪恶的使者$B，&N收集$R灵魂碎片$B并填满$R灵魂之容器$B吧。",
       "completeText": "$R灵魂之容器$B透出$R亮光$B。",
       "places": {
@@ -286019,7 +287770,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "逃离$R灵界$B的最后步骤，就是填满$R生命之容器$B。&N杀掉$R掌管因果的守护灵$B填满$R生命之容器$B吧。",
-      "completeText": "生命碎片",
       "places": {
         "available": {
           "type": "fixed",
@@ -286087,7 +287837,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "掌管因果的守护灵",
-      "completeText": "掌管因果的守护灵",
       "places": {
         "available": {
           "type": "fixed",
@@ -286150,7 +287899,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "刚醒来，就看到一个$S小精灵$B拿着$R圣女的项链$B，&N消失在$R艾多伦丛林北边$B。&N追赶小精灵找回圣女的项链吧！",
-      "completeText": "小精灵与项链",
       "places": {
         "available": {
           "type": "fixed",
@@ -286250,7 +287998,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "第1章路障",
-      "completeText": "第1章路障",
       "places": {
         "available": {
           "type": "fixed",
@@ -286440,7 +288187,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "黑帽盗贼团_战斗",
-      "completeText": "黑帽盗贼团_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -286864,7 +288610,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-183",
       "progressText": "$S小精灵艾丽恩$B吵着要吃野草莓。&N在$R森林空地$B和她聊聊，把她安抚下来送回家。",
-      "completeText": "艾丽恩被哄住了，野草莓的事暂时有了着落。",
       "places": {
         "available": {
           "type": "fixed",
@@ -286962,7 +288707,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "去$R艾多伦丛林$B$R东边$B的$R罗尼恩村$B寻找$S圣女$B吧。",
-      "completeText": "前往罗尼恩",
       "places": {
         "available": {
           "type": "fixed",
@@ -287147,7 +288891,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-187",
       "progressText": "$R艾伦尼$B的$S追击队长$B委托你寻找$R补给品$B，已备逃亡之需。&N去$R罗尼恩东边$B的$R盗贼团根据地$B找回$R补给品$B吧。",
-      "completeText": "寻找丢失的补给品",
       "places": {
         "available": {
           "type": "fixed",
@@ -287370,7 +289113,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$R比奥利安草原1西北边$B有座$R石山$B。&N先去石山观察圣女他们的位置吧。",
-      "completeText": "侦察",
       "places": {
         "available": {
           "type": "fixed",
@@ -287527,7 +289269,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "赶紧去$R比奥利安草原2$B，他们就在前面。",
-      "completeText": "追击圣女1",
       "places": {
         "available": {
           "type": "alternatives",
@@ -287731,7 +289472,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "眼前的路已被堵住。从南边迂回过去，应该可以赶上圣女。&N通过南边的$R比奥利安草原3$B继续追赶圣女吧。",
-      "completeText": "追击圣女2",
       "places": {
         "available": {
           "type": "fixed",
@@ -287806,7 +289546,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "越狱犯_战斗",
-      "completeText": "越狱犯_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -287892,7 +289631,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$S卡娜$B正在不择手段的妨碍我们追击队的前进，&N时刻提防她的同时，加快追捕圣女的步伐吧。",
-      "completeText": "追击圣女3",
       "places": {
         "available": {
           "type": "fixed",
@@ -288108,7 +289846,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-197",
       "progressText": "去$R塔拉加丛林$B找$R采药人$B，谈成解毒剂的材料。&N可以付钱买、用随身药水换，或者帮他采药——只要能拿到配好的材料。",
-      "completeText": "材料齐了，我这就把解毒剂配出来。",
       "places": {
         "available": {
           "type": "fixed",
@@ -288176,7 +289913,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "盛水",
-      "completeText": "很清澈的泉水，可以制作解毒剂了。",
       "places": {
         "available": {
           "type": "fixed",
@@ -288240,7 +289976,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "通过$R塔拉加丛林西北边$B的地下洞穴，可以绕过山丘，&N给$S卡娜$B和$S圣女$B来个出其不意。&N前往西北边的$R比奥利安地下洞穴$B。",
-      "completeText": "追击圣女4",
       "places": {
         "available": {
           "type": "fixed",
@@ -288313,7 +290048,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$R沙暴部队$B挡住了追击圣女的步伐。&N要捉拿圣女，就必须干掉他们了。",
-      "completeText": "眼前的圣女2",
       "places": {
         "available": {
           "type": "fixed",
@@ -288399,7 +290133,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "凯恩的判断是正确的，卡娜又在策划其他阴谋。&N快追赶卡娜，阻止她的阴谋吧。",
-      "completeText": "完美的策略",
       "places": {
         "available": {
           "type": "fixed",
@@ -288474,7 +290207,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "悬崖_战斗",
-      "completeText": "悬崖_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -288557,7 +290289,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "寻找圣女的线索",
-      "completeText": "胸前好像有什么东西，应该是$R信件$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -288622,7 +290353,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "快点到$R卢安克峡谷$B到西南边的$R烽火台$B点火，&N阻止圣女通过$R艾多伦关口$B吧。",
-      "completeText": "峡谷的烽火台",
       "places": {
         "available": {
           "type": "fixed",
@@ -288695,7 +290425,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-205",
       "progressText": "$R太阳之水晶$B好像在哥布林身上。&N找到太阳之水晶后去烽火台楼顶吧。",
       "completeText": "阳光照射下水晶越来越热，现在应该可以点火了。",
       "places": {
@@ -288772,7 +290502,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "烽火台_战斗",
-      "completeText": "烽火台_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -288852,7 +290581,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-207",
       "progressText": "烽火台点着了。$R艾多伦关口$B已被封锁，圣女一行该被困了。&N赶快回到$R卢安克悬崖$B与追击队汇合吧。",
       "completeText": "哇~欢迎你归来。",
       "places": {
@@ -288919,7 +290648,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-208",
       "progressText": "组织先锋队去$R艾多伦关口$B阻击圣女吧。&N艾多伦关口就在$R比奥利安草原9$B的北边。",
-      "completeText": "追击结束",
       "places": {
         "available": {
           "type": "fixed",
@@ -288977,7 +290705,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$R艾多伦关口$B守卫兵说，$R圣女$B和$R护卫骑士$B刚刚通过关口。&N应该马上就能追到他们了。可是，凯恩的心情越来越沉重了。",
-      "completeText": "再会",
       "places": {
         "available": {
           "type": "fixed",
@@ -289036,7 +290763,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$R补给品$B在$R黑帽盗贼团$B的$R仓库$B。去$R黑帽盗贼团宿舍$B找出$R黑帽盗贼团头领$B夺取$R仓库钥匙$B吧。",
-      "completeText": "盗贼团仓库的钥匙",
       "places": {
         "available": {
           "type": "alternatives",
@@ -289129,7 +290855,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "盗贼团头领_战斗",
-      "completeText": "盗贼团头领_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -289280,7 +291005,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-213",
       "progressText": "$S圣女$B正在$R安全住宅$B内$S看护$B着$R鑫迪$B呢。&N去$R安全住宅$B与$S圣女$B见面吧。",
       "completeText": "凯恩，你回来了！",
       "places": {
@@ -289431,7 +291156,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-214",
       "progressText": "受伤的$S鑫迪$B还昏迷不醒。&N在$R德普尼恩药店$B检查$R药袋$B，看清$R鑫迪的伤处$B，帮$S药剂师莫贝尔$B判断该配什么药。",
-      "completeText": "药袋和伤口的情况我清楚了。先去德普尼恩南部取几样样本回来，我这就重新配药。",
       "places": {
         "available": {
           "type": "alternatives",
@@ -289730,7 +291454,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "眼球怪近卫兵",
-      "completeText": "眼球怪近卫兵",
       "places": {
         "available": {
           "type": "fixed",
@@ -289798,7 +291521,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "眼球怪女王_战斗",
-      "completeText": "眼球怪女王_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -289870,7 +291592,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "鑫迪的$R治疗药$B好了。&N快回$R罗尼恩村$B的$R安全住宅$B，治疗$S鑫迪$B吧。",
-      "completeText": "完成的治疗药",
       "places": {
         "available": {
           "type": "fixed",
@@ -289933,7 +291654,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "网络任务结束_EP8",
-      "completeText": "准备好了吗？",
       "places": {
         "available": {
           "type": "fixed",
@@ -290024,7 +291744,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-221",
       "progressText": "侦察队长_战斗",
-      "completeText": "侦察队长_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -290769,7 +292488,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$R亡者的迷宫1$B的幽灵$S乔斯$B委托你找回他的$R尸体$B。&N尸体可能就在$R亡者的迷宫$B某处。",
-      "completeText": "谢谢...我现在可以安心离开这个世界了。",
       "places": {
         "available": {
           "type": "fixed",
@@ -291808,7 +293526,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-235",
       "progressText": "森林精灵$S塞伊莲$B说蜘蛛经常出来作恶，委托你杀掉$R蜘蛛女王$B。&N$R蜘蛛女王$B在$R永恒之森1$B里。",
       "completeText": "哦，这么快？",
       "places": {
@@ -291965,7 +293683,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-237",
       "progressText": "$R永恒之森结界1$B的$S精灵之树$B委托你寻找被$R蝙蝠$B拿走的$R遗失的种子$B。&N去$R永恒之森洞穴$B追踪蝙蝠的$R藏种点$B，确认种子还在，再回到$S精灵之树$B那里。",
-      "completeText": "种子还在……它们只是被藏起来了。谢谢你，凯恩。",
       "places": {
         "available": {
           "type": "fixed",
@@ -292067,7 +293784,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-238",
       "progressText": "逃离森林需要解开$R3个结界石$B。&N在第一个$R结界石$B周围布置$R3处仪式点$B，把$R永恒之结晶$B的力量引回石头里。",
       "completeText": "$R结界石$B透出$R亮光$B，第一道结界散开了。",
       "places": {
@@ -292147,7 +293864,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-239",
       "progressText": "打开了第一个结界石，寻找第二个$R结界石$B将它$R打开$B。",
       "completeText": "$R防御墙$B挡住了去路，只有$R精灵的树枝$B有反映。",
       "places": {
@@ -292509,7 +294226,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "暗精灵队长给了我$R钥匙$B。&N快进入$R暗精灵要塞$B破坏$R黑色灵魂之石$B。",
-      "completeText": "黑色灵魂之石",
       "places": {
         "available": {
           "type": "fixed",
@@ -292576,7 +294292,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-243",
       "progressText": "圣女体内的魔力虫又发作了。&N去$R治疗室$B找$S治愈师$B，商量先稳住圣女的办法。",
-      "completeText": "治愈师按你的决定，重新安排了对圣女的救治。",
       "places": {
         "available": {
           "type": "fixed",
@@ -292956,7 +294671,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-246",
       "progressText": "鲤鱼仙人还在等冰元素结晶。&N去$R鲤鱼仙人的家$B找他，用话术让他先开炉做饼。",
-      "completeText": "鲤鱼仙人答应先开炉，冰元素结晶的事留到了以后。",
       "places": {
         "available": {
           "type": "fixed",
@@ -293207,7 +294921,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-249",
       "progressText": "清霜平原的路已经打开，制粉业者却又提起旧账。&N去$R制粉业者的家$B找他，当面把话说明白。",
-      "completeText": "制粉业者理亏，答应先交面粉再谈麦的事。",
       "places": {
         "available": {
           "type": "fixed",
@@ -293450,7 +295163,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "得到诱惑牛头怪的$R特制的鲤鱼饼$B了。现在回到$R白色山谷1$B北边的$R净化之洞最底层$B，获得$R净化之泉$B。",
-      "completeText": "净化之泉水",
       "places": {
         "available": {
           "type": "fixed",
@@ -293522,7 +295234,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "获得泉水",
-      "completeText": "充满神秘气息的泉水。",
       "places": {
         "available": {
           "type": "fixed",
@@ -293626,7 +295337,7 @@
         ]
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-253",
       "progressText": "得到$R净化之泉$B了，赶紧送到精灵部落$S治愈师$B处，叫醒圣女。",
       "completeText": "弄到了~请稍等。",
       "places": {
@@ -293716,7 +295427,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "雪之精灵部落$S长老$B要帮助凯恩一行，但是尤希娅还是非常担忧。让尤希娅一个人静一静吧。",
-      "completeText": "精灵部落的长老",
       "places": {
         "available": {
           "type": "alternatives",
@@ -293794,7 +295504,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "长老说，穿越东边的山峰就会出现供奉古代古代精灵王室的$R神殿$B，在那里可以治疗尤希娅。去东边的山峰，需从精灵部落的$R北边出口$B出去。",
-      "completeText": "前往秘密神殿",
       "places": {
         "available": {
           "type": "fixed",
@@ -293862,7 +295571,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "暗精灵副队长_战斗",
-      "completeText": "暗精灵副队长_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -293925,7 +295633,7 @@
         ]
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-257",
       "progressText": "干掉暗精灵副队长破坏了黑色灵魂之石。去找$R暗精灵灵魂区域1$B的$S暗精灵队长$B吧。",
       "completeText": "...回来了.",
       "places": {
@@ -293992,7 +295700,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-258",
       "progressText": "暗精灵队长送我$R暗精灵魔法短剑$B。返回$R永恒之森4$B$R防御墙$B处。",
       "completeText": "在眼球怪的防御墙上使用短剑。",
       "places": {
@@ -294075,7 +295783,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "眼球怪_战斗",
-      "completeText": "眼球怪_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -294321,7 +296028,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "最后一个结界石由$R守护石魔$B守着。打败$R石魔$B打开最后结界。",
-      "completeText": "第三个结界石",
       "places": {
         "available": {
           "type": "fixed",
@@ -294388,7 +296094,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "守护石魔_战斗",
-      "completeText": "守护石魔_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -294446,7 +296151,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "打开了所有的结界。赶紧$R脱离$B森林吧。",
-      "completeText": "逃脱",
       "places": {
         "available": {
           "type": "fixed",
@@ -294504,7 +296208,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "离开永恒之森的时候圣女突然晕倒了。&N也许$R雪之精灵$B知道治好圣女的方法。快快前往$R雪之精灵$B部落。",
-      "completeText": "前往雪之精灵部落",
       "places": {
         "available": {
           "type": "fixed",
@@ -294563,7 +296266,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "帝国的追击速度比我们想象得快，决定实施阻挠他们的追击，在那之前先把$S圣女$B送到$R雪原洞穴$B。",
-      "completeText": "雪原洞穴",
       "places": {
         "available": {
           "type": "fixed",
@@ -294622,7 +296324,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "阻挠追击，需要把他们先$R引开$B。$B追击队$B在$R雪原2$B的$R西边$B。",
-      "completeText": "引诱追击队",
       "places": {
         "available": {
           "type": "fixed",
@@ -294680,7 +296381,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "将$R追击队$B引到$R岔路$B，岔路在$R雪原1$B的$R北边$B。",
-      "completeText": "引诱追击队2",
       "places": {
         "available": {
           "type": "fixed",
@@ -294739,7 +296439,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "把追击队引到岔路了，追击部队已分开，尽快分别击破。",
-      "completeText": "逐个击破",
       "places": {
         "available": {
           "type": "fixed",
@@ -294816,7 +296515,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "逐个击破1",
-      "completeText": "逐个击破1",
       "places": {
         "available": {
           "type": "fixed",
@@ -295085,7 +296783,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "逐个击破2",
-      "completeText": "逐个击破2",
       "places": {
         "available": {
           "type": "fixed",
@@ -295354,7 +297051,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "逐个击破3",
-      "completeText": "逐个击破3",
       "places": {
         "available": {
           "type": "fixed",
@@ -295607,7 +297303,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "分别击破部队争取一些时间了。赶快去$R雪原1$B的追击队$R临时驻地$B。",
-      "completeText": "前往临时驻地",
       "places": {
         "available": {
           "type": "fixed",
@@ -295690,7 +297385,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "要把$R临时驻地$B的爆破物布置好。&N在$R雪原1$B的$R营火边$B、$R柴堆后$B和$R路障下$B各放一处$R炸药$B。",
-      "completeText": "三处都布好了。引线接上，随时可以动手。",
       "places": {
         "available": {
           "type": "fixed",
@@ -296005,7 +297699,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "驻地里的三处引线都已布置妥当。到$R雪原2$B$R北边$B的$R雪原山丘$B架好主起爆点吧。",
-      "completeText": "前往雪原山丘",
       "places": {
         "available": {
           "type": "alternatives",
@@ -296121,7 +297814,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在雪原山丘埋火药一网打尽了山丘下面的追击部队。赶紧回$R雪原洞穴$B，带圣女前往$R雪之精灵部落$B。",
-      "completeText": "前往雪原洞穴",
       "places": {
         "available": {
           "type": "fixed",
@@ -296863,7 +298555,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "第10章选择地",
-      "completeText": "第10章选择地",
       "places": {
         "available": {
           "type": "fixed",
@@ -296931,7 +298622,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "古代精灵王室坟墓的$R坟墓守卫$B用铁门堵住了去往下层的通道。&N寻找打开铁门的方法。",
-      "completeText": "坟墓的看守者",
       "places": {
         "available": {
           "type": "fixed",
@@ -297308,7 +298998,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "没想到$S多巴洛克$B他们先去神殿地下了。&N即使是那样也得治疗尤希娅。先找找去下一层的方法。",
-      "completeText": "快一步的不速之客",
       "places": {
         "available": {
           "type": "alternatives",
@@ -297426,7 +299115,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-289",
       "progressText": "$S多米尼克$B决定帮助不知所措的凯恩。&N去$R东边$B的$R深渊之关仓库$B寻找$R齿轮$B。",
       "completeText": "稍等，慢工出细活~",
       "places": {
@@ -297612,7 +299301,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "黄泉之关大厅_战斗",
-      "completeText": "黄泉之关大厅_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -297692,7 +299380,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$S约哈洛$B的魔法让圣女追击队士兵，可以自由出入神殿的$R防御魔法$B。&N他们堵住去往地下的路逃走了。寻找其他路看看。",
-      "completeText": "又一个难关",
       "places": {
         "available": {
           "type": "fixed",
@@ -297963,7 +299650,7 @@
         ]
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-295",
       "progressText": "石巨人说，为了初始化这层的防御魔法，需要到$R先王的墓室3$B寻找$R王室的短剑$B并插在$R黄泉之关西关$B的$R誓约之祭坛$B。&N先去$R先王的墓室3$B寻找$R王室的短剑$B吧。",
       "completeText": "把王室的短剑插在祭坛上...",
       "places": {
@@ -298033,7 +299720,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "悬崖_战斗1",
-      "completeText": "悬崖_战斗1",
       "places": {
         "available": {
           "type": "fixed",
@@ -298168,7 +299854,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "悬崖_战斗2",
-      "completeText": "悬崖_战斗2",
       "places": {
         "available": {
           "type": "fixed",
@@ -298225,7 +299910,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在小精灵$S艾丽恩$B的帮助下终于到了$R雪之精灵部落$B。&N为了治疗圣女，先去$R艾丽恩的家$B。",
-      "completeText": "艾丽恩之家",
       "places": {
         "available": {
           "type": "fixed",
@@ -298645,7 +300329,6 @@
       "offerScript": "offer:quest-301",
       "completeScript": "complete:quest-301",
       "progressText": "暗精灵之灵魂地区的$S暗精灵战士$B让你找回被精灵夺走的自己的$R剑$B。&N如果有彷徨在永恒之森的$R精灵$B，跟它问问剑的去向。",
-      "completeText": "嗯？又是什么事？&N啊...在找$R暗精灵之剑$B...?",
       "places": {
         "available": {
           "type": "fixed",
@@ -298727,7 +300410,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-302",
       "progressText": "锈剑若还在，应该就在永恒之森7的落叶堆里。找到后带回来给我看看。",
-      "completeText": "嗯...这把剑是...?",
       "places": {
         "available": {
           "type": "fixed",
@@ -299315,7 +300997,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-307",
       "progressText": "尤希娅在$R雪原$B里撑不住了。&N沿$R永恒雪林$B找到$R火种$B、$R避风的岩窝$B和$R干柴堆$B，先把她的体温稳住，再回$S猎手$B那里。",
       "completeText": "弄好了？那稍等。",
       "places": {
@@ -299534,7 +301216,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "随葬品室3_战斗",
-      "completeText": "随葬品室3_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -299620,7 +301301,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R转生之关大厅$B赶上多巴洛克，但是总觉得有阴谋。&N杀掉士兵的同时，追赶多巴洛克。",
-      "completeText": "多巴洛克的凶计",
       "places": {
         "available": {
           "type": "fixed",
@@ -299695,7 +301375,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "回归之屋_战斗",
-      "completeText": "回归之屋_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -299982,7 +301661,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$S精灵大长老$B的灵魂告诉我$S多巴洛克$B想获得非常危险的古代力量。&N赶紧去多巴洛克所在的$R转生之屋$B阻止他的阴谋。",
-      "completeText": "古代之被隐藏的力量",
       "places": {
         "available": {
           "type": "fixed",
@@ -300043,7 +301721,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "终于击退了$S多巴洛克$B，$S约哈洛$B逃走了，粉碎了这场阴谋。&N尤希娅为了帮助凯恩使用了神圣力量，魔力虫又开始活动了。&N赶紧寻找治疗圣女的方法。",
-      "completeText": "在极度绝望之中",
       "places": {
         "available": {
           "type": "fixed",
@@ -300103,7 +301780,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-314",
       "progressText": "凯恩和退役骑士在宁静平原的火边落脚。&N去$R猎人小屋$B附近找他，聊聊失忆、战争和难得的平稳。",
-      "completeText": "火边的谈话结束了，退役骑士把没说完的话咽了回去。",
       "places": {
         "available": {
           "type": "fixed",
@@ -300199,7 +301875,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "黑暗教团要凯恩回教团，但是凯恩为了寻找自己遗失的东西要去$R古代精灵神殿$B。&N$S退役骑士$B说古代精灵神殿在$R领悟之森$B尽头。",
-      "completeText": "寻找被忘却的某物",
       "places": {
         "available": {
           "type": "alternatives",
@@ -300284,7 +301959,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-316",
       "progressText": "$S自身镜像$B挡住了凯恩的去处，干掉自身镜像。",
-      "completeText": "最具威胁的对手",
       "places": {
         "available": {
           "type": "fixed",
@@ -300538,7 +302212,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "桥修好了，穿越万年雪峡谷去$R古代精灵神殿$B吧。",
-      "completeText": "前往古代精灵的神殿",
       "places": {
         "available": {
           "type": "alternatives",
@@ -300630,7 +302303,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$S女人的幽灵$B给我$R丈夫的项链$B，&N让你帮她寻找丈夫，据说丈夫是去古代精灵神殿了。",
-      "completeText": "女人的项链",
       "places": {
         "available": {
           "type": "fixed",
@@ -300759,7 +302431,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "村里的男子说，这$R村子$B是守护神殿的$R封印$B的一部分，只能进无法出。&N返回原路确认一下看看。",
-      "completeText": "陌生的村庄2",
       "places": {
         "available": {
           "type": "fixed",
@@ -300818,7 +302489,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-322",
       "progressText": "村长$S艾尔凡$B曾经试图解开$R封印$B，找他问问封印的事情。&N艾尔凡在村子的南部$R浓雾森林1西边$B的$R丛林深处坟场$B。",
       "completeText": "...你们是?",
       "places": {
@@ -301035,7 +302706,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "多米尼克说收集$R4个封印石$B解开$R最后的封印$B的话，这个村庄的封印也会被解，可以往外出去。&N按照他说的话，去村庄$R东边$B的洞穴中寻找其他$R封印石$B。",
-      "completeText": "前往东部洞穴",
       "places": {
         "available": {
           "type": "alternatives",
@@ -301150,7 +302820,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "封印地下城_战斗1",
-      "completeText": "封印地下城_战斗1",
       "places": {
         "available": {
           "type": "alternatives",
@@ -301379,7 +303048,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "多米尼克身上找到的纸条上写着$R北边的洞穴$B有$R封印石$B。&N按照纸条的内容去$R北边$B的$R洞穴$B。",
-      "completeText": "前往北部洞穴",
       "places": {
         "available": {
           "type": "fixed",
@@ -301462,7 +303130,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "北边洞穴祭坛中发现被撕掉的纸条，纸条上写着这里的封印石是$S艾尔凡$B拿走了。&N趁深夜潜入浓雾村庄的$R艾尔凡的家$B。",
-      "completeText": "潜入",
       "places": {
         "available": {
           "type": "alternatives",
@@ -301627,7 +303294,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在艾尔凡的家找到通往地下的秘密门。在地下室找找$R封印石$B吧。",
-      "completeText": "村长之家地下室",
       "places": {
         "available": {
           "type": "fixed",
@@ -301720,7 +303386,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "艾尔凡的召唤兽",
-      "completeText": "艾尔凡的召唤兽",
       "places": {
         "available": {
           "type": "fixed",
@@ -301822,7 +303487,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "获得了艾尔凡隐藏的封印石，趁他回来之前赶紧离开。",
-      "completeText": "逃出村长之家",
       "places": {
         "available": {
           "type": "alternatives",
@@ -301902,7 +303566,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "获得了封印石，但是还没找到最后地下城的位置。&N回到$R村庄医生$B处问问$S多米尼克$B。",
-      "completeText": "重回村里的医院",
       "places": {
         "available": {
           "type": "fixed",
@@ -302031,7 +303694,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "多米尼克清醒地时候会去$R浓雾村庄空地$B的$R旧宅$B。去旧宅找找多米尼克。",
-      "completeText": "旧宅",
       "places": {
         "available": {
           "type": "fixed",
@@ -302090,7 +303752,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "多米尼克的日志中发现了最后的封印石在村庄$R西南边$B的信息。赶紧去看看。",
-      "completeText": "前往西南部地下城",
       "places": {
         "available": {
           "type": "fixed",
@@ -302196,7 +303857,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "艾尔凡_战斗",
-      "completeText": "艾尔凡_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -302312,7 +303972,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在废弃的空地上遇见的女人是村长艾尔凡的妻子。&N去$R丛林深处坟场$B找找$S艾尔凡$B。",
-      "completeText": "消失的艾尔凡",
       "places": {
         "available": {
           "type": "alternatives",
@@ -302401,7 +304060,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "艾尔凡给了最后的封印石。&N进入丛林深处坟场，解开$R最后的封印$B。",
-      "completeText": "最后的封印",
       "places": {
         "available": {
           "type": "fixed",
@@ -302472,7 +304130,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "东部_战斗",
-      "completeText": "东部_战斗",
       "places": {
         "available": {
           "type": "alternatives",
@@ -302678,7 +304335,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "南部_战斗",
-      "completeText": "南部_战斗",
       "places": {
         "available": {
           "type": "alternatives",
@@ -302884,7 +304540,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "西部_战斗",
-      "completeText": "西部_战斗",
       "places": {
         "available": {
           "type": "alternatives",
@@ -303090,7 +304745,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "北部_战斗",
-      "completeText": "北部_战斗",
       "places": {
         "available": {
           "type": "alternatives",
@@ -303303,7 +304957,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "最后的封印_战斗",
-      "completeText": "最后的封印_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -303404,7 +305057,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "领悟之森_战斗",
-      "completeText": "领悟之森_战斗",
       "places": {
         "available": {
           "type": "fixed",
@@ -305036,7 +306688,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-360",
       "progressText": "浓雾村庄的$S费罗斯$B让你去村庄西南边的$R洞穴$B，寻找对他的研究有帮助的$R古书$B。",
-      "completeText": "噢，这不是...200多年前封印$R黑暗神$B的$S英雄王$B的传记嘛...?&N有关英雄王的故事已被遗忘，所剩的资料也极少...这么贵重的材料怎么会在这被封印村庄呢。&N谢谢，多亏你帮忙，我可以做我一生中最好的研究了。",
       "places": {
         "available": {
           "type": "fixed",
@@ -306042,7 +307693,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "地下问答1",
-      "completeText": "地下问答1",
       "places": {
         "available": {
           "type": "fixed",
@@ -306106,7 +307756,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "地下问答2",
-      "completeText": "地下问答2",
       "places": {
         "available": {
           "type": "fixed",
@@ -306170,7 +307819,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "地下问答3",
-      "completeText": "地下问答3",
       "places": {
         "available": {
           "type": "fixed",
@@ -306234,7 +307882,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "地下问答4",
-      "completeText": "地下问答4",
       "places": {
         "available": {
           "type": "fixed",
@@ -306301,7 +307948,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "网络任务结束_EP9",
-      "completeText": "网络任务结束_EP9",
       "places": {
         "available": {
           "type": "fixed",
@@ -306460,7 +308106,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R灵界$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "灵界2",
       "places": {
         "available": {
           "type": "fixed",
@@ -306716,7 +308361,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R灵界$B消灭$R奸邪的召唤物$B、$R黑暗使者$B、$R游荡的幽灵$B各$R15只$B吧。",
-      "completeText": "灵界1",
       "places": {
         "available": {
           "type": "fixed",
@@ -307049,7 +308693,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R黑暗降临之森$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "黑暗降临之森2",
       "places": {
         "available": {
           "type": "fixed",
@@ -307293,7 +308936,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R黑暗降临之森$B消灭$R狂暴的狼$B、$R失去理性的贝勒赛士兵$B、$R失去理性的背了赛弓手$B各$R15只$B吧。",
-      "completeText": "黑暗降临之森1",
       "places": {
         "available": {
           "type": "fixed",
@@ -307614,7 +309256,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R哥布林巢穴$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "哥布林巢穴2",
       "places": {
         "available": {
           "type": "fixed",
@@ -307846,7 +309487,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R哥布林巢穴$B消灭$R发狂的蜘蛛$B、$R愤怒的蝙蝠$B、$R被污染的哥布林$B各$R15只$B吧。",
-      "completeText": "哥布林巢穴1",
       "places": {
         "available": {
           "type": "fixed",
@@ -308059,7 +309699,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "序幕_战斗任务",
-      "completeText": "路被坚固的路障给堵住了。好像是贝勒塞士兵们放置的。",
       "places": {
         "available": {
           "type": "fixed",
@@ -308125,7 +309764,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "哈怒恩丛林04不可出入",
-      "completeText": "哈怒恩丛林04不可出入",
       "places": {
         "available": {
           "type": "fixed",
@@ -308207,7 +309845,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "哈怒恩丛林04强行出入",
-      "completeText": "哈怒恩丛林04强行出入",
       "places": {
         "available": {
           "type": "alternatives",
@@ -308310,7 +309947,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "调查眼球怪栖息地的巨石",
-      "completeText": "有巨石堵住了去路。&N但是从巨石摆放的位置来看，感觉像是人为弄成的。",
       "places": {
         "available": {
           "type": "alternatives",
@@ -308414,7 +310050,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "记忆1层选择地",
-      "completeText": "记忆1层选择地",
       "places": {
         "available": {
           "type": "fixed",
@@ -308482,7 +310117,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "灵界_BOSS战",
-      "completeText": "灵界_BOSS战",
       "places": {
         "available": {
           "type": "alternatives",
@@ -308598,7 +310232,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "黑暗降临的丛林_BOSS战",
-      "completeText": "黑暗降临的丛林_BOSS战",
       "places": {
         "available": {
           "type": "alternatives",
@@ -308714,7 +310347,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "哥布林巢穴_BOSS战",
-      "completeText": "哥布林巢穴_BOSS战",
       "places": {
         "available": {
           "type": "alternatives",
@@ -308824,7 +310456,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "前往次元之门区域",
-      "completeText": "前往次元之门区域",
       "places": {
         "available": {
           "type": "fixed",
@@ -308981,7 +310612,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R被遗弃的矿山$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "被遗弃的矿山2",
       "places": {
         "available": {
           "type": "fixed",
@@ -309147,7 +310777,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R被遗弃的矿山$B消灭$R被侵蚀记忆的魔箱怪$B、$R月狼$B、$R暴走的狼人$B各$R15只$B吧。",
-      "completeText": "被遗弃的矿山1",
       "places": {
         "available": {
           "type": "fixed",
@@ -309446,7 +311075,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R燃烧的沙漠$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "燃烧的沙漠2",
       "places": {
         "available": {
           "type": "fixed",
@@ -309590,7 +311218,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R燃烧的沙漠$B消灭$R突变的沙漠乌龟$B、$R火炎仙人掌$B、$R暴走的艾伦尼士兵$B各$R15只$B吧。",
-      "completeText": "燃烧的沙漠1",
       "places": {
         "available": {
           "type": "fixed",
@@ -309861,7 +311488,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R寂静的高原$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "寂静的高原2",
       "places": {
         "available": {
           "type": "fixed",
@@ -310017,7 +311643,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R寂静的高原$B消灭$R骨之兽人战士的亡灵$B、$R骨之兽人巫师的亡灵$B、$R阴森的骷髅$B各$R15只$B吧。",
-      "completeText": "寂静的高原1",
       "places": {
         "available": {
           "type": "fixed",
@@ -310226,7 +311851,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "灵界4",
-      "completeText": "灵界4",
       "places": {
         "available": {
           "type": "fixed",
@@ -310327,7 +311951,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "黑暗降临的丛林4",
-      "completeText": "黑暗降临的丛林4",
       "places": {
         "available": {
           "type": "fixed",
@@ -310428,7 +312051,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "哥布林巢穴4",
-      "completeText": "哥布林巢穴4",
       "places": {
         "available": {
           "type": "fixed",
@@ -310521,7 +312143,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "保留1",
-      "completeText": "保留1",
       "places": {
         "available": {
           "type": "fixed",
@@ -310584,7 +312205,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "无限地下城1连接",
-      "completeText": "无限地下城1连接",
       "places": {
         "available": {
           "type": "fixed",
@@ -310653,7 +312273,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "被遗弃的矿山4",
-      "completeText": "被遗弃的矿山4",
       "places": {
         "available": {
           "type": "fixed",
@@ -310754,7 +312373,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "燃烧的沙漠4",
-      "completeText": "燃烧的沙漠4",
       "places": {
         "available": {
           "type": "fixed",
@@ -310823,7 +312441,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "寂静的高原4",
-      "completeText": "寂静的高原4",
       "places": {
         "available": {
           "type": "fixed",
@@ -310884,7 +312501,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "保留2",
-      "completeText": "保留2",
       "places": {
         "available": {
           "type": "fixed",
@@ -310947,7 +312563,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "无限地下城2连接",
-      "completeText": "无限地下城2连接",
       "places": {
         "available": {
           "type": "fixed",
@@ -311012,7 +312627,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "记忆2层选择地",
-      "completeText": "记忆2层选择地",
       "places": {
         "available": {
           "type": "fixed",
@@ -311072,7 +312686,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "无限地下城3连接",
-      "completeText": "无限地下城3连接",
       "places": {
         "available": {
           "type": "fixed",
@@ -311146,7 +312759,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "被遗弃的矿山_BOSS战",
-      "completeText": "被遗弃的矿山_BOSS战",
       "places": {
         "available": {
           "type": "alternatives",
@@ -311262,7 +312874,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "燃烧的沙漠_BOSS战",
-      "completeText": "燃烧的沙漠_BOSS战",
       "places": {
         "available": {
           "type": "fixed",
@@ -311330,7 +312941,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "寂静的高原_BOSS战",
-      "completeText": "寂静的高原_BOSS战",
       "places": {
         "available": {
           "type": "fixed",
@@ -311392,7 +313002,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "与鑫迪对话",
-      "completeText": "准备好了吗？",
       "places": {
         "available": {
           "type": "fixed",
@@ -311481,7 +313090,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "第11章选择地",
-      "completeText": "第11章选择地",
       "places": {
         "available": {
           "type": "fixed",
@@ -311630,7 +313238,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R破旧的城堡$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "破旧的城堡2",
       "places": {
         "available": {
           "type": "fixed",
@@ -311864,7 +313471,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R破旧的城堡$B消灭$R被黑暗感染的盗贼团战士$B、$R被黑暗感染的盗贼团弓手$B、$R沟渠老鼠$B各$R15只$B吧。",
-      "completeText": "破旧的城堡1",
       "places": {
         "available": {
           "type": "fixed",
@@ -312159,7 +313765,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R死亡之地$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "死亡之地2",
       "places": {
         "available": {
           "type": "fixed",
@@ -312411,7 +314016,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R死亡之地$B消灭$R诱惑的女妖$B、$R疯掉的幽灵火$B、$R黑暗典籍$B各$R15只$B吧。",
-      "completeText": "死亡之地1",
       "places": {
         "available": {
           "type": "fixed",
@@ -312724,7 +314328,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R幻影之森$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "幻影之森2",
       "places": {
         "available": {
           "type": "fixed",
@@ -312988,7 +314591,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R幻影之森$B消灭$R暗精灵战士的亡灵$B、$R暗精灵魔法师的亡灵$B、$R发狂的眼球怪$B各$R15只$B吧。",
-      "completeText": "幻影之森1",
       "places": {
         "available": {
           "type": "fixed",
@@ -313239,7 +314841,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "古旧的城堡4",
-      "completeText": "古旧的城堡4",
       "places": {
         "available": {
           "type": "fixed",
@@ -313308,7 +314909,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "死亡之地4",
-      "completeText": "死亡之地4",
       "places": {
         "available": {
           "type": "fixed",
@@ -313377,7 +314977,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "幻影之森4",
-      "completeText": "幻影之森4",
       "places": {
         "available": {
           "type": "fixed",
@@ -313438,7 +315037,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "保留3",
-      "completeText": "保留3",
       "places": {
         "available": {
           "type": "fixed",
@@ -313501,7 +315099,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "记忆3层选择地",
-      "completeText": "记忆3层选择地",
       "places": {
         "available": {
           "type": "fixed",
@@ -313569,7 +315166,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "古旧的城堡_BOSS战",
-      "completeText": "古旧的城堡_BOSS战",
       "places": {
         "available": {
           "type": "fixed",
@@ -313637,7 +315233,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "死亡之地_BOSS战",
-      "completeText": "死亡之地_BOSS战",
       "places": {
         "available": {
           "type": "fixed",
@@ -313705,7 +315300,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "幻影之森_BOSS战",
-      "completeText": "幻影之森_BOSS战",
       "places": {
         "available": {
           "type": "fixed",
@@ -313847,7 +315441,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R无际的雪原$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "无际的雪原2",
       "places": {
         "available": {
           "type": "fixed",
@@ -313991,7 +315584,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R无际的雪原$B消灭$R凶狠的熊$B、$R尖锐的毒蛇$B、$R食人怪物$B各$R15只$B吧。",
-      "completeText": "无际的雪原1",
       "places": {
         "available": {
           "type": "fixed",
@@ -314352,7 +315944,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R试炼之洞$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "试炼之洞2",
       "places": {
         "available": {
           "type": "fixed",
@@ -314484,7 +316075,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R试炼之洞$B消灭$R吸血蝙蝠$B、$R毒针蛆虫$B、$R尖牙魔箱怪$B各$R15只$B吧。",
-      "completeText": "试炼之洞1",
       "places": {
         "available": {
           "type": "fixed",
@@ -314791,7 +316381,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "从$R被遗忘的遗迹$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
-      "completeText": "被遗忘的遗迹2",
       "places": {
         "available": {
           "type": "fixed",
@@ -314923,7 +316512,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "在$R被遗忘的遗迹$B消灭$R精灵战士的亡灵$B、$R精灵弓手的亡灵$B、$R变质的眼球怪$B各$R15只$B吧。",
-      "completeText": "被遗忘的遗迹1",
       "places": {
         "available": {
           "type": "fixed",
@@ -315168,7 +316756,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "无际的雪原4",
-      "completeText": "无际的雪原4",
       "places": {
         "available": {
           "type": "fixed",
@@ -315237,7 +316824,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "试练之洞4",
-      "completeText": "试练之洞4",
       "places": {
         "available": {
           "type": "fixed",
@@ -315306,7 +316892,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "被遗忘的遗迹4",
-      "completeText": "被遗忘的遗迹4",
       "places": {
         "available": {
           "type": "fixed",
@@ -315367,7 +316952,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "保留4",
-      "completeText": "保留4",
       "places": {
         "available": {
           "type": "fixed",
@@ -315430,7 +317014,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "无限地下城4连接",
-      "completeText": "无限地下城4连接",
       "places": {
         "available": {
           "type": "fixed",
@@ -315497,7 +317080,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "记忆4层选择地",
-      "completeText": "记忆4层选择地",
       "places": {
         "available": {
           "type": "fixed",
@@ -315567,7 +317149,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "无际的雪原_BOSS战",
-      "completeText": "无际的雪原_BOSS战",
       "places": {
         "available": {
           "type": "fixed",
@@ -315635,7 +317216,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "试练之洞_BOSS战",
-      "completeText": "试练之洞_BOSS战",
       "places": {
         "available": {
           "type": "fixed",
@@ -315703,7 +317283,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "被遗忘的遗迹_BOSS战",
-      "completeText": "被遗忘的遗迹_BOSS战",
       "places": {
         "available": {
           "type": "fixed",
@@ -315763,7 +317342,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "保留5",
-      "completeText": "保留5",
       "places": {
         "available": {
           "type": "alternatives",
@@ -315866,7 +317444,7 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-453",
       "progressText": "处理$R最后的记忆$B之后，回去找$S艾丽尼娅$B吧。",
       "completeText": "回来了啊。",
       "places": {
@@ -315944,7 +317522,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "卓拉德",
-      "completeText": "卓拉德",
       "places": {
         "available": {
           "type": "fixed",
@@ -316004,7 +317581,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "费罗赛普妮",
-      "completeText": "费罗赛普妮",
       "places": {
         "available": {
           "type": "fixed",
@@ -316064,7 +317640,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "黑暗神",
-      "completeText": "黑暗神",
       "places": {
         "available": {
           "type": "fixed",
@@ -316132,7 +317707,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "卓拉德_BOSS战",
-      "completeText": "卓拉德_BOSS战",
       "places": {
         "available": {
           "type": "fixed",
@@ -316199,7 +317773,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "费罗赛普妮_BOSS战",
-      "completeText": "费罗赛普妮_BOSS战",
       "places": {
         "available": {
           "type": "fixed",
@@ -316258,7 +317831,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "无限地下城5连接",
-      "completeText": "无限地下城5连接",
       "places": {
         "available": {
           "type": "fixed",
@@ -316340,7 +317912,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "打开放逐之地之门1",
-      "completeText": "这个钥匙好像是对应这道门的。",
       "places": {
         "available": {
           "type": "fixed",
@@ -316611,7 +318182,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "打开放逐之地之门2",
-      "completeText": "这个钥匙好像是对应这道门的。",
       "places": {
         "available": {
           "type": "fixed",
@@ -316882,7 +318452,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "打开放逐之地之门3",
-      "completeText": "这个钥匙好像是对应这道门的。",
       "places": {
         "available": {
           "type": "fixed",
@@ -317139,7 +318708,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "放逐之地开关1",
-      "completeText": "启动了开关。",
       "places": {
         "available": {
           "type": "fixed",
@@ -317207,7 +318775,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "放逐之地开关2",
-      "completeText": "启动了开关。",
       "places": {
         "available": {
           "type": "fixed",
@@ -317275,7 +318842,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "放逐之地开关3",
-      "completeText": "启动了开关。",
       "places": {
         "available": {
           "type": "fixed",
@@ -317343,7 +318909,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "与巨石对话",
-      "completeText": "开关隐藏在巨石下面。",
       "places": {
         "available": {
           "type": "alternatives",
@@ -317437,7 +319002,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "进入盗贼团仓库",
-      "completeText": "在路障上有个钥匙孔。",
       "places": {
         "available": {
           "type": "fixed",
@@ -317505,7 +319069,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "回收补给品",
-      "completeText": "箱子上有着艾伦尼的标志。好像这就是追击队长所说的补给品了。",
       "places": {
         "available": {
           "type": "alternatives",
@@ -318064,7 +319627,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "无限地下城1_2",
-      "completeText": "无限地下城1_2",
       "places": {
         "available": {
           "type": "fixed",
@@ -318123,7 +319685,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "德普尼恩路障",
-      "completeText": "德普尼恩路障",
       "places": {
         "available": {
           "type": "fixed",
@@ -318207,7 +319768,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "打开暗精灵之门任务",
-      "completeText": "使用了暗精灵队长给的钥匙。",
       "places": {
         "available": {
           "type": "fixed",
@@ -318402,7 +319962,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-476",
       "progressText": "$R帝国首都广场$B的$S大富豪罗德利$B让你去$R帝国首都小巷$B教训$R贝勒塞警卫$B，趁他们残血求饶时上前逼出$R5份罗德利家族的金币$B。",
-      "completeText": "谢谢！现在连帝国士兵也这么猖狂，我们市民该怎么过日子...&N别瞪我，我只是有点钱而已，最终等级不是贵族，是平民。",
       "places": {
         "available": {
           "type": "fixed",
@@ -318613,7 +320172,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "$S登山爱好者波文多$B为了安全下山，让你去消灭石山一带出没的$R比奥利安野鼠$B和$R蓝色翅膀粘液怪$B各$R4只$B。",
-      "completeText": "呼呼...多谢你帮忙，我可以安全下山了，这是报酬。&N你问我怎么上来的？我只记的为了庆祝爬山，在石山入口处喝了一杯红酒...&N都是酒惹的祸。呜呜呜...",
       "places": {
         "available": {
           "type": "fixed",
@@ -318823,7 +320381,6 @@
       "offerScript": "offer:quest-478",
       "completeScript": "complete:quest-478",
       "progressText": "$S野心家哥布林格尔尼斯$B让你在$R烽火台2层$B消灭$R4名勇猛的白发哥布林战士$B。",
-      "completeText": "咳咳！人类，非常感谢你！只要我成为我们种族的队长，特许你称我我的直属奴隶...&N当然是在开玩笑了，把刀拿开吧。咳咳！",
       "places": {
         "available": {
           "type": "fixed",
@@ -319306,7 +320863,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "与结界石对话",
-      "completeText": "散发神秘亮光的石头，应该是第二个结界石。",
       "places": {
         "available": {
           "type": "fixed",
@@ -319386,7 +320942,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "为了打开最后记忆之门，需要消灭$R亡者的遗骨$B和$R暴走的记忆之蛋$B各消灭$R15只$B。除掉$R凯恩记忆最后一层$B的暴走的记忆。",
-      "completeText": "阴森森的铁门，预感到打开这扇门后需要与那些更深更阴暗的记忆对战的不祥之感...",
       "places": {
         "available": {
           "type": "fixed",
@@ -319556,7 +321111,6 @@
       "offerScript": null,
       "completeScript": "complete:quest-483",
       "progressText": "浓雾村庄$R莫妮卡$B让你收集$R5个黑纹蛆虫的汁液$B，$R黑纹蛆虫$B在村庄西南边$R浓雾之森4$B的$R封印地下城3$B中可以找到。",
-      "completeText": "哇塞~这次也都弄到了~！谢谢你！你也尝一口吧？别客气~",
       "places": {
         "available": {
           "type": "fixed",
@@ -319640,7 +321194,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "旧宅问答1",
-      "completeText": "旧宅问答1",
       "places": {
         "available": {
           "type": "fixed",
@@ -319720,7 +321273,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "旧宅问答2",
-      "completeText": "旧宅问答2",
       "places": {
         "available": {
           "type": "fixed",
@@ -319800,7 +321352,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "旧宅问答3",
-      "completeText": "旧宅问答3",
       "places": {
         "available": {
           "type": "fixed",
@@ -319880,7 +321431,6 @@
       "offerScript": null,
       "completeScript": null,
       "progressText": "旧宅问答4",
-      "completeText": "旧宅问答4",
       "places": {
         "available": {
           "type": "fixed",

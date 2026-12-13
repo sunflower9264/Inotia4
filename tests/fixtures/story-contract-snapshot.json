@@ -2241,6 +2241,8 @@
     "quest:quest-99",
     "script-node:complete:cardinal-summons/reward-popup",
     "script-node:complete:cardinal-summons/settle",
+    "script-node:complete:grafton-mission/reward-popup",
+    "script-node:complete:grafton-mission/settle",
     "script-node:complete:knight-uniform/done",
     "script-node:complete:knight-uniform/reward-popup",
     "script-node:complete:knight-uniform/settle",
@@ -2280,15 +2282,23 @@
     "script-node:complete:quest-116/settle",
     "script-node:complete:quest-117/reward-popup",
     "script-node:complete:quest-117/settle",
+    "script-node:complete:quest-119/reward-popup",
+    "script-node:complete:quest-119/settle",
     "script-node:complete:quest-12/reward-popup",
     "script-node:complete:quest-12/settle",
     "script-node:complete:quest-120/reward-popup",
     "script-node:complete:quest-120/settle",
+    "script-node:complete:quest-122/reward-popup",
+    "script-node:complete:quest-122/settle",
     "script-node:complete:quest-124/reward-popup",
     "script-node:complete:quest-124/settle",
     "script-node:complete:quest-127/done",
     "script-node:complete:quest-127/reward-popup",
     "script-node:complete:quest-127/settle",
+    "script-node:complete:quest-128/reward-popup",
+    "script-node:complete:quest-128/settle",
+    "script-node:complete:quest-130/reward-popup",
+    "script-node:complete:quest-130/settle",
     "script-node:complete:quest-131/discreet",
     "script-node:complete:quest-131/intro",
     "script-node:complete:quest-131/loud",
@@ -2322,6 +2332,8 @@
     "script-node:complete:quest-162/settle",
     "script-node:complete:quest-163/reward-popup",
     "script-node:complete:quest-163/settle",
+    "script-node:complete:quest-168/reward-popup",
+    "script-node:complete:quest-168/settle",
     "script-node:complete:quest-169/confront",
     "script-node:complete:quest-169/hush",
     "script-node:complete:quest-169/intro",
@@ -2345,6 +2357,10 @@
     "script-node:complete:quest-173/settle",
     "script-node:complete:quest-174/reward-popup",
     "script-node:complete:quest-174/settle",
+    "script-node:complete:quest-175/reward-popup",
+    "script-node:complete:quest-175/settle",
+    "script-node:complete:quest-176/reward-popup",
+    "script-node:complete:quest-176/settle",
     "script-node:complete:quest-18/reward-popup",
     "script-node:complete:quest-18/settle",
     "script-node:complete:quest-181/reward-popup",
@@ -2365,11 +2381,17 @@
     "script-node:complete:quest-190/settle",
     "script-node:complete:quest-197/reward-popup",
     "script-node:complete:quest-197/settle",
+    "script-node:complete:quest-205/reward-popup",
+    "script-node:complete:quest-205/settle",
+    "script-node:complete:quest-207/reward-popup",
+    "script-node:complete:quest-207/settle",
     "script-node:complete:quest-208/done",
     "script-node:complete:quest-208/reward-popup",
     "script-node:complete:quest-208/settle",
     "script-node:complete:quest-212/reward-popup",
     "script-node:complete:quest-212/settle",
+    "script-node:complete:quest-213/reward-popup",
+    "script-node:complete:quest-213/settle",
     "script-node:complete:quest-214/done",
     "script-node:complete:quest-214/link-0",
     "script-node:complete:quest-214/reward-popup",
@@ -2424,12 +2446,18 @@
     "script-node:complete:quest-233/settle",
     "script-node:complete:quest-234/reward-popup",
     "script-node:complete:quest-234/settle",
+    "script-node:complete:quest-235/reward-popup",
+    "script-node:complete:quest-235/settle",
     "script-node:complete:quest-236/done",
     "script-node:complete:quest-236/link-0",
     "script-node:complete:quest-236/reward-popup",
     "script-node:complete:quest-236/settle",
     "script-node:complete:quest-237/reward-popup",
     "script-node:complete:quest-237/settle",
+    "script-node:complete:quest-238/reward-popup",
+    "script-node:complete:quest-238/settle",
+    "script-node:complete:quest-239/reward-popup",
+    "script-node:complete:quest-239/settle",
     "script-node:complete:quest-240/done",
     "script-node:complete:quest-240/reward-popup",
     "script-node:complete:quest-240/settle",
@@ -2462,6 +2490,12 @@
     "script-node:complete:quest-249/settle",
     "script-node:complete:quest-250/reward-popup",
     "script-node:complete:quest-250/settle",
+    "script-node:complete:quest-253/reward-popup",
+    "script-node:complete:quest-253/settle",
+    "script-node:complete:quest-257/reward-popup",
+    "script-node:complete:quest-257/settle",
+    "script-node:complete:quest-258/reward-popup",
+    "script-node:complete:quest-258/settle",
     "script-node:complete:quest-260/done",
     "script-node:complete:quest-260/link-0",
     "script-node:complete:quest-260/reward-popup",
@@ -2495,6 +2529,8 @@
     "script-node:complete:quest-286/settle",
     "script-node:complete:quest-287/reward-popup",
     "script-node:complete:quest-287/settle",
+    "script-node:complete:quest-289/reward-popup",
+    "script-node:complete:quest-289/settle",
     "script-node:complete:quest-29/reward-popup",
     "script-node:complete:quest-29/settle",
     "script-node:complete:quest-290/reward-popup",
@@ -2502,6 +2538,8 @@
     "script-node:complete:quest-293/settle",
     "script-node:complete:quest-294/reward-popup",
     "script-node:complete:quest-294/settle",
+    "script-node:complete:quest-295/reward-popup",
+    "script-node:complete:quest-295/settle",
     "script-node:complete:quest-299/reward-popup",
     "script-node:complete:quest-299/settle",
     "script-node:complete:quest-300/reward-popup",
@@ -2522,6 +2560,8 @@
     "script-node:complete:quest-304/settle",
     "script-node:complete:quest-306/reward-popup",
     "script-node:complete:quest-306/settle",
+    "script-node:complete:quest-307/reward-popup",
+    "script-node:complete:quest-307/settle",
     "script-node:complete:quest-311/reward-popup",
     "script-node:complete:quest-311/settle",
     "script-node:complete:quest-314/case-ask",
@@ -2534,8 +2574,12 @@
     "script-node:complete:quest-316/settle",
     "script-node:complete:quest-317/reward-popup",
     "script-node:complete:quest-317/settle",
+    "script-node:complete:quest-32/reward-popup",
+    "script-node:complete:quest-32/settle",
     "script-node:complete:quest-320/reward-popup",
     "script-node:complete:quest-320/settle",
+    "script-node:complete:quest-322/reward-popup",
+    "script-node:complete:quest-322/settle",
     "script-node:complete:quest-323/done",
     "script-node:complete:quest-323/link-0",
     "script-node:complete:quest-323/reward-popup",
@@ -2546,10 +2590,14 @@
     "script-node:complete:quest-327/done",
     "script-node:complete:quest-327/reward-popup",
     "script-node:complete:quest-327/settle",
+    "script-node:complete:quest-33/reward-popup",
+    "script-node:complete:quest-33/settle",
     "script-node:complete:quest-335/done",
     "script-node:complete:quest-335/link-0",
     "script-node:complete:quest-335/reward-popup",
     "script-node:complete:quest-335/settle",
+    "script-node:complete:quest-34/reward-popup",
+    "script-node:complete:quest-34/settle",
     "script-node:complete:quest-347/reward-popup",
     "script-node:complete:quest-347/settle",
     "script-node:complete:quest-348/reward-popup",
@@ -2592,6 +2640,8 @@
     "script-node:complete:quest-366/settle",
     "script-node:complete:quest-37/reward-popup",
     "script-node:complete:quest-37/settle",
+    "script-node:complete:quest-38/reward-popup",
+    "script-node:complete:quest-38/settle",
     "script-node:complete:quest-44/done",
     "script-node:complete:quest-44/link-0",
     "script-node:complete:quest-44/reward-popup",
@@ -2599,6 +2649,8 @@
     "script-node:complete:quest-45/done",
     "script-node:complete:quest-45/reward-popup",
     "script-node:complete:quest-45/settle",
+    "script-node:complete:quest-453/reward-popup",
+    "script-node:complete:quest-453/settle",
     "script-node:complete:quest-46/done",
     "script-node:complete:quest-46/reward-popup",
     "script-node:complete:quest-46/settle",
@@ -2688,6 +2740,8 @@
     "script-node:complete:quest-502/settle",
     "script-node:complete:quest-503/reward-popup",
     "script-node:complete:quest-503/settle",
+    "script-node:complete:quest-51/reward-popup",
+    "script-node:complete:quest-51/settle",
     "script-node:complete:quest-53/reward-popup",
     "script-node:complete:quest-53/settle",
     "script-node:complete:quest-54/done",
@@ -2727,6 +2781,8 @@
     "script-node:complete:quest-74/reward-popup",
     "script-node:complete:quest-74/standard",
     "script-node:complete:quest-74/with-diary",
+    "script-node:complete:quest-75/reward-popup",
+    "script-node:complete:quest-75/settle",
     "script-node:complete:quest-76/reward-popup",
     "script-node:complete:quest-76/settle",
     "script-node:complete:quest-77/done",
@@ -2735,6 +2791,8 @@
     "script-node:complete:quest-78/done",
     "script-node:complete:quest-78/reward-popup",
     "script-node:complete:quest-78/settle",
+    "script-node:complete:quest-79/reward-popup",
+    "script-node:complete:quest-79/settle",
     "script-node:complete:quest-83/reward-popup",
     "script-node:complete:quest-83/settle",
     "script-node:complete:quest-86/reward-popup",
@@ -6352,6 +6410,7 @@
     "script-node:offer:quest-66/briefing",
     "script-node:offer:quest-66/start-popup",
     "script:complete:cardinal-summons",
+    "script:complete:grafton-mission",
     "script:complete:knight-uniform",
     "script:complete:meet-portia",
     "script:complete:quest-10",
@@ -6367,10 +6426,14 @@
     "script:complete:quest-115",
     "script:complete:quest-116",
     "script:complete:quest-117",
+    "script:complete:quest-119",
     "script:complete:quest-12",
     "script:complete:quest-120",
+    "script:complete:quest-122",
     "script:complete:quest-124",
     "script:complete:quest-127",
+    "script:complete:quest-128",
+    "script:complete:quest-130",
     "script:complete:quest-131",
     "script:complete:quest-132",
     "script:complete:quest-133",
@@ -6385,12 +6448,15 @@
     "script:complete:quest-161",
     "script:complete:quest-162",
     "script:complete:quest-163",
+    "script:complete:quest-168",
     "script:complete:quest-169",
     "script:complete:quest-170",
     "script:complete:quest-171",
     "script:complete:quest-172",
     "script:complete:quest-173",
     "script:complete:quest-174",
+    "script:complete:quest-175",
+    "script:complete:quest-176",
     "script:complete:quest-18",
     "script:complete:quest-181",
     "script:complete:quest-183",
@@ -6399,8 +6465,11 @@
     "script:complete:quest-187",
     "script:complete:quest-190",
     "script:complete:quest-197",
+    "script:complete:quest-205",
+    "script:complete:quest-207",
     "script:complete:quest-208",
     "script:complete:quest-212",
+    "script:complete:quest-213",
     "script:complete:quest-214",
     "script:complete:quest-215",
     "script:complete:quest-216",
@@ -6416,8 +6485,11 @@
     "script:complete:quest-232",
     "script:complete:quest-233",
     "script:complete:quest-234",
+    "script:complete:quest-235",
     "script:complete:quest-236",
     "script:complete:quest-237",
+    "script:complete:quest-238",
+    "script:complete:quest-239",
     "script:complete:quest-240",
     "script:complete:quest-241",
     "script:complete:quest-243",
@@ -6428,6 +6500,9 @@
     "script:complete:quest-248",
     "script:complete:quest-249",
     "script:complete:quest-250",
+    "script:complete:quest-253",
+    "script:complete:quest-257",
+    "script:complete:quest-258",
     "script:complete:quest-260",
     "script:complete:quest-261",
     "script:complete:quest-277",
@@ -6439,10 +6514,12 @@
     "script:complete:quest-285",
     "script:complete:quest-286",
     "script:complete:quest-287",
+    "script:complete:quest-289",
     "script:complete:quest-29",
     "script:complete:quest-290",
     "script:complete:quest-293",
     "script:complete:quest-294",
+    "script:complete:quest-295",
     "script:complete:quest-299",
     "script:complete:quest-300",
     "script:complete:quest-301",
@@ -6450,15 +6527,20 @@
     "script:complete:quest-303",
     "script:complete:quest-304",
     "script:complete:quest-306",
+    "script:complete:quest-307",
     "script:complete:quest-311",
     "script:complete:quest-314",
     "script:complete:quest-316",
     "script:complete:quest-317",
+    "script:complete:quest-32",
     "script:complete:quest-320",
+    "script:complete:quest-322",
     "script:complete:quest-323",
     "script:complete:quest-324",
     "script:complete:quest-327",
+    "script:complete:quest-33",
     "script:complete:quest-335",
+    "script:complete:quest-34",
     "script:complete:quest-347",
     "script:complete:quest-348",
     "script:complete:quest-349",
@@ -6480,8 +6562,10 @@
     "script:complete:quest-365",
     "script:complete:quest-366",
     "script:complete:quest-37",
+    "script:complete:quest-38",
     "script:complete:quest-44",
     "script:complete:quest-45",
+    "script:complete:quest-453",
     "script:complete:quest-46",
     "script:complete:quest-469",
     "script:complete:quest-47",
@@ -6510,6 +6594,7 @@
     "script:complete:quest-501",
     "script:complete:quest-502",
     "script:complete:quest-503",
+    "script:complete:quest-51",
     "script:complete:quest-53",
     "script:complete:quest-54",
     "script:complete:quest-55",
@@ -6525,9 +6610,11 @@
     "script:complete:quest-72",
     "script:complete:quest-73",
     "script:complete:quest-74",
+    "script:complete:quest-75",
     "script:complete:quest-76",
     "script:complete:quest-77",
     "script:complete:quest-78",
+    "script:complete:quest-79",
     "script:complete:quest-83",
     "script:complete:quest-86",
     "script:complete:quest-87",
@@ -9349,7 +9436,7 @@
   "summary": {
     "quests": 487,
     "events": 653,
-    "scripts": 885,
+    "scripts": 914,
     "stages": 799
   },
   "quests": {
@@ -9421,7 +9508,7 @@
       "delivery": "npc-40",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:grafton-mission",
       "places": {
         "available": [
           "shadow-forest-west"
@@ -10452,7 +10539,7 @@
       "delivery": "npc-289",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-119",
       "places": {
         "available": [
           "bone-orc-district-1-e7b02a4c"
@@ -10637,7 +10724,7 @@
       "delivery": "npc-320",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-122",
       "places": {
         "available": [
           "fort-of-screams-floor-3-c78c50b3"
@@ -10910,7 +10997,7 @@
       "delivery": "npc-257",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-128",
       "places": {
         "available": [
           "noxious-sanctum-basement-1-15574f1e"
@@ -10993,7 +11080,7 @@
       "delivery": "npc-259",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-130",
       "places": {
         "available": [
           "steel-orc-village-57c67f8c"
@@ -12732,7 +12819,7 @@
       "delivery": "npc-40",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-168",
       "places": {
         "available": [
           "noxious-sanctum-floor-b2-06be5919",
@@ -13052,7 +13139,7 @@
       "delivery": "npc-365",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-175",
       "places": {
         "available": [
           "eternal-world-1-0d80e2c5"
@@ -13097,7 +13184,7 @@
       "delivery": "npc-366",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-176",
       "places": {
         "available": [
           "eternal-world-2-5661fabf"
@@ -14470,7 +14557,7 @@
       "delivery": "npc-427",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-205",
       "places": {
         "available": [
           "beacon-hill-floor-1-7f80ae24"
@@ -14559,7 +14646,7 @@
       "delivery": "npc-419",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-207",
       "places": {
         "available": [
           "beacon-hill-rooftop-bdd50817"
@@ -14901,7 +14988,7 @@
       "delivery": "npc-58",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-213",
       "places": {
         "available": [
           "guardpost-floor-3-de2fa89d",
@@ -16007,7 +16094,7 @@
       "delivery": "npc-405",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-235",
       "places": {
         "available": [
           "eternal-forest-1-2-2e9426f3"
@@ -16143,7 +16230,7 @@
       "delivery": "npc-407",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-238",
       "places": {
         "available": [
           "eternal-forest-bounds-1-ee91af66"
@@ -16187,7 +16274,7 @@
       "delivery": "npc-410",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-239",
       "places": {
         "available": [
           "eternal-forest-bounds-1-ee91af66"
@@ -16882,7 +16969,7 @@
       "delivery": "npc-455",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-253",
       "places": {
         "available": [
           "purification-cave-3-f9fbfeae",
@@ -17068,7 +17155,7 @@
       "delivery": "npc-412",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-257",
       "places": {
         "available": [
           "drow-fortress-3-ed91ddeb"
@@ -17110,7 +17197,7 @@
       "delivery": "npc-410",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-258",
       "places": {
         "available": [
           "drow-s-soul-district-1-0a15bce1"
@@ -18621,7 +18708,7 @@
       "delivery": "npc-632",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-289",
       "places": {
         "available": [
           "abyss-engine-room-be5a127f"
@@ -18941,7 +19028,7 @@
       "delivery": "npc-496",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-295",
       "places": {
         "available": [
           "east-room-of-afterlife-1a5eb722"
@@ -19507,7 +19594,7 @@
       "delivery": "npc-445",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-307",
       "places": {
         "available": [
           "hunter-s-house-41096fbb"
@@ -20162,7 +20249,7 @@
       "delivery": "npc-167",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-32",
       "places": {
         "available": [
           "goblin-prison-1-cee53ab6"
@@ -20291,7 +20378,7 @@
       "delivery": "npc-451",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-322",
       "places": {
         "available": [
           "mist-village-1b503cf0"
@@ -20669,7 +20756,7 @@
       "delivery": "npc-170",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-33",
       "places": {
         "available": [
           "goblin-prison-2-27ab25e1"
@@ -21172,7 +21259,7 @@
       "delivery": "npc-172",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-34",
       "places": {
         "available": [
           "goblin-prison-2-27ab25e1"
@@ -23287,7 +23374,7 @@
       "delivery": "npc-196",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-38",
       "places": {
         "available": [
           "leap-gate-district-1da2f793"
@@ -27175,7 +27262,7 @@
       "delivery": "npc-606",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-453",
       "places": {
         "available": [
           "kiyan-s-final-memory-layer-2-ecc3d1ca"
@@ -29643,7 +29730,7 @@
       "delivery": "npc-91",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-51",
       "places": {
         "available": [
           "mines-west-section-b1-92dc85b5"
@@ -30694,7 +30781,7 @@
       "delivery": "npc-239",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-75",
       "places": {
         "available": [
           "border-gateway-67e044a2"
@@ -30881,7 +30968,7 @@
       "delivery": "npc-239",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": null,
+      "completeScript": "complete:quest-79",
       "places": {
         "available": [
           "redhoods-hideout-basement-6ad1e625"
@@ -43447,6 +43534,21 @@
         }
       }
     },
+    "complete:grafton-mission": {
+      "owner": "quest:grafton-mission:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:grafton-mission"
+          ],
+          "exit": "next:complete:grafton-mission/reward-popup"
+        }
+      }
+    },
     "complete:knight-uniform": {
       "owner": "quest:knight-uniform:complete",
       "entry": "settle",
@@ -43711,6 +43813,21 @@
         }
       }
     },
+    "complete:quest-119": {
+      "owner": "quest:quest-119:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-119"
+          ],
+          "exit": "next:complete:quest-119/reward-popup"
+        }
+      }
+    },
     "complete:quest-12": {
       "owner": "quest:quest-12:complete",
       "entry": "settle",
@@ -43738,6 +43855,21 @@
             "quest:complete:quest-120"
           ],
           "exit": "next:complete:quest-120/reward-popup"
+        }
+      }
+    },
+    "complete:quest-122": {
+      "owner": "quest:quest-122:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-122"
+          ],
+          "exit": "next:complete:quest-122/reward-popup"
         }
       }
     },
@@ -43771,6 +43903,36 @@
             "quest:complete:quest-127"
           ],
           "exit": "next:complete:quest-127/reward-popup"
+        }
+      }
+    },
+    "complete:quest-128": {
+      "owner": "quest:quest-128:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-128"
+          ],
+          "exit": "next:complete:quest-128/reward-popup"
+        }
+      }
+    },
+    "complete:quest-130": {
+      "owner": "quest:quest-130:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-130"
+          ],
+          "exit": "next:complete:quest-130/reward-popup"
         }
       }
     },
@@ -44005,6 +44167,21 @@
         }
       }
     },
+    "complete:quest-168": {
+      "owner": "quest:quest-168:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-168"
+          ],
+          "exit": "next:complete:quest-168/reward-popup"
+        }
+      }
+    },
     "complete:quest-169": {
       "owner": "quest:quest-169:complete",
       "entry": "intro",
@@ -44139,6 +44316,36 @@
             "quest:complete:quest-174"
           ],
           "exit": "next:complete:quest-174/reward-popup"
+        }
+      }
+    },
+    "complete:quest-175": {
+      "owner": "quest:quest-175:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-175"
+          ],
+          "exit": "next:complete:quest-175/reward-popup"
+        }
+      }
+    },
+    "complete:quest-176": {
+      "owner": "quest:quest-176:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-176"
+          ],
+          "exit": "next:complete:quest-176/reward-popup"
         }
       }
     },
@@ -44283,6 +44490,36 @@
         }
       }
     },
+    "complete:quest-205": {
+      "owner": "quest:quest-205:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-205"
+          ],
+          "exit": "next:complete:quest-205/reward-popup"
+        }
+      }
+    },
+    "complete:quest-207": {
+      "owner": "quest:quest-207:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-207"
+          ],
+          "exit": "next:complete:quest-207/reward-popup"
+        }
+      }
+    },
     "complete:quest-208": {
       "owner": "quest:quest-208:complete",
       "entry": "settle",
@@ -44313,6 +44550,21 @@
             "quest:complete:quest-212"
           ],
           "exit": "next:complete:quest-212/reward-popup"
+        }
+      }
+    },
+    "complete:quest-213": {
+      "owner": "quest:quest-213:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-213"
+          ],
+          "exit": "next:complete:quest-213/reward-popup"
         }
       }
     },
@@ -44643,6 +44895,21 @@
         }
       }
     },
+    "complete:quest-235": {
+      "owner": "quest:quest-235:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-235"
+          ],
+          "exit": "next:complete:quest-235/reward-popup"
+        }
+      }
+    },
     "complete:quest-236": {
       "owner": "quest:quest-236:complete",
       "entry": "settle",
@@ -44676,6 +44943,36 @@
             "quest:complete:quest-237"
           ],
           "exit": "next:complete:quest-237/reward-popup"
+        }
+      }
+    },
+    "complete:quest-238": {
+      "owner": "quest:quest-238:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-238"
+          ],
+          "exit": "next:complete:quest-238/reward-popup"
+        }
+      }
+    },
+    "complete:quest-239": {
+      "owner": "quest:quest-239:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-239"
+          ],
+          "exit": "next:complete:quest-239/reward-popup"
         }
       }
     },
@@ -44892,6 +45189,51 @@
         }
       }
     },
+    "complete:quest-253": {
+      "owner": "quest:quest-253:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-253"
+          ],
+          "exit": "next:complete:quest-253/reward-popup"
+        }
+      }
+    },
+    "complete:quest-257": {
+      "owner": "quest:quest-257:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-257"
+          ],
+          "exit": "next:complete:quest-257/reward-popup"
+        }
+      }
+    },
+    "complete:quest-258": {
+      "owner": "quest:quest-258:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-258"
+          ],
+          "exit": "next:complete:quest-258/reward-popup"
+        }
+      }
+    },
     "complete:quest-260": {
       "owner": "quest:quest-260:complete",
       "entry": "settle",
@@ -45099,6 +45441,21 @@
         }
       }
     },
+    "complete:quest-289": {
+      "owner": "quest:quest-289:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-289"
+          ],
+          "exit": "next:complete:quest-289/reward-popup"
+        }
+      }
+    },
     "complete:quest-29": {
       "owner": "quest:quest-29:complete",
       "entry": "settle",
@@ -45153,6 +45510,21 @@
             "quest:complete:quest-294"
           ],
           "exit": "next:complete:quest-294/reward-popup"
+        }
+      }
+    },
+    "complete:quest-295": {
+      "owner": "quest:quest-295:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-295"
+          ],
+          "exit": "next:complete:quest-295/reward-popup"
         }
       }
     },
@@ -45279,6 +45651,21 @@
         }
       }
     },
+    "complete:quest-307": {
+      "owner": "quest:quest-307:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-307"
+          ],
+          "exit": "next:complete:quest-307/reward-popup"
+        }
+      }
+    },
     "complete:quest-311": {
       "owner": "quest:quest-311:complete",
       "entry": "settle",
@@ -45360,6 +45747,21 @@
         }
       }
     },
+    "complete:quest-32": {
+      "owner": "quest:quest-32:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-32"
+          ],
+          "exit": "next:complete:quest-32/reward-popup"
+        }
+      }
+    },
     "complete:quest-320": {
       "owner": "quest:quest-320:complete",
       "entry": "settle",
@@ -45372,6 +45774,21 @@
             "quest:complete:quest-320"
           ],
           "exit": "next:complete:quest-320/reward-popup"
+        }
+      }
+    },
+    "complete:quest-322": {
+      "owner": "quest:quest-322:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-322"
+          ],
+          "exit": "next:complete:quest-322/reward-popup"
         }
       }
     },
@@ -45432,6 +45849,21 @@
         }
       }
     },
+    "complete:quest-33": {
+      "owner": "quest:quest-33:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-33"
+          ],
+          "exit": "next:complete:quest-33/reward-popup"
+        }
+      }
+    },
     "complete:quest-335": {
       "owner": "quest:quest-335:complete",
       "entry": "settle",
@@ -45450,6 +45882,21 @@
             "quest:complete:quest-335"
           ],
           "exit": "next:complete:quest-335/reward-popup"
+        }
+      }
+    },
+    "complete:quest-34": {
+      "owner": "quest:quest-34:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-34"
+          ],
+          "exit": "next:complete:quest-34/reward-popup"
         }
       }
     },
@@ -45770,6 +46217,21 @@
         }
       }
     },
+    "complete:quest-38": {
+      "owner": "quest:quest-38:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-38"
+          ],
+          "exit": "next:complete:quest-38/reward-popup"
+        }
+      }
+    },
     "complete:quest-44": {
       "owner": "quest:quest-44:complete",
       "entry": "settle",
@@ -45806,6 +46268,21 @@
             "quest:complete:quest-45"
           ],
           "exit": "next:complete:quest-45/reward-popup"
+        }
+      }
+    },
+    "complete:quest-453": {
+      "owner": "quest:quest-453:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-453"
+          ],
+          "exit": "next:complete:quest-453/reward-popup"
         }
       }
     },
@@ -46352,6 +46829,21 @@
         }
       }
     },
+    "complete:quest-51": {
+      "owner": "quest:quest-51:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-51"
+          ],
+          "exit": "next:complete:quest-51/reward-popup"
+        }
+      }
+    },
     "complete:quest-53": {
       "owner": "quest:quest-53:complete",
       "entry": "settle",
@@ -46618,6 +47110,21 @@
         }
       }
     },
+    "complete:quest-75": {
+      "owner": "quest:quest-75:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-75"
+          ],
+          "exit": "next:complete:quest-75/reward-popup"
+        }
+      }
+    },
     "complete:quest-76": {
       "owner": "quest:quest-76:complete",
       "entry": "settle",
@@ -46666,6 +47173,21 @@
             "quest:script-complete:quest-78"
           ],
           "exit": "next:complete:quest-78/reward-popup"
+        }
+      }
+    },
+    "complete:quest-79": {
+      "owner": "quest:quest-79:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-79"
+          ],
+          "exit": "next:complete:quest-79/reward-popup"
         }
       }
     },

@@ -545,7 +545,7 @@ const campaignSchema = shape<Campaign>({
     offerScript: optional(nullable(text)),
     completeScript: optional(nullable(text)),
     progressText: text,
-    completeText: text,
+    completeText: optional(text),
   })),
   placements: array(object({ ...entity, condition: storyCondition, map: text, facing: optional(facing) })),
   mapEntryPlacements: optional(array(object({ ...entity, condition: storyCondition, map: text, facing: optional(facing) }))),

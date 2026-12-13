@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
-import { storyExitTargets } from '../src/domain/story-graph.ts';
+import type { DialogueAction } from '../src/domain/content.ts';
+import { storyExitTargets, type StoryNode } from '../src/domain/story-graph.ts';
 import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 import { findVisibleEntity, verifyNoDoubleCompleteAndSaveRoundtrip, type QuestHarness as Harness } from './support/quest-content-helpers.ts';
+import {
+  COMPLETE_TEXT_WIRING,
+  completionNodesFor,
+  walkPresentation,
+} from '../tools/complete-text-wiring.ts';
 
 const content = loadOfficialQuestContent();
 
@@ -257,19 +263,27 @@ test('Batch 5 / quest-66 回春之梦：交付蝎尾播放作者完成台词', a
   }
 });
 
-function reachesQuestCompletion(scriptId: string, startNodeId: string, questId: string): boolean {
+function dialoguesWithText(node: StoryNode, text: string): DialogueAction[] {
+  const found: DialogueAction[] = [];
+  walkPresentation(node.presentation, action => {
+    if (action.type === 'dialogue' && action.text === text) found.push(action);
+  });
+  return found;
+}
+
+function reachesQuestCompletion(scriptId: string, nodeId: string, questId: string): boolean {
   const seen = new Set<string>();
-  const stack = [{ script: scriptId, node: startNodeId }];
+  const stack = [{ script: scriptId, node: nodeId }];
   while (stack.length) {
     const cursor = stack.pop()!;
     const key = `${cursor.script}/${cursor.node}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const node = content.campaign.scripts[cursor.script]?.nodes.find(entry => entry.id === cursor.node);
+    const node = content.campaign.scripts[cursor.script]?.nodes.find(candidate => candidate.id === cursor.node);
     if (!node) continue;
-    const completes = (node.commands ?? []).some(command =>
+    const completes = node.commands.some(command =>
       command.type === 'quest'
-      && (command.command?.type === 'complete' || command.command?.type === 'script-complete')
+      && (command.command.type === 'complete' || command.command.type === 'script-complete')
       && command.command.quest === questId);
     if (completes) return true;
     for (const target of storyExitTargets(node.exit)) stack.push(target);
@@ -277,49 +291,80 @@ function reachesQuestCompletion(scriptId: string, startNodeId: string, questId: 
   return false;
 }
 
-const EXCLUDED_FROM_COMPLETE_TEXT_WIRING = [
-  'quest-32', 'quest-33', 'quest-34',
-  'quest-51', 'quest-119', 'quest-122', 'quest-127', 'quest-128',
-  'quest-175', 'quest-176', 'quest-205', 'quest-238', 'quest-239',
-  'quest-258', 'quest-295', 'quest-330',
-  'quest-168', 'quest-130',
-  'quest-42', 'quest-123', 'quest-226', 'quest-477',
-] as const;
+function hasWiredCompleteText(questId: string, text: string): boolean {
+  return Object.entries(content.campaign.scripts).some(([scriptId, script]) =>
+    script.nodes.some(node =>
+      dialoguesWithText(node, text).length > 0 && reachesQuestCompletion(scriptId, node.id, questId)));
+}
 
-test('Batch 5 / 全量完成演出结构：已接入 completeText 均先对白后结算，例外保持原样', () => {
-  const excluded = new Set<string>(EXCLUDED_FROM_COMPLETE_TEXT_WIRING);
-  let wired = 0;
+const KEEP_MODES = new Set(['keep-npc', 'keep-narration'] as const);
 
-  for (const quest of content.campaign.quests) {
-    const script = quest.completeScript ? content.campaign.scripts[quest.completeScript] : undefined;
-    if (!script) continue;
+test('Batch 5 / 全量完成演出结构：清单里的完成台词按 NPC 对白或屏幕旁白接入结算前', () => {
+  let npcQuests = 0;
+  let narrationQuests = 0;
 
-    const hasExactCompleteText = script.nodes.some(node =>
-      (node.presentation ?? []).some(action =>
-        action.type === 'dialogue' && action.text === quest.completeText));
-    if (excluded.has(quest.id)) {
-      assert.equal(hasExactCompleteText, false, `${quest.id} 是旁白/教程或事件结算，不应接入 NPC 对白`);
-      continue;
+  for (const [questId, entry] of Object.entries(COMPLETE_TEXT_WIRING)) {
+    if (!KEEP_MODES.has(entry.mode as 'keep-npc' | 'keep-narration')) continue;
+    const quest = questOf(questId);
+    assert.equal(typeof quest.completeText, 'string', `${questId} 分类为 ${entry.mode}，必须保留 completeText`);
+    const text = quest.completeText!;
+
+    const targets = completionNodesFor(content.campaign, questId);
+    assert.ok(targets.length > 0, `${questId} 分类为 ${entry.mode}，但找不到完成命令节点`);
+    for (const target of targets) {
+      const matches = dialoguesWithText(target.node, text);
+      assert.ok(
+        matches.length > 0,
+        `${questId} 的完成台词必须出现在结算命令所在节点 ${target.script}/${target.node.id} 的表现里`,
+      );
+      for (const action of matches) {
+        if (entry.mode === 'keep-npc') {
+          assert.notEqual(action.speaker, '', `${questId} 的 NPC 对白必须有说话人`);
+          assert.ok(action.actor, `${questId} 的 NPC 对白必须有演员`);
+          assert.notEqual(action.presentation, 'screen', `${questId} 的 NPC 对白不能用屏幕旁白模式`);
+        } else {
+          assert.equal(action.speaker, '', `${questId} 的屏幕旁白不显示说话人`);
+          assert.equal(action.actor, null, `${questId} 的屏幕旁白不绑定演员`);
+          assert.equal(action.portrait, null, `${questId} 的屏幕旁白不显示头像`);
+          assert.equal(action.presentation, 'screen', `${questId} 必须标记为屏幕旁白`);
+        }
+      }
     }
-    if (!hasExactCompleteText) continue;
-
-    const textNodes = script.nodes.filter(node =>
-      (node.presentation ?? []).some(action =>
-        action.type === 'dialogue' && action.text === quest.completeText));
-    assert.ok(
-      textNodes.some(node => reachesQuestCompletion(quest.completeScript!, node.id, quest.id)),
-      `${quest.id} 的完成台词必须出现在结算节点之前或同节点`,
-    );
-
-    if (quest.journal !== false) {
-      const popup = script.nodes.some(node =>
-        (node.presentation ?? []).some(action =>
-          action.type === 'quest-popup' && action.kind === 'complete' && action.quest === quest.id));
-      assert.ok(popup, `${quest.id} 的完成脚本缺少完成弹窗`);
-    }
-    wired++;
+    if (entry.mode === 'keep-npc') npcQuests++;
+    else narrationQuests++;
   }
 
-  // 26 个改造任务重写完成后，部分旧完成台词换成了新的段落对白，基线从 158 调整为 148。
-  assert.equal(wired, 148, `已接入 ${wired} 条作者完成台词，删除任何一条都必须显式更新本批次基线`);
+  const npcEntries = Object.values(COMPLETE_TEXT_WIRING).filter(entry => entry.mode === 'keep-npc').length;
+  const narrationEntries = Object.values(COMPLETE_TEXT_WIRING).filter(entry => entry.mode === 'keep-narration').length;
+  assert.equal(npcQuests, npcEntries, '每条 keep-npc 都必须完成接入');
+  assert.equal(narrationQuests, narrationEntries, '每条 keep-narration 都必须完成接入');
+  assert.ok(npcQuests > 0 && narrationQuests > 0, 'NPC 对白和屏幕旁白都应有样例');
+});
+
+test('Batch 5 / 删除类完成台词不再留在任务对象里，保留类必须逐字出现在结算路径上', () => {
+  for (const [questId, entry] of Object.entries(COMPLETE_TEXT_WIRING)) {
+    if (!entry.mode.startsWith('drop-')) continue;
+    const quest = questOf(questId);
+    assert.equal(
+      Object.prototype.hasOwnProperty.call(quest, 'completeText'),
+      false,
+      `${questId} 分类为 ${entry.mode}，必须删除 completeText 键`,
+    );
+  }
+
+  for (const quest of content.campaign.quests) {
+    if (quest.completeText === undefined) continue;
+    assert.ok(
+      hasWiredCompleteText(quest.id, quest.completeText),
+      `${quest.id} 保留了 completeText，但没有逐字出现在通往结算的路径上`,
+    );
+  }
+
+  for (const quest of content.campaign.quests) {
+    if (quest.journal !== false || quest.completeText === undefined) continue;
+    assert.ok(
+      hasWiredCompleteText(quest.id, quest.completeText),
+      `日志外任务 ${quest.id} 没有逐字对白时必须删除 completeText`,
+    );
+  }
 });

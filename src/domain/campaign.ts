@@ -32,7 +32,8 @@ export interface CampaignQuest extends QuestRules {
   offerScript?:string|null;
   completeScript?:string|null;
   progressText:string;
-  completeText:string;
+  /** 作者写好的完成台词；接入交付剧情后保留，决定不展示时直接删除键。 */
+  completeText?:string;
 }
 export interface CampaignPlacement extends EntityPlacement {
   map:string;

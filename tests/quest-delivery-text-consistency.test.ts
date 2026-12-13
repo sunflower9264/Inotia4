@@ -55,7 +55,7 @@ test('quest-49 升降机的动力：event-64 结算对白与检查齿轮/铜线/
 test('quest-214 & quest-215：交付台词契合伤情诊断与样本取样，补齐 quest-215 交付发言', () => {
   const q214Text = nodeDialogues('complete:quest-214', 'settle').map(line => line.text).join('\n');
   assertCleanText('complete:quest-214/settle', q214Text, ['药单', '收集药材'], ['伤口', '药袋', '样本']);
-  assertCleanText('quest-214.completeText', quest('quest-214').completeText ?? '', ['收集'], ['药袋', '伤口', '样本']);
+  assert.equal(quest('quest-214').completeText, undefined, 'completeText 已由改写交付对白覆盖并删除');
 
   const q215Dialogues = nodeDialogues('complete:quest-215', 'settle');
   assert.ok(q215Dialogues.length >= 1, 'complete:quest-215/settle 应包含莫贝尔交付台词');
@@ -77,12 +77,7 @@ test('quest-109 降灵术的材料：结清对白承接仪式点布置与唤魂�
     ['材料齐了', '他在哈怒恩丛林尽头的修道院'],
     ['祭坛', '引魂火', '灵位', '亡魂'],
   );
-  assertCleanText(
-    'quest-109.completeText',
-    quest('quest-109').completeText ?? '',
-    ['材料', '他在'],
-    ['仪式点', '唤魂'],
-  );
+  assert.equal(quest('quest-109').completeText, undefined, 'completeText 已由改写交付对白覆盖并删除');
 });
 
 test('quest-105 打通地下训练场的路：交付首句贴合护送全员到齐而非独身折返', () => {
@@ -102,7 +97,7 @@ test('quest-76 被抢的交易品：指派台词、任务说明、3 处线索收
   const q76 = quest('quest-76');
   assertCleanText('quest-76.description', q76.description, ['找回被$R狡猾的魔箱怪$B偷走的交易品'], ['查明', '痕迹', '巢口']);
   assertCleanText('quest-76.progressText', q76.progressText ?? '', ['找回被$R狡猾的魔箱怪$B偷走的交易品'], ['查明', '痕迹', '巢口']);
-  assertCleanText('quest-76.completeText', q76.completeText ?? '', [], ['嘿~挺快嘛', '巢口', '把货抬回来']);
+  assert.equal(quest('quest-76').completeText, undefined, 'completeText 已由改写交付对白覆盖并删除');
 
   const settleLines = nodeDialogues('complete:quest-76', 'settle');
   assert.ok(settleLines.some(line => line.speaker === '凯恩' && line.text.includes('巢口位置和绕开箱子堆的路线')), '凯恩应向贝恩汇报洞穴线索与巢口路线');
