@@ -4,6 +4,7 @@ import type { Campaign, CampaignQuest } from '../src/domain/campaign.ts';
 import type { WorldIndex, WorldMap } from '../src/domain/content.ts';
 import type { StoryCondition } from '../src/domain/story-condition.ts';
 import { storyExitTargets, type StoryEvent, type StoryNode, type StoryPlace, type StorySpot } from '../src/domain/story-graph.ts';
+import { storyExitId } from '../src/domain/story-world.ts';
 import type { PerformanceAction, StoryStage } from '../src/domain/story-performance.ts';
 
 const PUBLIC_ROOT = new URL('../public/', import.meta.url);
@@ -67,7 +68,7 @@ function collectNodeStages(node: StoryNode): StoryStage[] {
   return out;
 }
 
-/** 判定条件是否已严格要求目标任务处于“已接取/已完成”状态（用于剪除重复兜底分支）。 */
+/** 判定条件是否已使目标任务的 accept/complete 命令在运行时成为空操作。 */
 function conditionRequiresQuestAlready(
   cond: StoryCondition | undefined,
   questId: string,
@@ -76,7 +77,7 @@ function conditionRequiresQuestAlready(
   if (!cond) return false;
   if (cond.type === 'quest' && cond.quest === questId) {
     if (kind === 'complete') return cond.status === 'completed';
-    return cond.status === 'active' || cond.status === 'ready' || cond.status === 'accepted' || cond.status === 'completed';
+    return cond.status === 'active';
   }
   if (cond.type === 'all') return cond.conditions.some(child => conditionRequiresQuestAlready(child, questId, kind));
   if (cond.type === 'any') {
@@ -237,22 +238,6 @@ function buildPlaceFromSpots(spots: readonly StorySpot[]): StoryPlace {
   return { type: 'alternatives', spots: unique };
 }
 
-function placesStructurallyEqual(left: StoryPlace | undefined, right: StoryPlace | undefined): boolean {
-  if (left === right) return true;
-  if (!left || !right || left.type !== right.type) return false;
-  if (left.type === 'fixed' && right.type === 'fixed') {
-    return left.map === right.map && left.x === right.x && left.y === right.y && left.source === right.source;
-  }
-  if (left.type === 'alternatives' && right.type === 'alternatives') {
-    if (left.spots.length !== right.spots.length) return false;
-    return left.spots.every((spot, index) => {
-      const other = right.spots[index]!;
-      return spot.map === other.map && spot.x === other.x && spot.y === other.y && spot.source === other.source;
-    });
-  }
-  return true;
-}
-
 class WorldPhaseModel {
   readonly campaign: Campaign;
   readonly mapsData: ReadonlyMap<string, WorldMap>;
@@ -292,13 +277,13 @@ class WorldPhaseModel {
 
   private indexWorld(): void {
     for (const rule of this.campaign.exitRules ?? []) {
-      this.exitRuleByKey.set(`${rule.map}:${rule.id}`, rule.condition);
+      this.exitRuleByKey.set(rule.id, rule.condition);
     }
     for (const [mapId, map] of this.mapsData) {
       const ungated: string[] = [];
       for (const exit of map.exits ?? []) {
         if (!exit.destination) continue;
-        const rule = exit.id ? this.exitRuleByKey.get(`${mapId}:${exit.id}`) : undefined;
+        const rule = this.exitRuleByKey.get(storyExitId(mapId, exit));
         if (rule) this.gatedExits.push({ from: mapId, to: exit.destination, condition: rule });
         else ungated.push(exit.destination);
       }
@@ -434,7 +419,7 @@ class WorldPhaseModel {
         this.eventAllStageMaps.set(event.id, allMaps);
       }
       for (const questId of new Set(effects.accepts)) {
-        // 若事件自身前置条件已要求目标任务处于 active/ready/completed，则 accept 命令在运行时为空操作
+        // accept 只在目标任务已经 active 时为空操作；ready 会退回 active，completed 会开启新周期。
         if (conditionRequiresQuestAlready(event.condition, questId, 'accept')) continue;
         const list = this.acceptEventsByQuest.get(questId) ?? [];
         list.push(event);
@@ -813,7 +798,6 @@ class WorldPhaseModel {
 function narrowPlace(
   existing: StoryPlace | undefined,
   allowedSpots: readonly StorySpot[],
-  defaultSource: string,
 ): StoryPlace | undefined {
   if (allowedSpots.length === 0) return existing;
   const allowedMaps = new Set(allowedSpots.map(spot => spot.map));
@@ -827,7 +811,7 @@ function narrowPlace(
   for (const fallback of allowedSpots) {
     if (!seenMaps.has(fallback.map)) {
       seenMaps.add(fallback.map);
-      merged.push({ map: fallback.map, x: fallback.x, y: fallback.y, source: fallback.source || defaultSource });
+      merged.push({ map: fallback.map, x: fallback.x, y: fallback.y, source: fallback.source });
     }
   }
   return buildPlaceFromSpots(merged);
@@ -846,8 +830,8 @@ function deriveEventPlace(
   for (const event of events) {
     for (const mapId of model.eventValidMaps(event, cmdContext)) allValidMaps.add(mapId);
   }
-  // 现有记录已是单图且落在该事件的合法触发图或舞台图内时，保持原值不无谓改写
-  if (existingMaps.length === 1 && allValidMaps.has(existingMaps[0]!)) {
+  // 现有记录全部落在该事件的合法触发图或舞台图内时保持原值，避免把多图交付压成单图
+  if (existingMaps.length > 0 && existingMaps.every(mapId => allValidMaps.has(mapId))) {
     return { place: existing, reason: `${reasonPrefix}:valid-fixed` };
   }
   const spots = events
@@ -855,7 +839,7 @@ function deriveEventPlace(
     .filter((spot): spot is StorySpot => Boolean(spot));
   if (spots.length === 0) return undefined;
   return {
-    place: narrowPlace(existing, spots, defaultSource),
+    place: narrowPlace(existing, spots),
     reason: `${reasonPrefix}:${events.map(event => event.id).join(',')}`,
   };
 }
@@ -915,7 +899,7 @@ function deriveReadyPlace(
         source: 'quest-delivery',
       }));
       return {
-        place: narrowPlace(existing, spots, 'quest-delivery'),
+        place: narrowPlace(existing, spots),
         reason: `delivery:${quest.delivery}`,
       };
     }
@@ -947,10 +931,10 @@ function deriveAvailablePlace(
   if (!quest.giver) {
     const prevQuests = model.prevQuestsByNext.get(quest.id) ?? [];
     if (prevQuests.length > 0) {
-      const spots = prevQuests.flatMap(prevId => placeSpots(derivedReadyByQuest.get(prevId) ?? model.questById.get(prevId)?.places?.ready));
+      const spots = prevQuests.flatMap(prevId => placeSpots(derivedReadyByQuest.get(prevId)));
       if (spots.length > 0) {
         return {
-          place: narrowPlace(existing, spots.map(spot => ({ ...spot, source: 'quest-available-event' })), 'quest-available-event'),
+          place: narrowPlace(existing, spots.map(spot => ({ ...spot, source: 'quest-available-event' }))),
           reason: `nextFrom:${prevQuests.join(',')}`,
         };
       }
@@ -968,7 +952,7 @@ function deriveAvailablePlace(
         source: 'quest-giver',
       }));
       return {
-        place: narrowPlace(existing, spots, 'quest-giver'),
+        place: narrowPlace(existing, spots),
         reason: `giver:${quest.giver}`,
       };
     }
@@ -999,7 +983,7 @@ export function auditQuestPlaces(
     const afterMaps = placeMaps(derived.place);
     const mapsDiffer = beforeMaps.length !== afterMaps.length
       || beforeMaps.some(mapId => !afterMaps.includes(mapId));
-    if (mapsDiffer && !placesStructurallyEqual(existing, derived.place)) {
+    if (mapsDiffer) {
       changes.push({
         questId: quest.id,
         title: quest.title,
@@ -1020,7 +1004,7 @@ export function auditQuestPlaces(
     const afterMaps = placeMaps(derived.place);
     const mapsDiffer = beforeMaps.length !== afterMaps.length
       || beforeMaps.some(mapId => !afterMaps.includes(mapId));
-    if (mapsDiffer && !placesStructurallyEqual(existing, derived.place)) {
+    if (mapsDiffer) {
       changes.push({
         questId: quest.id,
         title: quest.title,
