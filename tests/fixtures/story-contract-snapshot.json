@@ -6408,27 +6408,55 @@
     "script-node:offer:quest-18/start-popup",
     "script-node:offer:quest-181/briefing",
     "script-node:offer:quest-181/start-popup",
+    "script-node:offer:quest-222/briefing",
+    "script-node:offer:quest-222/start-popup",
     "script-node:offer:quest-225/briefing",
     "script-node:offer:quest-225/start-popup",
+    "script-node:offer:quest-226/briefing",
+    "script-node:offer:quest-226/start-popup",
+    "script-node:offer:quest-227/briefing",
+    "script-node:offer:quest-227/start-popup",
+    "script-node:offer:quest-228/briefing",
+    "script-node:offer:quest-228/start-popup",
+    "script-node:offer:quest-229/briefing",
+    "script-node:offer:quest-229/start-popup",
     "script-node:offer:quest-230/briefing",
     "script-node:offer:quest-230/choice",
     "script-node:offer:quest-230/inspect",
     "script-node:offer:quest-230/seal",
     "script-node:offer:quest-230/start-popup",
+    "script-node:offer:quest-231/briefing",
+    "script-node:offer:quest-231/start-popup",
+    "script-node:offer:quest-234/briefing",
+    "script-node:offer:quest-234/start-popup",
     "script-node:offer:quest-240/briefing",
     "script-node:offer:quest-240/start-popup",
     "script-node:offer:quest-277/briefing",
     "script-node:offer:quest-277/start-popup",
     "script-node:offer:quest-278/briefing",
     "script-node:offer:quest-278/start-popup",
+    "script-node:offer:quest-279/briefing",
+    "script-node:offer:quest-279/start-popup",
+    "script-node:offer:quest-280/briefing",
+    "script-node:offer:quest-280/start-popup",
+    "script-node:offer:quest-282/briefing",
+    "script-node:offer:quest-282/start-popup",
     "script-node:offer:quest-29/briefing",
     "script-node:offer:quest-29/start-popup",
+    "script-node:offer:quest-299/briefing",
+    "script-node:offer:quest-299/start-popup",
     "script-node:offer:quest-301/briefing",
     "script-node:offer:quest-301/start-popup",
     "script-node:offer:quest-33/briefing",
     "script-node:offer:quest-33/start-popup",
     "script-node:offer:quest-34/briefing",
     "script-node:offer:quest-34/start-popup",
+    "script-node:offer:quest-359/briefing",
+    "script-node:offer:quest-359/start-popup",
+    "script-node:offer:quest-360/briefing",
+    "script-node:offer:quest-360/start-popup",
+    "script-node:offer:quest-361/briefing",
+    "script-node:offer:quest-361/start-popup",
     "script-node:offer:quest-37/accept-hunt",
     "script-node:offer:quest-37/check-potion",
     "script-node:offer:quest-37/complete-popup",
@@ -6438,10 +6466,26 @@
     "script-node:offer:quest-37/start-popup",
     "script-node:offer:quest-42/briefing",
     "script-node:offer:quest-42/start-popup",
+    "script-node:offer:quest-469/briefing",
+    "script-node:offer:quest-469/start-popup",
+    "script-node:offer:quest-470/briefing",
+    "script-node:offer:quest-470/start-popup",
     "script-node:offer:quest-471/briefing",
     "script-node:offer:quest-471/start-popup",
+    "script-node:offer:quest-475/briefing",
+    "script-node:offer:quest-475/start-popup",
+    "script-node:offer:quest-476/briefing",
+    "script-node:offer:quest-476/start-popup",
+    "script-node:offer:quest-477/briefing",
+    "script-node:offer:quest-477/start-popup",
     "script-node:offer:quest-478/intro",
     "script-node:offer:quest-478/start-popup",
+    "script-node:offer:quest-479/briefing",
+    "script-node:offer:quest-479/start-popup",
+    "script-node:offer:quest-480/briefing",
+    "script-node:offer:quest-480/start-popup",
+    "script-node:offer:quest-483/briefing",
+    "script-node:offer:quest-483/start-popup",
     "script-node:offer:quest-489/accept",
     "script-node:offer:quest-489/start-popup",
     "script-node:offer:quest-490/briefing",
@@ -7402,19 +7446,41 @@
     "script:offer:quest-172",
     "script:offer:quest-18",
     "script:offer:quest-181",
+    "script:offer:quest-222",
     "script:offer:quest-225",
+    "script:offer:quest-226",
+    "script:offer:quest-227",
+    "script:offer:quest-228",
+    "script:offer:quest-229",
     "script:offer:quest-230",
+    "script:offer:quest-231",
+    "script:offer:quest-234",
     "script:offer:quest-240",
     "script:offer:quest-277",
     "script:offer:quest-278",
+    "script:offer:quest-279",
+    "script:offer:quest-280",
+    "script:offer:quest-282",
     "script:offer:quest-29",
+    "script:offer:quest-299",
     "script:offer:quest-301",
     "script:offer:quest-33",
     "script:offer:quest-34",
+    "script:offer:quest-359",
+    "script:offer:quest-360",
+    "script:offer:quest-361",
     "script:offer:quest-37",
     "script:offer:quest-42",
+    "script:offer:quest-469",
+    "script:offer:quest-470",
     "script:offer:quest-471",
+    "script:offer:quest-475",
+    "script:offer:quest-476",
+    "script:offer:quest-477",
     "script:offer:quest-478",
+    "script:offer:quest-479",
+    "script:offer:quest-480",
+    "script:offer:quest-483",
     "script:offer:quest-489",
     "script:offer:quest-490",
     "script:offer:quest-493",
@@ -9549,7 +9615,7 @@
   "summary": {
     "quests": 487,
     "events": 653,
-    "scripts": 952,
+    "scripts": 974,
     "stages": 799
   },
   "quests": {
@@ -15580,7 +15646,7 @@
       "giver": "npc-61",
       "delivery": "npc-61",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-222",
       "completeScript": "complete:quest-222",
       "places": {
         "available": [
@@ -15763,7 +15829,7 @@
       "giver": "npc-431",
       "delivery": "npc-431",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-226",
       "completeScript": null,
       "places": {
         "available": [
@@ -15806,7 +15872,7 @@
       "giver": "npc-453",
       "delivery": "npc-453",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-227",
       "completeScript": "complete:quest-227",
       "places": {
         "available": [
@@ -15849,7 +15915,7 @@
       "giver": "npc-454",
       "delivery": "npc-454",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-228",
       "completeScript": "complete:quest-228",
       "places": {
         "available": [
@@ -15892,7 +15958,7 @@
       "giver": "npc-389",
       "delivery": "npc-389",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-229",
       "completeScript": "complete:quest-229",
       "places": {
         "available": [
@@ -16027,7 +16093,7 @@
       "giver": "npc-400",
       "delivery": "npc-400",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-231",
       "completeScript": "complete:quest-231",
       "places": {
         "available": [
@@ -16162,7 +16228,7 @@
       "giver": "npc-388",
       "delivery": "npc-388",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-234",
       "completeScript": "complete:quest-234",
       "places": {
         "available": [
@@ -18327,7 +18393,7 @@
       "giver": "npc-465",
       "delivery": "npc-465",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-279",
       "completeScript": "complete:quest-279",
       "places": {
         "available": [
@@ -18416,7 +18482,7 @@
       "giver": "npc-464",
       "delivery": "npc-464",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-280",
       "completeScript": "complete:quest-280",
       "places": {
         "available": [
@@ -18500,7 +18566,7 @@
       "giver": "npc-466",
       "delivery": "npc-466",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-282",
       "completeScript": "complete:quest-282",
       "places": {
         "available": [
@@ -19310,7 +19376,7 @@
       "giver": "npc-405",
       "delivery": "npc-405",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-299",
       "completeScript": "complete:quest-299",
       "places": {
         "available": [
@@ -22387,7 +22453,7 @@
       "giver": "npc-622",
       "delivery": "npc-622",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-359",
       "completeScript": "complete:quest-359",
       "places": {
         "available": [
@@ -22476,7 +22542,7 @@
       "giver": "npc-483",
       "delivery": "npc-483",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-360",
       "completeScript": "complete:quest-360",
       "places": {
         "available": [
@@ -22517,7 +22583,7 @@
       "giver": "npc-447",
       "delivery": "npc-447",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-361",
       "completeScript": "complete:quest-361",
       "places": {
         "available": [
@@ -28122,7 +28188,7 @@
       "giver": "npc-478",
       "delivery": "npc-478",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-469",
       "completeScript": "complete:quest-469",
       "places": {
         "available": [
@@ -28205,7 +28271,7 @@
       "giver": "npc-649",
       "delivery": "npc-649",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-470",
       "completeScript": "complete:quest-470",
       "places": {
         "available": [
@@ -28413,7 +28479,7 @@
       "giver": "npc-363",
       "delivery": "npc-363",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-475",
       "completeScript": "complete:quest-475",
       "places": {
         "available": [
@@ -28456,7 +28522,7 @@
       "giver": "npc-626",
       "delivery": "npc-626",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-476",
       "completeScript": "complete:quest-476",
       "places": {
         "available": [
@@ -28500,7 +28566,7 @@
       "giver": "npc-627",
       "delivery": "npc-627",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-477",
       "completeScript": null,
       "places": {
         "available": [
@@ -28587,7 +28653,7 @@
       "giver": "npc-629",
       "delivery": "npc-629",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-479",
       "completeScript": "complete:quest-479",
       "places": {
         "available": [
@@ -28672,7 +28738,7 @@
       "giver": "npc-630",
       "delivery": "npc-631",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-480",
       "completeScript": "complete:quest-480",
       "places": {
         "available": [
@@ -28811,7 +28877,7 @@
       "giver": "npc-447",
       "delivery": "npc-447",
       "interactionEvent": null,
-      "offerScript": null,
+      "offerScript": "offer:quest-483",
       "completeScript": "complete:quest-483",
       "places": {
         "available": [
@@ -74810,6 +74876,21 @@
         }
       }
     },
+    "offer:quest-222": {
+      "owner": "quest:quest-222:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-222"
+          ],
+          "exit": "next:offer:quest-222/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
     "offer:quest-225": {
       "owner": "quest:quest-225:offer",
       "entry": "briefing",
@@ -74819,6 +74900,66 @@
             "quest:accept:quest-225"
           ],
           "exit": "next:offer:quest-225/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-226": {
+      "owner": "quest:quest-226:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-226"
+          ],
+          "exit": "next:offer:quest-226/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-227": {
+      "owner": "quest:quest-227:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-227"
+          ],
+          "exit": "next:offer:quest-227/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-228": {
+      "owner": "quest:quest-228:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-228"
+          ],
+          "exit": "next:offer:quest-228/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-229": {
+      "owner": "quest:quest-229:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-229"
+          ],
+          "exit": "next:offer:quest-229/start-popup"
         },
         "start-popup": {
           "exit": "end"
@@ -74849,6 +74990,36 @@
             "flag:quest-230-sealed-manifest=true"
           ],
           "exit": "next:offer:quest-230/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-231": {
+      "owner": "quest:quest-231:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-231"
+          ],
+          "exit": "next:offer:quest-231/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-234": {
+      "owner": "quest:quest-234:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-234"
+          ],
+          "exit": "next:offer:quest-234/start-popup"
         },
         "start-popup": {
           "exit": "end"
@@ -74900,6 +75071,51 @@
         }
       }
     },
+    "offer:quest-279": {
+      "owner": "quest:quest-279:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-279"
+          ],
+          "exit": "next:offer:quest-279/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-280": {
+      "owner": "quest:quest-280:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-280"
+          ],
+          "exit": "next:offer:quest-280/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-282": {
+      "owner": "quest:quest-282:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-282"
+          ],
+          "exit": "next:offer:quest-282/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
     "offer:quest-29": {
       "owner": "quest:quest-29:offer",
       "entry": "briefing",
@@ -74909,6 +75125,21 @@
             "quest:accept:quest-29"
           ],
           "exit": "next:offer:quest-29/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-299": {
+      "owner": "quest:quest-299:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-299"
+          ],
+          "exit": "next:offer:quest-299/start-popup"
         },
         "start-popup": {
           "exit": "end"
@@ -74954,6 +75185,51 @@
             "quest:accept:quest-34"
           ],
           "exit": "next:offer:quest-34/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-359": {
+      "owner": "quest:quest-359:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-359"
+          ],
+          "exit": "next:offer:quest-359/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-360": {
+      "owner": "quest:quest-360:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-360"
+          ],
+          "exit": "next:offer:quest-360/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-361": {
+      "owner": "quest:quest-361:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-361"
+          ],
+          "exit": "next:offer:quest-361/start-popup"
         },
         "start-popup": {
           "exit": "end"
@@ -75011,6 +75287,36 @@
         }
       }
     },
+    "offer:quest-469": {
+      "owner": "quest:quest-469:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-469"
+          ],
+          "exit": "next:offer:quest-469/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-470": {
+      "owner": "quest:quest-470:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-470"
+          ],
+          "exit": "next:offer:quest-470/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
     "offer:quest-471": {
       "owner": "quest:quest-471:offer",
       "entry": "briefing",
@@ -75026,6 +75332,51 @@
         }
       }
     },
+    "offer:quest-475": {
+      "owner": "quest:quest-475:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-475"
+          ],
+          "exit": "next:offer:quest-475/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-476": {
+      "owner": "quest:quest-476:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-476"
+          ],
+          "exit": "next:offer:quest-476/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-477": {
+      "owner": "quest:quest-477:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-477"
+          ],
+          "exit": "next:offer:quest-477/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
     "offer:quest-478": {
       "owner": "quest:quest-478:offer",
       "entry": "intro",
@@ -75035,6 +75386,51 @@
             "quest:accept:quest-478"
           ],
           "exit": "next:offer:quest-478/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-479": {
+      "owner": "quest:quest-479:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-479"
+          ],
+          "exit": "next:offer:quest-479/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-480": {
+      "owner": "quest:quest-480:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-480"
+          ],
+          "exit": "next:offer:quest-480/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-483": {
+      "owner": "quest:quest-483:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-483"
+          ],
+          "exit": "next:offer:quest-483/start-popup"
         },
         "start-popup": {
           "exit": "end"
