@@ -362,12 +362,16 @@ function renderDetail(detail: QuestDetail): void {
   appendTextParts(progressText, detail.texts.progress);
   progress.append(progressText, create('p', 'detail-note', detail.texts.progressNote));
   texts.append(progress);
-  const complete = create('div', 'text-block');
-  complete.append(create('h3', undefined, '作者完成台词'));
-  const completeText = create('p');
-  appendTextParts(completeText, detail.texts.completeText);
-  complete.append(completeText, create('p', 'detail-note', detail.texts.completeTextNote));
-  texts.append(complete);
+  if (detail.texts.completeText.length) {
+    const complete = create('div', 'text-block');
+    complete.append(create('h3', undefined, '作者完成台词'));
+    const completeText = create('p');
+    appendTextParts(completeText, detail.texts.completeText);
+    complete.append(completeText, create('p', 'detail-note', detail.texts.completeTextNote));
+    texts.append(complete);
+  } else {
+    texts.append(create('p', 'detail-note', detail.texts.completeTextNote));
+  }
   if (detail.texts.journalNote) texts.append(create('p', 'detail-note warn-note', detail.texts.journalNote));
   detailElement.append(texts);
 

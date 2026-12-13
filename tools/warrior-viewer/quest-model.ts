@@ -73,12 +73,29 @@ export interface ProgressEventView {
   script?: ScriptView;
 }
 
+/** 作者完成台词在交付剧情里的接入状态。 */
+export type CompleteTextStatus =
+  | 'npc-dialogue'
+  | 'screen-narration'
+  | 'rewritten'
+  | 'missing'
+  | 'not-wired';
+
+const COMPLETE_TEXT_STATUS_LABELS: Record<CompleteTextStatus, string> = {
+  'npc-dialogue': '已作为 NPC 对白写入交付剧情',
+  'screen-narration': '已作为屏幕旁白写入交付剧情',
+  rewritten: '原文未逐字出现，交付剧情使用改写版',
+  missing: '没有登记完成台词',
+  'not-wired': '尚未接入',
+};
+
 export interface QuestTextViews {
   description: QuestTextPart[];
   guidance: { available: string; active: string; ready?: string; completed?: string };
   progress: QuestTextPart[];
   progressNote: string;
   completeText: QuestTextPart[];
+  completeTextStatus: CompleteTextStatus;
   completeTextNote: string;
   journalNote?: string;
 }
@@ -369,7 +386,6 @@ function scriptSearch(index: QuestWorkbenchIndex, scriptName: string): string {
 }
 
 function summaryGaps(
-  quest: CampaignQuest,
   complete: readonly TriggerSeed[],
   hasAcceptDialogue: boolean,
   hasCompleteDialogue: boolean,
@@ -385,7 +401,6 @@ function summaryGaps(
     }
   }
   if (journalOutside) gaps.push('日志外任务：不进任务日志，也不弹接取、完成和进度提示。');
-  if (quest.completeText && !hasCompleteDialogue) gaps.push('作者完成台词没有展示位，完成弹层只显示任务标题和奖励。');
   return gaps;
 }
 
@@ -433,7 +448,7 @@ function questSummary(
     deliveryName: personName(index.names, quest.delivery ?? quest.deliveryCharacterId, '没有交付人'),
     dialogueLines,
     stageCount,
-    gaps: summaryGaps(quest, complete, hasAcceptDialogue, hasCompleteDialogue, journalOutside),
+    gaps: summaryGaps(complete, hasAcceptDialogue, hasCompleteDialogue, journalOutside),
     searchText,
   };
 }
@@ -571,8 +586,58 @@ function progressEvent(
   };
 }
 
-function textViews(quest: CampaignQuest): QuestTextViews {
+interface CompleteDialogueScan {
+  hasDialogue: boolean;
+  hasNpcMatch: boolean;
+  hasScreenMatch: boolean;
+}
+
+function completeScriptNames(index: QuestWorkbenchIndex, quest: CampaignQuest): Set<string> {
+  const names = new Set(index.completeScripts.get(quest.id) ?? []);
+  if (quest.completeScript) names.add(quest.completeScript);
+  return names;
+}
+
+/** 在交付剧情里找逐字相同的对白，并区分 NPC 对白和屏幕旁白。 */
+function scanCompleteDialogue(index: QuestWorkbenchIndex, quest: CampaignQuest): CompleteDialogueScan {
+  const scan: CompleteDialogueScan = { hasDialogue: false, hasNpcMatch: false, hasScreenMatch: false };
+  const completeText = quest.completeText;
+  if (!completeText) return scan;
+  const record = (text: string, presentation: 'screen' | undefined): void => {
+    scan.hasDialogue = true;
+    if (text !== completeText) return;
+    if (presentation === 'screen') scan.hasScreenMatch = true;
+    else scan.hasNpcMatch = true;
+  };
+  for (const scriptName of completeScriptNames(index, quest)) {
+    const script = index.campaign.scripts[scriptName];
+    if (!script) continue;
+    for (const node of script.nodes) {
+      for (const action of node.presentation) {
+        if (action.type === 'dialogue') {
+          record(action.text, action.presentation);
+        } else if (action.type === 'choice') {
+          for (const option of action.options) {
+            for (const line of option.lines ?? []) record(line.text, line.presentation);
+          }
+        }
+      }
+    }
+  }
+  return scan;
+}
+
+function completeTextStatus(quest: CampaignQuest, scan: CompleteDialogueScan): CompleteTextStatus {
+  if (!quest.completeText) return 'missing';
+  if (scan.hasNpcMatch) return 'npc-dialogue';
+  if (scan.hasScreenMatch) return 'screen-narration';
+  if (scan.hasDialogue) return 'rewritten';
+  return 'not-wired';
+}
+
+function textViews(index: QuestWorkbenchIndex, quest: CampaignQuest): QuestTextViews {
   const journalOutside = quest.journal === false || quest.completion === 'internal';
+  const status = completeTextStatus(quest, scanCompleteDialogue(index, quest));
   return {
     description: questTextParts(quest.description),
     guidance: {
@@ -583,8 +648,9 @@ function textViews(quest: CampaignQuest): QuestTextViews {
     },
     progress: questTextParts(quest.progressText),
     progressNote: '进度文本是内部占位，NPC 不会把它当台词说。',
-    completeText: questTextParts(quest.completeText),
-    completeTextNote: '作者完成台词当前不会在运行时显示；完成弹层只显示任务标题和奖励。',
+    completeText: quest.completeText ? questTextParts(quest.completeText) : [],
+    completeTextStatus: status,
+    completeTextNote: COMPLETE_TEXT_STATUS_LABELS[status],
     journalNote: journalOutside ? '日志外任务：不进任务日志，也不弹接取、完成和进度提示。' : undefined,
   };
 }
@@ -647,7 +713,7 @@ export function buildQuestDetail(workbench: QuestWorkbench, order: number): Ques
       availablePlace: placeText(quest.places?.available, index.names),
       readyPlace: placeText(quest.places?.ready, index.names),
     },
-    texts: textViews(quest),
+    texts: textViews(index, quest),
     accept: { cards: acceptCards },
     progress: { events: progress },
     complete: { cards: completeCards },

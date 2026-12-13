@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import type { BattleCatalog } from '../src/domain/battle.ts';
-import type { Campaign } from '../src/domain/campaign.ts';
+import type { Campaign, CampaignQuest } from '../src/domain/campaign.ts';
 import type { WorldIndex } from '../src/domain/content.ts';
 import type { ItemCatalog } from '../src/domain/items.ts';
 import type { QuestTextPart } from '../src/domain/quest-text.ts';
+import type { StoryScript } from '../src/domain/story-graph.ts';
 import {
   buildQuestDetail,
   buildQuestWorkbench,
@@ -27,6 +28,87 @@ function detailFor(id: string): QuestDetail {
   const index = campaign.quests.findIndex(quest => quest.id === id);
   assert.ok(index >= 0, `任务不存在：${id}`);
   const detail = buildQuestDetail(workbench, index + 1);
+  assert.ok(detail, `任务详情不存在：${id}`);
+  return detail;
+}
+
+function cloneCampaign(): Campaign {
+  return JSON.parse(JSON.stringify(campaign)) as Campaign;
+}
+
+function findQuest(campaignData: Campaign, id: string): CampaignQuest {
+  const quest = campaignData.quests.find(candidate => candidate.id === id);
+  assert.ok(quest, `任务不存在：${id}`);
+  return quest;
+}
+
+function testCompleteScript(
+  questId: string,
+  presentation: StoryScript['nodes'][number]['presentation'],
+): StoryScript {
+  return {
+    owner: { kind: 'quest', quest: questId, role: 'complete' },
+    entry: 'settle',
+    nodes: [{
+      id: 'settle',
+      presentation,
+      commands: [{ type: 'quest', command: { type: 'complete', quest: questId } }],
+      exit: { type: 'end' },
+    }],
+  };
+}
+
+const NPC_STATUS_QUEST = 'grafton-mission';
+const SCREEN_STATUS_QUEST = 'quest-32';
+const REWRITTEN_STATUS_QUEST = 'quest-38';
+const NOT_WIRED_STATUS_QUEST = 'quest-75';
+const MISSING_STATUS_QUEST = 'quest-79';
+const npcStatusText = '测试完成台词：作为 NPC 对白说出。';
+const screenStatusText = '测试完成台词：作为屏幕旁白显示。';
+const rewrittenStatusText = '测试完成台词：作者原文。';
+const notWiredStatusText = '测试完成台词：内容登记了，但交付剧情没有对白。';
+
+const syntheticCampaign = cloneCampaign();
+
+const npcStatusQuest = findQuest(syntheticCampaign, NPC_STATUS_QUEST);
+npcStatusQuest.completeText = npcStatusText;
+npcStatusQuest.completeScript = `test-complete:${NPC_STATUS_QUEST}`;
+syntheticCampaign.scripts[`test-complete:${NPC_STATUS_QUEST}`] = testCompleteScript(NPC_STATUS_QUEST, [
+  { type: 'dialogue', speaker: '测试 NPC', text: npcStatusText, actor: 'test-actor' },
+]);
+
+const screenStatusQuest = findQuest(syntheticCampaign, SCREEN_STATUS_QUEST);
+screenStatusQuest.completeText = screenStatusText;
+screenStatusQuest.completeScript = `test-complete:${SCREEN_STATUS_QUEST}`;
+syntheticCampaign.scripts[`test-complete:${SCREEN_STATUS_QUEST}`] = testCompleteScript(SCREEN_STATUS_QUEST, [
+  { type: 'dialogue', speaker: '', text: screenStatusText, actor: null, portrait: null, presentation: 'screen' },
+]);
+
+const rewrittenStatusQuest = findQuest(syntheticCampaign, REWRITTEN_STATUS_QUEST);
+rewrittenStatusQuest.completeText = rewrittenStatusText;
+rewrittenStatusQuest.completeScript = `test-complete:${REWRITTEN_STATUS_QUEST}`;
+syntheticCampaign.scripts[`test-complete:${REWRITTEN_STATUS_QUEST}`] = testCompleteScript(REWRITTEN_STATUS_QUEST, [
+  { type: 'dialogue', speaker: '测试 NPC', text: '交付剧情换了一种说法，没有逐字引用原文。', actor: 'test-actor' },
+]);
+
+const notWiredStatusQuest = findQuest(syntheticCampaign, NOT_WIRED_STATUS_QUEST);
+notWiredStatusQuest.completeText = notWiredStatusText;
+notWiredStatusQuest.completeScript = `test-complete:${NOT_WIRED_STATUS_QUEST}`;
+syntheticCampaign.scripts[`test-complete:${NOT_WIRED_STATUS_QUEST}`] = testCompleteScript(NOT_WIRED_STATUS_QUEST, []);
+
+const missingStatusQuest = findQuest(syntheticCampaign, MISSING_STATUS_QUEST);
+delete (missingStatusQuest as Partial<CampaignQuest>).completeText;
+missingStatusQuest.completeScript = `test-complete:${MISSING_STATUS_QUEST}`;
+syntheticCampaign.scripts[`test-complete:${MISSING_STATUS_QUEST}`] = testCompleteScript(MISSING_STATUS_QUEST, [
+  { type: 'dialogue', speaker: '测试 NPC', text: '没有登记完成台词时，交付剧情仍然可以有自己的对白。', actor: 'test-actor' },
+]);
+
+const syntheticWorkbench: QuestWorkbench = buildQuestWorkbench(syntheticCampaign, world, items, battle);
+
+function syntheticDetailFor(id: string): QuestDetail {
+  const index = syntheticCampaign.quests.findIndex(quest => quest.id === id);
+  assert.ok(index >= 0, `任务不存在：${id}`);
+  const detail = buildQuestDetail(syntheticWorkbench, index + 1);
   assert.ok(detail, `任务详情不存在：${id}`);
   return detail;
 }
@@ -206,6 +288,52 @@ test('接取和交付事件不会在推进剧情里重复出现', () => {
   for (const event of detail.progress.events) {
     if (event.script) assert.ok(!acceptScripts.has(event.script.scriptName));
   }
+});
+
+test('完成台词状态区分缺失、NPC 对白、屏幕旁白、改写和尚未接入', () => {
+  const npc = syntheticDetailFor(NPC_STATUS_QUEST);
+  assert.equal(npc.texts.completeTextStatus, 'npc-dialogue');
+  assert.equal(npc.texts.completeTextNote, '已作为 NPC 对白写入交付剧情');
+  assert.deepEqual(textPartTexts(npc.texts.completeText), [npcStatusText]);
+
+  const screen = syntheticDetailFor(SCREEN_STATUS_QUEST);
+  assert.equal(screen.texts.completeTextStatus, 'screen-narration');
+  assert.equal(screen.texts.completeTextNote, '已作为屏幕旁白写入交付剧情');
+  assert.deepEqual(textPartTexts(screen.texts.completeText), [screenStatusText]);
+
+  const rewritten = syntheticDetailFor(REWRITTEN_STATUS_QUEST);
+  assert.equal(rewritten.texts.completeTextStatus, 'rewritten');
+  assert.equal(rewritten.texts.completeTextNote, '原文未逐字出现，交付剧情使用改写版');
+  assert.deepEqual(textPartTexts(rewritten.texts.completeText), [rewrittenStatusText]);
+
+  const notWired = syntheticDetailFor(NOT_WIRED_STATUS_QUEST);
+  assert.equal(notWired.texts.completeTextStatus, 'not-wired');
+  assert.equal(notWired.texts.completeTextNote, '尚未接入');
+  assert.deepEqual(textPartTexts(notWired.texts.completeText), [notWiredStatusText]);
+
+  const missing = syntheticDetailFor(MISSING_STATUS_QUEST);
+  assert.equal(missing.texts.completeTextStatus, 'missing');
+  assert.equal(missing.texts.completeTextNote, '没有登记完成台词');
+  assert.deepEqual(missing.texts.completeText, []);
+  assert.doesNotMatch(missing.texts.completeTextNote, /不会在运行时显示/);
+});
+
+test('缺口列表不再把完成台词算成缺口', () => {
+  for (const summary of workbench.quests) {
+    assert.ok(
+      !summary.gaps.some(gap => gap.includes('完成台词')),
+      `第 ${summary.order} 个任务「${summary.title}」仍把完成台词算成缺口`,
+    );
+  }
+  for (const summary of syntheticWorkbench.quests) {
+    assert.ok(
+      !summary.gaps.some(gap => gap.includes('完成台词')),
+      `合成任务「${summary.title}」仍把完成台词算成缺口`,
+    );
+  }
+  const notWired = syntheticDetailFor(NOT_WIRED_STATUS_QUEST);
+  assert.ok(notWired.gaps.every(gap => !gap.includes('完成台词')));
+  assert.ok(notWired.summary.gaps.every(gap => !gap.includes('完成台词')));
 });
 
 test('displayed quest detail text never exposes internal ids', () => {
