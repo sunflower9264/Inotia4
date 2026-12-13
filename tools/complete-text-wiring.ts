@@ -18,6 +18,8 @@ export interface CompleteTextWiringEntry {
   actor?: string;
   /** keep-npc 时可覆盖显示名。 */
   speaker?: string;
+  /** keep-npc 时可指定立绘键。 */
+  portrait?: string | null;
 }
 
 /**
@@ -101,7 +103,7 @@ export const COMPLETE_TEXT_WIRING: Readonly<Record<string, CompleteTextWiringEnt
   'quest-149': { mode: 'drop-title', reason: '完成台词就是任务名，标题不作为台词展示' },
   'quest-152': { mode: 'drop-title', reason: '完成台词就是任务名，标题不作为台词展示' },
   'quest-156': { mode: 'drop-title', reason: '完成台词就是任务名，标题不作为台词展示' },
-  'quest-168': { mode: 'keep-narration', reason: '教程说明（召唤与组队），按屏幕旁白展示' },
+  'quest-168': { mode: 'keep-npc', actor: 'darius', portrait: 'darius', reason: '交付给卓拉德；完成台词是卓拉德的佣兵召唤教学原话，接入交付剧情' },
   'quest-169': { mode: 'drop-covered', reason: '现有交付对白已改写覆盖原意，保留改写' },
   'quest-170': { mode: 'drop-covered', reason: '现有交付对白已改写覆盖原意，保留改写' },
   'quest-175': { mode: 'keep-narration', reason: '交付物是肉体之容器，按屏幕旁白展示' },

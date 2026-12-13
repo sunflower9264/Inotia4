@@ -10,6 +10,10 @@ import {
   completionNodesFor,
   walkPresentation,
 } from '../tools/complete-text-wiring.ts';
+import {
+  computeScriptNodeFadeEntry,
+  expectedNarrationPresentation,
+} from '../tools/migrate-lit-narration.ts';
 
 const content = loadOfficialQuestContent();
 
@@ -323,10 +327,18 @@ test('Batch 5 / 全量完成演出结构：清单里的完成台词按 NPC 对�
           assert.ok(action.actor, `${questId} 的 NPC 对白必须有演员`);
           assert.equal(action.presentation, undefined, `${questId} 的 NPC 对白不能使用旁白模式`);
         } else {
-          assert.equal(action.speaker, '', `${questId} 的系统旁白不显示说话人`);
-          assert.equal(action.actor, null, `${questId} 的系统旁白不绑定演员`);
-          assert.equal(action.portrait, null, `${questId} 的系统旁白不显示头像`);
-          assert.equal(action.presentation, 'narration', `${questId} 必须标记为系统旁白`);
+          const script = content.campaign.scripts[target.script]!;
+          const starts = [...(computeScriptNodeFadeEntry(target.script, script).get(target.node.id) ?? [false])];
+          let faded = starts.length > 0 && starts.every(Boolean);
+          for (const step of target.node.presentation) {
+            if (step === action) break;
+            if (step.type === 'fade') faded = step.opacity > 0;
+          }
+          const expected = expectedNarrationPresentation(faded, action.text);
+          assert.equal(action.speaker, '', `${questId} 的旁白不显示说话人`);
+          assert.equal(action.actor, null, `${questId} 的旁白不绑定演员`);
+          assert.equal(action.portrait, null, `${questId} 的旁白不显示头像`);
+          assert.equal(action.presentation, expected, `${questId} 必须按幕布状态标记为 ${expected}`);
         }
       }
     }

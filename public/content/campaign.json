@@ -8913,7 +8913,7 @@
               "actor": "mine-specialist-dolpe-9e540a7c",
               "portrait": null,
               "speaker": "矿山技术员 多普",
-              "text": "下到矿山最底层全靠升降机，可它眼下彻底停摆了。我这边走不开，你去$R矿山地下1层西部2区$B帮我修修看吧。"
+              "text": "下到矿山最底层全靠升降机，可它眼下彻底停摆了。我这边走不开，你去$R矿山地下1层西部区域2$B帮我修修看吧。"
             },
             {
               "type": "dialogue",
@@ -11609,14 +11609,14 @@
               "actor": "deponin-s-supply-chief-d3772532",
               "portrait": null,
               "speaker": "德普尼恩 补给品商人",
-              "text": "别杵在这儿耽误生意了！你要是不信，自己去$R德普尼恩西部$B的旧货站查——货箱、货签还有经手账目都在西边，找到什么算什么。"
+              "text": "行了行了，别挡着货摊做买卖！罗尼恩那批货早走了，我这儿忙得很，没事就去$R德普尼恩西部$B转转，别在我眼前晃悠。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "（急着把我支去西边，神色很心虚……先去$R德普尼恩西部$B把空补给箱、货签和账本查清楚，看那批补给到底流去哪了。）"
+              "text": "（神色躲闪，急着把我往外推……先去$R德普尼恩西部$B的货场转一圈，看看那批补给究竟去了哪儿。）"
             }
           ],
           "commands": [
@@ -11827,7 +11827,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "补给品我带走。至于少掉的那几车货怎么交代，到了罗尼恩见分晓。"
+              "text": "补给品我带走。剩下的事，到了罗尼恩自然有个交代。"
             }
           ],
           "commands": [
@@ -12049,7 +12049,14 @@
               "actor": "fey-leader-434",
               "portrait": null,
               "speaker": "精灵队长",
-              "text": "当年战死的同胞至今还散落在$R永恒之森7$B。若你们肯帮我将他们的遗体安置回$R坟墓$B，我便告诉你们通过结界石的方法。"
+              "text": "往前便是$R永恒之森7$B。当年战死的同胞化作$R精灵的亡灵$B，至今还困在那片林子里。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "fey-leader-434",
+              "portrait": null,
+              "speaker": "精灵队长",
+              "text": "替我将他们的遗体安置回$R坟墓$B吧。让同胞得以安息，我再告诉你们结界石的事。"
             },
             {
               "type": "dialogue",
@@ -12551,21 +12558,14 @@
               "actor": "spiritual-tree-fc28bf35",
               "portrait": null,
               "speaker": "精灵之树",
-              "text": "嗯嗯……许久未曾有外乡人踏入这片圣林了。既然你们怀着善意而来，老朽便有一事相托。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "spiritual-tree-fc28bf35",
-              "portrait": null,
-              "speaker": "精灵之树",
-              "text": "近来有$R4只凶恶的熊$B在$R永恒之森结界1$B一带肆虐，屡屡折磨林中的小幼苗。若能替我驱除这些恶兽，圣林必会铭记你们的恩德。"
+              "text": "哎哟，难得来几个会动弹的客人~正好帮我这$S老树桩$B个忙，把$R永恒之森结界1$B里欺负小幼苗的$R4只凶恶的熊$B赶跑吧！"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "明白了，那几头熊交给我来解决。"
+              "text": "顺路的事。先替你清掉就是。"
             }
           ],
           "commands": [
@@ -14127,7 +14127,7 @@
               "actor": "milriah-2e303d53",
               "portrait": null,
               "speaker": "米莉儿",
-              "text": "不过只要那些逃兵还躲在暗处，胡同里就永远安生不了。能再麻烦您去$R帝国首都胡同$B，把那$R30名凶恶的逃兵$B一并抓获吗？"
+              "text": "不过只要那些逃兵还躲在暗处，小巷里就永远安生不了。能再麻烦您去$R帝国首都小巷$B，把那$R30名凶恶的逃兵$B一并抓获吗？"
             },
             {
               "type": "dialogue",
@@ -14275,7 +14275,7 @@
               "actor": "dark-sorcerer-kane-369ccd17",
               "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "下一步实验得去$R被封闭的地下城$B取样，可里头到处是$R贪婪的魔箱怪$B，实在太碍事了。先帮我把它们清理掉吧！"
+              "text": "下一步实验得去$R被封锁的地下城$B取样，可里头到处是$R贪婪的魔箱怪$B，实在太碍事了。先帮我把它们清理掉吧！"
             },
             {
               "type": "dialogue",
@@ -14423,7 +14423,7 @@
               "actor": "dark-sorcerer-kane-369ccd17",
               "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "趁现在障碍少了，帮我再去$R被封闭的地下城$B除掉恶臭的蛆虫，收集$R20个黑色粘液$B回来。这可是炼成催化剂的关键。"
+              "text": "趁现在障碍少了，帮我再去$R被封锁的地下城$B除掉恶臭的蛆虫，收集$R20个黑色粘液$B回来。这可是炼成催化剂的关键。"
             },
             {
               "type": "dialogue",
@@ -14571,7 +14571,7 @@
               "actor": "dark-sorcerer-kane-369ccd17",
               "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "就差最后一步了！去$R被封闭的地下城$B除掉$R15个迷路者的亡灵$B、$R15个邪恶的黑暗典籍$B和$R深渊的恶灵$B。"
+              "text": "就差最后一步了！去$R被封锁的地下城$B除掉$R15个迷路者的亡灵$B、$R15个邪恶的黑暗典籍$B和$R深渊的恶灵$B。"
             },
             {
               "type": "dialogue",
@@ -15022,7 +15022,7 @@
               "actor": "dark-sorcerer-kane-369ccd17",
               "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "基础材料齐了，老规矩——再去$R被封闭的地下城$B从$R迷路者的亡灵$B、$R邪恶的黑暗典籍$B和$R深渊的恶灵$B身上采集黑暗力量。"
+              "text": "基础材料齐了，这次需要更浓烈的黑暗力量——再去$R被封锁的地下城$B除掉$R20个迷路者的亡灵$B、$R20个邪恶的黑暗典籍$B和$R深渊的恶灵$B。"
             },
             {
               "type": "dialogue",
@@ -37293,7 +37293,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "narration",
+              "presentation": "screen",
               "text": "门都开了？好，趁哨兵还没换岗，快走。"
             }
           ],
@@ -66688,7 +66688,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "screen"
+              "presentation": "narration"
             },
             {
               "type": "location-effect",
@@ -67129,7 +67129,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "narration",
+              "presentation": "screen",
               "text": "沾满血的书本中有一本'$R日志$B'。拿出来看看。"
             }
           ],
@@ -104072,7 +104072,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "narration",
+              "presentation": "screen",
               "text": "……撤。今天算你们走运。"
             }
           ],
@@ -112496,7 +112496,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "narration",
+              "presentation": "screen",
               "text": "线索对上了。补给品就在后山，趁他们还没转移，走。"
             }
           ],
@@ -117494,7 +117494,7 @@
               "speaker": "",
               "actor": null,
               "portrait": null,
-              "presentation": "narration",
+              "presentation": "screen",
               "text": "锚点断了，元素之灵正在消散。趁现在离开这里。"
             }
           ],
@@ -237280,7 +237280,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "清脆的落锁声响起，沉重的门闩随之松开，面前的封门终于打开了。"
+              "text": "清脆的开锁声响起，沉重的门闩随之松开，面前的封门终于打开了。"
             }
           ],
           "commands": [],
@@ -237717,7 +237717,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "没被传回前面，大门也真的开了……看来这一个才是真正的机关。"
+              "text": "机关咬合了，封门真的开了……看来这就是正确的开关。"
             }
           ],
           "commands": [],
@@ -239141,10 +239141,11 @@
             },
             {
               "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "$R暗精灵的钥匙$B到手了。去北边把要塞大门打开吧。"
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "$R暗精灵的钥匙$B在掌心微微发烫，北边要塞大门的封印隐约传来共鸣。"
             }
           ],
           "commands": [],
@@ -242389,7 +242390,7 @@
               "actor": "milriah-2e303d53",
               "portrait": null,
               "speaker": "米莉儿",
-              "text": "太感谢您了！那还是先从$R帝国首都胡同$B收缴$R25个被遗弃的武器$B开始吧，路上一定当心。"
+              "text": "太感谢您了！那还是先从$R帝国首都小巷$B收缴$R25个被遗弃的武器$B开始吧，路上一定当心。"
             },
             {
               "type": "dialogue",
@@ -251980,11 +251981,10 @@
           "presentation": [
             {
               "type": "dialogue",
-              "speaker": "",
-              "actor": null,
-              "portrait": null,
-              "presentation": "narration",
-              "text": "对，就是这么使用的。你可以召唤多个勇士,也可以$R选择$B他们与自己同行，根据任务情况组队吧。"
+              "actor": "darius",
+              "portrait": "darius",
+              "speaker": "卓拉德",
+              "text": "对，就是这么使用的。你可以召唤多个勇士，也可以$R选择$B他们与自己同行，根据任务情况组队吧。"
             }
           ],
           "commands": [
@@ -253307,7 +253307,7 @@
               "actor": "milriah-2e303d53",
               "portrait": null,
               "speaker": "米莉儿",
-              "text": "不好意思，能请您帮个忙吗？最近$R帝国首都胡同$B里来了不少逃兵，到处丢着他们藏匿的武器，附近居民连门都不敢出。"
+              "text": "不好意思，能请您帮个忙吗？最近$R帝国首都小巷$B里来了不少逃兵，到处丢着他们藏匿的武器，附近居民连门都不敢出。"
             },
             {
               "type": "dialogue",
@@ -256216,7 +256216,7 @@
               "actor": "healer-franz-478",
               "portrait": null,
               "speaker": "医生 法兰兹",
-              "text": "麻烦你去村子周围的$R浓雾森林3、4$B狩猎$R针刺蜘蛛$B，帮我收集$R7个针刺$B回来吧。那东西细韧锋利，消毒后正好能应急。"
+              "text": "麻烦你去村子周围的$R浓雾森林3、4$B狩猎$R针鳞蜘蛛$B，帮我收集$R7个针刺$B回来吧。那东西细韧锋利，消毒后正好能应急。"
             }
           ],
           "commands": [
@@ -256650,7 +256650,7 @@
               "actor": "monica-5a307cb2",
               "portrait": null,
               "speaker": "莫妮卡",
-              "text": "去村庄西南边$R浓雾之森4$B的$R封印地下城3$B，帮我找$R黑纹蛆虫$B收集$R5个黑纹蛆虫的汁液$B吧！熬出来保证让你眼前一亮~"
+              "text": "去村庄西南边$R浓雾森林4$B的$R封印地下城3$B，帮我找$R黑纹蛆虫$B收集$R5个黑纹蛆虫的汁液$B吧！熬出来保证让你眼前一亮~"
             },
             {
               "type": "dialogue",
@@ -256973,14 +256973,21 @@
               "actor": "bounty-hunter-othniel-17ccae6d",
               "portrait": null,
               "speaker": "巴文迪猎人 奥多内",
-              "text": "吓——哦，是活人啊！别误会，我才不是怕这神殿太阴森，只是独自守着太久没个伴……这儿压着一单中级硬活，先是$R钢之兽人沼泽地区1$B的$R恶魔典籍$B和$R霍尔干峡谷3$B的$R传说中的银狼$B。"
+              "text": "吓——哦，是活人啊！别误会，我才不是怕这神殿太阴森，只是独自守太久没个伴……"
             },
             {
               "type": "dialogue",
               "actor": "bounty-hunter-othniel-17ccae6d",
               "portrait": null,
               "speaker": "巴文迪猎人 奥多内",
-              "text": "其余三个是$R骨之兽人区域1$B的$R霍尔干火熊$B、$R悲鸣要塞3层$B的$R虐杀者兹罗帕斯$B，还有$R被污染的神殿入口$B的$R被下烙印者的亡灵$B。清完记得回来找我交差……顺便多聊两句也行！"
+              "text": "这儿压着一单中级硬活：$R钢之兽人沼泽地区1$B的$R恶魔典籍$B、$R霍尔干峡谷3$B的$R传说中的银狼$B，还有$R骨之兽人区域1$B的$R霍尔干火熊$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-othniel-17ccae6d",
+              "portrait": null,
+              "speaker": "巴文迪猎人 奥多内",
+              "text": "另外还有$R悲鸣要塞3层$B的$R虐杀者兹罗帕斯$B和$R被污染的神殿入口$B的$R被下烙印者的亡灵$B。清完回来找我交差，顺便聊两句也行！"
             },
             {
               "type": "dialogue",
@@ -257171,14 +257178,21 @@
               "actor": "bounty-hunter-rubin-520d6d93",
               "portrait": null,
               "speaker": "巴文迪猎人 鲁宾",
-              "text": "战事一起，草原到关口全乱了套。艾伦尼那边还没消停，五头最要命的悬赏恶煞先趁乱占了要道：$R比奥利安草原5$B的$R恶徒杰夫$B、$R比奥利安草原7$B的$R草原食人乌龟$B，还有$R亡者的迷宫3$B里的$R艾伦尼突变蝎子$B。"
+              "text": "战事一起，草原到关口全乱了套，五头悬赏恶煞趁乱占了要道。先清$R比奥利安草原5$B的$R恶徒杰夫$B和$R比奥利安草原7$B的$R草原食人乌龟$B。"
             },
             {
               "type": "dialogue",
               "actor": "bounty-hunter-rubin-520d6d93",
               "portrait": null,
               "speaker": "巴文迪猎人 鲁宾",
-              "text": "再往前还有$R烽火台2层$B的$R癫疯的白发哥布林战士$B，以及堵死$R艾多伦关口$B的$R凶暴的狼人$B。这种硬骨头只有高阶猎手啃得动——一路清过去后，直接到$R艾多伦丛林1$B找巴文迪猎人$S克莱伊$B领赏就行。"
+              "text": "接着去$R亡者的迷宫3$B斩了$R艾伦尼突变蝎子$B，再去$R烽火台2层$B除掉$R癫疯的白发哥布林战士$B，以及堵死$R艾多伦关口$B的$R凶暴的狼人$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-rubin-520d6d93",
+              "portrait": null,
+              "speaker": "巴文迪猎人 鲁宾",
+              "text": "这五头硬骨头只有高阶猎手啃得动。一路清过去后，直接到$R艾多伦丛林1$B找巴文迪猎人$S克莱伊$B领赏就行。"
             },
             {
               "type": "dialogue",
@@ -257237,14 +257251,21 @@
               "actor": "bounty-hunter-reeves-2c2e99ce",
               "portrait": null,
               "speaker": "巴文迪猎人 利岩",
-              "text": "哎呀，总算见到正主了！各地分会的赏金簿上可早就传遍了你的名号~我特意替你留了一单罗尼恩一带的高阶悬赏。"
+              "text": "哎呀，总算见到正主了！赏金簿上早传遍了你的名号~这单高阶悬赏我特意替你留着。"
             },
             {
               "type": "dialogue",
               "actor": "bounty-hunter-reeves-2c2e99ce",
               "portrait": null,
               "speaker": "巴文迪猎人 利岩",
-              "text": "$R黑帽盗贼团宿舍2$B的$R黑帽盗贼团副头领$B、$R眼球怪栖息地1$B的$R狂暴的洞穴老鼠$B、$R眼球怪栖息地2$B的$R魅惑之眼球怪$B，以及$R德普尼恩西部$B的$R猛毒丛林蜘蛛$B。解决后回罗尼恩村找我，顺便谈谈进公会的事如何？"
+              "text": "先清$R黑帽盗贼团宿舍2$B的$R黑帽盗贼团副头领$B，以及$R眼球怪栖息地1$B的$R狂暴的洞穴老鼠$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-reeves-2c2e99ce",
+              "portrait": null,
+              "speaker": "巴文迪猎人 利岩",
+              "text": "再除掉$R眼球怪栖息地2$B的$R魅惑之眼球怪$B和$R德普尼恩西部$B的$R猛毒丛林蜘蛛$B。解决后回罗尼恩村找我领赏，顺便谈谈进公会的事如何？"
             },
             {
               "type": "dialogue",
@@ -257303,14 +257324,21 @@
               "actor": "bounty-hunter-barlog-59118b14",
               "portrait": null,
               "speaker": "巴文迪猎人贝拉",
-              "text": "这片永恒之森绕得人晕头转向，我和搭档$S平陀$B也走散了……偏偏林子深处游荡的几个头目凶得离谱，单凭我一个人可不敢硬闯。"
+              "text": "这片永恒之森绕得人晕头转向，我和搭档$S平陀$B也走散了……林子深处的头目太凶，我一个人可不敢硬闯。"
             },
             {
               "type": "dialogue",
               "actor": "bounty-hunter-barlog-59118b14",
               "portrait": null,
               "speaker": "巴文迪猎人贝拉",
-              "text": "拜托你顺路除掉$R永恒之森2$B的$R红花树丛怪$B、$R永恒之森4$B的$R暴走的翅膀粘液怪$B，还有$R暗精灵灵魂区域2$B的$R暗精灵精英之灵魂$B。完事后直接去$R永恒之森6$B找巴文迪猎人$S平陀$B领赏——顺带看看他找着出路没。"
+              "text": "拜托你顺路除掉$R永恒之森2$B的$R红花树丛怪$B、$R永恒之森4$B的$R暴走的翅膀粘液怪$B，以及$R暗精灵灵魂区域2$B的$R暗精灵精英之灵魂$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-barlog-59118b14",
+              "portrait": null,
+              "speaker": "巴文迪猎人贝拉",
+              "text": "完事后直接去$R永恒之森6$B找巴文迪猎人$S平陀$B领赏，顺带看看他找着出路没。"
             },
             {
               "type": "dialogue",
@@ -257435,14 +257463,21 @@
               "actor": "bounty-hunter-hunde-452a144f",
               "portrait": null,
               "speaker": "巴文迪猎人 旬迪尼",
-              "text": "能在这种浓雾锁死的村子里遇上顶尖好手，倒也稀奇。困在这儿出不去，盯着那些要命的怪物发发悬赏，已经是我最后的消遣了。"
+              "text": "能在浓雾锁死的村子里遇上顶尖好手，倒也稀奇。困在这儿出不去，发发悬赏是我最后的消遣了。"
             },
             {
               "type": "dialogue",
               "actor": "bounty-hunter-hunde-452a144f",
               "portrait": null,
               "speaker": "巴文迪猎人 旬迪尼",
-              "text": "敢不敢接我压箱底的赏单？$R浓雾森林2$B的$R食人雪花怪$B、$R浓雾村庄旧宅1$B的$R暴走的日志$B，还有$R封印地下城3-2$B的$R精灵副队长的灵魂$B。全斩了回来找我，这顶前任猎手之头盔才算配得上你。"
+              "text": "敢不敢接我压箱底的赏单？$R浓雾森林2$B的$R食人雪花怪$B、$R浓雾村庄旧宅1$B的$R暴走的日志$B，还有$R封印地下城3-2$B的$R精灵副队长的灵魂$B。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "bounty-hunter-hunde-452a144f",
+              "portrait": null,
+              "speaker": "巴文迪猎人 旬迪尼",
+              "text": "全斩了回来找我，这顶前任猎手之头盔才算配得上你。"
             },
             {
               "type": "dialogue",
@@ -292222,7 +292257,7 @@
       "offerScript": "offer:quest-168",
       "completeScript": "complete:quest-168",
       "progressText": "$S卓拉德$B给了你可以召唤勇士的$R教团勇士徽章$B，到物品栏中查看并使用一下试试吧。",
-      "completeText": "对，就是这么使用的。你可以召唤多个勇士,也可以$R选择$B他们与自己同行，根据任务情况组队吧。",
+      "completeText": "对，就是这么使用的。你可以召唤多个勇士，也可以$R选择$B他们与自己同行，根据任务情况组队吧。",
       "places": {
         "available": {
           "type": "alternatives",

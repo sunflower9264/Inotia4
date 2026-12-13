@@ -4,21 +4,7 @@
  * 潘德利村（5）、钢之兽人部落/被污染的神殿书房/帝国首都早期（10）。
  */
 
-export interface PackDialogueLine {
-  kind: 'npc' | 'kiyan' | 'narration';
-  actor?: string;
-  speaker?: string;
-  portrait?: string | null;
-  text: string;
-}
-
-export interface CreateOfferPackEntry {
-  kind: 'create-offer-script';
-  questId: string;
-  lines: readonly PackDialogueLine[];
-}
-
-export type DialoguePackEntry = CreateOfferPackEntry;
+import type { DialoguePackEntry } from './types.ts';
 
 export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
   // ── 哈怒恩丛林与哥布林监狱（4 个） ──

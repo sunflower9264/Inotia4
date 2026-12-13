@@ -2,42 +2,51 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Campaign } from '../src/domain/campaign.ts';
 import type { DialogueLine } from '../src/domain/content.ts';
-import type { StoryNode } from '../src/domain/story-graph.ts';
+import { storyExitTargets, type StoryScript } from '../src/domain/story-graph.ts';
 
 const CAMPAIGN_PATH = fileURLToPath(new URL('../public/content/campaign.json', import.meta.url));
 
-/** 全脚本均为黑幕独白/日记/时间转场/演职员表，保持 `presentation: 'screen'`。 */
-export const BLACK_SCREEN_SCRIPTS: ReadonlySet<string> = new Set([
-  'event-0',
-  'event-2',
-  'event-119',
-  'event-158',
-  'event-219',
-  'event-226',
-  'event-264',
-  'event-337',
-  'event-372',
-  'event-375',
-  'event-377',
-  'event-385',
-  'event-413',
-  'event-559',
-]);
+/** 按脚本节点图推进 fade 覆盖状态（`opacity > 0` 视为黑/白幕覆盖）。 */
+export function computeScriptNodeFadeEntry(scriptId: string, script: StoryScript): Map<string, Set<boolean>> {
+  const nodes = new Map(script.nodes.map(node => [node.id, node]));
+  const inFaded = new Map<string, Set<boolean>>();
+  const queue: { id: string; faded: boolean }[] = [{ id: script.entry, faded: false }];
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const seen = inFaded.get(current.id);
+    if (seen?.has(current.faded)) continue;
+    if (!seen) inFaded.set(current.id, new Set([current.faded]));
+    else seen.add(current.faded);
 
-/** 脚本内仅部分节点为黑幕旁白，其余亮地图旁白迁为 `presentation: 'narration'`。 */
-export const BLACK_SCREEN_NODES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
-  ['event-117', new Set(['scene-2', 'scene-3'])],
-  ['event-198', new Set(['scene-1'])],
-]);
+    const node = nodes.get(current.id);
+    if (!node) continue;
+    let faded = current.faded;
+    for (const action of node.presentation) {
+      if (action.type === 'fade') faded = action.opacity > 0;
+    }
+    const nextFaded = node.exit.type === 'waitEncounter' ? false : faded;
+    for (const target of storyExitTargets(node.exit)) {
+      if (target.script === scriptId && nodes.has(target.node)) {
+        queue.push({ id: target.node, faded: nextFaded });
+      }
+    }
+  }
+  return inFaded;
+}
 
-export function isBlackScreenLocation(scriptId: string, nodeId: string): boolean {
-  return BLACK_SCREEN_SCRIPTS.has(scriptId) || (BLACK_SCREEN_NODES.get(scriptId)?.has(nodeId) ?? false);
+/**
+ * 幕布覆盖（`fade.opacity > 0`）或显式黑字控制码 `$D`（避免黑底黑字不可见）保持 `'screen'`，
+ * 其余亮地图旁白统一走底部对话框 `'narration'`。
+ */
+export function expectedNarrationPresentation(faded: boolean, text: string): 'screen' | 'narration' {
+  return faded || text.includes('$D') ? 'screen' : 'narration';
 }
 
 interface NarrationRef {
   scriptId: string;
   nodeId: string;
   line: DialogueLine;
+  target: 'screen' | 'narration';
 }
 
 interface MigrationPlan {
@@ -47,71 +56,43 @@ interface MigrationPlan {
   errors: string[];
 }
 
-function walkNodeDialogues(node: StoryNode, visit: (line: DialogueLine) => void): void {
-  for (const action of node.presentation) {
-    if (action.type === 'dialogue') {
-      visit(action);
-    } else if (action.type === 'choice') {
-      for (const option of action.options) {
-        for (const line of option.lines ?? []) visit(line);
-      }
-    }
-  }
-}
-
 export function planLitNarrationMigration(campaign: Campaign): MigrationPlan {
   const pendingMigrations: NarrationRef[] = [];
   const errors: string[] = [];
   let screenCount = 0;
   let narrationCount = 0;
-  const keptScriptHits = new Map<string, number>();
-  const keptNodeHits = new Map<string, number>();
 
   for (const [scriptId, script] of Object.entries(campaign.scripts)) {
+    const fadeEntry = computeScriptNodeFadeEntry(scriptId, script);
     for (const node of script.nodes) {
-      const blackScreen = isBlackScreenLocation(scriptId, node.id);
-      walkNodeDialogues(node, line => {
-        if (line.presentation === 'screen') {
-          if (blackScreen) {
-            screenCount++;
-            if (BLACK_SCREEN_SCRIPTS.has(scriptId)) {
-              keptScriptHits.set(scriptId, (keptScriptHits.get(scriptId) ?? 0) + 1);
-            } else {
-              const key = `${scriptId}/${node.id}`;
-              keptNodeHits.set(key, (keptNodeHits.get(key) ?? 0) + 1);
-            }
-          } else {
-            pendingMigrations.push({ scriptId, nodeId: node.id, line });
-          }
-        } else if (line.presentation === 'narration') {
-          if (blackScreen) {
-            errors.push(`${scriptId}/${node.id}: 黑幕旁白节点不应被标记为 narration`);
-          } else {
-            narrationCount++;
+      const starts = [...(fadeEntry.get(node.id) ?? [false])];
+      let faded = starts.length > 0 && starts.every(Boolean);
+      const mixedEntry = starts.length > 1;
+      const checkLine = (line: DialogueLine): void => {
+        if (line.presentation !== 'screen' && line.presentation !== 'narration') return;
+        if (mixedEntry) {
+          errors.push(`${scriptId}/${node.id}: 节点同时存在亮地图与黑幕两条入口，无法判定旁白表现模式`);
+          return;
+        }
+        const expected = expectedNarrationPresentation(faded, line.text);
+        if (line.presentation === expected) {
+          if (expected === 'screen') screenCount++;
+          else narrationCount++;
+        } else {
+          pendingMigrations.push({ scriptId, nodeId: node.id, line, target: expected });
+        }
+      };
+
+      for (const action of node.presentation) {
+        if (action.type === 'fade') {
+          faded = action.opacity > 0;
+        } else if (action.type === 'dialogue') {
+          checkLine(action);
+        } else if (action.type === 'choice') {
+          for (const option of action.options) {
+            for (const line of option.lines ?? []) checkLine(line);
           }
         }
-      });
-    }
-  }
-
-  for (const scriptId of BLACK_SCREEN_SCRIPTS) {
-    if (!campaign.scripts[scriptId]) {
-      errors.push(`白名单黑幕脚本不存在：${scriptId}`);
-    } else if (!keptScriptHits.get(scriptId)) {
-      errors.push(`白名单黑幕脚本未找到 screen 旁白：${scriptId}`);
-    }
-  }
-  for (const [scriptId, nodes] of BLACK_SCREEN_NODES) {
-    const script = campaign.scripts[scriptId];
-    if (!script) {
-      errors.push(`白名单黑幕脚本不存在：${scriptId}`);
-      continue;
-    }
-    for (const nodeId of nodes) {
-      if (!script.nodes.some(node => node.id === nodeId)) {
-        errors.push(`白名单黑幕节点不存在：${scriptId}/${nodeId}`);
-      } else if (!keptNodeHits.get(`${scriptId}/${nodeId}`)) {
-        errors.push(`白名单黑幕节点未找到 screen 旁白：${scriptId}/${nodeId}`);
       }
     }
   }
@@ -144,24 +125,28 @@ function main(): void {
       process.exitCode = 1;
       return;
     }
+    let nextScreen = plan.screenCount;
+    let nextNarration = plan.narrationCount;
     for (const item of plan.pendingMigrations) {
-      item.line.presentation = 'narration';
+      item.line.presentation = item.target;
+      if (item.target === 'screen') nextScreen++;
+      else nextNarration++;
     }
     if (plan.pendingMigrations.length > 0) {
       writeCampaign(campaign);
     }
     console.log(
-      `✔ 已迁移 ${plan.pendingMigrations.length} 处亮地图旁白为 narration`
-      + `（黑幕 screen 保持 ${plan.screenCount} 处，亮地图 narration 共 ${plan.narrationCount + plan.pendingMigrations.length} 处）`,
+      `✔ 已同步 ${plan.pendingMigrations.length} 处旁白表现模式`
+      + `（黑幕/白幕 screen 共 ${nextScreen} 处，亮地图 narration 共 ${nextNarration} 处）`,
     );
     return;
   }
 
   const errors = [...plan.errors];
   if (plan.pendingMigrations.length > 0) {
-    errors.push(`仍有 ${plan.pendingMigrations.length} 处亮地图 screen 旁白待迁移为 narration：`);
+    errors.push(`仍有 ${plan.pendingMigrations.length} 处旁白与幕布状态不一致：`);
     for (const item of plan.pendingMigrations) {
-      errors.push(`  待迁移：${item.scriptId}/${item.nodeId}`);
+      errors.push(`  待同步：${item.scriptId}/${item.nodeId} (${item.line.presentation} -> ${item.target})`);
     }
   }
   if (errors.length) {
@@ -170,7 +155,7 @@ function main(): void {
     return;
   }
   console.log(
-    `✔ 黑幕旁白 ${plan.screenCount} 处保持 screen，亮地图系统旁白 ${plan.narrationCount} 处已为 narration，迁移结果幂等`,
+    `✔ 黑幕/白幕旁白 ${plan.screenCount} 处保持 screen，亮地图系统旁白 ${plan.narrationCount} 处已为 narration，迁移结果幂等`,
   );
 }
 

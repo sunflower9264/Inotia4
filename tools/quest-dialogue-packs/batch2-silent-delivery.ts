@@ -3,33 +3,7 @@
  * 供对白注入工具消费，不直接修改运行时源码或内容文件。
  */
 
-export interface PackDialogueLine {
-  kind: 'npc' | 'kiyan' | 'narration';
-  actor?: string;
-  speaker?: string;
-  portrait?: string | null;
-  text: string;
-}
-
-export type DialoguePackEntry =
-  | {
-      kind: 'insert-node-dialogue';
-      questId: string;
-      script: string;
-      nodeId: string;
-      position: 'start' | 'end' | 'before-quest-popup';
-      lines: readonly PackDialogueLine[];
-    }
-  | {
-      kind: 'create-offer-script';
-      questId: string;
-      lines: readonly PackDialogueLine[];
-    }
-  | {
-      kind: 'create-complete-script';
-      questId: string;
-      lines: readonly PackDialogueLine[];
-    };
+import type { DialoguePackEntry } from './types.ts';
 
 export const BATCH2_DIALOGUES: readonly DialoguePackEntry[] = [
   // #18 通过蜘蛛洞穴 + #19 第2章战斗_蜘蛛女王（同脚本结算两任务）
@@ -145,7 +119,7 @@ export const BATCH2_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'narration',
-        text: '清脆的落锁声响起，沉重的门闩随之松开，面前的封门终于打开了。',
+        text: '清脆的开锁声响起，沉重的门闩随之松开，面前的封门终于打开了。',
       },
     ],
   },
@@ -163,7 +137,7 @@ export const BATCH2_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '没被传回前面，大门也真的开了……看来这一个才是真正的机关。',
+        text: '机关咬合了，封门真的开了……看来这就是正确的开关。',
       },
     ],
   },
@@ -176,8 +150,8 @@ export const BATCH2_DIALOGUES: readonly DialoguePackEntry[] = [
     position: 'end',
     lines: [
       {
-        kind: 'kiyan',
-        text: '$R暗精灵的钥匙$B到手了。去北边把要塞大门打开吧。',
+        kind: 'narration',
+        text: '$R暗精灵的钥匙$B在掌心微微发烫，北边要塞大门的封印隐约传来共鸣。',
       },
     ],
   },

@@ -4,6 +4,10 @@ import type { Campaign, CampaignQuest } from '../src/domain/campaign.ts';
 import type { DialogueAction } from '../src/domain/content.ts';
 import type { StoryNode } from '../src/domain/story-graph.ts';
 import {
+  computeScriptNodeFadeEntry,
+  expectedNarrationPresentation,
+} from './migrate-lit-narration.ts';
+import {
   COMPLETE_TEXT_WIRING,
   autoCompleteTextMode,
   completionNodesFor,
@@ -24,6 +28,7 @@ interface WorldActors { actors?: Record<string, WorldActor> }
 type WiringOperation =
   | { kind: 'delete-complete-text'; quest: CampaignQuest }
   | { kind: 'insert-dialogue'; quest: CampaignQuest; script: string; nodeId: string; action: DialogueAction }
+  | { kind: 'replace-dialogue'; quest: CampaignQuest; script: string; nodeId: string; index: number; action: DialogueAction }
   | { kind: 'create-complete-script'; quest: CampaignQuest; script: string; action: DialogueAction };
 
 function loadCampaign(): Campaign {
@@ -49,6 +54,7 @@ function buildDialogue(
   entry: CompleteTextWiringEntry,
   world: WorldActors,
   errors: string[],
+  faded = false,
 ): DialogueAction | undefined {
   const text = quest.completeText;
   if (!text) {
@@ -56,7 +62,8 @@ function buildDialogue(
     return undefined;
   }
   if (entry.mode === 'keep-narration') {
-    return { type: 'dialogue', speaker: '', actor: null, portrait: null, presentation: 'narration', text };
+    const presentation = expectedNarrationPresentation(faded, text);
+    return { type: 'dialogue', speaker: '', actor: null, portrait: null, presentation, text };
   }
   const actor = entry.actor ?? quest.delivery;
   const speaker = speakerFor(quest, entry, world);
@@ -64,7 +71,33 @@ function buildDialogue(
     errors.push(`${quest.id}: keep-npc 缺少交付人 actor 或 speaker 覆盖`);
     return undefined;
   }
-  return { type: 'dialogue', actor, portrait: null, speaker, text };
+  return { type: 'dialogue', actor, portrait: entry.portrait ?? null, speaker, text };
+}
+
+function nodeFadeAtIndex(campaign: Campaign, scriptName: string, node: StoryNode, stopIndex: number): boolean {
+  const script = campaign.scripts[scriptName];
+  const starts = script ? [...(computeScriptNodeFadeEntry(scriptName, script).get(node.id) ?? [false])] : [false];
+  let faded = starts.length > 0 && starts.every(Boolean);
+  for (let i = 0; i < stopIndex && i < node.presentation.length; i++) {
+    const action = node.presentation[i]!;
+    if (action.type === 'fade') faded = action.opacity > 0;
+  }
+  return faded;
+}
+
+function dialogueMatchesExpected(
+  actual: DialogueAction,
+  expected: DialogueAction,
+  entry: CompleteTextWiringEntry,
+): boolean {
+  if (actual.text !== expected.text) return false;
+  if (actual.speaker !== expected.speaker) return false;
+  if ((actual.actor ?? null) !== (expected.actor ?? null)) return false;
+  if (actual.presentation !== expected.presentation) return false;
+  if (entry.mode === 'keep-narration' || entry.portrait !== undefined) {
+    return (actual.portrait ?? null) === (expected.portrait ?? null);
+  }
+  return true;
 }
 
 function insertBeforeFirstQuestPopup(node: StoryNode, action: DialogueAction): boolean {
@@ -108,11 +141,10 @@ function planWiring(campaign: Campaign, world: WorldActors): { operations: Wirin
       errors.push(`${quest.id}: ${mode} 缺少清单条目`);
       continue;
     }
-    const action = buildDialogue(quest, entry, world, errors);
-    if (!action) continue;
-
     const targets = completionNodesFor(campaign, quest.id);
     if (targets.length === 0) {
+      const action = buildDialogue(quest, entry, world, errors, false);
+      if (!action) continue;
       if (!quest.delivery) {
         errors.push(`${quest.id}: 没有完成脚本、交付人或现成完成事件，无法接入 ${mode}`);
         continue;
@@ -127,7 +159,31 @@ function planWiring(campaign: Campaign, world: WorldActors): { operations: Wirin
     }
 
     for (const target of targets) {
+      const existingIndex = target.node.presentation.findIndex(
+        candidate => candidate.type === 'dialogue' && candidate.text === quest.completeText,
+      );
+      if (existingIndex !== -1) {
+        const faded = nodeFadeAtIndex(campaign, target.script, target.node, existingIndex);
+        const expected = buildDialogue(quest, entry, world, errors, faded);
+        if (!expected) continue;
+        const actual = target.node.presentation[existingIndex] as DialogueAction;
+        if (dialogueMatchesExpected(actual, expected, entry)) continue;
+        operations.push({
+          kind: 'replace-dialogue',
+          quest,
+          script: target.script,
+          nodeId: target.node.id,
+          index: existingIndex,
+          action: expected,
+        });
+        continue;
+      }
       if (dialogueTexts(target.node.presentation).includes(quest.completeText)) continue;
+      const popupIndex = target.node.presentation.findIndex(candidate => candidate.type === 'quest-popup');
+      const insertIndex = popupIndex === -1 ? target.node.presentation.length : popupIndex;
+      const faded = nodeFadeAtIndex(campaign, target.script, target.node, insertIndex);
+      const action = buildDialogue(quest, entry, world, errors, faded);
+      if (!action) continue;
       operations.push({
         kind: 'insert-dialogue',
         quest,
@@ -180,6 +236,10 @@ function applyOperations(campaign: Campaign, operations: readonly WiringOperatio
     const script = campaign.scripts[operation.script];
     const node = script?.nodes.find(candidate => candidate.id === operation.nodeId);
     if (!node) throw new Error(`找不到插入目标：${operation.script}/${operation.nodeId}`);
+    if (operation.kind === 'replace-dialogue') {
+      node.presentation[operation.index] = operation.action;
+      continue;
+    }
     insertBeforeFirstQuestPopup(node, operation.action);
   }
 }
@@ -241,6 +301,7 @@ function check(campaign: Campaign, world: WorldActors): boolean {
     for (const operation of operations) {
       if (operation.kind === 'delete-complete-text') errors.push(`  待删除：${operation.quest.id}.completeText`);
       else if (operation.kind === 'insert-dialogue') errors.push(`  待插入：${operation.quest.id} -> ${operation.script}/${operation.nodeId}`);
+      else if (operation.kind === 'replace-dialogue') errors.push(`  待更新：${operation.quest.id} -> ${operation.script}/${operation.nodeId}[${operation.index}]`);
       else errors.push(`  待新建脚本：${operation.quest.id} -> ${operation.script}`);
     }
   }

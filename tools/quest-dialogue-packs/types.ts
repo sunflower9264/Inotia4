@@ -1,12 +1,21 @@
 /** 声明式任务对白数据包共用类型。 */
 
-export interface PackDialogueLine {
-  kind: 'npc' | 'kiyan' | 'narration';
-  actor?: string;
-  speaker?: string;
-  portrait?: string | null;
-  text: string;
-}
+export type PackDialogueLine =
+  | {
+      kind: 'npc';
+      actor?: string;
+      speaker?: string;
+      portrait?: string | null;
+      text: string;
+    }
+  | {
+      kind: 'kiyan';
+      text: string;
+    }
+  | {
+      kind: 'narration';
+      text: string;
+    };
 
 export type DialoguePackEntry =
   | {

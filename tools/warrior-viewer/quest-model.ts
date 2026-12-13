@@ -179,15 +179,34 @@ function addToMap(map: Map<string, string[]>, id: string, script: string): void 
   else if (!list.includes(script)) list.push(script);
 }
 
-/** 收集条件中（顶层或 `all` 内，排除 `not`）明确要求 `status === 'completed'` 的任务。 */
-function requiredCompletedQuests(condition: StoryCondition | undefined, out = new Set<string>()): Set<string> {
+function collectAllLeaves(condition: StoryCondition | undefined, out: StoryCondition[] = []): StoryCondition[] {
   if (!condition) return out;
-  if (condition.type === 'quest' && condition.status === 'completed') {
-    out.add(condition.quest);
-  } else if (condition.type === 'all') {
-    for (const child of condition.conditions) requiredCompletedQuests(child, out);
+  if (condition.type === 'all') {
+    for (const child of condition.conditions) collectAllLeaves(child, out);
+  } else {
+    out.push(condition);
   }
   return out;
+}
+
+/**
+ * 仅当事件条件要求单一任务 `completed` 且其余合取子条件均属于进行中前置（`quest: active`）时，
+ * 才判定为该任务交付后立即触发的后续事件；多任务汇聚或事件门控条件不计入，避免掩盖真实交付缺口。
+ */
+function immediatePostCompleteQuest(condition: StoryCondition | undefined): string | undefined {
+  const leaves = collectAllLeaves(condition);
+  let completedQuest: string | undefined;
+  for (const leaf of leaves) {
+    if (leaf.type === 'quest' && leaf.status === 'completed') {
+      if (completedQuest && completedQuest !== leaf.quest) return undefined;
+      completedQuest = leaf.quest;
+    } else if (leaf.type === 'quest' && leaf.status === 'active') {
+      continue;
+    } else {
+      return undefined;
+    }
+  }
+  return completedQuest;
 }
 
 function personName(names: NameBook, id: string | undefined, fallback: string): string {
@@ -568,9 +587,8 @@ export function buildQuestWorkbench(
   for (const event of campaign.events) {
     if (event.source !== 'quest') continue;
     if ((scriptStatsCache.get(event.script)?.dialogueLines ?? 0) <= 0) continue;
-    for (const questId of requiredCompletedQuests(event.condition)) {
-      addToMap(postCompleteEvents, questId, event.id);
-    }
+    const triggerQuest = immediatePostCompleteQuest(event.condition);
+    if (triggerQuest) addToMap(postCompleteEvents, triggerQuest, event.id);
   }
 
   const index: QuestWorkbenchIndex = {
@@ -637,8 +655,16 @@ interface CompleteDialogueScan {
 }
 
 function completeScriptNames(index: QuestWorkbenchIndex, quest: CampaignQuest): Set<string> {
-  const names = new Set(index.completeScripts.get(quest.id) ?? []);
+  const scripts = index.completeScripts.get(quest.id) ?? [];
+  const names = new Set(scripts);
   if (quest.completeScript) names.add(quest.completeScript);
+  const delivery = quest.delivery ?? quest.deliveryCharacterId;
+  if (!scripts.length && delivery) {
+    for (const eventId of index.postCompleteEvents.get(quest.id) ?? []) {
+      const event = index.eventById.get(eventId);
+      if (event) names.add(event.script);
+    }
+  }
   return names;
 }
 

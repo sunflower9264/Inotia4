@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Campaign, CampaignQuest } from '../src/domain/campaign.ts';
 import type { DialogueAction, WorldIndex } from '../src/domain/content.ts';
-import type { StoryNode } from '../src/domain/story-graph.ts';
+import type { StoryNode, StoryScript } from '../src/domain/story-graph.ts';
 import { findUnexpectedMarkup } from '../src/domain/text-markup.ts';
 import { QUEST_DIALOGUE_PACKS } from './quest-dialogue-packs/index.ts';
 import type { DialoguePackEntry, PackDialogueLine } from './quest-dialogue-packs/types.ts';
@@ -104,19 +104,177 @@ function toDialogueAction(
   return { type: 'dialogue', actor, portrait, speaker, text: line.text };
 }
 
-function nodeDialogueTexts(node: StoryNode): string[] {
-  return node.presentation
-    .filter((action): action is DialogueAction => action.type === 'dialogue')
-    .map(action => action.text);
+function dialogueActionsEqual(left: DialogueAction, right: DialogueAction): boolean {
+  return left.text === right.text
+    && left.speaker === right.speaker
+    && (left.actor ?? null) === (right.actor ?? null)
+    && (left.portrait ?? null) === (right.portrait ?? null)
+    && left.presentation === right.presentation;
 }
 
-function hasAllTextsInOrder(existing: readonly string[], expected: readonly string[]): boolean {
-  let cursor = 0;
-  for (const text of existing) {
-    if (text === expected[cursor]) cursor++;
-    if (cursor === expected.length) return true;
+function nodeDialogues(node: StoryNode): DialogueAction[] {
+  return node.presentation.filter((action): action is DialogueAction => action.type === 'dialogue');
+}
+
+function dialogueListsEqual(existing: readonly DialogueAction[], expected: readonly DialogueAction[]): boolean {
+  return existing.length === expected.length
+    && existing.every((action, index) => dialogueActionsEqual(action, expected[index]!));
+}
+
+function hasContiguousActions(existing: readonly DialogueAction[], expected: readonly DialogueAction[]): boolean {
+  if (expected.length === 0 || existing.length < expected.length) return false;
+  for (let start = 0; start <= existing.length - expected.length; start++) {
+    let matched = true;
+    for (let offset = 0; offset < expected.length; offset++) {
+      if (!dialogueActionsEqual(existing[start + offset]!, expected[offset]!)) {
+        matched = false;
+        break;
+      }
+    }
+    if (matched) return true;
   }
   return false;
+}
+
+function isStandardOfferScript(script: StoryScript, questId: string, scriptName: string): boolean {
+  if (script.entry !== 'briefing' || script.nodes.length !== 2) return false;
+  const [briefing, startPopup] = script.nodes;
+  if (!briefing || !startPopup || briefing.id !== 'briefing' || startPopup.id !== 'start-popup') return false;
+  if (!briefing.presentation.every(action => action.type === 'dialogue')) return false;
+  if (briefing.commands.length !== 1) return false;
+  const acceptCmd = briefing.commands[0]!;
+  if (acceptCmd.type !== 'quest' || acceptCmd.command.type !== 'accept' || acceptCmd.command.quest !== questId) {
+    return false;
+  }
+  return briefing.exit.type === 'next'
+    && briefing.exit.target.script === scriptName
+    && briefing.exit.target.node === 'start-popup'
+    && startPopup.exit.type === 'end';
+}
+
+function isStandardCompleteScript(script: StoryScript, questId: string): boolean {
+  if (script.entry !== 'settle' || script.nodes.length !== 1) return false;
+  const [settle] = script.nodes;
+  if (!settle || settle.id !== 'settle') return false;
+  if (!settle.presentation.every(action => action.type === 'dialogue')) return false;
+  if (settle.commands.length !== 1) return false;
+  const completeCmd = settle.commands[0]!;
+  return completeCmd.type === 'quest'
+    && completeCmd.command.type === 'complete'
+    && completeCmd.command.quest === questId
+    && settle.exit.type === 'end';
+}
+
+function planInsertNodeDialogue(
+  campaign: Campaign,
+  entry: Extract<DialoguePackEntry, { kind: 'insert-node-dialogue' }>,
+  actions: DialogueAction[],
+  operations: ApplyOp[],
+  errors: string[],
+): void {
+  const script = campaign.scripts[entry.script];
+  const node = script?.nodes.find(candidate => candidate.id === entry.nodeId);
+  if (!script || !node) {
+    errors.push(`${entry.questId}: 找不到目标节点 ${entry.script}/${entry.nodeId}`);
+    return;
+  }
+  const existing = nodeDialogues(node);
+  if (hasContiguousActions(existing, actions)) return;
+  const existingTexts = new Set(existing.map(action => action.text));
+  if (actions.some(action => existingTexts.has(action.text))) {
+    errors.push(
+      `${entry.questId}: 目标节点 ${entry.script}/${entry.nodeId} 已存在部分重叠或元数据漂移的对白，请先清理旧注入再执行 --apply`,
+    );
+    return;
+  }
+  operations.push({
+    kind: 'insert-node-dialogue',
+    questId: entry.questId,
+    script: entry.script,
+    nodeId: entry.nodeId,
+    position: entry.position,
+    actions,
+  });
+}
+
+function planCreateOfferScript(
+  campaign: Campaign,
+  quest: CampaignQuest,
+  actions: DialogueAction[],
+  seenOffers: Set<string>,
+  operations: ApplyOp[],
+  errors: string[],
+): void {
+  if (seenOffers.has(quest.id)) {
+    errors.push(`${quest.id}: 重复登记了 create-offer-script`);
+    return;
+  }
+  seenOffers.add(quest.id);
+  if (quest.journal === false) {
+    errors.push(`${quest.id}: 日志外任务不能使用带 start-popup 的 create-offer-script`);
+    return;
+  }
+  if (!quest.giver) {
+    errors.push(`${quest.id}: 缺少发布人 giver，创建 offer 脚本将不可达`);
+    return;
+  }
+  const scriptName = `offer:${quest.id}`;
+  if (quest.offerScript && quest.offerScript !== scriptName) {
+    errors.push(`${quest.id}: 已绑定其他接取脚本 (${quest.offerScript})，拒绝覆盖为 ${scriptName}`);
+    return;
+  }
+  const existing = campaign.scripts[scriptName];
+  if (existing && !isStandardOfferScript(existing, quest.id, scriptName)) {
+    errors.push(`${quest.id}: 已有非标准脚本 ${scriptName}，拒绝整段覆盖`);
+    return;
+  }
+  const briefing = existing?.nodes.find(node => node.id === 'briefing');
+  if (quest.offerScript === scriptName && briefing && dialogueListsEqual(nodeDialogues(briefing), actions)) {
+    return;
+  }
+  operations.push({ kind: 'create-offer-script', quest, script: scriptName, actions });
+}
+
+function planCreateCompleteScript(
+  campaign: Campaign,
+  quest: CampaignQuest,
+  actions: DialogueAction[],
+  seenCompletes: Set<string>,
+  operations: ApplyOp[],
+  errors: string[],
+): void {
+  if (seenCompletes.has(quest.id)) {
+    errors.push(`${quest.id}: 重复登记了 create-complete-script`);
+    return;
+  }
+  seenCompletes.add(quest.id);
+  if (quest.journal !== false) {
+    errors.push(`${quest.id}: 日志内任务不应使用无弹窗 create-complete-script`);
+    return;
+  }
+  if (!quest.delivery) {
+    errors.push(`${quest.id}: 缺少交付人 delivery，创建 complete 脚本将不可达`);
+    return;
+  }
+  if (quest.interactionEvent) {
+    errors.push(`${quest.id}: 已绑定 interactionEvent (${quest.interactionEvent})，不能同时创建 completeScript`);
+    return;
+  }
+  const scriptName = `complete:${quest.id}`;
+  if (quest.completeScript && quest.completeScript !== scriptName) {
+    errors.push(`${quest.id}: 已绑定其他交付脚本 (${quest.completeScript})，拒绝覆盖为 ${scriptName}`);
+    return;
+  }
+  const existing = campaign.scripts[scriptName];
+  if (existing && !isStandardCompleteScript(existing, quest.id)) {
+    errors.push(`${quest.id}: 已有非标准脚本 ${scriptName}，拒绝整段覆盖`);
+    return;
+  }
+  const settle = existing?.nodes.find(node => node.id === 'settle');
+  if (quest.completeScript === scriptName && settle && dialogueListsEqual(nodeDialogues(settle), actions)) {
+    return;
+  }
+  operations.push({ kind: 'create-complete-script', quest, script: scriptName, actions });
 }
 
 export function planQuestDialoguePacks(
@@ -127,6 +285,8 @@ export function planQuestDialoguePacks(
   const operations: ApplyOp[] = [];
   const errors: string[] = [];
   const questById = new Map(campaign.quests.map(quest => [quest.id, quest]));
+  const seenOffers = new Set<string>();
+  const seenCompletes = new Set<string>();
 
   for (const entry of entries) {
     if (TERMINAL_LANDMARKS.has(entry.questId)) {
@@ -140,53 +300,14 @@ export function planQuestDialoguePacks(
     }
     const actions = buildDialogueActions(entry, quest, world, errors);
     if (!actions) continue;
-    const expectedTexts = actions.map(action => action.text);
 
     if (entry.kind === 'insert-node-dialogue') {
-      const script = campaign.scripts[entry.script];
-      const node = script?.nodes.find(candidate => candidate.id === entry.nodeId);
-      if (!script || !node) {
-        errors.push(`${entry.questId}: 找不到目标节点 ${entry.script}/${entry.nodeId}`);
-        continue;
-      }
-      if (hasAllTextsInOrder(nodeDialogueTexts(node), expectedTexts)) continue;
-      operations.push({
-        kind: 'insert-node-dialogue',
-        questId: entry.questId,
-        script: entry.script,
-        nodeId: entry.nodeId,
-        position: entry.position,
-        actions,
-      });
-      continue;
+      planInsertNodeDialogue(campaign, entry, actions, operations, errors);
+    } else if (entry.kind === 'create-offer-script') {
+      planCreateOfferScript(campaign, quest, actions, seenOffers, operations, errors);
+    } else {
+      planCreateCompleteScript(campaign, quest, actions, seenCompletes, operations, errors);
     }
-
-    if (entry.kind === 'create-offer-script') {
-      if (quest.journal === false) {
-        errors.push(`${entry.questId}: 日志外任务不能使用带 start-popup 的 create-offer-script`);
-        continue;
-      }
-      const scriptName = `offer:${entry.questId}`;
-      const existing = campaign.scripts[scriptName];
-      const briefing = existing?.nodes.find(node => node.id === 'briefing');
-      if (quest.offerScript === scriptName && briefing && hasAllTextsInOrder(nodeDialogueTexts(briefing), expectedTexts)) {
-        continue;
-      }
-      operations.push({ kind: 'create-offer-script', quest, script: scriptName, actions });
-      continue;
-    }
-
-    if (quest.journal !== false) {
-      errors.push(`${entry.questId}: 日志内任务不应使用无弹窗 create-complete-script`);
-      continue;
-    }
-    const scriptName = `complete:${entry.questId}`;
-    const existing = campaign.scripts[scriptName];
-    const settle = existing?.nodes.find(node => node.id === 'settle');
-    if (quest.completeScript === scriptName && settle && hasAllTextsInOrder(nodeDialogueTexts(settle), expectedTexts)) {
-      continue;
-    }
-    operations.push({ kind: 'create-complete-script', quest, script: scriptName, actions });
   }
 
   return { operations, errors };

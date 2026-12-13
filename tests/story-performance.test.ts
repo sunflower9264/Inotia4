@@ -21,10 +21,10 @@ test('black-screen and lit-map narration are marked distinctly and normal dialog
     .filter(action => action.type === 'dialogue').map(action => ({ name, action })));
   const screenLines = allDialogues.filter(entry => entry.action.presentation === 'screen');
   const narrationLines = allDialogues.filter(entry => entry.action.presentation === 'narration');
-  assert.equal(screenLines.length, 65);
+  assert.equal(screenLines.length, 69);
   assert.equal(screenLines.filter(entry => entry.name === 'event-0').length, 6);
   assert.equal(screenLines.filter(entry => entry.name === 'event-2').length, 4);
-  assert.equal(narrationLines.length, 83);
+  assert.equal(narrationLines.length, 79);
   for (const { name, action } of [...screenLines, ...narrationLines]) {
     assert.equal(action.actor, null, `${name} 的旁白不该点角色`);
     assert.ok(!action.portrait, `${name} 的旁白不该带立绘`);
@@ -45,6 +45,10 @@ test('black-screen and lit-map narration are marked distinctly and normal dialog
     const withPortrait = structuredClone(campaign) as Campaign;
     withPortrait.scripts.demo = compileScript('demo', [{ type: 'dialogue', speaker: '', actor: null, portrait: validPortrait, presentation, text: '测试' }]);
     assert.throws(() => validateStoryPerformance(world, withPortrait), /旁白不应携带立绘/);
+
+    const withEmptyPortrait = structuredClone(campaign) as Campaign;
+    withEmptyPortrait.scripts.demo = compileScript('demo', [{ type: 'dialogue', speaker: '', actor: null, portrait: '', presentation, text: '测试' }]);
+    assert.throws(() => validateStoryPerformance(world, withEmptyPortrait), /旁白不应携带立绘/);
 
     const withSpeaker = structuredClone(campaign) as Campaign;
     withSpeaker.scripts.demo = compileScript('demo', [{ type: 'dialogue', speaker: '旁白', actor: null, portrait: null, presentation, text: '测试' }]);

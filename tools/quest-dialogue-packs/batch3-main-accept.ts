@@ -3,33 +3,7 @@
  * 供对白注入工具消费，不直接修改运行时源码或内容文件。
  */
 
-export interface PackDialogueLine {
-  kind: 'npc' | 'kiyan' | 'narration';
-  actor?: string;
-  speaker?: string;
-  portrait?: string | null;
-  text: string;
-}
-
-export type DialoguePackEntry =
-  | {
-      kind: 'insert-node-dialogue';
-      questId: string;
-      script: string;
-      nodeId: string;
-      position: 'start' | 'end' | 'before-quest-popup';
-      lines: readonly PackDialogueLine[];
-    }
-  | {
-      kind: 'create-offer-script';
-      questId: string;
-      lines: readonly PackDialogueLine[];
-    }
-  | {
-      kind: 'create-complete-script';
-      questId: string;
-      lines: readonly PackDialogueLine[];
-    };
+import type { DialoguePackEntry } from './types.ts';
 
 export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
   // ==================== A1a：纯发布人主线（8 个） ====================
@@ -183,7 +157,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'milriah-2e303d53',
         speaker: '米莉儿',
-        text: '不好意思，能请您帮个忙吗？最近$R帝国首都胡同$B里来了不少逃兵，到处丢着他们藏匿的武器，附近居民连门都不敢出。',
+        text: '不好意思，能请您帮个忙吗？最近$R帝国首都小巷$B里来了不少逃兵，到处丢着他们藏匿的武器，附近居民连门都不敢出。',
       },
       {
         kind: 'npc',
@@ -279,7 +253,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'mine-specialist-dolpe-9e540a7c',
         speaker: '矿山技术员 多普',
-        text: '下到矿山最底层全靠升降机，可它眼下彻底停摆了。我这边走不开，你去$R矿山地下1层西部2区$B帮我修修看吧。',
+        text: '下到矿山最底层全靠升降机，可它眼下彻底停摆了。我这边走不开，你去$R矿山地下1层西部区域2$B帮我修修看吧。',
       },
       {
         kind: 'npc',
@@ -365,7 +339,13 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'fey-leader-434',
         speaker: '精灵队长',
-        text: '当年战死的同胞至今还散落在$R永恒之森7$B。若你们肯帮我将他们的遗体安置回$R坟墓$B，我便告诉你们通过结界石的方法。',
+        text: '往前便是$R永恒之森7$B。当年战死的同胞化作$R精灵的亡灵$B，至今还困在那片林子里。',
+      },
+      {
+        kind: 'npc',
+        actor: 'fey-leader-434',
+        speaker: '精灵队长',
+        text: '替我将他们的遗体安置回$R坟墓$B吧。让同胞得以安息，我再告诉你们结界石的事。',
       },
       {
         kind: 'kiyan',
@@ -453,7 +433,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'milriah-2e303d53',
         speaker: '米莉儿',
-        text: '不过只要那些逃兵还躲在暗处，胡同里就永远安生不了。能再麻烦您去$R帝国首都胡同$B，把那$R30名凶恶的逃兵$B一并抓获吗？',
+        text: '不过只要那些逃兵还躲在暗处，小巷里就永远安生不了。能再麻烦您去$R帝国首都小巷$B，把那$R30名凶恶的逃兵$B一并抓获吗？',
       },
       {
         kind: 'kiyan',
@@ -473,7 +453,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
-        text: '下一步实验得去$R被封闭的地下城$B取样，可里头到处是$R贪婪的魔箱怪$B，实在太碍事了。先帮我把它们清理掉吧！',
+        text: '下一步实验得去$R被封锁的地下城$B取样，可里头到处是$R贪婪的魔箱怪$B，实在太碍事了。先帮我把它们清理掉吧！',
       },
       {
         kind: 'kiyan',
@@ -493,7 +473,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
-        text: '趁现在障碍少了，帮我再去$R被封闭的地下城$B除掉恶臭的蛆虫，收集$R20个黑色粘液$B回来。这可是炼成催化剂的关键。',
+        text: '趁现在障碍少了，帮我再去$R被封锁的地下城$B除掉恶臭的蛆虫，收集$R20个黑色粘液$B回来。这可是炼成催化剂的关键。',
       },
       {
         kind: 'kiyan',
@@ -513,7 +493,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
-        text: '就差最后一步了！去$R被封闭的地下城$B除掉$R15个迷路者的亡灵$B、$R15个邪恶的黑暗典籍$B和$R深渊的恶灵$B。',
+        text: '就差最后一步了！去$R被封锁的地下城$B除掉$R15个迷路者的亡灵$B、$R15个邪恶的黑暗典籍$B和$R深渊的恶灵$B。',
       },
       {
         kind: 'npc',
@@ -559,7 +539,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
-        text: '基础材料齐了，老规矩——再去$R被封闭的地下城$B从$R迷路者的亡灵$B、$R邪恶的黑暗典籍$B和$R深渊的恶灵$B身上采集黑暗力量。',
+        text: '基础材料齐了，这次需要更浓烈的黑暗力量——再去$R被封锁的地下城$B除掉$R20个迷路者的亡灵$B、$R20个邪恶的黑暗典籍$B和$R深渊的恶灵$B。',
       },
       {
         kind: 'kiyan',
@@ -602,7 +582,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'milriah-2e303d53',
         speaker: '米莉儿',
-        text: '太感谢您了！那还是先从$R帝国首都胡同$B收缴$R25个被遗弃的武器$B开始吧，路上一定当心。',
+        text: '太感谢您了！那还是先从$R帝国首都小巷$B收缴$R25个被遗弃的武器$B开始吧，路上一定当心。',
       },
       {
         kind: 'kiyan',

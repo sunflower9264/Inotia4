@@ -71,6 +71,8 @@ const REWRITTEN_STATUS_QUEST = 'quest-38';
 const NOT_WIRED_STATUS_QUEST = 'test-not-wired';
 const JOURNAL_PENDING_QUEST = 'test-journal-pending';
 const GIVER_FALLBACK_QUEST = 'test-giver-fallback';
+const POST_COMPLETE_MULTI_GATE_QUEST = 'test-multi-gate-delivery';
+const POST_COMPLETE_TEXT_QUEST = 'test-post-complete-text';
 const MISSING_STATUS_QUEST = 'quest-79';
 const npcStatusText = '测试完成台词：作为 NPC 对白说出。';
 const narrationStatusText = '测试完成台词：作为系统旁白显示。';
@@ -162,6 +164,75 @@ const giverFallbackQuest: CampaignQuest = {
   nextQuestIds: [],
 };
 syntheticCampaign.quests.push(giverFallbackQuest);
+
+const postCompleteTextQuest = findQuest(syntheticCampaign, 'quest-50');
+const postCompleteTextClone: CampaignQuest = {
+  ...JSON.parse(JSON.stringify(postCompleteTextQuest)) as CampaignQuest,
+  id: POST_COMPLETE_TEXT_QUEST,
+  title: '测试完成后事件覆盖完成台词',
+  completeScript: undefined,
+  completeText: '测试完成后事件里的旁白。',
+  groupId: undefined,
+  eventIds: ['test-post-complete-single'],
+  storyEventIds: [],
+  nextQuestIds: [],
+};
+syntheticCampaign.quests.push(postCompleteTextClone);
+syntheticCampaign.scripts['test-post-complete-single'] = {
+  owner: { kind: 'event', event: 'test-post-complete-single' },
+  entry: 'scene-1',
+  nodes: [{
+    id: 'scene-1',
+    presentation: [{ type: 'dialogue', speaker: '', actor: null, portrait: null, presentation: 'narration', text: '测试完成后事件里的旁白。' }],
+    commands: [],
+    exit: { type: 'end' },
+  }],
+};
+syntheticCampaign.events.push({
+  id: 'test-post-complete-single',
+  source: 'quest',
+  script: 'test-post-complete-single',
+  condition: { type: 'all', conditions: [{ type: 'quest', quest: POST_COMPLETE_TEXT_QUEST, status: 'completed' }] },
+  questIds: [POST_COMPLETE_TEXT_QUEST],
+  storyQuestIds: [],
+} as Campaign['events'][number]);
+
+const multiGateQuest: CampaignQuest = {
+  ...JSON.parse(JSON.stringify(postCompleteTextQuest)) as CampaignQuest,
+  id: POST_COMPLETE_MULTI_GATE_QUEST,
+  title: '测试多任务汇聚事件不掩盖交付缺口',
+  completeScript: undefined,
+  completeText: undefined,
+  groupId: undefined,
+  eventIds: ['test-post-complete-multi'],
+  storyEventIds: [],
+  nextQuestIds: [],
+};
+syntheticCampaign.quests.push(multiGateQuest);
+syntheticCampaign.scripts['test-post-complete-multi'] = {
+  owner: { kind: 'event', event: 'test-post-complete-multi' },
+  entry: 'scene-1',
+  nodes: [{
+    id: 'scene-1',
+    presentation: [{ type: 'dialogue', speaker: '测试 NPC', actor: 'test-actor', text: '两个任务都完成后才会触发。' }],
+    commands: [],
+    exit: { type: 'end' },
+  }],
+};
+syntheticCampaign.events.push({
+  id: 'test-post-complete-multi',
+  source: 'quest',
+  script: 'test-post-complete-multi',
+  condition: {
+    type: 'all',
+    conditions: [
+      { type: 'quest', quest: POST_COMPLETE_MULTI_GATE_QUEST, status: 'completed' },
+      { type: 'quest', quest: 'quest-18', status: 'completed' },
+    ],
+  },
+  questIds: [POST_COMPLETE_MULTI_GATE_QUEST, 'quest-18'],
+  storyQuestIds: [],
+} as Campaign['events'][number]);
 
 const missingStatusQuest = findQuest(syntheticCampaign, MISSING_STATUS_QUEST);
 delete (missingStatusQuest as Partial<CampaignQuest>).completeText;
@@ -446,11 +517,12 @@ test('缺口口径排除纯日志外标记、日志外终态路标与即时完�
   assert.equal(journalPending.summary.journalOutside, false);
   assert.ok(journalPending.gaps.some(gap => gap.includes('停在待交付')));
 
-  // 15 个交付后立即触发 on-completed 事件的任务不误报交付缺口，也不在推进剧情里重复显示
+  // 20 个交付后立即触发单一任务 completed 后续事件的任务不误报交付缺口，也不在推进剧情里重复显示
   const postCompleteQuestIds = [
-    'quest-61', 'quest-62', 'quest-150', 'quest-153', 'quest-154',
-    'quest-203', 'quest-252', 'quest-414', 'quest-464', 'quest-465',
-    'quest-466', 'quest-467', 'quest-468', 'quest-474', 'quest-481',
+    'quest-50', 'quest-61', 'quest-62', 'quest-150', 'quest-153', 'quest-154',
+    'quest-203', 'quest-252', 'quest-414', 'quest-460', 'quest-461', 'quest-462',
+    'quest-463', 'quest-464', 'quest-465', 'quest-466', 'quest-467', 'quest-468',
+    'quest-474', 'quest-481',
   ];
   for (const id of postCompleteQuestIds) {
     const detail = detailFor(id);
@@ -468,6 +540,19 @@ test('缺口口径排除纯日志外标记、日志外终态路标与即时完�
       }
     }
   }
+
+  // 多任务汇聚事件不会掩盖单个任务的交付对白缺口
+  const multiGateDetail = syntheticDetailFor(POST_COMPLETE_MULTI_GATE_QUEST);
+  assert.ok(
+    multiGateDetail.gaps.some(gap => gap.includes('交付')),
+    '多任务汇聚的 source:quest 事件不应掩盖单个任务的交付缺口',
+  );
+  assert.equal(multiGateDetail.complete.cards.some(card => card.kind === 'post-complete-event'), false);
+
+  // 单任务 post-complete-event 的对白同步计入 completeTextStatus，不会误报「尚未接入」
+  const postTextDetail = syntheticDetailFor(POST_COMPLETE_TEXT_QUEST);
+  assert.equal(postTextDetail.texts.completeTextStatus, 'narration');
+  assert.equal(postTextDetail.texts.completeTextNote, '已作为系统旁白写入交付剧情');
 });
 
 test('剧本渲染保留旁白表现类型并映射为系统旁白、黑幕旁白与兜底旁白标签', () => {

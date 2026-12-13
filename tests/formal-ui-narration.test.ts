@@ -181,7 +181,7 @@ function createViewFixture() {
     background: FakeNode;
     blocker: FakeNode;
     questPopup: { sync(): void };
-    modalView: { sync(): void };
+    modalView: { sync(): void; invalidate(): void };
     choiceView: { hide(): void };
     sync(target: typeof ui): void;
     paginate(target: typeof ui, text: string): { text: string; end: number }[];
@@ -191,7 +191,7 @@ function createViewFixture() {
   internal.background = new FakeNode();
   internal.blocker = new FakeNode();
   internal.questPopup = { sync() {} };
-  internal.modalView = { sync() {} };
+  internal.modalView = { sync() {}, invalidate() {} };
   internal.choiceView = { hide() {} };
   return { view: internal, ui, surface, domSpeaker };
 }
@@ -325,5 +325,75 @@ test('screen narration keeps frameless centered 28px cream text at y=320', () =>
     assert.equal(runs[0]!.styles.fontSize, '28px');
     assert.equal(runs[0]!.position.x, 396);
     assert.equal(runs[0]!.position.y, 303.5);
+  });
+});
+
+test('narration <-> screen transitions rebuild shell cleanly and resize preserves narration typography without speaker or portrait', () => {
+  withViewport(960, 640, () => {
+    const { view, ui, surface, domSpeaker } = createViewFixture();
+    const internal = view as unknown as {
+      resize(): void;
+      sync(target: typeof ui): void;
+      dialogueDomRuns: FakeLabel[];
+      dialoguePortrait?: FakeImage;
+    };
+    const reflowable = ui as typeof ui & { reflowDialogue?: () => void };
+    let reflowCalls = 0;
+    reflowable.reflowDialogue = () => { reflowCalls++; };
+
+    ui.dialogueLine = {
+      speaker: '',
+      actor: null,
+      portrait: null,
+      presentation: 'narration',
+      text: '系统旁白正文。',
+    };
+    ui.dialoguePageMarkup = ui.dialogueLine.text;
+    ui.portraitFile = 'assets/portraits/kiyan.png';
+    internal.sync(ui);
+    assert.equal(surface.rects.length, 1);
+    assert.equal(domSpeaker.visible, false);
+    assert.equal(internal.dialoguePortrait, undefined);
+
+    // 切到黑幕 screen：必须重建壳层并移除底部黑框与金边。
+    ui.dialogueLine = {
+      speaker: '',
+      actor: null,
+      portrait: null,
+      presentation: 'screen',
+      text: '黑幕转场。',
+    };
+    ui.dialoguePageMarkup = ui.dialogueLine.text;
+    internal.sync(ui);
+    assert.equal(surface.clearCount, 2, 'narration -> screen 必须重建壳层');
+    assert.equal(surface.rects.length, 0);
+    assert.equal(surface.images.length, 0);
+    assert.equal(domSpeaker.visible, false);
+
+    // 再切回 narration：重建底部黑框壳层且仍不显示立绘/说话人。
+    ui.dialogueLine = {
+      speaker: '',
+      actor: null,
+      portrait: null,
+      presentation: 'narration',
+      text: '回到亮地图旁白。',
+    };
+    ui.dialoguePageMarkup = ui.dialogueLine.text;
+    internal.sync(ui);
+    assert.equal(surface.clearCount, 3, 'screen -> narration 必须重建壳层');
+    assert.equal(surface.rects.length, 1);
+    assert.equal(domSpeaker.visible, false);
+    assert.equal(internal.dialoguePortrait, undefined);
+
+    // 视口缩放触发 resize()：保留旁白无立绘无说话人状态并触发重排。
+    internal.resize();
+    assert.equal(reflowCalls, 1);
+    assert.equal(surface.rects.length, 1);
+    assert.equal(domSpeaker.visible, false);
+    assert.equal(internal.dialoguePortrait, undefined);
+    const runs = internal.dialogueDomRuns.filter(run => run.visible);
+    assert.equal(runs[0]!.styles.color, '#f5eedf');
+    assert.equal(runs[0]!.position.x, 30);
+    assert.equal(runs[0]!.position.y, 478);
   });
 });

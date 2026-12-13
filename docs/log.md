@@ -6,9 +6,11 @@
 
 ## [2026-12-13] feat | 全量补齐 123 处任务工作台对白缺口（487 个任务缺口清零）
 
-- **对白注入工具与数据包（`tools/apply-quest-dialogues.ts`、`tools/quest-dialogue-packs/`）**：新增幂等对白注入工具（`--check`/`--apply`），强制校验控制码合法性、禁止内部 ID、禁止修改既有 ID 与任务目标、禁止为日志外任务添加 `quest-popup`、禁止为 5 个日志外终态路标添加完成脚本。按四批（Batch 2 静默交付与日志外接取、Batch 3 全部 28 个主线接取、Batch 4a 29 个早中期支线、Batch 4b 31 个中后期与链式支线、Batch 4c 12 个巴文迪猎人与 11 个保留说话人「融合器」的系列支线）共登记并注入 123 条对白数据包。
-- **内容与契约基线（`public/content/campaign.json`、`tests/fixtures/story-contract-snapshot.json`）**：总脚本数从 914 增至 997（舞台保持 799，存档格式 `SAVE_FORMAT` 保持 7 不变），亮地图系统旁白 83 处、黑幕旁白 65 处均保持幂等；487 个任务的工作台缺口由 123 降至 0（顺序违例 0）。
-- **测试与文档**：更新 `tests/quest-workbench.test.ts`（锁定 487 任务 0 缺口、保留合成 `giver-fallback` 覆盖与「融合器」说话人校验）、`tests/story-performance.test.ts`（`narration` 83 处），并同步 [story-and-quests.md](story-and-quests.md) 与 [tools/AGENTS.md](../tools/AGENTS.md)。
+- **对白注入工具与数据包（`tools/apply-quest-dialogues.ts`、`tools/quest-dialogue-packs/`）**：新增幂等对白注入工具（`--check`/`--apply`），按完整对白字段（正文、说话人、演员、立绘、表现模式）校验幂等，拒绝控制码非法、内部 ID 泄露、节点部分重叠重复追加、脚本覆盖冲突、缺发布人/交付人、日志外 `quest-popup` 与终态路标脚本注入。按五批（Batch 2 静默交付与日志外接取、Batch 3 全部 28 个主线接取、Batch 4a 29 个早中期支线、Batch 4b 31 个中后期与链式支线、Batch 4c 12 个巴文迪猎人与 11 个保留说话人「融合器」的系列支线）共登记并注入 123 条对白数据包。
+- **按幕布状态结构化判定旁白（`tools/migrate-lit-narration.ts`、`tools/wire-complete-text.ts`）**：移除手写黑幕白名单，改为按脚本节点图实时推进 `fade.opacity > 0` 状态判定 `'screen'` / `'narration'`（保留 `$D` 黑字场景），自动修正 5 处黑幕下被误迁为底部旁白的结算台词与 1 处亮地图残留 `screen`，并将 `quest-168` 结算台词归还卓拉德 NPC 对白；最终黑幕/白幕旁白 69 处、亮地图系统旁白 79 处均保持幂等。
+- **工作台与校验加固（`tools/warrior-viewer/quest-model.ts`、`src/application/story-performance-validation.ts`）**：收紧 `postCompleteEvents` 仅匹配单一任务 `completed` 且无其他汇聚门控的即时后续事件，并同步纳入 `completeScriptNames` 以对齐 `CompleteTextStatus`；校验器收紧 `line.portrait == null` 拒绝空串立绘。
+- **内容与契约基线（`public/content/campaign.json`、`tests/fixtures/story-contract-snapshot.json`、`tests/fixtures/story-actor-ledger.json`）**：总脚本数从 914 增至 997（舞台保持 799，存档格式 `SAVE_FORMAT` 保持 7 不变）；487 个任务的工作台缺口由 123 降至 0（顺序违例 0）。
+- **测试与文档**：更新 `tests/quest-workbench.test.ts`、`tests/story-performance.test.ts`、`tests/quest-redesign-batch5.test.ts`、`tests/formal-ui-narration.test.ts` 并新增 `tests/apply-quest-dialogues.test.ts`，同步 [story-and-quests.md](story-and-quests.md) 与 [tools/AGENTS.md](../tools/AGENTS.md)。
 
 ---
 

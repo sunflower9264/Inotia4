@@ -1,25 +1,4 @@
-export interface PackDialogueLine {
-  kind: 'npc' | 'kiyan' | 'narration';
-  actor?: string;
-  speaker?: string;
-  portrait?: string | null;
-  text: string;
-}
-
-export type DialoguePackEntry =
-  | {
-      kind: 'insert-node-dialogue';
-      questId: string;
-      script: string;
-      nodeId: string;
-      position: 'start' | 'end' | 'before-quest-popup';
-      lines: readonly PackDialogueLine[];
-    }
-  | {
-      kind: 'create-offer-script';
-      questId: string;
-      lines: readonly PackDialogueLine[];
-    };
+import type { DialoguePackEntry } from './types.ts';
 
 export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
   // =========================================================================
@@ -285,7 +264,7 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '麻烦你去村子周围的$R浓雾森林3、4$B狩猎$R针刺蜘蛛$B，帮我收集$R7个针刺$B回来吧。那东西细韧锋利，消毒后正好能应急。',
+        text: '麻烦你去村子周围的$R浓雾森林3、4$B狩猎$R针鳞蜘蛛$B，帮我收集$R7个针刺$B回来吧。那东西细韧锋利，消毒后正好能应急。',
       },
     ],
   },
@@ -409,7 +388,7 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '去村庄西南边$R浓雾之森4$B的$R封印地下城3$B，帮我找$R黑纹蛆虫$B收集$R5个黑纹蛆虫的汁液$B吧！熬出来保证让你眼前一亮~',
+        text: '去村庄西南边$R浓雾森林4$B的$R封印地下城3$B，帮我找$R黑纹蛆虫$B收集$R5个黑纹蛆虫的汁液$B吧！熬出来保证让你眼前一亮~',
       },
       {
         kind: 'kiyan',
@@ -526,11 +505,11 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'deponin-s-supply-chief-d3772532',
         speaker: '德普尼恩 补给品商人',
-        text: '别杵在这儿耽误生意了！你要是不信，自己去$R德普尼恩西部$B的旧货站查——货箱、货签还有经手账目都在西边，找到什么算什么。',
+        text: '行了行了，别挡着货摊做买卖！罗尼恩那批货早走了，我这儿忙得很，没事就去$R德普尼恩西部$B转转，别在我眼前晃悠。',
       },
       {
         kind: 'kiyan',
-        text: '（急着把我支去西边，神色很心虚……先去$R德普尼恩西部$B把空补给箱、货签和账本查清楚，看那批补给到底流去哪了。）',
+        text: '（神色躲闪，急着把我往外推……先去$R德普尼恩西部$B的货场转一圈，看看那批补给究竟去了哪儿。）',
       },
     ],
   },
@@ -551,7 +530,7 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '补给品我带走。至于少掉的那几车货怎么交代，到了罗尼恩见分晓。',
+        text: '补给品我带走。剩下的事，到了罗尼恩自然有个交代。',
       },
     ],
   },
@@ -595,17 +574,11 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'spiritual-tree-fc28bf35',
         speaker: '精灵之树',
-        text: '嗯嗯……许久未曾有外乡人踏入这片圣林了。既然你们怀着善意而来，老朽便有一事相托。',
-      },
-      {
-        kind: 'npc',
-        actor: 'spiritual-tree-fc28bf35',
-        speaker: '精灵之树',
-        text: '近来有$R4只凶恶的熊$B在$R永恒之森结界1$B一带肆虐，屡屡折磨林中的小幼苗。若能替我驱除这些恶兽，圣林必会铭记你们的恩德。',
+        text: '哎哟，难得来几个会动弹的客人~正好帮我这$S老树桩$B个忙，把$R永恒之森结界1$B里欺负小幼苗的$R4只凶恶的熊$B赶跑吧！',
       },
       {
         kind: 'kiyan',
-        text: '明白了，那几头熊交给我来解决。',
+        text: '顺路的事。先替你清掉就是。',
       },
     ],
   },
