@@ -243,6 +243,7 @@ export default defineConfig(({ command }) => {
       host: true,
       port: 4003,
       strictPort: true,
+      allowedHosts: ['catgo.online'],
       // 子 agent 的工作树在仓库内且各自带整套素材；Android 构建产物有两万多个文件。
       // 不忽略它们会占满系统文件监听名额，开发服务直接以 ENOSPC 退出。
       watch: { ignored: ['**/.claude/**', '**/android/**', '**/dist/**', '**/.build-*/**', '**/apk-out/**'] },
