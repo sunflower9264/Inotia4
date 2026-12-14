@@ -10,6 +10,7 @@ import {
   saveMigrationV5ToV6,
   saveMigrationV7ToV8,
   saveMigrationV8ToV9,
+  saveMigrationV9ToV10,
 } from '../src/domain/save-migrations.ts';
 import { readSaveRecord } from '../src/domain/save-game.ts';
 import type { StoryWorldViewSnapshot } from '../src/application/world-snapshot.ts';
@@ -217,11 +218,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.ok(hasSaveMigrationChain(6));
   assert.ok(hasSaveMigrationChain(7));
   assert.ok(hasSaveMigrationChain(8));
+  assert.ok(hasSaveMigrationChain(9));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 9);
+  assert.equal(SAVE_FORMAT, 10);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -459,6 +461,10 @@ test('a failing migration returns unreadable without touching the input', () => 
     from: 8,
     to: 9,
     migrate(record) { return record; },
+  }, {
+    from: 9,
+    to: 10,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
   assert.equal(result.kind, 'unreadable');
@@ -506,6 +512,10 @@ test('migration runner advances to the record returned by each step', () => {
   }, {
     from: 8,
     to: 9,
+    migrate(record) { return record; },
+  }, {
+    from: 9,
+    to: 10,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
@@ -1572,4 +1582,103 @@ test('v8→v9 边界防护：quest-216 未播 event-254 不预发魔力袋、sta
   const worldScene = (migrated.world as { scene: { actors: Array<{ visible: boolean; alpha: number }> } }).scene;
   assert.equal(worldScene.actors[0]?.visible, true);
   assert.equal(worldScene.actors[0]?.alpha, 1);
+});
+
+test('v9→v10 主线 Phase 1 迁移：全部 8 个任务状态转换、清退旧专属道具与地面掉落、清退退役脚本运行（严格幂等且可拉起运行时）', () => {
+  const content = loadOfficialQuestContent();
+  const h = createStoryTestRuntime(content);
+  let restored: ReturnType<typeof createStoryTestRuntime> | undefined;
+  try {
+    h.session.applyStoryCommands([
+      { type: 'item-give', item: 'ectoplasm', quantity: 3 },
+      { type: 'item-give', item: 'lumps-of-copper', quantity: 2 },
+      { type: 'item-give', item: 'ben-s-goods', quantity: 5 },
+      { type: 'item-give', item: 'healing-potion-s', quantity: 2 },
+    ]);
+    const base = h.saveGame();
+    const forged = structuredClone(base) as unknown as Record<string, unknown>;
+    forged.format = 9;
+    const session = forged.session as Record<string, unknown>;
+    const qb = session.questBook as { quests: [string, unknown][]; runningQuestIds: string[] };
+    const setQ = (id: string, state: unknown) => {
+      const idx = qb.quests.findIndex(([qid]) => qid === id);
+      if (idx >= 0) qb.quests[idx] = [id, state];
+      else qb.quests.push([id, state]);
+    };
+    setQ('knight-uniform', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 5 } });
+    setQ('quest-11', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 5 } });
+    setQ('quest-29', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 2, 'objective-1': 1 } });
+    setQ('quest-39', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 8 } });
+    setQ('quest-49', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 3, 'objective-1': 2 } });
+    setQ('quest-58', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 10 } });
+    setQ('quest-76', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 10 } });
+    setQ('quest-77', { status: 'completed', cycle: 1, completedCycles: 1, goals: { objective: 12 } });
+    qb.runningQuestIds.push('knight-uniform', 'quest-11', 'quest-29', 'quest-39', 'quest-49', 'quest-58', 'quest-76');
+    session.trackedQuest = 'quest-29';
+
+    session.groundLoot = {
+      nextId: 2,
+      drops: [
+        { id: 'drop-1', map: 'mines-west-section2-b1-83d7f81e', x: 56, y: 120, reward: { kind: 'item', item: 'lumps-of-copper', quantity: 1 } },
+        { id: 'drop-2', map: 'mines-west-section2-b1-83d7f81e', x: 88, y: 120, reward: { kind: 'money', amount: 15 } },
+      ],
+    };
+    session.questItemGeneration = {
+      map: 'mines-west-section2-b1-83d7f81e',
+      mapVisit: 1,
+      nextCheckFrame: 150,
+      generators: [
+        { id: 'quest-item-0', remainingFrames: 0, dropId: 'drop-1', exhausted: false },
+      ],
+    };
+
+    const rt = session.runtime as { runs: unknown[]; pendingOccurrences: unknown[] };
+    rt.runs.push({
+      id: 'run-retired-q29',
+      script: 'offer:quest-29',
+      cursor: { script: 'offer:quest-29', node: 'briefing' },
+      status: 'running',
+    });
+    rt.pendingOccurrences.push({
+      occurrence: { id: 'pending-v9', source: 'quest', key: 'quest-49', sequence: 1 },
+      nextEventIndex: 77,
+    });
+
+    const once = saveMigrationV9ToV10.migrate(forged);
+    const twice = saveMigrationV9ToV10.migrate(once);
+    assert.deepEqual(twice, once, 'saveMigrationV9ToV10 必须严格幂等');
+
+    const reading = readSaveRecord<StoryWorldViewSnapshot>(forged);
+    assert.equal(reading.kind, 'ok', reading.kind === 'ok' ? '' : reading.reason);
+    if (reading.kind !== 'ok') return;
+
+    restored = createStoryTestRuntime(content, { saved: reading.game });
+    // 各任务状态转换
+    assert.equal(restored.session.status('knight-uniform'), 'ready');
+    assert.equal(restored.session.status('quest-11'), 'active');
+    assert.equal(restored.session.status('quest-29'), 'available');
+    assert.equal(restored.session.status('quest-39'), 'active');
+    assert.deepEqual(restored.session.questBook.state('quest-39')?.goals, { objective: 0 });
+    assert.equal(restored.session.status('quest-49'), 'active');
+    assert.equal(restored.session.status('quest-58'), 'ready');
+    assert.equal(restored.session.status('quest-76'), 'ready');
+    assert.equal(restored.session.status('quest-77'), 'completed');
+    assert.equal(reading.game.session.trackedQuest, undefined);
+    // 旧专属道具已清，非任务药水保留
+    assert.equal(restored.session.bag.count('ectoplasm'), 0);
+    assert.equal(restored.session.bag.count('lumps-of-copper'), 0);
+    assert.equal(restored.session.bag.count('ben-s-goods'), 0);
+    assert.ok(restored.session.bag.count('healing-potion-s') >= 2);
+    // 地面铜块清理且生成器条目保留、dropId 解绑
+    assert.equal(reading.game.session.groundLoot.drops.length, 1);
+    assert.equal(reading.game.session.groundLoot.drops[0]?.id, 'drop-2');
+    assert.equal(reading.game.session.questItemGeneration.generators.length, 1);
+    assert.equal(reading.game.session.questItemGeneration.generators[0]?.dropId, undefined);
+    // 退役脚本运行已清且 pendingOccurrences.nextEventIndex 归零
+    assert.equal(reading.game.session.runtime.runs.length, 0);
+    assert.equal(reading.game.session.runtime.pendingOccurrences[0]?.nextEventIndex, 0);
+  } finally {
+    restored?.dispose();
+    h.dispose();
+  }
 });

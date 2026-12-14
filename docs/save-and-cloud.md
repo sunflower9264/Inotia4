@@ -8,6 +8,7 @@ sources:
   - src/domain/quest-redesign-v3.ts
   - src/domain/off-journal-migration-v8.ts
   - src/domain/quest-rollback-v9.ts
+  - src/domain/main-quest-overhaul-v10.ts
   - src/domain/save-game.ts
   - tools/audit-story-contract.ts
   - src/domain/enemy-roster.ts
@@ -51,7 +52,7 @@ related:
 
 ## 1. 存档格式契约与版本化迁移
 
-- **外层结构（`src/domain/save-game.ts`）**：存档记录为 `{ format, summary, session, world }`，当前 `SAVE_FORMAT = 9`，最早可迁移版本为 `FIRST_SAVE_FORMAT = 1`（`src/domain/save-format.ts`）：
+- **外层结构（`src/domain/save-game.ts`）**：存档记录为 `{ format, summary, session, world }`，当前 `SAVE_FORMAT = 10`，最早可迁移版本为 `FIRST_SAVE_FORMAT = 1`（`src/domain/save-format.ts`）：
   - **场景演员身份形状**：`world.scene` 与 `session.runtime.runs[].stage.scene/scenes[]` 的演员直接存 `ref`（可选 `placement`）。`worldEntityId`/`memberId`/`enemyKey` 是旧实现留下的可忽略字段，不参与读取，也不承担形状区分；缺 `ref` 的记录由候选读档校验拒绝。
   - **读取版本语义**：当前版本正常读取；更旧但拥有完整迁移链的版本标记为 `migratable`，在 `readSaveRecord` 结构校验前于内存中升级；版本 0 或缺少完整迁移链的旧格式按空槽（EMPTY）显示，比当前新的版本显示「版本过新」。更新或结构损坏的记录在绘制 `EMPTY` 底图的同时**叠画槽位标题与具体不可读原因**（如版本号过新、迁移失败或 JSON 损坏，不可仅显示无字空槽图；内部详细领域校验句仅写入 `load-validation-failed` 诊断，给玩家统一提示“游戏存档出错”）。
   - **版本化迁移（`src/domain/save-migrations.ts`）**：注册表以源版本为键，每步只允许 `to = from + 1`，运行器使用每步返回的记录并在每步写回 `format`。v1→v2 把 `quest-npc-located-npc-*` 实体 ID 与 `entity:` 舞台句柄改成 `story-npc-*`，覆盖 `session.storyWorld.entities`、`world.generatedEntities`、`world.scene`（含 `visit.generatedEntities`）、`world.triggerContacts.characters`、`session.runtime.runs[].stage.scene/scenes/cast/bindings` 与 `runtime.pendingOccurrences[].occurrence.entity`；新旧 ID 同时存在时按目标 ID 合并，并保留 `removed` 的单调事实。`removed-entity` / `removed-placement` 墓碑里的实体 ID 也改写并按目标去重；普通 `flags`、`choices`、`summary`、运行 ID 与任务/脚本引用不改。
@@ -62,6 +63,7 @@ related:
   - **v6→v7（`saveMigrationV6ToV7`）**：随 `quest-130`「奇异之书」的目标从交互抓书改为击杀 `enemy-bizarre-flying-book-1`，存档结构不变，迁移原样返回记录；目标 id 与数量未变，旧档中的抓取计数按击杀计数沿用，旧档读取后写回当前格式。
   - **v7→v8（`saveMigrationV7ToV8`）**：随全部 135 条历史日志外任务彻底退役为原生遭遇战、近身事件与语义标记，按单一事实源 `src/domain/off-journal-migration-v8.ts`（`collectV7ToV8QuestEffects`）将旧档中退役任务的 `status`/`goals` 无损翻译到 `session.storyWorld.flags`、`session.storyWorld.encounters`、`session.runtime.completedEvents` 与 `session.runtime.pendingOccurrences`（覆盖击杀瞬间 `ready` 旧档自动续播战后剧情、跳过已有 `active` 遭遇防提前判胜、排除运行/等待中事件避免写入 `completedEvents`、清理退役任务 `pendingOccurrences` 并将剩余 `source: 'quest'` 的 `nextEventIndex` 归零防越界，以及清理 4 段已退役 `complete:quest-*` 脚本运行），并从 `questBook.quests`、`runningQuestIds`、`receipts` 与 `trackedQuest` 中剥离退役任务 ID。迁移严格幂等。
   - **v8→v9（`saveMigrationV8ToV9`）**：随 51 个改造任务（26 主线 + 25 支线）全部回滚至原版玩法与剧情，按 `src/domain/quest-rollback-v9.ts` 将 31 个目标变更任务（含 `active` / `ready` / `completed`）重置回原版目标键与状态（`talk` 回到 `ready`、非 `talk` 回到 `active` 并同步 `runningQuestIds`）；针对 4 类潜在卡关点做无损防软锁恢复——已开启改造分支或持有旧进度的「解药」(`quest-214`) 补发 `prescription`、`quest-216` 补发 `oogle-queen-s-charm-pouch`、`quest-192` 与 `quest-224` 按战后与战中场景补齐原版非重复遭遇战与 `pendingOccurrences`；保护「强盗的威胁」(`quest-93` / `quest-94` / `quest-95`) 赎金与强攻分支进度；幂等清理全部 61 条退役改造事件（`completedEvents` / `handledOccurrences` / `triggerContacts` / `runs`）、27 段改造脚本的已删节点、63 处退役摆放、4 场退役遭遇战（含 `world.world` 战斗快照）、97 个退役标记、33 个退役选择、`q76-trace-2` 一次性宝箱记录与 `quest-npc-npc-627` 隐藏实体状态，并将剩余 `pendingOccurrences[].nextEventIndex` 归零。迁移严格幂等。
+  - **v9→v10（`saveMigrationV9ToV10`）**：随主线 Phase 1（序章至第 3 章共 8 个刷子任务：`knight-uniform`、`quest-11`、`quest-29`、`quest-39`、`quest-49`、`quest-58`、`quest-76`、`quest-77`）去刷子化重构，按 `src/domain/main-quest-overhaul-v10.ts` 对齐 8 个任务目标（`quest-39` 保持 `{ objective: 0 }`，其余 7 个转为 `{}`）；保留 `knight-uniform` / `quest-49` / `quest-58` / `quest-76` / `quest-77` 的 `ready` 可直接交付原 NPC，将 `quest-11` 与 `quest-39` 的 `ready` 重置回 `active` 以防跳过新遭遇战软锁，将 `quest-29` 的 `active`/`ready` 重置回 `available`（并同步 `runningQuestIds` 与 `trackedQuest`）让旧档进入新的双手段交涉；同步清退背包与地面掉落中已退役的 7 种专属任务物品（同时解绑 `questItemGeneration.generators[].dropId` 保留生成器数量不变）、清理退役脚本运行（`complete:quest-11` / `offer:quest-29` / `complete:quest-29`），并将 `pendingOccurrences[].nextEventIndex` 归零。迁移严格幂等。
   - **写回边界**：预览（`peek`）只读外层摘要、不迁移；读档（`inspect`）只在内存中迁移；两者都不写存储。覆盖保存、改名、云备份与云恢复写入当前格式。迁移失败返回不可读原因，不删除或覆盖原档。
   - **任务目标按当前内容对齐（`src/application/saved-game.ts`）**：内容更新可能给任务增删目标或改变数量，旧档随之出现缺失目标、已删除目标或超过新数量的进度。正常读档路径里 `SaveSlots.inspect` 已把旧格式升到当前格式，所以不能用“源格式更旧”判断；`prepareSavedGame` 在 `restoreSaveGame` 之前对每份存档按当前 `campaign.quests` 检查结构，只有出现差异才修：缺失目标补 0、已删除目标丢弃、超数量夹到目标数量。结构一致的存档完全不动，因此玩家本次读档后的正常进度不会被反复清零。未知任务仍按原有校验拒绝。
   - **代码约束**：`tests/save-migrations.test.ts` 要求每个低于当前版本的格式都有连续迁移；`tools/audit-story-contract.ts -- --update` 在存档引用标识（摆放、敌怪落点、任务/目标、事件、脚本/节点、舞台演员与世界实体绑定、flag/choice）被删除或改名，或已有任务的目标被增删、目标类型/目标/数量变化，而 `SAVE_FORMAT` 未升时拒绝写入，升格式时必须存在完整迁移链；新增一个全新任务及其目标允许直接写入。存档存储键前缀 `inotia4.story.v1` 是命名空间，不随 `SAVE_FORMAT` 改变。

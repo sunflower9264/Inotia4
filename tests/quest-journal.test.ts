@@ -74,12 +74,16 @@ test('groups appear once, main quests precede side quests, and unreached steps s
 });
 
 test('journal shows live objective progress and uniformly gray completed descriptions', () => {
+  const sampleCampaign = structuredClone(campaign);
+  const ku = sampleCampaign.quests.find(quest => quest.id === 'knight-uniform')!;
+  ku.completion = 'all';
+  ku.goals = [{ id: 'objective', kind: 'item', target: 'ectoplasm', quantity: 5, label: '灵魂物质' }];
   const progress = states({
     'cardinal-summons': questProgress('completed'),
     'meet-portia': questProgress('completed'),
     'knight-uniform': questProgress('active',{objective:2}),
   });
-  let group = questJournal(campaign, progress)[0];
+  let group = questJournal(sampleCampaign, progress)[0];
   let text = questJournalText(group, id => names[id]);
   assert.ok(text.includes('$R&N灵魂物质: 2/5$B'));
   const parts = questTextParts(text), completedStart = parts.findIndex(part => 'text' in part && part.text === '[完成]');
@@ -88,11 +92,11 @@ test('journal shows live objective progress and uniformly gray completed descrip
   assert.equal(visibleQuestText(text).includes('$'), false);
   assert.equal(visibleQuestText(text).includes('&C'), false);
   progress.set('knight-uniform', questProgress('ready',{objective:9}));
-  group = questJournal(campaign, progress)[0];
+  group = questJournal(sampleCampaign, progress)[0];
   text = questJournalText(group, id => names[id]);
   assert.ok(text.includes('$S&N灵魂物质: 5/5$B'));
   assert.equal(group.ready, true);
-  const talk = questJournal(campaign, states({ 'cardinal-summons': questProgress('ready') }))[0];
+  const talk = questJournal(sampleCampaign, states({ 'cardinal-summons': questProgress('ready') }))[0];
   assert.ok(questJournalText(talk, id => names[id]).includes('$S&N与贝伦多进行对话$B'));
 });
 

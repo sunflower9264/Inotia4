@@ -733,58 +733,6 @@
         "role": "complete"
       }
     },
-    "complete:quest-11": {
-      "entry": "settle",
-      "nodes": [
-        {
-          "id": "settle",
-          "presentation": [
-            {
-              "type": "dialogue",
-              "actor": "wizard-grumman-fe20dafb",
-              "portrait": null,
-              "speaker": "魔法师 格鲁曼",
-              "text": "哇~那么多野狼都被解决了？真是太感谢了…"
-            }
-          ],
-          "commands": [
-            {
-              "type": "quest",
-              "command": {
-                "type": "complete",
-                "quest": "quest-11"
-              }
-            }
-          ],
-          "exit": {
-            "type": "next",
-            "target": {
-              "script": "complete:quest-11",
-              "node": "reward-popup"
-            }
-          }
-        },
-        {
-          "id": "reward-popup",
-          "presentation": [
-            {
-              "type": "quest-popup",
-              "kind": "complete",
-              "quest": "quest-11"
-            }
-          ],
-          "commands": [],
-          "exit": {
-            "type": "end"
-          }
-        }
-      ],
-      "owner": {
-        "kind": "quest",
-        "quest": "quest-11",
-        "role": "complete"
-      }
-    },
     "complete:quest-12": {
       "entry": "settle",
       "nodes": [
@@ -886,58 +834,6 @@
       "owner": {
         "kind": "quest",
         "quest": "quest-18",
-        "role": "complete"
-      }
-    },
-    "complete:quest-29": {
-      "entry": "settle",
-      "nodes": [
-        {
-          "id": "settle",
-          "presentation": [
-            {
-              "type": "dialogue",
-              "actor": "chef-robbie-3401d91d",
-              "portrait": null,
-              "speaker": "厨师 罗飞",
-              "text": "嗯...这些应该够了。"
-            }
-          ],
-          "commands": [
-            {
-              "type": "quest",
-              "command": {
-                "type": "complete",
-                "quest": "quest-29"
-              }
-            }
-          ],
-          "exit": {
-            "type": "next",
-            "target": {
-              "script": "complete:quest-29",
-              "node": "reward-popup"
-            }
-          }
-        },
-        {
-          "id": "reward-popup",
-          "presentation": [
-            {
-              "type": "quest-popup",
-              "kind": "complete",
-              "quest": "quest-29"
-            }
-          ],
-          "commands": [],
-          "exit": {
-            "type": "end"
-          }
-        }
-      ],
-      "owner": {
-        "kind": "quest",
-        "quest": "quest-29",
         "role": "complete"
       }
     },
@@ -6322,14 +6218,14 @@
               "actor": "wizard-grumman-fe20dafb",
               "portrait": null,
               "speaker": "魔法师 格鲁曼",
-              "text": "……等等！这附近全是$R野狼$B，我这一身法师袍可禁不住咬。你先把$R哈怒恩丛林2$B里那$R5只野狼$B收拾了，我才敢跟你走！"
+              "text": "别、别过来！外面全是狼，我一出去就会被撕碎的！"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "……真麻烦。在这里别乱跑，我去去就回。"
+              "text": "……闭嘴，退后。狼群已经摸到坡口了。"
             }
           ],
           "commands": [
@@ -6646,21 +6542,14 @@
               "actor": "mine-specialist-dolpe-9e540a7c",
               "portrait": null,
               "speaker": "矿山技术员 多普",
-              "text": "下到矿山最底层全靠升降机，可眼下少了发电材料。你去$R矿山地下一层西部2区$B帮我找$R10个铅块$B和$R5个铜块$B来吧。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "mine-specialist-dolpe-9e540a7c",
-              "portrait": null,
-              "speaker": "矿山技术员 多普",
-              "text": "$R铅块$B可以从$R坚硬的翅膀粘液怪$B身上拿到，$R铜块$B在西部区域随处都能捡到。"
+              "text": "升降机的蓄电池坏了，$R矿山地下一层西部2区$B深处的工棚里还封存着一整箱$R铅铜电极料$B，可那群$R坚硬的翅膀粘液怪$B霸着矿道不让靠近……"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "知道了。"
+              "text": "箱子在西区深处？等着。"
             }
           ],
           "commands": [
@@ -18413,7 +18302,7 @@
             },
             {
               "type": "dialogue",
-              "text": "你现在的身份是受到贝伦多红衣主教推荐的$R见习骑士$B。&P首先要伪造一件帝国骑士团的制服，不过现在缺少一种魔法试剂..&P你到$R黑暗骑士团地下训练场2$B深处，从$R试验用精灵$B身上弄$R5个灵魂物质$B给我吧。",
+              "text": "你现在的身份是受到贝伦多红衣主教推荐的$R见习骑士$B。&P伪造骑士团制服还差一颗高纯度灵核，$R黑暗骑士团地下训练场2$B最里头那具失控试验体，去拆了它。&P顺便让我看看，卓拉德挑的人配不配接这趟差事。",
               "speaker": "费罗赛普妮",
               "actor": "portia"
             },
@@ -18424,7 +18313,7 @@
             },
             {
               "type": "dialogue",
-              "text": "没问题。",
+              "text": "……知道了。",
               "speaker": "凯恩",
               "actor": "kiyan"
             },
@@ -24469,7 +24358,7 @@
             },
             {
               "type": "dialogue",
-              "text": "哦哦~谢了哈~这些应该足够了。",
+              "text": "好、好，我这就把路告诉你……",
               "speaker": "厨师 罗飞",
               "actor": "chef-robbie-3401d91d"
             },
@@ -44895,7 +44784,7 @@
             },
             {
               "type": "dialogue",
-              "text": "哎...好吧。就试一试吧。&N首先我们需要一些点火的材料。&P在这附近生活的$R毒刺仙人掌$B的$R油$B，如果用魔法加工，就会成为最好的燃料了。&P先去弄来$R10个$B左右的$R毒刺仙人掌之油$B吧。",
+              "text": "哎...好吧。就试一试吧。&N首先我们需要一些点火的材料。&P$R卡姆兰荒野$B东北深处长着一株汁液最浓的$R巨型仙人掌母株$B，一株的油囊就够用魔法加工成燃料了。&P速去把它的油囊取回来吧。",
               "speaker": "尼罗妮蒂",
               "actor": "nirniti-3c3ca603"
             },
@@ -67592,7 +67481,7 @@
             },
             {
               "type": "dialogue",
-              "text": "去村子$R东北处$B的$R德罗斯湿地$B可以看到一个$R洞穴$B。&P居住在那里的$R狡猾的魔箱怪$B不久前攻击了我的商团，把我的交易品都给抢走了。&P现在你去把那些$R狡猾的魔箱怪$B干掉，找回$R10个$B左右的$R交易品$B吧。",
+              "text": "去村子$R东北处$B的$R德罗斯湿地$B可以看到一个$R洞穴$B。&P居住在那里的$R魔箱怪$B不久前袭击了我的商团，把一批$R封印货箱$B拖进洞穴深处了。&P你去洞穴深处把那批$R交易品$B追回来吧。",
               "speaker": "贝恩",
               "actor": "ben-a380d77f"
             },
@@ -67788,7 +67677,7 @@
             },
             {
               "type": "dialogue",
-              "text": "好，接下来你只要再帮我一个忙就好了。&P最近因为村子西北部的$R德罗斯湿地$B里有很多$R蛇$B频频出没，使交易量大幅减少了呢。&P去湿地处置$R12只德罗斯湿地蛇$B吧。只要你能做到这个，我就告诉你去帝国的路。",
+              "text": "好，接下来你只要再帮我一个忙就好了。&P最近$R德罗斯湿地2$B的商道被一群$R沼泽蛇$B盘踞堵死了，商队根本过不去，交易量大幅减少了呢。&P去把那处$R蛇巢$B清掉吧。只要你能做到这个，我就告诉你去帝国的路。",
               "speaker": "贝恩",
               "actor": "ben-a380d77f"
             },
@@ -236377,72 +236266,6 @@
         "role": "complete"
       }
     },
-    "offer:quest-29": {
-      "entry": "briefing",
-      "nodes": [
-        {
-          "id": "briefing",
-          "presentation": [
-            {
-              "type": "dialogue",
-              "actor": "chef-robbie-3401d91d",
-              "portrait": null,
-              "speaker": "厨师 罗飞",
-              "text": "嘘，小声点~你是想潜进哥布林根据地吧？我知道一条秘密通道，不过天底下可没有白给的情报。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "chef-robbie-3401d91d",
-              "portrait": null,
-              "speaker": "厨师 罗飞",
-              "text": "帮我弄来$R5个石灰洞蛆虫的嫩肉$B和$R5个吸血蝙蝠的脆骨$B，凑齐食材我就把路告诉你。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "……成交。你最好说话算话。"
-            }
-          ],
-          "commands": [
-            {
-              "type": "quest",
-              "command": {
-                "type": "accept",
-                "quest": "quest-29"
-              }
-            }
-          ],
-          "exit": {
-            "type": "next",
-            "target": {
-              "script": "offer:quest-29",
-              "node": "start-popup"
-            }
-          }
-        },
-        {
-          "id": "start-popup",
-          "presentation": [
-            {
-              "type": "quest-popup",
-              "kind": "start",
-              "quest": "quest-29"
-            }
-          ],
-          "commands": [],
-          "exit": {
-            "type": "end"
-          }
-        }
-      ],
-      "owner": {
-        "kind": "quest",
-        "quest": "quest-29",
-        "role": "offer"
-      }
-    },
     "offer:quest-168": {
       "entry": "briefing",
       "nodes": [
@@ -243551,6 +243374,2303 @@
         "quest": "quest-478",
         "role": "offer"
       }
+    },
+    "event-knight-uniform-trial": {
+      "owner": {
+        "kind": "event",
+        "event": "event-knight-uniform-trial"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "shadow-training-dungeon-2-a6b8293b",
+              "x": 104,
+              "y": 472,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": [
+                {
+                  "id": "reagent-0",
+                  "actor": "enemy-reagents-1",
+                  "x": 280,
+                  "y": 488,
+                  "facing": "west",
+                  "visible": false
+                },
+                {
+                  "id": "reagent-1",
+                  "actor": "enemy-reagents-1",
+                  "x": 328,
+                  "y": 472,
+                  "facing": "west",
+                  "visible": false
+                },
+                {
+                  "id": "reagent-2",
+                  "actor": "enemy-reagents-1",
+                  "x": 328,
+                  "y": 520,
+                  "facing": "west",
+                  "visible": false
+                }
+              ]
+            },
+            {
+              "type": "walk",
+              "target": "player",
+              "ensure": true,
+              "x": 168,
+              "y": 488,
+              "speedPxPerSecond": 133.33333333333334,
+              "followCamera": true
+            },
+            {
+              "type": "face",
+              "target": "player",
+              "ensure": true,
+              "facing": "east"
+            },
+            {
+              "type": "camera-point",
+              "x": 280,
+              "y": 488,
+              "motion": "pan"
+            },
+            {
+              "type": "appear",
+              "target": "reagent-0",
+              "mode": "create",
+              "x": 280,
+              "y": 488,
+              "facing": "west"
+            },
+            {
+              "type": "appear",
+              "target": "reagent-1",
+              "mode": "create",
+              "x": 328,
+              "y": 472,
+              "facing": "west"
+            },
+            {
+              "type": "appear",
+              "target": "reagent-2",
+              "mode": "create",
+              "x": 328,
+              "y": 520,
+              "facing": "west"
+            },
+            {
+              "type": "effect",
+              "target": "player",
+              "effect": "story-attention"
+            },
+            {
+              "type": "wait",
+              "durationMs": 480
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "……失控的试验体都在这儿了。"
+            },
+            {
+              "type": "camera",
+              "target": "player",
+              "motion": "pan"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-knight-uniform-trial",
+              "node": "done"
+            }
+          }
+        },
+        {
+          "id": "done",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-knight-uniform-trial-battle",
+              "map": "shadow-training-dungeon-2-a6b8293b",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "reagent-0",
+                  "enemyId": "enemy-reagents-1",
+                  "x": 280,
+                  "y": 488
+                },
+                {
+                  "id": "reagent-1",
+                  "enemyId": "enemy-reagents-1",
+                  "x": 328,
+                  "y": 472
+                },
+                {
+                  "id": "reagent-2",
+                  "enemyId": "enemy-reagents-1",
+                  "x": 328,
+                  "y": 520
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 72,
+                  "y": 408
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 88,
+                  "y": 408
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 104,
+                  "y": 408
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 120,
+                  "y": 408
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-knight-uniform-trial",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-knight-uniform-trial",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "shadow-training-dungeon-2-a6b8293b",
+              "x": 168,
+              "y": 488,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "……灵核到手了。回去交给费罗赛普妮。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "knight-uniform"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-11-ambush": {
+      "owner": {
+        "kind": "event",
+        "event": "event-quest-11-ambush"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "training-dungeon-two",
+              "x": 504,
+              "y": 72,
+              "facing": "west",
+              "playerVisible": true,
+              "cast": [
+                {
+                  "id": "wizard-grumman-fe20dafb",
+                  "actor": "wizard-grumman-fe20dafb",
+                  "binding": "world",
+                  "characterId": "npc-60",
+                  "worldEntityId": "quest-npc-npc-60",
+                  "authority": "npc",
+                  "x": 552,
+                  "y": 72,
+                  "facing": "west",
+                  "visible": true
+                },
+                {
+                  "id": "boss-wolf",
+                  "actor": "enemy-starving-boss-wolf-1",
+                  "x": 424,
+                  "y": 56,
+                  "facing": "east",
+                  "visible": false
+                },
+                {
+                  "id": "wild-wolf-1",
+                  "actor": "enemy-wild-wolf-1",
+                  "x": 456,
+                  "y": 40,
+                  "facing": "east",
+                  "visible": false
+                },
+                {
+                  "id": "wild-wolf-2",
+                  "actor": "enemy-wild-wolf-1",
+                  "x": 456,
+                  "y": 72,
+                  "facing": "east",
+                  "visible": false
+                },
+                {
+                  "id": "wild-wolf-3",
+                  "actor": "enemy-wild-wolf-1",
+                  "x": 408,
+                  "y": 72,
+                  "facing": "east",
+                  "visible": false
+                }
+              ]
+            },
+            {
+              "type": "camera-point",
+              "x": 448,
+              "y": 56,
+              "motion": "pan"
+            },
+            {
+              "type": "appear",
+              "target": "boss-wolf",
+              "mode": "create",
+              "x": 424,
+              "y": 56,
+              "facing": "east"
+            },
+            {
+              "type": "appear",
+              "target": "wild-wolf-1",
+              "mode": "create",
+              "x": 456,
+              "y": 40,
+              "facing": "east"
+            },
+            {
+              "type": "appear",
+              "target": "wild-wolf-2",
+              "mode": "create",
+              "x": 456,
+              "y": 72,
+              "facing": "east"
+            },
+            {
+              "type": "appear",
+              "target": "wild-wolf-3",
+              "mode": "create",
+              "x": 408,
+              "y": 72,
+              "facing": "east"
+            },
+            {
+              "type": "effect",
+              "target": "wizard-grumman-fe20dafb",
+              "effect": "story-surprise"
+            },
+            {
+              "type": "wait",
+              "durationMs": 420
+            },
+            {
+              "type": "dialogue",
+              "speaker": "魔法师 格鲁曼",
+              "actor": "wizard-grumman-fe20dafb",
+              "portrait": null,
+              "text": "呜哇——！狼王带队扑上来了！救命啊！"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "站远点，别碍事。"
+            },
+            {
+              "type": "camera",
+              "target": "player",
+              "motion": "pan"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-11-ambush",
+              "node": "done"
+            }
+          }
+        },
+        {
+          "id": "done",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-quest-11-ambush-battle",
+              "map": "training-dungeon-two",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "boss-wolf",
+                  "enemyId": "enemy-starving-boss-wolf-1",
+                  "x": 424,
+                  "y": 56
+                },
+                {
+                  "id": "wild-wolf-1",
+                  "enemyId": "enemy-wild-wolf-1",
+                  "x": 456,
+                  "y": 40
+                },
+                {
+                  "id": "wild-wolf-2",
+                  "enemyId": "enemy-wild-wolf-1",
+                  "x": 456,
+                  "y": 72
+                },
+                {
+                  "id": "wild-wolf-3",
+                  "enemyId": "enemy-wild-wolf-1",
+                  "x": 408,
+                  "y": 72
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 360,
+                  "y": 104
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 376,
+                  "y": 104
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 392,
+                  "y": 104
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 408,
+                  "y": 104
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-quest-11-ambush",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-quest-11-ambush",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "training-dungeon-two",
+              "x": 504,
+              "y": 72,
+              "facing": "east",
+              "playerVisible": true,
+              "cast": [
+                {
+                  "id": "wizard-grumman-fe20dafb",
+                  "actor": "wizard-grumman-fe20dafb",
+                  "binding": "world",
+                  "characterId": "npc-60",
+                  "worldEntityId": "quest-npc-npc-60",
+                  "authority": "npc",
+                  "x": 552,
+                  "y": 72,
+                  "facing": "west",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "speaker": "魔法师 格鲁曼",
+              "actor": "wizard-grumman-fe20dafb",
+              "portrait": null,
+              "text": "哇……狼群真的全被赶跑了？真是太感谢了……"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-complete",
+                "quest": "quest-11"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-11-ambush",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-11"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-11-ambush-retry": {
+      "owner": {
+        "kind": "event",
+        "event": "event-quest-11-ambush-retry"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "training-dungeon-two",
+              "x": 504,
+              "y": 72,
+              "facing": "west",
+              "playerVisible": true,
+              "cast": [
+                {
+                  "id": "wizard-grumman-fe20dafb",
+                  "actor": "wizard-grumman-fe20dafb",
+                  "binding": "world",
+                  "characterId": "npc-60",
+                  "worldEntityId": "quest-npc-npc-60",
+                  "authority": "npc",
+                  "x": 552,
+                  "y": 72,
+                  "facing": "west",
+                  "visible": true
+                },
+                {
+                  "id": "boss-wolf",
+                  "actor": "enemy-starving-boss-wolf-1",
+                  "x": 424,
+                  "y": 56,
+                  "facing": "east",
+                  "visible": false
+                },
+                {
+                  "id": "wild-wolf-1",
+                  "actor": "enemy-wild-wolf-1",
+                  "x": 456,
+                  "y": 40,
+                  "facing": "east",
+                  "visible": false
+                },
+                {
+                  "id": "wild-wolf-2",
+                  "actor": "enemy-wild-wolf-1",
+                  "x": 456,
+                  "y": 72,
+                  "facing": "east",
+                  "visible": false
+                },
+                {
+                  "id": "wild-wolf-3",
+                  "actor": "enemy-wild-wolf-1",
+                  "x": 408,
+                  "y": 72,
+                  "facing": "east",
+                  "visible": false
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "speaker": "魔法师 格鲁曼",
+              "actor": "wizard-grumman-fe20dafb",
+              "portrait": null,
+              "text": "那群狼还在坡口守着……小心，它们又扑上来了！"
+            },
+            {
+              "type": "appear",
+              "target": "boss-wolf",
+              "mode": "create",
+              "x": 424,
+              "y": 56,
+              "facing": "east"
+            },
+            {
+              "type": "appear",
+              "target": "wild-wolf-1",
+              "mode": "create",
+              "x": 456,
+              "y": 40,
+              "facing": "east"
+            },
+            {
+              "type": "appear",
+              "target": "wild-wolf-2",
+              "mode": "create",
+              "x": 456,
+              "y": 72,
+              "facing": "east"
+            },
+            {
+              "type": "appear",
+              "target": "wild-wolf-3",
+              "mode": "create",
+              "x": 408,
+              "y": 72,
+              "facing": "east"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "退后，这次彻底清掉。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-11-ambush-retry",
+              "node": "done"
+            }
+          }
+        },
+        {
+          "id": "done",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-quest-11-ambush-retry-battle",
+              "map": "training-dungeon-two",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "boss-wolf",
+                  "enemyId": "enemy-starving-boss-wolf-1",
+                  "x": 424,
+                  "y": 56
+                },
+                {
+                  "id": "wild-wolf-1",
+                  "enemyId": "enemy-wild-wolf-1",
+                  "x": 456,
+                  "y": 40
+                },
+                {
+                  "id": "wild-wolf-2",
+                  "enemyId": "enemy-wild-wolf-1",
+                  "x": 456,
+                  "y": 72
+                },
+                {
+                  "id": "wild-wolf-3",
+                  "enemyId": "enemy-wild-wolf-1",
+                  "x": 408,
+                  "y": 72
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 360,
+                  "y": 104
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 376,
+                  "y": 104
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 392,
+                  "y": 104
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 408,
+                  "y": 104
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-quest-11-ambush-retry",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-quest-11-ambush-retry",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "training-dungeon-two",
+              "x": 504,
+              "y": 72,
+              "facing": "east",
+              "playerVisible": true,
+              "cast": [
+                {
+                  "id": "wizard-grumman-fe20dafb",
+                  "actor": "wizard-grumman-fe20dafb",
+                  "binding": "world",
+                  "characterId": "npc-60",
+                  "worldEntityId": "quest-npc-npc-60",
+                  "authority": "npc",
+                  "x": 552,
+                  "y": 72,
+                  "facing": "west",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "speaker": "魔法师 格鲁曼",
+              "actor": "wizard-grumman-fe20dafb",
+              "portrait": null,
+              "text": "哇……狼群真的全被赶跑了？真是太感谢了……"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-complete",
+                "quest": "quest-11"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-11-ambush-retry",
+              "node": "reward-popup"
+            }
+          }
+        },
+        {
+          "id": "reward-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-11"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-29-negotiation": {
+      "owner": {
+        "kind": "event",
+        "event": "event-quest-29-negotiation"
+      },
+      "entry": "check-accepted",
+      "nodes": [
+        {
+          "id": "check-accepted",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "quest",
+              "quest": "quest-29",
+              "status": "active"
+            },
+            "then": {
+              "script": "event-quest-29-negotiation",
+              "node": "retry-intro"
+            },
+            "otherwise": {
+              "script": "event-quest-29-negotiation",
+              "node": "intro"
+            }
+          }
+        },
+        {
+          "id": "intro",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "goblin-s-lair-2-86774f0b",
+              "x": 152,
+              "y": 104,
+              "facing": "west",
+              "playerVisible": true,
+              "cast": [
+                {
+                  "id": "chef-robbie-3401d91d",
+                  "actor": "chef-robbie-3401d91d",
+                  "binding": "world",
+                  "characterId": "npc-164",
+                  "worldEntityId": "quest-npc-npc-164",
+                  "authority": "npc",
+                  "x": 104,
+                  "y": 104,
+                  "facing": "east",
+                  "visible": true
+                },
+                {
+                  "id": "guard-0",
+                  "actor": "enemy-goblin-guard-1",
+                  "x": 216,
+                  "y": 104,
+                  "facing": "west",
+                  "visible": false
+                },
+                {
+                  "id": "guard-1",
+                  "actor": "enemy-goblin-guard-1",
+                  "x": 200,
+                  "y": 152,
+                  "facing": "west",
+                  "visible": false
+                },
+                {
+                  "id": "guard-2",
+                  "actor": "enemy-goblin-guard-1",
+                  "x": 168,
+                  "y": 152,
+                  "facing": "north",
+                  "visible": false
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "speaker": "厨师 罗飞",
+              "actor": "chef-robbie-3401d91d",
+              "portrait": null,
+              "text": "嘘，人类，想进根据地？帮我弄 5 份蛆虫嫩肉和 5 根蝙蝠脆骨，我就告诉你密道！"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "我没时间给你当厨子。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "accept",
+                "quest": "quest-29"
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-29-negotiation",
+              "node": "start-popup"
+            }
+          }
+        },
+        {
+          "id": "start-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "start",
+              "quest": "quest-29"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-29-negotiation",
+              "node": "choose-approach"
+            }
+          }
+        },
+        {
+          "id": "retry-intro",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "goblin-s-lair-2-86774f0b",
+              "x": 152,
+              "y": 104,
+              "facing": "west",
+              "playerVisible": true,
+              "cast": [
+                {
+                  "id": "chef-robbie-3401d91d",
+                  "actor": "chef-robbie-3401d91d",
+                  "binding": "world",
+                  "characterId": "npc-164",
+                  "worldEntityId": "quest-npc-npc-164",
+                  "authority": "npc",
+                  "x": 104,
+                  "y": 104,
+                  "facing": "east",
+                  "visible": true
+                },
+                {
+                  "id": "guard-0",
+                  "actor": "enemy-goblin-guard-1",
+                  "x": 216,
+                  "y": 104,
+                  "facing": "west",
+                  "visible": false
+                },
+                {
+                  "id": "guard-1",
+                  "actor": "enemy-goblin-guard-1",
+                  "x": 200,
+                  "y": 152,
+                  "facing": "west",
+                  "visible": false
+                },
+                {
+                  "id": "guard-2",
+                  "actor": "enemy-goblin-guard-1",
+                  "x": 168,
+                  "y": 152,
+                  "facing": "north",
+                  "visible": false
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "speaker": "厨师 罗飞",
+              "actor": "chef-robbie-3401d91d",
+              "portrait": null,
+              "text": "怎么，又回来了？想通了没有？"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "少废话，把密道说出来。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-29-negotiation",
+              "node": "choose-approach"
+            }
+          }
+        },
+        {
+          "id": "choose-approach",
+          "presentation": [
+            {
+              "type": "choice",
+              "prompt": "怎么对付厨师罗飞？",
+              "options": [
+                {
+                  "label": "亮刀逼问密道",
+                  "value": "threaten"
+                },
+                {
+                  "label": "甩 1 银币打发他",
+                  "value": "bribe"
+                },
+                {
+                  "label": "暂且离开",
+                  "value": "later"
+                }
+              ]
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "choice",
+            "choice": "quest-29-approach",
+            "cases": {
+              "threaten": {
+                "script": "event-quest-29-negotiation",
+                "node": "threaten-scene"
+              },
+              "bribe": {
+                "script": "event-quest-29-negotiation",
+                "node": "check-money"
+              },
+              "later": {
+                "script": "event-quest-29-negotiation",
+                "node": "leave-scene"
+              }
+            }
+          }
+        },
+        {
+          "id": "threaten-scene",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "数到三。不开口，今晚锅里炖的就是你。"
+            },
+            {
+              "type": "effect",
+              "target": "chef-robbie-3401d91d",
+              "effect": "story-startle"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "厨师 罗飞",
+              "actor": "chef-robbie-3401d91d",
+              "portrait": null,
+              "text": "救、救命啊！厨房卫兵！有人抢劫啦！"
+            },
+            {
+              "type": "appear",
+              "target": "guard-0",
+              "mode": "create",
+              "x": 216,
+              "y": 104,
+              "facing": "west"
+            },
+            {
+              "type": "appear",
+              "target": "guard-1",
+              "mode": "create",
+              "x": 200,
+              "y": 152,
+              "facing": "west"
+            },
+            {
+              "type": "appear",
+              "target": "guard-2",
+              "mode": "create",
+              "x": 168,
+              "y": 152,
+              "facing": "north"
+            },
+            {
+              "type": "wait",
+              "durationMs": 360
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-29-negotiation",
+              "node": "threaten-battle"
+            }
+          }
+        },
+        {
+          "id": "threaten-battle",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-quest-29-guards-battle",
+              "map": "goblin-s-lair-2-86774f0b",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "guard-0",
+                  "enemyId": "enemy-goblin-warder-1",
+                  "x": 216,
+                  "y": 104
+                },
+                {
+                  "id": "guard-1",
+                  "enemyId": "enemy-goblin-warder-2",
+                  "x": 200,
+                  "y": 152
+                },
+                {
+                  "id": "guard-2",
+                  "enemyId": "enemy-goblin-warder-3",
+                  "x": 168,
+                  "y": 152
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-west-0",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 24,
+                  "y": 120
+                },
+                {
+                  "id": "barrier-west-1",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 24,
+                  "y": 136
+                },
+                {
+                  "id": "barrier-west-2",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 24,
+                  "y": 152
+                },
+                {
+                  "id": "barrier-west-3",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 24,
+                  "y": 168
+                },
+                {
+                  "id": "barrier-north-0",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 216,
+                  "y": 72
+                },
+                {
+                  "id": "barrier-north-1",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 232,
+                  "y": 72
+                },
+                {
+                  "id": "barrier-east-0",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 248,
+                  "y": 72
+                },
+                {
+                  "id": "barrier-east-1",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 248,
+                  "y": 88
+                },
+                {
+                  "id": "barrier-east-2",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 248,
+                  "y": 104
+                },
+                {
+                  "id": "barrier-east-3",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 248,
+                  "y": 120
+                },
+                {
+                  "id": "barrier-east-4",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 248,
+                  "y": 136
+                },
+                {
+                  "id": "barrier-east-5",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 248,
+                  "y": 152
+                },
+                {
+                  "id": "barrier-east-6",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 248,
+                  "y": 168
+                },
+                {
+                  "id": "barrier-east-7",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 248,
+                  "y": 184
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-quest-29-negotiation",
+                "node": "threaten-won"
+              },
+              "lost": {
+                "script": "event-quest-29-negotiation",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "threaten-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "goblin-s-lair-2-86774f0b",
+              "x": 152,
+              "y": 104,
+              "facing": "west",
+              "playerVisible": true,
+              "cast": [
+                {
+                  "id": "chef-robbie-3401d91d",
+                  "actor": "chef-robbie-3401d91d",
+                  "binding": "world",
+                  "characterId": "npc-164",
+                  "worldEntityId": "quest-npc-npc-164",
+                  "authority": "npc",
+                  "x": 104,
+                  "y": 104,
+                  "facing": "east",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "speaker": "厨师 罗飞",
+              "actor": "chef-robbie-3401d91d",
+              "portrait": null,
+              "text": "别杀我！我说，我说还不行吗！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-complete",
+                "quest": "quest-29",
+                "skipHandover": true
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-29-negotiation",
+              "node": "complete-popup"
+            }
+          }
+        },
+        {
+          "id": "check-money",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "money",
+              "atLeast": 100
+            },
+            "then": {
+              "script": "event-quest-29-negotiation",
+              "node": "bribe-success"
+            },
+            "otherwise": {
+              "script": "event-quest-29-negotiation",
+              "node": "bribe-short"
+            }
+          }
+        },
+        {
+          "id": "bribe-success",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "拿钱，闭嘴，说路。"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "厨师 罗飞",
+              "actor": "chef-robbie-3401d91d",
+              "portrait": null,
+              "text": "嘿嘿……爽快！这就告诉你！"
+            }
+          ],
+          "commands": [
+            {
+              "type": "money-take",
+              "amount": 100
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-complete",
+                "quest": "quest-29",
+                "skipHandover": true
+              }
+            }
+          ],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-29-negotiation",
+              "node": "complete-popup"
+            }
+          }
+        },
+        {
+          "id": "bribe-short",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "厨师 罗飞",
+              "actor": "chef-robbie-3401d91d",
+              "portrait": null,
+              "text": "切，连 1 银币都拿不出来，还想打发我？"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "……"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-quest-29-negotiation",
+              "node": "choose-approach"
+            }
+          }
+        },
+        {
+          "id": "complete-popup",
+          "presentation": [
+            {
+              "type": "quest-popup",
+              "kind": "complete",
+              "quest": "quest-29"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "leave-scene",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "……晚点再来收拾你。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-39-flank-ambush": {
+      "owner": {
+        "kind": "event",
+        "event": "event-quest-39-flank-ambush"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "inside-arnen-castle01-8b6ce276",
+              "x": 168,
+              "y": 184,
+              "facing": "north",
+              "playerVisible": true,
+              "cast": [
+                {
+                  "id": "guard-leader",
+                  "actor": "story-arnen-soldier-4d35dd27",
+                  "x": 152,
+                  "y": 120,
+                  "facing": "south",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "speaker": "艾伦尼警卫小队长",
+              "actor": "story-arnen-soldier-4d35dd27",
+              "portrait": null,
+              "text": "想从侧翼摸过来？全队合围，别放跑一个！"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "……正好省得我一个个找。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-quest-39-flank-ambush-battle",
+              "map": "inside-arnen-castle01-8b6ce276",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-arnen-guard-leader-2",
+                  "x": 152,
+                  "y": 120
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-arnen-sentinel-1",
+                  "x": 104,
+                  "y": 136
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-arnen-sentinel-1",
+                  "x": 200,
+                  "y": 136
+                },
+                {
+                  "id": "enemy-3",
+                  "enemyId": "enemy-arnen-sentinel-1",
+                  "x": 152,
+                  "y": 152
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 56,
+                  "y": 88
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 72,
+                  "y": 88
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 152,
+                  "y": 248
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 168,
+                  "y": 248
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "x": 184,
+                  "y": 248
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "story-boulder-b21df031",
+                  "x": 200,
+                  "y": 248
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "story-boulder-b21df031",
+                  "x": 216,
+                  "y": 248
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-quest-39-flank-ambush",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-quest-39-flank-ambush",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-39-flank-cleared",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-49-crate-ambush": {
+      "owner": {
+        "kind": "event",
+        "event": "event-quest-49-crate-ambush"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "mines-west-section2-b1-83d7f81e",
+              "x": 312,
+              "y": 392,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "电极料箱在这儿。……周围有动静，先清干净。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-quest-49-crate-ambush-battle",
+              "map": "mines-west-section2-b1-83d7f81e",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-rigid-wing-slime-1",
+                  "x": 280,
+                  "y": 360
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-rigid-wing-slime-1",
+                  "x": 344,
+                  "y": 360
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-rigid-wing-slime-1",
+                  "x": 312,
+                  "y": 440
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "x": 72,
+                  "y": 248
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "x": 88,
+                  "y": 248
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 104,
+                  "y": 248
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 120,
+                  "y": 248
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "x": 136,
+                  "y": 248
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "story-boulder-b21df031",
+                  "x": 152,
+                  "y": 248
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-quest-49-crate-ambush",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-quest-49-crate-ambush",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "mines-west-section2-b1-83d7f81e",
+              "x": 312,
+              "y": 392,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "铅铜电极料完好。带回去给多普。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-49-crate-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-49"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-quest-58-mother-cactus-ambush": {
+      "owner": {
+        "kind": "event",
+        "event": "event-quest-58-mother-cactus-ambush"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "kamuran-wilderness-d37060c8",
+              "x": 488,
+              "y": 136,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "这株母株的毒液够浓。……别磨蹭，解决掉就回洞。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-quest-58-mother-cactus-ambush-battle",
+              "map": "kamuran-wilderness-d37060c8",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-porcupine-cactus-1",
+                  "x": 488,
+                  "y": 104
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-poisonous-cactus-1",
+                  "x": 440,
+                  "y": 120
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-poisonous-cactus-1",
+                  "x": 536,
+                  "y": 120
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "x": 472,
+                  "y": 216
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "x": 488,
+                  "y": 216
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 504,
+                  "y": 216
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 520,
+                  "y": 216
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-quest-58-mother-cactus-ambush",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-quest-58-mother-cactus-ambush",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "kamuran-wilderness-d37060c8",
+              "x": 488,
+              "y": 136,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "油囊到手。回去找尼罗妮蒂。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "quest-58-oil-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-58"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-q76-cargo-ambush": {
+      "owner": {
+        "kind": "event",
+        "event": "event-q76-cargo-ambush"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "delos-cave-9172c82a",
+              "x": 504,
+              "y": 408,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": [
+                {
+                  "id": "q76-cargo-crate",
+                  "actor": "box-5f6f8808",
+                  "binding": "world",
+                  "worldEntityId": "q76-cargo-crate",
+                  "x": 504,
+                  "y": 376,
+                  "facing": "south",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "type": "face",
+              "target": "player",
+              "ensure": true,
+              "facing": "north"
+            },
+            {
+              "type": "dialogue",
+              "text": "……封印完好。箱子怎么这么重。",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "effect",
+              "target": "q76-cargo-crate",
+              "effect": "story-surprise"
+            },
+            {
+              "type": "wait",
+              "durationMs": 360
+            },
+            {
+              "type": "leave",
+              "target": "q76-cargo-crate"
+            },
+            {
+              "type": "effect",
+              "target": "player",
+              "effect": "story-startle"
+            },
+            {
+              "type": "wait",
+              "durationMs": 300
+            },
+            {
+              "type": "dialogue",
+              "text": "……不对，里面是活的。",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-q76-cargo-ambush",
+              "node": "battle-start"
+            }
+          }
+        },
+        {
+          "id": "battle-start",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "q76-mimic-ambush",
+              "map": "delos-cave-9172c82a",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-aggressive-mimic-1",
+                  "x": 504,
+                  "y": 376
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-sly-mimic-1",
+                  "x": 456,
+                  "y": 360
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-sly-mimic-1",
+                  "x": 552,
+                  "y": 360
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 488,
+                  "y": 264
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 504,
+                  "y": 264
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 520,
+                  "y": 264
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 536,
+                  "y": 264
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 552,
+                  "y": 264
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-q76-cargo-ambush",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-q76-cargo-ambush",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "delos-cave-9172c82a",
+              "x": 504,
+              "y": 408,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "wait",
+              "durationMs": 240
+            },
+            {
+              "type": "effect",
+              "target": "player",
+              "effect": "story-thought"
+            },
+            {
+              "type": "wait",
+              "durationMs": 360
+            },
+            {
+              "type": "dialogue",
+              "text": "交易品倒是完整。……箱底有被刮花过的印记。",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "text": "$G（红帽盗贼团的押运签……贝恩没说实话。）$B",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-76"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-q77-serpent-nest": {
+      "owner": {
+        "kind": "event",
+        "event": "event-q77-serpent-nest"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "delos-swamps-2-a4b229dc",
+              "x": 296,
+              "y": 296,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "face",
+              "target": "player",
+              "ensure": true,
+              "facing": "east"
+            },
+            {
+              "type": "effect",
+              "target": "player",
+              "effect": "story-surprise"
+            },
+            {
+              "type": "wait",
+              "durationMs": 300
+            },
+            {
+              "type": "dialogue",
+              "text": "……草丛在动。蛇巢就在前面。",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "next",
+            "target": {
+              "script": "event-q77-serpent-nest",
+              "node": "battle-start"
+            }
+          }
+        },
+        {
+          "id": "battle-start",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "q77-serpent-nest",
+              "map": "delos-swamps-2-a4b229dc",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-viper-black-mamba-1",
+                  "x": 376,
+                  "y": 296
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-delos-swamp-snake-1",
+                  "x": 392,
+                  "y": 280
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-delos-swamp-snake-1",
+                  "x": 344,
+                  "y": 312
+                },
+                {
+                  "id": "enemy-3",
+                  "enemyId": "enemy-delos-swamp-snake-1",
+                  "x": 408,
+                  "y": 312
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 232,
+                  "y": 280
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 232,
+                  "y": 296
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 232,
+                  "y": 312
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "characterId": "npc-134",
+                  "x": 232,
+                  "y": 328
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-q77-serpent-nest",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-q77-serpent-nest",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "delos-swamps-2-a4b229dc",
+              "x": 296,
+              "y": 296,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "wait",
+              "durationMs": 240
+            },
+            {
+              "type": "effect",
+              "target": "player",
+              "effect": "story-thought"
+            },
+            {
+              "type": "wait",
+              "durationMs": 360
+            },
+            {
+              "type": "dialogue",
+              "text": "……地上的车辙早被青苔盖死了。",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            },
+            {
+              "type": "dialogue",
+              "text": "$G（这条商道至少半年没走过货车……贝恩在刻意支开我。）$B",
+              "speaker": "凯恩",
+              "actor": "kiyan"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-77"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
     }
   },
   "events": [
@@ -244572,7 +246692,7 @@
     },
     {
       "id": "event-51",
-      "source": "quest",
+      "source": "battle",
       "script": "event-51",
       "condition": {
         "type": "all",
@@ -244581,6 +246701,11 @@
             "type": "quest",
             "quest": "quest-39",
             "status": "ready"
+          },
+          {
+            "type": "encounter",
+            "encounter": "event-quest-39-flank-ambush-battle",
+            "status": "won"
           }
         ]
       },
@@ -244591,7 +246716,8 @@
         "quest-39",
         "quest-40"
       ],
-      "storyQuestIds": []
+      "storyQuestIds": [],
+      "key": "event-quest-39-flank-ambush-battle"
     },
     {
       "id": "event-52",
@@ -259897,6 +262023,336 @@
         "quest-493"
       ],
       "storyQuestIds": []
+    },
+    {
+      "id": "event-knight-uniform-trial",
+      "source": "region",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "key": "event-knight-uniform-trial",
+      "script": "event-knight-uniform-trial",
+      "region": {
+        "x": 80,
+        "y": 448,
+        "width": 128,
+        "height": 64
+      },
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "knight-uniform",
+            "status": "active"
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "shadow-training-dungeon-2-a6b8293b",
+        "x": 144,
+        "y": 480,
+        "source": "event-region"
+      },
+      "questIds": [
+        "knight-uniform"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-quest-11-ambush",
+      "source": "quest",
+      "key": "quest-11",
+      "map": "training-dungeon-two",
+      "script": "event-quest-11-ambush",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-11",
+            "status": "active"
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "training-dungeon-two",
+        "x": 504,
+        "y": 72,
+        "source": "event-stage"
+      },
+      "questIds": [
+        "quest-11"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-quest-11-ambush-retry",
+      "source": "near",
+      "near": "wizard-grumman-fe20dafb",
+      "nearCharacterId": "npc-60",
+      "map": "training-dungeon-two",
+      "script": "event-quest-11-ambush-retry",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-11",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-quest-11-ambush",
+              "status": "waiting"
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "training-dungeon-two",
+        "x": 552,
+        "y": 72,
+        "source": "event-near"
+      },
+      "questIds": [
+        "quest-11"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-quest-29-negotiation",
+      "source": "near",
+      "near": "chef-robbie-3401d91d",
+      "nearCharacterId": "npc-164",
+      "map": "goblin-s-lair-2-86774f0b",
+      "script": "event-quest-29-negotiation",
+      "repeat": true,
+      "condition": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-29",
+            "status": "available"
+          },
+          {
+            "type": "quest",
+            "quest": "quest-29",
+            "status": "active"
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "goblin-s-lair-2-86774f0b",
+        "x": 104,
+        "y": 104,
+        "source": "event-near"
+      },
+      "questIds": [
+        "quest-29"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-quest-39-flank-ambush",
+      "source": "region",
+      "map": "inside-arnen-castle01-8b6ce276",
+      "key": "event-quest-39-flank-ambush",
+      "script": "event-quest-39-flank-ambush",
+      "region": {
+        "x": 112,
+        "y": 128,
+        "width": 112,
+        "height": 80
+      },
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "quest-39",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "quest-39",
+                "status": "ready"
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "quest-39-flank-cleared",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "inside-arnen-castle01-8b6ce276",
+        "x": 168,
+        "y": 168,
+        "source": "event-region"
+      },
+      "questIds": [
+        "quest-39"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-quest-49-crate-ambush",
+      "source": "near",
+      "map": "mines-west-section2-b1-83d7f81e",
+      "near": "box-5f6f8808",
+      "entity": "story-quest-49-electrode-crate",
+      "script": "event-quest-49-crate-ambush",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-49",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "quest-49-crate-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "mines-west-section2-b1-83d7f81e",
+        "x": 312,
+        "y": 408,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-49"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-quest-58-mother-cactus-ambush",
+      "source": "near",
+      "map": "kamuran-wilderness-d37060c8",
+      "near": "story-red-flower-cactus-b8b1567d",
+      "entity": "story-quest-58-mother-cactus",
+      "script": "event-quest-58-mother-cactus-ambush",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-58",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "quest-58-oil-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "kamuran-wilderness-d37060c8",
+        "x": 488,
+        "y": 104,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-58"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-q76-cargo-ambush",
+      "source": "near",
+      "map": "delos-cave-9172c82a",
+      "near": "box-5f6f8808",
+      "entity": "q76-cargo-crate",
+      "script": "event-q76-cargo-ambush",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-76",
+            "status": "active"
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "delos-cave-9172c82a",
+        "x": 504,
+        "y": 376,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-76"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-q77-serpent-nest",
+      "source": "region",
+      "map": "delos-swamps-2-a4b229dc",
+      "key": "event-q77-serpent-nest",
+      "script": "event-q77-serpent-nest",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-77",
+            "status": "active"
+          }
+        ]
+      },
+      "region": {
+        "x": 272,
+        "y": 272,
+        "width": 48,
+        "height": 48
+      },
+      "place": {
+        "type": "fixed",
+        "map": "delos-swamps-2-a4b229dc",
+        "x": 296,
+        "y": 296,
+        "source": "event-region"
+      },
+      "questIds": [
+        "quest-77"
+      ],
+      "storyQuestIds": []
     }
   ],
   "quests": [
@@ -260159,7 +262615,7 @@
     {
       "id": "knight-uniform",
       "title": "贝勒塞骑士团的制服",
-      "description": "为了制作帝国骑士团的制服，需要到$R黑暗骑士团的地下训练场2$B，从$R试验用精灵$B身上获取$R5个灵魂物质$B。&N做完这些后就回去找$R费罗赛普妮$B吧。",
+      "description": "为了伪造帝国骑士团的制服，需要一颗高纯度灵核。前往$R黑暗骑士团地下训练场2$B深处击破$R失控的试验用精灵$B，取回灵核后回去找$S费罗赛普妮$B吧。",
       "guidance": {
         "available": "贝勒塞骑士团的制服",
         "active": "贝勒塞骑士团的制服"
@@ -260168,30 +262624,16 @@
       "giverCharacterId": "npc-54",
       "delivery": "portia",
       "deliveryCharacterId": "npc-54",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "ectoplasm",
-          "quantity": 5,
-          "label": "灵魂物质"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "ectoplasm",
-          "quantity": 5,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 1660,
         "money": 0,
@@ -260225,7 +262667,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:knight-uniform",
-      "progressText": "为了制作帝国骑士团的制服，需要到$R黑暗骑士团的地下训练场2$B，从$R试验用精灵$B身上获取$R5个灵魂物质$B。&N做完这些后就回去找$R费罗赛普妮$B吧。",
+      "progressText": "前往$R黑暗骑士团地下训练场2$B深处击破$R失控的试验用精灵$B，取回灵核后回去找$S费罗赛普妮$B。",
       "completeText": "这么快啊？做得好，凯恩。",
       "places": {
         "available": {
@@ -260236,39 +262678,11 @@
           "source": "quest-available"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "shadow-training-dungeon-2-a6b8293b",
-              "x": 56,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "shadow-training-dungeon-2-a6b8293b",
-              "x": 72,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "shadow-training-dungeon-2-a6b8293b",
-              "x": 136,
-              "y": 232,
-              "source": "item-spawn"
-            },
-            {
-              "map": "shadow-training-dungeon-2-a6b8293b",
-              "x": 296,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "shadow-training-dungeon-2-a6b8293b",
-              "x": 488,
-              "y": 536,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-training-dungeon-2-a6b8293b",
+          "x": 144,
+          "y": 480,
+          "source": "event-region"
         },
         "ready": {
           "type": "fixed",
@@ -260281,7 +262695,8 @@
       "groupId": "native-group-4",
       "eventIds": [
         "event-10",
-        "event-9"
+        "event-9",
+        "event-knight-uniform-trial"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -260430,7 +262845,7 @@
     {
       "id": "quest-11",
       "title": "孤立的格鲁曼",
-      "description": "$S魔法师格鲁曼$B怕受到狼群的袭击，不敢跟着你回去。为了让格鲁曼安心，还是先去$R哈怒恩丛林2$B收拾$R5只野狼$B吧。",
+      "description": "$S魔法师格鲁曼$B被狼群围困在$R哈怒恩丛林2$B的高坡上。当场击退扑上来的$R饥饿的狼首领与野狼群$B，带格鲁曼回去找莱曼吧。",
       "guidance": {
         "available": "孤立的格鲁曼",
         "active": "孤立的格鲁曼"
@@ -260439,17 +262854,9 @@
       "giverCharacterId": "npc-60",
       "delivery": "wizard-grumman-fe20dafb",
       "deliveryCharacterId": "npc-60",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "defeat",
-          "target": "enemy-wild-wolf-1",
-          "quantity": 5,
-          "label": "野狼"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
       "itemCompletion": "all",
       "availableWhen": {
@@ -260469,9 +262876,8 @@
         "items": []
       },
       "offerScript": null,
-      "completeScript": "complete:quest-11",
-      "progressText": "$S魔法师格鲁曼$B怕受到狼群的袭击，不敢跟着你回去。为了让格鲁曼安心，还是先去$R哈怒恩丛林2$B收拾$R5只野狼$B吧。",
-      "completeText": "哇~那么多野狼都被解决了？真是太感谢了…",
+      "completeScript": null,
+      "progressText": "在$R哈怒恩丛林2$B的坡口保护$S魔法师格鲁曼$B，击退围拢上来的$R饥饿的狼首领与野狼群$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -260481,45 +262887,11 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "training-dungeon-two",
-              "x": 72,
-              "y": 296,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "training-dungeon-two",
-              "x": 88,
-              "y": 104,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "training-dungeon-two",
-              "x": 184,
-              "y": 488,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "training-dungeon-two",
-              "x": 344,
-              "y": 344,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "training-dungeon-two",
-              "x": 376,
-              "y": 168,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "training-dungeon-two",
-              "x": 568,
-              "y": 456,
-              "source": "enemy-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "training-dungeon-two",
+          "x": 504,
+          "y": 72,
+          "source": "event-stage"
         },
         "ready": {
           "type": "fixed",
@@ -260531,7 +262903,9 @@
       },
       "groupId": "native-group-6",
       "eventIds": [
-        "event-15"
+        "event-15",
+        "event-quest-11-ambush",
+        "event-quest-11-ambush-retry"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -260939,7 +263313,7 @@
     {
       "id": "quest-29",
       "title": "哥布林厨师",
-      "description": "$S厨师罗飞$B说有一条通往哥布林根据地的秘密通道。&N不过，你要先去搜集$R5个石灰洞蛆虫的嫩肉$B和$R5个吸血蝙蝠的脆骨$B，并交给他，他才会告诉你$R通过秘密通道的方法$B。",
+      "description": "$S厨师罗飞$B知道通往哥布林根据地的秘密通道，却想借机敲竹杠。在$R哥布林老巢2$B找他当面谈清楚——亮刀逼供，或甩 1 银币让他闭嘴。",
       "guidance": {
         "available": "哥布林厨师",
         "active": "哥布林厨师"
@@ -260948,42 +263322,16 @@
       "giverCharacterId": "npc-164",
       "delivery": "chef-robbie-3401d91d",
       "deliveryCharacterId": "npc-164",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "calcareous-maggot-flesh",
-          "quantity": 5,
-          "label": "石灰洞蛆虫肉"
-        },
-        {
-          "id": "objective-1",
-          "kind": "item",
-          "target": "vampire-bat-s-softbones",
-          "quantity": 5,
-          "label": "吸血蝙蝠之脆骨"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "calcareous-maggot-flesh",
-          "quantity": 5,
-          "removal": "quantity"
-        },
-        {
-          "item": "vampire-bat-s-softbones",
-          "quantity": 5,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 2340,
         "money": 0,
@@ -260994,10 +263342,9 @@
           }
         ]
       },
-      "offerScript": "offer:quest-29",
-      "completeScript": "complete:quest-29",
-      "progressText": "$S厨师罗飞$B说有一条通往哥布林根据地的秘密通道。&N不过，你要先去搜集$R5个石灰洞蛆虫的嫩肉$B和$R5个吸血蝙蝠的脆骨$B，并交给他，他才会告诉你$R通过秘密通道的方法$B。",
-      "completeText": "嗯...这些应该够了。",
+      "offerScript": null,
+      "completeScript": null,
+      "progressText": "在$R哥布林老巢2$B找$S厨师罗飞$B问出通往哥布林根据地的秘密通道。",
       "places": {
         "available": {
           "type": "fixed",
@@ -261007,75 +263354,11 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "goblin-s-lair-1-2fddb530",
-              "x": 104,
-              "y": 456,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-lair-1-2fddb530",
-              "x": 376,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-lair-2-86774f0b",
-              "x": 72,
-              "y": 280,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-lair-2-86774f0b",
-              "x": 216,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-lair-2-86774f0b",
-              "x": 392,
-              "y": 440,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-lair-2-86774f0b",
-              "x": 456,
-              "y": 104,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-lair-2-86774f0b",
-              "x": 488,
-              "y": 216,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-lair-2-86774f0b",
-              "x": 504,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-lair-3-82cc1474",
-              "x": 72,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-lair-3-82cc1474",
-              "x": 248,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "goblin-s-lair-3-82cc1474",
-              "x": 360,
-              "y": 344,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "goblin-s-lair-2-86774f0b",
+          "x": 104,
+          "y": 104,
+          "source": "event-near"
         },
         "ready": {
           "type": "fixed",
@@ -261087,12 +263370,14 @@
       },
       "groupId": "native-group-185",
       "eventIds": [
-        "event-26"
+        "event-26",
+        "event-quest-29-negotiation"
       ],
       "nextQuestIds": [],
       "storyEventIds": [
         "event-25"
-      ]
+      ],
+      "interactionEvent": "event-quest-29-negotiation"
     },
     {
       "id": "quest-30",
@@ -261825,7 +264110,7 @@
     {
       "id": "quest-39",
       "title": "艾伦尼士兵的奇袭",
-      "description": "艾伦尼哨兵已经包围了这里。莱曼命令你绕道出去干掉$R8名艾伦尼哨兵$B，以解开包围圈。",
+      "description": "艾伦尼士兵已经将城堡通道合围。莱曼正面牵制敌军，令你从侧翼绕往西北外围，击溃堵截的$R艾伦尼警卫小队长$B与合围小队。",
       "guidance": {
         "available": "艾伦尼士兵的奇袭",
         "active": "艾伦尼士兵的奇袭"
@@ -261836,9 +264121,9 @@
         {
           "id": "objective",
           "kind": "defeat",
-          "target": "enemy-arnen-sentinel-1",
-          "quantity": 8,
-          "label": "艾伦尼哨兵"
+          "target": "enemy-arnen-guard-leader-2",
+          "quantity": 1,
+          "label": "艾伦尼警卫小队长"
         }
       ],
       "onAcceptItems": [],
@@ -261854,7 +264139,7 @@
         "items": []
       },
       "offerScript": null,
-      "progressText": "艾伦尼哨兵已经包围了这里。莱曼命令你绕道出去干掉$R8名艾伦尼哨兵$B，以解开包围圈。",
+      "progressText": "艾伦尼士兵已经将城堡通道合围。莱曼正面牵制敌军，令你从侧翼绕往西北外围，击溃堵截的$R艾伦尼警卫小队长$B与合围小队。",
       "places": {
         "available": {
           "type": "fixed",
@@ -261864,159 +264149,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 72,
-              "y": 136,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 168,
-              "y": 360,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 200,
-              "y": 232,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 216,
-              "y": 488,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 232,
-              "y": 120,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 344,
-              "y": 504,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 376,
-              "y": 312,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 424,
-              "y": 200,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 456,
-              "y": 504,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle01-8b6ce276",
-              "x": 552,
-              "y": 408,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle02-9a1430d7",
-              "x": 56,
-              "y": 200,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle02-9a1430d7",
-              "x": 120,
-              "y": 344,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle02-9a1430d7",
-              "x": 216,
-              "y": 104,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle02-9a1430d7",
-              "x": 312,
-              "y": 248,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle02-9a1430d7",
-              "x": 360,
-              "y": 440,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle02-9a1430d7",
-              "x": 440,
-              "y": 136,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle02-9a1430d7",
-              "x": 520,
-              "y": 408,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "inside-arnen-castle02-9a1430d7",
-              "x": 616,
-              "y": 280,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "northwest-side-of-arnen-castle-1b3a4e22",
-              "x": 40,
-              "y": 536,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "northwest-side-of-arnen-castle-1b3a4e22",
-              "x": 152,
-              "y": 344,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "northwest-side-of-arnen-castle-1b3a4e22",
-              "x": 152,
-              "y": 632,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "northwest-side-of-arnen-castle-1b3a4e22",
-              "x": 232,
-              "y": 120,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "northwest-side-of-arnen-castle-1b3a4e22",
-              "x": 328,
-              "y": 616,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "northwest-side-of-arnen-castle-1b3a4e22",
-              "x": 472,
-              "y": 584,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "northwest-side-of-arnen-castle-1b3a4e22",
-              "x": 504,
-              "y": 376,
-              "source": "enemy-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "inside-arnen-castle01-8b6ce276",
+          "x": 168,
+          "y": 168,
+          "source": "event-region"
         },
         "ready": {
           "type": "fixed",
@@ -262029,7 +264166,8 @@
       "groupId": "native-group-7",
       "eventIds": [
         "event-50",
-        "event-51"
+        "event-51",
+        "event-quest-39-flank-ambush"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -262647,7 +264785,7 @@
     {
       "id": "quest-49",
       "title": "升降机的动力",
-      "description": "$S矿山技术员多普$B委托你去寻找$R10个铅块$B和$R5个铜块$B。&N$R铅块$B可以从徘徊在$R矿山地下一层西部2区$B的$R坚硬的翅膀粘液怪$B身上获得。$R铜块$B在西部区域随处可见。",
+      "description": "$S矿山技术员多普$B称升降机的蓄电池已经损坏，需要取回封存在$R矿山地下一层西部2区$B深处工棚的一整箱$R铅铜电极料$B，但那里正被$R坚硬的翅膀粘液怪$B盘踞。",
       "guidance": {
         "available": "升降机的动力",
         "active": "升降机的动力"
@@ -262656,26 +264794,11 @@
       "giverCharacterId": "npc-204",
       "delivery": "mine-specialist-dolpe-9e540a7c",
       "deliveryCharacterId": "npc-204",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "lumps-of-zinc",
-          "quantity": 10,
-          "label": "铅块"
-        },
-        {
-          "id": "objective-1",
-          "kind": "item",
-          "target": "lumps-of-copper",
-          "quantity": 5,
-          "label": "铜块"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": [
@@ -262686,18 +264809,7 @@
           }
         ]
       },
-      "handoverItems": [
-        {
-          "item": "lumps-of-zinc",
-          "quantity": 10,
-          "removal": "quantity"
-        },
-        {
-          "item": "lumps-of-copper",
-          "quantity": 5,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 3530,
         "money": 0,
@@ -262710,7 +264822,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-49",
-      "progressText": "$S矿山技术员多普$B委托你去寻找$R10个铅块$B和$R5个铜块$B。&N$R铅块$B可以从徘徊在$R矿山地下一层西部2区$B的$R坚硬的翅膀粘液怪$B身上获得。$R铜块$B在西部区域随处可见。",
+      "progressText": "$S矿山技术员多普$B称升降机的蓄电池已经损坏，需要取回封存在$R矿山地下一层西部2区$B深处工棚的一整箱$R铅铜电极料$B，但那里正被$R坚硬的翅膀粘液怪$B盘踞。",
       "completeText": "哇~你都弄来了啊。太好了！",
       "places": {
         "available": {
@@ -262721,87 +264833,11 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 56,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 88,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 88,
-              "y": 280,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 104,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 136,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 136,
-              "y": 376,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 168,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 232,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 248,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 344,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 392,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 392,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "mines-west-section2-b1-83d7f81e",
-              "x": 424,
-              "y": 440,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "mines-west-section2-b1-83d7f81e",
+          "x": 312,
+          "y": 408,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -262813,7 +264849,8 @@
       },
       "groupId": "native-group-243",
       "eventIds": [
-        "event-64"
+        "event-64",
+        "event-quest-49-crate-ambush"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -263340,37 +265377,23 @@
     {
       "id": "quest-58",
       "title": "尼罗妮蒂的妙招",
-      "description": "为了得到点火的材料，尼罗妮蒂要求你到$R卡姆兰荒野$B地区，找到$R毒刺仙人掌$B，并从它们身上弄来$R10滴油$B。",
+      "description": "为了调配烧毁军用仓库的魔导燃料，尼罗妮蒂让你前往$R卡姆兰荒野$B东北深处，击破汁液最浓的$R巨型仙人掌母株$B，取回完整油囊。",
       "guidance": {
         "available": "尼罗妮蒂的妙招",
         "active": "尼罗妮蒂的妙招"
       },
       "delivery": "nirniti-3c3ca603",
       "deliveryCharacterId": "npc-196",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "poisonous-cactus-oil",
-          "quantity": 10,
-          "label": "毒刺仙人掌之油"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "poisonous-cactus-oil",
-          "quantity": 10,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 4040,
         "money": 120,
@@ -263378,7 +265401,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-58",
-      "progressText": "为了得到点火的材料，尼罗妮蒂要求你到$R卡姆兰荒野$B地区，找到$R毒刺仙人掌$B，并从它们身上弄来$R10滴油$B。",
+      "progressText": "为了调配烧毁军用仓库的魔导燃料，尼罗妮蒂让你前往$R卡姆兰荒野$B东北深处，击破汁液最浓的$R巨型仙人掌母株$B，取回完整油囊。",
       "completeText": "你回来了~真是辛苦你了。",
       "places": {
         "available": {
@@ -263389,68 +265412,18 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-wilderness-d37060c8",
-              "x": 104,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "kamuran-wilderness-d37060c8",
-              "x": 152,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "kamuran-wilderness-d37060c8",
-              "x": 152,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "kamuran-wilderness-d37060c8",
-              "x": 312,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "kamuran-wilderness-d37060c8",
-              "x": 328,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "kamuran-wilderness-d37060c8",
-              "x": 344,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "kamuran-wilderness-d37060c8",
-              "x": 520,
-              "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "kamuran-wilderness-d37060c8",
-              "x": 520,
-              "y": 488,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "kamuran-wilderness-d37060c8",
+          "x": 488,
+          "y": 104,
+          "source": "authored-placement"
         },
         "ready": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "kamuran-wilderness-cave-018dc18d",
-              "x": 88,
-              "y": 200,
-              "source": "quest-delivery"
-            }
-          ]
+          "type": "fixed",
+          "map": "kamuran-wilderness-cave-018dc18d",
+          "x": 88,
+          "y": 200,
+          "source": "quest-delivery"
         }
       },
       "groupId": "native-group-20",
@@ -263458,7 +265431,8 @@
         "event-70",
         "event-71",
         "event-75",
-        "event-76"
+        "event-76",
+        "event-quest-58-mother-cactus-ambush"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -264837,37 +266811,23 @@
     {
       "id": "quest-76",
       "title": "被抢的交易品",
-      "description": "潘德利村的$S贝恩$B，委托你去寻找被$R狡猾的魔箱怪$B偷走的$R10个交易品$B。魔箱怪栖息的洞穴，可以在村庄东北部的$R德罗斯湿地1$B里找到。",
+      "description": "潘德利村的$S贝恩$B委托你前往村子东北方$R德罗斯湿地1$B深处的$R德罗斯洞穴$B，追回被$R魔箱怪$B劫走的$R封印货箱$B。",
       "guidance": {
         "available": "被抢的交易品",
         "active": "被抢的交易品"
       },
       "delivery": "ben-a380d77f",
       "deliveryCharacterId": "npc-239",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "ben-s-goods",
-          "quantity": 10,
-          "label": "贝恩的交易品"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "ben-s-goods",
-          "quantity": 10,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 6250,
         "money": 240,
@@ -264875,7 +266835,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-76",
-      "progressText": "潘德利村的$S贝恩$B，委托你去寻找被$R狡猾的魔箱怪$B偷走的$R10个交易品$B。魔箱怪栖息的洞穴，可以在村庄东北部的$R德罗斯湿地1$B里找到。",
+      "progressText": "潘德利村的$S贝恩$B委托你前往村子东北方$R德罗斯湿地1$B深处的$R德罗斯洞穴$B，追回被$R魔箱怪$B劫走的$R封印货箱$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -264885,57 +266845,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "delos-cave-9172c82a",
-              "x": 72,
-              "y": 216,
-              "source": "item-spawn"
-            },
-            {
-              "map": "delos-cave-9172c82a",
-              "x": 136,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "delos-cave-9172c82a",
-              "x": 136,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "delos-cave-9172c82a",
-              "x": 264,
-              "y": 88,
-              "source": "item-spawn"
-            },
-            {
-              "map": "delos-cave-9172c82a",
-              "x": 408,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "delos-cave-9172c82a",
-              "x": 504,
-              "y": 216,
-              "source": "item-spawn"
-            },
-            {
-              "map": "delos-cave-9172c82a",
-              "x": 520,
-              "y": 88,
-              "source": "item-spawn"
-            },
-            {
-              "map": "delos-cave-9172c82a",
-              "x": 568,
-              "y": 424,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "delos-cave-9172c82a",
+          "x": 504,
+          "y": 376,
+          "source": "quest-active-event"
         },
         "ready": {
           "type": "fixed",
@@ -264948,7 +266862,8 @@
       "groupId": "native-group-233",
       "eventIds": [
         "event-129",
-        "event-130"
+        "event-130",
+        "event-q76-cargo-ambush"
       ],
       "nextQuestIds": [],
       "storyEventIds": [],
@@ -264957,24 +266872,16 @@
     {
       "id": "quest-77",
       "title": "击退黛罗斯沼泽蛇",
-      "description": "$S贝恩$B要求你去干掉$R12只$B德罗斯沼泽蛇。德罗斯沼泽蛇可以在$R德罗斯湿地2$B中找到。",
+      "description": "$S贝恩$B称$R德罗斯湿地2$B的商道被$R沼泽蛇巢$B堵死了，委托你前往清剿盘踞在商道上的毒蛇。",
       "guidance": {
         "available": "击退黛罗斯沼泽蛇",
         "active": "击退黛罗斯沼泽蛇"
       },
       "delivery": "ben-a380d77f",
       "deliveryCharacterId": "npc-239",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "defeat",
-          "target": "enemy-delos-swamp-snake-1",
-          "quantity": 12,
-          "label": "黛罗斯沼泽蛇"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
       "itemCompletion": "all",
       "availableWhen": {
@@ -264989,7 +266896,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-77",
-      "progressText": "$S贝恩$B要求你去干掉$R12只$B德罗斯沼泽蛇。德罗斯沼泽蛇可以在$R德罗斯湿地2$B中找到。",
+      "progressText": "$S贝恩$B称$R德罗斯湿地2$B的商道被$R沼泽蛇巢$B堵死了，委托你前往清剿盘踞在商道上的毒蛇。",
       "completeText": "呵呵。回来了啊~",
       "places": {
         "available": {
@@ -265000,81 +266907,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "delos-highlands-fe5f9057",
-              "x": 104,
-              "y": 536,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "delos-highlands-fe5f9057",
-              "x": 152,
-              "y": 360,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "delos-highlands-fe5f9057",
-              "x": 296,
-              "y": 328,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "delos-highlands-fe5f9057",
-              "x": 328,
-              "y": 472,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "delos-swamps-2-a4b229dc",
-              "x": 120,
-              "y": 120,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "delos-swamps-2-a4b229dc",
-              "x": 136,
-              "y": 392,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "delos-swamps-2-a4b229dc",
-              "x": 184,
-              "y": 232,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "delos-swamps-2-a4b229dc",
-              "x": 360,
-              "y": 136,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "delos-swamps-2-a4b229dc",
-              "x": 376,
-              "y": 328,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "delos-swamps-2-a4b229dc",
-              "x": 376,
-              "y": 440,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "delos-swamps-2-a4b229dc",
-              "x": 520,
-              "y": 344,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "delos-swamps-2-a4b229dc",
-              "x": 552,
-              "y": 280,
-              "source": "enemy-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "delos-swamps-2-a4b229dc",
+          "x": 296,
+          "y": 296,
+          "source": "quest-active-event"
         },
         "ready": {
           "type": "fixed",
@@ -265088,7 +266925,8 @@
       "eventIds": [
         "event-130",
         "event-131",
-        "event-132"
+        "event-132",
+        "event-q77-serpent-nest"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -309398,6 +311236,97 @@
         "event": "event-239",
         "status": "completed"
       }
+    },
+    {
+      "id": "story-quest-49-electrode-crate",
+      "map": "mines-west-section2-b1-83d7f81e",
+      "actor": "box-5f6f8808",
+      "x": 312,
+      "y": 408,
+      "facing": "south",
+      "authority": "story",
+      "hint": "电极料箱",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-49",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "quest-49-crate-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-quest-58-mother-cactus",
+      "map": "kamuran-wilderness-d37060c8",
+      "actor": "story-red-flower-cactus-b8b1567d",
+      "x": 488,
+      "y": 104,
+      "facing": "south",
+      "authority": "story",
+      "hint": "巨型仙人掌母株",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-58",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "quest-58-oil-secured",
+              "value": true
+            }
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-quest-58-mother-cactus-ambush",
+              "status": "waiting"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "q76-cargo-crate",
+      "actor": "box-5f6f8808",
+      "map": "delos-cave-9172c82a",
+      "x": 504,
+      "y": 376,
+      "facing": "south",
+      "authority": "registered",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-76",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-q76-cargo-ambush",
+              "status": "waiting"
+            }
+          }
+        ]
+      }
     }
   ],
   "enemyPlacements": [
@@ -311323,6 +313252,32 @@
               "flag": "story:state:ch1-barricade-cleared"
             }
           ]
+        }
+      }
+    },
+    {
+      "id": "rule-quest-39-guard-leader-hold",
+      "map": "inside-arnen-castle01-8b6ce276",
+      "enemyId": "enemy-arnen-guard-leader-2",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-39",
+          "status": "active"
+        }
+      }
+    },
+    {
+      "id": "rule-quest-58-porcupine-cactus-hold",
+      "map": "kamuran-wilderness-d37060c8",
+      "enemyId": "enemy-porcupine-cactus-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-58",
+          "status": "active"
         }
       }
     }

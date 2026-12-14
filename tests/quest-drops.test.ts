@@ -15,7 +15,13 @@ const map=read<WorldMap>('maps/shadow-training-dungeon-2-a6b8293b');
 const need=(item:string,quantity=1,owned=0):QuestDropRequirement=>({item,quantity,owned});
 const enemy='enemy-reagents-1',reward={kind:'item',item:'ectoplasm',quantity:1} as const;
 function session():Session {
-  const quest={...campaign.quests.find(quest=>quest.id==='knight-uniform')!,availableWhen:{type:'always' as const,value:true}};
+  const quest={
+    ...campaign.quests.find(quest=>quest.id==='knight-uniform')!,
+    availableWhen:{type:'always' as const,value:true},
+    completion:'all' as const,
+    goals:[{id:'objective',kind:'item' as const,target:'ectoplasm',quantity:5,label:'灵魂物质'}],
+    handoverItems:[{item:'ectoplasm',quantity:5,removal:'quantity' as const}],
+  };
   return new Session({...campaign,quests:[quest],questGroups:[],events:[]},undefined,
     {classId:'assassin',appearance:{} as ActorDefinition},items);
 }
@@ -149,11 +155,11 @@ test('entering another map discards ordinary drops elsewhere but keeps quest dro
 
 test('session preserves quest boundaries, acceptance order, duplicate items and fulfilled goals',()=>{
   const base=campaign.quests.find(quest=>quest.id==='knight-uniform')!;
-  const first={...base,id:'first',handoverItems:[],rewards:undefined,completeScript:null,goals:[
+  const first={...base,id:'first',completion:'all' as const,handoverItems:[],rewards:undefined,completeScript:null,goals:[
     {id:'ore',kind:'item' as const,target:'mithril',quantity:1},
     {id:'material',kind:'item' as const,target:'ectoplasm',quantity:1},
   ]};
-  const second={...base,id:'second',handoverItems:[],rewards:undefined,completeScript:null,goals:[
+  const second={...base,id:'second',completion:'all' as const,handoverItems:[],rewards:undefined,completeScript:null,goals:[
     {id:'material',kind:'item' as const,target:'ectoplasm',quantity:2},
   ]};
   const run=new Session({...campaign,quests:[first,second],questGroups:[],events:[]},undefined,undefined,items);

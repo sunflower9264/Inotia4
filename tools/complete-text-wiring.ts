@@ -27,10 +27,12 @@ export interface CompleteTextWiringEntry {
 export const COMPLETE_TEXT_WIRING: Readonly<Record<string, CompleteTextWiringEntry>> = {
   'grafton-mission': { mode: 'keep-npc', reason: '交付给卓拉德；完成台词是 NPC 原话，接入交付剧情' },
   'quest-9': { mode: 'drop-title', reason: '完成台词就是任务名，标题不作为台词展示' },
+  'quest-11': { mode: 'drop-covered', reason: '交付对白已随狼群破围战重制，由战后脚本直接结算并衔接 event-15' },
   'quest-23': { mode: 'drop-title', reason: '完成台词就是任务名，标题不作为台词展示' },
   'quest-24': { mode: 'drop-title', reason: '完成台词就是任务名，标题不作为台词展示' },
   'quest-26': { mode: 'drop-title', reason: '完成台词就是任务名，标题不作为台词展示' },
   'quest-28': { mode: 'drop-title', reason: '完成台词就是任务名，标题不作为台词展示' },
+  'quest-29': { mode: 'drop-covered', reason: '交付对白已随双手段交涉重制，由交涉脚本直接结算并衔接 event-26' },
   'quest-30': { mode: 'drop-title', reason: '完成台词就是任务名，标题不作为台词展示' },
   'quest-32': { mode: 'keep-narration', reason: '交付物是监狱门，按屏幕旁白展示' },
   'quest-33': { mode: 'keep-narration', reason: '交付物是监狱门，按屏幕旁白展示' },

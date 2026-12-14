@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 9,
+  "saveFormat": 10,
   "saveIdentity": [
     "choice:choice-0",
     "choice:choice-1",
@@ -651,9 +651,21 @@
     "event:event-bandit-switch-2",
     "event:event-bandit-switch-3",
     "event:event-bandit-switch-4",
+    "event:event-knight-uniform-trial",
+    "event:event-q76-cargo-ambush",
+    "event:event-q77-serpent-nest",
+    "event:event-quest-11-ambush",
+    "event:event-quest-11-ambush-retry",
     "event:event-quest-198-well",
+    "event:event-quest-29-negotiation",
+    "event:event-quest-39-flank-ambush",
+    "event:event-quest-49-crate-ambush",
+    "event:event-quest-58-mother-cactus-ambush",
+    "flag:quest-39-flank-cleared",
     "flag:quest-471-defended-charles",
     "flag:quest-471-teased-helen",
+    "flag:quest-49-crate-secured",
+    "flag:quest-58-oil-secured",
     "flag:story:bandit-switch-1",
     "flag:story:bandit-switch-2",
     "flag:story:bandit-switch-3",
@@ -735,6 +747,7 @@
     "flag:story:state:mayor-riddle-4",
     "flag:story:state:oogle-boulder-blocked",
     "map-entry-placement:review-invitation-37",
+    "placement:q76-cargo-crate",
     "placement:quest-npc-npc-101",
     "placement:quest-npc-npc-111",
     "placement:quest-npc-npc-116",
@@ -1155,8 +1168,9 @@
     "placement:story-object-81-23",
     "placement:story-object-81-24",
     "placement:story-object-89-41",
+    "placement:story-quest-49-electrode-crate",
+    "placement:story-quest-58-mother-cactus",
     "quest-goal:grafton-mission/objective",
-    "quest-goal:knight-uniform/objective",
     "quest-goal:quest-102/objective",
     "quest-goal:quest-102/objective-1",
     "quest-goal:quest-102/objective-2",
@@ -1165,7 +1179,6 @@
     "quest-goal:quest-109/objective",
     "quest-goal:quest-109/objective-1",
     "quest-goal:quest-109/objective-2",
-    "quest-goal:quest-11/objective",
     "quest-goal:quest-117/objective",
     "quest-goal:quest-119/objective",
     "quest-goal:quest-119/objective-1",
@@ -1275,8 +1288,6 @@
     "quest-goal:quest-285/objective-1",
     "quest-goal:quest-286/objective",
     "quest-goal:quest-289/objective",
-    "quest-goal:quest-29/objective",
-    "quest-goal:quest-29/objective-1",
     "quest-goal:quest-290/objective",
     "quest-goal:quest-294/objective",
     "quest-goal:quest-295/objective",
@@ -1421,8 +1432,6 @@
     "quest-goal:quest-482/objective",
     "quest-goal:quest-482/objective-1",
     "quest-goal:quest-483/objective",
-    "quest-goal:quest-49/objective",
-    "quest-goal:quest-49/objective-1",
     "quest-goal:quest-490/objective",
     "quest-goal:quest-491/objective",
     "quest-goal:quest-492/objective",
@@ -1450,7 +1459,6 @@
     "quest-goal:quest-52/objective",
     "quest-goal:quest-53/objective",
     "quest-goal:quest-55/objective",
-    "quest-goal:quest-58/objective",
     "quest-goal:quest-64/objective",
     "quest-goal:quest-65/objective",
     "quest-goal:quest-66/objective",
@@ -1463,8 +1471,6 @@
     "quest-goal:quest-73/objective",
     "quest-goal:quest-73/objective-1",
     "quest-goal:quest-74/objective",
-    "quest-goal:quest-76/objective",
-    "quest-goal:quest-77/objective",
     "quest-goal:quest-79/objective",
     "quest-goal:quest-86/objective",
     "quest-goal:quest-86/objective-1",
@@ -1855,8 +1861,6 @@
     "script-node:complete:quest-106/settle",
     "script-node:complete:quest-109/reward-popup",
     "script-node:complete:quest-109/settle",
-    "script-node:complete:quest-11/reward-popup",
-    "script-node:complete:quest-11/settle",
     "script-node:complete:quest-111/done",
     "script-node:complete:quest-111/reward-popup",
     "script-node:complete:quest-111/settle",
@@ -2074,8 +2078,6 @@
     "script-node:complete:quest-287/settle",
     "script-node:complete:quest-289/reward-popup",
     "script-node:complete:quest-289/settle",
-    "script-node:complete:quest-29/reward-popup",
-    "script-node:complete:quest-29/settle",
     "script-node:complete:quest-290/reward-popup",
     "script-node:complete:quest-290/settle",
     "script-node:complete:quest-294/reward-popup",
@@ -5591,8 +5593,53 @@
     "script-node:event-bandit-switch-3/scene-1",
     "script-node:event-bandit-switch-4/done",
     "script-node:event-bandit-switch-4/scene-1",
+    "script-node:event-knight-uniform-trial/battle-lost",
+    "script-node:event-knight-uniform-trial/battle-won",
+    "script-node:event-knight-uniform-trial/done",
+    "script-node:event-knight-uniform-trial/scene-1",
+    "script-node:event-q76-cargo-ambush/battle-lost",
+    "script-node:event-q76-cargo-ambush/battle-start",
+    "script-node:event-q76-cargo-ambush/battle-won",
+    "script-node:event-q76-cargo-ambush/scene-1",
+    "script-node:event-q77-serpent-nest/battle-lost",
+    "script-node:event-q77-serpent-nest/battle-start",
+    "script-node:event-q77-serpent-nest/battle-won",
+    "script-node:event-q77-serpent-nest/scene-1",
+    "script-node:event-quest-11-ambush-retry/battle-lost",
+    "script-node:event-quest-11-ambush-retry/battle-won",
+    "script-node:event-quest-11-ambush-retry/done",
+    "script-node:event-quest-11-ambush-retry/reward-popup",
+    "script-node:event-quest-11-ambush-retry/scene-1",
+    "script-node:event-quest-11-ambush/battle-lost",
+    "script-node:event-quest-11-ambush/battle-won",
+    "script-node:event-quest-11-ambush/done",
+    "script-node:event-quest-11-ambush/reward-popup",
+    "script-node:event-quest-11-ambush/scene-1",
     "script-node:event-quest-198-well/done",
     "script-node:event-quest-198-well/scene-1",
+    "script-node:event-quest-29-negotiation/battle-lost",
+    "script-node:event-quest-29-negotiation/bribe-short",
+    "script-node:event-quest-29-negotiation/bribe-success",
+    "script-node:event-quest-29-negotiation/check-accepted",
+    "script-node:event-quest-29-negotiation/check-money",
+    "script-node:event-quest-29-negotiation/choose-approach",
+    "script-node:event-quest-29-negotiation/complete-popup",
+    "script-node:event-quest-29-negotiation/intro",
+    "script-node:event-quest-29-negotiation/leave-scene",
+    "script-node:event-quest-29-negotiation/retry-intro",
+    "script-node:event-quest-29-negotiation/start-popup",
+    "script-node:event-quest-29-negotiation/threaten-battle",
+    "script-node:event-quest-29-negotiation/threaten-scene",
+    "script-node:event-quest-29-negotiation/threaten-won",
+    "script-node:event-quest-39-flank-ambush/battle-lost",
+    "script-node:event-quest-39-flank-ambush/battle-won",
+    "script-node:event-quest-39-flank-ambush/scene-1",
+    "script-node:event-quest-49-crate-ambush/battle-lost",
+    "script-node:event-quest-49-crate-ambush/battle-won",
+    "script-node:event-quest-49-crate-ambush/scene-1",
+    "script-node:event-quest-58-mother-cactus-ambush/battle-lost",
+    "script-node:event-quest-58-mother-cactus-ambush/battle-won",
+    "script-node:event-quest-58-mother-cactus-ambush/scene-1",
     "script-node:next:quest-10:quest-11/accept",
     "script-node:next:quest-10:quest-11/start-popup",
     "script-node:next:quest-162:quest-163/accept",
@@ -5729,8 +5776,6 @@
     "script-node:offer:quest-280/start-popup",
     "script-node:offer:quest-282/briefing",
     "script-node:offer:quest-282/start-popup",
-    "script-node:offer:quest-29/briefing",
-    "script-node:offer:quest-29/start-popup",
     "script-node:offer:quest-299/briefing",
     "script-node:offer:quest-299/start-popup",
     "script-node:offer:quest-301/briefing",
@@ -5857,7 +5902,6 @@
     "script:complete:quest-105",
     "script:complete:quest-106",
     "script:complete:quest-109",
-    "script:complete:quest-11",
     "script:complete:quest-111",
     "script:complete:quest-115",
     "script:complete:quest-116",
@@ -5951,7 +5995,6 @@
     "script:complete:quest-286",
     "script:complete:quest-287",
     "script:complete:quest-289",
-    "script:complete:quest-29",
     "script:complete:quest-290",
     "script:complete:quest-294",
     "script:complete:quest-295",
@@ -6658,7 +6701,16 @@
     "script:event-bandit-switch-2",
     "script:event-bandit-switch-3",
     "script:event-bandit-switch-4",
+    "script:event-knight-uniform-trial",
+    "script:event-q76-cargo-ambush",
+    "script:event-q77-serpent-nest",
+    "script:event-quest-11-ambush",
+    "script:event-quest-11-ambush-retry",
     "script:event-quest-198-well",
+    "script:event-quest-29-negotiation",
+    "script:event-quest-39-flank-ambush",
+    "script:event-quest-49-crate-ambush",
+    "script:event-quest-58-mother-cactus-ambush",
     "script:next:quest-10:quest-11",
     "script:next:quest-162:quest-163",
     "script:next:quest-172:quest-173",
@@ -6727,7 +6779,6 @@
     "script:offer:quest-279",
     "script:offer:quest-280",
     "script:offer:quest-282",
-    "script:offer:quest-29",
     "script:offer:quest-299",
     "script:offer:quest-301",
     "script:offer:quest-33",
@@ -6912,6 +6963,14 @@
     "stage-cast-binding:event-90/scene-1/bounty-hunter-othniel-17ccae6d=quest-npc-npc-354",
     "stage-cast-binding:event-91/scene-1/story-chief-guard-marduk-9f22e5ce=story-npc-250",
     "stage-cast-binding:event-97/scene-1/story-stranger-of-hwagan-b390b261=story-npc-288",
+    "stage-cast-binding:event-q76-cargo-ambush/scene-1/q76-cargo-crate=q76-cargo-crate",
+    "stage-cast-binding:event-quest-11-ambush-retry/battle-won/wizard-grumman-fe20dafb=quest-npc-npc-60",
+    "stage-cast-binding:event-quest-11-ambush-retry/scene-1/wizard-grumman-fe20dafb=quest-npc-npc-60",
+    "stage-cast-binding:event-quest-11-ambush/battle-won/wizard-grumman-fe20dafb=quest-npc-npc-60",
+    "stage-cast-binding:event-quest-11-ambush/scene-1/wizard-grumman-fe20dafb=quest-npc-npc-60",
+    "stage-cast-binding:event-quest-29-negotiation/intro/chef-robbie-3401d91d=quest-npc-npc-164",
+    "stage-cast-binding:event-quest-29-negotiation/retry-intro/chef-robbie-3401d91d=quest-npc-npc-164",
+    "stage-cast-binding:event-quest-29-negotiation/threaten-won/chef-robbie-3401d91d=quest-npc-npc-164",
     "stage-cast:event-0/scene-3/shadow-soldier",
     "stage-cast:event-1/scene-2/berkel-soldier-1f8decbe",
     "stage-cast:event-1/scene-2/berkel-soldier-48d3f50d",
@@ -8421,11 +8480,36 @@
     "stage-cast:event-99/scene-1/story-azad-c7a37952",
     "stage-cast:event-99/scene-1/story-eara-e221699c",
     "stage-cast:event-99/scene-1/story-olaf-d48a31ff",
-    "stage-cast:event-99/scene-1/story-stranger-of-hwagan-b390b261-288"
+    "stage-cast:event-99/scene-1/story-stranger-of-hwagan-b390b261-288",
+    "stage-cast:event-knight-uniform-trial/scene-1/reagent-0",
+    "stage-cast:event-knight-uniform-trial/scene-1/reagent-1",
+    "stage-cast:event-knight-uniform-trial/scene-1/reagent-2",
+    "stage-cast:event-q76-cargo-ambush/scene-1/q76-cargo-crate",
+    "stage-cast:event-quest-11-ambush-retry/battle-won/wizard-grumman-fe20dafb",
+    "stage-cast:event-quest-11-ambush-retry/scene-1/boss-wolf",
+    "stage-cast:event-quest-11-ambush-retry/scene-1/wild-wolf-1",
+    "stage-cast:event-quest-11-ambush-retry/scene-1/wild-wolf-2",
+    "stage-cast:event-quest-11-ambush-retry/scene-1/wild-wolf-3",
+    "stage-cast:event-quest-11-ambush-retry/scene-1/wizard-grumman-fe20dafb",
+    "stage-cast:event-quest-11-ambush/battle-won/wizard-grumman-fe20dafb",
+    "stage-cast:event-quest-11-ambush/scene-1/boss-wolf",
+    "stage-cast:event-quest-11-ambush/scene-1/wild-wolf-1",
+    "stage-cast:event-quest-11-ambush/scene-1/wild-wolf-2",
+    "stage-cast:event-quest-11-ambush/scene-1/wild-wolf-3",
+    "stage-cast:event-quest-11-ambush/scene-1/wizard-grumman-fe20dafb",
+    "stage-cast:event-quest-29-negotiation/intro/chef-robbie-3401d91d",
+    "stage-cast:event-quest-29-negotiation/intro/guard-0",
+    "stage-cast:event-quest-29-negotiation/intro/guard-1",
+    "stage-cast:event-quest-29-negotiation/intro/guard-2",
+    "stage-cast:event-quest-29-negotiation/retry-intro/chef-robbie-3401d91d",
+    "stage-cast:event-quest-29-negotiation/retry-intro/guard-0",
+    "stage-cast:event-quest-29-negotiation/retry-intro/guard-1",
+    "stage-cast:event-quest-29-negotiation/retry-intro/guard-2",
+    "stage-cast:event-quest-29-negotiation/threaten-won/chef-robbie-3401d91d",
+    "stage-cast:event-quest-39-flank-ambush/scene-1/guard-leader"
   ],
   "questGoalDefinitions": [
     "quest-goal-definition:grafton-mission/objective:defeat:enemy-earl-grafton-1x1",
-    "quest-goal-definition:knight-uniform/objective:item:ectoplasmx5",
     "quest-goal-definition:quest-102/objective-1:item:phantom-soul-stonex10",
     "quest-goal-definition:quest-102/objective-2:item:contaminated-cactusx10",
     "quest-goal-definition:quest-102/objective:item:black-giant-maggot-eggsx10",
@@ -8434,7 +8518,6 @@
     "quest-goal-definition:quest-109/objective-1:item:black-wolf-s-heartx5",
     "quest-goal-definition:quest-109/objective-2:item:red-herbsx7",
     "quest-goal-definition:quest-109/objective:item:red-serpent-s-tonguex10",
-    "quest-goal-definition:quest-11/objective:defeat:enemy-wild-wolf-1x5",
     "quest-goal-definition:quest-117/objective:item:orichalcumx5",
     "quest-goal-definition:quest-119/objective-1:item:red-claw-bear-s-skullx7",
     "quest-goal-definition:quest-119/objective:item:whiffy-mudx7",
@@ -8544,8 +8627,6 @@
     "quest-goal-definition:quest-285/objective:defeat:enemy-elven-figure-1x7",
     "quest-goal-definition:quest-286/objective:item:royal-necklacex1",
     "quest-goal-definition:quest-289/objective:item:gearx5",
-    "quest-goal-definition:quest-29/objective-1:item:vampire-bat-s-softbonesx5",
-    "quest-goal-definition:quest-29/objective:item:calcareous-maggot-fleshx5",
     "quest-goal-definition:quest-290/objective:item:royal-braceletx1",
     "quest-goal-definition:quest-294/objective:item:charm-corex5",
     "quest-goal-definition:quest-295/objective:item:royal-daggerx1",
@@ -8623,7 +8704,7 @@
     "quest-goal-definition:quest-380/objective-1:defeat:enemy-berserk-bat-1x15",
     "quest-goal-definition:quest-380/objective-2:defeat:enemy-contaminated-goblin-1x15",
     "quest-goal-definition:quest-380/objective:defeat:enemy-berserk-spider-1x15",
-    "quest-goal-definition:quest-39/objective:defeat:enemy-arnen-sentinel-1x8",
+    "quest-goal-definition:quest-39/objective:defeat:enemy-arnen-guard-leader-2x1",
     "quest-goal-definition:quest-390/objective:defeat:enemy-boss-werewolf-s-lost-soul-1x1",
     "quest-goal-definition:quest-391/objective:item:memory-pieces-4x30",
     "quest-goal-definition:quest-392/objective-1:defeat:enemy-wolrang-1x15",
@@ -8690,8 +8771,6 @@
     "quest-goal-definition:quest-482/objective-1:defeat:enemy-enraged-memory-egg-1x15",
     "quest-goal-definition:quest-482/objective:defeat:enemy-deceased-remains-1x15",
     "quest-goal-definition:quest-483/objective:item:blackstriped-maggot-s-juicex5",
-    "quest-goal-definition:quest-49/objective-1:item:lumps-of-copperx5",
-    "quest-goal-definition:quest-49/objective:item:lumps-of-zincx10",
     "quest-goal-definition:quest-490/objective:defeat:enemy-deadly-poisonous-viper-1x30",
     "quest-goal-definition:quest-491/objective:item:wolf-fangx15",
     "quest-goal-definition:quest-492/objective-1:item:heart-of-crimson-agouarax1",
@@ -8719,7 +8798,6 @@
     "quest-goal-definition:quest-52/objective:defeat:enemy-purity-stone-protector-1x5",
     "quest-goal-definition:quest-53/objective:item:purity-stonex1",
     "quest-goal-definition:quest-55/objective:item:magic-rockx1",
-    "quest-goal-definition:quest-58/objective:item:poisonous-cactus-oilx10",
     "quest-goal-definition:quest-64/objective:item:rodger-s-ore-order-formx1",
     "quest-goal-definition:quest-65/objective:item:desert-wasps-hivepiecex1",
     "quest-goal-definition:quest-66/objective:item:gray-scorpion-s-tailx4",
@@ -8732,8 +8810,6 @@
     "quest-goal-definition:quest-73/objective-1:defeat:enemy-loud-mimic-1x8",
     "quest-goal-definition:quest-73/objective:defeat:enemy-voracious-maggots-1x10",
     "quest-goal-definition:quest-74/objective:item:haiden-the-first-s-hatx1",
-    "quest-goal-definition:quest-76/objective:item:ben-s-goodsx10",
-    "quest-goal-definition:quest-77/objective:defeat:enemy-delos-swamp-snake-1x12",
     "quest-goal-definition:quest-79/objective:item:redhoods-boss-bandannax1",
     "quest-goal-definition:quest-86/objective-1:interact:npc-248x1",
     "quest-goal-definition:quest-86/objective:interact:npc-247x1",
@@ -8747,9 +8823,9 @@
   ],
   "summary": {
     "quests": 352,
-    "events": 597,
-    "scripts": 940,
-    "stages": 734
+    "events": 606,
+    "scripts": 946,
+    "stages": 752
   },
   "quests": {
     "cardinal-summons": {
@@ -8853,12 +8929,13 @@
       "groupId": "native-group-4",
       "eventIds": [
         "event-10",
-        "event-9"
+        "event-9",
+        "event-knight-uniform-trial"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "贝勒塞骑士团的制服",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": "npc-54",
@@ -8877,12 +8954,8 @@
           "shadow-hall"
         ]
       },
-      "goals": [
-        "item:ectoplasmx5"
-      ],
-      "handoverItems": [
-        "ectoplasmx5:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 1660,
@@ -9321,19 +9394,21 @@
     "quest-11": {
       "groupId": "native-group-6",
       "eventIds": [
-        "event-15"
+        "event-15",
+        "event-quest-11-ambush",
+        "event-quest-11-ambush-retry"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "孤立的格鲁曼",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "(quest:quest-10:completed)",
       "giver": "npc-60",
       "delivery": "npc-60",
       "interactionEvent": null,
       "offerScript": null,
-      "completeScript": "complete:quest-11",
+      "completeScript": null,
       "places": {
         "available": [
           "training-dungeon-two"
@@ -9345,9 +9420,7 @@
           "training-dungeon-two"
         ]
       },
-      "goals": [
-        "defeat:enemy-wild-wolf-1x5"
-      ],
+      "goals": [],
       "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
@@ -9355,7 +9428,10 @@
         "money": 50,
         "items": []
       },
-      "completerEvents": [],
+      "completerEvents": [
+        "event-quest-11-ambush",
+        "event-quest-11-ambush-retry"
+      ],
       "nextAccepted": []
     },
     "quest-110": {
@@ -15944,42 +16020,35 @@
     "quest-29": {
       "groupId": "native-group-185",
       "eventIds": [
-        "event-26"
+        "event-26",
+        "event-quest-29-negotiation"
       ],
       "storyEventIds": [
         "event-25"
       ],
       "nextQuestIds": [],
       "title": "哥布林厨师",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": "npc-164",
       "delivery": "npc-164",
-      "interactionEvent": null,
-      "offerScript": "offer:quest-29",
-      "completeScript": "complete:quest-29",
+      "interactionEvent": "event-quest-29-negotiation",
+      "offerScript": null,
+      "completeScript": null,
       "places": {
         "available": [
           "goblin-s-lair-2-86774f0b"
         ],
         "active": [
-          "goblin-s-lair-1-2fddb530",
-          "goblin-s-lair-2-86774f0b",
-          "goblin-s-lair-3-82cc1474"
+          "goblin-s-lair-2-86774f0b"
         ],
         "ready": [
           "goblin-s-lair-2-86774f0b"
         ]
       },
-      "goals": [
-        "item:calcareous-maggot-fleshx5",
-        "item:vampire-bat-s-softbonesx5"
-      ],
-      "handoverItems": [
-        "calcareous-maggot-fleshx5:quantity",
-        "vampire-bat-s-softbonesx5:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 2340,
@@ -15988,7 +16057,9 @@
           "healing-potion-sx5[*]"
         ]
       },
-      "completerEvents": [],
+      "completerEvents": [
+        "event-quest-29-negotiation"
+      ],
       "nextAccepted": []
     },
     "quest-290": {
@@ -19476,7 +19547,8 @@
       "groupId": "native-group-7",
       "eventIds": [
         "event-50",
-        "event-51"
+        "event-51",
+        "event-quest-39-flank-ambush"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
@@ -19494,16 +19566,14 @@
           "inside-arnen-castle01-8b6ce276"
         ],
         "active": [
-          "inside-arnen-castle01-8b6ce276",
-          "inside-arnen-castle02-9a1430d7",
-          "northwest-side-of-arnen-castle-1b3a4e22"
+          "inside-arnen-castle01-8b6ce276"
         ],
         "ready": [
           "inside-arnen-castle01-8b6ce276"
         ]
       },
       "goals": [
-        "defeat:enemy-arnen-sentinel-1x8"
+        "defeat:enemy-arnen-guard-leader-2x1"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -21682,12 +21752,13 @@
     "quest-49": {
       "groupId": "native-group-243",
       "eventIds": [
-        "event-64"
+        "event-64",
+        "event-quest-49-crate-ambush"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "升降机的动力",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "(quest:quest-48:completed)",
       "giver": "npc-204",
@@ -21706,14 +21777,8 @@
           "mines-west-section-b1-92dc85b5"
         ]
       },
-      "goals": [
-        "item:lumps-of-zincx10",
-        "item:lumps-of-copperx5"
-      ],
-      "handoverItems": [
-        "lumps-of-copperx5:quantity",
-        "lumps-of-zincx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 3530,
@@ -22680,12 +22745,13 @@
         "event-70",
         "event-71",
         "event-75",
-        "event-76"
+        "event-76",
+        "event-quest-58-mother-cactus-ambush"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "尼罗妮蒂的妙招",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -22704,12 +22770,8 @@
           "kamuran-wilderness-cave-018dc18d"
         ]
       },
-      "goals": [
-        "item:poisonous-cactus-oilx10"
-      ],
-      "handoverItems": [
-        "poisonous-cactus-oilx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 4040,
@@ -23359,12 +23421,13 @@
       "groupId": "native-group-233",
       "eventIds": [
         "event-129",
-        "event-130"
+        "event-130",
+        "event-q76-cargo-ambush"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "被抢的交易品",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -23383,12 +23446,8 @@
           "ben-s-mansion-6cab4760"
         ]
       },
-      "goals": [
-        "item:ben-s-goodsx10"
-      ],
-      "handoverItems": [
-        "ben-s-goodsx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 6250,
@@ -23403,12 +23462,13 @@
       "eventIds": [
         "event-130",
         "event-131",
-        "event-132"
+        "event-132",
+        "event-q77-serpent-nest"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "击退黛罗斯沼泽蛇",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -23421,16 +23481,13 @@
           "ben-s-mansion-6cab4760"
         ],
         "active": [
-          "delos-highlands-fe5f9057",
           "delos-swamps-2-a4b229dc"
         ],
         "ready": [
           "ben-s-mansion-6cab4760"
         ]
       },
-      "goals": [
-        "defeat:enemy-delos-swamp-snake-1x12"
-      ],
+      "goals": [],
       "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
@@ -31987,15 +32044,15 @@
       ],
       "storyQuestIds": [],
       "storyRole": null,
-      "source": "quest",
+      "source": "battle",
       "map": null,
-      "key": null,
+      "key": "event-quest-39-flank-ambush-battle",
       "near": null,
       "nearCharacterId": null,
       "entity": null,
       "region": null,
       "repeat": false,
-      "condition": "(quest:quest-39:ready)",
+      "condition": "(quest:quest-39:ready&encounter:event-quest-39-flank-ambush-battle:won)",
       "script": "event-51"
     },
     "event-510": {
@@ -34478,6 +34535,91 @@
       "condition": "(event:event-123:completed&!(flag:story:bandit-switch-4=true))",
       "script": "event-bandit-switch-4"
     },
+    "event-knight-uniform-trial": {
+      "questIds": [
+        "knight-uniform"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "region",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "key": "event-knight-uniform-trial",
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": "80,448,128x64",
+      "repeat": true,
+      "condition": "(quest:knight-uniform:active)",
+      "script": "event-knight-uniform-trial"
+    },
+    "event-q76-cargo-ambush": {
+      "questIds": [
+        "quest-76"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "delos-cave-9172c82a",
+      "key": null,
+      "near": "box-5f6f8808",
+      "nearCharacterId": null,
+      "entity": "q76-cargo-crate",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-76:active)",
+      "script": "event-q76-cargo-ambush"
+    },
+    "event-q77-serpent-nest": {
+      "questIds": [
+        "quest-77"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "region",
+      "map": "delos-swamps-2-a4b229dc",
+      "key": "event-q77-serpent-nest",
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": "272,272,48x48",
+      "repeat": true,
+      "condition": "(quest:quest-77:active)",
+      "script": "event-q77-serpent-nest"
+    },
+    "event-quest-11-ambush": {
+      "questIds": [
+        "quest-11"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "quest",
+      "map": "training-dungeon-two",
+      "key": "quest-11",
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-11:active)",
+      "script": "event-quest-11-ambush"
+    },
+    "event-quest-11-ambush-retry": {
+      "questIds": [
+        "quest-11"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "training-dungeon-two",
+      "key": null,
+      "near": "wizard-grumman-fe20dafb",
+      "nearCharacterId": "npc-60",
+      "entity": null,
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-11:active&!(event:event-quest-11-ambush:waiting))",
+      "script": "event-quest-11-ambush-retry"
+    },
     "event-quest-198-well": {
       "questIds": [],
       "storyQuestIds": [
@@ -34494,6 +34636,74 @@
       "repeat": false,
       "condition": "(event:event-229:completed)",
       "script": "event-quest-198-well"
+    },
+    "event-quest-29-negotiation": {
+      "questIds": [
+        "quest-29"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "goblin-s-lair-2-86774f0b",
+      "key": null,
+      "near": "chef-robbie-3401d91d",
+      "nearCharacterId": "npc-164",
+      "entity": null,
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-29:available|quest:quest-29:active)",
+      "script": "event-quest-29-negotiation"
+    },
+    "event-quest-39-flank-ambush": {
+      "questIds": [
+        "quest-39"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "region",
+      "map": "inside-arnen-castle01-8b6ce276",
+      "key": "event-quest-39-flank-ambush",
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": "112,128,112x80",
+      "repeat": true,
+      "condition": "((quest:quest-39:active|quest:quest-39:ready)&!(flag:quest-39-flank-cleared=true))",
+      "script": "event-quest-39-flank-ambush"
+    },
+    "event-quest-49-crate-ambush": {
+      "questIds": [
+        "quest-49"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "mines-west-section2-b1-83d7f81e",
+      "key": null,
+      "near": "box-5f6f8808",
+      "nearCharacterId": null,
+      "entity": "story-quest-49-electrode-crate",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-49:active&!(flag:quest-49-crate-secured=true))",
+      "script": "event-quest-49-crate-ambush"
+    },
+    "event-quest-58-mother-cactus-ambush": {
+      "questIds": [
+        "quest-58"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "kamuran-wilderness-d37060c8",
+      "key": null,
+      "near": "story-red-flower-cactus-b8b1567d",
+      "nearCharacterId": null,
+      "entity": "story-quest-58-mother-cactus",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-58:active&!(flag:quest-58-oil-secured=true))",
+      "script": "event-quest-58-mother-cactus-ambush"
     }
   },
   "scripts": {
@@ -34686,21 +34896,6 @@
             "quest:complete:quest-109"
           ],
           "exit": "next:complete:quest-109/reward-popup"
-        }
-      }
-    },
-    "complete:quest-11": {
-      "owner": "quest:quest-11:complete",
-      "entry": "settle",
-      "nodes": {
-        "reward-popup": {
-          "exit": "end"
-        },
-        "settle": {
-          "commands": [
-            "quest:complete:quest-11"
-          ],
-          "exit": "next:complete:quest-11/reward-popup"
         }
       }
     },
@@ -36190,21 +36385,6 @@
             "quest:complete:quest-289"
           ],
           "exit": "next:complete:quest-289/reward-popup"
-        }
-      }
-    },
-    "complete:quest-29": {
-      "owner": "quest:quest-29:complete",
-      "entry": "settle",
-      "nodes": {
-        "reward-popup": {
-          "exit": "end"
-        },
-        "settle": {
-          "commands": [
-            "quest:complete:quest-29"
-          ],
-          "exit": "next:complete:quest-29/reward-popup"
         }
       }
     },
@@ -62669,6 +62849,170 @@
         }
       }
     },
+    "event-knight-uniform-trial": {
+      "owner": "event:event-knight-uniform-trial",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "shadow-training-dungeon-2-a6b8293b@168,488:east[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:knight-uniform"
+          ],
+          "exit": "end"
+        },
+        "done": {
+          "exit": "waitEncounter:event-knight-uniform-trial-battle@shadow-training-dungeon-2-a6b8293b{lost->event-knight-uniform-trial/battle-lost,won->event-knight-uniform-trial/battle-won}+b(4)"
+        },
+        "scene-1": {
+          "stages": [
+            "shadow-training-dungeon-2-a6b8293b@104,472:east[pv,retain]{reagent-0:enemy-reagents-1@280,488:h;reagent-1:enemy-reagents-1@328,472:h;reagent-2:enemy-reagents-1@328,520:h}"
+          ],
+          "walks": [
+            "player->168,488"
+          ],
+          "appears": [
+            "reagent-0:create@280,488",
+            "reagent-1:create@328,472",
+            "reagent-2:create@328,520"
+          ],
+          "exit": "next:event-knight-uniform-trial/done"
+        }
+      }
+    },
+    "event-q76-cargo-ambush": {
+      "owner": "event:event-q76-cargo-ambush",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-start": {
+          "exit": "waitEncounter:q76-mimic-ambush@delos-cave-9172c82a{lost->event-q76-cargo-ambush/battle-lost,won->event-q76-cargo-ambush/battle-won}+b(5)"
+        },
+        "battle-won": {
+          "stages": [
+            "delos-cave-9172c82a@504,408:north[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-76"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "delos-cave-9172c82a@504,408:north[pv,retain]{q76-cargo-crate:box-5f6f8808@504,376:v/w:q76-cargo-crate}"
+          ],
+          "leaves": [
+            "q76-cargo-crate"
+          ],
+          "exit": "next:event-q76-cargo-ambush/battle-start"
+        }
+      }
+    },
+    "event-q77-serpent-nest": {
+      "owner": "event:event-q77-serpent-nest",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-start": {
+          "exit": "waitEncounter:q77-serpent-nest@delos-swamps-2-a4b229dc{lost->event-q77-serpent-nest/battle-lost,won->event-q77-serpent-nest/battle-won}+b(4)"
+        },
+        "battle-won": {
+          "stages": [
+            "delos-swamps-2-a4b229dc@296,296:east[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-77"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "delos-swamps-2-a4b229dc@296,296:east[pv,retain]"
+          ],
+          "exit": "next:event-q77-serpent-nest/battle-start"
+        }
+      }
+    },
+    "event-quest-11-ambush": {
+      "owner": "event:event-quest-11-ambush",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "training-dungeon-two@504,72:east[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:quest-npc-npc-60}"
+          ],
+          "commands": [
+            "quest:script-complete:quest-11"
+          ],
+          "exit": "next:event-quest-11-ambush/reward-popup"
+        },
+        "done": {
+          "exit": "waitEncounter:event-quest-11-ambush-battle@training-dungeon-two{lost->event-quest-11-ambush/battle-lost,won->event-quest-11-ambush/battle-won}+b(4)"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "training-dungeon-two@504,72:west[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:quest-npc-npc-60;boss-wolf:enemy-starving-boss-wolf-1@424,56:h;wild-wolf-1:enemy-wild-wolf-1@456,40:h;wild-wolf-2:enemy-wild-wolf-1@456,72:h;wild-wolf-3:enemy-wild-wolf-1@408,72:h}"
+          ],
+          "appears": [
+            "boss-wolf:create@424,56",
+            "wild-wolf-1:create@456,40",
+            "wild-wolf-2:create@456,72",
+            "wild-wolf-3:create@408,72"
+          ],
+          "exit": "next:event-quest-11-ambush/done"
+        }
+      }
+    },
+    "event-quest-11-ambush-retry": {
+      "owner": "event:event-quest-11-ambush-retry",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "training-dungeon-two@504,72:east[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:quest-npc-npc-60}"
+          ],
+          "commands": [
+            "quest:script-complete:quest-11"
+          ],
+          "exit": "next:event-quest-11-ambush-retry/reward-popup"
+        },
+        "done": {
+          "exit": "waitEncounter:event-quest-11-ambush-retry-battle@training-dungeon-two{lost->event-quest-11-ambush-retry/battle-lost,won->event-quest-11-ambush-retry/battle-won}+b(4)"
+        },
+        "reward-popup": {
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "training-dungeon-two@504,72:west[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:quest-npc-npc-60;boss-wolf:enemy-starving-boss-wolf-1@424,56:h;wild-wolf-1:enemy-wild-wolf-1@456,40:h;wild-wolf-2:enemy-wild-wolf-1@456,72:h;wild-wolf-3:enemy-wild-wolf-1@408,72:h}"
+          ],
+          "appears": [
+            "boss-wolf:create@424,56",
+            "wild-wolf-1:create@456,40",
+            "wild-wolf-2:create@456,72",
+            "wild-wolf-3:create@408,72"
+          ],
+          "exit": "next:event-quest-11-ambush-retry/done"
+        }
+      }
+    },
     "event-quest-198-well": {
       "owner": "event:event-quest-198-well",
       "entry": "scene-1",
@@ -62685,6 +63029,149 @@
             "exp-give:2134"
           ],
           "exit": "next:event-quest-198-well/done"
+        }
+      }
+    },
+    "event-quest-29-negotiation": {
+      "owner": "event:event-quest-29-negotiation",
+      "entry": "check-accepted",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "bribe-short": {
+          "exit": "next:event-quest-29-negotiation/choose-approach"
+        },
+        "bribe-success": {
+          "commands": [
+            "money-take:100",
+            "quest:script-complete:quest-29[skipHandover]"
+          ],
+          "exit": "next:event-quest-29-negotiation/complete-popup"
+        },
+        "check-accepted": {
+          "exit": "branch:quest:quest-29:active?event-quest-29-negotiation/retry-intro:event-quest-29-negotiation/intro"
+        },
+        "check-money": {
+          "exit": "branch:money>=100?event-quest-29-negotiation/bribe-success:event-quest-29-negotiation/bribe-short"
+        },
+        "choose-approach": {
+          "exit": "choice:quest-29-approach{bribe->event-quest-29-negotiation/check-money,later->event-quest-29-negotiation/leave-scene,threaten->event-quest-29-negotiation/threaten-scene}"
+        },
+        "complete-popup": {
+          "exit": "end"
+        },
+        "intro": {
+          "stages": [
+            "goblin-s-lair-2-86774f0b@152,104:west[pv]{chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:quest-npc-npc-164;guard-0:enemy-goblin-guard-1@216,104:h;guard-1:enemy-goblin-guard-1@200,152:h;guard-2:enemy-goblin-guard-1@168,152:h}"
+          ],
+          "commands": [
+            "quest:accept:quest-29"
+          ],
+          "exit": "next:event-quest-29-negotiation/start-popup"
+        },
+        "leave-scene": {
+          "exit": "end"
+        },
+        "retry-intro": {
+          "stages": [
+            "goblin-s-lair-2-86774f0b@152,104:west[pv]{chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:quest-npc-npc-164;guard-0:enemy-goblin-guard-1@216,104:h;guard-1:enemy-goblin-guard-1@200,152:h;guard-2:enemy-goblin-guard-1@168,152:h}"
+          ],
+          "exit": "next:event-quest-29-negotiation/choose-approach"
+        },
+        "start-popup": {
+          "exit": "next:event-quest-29-negotiation/choose-approach"
+        },
+        "threaten-battle": {
+          "exit": "waitEncounter:event-quest-29-guards-battle@goblin-s-lair-2-86774f0b{lost->event-quest-29-negotiation/battle-lost,won->event-quest-29-negotiation/threaten-won}+b(14)"
+        },
+        "threaten-scene": {
+          "appears": [
+            "guard-0:create@216,104",
+            "guard-1:create@200,152",
+            "guard-2:create@168,152"
+          ],
+          "exit": "next:event-quest-29-negotiation/threaten-battle"
+        },
+        "threaten-won": {
+          "stages": [
+            "goblin-s-lair-2-86774f0b@152,104:west[pv]{chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:quest-npc-npc-164}"
+          ],
+          "commands": [
+            "quest:script-complete:quest-29[skipHandover]"
+          ],
+          "exit": "next:event-quest-29-negotiation/complete-popup"
+        }
+      }
+    },
+    "event-quest-39-flank-ambush": {
+      "owner": "event:event-quest-39-flank-ambush",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "commands": [
+            "flag:quest-39-flank-cleared=true"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "inside-arnen-castle01-8b6ce276@168,184:north[pv]{guard-leader:story-arnen-soldier-4d35dd27@152,120:v}"
+          ],
+          "exit": "waitEncounter:event-quest-39-flank-ambush-battle@inside-arnen-castle01-8b6ce276{lost->event-quest-39-flank-ambush/battle-lost,won->event-quest-39-flank-ambush/battle-won}+b(7)"
+        }
+      }
+    },
+    "event-quest-49-crate-ambush": {
+      "owner": "event:event-quest-49-crate-ambush",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "mines-west-section2-b1-83d7f81e@312,392:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:quest-49-crate-secured=true",
+            "quest:script-ready:quest-49"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "mines-west-section2-b1-83d7f81e@312,392:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-quest-49-crate-ambush-battle@mines-west-section2-b1-83d7f81e{lost->event-quest-49-crate-ambush/battle-lost,won->event-quest-49-crate-ambush/battle-won}+b(6)"
+        }
+      }
+    },
+    "event-quest-58-mother-cactus-ambush": {
+      "owner": "event:event-quest-58-mother-cactus-ambush",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "kamuran-wilderness-d37060c8@488,136:north[pv,retain]"
+          ],
+          "commands": [
+            "flag:quest-58-oil-secured=true",
+            "quest:script-ready:quest-58"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "kamuran-wilderness-d37060c8@488,136:north[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-quest-58-mother-cactus-ambush-battle@kamuran-wilderness-d37060c8{lost->event-quest-58-mother-cactus-ambush/battle-lost,won->event-quest-58-mother-cactus-ambush/battle-won}+b(4)"
         }
       }
     },
@@ -63708,21 +64195,6 @@
         }
       }
     },
-    "offer:quest-29": {
-      "owner": "quest:quest-29:offer",
-      "entry": "briefing",
-      "nodes": {
-        "briefing": {
-          "commands": [
-            "quest:accept:quest-29"
-          ],
-          "exit": "next:offer:quest-29/start-popup"
-        },
-        "start-popup": {
-          "exit": "end"
-        }
-      }
-    },
     "offer:quest-299": {
       "owner": "quest:quest-299:offer",
       "entry": "briefing",
@@ -64673,7 +65145,9 @@
     "enemy-rule:training-dungeon-two:enemy-sleek-slime-1": "enemy-sleek-slime-1@training-dungeon-two:!((event:event-156:completed|flag:story:state:ch1-barricade-cleared=true))",
     "enemy-rule:training-dungeon-two:enemy-slime-3": "enemy-slime-3@training-dungeon-two:(flag:story:state:ch1-barricade-cleared=true&!(quest:quest-490:accepted))",
     "enemy-rule:training-dungeon-two:enemy-starving-boss-wolf-1": "enemy-starving-boss-wolf-1@training-dungeon-two:!((event:event-156:completed|flag:story:state:ch1-barricade-cleared=true))",
-    "enemy-rule:training-dungeon-two:enemy-wild-wolf-1": "enemy-wild-wolf-1@training-dungeon-two:!((event:event-156:completed|flag:story:state:ch1-barricade-cleared=true))"
+    "enemy-rule:training-dungeon-two:enemy-wild-wolf-1": "enemy-wild-wolf-1@training-dungeon-two:!((event:event-156:completed|flag:story:state:ch1-barricade-cleared=true))",
+    "rule-quest-39-guard-leader-hold": "enemy-arnen-guard-leader-2@inside-arnen-castle01-8b6ce276:!(quest:quest-39:active)",
+    "rule-quest-58-porcupine-cactus-hold": "enemy-porcupine-cactus-1@kamuran-wilderness-d37060c8:!(quest:quest-58:active)"
   },
   "entityRules": {
     "entity-vis:abyss-engine-room-be5a127f:npc-218": "fence-d81a4024(npc-218)@abyss-engine-room-be5a127f:!(event:event-327:completed)",
@@ -64843,6 +65317,7 @@
     "exile-door-3-key": "key-3x1:(event:event-549:completed&!(event:event-552:completed))"
   },
   "placements": {
+    "q76-cargo-crate": "actor=box-5f6f8808;characterId=;map=delos-cave-9172c82a;x=504;y=376;authority=registered;facing=south;flip=false;visible=true;condition=(quest:quest-76:active&!(event:event-q76-cargo-ambush:waiting))",
     "quest-npc-npc-101": "actor=boulder3-dc017f0f;characterId=npc-101;map=werewolf-lair-43f5b4c5;x=104;y=56;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-66:completed)",
     "quest-npc-npc-111": "actor=leap-gate-253891b2;characterId=npc-111;map=old-sanctuary-54cffd62;x=312;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
     "quest-npc-npc-116": "actor=gravestone-3635b2b6;characterId=npc-116;map=forest-graveyard-5c61d015;x=56;y=152;authority=npc;facing=;flip=false;visible=true;condition=always:true",
@@ -65262,7 +65737,9 @@
     "story-object-81-22": "actor=story-flame-7ce0ff5c;characterId=;map=east-kamuran-b52d2b0e;x=568;y=72;authority=story;facing=south;flip=false;visible=true;condition=event:event-81:completed",
     "story-object-81-23": "actor=story-flame-7ce0ff5c;characterId=;map=east-kamuran-b52d2b0e;x=600;y=136;authority=story;facing=south;flip=false;visible=true;condition=event:event-81:completed",
     "story-object-81-24": "actor=story-flame-7ce0ff5c;characterId=;map=east-kamuran-b52d2b0e;x=616;y=72;authority=story;facing=south;flip=false;visible=true;condition=event:event-81:completed",
-    "story-object-89-41": "actor=story-boss-treasure-chest-59456ff6;characterId=npc-212;map=secret-sanctum-1-86626b1e;x=360;y=168;authority=story;facing=south;flip=false;visible=true;condition=event:event-89:completed"
+    "story-object-89-41": "actor=story-boss-treasure-chest-59456ff6;characterId=npc-212;map=secret-sanctum-1-86626b1e;x=360;y=168;authority=story;facing=south;flip=false;visible=true;condition=event:event-89:completed",
+    "story-quest-49-electrode-crate": "actor=box-5f6f8808;characterId=;map=mines-west-section2-b1-83d7f81e;x=312;y=408;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-49:active&!(flag:quest-49-crate-secured=true));hint=\"电极料箱\"",
+    "story-quest-58-mother-cactus": "actor=story-red-flower-cactus-b8b1567d;characterId=;map=kamuran-wilderness-d37060c8;x=488;y=104;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-58:active&!(flag:quest-58-oil-secured=true)&!(event:event-quest-58-mother-cactus-ambush:waiting));hint=\"巨型仙人掌母株\""
   },
   "mapEntryPlacements": {
     "review-invitation-37": "actor=busybody-luna;characterId=npc-651;map=berkel-capital;x=232;y=312;authority=static;facing=east;flip=false;visible=true;condition=(quest:quest-489:available|quest:quest-489:ready)"
@@ -65705,6 +66182,58 @@
     "event-94-battle/barrier-0": "encounter=event-94-battle;map=shadow-swamp-7f52a3b0;id=barrier-0;actor=story-boulder-b21df031;characterId=npc-134;x=120;y=8;facing=;flip=false",
     "event-94-battle/barrier-1": "encounter=event-94-battle;map=shadow-swamp-7f52a3b0;id=barrier-1;actor=story-boulder-b21df031;characterId=npc-134;x=136;y=8;facing=;flip=false",
     "event-94-battle/barrier-2": "encounter=event-94-battle;map=shadow-swamp-7f52a3b0;id=barrier-2;actor=story-boulder-b21df031;characterId=npc-134;x=152;y=8;facing=;flip=false",
-    "event-94-battle/barrier-3": "encounter=event-94-battle;map=shadow-swamp-7f52a3b0;id=barrier-3;actor=story-boulder-b21df031;characterId=npc-134;x=168;y=8;facing=;flip=false"
+    "event-94-battle/barrier-3": "encounter=event-94-battle;map=shadow-swamp-7f52a3b0;id=barrier-3;actor=story-boulder-b21df031;characterId=npc-134;x=168;y=8;facing=;flip=false",
+    "event-knight-uniform-trial-battle/barrier-0": "encounter=event-knight-uniform-trial-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-0;actor=story-boulder-b21df031;characterId=npc-134;x=72;y=408;facing=;flip=false",
+    "event-knight-uniform-trial-battle/barrier-1": "encounter=event-knight-uniform-trial-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-1;actor=story-boulder-b21df031;characterId=npc-134;x=88;y=408;facing=;flip=false",
+    "event-knight-uniform-trial-battle/barrier-2": "encounter=event-knight-uniform-trial-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-2;actor=story-boulder-b21df031;characterId=npc-134;x=104;y=408;facing=;flip=false",
+    "event-knight-uniform-trial-battle/barrier-3": "encounter=event-knight-uniform-trial-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-3;actor=story-boulder-b21df031;characterId=npc-134;x=120;y=408;facing=;flip=false",
+    "q76-mimic-ambush/barrier-0": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-0;actor=story-boulder-b21df031;characterId=npc-134;x=488;y=264;facing=;flip=false",
+    "q76-mimic-ambush/barrier-1": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-1;actor=story-boulder-b21df031;characterId=npc-134;x=504;y=264;facing=;flip=false",
+    "q76-mimic-ambush/barrier-2": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-2;actor=story-boulder-b21df031;characterId=npc-134;x=520;y=264;facing=;flip=false",
+    "q76-mimic-ambush/barrier-3": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-3;actor=story-boulder-b21df031;characterId=npc-134;x=536;y=264;facing=;flip=false",
+    "q76-mimic-ambush/barrier-4": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-4;actor=story-boulder-b21df031;characterId=npc-134;x=552;y=264;facing=;flip=false",
+    "q77-serpent-nest/barrier-0": "encounter=q77-serpent-nest;map=delos-swamps-2-a4b229dc;id=barrier-0;actor=story-boulder-b21df031;characterId=npc-134;x=232;y=280;facing=;flip=false",
+    "q77-serpent-nest/barrier-1": "encounter=q77-serpent-nest;map=delos-swamps-2-a4b229dc;id=barrier-1;actor=story-boulder-b21df031;characterId=npc-134;x=232;y=296;facing=;flip=false",
+    "q77-serpent-nest/barrier-2": "encounter=q77-serpent-nest;map=delos-swamps-2-a4b229dc;id=barrier-2;actor=story-boulder-b21df031;characterId=npc-134;x=232;y=312;facing=;flip=false",
+    "q77-serpent-nest/barrier-3": "encounter=q77-serpent-nest;map=delos-swamps-2-a4b229dc;id=barrier-3;actor=story-boulder-b21df031;characterId=npc-134;x=232;y=328;facing=;flip=false",
+    "event-quest-11-ambush-battle/barrier-0": "encounter=event-quest-11-ambush-battle;map=training-dungeon-two;id=barrier-0;actor=story-boulder-b21df031;characterId=npc-134;x=360;y=104;facing=;flip=false",
+    "event-quest-11-ambush-battle/barrier-1": "encounter=event-quest-11-ambush-battle;map=training-dungeon-two;id=barrier-1;actor=story-boulder-b21df031;characterId=npc-134;x=376;y=104;facing=;flip=false",
+    "event-quest-11-ambush-battle/barrier-2": "encounter=event-quest-11-ambush-battle;map=training-dungeon-two;id=barrier-2;actor=story-boulder-b21df031;characterId=npc-134;x=392;y=104;facing=;flip=false",
+    "event-quest-11-ambush-battle/barrier-3": "encounter=event-quest-11-ambush-battle;map=training-dungeon-two;id=barrier-3;actor=story-boulder-b21df031;characterId=npc-134;x=408;y=104;facing=;flip=false",
+    "event-quest-11-ambush-retry-battle/barrier-0": "encounter=event-quest-11-ambush-retry-battle;map=training-dungeon-two;id=barrier-0;actor=story-boulder-b21df031;characterId=npc-134;x=360;y=104;facing=;flip=false",
+    "event-quest-11-ambush-retry-battle/barrier-1": "encounter=event-quest-11-ambush-retry-battle;map=training-dungeon-two;id=barrier-1;actor=story-boulder-b21df031;characterId=npc-134;x=376;y=104;facing=;flip=false",
+    "event-quest-11-ambush-retry-battle/barrier-2": "encounter=event-quest-11-ambush-retry-battle;map=training-dungeon-two;id=barrier-2;actor=story-boulder-b21df031;characterId=npc-134;x=392;y=104;facing=;flip=false",
+    "event-quest-11-ambush-retry-battle/barrier-3": "encounter=event-quest-11-ambush-retry-battle;map=training-dungeon-two;id=barrier-3;actor=story-boulder-b21df031;characterId=npc-134;x=408;y=104;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-west-0": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-west-0;actor=story-boulder-b21df031;characterId=npc-134;x=24;y=120;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-west-1": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-west-1;actor=story-boulder-b21df031;characterId=npc-134;x=24;y=136;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-west-2": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-west-2;actor=story-boulder-b21df031;characterId=npc-134;x=24;y=152;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-west-3": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-west-3;actor=story-boulder-b21df031;characterId=npc-134;x=24;y=168;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-north-0": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-north-0;actor=story-boulder-b21df031;characterId=npc-134;x=216;y=72;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-north-1": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-north-1;actor=story-boulder-b21df031;characterId=npc-134;x=232;y=72;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-east-0": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-east-0;actor=story-boulder-b21df031;characterId=npc-134;x=248;y=72;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-east-1": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-east-1;actor=story-boulder-b21df031;characterId=npc-134;x=248;y=88;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-east-2": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-east-2;actor=story-boulder-b21df031;characterId=npc-134;x=248;y=104;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-east-3": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-east-3;actor=story-boulder-b21df031;characterId=npc-134;x=248;y=120;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-east-4": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-east-4;actor=story-boulder-b21df031;characterId=npc-134;x=248;y=136;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-east-5": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-east-5;actor=story-boulder-b21df031;characterId=npc-134;x=248;y=152;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-east-6": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-east-6;actor=story-boulder-b21df031;characterId=npc-134;x=248;y=168;facing=;flip=false",
+    "event-quest-29-guards-battle/barrier-east-7": "encounter=event-quest-29-guards-battle;map=goblin-s-lair-2-86774f0b;id=barrier-east-7;actor=story-boulder-b21df031;characterId=npc-134;x=248;y=184;facing=;flip=false",
+    "event-quest-39-flank-ambush-battle/barrier-0": "encounter=event-quest-39-flank-ambush-battle;map=inside-arnen-castle01-8b6ce276;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=56;y=88;facing=;flip=false",
+    "event-quest-39-flank-ambush-battle/barrier-1": "encounter=event-quest-39-flank-ambush-battle;map=inside-arnen-castle01-8b6ce276;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=72;y=88;facing=;flip=false",
+    "event-quest-39-flank-ambush-battle/barrier-2": "encounter=event-quest-39-flank-ambush-battle;map=inside-arnen-castle01-8b6ce276;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=152;y=248;facing=;flip=false",
+    "event-quest-39-flank-ambush-battle/barrier-3": "encounter=event-quest-39-flank-ambush-battle;map=inside-arnen-castle01-8b6ce276;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=168;y=248;facing=;flip=false",
+    "event-quest-39-flank-ambush-battle/barrier-4": "encounter=event-quest-39-flank-ambush-battle;map=inside-arnen-castle01-8b6ce276;id=barrier-4;actor=story-boulder-b21df031;characterId=;x=184;y=248;facing=;flip=false",
+    "event-quest-39-flank-ambush-battle/barrier-5": "encounter=event-quest-39-flank-ambush-battle;map=inside-arnen-castle01-8b6ce276;id=barrier-5;actor=story-boulder-b21df031;characterId=;x=200;y=248;facing=;flip=false",
+    "event-quest-39-flank-ambush-battle/barrier-6": "encounter=event-quest-39-flank-ambush-battle;map=inside-arnen-castle01-8b6ce276;id=barrier-6;actor=story-boulder-b21df031;characterId=;x=216;y=248;facing=;flip=false",
+    "event-quest-49-crate-ambush-battle/barrier-0": "encounter=event-quest-49-crate-ambush-battle;map=mines-west-section2-b1-83d7f81e;id=barrier-0;actor=story-boulder-b21df031;characterId=;x=72;y=248;facing=;flip=false",
+    "event-quest-49-crate-ambush-battle/barrier-1": "encounter=event-quest-49-crate-ambush-battle;map=mines-west-section2-b1-83d7f81e;id=barrier-1;actor=story-boulder-b21df031;characterId=;x=88;y=248;facing=;flip=false",
+    "event-quest-49-crate-ambush-battle/barrier-2": "encounter=event-quest-49-crate-ambush-battle;map=mines-west-section2-b1-83d7f81e;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=104;y=248;facing=;flip=false",
+    "event-quest-49-crate-ambush-battle/barrier-3": "encounter=event-quest-49-crate-ambush-battle;map=mines-west-section2-b1-83d7f81e;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=120;y=248;facing=;flip=false",
+    "event-quest-49-crate-ambush-battle/barrier-4": "encounter=event-quest-49-crate-ambush-battle;map=mines-west-section2-b1-83d7f81e;id=barrier-4;actor=story-boulder-b21df031;characterId=;x=136;y=248;facing=;flip=false",
+    "event-quest-49-crate-ambush-battle/barrier-5": "encounter=event-quest-49-crate-ambush-battle;map=mines-west-section2-b1-83d7f81e;id=barrier-5;actor=story-boulder-b21df031;characterId=;x=152;y=248;facing=;flip=false",
+    "event-quest-58-mother-cactus-ambush-battle/barrier-0": "encounter=event-quest-58-mother-cactus-ambush-battle;map=kamuran-wilderness-d37060c8;id=barrier-0;actor=story-boulder-b21df031;characterId=;x=472;y=216;facing=;flip=false",
+    "event-quest-58-mother-cactus-ambush-battle/barrier-1": "encounter=event-quest-58-mother-cactus-ambush-battle;map=kamuran-wilderness-d37060c8;id=barrier-1;actor=story-boulder-b21df031;characterId=;x=488;y=216;facing=;flip=false",
+    "event-quest-58-mother-cactus-ambush-battle/barrier-2": "encounter=event-quest-58-mother-cactus-ambush-battle;map=kamuran-wilderness-d37060c8;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=504;y=216;facing=;flip=false",
+    "event-quest-58-mother-cactus-ambush-battle/barrier-3": "encounter=event-quest-58-mother-cactus-ambush-battle;map=kamuran-wilderness-d37060c8;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=520;y=216;facing=;flip=false"
   }
 }

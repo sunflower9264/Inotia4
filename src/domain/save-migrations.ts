@@ -6,6 +6,7 @@ import {
   type V7ToV8PendingBattleOccurrence,
 } from './off-journal-migration-v8.ts';
 import { migrateSaveRecordV8ToV9 } from './quest-rollback-v9.ts';
+import { migrateSaveRecordV9ToV10 } from './main-quest-overhaul-v10.ts';
 
 export interface SaveMigration {
   readonly from: number;
@@ -733,6 +734,14 @@ export const saveMigrationV8ToV9: SaveMigration = {
   },
 };
 
+export const saveMigrationV9ToV10: SaveMigration = {
+  from: 9,
+  to: 10,
+  migrate(record) {
+    return migrateSaveRecordV9ToV10(record);
+  },
+};
+
 export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigrationRegistry {
   const registry = new Map<number, SaveMigration>();
   for (const step of steps) {
@@ -753,6 +762,7 @@ export const SAVE_MIGRATIONS = defineSaveMigrations([
   saveMigrationV6ToV7,
   saveMigrationV7ToV8,
   saveMigrationV8ToV9,
+  saveMigrationV9ToV10,
 ]);
 
 export function hasSaveMigrationChain(from: number, registry: SaveMigrationRegistry = SAVE_MIGRATIONS): boolean {

@@ -6,31 +6,8 @@
 import type { DialoguePackEntry } from './types.ts';
 
 export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
-  // ==================== A1a：纯发布人主线（8 个） ====================
+  // ==================== A1a：纯发布人主线（7 个） ====================
 
-  // #17 哥布林厨师
-  {
-    kind: 'create-offer-script',
-    questId: 'quest-29',
-    lines: [
-      {
-        kind: 'npc',
-        actor: 'chef-robbie-3401d91d',
-        speaker: '厨师 罗飞',
-        text: '嘘，小声点~你是想潜进哥布林根据地吧？我知道一条秘密通道，不过天底下可没有白给的情报。',
-      },
-      {
-        kind: 'npc',
-        actor: 'chef-robbie-3401d91d',
-        speaker: '厨师 罗飞',
-        text: '帮我弄来$R5个石灰洞蛆虫的嫩肉$B和$R5个吸血蝙蝠的脆骨$B，凑齐食材我就把路告诉你。',
-      },
-      {
-        kind: 'kiyan',
-        text: '……成交。你最好说话算话。',
-      },
-    ],
-  },
   // #89 雷顿的委托
   {
     kind: 'create-offer-script',
@@ -209,11 +186,11 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'wizard-grumman-fe20dafb',
         speaker: '魔法师 格鲁曼',
-        text: '……等等！这附近全是$R野狼$B，我这一身法师袍可禁不住咬。你先把$R哈怒恩丛林2$B里那$R5只野狼$B收拾了，我才敢跟你走！',
+        text: '别、别过来！外面全是狼，我一出去就会被撕碎的！',
       },
       {
         kind: 'kiyan',
-        text: '……真麻烦。在这里别乱跑，我去去就回。',
+        text: '……闭嘴，退后。狼群已经摸到坡口了。',
       },
     ],
   },
@@ -253,17 +230,11 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'mine-specialist-dolpe-9e540a7c',
         speaker: '矿山技术员 多普',
-        text: '下到矿山最底层全靠升降机，可眼下少了发电材料。你去$R矿山地下一层西部2区$B帮我找$R10个铅块$B和$R5个铜块$B来吧。',
-      },
-      {
-        kind: 'npc',
-        actor: 'mine-specialist-dolpe-9e540a7c',
-        speaker: '矿山技术员 多普',
-        text: '$R铅块$B可以从$R坚硬的翅膀粘液怪$B身上拿到，$R铜块$B在西部区域随处都能捡到。',
+        text: '升降机的蓄电池坏了，$R矿山地下一层西部2区$B深处的工棚里还封存着一整箱$R铅铜电极料$B，可那群$R坚硬的翅膀粘液怪$B霸着矿道不让靠近……',
       },
       {
         kind: 'kiyan',
-        text: '知道了。',
+        text: '箱子在西区深处？等着。',
       },
     ],
   },

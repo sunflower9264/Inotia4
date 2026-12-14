@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-14] feat | 主线任务去刷子化重构 Phase 1（序章至第 3 章共 8 个任务）并升档 SAVE_FORMAT = 10
+
+- **主线重构范围（`public/content/campaign.json`）**：以贴合凯恩暗杀者人设、零换皮假道具、严丝合缝衔接原版过场与保留全部核心奖励为红线，完成序章至第 3 章全部 8 个主线「击杀/收集」任务重构——「贝勒塞骑士团的制服」（`knight-uniform`，地下训练场 2 失控试验体试炼战）、「孤立的格鲁曼」（`quest-11`，坡口狼王围攻现场破围，败退可重打）、「哥布林厨师」（`quest-29`，亮刀逼供护卫战 / 1 银币买路双手段交涉，缺钱回环不锁死）、「艾伦尼士兵的奇袭」（`quest-39`，城堡侧翼警卫队长合围斩首战，`event-51` 改由战后触发防中途断战）、「升降机的动力」（`quest-49`，矿坑工棚电极箱守卫战）、「尼罗妮蒂的妙招」（`quest-58`，荒野仙人掌母株速战并屏蔽同图野生 Boss 防双怪）、「被抢的交易品」（`quest-76`，德罗斯洞穴真假魔箱突袭并埋红帽盗贼团押运签伏笔）、「击退黛罗斯沼泽蛇」（`quest-77`，保留 `event-131` 密谋并在湿地 2 荒废商道清剿蛇巢识破贝恩拖延）。全战役扩展至 606 事件、946 脚本、752 舞台、423 摆放、77 条 `enemyRules` 与 85 个标记；`drops.json`、`items.json` 与全部地图 JSON 零改动。
+- **对白包与完成台词同步（`tools/quest-dialogue-packs/batch3-main-accept.ts`、`tools/complete-text-wiring.ts`）**：移除 `quest-29` 的普通接取包条目，同步 `quest-11` 与 `quest-49` 接取对白，登记 `quest-11`/`quest-29` 为 `drop-covered`；全部 120 条数据包幂等且工作台缺口为 0。
+- **`SAVE_FORMAT = 10` 迁移与回归覆盖（`src/domain/save-format.ts`、`src/domain/main-quest-overhaul-v10.ts`、`src/domain/save-migrations.ts`、`tests/main-quest-overhaul-phase1.test.ts`）**：登记严格幂等的 `saveMigrationV9ToV10`（保留 `knight-uniform`/`quest-49`/`quest-58`/`quest-76`/`quest-77` 的 `ready`，重置 `quest-11`/`quest-39` `ready → active` 与 `quest-29` `active|ready → available`，清退 7 种退役专属任务物品的背包与地面掉落并解绑生成器 `dropId`，清退退役脚本运行并将 `pendingOccurrences.nextEventIndex` 归零）；刷新契约与演员台账基线并补齐全部 8 个任务的无头 E2E 测试。
+
+---
+
 ## [2026-12-14] refactor | 全量回滚 51 个改造任务至原版玩法与剧情并升档 SAVE_FORMAT = 9
 
 - **范围与保留边界**：回滚全部 51 个历次任务改造（26 个主线任务 + 25 个支线任务及邻接 `quest-275`）至原版玩法、目标与剧情，同时完整保留后续架构与非改造层——三层声明式世界模型、显式剧情归属、`derive-quest-places`、`wire-complete-text`、`migrate-lit-narration`、v8 日志外任务退役（352 条正式任务 + 82 条世界事件）、主线节拍对白补全及 `tools/quest-dialogue-packs/` 哑巴接取/交付对白包（仅微调 8 条引用回滚玩法的文案，并补齐 7 个回滚支线与 `next:quest-94:quest-95` 的普通哑巴接取对白，保持 121 条数据包幂等且工作台缺口为 0）。

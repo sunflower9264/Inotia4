@@ -12,13 +12,11 @@ const campaign = read<Campaign>('campaign');
 const drops = read<{ questItems: Record<string, { item: string }[]> }>('drops');
 
 const KNOWN_REMOVALS = [
-  'knight-uniform|shadow-training-dungeon-2-a6b8293b|enemy-reagents-1|disabled',
   'quest-102|closed-dungeon-1-61475d35|enemy-black-giant-maggots-1|disabled',
   'quest-102|closed-dungeon-2-563efc16|enemy-ghost-2|disabled',
   'quest-109|hanun-forest-3-3a1017a4|enemy-black-wolf-1|disabled',
   'quest-109|hanun-forest-3-3a1017a4|enemy-red-snake-1|disabled',
   'quest-109|hanun-forest-4-3a7b18ae|enemy-red-snake-1|disabled',
-  'quest-11|training-dungeon-two|enemy-wild-wolf-1|disabled',
   'quest-18|training-dungeon-two|enemy-shaggy-grayfang-1|disabled',
   'quest-157|training-dungeon-one|enemy-acid-slime-1|disabled',
   'quest-157|training-dungeon-two|enemy-starving-boss-wolf-1|disabled',

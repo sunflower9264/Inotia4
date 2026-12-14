@@ -18,6 +18,19 @@ const readContent=()=>({
   items:JSON.parse(readFileSync(new URL('../public/content/items.json',import.meta.url),'utf8')),
 });
 const questOnlyContent=(campaign:Campaign,quest:CampaignQuest):Campaign=>({...campaign,quests:[quest],questGroups:[],events:[]});
+const copperQuestFixture=(campaign:Campaign):CampaignQuest=>({
+  ...campaign.quests.find((quest:CampaignQuest)=>quest.id==='quest-49')!,
+  availableWhen:{type:'always',value:true},
+  completion:'all',
+  goals:[
+    {id:'objective',kind:'item',target:'lumps-of-zinc',quantity:10,label:'铅块'},
+    {id:'objective-1',kind:'item',target:'lumps-of-copper',quantity:5,label:'铜块'},
+  ],
+  handoverItems:[
+    {item:'lumps-of-zinc',quantity:10,removal:'quantity'},
+    {item:'lumps-of-copper',quantity:5,removal:'quantity'},
+  ],
+});
 
 const pickupScene=(content:Campaign,items:ItemCatalog,held:number,questIds:readonly string[])=>{
   const run=new Session(content,undefined,undefined,items);
@@ -86,7 +99,7 @@ test('session clock, JSON restore and pickup share the same generator countdown'
   const {readFileSync}=await import('node:fs');
   const campaign=JSON.parse(readFileSync(new URL('../public/content/campaign.json',import.meta.url),'utf8'));
   const items=JSON.parse(readFileSync(new URL('../public/content/items.json',import.meta.url),'utf8'));
-  const quest={...campaign.quests.find((quest:{id:string})=>quest.id==='quest-49'),availableWhen:{type:'always',value:true}};
+  const quest=copperQuestFixture(campaign);
   const content={...campaign,quests:[quest],questGroups:[],events:[]};
   const create=()=>new Session(content,undefined,undefined,items);
   const run=create(),definition={...point,quest:'quest-49',item:'lumps-of-copper'};
@@ -107,7 +120,7 @@ test('session clock, JSON restore and pickup share the same generator countdown'
 
 test('seven native points stop at the five task items still needed',()=>{
   const {campaign,items}=readContent();
-  const quest={...campaign.quests.find((quest:{id:string})=>quest.id==='quest-49'),availableWhen:{type:'always',value:true}};
+  const quest=copperQuestFixture(campaign);
   const run=new Session(questOnlyContent(campaign,quest),undefined,undefined,items);
   const definition={...point,quest:'quest-49',item:'lumps-of-copper'};
   const spawns=Array.from({length:7},(_,index)=>({...definition,id:`copper-${index}`,x:40+index*16}));
@@ -120,7 +133,7 @@ test('seven native points stop at the five task items still needed',()=>{
 test('a filled goal stops its own points while another goal keeps producing',()=>{
   const {campaign,items}=readContent();
   const base=campaign.quests.find((quest:{id:string})=>quest.id==='quest-49');
-  const quest={...base,availableWhen:{type:'always',value:true},handoverItems:[],goals:[
+  const quest={...base,completion:'all',availableWhen:{type:'always',value:true},handoverItems:[],goals:[
     {id:'copper',kind:'item',target:'lumps-of-copper',quantity:2},
     {id:'zinc',kind:'item',target:'lumps-of-zinc',quantity:3},
   ]};
@@ -138,7 +151,7 @@ test('a filled goal stops its own points while another goal keeps producing',()=
 
 test('a partially filled task still produces the missing items',()=>{
   const {campaign,items}=readContent();
-  const quest={...campaign.quests.find((quest:{id:string})=>quest.id==='quest-49'),availableWhen:{type:'always',value:true}};
+  const quest=copperQuestFixture(campaign);
   const run=new Session(questOnlyContent(campaign,quest),undefined,undefined,items);
   const definition={...point,quest:'quest-49',item:'lumps-of-copper'};
   const spawns=Array.from({length:3},(_,index)=>({...definition,id:`copper-${index}`,x:40+index*16}));
@@ -152,7 +165,7 @@ test('a partially filled task still produces the missing items',()=>{
 
 test('an over-quota task item stays on the ground and shows a message',()=>{
   const {campaign,items}=readContent();
-  const quest={...campaign.quests.find((quest:{id:string})=>quest.id==='quest-49'),availableWhen:{type:'always',value:true}};
+  const quest=copperQuestFixture(campaign);
   const content=questOnlyContent(campaign,quest);
   const full=pickupScene(content,items,5,['quest-49']);
   assert.equal(full.receive(),false);
@@ -169,7 +182,7 @@ test('an over-quota task item stays on the ground and shows a message',()=>{
 
 test('a task item is collectible when no active task needs it',()=>{
   const {campaign,items}=readContent();
-  const quest={...campaign.quests.find((quest:{id:string})=>quest.id==='quest-49'),availableWhen:{type:'always',value:true}};
+  const quest=copperQuestFixture(campaign);
   const idle=pickupScene(questOnlyContent(campaign,quest),items,5,[]);
   assert.equal(idle.receive(),true);
   assert.equal(idle.run.itemCount('lumps-of-copper'),6);
@@ -179,11 +192,11 @@ test('a task item is collectible when no active task needs it',()=>{
 test('a task item is collectible while another active task still needs it',()=>{
   const {campaign,items}=readContent();
   const base=campaign.quests.find((quest:{id:string})=>quest.id==='quest-49');
-  const satisfied={...base,id:'satisfied-copper',availableWhen:{type:'always',value:true},handoverItems:[],goals:[
+  const satisfied={...base,id:'satisfied-copper',completion:'all',availableWhen:{type:'always',value:true},handoverItems:[],goals:[
     {id:'copper',kind:'item',target:'lumps-of-copper',quantity:5},
     {id:'zinc',kind:'item',target:'lumps-of-zinc',quantity:10},
   ]};
-  const missing={...base,id:'missing-copper',availableWhen:{type:'always',value:true},handoverItems:[],goals:[
+  const missing={...base,id:'missing-copper',completion:'all',availableWhen:{type:'always',value:true},handoverItems:[],goals:[
     {id:'copper',kind:'item',target:'lumps-of-copper',quantity:8},
   ]};
   const content={...campaign,quests:[satisfied,missing],questGroups:[],events:[]} as Campaign;
@@ -197,7 +210,7 @@ test('a task item is collectible while another active task still needs it',()=>{
 
 test('quest pickups survive ordinary loot overflow and complete the task after loading',()=>{
   const {campaign,items}=readContent();
-  const quest={...campaign.quests.find((q:CampaignQuest)=>q.id==='quest-49'),availableWhen:{type:'always',value:true}};
+  const quest=copperQuestFixture(campaign);
   const content=questOnlyContent(campaign,quest);
   const {run}=pickupScene(content,items,4,['quest-49']);
   run.bag.add('lumps-of-zinc',10);

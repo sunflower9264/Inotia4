@@ -42,7 +42,12 @@ test('native assassination progress requires a defeat and markers follow its del
  assert.equal(session.marker('janus','npc-55'),null,'event-granted quests have no offer marker before their script grants them');
 });
 test('进行中交付人不可对话，收集齐全后才恢复交付交互',()=>{
- const session=new Session(campaign);
+ const sample=structuredClone(campaign);
+ const ku=sample.quests.find(quest=>quest.id==='knight-uniform')!;
+ ku.completion='all';
+ ku.goals=[{id:'objective',kind:'item',target:'ectoplasm',quantity:5,label:'灵魂物质'}];
+ ku.handoverItems=[{item:'ectoplasm',quantity:5,removal:'quantity'}];
+ const session=new Session(sample);
  session.storyWorld.apply({kind:'travel',destination:{map:'shadow-hall',x:16,y:16,facing:'south'}});
  assert.equal(session.accept('knight-uniform'),true);
  assert.equal(session.status('knight-uniform'),'active');

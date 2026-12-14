@@ -227,7 +227,13 @@ test('quest enemies added after entry restore story-disabled spawns while active
 });
 
 test('native quest spirits use ordinary map spawns and deaths alone do not grant material',()=>{
-  const quest={...campaign.quests.find(quest=>quest.id==='knight-uniform')!,availableWhen:{type:'always' as const,value:true}};
+  const quest={
+    ...campaign.quests.find(quest=>quest.id==='knight-uniform')!,
+    availableWhen:{type:'always' as const,value:true},
+    completion:'all' as const,
+    goals:[{id:'objective',kind:'item' as const,target:'ectoplasm',quantity:5,label:'灵魂物质'}],
+    handoverItems:[{item:'ectoplasm',quantity:5,removal:'quantity' as const}],
+  };
   const session=new Session({...campaign,quests:[quest],questGroups:[],events:[]});
   assert.equal(session.accept('knight-uniform'),true);
   const map=content('maps/shadow-training-dungeon-2-a6b8293b.json') as WorldMap;
