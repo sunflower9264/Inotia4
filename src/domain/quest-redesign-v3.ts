@@ -9,10 +9,7 @@ export type QuestRedesignMethod =
   | 'ritual';
 
 /**
- * 主线刷子任务改造清单。内容、存档迁移和测试共用这一张表：
- * - 内容必须使用这里列出的新目标 ID；
- * - v2→v3 迁移按 oldGoals/newGoals 重置旧档；
- * - 测试据此检查没有击杀/收集目标、八种方式都有覆盖、对话任务不再有目标。
+ * 历史 v2→v3 存档迁移清单（v9 已将这 26 个主线任务回滚至原版目标，本表仅保留供 `saveMigrationV2ToV3` 升级旧档）。
  */
 export interface QuestRedesignV3 {
   readonly quest: string;

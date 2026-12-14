@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { choiceRefs, reachableNodes } from '../src/debug/quest-jump-index.ts';
-import { QUEST_REDESIGN_V3 } from '../src/domain/quest-redesign-v3.ts';
 import type { CampaignQuest } from '../src/domain/campaign.ts';
 import type { QuestGoal } from '../src/domain/quest-book.ts';
 import type { StoryCondition } from '../src/domain/story-condition.ts';
@@ -15,8 +14,6 @@ import {
   type QuestDefinitionIndex,
   type SpeakerSource,
 } from './support/quest-definition-index.ts';
-
-const DIALOGUE_ONLY = new Set(QUEST_REDESIGN_V3.filter(entry => entry.dialogueOnly).map(entry => entry.quest));
 
 interface CheckContext {
   content: OfficialQuestContent;
@@ -60,20 +57,6 @@ function scriptExists(ctx: CheckContext, script: string | undefined): script is 
 function commandsForScript(ctx: CheckContext, script: string | undefined, questId: string) {
   if (!script) return [];
   return (ctx.index.questCommands.get(questId) ?? []).filter(source => source.script === script);
-}
-
-function presentationStats(ctx: CheckContext, script: string): { lines: number; choices: number } {
-  let lines = 0;
-  let choices = 0;
-  const walk = (actions: readonly StoryNode['presentation'][number][]): void => {
-    for (const action of actions) {
-      if (action.type === 'dialogue') lines++;
-      else if (action.type === 'choice') choices++;
-      else if (action.type === 'parallel') walk(action.actions);
-    }
-  };
-  for (const node of ctx.content.campaign.scripts[script]?.nodes ?? []) walk(node.presentation);
-  return { lines, choices };
 }
 
 function checkEntityOnQuestMaps(ctx: CheckContext, goal: QuestGoal, questMaps: ReadonlySet<string>): boolean {
@@ -301,20 +284,6 @@ function checkQuest(ctx: CheckContext, quest: CampaignQuest): void {
     );
     if (skipHandover) fail(ctx, quest, '可重复任务不得跳过交付物');
   }
-
-  const dialogueScript = quest.completeScript ?? (quest.interactionEvent
-    ? ctx.content.campaign.events.find(event => event.id === quest.interactionEvent)?.script
-    : undefined);
-
-  if (DIALOGUE_ONLY.has(quest.id)) {
-    if (!scriptExists(ctx, dialogueScript)) {
-      fail(ctx, quest, '纯对话任务缺少完成脚本');
-    } else {
-      const stats = presentationStats(ctx, dialogueScript);
-      if (stats.lines < 5) fail(ctx, quest, `纯对话任务只有 ${stats.lines} 句对白，至少需要 5 句`);
-      if (stats.choices < 1) fail(ctx, quest, `纯对话任务 ${dialogueScript} 没有选择`);
-    }
-  }
 }
 
 function collectIssues(
@@ -438,14 +407,24 @@ test('任务定义静态契约反作弊：事件完成链被破坏时必须重�
   );
 
   const mapCampaign = structuredClone(base.campaign);
-  const mapQuest = mapCampaign.quests.find(quest => quest.id === 'quest-232');
-  assert.ok(mapQuest, '反作弊种子需要 quest-232');
-  const mapCompleter = mapCampaign.events.find(event => event.id === 'event-quest-232-depot-truth');
-  assert.ok(mapCompleter, '反作弊种子需要 event-quest-232-depot-truth');
+  const mapQuest = mapCampaign.quests.find(quest => quest.id === 'quest-39');
+  assert.ok(mapQuest, '反作弊种子需要 quest-39');
+  mapQuest.delivery = 'helen-2181687e';
+  mapQuest.deliveryCharacterId = 'npc-495';
+  const intactMapIssues = collectIssues({ ...base, campaign: mapCampaign }, [mapQuest]);
+  assert.equal(
+    intactMapIssues.warnings.some(line => line.includes('只出现在')),
+    false,
+    `完成事件覆盖交付地图时不应误报警告，实际：${intactMapIssues.warnings.join('；')}`,
+  );
+  const mapCompleter = mapCampaign.events.find(event => event.id === 'event-51');
+  assert.ok(mapCompleter, '反作弊种子需要 event-51');
   mapCompleter.map = 'map-not-in-content';
+  if (mapCompleter.place?.type === 'fixed') mapCompleter.place.map = 'map-not-in-content';
   for (const node of mapCampaign.scripts[mapCompleter.script]?.nodes ?? []) {
+    if (node.stage?.map === 'inside-arnen-castle01-8b6ce276') node.stage.map = 'map-not-in-content';
     for (const action of node.presentation) {
-      if (action.type === 'stage' && action.map === 'western-deponin-9159ab84') action.map = 'map-not-in-content';
+      if (action.type === 'stage' && action.map === 'inside-arnen-castle01-8b6ce276') action.map = 'map-not-in-content';
     }
   }
   const mapIssues = collectIssues({ ...base, campaign: mapCampaign }, [mapQuest]);
@@ -462,18 +441,19 @@ test('任务定义静态契约：registered 剧情摆放按运行时规则豁免
   assert.ok(quest, '测试种子需要 quest-232');
   const placement = campaign.placements.find(candidate => candidate.characterId === 'npc-398');
   assert.ok(placement, '测试种子需要补给商摆放');
+
+  // 将交付地点改到补给商不在的地图，先确认普通摆放会报警告，改为 registered 后豁免。
+  quest.places = {
+    ...quest.places,
+    ready: { type: 'fixed', map: 'western-deponin-9159ab84', x: 136, y: 504, source: 'quest-delivery' },
+  };
+  const before = collectIssues({ ...base, campaign }, [quest]);
+  assert.ok(
+    before.warnings.some(line => line.includes('只出现在')),
+    `普通摆放离开交付地图应触发警告，实际：${before.warnings.join('；')}`,
+  );
+
   placement.authority = 'registered';
-
-  // 让完成事件也离开交付地图，只留下 registered 摆放这一条合法路径。
-  const completer = campaign.events.find(event => event.id === 'event-quest-232-depot-truth');
-  assert.ok(completer, '测试种子需要 event-quest-232-depot-truth');
-  completer.map = 'map-not-in-content';
-  for (const node of campaign.scripts[completer.script]?.nodes ?? []) {
-    for (const action of node.presentation) {
-      if (action.type === 'stage' && action.map === 'western-deponin-9159ab84') action.map = 'map-not-in-content';
-    }
-  }
-
   const issues = collectIssues({ ...base, campaign }, [quest]);
   assert.ok(
     !issues.warnings.some(line => line.includes('只出现在')),

@@ -528,4 +528,49 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       },
     ],
   },
+  // 瞎眼的鲸肯（哥布林根据地洞窟 · 瞎眼的鲸肯）
+  {
+    kind: 'create-offer-script',
+    questId: 'quest-37',
+    lines: [
+      {
+        kind: 'npc',
+        text: '那边有人吗？我眼睛看不见，实在饿得受不了了。只要给我带来$R4份洞穴老鼠的肉$B，我就把自己的宝物送给你。',
+      },
+      {
+        kind: 'kiyan',
+        text: '……知道了。',
+      },
+    ],
+  },
+  // 敌人的首长（艾伦尼城内部01 · 圣女救援队副官）
+  {
+    kind: 'create-offer-script',
+    questId: 'quest-42',
+    lines: [
+      {
+        kind: 'npc',
+        text: '前面的守军全靠那$R2名艾伦尼警卫小队长$B撑着。去干掉他们，挫挫敌人的士气。',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
+      },
+    ],
+  },
+  // 为家族报仇（修道院 · 罪犯）
+  {
+    kind: 'create-offer-script',
+    questId: 'quest-170',
+    lines: [
+      {
+        kind: 'npc',
+        text: '$R贝勒塞教团$B那群家伙害死了我全家……替我干掉修道院里的$R贝勒塞教团祭司$B和$R贝勒塞士兵$B各$R5名$B吧。',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
+      },
+    ],
+  },
 ];

@@ -26,7 +26,7 @@ test('段场景存档往返：进行中的目标进度完整恢复', async () =>
 });
 
 test('段场景存档往返：纯对话待交付状态完整恢复', () => {
-  const segment = createQuestSegment('quest-102');
+  const segment = createQuestSegment('quest-93');
   try {
     const before = segment.h.session.capturePersistentState();
     const restored = restoreQuestSegment(captureQuestSegmentSave(segment));

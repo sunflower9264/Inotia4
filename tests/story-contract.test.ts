@@ -331,15 +331,17 @@ test('存档门禁：flag 改名但未递增 SAVE_FORMAT 时拒绝并点名', ()
 });
 
 test('存档门禁：choice 改名但未递增 SAVE_FORMAT 时拒绝并点名', () => {
-  const found = firstScriptCommand('choice');
   const previous = buildStoryContractSnapshot(campaign);
+  const choiceEntry = previous.saveIdentity.find(entry => entry.startsWith('choice:'));
+  assert.ok(choiceEntry, '内容里应存在至少一个 choice 引用');
+  const choiceId = choiceEntry.slice('choice:'.length);
   const actual = buildAfter(draft => {
-    renameChoiceEverywhere(draft, found.value, `${found.value}-renamed`);
+    renameChoiceEverywhere(draft, choiceId, `${choiceId}-renamed`);
   });
   const review = reviewContractUpdate(previous, actual);
   assert.equal(review.ok, false);
   assert.ok(
-    (review.reason ?? '').includes(`choice:${found.value}`),
+    (review.reason ?? '').includes(`choice:${choiceId}`),
     `拒绝原因必须点名 choice，实际：${review.reason}`,
   );
 });

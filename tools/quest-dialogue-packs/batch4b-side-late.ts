@@ -36,7 +36,7 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '迷宫深处吗……如果遇上了，我会替你安葬。',
+        text: '迷宫深处吗……如果找到了，我会回来告诉你。',
       },
     ],
   },
@@ -308,15 +308,15 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '岂有此理！简直无法无天了！$R帝国首都小巷$B里那帮$R贝勒塞警卫$B居然光天化日抢起我家的钱来，让我们这些老实巴交的平民还怎么过日子！',
+        text: '岂有此理！$R帝国首都小巷$B里那帮$R贝勒塞警卫兵$B和$R贝勒塞警卫弓手$B抢走了我家的金币！',
       },
       {
         kind: 'npc',
-        text: '你替我去小巷里狠狠教训他们一顿——别一刀砍死了，趁他们残血求饶时上前逼出$R5份罗德利家族的金币$B！只要把钱追回来，谢礼我绝不吝啬！',
+        text: '你去小巷里帮我把$R5个家族的金币$B要回来吧，酬劳少不了你的。',
       },
       {
         kind: 'kiyan',
-        text: '（大富豪自称老实平民……不过给钱办事，把警卫揍服问出金币就是了。）',
+        text: '知道了。',
       },
     ],
   },
@@ -397,11 +397,75 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     ],
   },
 
+  // 传递补给品（罗尼恩村 · 艾伦尼追击队长）
+  {
+    kind: 'create-offer-script',
+    questId: 'quest-230',
+    lines: [
+      {
+        kind: 'npc',
+        text: '帮我把这份$R补给品清单$B送到$R德普尼恩村商人协会$B的$S补给商$B那里，他会把补给品交给你的。',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
+      },
+    ],
+  },
+
+  // 无耻的强盗（比奥利安草原 · 霍金斯）
+  {
+    kind: 'create-offer-script',
+    questId: 'quest-225',
+    lines: [
+      {
+        kind: 'npc',
+        text: '那帮$R越狱犯$B在$R比奥利安草原4、5$B一带抢走了我们的货物！帮我抓捕他们并找回$R10个商团物品$B吧。',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
+      },
+    ],
+  },
+
+  // 副作用（雪之精灵部落 · 兹德吉尔）
+  {
+    kind: 'create-offer-script',
+    questId: 'quest-277',
+    lines: [
+      {
+        kind: 'npc',
+        text: '我的弟子$S艾塔琳$B喝错了药，变成了$R翅膀粘液怪$B……麻烦你拿着解毒剂去喂给她吧。',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
+      },
+    ],
+  },
+
+  // 政变（烽火台 · 格尔尼斯）
+  {
+    kind: 'create-offer-script',
+    questId: 'quest-478',
+    lines: [
+      {
+        kind: 'npc',
+        text: '喂，人类！$R烽火台2层$B那$R4名勇猛的白发哥布林战士$B老挡本大爷的路，替我干掉他们吧。',
+      },
+      {
+        kind: 'kiyan',
+        text: '……知道了。',
+      },
+    ],
+  },
+
   // =========================================================================
-  // 二、支线任务链（8 个，承接前置交付台词）
+  // 二、支线任务链（9 个，承接前置交付台词）
   // =========================================================================
 
-  // #82 贝恩的暴行2（承接 complete:quest-93 settle-exchange）
+  // #82 贝恩的暴行2（承接 complete:quest-93）
   {
     kind: 'insert-node-dialogue',
     questId: 'quest-94',
@@ -418,6 +482,27 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'kiyan',
         text: '数目记下了。我带东西回来的时候，农具最好完好无损。',
+      },
+    ],
+  },
+
+  // #83 贝恩的暴行3（承接 complete:quest-94）
+  {
+    kind: 'insert-node-dialogue',
+    questId: 'quest-95',
+    script: 'next:quest-94:quest-95',
+    nodeId: 'accept',
+    position: 'end',
+    lines: [
+      {
+        kind: 'npc',
+        actor: 'ben-s-butler-4af2836d',
+        speaker: '贝恩的管家',
+        text: '行吧，按约定把$R霍斯的农具$B给你。拿去还给$S霍斯$B吧。',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
       },
     ],
   },
@@ -493,7 +578,7 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     ],
   },
 
-  // #218 寻找补给品的材料（承接 complete:quest-230 拆封/未拆双支）
+  // #218 寻找补给品的材料（承接 complete:quest-230）
   {
     kind: 'insert-node-dialogue',
     questId: 'quest-232',
@@ -505,16 +590,16 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'deponin-s-supply-chief-d3772532',
         speaker: '德普尼恩 补给品商人',
-        text: '行了行了，别挡着货摊做买卖！罗尼恩那批货早走了，我这儿忙得很，没事就去$R德普尼恩西部$B转转，别在我眼前晃悠。',
+        text: '要是急着再配一批，去$R德普尼恩西部$B打$R丛林蜘蛛$B，收集$R4个丛林蜘蛛的毒针$B回来给我。',
       },
       {
         kind: 'kiyan',
-        text: '（神色躲闪，急着把我往外推……先去$R德普尼恩西部$B的货场转一圈，看看那批补给究竟去了哪儿。）',
+        text: '知道了。',
       },
     ],
   },
 
-  // #219 传递补给品（承接 event-quest-232-depot-truth 留账/烧账双支）
+  // #219 传递补给品（承接 complete:quest-232）
   {
     kind: 'insert-node-dialogue',
     questId: 'quest-233',
@@ -526,11 +611,11 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'deponin-s-supply-chief-d3772532',
         speaker: '德普尼恩 补给品商人',
-        text: '后仓还压着最后一批没来得及运走的$R补给品$B，全都在这儿了……求你赶紧送到$R罗尼恩村$B交给$S艾伦尼追击队长$B，别误了前线的伤兵。',
+        text: '$R补给品$B已经配好了，赶紧送到$R罗尼恩村$B交给$S艾伦尼追击队长$B吧。',
       },
       {
         kind: 'kiyan',
-        text: '补给品我带走。剩下的事，到了罗尼恩自然有个交代。',
+        text: '知道了。',
       },
     ],
   },

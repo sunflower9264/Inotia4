@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-14] refactor | 全量回滚 51 个改造任务至原版玩法与剧情并升档 SAVE_FORMAT = 9
+
+- **范围与保留边界**：回滚全部 51 个历次任务改造（26 个主线任务 + 25 个支线任务及邻接 `quest-275`）至原版玩法、目标与剧情，同时完整保留后续架构与非改造层——三层声明式世界模型、显式剧情归属、`derive-quest-places`、`wire-complete-text`、`migrate-lit-narration`、v8 日志外任务退役（352 条正式任务 + 82 条世界事件）、主线节拍对白补全及 `tools/quest-dialogue-packs/` 哑巴接取/交付对白包（仅微调 8 条引用回滚玩法的文案，并补齐 7 个回滚支线与 `next:quest-94:quest-95` 的普通哑巴接取对白，保持 121 条数据包幂等且工作台缺口为 0）。
+- **内容与资产恢复（`public/content/{campaign,items,drops}.json`、`public/content/maps/*.json`）**：恢复 `roderick-s-gold` 物品、`drops.json` 4 处任务掉落与 3 张地图刷怪点；`campaign.json` 清理 61 条改造事件（`658 -> 597`）、63 处改造摆放（`483 -> 420`）、2 条静态显隐规则（`162 -> 160`）、4 场改造遭遇战、95 个改造标记（`177 -> 82`）与 33 个改造选择，脚本重接后收敛至 940 段（734 张舞台）。
+- **`SAVE_FORMAT = 9` 与防软锁迁移（`src/domain/save-format.ts`、`src/domain/quest-rollback-v9.ts`、`src/domain/save-migrations.ts`、`src/application/saved-game.ts`）**：升级 `SAVE_FORMAT` 至 `9` 并登记严格幂等的 `saveMigrationV8ToV9`，重置 31 个目标变更任务回原版目标与状态，针对「解药」(`quest-214`)、`quest-216`、`quest-192` 与 `quest-224` 实施防软锁物品补发与战中/战后非重复遭遇恢复，保护 `quest-93/94/95` 分支进度并清退全部退役事件/脚本节点/摆放/遭遇/标记/选择与 `q76-trace-2` 宝箱消耗记录；移除 `saved-game.ts` 中失效的 `CONTENT_GOAL_RESETS`。
+- **契约、测试与文档同步**：刷新 `tests/fixtures/story-contract-snapshot.json` 与 `tests/fixtures/story-actor-ledger.json`；删除 7 个失效改造专属测试，更新 11 个相关测试并新增 v8→v9 软锁恢复与幂等回归；同步更新 [AGENTS.md](../AGENTS.md)、[src/domain/AGENTS.md](../src/domain/AGENTS.md)、[tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)、[index.md](index.md)、[save-and-cloud.md](save-and-cloud.md) 与 [story-and-quests.md](story-and-quests.md)。
+
+---
+
 ## [2026-12-14] feat | 雨雪降水天气接入正式游戏运行时并统一工作台渲染源
 
 - **416 张地图气候归类与降水共存规则（`src/domain/weather-climate.ts`、`src/domain/weather-precipitation.ts`、`src/domain/weather.ts`）**：基于全量 416 张地图底图视觉与结构核验，显式划分 47 张雪地室外地图（`SNOW_MAP_IDS`，常驻下雪）、106 张非沙漠/非测试室外地图（`OUTDOOR_RAIN_MAP_IDS`，正式探索进图以 `0.35` 概率随机下雨，剧情舞台关闭随机下雨保持确定性）与 263 张室内/洞穴/地下/沙漠/测试地图（不下雨雪）。新增 `weatherPlacementAllowedWithPrecipitation` / `filterWeatherPlacementsForPrecipitation`：下雨时抑制同图 `sunbeam` 与 `sunspot`，保留 `fog`、`shade`、`lantern-glow`、`cloud-shadow` 共存；下雪保留原有环境摆放。不改地图内容 JSON，不升 `SAVE_FORMAT`。

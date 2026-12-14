@@ -7,7 +7,9 @@ import {
   migrateSaveRecord,
   saveFormatStatus,
   saveMigrationV2ToV3,
+  saveMigrationV5ToV6,
   saveMigrationV7ToV8,
+  saveMigrationV8ToV9,
 } from '../src/domain/save-migrations.ts';
 import { readSaveRecord } from '../src/domain/save-game.ts';
 import type { StoryWorldViewSnapshot } from '../src/application/world-snapshot.ts';
@@ -178,9 +180,9 @@ function v2Record(
 }
 
 function migrateV2(record: V2Record): V2Record {
-  const result = migrateSaveRecord(record as unknown as Record<string, unknown>);
-  if (result.kind !== 'ok') throw new Error(result.reason);
-  return result.record as unknown as V2Record;
+  const migrated = saveMigrationV2ToV3.migrate(structuredClone(record) as unknown as Record<string, unknown>);
+  migrated.format = 3;
+  return migrated as unknown as V2Record;
 }
 
 function questState(record: V2Record, id: string): QuestProgressSample | undefined {
@@ -214,11 +216,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.ok(hasSaveMigrationChain(5));
   assert.ok(hasSaveMigrationChain(6));
   assert.ok(hasSaveMigrationChain(7));
+  assert.ok(hasSaveMigrationChain(8));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 8);
+  assert.equal(SAVE_FORMAT, 9);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -342,7 +345,7 @@ test('v2 migration resets redesigned quest goals and keeps running ids consisten
 
   const migrated = migrateV2(record);
 
-  assert.equal(migrated.format, SAVE_FORMAT);
+  assert.equal(migrated.format, 3);
   assert.deepEqual(questState(migrated, 'quest-215'), {
     status: 'active', cycle: 1, completedCycles: 0, goals: { 'trace-1': 0, 'trace-2': 0, 'trace-3': 0 },
   });
@@ -410,10 +413,10 @@ test('v2 migration is idempotent and accepts already-new goal keys', () => {
 });
 
 test('v2 migration tolerates missing quest books, missing quests and non-object states', () => {
-  assert.equal(migrateV2({ format: 2, session: {} }).format, SAVE_FORMAT);
+  assert.equal(migrateV2({ format: 2, session: {} }).format, 3);
   assert.equal(migrateV2({ format: 2, session: {
     questBook: { version: 5, quests: [], runningQuestIds: [], factSequences: [] },
-  } }).format, SAVE_FORMAT);
+  } }).format, 3);
 
   const malformed = v2Record([]);
   const quests: [string, unknown][] = [['quest-215', null], ['quest-216', 'broken'], ['quest-197', undefined]];
@@ -451,6 +454,10 @@ test('a failing migration returns unreadable without touching the input', () => 
   }, {
     from: 7,
     to: 8,
+    migrate(record) { return record; },
+  }, {
+    from: 8,
+    to: 9,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
@@ -495,6 +502,10 @@ test('migration runner advances to the record returned by each step', () => {
   }, {
     from: 7,
     to: 8,
+    migrate(record) { return record; },
+  }, {
+    from: 8,
+    to: 9,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
@@ -724,13 +735,11 @@ test('v5 migrates to v6, unconsumes q76-trace-2 chest record, swaps it to treasu
   };
 
   const beforeJson = JSON.stringify(record);
-  const result = migrateSaveRecord(record as unknown as Record<string, unknown>);
-  assert.equal(result.kind, 'ok');
-  if (result.kind !== 'ok') return;
-  const migrated = result.record as typeof record;
+  const migrated = saveMigrationV5ToV6.migrate(structuredClone(record) as unknown as Record<string, unknown>) as typeof record;
+  migrated.format = 6;
 
   assert.equal(JSON.stringify(record), beforeJson, 'v5→v6 迁移不能修改原输入对象');
-  assert.equal(migrated.format, SAVE_FORMAT);
+  assert.equal(migrated.format, 6);
   assert.deepEqual(migrated.session.chests.consumed, ['silent-cave-entrance:story-object-5-113'], '只撤销 q76-trace-2 一次性消耗');
   assert.deepEqual(migrated.session.chests.opened, [`${cave}:treasure-box-a0caef88-000`], '静态宝箱开启记录不受影响');
   assert.deepEqual(migrated.session.questBook.quests, record.session.questBook.quests, '任务进度保持原状');
@@ -760,9 +769,8 @@ test('v5 migrates to v6, unconsumes q76-trace-2 chest record, swaps it to treasu
   assert.equal(stage.scene.visit.generatedEntities[0]!.actor, storyActor);
   assert.equal(stage.scenes[0]!.actors[0]!.actor, storyActor);
 
-  const second = migrateSaveRecord(migrated as unknown as Record<string, unknown>);
-  assert.equal(second.kind, 'ok');
-  assert.deepEqual(second.kind === 'ok' ? second.record : undefined, migrated);
+  const second = saveMigrationV5ToV6.migrate(structuredClone(migrated) as unknown as Record<string, unknown>) as typeof record;
+  assert.deepEqual(second, migrated);
 
   // Tolerates minimal records with missing optional sections
   const minimal = migrateSaveRecord({ format: 5, session: {}, world: {} });
@@ -1192,11 +1200,11 @@ test('v7→v8 幂等性与 v1→v8 完整迁移链校验', () => {
   assert.equal(out.format, SAVE_FORMAT);
   assert.deepEqual(
     out.session.storyWorld.entities.map(e => [e.id, e.actor]),
-    [[NEW, 'amarok-walter-197'], ['q76-trace-2', 'treasure-box-5ea1dd1f']],
+    [[NEW, 'amarok-walter-197']],
   );
   assert.deepEqual(out.session.chests.consumed, []);
   assert.deepEqual(out.session.questBook.quests, [
-    ['quest-215', { status: 'active', cycle: 0, completedCycles: 0, goals: { 'trace-1': 0, 'trace-2': 0, 'trace-3': 0 } }],
+    ['quest-215', { status: 'active', cycle: 0, completedCycles: 0, goals: { objective: 0, 'objective-1': 0, 'objective-2': 0 } }],
   ]);
   assert.deepEqual(out.session.questBook.runningQuestIds, ['quest-215']);
   assert.deepEqual(out.session.receipts, []);
@@ -1343,4 +1351,225 @@ test('v7→v8 防护：进行中双任务遭遇不注入伪 won、越界 pending
     restored?.dispose();
     h.dispose();
   }
+});
+
+test('v8→v9 回滚全部 51 个改造任务并防软锁恢复 quest-214/216/192/224、quest-93/94/95 与清理退役引用（严格幂等）', async () => {
+  const content = loadOfficialQuestContent();
+  const h = createStoryTestRuntime(content);
+  let restored: ReturnType<typeof createStoryTestRuntime> | undefined;
+  try {
+    h.session.applyStoryCommands([{ type: 'item-give', item: 'jose-s-farming-tools', quantity: 1 }]);
+    const base = h.saveGame();
+    const forged = structuredClone(base) as unknown as Record<string, unknown>;
+    forged.format = 8;
+    const session = forged.session as Record<string, unknown>;
+    const qb = session.questBook as { quests: [string, unknown][]; runningQuestIds: string[] };
+    const setQ = (id: string, state: unknown) => {
+      const idx = qb.quests.findIndex(([qid]) => qid === id);
+      if (idx >= 0) qb.quests[idx] = [id, state];
+      else qb.quests.push([id, state]);
+    };
+    setQ('quest-214', { status: 'active', cycle: 1, completedCycles: 0, goals: { 'clue-1': 1, 'clue-2': 0 } });
+    setQ('quest-216', { status: 'active', cycle: 1, completedCycles: 0, goals: { queen: 0 } });
+    setQ('quest-192', { status: 'active', cycle: 1, completedCycles: 0, goals: { 'anchor-1': 1, 'anchor-2': 0, 'anchor-3': 0 } });
+    setQ('quest-224', { status: 'active', cycle: 1, completedCycles: 0, goals: { standoff: 0 } });
+    setQ('quest-93', { status: 'completed', cycle: 1, completedCycles: 1, goals: {} });
+    setQ('quest-94', { status: 'completed', cycle: 1, completedCycles: 1, goals: { objective: 0, 'objective-1': 0 } });
+    setQ('quest-95', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 1 } });
+    setQ('quest-476', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 3 } });
+    qb.runningQuestIds.push('quest-214', 'quest-216', 'quest-192', 'quest-224', 'quest-95', 'quest-476');
+
+    const sw = session.storyWorld as {
+      entities: unknown[];
+      flags: string[];
+      choices: [string, unknown][];
+      encounters: unknown[];
+    };
+    sw.entities.push(
+      { id: 'q76-trace-2', actor: 'treasure-box-5ea1dd1f', map: 'delos-cave-9172c82a', x: 264, y: 88, authority: 'story' },
+      { id: 'run:93:force:q93-mansion-guards:barrier:0', actor: 'boulder3-dc017f0f', map: 'ben-s-mansion-6cab4760', x: 100, y: 100 },
+    );
+    sw.flags.push(
+      'story:battle:q218:done',
+      'q93-guards-cleared',
+      'q224-standoff',
+      JSON.stringify(['removed-entity', 'q76-trace-2']),
+    );
+    sw.choices.push(['q93-method', 'force'], ['q102-approach', 'recipe']);
+    sw.encounters.push(
+      { id: 'run:222:scene:event-222-battle', definitionId: 'event-222-battle', map: 'piolren-meadows-3', status: 'won', spawns: [] },
+      { id: 'run:264:scene:event-264-battle', definitionId: 'event-264-battle', map: 'eldorn-forest-3-6672bfd8', status: 'won', spawns: [] },
+      { id: 'run:93:force:q93-mansion-guards', definitionId: 'q93-mansion-guards', map: 'ben-s-mansion-6cab4760', status: 'active', spawns: [] },
+    );
+
+    const rt = session.runtime as {
+      completedEvents: string[];
+      handledOccurrences: [string, unknown][];
+      encounterResults: string[];
+      runs: unknown[];
+      pendingOccurrences: unknown[];
+    };
+    rt.completedEvents.push('event-254', 'event-222', 'event-264', 'event-quest-65-beehive', 'event-q76-trace-1');
+    rt.handledOccurrences.push(['event-quest-65-beehive', 'occ-65']);
+    rt.encounterResults.push('result:run:93:force:q93-mansion-guards:won');
+    rt.runs.push({
+      id: 'run-q93',
+      script: 'complete:quest-93',
+      cursor: { script: 'complete:quest-93', node: 'force-ambush' },
+      status: 'waiting',
+      waiting: { encounter: 'run:93:force:q93-mansion-guards', outcomes: { won: { script: 'complete:quest-93', node: 'force-won' } } },
+    });
+    rt.pendingOccurrences.push({
+      occurrence: { id: 'pending-other', source: 'near', key: 'some-near', sequence: 1 },
+      nextEventIndex: 99,
+    });
+    const forgedWorld = forged.world as Record<string, unknown>;
+    forgedWorld.world = {
+      roster: {
+        enemies: [{ key: 'run:93:force:q93-mansion-guards:guard-1', enemyId: 'enemy-thug', x: 10, y: 10 }],
+        sequence: 1,
+        partySize: 1,
+      },
+    };
+
+    const once = saveMigrationV8ToV9.migrate(forged);
+    const twice = saveMigrationV8ToV9.migrate(once);
+    assert.deepEqual(twice, once, 'saveMigrationV8ToV9 必须严格幂等');
+
+    const reading = readSaveRecord<StoryWorldViewSnapshot>(forged);
+    assert.equal(reading.kind, 'ok', reading.kind === 'ok' ? '' : reading.reason);
+    if (reading.kind !== 'ok') return;
+
+    restored = createStoryTestRuntime(content, { saved: reading.game });
+    // quest-214 补发 prescription 且为 ready
+    assert.equal(restored.session.bag.count('prescription'), 1);
+    assert.equal(restored.session.status('quest-214'), 'ready');
+    // quest-216 补发魔力袋且为 ready
+    assert.equal(restored.session.bag.count('oogle-queen-s-charm-pouch'), 1);
+    assert.equal(restored.session.status('quest-216'), 'ready');
+    // quest-192 & quest-224 遭遇已胜 -> 满目标 ready 且排队完成事件，不软锁
+    assert.equal(restored.session.status('quest-192'), 'ready');
+    assert.equal(restored.session.status('quest-224'), 'ready');
+    assert.ok(reading.game.session.runtime.pendingOccurrences.some(p => p.occurrence.id === 'migrate-v9:quest:quest-192'));
+    assert.ok(reading.game.session.runtime.pendingOccurrences.some(p => p.occurrence.id === 'migrate-v9:quest:quest-224'));
+    // quest-93/94 保持完成，quest-95 保持 ready，quest-476 回到 active (0/5 金币)
+    assert.equal(restored.session.status('quest-93'), 'completed');
+    assert.equal(restored.session.status('quest-94'), 'completed');
+    assert.equal(restored.session.status('quest-95'), 'ready');
+    assert.equal(restored.session.status('quest-476'), 'active');
+    assert.deepEqual(restored.session.questBook.state('quest-476')?.goals, { objective: 0 });
+    // 退役事件、标记、选择、摆放与遭遇已清理，且 pendingOccurrences.nextEventIndex 已归零
+    assert.equal(reading.game.session.runtime.completedEvents.includes('event-quest-65-beehive'), false);
+    assert.equal(reading.game.session.runtime.handledOccurrences.some(([id]) => id === 'event-quest-65-beehive'), false);
+    assert.equal(reading.game.session.runtime.encounterResults.includes('result:run:93:force:q93-mansion-guards:won'), false);
+    assert.equal(reading.game.session.runtime.runs.length, 0);
+    assert.equal(reading.game.session.storyWorld.flags.includes('q93-guards-cleared'), false);
+    assert.equal(reading.game.session.storyWorld.flags.includes('q224-standoff'), false);
+    assert.equal(reading.game.session.storyWorld.flags.includes(JSON.stringify(['removed-entity', 'q76-trace-2'])), false);
+    assert.equal(reading.game.session.storyWorld.flags.includes('story:battle:q218:done'), true);
+    assert.equal(reading.game.session.storyWorld.choices.some(([k]) => k === 'q93-method' || k === 'q102-approach'), false);
+    assert.equal(reading.game.session.storyWorld.encounters.some(e => e.definitionId === 'q93-mansion-guards'), false);
+    assert.equal(reading.game.session.storyWorld.entities.some(e => e.id === 'q76-trace-2' || e.id.startsWith('run:93:force:q93-mansion-guards:')), false);
+    assert.equal(reading.game.world.world, undefined);
+    assert.equal(
+      reading.game.session.runtime.pendingOccurrences.find(p => p.occurrence.id === 'pending-other')?.nextEventIndex,
+      0,
+    );
+  } finally {
+    restored?.dispose();
+    h.dispose();
+  }
+});
+
+test('v8→v9 边界防护：quest-216 未播 event-254 不预发魔力袋、stage.scenes/bindings 同步清理、同图恢复波文多可见', () => {
+  const record: Record<string, unknown> = {
+    format: 8,
+    session: {
+      questBook: {
+        quests: [['quest-216', { status: 'active', cycle: 1, completedCycles: 0, goals: { queen: 0 } }]],
+        runningQuestIds: ['quest-216'],
+      },
+      bag: { instances: [], pouches: { quest: [] }, allCells: [], serial: 0 },
+      storyWorld: {
+        entities: [{ id: 'quest-npc-npc-627', visible: false, map: 'rocky-mountain-pass' }],
+        flags: [],
+        choices: [],
+        encounters: [
+          { id: 'run:253:scene:event-253-battle', definitionId: 'event-253-battle', map: 'dark-dungeon', status: 'won', spawns: [] },
+        ],
+      },
+      runtime: {
+        completedEvents: [],
+        handledOccurrences: [],
+        encounterResults: [],
+        pendingOccurrences: [],
+        runs: [
+          {
+            id: 'run-waiting-scoped',
+            script: 'event-1',
+            cursor: { script: 'event-1', node: 'scene-1' },
+            status: 'waiting',
+            waiting: { encounter: 'run-waiting-scoped:fight:q93-mansion-guards', outcomes: {} },
+          },
+          {
+            id: 'run-surviving',
+            script: 'event-1',
+            cursor: { script: 'event-1', node: 'scene-1' },
+            status: 'running',
+            stage: {
+              scene: {
+                actors: [
+                  { id: 'player', ref: { source: 'party', memberId: 'player' } },
+                  { id: 'entity:q76-trace-2', ref: { source: 'world', map: 'delos-cave-9172c82a', entityId: 'q76-trace-2' } },
+                ],
+                visit: { generatedEntities: [{ id: 'q76-trace-2' }] },
+              },
+              scenes: [
+                {
+                  actors: [{ id: 'entity:q76-trace-2', ref: { source: 'world', map: 'delos-cave-9172c82a', entityId: 'q76-trace-2' } }],
+                  visit: { generatedEntities: [{ id: 'q76-trace-2' }] },
+                },
+              ],
+              cast: [{ id: 'trace', worldEntityId: 'q76-trace-2' }, { id: 'ally', worldEntityId: 'q76-trace-1' }],
+              bindings: [['player', 'player'], ['trace', 'entity:q76-trace-2'], ['ally', 'story:run-surviving:ally']],
+            },
+          },
+        ],
+      },
+    },
+    world: {
+      scene: {
+        actors: [
+          { id: 'entity:quest-npc-npc-627', ref: { source: 'world', map: 'rocky-mountain-pass', entityId: 'quest-npc-npc-627' }, visible: false, alpha: 0 },
+        ],
+      },
+    },
+  };
+
+  const migrated = saveMigrationV8ToV9.migrate(record) as typeof record;
+  assert.deepEqual(saveMigrationV8ToV9.migrate(migrated), migrated);
+
+  const session = migrated.session as Record<string, unknown>;
+  const bag = session.bag as { instances: unknown[] };
+  assert.equal(bag.instances.length, 0, 'event-254 未完成前不应预发魔力袋，避免与 event-254 双发');
+
+  const rt = session.runtime as { runs: Array<Record<string, unknown>> };
+  assert.equal(rt.runs.length, 1);
+  assert.equal(rt.runs[0]?.id, 'run-surviving');
+  const stage = rt.runs[0]?.stage as {
+    scene: { actors: unknown[]; visit: { generatedEntities: unknown[] } };
+    scenes: Array<{ actors: unknown[]; visit: { generatedEntities: unknown[] } }>;
+    cast: Array<{ id: string; worldEntityId?: string }>;
+    bindings: [string, string][];
+  };
+  assert.equal(stage.scene.actors.length, 1);
+  assert.equal(stage.scene.visit.generatedEntities.length, 0);
+  assert.equal(stage.scenes[0]?.actors.length, 0);
+  assert.equal(stage.scenes[0]?.visit.generatedEntities.length, 0);
+  assert.deepEqual(stage.bindings, [['player', 'player'], ['ally', 'story:run-surviving:ally']]);
+  assert.deepEqual(stage.cast, [{ id: 'ally' }]);
+
+  const worldScene = (migrated.world as { scene: { actors: Array<{ visible: boolean; alpha: number }> } }).scene;
+  assert.equal(worldScene.actors[0]?.visible, true);
+  assert.equal(worldScene.actors[0]?.alpha, 1);
 });

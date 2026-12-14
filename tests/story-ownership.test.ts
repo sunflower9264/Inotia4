@@ -66,8 +66,8 @@ function serializeOwnership(ownership: ComputedStoryOwnership): string {
 
 test('任务、事件与脚本都带显式归属字段', () => {
   assert.equal(campaign.quests.length, 352);
-  assert.equal(campaign.events.length, 658);
-  assert.equal(Object.keys(campaign.scripts).length, 998);
+  assert.equal(campaign.events.length, 597);
+  assert.equal(Object.keys(campaign.scripts).length, 940);
 
   for (const quest of campaign.quests) {
     assert.ok(typeof quest.groupId === 'string' && quest.groupId.length > 0, `${quest.id} 缺少 groupId`);
@@ -205,21 +205,18 @@ test('关键归属字段与拆开的脚本保持稳定', () => {
   assert.deepEqual(eventById.get('event-14')?.storyQuestIds, ['grafton-mission']);
 
   assert.deepEqual(ownerOf('complete:quest-232'), { kind: 'quest', quest: 'quest-232', role: 'complete' });
-  assert.deepEqual(ownerOf('event-quest-65-beehive'), { kind: 'event', event: 'event-quest-65-beehive' });
+  assert.deepEqual(ownerOf('event-quest-198-well'), { kind: 'event', event: 'event-quest-198-well' });
 
+  assert.deepEqual(ownerOf('complete:quest-93'), { kind: 'quest', quest: 'quest-93', role: 'complete' });
   assert.deepEqual(ownerOf('complete:quest-94'), { kind: 'quest', quest: 'quest-94', role: 'complete' });
   assert.deepEqual(ownerOf('next:quest-94:quest-95'), { kind: 'quest-chain', from: 'quest-94', to: 'quest-95' });
   assert.deepEqual(computeStoryOwnership(campaign).diagnostics.sharedScripts, []);
 
   const complete93 = campaign.scripts['complete:quest-93'];
   assert.ok(complete93);
-  const accept95 = complete93.nodes.find(node => node.id === 'accept-95');
-  assert.ok(accept95);
-  assert.ok(accept95.commands.some(command =>
-    command.type === 'quest' && command.command.type === 'accept' && command.command.quest === 'quest-95'));
-  const link95 = complete93.nodes.find(node => node.id === 'link-95');
-  assert.ok(link95 && link95.exit.type === 'branch');
-  assert.deepEqual(link95.exit.then, { script: 'complete:quest-93', node: 'accept-95' });
+  const link94 = complete93.nodes.find(node => node.id === 'link-0');
+  assert.ok(link94 && link94.exit.type === 'branch');
+  assert.deepEqual(link94.exit.then, { script: 'next:quest-93:quest-94', node: 'accept' });
 
   const quest94 = questById.get('quest-94');
   assert.ok(quest94);

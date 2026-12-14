@@ -565,24 +565,22 @@ test('坤特的狼狗 has a dedicated offer dialogue with the named guard, and q
   assert.match(fallback.detail ?? '', /没有专属接取对白/);
 });
 
-test('瞎眼的鲸肯 offer script contains a choice, a branch and a direct settlement branch', () => {
-  const detail = detailFor('quest-37');
-  const offer = detail.accept.cards.find(card => card.script);
-  assert.ok(offer?.script);
-  const types = scriptTypes(offer.script.blocks);
+test('女妖的笑声 complete script contains a choice and a completion effect', () => {
+  const detail = detailFor('quest-471');
+  const complete = detail.complete.cards.find(card => card.script);
+  assert.ok(complete?.script);
+  const types = scriptTypes(complete.script.blocks);
   assert.ok(types.has('choice'));
-  assert.ok(types.has('branch'));
   assert.ok(types.has('effect'));
-  const effects = scriptTexts(offer.script.blocks);
-  assert.ok(effects.some(text => text.includes('完成任务「瞎眼的鲸肯」')));
-  assert.ok(detail.complete.cards.some(card => card.script && card.script.lineCount > 0));
+  const effects = scriptTexts(complete.script.blocks);
+  assert.ok(effects.some(text => text.includes('完成任务「女妖的笑声」')));
 });
 
 test('完成其他任务后自动接取时按前置任务显示，不冒充发布人对话', () => {
-  const detail = detailFor('quest-95');
-  const fromComplete = detail.accept.cards.find(card => card.script?.scriptName === 'complete:quest-93');
+  const detail = detailFor('quest-139');
+  const fromComplete = detail.accept.cards.find(card => card.script?.scriptName === 'complete:quest-138');
   assert.ok(fromComplete);
-  assert.match(fromComplete.label, /完成「贝恩的暴行」后自动接取/);
+  assert.match(fromComplete.label, /完成「前往雷顿之家」后自动接取/);
 });
 
 test('确认门任务不额外显示发布人通用接取', () => {
@@ -600,10 +598,11 @@ test('有事件接取但没有专属接取脚本时保留发布人对话这条�
 });
 
 test('剧本结果卡片显示选择和剧情印记等状态变化', () => {
-  const detail = detailFor('quest-37');
-  const offer = detail.accept.cards.find(card => card.script);
-  assert.ok(offer?.script);
-  assert.ok(scriptTexts(offer.script.blocks).includes('记录一次选择'));
+  const detail = detailFor('quest-471');
+  const complete = detail.complete.cards.find(card => card.script);
+  assert.ok(complete?.script);
+  const texts = scriptTexts(complete.script.blocks);
+  assert.ok(texts.some(text => text.includes('记录状态「')));
 });
 
 test('接取和交付事件不会在推进或交付后剧情里重复出现', () => {
@@ -752,13 +751,13 @@ test('displayed quest detail text never exposes internal ids', () => {
   }
 });
 
-test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧情 100% 精确覆盖 658 条事件', () => {
+test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧情 100% 精确覆盖 597 条事件', () => {
   assert.equal(workbench.total.quests, 352);
   assert.equal(workbench.total.worldGroups, 9);
   assert.equal(workbench.total.worldEvents, 82);
   assert.equal(workbench.total.itemDropRules, 3);
   assert.equal(workbench.worldGroups.length, 9);
-  assert.equal(campaign.events.length, 658);
+  assert.equal(campaign.events.length, 597);
   assert.equal((campaign.itemDropRules ?? []).length, 3);
 
   const questEventIds = new Set<string>();
@@ -766,7 +765,7 @@ test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧�
     for (const id of quest.eventIds ?? []) questEventIds.add(id);
     for (const id of quest.storyEventIds ?? []) questEventIds.add(id);
   }
-  assert.equal(questEventIds.size, 576, '352 条正式任务应覆盖 576 条独立事件');
+  assert.equal(questEventIds.size, 515, '352 条正式任务应覆盖 515 条独立事件');
 
   const worldEventIds = new Set<string>();
   let worldEventSlots = 0;
@@ -792,7 +791,7 @@ test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧�
   const unknownEvents = [...coveredEventIds].filter(id => !allCampaignEventIds.has(id));
   assert.deepEqual(missingEvents, [], '不应有未被任务或世界剧情组覆盖的 campaign.events');
   assert.deepEqual(unknownEvents, [], '覆盖集合不应出现 campaign.events 之外的事件');
-  assert.equal(coveredEventIds.size, 658);
+  assert.equal(coveredEventIds.size, 597);
 
   // 全部 3 条 itemDropRules 必须全部落入 exile-doors，且 label 与 condition 互不相同
   for (const group of workbench.worldGroups) {
@@ -818,7 +817,7 @@ test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧�
   }
 });
 
-test('零低信息退化不变量：全量任务、世界剧情组与 177 个剧情标记均无退化文案', () => {
+test('零低信息退化不变量：全量任务、世界剧情组与 82 个剧情标记均无退化文案', () => {
   const forbiddenDegraded = [
     '这个剧情印记',
     '一个剧情印记',
@@ -871,10 +870,10 @@ test('零低信息退化不变量：全量任务、世界剧情组与 177 个剧
     assert.notEqual(label, '战斗中触发', `战斗事件 ${event.id} 的 eventLabel 不得退化为「战斗中触发」`);
   }
 
-  // 全仓 177 个 flag 均在 NameBook.flags 中有非空唯一中文名（无回退、无 ASCII slug）
+  // 全仓 82 个 flag 均在 NameBook.flags 中有非空唯一中文名（无回退、无 ASCII slug）
   const allFlags = collectAllCampaignFlags(campaign);
-  assert.equal(allFlags.size, 177);
-  assert.equal(Object.keys(workbench.names.flags).length, 177);
+  assert.equal(allFlags.size, 82);
+  assert.equal(Object.keys(workbench.names.flags).length, 82);
   const seenLabels = new Map<string, string>();
   for (const flag of allFlags) {
     const label = workbench.names.flags[flag];
@@ -1096,14 +1095,13 @@ test('交付后事件归属、条件消歧、waiting 依赖与命令写入选择
   assert.ok(e72Index >= 0, 'quest-59 during 应包含 event-72');
   assert.ok(e80Index > e72Index, 'quest-59 中 event-72 应排在 event-80 之前');
 
-  // P2-1：quest-95 交付剧本分支显示具体中文选项文案，不退化为「某个选择」
-  const q95 = detailFor('quest-95');
-  const q95Complete = q95.complete.cards.find(card => card.script?.scriptName === 'complete:quest-95');
-  assert.ok(q95Complete?.script);
-  const q95Branches = branchConditions(q95Complete.script.blocks);
-  assert.ok(q95Branches.includes('选择「直接掏20银币替霍斯赎回农具」'));
-  assert.ok(q95Branches.includes('选择「拔出武器，让管家立刻交出农具」'));
-  assert.ok(q95Branches.every(cond => !cond.includes('某个选择')));
+  // P2-1：quest-471 交付剧本分支显示具体中文选项文案，不退化为「某个选择」
+  const q471 = detailFor('quest-471');
+  const q471Complete = q471.complete.cards.find(card => card.script?.scriptName === 'complete:quest-471');
+  assert.ok(q471Complete?.script);
+  const q471Branches = branchConditions(q471Complete.script.blocks);
+  assert.ok(q471Branches.includes('选择「顺着她的话，点头」'));
+  assert.ok(q471Branches.every(cond => !cond.includes('某个选择')));
 });
 
 test('sortEventsChronologically 遇到环依赖时安全退出、不丢事件且保持确定性顺序', () => {
