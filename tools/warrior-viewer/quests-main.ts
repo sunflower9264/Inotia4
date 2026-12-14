@@ -293,10 +293,18 @@ function appendScriptBlocks(parent: HTMLElement, blocks: readonly ScriptBlock[])
   }
 }
 
+function cardToggle(wrap: HTMLDetailsElement, summary: HTMLElement): void {
+  summary.addEventListener('click', event => {
+    event.preventDefault();
+    wrap.open = !wrap.open;
+  });
+}
+
 function scriptCard(card: TriggerCard, open: boolean): HTMLElement {
   const wrap = create('details', 'script-card');
   wrap.open = open;
   const summary = create('summary', 'script-card-head');
+  cardToggle(wrap, summary);
   summary.append(create('span', 'script-card-kind', card.type));
   summary.append(create('strong', undefined, card.label));
   if (card.detail) summary.append(create('span', 'script-card-detail', card.detail));
@@ -318,6 +326,7 @@ function eventCard(event: ProgressEventView, open: boolean): HTMLElement {
   const wrap = create('details', 'script-card');
   wrap.open = open;
   const summary = create('summary', 'script-card-head');
+  cardToggle(wrap, summary);
   summary.append(create('span', 'script-card-kind', event.triggerType));
   summary.append(create('strong', undefined, event.triggerLabel));
   summary.append(create('span', 'script-card-detail', event.eventLabel));
