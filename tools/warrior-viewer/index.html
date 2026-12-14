@@ -13,7 +13,6 @@
       <h1>龙枪武士<span>长枪武器、动作特效与全量素材清单</span></h1>
     </div>
     <div class="masthead-right">
-      <a class="eyebrow" href="./quests.html">任务剧情工作台 →</a>
       <div id="view-tabs" class="view-tabs" role="tablist" aria-label="切换工作台视图">
         <button id="tab-inspector" role="tab" data-view="inspector" aria-selected="true">动作与武器调试</button>
         <button id="tab-inventory" role="tab" data-view="inventory" aria-selected="false">龙枪素材总清单</button>
@@ -21,6 +20,12 @@
       <p id="status" role="status">正在读取游戏原始素材…</p>
     </div>
   </header>
+
+  <nav class="workbench-tabs" aria-label="工作台分类">
+    <a href="./index.html" aria-current="page">动作工作台</a>
+    <a href="./quests.html">任务剧情工作台</a>
+    <a href="./weather.html">天气效果工作台</a>
+  </nav>
 
   <main id="inspector-view" class="workspace" aria-busy="true">
     <aside class="actions-panel panel">

@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-14] feat | 工作台统一分类选项卡并新增天气效果预览页
+
+- **统一顶部选项卡（`tools/warrior-viewer/index.html`、`quests.html`、`weather.html`、`style.css`）**：动作工作台、任务剧情工作台与天气效果工作台顶部改为同一排 `.workbench-tabs` 链接选项卡（动作工作台 / 任务剧情工作台 / 天气效果工作台），当前页用 `aria-current="page"` 高亮，替换原来两页之间的文字跳转链接。
+- **天气效果工作台（`tools/warrior-viewer/weather.html`、`weather.css`、`weather-model.ts`、`weather-preview.ts`、`weather-main.ts`）**：新增只读预览页 `http://localhost:4003/tools/warrior-viewer/weather.html`，在雪原、浓雾森林、草原与纯色背景上实时预览天气。雾、云影、阳光光束、阳光光斑、灯光、阴影六种原版效果直接复用 `src/domain/weather.ts` 与 `src/rendering/weather-textures.ts` 的纹理、混合方式与漂移速度，保证与游戏内一致。
+- **雨雪粒子原型与参数调节**：雨、雪在工具内用 Phaser 粒子程序化生成纹理与运动，支持强度、大小、不透明度、风力与下落速度实时调节；雨雪只存在于天气预览层，不接入游戏运行时，不改 `src/domain/weather.ts`、`src/rendering/map-weather.ts`、`src/rendering/weather-textures.ts`，不新增内容字段，`SAVE_FORMAT` 保持不变。
+- **文档同步**：更新 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md) 与 [audio-and-assets.md](audio-and-assets.md)。
+
+---
+
 ## [2026-12-14] feat | 任务剧情工作台全量同步 v8 剧情架构（世界事件、语义标记与游玩时间线）
 
 - **语义标签与剧本渲染（`tools/warrior-viewer/quest-format.ts`、`tools/warrior-viewer/quest-script.ts`）**：建立遭遇战元信息表与全量 177 个剧情标记（`flag`）的内容图谱自动推导，彻底消除「这个剧情印记」「一个剧情印记」「战斗中触发」「世界状态符合要求」「场景物件发生了变化」「一段前置剧情」等退化文案；补齐 `waitEncounter` 地图/敌人/场地封锁、`source: 'near'` 地图名与同图多机关消歧编号、`world.map` 地图条件及 `remove-enemy` / `actor-appearance` / `party-buff` 即时世界命令的可读中文翻译。
