@@ -10,6 +10,11 @@ export const PARTICLE_VERTICAL_MARGIN = 32;
 export const PARTICLE_HORIZONTAL_MARGIN = 24;
 export const PARTICLE_MAX_ALIVE = WEATHER_MAX_COUNT * 64;
 export const PARTICLE_MAX_PREWARM_MS = 12_000;
+export const RAIN_SPLASH_FRAME_SIZE = 16;
+export const RAIN_SPLASH_FRAME_COUNT = 4;
+export const RAIN_SPLASH_LIFESPAN_MS = 220;
+export const RAIN_SPLASH_MAX_ALIVE = 160;
+export const RAIN_SPLASH_FADE_IN_END = 0.18;
 
 export interface WeatherEffectDefinition {
   id: WeatherPreviewKind;
@@ -18,6 +23,7 @@ export interface WeatherEffectDefinition {
   description: string;
   supportsWind: boolean;
   supportsFallSpeed: boolean;
+  supportsSplash: boolean;
 }
 
 export const WEATHER_EFFECTS: readonly WeatherEffectDefinition[] = [
@@ -28,6 +34,7 @@ export const WEATHER_EFFECTS: readonly WeatherEffectDefinition[] = [
     description: '复用游戏内雾纹理，按固定速度横向漂移。',
     supportsWind: false,
     supportsFallSpeed: false,
+    supportsSplash: false,
   },
   {
     id: 'cloud-shadow',
@@ -36,6 +43,7 @@ export const WEATHER_EFFECTS: readonly WeatherEffectDefinition[] = [
     description: '复用游戏内云影纹理，乘算压暗并横向漂移。',
     supportsWind: false,
     supportsFallSpeed: false,
+    supportsSplash: false,
   },
   {
     id: 'sunbeam',
@@ -44,6 +52,7 @@ export const WEATHER_EFFECTS: readonly WeatherEffectDefinition[] = [
     description: '复用游戏内阳光光束纹理，加色叠加。',
     supportsWind: false,
     supportsFallSpeed: false,
+    supportsSplash: false,
   },
   {
     id: 'sunspot',
@@ -52,6 +61,7 @@ export const WEATHER_EFFECTS: readonly WeatherEffectDefinition[] = [
     description: '复用游戏内阳光光斑纹理，颜色减淡叠加。',
     supportsWind: false,
     supportsFallSpeed: false,
+    supportsSplash: false,
   },
   {
     id: 'lantern-glow',
@@ -60,6 +70,7 @@ export const WEATHER_EFFECTS: readonly WeatherEffectDefinition[] = [
     description: '复用游戏内灯光纹理，颜色减淡叠加两遍。',
     supportsWind: false,
     supportsFallSpeed: false,
+    supportsSplash: false,
   },
   {
     id: 'shade',
@@ -68,6 +79,7 @@ export const WEATHER_EFFECTS: readonly WeatherEffectDefinition[] = [
     description: '复用游戏内阴影纹理，乘算压暗环境。',
     supportsWind: false,
     supportsFallSpeed: false,
+    supportsSplash: false,
   },
   {
     id: 'rain',
@@ -76,6 +88,7 @@ export const WEATHER_EFFECTS: readonly WeatherEffectDefinition[] = [
     description: '程序化雨丝粒子，尚未接入游戏。',
     supportsWind: true,
     supportsFallSpeed: true,
+    supportsSplash: true,
   },
   {
     id: 'snow',
@@ -84,6 +97,7 @@ export const WEATHER_EFFECTS: readonly WeatherEffectDefinition[] = [
     description: '程序化雪花粒子，尚未接入游戏。',
     supportsWind: true,
     supportsFallSpeed: true,
+    supportsSplash: false,
   },
 ];
 
@@ -93,7 +107,10 @@ export interface WeatherTuning {
   opacity: number;
   wind: number;
   fallSpeed: number;
+  rainSplash: boolean;
 }
+
+export type WeatherNumericTuningKey = 'intensity' | 'scale' | 'opacity' | 'wind' | 'fallSpeed';
 
 export interface WeatherTuningRange {
   min: number;
@@ -107,9 +124,10 @@ export const WEATHER_TUNING_DEFAULTS: WeatherTuning = {
   opacity: 100,
   wind: 20,
   fallSpeed: 100,
+  rainSplash: true,
 };
 
-export const WEATHER_TUNING_RANGES: Readonly<Record<keyof WeatherTuning, WeatherTuningRange>> = {
+export const WEATHER_TUNING_RANGES: Readonly<Record<WeatherNumericTuningKey, WeatherTuningRange>> = {
   intensity: { min: 1, max: 100, step: 1 },
   scale: { min: 0.5, max: 2, step: 0.05 },
   opacity: { min: 0, max: 100, step: 1 },
@@ -133,6 +151,14 @@ export interface WeatherParticlePlan {
   readonly particleAlphaMin: number;
   readonly particleAlphaMax: number;
   readonly maxAliveParticles: number;
+  readonly spawnYMin: number;
+  readonly spawnYMax: number;
+  readonly fallDistance: number;
+  readonly rainSplash: boolean;
+  readonly splashLifespan: number;
+  readonly splashScaleMin: number;
+  readonly splashScaleMax: number;
+  readonly splashMaxAlive: number;
 }
 
 const GOLDEN_RATIO_X = 0.6180339887498949;
@@ -197,11 +223,44 @@ export function weatherParticlePlan(
   if (kind === 'rain') {
     const speedY = fallSpeed * 6;
     const speedX = wind * 2.4;
-    const lifespan = ((safeHeight + PARTICLE_VERTICAL_MARGIN * 2) / speedY) * 1000;
+    const baseFreq = Math.max(4, Math.round(900 / (8 + intensity)));
     const rawRotate = (-Math.atan2(speedX, speedY) * 180) / Math.PI;
+    const rotate = rawRotate === 0 ? 0 : rawRotate;
+    if (tuning.rainSplash) {
+      const fallDistance = Math.min(Math.max(180, Math.round(safeHeight * 0.6)), 360);
+      const lifespan = (fallDistance / speedY) * 1000;
+      const frequency = Math.max(2, Math.round(baseFreq * (fallDistance / (safeHeight + fallDistance))));
+      return {
+        kind,
+        frequency,
+        speedX,
+        speedXVariance: 0,
+        speedY,
+        lifespan,
+        prewarmMs: Math.min(lifespan, PARTICLE_MAX_PREWARM_MS),
+        scale,
+        scaleMin: scale,
+        scaleMax: scale,
+        rotate,
+        alphaMultiplier,
+        particleAlphaMin: 0.9,
+        particleAlphaMax: 0.9,
+        maxAliveParticles: PARTICLE_MAX_ALIVE,
+        spawnYMin: -fallDistance,
+        spawnYMax: safeHeight,
+        fallDistance,
+        rainSplash: true,
+        splashLifespan: RAIN_SPLASH_LIFESPAN_MS,
+        splashScaleMin: clamp(scale * 0.8, 0.5, 2.2),
+        splashScaleMax: clamp(scale * 1.15, 0.65, 2.6),
+        splashMaxAlive: RAIN_SPLASH_MAX_ALIVE,
+      };
+    }
+    const fallDistance = safeHeight + PARTICLE_VERTICAL_MARGIN * 2;
+    const lifespan = (fallDistance / speedY) * 1000;
     return {
       kind,
-      frequency: Math.max(4, Math.round(900 / (8 + intensity))),
+      frequency: baseFreq,
       speedX,
       speedXVariance: 0,
       speedY,
@@ -210,17 +269,26 @@ export function weatherParticlePlan(
       scale,
       scaleMin: scale,
       scaleMax: scale,
-      rotate: rawRotate === 0 ? 0 : rawRotate,
+      rotate,
       alphaMultiplier,
       particleAlphaMin: 0.9,
       particleAlphaMax: 0.9,
       maxAliveParticles: PARTICLE_MAX_ALIVE,
+      spawnYMin: -PARTICLE_VERTICAL_MARGIN,
+      spawnYMax: -PARTICLE_VERTICAL_MARGIN,
+      fallDistance,
+      rainSplash: false,
+      splashLifespan: 0,
+      splashScaleMin: 0,
+      splashScaleMax: 0,
+      splashMaxAlive: 0,
     };
   }
 
   const speedY = fallSpeed * 1.2;
   const speedX = wind * 1.2;
-  const lifespan = ((safeHeight + PARTICLE_VERTICAL_MARGIN * 2) / speedY) * 1000;
+  const fallDistance = safeHeight + PARTICLE_VERTICAL_MARGIN * 2;
+  const lifespan = (fallDistance / speedY) * 1000;
   return {
     kind,
     frequency: Math.max(10, Math.round(1800 / (10 + intensity))),
@@ -237,6 +305,14 @@ export function weatherParticlePlan(
     particleAlphaMin: 0.35,
     particleAlphaMax: 1,
     maxAliveParticles: PARTICLE_MAX_ALIVE,
+    spawnYMin: -PARTICLE_VERTICAL_MARGIN,
+    spawnYMax: -PARTICLE_VERTICAL_MARGIN,
+    fallDistance,
+    rainSplash: false,
+    splashLifespan: 0,
+    splashScaleMin: 0,
+    splashScaleMax: 0,
+    splashMaxAlive: 0,
   };
 }
 

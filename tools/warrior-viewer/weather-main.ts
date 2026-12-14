@@ -4,6 +4,7 @@ import {
   WEATHER_TUNING_DEFAULTS,
   WEATHER_TUNING_RANGES,
   type WeatherEffectDefinition,
+  type WeatherNumericTuningKey,
   type WeatherPreviewKind,
   type WeatherTuning,
 } from './weather-model.ts';
@@ -50,6 +51,11 @@ interface SliderRow {
   output: HTMLOutputElement;
 }
 
+interface ToggleRow {
+  row: HTMLLabelElement;
+  input: HTMLInputElement;
+}
+
 const MAP_TARGETS = [
   { key: 'meadow', label: '草原', needle: '草原' },
   { key: 'shadow-camp', label: '黑暗骑士团营地', needle: '黑暗骑士团营地' },
@@ -72,7 +78,8 @@ let applyBackground: (() => void) | null = null;
 let loadedMaps: readonly MapAsset[] = [];
 const tuning: WeatherTuning = { ...WEATHER_TUNING_DEFAULTS };
 const effectButtons = new Map<WeatherPreviewKind, HTMLButtonElement>();
-const sliderRows = new Map<keyof WeatherTuning, SliderRow>();
+const sliderRows = new Map<WeatherNumericTuningKey, SliderRow>();
+let splashToggleRow: ToggleRow | null = null;
 const loadErrors: string[] = [];
 
 class WeatherPreviewScene extends Phaser.Scene {
@@ -129,7 +136,7 @@ class WeatherPreviewScene extends Phaser.Scene {
         .setVisible(false);
       const canopy = this.add.image(0, 0, map.canopyKey)
         .setOrigin(0.5)
-        .setDepth(0)
+        .setDepth(50)
         .setVisible(false);
       this.layers.set(map.key, { width: map.width, height: map.height, ground, canopy });
     }
@@ -171,7 +178,7 @@ function effectDefinition(kind: WeatherPreviewKind): WeatherEffectDefinition {
   return definition;
 }
 
-function formatTuning(field: keyof WeatherTuning, value: number): string {
+function formatTuning(field: WeatherNumericTuningKey, value: number): string {
   switch (field) {
     case 'scale': return `${value.toFixed(2)}×`;
     case 'opacity': return `${Math.round(value)}%`;
@@ -256,10 +263,24 @@ function buildSliders(): void {
     host.append(row);
     sliderRows.set(field, { row, input, output });
   }
+  const toggleRow = document.createElement('label');
+  toggleRow.className = 'toggle-field';
+  toggleRow.dataset.field = 'rainSplash';
+  const toggleInput = document.createElement('input');
+  toggleInput.type = 'checkbox';
+  toggleInput.checked = tuning.rainSplash;
+  toggleInput.addEventListener('change', () => {
+    tuning.rainSplash = toggleInput.checked;
+    previewHandle?.setTuning(tuning);
+  });
+  toggleRow.append(makeTextSpan('地面溅射'), toggleInput);
+  host.append(toggleRow);
+  splashToggleRow = { row: toggleRow, input: toggleInput };
+
   updateSliderVisibility(effectDefinition(selectedEffect));
 }
 
-function handleTuningInput(field: keyof WeatherTuning, value: number): void {
+function handleTuningInput(field: WeatherNumericTuningKey, value: number): void {
   tuning[field] = value;
   const row = sliderRows.get(field);
   if (row) row.output.textContent = formatTuning(field, value);
@@ -281,6 +302,7 @@ function updateSliderVisibility(definition: WeatherEffectDefinition): void {
   if (windRow) windRow.row.hidden = !definition.supportsWind;
   const fallSpeedRow = sliderRows.get('fallSpeed');
   if (fallSpeedRow) fallSpeedRow.row.hidden = !definition.supportsFallSpeed;
+  if (splashToggleRow) splashToggleRow.row.hidden = !definition.supportsSplash;
 }
 
 function resetTuning(): void {
@@ -290,6 +312,7 @@ function resetTuning(): void {
     row.input.value = String(value);
     row.output.textContent = formatTuning(field, value);
   }
+  if (splashToggleRow) splashToggleRow.input.checked = tuning.rainSplash;
   rebuildPreview();
 }
 

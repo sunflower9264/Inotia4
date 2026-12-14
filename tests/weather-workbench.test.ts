@@ -8,6 +8,12 @@ import {
   PARTICLE_MAX_ALIVE,
   PARTICLE_MAX_PREWARM_MS,
   PARTICLE_VERTICAL_MARGIN,
+  RAIN_SPLASH_FADE_IN_END,
+  RAIN_SPLASH_FRAME_COUNT,
+  RAIN_SPLASH_FRAME_SIZE,
+  RAIN_SPLASH_LIFESPAN_MS,
+  RAIN_SPLASH_MAX_ALIVE,
+  WEATHER_EFFECTS,
   WEATHER_TUNING_DEFAULTS,
   WEATHER_TUNING_RANGES,
   weatherParticlePlan,
@@ -51,7 +57,11 @@ const hook = registerHooks({
 });
 const { default: phaserRuntime } = await import('phaser');
 const { weatherTextureKey } = await import('../src/rendering/weather-textures.ts');
-const { HorizontalWrapProcessor, createWeatherPreview } = await import('../tools/warrior-viewer/weather-preview.ts');
+const {
+  HorizontalWrapProcessor,
+  SplashFrameProcessor,
+  createWeatherPreview,
+} = await import('../tools/warrior-viewer/weather-preview.ts');
 hook.deregister();
 
 interface MinMaxRange {
@@ -77,6 +87,15 @@ function assertClose(actual: number, expected: number, epsilon = 1e-6, message?:
   );
 }
 
+interface FakeTextureFrame {
+  name: number | string;
+  sourceIndex: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 interface FakeParticle {
   x: number;
   y: number;
@@ -89,6 +108,7 @@ interface FakeParticle {
   rotation: number;
   life: number;
   lifeCurrent: number;
+  frame?: FakeTextureFrame;
 }
 
 function createFakeParticle(overrides: Partial<FakeParticle> = {}): FakeParticle {
@@ -110,6 +130,7 @@ function createFakeParticle(overrides: Partial<FakeParticle> = {}): FakeParticle
     rotation: overrides.rotation ?? phaserRuntime.Math.DegToRad(angle),
     life,
     lifeCurrent,
+    frame: overrides.frame,
   };
 }
 
@@ -140,6 +161,12 @@ interface FastForwardCall {
   processorCount: number;
 }
 
+interface EmitAtCall {
+  x: number;
+  y: number;
+  count: number;
+}
+
 interface FakeParticleEmitter {
   x: number;
   y: number;
@@ -154,6 +181,10 @@ interface FakeParticleEmitter {
   fastForwardCalls: FastForwardCall[];
   flowCounter: number;
   alive: FakeParticle[];
+  deathCallback: ((particle: Phaser.GameObjects.Particles.Particle) => void) | null;
+  deathCallbackScope: unknown;
+  emitParticleAtCalls: EmitAtCall[];
+  killAllCalls: number;
   destroyed: boolean;
   destroyCalls: number;
   scene?: object;
@@ -162,6 +193,13 @@ interface FakeParticleEmitter {
   addParticleProcessor<T extends Phaser.GameObjects.Particles.ParticleProcessor>(processor: T): T;
   fastForward(time: number, delta?: number): FakeParticleEmitter;
   setConfig(config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig): FakeParticleEmitter;
+  onParticleDeath(
+    callback?: (particle: Phaser.GameObjects.Particles.Particle) => void,
+    context?: unknown,
+  ): FakeParticleEmitter;
+  emitParticleAt(x?: number, y?: number, count?: number): FakeParticle;
+  killAll(): FakeParticleEmitter;
+  triggerDeath(particle: FakeParticle): void;
   forEachAlive(
     callback: (particle: Phaser.GameObjects.Particles.Particle, emitter: Phaser.GameObjects.Particles.ParticleEmitter) => void,
     context?: unknown,
@@ -173,18 +211,49 @@ interface FakeParticleEmitter {
   destroy(): void;
 }
 
-function createFakeWorkbenchScene() {
+interface FakeWorkbenchOptions {
+  simulateDeathDuringFastForward?: boolean;
+}
+
+function createFakeWorkbenchScene(options: FakeWorkbenchOptions = {}) {
   const images: FakePreviewImage[] = [];
   const emitters: FakeParticleEmitter[] = [];
-  const textures = new Map<string, { width: number; height: number; refreshed: boolean }>();
+  const textures = new Map<
+    string,
+    {
+      width: number;
+      height: number;
+      refreshed: boolean;
+      frames: Map<number | string, FakeTextureFrame>;
+      fillRectCount: number;
+      get: (name?: number | string) => FakeTextureFrame;
+    }
+  >();
 
   const scene = {
     game: { renderer: {} },
     textures: {
       exists: (key: string) => textures.has(key),
+      get: (key: string) => {
+        const record = textures.get(key);
+        if (!record) throw new Error(`Texture ${key} does not exist`);
+        return record;
+      },
       remove: (key: string) => { textures.delete(key); },
       createCanvas: (key: string, width: number, height: number) => {
-        const record = { width, height, refreshed: false };
+        const frames = new Map<number | string, FakeTextureFrame>();
+        const record = {
+          width,
+          height,
+          refreshed: false,
+          frames,
+          fillRectCount: 0,
+          get: (name: number | string = '__BASE') => {
+            const frame = frames.get(name);
+            if (!frame) throw new Error(`Frame ${String(name)} not found in texture ${key}`);
+            return frame;
+          },
+        };
         textures.set(key, record);
         return {
           key,
@@ -192,13 +261,23 @@ function createFakeWorkbenchScene() {
             fillStyle: '',
             createLinearGradient: () => ({ addColorStop() {} }),
             createRadialGradient: () => ({ addColorStop() {} }),
-            fillRect() {},
+            fillRect() {
+              record.fillRectCount++;
+            },
             createImageData: (w: number, h: number) => ({
               data: new Uint8ClampedArray(w * h * 4),
               width: w,
               height: h,
             }),
             putImageData() {},
+          },
+          add(name: number | string, sourceIndex: number, x: number, y: number, w: number, h: number) {
+            const frame: FakeTextureFrame = { name, sourceIndex, x, y, width: w, height: h };
+            frames.set(name, frame);
+            return frame;
+          },
+          get(name: number | string = '__BASE') {
+            return record.get(name);
           },
           refresh() {
             record.refreshed = true;
@@ -272,6 +351,10 @@ function createFakeWorkbenchScene() {
           fastForwardCalls: [],
           flowCounter: typeof config.frequency === 'number' ? config.frequency : 0,
           alive: [],
+          deathCallback: null,
+          deathCallbackScope: undefined,
+          emitParticleAtCalls: [],
+          killAllCalls: 0,
           destroyed: false,
           destroyCalls: 0,
           scene: {},
@@ -295,6 +378,9 @@ function createFakeWorkbenchScene() {
               delta,
               processorCount: emitter.processors.length,
             });
+            if (options.simulateDeathDuringFastForward && emitter.deathCallback && time > 0) {
+              emitter.triggerDeath(createFakeParticle({ x: 120, y: 180 }));
+            }
             return emitter;
           },
           setConfig(nextConfig: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig) {
@@ -304,6 +390,33 @@ function createFakeWorkbenchScene() {
             // Match Phaser 4 ParticleEmitter.setConfig -> resetCounters(this.frequency, this.emitting).
             emitter.flowCounter = typeof nextConfig.frequency === 'number' ? nextConfig.frequency : 0;
             return emitter;
+          },
+          onParticleDeath(callback, context) {
+            if (callback === undefined) {
+              emitter.deathCallback = null;
+              emitter.deathCallbackScope = undefined;
+            } else {
+              emitter.deathCallback = callback;
+              emitter.deathCallbackScope = context;
+            }
+            return emitter;
+          },
+          emitParticleAt(px = emitter.x, py = emitter.y, count = 1) {
+            emitter.emitParticleAtCalls.push({ x: px, y: py, count });
+            const spawned = createFakeParticle({ x: px, y: py });
+            emitter.alive.push(spawned);
+            return spawned;
+          },
+          killAll() {
+            emitter.killAllCalls++;
+            emitter.alive.length = 0;
+            return emitter;
+          },
+          triggerDeath(particle: FakeParticle) {
+            emitter.deathCallback?.call(
+              emitter.deathCallbackScope,
+              particle as unknown as Phaser.GameObjects.Particles.Particle,
+            );
           },
           forEachAlive(callback, context) {
             for (const particle of emitter.alive) {
@@ -364,8 +477,20 @@ test('weatherParticlePlan computes valid rain and snow plans, clamps out-of-rang
   assert.deepEqual(firstFog, secondFog);
   assert.equal(firstFog.length, weatherPlacementCount(WEATHER_TUNING_DEFAULTS.intensity));
 
+  assert.equal(WEATHER_TUNING_DEFAULTS.rainSplash, true);
+  assert.equal(RAIN_SPLASH_FRAME_SIZE, 16);
+  assert.equal(RAIN_SPLASH_FRAME_COUNT, 4);
+  assert.equal(RAIN_SPLASH_LIFESPAN_MS, 220);
+  assert.equal(RAIN_SPLASH_MAX_ALIVE, 160);
+  assert.equal(RAIN_SPLASH_FADE_IN_END, 0.18);
+  assert.deepEqual(
+    WEATHER_EFFECTS.filter(effect => effect.supportsSplash).map(effect => effect.id),
+    ['rain'],
+  );
+
   const stageHeight = 480;
   const rain = weatherParticlePlan('rain', WEATHER_TUNING_DEFAULTS, stageHeight);
+  const rainNoSplash = weatherParticlePlan('rain', { ...WEATHER_TUNING_DEFAULTS, rainSplash: false }, stageHeight);
   const snow = weatherParticlePlan('snow', WEATHER_TUNING_DEFAULTS, stageHeight);
 
   assert.equal(rain.kind, 'rain');
@@ -379,10 +504,42 @@ test('weatherParticlePlan computes valid rain and snow plans, clamps out-of-rang
   assert.equal(rain.speedXVariance, 0);
   assert.ok(snow.speedXVariance > 0);
 
-  const expectedTravel = stageHeight + PARTICLE_VERTICAL_MARGIN * 2;
-  assert.equal(expectedTravel, stageHeight + 64);
-  assert.ok((rain.lifespan / 1000) * rain.speedY >= expectedTravel - 1e-6);
-  assert.ok((snow.lifespan / 1000) * snow.speedY >= expectedTravel - 1e-6);
+  const expectedFullTravel = stageHeight + PARTICLE_VERTICAL_MARGIN * 2;
+  assert.equal(expectedFullTravel, stageHeight + 64);
+  assert.equal(rainNoSplash.rainSplash, false);
+  assert.equal(rainNoSplash.spawnYMin, -PARTICLE_VERTICAL_MARGIN);
+  assert.equal(rainNoSplash.spawnYMax, -PARTICLE_VERTICAL_MARGIN);
+  assert.equal(rainNoSplash.fallDistance, expectedFullTravel);
+  assertClose((rainNoSplash.lifespan / 1000) * rainNoSplash.speedY, expectedFullTravel, 1e-6);
+  assert.equal(rainNoSplash.splashLifespan, 0);
+  assert.equal(rainNoSplash.splashScaleMin, 0);
+  assert.equal(rainNoSplash.splashScaleMax, 0);
+  assert.equal(rainNoSplash.splashMaxAlive, 0);
+
+  const expectedSplashFall = Math.min(Math.max(180, Math.round(stageHeight * 0.6)), 360);
+  assert.equal(rain.rainSplash, true);
+  assert.equal(rain.fallDistance, expectedSplashFall);
+  assert.equal(rain.spawnYMin, -expectedSplashFall);
+  assert.equal(rain.spawnYMax, stageHeight);
+  assertClose((rain.lifespan / 1000) * rain.speedY, expectedSplashFall, 1e-6);
+  assert.equal(
+    rain.frequency,
+    Math.max(2, Math.round(rainNoSplash.frequency * (expectedSplashFall / (stageHeight + expectedSplashFall)))),
+  );
+  assert.equal(rain.splashLifespan, RAIN_SPLASH_LIFESPAN_MS);
+  assertClose(rain.splashScaleMin, 0.8, 1e-6);
+  assertClose(rain.splashScaleMax, 1.15, 1e-6);
+  assert.equal(rain.splashMaxAlive, RAIN_SPLASH_MAX_ALIVE);
+
+  assert.equal(snow.rainSplash, false);
+  assert.equal(snow.spawnYMin, -PARTICLE_VERTICAL_MARGIN);
+  assert.equal(snow.spawnYMax, -PARTICLE_VERTICAL_MARGIN);
+  assert.equal(snow.fallDistance, expectedFullTravel);
+  assert.equal(snow.splashLifespan, 0);
+  assert.equal(snow.splashScaleMin, 0);
+  assert.equal(snow.splashScaleMax, 0);
+  assert.equal(snow.splashMaxAlive, 0);
+  assert.ok((snow.lifespan / 1000) * snow.speedY >= expectedFullTravel - 1e-6);
   assert.ok(rain.prewarmMs > 0 && rain.prewarmMs <= PARTICLE_MAX_PREWARM_MS);
   assert.ok(snow.prewarmMs > 0 && snow.prewarmMs <= PARTICLE_MAX_PREWARM_MS);
 
@@ -426,6 +583,7 @@ test('weatherParticlePlan computes valid rain and snow plans, clamps out-of-rang
     opacity: WEATHER_TUNING_RANGES.opacity.min,
     wind: WEATHER_TUNING_RANGES.wind.min,
     fallSpeed: WEATHER_TUNING_RANGES.fallSpeed.min,
+    rainSplash: true,
   };
   const maxTuning: WeatherTuning = {
     intensity: WEATHER_TUNING_RANGES.intensity.max,
@@ -433,6 +591,7 @@ test('weatherParticlePlan computes valid rain and snow plans, clamps out-of-rang
     opacity: WEATHER_TUNING_RANGES.opacity.max,
     wind: WEATHER_TUNING_RANGES.wind.max,
     fallSpeed: WEATHER_TUNING_RANGES.fallSpeed.max,
+    rainSplash: true,
   };
   const belowMinTuning: WeatherTuning = {
     intensity: -25,
@@ -440,6 +599,7 @@ test('weatherParticlePlan computes valid rain and snow plans, clamps out-of-rang
     opacity: -50,
     wind: -500,
     fallSpeed: -10,
+    rainSplash: true,
   };
   const aboveMaxTuning: WeatherTuning = {
     intensity: 500,
@@ -447,6 +607,7 @@ test('weatherParticlePlan computes valid rain and snow plans, clamps out-of-rang
     opacity: 250,
     wind: 500,
     fallSpeed: 800,
+    rainSplash: true,
   };
 
   for (const kind of ['rain', 'snow'] as const) {
@@ -532,9 +693,11 @@ test('createWeatherPreview builds rain and snow emitters with bounded alive caps
   const rainPlan = weatherParticlePlan('rain', rainTuning, stageHeight);
   preview.setEffect('rain', rainTuning);
 
-  assert.equal(fake.emitters.length, 1);
+  assert.equal(fake.emitters.length, 2);
   const rainEmitter = fake.emitters[0]!;
+  const splashEmitter = fake.emitters[1]!;
   assert.equal(rainEmitter.destroyed, false);
+  assert.equal(splashEmitter.destroyed, false);
   assert.equal(rainEmitter.initialConfig.maxParticles, 0);
   assert.equal(rainEmitter.initialConfig.maxAliveParticles, PARTICLE_MAX_ALIVE);
   assert.equal(rainEmitter.initialConfig.emitting, true);
@@ -545,22 +708,42 @@ test('createWeatherPreview builds rain and snow emitters with bounded alive caps
   assert.equal(rainEmitter.initialConfig.lifespan, rainPlan.lifespan);
   assert.equal(rainEmitter.initialConfig.rotate, rainPlan.rotate);
   assert.equal(rainEmitter.initialConfig.blendMode, phaserRuntime.BlendModes.SCREEN);
-  assert.ok(rainEmitter.depth > 0);
+  assert.ok(isMinMaxRange(rainEmitter.initialConfig.y));
+  assert.equal(rainEmitter.initialConfig.y.min, rainPlan.spawnYMin);
+  assert.equal(rainEmitter.initialConfig.y.max, rainPlan.spawnYMax);
+  assert.equal(rainEmitter.depth, 200);
+  assert.equal(splashEmitter.depth, 20);
+  assert.ok(splashEmitter.depth < 50 && 50 < rainEmitter.depth);
   assertClose(rainEmitter.alpha, rainPlan.alphaMultiplier, 1e-6);
+  assertClose(splashEmitter.alpha, rainPlan.alphaMultiplier, 1e-6);
   assert.equal(rainEmitter.processors.length, 1);
   assert.ok(rainEmitter.processors[0] instanceof HorizontalWrapProcessor);
-  assert.equal(rainEmitter.fastForwardCalls.length, 1);
+  assert.equal(splashEmitter.processors.length, 1);
+  assert.ok(splashEmitter.processors[0] instanceof SplashFrameProcessor);
+  assert.equal(splashEmitter.initialConfig.frequency, -1);
+  assert.equal(splashEmitter.initialConfig.emitting, false);
+  assert.equal(splashEmitter.initialConfig.lifespan, rainPlan.splashLifespan);
+  assert.equal(splashEmitter.initialConfig.maxAliveParticles, RAIN_SPLASH_MAX_ALIVE);
+
+  assert.equal(rainEmitter.fastForwardCalls.length, 1 + RAIN_SPLASH_FRAME_COUNT);
   assert.equal(rainEmitter.fastForwardCalls[0]!.time, rainPlan.prewarmMs);
   assert.equal(rainEmitter.fastForwardCalls[0]!.delta, 50);
   assert.ok(rainEmitter.fastForwardCalls[0]!.processorCount >= 1, 'wrap processor must be attached before fastForward');
+  assert.equal(splashEmitter.fastForwardCalls.length, RAIN_SPLASH_FRAME_COUNT);
+  const expectedStepMs = rainPlan.splashLifespan / RAIN_SPLASH_FRAME_COUNT;
+  for (let step = 0; step < RAIN_SPLASH_FRAME_COUNT; step++) {
+    assertClose(rainEmitter.fastForwardCalls[step + 1]!.time, expectedStepMs, 1e-6);
+    assertClose(splashEmitter.fastForwardCalls[step]!.time, expectedStepMs, 1e-6);
+  }
 
   const snowTuning: WeatherTuning = { ...WEATHER_TUNING_DEFAULTS, opacity: 70 };
   const snowPlan = weatherParticlePlan('snow', snowTuning, stageHeight);
   preview.setEffect('snow', snowTuning);
 
   assert.equal(rainEmitter.destroyed, true);
-  assert.equal(fake.emitters.length, 2);
-  const snowEmitter = fake.emitters[1]!;
+  assert.equal(splashEmitter.destroyed, true);
+  assert.equal(fake.emitters.length, 3);
+  const snowEmitter = fake.emitters[2]!;
   assert.equal(snowEmitter.destroyed, false);
   assert.equal(snowEmitter.initialConfig.maxParticles, 0);
   assert.equal(snowEmitter.initialConfig.maxAliveParticles, PARTICLE_MAX_ALIVE);
@@ -602,6 +785,7 @@ test('createWeatherPreview.setTuning updates rain live without forbidden mutator
     opacity: 100,
     wind: 30,
     fallSpeed: 100,
+    rainSplash: false,
   };
   const initialPlan = weatherParticlePlan('rain', initialTuning, stageHeight);
   preview.setEffect('rain', initialTuning);
@@ -639,11 +823,12 @@ test('createWeatherPreview.setTuning updates rain live without forbidden mutator
     opacity: 40,
     wind: -80,
     fallSpeed: 40,
+    rainSplash: false,
   };
   const slowerPlan = weatherParticlePlan('rain', slowerTuning, stageHeight);
   preview.setTuning(slowerTuning);
 
-  assert.equal(fake.emitters.length, 1);
+  assert.equal(fake.emitters.length, 2);
   assert.equal(emitter.destroyed, false);
   assert.equal(emitter.setConfigCalls.length, 1);
   const appliedConfig = emitter.setConfigCalls[0]!;
@@ -696,6 +881,7 @@ test('createWeatherPreview.setTuning preserves snow per-particle speed, scale, a
     opacity: 100,
     wind: 20,
     fallSpeed: 100,
+    rainSplash: true,
   };
   const initialPlan = weatherParticlePlan('snow', initialTuning, stageHeight);
   preview.setEffect('snow', initialTuning);
@@ -735,6 +921,7 @@ test('createWeatherPreview.setTuning preserves snow per-particle speed, scale, a
     opacity: 60,
     wind: -50,
     fallSpeed: 50,
+    rainSplash: true,
   };
   const firstPlan = weatherParticlePlan('snow', firstUpdate, stageHeight);
   preview.setTuning(firstUpdate);
@@ -780,6 +967,7 @@ test('createWeatherPreview.setTuning preserves snow per-particle speed, scale, a
     opacity: 30,
     wind: 40,
     fallSpeed: 120,
+    rainSplash: true,
   };
   const secondPlan = weatherParticlePlan('snow', secondUpdate, stageHeight);
   preview.setTuning(secondUpdate);
@@ -802,7 +990,8 @@ test('createWeatherPreview.resize updates rain and snow emitter config and wrap 
     const preview = createWeatherPreview(fake.scene, 640, 480);
     preview.setEffect(kind, WEATHER_TUNING_DEFAULTS);
 
-    assert.equal(fake.emitters.length, 1);
+    const expectedEmitterCount = kind === 'rain' ? 2 : 1;
+    assert.equal(fake.emitters.length, expectedEmitterCount);
     const emitter = fake.emitters[0]!;
     assert.equal(emitter.processors.length, 1);
     const processor = emitter.processors[0]!;
@@ -815,7 +1004,9 @@ test('createWeatherPreview.resize updates rain and snow emitter config and wrap 
       velocityX: initialPlan.speedX,
       velocityY: initialPlan.speedY,
       life: initialPlan.lifespan,
-      lifeCurrent: ((480 + PARTICLE_VERTICAL_MARGIN - 240) / initialPlan.speedY) * 1000,
+      lifeCurrent: kind === 'rain'
+        ? initialPlan.lifespan * 0.5
+        : ((480 + PARTICLE_VERTICAL_MARGIN - 240) / initialPlan.speedY) * 1000,
     });
     const oldLifeCurrent = liveParticle.lifeCurrent;
     emitter.alive.push(liveParticle);
@@ -827,7 +1018,7 @@ test('createWeatherPreview.resize updates rain and snow emitter config and wrap 
 
     preview.resize(nextWidth, nextHeight);
 
-    assert.equal(fake.emitters.length, 1, `${kind} resize must reuse the existing emitter`);
+    assert.equal(fake.emitters.length, expectedEmitterCount, `${kind} resize must reuse the existing emitter`);
     assert.equal(emitter.destroyed, false);
     assert.equal(emitter.destroyCalls, 0);
     assert.equal(emitter.setConfigCalls.length, 1);
@@ -852,6 +1043,9 @@ test('createWeatherPreview.resize updates rain and snow emitter config and wrap 
 
     preview.destroy();
     assert.equal(emitter.destroyed, true);
+    if (kind === 'rain') {
+      assert.equal(fake.emitters[1]!.destroyed, true);
+    }
   }
 });
 
@@ -860,12 +1054,14 @@ test('createWeatherPreview switches cleanly between particle effects and origina
   const preview = createWeatherPreview(fake.scene, 640, 480);
 
   preview.setEffect('rain', WEATHER_TUNING_DEFAULTS);
-  assert.equal(fake.emitters.length, 1);
+  assert.equal(fake.emitters.length, 2);
   assert.equal(fake.emitters[0]!.destroyed, false);
+  assert.equal(fake.emitters[1]!.destroyed, false);
   assert.equal(fake.images.length, 0);
 
   preview.setEffect('fog', WEATHER_TUNING_DEFAULTS);
   assert.equal(fake.emitters[0]!.destroyed, true);
+  assert.equal(fake.emitters[1]!.destroyed, true);
   const expectedFogCount = weatherPlacementCount(WEATHER_TUNING_DEFAULTS.intensity);
   assert.equal(fake.images.length, expectedFogCount);
   assert.ok(fake.images.every(image => !image.destroyed && image.key === weatherTextureKey('fog')));
@@ -879,17 +1075,187 @@ test('createWeatherPreview switches cleanly between particle effects and origina
 
   preview.setEffect('snow', WEATHER_TUNING_DEFAULTS);
   assert.ok(fake.images.every(image => image.destroyed));
-  assert.equal(fake.emitters.length, 2);
-  assert.equal(fake.emitters[1]!.destroyed, false);
+  assert.equal(fake.emitters.length, 3);
+  assert.equal(fake.emitters[2]!.destroyed, false);
 
   preview.destroy();
-  assert.equal(fake.emitters[1]!.destroyed, true);
+  assert.equal(fake.emitters[2]!.destroyed, true);
 
   preview.setTuning({ ...WEATHER_TUNING_DEFAULTS, wind: -100 });
   preview.resize(800, 600);
   preview.setEffect('fog', WEATHER_TUNING_DEFAULTS);
   preview.update(120);
   preview.destroy();
-  assert.equal(fake.emitters.length, 2);
+  assert.equal(fake.emitters.length, 3);
   assert.equal(fake.images.length, expectedFogCount);
+});
+
+test('SplashFrameProcessor advances particle frame across 0..3 for t in [0, 1] and clamps out-of-range t', () => {
+  const frames: FakeTextureFrame[] = [0, 1, 2, 3].map(index => ({
+    name: index,
+    sourceIndex: 0,
+    x: index * RAIN_SPLASH_FRAME_SIZE,
+    y: 0,
+    width: RAIN_SPLASH_FRAME_SIZE,
+    height: RAIN_SPLASH_FRAME_SIZE,
+  }));
+  const processor = new SplashFrameProcessor(frames as unknown as Phaser.Textures.Frame[]);
+  assert.ok(processor instanceof phaserRuntime.GameObjects.Particles.ParticleProcessor);
+
+  const particle = createFakeParticle();
+  const cases: Array<[number, number]> = [
+    [-0.5, 0],
+    [0, 0],
+    [0.24, 0],
+    [0.25, 1],
+    [0.49, 1],
+    [0.5, 2],
+    [0.74, 2],
+    [0.75, 3],
+    [1, 3],
+    [1.8, 3],
+  ];
+  for (const [t, expectedIndex] of cases) {
+    processor.update(particle as unknown as Phaser.GameObjects.Particles.Particle, 16, 0.016, t);
+    assert.equal(particle.frame, frames[expectedIndex], `expected frame ${expectedIndex} for t=${t}`);
+  }
+
+  const emptyProcessor = new SplashFrameProcessor([]);
+  const untouched = createFakeParticle({ frame: frames[2] });
+  emptyProcessor.update(untouched as unknown as Phaser.GameObjects.Particles.Particle, 16, 0.016, 0.1);
+  assert.equal(untouched.frame, frames[2]);
+});
+
+test('rain death emits ground splashes inside viewport bounds, skips out-of-bounds deaths, and suppresses splashes during initial prewarm', () => {
+  const fake = createFakeWorkbenchScene({ simulateDeathDuringFastForward: true });
+  const stageWidth = 640;
+  const stageHeight = 480;
+  const preview = createWeatherPreview(fake.scene, stageWidth, stageHeight);
+
+  preview.setEffect('rain', WEATHER_TUNING_DEFAULTS);
+  const rainEmitter = fake.emitters[0]!;
+  const splashEmitter = fake.emitters[1]!;
+
+  const splashTex = fake.textures.get('workbench-weather-rain-splash');
+  assert.ok(splashTex);
+  assert.equal(splashTex.width, RAIN_SPLASH_FRAME_COUNT * RAIN_SPLASH_FRAME_SIZE);
+  assert.equal(splashTex.height, RAIN_SPLASH_FRAME_SIZE);
+  assert.equal(splashTex.refreshed, true);
+  assert.equal(splashTex.frames.size, RAIN_SPLASH_FRAME_COUNT);
+  assert.ok(splashTex.fillRectCount > 0);
+
+  assert.equal(splashEmitter.emitParticleAtCalls.length, RAIN_SPLASH_FRAME_COUNT);
+  splashEmitter.emitParticleAtCalls.length = 0;
+
+  const alphaCfg = rainEmitter.initialConfig.alpha as {
+    onEmit: () => number;
+    onUpdate: (particle: Phaser.GameObjects.Particles.Particle, key: string, t: number, value: number) => number;
+  };
+  assert.equal(alphaCfg.onEmit(), 0);
+  const dummy = createFakeParticle() as unknown as Phaser.GameObjects.Particles.Particle;
+  assertClose(alphaCfg.onUpdate(dummy, 'alpha', 0, 0), 0, 1e-6);
+  assertClose(alphaCfg.onUpdate(dummy, 'alpha', RAIN_SPLASH_FADE_IN_END / 2, 0), 0.45, 1e-6);
+  assertClose(alphaCfg.onUpdate(dummy, 'alpha', RAIN_SPLASH_FADE_IN_END, 0), 0.9, 1e-6);
+  assertClose(alphaCfg.onUpdate(dummy, 'alpha', 0.85, 0), 0.9, 1e-6);
+
+  rainEmitter.triggerDeath(createFakeParticle({ x: 0, y: 0 }));
+  rainEmitter.triggerDeath(createFakeParticle({ x: 320, y: 240 }));
+  rainEmitter.triggerDeath(createFakeParticle({ x: stageWidth, y: stageHeight }));
+  assert.deepEqual(splashEmitter.emitParticleAtCalls, [
+    { x: 0, y: 0, count: 1 },
+    { x: 320, y: 240, count: 1 },
+    { x: stageWidth, y: stageHeight, count: 1 },
+  ]);
+
+  rainEmitter.triggerDeath(createFakeParticle({ x: -1, y: 200 }));
+  rainEmitter.triggerDeath(createFakeParticle({ x: stageWidth + 1, y: 200 }));
+  rainEmitter.triggerDeath(createFakeParticle({ x: 200, y: -1 }));
+  rainEmitter.triggerDeath(createFakeParticle({ x: 200, y: stageHeight + 1 }));
+  assert.equal(splashEmitter.emitParticleAtCalls.length, 3);
+
+  preview.destroy();
+  assert.equal(rainEmitter.destroyed, true);
+  assert.equal(splashEmitter.destroyed, true);
+
+  rainEmitter.triggerDeath(createFakeParticle({ x: 100, y: 100 }));
+  assert.equal(splashEmitter.emitParticleAtCalls.length, 3);
+});
+
+test('rain live tuning updates splash alpha/scale, preserves drop fall ratio, and toggles rainSplash off and back on cleanly', () => {
+  const fake = createFakeWorkbenchScene();
+  const stageWidth = 640;
+  const stageHeight = 480;
+  const preview = createWeatherPreview(fake.scene, stageWidth, stageHeight);
+
+  const initialTuning: WeatherTuning = {
+    ...WEATHER_TUNING_DEFAULTS,
+    scale: 1,
+    opacity: 100,
+    fallSpeed: 100,
+    rainSplash: true,
+  };
+  const initialPlan = weatherParticlePlan('rain', initialTuning, stageHeight);
+  preview.setEffect('rain', initialTuning);
+
+  const rainEmitter = fake.emitters[0]!;
+  const splashEmitter = fake.emitters[1]!;
+
+  const midDrop = createFakeParticle({
+    x: 220,
+    y: 190,
+    life: initialPlan.lifespan,
+    lifeCurrent: initialPlan.lifespan * 0.5,
+  });
+  rainEmitter.alive.push(midDrop);
+  const aliveSplash = createFakeParticle({ x: 220, y: 190, scaleX: 1, scaleY: 1 });
+  splashEmitter.alive.push(aliveSplash);
+
+  const tunedSplash: WeatherTuning = {
+    ...initialTuning,
+    scale: 1.5,
+    opacity: 60,
+    fallSpeed: 50,
+    rainSplash: true,
+  };
+  const tunedPlan = weatherParticlePlan('rain', tunedSplash, stageHeight);
+  preview.setTuning(tunedSplash);
+
+  assertClose(midDrop.lifeCurrent, tunedPlan.lifespan * 0.5, 1e-6);
+  assertClose(midDrop.life, tunedPlan.lifespan, 1e-6);
+  assertClose(splashEmitter.alpha, 0.6, 1e-6);
+  assertClose(aliveSplash.scaleX, 1.5, 1e-6);
+  assertClose(aliveSplash.scaleY, 1.5, 1e-6);
+  assert.ok(isMinMaxRange(splashEmitter.config.scale));
+  assertClose(splashEmitter.config.scale.min, tunedPlan.splashScaleMin, 1e-6);
+  assertClose(splashEmitter.config.scale.max, tunedPlan.splashScaleMax, 1e-6);
+
+  const disabledTuning: WeatherTuning = { ...tunedSplash, rainSplash: false };
+  const disabledPlan = weatherParticlePlan('rain', disabledTuning, stageHeight);
+  preview.setTuning(disabledTuning);
+
+  assert.equal(splashEmitter.killAllCalls, 1);
+  assert.equal(splashEmitter.alive.length, 0);
+  assert.equal(aliveSplash.x, 0);
+  assert.equal(aliveSplash.y, 0);
+  const expectedBottomRemaining = ((stageHeight + PARTICLE_VERTICAL_MARGIN - midDrop.y) / disabledPlan.speedY) * 1000;
+  assertClose(midDrop.lifeCurrent, expectedBottomRemaining, 1);
+
+  splashEmitter.emitParticleAtCalls.length = 0;
+  rainEmitter.triggerDeath(createFakeParticle({ x: 220, y: 190 }));
+  assert.equal(splashEmitter.emitParticleAtCalls.length, 0);
+
+  const reenabledTuning: WeatherTuning = { ...disabledTuning, rainSplash: true };
+  const reenabledPlan = weatherParticlePlan('rain', reenabledTuning, stageHeight);
+  midDrop.lifeCurrent = reenabledPlan.lifespan * 2;
+  preview.setTuning(reenabledTuning);
+
+  assertClose(midDrop.lifeCurrent, reenabledPlan.lifespan, 1e-6);
+  assert.equal(splashEmitter.config.lifespan, RAIN_SPLASH_LIFESPAN_MS);
+  assert.equal(splashEmitter.config.maxAliveParticles, RAIN_SPLASH_MAX_ALIVE);
+  rainEmitter.triggerDeath(createFakeParticle({ x: 220, y: 190 }));
+  assert.deepEqual(splashEmitter.emitParticleAtCalls, [{ x: 220, y: 190, count: 1 }]);
+
+  preview.destroy();
+  assert.equal(rainEmitter.destroyed, true);
+  assert.equal(splashEmitter.destroyed, true);
 });
