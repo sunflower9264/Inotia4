@@ -245,7 +245,7 @@ test('rollback discards pending defeats without settling them',async t=>{
 test('checkpoints settle pending defeats before capturing session and world',()=>{
   let flushed=0,captured=0;
   const host=buildTestWorldScene(WorldScene,{
-    app:{pressureMode:false,session:{hasWaitingStoryRun:false,hasLivingMember:true},
+    app:{session:{hasWaitingStoryRun:false,hasLivingMember:true},
       gm:undefined,checkpoint:{available:false,capture:()=>{captured++;return true;}}},
     combat:{settleForSnapshot:()=>{flushed++;},canCheckpoint:true},
     map:{id:'camp',exits:[]},

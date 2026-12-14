@@ -53,12 +53,12 @@ function harness(options: HarnessOptions = {}) {
   const spawn={id:'spawn-'+enemyId,enemyId,x:10,y:20};
   const loot:RewardCall[]=[],experience:number[]=[],defeated:unknown[]=[];
   session.subscribeDefeats(()=>defeated.push(spawn));
-  const host={roster:{source:():typeof spawn|undefined=>spawn},app:{pressureMode:false},drops:options.drops??drops};
+  const host={roster:{source:():typeof spawn|undefined=>spawn},drops:options.drops??drops};
   const settle=()=>{
     const earnsExperience= !options.casterId || options.casterId==='player'||!!options.arena?.some(enemy=>enemy.key===options.casterId&&enemy.summonedBy==='player');
     const result=session.settleEnemyDefeat({key:spawn.id,spawn:host.roster.source(),enemy:definition,map,x:10,y:20,
       lootLevel:options.lootLevel??0,enemyLevel:level,elite:options.elite??false,earnsExperience,
-      pressureMode:host.app.pressureMode,drops:host.drops,stats,random:Math.random,landing:(x,y)=>({x,y})});
+      drops:host.drops,stats,random:Math.random,landing:(x,y)=>({x,y})});
     if(!result)return;
     const value=result.settlement;
     const push=(rewards:RewardCall['rewards'],x=10)=>loot.push({map,x,y:20,rewards,rendered:true});
@@ -217,19 +217,6 @@ test('a kill without a map spawn still grants experience but has no loot or defe
   assert.equal(run.experience.length, 1, '召唤/临时敌人即使没有生成点也给经验');
   assert.equal(run.loot.length, 0, '没有生成点就不结算掉落');
   assert.deepEqual(run.defeated, [], '没有生成点不写击杀记录');
-});
-
-test('challenge enemies without a map spawn still settle normal loot', t => {
-  t.mock.method(Math, 'random', () => 0);
-  const run = harness({ enemyId: 'enemy-slime-1', heroLevel: 10 });
-  (run.host as unknown as { roster: { source: () => undefined } }).roster.source = () => undefined;
-  (run.host as unknown as { app: { pressureMode?: boolean } }).app.pressureMode = true;
-  run.settle();
-
-  assert.equal(run.experience.length, 1);
-  assert.ok(run.loot.some(call => call.rewards.some(reward => reward.kind === 'item')),
-    '挑战模式的临时怪也按普通击杀结算掉落');
-  assert.deepEqual(run.defeated, [], '没有地图生成点时不写地图击杀记录');
 });
 
 test('an enemy without a drop rule skips normal loot but still records the kill', () => {

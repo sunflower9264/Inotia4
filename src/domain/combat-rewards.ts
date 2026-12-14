@@ -22,7 +22,6 @@ interface CombatRewardMember {
 export interface CombatRewardInput {
   enemy: EnemyDefinition;
   hasSpawn: boolean;
-  pressureMode?: boolean;
   oneTime?: boolean;
   enemyLevel: number;
   elite: boolean;
@@ -91,7 +90,7 @@ export function settleCombatRewards(input: CombatRewardInput): CombatRewardSettl
     owners: [], reserved: [], quest: [], pityRecords: [],
     reservedUnlockMisses: input.reserved.misses,
   };
-  if (!input.hasSpawn && !input.pressureMode) return settlement;
+  if (!input.hasSpawn) return settlement;
 
   const lootLevel = input.lootLevel ?? 0;
   if (breakable) {

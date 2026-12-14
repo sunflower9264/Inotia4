@@ -3,13 +3,10 @@ import test from 'node:test';
 import { CloudSaveClient } from '../src/application/cloud-save.ts';
 import { restoreCloudSaves } from '../src/application/cloud-save-sync.ts';
 import type { StoryApp } from '../src/app.ts';
-import { defaultPressureSettings, PRESSURE_MAX_ENEMIES_LIMIT } from '../src/domain/pressure-enemies.ts';
 import { captureSaveGame, saveSummary, SaveSlots, type SaveSlotRef } from '../src/domain/save-game.ts';
 import { newStorySession } from '../src/domain/story-class.ts';
 import type { StoryWorldViewSnapshot } from '../src/application/world-snapshot.ts';
 import {
-  PRESSURE_MAP,
-  PRESSURE_START,
   createSessionLifecycle,
   type LifecycleWorldScene,
   type SessionSceneHandle,
@@ -156,182 +153,7 @@ test('leaving a session cancels business work before shutdown and releases resou
   assert.equal(events.at(-1), 'release');
 });
 
-test('startPressureTest clears pressureMode on both content failure and entry abort', async () => {
-  const errors: string[] = [];
-  const app = {
-    mode: 'menu',
-    suspended: false,
-    pressureMode: false,
-    pressureSettings: defaultPressureSettings(),
-    ui: {
-      ready: true,
-      loading() {},
-      error(message: string) { errors.push(message); },
-      resetInput() {},
-    },
-    game: { scene: { isActive: (key: string) => key === 'menu' } },
-    content: {
-      storyClasses: async () => {
-        throw new Error('压测内容不可用');
-      },
-    },
-    resetGmSessionOverrides() {},
-  } as unknown as StoryApp;
-
-  const lifecycle = createSessionLifecycle(app, stubHooks());
-  await lifecycle.startPressureTest();
-  assert.equal(app.pressureMode, false);
-  assert.equal(app.mode, 'menu');
-  assert.deepEqual(errors, ['压测内容不可用']);
-
-  let resolveClasses!: (value: unknown) => void;
-  (app as unknown as { content: unknown }).content = {
-    storyClasses: () => new Promise(resolve => { resolveClasses = resolve; }),
-  };
-  const inFlight = lifecycle.startPressureTest();
-  assert.equal(app.pressureMode, true);
-  lifecycle.beginEntry();
-  resolveClasses({ classes: [], defaultClass: 'hero' });
-  await inFlight;
-  assert.equal(app.pressureMode, false);
-  assert.deepEqual(errors, ['压测内容不可用']);
-});
-
-test('updatePressureSettings clamps bounds and only marks applyHealth when enemyMaxHealth key is present', () => {
-  const calls: Array<{ applyHealth?: boolean } | undefined> = [];
-  const app = {
-    mode: 'game',
-    pressureMode: false,
-    pressureSettings: defaultPressureSettings(),
-    ui: { ready: true, loading() {}, error() {}, resetInput() {} },
-    resetGmSessionOverrides() {},
-  } as unknown as StoryApp;
-  const lifecycle = createSessionLifecycle(app, stubHooks({
-    worldScene: () => fakeWorldScene({
-      applyPressureSettings(options?: { applyHealth?: boolean }) { calls.push(options); },
-    }),
-  }));
-
-  lifecycle.updatePressureSettings({ maxEnemies: 500 });
-  assert.equal(calls.length, 0);
-
-  app.pressureMode = true;
-  lifecycle.updatePressureSettings({ maxEnemies: 999 });
-  assert.deepEqual(app.pressureSettings, { maxEnemies: PRESSURE_MAX_ENEMIES_LIMIT, enemyMaxHealth: undefined });
-  assert.deepEqual(calls, [{ applyHealth: false }]);
-
-  lifecycle.updatePressureSettings({ enemyMaxHealth: 1234.9 });
-  assert.deepEqual(app.pressureSettings, { maxEnemies: PRESSURE_MAX_ENEMIES_LIMIT, enemyMaxHealth: 1234 });
-  assert.deepEqual(calls, [{ applyHealth: false }, { applyHealth: true }]);
-
-  lifecycle.updatePressureSettings({ enemyMaxHealth: undefined });
-  assert.deepEqual(app.pressureSettings, { maxEnemies: PRESSURE_MAX_ENEMIES_LIMIT, enemyMaxHealth: undefined });
-  assert.deepEqual(calls, [{ applyHealth: false }, { applyHealth: true }, { applyHealth: true }]);
-});
-
-test('changePressureClass waits for world shutdown before releasing old session and aborts if pressureMode exits', async () => {
-  const { headlessContent } = await import('./helpers/story-playthrough.ts');
-  const { campaign, world, items, battle, stats, storyClasses, companions } = headlessContent;
-  const oldSession = newStorySession(campaign, world.actors[campaign.start.actor], storyClasses.classes[0]!,
-    items, stats, battle, companions);
-  const nextClass = storyClasses.classes[1] ?? storyClasses.classes[0]!;
-  const events: string[] = [];
-  let triggerShutdown: (() => void) | undefined;
-  let startedData: Record<string, unknown> | undefined;
-
-  const app = {
-    mode: 'game',
-    suspended: false,
-    pressureMode: true,
-    pressureSettings: defaultPressureSettings(),
-    saveSlot: 1,
-    campaign,
-    world,
-    items,
-    characterStats: stats,
-    battleCatalog: battle,
-    companions,
-    storyClasses,
-    storyInterface: { assets: {}, portraits: {} },
-    content: { clearSessionCaches() { events.push('clear-caches'); } },
-    checkpoint: { clear() {} },
-    storyAssetPreparation: { clear() {} },
-    releaseResidentCombat() {},
-    clearMapHistory() {},
-    clearMapPrefetch() {},
-    clearStoryPrefetch() {},
-    releaseSession(expected: unknown) {
-      assert.equal(expected, oldSession);
-      events.push('release-session');
-      return true;
-    },
-    storyUI: { bind() {}, prewarmBag() {} },
-    session: oldSession,
-    ui: {
-      ready: true,
-      playerActor: '',
-      questItemName: () => '',
-      loading() {},
-      resetInput() {},
-      lock() {},
-      setMode() {},
-      closeDialogue() {},
-      skipDialogue() {},
-    },
-    game: {
-      scene: {
-        stop(key: string) { events.push(`stop:${key}`); },
-        start(key: string, data: Record<string, unknown>) {
-          events.push(`start:${key}`);
-          startedData = data;
-        },
-      },
-    },
-    resetGmSessionOverrides() {},
-  } as unknown as StoryApp;
-
-  const lifecycle = createSessionLifecycle(app, stubHooks({
-    worldScene: () => fakeWorldScene({
-      loadingWorld: false,
-      discardWorldWork() { events.push('discard'); },
-      events: { once(_event, listener) { triggerShutdown = listener; } },
-    }),
-    stopAutoSave() { events.push('stop-autosave'); },
-    startAutoSave() { events.push('start-autosave'); },
-  }));
-
-  const pending = lifecycle.changePressureClass(nextClass.id);
-  assert.deepEqual(events, ['discard', 'stop-autosave', 'stop:world']);
-  assert.ok(triggerShutdown);
-  (triggerShutdown as () => void)();
-  await pending;
-
-  assert.equal(app.saveSlot, undefined);
-  assert.equal(events.includes('release-session'), true);
-  assert.ok(events.indexOf('release-session') < events.indexOf('start-autosave'));
-  assert.equal(events.at(-1), 'start:world');
-  assert.equal(startedData?.map, PRESSURE_MAP);
-  assert.equal(startedData?.x, PRESSURE_START.x);
-  assert.equal(startedData?.y, PRESSURE_START.y);
-
-  events.length = 0;
-  triggerShutdown = undefined;
-  const secondSession = app.session;
-  app.releaseSession = (expected: unknown) => {
-    assert.equal(expected, secondSession);
-    events.push('release-second');
-    return true;
-  };
-  const abortedChange = lifecycle.changePressureClass(nextClass.id);
-  app.pressureMode = false;
-  assert.ok(triggerShutdown);
-  (triggerShutdown as () => void)();
-  await abortedChange;
-  assert.equal(events.includes('release-second'), true);
-  assert.equal(events.includes('start:world'), false);
-});
-
-test('enterGame and pausePressure transition scenes and respect suspension', async () => {
+test('enterGame transitions to class selection', async () => {
   const started: Array<{ key: string; action: string }> = [];
   let modeSet = '';
   let suspended = false;
@@ -359,34 +181,13 @@ test('enterGame and pausePressure transition scenes and respect suspension', asy
     resetGmSessionOverrides() {},
   } as unknown as StoryApp;
 
-  const worldActions: string[] = [];
-  let worldPaused = false;
-  const worldMock = fakeWorldScene({
-    sys: {
-      isActive: () => !worldPaused,
-      isPaused: () => worldPaused,
-    },
-    scene: {
-      pause() { worldPaused = true; worldActions.push('pause'); },
-      resume() { worldPaused = false; worldActions.push('resume'); },
-    },
-  });
-  const lifecycle = createSessionLifecycle(app, stubHooks({
-    worldScene: () => worldMock,
-  }));
+  const lifecycle = createSessionLifecycle(app, stubHooks());
 
   await lifecycle.enterGame(2);
   assert.equal(app.saveSlot, 2);
   assert.equal(app.mode, 'class-select');
   assert.equal(modeSet, 'class-select');
   assert.deepEqual(started, [{ key: 'story-class-select', action: 'start' }]);
-
-  lifecycle.pausePressure(true);
-  lifecycle.pausePressure(true);
-  lifecycle.pausePressure(false);
-  suspended = true;
-  lifecycle.pausePressure(false);
-  assert.deepEqual(worldActions, ['pause', 'resume']);
 });
 
 test('enterGame retry after a content failure reloads content and starts class selection', async () => {
@@ -480,7 +281,6 @@ test('enterGame does not race an in-flight title slot load while saves.refresh()
   const app = {
     mode: 'menu',
     suspended: false,
-    pressureMode: false,
     saves: {
       refresh: () => new Promise<boolean>(resolve => { resolveRefresh = resolve; }),
       inspect: () => ({ kind: 'empty' as const }),
@@ -554,8 +354,6 @@ test('restoreCheckpoint fatal error button forces returnToMenu and starts menu s
   const app = {
     mode: 'game',
     suspended: false,
-    pressureMode: false,
-    pressureSettings: defaultPressureSettings(),
     campaign,
     world,
     items,

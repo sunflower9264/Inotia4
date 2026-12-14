@@ -374,7 +374,6 @@ export interface PlacedEnemy {
   /** 本次实例的落位点：创建或恢复时决定，AI 移动不会回写。 */
   spawn: Point;
   health?: number; mana?: number; level?: number; elite?: boolean;
-  overrideMaxHealth?: number;
   summonedBy?: string;
   summonedStats?: { maxHealth: number; physicalAttack?: number; magicAttack?: number; physicalResistanceBonus: number; magicResistance: number };
   summonTauntChance?: number;

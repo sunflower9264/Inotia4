@@ -52,8 +52,6 @@ import { createWorldCombatSubsystems } from './world-combat-settlement-wiring.ts
 import { WorldCombatSnapshotCoordinator } from './world-combat-snapshot.ts';
 import {
   PATH_BUDGET_PER_RENDER_FRAME,
-  PRESSURE_ENEMY_ID,
-  PRESSURE_REVIVE_FRAME_INTERVAL,
   type CombatDiagnosticCounters,
   type CombatServices,
   type CombatantsCache,
@@ -122,8 +120,6 @@ export class WorldCombat {
       statusHud: app.statusHud, ui: app.ui,
       get locked() { return app.locked; },
       get suspended() { return app.suspended; },
-      get pressureMode() { return app.pressureMode; },
-      get pressureSettings() { return app.pressureSettings; },
       get gmSpeedMultiplier() { return app.gmSpeedMultiplier; },
     };
     this.roster = roster;
@@ -311,12 +307,6 @@ export class WorldCombat {
   removeEnemy(key: string): void { this.enemyManager.removeEnemy(key); }
   private spawnEnemy(placed: PlacedEnemy): void { this.enemyManager.spawnEnemy(placed); }
   syncChestEnemies(): void { this.enemyManager.consumeRosterChanges(this.roster.refresh()); }
-  preparePressureEnemy(enemyId = PRESSURE_ENEMY_ID, signal?: AbortSignal): Promise<boolean> { return this.enemyManager.preparePressureEnemy(enemyId, signal); }
-  canSpawnPressureEnemy(): boolean { return this.enemyManager.canSpawnPressureEnemy(); }
-  spawnPressureEnemy(enemyId = PRESSURE_ENEMY_ID, initialPoint?: { x: number; y: number }): boolean { return this.enemyManager.spawnPressureEnemy(enemyId, initialPoint); }
-  pressureEnemyCount(): number { return this.enemyManager.pressureEnemyCount(); }
-  applyPressureSettings(options: { applyHealth?: boolean } = {}): void { this.enemyManager.applyPressureSettings(options); }
-  reviveFallenForPressure(): void { this.enemyManager.reviveFallenForPressure(); }
 
   private async syncAllies(): Promise<void> { return this.partyCoordinator.syncAllies(); }
   hasAllyInBlockedStoryRegion(): boolean { return this.partyCoordinator.hasAllyInBlockedStoryRegion(); }
@@ -698,7 +688,6 @@ export class WorldCombat {
         this.defeatCoordinator.memberDefeated(id);
       }
     }
-    if (this.app.pressureMode && this.app.session.combatTick % PRESSURE_REVIVE_FRAME_INTERVAL === 0) this.enemyManager.reviveFallenForPressure();
     for (const id of this.activeParty) this.stats.syncCombatResourceLimits(id);
     this.combat?.update();
     for (const id of this.activeParty) {

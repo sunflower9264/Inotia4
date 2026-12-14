@@ -606,7 +606,7 @@ test('菜单打开时手动存档先暂挂自动剧情，菜单关闭后才由�
   const {WorldStoryProjectionSync}=await import('../src/scenes/world-story-projection.ts');
   const order:string[]=[];
   const host={
-    app:{pressureMode:false,ui:{},session:{hasLivingMember:true},storyUI:{menuOpen:true},
+    app:{ui:{},session:{hasLivingMember:true},storyUI:{menuOpen:true},
       director:{deferAutomaticTriggers:()=>order.push('defer')}},
     worldObjectsReady:true,destroyed:false,loadingWorld:false,
     map:{id:'story-map',name:'剧情地图'},combat:{settleForSave:()=>order.push('settle')},

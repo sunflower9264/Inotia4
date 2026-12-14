@@ -12,7 +12,6 @@ import type { PartyPanel } from './panels/party-panel.ts';
 import type { QuestPanel } from './panels/quest-panel.ts';
 import type { ShopPanel } from './panels/shop-panel.ts';
 import type { SkillBookPanel } from './panels/skill-book-panel.ts';
-import type { PressureDebugPanel } from './pressure-debug-panel.ts';
 import type { SavePage } from './save-page.ts';
 import type { SettingsPage } from './settings-page.ts';
 import type { ShortcutEditor } from './shortcut-editor.ts';
@@ -100,7 +99,6 @@ export class StoryUiPageRegistry {
   craftingActor?: string;
   forge?: ForgePanel;
   skillBook?: SkillBookPanel;
-  pressureDebug?: PressureDebugPanel;
   controlEditor?: ControlLayoutEditor;
   keyBindingEditor?: KeyBindingEditor;
 

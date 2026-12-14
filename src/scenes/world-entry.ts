@@ -9,7 +9,6 @@ import type { ClipName, EntityPlacement, ExitFacing, Facing, WorldMap } from '..
 import { cachedDropCatalog, type DropCatalog } from '../domain/drops.ts';
 import { placementMayBeInactive, resolveMapActors } from '../domain/map-placement.ts';
 import { collisionAt, NavigationWorld } from '../domain/navigation-world.ts';
-import { pressureEnemy } from '../domain/pressure-enemies.ts';
 import { QuestEnemyWatch } from '../domain/quest-enemies.ts';
 import { generateMapEntities } from '../domain/scene-visit.ts';
 import type { SceneSnapshot } from '../domain/scene-snapshot.ts';
@@ -36,8 +35,6 @@ import type { WorldReadiness } from './world-readiness.ts';
 import type { WorldShortcutController } from './world-shortcuts.ts';
 import type { WorldStoryProjectionSync } from './world-story-projection.ts';
 import type { WorldTriggerCoordinator } from './world-triggers.ts';
-
-const PRESSURE_SPAWN_INTERVAL_MS = 900;
 
 export interface SceneOptions {
   initialEntry?: boolean;
@@ -80,7 +77,6 @@ export interface WorldEntryHost extends CombatWorldHost {
   mapWeather?: MapWeatherHandle;
   unsubscribeWeather?: () => void;
   unsubscribe?: () => void;
-  pressureStartPoints: { x: number; y: number }[];
   dropCatalog?: DropCatalog;
   springCatalog?: SpringCatalog;
   baseEntities: EntityPlacement[];
@@ -137,8 +133,6 @@ export interface WorldShutdownHost {
   readonly scale: Phaser.Scale.ScaleManager;
   readonly events: Phaser.Events.EventEmitter;
   readonly input: Phaser.Input.InputPlugin;
-  pressureSpawner?: Phaser.Time.TimerEvent;
-  pressureStartPoints: { x: number; y: number }[];
   combat?: WorldCombat;
   characters: WorldCharacter[];
   readonly questMarkerCharacters: Set<WorldCharacter>;
@@ -174,17 +168,6 @@ export interface WorldShutdownHooks {
   resizeView(): void;
   afterMovement(): void;
   onPointerDown(pointer: Phaser.Input.Pointer, objects: Phaser.GameObjects.GameObject[]): void;
-}
-
-export interface WorldPressureHost {
-  readonly app: StoryContext;
-  readonly combat?: WorldCombat;
-  readonly request: AbortController;
-  readonly destroyed: boolean;
-  readonly scene: Phaser.Scenes.ScenePlugin;
-  readonly time: Phaser.Time.Clock;
-  readonly pressureStartPoints: { x: number; y: number }[];
-  pressureSpawner?: Phaser.Time.TimerEvent;
 }
 
 export interface WorldDiagnosticHost {
@@ -229,9 +212,8 @@ async function loadMapCatalogs(host: WorldEntryHost, options: SceneOptions, sign
     host.app.content.drops(signal),
     host.app.content.springs(signal),
   ]);
-  host.pressureStartPoints = host.app.pressureMode ? (loadedMap.enemySpawns ?? []).map(({ x, y }) => ({ x, y })) : [];
-  const map = host.app.pressureMode ? { ...loadedMap, enemySpawns: [] } : loadedMap;
   signal.throwIfAborted();
+  const map = loadedMap;
   globalThis.storyDiagnostics?.record('start-phase', { phase: 'map-data-ready', map: map.id });
   host.map = map;
   host.outfits.playerTownPose = options.preparedScene?.actors.find(actor => actor.id === 'player')?.townPose;
@@ -539,9 +521,6 @@ export function disposeWorldScene(host: WorldShutdownHost, hooks: WorldShutdownH
   host.unsubscribe?.();
   host.scale.off('resize', hooks.resizeView, host);
   host.events.off(Phaser.Scenes.Events.POST_UPDATE, hooks.afterMovement, host);
-  host.pressureSpawner?.remove(false);
-  host.pressureSpawner = undefined;
-  host.pressureStartPoints = [];
   host.combat?.destroy();
   host.combat = undefined;
   for (const character of host.characters) host.removeQuestMarker(character);
@@ -586,34 +565,6 @@ export function disposeWorldScene(host: WorldShutdownHost, hooks: WorldShutdownH
   host.unsubscribe = undefined;
   host.checkpointPolicy.clearRuntimeTimers();
   Reflect.deleteProperty(host, 'options');
-}
-
-export async function startWorldPressureSpawner(host: WorldPressureHost): Promise<void> {
-  if (!host.app.pressureMode || host.pressureSpawner || !host.combat) return;
-  const combat = host.combat;
-  const signal = host.request.signal;
-  let pending = false;
-  const spawn = async (point?: { x: number; y: number }) => {
-    if (pending || signal.aborted || host.destroyed || !host.app.pressureMode || !combat.canSpawnPressureEnemy()) return;
-    const enemy = pressureEnemy(host.app.battleCatalog.enemies, host.app.session.hero?.level ?? 1);
-    if (!enemy) return;
-    pending = true;
-    try {
-      if ((await combat.preparePressureEnemy(enemy.id, signal)) && !signal.aborted && !host.destroyed && !host.scene?.isPaused()) {
-        combat.spawnPressureEnemy(enemy.id, point);
-      }
-    } catch (error) {
-      if (!signal.aborted) console.error('挑战怪物加载失败', error);
-    } finally {
-      pending = false;
-    }
-  };
-  for (const point of host.pressureStartPoints) {
-    if (signal.aborted) break;
-    await spawn(point);
-  }
-  if (signal.aborted || host.destroyed || !host.app.pressureMode) return;
-  host.pressureSpawner = host.time.addEvent({ delay: PRESSURE_SPAWN_INTERVAL_MS, loop: true, callback: () => { void spawn(); } });
 }
 
 export function buildWorldDiagnosticSnapshot(host: WorldDiagnosticHost) {

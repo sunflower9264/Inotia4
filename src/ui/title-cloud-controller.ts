@@ -57,7 +57,6 @@ export interface TitleCloudHost {
   showConfirmation(): void;
   openSlots(): void;
   confirm(message: string): Promise<boolean>;
-  resetChallengeClicks(): void;
   closeDialogs(): void;
   cancelSlotRequest(): void;
 }
@@ -127,7 +126,6 @@ export class TitleCloudController {
 
   open(): void {
     const h = this.host;
-    h.resetChallengeClicks();
     h.closeDialogs();
     h.cancelSlotRequest();
     this.cancelRequest();

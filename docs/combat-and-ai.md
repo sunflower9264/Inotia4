@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 战斗内核、敌人生命周期与队伍 AI
-updated: 2026-12-05
+updated: 2026-12-14
 sources:
   - public/content/battle.json
   - public/content/world.json
@@ -34,7 +34,6 @@ sources:
   - src/domain/story-skills.ts
   - src/domain/companion-progression.ts
   - src/domain/skill-learning.ts
-  - src/domain/pressure-enemies.ts
   - src/domain/navigation.ts
   - src/domain/navigation-world.ts
   - src/domain/pathfinding.ts
@@ -66,7 +65,7 @@ related:
 
 # 战斗内核、敌人生命周期与队伍 AI
 
-战斗规则全部位于 `src/domain/`，场景层的 `WorldCombat`（`src/scenes/world-combat.ts`）作为精简协调门面，通过 `WorldCombatHost` 暴露 `enemies`（`world-combat-enemies.ts` 独占敌人/召唤物/流场/压测状态）、`party`（`world-combat-party.ts` 独占伙伴/同步状态机/跟随禁区缓存）、`defeats`（`world-combat-defeat.ts` 独占阵亡与死亡补间）与 `actions`（`world-combat-actions.ts`）四个窄状态拥有者端口，协同 `world-combat-host.ts`、`world-combat-settlement-wiring.ts`、`world-combat-snapshot.ts`、`world-combat-diagnostics.ts`、`CombatSkillAssetManager` 和 `CombatStatusVisuals` 将领域引擎接入每 60ms 推进一次的逻辑帧（非受控单位避让剧情触发区的纯几何导航判定已下沉至 `src/domain/party-placement.ts`）。
+战斗规则全部位于 `src/domain/`，场景层的 `WorldCombat`（`src/scenes/world-combat.ts`）作为精简协调门面，通过 `WorldCombatHost` 暴露 `enemies`（`world-combat-enemies.ts` 独占敌人/召唤物/流场）、`party`（`world-combat-party.ts` 独占伙伴/同步状态机/跟随禁区缓存）、`defeats`（`world-combat-defeat.ts` 独占阵亡与死亡补间）与 `actions`（`world-combat-actions.ts`）四个窄状态拥有者端口，协同 `world-combat-host.ts`、`world-combat-settlement-wiring.ts`、`world-combat-snapshot.ts`、`world-combat-diagnostics.ts`、`CombatSkillAssetManager` 和 `CombatStatusVisuals` 将领域引擎接入每 60ms 推进一次的逻辑帧（非受控单位避让剧情触发区的纯几何导航判定已下沉至 `src/domain/party-placement.ts`）。
 
 ## 1. 动作控制、技能几何范围与结算管线
 
@@ -108,13 +107,12 @@ related:
   - 佣兵在 `party-ai.ts` 每 120ms 评估一次：优先打玩家集火目标与正攻击我方的敌人（不主动开野生怪，目标锁 2 秒，离队长超 200px 且出射程放弃）；经 `party-tactics.ts` 按实际可达冲锋/绕后落点、命中敌人数、受伤队友与剩余法力给技能打分，队友危急立即切换救援，远程被近身尝试短撤步风筝。带直接嘲讽的技能仅限坦克职责（`threatGenerationRate >= 1500`）AI 释放：绝不抢另一名坦克队友扛住的首领或目标，有非坦克队友被追时高优先级交嘲讽救场，自身拉稳仇恨或先手开怪时正常参与破甲/减益/群伤战技评分。
   - 地狱之兵与驯兽召唤物按主人身份选择受命动作，跟随并护卫主人（仅在非坦克主人被追击时入场抬升仇恨护主，主坦持怪时驯兽不触发普攻随机挑衅）；同主人召唤按分组顶替，**主人离场或移除时同步清理整棵召唤子树**及会话血蓝记录。
 
-## 4. 三类角色技能成长、调试职业与挑战压测
+## 4. 三类角色技能成长与调试职业
 
 - **成长分支按固定成员身份决定（`skillForMember`）**：`player` 永远读主角成长表，其他成员永远读 `companion` 成长表，切换操控不改变数值分支：
   - **主角（`StorySkillProgression`）**：初始第一主动技免费 1 级，每升 1 级获 1 技能点；6 个标准职业采用 0/6/12/18/24 点档（普通上限 4 级）与 30 点档（上限 3 级），龙枪武士作为第 7 个正式职业采用 0/4/8/12/16/20/24 阶梯（8 点与 24 点档上限 3 级），达上限后均可用技能书突破至 8 级；免费初始化返还点数并重置快捷栏。
   - **招募佣兵（`CompanionSkillProgression`）**：从 0 级手动加点（每级 1 技能点 + 5 可分配能力点），加点消耗与累计投入门槛经 `skill-learning.ts` 与主角共用；初始技能普通上限取招募生成值，被封印技能书解锁的技能取主角普通上限（共享记录存于 `PartyState.sharedUnlockedSkills`，免费初始化与放逐均保留共享解锁资格）。
   - **剧情伙伴**：按 `companions.json` 的 `requiredLevels` 随等级自动成长。
   - **新技能素材门控**：地图内学新技能或换武器后，由 `CombatSkillAssetManager.scheduleRefresh()`（`scenes/combat-skill-assets.ts`）后台补载特效、动作与召唤物贴图，**必须等完整资源清单就绪后该技能才允许手动或自动起手**。
-- **调试专属职业与挑战压测模式**：
-  - `story-classes.json` 中标有 `debugOnly: true` 的职业在新游戏选职页仅当开启 GM 调试模式时开放，但在挑战模式场内调试面板中始终可选；这类职业不进入正式商店、掉落与佣兵池。
-  - 标题页连点 5 次进入的**挑战模式**（`app.pressureMode`）创建独立 1 级角色进入竞技场（初始刷至多 7 只普通怪、每 0.9s 补刷，默认同屏上限 40 只，场内调试面板可调 0–100 上限、固定最大血量与换职业重开），**严禁读写任何本机存档槽、自动存档或检查点**。
+- **调试专属职业**：
+  - `story-classes.json` 中标有 `debugOnly: true` 的职业在新游戏选职页仅当开启 GM 调试模式时开放；这类职业不进入正式商店、掉落与佣兵池。

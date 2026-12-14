@@ -774,7 +774,6 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
           enemyLevel: enemy.level ?? 1,
           elite: false,
           earnsExperience: true,
-          pressureMode: false,
           drops: content.drops,
           stats: content.stats,
           random: () => 0,

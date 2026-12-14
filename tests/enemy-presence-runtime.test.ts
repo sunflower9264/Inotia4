@@ -101,7 +101,7 @@ function combat(session:Session,roster:WorldEnemyRoster,enemyId=turtleId,next=ma
           result=session.settleEnemyDefeat({
             key:targetEnemy.key,spawn:roster.source(targetEnemy.key),enemy:targetEnemy.definition,
             map:next.id,x:placed.spawn.x,y:placed.spawn.y,enemyLevel:before.level,elite:before.elite,
-            earnsExperience:casterId==='player',pressureMode:false,drops,stats,
+            earnsExperience:casterId==='player',drops,stats,
             random:Math.random,landing:(lx,ly)=>({x:lx,y:ly}),
           });
         },()=>{

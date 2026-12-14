@@ -60,7 +60,6 @@ const GAME_VERSION = (globalThis as { __inoitaBuild?: { game?: string } }).__ino
 const FAN_WORK_NOTICE = '同人作品 · 仅供个人学习研究 · 请支持官方正版';
 const CLOSE_IMAGE = '/assets/ui/menus/close.png';
 const CLOSE_PRESSED = '/assets/ui/menus/close-pressed.png';
-const CHALLENGE_CLICKS_REQUIRED = 5;
 
 interface ConfirmRequest {
   message: string;
@@ -85,7 +84,6 @@ export class TitleMenuController {
   private readonly titleAssets: SceneUiAssets;
   private page: 'home' | 'slots' | 'settings' | 'cloud' = 'home';
   private slotRequest?: AbortController;
-  private challengeClicks = 0;
   private slotBoard?: SaveBoardList;
   private readonly slotRename = new SaveSlotRename();
   private confirmAction?: ConfirmRequest;
@@ -146,7 +144,6 @@ export class TitleMenuController {
       showConfirmation: () => ctrl.showConfirmation(),
       openSlots: () => ctrl.openSlots(),
       confirm: message => ctrl.confirmCloud(message),
-      resetChallengeClicks: () => ctrl.resetChallengeClicks(),
       closeDialogs: () => ctrl.closeDialogs(),
       cancelSlotRequest: () => ctrl.slotRequest?.abort(),
     });
@@ -234,7 +231,6 @@ export class TitleMenuController {
     this.slotRename.cancel();
     this.cloudController.dispose();
     this.slotBoard = undefined;
-    this.resetChallengeClicks();
     this.unregisterInput?.();
     this.unregisterInput = undefined;
     this.request.abort();
@@ -275,25 +271,6 @@ export class TitleMenuController {
     if (this.confirmAction !== undefined || this.changelog.openFlag) return this.modal?.key(event) ?? false;
     return this.surface?.key(event) ?? false;
   };
-
-  private countChallengeClick(): void {
-    if (!this.app.ui.ready || this.app.ui.suspended || !this.scene.sys.isActive()) return;
-    if (this.page !== 'home' || this.confirmAction !== undefined || this.changelog.openFlag
-      || this.slotRename.active || this.cloudController.passwordActive || this.cloudController.credentialsFocused) {
-      return;
-    }
-    this.challengeClicks++;
-    globalThis.storyDiagnostics?.record('pressure-click', { clicks: this.challengeClicks });
-    if (this.challengeClicks >= CHALLENGE_CLICKS_REQUIRED) {
-      this.challengeClicks = 0;
-      globalThis.storyDiagnostics?.record('pressure-enter', {});
-      void this.app.startPressureTest?.();
-    }
-  }
-
-  private resetChallengeClicks(): void {
-    this.challengeClicks = 0;
-  }
 
   private addVersion(view: UiSurface, texts: MenuTextSpec[]): void {
     texts.push({ key: 'version', text: GAME_VERSION, x: 1180, y: 612, style: { size: 36, anchorX: 1, anchorY: 1 } });
@@ -426,15 +403,7 @@ export class TitleMenuController {
     };
     menuButton('home-start', '开始游戏', 416, 457, 369, 124, () => this.openSlots());
     menuButton('home-settings', '环境设置', 65, 472, 300, 92, () => this.openSettings());
-    const challenge = menuButton('home-challenge', '挑战模式', 835, 472, 300, 92, () => {}, true);
-    const challengeElement = (challenge as { element?: HTMLElement }).element;
-    if (challengeElement) {
-      challengeElement.style.pointerEvents = 'auto';
-      challengeElement.addEventListener('pointerdown', () => this.countChallengeClick());
-    }
-    const challengeZone = view.rect(835, 472, 300, 92, 0, 0).setInteractive();
-    view.root.add(challengeZone);
-    challengeZone.on('pointerdown', () => this.countChallengeClick());
+    menuButton('home-challenge', '挑战模式', 835, 472, 300, 92, () => {});
     menuButton('home-changelog', '更新日志', 982, 8, 210, 64, () => this.changelog.open(), false, 28);
     this.addVersion(view, texts);
   }
@@ -545,7 +514,6 @@ export class TitleMenuController {
   }
 
   private openSettings(): void {
-    this.resetChallengeClicks();
     this.page = 'settings';
     this.render();
     if (webPackCacheSupported()) this.refreshPackCacheStatus();
@@ -778,7 +746,6 @@ export class TitleMenuController {
   }
 
   private openSlots(): void {
-    this.resetChallengeClicks();
     this.slotRequest?.abort();
     this.cloudController.cancelRequest();
     this.closeDialogs();

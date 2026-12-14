@@ -86,7 +86,6 @@ test('restoreCheckpoint prepares a fresh session atomically, merges ancient swor
   const app = {
     mode: 'game',
     suspended: false,
-    pressureMode: false,
     saveSlot: 3,
     checkpoint,
     session: currentSession,
@@ -195,7 +194,6 @@ test('restoreCheckpoint leaves live session, scene, and defeat flow untouched wh
   const app = {
     mode: 'game',
     suspended: false,
-    pressureMode: false,
     checkpoint,
     session: currentSession,
     campaign,
@@ -335,7 +333,6 @@ test('captureCheckpoint enforces calm, non-cutscene guards and supports calm per
       settleForSave() { settledForSave++; },
     },
     app: {
-      pressureMode: false,
       session,
       checkpoint,
       director: { get busy() { return busy; } },
@@ -571,7 +568,6 @@ test('restoreCheckpoint clears a held director game lock and showCombatDefeat ca
   const app = {
     mode: 'game',
     suspended: false,
-    pressureMode: false,
     checkpoint,
     session: currentSession,
     director: { dispose() {} },
@@ -636,7 +632,6 @@ test('restored checkpoint baseline prevents Frame-1 periodic overwrite at uptime
       settleForSave() {},
     },
     app: {
-      pressureMode: false,
       session,
       checkpoint,
       director: { busy: false },
@@ -687,7 +682,6 @@ test('captureCheckpoint enforces structural snapshot readiness even when no chec
       settleForSave() {},
     },
     app: {
-      pressureMode: false,
       session,
       checkpoint,
       ui,
@@ -797,7 +791,6 @@ test('restoreCheckpoint surfaces a recoverable error overlay if install throws a
   const app = {
     mode: 'game',
     suspended: false,
-    pressureMode: false,
     checkpoint,
     session: currentSession,
     campaign,

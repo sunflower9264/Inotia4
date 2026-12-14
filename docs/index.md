@@ -33,11 +33,11 @@
 ## 2. 编译型 Wiki 概念页总表（概念页与演进日志）
 
 ### 架构总览（`architecture`）
-- [architecture.md](architecture.md) — `StoryApp` 运行上下文与 `session-lifecycle`/`session-handover`/`pressure-lifecycle` 协调器、全仓 0-SCC 无环分层与 `tools/lint-code.ts` AST 门禁、`domain-diagnostics` 端口、`Session` 协作者与原子事务、规则/物理双坐标、三套时钟与版本号缓存模式。
+- [architecture.md](architecture.md) — `StoryApp` 运行上下文与 `session-lifecycle`/`session-handover` 协调器、全仓 0-SCC 无环分层与 `tools/lint-code.ts` AST 门禁、`domain-diagnostics` 端口、`Session` 协作者与原子事务、规则/物理双坐标、三套时钟与版本号缓存模式。
 
 ### 核心子系统（`subsystem`）
 - [story-and-quests.md](story-and-quests.md) — `campaign.json` 节点规范、`QuestBook` 状态机与双版本号、`StoryRuntime`/`StoryDirector`、`ActorRef`/`ScenePlan`/`authority`、舞台隔离与跳过补画、交互优先级及 352 任务与 82 条世界事件闭环校验。
-- [combat-and-ai.md](combat-and-ai.md) — 战斗动作与几何范围、属性聚合与命中反应、敌人名册与死亡单唯一结算、佣兵职责跟随/共享流场/A* 预算与战术 AI、友方召唤物、三套技能成长与压测模式。
+- [combat-and-ai.md](combat-and-ai.md) — 战斗动作与几何范围、属性聚合与命中反应、敌人名册与死亡单唯一结算、佣兵职责跟随/共享流场/A* 预算与战术 AI、友方召唤物、三套技能成长与调试职业。
 - [character-and-combat-numbers.md](character-and-combat-numbers.md) — 60ms 帧与千分比掷骰口径、7 职业初始属性与五维武器折算、角色面板全套派生公式、物理/魔法分段命中与 5 步减伤暴击乘区、双持、攻速移速冷却蓝耗、1860ms 资源脉冲、6 阶攻击触发/异常帧龄/召唤派生与仇恨账本公式。
 - [lancer-balance.md](lancer-balance.md) — 龙枪武士的五维、成长、长枪 1-105 级武器阶梯与 86.6% 标准档、8 帧三段普攻、6 输出主动/3 自增益/6 被动全表、穿甲枪劲全破防覆盖率、105 级推演与输出定位取舍。
 - [progression-and-economy-numbers.md](progression-and-economy-numbers.md) — 1–105 级经验曲线与全队分配、怪物精英/人数缩放与等级差经验、佣兵纹章权重/五维骰面/24 项组队技能表、装备 15 档品级/温和保底步长/打孔强化概率/混沌加工/古剑拔取、铜币定价回收价与药水/魔法药丸/5 档泉水/旅馆复活报价。

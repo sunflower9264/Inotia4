@@ -54,8 +54,6 @@ export interface StoryUiInputHost {
   cancelOperation(): void;
   onMinimap(height: number): void;
   resize(): void;
-  openPressureDebug(): void;
-  closePressureDebug(resume?: boolean): void;
   closeControlEditor(): void;
   closeForge(): void;
   closeSkillBook(message?: string): void;
@@ -91,8 +89,6 @@ export function syncMenuVisibility(h: StoryUiInputHost): void {
     pages.savePage?.closeInput();
   }
   const active = h.app.ui.mode === 'game' && h.app.ui.ready && !!h.session;
-  if (!active && pages.pressureDebug) h.closePressureDebug(false);
-  pages.pressureDebug?.setVisible(!h.app.ui.suspended);
   if (!active && h.open && !((h.busy || pages.savePage?.isBusy) && h.app.ui.mode === 'game' && h.session)) {
     pages.statusPage?.discardAllocation();
     h.close();
@@ -103,9 +99,6 @@ export function syncMenuVisibility(h: StoryUiInputHost): void {
     const v = surfaces.hudButtons;
     v.button('', 0, 0, HUD_SIDE_BUTTON_SIZE, HUD_SIDE_BUTTON_SIZE, () => h.show('save'), { image: h.content!.assets.save }).setData('label', '存档');
     v.button('', 0, HUD_SIDE_BUTTON_SIZE + 8, HUD_SIDE_BUTTON_SIZE, HUD_SIDE_BUTTON_SIZE, () => h.show('bag'), { image: h.content!.assets.menu }).setData('label', '菜单');
-    if (h.app.pressureMode) {
-      v.button('调试', 0, 0, HUD_SIDE_BUTTON_SIZE, HUD_SIDE_BUTTON_SIZE, () => h.openPressureDebug(), { fontSize: 18 }).setData('label', '调试');
-    }
   }
   const menu = h.open && h.app.ui.ready && !h.app.ui.suspended
     && !pages.shortcutEditor?.active && !h.app.ui.controlLayoutEditing && !h.app.ui.keyBindingEditing;
@@ -142,7 +135,7 @@ export function bindMenuAttachListeners(
   scene.scale.on('resize', onResize);
   h.unregisterKeyboard?.();
   h.unregisterKeyboard = h.app.inputRouter.register('menu', menuKey, {
-    exclusive: () => !!pages.pressureDebug || h.open || h.app.ui.keyBindingEditing || h.app.ui.controlLayoutEditing,
+    exclusive: () => h.open || h.app.ui.keyBindingEditing || h.app.ui.controlLayoutEditing,
   });
   h.unsubscribeFullscreen?.();
   h.unsubscribeFullscreen = onFullscreenChange(() => {
@@ -170,12 +163,6 @@ export function bindMenuAttachListeners(
 export function handleStoryMenuKey(h: StoryUiInputHost, event: KeyboardEvent): boolean {
   const { pages, surfaces, overlays } = h;
   if (h.app.ui.suspended) return false;
-  if (pages.pressureDebug) {
-    if (pages.pressureDebug.prompting) return true;
-    if (event.key === 'Escape') { event.preventDefault(); h.closePressureDebug(); return true; }
-    pages.pressureDebug.key(event);
-    return true;
-  }
   if (h.app.ui.keyBindingEditing) { pages.keyBindingEditor?.key(event); return true; }
   if (!h.open) {
     if (!event.repeat && h.session && h.app.ui.mode === 'game' && h.app.ui.ready
@@ -256,7 +243,6 @@ export function layoutStoryMenu(h: StoryUiInputHost): void {
   const frame = frameRect();
   pages.controlEditor?.layout();
   pages.keyBindingEditor?.layout();
-  pages.pressureDebug?.layout();
   surfaces.surface?.layout(MENU_VIEWPORT_PADDING);
   placeModalSurface(surfaces.surface, surfaces.modal, overlays.modalBox.width, overlays.modalBox.height);
   surfaces.modal?.relayoutOverlay();
@@ -295,7 +281,6 @@ export function layoutStoryMenu(h: StoryUiInputHost): void {
 
 function disposeAttachedMenuViews(h: StoryUiInputHost): void {
   const { pages, surfaces } = h;
-  h.closePressureDebug();
   pages.debugPage?.release();
   pages.partyPanel?.close();
   h.unregisterKeyboard?.();

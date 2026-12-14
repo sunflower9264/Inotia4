@@ -13,8 +13,6 @@ import type { StoryPresentationPort, StoryStageSnapshot } from './domain/story-p
 
 export const SCENE_SHUTDOWN_EVENT = 'shutdown';
 export const AUDIO_READY_DIAGNOSTIC_DELAY_MS = 4000;
-export const PRESSURE_MAP = 'arena-map2-aa7923cc';
-export const PRESSURE_START = { x: 280, y: 200 } as const;
 
 export interface SessionSceneHandle {
   readonly sys: {
@@ -80,9 +78,6 @@ export interface LifecycleWorldScene extends GmWorldScenePort {
   ensureStoryAssets(scripts: readonly string[], signal: AbortSignal): Promise<void>;
   diagnosticSnapshot(): { readonly map?: unknown; readonly player?: unknown } | Record<string, unknown>;
   recoverWorld(signal?: AbortSignal): Promise<void>;
-  startPressureSpawner?(): Promise<void>;
-  applyPressureSettings?(options?: { applyHealth?: boolean }): void;
-  pressureEnemyCount?(): number;
 }
 
 export interface SessionLifecycleHooks {

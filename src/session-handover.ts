@@ -87,7 +87,6 @@ export function installSessionRuntime(
   globalThis.storyDiagnostics?.record('session-install', {
     slot: app.saveSlot ?? null,
     map: session.storyWorld.currentLocation?.map ?? null,
-    pressure: app.pressureMode,
     party: session.party?.activeIds ?? null,
     classId: session.hero?.classId ?? null,
     level: session.hero?.level ?? null,
@@ -263,7 +262,6 @@ export async function resumeSavedSlot(
   signal?: AbortSignal,
 ): Promise<void> {
   const { app, hooks, savedGameLoader } = ctx;
-  if (app.pressureMode) return;
   const game = app.game;
   const sourceMode = app.mode;
   const sourceScene = ctx.currentScene();
@@ -358,7 +356,6 @@ export async function restoreSavedCheckpoint(
   signal?: AbortSignal,
 ): Promise<void> {
   const { app, hooks, savedGameLoader } = ctx;
-  if (app.pressureMode) throw new Error('挑战模式没有检查点');
   const game = app.game;
   const sourceScene = ctx.currentScene();
   const sourceSession = app.session;

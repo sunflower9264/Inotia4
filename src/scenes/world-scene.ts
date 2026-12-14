@@ -37,7 +37,6 @@ import {
   buildWorldDiagnosticSnapshot,
   disposeWorldScene,
   openWorldEntry,
-  startWorldPressureSpawner,
   type SceneOptions,
 } from './world-entry.ts';
 import type { WorldInteractionCoordinator, WorldCharacter } from './world-interactions.ts';
@@ -110,8 +109,6 @@ export class WorldScene extends Phaser.Scene implements CombatWorldHost {
   springCatalog?: SpringCatalog;
   groundLootView?: GroundLootView;
   pickupMessages?: PickupMessages;
-  /** @internal */ pressureSpawner?: Phaser.Time.TimerEvent;
-  pressureStartPoints: { x: number; y: number }[] = [];
   readonly autoAttack = new BasicAttackRepeat();
   checkpointPending = false;
   private get pendingCheckpointReason(): CheckpointCaptureReason {
@@ -644,15 +641,6 @@ export class WorldScene extends Phaser.Scene implements CombatWorldHost {
     member.setMana(member.player.maxMana);
     this.combat?.reviveForDebug(id);
     return { ok: true };
-  }
-
-  startPressureSpawner(): Promise<void> { return startWorldPressureSpawner(this); }
-  applyPressureSettings(options?: { applyHealth?: boolean }): void {
-    if (!this.app.pressureMode || this.destroyed) return;
-    this.combat?.applyPressureSettings(options);
-  }
-  pressureEnemyCount(): number {
-    return this.app.pressureMode && !this.destroyed ? (this.combat?.pressureEnemyCount() ?? 0) : 0;
   }
 
   private resetPeriodicCheckpointBaseline(): void { this.checkpointPolicy.resetPeriodicBaseline(); }

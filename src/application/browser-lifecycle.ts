@@ -266,7 +266,7 @@ interface CoordinatedSceneState {
 }
 
 /**
- * 协调同一个 Phaser 场景上的所有暂停/恢复入口（页面挂起与压测暂停）。
+ * 协调同一个 Phaser 场景上的所有暂停/恢复入口（页面挂起与失焦恢复）。
  *
  * Phaser 的 `scene.scene.pause()`/`resume()` 只把操作排进下一帧队列，同帧内 `sys.isActive()`
  * 不会立即变化。这里按场景实例记录本帧最后入队的操作，并在场景发出实际状态切换事件时清掉，
@@ -354,7 +354,6 @@ export interface PageSuspensionHost {
   onSuspend?: () => void;
   onResumeFromBackground?: (info: { fromBackground: boolean }) => void;
   setUiSuspended(suspended: boolean): void;
-  hasLockOwner(owner: string): boolean;
   currentScene(): SuspendableScenePort | undefined;
   storyStageScene(): SuspendableScenePort | undefined;
   pauseAllSound(): void;
@@ -382,7 +381,7 @@ export function installPageSuspensionLifecycle(host: PageSuspensionHost): {
     host.setUiSuspended(suspended);
     const scene = host.currentScene();
     if (suspended) applyScene(scene, true);
-    else if (!host.hasLockOwner('pressure-debug')) applyScene(scene, false);
+    else applyScene(scene, false);
     const stage = host.storyStageScene();
     applyScene(stage, suspended);
     if (suspended) host.pauseAllSound();

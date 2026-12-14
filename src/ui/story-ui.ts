@@ -31,7 +31,6 @@ import {
   buildCraftingPanel,
   buildForgePanel,
   buildMenuSignatureSource,
-  buildPressureDebugPanel,
   buildShopPanel,
   buildSkillBookPanel,
   renderMenuNow,
@@ -147,8 +146,6 @@ export class StoryUI {
       renderBackButton: () => ui.renderBackButton(),
       openKeyBindingEditor: () => ui.openKeyBindingEditor(),
       openControlEditor: () => ui.openControlEditor(),
-      openPressureDebug: () => ui.openPressureDebug(),
-      closePressureDebug: resume => ui.closePressureDebug(resume),
       closeControlEditor: () => ui.closeControlEditor(),
       closeShortcutScreen: () => ui.closeShortcutScreen(),
       selectMember: (id, page) => ui.selectMember(id, page),
@@ -214,28 +211,6 @@ export class StoryUI {
       unsubscribeSaves?.();
       if (this.unsubscribeSaves === unsubscribeSaves) this.unsubscribeSaves = undefined;
     });
-    this.sync();
-  }
-
-  private openPressureDebug(): void {
-    if (!this.scene || !this.app.pressureMode || this.pages.pressureDebug) return;
-    this.app.ui.resetInput();
-    this.app.ui.lock(true, 'pressure-debug');
-    this.app.pausePressure?.(true);
-    this.pages.pressureDebug = buildPressureDebugPanel(
-      this.hostBridge,
-      () => this.closePressureDebug(),
-      classId => { this.closePressureDebug(false); void this.app.changePressureClass?.(classId); },
-    );
-    this.sync();
-  }
-
-  private closePressureDebug(resume = true): void {
-    if (!this.pages.pressureDebug) return;
-    this.pages.pressureDebug.destroy();
-    this.pages.pressureDebug = undefined;
-    this.app.ui.lock(false, 'pressure-debug');
-    if (resume) this.app.pausePressure?.(false);
     this.sync();
   }
 
@@ -455,7 +430,7 @@ export class StoryUI {
 
   releaseSession(expected: Session | undefined): void {
     if (this.session !== expected) return;
-    this.closePressureDebug(false); this.pages.statusPage?.discardAllocation();
+    this.pages.statusPage?.discardAllocation();
     this.close(); this.discardBagPage();
     this.surfaces.bagPortrait?.destroy();
     this.unsubscribe?.(); this.unsubscribe = undefined;

@@ -19,13 +19,11 @@ const IN_GAME_LIST_TOP = IN_GAME_AUTO_TOP + SAVE_BOARD.rowStep;
 const IN_GAME_LIST_HEIGHT = MENU_CANVAS_HEIGHT - 30 - IN_GAME_LIST_TOP;
 
 const SAVE_DONE = '保存成功', SAVE_FAILED = '保存失败', SAVE_UNAVAILABLE = '在当前的地图中无法进行存档。';
-const SAVE_UNAVAILABLE_PRESSURE = '压测模式不能存档。';
 const SAVE_UNAVAILABLE_LOADING = '地图正在载入，请稍后再存档。';
 const SAVE_UNAVAILABLE_NO_SURVIVORS = '队伍已经全员阵亡，无法存档。';
 const saveUnavailableNotice = (reason: SaveWorldReason): string =>
-  reason === 'pressure' ? SAVE_UNAVAILABLE_PRESSURE
-    : reason === 'loading' ? SAVE_UNAVAILABLE_LOADING
-      : reason === 'no-survivors' ? SAVE_UNAVAILABLE_NO_SURVIVORS : SAVE_UNAVAILABLE;
+  reason === 'loading' ? SAVE_UNAVAILABLE_LOADING
+    : reason === 'no-survivors' ? SAVE_UNAVAILABLE_NO_SURVIVORS : SAVE_UNAVAILABLE;
 
 export interface SavePageHost {
   readonly app: Pick<

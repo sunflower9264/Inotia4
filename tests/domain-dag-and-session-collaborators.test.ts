@@ -39,7 +39,7 @@ test('src/ maintains 0 multi-node SCCs (AST graph including dynamic/re-export/ty
   const fileSet = new Set(files);
   const edges = new Map<string, Set<string>>(files.map(file => [file, new Set()]));
 
-  const rootOrchestratorPattern = '(?:app|main|session-lifecycle|session-handover|pressure-lifecycle|session-lifecycle-types|gm-session-bridge)';
+  const rootOrchestratorPattern = '(?:app|main|session-lifecycle|session-handover|session-lifecycle-types|gm-session-bridge)';
   const forbiddenDomainTargets = new RegExp(`^src/(application|rendering|scenes|ui|debug|generated)/|^src/${rootOrchestratorPattern}\\.ts$`);
   const forbiddenRenderingTargets = new RegExp(`^src/(scenes|ui)/|^src/${rootOrchestratorPattern}\\.ts$`);
   const allowedRenderingUiExceptions = new Set([
@@ -59,7 +59,6 @@ test('src/ maintains 0 multi-node SCCs (AST graph including dynamic/re-export/ty
     'src/app.ts',
     'src/session-lifecycle.ts',
     'src/session-handover.ts',
-    'src/pressure-lifecycle.ts',
     'src/session-lifecycle-types.ts',
     'src/gm-session-bridge.ts',
   ]);

@@ -1,7 +1,7 @@
 ---
 type: architecture
 title: 系统架构、分层与会话核心
-updated: 2026-12-08
+updated: 2026-12-14
 sources:
   - tsconfig.json
   - tsconfig.tools.json
@@ -13,7 +13,6 @@ sources:
   - src/debug/gm-actions.ts
   - src/session-lifecycle.ts
   - src/session-handover.ts
-  - src/pressure-lifecycle.ts
   - src/session-lifecycle-types.ts
   - src/application/ports.ts
   - src/application/control-state.ts
@@ -59,7 +58,7 @@ domain/        纯 TypeScript 规则层：零 Phaser 依赖，不反向引入任
   ├── ui/          布局计算、页面控制器与 4 个子层（dom/、panels/、hud/ 严禁引 Phaser；仅 phaser/ 放 3 个画布适配）
   └── scenes/      Phaser 场景生命周期与零 Phaser 世界协作者（world-* / world-combat-* 协调器 + interaction-index.ts；不写业务规则，经 application/ports.ts 取能力）
         ▲
-        └── app.ts + gm-session-bridge.ts + session-lifecycle.ts（+ session-handover.ts / pressure-lifecycle.ts）+ main.ts
+        └── app.ts + gm-session-bridge.ts + session-lifecycle.ts + session-handover.ts + main.ts
 ```
 
 在 `domain/` 内部同样禁止环路：被 `session.ts`、`battle.ts`、`bag.ts`、`character-stats.ts`、`party-ai.ts` 或 `scene-snapshot.ts` 依赖的下层模块不得反向引入它们，跨模块通信一律抽取最小 `*Port` / `*Host` 结构化接口（如 `party-port.ts`、`domain-diagnostics.ts`）或下沉至零导入叶子与底层共享类型模块（如零导入的 `content.ts`、`battle-semantics.ts`、`navigation.ts`，以及底层共享 `effect-colors.ts`、`item-stats.ts`、`battle-buff-types.ts`）。
@@ -68,7 +67,7 @@ domain/        纯 TypeScript 规则层：零 Phaser 依赖，不反向引入任
 
 - **`main.ts`（瘦装配根）**：首条导入引入 `browser-compat.ts`，创建 `Phaser.Game`、注册场景，并组装纯 TS 应用协调器（`createSessionLifecycle`、`StoryContentBootstrap`、`SessionAutoSaveController`、`RuntimeDiagnosticsController` 并在其中接入 `domainDiagnostics` 接收器、`browser-lifecycle`；`src/gm-session-bridge.ts` 的 `attachGmSessionBridge` 在安装会话时按需挂载）及按需注入的 `OutfitPool` / `StoryPresenter`。
 - **`StoryApp`（`src/app.ts`，分阶段运行上下文）**：内部按装配阶段划分为 `catalogs`（内容目录）、`shell`（UI 壳体）与 `activeSession`（`session` / `director`）三组显式托管容器，彻底消除 `!:` 确定赋值断言与属性强转；下层仍通过不变的属性读写与 `application/ports.ts` 获取能力。离局或回标题时经 `clearSessionBindings()` 显式清空运行期绑定。
-- **`session-lifecycle.ts`、`session-handover.ts`、`pressure-lifecycle.ts` & `gm-session-bridge.ts`（零运行时 Phaser 会话协调群）**：统一承接新局、职业选择、挑战压测启停/换职业、本机与云端候选读档交接、死亡回检查点重建、GM 桥接以及回标题收尾（共享契约见 `session-lifecycle-types.ts`）：
+- **`session-lifecycle.ts`、`session-handover.ts` & `gm-session-bridge.ts`（零运行时 Phaser 会话协调群）**：统一承接新局、职业选择、本机与云端候选读档交接、死亡回检查点重建、GM 桥接以及回标题收尾（共享契约见 `session-lifecycle-types.ts`）：
   - **读档与回检查点先准备后替换**：先在隔离候选会话上完成格式/内容校验、静止战斗状态恢复（`prepareCombatRestore`）与目标地图预读；全部通过并等待旧场景 `shutdown` 完成后才安装新会话，中途取消或报错保留原局。
   - **回标题与代次隔离**：先停自动保存、取消在途请求并关闭舞台与世界场景，再由 `StoryApp.releaseSession(expected)` 按捕获的会话身份清理导演、检查点、地图历史（`clearMapHistory` / `clearSessionCaches`）和资源池，防止迟到的旧局回调误清已启动的新局。
   - **GM 桥接**：`attachGmSessionBridge` 在调试开关打开时装配 `GmActions` 与共享状态上报。

@@ -110,8 +110,6 @@ const diagnostics = new RuntimeDiagnosticsController({
     get keyBindingEditing() { return ui.keyBindingEditing; },
     get loadingLabel() { return ui.loadingState?.label; },
     get saveSlot() { return app.saveSlot; },
-    get pressureMode() { return app.pressureMode; },
-    get pressureSettings() { return app.pressureSettings; },
     get trustedContent() { return app.content.trusted; },
     get menuOpen() { return app.storyUI?.menuOpen ?? false; },
     get session() { return app.session; },
@@ -338,19 +336,12 @@ function boot(): void {
   app.enterGame = sessionLifecycle.enterGame;
   app.returnToMenu = sessionLifecycle.exit;
   app.startStory = sessionLifecycle.startStory;
-  app.startPressureTest = sessionLifecycle.startPressureTest;
-  app.changePressureClass = sessionLifecycle.changePressureClass;
-  app.updatePressureSettings = sessionLifecycle.updatePressureSettings;
-  app.pressureEnemyCount = () => worldScene()?.pressureEnemyCount() ?? 0;
-  app.pausePressure = sessionLifecycle.pausePressure;
   app.resumeSlot = sessionLifecycle.load;
   app.restoreCheckpoint = sessionLifecycle.restoreCheckpoint;
   app.checkpointAfterManualSave = () => { worldScene()?.captureCheckpoint({ reason: 'manual-save' }); };
   app.validateCloudSave = async (game, signal, slot) => { await sessionLifecycle.prepareCandidate(game, signal, slot); };
   app.prefetchCommon = bootstrap.prefetchCommon;
-  app.captureSaveWorld = () => app.pressureMode
-    ? { ok: false, reason: 'pressure' }
-    : worldScene()?.captureSaveWorld() ?? { ok: false, reason: 'not-ready' };
+  app.captureSaveWorld = () => worldScene()?.captureSaveWorld() ?? { ok: false, reason: 'not-ready' };
   app.captureSaveThumbnail = () => saveThumbnails.capture(app.game);
   app.latestSaveThumbnail = () => saveThumbnails.latest;
   app.autoSave = () => autoSave.request();
@@ -494,7 +485,6 @@ function boot(): void {
         }
       },
       setUiSuspended: suspended => ui.suspend(suspended),
-      hasLockOwner: owner => ui.lockOwners.includes(owner),
       currentScene: () => pauseCoordinator.port(currentScene()),
       storyStageScene: () => pauseCoordinator.port(app.game?.scene.getScene(SCENE_KEYS.storyStage)),
       pauseAllSound: () => app.game?.sound.pauseAll(),

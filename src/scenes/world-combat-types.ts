@@ -55,8 +55,6 @@ export type CombatServices = Readonly<
     | 'ui'
     | 'locked'
     | 'suspended'
-    | 'pressureMode'
-    | 'pressureSettings'
     | 'gmSpeedMultiplier'
   >
 >;
@@ -123,11 +121,6 @@ export interface CombatantsSpatialCache {
 
 export const AWARENESS_SWEEP_FRAMES = 16;
 export const PATH_BUDGET_PER_RENDER_FRAME = 512;
-export const PRESSURE_ENEMY_ID = 'enemy-red-snake-1';
-export const PRESSURE_SPAWN_MIN_DISTANCE = 96;
-export const PRESSURE_SPAWN_MAX_DISTANCE = 240;
-export const PRESSURE_REVIVE_FRAME_INTERVAL = 10;
-export const PRESSURE_SPAWN_ATTEMPTS = 16;
 export const SUMMON_RECALL_QUIET_MS = 3000;
 export const SUMMON_RECALL_RADII_PX = [24, 32, 40, 48] as const;
 export const SUMMON_RECALL_DIRECTIONS = 8;
@@ -165,7 +158,6 @@ export interface WorldCombatEnemyOwner {
   spawnSummonFromUnit(request: SummonUnitSpawnRequest): boolean;
   prepareCombatSounds(): void;
   stopEnemies(): void;
-  reviveFallenForPressure(): void;
 }
 
 /** 队伍伙伴运行时状态拥有者窄端口（由 WorldCombatPartyCoordinator 实现）。 */

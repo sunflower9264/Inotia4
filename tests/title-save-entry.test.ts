@@ -494,23 +494,13 @@ test('title settings uses volume sliders and leftmost means silence',async()=>{
   assert.equal(music.value,0);
 });
 
-test('challenge mode is disabled and is excluded from native keyboard focus',async()=>{
-  const f=await fixture(),challenge=f.view.buttons.find(button=>button.getData('label')==='挑战模式');assert.ok(challenge);assert.equal(challenge.input.enabled,false);
+test('challenge mode entry is enabled and currently does nothing',async()=>{
+  const f=await fixture(),challenge=f.view.buttons.find(button=>button.getData('label')==='挑战模式');assert.ok(challenge);assert.equal(challenge.input.enabled,true);
   const focus=surfaceFocusables(f.view as never);
-  assert.deepEqual(focus.map(button=>button.getData('label')),['开始游戏','环境设置','更新日志']);
-  f.key('Tab');f.key('Enter');assert.deepEqual(f.events,[]);assert(f.view.buttons.some(button=>button.getData('label')==='存档槽 1'));
-});
-
-test('challenge mode needs five hidden clicks before starting the pressure test',async()=>{
-  const f=await fixture();let starts=0;
-  f.app.startPressureTest=async()=>{starts++;};
-  const click=()=>{const handler=f.view.zones[0]!.handlers.get('pointerdown');assert.ok(handler);handler();};
-  for(let index=0;index<4;index++)click();
-  assert.equal(starts,0,'前四次只计数');
-  click();
-  assert.equal(starts,1,'第五次点击才进入压测');
-  click();
-  assert.equal(starts,1,'触发后计数归零，不会连续进入');
+  assert.deepEqual(focus.map(button=>button.getData('label')),['开始游戏','环境设置','挑战模式','更新日志']);
+  f.click('挑战模式');
+  assert.deepEqual(f.events,[]);
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='开始游戏'),'点击后仍停留在标题页');
 });
 
 test('the version number sits bottom-right at menu-button size and toggles GM',async()=>{

@@ -4,11 +4,9 @@ import { detachGmSessionBridge } from './gm-session-bridge.ts';
 import { SavedGameLoader } from './application/saved-game-loader.ts';
 import { SCENE_KEYS } from './application/scene-keys.ts';
 import type { StoryWorldViewSnapshot } from './application/world-snapshot.ts';
-import { defaultPressureSettings } from './domain/pressure-enemies.ts';
 import type { SaveGame, SaveSlotRef } from './domain/save-game.ts';
 import type { Session } from './domain/session.ts';
 import { newStorySession, visibleStoryClasses } from './domain/story-class.ts';
-import { createPressureLifecycle } from './pressure-lifecycle.ts';
 import {
   installSessionRuntime,
   prepareSavedCandidate,
@@ -16,8 +14,6 @@ import {
   resumeSavedSlot,
 } from './session-handover.ts';
 import {
-  PRESSURE_MAP,
-  PRESSURE_START,
   SCENE_SHUTDOWN_EVENT,
   type LifecycleWorldScene,
   type SessionInstallOptions,
@@ -26,10 +22,9 @@ import {
   type SessionSceneHandle,
 } from './session-lifecycle-types.ts';
 
-export { PRESSURE_MAP, PRESSURE_START };
 export type { LifecycleWorldScene, SessionLifecycleHooks, SessionSceneHandle };
 
-/** 本局的装配、入口切换、压测重启、读档交接和退出顺序共用同一入口。 */
+/** 本局的装配、入口切换、读档交接和退出顺序共用同一入口。 */
 export function createSessionLifecycle(app: StoryApp, hooks: SessionLifecycleHooks) {
   const ui = app.ui;
   const fallbackPause = hooks.setScenePaused ? undefined : createScenePauseCoordinator();
@@ -69,8 +64,6 @@ export function createSessionLifecycle(app: StoryApp, hooks: SessionLifecycleHoo
     const force = options?.force === true;
     if (!force && !ui.canReturn) return;
     if (!force && app.mode === 'game' && hooks.worldScene()?.loadingWorld && !ui.failed) return;
-    app.pressureMode = false;
-    app.pressureSettings = defaultPressureSettings();
     const returnPage = app.mode === 'class-select' ? 'slots' : 'home';
     const departedSession = app.session;
     savedGameLoader.cancel();
@@ -116,8 +109,6 @@ export function createSessionLifecycle(app: StoryApp, hooks: SessionLifecycleHoo
     returnToMenu,
     applyScenePaused,
   };
-
-  const pressure = createPressureLifecycle(ctx);
 
   async function enterGame(slot?: number): Promise<void> {
     if (app.mode !== 'menu' || app.suspended || !ui.ready || savedGameLoader.busy || !app.game?.scene.isActive(SCENE_KEYS.menu)) return;
@@ -219,10 +210,6 @@ export function createSessionLifecycle(app: StoryApp, hooks: SessionLifecycleHoo
     beginEntry,
     enterGame,
     startStory,
-    startPressureTest: pressure.startPressureTest,
-    changePressureClass: pressure.changePressureClass,
-    updatePressureSettings: pressure.updatePressureSettings,
-    pausePressure: pressure.pausePressure,
     exit: returnToMenu,
     stopCurrentWork,
     get busy() {

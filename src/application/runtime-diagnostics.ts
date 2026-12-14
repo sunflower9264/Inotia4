@@ -1,7 +1,6 @@
 import { SAVE_FORMAT } from '../domain/save-game.ts';
 import { setDomainDiagnosticSink } from '../domain/domain-diagnostics.ts';
 import type { Session } from '../domain/session.ts';
-import type { PressureSettings } from '../domain/pressure-enemies.ts';
 import type { GameMode } from './control-state.ts';
 import { displaySettings } from './display-settings.ts';
 import { currentRefreshRate } from './frame-pacing.ts';
@@ -59,8 +58,6 @@ export interface RuntimeDiagnosticsApp {
   readonly keyBindingEditing: boolean;
   readonly loadingLabel?: string;
   readonly saveSlot?: number;
-  readonly pressureMode?: boolean;
-  readonly pressureSettings: Readonly<PressureSettings>;
   readonly trustedContent: boolean;
   readonly menuOpen: boolean;
   readonly session?: Session;
@@ -338,8 +335,6 @@ export class RuntimeDiagnosticsController {
       lockOwners: app.lockOwners,
       saveSlot: app.saveSlot ?? null,
       saveFormat: SAVE_FORMAT,
-      pressureMode: app.pressureMode,
-      pressureSettings: app.pressureMode ? app.pressureSettings : undefined,
       gm: gmOn(),
       trustedContent: app.trustedContent,
       input: {

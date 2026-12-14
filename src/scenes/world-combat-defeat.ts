@@ -126,7 +126,6 @@ export class WorldCombatDefeatCoordinator implements WorldCombatDefeatOwner {
             enemyLevel: snapshot.level,
             elite: snapshot.elite,
             earnsExperience,
-            pressureMode: host.app.pressureMode,
             drops: host.drops,
             stats: host.app.characterStats,
             random: Math.random,
@@ -296,10 +295,6 @@ export class WorldCombatDefeatCoordinator implements WorldCombatDefeatOwner {
   playerDefeated(): void {
     const host = this.host;
     if (this.defeatedValue || host.closed) return;
-    if (host.app.pressureMode) {
-      host.enemies.reviveFallenForPressure();
-      return;
-    }
     this.defeatedValue = true;
     this.wipeoutPendingValue = false;
     for (const [id, tween] of this.deathTweens) {

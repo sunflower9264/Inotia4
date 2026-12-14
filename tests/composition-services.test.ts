@@ -28,7 +28,6 @@ import { SessionAutoSaveController } from '../src/application/session-auto-save.
 import type { StoryWorldViewSnapshot } from '../src/application/world-snapshot.ts';
 import type { GameUI } from '../src/ui/game-ui.ts';
 import { parseCrafting } from '../src/domain/crafting.ts';
-import { defaultPressureSettings } from '../src/domain/pressure-enemies.ts';
 import type { SaveGame } from '../src/domain/save-game.ts';
 import { SessionCheckpoint } from '../src/domain/session-checkpoint.ts';
 import { newStorySession } from '../src/domain/story-class.ts';
@@ -72,7 +71,6 @@ test('SessionAutoSaveController discards stale async screenshot writes', async (
     mode: 'game' as const,
     suspended: false,
     locked: false,
-    pressureMode: false,
     session,
     world,
     storyClasses,
@@ -151,7 +149,6 @@ test('SessionAutoSaveController forbids auto-save during combat (including mid-s
     mode: 'game' as const,
     suspended: false,
     locked: false,
-    pressureMode: false,
     session,
     world,
     storyClasses,
@@ -384,7 +381,6 @@ test('RuntimeDiagnosticsController suppresses idle low-fps alerts and respects t
       questPopupOpen: false,
       controlLayoutEditing: false,
       keyBindingEditing: false,
-      pressureSettings: defaultPressureSettings(),
       trustedContent: true,
       menuOpen: false,
     },
@@ -585,8 +581,6 @@ test('RuntimeDiagnosticsController snapshot and metrics aggregate renderer, text
       questPopupOpen: false,
       controlLayoutEditing: false,
       keyBindingEditing: false,
-      pressureMode: true,
-      pressureSettings: defaultPressureSettings(),
       trustedContent: false,
       menuOpen: false,
       session,
@@ -632,7 +626,6 @@ test('RuntimeDiagnosticsController snapshot and metrics aggregate renderer, text
   const snapshot = diagnostics.snapshot();
   assert.equal(snapshot.gm, true);
   assert.deepEqual((snapshot.audio as { playing: string[] }).playing, ['bgm']);
-  assert.deepEqual(snapshot.pressureSettings, defaultPressureSettings());
 });
 
 test('browser-lifecycle handles missing DOM constructors and cancels background/orientation work on dispose', () => {
@@ -652,7 +645,6 @@ test('browser-lifecycle handles missing DOM constructors and cancels background/
   let hidden = false;
   let innerWidth = 1000;
   let innerHeight = 600;
-  let lockOwners: string[] = [];
 
   class FakeTarget {
     private readonly map: Map<string, Set<() => void>>;
@@ -711,7 +703,6 @@ test('browser-lifecycle handles missing DOM constructors and cancels background/
       flushForBackground: () => { flushCount += 1; },
       onResumeFromBackground: () => { resumeFromBgCount += 1; },
       setUiSuspended: val => { suspendedState = val; },
-      hasLockOwner: owner => lockOwners.includes(owner),
       currentScene: () => ({
         isActive: () => !scenePaused,
         isPaused: () => scenePaused,
@@ -736,11 +727,10 @@ test('browser-lifecycle handles missing DOM constructors and cancels background/
     assert.equal(flushCount, 1);
     assert.deepEqual(sceneEvents, ['pause']);
 
-    lockOwners = ['pressure-debug'];
     hidden = false;
     fakeDoc.emit('visibilitychange');
     assert.equal(resumeFromBgCount, 1, '后台恢复前台应触发 onResumeFromBackground 刷新存档');
-    assert.deepEqual(sceneEvents, ['pause']);
+    assert.deepEqual(sceneEvents, ['pause', 'resume']);
 
     // 未挂起时直接收到 pagehide（关闭标签页/跳转）必须先补冲刷待写存档。
     fakeWin.emit('pagehide');
@@ -972,7 +962,6 @@ test('installPageSuspensionLifecycle distinguishes background resume from foregr
       onSuspend: () => { suspendCalls += 1; },
       onResumeFromBackground: ({ fromBackground }) => { resumes.push(fromBackground); },
       setUiSuspended: val => { suspendedState = val; },
-      hasLockOwner: () => false,
       currentScene: () => undefined,
       storyStageScene: () => undefined,
       pauseAllSound() {},

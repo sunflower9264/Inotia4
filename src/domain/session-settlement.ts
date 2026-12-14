@@ -17,7 +17,7 @@ export type MapBoundary = Pick<WorldMap, 'width' | 'height'> & { exits?: readonl
 
 export interface EnemyDefeatInput extends Pick<
   CombatRewardInput,
-  'enemy' | 'map' | 'x' | 'y' | 'lootLevel' | 'enemyLevel' | 'elite' | 'earnsExperience' | 'pressureMode' | 'drops' | 'stats' | 'random'
+  'enemy' | 'map' | 'x' | 'y' | 'lootLevel' | 'enemyLevel' | 'elite' | 'earnsExperience' | 'drops' | 'stats' | 'random'
 > {
   key: string;
   spawn?: EnemySpawn | CampaignEnemyPlacement;

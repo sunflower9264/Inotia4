@@ -1889,7 +1889,6 @@ test('WorldScene.combatAttribute and session handover app.combatAttribute preser
   const session = new Session(campaign, undefined, undefined, itemCatalog, hero, battleCatalog, statsCatalog);
   const app = {
     mode: 'game',
-    pressureMode: false,
     campaign,
     world: { maps: [], actors: {} },
     items: itemCatalog,

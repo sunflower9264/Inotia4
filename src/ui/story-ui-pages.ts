@@ -8,7 +8,6 @@ import { EquipmentCrafting } from '../domain/crafting.ts';
 import type { InventoryView } from '../domain/inventory.ts';
 import type { EquipmentSlot } from '../domain/items.ts';
 import type { CompanionMember } from '../domain/party.ts';
-import { defaultPressureSettings } from '../domain/pressure-enemies.ts';
 import type { Session } from '../domain/session.ts';
 import { ShortcutBar, type ShortcutEntry } from '../domain/shortcut-bar.ts';
 import { Storefront } from '../domain/shop.ts';
@@ -23,7 +22,6 @@ import { PartyPanel } from './panels/party-panel.ts';
 import { QuestPanel } from './panels/quest-panel.ts';
 import { ShopPanel } from './panels/shop-panel.ts';
 import { SkillBookPanel } from './panels/skill-book-panel.ts';
-import { PressureDebugPanel } from './pressure-debug-panel.ts';
 import { SavePage } from './save-page.ts';
 import { SettingsPage } from './settings-page.ts';
 import { ShortcutEditor } from './shortcut-editor.ts';
@@ -446,24 +444,6 @@ export function buildMenuSignatureSource(h: StoryUiPagesHost, session: Session):
     forge: () => h.pages.forge?.viewModel ?? { tab: 'enchant', confirming: false },
     debug: () => ({ noclip: h.app.gm?.isNoclip() ?? false, doubleSpeed: h.app.gm?.isDoubleSpeed() ?? false }),
   };
-}
-
-export function buildPressureDebugPanel(h: StoryUiPagesHost, onClose: () => void, onConfirm: (classId: string) => void): PressureDebugPanel {
-  const currentClassId = h.session?.hero?.classId ?? h.app.storyClasses.defaultClass;
-  const closeAssets = h.content ? { close: h.content.assets.close, closePressed: h.content.assets['close-pressed'] } : undefined;
-  return new PressureDebugPanel({
-    scene: h.scene!,
-    catalog: h.app.storyClasses,
-    classes: h.app.storyClasses.classes,
-    currentClassId,
-    settings: h.app.pressureSettings ?? defaultPressureSettings(),
-    getLiveEnemyCount: () => h.app.pressureEnemyCount?.() ?? 0,
-    closeAssets,
-    enabled: () => !h.app.ui.suspended,
-    onClose,
-    onConfirmClass: onConfirm,
-    onUpdateSettings: patch => h.app.updatePressureSettings?.(patch),
-  });
 }
 
 export function buildCraftingPanel(h: StoryUiPagesHost): CraftingPanel {

@@ -21,7 +21,6 @@ import type { EquipmentSlot, ItemCatalog, ItemResult } from '../domain/items.ts'
 import type { MenuPanels } from '../domain/menu-panels.ts';
 import type { CompanionCatalog } from '../domain/party.ts';
 import type { PassiveModifier } from '../domain/passive-skills.ts';
-import type { PressureSettings } from '../domain/pressure-enemies.ts';
 import type { RecoveryResult } from '../domain/recovery-items.ts';
 import type { SaveGame, SaveSlotRef, SaveSlots } from '../domain/save-game.ts';
 import type { SessionCheckpoint } from '../domain/session-checkpoint.ts';
@@ -99,10 +98,6 @@ type SceneUI = Pick<
 >;
 
 export interface StoryContext {
-  /** 压测模式：不写存档/检查点，世界持续刷怪并自动复活队伍。 */
-  readonly pressureMode?: boolean;
-  /** 挑战调试参数：同屏上限与可选固定血量。 */
-  readonly pressureSettings?: Readonly<PressureSettings>;
   readonly inputRouter: InputRouter;
   readonly domUi?: DomUi;
   readonly controlLayout: ControlLayoutPreferences;
@@ -158,12 +153,6 @@ export interface StoryContext {
 }
 
 export interface StoryUIContext {
-  readonly pressureMode?: boolean;
-  readonly pressureSettings?: Readonly<PressureSettings>;
-  updatePressureSettings?: (patch: Partial<PressureSettings>) => void;
-  pressureEnemyCount?: () => number;
-  changePressureClass?: (classId: string) => Promise<void>;
-  pausePressure?: (paused: boolean) => void;
   readonly inputRouter: InputRouter;
   readonly domUi?: DomUi;
   /** 菜单关闭时放行手动存档期间暂挂的自动剧情。 */
@@ -256,8 +245,6 @@ export interface MenuContext {
   enterGame?: (slot?: number) => Promise<void>;
   /** 标题页后台预载与存档无关的公共素材；不阻塞菜单。 */
   prefetchCommon?: () => void;
-  /** 挑战模式连点 5 次后进入压测战斗。 */
-  startPressureTest?: () => Promise<void>;
   /** 标题页的「开始游戏」使用同一份存档槽。 */
   readonly saves: SaveSlots<StoryWorldViewSnapshot>;
   /** 云存档能力；缺失时云存档页只显示不可用，本机存档照常。 */

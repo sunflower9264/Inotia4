@@ -1,4 +1,3 @@
-import type { AssetLease } from '../application/assets.ts';
 import { PIXELS_PER_DISTANCE_UNIT, faceTarget, resolveBasicAttack } from '../domain/basic-attack.ts';
 import {
   LOGIC_FRAME_MS,
@@ -16,7 +15,6 @@ import { FriendlySummonController } from '../domain/friendly-summon-ai.ts';
 import { overlapsFootRect, type Point } from '../domain/navigation.ts';
 import type { NavigationShape } from '../domain/navigation-world.ts';
 import { canTraverse } from '../domain/pathfinding.ts';
-import { PRESSURE_DEFAULT_MAX_ENEMIES, normalizePressureEnemyHealth, normalizePressureMaxEnemies } from '../domain/pressure-enemies.ts';
 import { planSummonSpot } from '../domain/skill-geometry.ts';
 import { skillSoundNames, skillSummonNames } from '../domain/skill-action.ts';
 import { learnedSkillIds } from '../domain/skill-configuration.ts';
@@ -34,16 +32,12 @@ import { costumeRecipe } from '../domain/wardrobe.ts';
 import { createCharacter, type CharacterVisual } from '../rendering/characters.ts';
 import { classSummonEnemyIds, enemyCombatAssets } from '../rendering/combat-assets.ts';
 import { CombatPresenter } from '../rendering/combat-presenter.ts';
-import { loadSceneAssets, retainLoadedSceneAssets } from '../rendering/scene-assets.ts';
+import { retainLoadedSceneAssets } from '../rendering/scene-assets.ts';
 import {
   AWARENESS_SWEEP_FRAMES,
   FLOW_FIELD_BODY_PADDING_PX,
   FLOW_FIELD_BUCKET_PX,
   FLOW_FIELD_MIN_BODY_RADIUS_PX,
-  PRESSURE_ENEMY_ID,
-  PRESSURE_SPAWN_ATTEMPTS,
-  PRESSURE_SPAWN_MAX_DISTANCE,
-  PRESSURE_SPAWN_MIN_DISTANCE,
   SUMMON_RECALL_DIRECTIONS,
   SUMMON_RECALL_ENTITY_CLEARANCE_PX,
   SUMMON_RECALL_QUIET_MS,
@@ -55,7 +49,7 @@ import {
 
 const SUMMON_RECALL_ANGLE_STEP = (Math.PI * 2) / SUMMON_RECALL_DIRECTIONS;
 
-/** 敌人与召唤物运行时拥有者：独占场上敌人名单、召唤生命周期、流场缓存与压测刷怪租约。 */
+/** 敌人与召唤物运行时拥有者：独占场上敌人名单、召唤生命周期与流场缓存。 */
 export class WorldCombatEnemyManager implements WorldCombatEnemyOwner {
   private readonly host: WorldCombatHost;
   arena: MapEnemy[] = [];
@@ -64,8 +58,6 @@ export class WorldCombatEnemyManager implements WorldCombatEnemyOwner {
   private summonAwarenessValue?: SummonCombatAwareness;
   private readonly flowFields = new FlowFieldStore();
   private enemiesRunningValue = false;
-  private pressureAssets?: AssetLease;
-  private pressureEnemyId?: string;
 
   constructor(host: WorldCombatHost) {
     this.host = host;
@@ -112,7 +104,6 @@ export class WorldCombatEnemyManager implements WorldCombatEnemyOwner {
     const weaponKinds = new Set<string>();
     const enemyIds = new Set(host.scene.combatEnemyIds?.() ?? []);
     for (const spawn of host.roster.spawns) enemyIds.add(spawn.enemyId);
-    if (this.pressureEnemyId) enemyIds.add(this.pressureEnemyId);
     for (const enemy of this.arena) enemyIds.add(enemy.definition.id);
     const collectAction = (value: SkillAction | null | undefined) => {
       if (!value) return;
@@ -488,7 +479,7 @@ export class WorldCombatEnemyManager implements WorldCombatEnemyOwner {
 
   releaseEnemyState(enemy: MapEnemy, preserveCooldown = false, keepSummonState = false): void {
     const host = this.host;
-    if ((host.app.pressureMode && !enemy.summonedBy) || releasesSummonVitals(enemy.summonedBy, keepSummonState)) {
+    if (releasesSummonVitals(enemy.summonedBy, keepSummonState)) {
       host.app.session.forgetEnemyVitals(enemy.key);
     }
     if (!preserveCooldown) host.app.session.cooldowns.removeActor(enemy.key);
@@ -664,102 +655,8 @@ export class WorldCombatEnemyManager implements WorldCombatEnemyOwner {
     return this.arena.filter(enemy => !this.host.pendingDefeats.has(enemy.key) && enemy.summonedBy === ownerId && !!enemy.definition.commandAction);
   }
 
-  private pressureMaxEnemies(): number {
-    return normalizePressureMaxEnemies(this.host.app.pressureSettings?.maxEnemies ?? PRESSURE_DEFAULT_MAX_ENEMIES);
-  }
-
-  private pressureEnemyMaxHealth(): number | undefined {
-    return normalizePressureEnemyHealth(this.host.app.pressureSettings?.enemyMaxHealth);
-  }
-
-  async preparePressureEnemy(enemyId = PRESSURE_ENEMY_ID, signal?: AbortSignal): Promise<boolean> {
-    const host = this.host;
-    if (host.closed) return false;
-    const definition = host.app.battleCatalog.enemies.find(enemy => enemy.id === enemyId);
-    if (!definition) return false;
-    const lease = await loadSceneAssets(host.scene.phaserScene, enemyCombatAssets(host.app.battleCatalog, definition), {
-      lifetime: 'manual',
-      signal,
-    });
-    if (host.closed || signal?.aborted) {
-      lease.release();
-      return false;
-    }
-    this.pressureAssets?.release();
-    this.pressureAssets = lease;
-    if (this.pressureEnemyId !== enemyId) {
-      this.pressureEnemyId = enemyId;
-      this.prepareCombatSounds();
-    }
-    return true;
-  }
-
-  canSpawnPressureEnemy(): boolean {
-    return !this.host.closed && !this.host.defeats.defeated && !!this.host.movement && this.pressureEnemyCount() < this.pressureMaxEnemies();
-  }
-
-  spawnPressureEnemy(enemyId = PRESSURE_ENEMY_ID, initialPoint?: { x: number; y: number }): boolean {
-    const host = this.host;
-    if (host.closed || host.defeats.defeated || !host.movement) return false;
-    if (this.pressureEnemyCount() >= this.pressureMaxEnemies()) return false;
-    const definition = host.app.battleCatalog.enemies.find(enemy => enemy.id === enemyId);
-    const collision = definition?.actor.collision;
-    if (!definition || !collision) return false;
-    const center = host.movement.position(host.controlledVisual);
-    const overrideHealth = this.pressureEnemyMaxHealth();
-    for (let attempt = 0; attempt < PRESSURE_SPAWN_ATTEMPTS; attempt++) {
-      const angle = Math.random() * Math.PI * 2;
-      const distance = PRESSURE_SPAWN_MIN_DISTANCE + Math.random() * (PRESSURE_SPAWN_MAX_DISTANCE - PRESSURE_SPAWN_MIN_DISTANCE);
-      const point =
-        attempt === 0 && initialPoint ? initialPoint : { x: center.x + Math.cos(angle) * distance, y: center.y + Math.sin(angle) * distance };
-      if (!host.movement.navigation.canPlaceBody({ collision }, point)) continue;
-      const placed = host.roster.placeEnemy(enemyId, point.x, point.y);
-      if (overrideHealth !== undefined) host.roster.setEnemyMaxHealthOverride(placed.key, overrideHealth, definition);
-      const enemy = this.buildEnemy(placed, definition);
-      this.arena.push(enemy);
-      refreshCombatActors(this.arena);
-      return true;
-    }
-    return false;
-  }
-
-  pressureEnemyCount(): number {
-    return this.arena.filter(enemy => !enemy.summonedBy && !this.host.pendingDefeats.has(enemy.key)).length;
-  }
-
-  applyPressureSettings(options: { applyHealth?: boolean } = {}): void {
-    const host = this.host;
-    if (host.closed) return;
-    const limit = this.pressureMaxEnemies();
-    const live = this.arena.filter(enemy => !enemy.summonedBy && !this.host.pendingDefeats.has(enemy.key));
-    if (live.length > limit) {
-      for (const enemy of live.slice(limit)) this.removeEnemy(enemy.key);
-    }
-    if (options.applyHealth) {
-      const overrideHealth = this.pressureEnemyMaxHealth();
-      for (const enemy of this.arena) {
-        if (enemy.summonedBy || host.pendingDefeats.has(enemy.key)) continue;
-        host.roster.setEnemyMaxHealthOverride(enemy.key, overrideHealth, enemy.definition);
-        host.stats.resourceCapacityInputs(enemy.key);
-      }
-      host.scene.refreshCombatTarget();
-    }
-  }
-
-  reviveFallenForPressure(): void {
-    const host = this.host;
-    const ids = host.app.session.party?.activeIds ?? ['player'];
-    for (const id of ids) {
-      if ((host.memberOf(id)?.player.health ?? 0) > 0) continue;
-      host.scene.reviveMember(id);
-    }
-  }
-
   dispose(): void {
     this.clearEnemies();
     this.summons.clear();
-    this.pressureAssets?.release();
-    this.pressureAssets = undefined;
-    this.pressureEnemyId = undefined;
   }
 }

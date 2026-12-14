@@ -273,7 +273,6 @@ export class WorldStoryProjectionSync {
 
   captureSaveWorld(): SaveWorldResult {
     const host = this.host;
-    if (host.app.pressureMode) return { ok: false, reason: 'pressure' };
     if (!host.worldObjectsReady || host.destroyed) return { ok: false, reason: 'not-ready' };
     if (host.loadingWorld || host.app.ui.loadingState) return { ok: false, reason: 'loading' };
     if (!host.app.session.hasLivingMember) {

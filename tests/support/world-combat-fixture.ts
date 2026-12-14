@@ -492,8 +492,6 @@ export async function createTestWorldCombat(options: TestWorldCombatOptions = {}
     ui: { showInstant() {} },
     locked: false,
     suspended: false,
-    pressureMode: false,
-    pressureSettings: undefined,
     gmSpeedMultiplier: 1,
     ...options.appOverrides,
   } as unknown as ConstructorParameters<typeof WorldCombat>[1];
