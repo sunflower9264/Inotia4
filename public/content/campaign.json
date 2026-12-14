@@ -313262,9 +313262,19 @@
       "condition": {
         "type": "not",
         "condition": {
-          "type": "quest",
-          "quest": "quest-39",
-          "status": "active"
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest",
+              "quest": "quest-39",
+              "status": "active"
+            },
+            {
+              "type": "quest",
+              "quest": "quest-39",
+              "status": "ready"
+            }
+          ]
         }
       }
     },

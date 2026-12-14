@@ -65146,7 +65146,7 @@
     "enemy-rule:training-dungeon-two:enemy-slime-3": "enemy-slime-3@training-dungeon-two:(flag:story:state:ch1-barricade-cleared=true&!(quest:quest-490:accepted))",
     "enemy-rule:training-dungeon-two:enemy-starving-boss-wolf-1": "enemy-starving-boss-wolf-1@training-dungeon-two:!((event:event-156:completed|flag:story:state:ch1-barricade-cleared=true))",
     "enemy-rule:training-dungeon-two:enemy-wild-wolf-1": "enemy-wild-wolf-1@training-dungeon-two:!((event:event-156:completed|flag:story:state:ch1-barricade-cleared=true))",
-    "rule-quest-39-guard-leader-hold": "enemy-arnen-guard-leader-2@inside-arnen-castle01-8b6ce276:!(quest:quest-39:active)",
+    "rule-quest-39-guard-leader-hold": "enemy-arnen-guard-leader-2@inside-arnen-castle01-8b6ce276:!((quest:quest-39:active|quest:quest-39:ready))",
     "rule-quest-58-porcupine-cactus-hold": "enemy-porcupine-cactus-1@kamuran-wilderness-d37060c8:!(quest:quest-58:active)"
   },
   "entityRules": {

@@ -176,6 +176,11 @@ test('Phase 1 / quest-39 艾伦尼士兵的奇袭：侧翼斩首破围（先杀�
     h.session.questBook.forceAvailable('quest-39', true);
     assert.equal(h.session.accept('quest-39'), true);
     h.session.questBook.forceAvailable('quest-39', false);
+    assert.equal(
+      h.session.isEnemyAvailable('inside-arnen-castle01-8b6ce276', 'enemy-arnen-guard-leader-2'),
+      false,
+      '任务进行中屏蔽地图原生警卫小队长，避免与遭遇战叠怪',
+    );
 
     placeAt(h, 'inside-arnen-castle01-8b6ce276', 168, 184);
     await h.director.enterRegion('event-quest-39-flank-ambush', 'inside-arnen-castle01-8b6ce276');
@@ -194,10 +199,20 @@ test('Phase 1 / quest-39 艾伦尼士兵的奇袭：侧翼斩首破围（先杀�
     });
     await h.settle();
     assert.equal(h.session.status('quest-39'), 'ready');
+    assert.equal(
+      h.session.isEnemyAvailable('inside-arnen-castle01-8b6ce276', 'enemy-arnen-guard-leader-2'),
+      false,
+      '队长已倒但小队未清完时仍须屏蔽地图原生警卫小队长',
+    );
     assert.equal(h.session.runtimeState.completedEvents.includes('event-51'), false, '哨兵未清完前不得提前触发 event-51');
 
     await winActiveEncounter(h, 'event-quest-39-flank-ambush-battle');
     assert.equal(h.session.status('quest-39'), 'completed');
+    assert.equal(
+      h.session.isEnemyAvailable('inside-arnen-castle01-8b6ce276', 'enemy-arnen-guard-leader-2'),
+      true,
+      '任务完成后恢复地图原生警卫小队长',
+    );
     assert.ok(h.session.runtimeState.completedEvents.includes('event-51'), '全歼合围小队后应自动触发 event-51');
     assert.deepEqual(h.session.rewardReceiptFor('quest-39'), {
       experience: 1830,
