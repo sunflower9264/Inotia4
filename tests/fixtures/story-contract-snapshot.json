@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 11,
+  "saveFormat": 12,
   "saveIdentity": [
     "choice:choice-0",
     "choice:choice-1",
@@ -664,6 +664,15 @@
     "event:event-p2-q196-ambush",
     "event:event-p2-q197-spiders",
     "event:event-p2-q197-well-ready",
+    "event:event-p3-q215-marsh",
+    "event:event-p3-q237-bats",
+    "event:event-p3-q238-stone",
+    "event:event-p3-q241-elite",
+    "event:event-p3-q243-etherin",
+    "event:event-p3-q243-snakes",
+    "event:event-p3-q245-wasphive",
+    "event:event-p3-q246-turtle",
+    "event:event-p3-q249-werewolf",
     "event:event-q76-cargo-ambush",
     "event:event-q77-serpent-nest",
     "event:event-quest-11-ambush",
@@ -678,6 +687,15 @@
     "flag:p2-q109-herb-secured",
     "flag:p2-q117-ore-secured",
     "flag:p2-q197-root-secured",
+    "flag:p3-q215-herb-secured",
+    "flag:p3-q237-seed-secured",
+    "flag:p3-q238-stone-secured",
+    "flag:p3-q241-key-secured",
+    "flag:p3-q243-crystal-secured",
+    "flag:p3-q243-snakes-secured",
+    "flag:p3-q245-honey-secured",
+    "flag:p3-q246-crystal-secured",
+    "flag:p3-q249-wheat-secured",
     "flag:quest-39-flank-cleared",
     "flag:quest-471-defended-charles",
     "flag:quest-471-teased-helen",
@@ -903,6 +921,14 @@
     "placement:quest-npc-npc-649",
     "placement:quest-npc-npc-76",
     "placement:quest-npc-npc-91",
+    "placement:story-event-p3-q215-marsh",
+    "placement:story-event-p3-q237-bats",
+    "placement:story-event-p3-q241-elite",
+    "placement:story-event-p3-q243-etherin",
+    "placement:story-event-p3-q243-snakes",
+    "placement:story-event-p3-q245-wasphive",
+    "placement:story-event-p3-q246-turtle",
+    "placement:story-event-p3-q249-werewolf",
     "placement:story-npc-100",
     "placement:story-npc-113",
     "placement:story-npc-121",
@@ -1244,9 +1270,6 @@
     "quest-goal:quest-200/objective-1",
     "quest-goal:quest-205/objective",
     "quest-goal:quest-214/objective",
-    "quest-goal:quest-215/objective",
-    "quest-goal:quest-215/objective-1",
-    "quest-goal:quest-215/objective-2",
     "quest-goal:quest-216/objective",
     "quest-goal:quest-222/objective",
     "quest-goal:quest-223/objective",
@@ -1267,15 +1290,7 @@
     "quest-goal:quest-234/objective-1",
     "quest-goal:quest-234/objective-2",
     "quest-goal:quest-235/objective",
-    "quest-goal:quest-237/objective",
-    "quest-goal:quest-238/objective",
-    "quest-goal:quest-241/objective",
-    "quest-goal:quest-243/objective",
-    "quest-goal:quest-243/objective-1",
-    "quest-goal:quest-245/objective",
-    "quest-goal:quest-246/objective",
     "quest-goal:quest-248/objective",
-    "quest-goal:quest-249/objective",
     "quest-goal:quest-250/objective",
     "quest-goal:quest-253/objective",
     "quest-goal:quest-261/objective",
@@ -5637,6 +5652,37 @@
     "script-node:event-p2-q197-spiders/ready-now",
     "script-node:event-p2-q197-spiders/scene-1",
     "script-node:event-p2-q197-well-ready/scene-1",
+    "script-node:event-p3-q215-marsh/battle-lost",
+    "script-node:event-p3-q215-marsh/battle-won",
+    "script-node:event-p3-q215-marsh/scene-1",
+    "script-node:event-p3-q237-bats/battle-lost",
+    "script-node:event-p3-q237-bats/battle-won",
+    "script-node:event-p3-q237-bats/scene-1",
+    "script-node:event-p3-q238-stone/battle-lost",
+    "script-node:event-p3-q238-stone/battle-won",
+    "script-node:event-p3-q238-stone/scene-1",
+    "script-node:event-p3-q241-elite/battle-lost",
+    "script-node:event-p3-q241-elite/battle-won",
+    "script-node:event-p3-q241-elite/scene-1",
+    "script-node:event-p3-q243-etherin/all-ready",
+    "script-node:event-p3-q243-etherin/battle-lost",
+    "script-node:event-p3-q243-etherin/battle-won",
+    "script-node:event-p3-q243-etherin/partial",
+    "script-node:event-p3-q243-etherin/scene-1",
+    "script-node:event-p3-q243-snakes/all-ready",
+    "script-node:event-p3-q243-snakes/battle-lost",
+    "script-node:event-p3-q243-snakes/battle-won",
+    "script-node:event-p3-q243-snakes/partial",
+    "script-node:event-p3-q243-snakes/scene-1",
+    "script-node:event-p3-q245-wasphive/battle-lost",
+    "script-node:event-p3-q245-wasphive/battle-won",
+    "script-node:event-p3-q245-wasphive/scene-1",
+    "script-node:event-p3-q246-turtle/battle-lost",
+    "script-node:event-p3-q246-turtle/battle-won",
+    "script-node:event-p3-q246-turtle/scene-1",
+    "script-node:event-p3-q249-werewolf/battle-lost",
+    "script-node:event-p3-q249-werewolf/battle-won",
+    "script-node:event-p3-q249-werewolf/scene-1",
     "script-node:event-q76-cargo-ambush/battle-lost",
     "script-node:event-q76-cargo-ambush/battle-start",
     "script-node:event-q76-cargo-ambush/battle-won",
@@ -6754,6 +6800,15 @@
     "script:event-p2-q196-ambush",
     "script:event-p2-q197-spiders",
     "script:event-p2-q197-well-ready",
+    "script:event-p3-q215-marsh",
+    "script:event-p3-q237-bats",
+    "script:event-p3-q238-stone",
+    "script:event-p3-q241-elite",
+    "script:event-p3-q243-etherin",
+    "script:event-p3-q243-snakes",
+    "script:event-p3-q245-wasphive",
+    "script:event-p3-q246-turtle",
+    "script:event-p3-q249-werewolf",
     "script:event-q76-cargo-ambush",
     "script:event-q77-serpent-nest",
     "script:event-quest-11-ambush",
@@ -8613,9 +8668,6 @@
     "quest-goal-definition:quest-200/objective:defeat:enemy-sandstorm-crew-captain-1x1",
     "quest-goal-definition:quest-205/objective:item:solar-crystalx1",
     "quest-goal-definition:quest-214/objective:item:prescriptionx1",
-    "quest-goal-definition:quest-215/objective-1:item:swamp-snake-s-poisonx7",
-    "quest-goal-definition:quest-215/objective-2:item:damp-slime-jellyx7",
-    "quest-goal-definition:quest-215/objective:item:swamp-plant-rootsx7",
     "quest-goal-definition:quest-216/objective:item:oogle-queen-s-charm-pouchx1",
     "quest-goal-definition:quest-222/objective:defeat:enemy-blackhood-thieves-1x15",
     "quest-goal-definition:quest-223/objective:item:hunter-s-possessionsx1",
@@ -8636,18 +8688,10 @@
     "quest-goal-definition:quest-234/objective-2:interact:npc-404x1",
     "quest-goal-definition:quest-234/objective:interact:npc-402x1",
     "quest-goal-definition:quest-235/objective:defeat:enemy-queen-spider-2x1",
-    "quest-goal-definition:quest-237/objective:item:seedsx12",
-    "quest-goal-definition:quest-238/objective:item:eternal-crystalx10",
-    "quest-goal-definition:quest-241/objective:item:drow-s-key-piecex4",
-    "quest-goal-definition:quest-243/objective-1:item:snowy-snakefangsx5",
-    "quest-goal-definition:quest-243/objective:item:invisible-wingslime-crystalx10",
-    "quest-goal-definition:quest-245/objective:item:blizzard-wasp-s-honeyx5",
-    "quest-goal-definition:quest-246/objective:item:ice-elemental-crystalx10",
-    "quest-goal-definition:quest-248/objective:interact:npc-458x7",
-    "quest-goal-definition:quest-249/objective:item:wheatx12",
+    "quest-goal-definition:quest-248/objective:interact:npc-458x2",
     "quest-goal-definition:quest-250/objective:item:refined-flourx1",
     "quest-goal-definition:quest-253/objective:item:purified-watersx1",
-    "quest-goal-definition:quest-261/objective:interact:npc-435x8",
+    "quest-goal-definition:quest-261/objective:interact:npc-435x2",
     "quest-goal-definition:quest-274/objective-1:item:firecrackerx5",
     "quest-goal-definition:quest-274/objective:item:powderx10",
     "quest-goal-definition:quest-277/objective:interact:npc-469x1",
@@ -8857,9 +8901,9 @@
   ],
   "summary": {
     "quests": 352,
-    "events": 618,
-    "scripts": 958,
-    "stages": 775
+    "events": 627,
+    "scripts": 967,
+    "stages": 797
   },
   "quests": {
     "cardinal-summons": {
@@ -13086,14 +13130,15 @@
     "quest-215": {
       "groupId": "native-group-98",
       "eventIds": [
-        "event-263"
+        "event-263",
+        "event-p3-q215-marsh"
       ],
       "storyEventIds": [],
       "nextQuestIds": [
         "quest-216"
       ],
       "title": "治疗药的材料",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "(quest:quest-214:completed)",
       "giver": "npc-393",
@@ -13106,23 +13151,14 @@
           "deponin-s-herbhouse-b551b38c"
         ],
         "active": [
-          "oogle-habitat-2-92d8a154",
           "southern-deponin-2c09661f"
         ],
         "ready": [
           "deponin-s-herbhouse-b551b38c"
         ]
       },
-      "goals": [
-        "item:swamp-plant-rootsx7",
-        "item:swamp-snake-s-poisonx7",
-        "item:damp-slime-jellyx7"
-      ],
-      "handoverItems": [
-        "damp-slime-jellyx7:quantity",
-        "swamp-plant-rootsx7:quantity",
-        "swamp-snake-s-poisonx7:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 12540,
@@ -13917,12 +13953,13 @@
       "groupId": "native-group-115",
       "eventIds": [
         "event-270",
-        "event-271"
+        "event-271",
+        "event-p3-q237-bats"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "寻找遗失的种子",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": "npc-406",
@@ -13941,12 +13978,8 @@
           "eternal-forest-bounds-1-ee91af66"
         ]
       },
-      "goals": [
-        "item:seedsx12"
-      ],
-      "handoverItems": [
-        "seedsx12:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 13050,
@@ -13960,12 +13993,13 @@
       "groupId": "native-group-116",
       "eventIds": [
         "event-271",
-        "event-272"
+        "event-272",
+        "event-p3-q238-stone"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "第一个结界石",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -13978,20 +14012,14 @@
           "eternal-forest-bounds-1-ee91af66"
         ],
         "active": [
-          "drow-s-soul-district-2-6eb82a4a",
-          "eternal-forest-3-2956520c",
           "eternal-forest-bounds-1-ee91af66"
         ],
         "ready": [
           "eternal-forest-bounds-1-ee91af66"
         ]
       },
-      "goals": [
-        "item:eternal-crystalx10"
-      ],
-      "handoverItems": [
-        "eternal-crystalx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 13050,
@@ -14127,14 +14155,15 @@
     "quest-241": {
       "groupId": "native-group-118",
       "eventIds": [
-        "event-275"
+        "event-275",
+        "event-p3-q241-elite"
       ],
       "storyEventIds": [],
       "nextQuestIds": [
         "quest-242"
       ],
       "title": "暗精灵的钥匙",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": "npc-412",
@@ -14147,21 +14176,14 @@
           "drow-s-soul-district-1-0a15bce1"
         ],
         "active": [
-          "drow-fortress-1-b648f447",
-          "drow-fortress-2-36d4fdda",
-          "drow-s-soul-district-2-6eb82a4a",
-          "eternal-forest-7-1bc06bd6"
+          "drow-s-soul-district-2-6eb82a4a"
         ],
         "ready": [
           "drow-s-soul-district-1-0a15bce1"
         ]
       },
-      "goals": [
-        "item:drow-s-key-piecex4"
-      ],
-      "handoverItems": [
-        "drow-s-key-piecex4:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 13320,
@@ -14224,12 +14246,14 @@
       "groupId": "native-group-119",
       "eventIds": [
         "event-265",
-        "event-304"
+        "event-304",
+        "event-p3-q243-etherin",
+        "event-p3-q243-snakes"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "应急治疗",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -14249,14 +14273,8 @@
           "cure-room-f01a2e90"
         ]
       },
-      "goals": [
-        "item:invisible-wingslime-crystalx10",
-        "item:snowy-snakefangsx5"
-      ],
-      "handoverItems": [
-        "invisible-wingslime-crystalx10:quantity",
-        "snowy-snakefangsx5:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 14070,
@@ -14312,12 +14330,13 @@
       "groupId": "native-group-247",
       "eventIds": [
         "event-306",
-        "event-307"
+        "event-307",
+        "event-p3-q245-wasphive"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "鲤鱼饼的材料1",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -14336,12 +14355,8 @@
           "sage-s-house-e9fc38c1"
         ]
       },
-      "goals": [
-        "item:blizzard-wasp-s-honeyx5"
-      ],
-      "handoverItems": [
-        "blizzard-wasp-s-honeyx5:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 14070,
@@ -14355,12 +14370,13 @@
       "groupId": "native-group-247",
       "eventIds": [
         "event-307",
-        "event-308"
+        "event-308",
+        "event-p3-q246-turtle"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "鲤鱼饼的材料2",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -14379,12 +14395,8 @@
           "sage-s-house-e9fc38c1"
         ]
       },
-      "goals": [
-        "item:ice-elemental-crystalx10"
-      ],
-      "handoverItems": [
-        "ice-elemental-crystalx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 14240,
@@ -14457,14 +14469,14 @@
           "miller-s-house-92326c07"
         ],
         "active": [
-          "miller-s-house-92326c07"
+          "eternal-winter-swamps-40e6e0d1"
         ],
         "ready": [
           "miller-s-house-92326c07"
         ]
       },
       "goals": [
-        "interact:npc-458x7"
+        "interact:npc-458x2"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -14480,12 +14492,13 @@
       "groupId": "native-group-120",
       "eventIds": [
         "event-310",
-        "event-475"
+        "event-475",
+        "event-p3-q249-werewolf"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "感觉受到欺骗2",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -14504,12 +14517,8 @@
           "miller-s-house-92326c07"
         ]
       },
-      "goals": [
-        "item:wheatx12"
-      ],
-      "handoverItems": [
-        "wheatx12:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 14410,
@@ -14933,14 +14942,14 @@
           "eternal-forest-6-ea15883d"
         ],
         "active": [
-          "eternal-forest-6-ea15883d"
+          "eternal-forest-7-1bc06bd6"
         ],
         "ready": [
           "eternal-forest-6-ea15883d"
         ]
       },
       "goals": [
-        "interact:npc-435x8"
+        "interact:npc-435x2"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -34745,6 +34754,159 @@
       "repeat": false,
       "condition": "(quest:quest-197:active&flag:p2-q197-root-secured=true&item:pure-water>=1)",
       "script": "event-p2-q197-well-ready"
+    },
+    "event-p3-q215-marsh": {
+      "questIds": [
+        "quest-215"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "southern-deponin-2c09661f",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p3-q215-marsh",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-215:active&!(flag:p3-q215-herb-secured=true))",
+      "script": "event-p3-q215-marsh"
+    },
+    "event-p3-q237-bats": {
+      "questIds": [
+        "quest-237"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "eternal-forest-cave-a23ae3ff",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p3-q237-bats",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-237:active&!(flag:p3-q237-seed-secured=true))",
+      "script": "event-p3-q237-bats"
+    },
+    "event-p3-q238-stone": {
+      "questIds": [
+        "quest-238"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "eternal-forest-bounds-1-ee91af66",
+      "key": null,
+      "near": "enchanted-stone-9ecf10f5",
+      "nearCharacterId": "npc-407",
+      "entity": "quest-npc-npc-407",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-238:active&!(flag:p3-q238-stone-secured=true))",
+      "script": "event-p3-q238-stone"
+    },
+    "event-p3-q241-elite": {
+      "questIds": [
+        "quest-241"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "drow-s-soul-district-2-6eb82a4a",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p3-q241-elite",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-241:active&!(flag:p3-q241-key-secured=true))",
+      "script": "event-p3-q241-elite"
+    },
+    "event-p3-q243-etherin": {
+      "questIds": [
+        "quest-243"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "white-valley-1-d6c55108",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p3-q243-etherin",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-243:active&!(flag:p3-q243-crystal-secured=true))",
+      "script": "event-p3-q243-etherin"
+    },
+    "event-p3-q243-snakes": {
+      "questIds": [
+        "quest-243"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "white-valley-2-4d816430",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p3-q243-snakes",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-243:active&!(flag:p3-q243-snakes-secured=true))",
+      "script": "event-p3-q243-snakes"
+    },
+    "event-p3-q245-wasphive": {
+      "questIds": [
+        "quest-245"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "white-valley-2-4d816430",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p3-q245-wasphive",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-245:active&!(flag:p3-q245-honey-secured=true))",
+      "script": "event-p3-q245-wasphive"
+    },
+    "event-p3-q246-turtle": {
+      "questIds": [
+        "quest-246"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "ice-fortress-cde704d5",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p3-q246-turtle",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-246:active&!(flag:p3-q246-crystal-secured=true))",
+      "script": "event-p3-q246-turtle"
+    },
+    "event-p3-q249-werewolf": {
+      "questIds": [
+        "quest-249"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "clear-frost-plains-bda4aeea",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p3-q249-werewolf",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-249:active&!(flag:p3-q249-wheat-secured=true))",
+      "script": "event-p3-q249-werewolf"
     },
     "event-q76-cargo-ambush": {
       "questIds": [
@@ -63370,6 +63532,259 @@
         }
       }
     },
+    "event-p3-q215-marsh": {
+      "owner": "event:event-p3-q215-marsh",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "southern-deponin-2c09661f@392,376:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p3-q215-herb-secured=true",
+            "quest:script-ready:quest-215"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "southern-deponin-2c09661f@392,376:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p3-q215-marsh-battle@southern-deponin-2c09661f{lost->event-p3-q215-marsh/battle-lost,won->event-p3-q215-marsh/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p3-q237-bats": {
+      "owner": "event:event-p3-q237-bats",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "eternal-forest-cave-a23ae3ff@440,152:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p3-q237-seed-secured=true",
+            "quest:script-ready:quest-237"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "eternal-forest-cave-a23ae3ff@440,152:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p3-q237-bats-battle@eternal-forest-cave-a23ae3ff{lost->event-p3-q237-bats/battle-lost,won->event-p3-q237-bats/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p3-q238-stone": {
+      "owner": "event:event-p3-q238-stone",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "eternal-forest-bounds-1-ee91af66@488,72:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p3-q238-stone-secured=true",
+            "quest:script-ready:quest-238"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "eternal-forest-bounds-1-ee91af66@488,72:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p3-q238-stone-battle@eternal-forest-bounds-1-ee91af66{lost->event-p3-q238-stone/battle-lost,won->event-p3-q238-stone/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p3-q241-elite": {
+      "owner": "event:event-p3-q241-elite",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "drow-s-soul-district-2-6eb82a4a@472,136:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p3-q241-key-secured=true",
+            "quest:script-ready:quest-241"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "drow-s-soul-district-2-6eb82a4a@472,136:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p3-q241-elite-battle@drow-s-soul-district-2-6eb82a4a{lost->event-p3-q241-elite/battle-lost,won->event-p3-q241-elite/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p3-q243-etherin": {
+      "owner": "event:event-p3-q243-etherin",
+      "entry": "scene-1",
+      "nodes": {
+        "all-ready": {
+          "stages": [
+            "white-valley-1-d6c55108@648,360:south[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-243"
+          ],
+          "exit": "end"
+        },
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "white-valley-1-d6c55108@648,360:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p3-q243-crystal-secured=true"
+          ],
+          "exit": "branch:flag:p3-q243-snakes-secured=true?event-p3-q243-etherin/all-ready:event-p3-q243-etherin/partial"
+        },
+        "partial": {
+          "stages": [
+            "white-valley-1-d6c55108@648,360:south[pv,retain]"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "white-valley-1-d6c55108@648,360:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p3-q243-etherin-battle@white-valley-1-d6c55108{lost->event-p3-q243-etherin/battle-lost,won->event-p3-q243-etherin/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p3-q243-snakes": {
+      "owner": "event:event-p3-q243-snakes",
+      "entry": "scene-1",
+      "nodes": {
+        "all-ready": {
+          "stages": [
+            "white-valley-2-4d816430@488,88:south[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-243"
+          ],
+          "exit": "end"
+        },
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "white-valley-2-4d816430@488,88:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p3-q243-snakes-secured=true"
+          ],
+          "exit": "branch:flag:p3-q243-crystal-secured=true?event-p3-q243-snakes/all-ready:event-p3-q243-snakes/partial"
+        },
+        "partial": {
+          "stages": [
+            "white-valley-2-4d816430@488,88:south[pv,retain]"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "white-valley-2-4d816430@488,88:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p3-q243-snakes-battle@white-valley-2-4d816430{lost->event-p3-q243-snakes/battle-lost,won->event-p3-q243-snakes/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p3-q245-wasphive": {
+      "owner": "event:event-p3-q245-wasphive",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "white-valley-2-4d816430@648,616:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p3-q245-honey-secured=true",
+            "quest:script-ready:quest-245"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "white-valley-2-4d816430@648,616:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p3-q245-wasphive-battle@white-valley-2-4d816430{lost->event-p3-q245-wasphive/battle-lost,won->event-p3-q245-wasphive/battle-won}+b(24)"
+        }
+      }
+    },
+    "event-p3-q246-turtle": {
+      "owner": "event:event-p3-q246-turtle",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "ice-fortress-cde704d5@616,120:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p3-q246-crystal-secured=true",
+            "quest:script-ready:quest-246"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "ice-fortress-cde704d5@616,120:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p3-q246-turtle-battle@ice-fortress-cde704d5{lost->event-p3-q246-turtle/battle-lost,won->event-p3-q246-turtle/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p3-q249-werewolf": {
+      "owner": "event:event-p3-q249-werewolf",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "clear-frost-plains-bda4aeea@424,584:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p3-q249-wheat-secured=true",
+            "quest:script-ready:quest-249"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "clear-frost-plains-bda4aeea@424,584:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p3-q249-werewolf-battle@clear-frost-plains-bda4aeea{lost->event-p3-q249-werewolf/battle-lost,won->event-p3-q249-werewolf/battle-won}+b(28)"
+        }
+      }
+    },
     "event-q76-cargo-ambush": {
       "owner": "event:event-q76-cargo-ambush",
       "entry": "scene-1",
@@ -65646,6 +66061,10 @@
     "rule-p2-q188-hideout-thieves-2-hold": "enemy-blackhood-thieves-2@blackhoods-hideout-86afa206:!(quest:quest-188:active)",
     "rule-p2-q196-scorpion-hold": "enemy-arnen-s-poisonous-scorpion-1@maze-of-death-2-6cf130f6:!(event:event-p2-q196-ambush:waiting)",
     "rule-p2-q197-bushspider-hold": "enemy-blue-bushspider-1@takal-woods-51810b26:!(event:event-p2-q197-spiders:waiting)",
+    "rule-p3-q241-drow-elite-hold": "enemy-elite-drow-s-soul-1@drow-s-soul-district-2-6eb82a4a:!(quest:quest-241:active)",
+    "rule-p3-q243-etherin-hold": "enemy-etherin-the-wing-slime-1@white-valley-1-d6c55108:!((quest:quest-243:active&!(flag:p3-q243-crystal-secured=true)))",
+    "rule-p3-q246-iceshell-hold": "enemy-iceshell-turtle-1@ice-fortress-cde704d5:!(quest:quest-246:active)",
+    "rule-p3-q249-werewolf-hold": "enemy-frost-werewolf-1@clear-frost-plains-bda4aeea:!(quest:quest-249:active)",
     "rule-quest-39-guard-leader-hold": "enemy-arnen-guard-leader-2@inside-arnen-castle01-8b6ce276:!((quest:quest-39:active|quest:quest-39:ready))",
     "rule-quest-58-porcupine-cactus-hold": "enemy-porcupine-cactus-1@kamuran-wilderness-d37060c8:!(quest:quest-58:active)"
   },
@@ -65956,6 +66375,14 @@
     "quest-npc-npc-649": "actor=helen-2181687e;characterId=npc-649;map=mist-village-1b503cf0;x=184;y=680;authority=npc;facing=;flip=false;visible=true;condition=always:true",
     "quest-npc-npc-76": "actor=dark-sorcerer-kane-da3b1c3e;characterId=npc-76;map=shadow-hall;x=88;y=312;authority=npc;facing=;flip=false;visible=true;condition=event:event-156:idle",
     "quest-npc-npc-91": "actor=purity-stone-0db733e6;characterId=npc-91;map=mines-lowest-floor-22a46945;x=248;y=184;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-66:completed)",
+    "story-event-p3-q215-marsh": "actor=story-old-box-bef940fc;characterId=;map=southern-deponin-2c09661f;x=392;y=376;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-215:active&!(flag:p3-q215-herb-secured=true));hint=\"泥塘边的药丛\"",
+    "story-event-p3-q237-bats": "actor=story-old-box-bef940fc;characterId=;map=eternal-forest-cave-a23ae3ff;x=440;y=152;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-237:active&!(flag:p3-q237-seed-secured=true));hint=\"蝙蝠藏种的草窝\"",
+    "story-event-p3-q241-elite": "actor=story-old-box-bef940fc;characterId=;map=drow-s-soul-district-2-6eb82a4a;x=472;y=136;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-241:active&!(flag:p3-q241-key-secured=true));hint=\"暗精灵亲卫亡魂\"",
+    "story-event-p3-q243-etherin": "actor=story-old-box-bef940fc;characterId=;map=white-valley-1-d6c55108;x=648;y=360;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-243:active&!(flag:p3-q243-crystal-secured=true));hint=\"异变粘液怪的巢\"",
+    "story-event-p3-q243-snakes": "actor=story-old-box-bef940fc;characterId=;map=white-valley-2-4d816430;x=488;y=88;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-243:active&!(flag:p3-q243-snakes-secured=true));hint=\"冰缝蛇穴\"",
+    "story-event-p3-q245-wasphive": "actor=story-old-box-bef940fc;characterId=;map=white-valley-2-4d816430;x=648;y=616;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-245:active&!(flag:p3-q245-honey-secured=true));hint=\"南部的巨大冰雪马蜂窝\"",
+    "story-event-p3-q246-turtle": "actor=story-old-box-bef940fc;characterId=;map=ice-fortress-cde704d5;x=616;y=120;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-246:active&!(flag:p3-q246-crystal-secured=true));hint=\"冻满冰晶的背甲\"",
+    "story-event-p3-q249-werewolf": "actor=story-old-box-bef940fc;characterId=;map=clear-frost-plains-bda4aeea;x=424;y=584;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-249:active&!(flag:p3-q249-wheat-secured=true));hint=\"雪坡下的干麦垛\"",
     "story-npc-100": "actor=boulder2-01484abb;characterId=npc-100;map=south-pendrik-6312caf9;x=520;y=88;authority=registered;facing=south;flip=false;visible=true;condition=event:event-147:completed",
     "story-npc-113": "actor=story-bundle-of-straw-0e8b6a81;characterId=npc-113;map=east-kamuran-b52d2b0e;x=552;y=136;authority=registered;facing=south;flip=false;visible=true;condition=(event:event-72:waiting|event:event-72:completed)",
     "story-npc-121": "actor=barricade-307ed4dd;characterId=npc-121;map=inside-arnen-castle02-9a1430d7;x=568;y=216;authority=registered;facing=south;flip=false;visible=true;condition=(event:event-51:completed&!(event:event-57:completed))",
@@ -66831,6 +67258,254 @@
     "event-p2-q197-spiders-battle/barrier-6": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-6;actor=story-boulder-b21df031;characterId=;x=584;y=136;facing=;flip=false",
     "event-p2-q197-spiders-battle/barrier-7": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-7;actor=story-boulder-b21df031;characterId=;x=600;y=136;facing=;flip=false",
     "event-p2-q197-spiders-battle/barrier-8": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-8;actor=story-boulder-b21df031;characterId=;x=616;y=136;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-0": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=320;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-1": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=432;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-2": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=352;y=320;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-3": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=352;y=432;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-4": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=320;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-5": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=432;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-6": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=320;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-7": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=432;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-8": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=320;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-9": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=432;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-10": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=320;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-11": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=432;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-12": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=320;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-13": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=432;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-14": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=320;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-15": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=432;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-16": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=336;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-17": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=336;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-18": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=352;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-19": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=352;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-20": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=368;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-21": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=368;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-22": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=384;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-23": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=384;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-24": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=400;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-25": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=400;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-26": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=416;facing=;flip=false",
+    "event-p3-q215-marsh-battle/barrier-27": "encounter=event-p3-q215-marsh-battle;map=southern-deponin-2c09661f;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=416;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-0": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=96;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-1": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=208;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-2": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=96;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-3": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=208;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-4": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=96;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-5": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=208;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-6": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=96;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-7": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=208;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-8": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=96;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-9": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=208;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-10": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=96;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-11": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=208;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-12": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=96;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-13": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=208;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-14": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=96;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-15": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=208;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-16": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=112;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-17": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=112;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-18": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=128;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-19": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=128;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-20": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=144;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-21": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=144;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-22": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=160;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-23": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=160;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-24": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=176;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-25": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=176;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-26": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=192;facing=;flip=false",
+    "event-p3-q237-bats-battle/barrier-27": "encounter=event-p3-q237-bats-battle;map=eternal-forest-cave-a23ae3ff;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=192;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-0": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=16;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-1": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=128;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-2": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=16;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-3": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=128;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-4": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=16;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-5": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=128;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-6": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=16;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-7": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=128;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-8": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=16;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-9": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=128;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-10": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=16;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-11": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=128;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-12": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=16;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-13": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=128;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-14": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=16;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-15": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=128;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-16": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=32;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-17": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=32;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-18": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=48;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-19": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=48;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-20": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=64;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-21": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=64;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-22": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=80;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-23": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=80;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-24": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=96;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-25": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=96;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-26": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=112;facing=;flip=false",
+    "event-p3-q238-stone-battle/barrier-27": "encounter=event-p3-q238-stone-battle;map=eternal-forest-bounds-1-ee91af66;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=112;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-0": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=80;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-1": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=192;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-2": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=80;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-3": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=192;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-4": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=80;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-5": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=192;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-6": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=80;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-7": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=192;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-8": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=80;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-9": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=192;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-10": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=80;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-11": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=192;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-12": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=80;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-13": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=192;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-14": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=80;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-15": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=192;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-16": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=96;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-17": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=96;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-18": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=112;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-19": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=112;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-20": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=128;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-21": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=128;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-22": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=144;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-23": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=144;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-24": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=160;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-25": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=160;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-26": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=176;facing=;flip=false",
+    "event-p3-q241-elite-battle/barrier-27": "encounter=event-p3-q241-elite-battle;map=drow-s-soul-district-2-6eb82a4a;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=176;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-0": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=304;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-1": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=416;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-2": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=608;y=304;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-3": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=608;y=416;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-4": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=624;y=304;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-5": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=624;y=416;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-6": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=640;y=304;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-7": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=640;y=416;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-8": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=656;y=304;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-9": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=656;y=416;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-10": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=304;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-11": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=416;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-12": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=304;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-13": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=416;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-14": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=304;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-15": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=416;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-16": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=320;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-17": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=320;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-18": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=336;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-19": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=336;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-20": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=352;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-21": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=352;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-22": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=368;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-23": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=368;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-24": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=384;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-25": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=384;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-26": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=400;facing=;flip=false",
+    "event-p3-q243-etherin-battle/barrier-27": "encounter=event-p3-q243-etherin-battle;map=white-valley-1-d6c55108;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=400;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-0": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=32;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-1": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=144;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-2": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=32;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-3": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=144;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-4": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=32;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-5": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=144;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-6": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=32;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-7": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=144;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-8": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=32;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-9": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=144;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-10": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=32;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-11": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=144;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-12": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=32;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-13": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=144;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-14": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=32;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-15": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=144;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-16": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=48;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-17": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=48;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-18": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=64;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-19": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=64;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-20": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=80;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-21": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=80;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-22": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=96;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-23": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=96;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-24": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=112;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-25": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=112;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-26": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=128;facing=;flip=false",
+    "event-p3-q243-snakes-battle/barrier-27": "encounter=event-p3-q243-snakes-battle;map=white-valley-2-4d816430;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=128;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-0": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=560;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-1": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=632;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-2": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=608;y=560;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-3": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=608;y=632;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-4": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=624;y=560;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-5": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=624;y=632;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-6": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=640;y=560;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-7": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=640;y=632;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-8": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=656;y=560;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-9": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=656;y=632;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-10": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=560;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-11": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=632;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-12": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=560;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-13": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=632;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-14": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=560;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-15": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=632;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-16": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=576;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-17": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=576;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-18": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=592;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-19": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=592;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-20": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=608;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-21": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=608;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-22": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=624;facing=;flip=false",
+    "event-p3-q245-wasphive-battle/barrier-23": "encounter=event-p3-q245-wasphive-battle;map=white-valley-2-4d816430;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=704;y=624;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-0": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=560;y=64;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-1": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=560;y=176;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-2": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=64;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-3": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=176;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-4": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=64;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-5": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=176;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-6": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=608;y=64;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-7": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=608;y=176;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-8": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=624;y=64;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-9": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=624;y=176;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-10": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=640;y=64;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-11": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=640;y=176;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-12": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=656;y=64;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-13": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=656;y=176;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-14": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=64;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-15": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=176;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-16": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=560;y=80;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-17": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=80;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-18": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=560;y=96;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-19": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=96;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-20": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=560;y=112;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-21": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=112;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-22": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=560;y=128;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-23": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=128;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-24": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=560;y=144;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-25": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=144;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-26": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=560;y=160;facing=;flip=false",
+    "event-p3-q246-turtle-battle/barrier-27": "encounter=event-p3-q246-turtle-battle;map=ice-fortress-cde704d5;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=160;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-0": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=528;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-1": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=632;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-2": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=528;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-3": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=632;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-4": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=528;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-5": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=632;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-6": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=528;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-7": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=632;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-8": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=528;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-9": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=632;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-10": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=528;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-11": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=632;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-12": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=528;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-13": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=632;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-14": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=528;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-15": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=632;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-16": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=544;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-17": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=544;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-18": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=560;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-19": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=560;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-20": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=576;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-21": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=576;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-22": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=592;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-23": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=592;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-24": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=608;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-25": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=608;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-26": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=624;facing=;flip=false",
+    "event-p3-q249-werewolf-battle/barrier-27": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=624;facing=;flip=false",
     "q76-mimic-ambush/barrier-0": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-0;actor=story-boulder-b21df031;characterId=npc-134;x=488;y=264;facing=;flip=false",
     "q76-mimic-ambush/barrier-1": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-1;actor=story-boulder-b21df031;characterId=npc-134;x=504;y=264;facing=;flip=false",
     "q76-mimic-ambush/barrier-2": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-2;actor=story-boulder-b21df031;characterId=npc-134;x=520;y=264;facing=;flip=false",

@@ -3463,6 +3463,13 @@
               "portrait": null,
               "speaker": "精灵之树",
               "text": "啊...我的...我的种子...!"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "种子拿回来了。说出路。"
             }
           ],
           "commands": [
@@ -3511,10 +3518,24 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "药材拿来了。"
+            },
+            {
+              "type": "dialogue",
               "actor": "story-healer-0ea2b701",
               "portrait": null,
               "speaker": "治愈师",
               "text": "都收集了，那请稍等。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（脸色还是这么白...撑住。）"
             }
           ],
           "commands": [
@@ -3619,6 +3640,13 @@
               "portrait": null,
               "speaker": "鲤鱼仙人",
               "text": "一个两个三个矮人~&N四个五个...三十...&N一个两个三个矮人~&N吓我一跳！什么时候来的！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "蜂蜜拿来了。"
             }
           ],
           "commands": [
@@ -3671,6 +3699,20 @@
               "portrait": null,
               "speaker": "鲤鱼仙人",
               "text": "蝴蝶~蝴蝶~蝴蝶飞.....&N蝴蝶~蝴蝶~蝴蝶飞~&N呼。不管什么时候听，心情都非常愉快。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（...又在唱歌。）"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "喂。结晶拿来了。"
             }
           ],
           "commands": [
@@ -3771,6 +3813,13 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "老鼠带回来了。"
+            },
+            {
+              "type": "dialogue",
               "actor": "goblin-miller-a1aeb5aa",
               "portrait": null,
               "speaker": "哥布林制粉业者",
@@ -3821,6 +3870,35 @@
         {
           "id": "settle",
           "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "你把沾着几根白狼毛的干麦垛重重放在地上。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "麦垛旁边卧着头寒牙狼人。你倒省事。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "goblin-miller-a1aeb5aa",
+              "portrait": null,
+              "speaker": "哥布林制粉业者",
+              "text": "唧、唧唧！我哪知道它还没走啊！上次我远远瞄了一眼就跑了...可不是故意骗你！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "少废话。快磨面粉。"
+            },
             {
               "type": "dialogue",
               "actor": "goblin-miller-a1aeb5aa",
@@ -8315,7 +8393,28 @@
               "actor": "herbal-pharmicist-mabel-10b5f0ef",
               "portrait": null,
               "speaker": "药剂师 莫贝尔",
-              "text": "先去$R德普尼恩南部$B收集三种药材吧：$R沼泽植物之根$B、$R沼泽蛇之毒$B和$R潮湿粘液怪之果冻$B各$R7个$B。"
+              "text": "沼泽植物之根、沼泽蛇之毒、潮湿粘液怪之果冻，这三味店里全空了。要现采的话，德普尼恩南部深处的泥塘边都有，只是那片泥塘一直被沼泽怪占着。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "位置在哪。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "herbal-pharmicist-mabel-10b5f0ef",
+              "portrait": null,
+              "speaker": "药剂师 莫贝尔",
+              "text": "出村往南走到底，泥味最重的那片水洼就是。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "鑫迪还在等药，我们快去吧，凯恩。"
             },
             {
               "type": "dialogue",
@@ -8484,7 +8583,7 @@
               "actor": "herbal-pharmicist-mabel-10b5f0ef",
               "portrait": null,
               "speaker": "药剂师 莫贝尔",
-              "text": "最后还差一味$R眼球怪女王的魔力袋$B，在德普尼恩南边的$R眼球怪栖息地$B深处可以找到。"
+              "text": "好，这三味先稳住伤势。最后还差一味眼球怪女王的魔力袋，在德普尼恩南边的眼球怪栖息地深处可以找到。"
             },
             {
               "type": "dialogue",
@@ -8548,6 +8647,13 @@
               "portrait": null,
               "speaker": "药剂师 莫贝尔",
               "text": "这么快？都齐了吗？"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "都在这儿。快配药。"
             }
           ],
           "commands": [
@@ -9358,6 +9464,13 @@
         {
           "id": "settle",
           "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "安葬好了。"
+            },
             {
               "type": "dialogue",
               "actor": "fey-leader-434",
@@ -134309,7 +134422,7 @@
             },
             {
               "type": "dialogue",
-              "text": "需要$R15个透明粘液怪之结晶$B和$R10个万年雪毒蛇的牙齿$B。&P两种东西都可以在部落东边的$R白色山谷$B中找到。",
+              "text": "普通小怪身上的碎晶分量不够。去部落东边白色山谷1放倒那只异变的「成为翅膀粘液怪的艾特林」，取它体内的整块透明粘液怪之结晶；再去白色山谷2的冰缝蛇穴，取一对万年雪毒蛇的牙齿。",
               "speaker": "治愈师",
               "actor": "story-healer-0ea2b701"
             },
@@ -136747,7 +136860,7 @@
             },
             {
               "type": "dialogue",
-              "text": "干掉那些怪兽收集$R10个$B$R永恒之结晶$B并对着结界石使用，就可以使结界产生短暂的裂缝，并出现一条通往下一个结界的道路。",
+              "text": "第一个结界石周围有一群$R怪兽$B，这些怪兽也是结界的一部分。直接去碰那块结界石，把扑过来的怪兽放倒，结界就会裂出通往下一层的缝。",
               "speaker": "精灵之树",
               "actor": "spiritual-tree-fc28bf35"
             },
@@ -137656,7 +137769,7 @@
             },
             {
               "type": "dialogue",
-              "text": "先到$R东边$B去找$R暗精灵的灵魂$B，并从他们身上弄来$R4个$B$R暗精灵的钥匙碎块$B吧。这样，我就可以做出钥匙了。",
+              "text": "要塞钥匙当年碎成了四块，全由副队长的旧亲卫收在东边的灵魂区域里。黑石锁住了他的神智，谁靠近都会拔剑。把钥匙碎块从他手里拿回来，我就能重铸钥匙。",
               "speaker": "暗精灵队长",
               "actor": "drow-leader-412"
             },
@@ -149853,7 +149966,7 @@
             },
             {
               "type": "dialogue",
-              "text": "好吃的鲤鱼饼，首先必备的就是甜美可口的豆沙了！&P我需要从$R白色山谷2南部$B的$R冰雪马峰的蜂窝$B中采取的$R蜂蜜$B。你给弄来5个左右的蜂窝碎片就可以了。",
+              "text": "好吃的鲤鱼饼，首先必备的就是甜美可口的豆沙了！&P去$R白色山谷2$B南部最大的那处$R冰雪马蜂窝$B，直接掏一整块新鲜蜂蜜回来。",
               "speaker": "鲤鱼仙人",
               "actor": "carp-sage-7311190b"
             },
@@ -150105,7 +150218,7 @@
             },
             {
               "type": "dialogue",
-              "text": "嗯？我怎么不记得了呢？&P不过话说回来，我还真是要准备一些鲤鱼饼材料。&P鲤鱼饼的核心就是要用嚼劲十足！而这就需要和好的面团！到$R冰之要塞$B抓$R冰元素之灵$B，并从它们身上弄来$R10个$B结晶给我吧。如果能弄回来，我就给你们做鲤鱼饼。",
+              "text": "嗯？我怎么不记得了呢？&P不过话说回来，我还真是要准备一些鲤鱼饼材料。&P鲤鱼饼的核心就是要用嚼劲十足！而这就需要和好的面团！去$R冰之要塞$B弄一块够大够硬的冰元素结晶，碎渣揉不出嚼劲。如果能弄回来，我就给你们做鲤鱼饼。",
               "speaker": "鲤鱼仙人",
               "actor": "carp-sage-7311190b"
             },
@@ -150612,7 +150725,7 @@
             },
             {
               "type": "dialogue",
-              "text": "唧噜...这样啊...那你去$R东边$B的$R永恒严冬湿地$B抓来$R7只锯齿老鼠$B吧。&P它们的牙坚韧且锋利，如果在巨石上抹点奶酪，它们就会上去把巨石啃食干净的。",
+              "text": "唧噜...这样啊...那你去$R东边$B的$R永恒严冬湿地$B活捉$R2只$B牙口最硬的锯齿老鼠回来。&P它们的牙坚韧且锋利，如果在巨石上抹点奶酪，它们就会上去把巨石啃食干净的。",
               "speaker": "哥布林制粉业者",
               "actor": "goblin-miller-a1aeb5aa"
             },
@@ -150929,7 +151042,7 @@
             },
             {
               "type": "dialogue",
-              "text": "唧呜呜呜！好了！现在可以去找麦子了。&P这一阵都没进$R清霜平原$B收割，应该会有很多麦子了。我看你长的挺有力气啊。&P去弄来$R12捆麦子$B吧！那我立刻就给你做面粉！",
+              "text": "唧呜呜呜！好了！现在可以去找麦子了。&P这一阵都没进$R清霜平原$B收割，应该会有很多麦子了。我看你长的挺有力气啊。&P清霜平原堆着去年收好的干麦垛，你有力气，扛一垛回来！我立刻给你磨面粉！",
               "speaker": "哥布林制粉业者",
               "actor": "goblin-miller-a1aeb5aa"
             },
@@ -247911,6 +248024,2849 @@
           }
         }
       ]
+    },
+    "event-p3-q215-marsh": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p3-q215-marsh"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "southern-deponin-2c09661f",
+              "x": 392,
+              "y": 376,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "腐泥里窜出几道黑影，沼泽植物、沼泽蛇与粘液怪把药丛围了个严实。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "三样东西都在这片。靠后站。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "小心毒液，凯恩！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p3-q215-marsh-battle",
+              "map": "southern-deponin-2c09661f",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-swamp-plants-1",
+                  "x": 376,
+                  "y": 360
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-swamp-snakes-1",
+                  "x": 392,
+                  "y": 360
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-damp-slime-1",
+                  "x": 408,
+                  "y": 360
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 432
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 352,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 352,
+                  "y": 432
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 432
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 432
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 432
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 432
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 432
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 432
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 384
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 384
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 416
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 416
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p3-q215-marsh",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p3-q215-marsh",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "southern-deponin-2c09661f",
+              "x": 392,
+              "y": 376,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "你拨开腐泥，顺手收齐了根茎、蛇毒与黏稠果冻。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "总算凑齐了，希望还来得及..."
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "齐了。回去。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p3-q215-herb-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-215"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p3-q237-bats": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p3-q237-bats"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-forest-cave-a23ae3ff",
+              "x": 440,
+              "y": 152,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "石壁草窝里露出一角树皮种囊，头顶几双黑翼猛地张开，尖啸着扑了下来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "蝙蝠醒了。别靠近。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "凯恩，当心上面！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p3-q237-bats-battle",
+              "map": "eternal-forest-cave-a23ae3ff",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-large-wing-bat-1",
+                  "x": 424,
+                  "y": 136
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-large-wing-bat-1",
+                  "x": 440,
+                  "y": 136
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-large-wing-bat-1",
+                  "x": 456,
+                  "y": 136
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 208
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 208
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 208
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 208
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 208
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 208
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 208
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 208
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 160
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 160
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 192
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p3-q237-bats",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p3-q237-bats",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-forest-cave-a23ae3ff",
+              "x": 440,
+              "y": 152,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "你从散落的干草里捡起完整的树皮袋，里面的种子一颗没少。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "袋子没破，太好了...老树桩爷爷肯定会很开心。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "种子在袋子里。走吧。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p3-q237-seed-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-237"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p3-q238-stone": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p3-q238-stone"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-forest-bounds-1-ee91af66",
+              "x": 488,
+              "y": 72,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "结界石猛地一震，刺耳的鸣响引得树影一阵骚动，一头凶恶的熊带着丛林蚊子直扑过来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "石头在震动...那些野兽冲过来了，凯恩小心！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "结界石引来野兽了。退后。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p3-q238-stone-battle",
+              "map": "eternal-forest-bounds-1-ee91af66",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-vicious-bear-1",
+                  "x": 488,
+                  "y": 56
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-forest-mosquitoes-1",
+                  "x": 504,
+                  "y": 56
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-forest-mosquitoes-1",
+                  "x": 472,
+                  "y": 72
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 48
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 48
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 112
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p3-q238-stone",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p3-q238-stone",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-forest-bounds-1-ee91af66",
+              "x": 488,
+              "y": 72,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "最后一头野兽倒下，结界石表面躁动的光晕顿时沉静下来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "清掉了。再碰一次结界石。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p3-q238-stone-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-238"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p3-q241-elite": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p3-q241-elite"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "drow-s-soul-district-2-6eb82a4a",
+              "x": 472,
+              "y": 136,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "暗精灵精英之灵魂",
+              "text": "站住。要塞钥匙归我守卫，生人不得上前。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "队长让我们取钥匙碎块，去砸黑石。"
+            },
+            {
+              "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "暗精灵精英之灵魂",
+              "text": "...队长？可恶，黑石的声音一直在耳边响，我的手收不了剑。用剑打碎我身上的枷锁吧！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "他好痛苦...凯恩，快帮他解脱吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "那就拔剑。圣女，往后退。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p3-q241-elite-battle",
+              "map": "drow-s-soul-district-2-6eb82a4a",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-elite-drow-s-soul-1",
+                  "x": 472,
+                  "y": 120
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 160
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 160
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 176
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p3-q241-elite",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p3-q241-elite",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "drow-s-soul-district-2-6eb82a4a",
+              "x": 472,
+              "y": 136,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "暗精灵精英之灵魂",
+              "text": "...枷锁断了。四块钥匙碎块都在这儿。替我告诉队长，祖先之地的路，我先走了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "愿你能安息..."
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "碎块齐了。回去找队长。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p3-q241-key-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-241"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p3-q243-etherin": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p3-q243-etherin"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "white-valley-1-d6c55108",
+              "x": 648,
+              "y": 360,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "一只长着翅膀的巨大粘液怪从雪雾里扑了出来，体内透出冰冷的蓝光。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "结晶在它体内。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p3-q243-etherin-battle",
+              "map": "white-valley-1-d6c55108",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-etherin-the-wing-slime-1",
+                  "x": 632,
+                  "y": 344
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 416
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 608,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 608,
+                  "y": 416
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 624,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 624,
+                  "y": 416
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 640,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 640,
+                  "y": 416
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 656,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 656,
+                  "y": 416
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 416
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 416
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 416
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 384
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 384
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 400
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p3-q243-etherin",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p3-q243-etherin",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "white-valley-1-d6c55108",
+              "x": 648,
+              "y": 360,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "异变粘液怪化作一滩雪水，当中留下一块拳头大的透明结晶。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p3-q243-crystal-secured",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q243-snakes-secured",
+              "value": true
+            },
+            "then": {
+              "script": "event-p3-q243-etherin",
+              "node": "all-ready"
+            },
+            "otherwise": {
+              "script": "event-p3-q243-etherin",
+              "node": "partial"
+            }
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "all-ready",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "white-valley-1-d6c55108",
+              "x": 648,
+              "y": 360,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "结晶到手。东西齐了，回诊疗室。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-243"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "partial",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "white-valley-1-d6c55108",
+              "x": 648,
+              "y": 360,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "结晶到手。还差雪毒蛇的牙齿。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p3-q243-snakes": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p3-q243-snakes"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "white-valley-2-4d816430",
+              "x": 488,
+              "y": 88,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "冰缝深处窜出两条万年雪毒蛇，张口吐着寒信拦在雪石前。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "别挡路。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p3-q243-snakes-battle",
+              "map": "white-valley-2-4d816430",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-snowy-snake-1",
+                  "x": 472,
+                  "y": 72
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-snowy-snake-1",
+                  "x": 488,
+                  "y": 72
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 48
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 48
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 128
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p3-q243-snakes",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p3-q243-snakes",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "white-valley-2-4d816430",
+              "x": 488,
+              "y": 88,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "两条雪毒蛇倒在冰雪里，你收好成对的毒牙。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p3-q243-snakes-secured",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q243-crystal-secured",
+              "value": true
+            },
+            "then": {
+              "script": "event-p3-q243-snakes",
+              "node": "all-ready"
+            },
+            "otherwise": {
+              "script": "event-p3-q243-snakes",
+              "node": "partial"
+            }
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "all-ready",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "white-valley-2-4d816430",
+              "x": 488,
+              "y": 88,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "毒牙齐了。回诊疗室。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-243"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "partial",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "white-valley-2-4d816430",
+              "x": 488,
+              "y": 88,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "毒牙拿到。还差艾特林的结晶。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p3-q245-wasphive": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p3-q245-wasphive"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "white-valley-2-4d816430",
+              "x": 648,
+              "y": 616,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "冰松低枝下悬着两团沉甸甸的巨型蜂巢，浓稠的蜜汁顺着冰棱往下滴，刺耳的振翅声骤然炸响。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（为了救圣女，居然得来掏蜂窝...）"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "滚开。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p3-q245-wasphive-battle",
+              "map": "white-valley-2-4d816430",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-blizzard-wasphive-1",
+                  "x": 632,
+                  "y": 600
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-blizzard-wasphive-1",
+                  "x": 648,
+                  "y": 600
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 608,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 608,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 624,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 624,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 640,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 640,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 656,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 656,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 576
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 576
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 592
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 592
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 624
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 704,
+                  "y": 624
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p3-q245-wasphive",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p3-q245-wasphive",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "white-valley-2-4d816430",
+              "x": 648,
+              "y": 616,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "你劈开冻硬的蜂壳，整块新鲜蜂蜜装进布袋。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "蜂蜜拿到。回去。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p3-q245-honey-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-245"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p3-q246-turtle": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p3-q246-turtle"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "ice-fortress-cde704d5",
+              "x": 616,
+              "y": 120,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "冰壁根下散着一片暗淡碎渣，深处一头背壳凝满厚冰的大乌龟缓缓抬头，蓝光在甲缝间炸亮。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（碎结晶全被那只乌龟吞了...正好。）"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p3-q246-turtle-battle",
+              "map": "ice-fortress-cde704d5",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-iceshell-turtle-1",
+                  "x": 600,
+                  "y": 104
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 560,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 560,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 608,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 608,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 624,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 624,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 640,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 640,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 656,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 656,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 560,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 560,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 560,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 560,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 560,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 560,
+                  "y": 160
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 160
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p3-q246-turtle",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p3-q246-turtle",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "ice-fortress-cde704d5",
+              "x": 616,
+              "y": 120,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "你撬开裂开的冰甲，整块冻得发青的冰元素结晶滚进掌心，冷意直往骨头里钻。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "真冷。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（赶紧拿回去。圣女还在等。）"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p3-q246-crystal-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-246"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p3-q249-werewolf": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p3-q249-werewolf"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "clear-frost-plains-bda4aeea",
+              "x": 424,
+              "y": 584,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "雪坡凹处堆着捆好的干麦垛，一头白毛竖起的寒牙狼人正伏在麦垛前低吼。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（难怪那个哥布林自己不肯进来。）"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "挡路的畜生。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p3-q249-werewolf-battle",
+              "map": "clear-frost-plains-bda4aeea",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-frost-werewolf-1",
+                  "x": 408,
+                  "y": 568
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 632
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 544
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 544
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 576
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 576
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 592
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 592
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 624
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 624
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p3-q249-werewolf",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p3-q249-werewolf",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "clear-frost-plains-bda4aeea",
+              "x": 424,
+              "y": 584,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "寒牙狼人轰然倒地。你抖掉麦捆上的雪沫，把整垛干麦扛上肩头。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "够磨面粉了。回去。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p3-q249-wheat-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-249"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
     }
   },
   "events": [
@@ -265020,6 +267976,349 @@
         "quest-197"
       ],
       "storyQuestIds": []
+    },
+    {
+      "id": "event-p3-q215-marsh",
+      "source": "near",
+      "map": "southern-deponin-2c09661f",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p3-q215-marsh",
+      "script": "event-p3-q215-marsh",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-215",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q215-herb-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "southern-deponin-2c09661f",
+        "x": 392,
+        "y": 376,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-215"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p3-q237-bats",
+      "source": "near",
+      "map": "eternal-forest-cave-a23ae3ff",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p3-q237-bats",
+      "script": "event-p3-q237-bats",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-237",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q237-seed-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "eternal-forest-cave-a23ae3ff",
+        "x": 440,
+        "y": 152,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-237"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p3-q238-stone",
+      "source": "near",
+      "map": "eternal-forest-bounds-1-ee91af66",
+      "near": "enchanted-stone-9ecf10f5",
+      "nearCharacterId": "npc-407",
+      "entity": "quest-npc-npc-407",
+      "script": "event-p3-q238-stone",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-238",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q238-stone-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "eternal-forest-bounds-1-ee91af66",
+        "x": 488,
+        "y": 72,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-238"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p3-q241-elite",
+      "source": "near",
+      "map": "drow-s-soul-district-2-6eb82a4a",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p3-q241-elite",
+      "script": "event-p3-q241-elite",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-241",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q241-key-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "drow-s-soul-district-2-6eb82a4a",
+        "x": 472,
+        "y": 136,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-241"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p3-q243-etherin",
+      "source": "near",
+      "map": "white-valley-1-d6c55108",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p3-q243-etherin",
+      "script": "event-p3-q243-etherin",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-243",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q243-crystal-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "white-valley-1-d6c55108",
+        "x": 648,
+        "y": 360,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-243"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p3-q243-snakes",
+      "source": "near",
+      "map": "white-valley-2-4d816430",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p3-q243-snakes",
+      "script": "event-p3-q243-snakes",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-243",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q243-snakes-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "white-valley-2-4d816430",
+        "x": 488,
+        "y": 88,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-243"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p3-q245-wasphive",
+      "source": "near",
+      "map": "white-valley-2-4d816430",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p3-q245-wasphive",
+      "script": "event-p3-q245-wasphive",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-245",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q245-honey-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "white-valley-2-4d816430",
+        "x": 648,
+        "y": 616,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-245"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p3-q246-turtle",
+      "source": "near",
+      "map": "ice-fortress-cde704d5",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p3-q246-turtle",
+      "script": "event-p3-q246-turtle",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-246",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q246-crystal-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "ice-fortress-cde704d5",
+        "x": 616,
+        "y": 120,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-246"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p3-q249-werewolf",
+      "source": "near",
+      "map": "clear-frost-plains-bda4aeea",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p3-q249-werewolf",
+      "script": "event-p3-q249-werewolf",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-249",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q249-wheat-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "clear-frost-plains-bda4aeea",
+        "x": 424,
+        "y": 584,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-249"
+      ],
+      "storyQuestIds": []
     }
   ],
   "quests": [
@@ -278465,7 +281764,7 @@
     {
       "id": "quest-215",
       "title": "治疗药的材料",
-      "description": "$R鑫迪的治疗药$B需要$R4种药材$B。&N先去德普尼恩南部，收集其中3种药材吧。分别是$R沼泽植物之根$B、$R沼泽蛇之毒$B、$R潮湿粘液怪之果冻$B，&N各收集$R7个$B后，回去找$S药剂师莫贝尔$B。",
+      "description": "鑫迪的治疗药还缺三味现采药材。前往德普尼恩南部深处的泥塘，清掉守在药丛边的沼泽怪，一次采齐沼泽植物之根、沼泽蛇之毒与潮湿粘液怪之果冻。",
       "guidance": {
         "available": "治疗药的材料",
         "active": "治疗药的材料"
@@ -278474,32 +281773,10 @@
       "giverCharacterId": "npc-393",
       "delivery": "herbal-pharmicist-mabel-10b5f0ef",
       "deliveryCharacterId": "npc-393",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "swamp-plant-roots",
-          "quantity": 7,
-          "label": "沼泽植物之根"
-        },
-        {
-          "id": "objective-1",
-          "kind": "item",
-          "target": "swamp-snake-s-poison",
-          "quantity": 7,
-          "label": "沼泽蛇之毒"
-        },
-        {
-          "id": "objective-2",
-          "kind": "item",
-          "target": "damp-slime-jelly",
-          "quantity": 7,
-          "label": "潮湿粘液怪之果冻"
-        }
-      ],
-      "itemCompletion": "equipped-item-shortcut",
+      "goals": [],
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": [
@@ -278510,23 +281787,7 @@
           }
         ]
       },
-      "handoverItems": [
-        {
-          "item": "swamp-plant-roots",
-          "quantity": 7,
-          "removal": "quantity"
-        },
-        {
-          "item": "swamp-snake-s-poison",
-          "quantity": 7,
-          "removal": "quantity"
-        },
-        {
-          "item": "damp-slime-jelly",
-          "quantity": 7,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 12540,
         "money": 515,
@@ -278534,7 +281795,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-215",
-      "progressText": "$R鑫迪的治疗药$B需要$R4种药材$B。&N先去德普尼恩南部，收集其中3种药材吧。分别是$R沼泽植物之根$B、$R沼泽蛇之毒$B、$R潮湿粘液怪之果冻$B，&N各收集$R7个$B后，回去找$S药剂师莫贝尔$B。",
+      "progressText": "鑫迪的治疗药还缺三味现采药材。前往德普尼恩南部深处的泥塘，清掉守在药丛边的沼泽怪，一次采齐沼泽植物之根、沼泽蛇之毒与潮湿粘液怪之果冻。",
       "completeText": "这么快？都齐了吗？",
       "places": {
         "available": {
@@ -278545,159 +281806,11 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "oogle-habitat-2-92d8a154",
-              "x": 72,
-              "y": 216,
-              "source": "item-spawn"
-            },
-            {
-              "map": "oogle-habitat-2-92d8a154",
-              "x": 200,
-              "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "oogle-habitat-2-92d8a154",
-              "x": 312,
-              "y": 264,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 40,
-              "y": 376,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 88,
-              "y": 600,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 120,
-              "y": 216,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 136,
-              "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 168,
-              "y": 664,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 184,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 200,
-              "y": 440,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 216,
-              "y": 264,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 280,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 312,
-              "y": 616,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 328,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 408,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 424,
-              "y": 216,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 424,
-              "y": 648,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 520,
-              "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 536,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 552,
-              "y": 600,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 600,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 632,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 632,
-              "y": 680,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 696,
-              "y": 376,
-              "source": "item-spawn"
-            },
-            {
-              "map": "southern-deponin-2c09661f",
-              "x": 696,
-              "y": 632,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "southern-deponin-2c09661f",
+          "x": 392,
+          "y": 376,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -278710,7 +281823,8 @@
       "onAcceptItems": [],
       "groupId": "native-group-98",
       "eventIds": [
-        "event-263"
+        "event-263",
+        "event-p3-q215-marsh"
       ],
       "nextQuestIds": [
         "quest-216"
@@ -280798,7 +283912,7 @@
     {
       "id": "quest-237",
       "title": "寻找遗失的种子",
-      "description": "$R永恒之森结界1$B的$S精灵之树$B委托你寻找被$R蝙蝠$B拿走的$R遗失的种子$B。&N消灭$R永恒之森洞穴$B的$R巨翼蝙蝠$B，找回$R种子$B，再回到$S精灵之树$B那里。",
+      "description": "精灵之树委托你寻找被蝙蝠抢走的种子。前往永恒之森洞穴深处，击败护巢的巨翼蝙蝠，取回整袋种子。",
       "guidance": {
         "available": "寻找遗失的种子",
         "active": "寻找遗失的种子"
@@ -280807,29 +283921,15 @@
       "giverCharacterId": "npc-406",
       "delivery": "spiritual-tree-fc28bf35",
       "deliveryCharacterId": "npc-406",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "seeds",
-          "quantity": 12,
-          "label": "种子"
-        }
-      ],
-      "itemCompletion": "equipped-item-shortcut",
+      "goals": [],
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "seeds",
-          "quantity": 12,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 13050,
         "money": 540,
@@ -280837,7 +283937,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-237",
-      "progressText": "$R永恒之森结界1$B的$S精灵之树$B委托你寻找被$R蝙蝠$B拿走的$R遗失的种子$B。&N消灭$R永恒之森洞穴$B的$R巨翼蝙蝠$B，找回$R种子$B，再回到$S精灵之树$B那里。",
+      "progressText": "精灵之树委托你寻找被蝙蝠抢走的种子。前往永恒之森洞穴深处，击败护巢的巨翼蝙蝠，取回整袋种子。",
       "places": {
         "available": {
           "type": "fixed",
@@ -280847,63 +283947,11 @@
           "source": "quest-available"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-forest-cave-a23ae3ff",
-              "x": 88,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-cave-a23ae3ff",
-              "x": 88,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-cave-a23ae3ff",
-              "x": 184,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-cave-a23ae3ff",
-              "x": 216,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-cave-a23ae3ff",
-              "x": 280,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-cave-a23ae3ff",
-              "x": 344,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-cave-a23ae3ff",
-              "x": 408,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-cave-a23ae3ff",
-              "x": 456,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-cave-a23ae3ff",
-              "x": 472,
-              "y": 280,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-forest-cave-a23ae3ff",
+          "x": 440,
+          "y": 152,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -280917,7 +283965,8 @@
       "groupId": "native-group-115",
       "eventIds": [
         "event-270",
-        "event-271"
+        "event-271",
+        "event-p3-q237-bats"
       ],
       "nextQuestIds": [],
       "storyEventIds": [],
@@ -280926,43 +283975,29 @@
     {
       "id": "quest-238",
       "title": "第一个结界石",
-      "description": "逃离森林需要解开$R3个结界石$B。&N从第一个结界石周围怪物身上收集$R永恒之结晶$B，打开第一个$R结界石$B。",
+      "description": "逃离森林需要解开3个结界石。触碰永恒之森结界1的第一个结界石，击倒被结界引来的野兽，再触碰结界石解除结界。",
       "guidance": {
         "available": "第一个结界石",
         "active": "第一个结界石"
       },
       "delivery": "enchanted-stone-9ecf10f5",
       "deliveryCharacterId": "npc-407",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "eternal-crystal",
-          "quantity": 10,
-          "label": "永恒之结晶"
-        }
-      ],
-      "itemCompletion": "equipped-item-shortcut",
+      "goals": [],
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "eternal-crystal",
-          "quantity": 10,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 13050,
         "money": 540,
         "items": []
       },
       "offerScript": null,
-      "progressText": "逃离森林需要解开$R3个结界石$B。&N从第一个结界石周围怪物身上收集$R永恒之结晶$B，打开第一个$R结界石$B。",
+      "progressText": "逃离森林需要解开3个结界石。触碰永恒之森结界1的第一个结界石，击倒被结界引来的野兽，再触碰结界石解除结界。",
       "completeText": "$R结界石$B透出$R亮光$B。",
       "places": {
         "available": {
@@ -280973,159 +284008,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "drow-s-soul-district-2-6eb82a4a",
-              "x": 216,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-s-soul-district-2-6eb82a4a",
-              "x": 344,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-s-soul-district-2-6eb82a4a",
-              "x": 488,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-s-soul-district-2-6eb82a4a",
-              "x": 616,
-              "y": 184,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-3-2956520c",
-              "x": 104,
-              "y": 648,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-3-2956520c",
-              "x": 216,
-              "y": 88,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-3-2956520c",
-              "x": 360,
-              "y": 376,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-3-2956520c",
-              "x": 424,
-              "y": 632,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-3-2956520c",
-              "x": 488,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-3-2956520c",
-              "x": 488,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 104,
-              "y": 248,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 136,
-              "y": 376,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 168,
-              "y": 616,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 216,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 232,
-              "y": 440,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 296,
-              "y": 264,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 312,
-              "y": 568,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 392,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 408,
-              "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 440,
-              "y": 600,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 536,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 536,
-              "y": 488,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 568,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 568,
-              "y": 584,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-bounds-1-ee91af66",
-              "x": 600,
-              "y": 392,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-forest-bounds-1-ee91af66",
+          "x": 488,
+          "y": 72,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -281139,7 +284026,8 @@
       "groupId": "native-group-116",
       "eventIds": [
         "event-271",
-        "event-272"
+        "event-272",
+        "event-p3-q238-stone"
       ],
       "nextQuestIds": [],
       "storyEventIds": [],
@@ -281272,7 +284160,7 @@
     {
       "id": "quest-241",
       "title": "暗精灵的钥匙",
-      "description": "进入暗精灵要塞需要特殊的$R钥匙$B。&N在$R暗精灵灵魂区域2$B的$R暗精灵灵魂$B身上收集$R暗精灵的钥匙碎片$B后，&N返回$S暗精灵队长$B那里。",
+      "description": "进入暗精灵要塞需要特殊的钥匙。前往暗精灵灵魂区域2，击败被黑石咒印困住的暗精灵精英之灵魂，取回钥匙碎块。",
       "guidance": {
         "available": "暗精灵的钥匙",
         "active": "暗精灵的钥匙"
@@ -281281,30 +284169,16 @@
       "giverCharacterId": "npc-412",
       "delivery": "drow-leader-412",
       "deliveryCharacterId": "npc-412",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "drow-s-key-piece",
-          "quantity": 4,
-          "label": "暗精灵的钥匙碎片"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "drow-s-key-piece",
-          "quantity": 4,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 13320,
         "money": 545,
@@ -281312,7 +284186,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-241",
-      "progressText": "进入暗精灵要塞需要特殊的$R钥匙$B。&N在$R暗精灵灵魂区域2$B的$R暗精灵灵魂$B身上收集$R暗精灵的钥匙碎片$B后，&N返回$S暗精灵队长$B那里。",
+      "progressText": "进入暗精灵要塞需要特殊的钥匙。前往暗精灵灵魂区域2，击败被黑石咒印困住的暗精灵精英之灵魂，取回钥匙碎块。",
       "completeText": "都收集了~那请稍等。",
       "places": {
         "available": {
@@ -281323,159 +284197,11 @@
           "source": "quest-available"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "drow-fortress-1-b648f447",
-              "x": 72,
-              "y": 72,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-1-b648f447",
-              "x": 88,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-1-b648f447",
-              "x": 248,
-              "y": 472,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-1-b648f447",
-              "x": 344,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-1-b648f447",
-              "x": 472,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-1-b648f447",
-              "x": 520,
-              "y": 280,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-1-b648f447",
-              "x": 584,
-              "y": 184,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-2-36d4fdda",
-              "x": 152,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-2-36d4fdda",
-              "x": 152,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-2-36d4fdda",
-              "x": 184,
-              "y": 104,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-2-36d4fdda",
-              "x": 296,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-2-36d4fdda",
-              "x": 504,
-              "y": 104,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-2-36d4fdda",
-              "x": 536,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-fortress-2-36d4fdda",
-              "x": 600,
-              "y": 472,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-s-soul-district-2-6eb82a4a",
-              "x": 104,
-              "y": 488,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-s-soul-district-2-6eb82a4a",
-              "x": 152,
-              "y": 264,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-s-soul-district-2-6eb82a4a",
-              "x": 232,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-s-soul-district-2-6eb82a4a",
-              "x": 328,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-s-soul-district-2-6eb82a4a",
-              "x": 328,
-              "y": 568,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-s-soul-district-2-6eb82a4a",
-              "x": 472,
-              "y": 552,
-              "source": "item-spawn"
-            },
-            {
-              "map": "drow-s-soul-district-2-6eb82a4a",
-              "x": 552,
-              "y": 440,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-7-1bc06bd6",
-              "x": 120,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-7-1bc06bd6",
-              "x": 136,
-              "y": 216,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-7-1bc06bd6",
-              "x": 184,
-              "y": 472,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-forest-7-1bc06bd6",
-              "x": 264,
-              "y": 136,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "drow-s-soul-district-2-6eb82a4a",
+          "x": 472,
+          "y": 136,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -281487,7 +284213,8 @@
       },
       "groupId": "native-group-118",
       "eventIds": [
-        "event-275"
+        "event-275",
+        "event-p3-q241-elite"
       ],
       "nextQuestIds": [
         "quest-242"
@@ -281569,49 +284296,23 @@
     {
       "id": "quest-243",
       "title": "应急治疗",
-      "description": "雪之精灵部落$S治愈师$B，为了制作缓冲圣女身体里的$R魔力虫$B活动的药，&N委托你收集$R透明粘液怪之结晶10个$B、$R万年雪毒蛇的牙齿5个$B。在精灵部落东边的$R白色山谷1、2$B中可以获得。",
+      "description": "圣女因魔力虫昏迷。前往白色山谷1击败异变的艾特林取其体内的透明粘液怪之结晶，再去白色山谷2冰缝蛇穴取成对的万年雪毒蛇的牙齿。",
       "guidance": {
         "available": "应急治疗",
         "active": "应急治疗"
       },
       "delivery": "story-healer-0ea2b701",
       "deliveryCharacterId": "npc-455",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "invisible-wingslime-crystal",
-          "quantity": 10,
-          "label": "透明粘液怪之结晶"
-        },
-        {
-          "id": "objective-1",
-          "kind": "item",
-          "target": "snowy-snakefangs",
-          "quantity": 5,
-          "label": "万年雪毒蛇的牙齿"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "invisible-wingslime-crystal",
-          "quantity": 10,
-          "removal": "quantity"
-        },
-        {
-          "item": "snowy-snakefangs",
-          "quantity": 5,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 14070,
         "money": 580,
@@ -281624,7 +284325,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-243",
-      "progressText": "雪之精灵部落$S治愈师$B，为了制作缓冲圣女身体里的$R魔力虫$B活动的药，&N委托你收集$R透明粘液怪之结晶10个$B、$R万年雪毒蛇的牙齿5个$B。在精灵部落东边的$R白色山谷1、2$B中可以获得。",
+      "progressText": "圣女因魔力虫昏迷。前往白色山谷1击败异变的艾特林取其体内的透明粘液怪之结晶，再去白色山谷2冰缝蛇穴取成对的万年雪毒蛇的牙齿。",
       "places": {
         "available": {
           "type": "fixed",
@@ -281638,105 +284339,15 @@
           "spots": [
             {
               "map": "white-valley-1-d6c55108",
-              "x": 136,
-              "y": 520,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-1-d6c55108",
-              "x": 216,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-1-d6c55108",
-              "x": 408,
-              "y": 632,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-1-d6c55108",
-              "x": 440,
+              "x": 648,
               "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-1-d6c55108",
-              "x": 664,
-              "y": 568,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-1-d6c55108",
-              "x": 728,
-              "y": 264,
-              "source": "item-spawn"
+              "source": "authored-placement"
             },
             {
               "map": "white-valley-2-4d816430",
-              "x": 120,
-              "y": 248,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 136,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 248,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 296,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 312,
-              "y": 520,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 408,
-              "y": 376,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 440,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 504,
-              "y": 104,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 648,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 648,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 696,
-              "y": 312,
-              "source": "item-spawn"
+              "x": 488,
+              "y": 88,
+              "source": "authored-placement"
             }
           ]
         },
@@ -281751,7 +284362,9 @@
       "groupId": "native-group-119",
       "eventIds": [
         "event-265",
-        "event-304"
+        "event-304",
+        "event-p3-q243-etherin",
+        "event-p3-q243-snakes"
       ],
       "nextQuestIds": [],
       "storyEventIds": [],
@@ -281828,37 +284441,23 @@
     {
       "id": "quest-245",
       "title": "鲤鱼饼的材料1",
-      "description": "$S鲤鱼仙人$B让你寻找$R冰雪马蜂的蜂窝$B，并收集$R5个蜜汁$B。&N$R冰雪马蜂的蜂窝$B在$R白色山谷2$B的南边。",
+      "description": "鲤鱼仙人要做特制鲤鱼饼，缺少豆沙的材料。前往白色山谷2南部的巨型冰雪马蜂窝，清掉蜂巢取回一整块新鲜蜂蜜。",
       "guidance": {
         "available": "鲤鱼饼的材料1",
         "active": "鲤鱼饼的材料1"
       },
       "delivery": "carp-sage-7311190b",
       "deliveryCharacterId": "npc-456",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "blizzard-wasp-s-honey",
-          "quantity": 5,
-          "label": "冰雪马蜂的蜜汁"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "blizzard-wasp-s-honey",
-          "quantity": 5,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 14070,
         "money": 580,
@@ -281866,7 +284465,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-245",
-      "progressText": "$S鲤鱼仙人$B让你寻找$R冰雪马蜂的蜂窝$B，并收集$R5个蜜汁$B。&N$R冰雪马蜂的蜂窝$B在$R白色山谷2$B的南边。",
+      "progressText": "鲤鱼仙人要做特制鲤鱼饼，缺少豆沙的材料。前往白色山谷2南部的巨型冰雪马蜂窝，清掉蜂巢取回一整块新鲜蜂蜜。",
       "completeText": "一个两个三个矮人~&N四个五个...三十...&N一个两个三个矮人~&N吓我一跳！什么时候来的！",
       "places": {
         "available": {
@@ -281877,69 +284476,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 40,
-              "y": 504,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 120,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 184,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 184,
-              "y": 600,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 344,
-              "y": 248,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 360,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 424,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 520,
-              "y": 504,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 664,
-              "y": 520,
-              "source": "item-spawn"
-            },
-            {
-              "map": "white-valley-2-4d816430",
-              "x": 664,
-              "y": 632,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "white-valley-2-4d816430",
+          "x": 648,
+          "y": 616,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -281952,7 +284493,8 @@
       "groupId": "native-group-247",
       "eventIds": [
         "event-306",
-        "event-307"
+        "event-307",
+        "event-p3-q245-wasphive"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -281960,37 +284502,23 @@
     {
       "id": "quest-246",
       "title": "鲤鱼饼的材料2",
-      "description": "鲤鱼仙人委托你去$R冰之要塞$B捕捉$R冰元素之灵$B，收集$R冰元素结晶$B$R10个$B。$R冰之要塞$B在$R白色山谷2的东南边$B。",
+      "description": "鲤鱼仙人想用嚼劲十足的面团做鲤鱼饼。前往冰之要塞击败背甲凝满冰晶的冰弹乌龟，取回整块冰元素结晶。",
       "guidance": {
         "available": "鲤鱼饼的材料2",
         "active": "鲤鱼饼的材料2"
       },
       "delivery": "carp-sage-7311190b",
       "deliveryCharacterId": "npc-456",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "ice-elemental-crystal",
-          "quantity": 10,
-          "label": "冰元素结晶"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "ice-elemental-crystal",
-          "quantity": 10,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 14240,
         "money": 590,
@@ -281998,7 +284526,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-246",
-      "progressText": "鲤鱼仙人委托你去$R冰之要塞$B捕捉$R冰元素之灵$B，收集$R冰元素结晶$B$R10个$B。$R冰之要塞$B在$R白色山谷2的东南边$B。",
+      "progressText": "鲤鱼仙人想用嚼劲十足的面团做鲤鱼饼。前往冰之要塞击败背甲凝满冰晶的冰弹乌龟，取回整块冰元素结晶。",
       "places": {
         "available": {
           "type": "fixed",
@@ -282008,51 +284536,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "ice-fortress-cde704d5",
-              "x": 40,
-              "y": 456,
-              "source": "item-spawn"
-            },
-            {
-              "map": "ice-fortress-cde704d5",
-              "x": 72,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "ice-fortress-cde704d5",
-              "x": 232,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "ice-fortress-cde704d5",
-              "x": 344,
-              "y": 376,
-              "source": "item-spawn"
-            },
-            {
-              "map": "ice-fortress-cde704d5",
-              "x": 456,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "ice-fortress-cde704d5",
-              "x": 520,
-              "y": 72,
-              "source": "item-spawn"
-            },
-            {
-              "map": "ice-fortress-cde704d5",
-              "x": 536,
-              "y": 552,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "ice-fortress-cde704d5",
+          "x": 616,
+          "y": 120,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -282065,7 +284553,8 @@
       "groupId": "native-group-247",
       "eventIds": [
         "event-307",
-        "event-308"
+        "event-308",
+        "event-p3-q246-turtle"
       ],
       "nextQuestIds": [],
       "storyEventIds": [],
@@ -282146,7 +284635,7 @@
     {
       "id": "quest-248",
       "title": "老鼠的晚餐",
-      "description": "$S哥布林制粉业者$B委托你去$R永恒严冬湿地$B捕捉$R7只锯齿老鼠$B。$R永恒严冬湿地$B在$R北风之林东边$B。",
+      "description": "哥布林制粉业者需要牙口最硬的锯齿老鼠啃穿堵路巨石。前往永恒严冬湿地，打残并活捉 2 只锯齿老鼠。",
       "guidance": {
         "available": "老鼠的晚餐",
         "active": "老鼠的晚餐"
@@ -282161,7 +284650,7 @@
           "kind": "interact",
           "target": "story-jagged-teeth-rats-2a4711e7",
           "characterId": "npc-458",
-          "quantity": 7,
+          "quantity": 2,
           "label": "锯齿老鼠"
         }
       ],
@@ -282189,7 +284678,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-248",
-      "progressText": "$S哥布林制粉业者$B委托你去$R永恒严冬湿地$B捕捉$R7只锯齿老鼠$B。$R永恒严冬湿地$B在$R北风之林东边$B。",
+      "progressText": "哥布林制粉业者需要牙口最硬的锯齿老鼠啃穿堵路巨石。前往永恒严冬湿地，打残并活捉 2 只锯齿老鼠。",
       "completeText": "咳咳咳，都弄来了。现在只要在岩石上涂芝士就好了。你！跟我来，一起弄吧!",
       "places": {
         "available": {
@@ -282200,11 +284689,45 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "fixed",
-          "map": "miller-s-house-92326c07",
-          "x": 248,
-          "y": 168,
-          "source": "quest-active-event"
+          "type": "alternatives",
+          "spots": [
+            {
+              "map": "eternal-winter-swamps-40e6e0d1",
+              "x": 472,
+              "y": 88,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-winter-swamps-40e6e0d1",
+              "x": 344,
+              "y": 152,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-winter-swamps-40e6e0d1",
+              "x": 312,
+              "y": 280,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-winter-swamps-40e6e0d1",
+              "x": 584,
+              "y": 280,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-winter-swamps-40e6e0d1",
+              "x": 136,
+              "y": 328,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-winter-swamps-40e6e0d1",
+              "x": 680,
+              "y": 408,
+              "source": "enemy-spawn"
+            }
+          ]
         },
         "ready": {
           "type": "fixed",
@@ -282225,37 +284748,23 @@
     {
       "id": "quest-249",
       "title": "感觉受到欺骗2",
-      "description": "通往$R清霜平原$B的路打开了。在$R清霜平原$B捡$R12捆麦$B后，回$S制粉业者$B处。",
+      "description": "通往清霜平原的路打开了。前往清霜平原深处的干麦垛，击倒占据麦垛的寒牙狼人，扛回一垛干麦。",
       "guidance": {
         "available": "感觉受到欺骗2",
         "active": "感觉受到欺骗2"
       },
       "delivery": "goblin-miller-a1aeb5aa",
       "deliveryCharacterId": "npc-457",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "wheat",
-          "quantity": 12,
-          "label": "麦"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "wheat",
-          "quantity": 12,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 14410,
         "money": 600,
@@ -282263,7 +284772,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-249",
-      "progressText": "通往$R清霜平原$B的路打开了。在$R清霜平原$B捡$R12捆麦$B后，回$S制粉业者$B处。",
+      "progressText": "通往清霜平原的路打开了。前往清霜平原深处的干麦垛，击倒占据麦垛的寒牙狼人，扛回一垛干麦。",
       "places": {
         "available": {
           "type": "fixed",
@@ -282273,117 +284782,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 72,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 72,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 104,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 136,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 168,
-              "y": 40,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 248,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 264,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 280,
-              "y": 568,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 344,
-              "y": 88,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 360,
-              "y": 216,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 424,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 424,
-              "y": 376,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 424,
-              "y": 472,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 472,
-              "y": 616,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 504,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 536,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 568,
-              "y": 472,
-              "source": "item-spawn"
-            },
-            {
-              "map": "clear-frost-plains-bda4aeea",
-              "x": 600,
-              "y": 584,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "clear-frost-plains-bda4aeea",
+          "x": 424,
+          "y": 584,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -282396,7 +284799,8 @@
       "groupId": "native-group-120",
       "eventIds": [
         "event-310",
-        "event-475"
+        "event-475",
+        "event-p3-q249-werewolf"
       ],
       "nextQuestIds": [],
       "storyEventIds": [],
@@ -282999,7 +285403,7 @@
           "kind": "interact",
           "target": "story-fey-s-body-240d653d",
           "characterId": "npc-435",
-          "quantity": 8,
+          "quantity": 2,
           "label": "精灵的尸体"
         }
       ],
@@ -283052,11 +285456,63 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "fixed",
-          "map": "eternal-forest-6-ea15883d",
-          "x": 344,
-          "y": 264,
-          "source": "quest-active-nearby"
+          "type": "alternatives",
+          "spots": [
+            {
+              "map": "eternal-forest-7-1bc06bd6",
+              "x": 264,
+              "y": 136,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-forest-7-1bc06bd6",
+              "x": 440,
+              "y": 168,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-forest-7-1bc06bd6",
+              "x": 136,
+              "y": 216,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-forest-7-1bc06bd6",
+              "x": 296,
+              "y": 216,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-forest-7-1bc06bd6",
+              "x": 424,
+              "y": 328,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-forest-7-1bc06bd6",
+              "x": 120,
+              "y": 344,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-forest-7-1bc06bd6",
+              "x": 232,
+              "y": 392,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-forest-7-1bc06bd6",
+              "x": 184,
+              "y": 472,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "eternal-forest-7-1bc06bd6",
+              "x": 360,
+              "y": 488,
+              "source": "enemy-spawn"
+            }
+          ]
         },
         "ready": {
           "type": "fixed",
@@ -313112,6 +315568,230 @@
           }
         ]
       }
+    },
+    {
+      "id": "story-event-p3-q215-marsh",
+      "map": "southern-deponin-2c09661f",
+      "actor": "story-old-box-bef940fc",
+      "x": 392,
+      "y": 376,
+      "facing": "south",
+      "authority": "story",
+      "hint": "泥塘边的药丛",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-215",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q215-herb-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p3-q237-bats",
+      "map": "eternal-forest-cave-a23ae3ff",
+      "actor": "story-old-box-bef940fc",
+      "x": 440,
+      "y": 152,
+      "facing": "south",
+      "authority": "story",
+      "hint": "蝙蝠藏种的草窝",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-237",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q237-seed-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p3-q241-elite",
+      "map": "drow-s-soul-district-2-6eb82a4a",
+      "actor": "story-old-box-bef940fc",
+      "x": 472,
+      "y": 136,
+      "facing": "south",
+      "authority": "story",
+      "hint": "暗精灵亲卫亡魂",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-241",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q241-key-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p3-q243-etherin",
+      "map": "white-valley-1-d6c55108",
+      "actor": "story-old-box-bef940fc",
+      "x": 648,
+      "y": 360,
+      "facing": "south",
+      "authority": "story",
+      "hint": "异变粘液怪的巢",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-243",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q243-crystal-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p3-q243-snakes",
+      "map": "white-valley-2-4d816430",
+      "actor": "story-old-box-bef940fc",
+      "x": 488,
+      "y": 88,
+      "facing": "south",
+      "authority": "story",
+      "hint": "冰缝蛇穴",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-243",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q243-snakes-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p3-q245-wasphive",
+      "map": "white-valley-2-4d816430",
+      "actor": "story-old-box-bef940fc",
+      "x": 648,
+      "y": 616,
+      "facing": "south",
+      "authority": "story",
+      "hint": "南部的巨大冰雪马蜂窝",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-245",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q245-honey-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p3-q246-turtle",
+      "map": "ice-fortress-cde704d5",
+      "actor": "story-old-box-bef940fc",
+      "x": 616,
+      "y": 120,
+      "facing": "south",
+      "authority": "story",
+      "hint": "冻满冰晶的背甲",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-246",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q246-crystal-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p3-q249-werewolf",
+      "map": "clear-frost-plains-bda4aeea",
+      "actor": "story-old-box-bef940fc",
+      "x": 424,
+      "y": 584,
+      "facing": "south",
+      "authority": "story",
+      "hint": "雪坡下的干麦垛",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-249",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p3-q249-wheat-secured",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ],
   "enemyPlacements": [
@@ -315255,6 +317935,71 @@
           "type": "event",
           "event": "event-p2-q197-spiders",
           "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p3-q241-drow-elite-hold",
+      "map": "drow-s-soul-district-2-6eb82a4a",
+      "enemyId": "enemy-elite-drow-s-soul-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-241",
+          "status": "active"
+        }
+      }
+    },
+    {
+      "id": "rule-p3-q243-etherin-hold",
+      "map": "white-valley-1-d6c55108",
+      "enemyId": "enemy-etherin-the-wing-slime-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "quest",
+              "quest": "quest-243",
+              "status": "active"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "flag",
+                "flag": "p3-q243-crystal-secured",
+                "value": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rule-p3-q246-iceshell-hold",
+      "map": "ice-fortress-cde704d5",
+      "enemyId": "enemy-iceshell-turtle-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-246",
+          "status": "active"
+        }
+      }
+    },
+    {
+      "id": "rule-p3-q249-werewolf-hold",
+      "map": "clear-frost-plains-bda4aeea",
+      "enemyId": "enemy-frost-werewolf-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-249",
+          "status": "active"
         }
       }
     }

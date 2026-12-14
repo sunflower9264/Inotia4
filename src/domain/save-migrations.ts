@@ -8,6 +8,7 @@ import {
 import { migrateSaveRecordV8ToV9 } from './quest-rollback-v9.ts';
 import { migrateSaveRecordV9ToV10 } from './main-quest-overhaul-v10.ts';
 import { migrateSaveRecordV10ToV11 } from './main-quest-overhaul-v11.ts';
+import { migrateSaveRecordV11ToV12 } from './quest-overhaul-batch3-v12.ts';
 
 export interface SaveMigration {
   readonly from: number;
@@ -751,6 +752,14 @@ export const saveMigrationV10ToV11: SaveMigration = {
   },
 };
 
+export const saveMigrationV11ToV12: SaveMigration = {
+  from: 11,
+  to: 12,
+  migrate(record) {
+    return migrateSaveRecordV11ToV12(record);
+  },
+};
+
 export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigrationRegistry {
   const registry = new Map<number, SaveMigration>();
   for (const step of steps) {
@@ -773,6 +782,7 @@ export const SAVE_MIGRATIONS = defineSaveMigrations([
   saveMigrationV8ToV9,
   saveMigrationV9ToV10,
   saveMigrationV10ToV11,
+  saveMigrationV11ToV12,
 ]);
 
 export function hasSaveMigrationChain(from: number, registry: SaveMigrationRegistry = SAVE_MIGRATIONS): boolean {

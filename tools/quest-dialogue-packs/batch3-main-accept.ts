@@ -250,7 +250,23 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'herbal-pharmicist-mabel-10b5f0ef',
         speaker: '药剂师 莫贝尔',
-        text: '先去$R德普尼恩南部$B收集三种药材吧：$R沼泽植物之根$B、$R沼泽蛇之毒$B和$R潮湿粘液怪之果冻$B各$R7个$B。',
+        text: '沼泽植物之根、沼泽蛇之毒、潮湿粘液怪之果冻，这三味店里全空了。要现采的话，德普尼恩南部深处的泥塘边都有，只是那片泥塘一直被沼泽怪占着。',
+      },
+      {
+        kind: 'kiyan',
+        text: '位置在哪。',
+      },
+      {
+        kind: 'npc',
+        actor: 'herbal-pharmicist-mabel-10b5f0ef',
+        speaker: '药剂师 莫贝尔',
+        text: '出村往南走到底，泥味最重的那片水洼就是。',
+      },
+      {
+        kind: 'npc',
+        actor: 'story-eara-e221699c',
+        speaker: '尤希娅',
+        text: '鑫迪还在等药，我们快去吧，凯恩。',
       },
       {
         kind: 'kiyan',
@@ -270,7 +286,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'herbal-pharmicist-mabel-10b5f0ef',
         speaker: '药剂师 莫贝尔',
-        text: '最后还差一味$R眼球怪女王的魔力袋$B，在德普尼恩南边的$R眼球怪栖息地$B深处可以找到。',
+        text: '好，这三味先稳住伤势。最后还差一味眼球怪女王的魔力袋，在德普尼恩南边的眼球怪栖息地深处可以找到。',
       },
       {
         kind: 'kiyan',

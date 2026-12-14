@@ -24,19 +24,19 @@ const definition=battle.enemies.find(enemy=>enemy.id===enemyId)!;
 const content:Campaign={...published,quests:[quest],questGroups:[],events:[]};
 const ui:StoryUI={async dialogue(){},async choice(_prompt,options){return options[0];},async questPopup(){},
   closeDialogue(){},skipDialogue(){}};
-function createSession(){return new Session(content,undefined,undefined,items,
+function createSession(target: Campaign = content){return new Session(target,undefined,undefined,items,
   new BattleCharacter('dark-knight',stats,items),battle,stats);}
 function enter(session:Session,destination:{map:string;x:number;y:number;facing:'north'|'south'|'east'|'west'},next:WorldMap){
   session.applyStoryCommands([{type:'travel',destination}]);session.enterMap(next.id,next.questItemSpawns??[]);
 }
-function begin(){const session=createSession();enter(session,{map:map.id,...returnExit.spawn,facing:'east'},map);
-  assert.equal(session.accept(quest.id),true);return session;}
-function director(session:Session){return new StoryDirector(content,session,ui,()=>{},
+function begin(targetQuest = quest, targetContent: Campaign = content){const session=createSession(targetContent);enter(session,{map:map.id,...returnExit.spawn,facing:'east'},map);
+  assert.equal(session.accept(targetQuest.id),true);return session;}
+function director(session:Session,target: Campaign = content){return new StoryDirector(target,session,ui,()=>{},
   {begin(){},async execute(){},async finish(){},release(){}});}
 function targets(session:Session){return session.storyWorld.projectEntities(map.id,[]).filter(entity=>entity.characterId==='npc-458');}
 function roster(session:Session){return new WorldEnemyRoster(session,map,[],undefined,()=>1);}
 function ratCount(enemies:WorldEnemyRoster){return enemies.enemies.filter(enemy=>enemy.enemyId===enemyId).length;}
-function progress(session:Session){return session.quests.get(quest.id)!.goals[quest.goals[0].id];}
+function progress(session:Session,targetQuest = quest){return session.quests.get(targetQuest.id)!.goals[targetQuest.goals[0].id];}
 async function capture(session:Session,story:StoryDirector,enemies:WorldEnemyRoster){
   enemies.refresh();const placed=enemies.enemies.find(enemy=>enemy.enemyId===enemyId);assert.ok(placed,'实际地图仍有可捕捉的鼠');
   const before=enemies.enemySnapshot(placed.key,definition,session.hero!.level)!;
@@ -46,14 +46,14 @@ async function capture(session:Session,story:StoryDirector,enemies:WorldEnemyRos
   enemies.refresh();const target=targets(session).find(target=>target.id==='quest-target:'+placed.key);assert.ok(target);
   return {target,source:enemies.source(placed.key)!};
 }
-function roundTrip(session:Session){
+function roundTrip(session:Session,target: Campaign = content){
   const memory=new Map<string,string>(),storage:SaveStorage={getItem:key=>memory.get(key)??null,
     setItem:(key,value)=>{memory.set(key,value);},removeItem:key=>{memory.delete(key);}};
   const saves=new SaveSlots<{map:string}>(storage);
   saves.write(1,captureSaveGame(session,{map:map.id},{classId:'dark-knight',className:'黑暗骑士',portrait:'kiyan.png',
     level:session.hero!.level,mapId:map.id,mapName:map.name}));
   const saved=saves.inspect(1);assert.equal(saved.kind,'ok');if(saved.kind!=='ok')throw new Error('存档未写入');
-  const restored=createSession();restored.restoreState(saved.game.session);restored.enterMap(map.id,map.questItemSpawns??[]);return restored;
+  const restored=createSession(target);restored.restoreState(saved.game.session);restored.enterMap(map.id,map.questItemSpawns??[]);return restored;
 }
 function leaveAndReturn(session:Session){
   const exit=map.exits[0];enter(session,{map:neighbor.id,...exit.spawn,facing:'west'},neighbor);
@@ -61,28 +61,50 @@ function leaveAndReturn(session:Session){
   enter(session,{map:map.id,...returnExit.spawn,facing:'east'},map);
 }
 
-test('the real seven-rat quest uses six native sources, waits without spawning, then gets its seventh after a normal return',async()=>{
+test('quest-248 single-trip two-rat capture finishes through targetChanges without leaving the map',async()=>{
   const session=begin(),story=director(session),enemies=roster(session),bag=session.bag.captureState();let defeats=0;
   session.subscribeDefeats(()=>defeats++);
-  assert.equal(quest.goals[0].quantity,7);assert.equal(ratCount(enemies),6);
+  assert.equal(quest.goals[0].quantity,2);assert.equal(ratCount(enemies),6);
   try{
-    for(let count=0;count<6;count++){
+    for(let count=0;count<2;count++){
       const {target,source}=await capture(session,story,enemies);assert.equal(progress(session),count,'转换不记交互');
       assert.equal(session.enemyDefeated(source),false,'转换不补发死亡事实');
       await story.interact(target,world.actors[target.actor]);assert.equal(progress(session),count+1);
       assert.equal(session.interact(target.actor,target.id,target.characterId),false,'同一NPC移除后不能重复计数');
     }
+    assert.equal(progress(session),2);assert.equal(session.status(quest.id),'ready');
+    assert.equal(defeats,0);assert.equal(groundLootFor(session).forMap(map.id).length,0);
+    assert.deepEqual(session.bag.captureState(),bag);
+    assert.equal(session.hero!.player.experience,0);assert.equal(session.money,0);
+    const restored=roundTrip(session);assert.equal(restored.status(quest.id),'ready');
+    assert.equal(progress(restored),2);
+  }finally{story.dispose();}
+});
+
+test('synthetic seven-rat capture fixture keeps six native sources, waits without spawning, then refills after a normal return',async()=>{
+  const quest7={...quest,goals:[{...quest.goals[0],quantity:7}]};
+  const content7:Campaign={...content,quests:[quest7]};
+  const session=begin(quest7,content7),story=director(session,content7),enemies=roster(session),bag=session.bag.captureState();let defeats=0;
+  session.subscribeDefeats(()=>defeats++);
+  assert.equal(ratCount(enemies),6);
+  try{
+    for(let count=0;count<6;count++){
+      const {target,source}=await capture(session,story,enemies);assert.equal(progress(session,quest7),count,'转换不记交互');
+      assert.equal(session.enemyDefeated(source),false,'转换不补发死亡事实');
+      await story.interact(target,world.actors[target.actor]);assert.equal(progress(session,quest7),count+1);
+      assert.equal(session.interact(target.actor,target.id,target.characterId),false,'同一NPC移除后不能重复计数');
+    }
     session.advanceGameTime(DEFAULT_ENEMY_RESPAWN_MS*10);enemies.refresh();
-    assert.equal(ratCount(enemies),0);assert.equal(targets(session).length,0);assert.equal(progress(session),6);
-    assert.equal(session.status(quest.id),'active');assert.equal(defeats,0);
+    assert.equal(ratCount(enemies),0);assert.equal(targets(session).length,0);assert.equal(progress(session,quest7),6);
+    assert.equal(session.status(quest7.id),'active');assert.equal(defeats,0);
     assert.equal(groundLootFor(session).forMap(map.id).length,0);assert.deepEqual(session.bag.captureState(),bag);
     assert.equal(session.hero!.player.experience,0);assert.equal(session.money,0);
-    const restored=roundTrip(session);assert.equal(ratCount(roster(restored)),0,'同一访问JSON恢复继续抑制源');
-    leaveAndReturn(restored);const fresh=roster(restored),freshStory=director(restored);
+    const restored=roundTrip(session,content7);assert.equal(ratCount(roster(restored)),0,'同一访问JSON恢复继续抑制源');
+    leaveAndReturn(restored);const fresh=roster(restored),freshStory=director(restored,content7);
     try{
       assert.equal(ratCount(fresh),6);const {target}=await capture(restored,freshStory,fresh);
       await freshStory.interact(target,world.actors[target.actor]);
-      assert.equal(progress(restored),7);assert.equal(restored.status(quest.id),'ready');
+      assert.equal(progress(restored,quest7),7);assert.equal(restored.status(quest7.id),'ready');
       assert.equal(restored.hero!.player.experience,0);assert.equal(restored.money,0);
     }finally{freshStory.dispose();}
   }finally{story.dispose();}
