@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import type { WeatherKind } from '../../src/domain/content.ts';
 import {
-  WEATHER_MAX_COUNT,
   WEATHER_SPECS,
   advanceWeatherInstances,
   createWeatherInstances,
@@ -10,9 +9,14 @@ import {
 } from '../../src/domain/weather.ts';
 import { ensureWeatherTexture, resolveColorDodgeBlendMode } from '../../src/rendering/weather-textures.ts';
 import {
+  PARTICLE_HORIZONTAL_MARGIN,
+  PARTICLE_VERTICAL_MARGIN,
   WEATHER_TUNING_DEFAULTS,
+  weatherParticlePlan,
   weatherPlacementCount,
   weatherPlacements,
+  type ParticleWeatherKind,
+  type WeatherParticlePlan,
   type WeatherPreviewKind,
   type WeatherTuning,
 } from './weather-model.ts';
@@ -37,19 +41,36 @@ interface OriginalLayer {
   passes: number;
 }
 
-interface ParticleLayer {
-  kind: 'rain' | 'snow';
-  emitter: Phaser.GameObjects.Particles.ParticleEmitter;
+export class HorizontalWrapProcessor extends Phaser.GameObjects.Particles.ParticleProcessor {
+  private width: number;
+  private readonly margin: number;
+
+  constructor(width: number, margin: number) {
+    super(0, 0, true);
+    this.width = Math.max(1, width);
+    this.margin = Math.max(0, margin);
+  }
+
+  setWidth(width: number): void {
+    this.width = Math.max(1, width);
+  }
+
+  override update(particle: Phaser.GameObjects.Particles.Particle): void {
+    const minX = -this.margin;
+    const maxX = this.width + this.margin;
+    if (particle.x < minX || particle.x > maxX) {
+      const span = this.width + this.margin * 2;
+      const offset = (((particle.x - minX) % span) + span) % span;
+      particle.x = minX + offset;
+    }
+  }
 }
 
-interface ParticleSettings {
-  frequency: number;
-  speedX: number;
-  speedY: number;
-  lifespan: number;
-  scale: number;
-  alpha: number;
-  rotate: number;
+interface ParticleLayer {
+  kind: ParticleWeatherKind;
+  emitter: Phaser.GameObjects.Particles.ParticleEmitter;
+  wrapProcessor: HorizontalWrapProcessor;
+  plan: WeatherParticlePlan;
 }
 
 /** 创建画布内的天气预览层。DOM 控件不在这里，场景只负责生命周期。 */
@@ -171,78 +192,79 @@ export function createWeatherPreview(
     return SNOW_TEXTURE_KEY;
   };
 
-  const rainSettings = (): ParticleSettings => {
-    const speedY = tuning.fallSpeed * 6;
-    const speedX = tuning.wind * 2.4;
-    return {
-      frequency: Math.max(4, Math.round(900 / (8 + tuning.intensity))),
-      speedX,
-      speedY,
-      lifespan: ((stageHeight + 64) / speedY) * 1000,
-      scale: tuning.scale,
-      alpha: (tuning.opacity / 100) * 0.9,
-      rotate: Phaser.Math.RadToDeg(-Math.atan2(speedX, speedY)),
-    };
-  };
+  const buildParticleConfig = (
+    plan: WeatherParticlePlan,
+  ): Phaser.Types.GameObjects.Particles.ParticleEmitterConfig => ({
+    x: { min: 0, max: stageWidth },
+    y: -PARTICLE_VERTICAL_MARGIN,
+    frequency: plan.frequency,
+    speedX: plan.speedXVariance > 0
+      ? { min: plan.speedX - plan.speedXVariance, max: plan.speedX + plan.speedXVariance }
+      : plan.speedX,
+    speedY: plan.speedY,
+    lifespan: plan.lifespan,
+    rotate: plan.kind === 'rain' ? plan.rotate : { min: 0, max: 360 },
+    scale: plan.kind === 'rain' ? plan.scale : { min: plan.scaleMin, max: plan.scaleMax },
+    alpha: plan.kind === 'rain'
+      ? plan.particleAlphaMax
+      : { min: plan.particleAlphaMin, max: plan.particleAlphaMax },
+    blendMode: plan.kind === 'rain' ? Phaser.BlendModes.SCREEN : Phaser.BlendModes.NORMAL,
+    maxParticles: 0,
+    maxAliveParticles: plan.maxAliveParticles,
+    emitting: true,
+  });
 
-  const snowSettings = (): ParticleSettings => {
-    const speedY = tuning.fallSpeed * 1.2;
-    const speedX = tuning.wind * 1.2;
-    return {
-      frequency: Math.max(10, Math.round(1800 / (10 + tuning.intensity))),
-      speedX,
-      speedY,
-      lifespan: ((stageHeight + 60) / speedY) * 1000,
-      scale: tuning.scale,
-      alpha: tuning.opacity / 100,
-      rotate: 0,
-    };
-  };
-
-  const buildParticles = (kind: 'rain' | 'snow'): void => {
+  const buildParticles = (kind: ParticleWeatherKind): void => {
     destroyOriginal();
     destroyParticles();
     const textureKey = kind === 'rain' ? ensureRainTexture() : ensureSnowTexture();
-    const settings = kind === 'rain' ? rainSettings() : snowSettings();
-    const config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig = {
-      x: { min: 0, max: stageWidth },
-      y: -32,
-      frequency: settings.frequency,
-      speedX: kind === 'rain'
-        ? settings.speedX
-        : { min: settings.speedX - 28, max: settings.speedX + 28 },
-      speedY: settings.speedY,
-      lifespan: settings.lifespan,
-      rotate: kind === 'rain' ? settings.rotate : { min: 0, max: 360 },
-      scale: kind === 'rain'
-        ? settings.scale
-        : { min: settings.scale * 0.45, max: settings.scale * 1.35 },
-      alpha: kind === 'rain'
-        ? settings.alpha
-        : { min: settings.alpha * 0.35, max: settings.alpha },
-      blendMode: kind === 'rain' ? Phaser.BlendModes.SCREEN : Phaser.BlendModes.NORMAL,
-      maxParticles: WEATHER_MAX_COUNT * 64,
-    };
-    const emitter = scene.add.particles(0, 0, textureKey, config);
+    const plan = weatherParticlePlan(kind, tuning, stageHeight);
+    const emitter = scene.add.particles(0, 0, textureKey, buildParticleConfig(plan));
     emitter.setDepth(PARTICLE_DEPTH);
-    particleLayer = { kind, emitter };
+    emitter.setAlpha(plan.alphaMultiplier);
+    const wrapProcessor = new HorizontalWrapProcessor(stageWidth, PARTICLE_HORIZONTAL_MARGIN);
+    emitter.addParticleProcessor(wrapProcessor);
+    emitter.fastForward(plan.prewarmMs, 50);
+    particleLayer = { kind, emitter, wrapProcessor, plan };
   };
 
-  const updateParticles = (): void => {
+  const syncParticleLayer = (nextPlan: WeatherParticlePlan): void => {
     const layer = particleLayer;
     if (!layer) return;
-    const settings = layer.kind === 'rain' ? rainSettings() : snowSettings();
-    layer.emitter.setFrequency(settings.frequency);
-    if (layer.kind === 'rain') {
-      layer.emitter.setParticleSpeed(settings.speedX, settings.speedY);
-      layer.emitter.setParticleScale(settings.scale);
-      layer.emitter.setParticleAlpha(settings.alpha);
-      layer.emitter.setParticleLifespan(settings.lifespan);
-      return;
-    }
-    // 雪的速度和大小是随机区间；setParticleSpeed/Scale 只接受固定值，拖动时先保留区间，
-    // 松开滑杆由场景重建发射器后再应用新的风力、落速和大小。
-    layer.emitter.setParticleAlpha({ min: settings.alpha * 0.35, max: settings.alpha });
+    const prevPlan = layer.plan;
+    const prevFlowCounter = layer.emitter.flowCounter;
+    layer.emitter.setConfig(buildParticleConfig(nextPlan));
+    layer.emitter.flowCounter = Math.min(Math.max(0, prevFlowCounter), nextPlan.frequency);
+    layer.emitter.setAlpha(nextPlan.alphaMultiplier);
+
+    const deltaSpeedX = nextPlan.speedX - prevPlan.speedX;
+    const scaleRatio = nextPlan.scale / prevPlan.scale;
+    const rotationRad = nextPlan.kind === 'rain' ? Phaser.Math.DegToRad(nextPlan.rotate) : 0;
+    const recomputeLife = nextPlan.speedY !== prevPlan.speedY || nextPlan.lifespan !== prevPlan.lifespan;
+
+    layer.emitter.forEachAlive((particle) => {
+      if (nextPlan.kind === 'rain') {
+        particle.velocityX = nextPlan.speedX;
+        particle.velocityY = nextPlan.speedY;
+        particle.angle = nextPlan.rotate;
+        particle.rotation = rotationRad;
+        particle.scaleX = nextPlan.scale;
+        particle.scaleY = nextPlan.scale;
+      } else {
+        particle.velocityX += deltaSpeedX;
+        particle.velocityY = nextPlan.speedY;
+        particle.scaleX *= scaleRatio;
+        particle.scaleY = particle.scaleX;
+      }
+      if (recomputeLife) {
+        const remainingDist = Math.max(0, stageHeight + PARTICLE_VERTICAL_MARGIN - particle.y);
+        const remainingMs = (remainingDist / nextPlan.speedY) * 1000;
+        particle.lifeCurrent = Math.max(16, remainingMs);
+        particle.life = Math.max(particle.lifeCurrent, nextPlan.lifespan);
+      }
+    }, undefined);
+
+    layer.plan = nextPlan;
   };
 
   const rebuild = (): void => {
@@ -266,7 +288,11 @@ export function createWeatherPreview(
       tuning = { ...nextTuning };
       if (!currentKind) return;
       if (currentKind === 'rain' || currentKind === 'snow') {
-        updateParticles();
+        if (particleLayer) {
+          syncParticleLayer(weatherParticlePlan(particleLayer.kind, tuning, stageHeight));
+        } else {
+          buildParticles(currentKind);
+        }
         return;
       }
       if (!originalLayer || weatherPlacementCount(tuning.intensity) !== originalLayer.instances.length) {
@@ -278,6 +304,12 @@ export function createWeatherPreview(
     resize(nextWidth: number, nextHeight: number): void {
       stageWidth = Math.max(1, Math.round(nextWidth));
       stageHeight = Math.max(1, Math.round(nextHeight));
+      if (destroyed) return;
+      if (particleLayer && (currentKind === 'rain' || currentKind === 'snow')) {
+        particleLayer.wrapProcessor.setWidth(stageWidth);
+        syncParticleLayer(weatherParticlePlan(particleLayer.kind, tuning, stageHeight));
+        return;
+      }
       rebuild();
     },
     update(deltaMs: number): void {

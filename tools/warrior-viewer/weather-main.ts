@@ -51,9 +51,10 @@ interface SliderRow {
 }
 
 const MAP_TARGETS = [
-  { key: 'snowfield', label: '雪原', needle: '雪原' },
-  { key: 'mist-forest', label: '浓雾森林', needle: '浓雾森林' },
   { key: 'meadow', label: '草原', needle: '草原' },
+  { key: 'shadow-camp', label: '黑暗骑士团营地', needle: '黑暗骑士团营地' },
+  { key: 'mist-forest', label: '浓雾森林', needle: '浓雾森林' },
+  { key: 'snowfield', label: '雪原', needle: '雪原' },
 ] as const;
 
 const SLIDER_FIELDS = [
@@ -251,7 +252,6 @@ function buildSliders(): void {
     input.step = String(range.step);
     input.value = String(tuning[field]);
     input.addEventListener('input', () => handleTuningInput(field, Number(input.value)));
-    input.addEventListener('change', () => handleTuningCommit(field));
     row.append(heading, input);
     host.append(row);
     sliderRows.set(field, { row, input, output });
@@ -264,12 +264,6 @@ function handleTuningInput(field: keyof WeatherTuning, value: number): void {
   const row = sliderRows.get(field);
   if (row) row.output.textContent = formatTuning(field, value);
   previewHandle?.setTuning(tuning);
-}
-
-function handleTuningCommit(field: keyof WeatherTuning): void {
-  if (field !== 'wind' && field !== 'fallSpeed' && field !== 'scale') return;
-  if (selectedEffect !== 'rain' && selectedEffect !== 'snow') return;
-  rebuildPreview();
 }
 
 function selectEffect(kind: WeatherPreviewKind): void {

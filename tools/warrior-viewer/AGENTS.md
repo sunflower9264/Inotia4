@@ -33,4 +33,4 @@
 ## 关联 Wiki 与验证
 
 - 关联概念页与技能：[剧情与任务](../../docs/story-and-quests.md)、[音频与资产管线](../../docs/audio-and-assets.md)、[角色动画与特效工坊技能](../../.agents/skills/character-animation-craft/SKILL.md)。
-- 验证：`npx tsc --noEmit -p tools/warrior-viewer/tsconfig.json`；`npm run typecheck:tools`；`npm run lint:code`；`npm test -- tests/warrior-viewer.test.ts tests/spear-class-integration.test.ts`；`npm test -- tests/quest-workbench.test.ts`；`npm test -- tests/quest-redesign-batch5.test.ts`；`node tools/migrate-lit-narration.ts --check`；`node tools/wire-complete-text.ts --check`；`npm run validate:content`。
+- 验证：`npx tsc --noEmit -p tools/warrior-viewer/tsconfig.json`；`npm run typecheck:tools`；`npm run lint:code`；`npm test -- tests/warrior-viewer.test.ts tests/spear-class-integration.test.ts`；`npm test -- tests/quest-workbench.test.ts`；`npm test -- tests/weather-workbench.test.ts`；`npm test -- tests/quest-redesign-batch5.test.ts`；`node tools/migrate-lit-narration.ts --check`；`node tools/wire-complete-text.ts --check`；`npm run validate:content`。

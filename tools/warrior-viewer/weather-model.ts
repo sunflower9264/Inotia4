@@ -4,6 +4,13 @@ import { WEATHER_MAX_COUNT } from '../../src/domain/weather.ts';
 /** 天气工作台可预览的效果：原版六种加上雨、雪两个原型。 */
 export type WeatherPreviewKind = WeatherKind | 'rain' | 'snow';
 
+export type ParticleWeatherKind = 'rain' | 'snow';
+
+export const PARTICLE_VERTICAL_MARGIN = 32;
+export const PARTICLE_HORIZONTAL_MARGIN = 24;
+export const PARTICLE_MAX_ALIVE = WEATHER_MAX_COUNT * 64;
+export const PARTICLE_MAX_PREWARM_MS = 12_000;
+
 export interface WeatherEffectDefinition {
   id: WeatherPreviewKind;
   label: string;
@@ -103,12 +110,30 @@ export const WEATHER_TUNING_DEFAULTS: WeatherTuning = {
 };
 
 export const WEATHER_TUNING_RANGES: Readonly<Record<keyof WeatherTuning, WeatherTuningRange>> = {
-  intensity: { min: 0, max: 100, step: 1 },
+  intensity: { min: 1, max: 100, step: 1 },
   scale: { min: 0.5, max: 2, step: 0.05 },
   opacity: { min: 0, max: 100, step: 1 },
   wind: { min: -100, max: 100, step: 1 },
   fallSpeed: { min: 40, max: 160, step: 1 },
 };
+
+export interface WeatherParticlePlan {
+  readonly kind: ParticleWeatherKind;
+  readonly frequency: number;
+  readonly speedX: number;
+  readonly speedXVariance: number;
+  readonly speedY: number;
+  readonly lifespan: number;
+  readonly prewarmMs: number;
+  readonly scale: number;
+  readonly scaleMin: number;
+  readonly scaleMax: number;
+  readonly rotate: number;
+  readonly alphaMultiplier: number;
+  readonly particleAlphaMin: number;
+  readonly particleAlphaMax: number;
+  readonly maxAliveParticles: number;
+}
 
 const GOLDEN_RATIO_X = 0.6180339887498949;
 const GOLDEN_RATIO_Y = 0.4142135623730951;
@@ -154,6 +179,65 @@ export function weatherPlacements(
     placements.push({ kind, x, y });
   }
   return placements;
+}
+
+export function weatherParticlePlan(
+  kind: ParticleWeatherKind,
+  tuning: WeatherTuning,
+  height: number,
+): WeatherParticlePlan {
+  const safeHeight = Math.max(1, height);
+  const intensity = clamp(tuning.intensity, WEATHER_TUNING_RANGES.intensity.min, WEATHER_TUNING_RANGES.intensity.max);
+  const scale = clamp(tuning.scale, WEATHER_TUNING_RANGES.scale.min, WEATHER_TUNING_RANGES.scale.max);
+  const opacity = clamp(tuning.opacity, WEATHER_TUNING_RANGES.opacity.min, WEATHER_TUNING_RANGES.opacity.max);
+  const wind = clamp(tuning.wind, WEATHER_TUNING_RANGES.wind.min, WEATHER_TUNING_RANGES.wind.max);
+  const fallSpeed = clamp(tuning.fallSpeed, WEATHER_TUNING_RANGES.fallSpeed.min, WEATHER_TUNING_RANGES.fallSpeed.max);
+  const alphaMultiplier = opacity / 100;
+
+  if (kind === 'rain') {
+    const speedY = fallSpeed * 6;
+    const speedX = wind * 2.4;
+    const lifespan = ((safeHeight + PARTICLE_VERTICAL_MARGIN * 2) / speedY) * 1000;
+    const rawRotate = (-Math.atan2(speedX, speedY) * 180) / Math.PI;
+    return {
+      kind,
+      frequency: Math.max(4, Math.round(900 / (8 + intensity))),
+      speedX,
+      speedXVariance: 0,
+      speedY,
+      lifespan,
+      prewarmMs: Math.min(lifespan, PARTICLE_MAX_PREWARM_MS),
+      scale,
+      scaleMin: scale,
+      scaleMax: scale,
+      rotate: rawRotate === 0 ? 0 : rawRotate,
+      alphaMultiplier,
+      particleAlphaMin: 0.9,
+      particleAlphaMax: 0.9,
+      maxAliveParticles: PARTICLE_MAX_ALIVE,
+    };
+  }
+
+  const speedY = fallSpeed * 1.2;
+  const speedX = wind * 1.2;
+  const lifespan = ((safeHeight + PARTICLE_VERTICAL_MARGIN * 2) / speedY) * 1000;
+  return {
+    kind,
+    frequency: Math.max(10, Math.round(1800 / (10 + intensity))),
+    speedX,
+    speedXVariance: 28,
+    speedY,
+    lifespan,
+    prewarmMs: Math.min(lifespan, PARTICLE_MAX_PREWARM_MS),
+    scale,
+    scaleMin: scale * 0.45,
+    scaleMax: scale * 1.35,
+    rotate: 0,
+    alphaMultiplier,
+    particleAlphaMin: 0.35,
+    particleAlphaMax: 1,
+    maxAliveParticles: PARTICLE_MAX_ALIVE,
+  };
 }
 
 function fract(value: number): number {
