@@ -67,6 +67,11 @@ const hook = registerHooks({
 const { default: phaserRuntime } = await import('phaser');
 const { weatherTextureKey } = await import('../src/rendering/weather-textures.ts');
 const {
+  RAIN_SPLASH_TEXTURE_KEY,
+  SNOW_MELT_TEXTURE_KEY,
+  SNOW_TEXTURE_KEY,
+} = await import('../src/rendering/weather-precipitation.ts');
+const {
   HorizontalWrapProcessor,
   SnowSwayProcessor,
   SplashFrameProcessor,
@@ -187,6 +192,8 @@ interface FakeParticleEmitter {
   depth: number;
   alpha: number;
   alphaCalls: number[];
+  visible: boolean;
+  active: boolean;
   processors: Phaser.GameObjects.Particles.ParticleProcessor[];
   fastForwardCalls: FastForwardCall[];
   flowCounter: number;
@@ -202,6 +209,10 @@ interface FakeParticleEmitter {
   scene?: object;
   setDepth(value: number): FakeParticleEmitter;
   setAlpha(value: number): FakeParticleEmitter;
+  setVisible(value: boolean): FakeParticleEmitter;
+  setActive(value: boolean): FakeParticleEmitter;
+  pause(): FakeParticleEmitter;
+  resume(): FakeParticleEmitter;
   addParticleProcessor<T extends Phaser.GameObjects.Particles.ParticleProcessor>(processor: T): T;
   fastForward(time: number, delta?: number): FakeParticleEmitter;
   setConfig(config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig): FakeParticleEmitter;
@@ -369,6 +380,8 @@ function createFakeWorkbenchScene(options: FakeWorkbenchOptions = {}) {
           depth: 0,
           alpha: 1,
           alphaCalls: [],
+          visible: true,
+          active: true,
           processors: [],
           fastForwardCalls: [],
           flowCounter: typeof config.frequency === 'number' ? config.frequency : 0,
@@ -389,6 +402,22 @@ function createFakeWorkbenchScene(options: FakeWorkbenchOptions = {}) {
           setAlpha(value: number) {
             emitter.alpha = value;
             emitter.alphaCalls.push(value);
+            return emitter;
+          },
+          setVisible(value: boolean) {
+            emitter.visible = value;
+            return emitter;
+          },
+          setActive(value: boolean) {
+            emitter.active = value;
+            return emitter;
+          },
+          pause() {
+            emitter.active = false;
+            return emitter;
+          },
+          resume() {
+            emitter.active = true;
             return emitter;
           },
           addParticleProcessor<T extends Phaser.GameObjects.Particles.ParticleProcessor>(processor: T): T {
@@ -887,7 +916,7 @@ test('createWeatherPreview builds rain and snow emitters with bounded alive caps
   assert.equal(meltEmitter.initialConfig.maxAliveParticles, SNOW_MELT_MAX_ALIVE);
   assert.equal(meltEmitter.initialConfig.blendMode, phaserRuntime.BlendModes.NORMAL);
 
-  const snowTex = fake.textures.get('workbench-weather-snow');
+  const snowTex = fake.textures.get(SNOW_TEXTURE_KEY);
   assert.ok(snowTex);
   assert.equal(snowTex.width, SNOW_FLAKE_FRAME_COUNT * SNOW_FLAKE_FRAME_SIZE);
   assert.equal(snowTex.height, SNOW_FLAKE_FRAME_SIZE);
@@ -896,7 +925,7 @@ test('createWeatherPreview builds rain and snow emitters with bounded alive caps
   assert.ok(snowTex.fillRectCount > 0);
   assert.equal(snowTex.radialGradientCount, 0);
 
-  const meltTex = fake.textures.get('workbench-weather-snow-melt');
+  const meltTex = fake.textures.get(SNOW_MELT_TEXTURE_KEY);
   assert.ok(meltTex);
   assert.equal(meltTex.width, SNOW_MELT_FRAME_COUNT * SNOW_MELT_FRAME_SIZE);
   assert.equal(meltTex.height, SNOW_MELT_FRAME_SIZE);
@@ -1306,7 +1335,7 @@ test('rain death emits ground splashes inside viewport bounds, skips out-of-boun
   const rainEmitter = fake.emitters[0]!;
   const splashEmitter = fake.emitters[1]!;
 
-  const splashTex = fake.textures.get('workbench-weather-rain-splash');
+  const splashTex = fake.textures.get(RAIN_SPLASH_TEXTURE_KEY);
   assert.ok(splashTex);
   assert.equal(splashTex.width, RAIN_SPLASH_FRAME_COUNT * RAIN_SPLASH_FRAME_SIZE);
   assert.equal(splashTex.height, RAIN_SPLASH_FRAME_SIZE);

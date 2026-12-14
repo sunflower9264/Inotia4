@@ -220,7 +220,7 @@ export class StoryStageScene extends Phaser.Scene {
         outfits.push({ actorId: actor.id, memberId, wardrobe, outfit });
       }
       nextLayers = drawStoryMap(this, map);
-      nextWeather = createMapWeather(this, map, { enabled: displaySettings.weather });
+      nextWeather = createMapWeather(this, map, { enabled: displaySettings.weather, allowRandomRain: false });
       nextMovement = new MovementWorld(this, new NavigationWorld(map));
       nextCharacters = drawStoryCharacters(this, actors, appearances);
       const bound = new Set(stage.bindings.map(([, id]) => id));
@@ -245,7 +245,7 @@ export class StoryStageScene extends Phaser.Scene {
     }
     this.releaseStage(true);
     this.lease = lease; this.map = map; this.clearMap = nextLayers; this.mapWeather = nextWeather;
-    if (map.weather?.length) {
+    if (nextWeather.active) {
       this.unsubscribeWeather = displaySettings.subscribeWeather(enabled => this.mapWeather?.setEnabled(enabled));
     }
     this.movement = nextMovement;

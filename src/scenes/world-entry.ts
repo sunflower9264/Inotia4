@@ -370,8 +370,12 @@ async function mountWorldRuntime(
   host.unsubscribeWeather?.();
   host.unsubscribeWeather = undefined;
   host.mapWeather?.destroy();
-  host.mapWeather = createMapWeather(scene, map, { enabled: displaySettings.weather });
-  if (map.weather?.length) {
+  host.mapWeather = createMapWeather(scene, map, {
+    enabled: displaySettings.weather,
+    paused: host.stageOccluded || !host.canCombatControl,
+    allowRandomRain: true,
+  });
+  if (host.mapWeather.active) {
     host.unsubscribeWeather = displaySettings.subscribeWeather(enabled => host.mapWeather?.setEnabled(enabled));
   }
   host.groundLootView = new GroundLootView(scene, host.app.items, (clip, x, y) => createEffect(scene, clip, x, y, true));

@@ -1,4 +1,5 @@
 import type { MapWeatherPlacement, WeatherKind } from './content.ts';
+import type { PrecipitationKind } from './weather-climate.ts';
 
 export const WEATHER_KINDS = ['fog', 'sunspot', 'sunbeam', 'shade', 'lantern-glow', 'cloud-shadow'] as const satisfies readonly WeatherKind[];
 
@@ -153,4 +154,19 @@ export function weatherCropRect(
   mapHeight: number,
 ): WeatherCropRect {
   return writeWeatherCropRect({ x: 0, y: 0, width: 0, height: 0, full: false, empty: false }, kind, x, y, mapWidth, mapHeight);
+}
+
+export function weatherPlacementAllowedWithPrecipitation(
+  kind: WeatherKind,
+  precipitation: PrecipitationKind | null,
+): boolean {
+  return !(precipitation === 'rain' && (kind === 'sunbeam' || kind === 'sunspot'));
+}
+
+export function filterWeatherPlacementsForPrecipitation(
+  placements: readonly MapWeatherPlacement[],
+  precipitation: PrecipitationKind | null,
+): readonly MapWeatherPlacement[] {
+  if (precipitation !== 'rain' || !placements.length) return placements;
+  return placements.filter(placement => weatherPlacementAllowedWithPrecipitation(placement.kind, precipitation));
 }

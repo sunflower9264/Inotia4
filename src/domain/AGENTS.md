@@ -8,7 +8,7 @@
 - **会话与事务协作者**：`session.ts`（唯一权威入口、`batchNotifications`、`atomic` 与两阶段 `applyStoryCommands`），内部协作者 `session-{enemies,quests,state-validation,state-snapshot,story-commands,settlement,transactions}.ts` 及检查点 `session-checkpoint.ts`。
 - **剧情、任务与舞台**：`campaign.ts`、`quest-*.ts`、`story-*.ts`（`story-director.ts`、`story-event-watcher.ts`、`story-presentation-driver.ts`、`story-npc-interactions.ts`、`story-runtime.ts`、`story-world.ts`、`story-graph.ts` 32 层上限等）、`actor-ref.ts`、`scene-{plan,snapshot,delta,visit}.ts`、`playback-checkpoint.ts`。
 - **战斗、技能与成长**：`battle.ts`、`combat*.ts`（含 `combat-hit-settlement.ts`、`combat-skill-settlement.ts` 等）、`basic-attack*.ts`、`skill-*.ts`、`action-*.ts`、`attack-*.ts`、`buff-*.ts`、`character-stats.ts`、`physical-hit.ts`、`pressure-enemies.ts`。
-- **队伍、敌人、寻路与天气**：`party*.ts`、`enemy-*.ts`、`world-enemies.ts`、`friendly-summon-ai.ts`、`summon-*.ts`、`navigation-world.ts`、`pathfinding.ts`、`flow-field.ts`、`path-budget.ts`、`interaction.ts`、`weather.ts`。
+- **队伍、敌人、寻路与天气**：`party*.ts`、`enemy-*.ts`、`world-enemies.ts`、`friendly-summon-ai.ts`、`summon-*.ts`、`navigation-world.ts`、`pathfinding.ts`、`flow-field.ts`、`path-budget.ts`、`interaction.ts`、`weather.ts`、`weather-climate.ts`、`weather-precipitation.ts`。
 - **物品、经济、存档与界面规则**：`items.ts`、`bag.ts`、`inventory.ts`、`drops.ts`、`loot-pity.ts`、`ground-loot.ts`、`equipment-*.ts`、`shop.ts`、`crafting.ts`、`enhancement.ts`、`money.ts`、`save-game.ts`、`cloud-save.ts`、`wardrobe.ts`、`menu-panels.ts`、`changelog.ts`。
 
 ## 红线与不变量

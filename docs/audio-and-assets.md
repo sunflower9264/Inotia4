@@ -14,7 +14,10 @@ sources:
   - src/application/web-asset-cache.ts
   - src/domain/story-preparation.ts
   - src/domain/weather.ts
+  - src/domain/weather-climate.ts
+  - src/domain/weather-precipitation.ts
   - src/rendering/weather-textures.ts
+  - src/rendering/weather-precipitation.ts
   - src/scenes/audio-scene.ts
   - tools/build.ts
   - tools/build-web-packs.ts
@@ -106,5 +109,5 @@ related:
 
 - 浏览器访问开发服 `http://localhost:4003/tools/warrior-viewer/index.html` 可打开龙枪武士专属调试工作台（源码见 `tools/warrior-viewer/`），支持逐帧检查 7 部位纸娃娃切片、14 把长枪武器资产、四向动作与枪芒特效事件帧、外观兼容预设与龙枪全量素材规格导出。
 - 三个工作台（动作工作台、任务剧情工作台、天气效果工作台）共用 `style.css`，页面顶部通过统一的 `.workbench-tabs` 选项卡互相切换，当前页以 `aria-current="page"` 高亮。
-- 浏览器访问 `http://localhost:4003/tools/warrior-viewer/weather.html` 可打开天气效果工作台：雾、云影、阳光光束、阳光光斑、灯光、阴影六种原版效果直接复用游戏内 `src/domain/weather.ts` 与 `src/rendering/weather-textures.ts` 的纹理和混合方式，可在真实地图背景上实时预览；雨、雪是工具内 Phaser 粒子原型，可调强度、大小、不透明度、风力与下落速度，尚未接入游戏运行时。
+- 浏览器访问 `http://localhost:4003/tools/warrior-viewer/weather.html` 可打开天气效果工作台：雾、云影、阳光光束、阳光光斑、灯光、阴影六种原版效果与雨、雪两种降水效果统一复用 `src/domain/weather*.ts` 与 `src/rendering/weather-*.ts`，可在真实地图背景上实时预览与调参（强度、大小、不透明度、风力、下落速度及地面溅射/落地轻融开关）。
 - 修改或新建职业纸娃娃握点、遮挡层序、像素刀光特效与几何防回归检查时，必须先阅读项目内置技能 `.agents/skills/character-animation-craft/SKILL.md` 并运行其 `inspect-animation-quality.ts` 像素体检脚本。

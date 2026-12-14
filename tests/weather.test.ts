@@ -9,6 +9,7 @@ import type { ActorDefinition, MapWeatherPlacement, WeatherKind, WorldMap } from
 import {
   advanceWeatherInstances,
   createWeatherInstances,
+  filterWeatherPlacementsForPrecipitation,
   WEATHER_DRIFT_SPEED,
   WEATHER_KINDS,
   WEATHER_MAX_COUNT,
@@ -16,15 +17,47 @@ import {
   WEATHER_WRAP_MARGIN,
   weatherCropRect,
   weatherDriftDirection,
+  weatherPlacementAllowedWithPrecipitation,
 } from '../src/domain/weather.ts';
+import {
+  DEFAULT_OUTDOOR_RAIN_CHANCE,
+  OUTDOOR_RAIN_MAP_IDS,
+  resolveMapClimate,
+  resolveMapPrecipitation,
+  SNOW_MAP_IDS,
+} from '../src/domain/weather-climate.ts';
 import { displaySettings } from '../src/application/display-settings.ts';
-import { MAP_WEATHER_DEPTH } from '../src/rendering/depths.ts';
+import {
+  MAP_WEATHER_DEPTH,
+  MAP_WEATHER_GROUND_DEPTH,
+  MAP_WEATHER_PRECIPITATION_DEPTH,
+} from '../src/rendering/depths.ts';
 import { stageSnapshot } from './helpers/story-stage.ts';
 
 const PHASER_TEST_STUB = `
 export default {
   BlendModes: { NORMAL: 0, ADD: 1, MULTIPLY: 2, SCREEN: 3 },
   TintModes: { FILL: 0, OVERLAY: 1 },
+  Math: {
+    DegToRad: (degrees) => (degrees * Math.PI) / 180,
+    RadToDeg: (radians) => (radians * 180) / Math.PI,
+  },
+  GameObjects: {
+    Particles: {
+      ParticleProcessor: class {
+        constructor(x = 0, y = 0, active = true) {
+          this.x = x;
+          this.y = y;
+          this.active = active;
+          this.emitter = null;
+        }
+        update() {}
+        destroy() {
+          this.emitter = null;
+        }
+      },
+    },
+  },
   Geom: {
     Rectangle: class {
       constructor(x = 0, y = 0, width = 0, height = 0) {
@@ -58,6 +91,9 @@ const {
   synthesizeWeatherPixels,
   weatherTextureKey,
 } = await import('../src/rendering/weather-textures.ts');
+const {
+  MapBoundsClipProcessor,
+} = await import('../src/rendering/weather-precipitation.ts');
 const { createMapWeather } = await import('../src/rendering/map-weather.ts');
 const { StoryStageScene } = await import('../src/scenes/story-stage-scene.ts');
 const { MovementWorld } = await import('../src/rendering/movement-world.ts');
@@ -213,6 +249,70 @@ interface FakeWeatherImage {
   destroy(): void;
 }
 
+interface FakeTextureFrame {
+  name: number | string;
+  sourceIndex: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+interface FakeParticle {
+  x: number;
+  y: number;
+  velocityX: number;
+  velocityY: number;
+  scaleX: number;
+  scaleY: number;
+  alpha: number;
+  angle: number;
+  rotation: number;
+  life: number;
+  lifeCurrent: number;
+  frame?: FakeTextureFrame;
+}
+
+interface FakeParticleEmitter {
+  x: number;
+  y: number;
+  textureKey: string;
+  config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig;
+  setConfigCalls: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig[];
+  depth: number;
+  alpha: number;
+  visible: boolean;
+  active: boolean;
+  processors: Phaser.GameObjects.Particles.ParticleProcessor[];
+  fastForwardCalls: Array<{ time: number; delta: number | undefined }>;
+  flowCounter: number;
+  alive: FakeParticle[];
+  emitCallback: ((particle: Phaser.GameObjects.Particles.Particle) => void) | null;
+  deathCallback: ((particle: Phaser.GameObjects.Particles.Particle) => void) | null;
+  emitParticleAtCalls: Array<{ x: number; y: number; count: number }>;
+  killAllCalls: number;
+  destroyed: boolean;
+  scene?: object;
+  setDepth(value: number): FakeParticleEmitter;
+  setAlpha(value: number): FakeParticleEmitter;
+  setVisible(value: boolean): FakeParticleEmitter;
+  setActive(value: boolean): FakeParticleEmitter;
+  pause(): FakeParticleEmitter;
+  resume(): FakeParticleEmitter;
+  addParticleProcessor<T extends Phaser.GameObjects.Particles.ParticleProcessor>(processor: T): T;
+  fastForward(time: number, delta?: number): FakeParticleEmitter;
+  setConfig(config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig): FakeParticleEmitter;
+  onParticleEmit(callback?: (particle: Phaser.GameObjects.Particles.Particle) => void): FakeParticleEmitter;
+  onParticleDeath(callback?: (particle: Phaser.GameObjects.Particles.Particle) => void): FakeParticleEmitter;
+  emitParticleAt(x?: number, y?: number, count?: number): FakeParticle;
+  killAll(): FakeParticleEmitter;
+  forEachAlive(
+    callback: (particle: Phaser.GameObjects.Particles.Particle, emitter: Phaser.GameObjects.Particles.ParticleEmitter) => void,
+    context?: unknown,
+  ): FakeParticleEmitter;
+  destroy(): void;
+}
+
 function createFakeScene(options: {
   failOnAdd?: number;
   buggyAddBlendMode?: boolean;
@@ -221,7 +321,17 @@ function createFakeScene(options: {
   ignorePush?: boolean;
 } = {}) {
   const images: FakeWeatherImage[] = [];
-  const textures = new Map<string, { width: number; height: number; refreshed: boolean }>();
+  const emitters: FakeParticleEmitter[] = [];
+  const textures = new Map<
+    string,
+    {
+      width: number;
+      height: number;
+      refreshed: boolean;
+      frames: Map<number | string, FakeTextureFrame>;
+      get: (name?: number | string) => FakeTextureFrame;
+    }
+  >();
   const removedTextures: string[] = [];
   let createdCanvasCount = 0;
   let addCount = 0;
@@ -246,16 +356,43 @@ function createFakeScene(options: {
     game: { renderer },
     textures: {
       exists: (key: string) => textures.has(key),
+      get: (key: string) => {
+        const record = textures.get(key);
+        if (!record) throw new Error(`Texture ${key} does not exist`);
+        return record;
+      },
       remove: (key: string) => { removedTextures.push(key); textures.delete(key); },
       createCanvas: (key: string, width: number, height: number) => {
         createdCanvasCount++;
-        const record = { width, height, refreshed: false };
+        const frames = new Map<number | string, FakeTextureFrame>();
+        const record = {
+          width,
+          height,
+          refreshed: false,
+          frames,
+          get: (name: number | string = '__BASE') => {
+            const frame = frames.get(name);
+            if (!frame) throw new Error(`Frame ${String(name)} not found in texture ${key}`);
+            return frame;
+          },
+        };
         textures.set(key, record);
         return {
           key,
           context: {
+            fillStyle: '',
+            createLinearGradient: () => ({ addColorStop() {} }),
+            fillRect() {},
             createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
             putImageData() {},
+          },
+          add(name: number | string, sourceIndex: number, x: number, y: number, w: number, h: number) {
+            const frame: FakeTextureFrame = { name, sourceIndex, x, y, width: w, height: h };
+            frames.set(name, frame);
+            return frame;
+          },
+          get(name: number | string = '__BASE') {
+            return record.get(name);
           },
           refresh() { record.refreshed = true; },
         };
@@ -282,11 +419,121 @@ function createFakeScene(options: {
         images.push(image);
         return image;
       },
+      particles(
+        x: number,
+        y: number,
+        textureKey: string,
+        config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig,
+      ) {
+        const emitter: FakeParticleEmitter = {
+          x,
+          y,
+          textureKey,
+          config: { ...config },
+          setConfigCalls: [],
+          depth: 0,
+          alpha: 1,
+          visible: true,
+          active: true,
+          processors: [],
+          fastForwardCalls: [],
+          flowCounter: typeof config.frequency === 'number' ? config.frequency : 0,
+          alive: [],
+          emitCallback: null,
+          deathCallback: null,
+          emitParticleAtCalls: [],
+          killAllCalls: 0,
+          destroyed: false,
+          scene: {},
+          setDepth(value: number) { emitter.depth = value; return emitter; },
+          setAlpha(value: number) { emitter.alpha = value; return emitter; },
+          setVisible(value: boolean) { emitter.visible = value; return emitter; },
+          setActive(value: boolean) {
+            emitter.active = value;
+            return emitter;
+          },
+          pause() {
+            emitter.active = false;
+            return emitter;
+          },
+          resume() {
+            emitter.active = true;
+            return emitter;
+          },
+          addParticleProcessor<T extends Phaser.GameObjects.Particles.ParticleProcessor>(processor: T): T {
+            processor.emitter = emitter as unknown as Phaser.GameObjects.Particles.ParticleEmitter;
+            emitter.processors.push(processor);
+            return processor;
+          },
+          fastForward(time: number, delta?: number) {
+            emitter.fastForwardCalls.push({ time, delta });
+            return emitter;
+          },
+          setConfig(nextConfig: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig) {
+            const snapshot = { ...nextConfig };
+            emitter.config = snapshot;
+            emitter.setConfigCalls.push(snapshot);
+            emitter.flowCounter = typeof nextConfig.frequency === 'number' ? nextConfig.frequency : 0;
+            return emitter;
+          },
+          onParticleEmit(callback) {
+            emitter.emitCallback = callback ?? null;
+            return emitter;
+          },
+          onParticleDeath(callback) {
+            emitter.deathCallback = callback ?? null;
+            return emitter;
+          },
+          emitParticleAt(px = emitter.x, py = emitter.y, count = 1) {
+            emitter.emitParticleAtCalls.push({ x: px, y: py, count });
+            const spawned: FakeParticle = {
+              x: px,
+              y: py,
+              velocityX: 0,
+              velocityY: 0,
+              scaleX: 1,
+              scaleY: 1,
+              alpha: 1,
+              angle: 0,
+              rotation: 0,
+              life: 1000,
+              lifeCurrent: 1000,
+            };
+            emitter.alive.push(spawned);
+            return spawned;
+          },
+          killAll() {
+            emitter.killAllCalls++;
+            emitter.alive.length = 0;
+            return emitter;
+          },
+          forEachAlive(callback, context) {
+            for (const particle of emitter.alive) {
+              callback.call(
+                context,
+                particle as unknown as Phaser.GameObjects.Particles.Particle,
+                emitter as unknown as Phaser.GameObjects.Particles.ParticleEmitter,
+              );
+            }
+            return emitter;
+          },
+          destroy() {
+            emitter.destroyed = true;
+            emitter.scene = undefined;
+            for (const processor of emitter.processors) {
+              processor.destroy();
+            }
+          },
+        };
+        emitters.push(emitter);
+        return emitter;
+      },
     },
   };
   return {
     scene: scene as unknown as Phaser.Scene,
     images,
+    emitters,
     textures,
     removedTextures,
     blendModes,
@@ -641,7 +888,7 @@ test('WorldScene advances weather only while canCombatControl is true and cleans
     game: fake.scene.game,
     textures: fake.scene.textures,
     add: fake.scene.add,
-    cameras: { main: { setBackgroundColor() {} } },
+    cameras: { main: { setBackgroundColor() {}, setVisible() {} } },
     scale: { width: 640, height: 360, on() {}, off() {} },
     input: { on() {}, off() {}, keyboard: null },
     sys: { isActive: () => true, isPaused: () => false },
@@ -655,6 +902,7 @@ test('WorldScene advances weather only while canCombatControl is true and cleans
     syncHud() {},
     refreshCombatHudIfTickChanged() {},
     layoutHud() {},
+    updateQuestMarkerPositions() {},
   });
 
   const handle = createMapWeather(scene as unknown as Phaser.Scene, {
@@ -748,4 +996,335 @@ test('all 416 maps carry exact native weather placements (129 maps, 465 instance
   const mistVillage = JSON.parse(fs.readFileSync(new URL('../public/content/maps/mist-village-1b503cf0.json', import.meta.url), 'utf8')) as WorldMap;
   assert.equal(mistVillage.weather?.length, 7);
   assert.ok(mistVillage.weather?.every(item => item.kind === 'fog'));
+});
+
+test('416-map climate catalog references valid disjoint maps and classifies snow, outdoor, and sheltered biomes accurately', () => {
+  const world = JSON.parse(fs.readFileSync(new URL('../public/content/world.json', import.meta.url), 'utf8')) as {
+    maps: { id: string; file: string }[];
+  };
+  const validMapIds = new Set(world.maps.map(entry => entry.id));
+
+  assert.ok(SNOW_MAP_IDS.size > 0);
+  assert.ok(OUTDOOR_RAIN_MAP_IDS.size > 0);
+
+  for (const id of SNOW_MAP_IDS) {
+    assert.ok(validMapIds.has(id), `SNOW_MAP_IDS 包含 world.json 中不存在的地图 ${id}`);
+    assert.equal(OUTDOOR_RAIN_MAP_IDS.has(id), false, `${id} 不得同时属于 SNOW_MAP_IDS 与 OUTDOOR_RAIN_MAP_IDS`);
+  }
+  for (const id of OUTDOOR_RAIN_MAP_IDS) {
+    assert.ok(validMapIds.has(id), `OUTDOOR_RAIN_MAP_IDS 包含 world.json 中不存在的地图 ${id}`);
+  }
+
+  for (const snowId of [
+    'snow-fey-village-b6acd59c',
+    'snowfield-1-2c795118',
+    'mist-village-1b503cf0',
+    'northern-winds-forest-9e4c10fe',
+    'phantom-forest-1-bbe4caac',
+  ]) {
+    assert.equal(resolveMapClimate(snowId), 'snow', `${snowId} 应判定为雪地室外地图`);
+  }
+
+  for (const outdoorId of [
+    'shadow-camp',
+    'training-dungeon-one',
+    'berkel-capital',
+    'pendrik-village-14276a64',
+    'heket-greenlands-38fa92bf',
+    'oogle-habitat-2-92d8a154',
+  ]) {
+    assert.equal(resolveMapClimate(outdoorId), 'outdoor', `${outdoorId} 应判定为室外可下雨地图`);
+  }
+
+  for (const shelteredId of [
+    'silent-cave-entrance',
+    'shadow-hall',
+    'kiyan-s-room-3b44ed56',
+    'mine-undergrounds-b1-2a701c06',
+    'ice-fortress-cde704d5',
+    'snowfield-caves-0d30c36e',
+    'dwarf-village-f9a49628',
+    'redhoods-hideout-59b7c357',
+    'hakan-desert-1-f08340a0',
+    'blazing-desert-1-f2552cd7',
+    'monster-ai-test-map-9ac66f1c',
+  ]) {
+    assert.equal(resolveMapClimate(shelteredId), 'sheltered', `${shelteredId} 应判定为室内/洞穴/沙漠避雨地图`);
+  }
+});
+
+test('resolveMapPrecipitation makes snow permanent, outdoor rain probabilistic and toggleable, and sheltered maps dry', () => {
+  assert.equal(resolveMapPrecipitation('snowfield-1-2c795118', { random: () => 0.99 }), 'snow');
+  assert.equal(resolveMapPrecipitation('snowfield-1-2c795118', { allowRandomRain: false, random: () => 0.99 }), 'snow');
+
+  assert.equal(resolveMapPrecipitation('shadow-camp', { random: () => 0 }), 'rain');
+  assert.equal(resolveMapPrecipitation('shadow-camp', { random: () => DEFAULT_OUTDOOR_RAIN_CHANCE - 1e-6 }), 'rain');
+  assert.equal(resolveMapPrecipitation('shadow-camp', { random: () => DEFAULT_OUTDOOR_RAIN_CHANCE }), null);
+  assert.equal(resolveMapPrecipitation('shadow-camp', { random: () => 0.99 }), null);
+  assert.equal(resolveMapPrecipitation('shadow-camp', { rainChance: 0.6, random: () => 0.5 }), 'rain');
+  assert.equal(resolveMapPrecipitation('shadow-camp', { rainChance: 0.6, random: () => 0.6 }), null);
+  assert.equal(resolveMapPrecipitation('shadow-camp', { allowRandomRain: false, random: () => 0 }), null);
+
+  assert.equal(resolveMapPrecipitation('silent-cave-entrance', { random: () => 0 }), null);
+  assert.equal(resolveMapPrecipitation('hakan-desert-1-f08340a0', { random: () => 0, rainChance: 1 }), null);
+});
+
+test('precipitation coexistence suppresses sunbeam/sunspot during rain while keeping fog/shade/lantern/cloud and all placements in snow', () => {
+  const allPlacements: MapWeatherPlacement[] = [
+    { kind: 'fog', x: 120, y: 160 },
+    { kind: 'shade', x: 200, y: 200 },
+    { kind: 'sunbeam', x: 160, y: 140 },
+    { kind: 'sunspot', x: 240, y: 220 },
+    { kind: 'lantern-glow', x: 180, y: 180 },
+    { kind: 'cloud-shadow', x: 260, y: 240 },
+  ];
+
+  assert.equal(weatherPlacementAllowedWithPrecipitation('fog', 'rain'), true);
+  assert.equal(weatherPlacementAllowedWithPrecipitation('shade', 'rain'), true);
+  assert.equal(weatherPlacementAllowedWithPrecipitation('lantern-glow', 'rain'), true);
+  assert.equal(weatherPlacementAllowedWithPrecipitation('cloud-shadow', 'rain'), true);
+  assert.equal(weatherPlacementAllowedWithPrecipitation('sunbeam', 'rain'), false);
+  assert.equal(weatherPlacementAllowedWithPrecipitation('sunspot', 'rain'), false);
+  for (const kind of WEATHER_KINDS) {
+    assert.equal(weatherPlacementAllowedWithPrecipitation(kind, 'snow'), true);
+    assert.equal(weatherPlacementAllowedWithPrecipitation(kind, null), true);
+  }
+  assert.deepEqual(
+    filterWeatherPlacementsForPrecipitation(allPlacements, 'rain').map(item => item.kind),
+    ['fog', 'shade', 'lantern-glow', 'cloud-shadow'],
+  );
+
+  const rainyRun = createFakeScene();
+  const rainyHandle = createMapWeather(rainyRun.scene, {
+    id: 'shadow-camp',
+    width: 400,
+    height: 480,
+    weather: allPlacements,
+  }, { enabled: true, random: () => 0 });
+  assert.equal(rainyHandle.active, true);
+  assert.equal(rainyHandle.precipitation, 'rain');
+  const rainyKeys = rainyRun.images.map(image => image.key);
+  assert.equal(rainyKeys.includes(weatherTextureKey('sunbeam')), false, '下雨时不生成阳光光束');
+  assert.equal(rainyKeys.includes(weatherTextureKey('sunspot')), false, '下雨时不生成阳光光斑');
+  assert.equal(rainyKeys.includes(weatherTextureKey('fog')), true, '下雨时可与雾并存');
+  assert.equal(rainyKeys.includes(weatherTextureKey('shade')), true);
+  assert.equal(rainyKeys.includes(weatherTextureKey('cloud-shadow')), true);
+  assert.equal(rainyKeys.filter(key => key === weatherTextureKey('lantern-glow')).length, 2);
+  assert.equal(rainyRun.emitters.length, 2);
+  rainyHandle.destroy();
+
+  const dryRun = createFakeScene();
+  const dryHandle = createMapWeather(dryRun.scene, {
+    id: 'shadow-camp',
+    width: 400,
+    height: 480,
+    weather: allPlacements,
+  }, { enabled: true, random: () => 0.99 });
+  assert.equal(dryHandle.active, true);
+  assert.equal(dryHandle.precipitation, null);
+  const dryKeys = dryRun.images.map(image => image.key);
+  assert.equal(dryKeys.includes(weatherTextureKey('sunbeam')), true);
+  assert.equal(dryKeys.includes(weatherTextureKey('sunspot')), true);
+  assert.equal(dryRun.images.length, 7);
+  assert.equal(dryRun.emitters.length, 0);
+  dryHandle.destroy();
+
+  const snowRun = createFakeScene();
+  const snowPlacements: MapWeatherPlacement[] = [
+    { kind: 'fog', x: 120, y: 160 },
+    { kind: 'shade', x: 200, y: 200 },
+    { kind: 'sunbeam', x: 160, y: 140 },
+    { kind: 'sunspot', x: 240, y: 220 },
+  ];
+  const snowHandle = createMapWeather(snowRun.scene, {
+    id: 'white-valley-1-d6c55108',
+    width: 400,
+    height: 480,
+    weather: snowPlacements,
+  }, { enabled: true, random: () => 0.99 });
+  assert.equal(snowHandle.active, true);
+  assert.equal(snowHandle.precipitation, 'snow');
+  assert.equal(snowRun.emitters.length, 2);
+  assert.equal(snowRun.images.length, 4);
+  assert.ok(snowRun.images.some(image => image.key === weatherTextureKey('sunbeam')));
+  assert.ok(snowRun.images.some(image => image.key === weatherTextureKey('sunspot')));
+  snowHandle.destroy();
+});
+
+test('createMapWeather handles precipitation-only snow maps, depths, lazy allocation, pause vs disable state, and MapBoundsClipProcessor', () => {
+  assert.ok(MAP_WEATHER_GROUND_DEPTH < 0);
+  assert.ok(MAP_WEATHER_PRECIPITATION_DEPTH > MAP_WEATHER_DEPTH);
+
+  const snowOnlyRun = createFakeScene();
+  const snowOnly = createMapWeather(snowOnlyRun.scene, {
+    id: 'snowfield-5-cd2e1c6a',
+    width: 480,
+    height: 360,
+    weather: undefined,
+  }, { enabled: true });
+  assert.equal(snowOnly.active, true);
+  assert.equal(snowOnly.precipitation, 'snow');
+  assert.equal(snowOnlyRun.images.length, 0);
+  assert.equal(snowOnlyRun.emitters.length, 2);
+  const falling = snowOnlyRun.emitters[0]!;
+  const ground = snowOnlyRun.emitters[1]!;
+  assert.equal(falling.depth, MAP_WEATHER_PRECIPITATION_DEPTH);
+  assert.equal(ground.depth, MAP_WEATHER_GROUND_DEPTH);
+  assert.equal(falling.visible, true);
+  assert.equal(ground.visible, true);
+  assert.equal(falling.active, true);
+  assert.equal(ground.active, true);
+
+  snowOnly.setPaused(true);
+  assert.equal(falling.active, false);
+  assert.equal(ground.active, false);
+  assert.equal(falling.visible, true, '暂停时保持可见，冻结在当前画面');
+  assert.equal(ground.visible, true);
+
+  snowOnly.setPaused(false);
+  assert.equal(falling.active, true);
+  assert.equal(ground.active, true);
+
+  snowOnly.setEnabled(false);
+  assert.equal(falling.visible, false);
+  assert.equal(ground.visible, false);
+  assert.equal(falling.active, false);
+  assert.equal(ground.active, false);
+
+  snowOnly.setPaused(false);
+  assert.equal(falling.active, false, '天气开关关闭期间解除暂停不得提前恢复发射器');
+  assert.equal(ground.active, false);
+  assert.equal(falling.visible, false);
+  assert.equal(ground.visible, false);
+
+  snowOnly.setEnabled(true);
+  assert.equal(falling.visible, true);
+  assert.equal(ground.visible, true);
+  assert.equal(falling.active, true);
+  assert.equal(ground.active, true);
+
+  snowOnly.destroy();
+  assert.equal(falling.destroyed, true);
+  assert.equal(ground.destroyed, true);
+
+  const lazyRun = createFakeScene();
+  const lazySnow = createMapWeather(lazyRun.scene, {
+    id: 'snowfield-5-cd2e1c6a',
+    width: 480,
+    height: 360,
+    weather: undefined,
+  }, { enabled: false });
+  assert.equal(lazySnow.active, true);
+  assert.equal(lazySnow.precipitation, 'snow');
+  assert.equal(lazyRun.emitters.length, 0, '关闭天气时延迟创建降水发射器');
+  assert.equal(lazyRun.createdCanvasCount(), 0, '关闭天气时不分配降水纹理');
+
+  lazySnow.setEnabled(true);
+  assert.equal(lazyRun.emitters.length, 2);
+  assert.ok(lazyRun.createdCanvasCount() > 0);
+  assert.equal(lazyRun.emitters[0]!.visible, true);
+  assert.equal(lazyRun.emitters[0]!.active, true);
+  lazySnow.setEnabled(false);
+  assert.equal(lazyRun.emitters[0]!.visible, false);
+  assert.equal(lazyRun.emitters[0]!.active, false);
+  lazySnow.destroy();
+
+  const clip = new MapBoundsClipProcessor(400, 300);
+  const insideCases: Array<[number, number]> = [[0, 0], [200, 150], [400, 300]];
+  for (const [x, y] of insideCases) {
+    const particle = { x, y, alpha: 0.85 } as Phaser.GameObjects.Particles.Particle;
+    clip.update(particle);
+    assert.equal(particle.alpha, 0.85, `地图内粒子 (${x}, ${y}) 保留原透明度`);
+  }
+  const outsideCases: Array<[number, number]> = [[-0.5, 150], [400.5, 150], [200, -0.5], [200, 300.5]];
+  for (const [x, y] of outsideCases) {
+    const particle = { x, y, alpha: 0.85 } as Phaser.GameObjects.Particles.Particle;
+    clip.update(particle);
+    assert.equal(particle.alpha, 0, `地图外粒子 (${x}, ${y}) 透明度归零以防溢出黑边`);
+  }
+});
+
+test('WorldScene.update pauses mapWeather while locked (!canCombatControl) and resumes when unlocked', t => {
+  const prevWeather = displaySettings.weather;
+  displaySettings.setWeather(true);
+  t.after(() => displaySettings.setWeather(prevWeather));
+
+  const fake = createFakeScene();
+  const events = new EventEmitter();
+  let locked = false;
+  const app = {
+    locked: false,
+    suspended: false,
+    ui: { ready: true, controlLayoutEditing: false, keyBindingEditing: false, closeDefeat() {} },
+    director: { busy: false },
+    domUi: { setLayerVisible() {} },
+  };
+  Object.defineProperty(app, 'locked', { get: () => locked, set: (v: boolean) => { locked = v; } });
+
+  const scene = new WorldScene(app as unknown as StoryContext);
+  Object.assign(scene, {
+    events,
+    game: fake.scene.game,
+    textures: fake.scene.textures,
+    add: fake.scene.add,
+    cameras: { main: { setBackgroundColor() {}, setVisible() {} } },
+    scale: { width: 640, height: 360, on() {}, off() {} },
+    input: { on() {}, off() {}, keyboard: null },
+    sys: { isActive: () => true, isPaused: () => false },
+    scene: { isActive: () => false, isPaused: () => false, get: () => undefined, restart() {}, stop() {} },
+    loadingWorld: false,
+    destroyed: false,
+    stageOccluded: false,
+    player: { container: { x: 100, y: 100 } },
+    movement: { stop() {}, position: () => ({ x: 100, y: 100 }) },
+    options: {},
+    syncHud() {},
+    refreshCombatHudIfTickChanged() {},
+    layoutHud() {},
+    updateQuestMarkerPositions() {},
+  });
+
+  const handle = createMapWeather(scene as unknown as Phaser.Scene, {
+    id: 'snowfield-5-cd2e1c6a',
+    width: 480,
+    height: 360,
+    weather: undefined,
+  }, { enabled: true });
+  const pauseCalls: boolean[] = [];
+  const origSetPaused = handle.setPaused.bind(handle);
+  const wrappedHandle = {
+    ...handle,
+    setPaused(paused: boolean) {
+      pauseCalls.push(paused);
+      origSetPaused(paused);
+    },
+  };
+  Object.assign(scene as unknown as Record<string, unknown>, { mapWeather: wrappedHandle });
+
+  assert.equal(fake.emitters.length, 2);
+  scene.update(0, 16);
+  assert.equal(fake.emitters[0]!.active, true);
+  assert.equal(fake.emitters[1]!.active, true);
+
+  locked = true;
+  scene.update(16, 16);
+  assert.equal(pauseCalls[pauseCalls.length - 1], true);
+  assert.equal(fake.emitters[0]!.active, false);
+  assert.equal(fake.emitters[1]!.active, false);
+  assert.equal(fake.emitters[0]!.visible, true);
+
+  locked = false;
+  scene.update(32, 16);
+  assert.equal(pauseCalls[pauseCalls.length - 1], false);
+  assert.equal(fake.emitters[0]!.active, true);
+  assert.equal(fake.emitters[1]!.active, true);
+
+  scene.setStageOccluded(true);
+  assert.equal(fake.emitters[0]!.active, false);
+  assert.equal(fake.emitters[1]!.active, false);
+  scene.setStageOccluded(false);
+  assert.equal(fake.emitters[0]!.active, true);
+  assert.equal(fake.emitters[1]!.active, true);
+
+  wrappedHandle.destroy();
 });

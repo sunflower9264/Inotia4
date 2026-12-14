@@ -259,6 +259,7 @@ export class WorldScene extends Phaser.Scene implements CombatWorldHost {
     const paused = occluded || !this.canCombatControl;
     this.pickupMessages?.setPaused(paused);
     this.groundLootView?.setPaused(paused);
+    this.mapWeather?.setPaused(paused);
     this.updateQuestMarkerPositions();
   }
 
@@ -793,6 +794,7 @@ export class WorldScene extends Phaser.Scene implements CombatWorldHost {
     );
     this.worldHud?.updateStatus();
     this.groundLootView?.setPaused(!this.canCombatControl);
+    this.mapWeather?.setPaused(!this.canCombatControl);
     if (this.canCombatControl) {
       this.loot.advance(stepDelta);
       this.mapWeather?.update(stepDelta);

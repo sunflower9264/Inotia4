@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: DOM/Phaser 双层界面、衣柜合成与渲染生命周期
-updated: 2026-12-11
+updated: 2026-12-14
 sources:
   - src/main.ts
   - src/application/browser-lifecycle.ts
@@ -41,7 +41,10 @@ sources:
   - src/rendering/outfit-pool.ts
   - src/rendering/webgl-recovery.ts
   - src/domain/weather.ts
+  - src/domain/weather-climate.ts
+  - src/domain/weather-precipitation.ts
   - src/rendering/weather-textures.ts
+  - src/rendering/weather-precipitation.ts
   - src/rendering/map-weather.ts
   - src/rendering/buff-loop-renderer.ts
   - src/rendering/characters.ts
@@ -115,4 +118,7 @@ related:
 - **战斗高频绘制复用**：
   - **对象池与屏外裁剪**：命中特效走 `EffectPool` 隐藏重播，伤害数字按容器增减精灵并全局缓存数字动画，进图先 `warm()` 预建避免首击 GC 尖峰；目标超出镜头外扩 520px 直接跳过特效与数字，同帧暴击光环/爆闪按出手者去重并以 8 个封顶；飞行弹道方向未变时不重建图层、纵坐标未变不写 `depth`；持续增益由 `BuffLoopRenderer` 复用容器，支持按 `loopEffects[].placement`（`'ground'` / 默认 `'above-characters'`）将地层光环置于角色容器前段、顶层循环置于末尾，切动作与附着特效统一按 `groundBuffLoopCount` / `characterTopLayerIndex`（`src/rendering/characters.ts`）对齐角色图层区间，避免地层光环被动作切换或附着打击挤乱层序；容器移除子对象时依赖 [P-004](patches.md) 补丁解绑 Phaser 的销毁监听，避免池化特效长期持有敌人容器。
   - **脚下选中圈与头顶高深度标记**：脚下绿/红圈（`TargetFocus`，24×18 独立常驻小图，深度 `y - 0.5`）换目标按真实时间做 567ms 脉冲；NPC 任务与近身气泡图标（`QuestMarker`）画在高于树冠 `10000` 的独立深度 `10001`，仅随有标记角色的移动或任务版本变化更新，不挂人物容器、不逐帧扫全图。
-  - **环境雾与光影（天气层，`domain/weather.ts`、`rendering/weather-textures.ts`、`rendering/map-weather.ts`）**：129 张地图的 465 处原版环境摆放（`fog` 漂移白雾、`cloud-shadow` 漂移暗雾云影、`sunbeam` 斜射光束、`sunspot` / `lantern-glow` 暖色光斑、`shade` 柔和暗影）统一画在树冠之上、任务图标之下的 `MAP_WEATHER_DEPTH = 10000.5`，并经 Phaser 原生 `setCrop` 裁切到 `[0, map.width] × [0, map.height]` 防止宽屏黑边溢光；6 种纹理在天气开启时按需用纯代码程序化合成并缓存为 `CanvasTexture`（关闭时不产生 CPU 合成与显存占用，WebGL 上下文丢失后自动重传，零外部图片素材），其中 `color-dodge` 光斑通过 WebGL 硬件自定义混合 `[DST_COLOR, ONE]`（规避 Phaser 4.2.1 `addBlendMode` 返回值 off-by-one）直接绘制；仅 `fog` 与 `cloud-shadow` 在正常游玩时按原版 `1000 / 120 px/s` 水平缓慢漂移并在 `[-50, mapWidth + 50]` 绕回，菜单与剧情舞台保持显示并暂停推进，并受环境设置中的「天气效果」（`displaySettings.weather`，默认开启）实时控制。
+  - **环境雾、光影与雨雪降水（天气层，`domain/weather.ts`、`domain/weather-climate.ts`、`domain/weather-precipitation.ts`、`rendering/weather-textures.ts`、`rendering/weather-precipitation.ts`、`rendering/map-weather.ts`）**：
+    - 原版 129 张地图的 465 处环境摆放（`fog`、`cloud-shadow`、`sunbeam`、`sunspot`、`lantern-glow`、`shade`）画在树冠之上、任务图标之下的 `MAP_WEATHER_DEPTH = 10000.5`，并经 Phaser 原生 `setCrop` 裁切到 `[0, map.width] × [0, map.height]` 防止宽屏黑边溢光；6 种纹理在天气开启时按需程序化合成并缓存为 `CanvasTexture`（`color-dodge` 光斑走 WebGL 自定义混合 `[DST_COLOR, ONE]`），`fog` 与 `cloud-shadow` 按 `1000 / 120 px/s` 水平漂移并在 `[-50, mapWidth + 50]` 绕回。
+    - 全部 416 张地图在 `src/domain/weather-climate.ts` 中显式归类为 47 张雪地室外图（`SNOW_MAP_IDS`，进图常驻下雪）、106 张室外雨天候选图（`OUTDOOR_RAIN_MAP_IDS`，探索进图按 `DEFAULT_OUTDOOR_RAIN_CHANCE = 0.35` 随机触发下雨；剧情舞台关闭随机下雨保持确定性）与 263 张室内/洞穴/地下/沙漠/测试图（不下雨雪）。下雨时通过 `filterWeatherPlacementsForPrecipitation` 抑制同图的 `sunbeam` 与 `sunspot`，同时保留 `fog`、`shade`、`lantern-glow`、`cloud-shadow` 共存；下雪保留原有摆放。
+    - 雨雪下落粒子画在 `MAP_WEATHER_PRECIPITATION_DEPTH = 10000.6`（雪花经 `MapBoundsClipProcessor`、雨丝经 `alpha` 回调严格裁切至 `[0, map.width] × [0, map.height]` 防黑边溢出），雨滴地面溅射水花与雪花落地轻融画在 `MAP_WEATHER_GROUND_DEPTH = -9999`（位于地面 `-10000` 之上、物件/角色与树冠 `10000` 之下自然被遮挡）；`WorldScene` 在失控（`!canCombatControl`）或剧情舞台遮挡（`setStageOccluded`）时调用 `mapWeather.setPaused` 冻结漂移与粒子，`displaySettings.weather` 关闭时延迟物化并实时显隐暂停。

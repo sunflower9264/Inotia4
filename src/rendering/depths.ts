@@ -13,3 +13,9 @@ export const EFFECT_DEPTH_OFFSET = 1;
 
 /** 地图环境雾与光影画在树冠（10000）之上、头顶任务图标（10001）之下。 */
 export const MAP_WEATHER_DEPTH = 10000.5;
+
+/** 降水着地效果（溅水花、雪花轻融）画在地面层（-10000）之上、地图物件（y >= 0）与角色之下。 */
+export const MAP_WEATHER_GROUND_DEPTH = -9999;
+
+/** 雨雪下落粒子画在树冠（10000）与环境雾（10000.5）之上、头顶任务图标（10001）之下。 */
+export const MAP_WEATHER_PRECIPITATION_DEPTH = 10000.6;

@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-14] feat | 雨雪降水天气接入正式游戏运行时并统一工作台渲染源
+
+- **416 张地图气候归类与降水共存规则（`src/domain/weather-climate.ts`、`src/domain/weather-precipitation.ts`、`src/domain/weather.ts`）**：基于全量 416 张地图底图视觉与结构核验，显式划分 47 张雪地室外地图（`SNOW_MAP_IDS`，常驻下雪）、106 张非沙漠/非测试室外地图（`OUTDOOR_RAIN_MAP_IDS`，正式探索进图以 `0.35` 概率随机下雨，剧情舞台关闭随机下雨保持确定性）与 263 张室内/洞穴/地下/沙漠/测试地图（不下雨雪）。新增 `weatherPlacementAllowedWithPrecipitation` / `filterWeatherPlacementsForPrecipitation`：下雨时抑制同图 `sunbeam` 与 `sunspot`，保留 `fog`、`shade`、`lantern-glow`、`cloud-shadow` 共存；下雪保留原有环境摆放。不改地图内容 JSON，不升 `SAVE_FORMAT`。
+- **共享程序化降水渲染层与场景生命周期（`src/rendering/depths.ts`、`src/rendering/weather-precipitation.ts`、`src/rendering/map-weather.ts`、`src/scenes/world-entry.ts`、`src/scenes/world-scene.ts`、`src/scenes/story-stage-scene.ts`）**：将雨丝/四帧地面溅射水花与冷蓝镶边四帧飘雪/三层景深摇曳/落地轻融提升为游戏与工作台共用的程序化粒子层；下落粒子画在 `MAP_WEATHER_PRECIPITATION_DEPTH = 10000.6` 并按地图边界裁切防止黑边溢出，地面溅射与轻融画在 `MAP_WEATHER_GROUND_DEPTH = -9999` 位于物件、角色与树冠之下；`WorldScene` 在失控与剧情遮挡（`setStageOccluded`）时暂停天气推进，`WorldEntry` / `StoryStageScene` 按 `mapWeather.active` 订阅 `displaySettings.weather` 实现延迟物化与实时显隐。
+- **工作台去重与回归覆盖（`tools/warrior-viewer/weather-model.ts`、`weather-preview.ts`、`weather-main.ts`、`tests/weather.test.ts`、`tests/weather-workbench.test.ts`）**：工作台直接复用 `src/domain/weather-precipitation.ts` 与 `src/rendering/weather-precipitation.ts`（删除约 700 行重复实现），补齐 416 地图气候目录、共存规则、延迟物化与遮挡暂停回归测试，同步更新 [ui-and-rendering.md](ui-and-rendering.md)、[audio-and-assets.md](audio-and-assets.md) 与目录级 `AGENTS.md`。
+
+---
+
 ## [2026-12-14] feat | 工作台统一分类选项卡并新增天气效果预览页
 
 - **统一顶部选项卡（`tools/warrior-viewer/index.html`、`quests.html`、`weather.html`、`style.css`）**：动作工作台、任务剧情工作台与天气效果工作台顶部改为同一排 `.workbench-tabs` 链接选项卡（动作工作台 / 任务剧情工作台 / 天气效果工作台），当前页用 `aria-current="page"` 高亮，替换原来两页之间的文字跳转链接。

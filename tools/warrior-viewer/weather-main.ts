@@ -225,7 +225,7 @@ function renderEffectButtons(): void {
     button.setAttribute('aria-pressed', String(definition.id === selectedEffect));
     button.append(makeTextSpan(definition.label));
     if (definition.group === 'prototype') {
-      const badge = makeTextSpan('未接入');
+      const badge = makeTextSpan('已接入');
       badge.className = 'effect-badge';
       button.append(badge);
     }
