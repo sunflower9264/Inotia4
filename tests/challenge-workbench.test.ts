@@ -7,15 +7,24 @@ import sharp from 'sharp';
 import {
   CHALLENGE_PREVIEW_ENTRIES,
   challengePreviewEntry,
+  featureOrigin,
   focusCrop,
+  groupExitClusters,
+  pointInTriggerRect,
 } from '../tools/warrior-viewer/challenge-model.ts';
+import { CHALLENGE_MAP_PATCHES } from '../tools/paint-challenge-maps.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CANOPY_ARCH_MAPS = new Set<string>([
+  'hall-of-abyss-f7a501f5',
+  'sealed-dungeon-1-3-3275afd4',
+]);
 
 function mapDocument(mapId: string): {
   columns: number;
   rows: number;
   blocked: boolean[];
+  water: number[];
   exits: { x: number; y: number; width: number; height: number }[];
 } {
   const file = path.join(ROOT, 'public', 'content', 'maps', `${mapId}.json`);
@@ -23,25 +32,32 @@ function mapDocument(mapId: string): {
     columns: number;
     rows: number;
     blocked: boolean[];
+    water?: number[];
     exits?: { x: number; y: number; width: number; height: number }[];
   };
   return {
     columns: parsed.columns,
     rows: parsed.rows,
     blocked: parsed.blocked,
+    water: parsed.water ?? [],
     exits: parsed.exits ?? [],
   };
 }
 
-test('代表性出口目录唯一、触发格在可走地面且不覆盖现有出口', () => {
-  assert.ok(CHALLENGE_PREVIEW_ENTRIES.length >= 4);
+test('代表性出口目录唯一、触发格与落点干燥可走、落点在触发区外且远离现有出口', () => {
+  assert.equal(CHALLENGE_PREVIEW_ENTRIES.length, 6);
   const ids = new Set(CHALLENGE_PREVIEW_ENTRIES.map(entry => entry.mapId));
   assert.equal(ids.size, CHALLENGE_PREVIEW_ENTRIES.length);
+  assert.deepEqual(
+    CHALLENGE_MAP_PATCHES.map(patch => patch.mapId),
+    CHALLENGE_PREVIEW_ENTRIES.map(entry => entry.mapId),
+  );
   for (const entry of CHALLENGE_PREVIEW_ENTRIES) {
     assert.equal(challengePreviewEntry(entry.mapId), entry);
     const map = mapDocument(entry.mapId);
     const width = map.columns * 16;
     const height = map.rows * 16;
+    const waterSet = new Set(map.water);
     assert.ok(entry.trigger.x >= 0 && entry.trigger.y >= 0, `${entry.mapId} 触发区越界`);
     assert.ok(entry.trigger.x + entry.trigger.width <= width, `${entry.mapId} 触发区超宽`);
     assert.ok(entry.trigger.y + entry.trigger.height <= height, `${entry.mapId} 触发区超高`);
@@ -58,7 +74,9 @@ test('代表性出口目录唯一、触发格在可走地面且不覆盖现有�
       for (let py = entry.trigger.y; py < entry.trigger.y + entry.trigger.height; py += 16) {
         const cellX = px / 16;
         const cellY = py / 16;
-        assert.equal(map.blocked[cellY * map.columns + cellX], false, `${entry.mapId} 触发格不可走 (${cellX},${cellY})`);
+        const tileIndex = cellY * map.columns + cellX;
+        assert.equal(map.blocked[tileIndex], false, `${entry.mapId} 触发格不可走 (${cellX},${cellY})`);
+        assert.equal(waterSet.has(tileIndex), false, `${entry.mapId} 触发格落在水格上 (${cellX},${cellY})`);
         assert.equal(existing.has(`${cellX},${cellY}`), false, `${entry.mapId} 触发格与现有出口重叠 (${cellX},${cellY})`);
         for (const [exitX, exitY] of existingCells) {
           const distance = Math.max(Math.abs(cellX - exitX), Math.abs(cellY - exitY));
@@ -69,11 +87,18 @@ test('代表性出口目录唯一、触发格在可走地面且不覆盖现有�
     const spawnX = Math.floor(entry.spawn.x / 16);
     const spawnY = Math.floor(entry.spawn.y / 16);
     assert.ok(spawnX >= 0 && spawnX < map.columns && spawnY >= 0 && spawnY < map.rows, `${entry.mapId} 落点越界`);
-    assert.equal(map.blocked[spawnY * map.columns + spawnX], false, `${entry.mapId} 落点不可走`);
+    const spawnIndex = spawnY * map.columns + spawnX;
+    assert.equal(map.blocked[spawnIndex], false, `${entry.mapId} 落点不可走`);
+    assert.equal(waterSet.has(spawnIndex), false, `${entry.mapId} 落点落在水格上 (${spawnX},${spawnY})`);
+    assert.equal(
+      pointInTriggerRect(entry.spawn, entry.trigger),
+      false,
+      `${entry.mapId} 落点 (${entry.spawn.x},${entry.spawn.y}) 不得落在触发区内`,
+    );
   }
 });
 
-test('代表性出口都生成了与尺寸一致的挑战模式覆盖贴图', async () => {
+test('代表性出口都生成了尺寸一致且有实际像素变化的挑战模式覆盖贴图', async () => {
   for (const entry of CHALLENGE_PREVIEW_ENTRIES) {
     for (const fileName of ['ground.webp', 'canopy.webp']) {
       const original = path.join(ROOT, 'public', 'assets', 'maps', entry.mapId, fileName);
@@ -83,7 +108,7 @@ test('代表性出口都生成了与尺寸一致的挑战模式覆盖贴图', as
       const [originalMeta, variantMeta] = await Promise.all([sharp(original).metadata(), sharp(variant).metadata()]);
       assert.equal(variantMeta.width, originalMeta.width, `${entry.mapId}/${fileName} 宽度不一致`);
       assert.equal(variantMeta.height, originalMeta.height, `${entry.mapId}/${fileName} 高度不一致`);
-      if (fileName === 'ground.webp') {
+      if (fileName === 'ground.webp' || (fileName === 'canopy.webp' && CANOPY_ARCH_MAPS.has(entry.mapId))) {
         const [originalBytes, variantBytes] = await Promise.all([fs.promises.readFile(original), fs.promises.readFile(variant)]);
         assert.ok(!originalBytes.equals(variantBytes), `${entry.mapId}/${fileName} 覆盖贴图未发生变化`);
       }
@@ -101,4 +126,26 @@ test('聚焦视野保持画布宽高比并夹在地图内', () => {
     assert.ok(crop.y + crop.height <= map.rows * 16 + 1e-6);
     assert.ok(Math.abs(crop.width / crop.height - aspect) < 0.02, `${entry.mapId} 视野比例失真`);
   }
+});
+
+test('景物定位、触发包含判定与原出口聚类遵循渲染规则', () => {
+  assert.deepEqual(
+    featureOrigin({ texture: 'a', x: 100, y: 80, offsetX: 10, offsetY: 20, width: 32, flip: false, blend: 'normal' }),
+    { x: 90, y: 60 },
+  );
+  assert.deepEqual(
+    featureOrigin({ texture: 'a', x: 100, y: 80, offsetX: 10, offsetY: 20, width: 32, flip: true, blend: 'normal' }),
+    { x: 78, y: 60 },
+  );
+  assert.equal(pointInTriggerRect({ x: 32, y: 16 }, { x: 32, y: 16, width: 32, height: 32 }), true);
+  assert.equal(pointInTriggerRect({ x: 64, y: 16 }, { x: 32, y: 16, width: 32, height: 32 }), false);
+
+  const clusters = groupExitClusters([
+    { x: 112, y: 0, width: 16, height: 16 },
+    { x: 128, y: 0, width: 16, height: 16 },
+    { x: 0, y: 320, width: 16, height: 16 },
+  ]);
+  assert.equal(clusters.length, 2);
+  assert.deepEqual(clusters[0]!.bounds, { x: 112, y: 0, width: 32, height: 16 });
+  assert.deepEqual(clusters[1]!.bounds, { x: 0, y: 320, width: 16, height: 16 });
 });

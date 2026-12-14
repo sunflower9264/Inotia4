@@ -1,9 +1,16 @@
+import { PROP_ATLAS_BY_KEY, PROP_ATLAS_PAGES, type PropAtlasPage } from '../../src/generated/prop-atlas.ts';
 import {
   CHALLENGE_PREVIEW_ENTRIES,
   challengePreviewEntry,
+  featureOrigin,
   focusCrop,
+  groupExitClusters,
+  sortMapFeatures,
   type ChallengeCropRect,
+  type ChallengeMapFeature,
   type ChallengePreviewEntry,
+  type ChallengeTriggerRect,
+  type ExitCluster,
 } from './challenge-model.ts';
 
 type PreviewMode = 'original' | 'challenge' | 'compare';
@@ -16,24 +23,53 @@ interface LoadedTexture {
   readonly height: number;
 }
 
-interface MapTextures {
+interface AtlasFrameRect {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+interface LoadedPropAtlasPage {
+  readonly image: HTMLImageElement;
+  readonly frames: ReadonlyMap<string, AtlasFrameRect>;
+}
+
+interface ChallengeMapSceneData {
+  readonly columns: number;
+  readonly rows: number;
+  readonly blocked: readonly boolean[];
+  readonly water: readonly number[];
+  readonly exits: readonly ChallengeTriggerRect[];
+  readonly exitClusters: readonly ExitCluster[];
+  readonly features: readonly ChallengeMapFeature[];
+}
+
+interface LoadedMapBundle {
   readonly original: LoadedTexture;
   readonly challenge: LoadedTexture;
+  readonly scene: ChallengeMapSceneData;
 }
 
 const CANVAS_WIDTH = 960;
 const CANVAS_HEIGHT = 600;
+const PROP_ATLAS_PAGE_BY_KEY = new Map<string, PropAtlasPage>(
+  PROP_ATLAS_PAGES.map(page => [page.key, page]),
+);
 
 let selectedMapId = initialMapId();
 let previewMode: PreviewMode = 'challenge';
 let viewScope: ViewScope = 'focus';
 let compareSplit = 50;
+let showFeatures = true;
 let showMarkers = true;
 let loadToken = 0;
 
-const textureCache = new Map<string, MapTextures>();
+const bundleCache = new Map<string, LoadedMapBundle>();
+const propAtlasCache = new Map<string, Promise<LoadedPropAtlasPage>>();
+const loadedPropAtlases = new Map<string, LoadedPropAtlasPage>();
 const mapButtons = new Map<string, HTMLButtonElement>();
-let loadedTextures: MapTextures | null = null;
+let loadedBundle: LoadedMapBundle | null = null;
 let loadError = '';
 const mapCanvas = requiredElement<HTMLCanvasElement>('challenge-canvas');
 const canvasContext = mapCanvas.getContext('2d');
@@ -54,6 +90,10 @@ function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
 function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -62,6 +102,105 @@ function loadImage(url: string): Promise<HTMLImageElement> {
     image.onerror = () => reject(new Error(`图片加载失败：${url}`));
     image.src = url;
   });
+}
+
+async function fetchJson(url: string): Promise<unknown> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`数据加载失败（${response.status}）：${url}`);
+  return response.json();
+}
+
+function parseAtlasFrames(raw: unknown, url: string): Map<string, AtlasFrameRect> {
+  if (!isRecord(raw) || !isRecord(raw.frames)) {
+    throw new Error(`物件图集格式异常：${url}`);
+  }
+  const frames = new Map<string, AtlasFrameRect>();
+  for (const [name, entry] of Object.entries(raw.frames)) {
+    if (!isRecord(entry) || !isRecord(entry.frame)) continue;
+    const { x, y, w, h } = entry.frame;
+    if (typeof x === 'number' && typeof y === 'number' && typeof w === 'number' && typeof h === 'number') {
+      frames.set(name, { x, y, w, h });
+    }
+  }
+  return frames;
+}
+
+function parseMapSceneData(raw: unknown, mapId: string): ChallengeMapSceneData {
+  if (!isRecord(raw) || typeof raw.columns !== 'number' || typeof raw.rows !== 'number' || !Array.isArray(raw.blocked)) {
+    throw new Error(`地图数据格式异常：${mapId}`);
+  }
+  const blocked = raw.blocked.map(cell => Boolean(cell));
+  const water = Array.isArray(raw.water)
+    ? raw.water.filter((index): index is number => typeof index === 'number')
+    : [];
+  const exits: ChallengeTriggerRect[] = [];
+  if (Array.isArray(raw.exits)) {
+    for (const item of raw.exits) {
+      if (!isRecord(item)) continue;
+      const { x, y, width, height } = item;
+      if (typeof x === 'number' && typeof y === 'number' && typeof width === 'number' && typeof height === 'number') {
+        exits.push({ x, y, width, height });
+      }
+    }
+  }
+  const features: ChallengeMapFeature[] = [];
+  if (Array.isArray(raw.features)) {
+    for (const item of raw.features) {
+      if (!isRecord(item)) continue;
+      const { texture, x, y, offsetX, offsetY, width, flip, blend } = item;
+      if (
+        typeof texture === 'string' &&
+        typeof x === 'number' &&
+        typeof y === 'number' &&
+        typeof offsetX === 'number' &&
+        typeof offsetY === 'number' &&
+        typeof width === 'number'
+      ) {
+        features.push({
+          texture,
+          x,
+          y,
+          offsetX,
+          offsetY,
+          width,
+          flip: Boolean(flip),
+          blend: typeof blend === 'string' ? blend : 'normal',
+        });
+      }
+    }
+  }
+  return {
+    columns: raw.columns,
+    rows: raw.rows,
+    blocked,
+    water,
+    exits,
+    exitClusters: groupExitClusters(exits),
+    features: sortMapFeatures(features),
+  };
+}
+
+function loadPropAtlasPage(pageKey: string): Promise<LoadedPropAtlasPage> {
+  const existing = propAtlasCache.get(pageKey);
+  if (existing) return existing;
+  const page = PROP_ATLAS_PAGE_BY_KEY.get(pageKey);
+  if (!page) return Promise.reject(new Error(`未知地图物件图集页：${pageKey}`));
+  const promise = Promise.all([
+    loadImage(`/${page.file}`),
+    fetchJson(`/${page.data}`),
+  ]).then(([image, rawFrames]) => {
+    const loaded: LoadedPropAtlasPage = {
+      image,
+      frames: parseAtlasFrames(rawFrames, `/${page.data}`),
+    };
+    loadedPropAtlases.set(pageKey, loaded);
+    return loaded;
+  }).catch(error => {
+    propAtlasCache.delete(pageKey);
+    throw error;
+  });
+  propAtlasCache.set(pageKey, promise);
+  return promise;
 }
 
 async function loadTexture(dir: string): Promise<LoadedTexture> {
@@ -77,16 +216,24 @@ async function loadTexture(dir: string): Promise<LoadedTexture> {
   };
 }
 
-async function loadMapTextures(mapId: string): Promise<MapTextures> {
-  const cached = textureCache.get(mapId);
+async function loadMapBundle(mapId: string): Promise<LoadedMapBundle> {
+  const cached = bundleCache.get(mapId);
   if (cached) return cached;
-  const [original, challenge] = await Promise.all([
+  const [original, challenge, rawMap] = await Promise.all([
     loadTexture(`/assets/maps/${mapId}`),
     loadTexture(`/assets/challenge/maps/${mapId}`),
+    fetchJson(`/content/maps/${mapId}.json`),
   ]);
-  const textures = { original, challenge };
-  textureCache.set(mapId, textures);
-  return textures;
+  const scene = parseMapSceneData(rawMap, mapId);
+  const pageKeys = new Set<string>();
+  for (const feature of scene.features) {
+    const ref = PROP_ATLAS_BY_KEY[feature.texture];
+    if (ref) pageKeys.add(ref.key);
+  }
+  await Promise.all([...pageKeys].map(loadPropAtlasPage));
+  const bundle: LoadedMapBundle = { original, challenge, scene };
+  bundleCache.set(mapId, bundle);
+  return bundle;
 }
 
 function activeEntry(): ChallengePreviewEntry {
@@ -166,28 +313,59 @@ async function reloadSelected(): Promise<void> {
   const token = ++loadToken;
   const entry = activeEntry();
   loadError = '';
-  loadedTextures = null;
+  loadedBundle = null;
   refreshStatus();
   updateDetails(entry);
   try {
-    const textures = await loadMapTextures(entry.mapId);
+    const bundle = await loadMapBundle(entry.mapId);
     if (token !== loadToken) return;
-    loadedTextures = textures;
+    loadedBundle = bundle;
     draw();
     refreshStatus();
   } catch (error) {
     if (token !== loadToken) return;
     loadError = describeError(error);
-    loadedTextures = null;
+    loadedBundle = null;
     draw();
     refreshStatus();
+  }
+}
+
+function compositeOperationOf(blend: string): GlobalCompositeOperation {
+  switch (blend) {
+    case 'add': return 'lighter';
+    case 'screen': return 'screen';
+    case 'multiply': return 'multiply';
+    case 'color-dodge': return 'color-dodge';
+    default: return 'source-over';
+  }
+}
+
+function drawMapFeatures(ctx: CanvasRenderingContext2D, features: readonly ChallengeMapFeature[]): void {
+  for (const feature of features) {
+    const ref = PROP_ATLAS_BY_KEY[feature.texture];
+    if (!ref) continue;
+    const atlas = loadedPropAtlases.get(ref.key);
+    const frame = atlas?.frames.get(ref.frame);
+    if (!atlas || !frame) continue;
+    const { x: left, y: top } = featureOrigin(feature);
+    ctx.save();
+    ctx.globalCompositeOperation = compositeOperationOf(feature.blend);
+    if (feature.flip) {
+      ctx.translate(left + frame.w, top);
+      ctx.scale(-1, 1);
+      ctx.drawImage(atlas.image, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
+    } else {
+      ctx.drawImage(atlas.image, frame.x, frame.y, frame.w, frame.h, left, top, frame.w, frame.h);
+    }
+    ctx.restore();
   }
 }
 
 interface DrawTransform {
   readonly mapWidth: number;
   readonly mapHeight: number;
-  readonly draw: (texture: LoadedTexture) => void;
+  readonly draw: (texture: LoadedTexture, features: readonly ChallengeMapFeature[]) => void;
   readonly project: (x: number, y: number) => { x: number; y: number };
   readonly scale: number;
 }
@@ -195,6 +373,27 @@ interface DrawTransform {
 function createDrawTransform(width: number, height: number, entry: ChallengePreviewEntry): DrawTransform {
   const ctx = canvasContext;
   if (!ctx) throw new Error('画布初始化失败');
+
+  const drawScene = (
+    texture: LoadedTexture,
+    features: readonly ChallengeMapFeature[],
+    translateX: number,
+    translateY: number,
+    scale: number,
+  ): void => {
+    ctx.save();
+    ctx.translate(translateX, translateY);
+    ctx.scale(scale, scale);
+    ctx.beginPath();
+    ctx.rect(0, 0, width, height);
+    ctx.clip();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(texture.ground, 0, 0);
+    if (showFeatures) drawMapFeatures(ctx, features);
+    ctx.drawImage(texture.canopy, 0, 0);
+    ctx.restore();
+  };
+
   if (viewScope === 'full') {
     const scale = Math.min(CANVAS_WIDTH / width, CANVAS_HEIGHT / height);
     const drawWidth = width * scale;
@@ -205,25 +404,23 @@ function createDrawTransform(width: number, height: number, entry: ChallengePrev
       mapWidth: width,
       mapHeight: height,
       scale,
-      draw(texture) {
-        ctx.drawImage(texture.ground, offsetX, offsetY, drawWidth, drawHeight);
-        ctx.drawImage(texture.canopy, offsetX, offsetY, drawWidth, drawHeight);
+      draw(texture, features) {
+        drawScene(texture, features, offsetX, offsetY, scale);
       },
       project(x, y) {
         return { x: offsetX + x * scale, y: offsetY + y * scale };
       },
     };
   }
+
   const crop: ChallengeCropRect = focusCrop(width, height, entry.trigger, CANVAS_WIDTH / CANVAS_HEIGHT);
   const scale = CANVAS_WIDTH / crop.width;
   return {
     mapWidth: width,
     mapHeight: height,
     scale,
-    draw(texture) {
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(texture.ground, crop.x, crop.y, crop.width, crop.height, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-      ctx.drawImage(texture.canopy, crop.x, crop.y, crop.width, crop.height, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    draw(texture, features) {
+      drawScene(texture, features, -crop.x * scale, -crop.y * scale, scale);
     },
     project(x, y) {
       return { x: (x - crop.x) * scale, y: (y - crop.y) * scale };
@@ -249,9 +446,57 @@ function drawMarkerLabel(text: string, x: number, y: number, color: string): voi
   ctx.fillText(text, x + paddingX, y + boxHeight / 2 + 1);
 }
 
-function drawMarkers(transform: DrawTransform, entry: ChallengePreviewEntry): void {
+function drawExistingExits(transform: DrawTransform, clusters: readonly ExitCluster[]): void {
   const ctx = canvasContext;
   if (!ctx) return;
+  let labeled = false;
+  ctx.save();
+  for (const cluster of clusters) {
+    const clusterTopLeft = transform.project(cluster.bounds.x, cluster.bounds.y);
+    const clusterBottomRight = transform.project(
+      cluster.bounds.x + cluster.bounds.width,
+      cluster.bounds.y + cluster.bounds.height,
+    );
+    const visible =
+      clusterBottomRight.x >= 0 &&
+      clusterTopLeft.x <= CANVAS_WIDTH &&
+      clusterBottomRight.y >= 0 &&
+      clusterTopLeft.y <= CANVAS_HEIGHT;
+    if (!visible) continue;
+    for (const exit of cluster.rects) {
+      const topLeft = transform.project(exit.x, exit.y);
+      const bottomRight = transform.project(exit.x + exit.width, exit.y + exit.height);
+      const rectWidth = bottomRight.x - topLeft.x;
+      const rectHeight = bottomRight.y - topLeft.y;
+      ctx.fillStyle = 'rgba(85, 224, 125, 0.14)';
+      ctx.fillRect(topLeft.x, topLeft.y, rectWidth, rectHeight);
+      ctx.strokeStyle = '#55e07d';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(topLeft.x, topLeft.y, rectWidth, rectHeight);
+    }
+    ctx.setLineDash([]);
+    if (!labeled) {
+      const labelX = Math.min(Math.max(8, clusterTopLeft.x), CANVAS_WIDTH - 64);
+      const labelY = clusterTopLeft.y > 26
+        ? clusterTopLeft.y - 24
+        : Math.min(CANVAS_HEIGHT - 24, clusterBottomRight.y + 4);
+      drawMarkerLabel('原出口', labelX, labelY, '#7ef0a0');
+      labeled = true;
+    }
+  }
+  ctx.restore();
+}
+
+function drawMarkers(
+  transform: DrawTransform,
+  entry: ChallengePreviewEntry,
+  exitClusters: readonly ExitCluster[],
+): void {
+  const ctx = canvasContext;
+  if (!ctx) return;
+  drawExistingExits(transform, exitClusters);
+
   const topLeft = transform.project(entry.trigger.x, entry.trigger.y);
   const bottomRight = transform.project(
     entry.trigger.x + entry.trigger.width,
@@ -298,29 +543,30 @@ function draw(): void {
   ctx.fillStyle = '#111513';
   ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
   const entry = activeEntry();
-  if (!loadedTextures) {
+  if (!loadedBundle) {
     ctx.fillStyle = '#c8d0c8';
     ctx.font = '16px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textBaseline = 'middle';
     ctx.fillText(loadError ? `加载失败：${loadError}` : '正在加载地图贴图…', 24, CANVAS_HEIGHT / 2);
     return;
   }
-  const width = loadedTextures.original.width;
-  const height = loadedTextures.original.height;
+  const width = loadedBundle.original.width;
+  const height = loadedBundle.original.height;
+  const { features, exitClusters } = loadedBundle.scene;
   const transform = createDrawTransform(width, height, entry);
   ctx.save();
   if (previewMode === 'original') {
-    transform.draw(loadedTextures.original);
+    transform.draw(loadedBundle.original, features);
   } else if (previewMode === 'challenge') {
-    transform.draw(loadedTextures.challenge);
+    transform.draw(loadedBundle.challenge, features);
   } else {
-    transform.draw(loadedTextures.original);
+    transform.draw(loadedBundle.original, features);
     const splitX = Math.round((CANVAS_WIDTH * compareSplit) / 100);
     ctx.save();
     ctx.beginPath();
     ctx.rect(splitX, 0, CANVAS_WIDTH - splitX, CANVAS_HEIGHT);
     ctx.clip();
-    transform.draw(loadedTextures.challenge);
+    transform.draw(loadedBundle.challenge, features);
     ctx.restore();
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
     ctx.lineWidth = 2;
@@ -337,7 +583,7 @@ function draw(): void {
     if (CANVAS_WIDTH - splitX > 116) ctx.fillText('右：挑战模式', splitX + 10, 20);
   }
   ctx.restore();
-  if (showMarkers) drawMarkers(transform, entry);
+  if (showMarkers) drawMarkers(transform, entry, exitClusters);
 }
 
 function setMode(mode: PreviewMode): void {
@@ -365,6 +611,10 @@ function bindControls(): void {
   requiredElement<HTMLSelectElement>('view-mode').addEventListener('change', event => {
     const value = (event.currentTarget as HTMLSelectElement).value;
     viewScope = value === 'full' ? 'full' : 'focus';
+    draw();
+  });
+  requiredElement<HTMLInputElement>('show-features').addEventListener('change', event => {
+    showFeatures = (event.currentTarget as HTMLInputElement).checked;
     draw();
   });
   requiredElement<HTMLInputElement>('show-markers').addEventListener('change', event => {

@@ -51,6 +51,7 @@
         <ul class="challenge-legend">
           <li><span class="legend-trigger"></span>品红框：挑战模式出口触发格</li>
           <li><span class="legend-spawn"></span>青色圈：从对端走过来时的落点</li>
+          <li><span class="legend-existing-exit"></span>绿色框：原地图已有出口</li>
         </ul>
         <p class="hint">原地图文件不动，挑战模式加载 <code>public/assets/challenge/maps/</code> 下的专属覆盖贴图。</p>
       </section>
@@ -73,6 +74,10 @@
             <option value="focus">聚焦入口</option>
             <option value="full">整张地图</option>
           </select>
+        </label>
+        <label class="toggle-field">
+          <span>显示地图景物</span>
+          <input id="show-features" type="checkbox" checked>
         </label>
         <label class="toggle-field">
           <span>显示标注</span>

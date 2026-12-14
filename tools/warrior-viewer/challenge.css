@@ -116,7 +116,7 @@
   align-items:center;
   gap:8px
 }
-.legend-trigger,.legend-spawn{
+.legend-trigger,.legend-spawn,.legend-existing-exit{
   width:14px;
   height:14px;
   flex:0 0 auto;
@@ -130,6 +130,10 @@
   border:2px solid #7cf0ff;
   border-radius:50%;
   background:rgba(124,240,255,.16)
+}
+.legend-existing-exit{
+  border:2px dashed #55e07d;
+  background:rgba(85,224,125,.14)
 }
 .challenge-preview-panel{
   background:var(--paper);

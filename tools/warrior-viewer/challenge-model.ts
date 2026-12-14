@@ -28,26 +28,42 @@ export interface ChallengeCropRect {
   readonly height: number;
 }
 
+export interface ChallengeMapFeature {
+  readonly texture: string;
+  readonly x: number;
+  readonly y: number;
+  readonly offsetX: number;
+  readonly offsetY: number;
+  readonly width: number;
+  readonly flip: boolean;
+  readonly blend: string;
+}
+
+export interface ExitCluster {
+  readonly bounds: ChallengeTriggerRect;
+  readonly rects: readonly ChallengeTriggerRect[];
+}
+
 export const CHALLENGE_PREVIEW_ENTRIES: readonly ChallengePreviewEntry[] = [
   {
     mapId: 'shadow-forest-east',
     mapName: '影子丛林2',
-    doorType: '崖壁洞口',
+    doorType: '崖壁石洞',
     link: '影子丛林2 ↔ 哈怒恩丛林4（L01）',
     wall: '上',
-    trigger: { x: 432, y: 80, width: 48, height: 32 },
-    spawn: { x: 456, y: 120 },
-    summary: '在两处原有出入口之间的北部岩壁上，复用本地图右下洞口同款岩洞入口，开在远离两端的位置。',
+    trigger: { x: 352, y: 96, width: 32, height: 32 },
+    spawn: { x: 368, y: 136 },
+    summary: '避开东北侧营地帐篷与木桶，在北侧岩壁中段蘑菇与木桩之间嵌入同图集正南向雕石岩洞，洞底平接地面。',
   },
   {
     mapId: 'sanctus-church',
     mapName: '贝勒塞教团的教会',
-    doorType: '红毯出口',
+    doorType: '教堂内部木门',
     link: '贝勒塞教团的教会 ↔ 贝勒塞教团走廊（L02）',
-    wall: '右',
-    trigger: { x: 432, y: 256, width: 48, height: 32 },
-    spawn: { x: 424, y: 232 },
-    summary: '在右下边缘远离左下原出口的位置，复制并镜像原出口同款红毯，铺到新的地板边缘。',
+    wall: '上',
+    trigger: { x: 272, y: 128, width: 32, height: 32 },
+    spawn: { x: 264, y: 168 },
+    summary: '取消旧版悬空红毯，在圣坛左侧石柱与挂旗之间的空白墙面复用同画风教堂木门框与暗色走廊石阶，完全避开长椅。',
   },
   {
     mapId: 'kamuran-wilderness-cave-018dc18d',
@@ -55,44 +71,109 @@ export const CHALLENGE_PREVIEW_ENTRIES: readonly ChallengePreviewEntry[] = [
     doorType: '洞窟通道',
     link: '卡姆兰荒野洞穴 ↔ 霍尔干峡谷洞穴1（L12）',
     wall: '上',
-    trigger: { x: 112, y: 112, width: 48, height: 32 },
-    spawn: { x: 136, y: 168 },
-    summary: '在北侧岩壁中段新开一个洞窟入口，复用原版岩洞拱门像素，与右下方原出口分开。',
+    trigger: { x: 96, y: 112, width: 32, height: 32 },
+    spawn: { x: 104, y: 152 },
+    summary: '改用目标图霍尔干峡谷洞穴1的同图集暗色钟乳石洞口，贴合北偏西斜墙底线平接洞窟地面，避开木支架与石笋。',
   },
   {
     mapId: 'hakan-desert-1-f08340a0',
     mapName: '哈肯沙漠1',
-    doorType: '西侧沙地开口',
+    doorType: '砂岩岩洞',
     link: '哈肯沙漠1 ↔ 神殿旧址（L14）',
-    wall: '左',
-    trigger: { x: 0, y: 96, width: 16, height: 64 },
-    spawn: { x: 40, y: 136 },
-    summary: '西侧边缘与东侧原出口隔整张地图，原地形已是开阔沙地，用原图沙地像素平铺到边缘形成新出口。',
+    wall: '上',
+    trigger: { x: 160, y: 64, width: 48, height: 32 },
+    spawn: { x: 184, y: 112 },
+    summary: '在北侧砂岩崖壁棕榈与仙人掌之间的空段复用哈肯沙漠4同画风砂岩洞口，平接沙地，与东侧原出口相隔整张地图。',
   },
   {
     mapId: 'hall-of-abyss-f7a501f5',
     mapName: '深渊之关大厅',
     doorType: '次元之门',
     link: '深渊之关大厅 ↔ 次元之门区域（L09）',
-    wall: '右',
-    trigger: { x: 496, y: 144, width: 32, height: 32 },
-    spawn: { x: 520, y: 216 },
-    summary: '利用右上墙原有木门，远离四周原有出口；把门洞暗部重着色为蓝青涡流，并在地面叠一层轻微辉光。',
+    wall: '下',
+    trigger: { x: 496, y: 304, width: 32, height: 32 },
+    spawn: { x: 464, y: 328 },
+    summary: '弃用原墙面装饰齿轮，在东南开阔石砖空地立起原版次元之门石拱（按地牢光线压暗石体、保留青蓝符文与门内涡流），拱顶进 canopy 供角色穿行。',
   },
   {
     mapId: 'sealed-dungeon-1-3-3275afd4',
     mapName: '封印地下城1-3',
-    doorType: '洞窟入口',
+    doorType: '封印石门',
     link: '封印地下城1-3 ↔ 最后的封印之中心（L10）',
-    wall: '上',
-    trigger: { x: 224, y: 80, width: 48, height: 32 },
-    spawn: { x: 248, y: 136 },
-    summary: '在顶部岩壁右侧远离原顶部出口的位置，复用原版岩洞拱门像素开出新洞口。',
+    wall: '右',
+    trigger: { x: 304, y: 272, width: 32, height: 32 },
+    spawn: { x: 276, y: 296 },
+    summary: '完全避开东北水洼与木桩，在东侧干燥圆形石板广场立起暗石紫晶封印拱门，与周围紫水晶与封印祭坛呼应，拱顶进 canopy。',
   },
 ];
 
 export function challengePreviewEntry(mapId: string): ChallengePreviewEntry | undefined {
   return CHALLENGE_PREVIEW_ENTRIES.find(entry => entry.mapId === mapId);
+}
+
+export function pointInTriggerRect(point: ChallengePoint, rect: ChallengeTriggerRect): boolean {
+  return (
+    point.x >= rect.x &&
+    point.x < rect.x + rect.width &&
+    point.y >= rect.y &&
+    point.y < rect.y + rect.height
+  );
+}
+
+export function featureOrigin(feature: ChallengeMapFeature): ChallengePoint {
+  return {
+    x: feature.x - (feature.flip ? feature.width - feature.offsetX : feature.offsetX),
+    y: feature.y - feature.offsetY,
+  };
+}
+
+export function sortMapFeatures<T extends Pick<ChallengeMapFeature, 'y'>>(features: readonly T[]): T[] {
+  return [...features].sort((a, b) => a.y - b.y);
+}
+
+function rectsTouchOrOverlap(a: ChallengeTriggerRect, b: ChallengeTriggerRect): boolean {
+  return (
+    a.x <= b.x + b.width &&
+    b.x <= a.x + a.width &&
+    a.y <= b.y + b.height &&
+    b.y <= a.y + a.height
+  );
+}
+
+export function groupExitClusters(exits: readonly ChallengeTriggerRect[]): ExitCluster[] {
+  const visited = new Uint8Array(exits.length);
+  const clusters: ExitCluster[] = [];
+  for (let i = 0; i < exits.length; i++) {
+    if (visited[i]) continue;
+    visited[i] = 1;
+    const queue = [i];
+    const rects: ChallengeTriggerRect[] = [];
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      const rect = exits[current]!;
+      rects.push(rect);
+      if (rect.x < minX) minX = rect.x;
+      if (rect.y < minY) minY = rect.y;
+      if (rect.x + rect.width > maxX) maxX = rect.x + rect.width;
+      if (rect.y + rect.height > maxY) maxY = rect.y + rect.height;
+      for (let j = 0; j < exits.length; j++) {
+        if (visited[j]) continue;
+        if (rectsTouchOrOverlap(rect, exits[j]!)) {
+          visited[j] = 1;
+          queue.push(j);
+        }
+      }
+    }
+    clusters.push({
+      bounds: { x: minX, y: minY, width: maxX - minX, height: maxY - minY },
+      rects,
+    });
+  }
+  return clusters;
 }
 
 /**
