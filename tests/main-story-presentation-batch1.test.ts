@@ -112,7 +112,7 @@ test('主线演出 / 结界石与防御墙结构守卫：只改演出，结算�
 
   const scene280 = content.campaign.scripts['event-280']!.nodes.find(node => node.id === 'scene-1')!;
   assert.ok(scene280.commands.some(command => command.type === 'item-take'));
-  assert.equal(scene280.exit.type, 'branch');
+  assert.equal(scene280.exit.type, 'next');
   const removals = (scene280.presentation ?? [])
     .filter(action => action.type === 'world-object')
     .map(action => action.command?.kind === 'remove-character' ? action.command.characterId : undefined);

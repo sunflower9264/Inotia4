@@ -12,6 +12,7 @@ import { migrateSaveRecordV11ToV12 } from './quest-overhaul-batch3-v12.ts';
 import { migrateSaveRecordV12ToV13 } from './quest-overhaul-batch4-v13.ts';
 import { migrateSaveRecordV13ToV14 } from './quest-overhaul-batch5-v14.ts';
 import { migrateSaveRecordV14ToV15 } from './quest-overhaul-batch6-v15.ts';
+import { migrateSaveRecordV15ToV16 } from './quest-overhaul-batch7-v16.ts';
 
 export interface SaveMigration {
   readonly from: number;
@@ -787,6 +788,14 @@ export const saveMigrationV14ToV15: SaveMigration = {
   },
 };
 
+export const saveMigrationV15ToV16: SaveMigration = {
+  from: 15,
+  to: 16,
+  migrate(record) {
+    return migrateSaveRecordV15ToV16(record);
+  },
+};
+
 export function defineSaveMigrations(steps: readonly SaveMigration[]): SaveMigrationRegistry {
   const registry = new Map<number, SaveMigration>();
   for (const step of steps) {
@@ -813,6 +822,7 @@ export const SAVE_MIGRATIONS = defineSaveMigrations([
   saveMigrationV12ToV13,
   saveMigrationV13ToV14,
   saveMigrationV14ToV15,
+  saveMigrationV15ToV16,
 ]);
 
 export function hasSaveMigrationChain(from: number, registry: SaveMigrationRegistry = SAVE_MIGRATIONS): boolean {

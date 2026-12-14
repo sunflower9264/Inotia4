@@ -4,6 +4,46 @@
 
 ---
 
+## [2026-12-15] feat | 单次支线 43 条去刷子化重构与融合器台词润色并升档 SAVE_FORMAT = 16
+
+- **内容（`public/content/campaign.json`、`public/content/drops.json`、地图 JSON）**：完成方案第五节 43 条单次支线——30 条转为单场锁区遭遇战（`StoryEncounter` + `barriers`，败退撤墙可重打），其中 `quest-171`/`quest-300`/`quest-470` 战后原地结清、`quest-303` 战斗胜利直发 3+3 修剑材料；13 条改为原生精英/1 至 2 目标短猎或保留 `targetChanges` 的低频残血活捉（`quest-92` 2 只、`quest-94` 1+2、`quest-231` 1 只、`quest-282` 1+1）；`quest-37/66/69/72/89/130/132/279` 修正活动图并配置精英/普通必掉或换敌目标；`quest-170/171/181/225/477` 移除 `KNOWN_REMOVALS` 旧登记；新增 7 条 `enemyRules` 防双精英并在离开任务后恢复；清理矿山地下2层 6 处与黑帽仓库 5 处退役 `questItemSpawns`。第六节 9 条可重复融合器支线只润色 `offer` 台词，目标、奖励、`completeText` 与 `repeat` 机制不变。
+- **存档与测试（`src/domain/quest-overhaul-batch7-v16.ts`、`tests/main-quest-overhaul-side.test.ts`、`tests/save-migrations.test.ts`）**：`SAVE_FORMAT = 16`，登记严格幂等 `saveMigrationV15ToV16`（29 个 story 任务清空目标、短猎/活捉数量收束并转 ready、换敌任务进度归零、清退 `solid-platinum`/`treasure-chest` 与 11 个退役生成器并归零事件索引）；新增 43 条任务静态契约与全量遭遇战/短猎 E2E，同步对话包（119 条幂等）、契约快照与演员台账。
+- 验证：`npm run validate:content`、`npm run story:audit`、`npm run audit:stage-maps`、`node tools/wire-complete-text.ts --check`、`node tools/apply-quest-dialogues.ts --check`、`node tools/derive-quest-places.ts --check`、`npm run audit:story:fast`、`npm test -- tests/main-quest-overhaul-side.test.ts tests/save-migrations.test.ts tests/quest-redesign-batch5.test.ts`、`npm run typecheck`、`npm run lint:code` 通过。
+
+---
+
+## [2026-12-15] feat | 终局三组大型任务链 14 个任务重构并升档 SAVE_FORMAT = 15
+
+- **内容（`public/content/campaign.json`、`public/content/drops.json`）**：重构 `quest-490` 至 `quest-503` 三组终局任务链，目标压缩为短猎/单场遭遇战，修正活动图与 `completeText`，删除重复的 `next:quest-498:quest-502` 链式脚本并让 `complete:quest-498` 直接弹层收尾；提高狼牙、粘液怪之结晶、蝙蝠翼、坚硬头骨与黑汁掉落阈值至 100。
+- **存档与测试（`src/domain/quest-overhaul-batch6-v15.ts`、`tests/main-quest-overhaul-endgame.test.ts`）**：`SAVE_FORMAT = 15`，登记 `saveMigrationV14ToV15`（终局 14 任务目标上限收束、清退退役脚本运行、归零 `pendingOccurrences`）；新增 14 任务静态断言与三条链/循环重置 E2E，同步对话包与契约快照/演员台账。
+- 验证：`npm run validate:content`、`npm run audit:story:fast`、`npm test -- tests/main-quest-overhaul-endgame.test.ts tests/save-migrations.test.ts`、`npm run lint:code` 通过。
+
+---
+
+## [2026-12-15] feat | 凯恩的记忆 25 个任务重构并升档 SAVE_FORMAT = 14
+
+- **内容（`public/content/campaign.json`、`public/content/drops.json`、`public/content/battle.json`）**：记忆 25 任务目标数量与描述、12 组入口对白与祭坛旁白/凯恩回应、怪物与 Boss 名称修正；1/3 层碎片阈值上调至 100，2/4 层补充原生怪 100% 保底；`battle.json` 修正「变异的丧尸」名称。
+- **存档与测试（`src/domain/quest-overhaul-batch5-v14.ts`、`tests/main-quest-overhaul-memory.test.ts`）**：`SAVE_FORMAT = 14`，登记 `saveMigrationV13ToV14`（25 任务目标上限收束，已达标 active 转 ready）；覆盖静态断言、掉落/采集点与灵界祭坛全流程 E2E。
+- 验证：`npm run validate:content`、`npm run audit:story:fast`、`npm test -- tests/main-quest-overhaul-memory.test.ts tests/save-migrations.test.ts`、`npm run lint:code` 通过。
+
+---
+
+## [2026-12-15] feat | 主线任务去刷子化 Phase 4（第 8 章至终章 8 个任务）并升档 SAVE_FORMAT = 13
+
+- **内容（`public/content/campaign.json`）**：重构第 8 章至终章 8 个主线任务，新增 11 条遭遇战事件（含 `quest-285` 两波守点、`quest-317` 两步取木+桥头护工），修正「解毒魔法」错译与「忘却之屋」错字。
+- **存档与测试（`src/domain/quest-overhaul-batch4-v13.ts`、`tests/main-quest-overhaul-phase4.test.ts`）**：`SAVE_FORMAT = 13`，登记 `saveMigrationV12ToV13`（清空 8 个 story 目标、清退 10 种退役物品），新增 8 个 E2E。
+- 验证：`npm run validate:content`、`npm run audit:story:fast`、`npm test -- tests/main-quest-overhaul-phase4.test.ts tests/save-migrations.test.ts`、`npm run lint:code` 通过。
+
+---
+
+## [2026-12-15] feat | 主线任务去刷子化 Phase 3（第 7 章共 10 个任务）并升档 SAVE_FORMAT = 12
+
+- **内容（`public/content/campaign.json`）**：重构第 7 章 10 个主线任务，新增 9 条遭遇事件与 4 条 `enemyRules`，`quest-248`/`quest-261` 保留 `targetChanges` 并把目标压缩至 2。
+- **存档与测试（`src/domain/quest-overhaul-batch3-v12.ts`、`tests/main-quest-overhaul-phase3.test.ts`）**：`SAVE_FORMAT = 12`，登记 `saveMigrationV11ToV12`（清空 story 目标、压缩活捉数量、清退 11 种退役物品），更新 `story-capture-target` 为单趟 2 只并保留 7 只合成夹具不变量测试。
+- 验证：`npm run validate:content`、`npm run audit:story:full`、`npm run test:content-build`、`npm run lint:wiki`、`npm test -- tests/main-quest-overhaul-phase3.test.ts tests/save-migrations.test.ts` 通过。
+
+---
+
 ## [2026-12-14] refactor | 删除旧挑战压测模式并保留标题页入口占位
 
 - **删除范围**：移除旧挑战模式（`pressureMode` 压测）的独立生命周期、随机刷怪、阵亡自动复活、场内调试面板和专属领域模块（`src/domain/pressure-enemies.ts`、`src/pressure-lifecycle.ts`、`src/ui/pressure-debug-panel.ts`、`tests/pressure-mode.test.ts`）；同步清理会话/存档/检查点守卫、`SaveWorldReason` 的 `pressure` 分支、战斗奖励与敌人最大生命覆盖字段，以及标题页隐藏连点计数。

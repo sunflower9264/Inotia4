@@ -15,13 +15,8 @@ const KNOWN_REMOVALS = [
   'quest-18|training-dungeon-two|enemy-shaggy-grayfang-1|disabled',
   'quest-157|training-dungeon-one|enemy-acid-slime-1|disabled',
   'quest-157|training-dungeon-two|enemy-starving-boss-wolf-1|disabled',
-  'quest-170|hanun-forest-4-3a7b18ae|enemy-berkel-soldier-9|disabled',
-  'quest-171|closed-dungeon-2-563efc16|enemy-enraged-magic-book-1|disabled',
-  'quest-181|shadow-training-dungeon-2-a6b8293b|enemy-knife-needled-mosquitoes-1|disabled',
-  'quest-225|piolren-meadows-4-391c0785|enemy-convict-1|remove-all',
   'quest-347|hanun-forest-4-3a7b18ae|enemy-geyorgk-the-cruel-enemy-1|disabled',
   'quest-357|piolren-meadows-7-4c61d9fe|enemy-meadow-turtle-1|remove-all',
-  'quest-477|piolren-meadows-2-3af4c9e5|enemy-blue-wingslime-1|remove-all',
   'quest-94|south-pendrik-6312caf9|enemy-black-rattlesnake-1|remove-all',
   'quest-94|south-pendrik-6312caf9|enemy-red-flower-cactus-1|remove-all',
 ];

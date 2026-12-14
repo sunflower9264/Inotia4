@@ -437,10 +437,10 @@ test('任务定义静态契约反作弊：事件完成链被破坏时必须重�
 test('任务定义静态契约：registered 剧情摆放按运行时规则豁免交付地图门禁', () => {
   const base = loadOfficialQuestContent();
   const campaign = structuredClone(base.campaign);
-  const quest = campaign.quests.find(candidate => candidate.id === 'quest-232');
-  assert.ok(quest, '测试种子需要 quest-232');
-  const placement = campaign.placements.find(candidate => candidate.characterId === 'npc-398');
-  assert.ok(placement, '测试种子需要补给商摆放');
+  const quest = campaign.quests.find(candidate => candidate.id === 'quest-279');
+  assert.ok(quest, '测试种子需要 quest-279');
+  const placement = campaign.placements.find(candidate => candidate.characterId === 'npc-465');
+  assert.ok(placement, '测试种子需要司法尼亚摆放');
 
   // 将交付地点改到补给商不在的地图，先确认普通摆放会报警告，改为 registered 后豁免。
   quest.places = {

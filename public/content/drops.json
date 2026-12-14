@@ -461,19 +461,23 @@
     "enemy-gray-scorpion-1": [
       {
         "item": "gray-scorpion-s-tail",
-        "threshold": 90
+        "threshold": 100
       }
     ],
     "enemy-red-winged-bat-1": [
       {
         "item": "red-winged-bats-wing",
         "threshold": 90
+      },
+      {
+        "item": "bat-meat",
+        "threshold": 100
       }
     ],
     "enemy-mine-bats-1": [
       {
         "item": "bat-meat",
-        "threshold": 90
+        "threshold": 100
       }
     ],
     "enemy-sly-mimic-1": [
@@ -491,13 +495,13 @@
     "enemy-cave-mouse-1": [
       {
         "item": "cave-mice-meat",
-        "threshold": 90
+        "threshold": 100
       }
     ],
     "enemy-swamp-turtle-1": [
       {
         "item": "swamp-turtle-s-eggs",
-        "threshold": 90
+        "threshold": 100
       }
     ],
     "enemy-black-giant-maggots-1": [
@@ -1197,6 +1201,18 @@
     "enemy-tainted-oogle-1": [
       {
         "item": "memory-pieces-12",
+        "threshold": 100
+      }
+    ],
+    "enemy-death-stalker-scorpion-1": [
+      {
+        "item": "gray-scorpion-s-tail",
+        "threshold": 100
+      }
+    ],
+    "enemy-rednosed-swamp-turtle-1": [
+      {
+        "item": "swamp-turtle-s-eggs",
         "threshold": 100
       }
     ]

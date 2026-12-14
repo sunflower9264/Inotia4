@@ -51,17 +51,34 @@ async function acceptThroughOffer(h: Harness, questId: string) {
   return giver;
 }
 
-function defeatMany(h: Harness, enemyId: string, mapId: string, count: number, prefix: string) {
-  for (let index = 0; index < count; index++) {
+
+async function winSideEncounter(h: Harness, eventId: string) {
+  const event = content.campaign.events.find(entry => entry.id === eventId);
+  assert.ok(event, `缺少剧情事件：${eventId}`);
+  const place = event.place;
+  assert.ok(place && place.type === 'fixed', `${eventId} 缺少固定落点`);
+  openAt(h, place.map, place.x, place.y);
+  const marker = h.visibleEntities(place.map).find(entry => entry.id === `story-${eventId}`);
+  assert.ok(marker, `${eventId} 缺少交互实体`);
+  await h.director.interact(marker, content.world.actors[marker.actor]!);
+  await h.settle();
+  const encounterId = `${eventId}-battle`;
+  const encounter = h.session.storyWorld.activeEncounters.find(
+    entry => entry.definitionId === encounterId || entry.id.endsWith(`:${encounterId}`),
+  );
+  assert.ok(encounter, `未激活遭遇战：${encounterId}`);
+  for (const spawn of encounter.spawns) {
     h.session.enemyDefeated({
-      id: `${prefix}-${index}`,
-      enemyId,
-      map: mapId,
-      x: 168,
-      y: 552,
+      id: `${encounter.id}:${spawn.id}`,
+      enemyId: spawn.enemyId,
+      map: encounter.map,
+      x: spawn.x,
+      y: spawn.y,
       respawn: false,
     });
   }
+  await h.director.encounterResult(encounter.id, 'won', `test-win:${encounter.id}`);
+  await h.settle();
 }
 
 test('Batch 5 / 暗精灵之剑四连：托付、寻剑、修复、归还与奖励收据', async () => {
@@ -170,8 +187,7 @@ for (const variant of [
       assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('为了村子的和平')));
       assert.equal(h.log.popups.filter(p => p.kind === 'start' && p.questId === 'quest-471').length, 1);
 
-      defeatMany(h, 'enemy-seductive-succubus-1', 'sealed-dungeon-2-1-d239bb43', 10, 'q471-succubus');
-      await h.settle();
+      await winSideEncounter(h, 'event-p7-q471-succubus');
       assert.equal(h.session.status('quest-471'), 'ready');
 
       h.queueChoices(variant.choice);
@@ -208,8 +224,7 @@ test('Batch 5 / quest-278 无法入眠的夜晚：回去交付播放作者完成
     assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('七天没让我睡个好觉')));
     assert.equal(h.log.popups.filter(p => p.kind === 'start' && p.questId === 'quest-278').length, 1);
 
-    defeatMany(h, 'enemy-gray-eyed-mosquito-1', 'white-valley-1-d6c55108', 7, 'q278-mosquito');
-    await h.settle();
+    await winSideEncounter(h, 'event-p7-q278-mosquitoes');
     assert.equal(h.session.status('quest-278'), 'ready');
 
     openAt(h, place.map, place.x, place.y);
@@ -241,7 +256,7 @@ test('Batch 5 / quest-66 回春之梦：交付蝎尾播放作者完成台词', a
     assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('美容秘方')));
     assert.equal(h.log.popups.filter(p => p.kind === 'start' && p.questId === 'quest-66').length, 1);
 
-    h.session.applyStoryCommands([{ type: 'item-give', item: 'gray-scorpion-s-tail', quantity: 4 }]);
+    h.session.applyStoryCommands([{ type: 'item-give', item: 'gray-scorpion-s-tail', quantity: 1 }]);
     h.session.refresh();
     assert.equal(h.session.status('quest-66'), 'ready');
 

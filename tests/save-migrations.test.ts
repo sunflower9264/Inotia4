@@ -9,6 +9,7 @@ import {
   saveFormatStatus,
   saveMigrationV2ToV3,
   saveMigrationV5ToV6,
+  saveMigrationV6ToV7,
   saveMigrationV7ToV8,
   saveMigrationV8ToV9,
   saveMigrationV9ToV10,
@@ -17,6 +18,7 @@ import {
   saveMigrationV12ToV13,
   saveMigrationV13ToV14,
   saveMigrationV14ToV15,
+  saveMigrationV15ToV16,
 } from '../src/domain/save-migrations.ts';
 import { readSaveRecord } from '../src/domain/save-game.ts';
 import type { StoryWorldViewSnapshot } from '../src/application/world-snapshot.ts';
@@ -230,11 +232,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.ok(hasSaveMigrationChain(12));
   assert.ok(hasSaveMigrationChain(13));
   assert.ok(hasSaveMigrationChain(14));
+  assert.ok(hasSaveMigrationChain(15));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 15);
+  assert.equal(SAVE_FORMAT, 16);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -496,6 +499,10 @@ test('a failing migration returns unreadable without touching the input', () => 
     from: 14,
     to: 15,
     migrate(record) { return record; },
+  }, {
+    from: 15,
+    to: 16,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
   assert.equal(result.kind, 'unreadable');
@@ -567,6 +574,10 @@ test('migration runner advances to the record returned by each step', () => {
   }, {
     from: 14,
     to: 15,
+    migrate(record) { return record; },
+  }, {
+    from: 15,
+    to: 16,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
@@ -856,12 +867,17 @@ test('v6 migrates to v7 without changing quest progress', () => {
     world: { marker: 2 },
   };
   const beforeJson = JSON.stringify(record);
+  const step = saveMigrationV6ToV7.migrate(structuredClone(record) as unknown as Record<string, unknown>) as typeof record;
+  assert.deepEqual(step.session, record.session, 'quest-130 的抓取计数按击杀计数沿用');
   const result = migrateSaveRecord(record as unknown as Record<string, unknown>);
   assert.equal(result.kind, 'ok');
   if (result.kind !== 'ok') return;
   assert.equal(JSON.stringify(record), beforeJson, 'v6→v7 迁移不能修改原输入对象');
   assert.equal(result.record.format, SAVE_FORMAT);
-  assert.deepEqual(result.record.session, record.session, 'quest-130 的抓取计数按击杀计数沿用');
+  const expectedSession = structuredClone(record.session);
+  const expectedState = expectedSession.questBook.quests[0]![1];
+  if (typeof expectedState !== 'string') expectedState.goals.objective = 0;
+  assert.deepEqual(result.record.session, expectedSession, '全链后 v16 将 quest-130 换敌目标旧进度归零');
   assert.deepEqual(result.record.world, record.world);
 
   const second = migrateSaveRecord(result.record);
@@ -1513,12 +1529,12 @@ test('v8→v9 回滚全部 51 个改造任务并防软锁恢复 quest-214/216/19
     assert.equal(restored.session.status('quest-224'), 'ready');
     assert.ok(reading.game.session.runtime.pendingOccurrences.some(p => p.occurrence.id === 'migrate-v9:quest:quest-192'));
     assert.ok(reading.game.session.runtime.pendingOccurrences.some(p => p.occurrence.id === 'migrate-v9:quest:quest-224'));
-    // quest-93/94 保持完成，quest-95 保持 ready，quest-476 回到 active (0/5 金币)
+    // quest-93/94 保持完成，quest-95 保持 ready，quest-476 回到 active（后由 v16 清空 story 目标）
     assert.equal(restored.session.status('quest-93'), 'completed');
     assert.equal(restored.session.status('quest-94'), 'completed');
     assert.equal(restored.session.status('quest-95'), 'ready');
     assert.equal(restored.session.status('quest-476'), 'active');
-    assert.deepEqual(restored.session.questBook.state('quest-476')?.goals, { objective: 0 });
+    assert.deepEqual(restored.session.questBook.state('quest-476')?.goals, {});
     // 退役事件、标记、选择、摆放与遭遇已清理，且 pendingOccurrences.nextEventIndex 已归零
     assert.equal(reading.game.session.runtime.completedEvents.includes('event-quest-65-beehive'), false);
     assert.equal(reading.game.session.runtime.handledOccurrences.some(([id]) => id === 'event-quest-65-beehive'), false);
@@ -2136,4 +2152,76 @@ test('v14→v15 终局 14 任务迁移：收束目标数量并转 ready、清退
   assert.deepEqual(states.get('quest-503'), { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 2, 'objective-1': 0, 'objective-2': 1 } });
   assert.deepEqual(once.session.runtime.runs.map(run => run.id), ['kept']);
   assert.equal(once.session.runtime.pendingOccurrences[0]?.nextEventIndex, 0);
+});
+
+test('v15→v16 单次支线迁移：story 任务清空目标、短猎数量收束、换敌归零并重置事件索引（严格幂等且不修改输入）', () => {
+  const v15Save = {
+    format: 15,
+    summary: { name: '支线迁移' },
+    session: {
+      questBook: {
+        version: 5,
+        quests: [
+          ['quest-67', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 3 } }],
+          ['quest-471', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 10 } }],
+          ['quest-37', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 4 } }],
+          ['quest-94', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 4, 'objective-1': 6 } }],
+          ['quest-282', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 1, 'objective-1': 0 } }],
+          ['quest-69', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 5 } }],
+          ['quest-279', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 3 } }],
+          ['quest-180', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 1 } }],
+        ],
+        runningQuestIds: ['quest-67', 'quest-471', 'quest-37', 'quest-94', 'quest-282', 'quest-69', 'quest-279', 'quest-180'],
+        factSequences: [],
+      },
+      runtime: {
+        pendingOccurrences: [{ occurrence: { id: 'pending', source: 'near', key: 'some-near', sequence: 1 }, nextEventIndex: 9 }],
+      },
+      bag: {
+        instances: [
+          { id: 'old-platinum', item: 'solid-platinum', quantity: 1, enhancement: 0, gems: [] },
+          { id: 'old-chest', item: 'treasure-chest', quantity: 1, enhancement: 0, gems: [] },
+          { id: 'keep-potion', item: 'healing-potion-m', quantity: 1, enhancement: 0, gems: [] },
+        ],
+      },
+      groundLoot: {
+        drops: [
+          { id: 'drop-old', map: 'mine-undergrounds-b2-9407459c', x: 16, y: 16, reward: { kind: 'item', item: 'treasure-chest', quantity: 1 } },
+          { id: 'drop-keep', map: 'mine-undergrounds-b2-9407459c', x: 32, y: 16, reward: { kind: 'item', item: 'healing-potion-m', quantity: 1 } },
+        ],
+      },
+      questItemGeneration: {
+        map: 'mine-undergrounds-b2-9407459c',
+        mapVisit: 1,
+        nextCheckFrame: 0,
+        generators: [{ id: 'quest-item-8', remainingFrames: 0, exhausted: false }, { id: 'quest-item-79', remainingFrames: 0, exhausted: false }, { id: 'keep-generator', remainingFrames: 0, exhausted: false }],
+      },
+    },
+    world: {},
+  };
+  const snapshotBefore = structuredClone(v15Save);
+  const once = saveMigrationV15ToV16.migrate(v15Save as unknown as Record<string, unknown>) as typeof v15Save;
+  assert.deepEqual(v15Save, snapshotBefore, 'saveMigrationV15ToV16 不得原地修改输入');
+  const twice = saveMigrationV15ToV16.migrate(once as unknown as Record<string, unknown>);
+  assert.deepEqual(twice, once, 'saveMigrationV15ToV16 必须严格幂等');
+
+  const states = new Map(once.session.questBook.quests as [string, { status: string; goals: Record<string, number> }][]);
+  assert.deepEqual(states.get('quest-67'), { status: 'active', cycle: 1, completedCycles: 0, goals: {} });
+  assert.deepEqual(states.get('quest-471'), { status: 'ready', cycle: 1, completedCycles: 0, goals: {} });
+  assert.deepEqual(states.get('quest-37'), { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 1 } });
+  assert.deepEqual(states.get('quest-94'), { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 1, 'objective-1': 2 } });
+  assert.deepEqual(states.get('quest-282'), { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 1, 'objective-1': 0 } });
+  assert.deepEqual(states.get('quest-69'), { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 0 } });
+  assert.deepEqual(states.get('quest-279'), { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 0 } });
+  assert.deepEqual(states.get('quest-180'), { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 1 } });
+  assert.deepEqual(once.session.questBook.runningQuestIds, [
+    'quest-67', 'quest-471', 'quest-37', 'quest-94', 'quest-282', 'quest-69', 'quest-279', 'quest-180',
+  ]);
+  assert.equal((once.session.runtime as { pendingOccurrences: { nextEventIndex: number }[] }).pendingOccurrences[0]?.nextEventIndex, 0);
+  const bag = once.session.bag as { instances: { id: string }[] };
+  assert.deepEqual(bag.instances.map(entry => entry.id), ['keep-potion']);
+  const ground = once.session.groundLoot as { drops: { id: string }[] };
+  assert.deepEqual(ground.drops.map(entry => entry.id), ['drop-keep']);
+  const generation = once.session.questItemGeneration as { generators: { id: string }[] };
+  assert.deepEqual(generation.generators.map(entry => entry.id), ['keep-generator']);
 });

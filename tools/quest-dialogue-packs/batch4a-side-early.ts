@@ -116,15 +116,19 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '嘿，哥们，能借一步说话吗？我想打一条白金项链，向心爱的姑娘表白！',
+        actor: 'shredder-8bc5b3b6',
+        speaker: '霍雷德',
+        text: '嘿，旅人，帮个忙行吗？我想打一条白金项链向心爱的姑娘表白！',
       },
       {
         kind: 'npc',
-        text: '可打造项链得用三块坚固的白金，它们都散在矿山地下2层，现在矿坑里乱糟糟的我实在下不去。帮我采三块回来行吗？',
+        actor: 'shredder-8bc5b3b6',
+        speaker: '霍雷德',
+        text: '矿山地下2层中段有条富白金矿脉，可底下现在全是狼人，我实在下不去。帮我凿一块够用的白金回来吧，酬金少不了你的！',
       },
       {
         kind: 'kiyan',
-        text: '三块坚固的白金……行，我下矿山地下2层时帮你找找。',
+        text: '矿山地下2层中段。我正好下去，顺路。',
       },
     ],
   },
@@ -152,15 +156,19 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '咳咳，年轻的旅人，你听听地下传来的动静——自从矿山乱起来，矿山地下2层窜进不少蓝毛狼，整宿嚎个不停。',
+        actor: 'baldwin-4c77766c',
+        speaker: '布德尹',
+        text: '年轻的旅人，你听听地底下那阵嚎叫。矿山地下2层窜进一群蓝毛狼，半夜吵得老头子没法合眼。',
       },
       {
         kind: 'npc',
-        text: '老头子我一把年纪了，实在受不了这帮不速之客。替我去收拾掉五只蓝毛狼，让我耳根子清净清净吧。',
+        actor: 'baldwin-4c77766c',
+        speaker: '布德尹',
+        text: '矿工说领头的是只叫扎克的疯狼人，小狼赶不完，只要把那头扎克解决了，狼群自然会散。',
       },
       {
         kind: 'kiyan',
-        text: '矿山地下2层的五只蓝毛狼，我这就去清理。',
+        text: '矿山地下2层的扎克。知道了。',
       },
     ],
   },
@@ -206,15 +214,29 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '呼……抱歉，实在不好意思再麻烦你。可我们一直躲在洞穴里不敢露面，族里的存粮早就见底了。',
+        actor: 'amarok-harris-234',
+        speaker: '狼人 海力斯',
+        text: '抱歉，实在不好意思再麻烦你...我们躲进暗洞后不敢出去打猎，存粮早就见底了。',
       },
       {
         kind: 'npc',
-        text: '矿山地下1层有不少矿山蝙蝠，能不能请你帮忙捕猎一些，带回五块蝙蝠肉给大伙儿充充饥？',
+        actor: 'amarok-harris-234',
+        speaker: '狼人 海力斯',
+        text: '矿山地下1层盘着一只块头最大的红翼蝙蝠，能不能帮我弄一块蝙蝠肉下来给族人充充饥？',
       },
       {
         kind: 'kiyan',
-        text: '矿山地下1层的五块蝙蝠肉，没问题，我去弄来。',
+        text: '矿山地下1层的红翼蝙蝠。一块就够？',
+      },
+      {
+        kind: 'npc',
+        actor: 'amarok-harris-234',
+        speaker: '狼人 海力斯',
+        text: '足够撑过这两天了。',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
       },
     ],
   },
@@ -224,15 +246,19 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '升降机总算重新动起来了，可下面坑道荒废太久，眼下全是怪物，矿工们根本没法开工！',
+        actor: 'kevin-ba9d5a88',
+        speaker: '卡宾',
+        text: '升降机总算重新动起来了，可空矿车刚放到地下3层轨头就被怪物啃坏了轮轴！',
       },
       {
         kind: 'npc',
-        text: '麻烦你下到矿山地下3层清掉十只贪婪的蛆虫，再去矿山地下4层收拾八只骚乱的魔箱怪，帮我们把采矿路清出来！',
+        actor: 'kevin-ba9d5a88',
+        speaker: '卡宾',
+        text: '坑道里那窝贪婪的蛆虫和混在木箱里的魔箱怪不一次清干净，矿工们根本不敢下井。去地下3层轨头拉响矿车铃，把它们一口气引出来收拾掉吧！',
       },
       {
         kind: 'kiyan',
-        text: '十只贪婪的蛆虫，八只骚乱的魔箱怪——我去下面走一趟。',
+        text: '一次引出来，倒省事。知道了。',
       },
     ],
   },
@@ -298,15 +324,19 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '哎呀，这季节可是大饱口福的好时候！我正打算做一锅招牌蒸蛋，就缺德罗斯湿地1湿地乌龟产的新鲜蛋。',
+        actor: 'melanie-the-cook-3b8f4866',
+        speaker: '厨师 梅拉妮',
+        text: '哎呀，这季节可是大饱口福的好时候！我蒸锅都架热了，就缺德罗斯湿地1的新鲜乌龟蛋做招牌蒸蛋。',
       },
       {
         kind: 'npc',
-        text: '替我去德罗斯湿地1弄三个湿地乌龟的蛋回来吧！只要蛋够新鲜，保准让你见识见识什么叫真正的美味。',
+        actor: 'melanie-the-cook-3b8f4866',
+        speaker: '厨师 梅拉妮',
+        text: '路边那些小龟可没蛋，湿地水洼里盘着一只红鼻子湿地乌龟，守着最鲜的蛋。替我弄一份回来，酬劳现结！',
       },
       {
         kind: 'kiyan',
-        text: '三个湿地乌龟的蛋……我去德罗斯湿地1找找。',
+        text: '德罗斯湿地1的红鼻子湿地乌龟。顺路，知道了。',
       },
     ],
   },
@@ -316,15 +346,19 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '糟、糟了，这下闯大祸了！我一时没看住，队里养的五只战斗乌龟全溜出村，跑去潘德利北部草原了！',
+        actor: 'vigilance-force-member-sina-8301f259',
+        speaker: '治安队队员 斯诺',
+        text: '糟、糟了！我一时没插牢栏门，队里养的五只战斗乌龟全溜去潘德利北部草原了！',
       },
       {
         kind: 'npc',
-        text: '要是被队长发现我非挨顿狠骂不可……拜托你去草原上把那五只战斗乌龟都抓回来吧，实在感激不尽！',
+        actor: 'vigilance-force-member-sina-8301f259',
+        speaker: '治安队队员 斯诺',
+        text: '不用五只全抓，它们认两头领队龟的气味。去潘德利北部草原把那两只打累，等它们缩壳再抱回来，其余三只自己就会爬回来！千万别失手砍死了！',
       },
       {
         kind: 'kiyan',
-        text: '……看管几只乌龟都能跑掉。行，我去潘德利北部草原帮你抓回来。',
+        text: '连乌龟都能看丢。两只，知道了。',
       },
     ],
   },
@@ -354,15 +388,19 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '喂，人类，帮我个忙！最近钢之兽人沼泽地区1冒出一群会飞的奇异之书，扑棱棱乱撞，连我都靠近不了。',
+        actor: 'guard-turnak-e46028d1',
+        speaker: '警备队员 图罗纳克',
+        text: '喂，人类，小点声！南边钢之兽人沼泽地区1近来飘出一堆会咬人的怪书，全围着一本黑封面的“恶魔典籍”转。',
       },
       {
         kind: 'npc',
-        text: '去替我消灭五只会飞的奇异之书吧！等把它们打落下来，我好捡些残页回去好好研究研究这到底是啥玩意儿。',
+        actor: 'guard-turnak-e46028d1',
+        speaker: '警备队员 图罗纳克',
+        text: '我想研究研究人类魔法师的本事，替我把那本恶魔典籍打落下来行吗？酬金少不了你的！',
       },
       {
         kind: 'kiyan',
-        text: '会飞的书……听起来确实怪异。我去沼泽地区1消灭五只。',
+        text: '沼泽地区1的黑封面典籍。知道了。',
       },
     ],
   },
@@ -390,15 +428,19 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '哼，又来个人类。既然你脚程不错，就去把霍尔干峡谷里那群变异狼狗收拾一下吧。',
+        actor: 'steel-orc-shultz-bb82b7e8',
+        speaker: '萨兹',
+        text: '哼，又来个人类。霍尔干峡谷的变异狼狗近来聚成群往哨所冲，全是你们人类留下的祸根。',
       },
       {
         kind: 'npc',
-        text: '那些不知从哪儿窜出来的怪东西占了整条峡谷，净给我们添堵！去消灭二十只变异狼狗，也算是你们人类出点力。',
+        actor: 'steel-orc-shultz-bb82b7e8',
+        speaker: '萨兹',
+        text: '哨兵说霍尔干峡谷3盘踞着一头“传说中的银狼”，那些畜生全听它号令。去把那头银狼放倒，省得我派族人白流血。',
       },
       {
         kind: 'kiyan',
-        text: '霍尔干峡谷的二十只变异狼狗……行，我去清理掉。',
+        text: '霍尔干峡谷3的银狼。顺路，知道了。',
       },
     ],
   },
@@ -462,15 +504,19 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '哟，小伙子，看你这副装束缺件趁手的防具吧？正好，我这儿缺几样材料，你替我跑趟腿，我给你打件好铠甲！',
+        actor: 'weapon-researcher-jeff-154c1083',
+        speaker: '武器研究家 杰夫',
+        text: '哟，小伙子！看你这身护甲磨损得不轻，替我跑趟腿，我亲手给你打件新防具！',
       },
       {
         kind: 'npc',
-        text: '出帝国首都往南就是哈怒恩丛林，帮我弄粘液怪之油和树丛怪物的枝条各三个回来，包你满意！',
+        actor: 'weapon-researcher-jeff-154c1083',
+        speaker: '武器研究家 杰夫',
+        text: '出首都往南进哈怒恩丛林2外围，那里有株缠着粘液怪的暴走树丛怪，收拾掉它把油和枝条带回来就行。',
       },
       {
         kind: 'kiyan',
-        text: '粘液怪之油和树丛怪物的枝条各三个……好，你可别糊弄我。',
+        text: '哈怒恩丛林2外围。知道了。别拿次品糊弄我。',
       },
     ],
   },
@@ -480,15 +526,29 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '凯恩，正好帮我搭把手！连地下那批魔法书也跟着发疯了，我得拿到样本才能查清它们暴走的源头。',
+        actor: 'dark-sorcerer-kane-369ccd17',
+        speaker: '黑魔法师 卡茵',
+        text: '凯恩，帮老熟人搭把手！被封锁的地下城2入口那片魔法书全暴走了，我得拿到核心才能查清源头。',
       },
       {
         kind: 'npc',
-        text: '从黑暗教团礼堂南边的地下训练场就能通往被封锁的地下城，去收拾那里暴走的魔法书，帮我带回四个暴走的魔法书之核吧！',
+        actor: 'dark-sorcerer-kane-369ccd17',
+        speaker: '黑魔法师 卡茵',
+        text: '它们都聚在地下城2入口附近，帮我收拾掉把核心带回来吧，酬劳少不了你的！',
       },
       {
         kind: 'kiyan',
-        text: '……又是你的实验惹出来的麻烦吧。我去收集四个核回来。',
+        text: '又是你的实验惹出来的事。位置在哪。',
+      },
+      {
+        kind: 'npc',
+        actor: 'dark-sorcerer-kane-369ccd17',
+        speaker: '黑魔法师 卡茵',
+        text: '从南边地下训练场下去，进门就能看见！',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
       },
     ],
   },
@@ -516,15 +576,19 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '凯恩，有空替我跑趟地下吧。最近进训练场的人个个萎靡不振，查了半天，原来是刀针蚊子在暗地里作祟。',
+        actor: 'dark-sorcerer-kane-da3b1c3e',
+        speaker: '黑魔法师 卡茵',
+        text: '凯恩，替我跑趟地下训练场2层吧。这两天从底下上来的人个个脸色发白，连剑都握不稳。',
       },
       {
         kind: 'npc',
-        text: '去黑暗骑士团地下训练场2，帮我消灭五只刀针蚊子。要是不趁早清掉，大伙儿的力气都得被它们吸干。',
+        actor: 'dark-sorcerer-kane-da3b1c3e',
+        speaker: '黑魔法师 卡茵',
+        text: '八成是底下那窝刀针蚊子在作祟，你去把它们清干净。',
       },
       {
         kind: 'kiyan',
-        text: '黑暗骑士团地下训练场2的五只刀针蚊子……我知道了，这就去处理。',
+        text: '知道了。',
       },
     ],
   },
@@ -535,11 +599,29 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '那边有人吗？我眼睛看不见，实在饿得受不了了。只要给我带来$R4份洞穴老鼠的肉$B，我就把自己的宝物送给你。',
+        actor: 'blind-kinkan-4eec25f6',
+        speaker: '瞎眼的鲸肯',
+        text: '那边有人吗？别、别动手！我眼睛看不见，摸不出洞口，实在饿得受不了了。',
+      },
+      {
+        kind: 'npc',
+        actor: 'blind-kinkan-4eec25f6',
+        speaker: '瞎眼的鲸肯',
+        text: '只要给我带来一份洞穴老鼠的肉，我就把怀里的宝物送给你。',
       },
       {
         kind: 'kiyan',
-        text: '……知道了。',
+        text: '你怀里那卷羊皮纸是复活卷轴。拿这个换一口肉？',
+      },
+      {
+        kind: 'npc',
+        actor: 'blind-kinkan-4eec25f6',
+        speaker: '瞎眼的鲸肯',
+        text: '什么卷轴不卷轴的，又嚼不动！再不吃东西，今晚我就得饿死在这儿了。',
+      },
+      {
+        kind: 'kiyan',
+        text: '等着。',
       },
     ],
   },
@@ -550,7 +632,19 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '前面的守军全靠那$R2名艾伦尼警卫小队长$B撑着。去干掉他们，挫挫敌人的士气。',
+        actor: 'story-channel-rescue-crew-44453878',
+        speaker: '圣女救援队副官',
+        text: '停一下！前面的守军全靠那两名艾伦尼警卫小队长撑着，硬冲会吃亏。',
+      },
+      {
+        kind: 'npc',
+        actor: 'story-channel-rescue-crew-44453878',
+        speaker: '圣女救援队副官',
+        text: '你身手利索，先去把那两个领头的放倒，等敌阵一乱，我马上带人压上去！',
+      },
+      {
+        kind: 'kiyan',
+        text: '（让我先冲，自己留后面喊话。）',
       },
       {
         kind: 'kiyan',
@@ -565,11 +659,25 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '$R贝勒塞教团$B那群家伙害死了我全家……替我干掉修道院里的$R贝勒塞教团祭司$B和$R贝勒塞士兵$B各$R5名$B吧。',
+        actor: 'prisoner-ba282101',
+        speaker: '罪犯',
+        text: '等等...你不是教团的人吧？',
+      },
+      {
+        kind: 'npc',
+        actor: 'prisoner-ba282101',
+        speaker: '罪犯',
+        text: '贝勒塞教团那群人害死了我全家，把我锁在这儿。这条走廊上的看守祭司和士兵，手里全都沾着我家人的血。',
+      },
+      {
+        kind: 'npc',
+        actor: 'prisoner-ba282101',
+        speaker: '罪犯',
+        text: '我动不了...把门外那队看守解决掉吧，我藏在草席底下的钱全给你。',
       },
       {
         kind: 'kiyan',
-        text: '知道了。',
+        text: '退到墙根。',
       },
     ],
   },

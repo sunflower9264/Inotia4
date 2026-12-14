@@ -145,7 +145,7 @@ test('a current-format save with stale or missing quest goals is reconciled agai
   if(!saved.session.questBook.runningQuestIds.includes(questId)) saved.session.questBook.runningQuestIds.push(questId);
   const candidate=prepareSavedGame(saved,content);
   assert.equal(candidate.session.status(questId),'active');
-  assert.deepEqual(candidate.session.questBook.state(questId)?.goals,{objective:0,'objective-1':0,'objective-2':0});
+  assert.deepEqual(candidate.session.questBook.state(questId)?.goals,{});
 });
 
 test('a format 8 save with redesigned goals migrates cleanly to restored original v9 goals',()=>{
@@ -166,14 +166,14 @@ test('a format 8 save with redesigned goals migrates cleanly to restored origina
   add('quest-170',{status:'active',cycle:1,completedCycles:0,goals:{objective:1,'objective-1':1}});
   const candidate=prepareSavedGame(saved,content);
   assert.equal(candidate.session.status('quest-215'),'active');
-  assert.deepEqual(candidate.session.questBook.state('quest-215')?.goals,{objective:0,'objective-1':0,'objective-2':0});
+  assert.deepEqual(candidate.session.questBook.state('quest-215')?.goals,{});
   assert.equal(candidate.session.status('quest-197'),'completed');
   assert.equal(candidate.session.questBook.state('quest-197')?.completedCycles,1);
   assert.deepEqual(candidate.session.questBook.state('quest-197')?.goals,{});
   assert.equal(candidate.session.status('quest-102'),'active');
   assert.deepEqual(candidate.session.questBook.state('quest-102')?.goals,{});
-  assert.deepEqual(candidate.session.questBook.state('quest-225')?.goals,{objective:0});
-  assert.deepEqual(candidate.session.questBook.state('quest-170')?.goals,{objective:0,'objective-1':0});
+  assert.deepEqual(candidate.session.questBook.state('quest-225')?.goals,{});
+  assert.deepEqual(candidate.session.questBook.state('quest-170')?.goals,{});
   assert.equal(saved.format,8,'读档不修改调用方传入的记录');
 });
 

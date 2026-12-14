@@ -12,11 +12,25 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '喂，那位佣兵！$R黑帽盗贼团$B的残余还在附近林子和据点里乱窜，我们人手实在抽不开身。',
+        actor: 'berkel-soldier-4e2d15b4',
+        speaker: '贝勒塞士兵',
+        text: '喂，那位佣兵！黑帽盗贼团的残余还在据点门口乱窜，我们关口人手抽不开身。',
       },
       {
         kind: 'npc',
-        text: '拜托你帮我清理掉$R15名黑帽盗贼$B吧！只要把这帮家伙赶干净，驻军悬赏我马上给你结算！',
+        actor: 'berkel-soldier-4e2d15b4',
+        speaker: '贝勒塞士兵',
+        text: '替我清理掉十五个吧，驻军悬赏五银十铜马上结算！',
+      },
+      {
+        kind: 'kiyan',
+        text: '杀散兵没完没了。把聚在根据地门口带头的解决掉，剩下的自然会散。',
+      },
+      {
+        kind: 'npc',
+        actor: 'berkel-soldier-4e2d15b4',
+        speaker: '贝勒塞士兵',
+        text: '只要他们不再靠近关口就行！拜托了！',
       },
     ],
   },
@@ -48,15 +62,23 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '哼，真正的冒险家讲究的是不屈的意志！我可不是怕了，只是前面$R比奥利安地下洞穴$B里蚊虫和粘液怪实在太碍脚了……',
+        actor: 'adventurer-simon-a81b6e1f',
+        speaker: '塞尔文',
+        text: '哼，真正的冒险家讲究的是不屈的意志！我站在这儿可不是怕了，是在观察洞口风向！',
       },
       {
         kind: 'npc',
-        text: '咳，既然碰上了，你先替我进去清理$R4只巨针蚊子$B和$R4只石灰质粘液怪$B如何？等路清干净了，我立刻昂首挺胸地迈过去！',
+        actor: 'adventurer-simon-a81b6e1f',
+        speaker: '塞尔文',
+        text: '只是前面洞口那些巨针蚊子和石灰质粘液怪太碍脚了。既然碰上了，你先替我把洞口清出一条路，我马上昂首挺胸走进去！',
       },
       {
         kind: 'kiyan',
-        text: '……腿都在抖了还嘴硬。等着吧。',
+        text: '（...腿都在抖了还嘴硬。）',
+      },
+      {
+        kind: 'kiyan',
+        text: '正好要进洞，顺路。',
       },
     ],
   },
@@ -68,11 +90,23 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '啊——妙极了！风掠过峡谷的瞬间，一首足以传世的伟大诗篇正要从我脑海里喷涌而出！',
+        actor: 'lawrence-f5eb5c6d',
+        speaker: '罗林斯',
+        text: '妙极了！热风掠过峡谷的刹那，一首传世诗篇正从我胸口喷涌而出！',
       },
       {
         kind: 'npc',
-        text: '只差最后一点野性的点缀——帮我去$R卢安克峡谷2$B对付$R食人花$B，采$R3片食人花的叶子$B来好吗？拿来之后，我立刻把新作献给你！',
+        actor: 'lawrence-f5eb5c6d',
+        speaker: '罗林斯',
+        text: '只差最后一点野性的实感，帮我去卢安克峡谷2斩三片新鲜的食人花叶子回来吧！拿来之后，我立刻把新作献给你！',
+      },
+      {
+        kind: 'kiyan',
+        text: '（...真是个怪人。反正要去峡谷2。）',
+      },
+      {
+        kind: 'kiyan',
+        text: '顺路。三片，记下了。',
       },
     ],
   },
@@ -84,11 +118,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '哎呀，听说你要去$R黑帽盗贼团$B老巢找回被劫的$R补给品$B？太巧了，那帮混蛋前几天把我珍藏的宝石也顺手搬空了！',
+        actor: 'village-man-389',
+        speaker: '村里的男人',
+        text: '听说你要去黑帽盗贼团的仓库找补给品？太巧了！那帮没眼光的混蛋前几天把我珍藏的五箱宝石也搬走了！',
       },
       {
         kind: 'npc',
-        text: '你翻仓库的时候顺带帮我找回$R5个宝石箱子$B吧！只要我的宝贝能物归原主，酬金绝对让你满意~',
+        actor: 'village-man-389',
+        speaker: '村里的男人',
+        text: '你翻仓库的时候顺带帮我找回来吧，酬金绝对让你满意！',
+      },
+      {
+        kind: 'kiyan',
+        text: '正好去仓库。看到了就带回来。',
       },
     ],
   },
@@ -100,15 +142,23 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '哎呀，瞧你身手这么利落！姐姐我正在做一项跨时代的研究，急缺活蹦乱跳的实验对象——圆滚滚、水灵灵的那种~',
+        actor: 'oogle-researcher-10d39548',
+        speaker: '眼球怪研究者',
+        text: '哎呀，你这身手一看就利落！姐姐我缸里那两只眼球怪最近蔫头耷脑的，急需一只活蹦乱跳的新伙伴陪它们做研究！',
       },
       {
         kind: 'npc',
-        text: '去德普尼恩南部的$R眼球怪栖息地$B帮我活捉$R3只眼球怪$B回来吧！记住别打死了，把它们收拾得没力气再带回来，姐姐重重有赏！',
+        actor: 'oogle-researcher-10d39548',
+        speaker: '眼球怪研究者',
+        text: '去德普尼恩南边的眼球怪栖息地1，帮我活捉一只回来吧。别打死了，把它们收拾得没力气再装袋，姐姐重重有赏！',
       },
       {
         kind: 'kiyan',
-        text: '……拿那种黏糊糊的家伙当宝贝。好吧，抓活的。',
+        text: '（拿那种黏糊糊的东西当宝贝...）',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。抓一只活的。',
       },
     ],
   },
@@ -140,11 +190,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '我是警卫队负责后勤的$S司法尼亚$B。最近巡逻损耗太大，战士们手上的木盾已经扛不住雪地魔兽的冲击了。',
+        actor: 'spania-f98b4640',
+        speaker: '司法尼亚',
+        text: '我是警卫队负责后勤的司法尼亚。前线巡逻损耗太大，战士们手里的木盾冻脆了，扛不住魔兽冲撞。',
       },
       {
         kind: 'npc',
-        text: '麻烦你往白色山谷2东南边的$R冰之要塞$B走一趟，讨伐$R冰壳乌龟$B并收集$R3个冰壳乌龟的龟壳$B回来——那种壳又硬又轻，正适合做新盾牌。',
+        actor: 'spania-f98b4640',
+        speaker: '司法尼亚',
+        text: '白色山谷2东南边的冰之要塞深处，盘着一只体格最大的冰弹乌龟。普通小龟的壳太薄，只有它背上那层老甲能拆出三块盾坯。替我取回来吧，报酬和装备都备好了。',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。冰之要塞，顺路。',
       },
     ],
   },
@@ -156,11 +214,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '咳哦~别瞧我只是制粉业者的妻子，女人嘛，谁不想把皮肤养得水润润的！寒风吹得我脸都快起皮啦。',
+        actor: 'beatrice-d4103820',
+        speaker: '贝雅特丽',
+        text: '咳哦，小声点，别让磨坊里那个老糊涂听见！寒风吹得我脸都快起皮了，女人哪能真糙成树皮！',
       },
       {
         kind: 'npc',
-        text: '听说$R永恒严冬湿地$B那边的$R雪花仙人掌之油$B涂上最滋润了！帮我弄$R5个$B回来吧，咔咔，少不了你的好处！',
+        actor: 'beatrice-d4103820',
+        speaker: '贝雅特丽',
+        text: '永恒严冬湿地入口东边长着最肥的雪花仙人掌，里头的油涂脸最润。帮我弄五份回来，我有私房钱答谢你！',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。顺路。',
       },
     ],
   },
@@ -172,15 +238,23 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '嘘——小声点！部落里那帮古板精灵只懂啃果子喝露水，哪识得世间真正的珍馐美味……',
+        actor: 'largal-8104ad1c',
+        speaker: '拉罗格',
+        text: '嘘，小声点！部落里那些精灵只懂啃果子喝冷露，哪识得真正的野味！',
       },
       {
         kind: 'npc',
-        text: '你悄悄帮我去$R净化之洞$B抓$R3只白条蝙蝠$B和$R3只含露的蛆虫$B回来！记住要抓新鲜活口，这事千万别让其他精灵知道！',
+        actor: 'largal-8104ad1c',
+        speaker: '拉罗格',
+        text: '前头净化之洞1里有白条蝙蝠和含露的蛆虫，帮我悄悄活捉各一只回来！要活的，死肉太柴！千万别往部落里说！',
       },
       {
         kind: 'kiyan',
-        text: '……白条蝙蝠配蛆虫？精灵里的怪人还真不少。',
+        text: '（...蝙蝠配蛆虫。）',
+      },
+      {
+        kind: 'kiyan',
+        text: '各一只活的。知道了。',
       },
     ],
   },
@@ -192,11 +266,23 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '喂~等一下嘛！好不容易遇上能帮忙的人类，能再替我跑个小腿吗？我馋$R香甜的蜜汁$B都馋好几天了~',
+        actor: 'story-sailen-81e5bc90',
+        speaker: '塞伊莲',
+        text: '喂，等一下！好不容易遇上不怕虫子的人类，能再帮我采一点香甜的蜜汁吗？',
+      },
+      {
+        kind: 'kiyan',
+        text: '（刚被蜘蛛追着喊救命，转头就惦记吃蜜...）',
       },
       {
         kind: 'npc',
-        text: '就在这片$R永恒之森1-2$B一带藏着$R蜜蜂的蜂窝$B，你帮我采$R3个香甜的蜜汁$B回来吧，我会备好谢礼等你的！',
+        actor: 'story-sailen-81e5bc90',
+        speaker: '塞伊莲',
+        text: '就在这片林子角落里挂着两窝蜜蜂的蜂窝，替我敲下来带一份新鲜蜜汁回来就行，不会让你白跑的！',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
       },
     ],
   },
@@ -208,11 +294,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '哈啊……活得那么拼命干嘛呀，多累啊……可我的烟叶正好抽空了，连这点乐子都没了……',
+        actor: 'murphy-0ab6d138',
+        speaker: '莫飞',
+        text: '哈啊...干嘛那么卖力啊，多累啊...可我卷烟的叶子抽光了，连这点乐子都没了。',
       },
       {
         kind: 'npc',
-        text: '我看你挺精神的，替我去$R浓雾森林2$B收拾$R雪花怪$B，顺手带$R3个雪花怪物的叶子$B回来吧……谢啦……',
+        actor: 'murphy-0ab6d138',
+        speaker: '莫飞',
+        text: '浓雾森林2那只大个头食人雪花怪守着最好的一丛嫩叶，我可懒得跟它耗。你顺路替我拿三片回来吧，报酬少不了。',
+      },
+      {
+        kind: 'kiyan',
+        text: '顺路。知道了。',
       },
     ],
   },
@@ -244,11 +338,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '整天吃村里那几样老菜太没意思了，我最近琢磨出一道绝对惊艳的新料理，就差主料还没凑齐！',
+        actor: 'monica-5a307cb2',
+        speaker: '莫妮卡',
+        text: '村里那几样老菜我吃腻了，最近想试试新料理。',
       },
       {
         kind: 'npc',
-        text: '去村庄北边的$R封印地下城2$B帮我收集$R5个吸血蝙蝠的肉$B回来吧~等我试菜成功，谢礼绝不会小气！',
+        actor: 'monica-5a307cb2',
+        speaker: '莫妮卡',
+        text: '北边封印地下城2有吸血蝙蝠，帮我弄五份吸血蝙蝠的肉回来吧，报酬不会少。',
+      },
+      {
+        kind: 'kiyan',
+        text: '（...拿蝙蝠做菜。）知道了。',
       },
     ],
   },
@@ -260,11 +362,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '诊所里的器械和缝合针都快见底了，困在这座浓雾笼罩的村子里，想补货也没处买去。',
+        actor: 'healer-franz-478',
+        speaker: '医生 法兰兹',
+        text: '诊所的缝合针见底了，这里又没处补货。',
       },
       {
         kind: 'npc',
-        text: '麻烦你去村子周围的$R浓雾森林3、4$B狩猎$R针鳞蜘蛛$B，帮我收集$R7个针刺$B回来吧。那东西细韧锋利，消毒后正好能应急。',
+        actor: 'healer-franz-478',
+        speaker: '医生 法兰兹',
+        text: '浓雾森林3一带的针鳞蜘蛛身上长着细韧的针刺，消毒后正好能应急。顺路的话帮我带七根回来吧，酬劳照付。',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
       },
     ],
   },
@@ -276,11 +386,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '真是烦死人了！这几晚老有成群的$R白色毒针蚊子$B从林子里飞进村，嗡嗡叫得我一宿都没合过眼！',
+        actor: 'helen-2181687e',
+        speaker: '赫尔兰',
+        text: '烦死人了！浓雾森林1村口那群白色毒针蚊子，这几晚嗡嗡叫得我一宿没合眼！',
       },
       {
         kind: 'npc',
-        text: '既然你身手不错，快去$R浓雾森林1、2$B帮我处理掉$R5只白色毒针蚊子$B吧，让我清静清静！',
+        actor: 'helen-2181687e',
+        speaker: '赫尔兰',
+        text: '看你身手不错，出村顺手把村口那一群清掉吧，让我睡个安稳觉！',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
       },
     ],
   },
@@ -292,11 +410,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '最近帝国局势看着有些紧张，身子骨可不能垮！我打听到一道强身健体的终极补品做法，听说喝了力气大得连女军考核都过得了呢！',
+        actor: 'milriah-2e303d53',
+        speaker: '米莉儿',
+        text: '最近帝国跟艾伦尼气氛紧张，身子骨可不能垮！我打听到一道补气血的蛇肉汤方子，听说喝了力气大得连女军考核都过得了！',
       },
       {
         kind: 'npc',
-        text: '能帮我去首都南侧的$R哈怒恩丛林1$B对付$R丛林蛇$B，收集$R7个蛇肉$B回来吗？作为回礼，我把准备好的报酬送给你！',
+        actor: 'milriah-2e303d53',
+        speaker: '米莉儿',
+        text: '帮我去南边哈怒恩丛林1抓几条肥丛林蛇，带七份蛇肉回来吧。我以前备考囤的三盏神灯和钱全当报酬送你！',
+      },
+      {
+        kind: 'kiyan',
+        text: '知道了。',
       },
     ],
   },
@@ -308,11 +434,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '岂有此理！$R帝国首都小巷$B里那帮$R贝勒塞警卫兵$B和$R贝勒塞警卫弓手$B抢走了我家的金币！',
+        actor: 'rich-roderick-f77d4714',
+        speaker: '大富豪 罗德利',
+        text: '岂有此理！帝国首都小巷里那帮贝勒塞警卫兵和弓手，光天化日抢走了我家的五枚家族铸币！',
+      },
+      {
+        kind: 'kiyan',
+        text: '为什么不找治安官。',
       },
       {
         kind: 'npc',
-        text: '你去小巷里帮我把$R5个家族的金币$B要回来吧，酬劳少不了你的。',
+        actor: 'rich-roderick-f77d4714',
+        speaker: '大富豪 罗德利',
+        text: '咳...找他们更麻烦。帮我去小巷3把钱袋追回来吧，五银酬劳少不了你的。',
       },
       {
         kind: 'kiyan',
@@ -328,15 +462,23 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '救、救命啊！谢天谢地总算有人爬上来了！我本来是来欣赏石山风景的，结果一低头发现下山的路全被魔物堵死了……',
-      },
-      {
-        kind: 'npc',
-        text: '求你行行好，帮我把石山一带的$R4只比奥利安野鼠$B和$R4只蓝色翅膀粘液怪$B全清掉吧！路一通我马上就能安全下山了，报酬和药水都给你！',
+        actor: 'mountaineer-vermont-7b536a86',
+        speaker: '登山爱好者 波文多',
+        text: '救、救命啊！好汉留步！我本来是来爬石山的，刚想下山，坡口全被野鼠和粘液怪堵死了！',
       },
       {
         kind: 'kiyan',
-        text: '连下山都不敢还自称登山爱好者……行吧，等我清完路。',
+        text: '腿都在抖，怎么爬上来的。',
+      },
+      {
+        kind: 'npc',
+        actor: 'mountaineer-vermont-7b536a86',
+        speaker: '登山爱好者 波文多',
+        text: '先别问了！帮我把下山坡口那几只魔物清开吧，身上的钱和药水都给你！',
+      },
+      {
+        kind: 'kiyan',
+        text: '（...满身酒味。）待着别动。',
       },
     ],
   },
@@ -348,11 +490,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '可恶的艾伦尼人，居然敢把爪牙伸到我们帝国的土地上！我光看着$R艾多伦丛林1、2$B那些$R沙暴部队战士$B就气得血压直飙！',
+        actor: 'patriot-ludwig-06b864bb',
+        speaker: '爱国者 鲁德比',
+        text: '太可恨了！艾伦尼的沙暴部队居然敢踏进帝国的林子！',
       },
       {
         kind: 'npc',
-        text: '你既然路过这里，替我狠狠教训那群$R沙暴部队战士$B，带回$R7个艾伦尼士兵的身份牌$B作证！——拿来之后我有大用，重重有赏！',
+        actor: 'patriot-ludwig-06b864bb',
+        speaker: '爱国者 鲁德比',
+        text: '前面艾多伦丛林2有支巡逻队，替我收拾掉他们，把七块艾伦尼士兵的身份牌全带回来作证！重重有赏！',
+      },
+      {
+        kind: 'kiyan',
+        text: '顺路。知道了。',
       },
     ],
   },
@@ -384,15 +534,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '呀！我上次的创意大受启发，这回又研发出更厉害的新派浓汤配方啦——光靠普通肉类已经满足不了我的灵感了！',
+        actor: 'monica-5a307cb2',
+        speaker: '莫妮卡',
+        text: '正好，我新琢磨出一道浓汤，就差最关键的一味料。',
       },
       {
         kind: 'npc',
-        text: '去村庄西南边$R浓雾森林4$B的$R封印地下城3$B，帮我找$R黑纹蛆虫$B收集$R5个黑纹蛆虫的汁液$B吧！熬出来保证让你眼前一亮~',
+        actor: 'monica-5a307cb2',
+        speaker: '莫妮卡',
+        text: '西南边浓雾森林4的封印地下城3里有黑纹蛆虫，帮我装五份黑纹蛆虫的汁液回来吧，熬好请你喝第一碗！',
       },
       {
         kind: 'kiyan',
-        text: '……黑纹蛆虫的汁液熬汤？但愿待会儿别让我试吃。',
+        text: '（...拿蛆虫汁液熬汤。）知道了。',
       },
     ],
   },
@@ -420,11 +574,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '那帮$R越狱犯$B在$R比奥利安草原4、5$B一带抢走了我们的货物！帮我抓捕他们并找回$R10个商团物品$B吧。',
+        actor: 'street-vendor-hawkins-6e10848d',
+        speaker: '霍金斯',
+        text: '太惨了！越狱犯冲进营地，把整批商团物资都抢去比奥利安草原5了！',
+      },
+      {
+        kind: 'npc',
+        actor: 'street-vendor-hawkins-6e10848d',
+        speaker: '霍金斯',
+        text: '这位大人，帮我夺回来吧！只要货回手，我店里的东西统统便宜卖给您，酬劳也照付！',
       },
       {
         kind: 'kiyan',
-        text: '知道了。',
+        text: '比奥利安草原5。顺路，我去看看。',
       },
     ],
   },
@@ -452,11 +614,19 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '喂，人类！$R烽火台2层$B那$R4名勇猛的白发哥布林战士$B老挡本大爷的路，替我干掉他们吧。',
+        actor: 'kernaks-1891ef9c',
+        speaker: '格尔尼斯',
+        text: '喂，人类！二楼那个疯疯癫癫的白发哥布林头目霸占队长位子太久了。',
+      },
+      {
+        kind: 'npc',
+        actor: 'kernaks-1891ef9c',
+        speaker: '格尔尼斯',
+        text: '替我上楼解决那只癫疯的白发哥布林战士，藏起来的五瓶好药水全归你！',
       },
       {
         kind: 'kiyan',
-        text: '……知道了。',
+        text: '顺路。知道了。',
       },
     ],
   },
@@ -477,11 +647,17 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'ben-s-butler-4af2836d',
         speaker: '贝恩的管家',
-        text: '听清楚数目——$R4只黑色响尾蛇$B、$R6个红花仙人掌$B，一样都不能少。办妥了带回宅子里，霍斯的农具我自然还你。',
+        text: '想要回霍斯的农具，就拿等价的东西来换。',
+      },
+      {
+        kind: 'npc',
+        actor: 'ben-s-butler-4af2836d',
+        speaker: '贝恩的管家',
+        text: '听清楚数目，去潘德利南部活捉一条黑色响尾蛇，再采两株活的红花仙人掌。一样都不能少。',
       },
       {
         kind: 'kiyan',
-        text: '数目记下了。我带东西回来的时候，农具最好完好无损。',
+        text: '一条黑响尾蛇，两株红花仙人掌。记下了。我回来时，农具最好完好无损。',
       },
     ],
   },
@@ -498,7 +674,7 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'ben-s-butler-4af2836d',
         speaker: '贝恩的管家',
-        text: '行吧，按约定把$R霍斯的农具$B给你。拿去还给$S霍斯$B吧。',
+        text: '快拿走！行吧，按约定把霍斯的农具给你。拿去还给霍斯吧。',
       },
       {
         kind: 'kiyan',
@@ -542,17 +718,17 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'tony-bf373568',
         speaker: '托尼',
-        text: '是$S露西$B写给我的信！嘿嘿……我也想送她一份回礼，听说$R哈怒恩丛林$B到处开满了$R雏菊$B。',
+        text: '是露西写给我的信！嘿嘿...我也想回她一份礼物，听说城外哈怒恩丛林1入口边开着白雏菊。',
       },
       {
         kind: 'npc',
         actor: 'tony-bf373568',
         speaker: '托尼',
-        text: '哥哥，城外有魔物我不敢一个人去，能帮我摘$R3朵雏菊$B回来吗？拜托了！',
+        text: '哥哥，城外有蛇我一个人不敢过去，能帮我摘三朵回来吗？',
       },
       {
         kind: 'kiyan',
-        text: '行，顺路替你摘几朵回来。',
+        text: '三朵。在这儿等着。',
       },
     ],
   },
@@ -569,11 +745,11 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'tony-bf373568',
         speaker: '托尼',
-        text: '我把它们扎成$R雏菊束$B了！可、可是我一见着$S露西$B就紧张得说不出话……哥哥，能再帮我把花束送给她吗？',
+        text: '我把它们扎成雏菊束了！可我一见露西就紧张得说不出话...哥哥，再帮我把花束送给她行吗？',
       },
       {
         kind: 'kiyan',
-        text: '好人做到底吧，拿来。',
+        text: '...拿来。',
       },
     ],
   },
@@ -590,11 +766,17 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'deponin-s-supply-chief-d3772532',
         speaker: '德普尼恩 补给品商人',
-        text: '要是急着再配一批，去$R德普尼恩西部$B打$R丛林蜘蛛$B，收集$R4个丛林蜘蛛的毒针$B回来给我。',
+        text: '按账本说，罗尼恩村的配额早就发过了，公库不能重复出货。要急着再配一批应急补给，缺解毒用的蜘蛛毒针。',
+      },
+      {
+        kind: 'npc',
+        actor: 'deponin-s-supply-chief-d3772532',
+        speaker: '德普尼恩 补给品商人',
+        text: '德普尼恩西部盘着一只体格最大的猛毒丛林蜘蛛，它的毒囊够厚，摘下来正好抵四根毒针。你去一趟吧。',
       },
       {
         kind: 'kiyan',
-        text: '知道了。',
+        text: '德普尼恩西部。知道了。',
       },
     ],
   },
@@ -632,17 +814,17 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'beatrice-d4103820',
         speaker: '贝雅特丽',
-        text: '咔咔！才刚擦了仙人掌油就亮得晃眼，要是再敷上$R冰霜毒蜘蛛的蛋$B，全雪原肯定没人比我更水嫩啦！',
+        text: '咔咔！才刚擦了仙人掌油就亮得晃眼，要是再敷上冰霜毒蜘蛛的蛋，全雪原肯定没人比我更水嫩啦！',
       },
       {
         kind: 'npc',
         actor: 'beatrice-d4103820',
         speaker: '贝雅特丽',
-        text: '顺手再帮帮我嘛~快去$R清霜平原$B找$R冰霜毒针蜘蛛$B，再帮我弄$R4个冰霜毒蜘蛛的蛋$B回来！',
+        text: '顺手再帮帮我嘛~去清霜平原找冰霜毒针蜘蛛，再弄四个冰霜毒蜘蛛的蛋回来！',
       },
       {
         kind: 'kiyan',
-        text: '……拿毒蜘蛛的蛋敷脸？行吧，给钱就行。',
+        text: '（...拿毒蜘蛛的蛋敷脸。）知道了。',
       },
     ],
   },
@@ -659,11 +841,17 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'spiritual-tree-fc28bf35',
         speaker: '精灵之树',
-        text: '哎哟，难得来几个会动弹的客人~正好帮我这$S老树桩$B个忙，把$R永恒之森结界1$B里欺负小幼苗的$R4只凶恶的熊$B赶跑吧！',
+        text: '对了，难得遇上身手利落的客人。东边幼苗那儿来了两头凶恶的熊总欺负小家伙，我挪不动树根，替我赶跑它们吧。',
+      },
+      {
+        kind: 'npc',
+        actor: 'spiritual-tree-fc28bf35',
+        speaker: '精灵之树',
+        text: '办完也不用专门绕回来，整片林子的根都连着我呢。',
       },
       {
         kind: 'kiyan',
-        text: '顺路的事。先替你清掉就是。',
+        text: '顺路。我去处理。',
       },
     ],
   },

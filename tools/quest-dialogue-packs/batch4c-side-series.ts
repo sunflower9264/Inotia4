@@ -266,13 +266,15 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
+        actor: 'fusion-machine-3d13b5ee',
         speaker: '融合器',
-        text: '滋滋——想拿$R组合配方$B的话，先去$R黑暗教团的仓库$B替我收集$R5个铁块$B来。',
+        text: '滋滋，别光顾着往外走！想要组合配方，先去黑暗教团的仓库捡 5 个铁块来。',
       },
       {
         kind: 'npc',
+        actor: 'fusion-machine-3d13b5ee',
         speaker: '融合器',
-        text: '只要材料管够，这趟差事随时都能反复来交，我手里的配方多着呢。',
+        text: '仓库地上散落着不少铁块，什么时候缺配方，随时再捡 5 个来换就行。',
       },
     ],
   },
@@ -283,13 +285,15 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
+        actor: 'fusion-machine-9942e2a8',
         speaker: '融合器',
-        text: '嗨，我正在试新配方，帮我弄来$R3个虚弱仙人掌的汁液$B和$R3个椰子树果实$B吧~~',
+        text: '哎呀，大太阳底下总算盼来个帮手！替我找 3 个虚弱仙人掌的汁液和 3 个椰子树果实吧~~',
       },
       {
         kind: 'npc',
+        actor: 'fusion-machine-9942e2a8',
         speaker: '融合器',
-        text: '在$R哈肯沙漠5$B消灭$R虚弱的仙人掌$B能拿到汁液，$R绿洲$B里能捡到果实。多送几批也欢迎，每次都有$R组合配方$B当谢礼噢。',
+        text: '虚弱的仙人掌就在哈肯沙漠5，椰子树果实去绿洲地上就能捡到。常来光顾，组合配方管够噢。',
       },
     ],
   },
@@ -317,13 +321,15 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
+        actor: 'fusion-machine-3d13b5ee',
         speaker: '融合器',
-        text: '嗡嗡——新型融合程序刚上线，正缺试机素材！去$R哈怒恩丛林1$B收集$R3个巨石$B，再去$R哈怒恩丛林2$B收集$R3个枯树枝$B。',
+        text: '嗡嗡！我刚换上新型融合炉，马上就要造出了不得的杰作！去哈怒恩丛林1捡 3 个巨石，再去哈怒恩丛林2捡 3 个枯树枝回来。',
       },
       {
         kind: 'npc',
+        actor: 'fusion-machine-3d13b5ee',
         speaker: '融合器',
-        text: '新机型得反复试造才稳妥，随时都能再带材料过来换$R组合配方$B！',
+        text: '伟大发明都得反复试验，随时再送几批材料过来，组合配方照次给你！',
       },
     ],
   },
@@ -334,13 +340,15 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
+        actor: 'fusion-machine-abc1ecb0',
         speaker: '融合器',
-        text: '在这悬崖上靠自己升级可不容易……去$R比奥利安草原7$B打$R草原乌龟$B、到$R卢安克峡谷1$B打$R峡谷火熊$B，帮我收集$R草原乌龟的龟壳$B和$R峡谷火熊的胆囊$B各$R3个$B。',
+        text: '别用那种眼神看我，站在这悬崖风口里也得靠自己往上爬。去比奥利安草原7找草原乌龟拿 3 个龟壳，再去卢安克峡谷1找峡谷火熊拿 3 个胆囊。',
       },
       {
         kind: 'npc',
+        actor: 'fusion-machine-abc1ecb0',
         speaker: '融合器',
-        text: '独自拼搏的升级工程总要反复调校，你愿意多送几轮来，我就照样拿$R组合配方$B答谢。',
+        text: '我自己吞进肚子里慢慢升级就行。只要你肯多送几趟，组合配方绝不亏待你。',
       },
     ],
   },
@@ -351,13 +359,15 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
+        actor: 'fusion-machine-417ebc09',
         speaker: '融合器',
-        text: '哎哟，又被扎了一下！$R艾多伦丛林4$B周围的$R树丛蝎子$B一经过就戳我外壳，快帮我消灭$R4只$B！',
+        text: '哎哟，又被扎了！艾多伦丛林4这帮没长眼的树丛蝎子，路过就拿尾巴戳我外壳，快帮我消灭 4 只！',
       },
       {
         kind: 'npc',
+        actor: 'fusion-machine-417ebc09',
         speaker: '融合器',
-        text: '那帮家伙赶走一批又会冒出来，只要你随时再来清一轮，我就拿$R组合配方$B酬谢你。',
+        text: '反正赶走一批又会冒出来，哪天顺路随时再来清一轮，组合配方照给。',
       },
     ],
   },
@@ -368,13 +378,15 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
+        actor: 'fusion-machine-390578f3',
         speaker: '融合器',
-        text: '就算精灵从不用我，自我改造也不能停！去西边$R永恒之森4$B打$R翅膀粘液怪$B拿$R3个粘液怪之碎块$B，再去南边$R永恒之森3$B打$R树丛怪$B拿$R3个树丛怪物的枝干$B。',
+        text: '站住，活人！这片林子里的精灵从来没人用我，自我改造可不能停！去西边永恒之森4打翅膀粘液怪拿 3 个粘液怪之碎块，再去永恒之森2或3打树丛怪拿 3 个树丛怪物的枝干。',
       },
       {
         kind: 'npc',
+        actor: 'fusion-machine-390578f3',
         speaker: '融合器',
-        text: '研发要一遍遍试料，每次带回来我都会送你$R组合配方$B——顺便帮我多多宣传啊。',
+        text: '多送几批料过来，组合配方管够，顺便帮我多介绍点客人啊。',
       },
     ],
   },
@@ -385,13 +397,15 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
+        actor: 'fusion-machine-0aa8ba92',
         speaker: '融合器',
-        text: '哼，我可不是非求你不可……既然你碰巧路过，就去$R白色山谷1、2$B和$R冰之要塞$B收集$R红色魔力结晶$B、$R灰色魔力结晶$B、$R绿色魔力结晶$B各$R3个$B吧。',
+        text: '别误会，我可不是在求你帮忙。白色山谷1、2和冰之要塞里散着红、灰、绿三种魔力结晶，你顺手各捡 3 个回来，省得碍眼。',
       },
       {
         kind: 'npc',
+        actor: 'fusion-machine-0aa8ba92',
         speaker: '融合器',
-        text: '伟大精灵的造物可是要反复调试的，你随时多送几趟也无妨，本机自然会赏你$R组合配方$B。呵呵呵呵~',
+        text: '伟大精灵的造物从不吝啬赏赐，每次备齐送来，组合配方随你拿。呵呵呵呵~',
       },
     ],
   },
@@ -419,13 +433,15 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
+        actor: 'fusion-machine-679fb40c',
         speaker: '融合器',
-        text: '吵死了！外面乱嚎乱窜的，还让不让我专心进行伟大的组合工程了？',
+        text: '嘘，轻点走！踩着雪地咯吱响，吵得我静不下心！宁静平原的 3 只红眼狼和东边领悟之森的 4 只澳洲毒蛇更吵，快去让它们闭嘴！',
       },
       {
         kind: 'npc',
+        actor: 'fusion-machine-679fb40c',
         speaker: '融合器',
-        text: '去$R宁静平原$B干掉$R3只红眼狼$B，再到东边的$R领悟之森$B解决$R4只澳洲毒蛇$B。只要又吵起来就随时再来清一趟，我拿$R组合配方$B换个清静。',
+        text: '什么时候又吵起来，你就随时再清一趟。组合配方归你，清静归我。',
       },
     ],
   },
@@ -436,13 +452,15 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
+        actor: 'fusion-machine-d14105d8',
         speaker: '融合器',
-        text: '呼呼呼！本机要挑战一次前所未有的惊人融合，去$R神殿地下3层$B找$R不完整的生命体$B拿$R不完整生命体的鞭毛$B，再到$R巡礼之路$B找$R被诅咒者$B拿$R被诅咒者的刀刃$B，各$R3个$B！',
+        text: '呼呼呼！这地下神殿正适合来一场惊人的大融合！去神殿地下3层找不完整的生命体弄 3 个不完整生命体的鞭毛，再去巡礼之路找被诅咒者弄 3 个被诅咒者的刀刃！',
       },
       {
         kind: 'npc',
+        actor: 'fusion-machine-d14105d8',
         speaker: '融合器',
-        text: '高危实验可不会一次就满足，你随时再送素材过来，我都照例给你$R组合配方$B！',
+        text: '只要我这身铁皮还没冒烟散架，随时欢迎再送材料来，组合配方照单奉上！',
       },
     ],
   },
