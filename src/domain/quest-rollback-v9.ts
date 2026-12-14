@@ -284,7 +284,7 @@ function countBagItem(bag: unknown, itemId: string): number {
   return total;
 }
 
-function ensureQuestBagItem(bag: unknown, itemId: string, minQty: number): void {
+export function ensureQuestBagItem(bag: unknown, itemId: string, minQty: number): void {
   if (!isObject(bag) || !Array.isArray(bag.instances)) return;
   const current = countBagItem(bag, itemId);
   if (current >= minQty) return;

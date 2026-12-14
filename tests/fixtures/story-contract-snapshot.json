@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 10,
+  "saveFormat": 11,
   "saveIdentity": [
     "choice:choice-0",
     "choice:choice-1",
@@ -652,6 +652,18 @@
     "event:event-bandit-switch-3",
     "event:event-bandit-switch-4",
     "event:event-knight-uniform-trial",
+    "event:event-p2-q102-reagent-box",
+    "event:event-p2-q105-blockade",
+    "event:event-p2-q109-crimson-herb",
+    "event:event-p2-q117-orichalcum-vein",
+    "event:event-p2-q119-bear-den",
+    "event:event-p2-q175-flesh-guard",
+    "event:event-p2-q176-soul-guard",
+    "event:event-p2-q183-berry-bush",
+    "event:event-p2-q188-ambush",
+    "event:event-p2-q196-ambush",
+    "event:event-p2-q197-spiders",
+    "event:event-p2-q197-well-ready",
     "event:event-q76-cargo-ambush",
     "event:event-q77-serpent-nest",
     "event:event-quest-11-ambush",
@@ -661,6 +673,11 @@
     "event:event-quest-39-flank-ambush",
     "event:event-quest-49-crate-ambush",
     "event:event-quest-58-mother-cactus-ambush",
+    "flag:p2-q102-reagent-secured",
+    "flag:p2-q105-blockade-cleared",
+    "flag:p2-q109-herb-secured",
+    "flag:p2-q117-ore-secured",
+    "flag:p2-q197-root-secured",
     "flag:quest-39-flank-cleared",
     "flag:quest-471-defended-charles",
     "flag:quest-471-teased-helen",
@@ -747,6 +764,8 @@
     "flag:story:state:mayor-riddle-4",
     "flag:story:state:oogle-boulder-blocked",
     "map-entry-placement:review-invitation-37",
+    "placement:p2-q119-bear-den",
+    "placement:p2-q183-berry-bush",
     "placement:q76-cargo-crate",
     "placement:quest-npc-npc-101",
     "placement:quest-npc-npc-111",
@@ -1168,20 +1187,13 @@
     "placement:story-object-81-23",
     "placement:story-object-81-24",
     "placement:story-object-89-41",
+    "placement:story-p2-q102-reagent-box",
+    "placement:story-p2-q109-crimson-herb",
+    "placement:story-p2-q117-orichalcum-vein",
+    "placement:story-p2-q197-supplejack-root",
     "placement:story-quest-49-electrode-crate",
     "placement:story-quest-58-mother-cactus",
     "quest-goal:grafton-mission/objective",
-    "quest-goal:quest-102/objective",
-    "quest-goal:quest-102/objective-1",
-    "quest-goal:quest-102/objective-2",
-    "quest-goal:quest-105/objective",
-    "quest-goal:quest-105/objective-1",
-    "quest-goal:quest-109/objective",
-    "quest-goal:quest-109/objective-1",
-    "quest-goal:quest-109/objective-2",
-    "quest-goal:quest-117/objective",
-    "quest-goal:quest-119/objective",
-    "quest-goal:quest-119/objective-1",
     "quest-goal:quest-121/objective",
     "quest-goal:quest-121/objective-1",
     "quest-goal:quest-121/objective-2",
@@ -1225,17 +1237,9 @@
     "quest-goal:quest-172/objective",
     "quest-goal:quest-173/objective",
     "quest-goal:quest-174/objective",
-    "quest-goal:quest-175/objective",
-    "quest-goal:quest-176/objective",
     "quest-goal:quest-18/objective",
     "quest-goal:quest-181/objective",
-    "quest-goal:quest-183/objective",
-    "quest-goal:quest-188/objective",
     "quest-goal:quest-192/objective",
-    "quest-goal:quest-196/objective",
-    "quest-goal:quest-197/objective",
-    "quest-goal:quest-197/objective-1",
-    "quest-goal:quest-197/objective-2",
     "quest-goal:quest-200/objective",
     "quest-goal:quest-200/objective-1",
     "quest-goal:quest-205/objective",
@@ -5597,6 +5601,42 @@
     "script-node:event-knight-uniform-trial/battle-won",
     "script-node:event-knight-uniform-trial/done",
     "script-node:event-knight-uniform-trial/scene-1",
+    "script-node:event-p2-q102-reagent-box/battle-lost",
+    "script-node:event-p2-q102-reagent-box/battle-won",
+    "script-node:event-p2-q102-reagent-box/scene-1",
+    "script-node:event-p2-q105-blockade/battle-lost",
+    "script-node:event-p2-q105-blockade/battle-won",
+    "script-node:event-p2-q105-blockade/scene-1",
+    "script-node:event-p2-q109-crimson-herb/battle-lost",
+    "script-node:event-p2-q109-crimson-herb/battle-won",
+    "script-node:event-p2-q109-crimson-herb/scene-1",
+    "script-node:event-p2-q117-orichalcum-vein/battle-lost",
+    "script-node:event-p2-q117-orichalcum-vein/battle-won",
+    "script-node:event-p2-q117-orichalcum-vein/scene-1",
+    "script-node:event-p2-q119-bear-den/battle-lost",
+    "script-node:event-p2-q119-bear-den/battle-won",
+    "script-node:event-p2-q119-bear-den/scene-1",
+    "script-node:event-p2-q175-flesh-guard/battle-lost",
+    "script-node:event-p2-q175-flesh-guard/battle-won",
+    "script-node:event-p2-q175-flesh-guard/scene-1",
+    "script-node:event-p2-q176-soul-guard/battle-lost",
+    "script-node:event-p2-q176-soul-guard/battle-won",
+    "script-node:event-p2-q176-soul-guard/scene-1",
+    "script-node:event-p2-q183-berry-bush/battle-lost",
+    "script-node:event-p2-q183-berry-bush/battle-won",
+    "script-node:event-p2-q183-berry-bush/scene-1",
+    "script-node:event-p2-q188-ambush/battle-lost",
+    "script-node:event-p2-q188-ambush/battle-won",
+    "script-node:event-p2-q188-ambush/scene-1",
+    "script-node:event-p2-q196-ambush/battle-lost",
+    "script-node:event-p2-q196-ambush/battle-won",
+    "script-node:event-p2-q196-ambush/scene-1",
+    "script-node:event-p2-q197-spiders/battle-lost",
+    "script-node:event-p2-q197-spiders/battle-won",
+    "script-node:event-p2-q197-spiders/need-water",
+    "script-node:event-p2-q197-spiders/ready-now",
+    "script-node:event-p2-q197-spiders/scene-1",
+    "script-node:event-p2-q197-well-ready/scene-1",
     "script-node:event-q76-cargo-ambush/battle-lost",
     "script-node:event-q76-cargo-ambush/battle-start",
     "script-node:event-q76-cargo-ambush/battle-won",
@@ -6702,6 +6742,18 @@
     "script:event-bandit-switch-3",
     "script:event-bandit-switch-4",
     "script:event-knight-uniform-trial",
+    "script:event-p2-q102-reagent-box",
+    "script:event-p2-q105-blockade",
+    "script:event-p2-q109-crimson-herb",
+    "script:event-p2-q117-orichalcum-vein",
+    "script:event-p2-q119-bear-den",
+    "script:event-p2-q175-flesh-guard",
+    "script:event-p2-q176-soul-guard",
+    "script:event-p2-q183-berry-bush",
+    "script:event-p2-q188-ambush",
+    "script:event-p2-q196-ambush",
+    "script:event-p2-q197-spiders",
+    "script:event-p2-q197-well-ready",
     "script:event-q76-cargo-ambush",
     "script:event-q77-serpent-nest",
     "script:event-quest-11-ambush",
@@ -8484,6 +8536,7 @@
     "stage-cast:event-knight-uniform-trial/scene-1/reagent-0",
     "stage-cast:event-knight-uniform-trial/scene-1/reagent-1",
     "stage-cast:event-knight-uniform-trial/scene-1/reagent-2",
+    "stage-cast:event-p2-q188-ambush/scene-1/thief-ambush",
     "stage-cast:event-q76-cargo-ambush/scene-1/q76-cargo-crate",
     "stage-cast:event-quest-11-ambush-retry/battle-won/wizard-grumman-fe20dafb",
     "stage-cast:event-quest-11-ambush-retry/scene-1/boss-wolf",
@@ -8510,17 +8563,6 @@
   ],
   "questGoalDefinitions": [
     "quest-goal-definition:grafton-mission/objective:defeat:enemy-earl-grafton-1x1",
-    "quest-goal-definition:quest-102/objective-1:item:phantom-soul-stonex10",
-    "quest-goal-definition:quest-102/objective-2:item:contaminated-cactusx10",
-    "quest-goal-definition:quest-102/objective:item:black-giant-maggot-eggsx10",
-    "quest-goal-definition:quest-105/objective-1:defeat:enemy-boss-skeleton-1x1",
-    "quest-goal-definition:quest-105/objective:defeat:enemy-black-skeleton-1x10",
-    "quest-goal-definition:quest-109/objective-1:item:black-wolf-s-heartx5",
-    "quest-goal-definition:quest-109/objective-2:item:red-herbsx7",
-    "quest-goal-definition:quest-109/objective:item:red-serpent-s-tonguex10",
-    "quest-goal-definition:quest-117/objective:item:orichalcumx5",
-    "quest-goal-definition:quest-119/objective-1:item:red-claw-bear-s-skullx7",
-    "quest-goal-definition:quest-119/objective:item:whiffy-mudx7",
     "quest-goal-definition:quest-121/objective-1:interact:npc-291x1",
     "quest-goal-definition:quest-121/objective-2:interact:npc-292x1",
     "quest-goal-definition:quest-121/objective-3:interact:npc-293x1",
@@ -8564,17 +8606,9 @@
     "quest-goal-definition:quest-172/objective:item:maria-s-letterx1",
     "quest-goal-definition:quest-173/objective:item:daisiesx3",
     "quest-goal-definition:quest-174/objective:item:daisy-bouquetx1",
-    "quest-goal-definition:quest-175/objective:item:flesh-fragmentx12",
-    "quest-goal-definition:quest-176/objective:item:soul-fragmentx4",
     "quest-goal-definition:quest-18/objective:interact:npc-140x1",
     "quest-goal-definition:quest-181/objective:defeat:enemy-knife-needled-mosquitoes-1x5",
-    "quest-goal-definition:quest-183/objective:item:raspberriesx10",
-    "quest-goal-definition:quest-188/objective:defeat:enemy-blackhood-thieves-2x10",
     "quest-goal-definition:quest-192/objective:defeat:enemy-summoned-elementals-1x5",
-    "quest-goal-definition:quest-196/objective:defeat:enemy-arnen-s-poisonous-scorpion-1x10",
-    "quest-goal-definition:quest-197/objective-1:item:blue-bushspider-s-fangsx10",
-    "quest-goal-definition:quest-197/objective-2:item:supplejack-rootsx5",
-    "quest-goal-definition:quest-197/objective:item:pure-waterx1",
     "quest-goal-definition:quest-200/objective-1:defeat:enemy-sandstorm-crew-member-1x4",
     "quest-goal-definition:quest-200/objective:defeat:enemy-sandstorm-crew-captain-1x1",
     "quest-goal-definition:quest-205/objective:item:solar-crystalx1",
@@ -8823,9 +8857,9 @@
   ],
   "summary": {
     "quests": 352,
-    "events": 606,
-    "scripts": 946,
-    "stages": 752
+    "events": 618,
+    "scripts": 958,
+    "stages": 775
   },
   "quests": {
     "cardinal-summons": {
@@ -9094,12 +9128,13 @@
     "quest-102": {
       "groupId": "native-group-34",
       "eventIds": [
-        "event-158"
+        "event-158",
+        "event-p2-q102-reagent-box"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "雷顿的委托",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": "npc-322",
@@ -9112,23 +9147,14 @@
           "shadow-warehouse-364a26cb"
         ],
         "active": [
-          "closed-dungeon-1-61475d35",
           "closed-dungeon-2-563efc16"
         ],
         "ready": [
           "shadow-warehouse-364a26cb"
         ]
       },
-      "goals": [
-        "item:black-giant-maggot-eggsx10",
-        "item:phantom-soul-stonex10",
-        "item:contaminated-cactusx10"
-      ],
-      "handoverItems": [
-        "black-giant-maggot-eggsx10:quantity",
-        "contaminated-cactusx10:quantity",
-        "phantom-soul-stonex10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 7950,
@@ -9218,12 +9244,13 @@
     "quest-105": {
       "groupId": "native-group-36",
       "eventIds": [
-        "event-160"
+        "event-160",
+        "event-p2-q105-blockade"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "打通地下训练场的路",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": "npc-324",
@@ -9242,10 +9269,7 @@
           "shadow-training-dungeon-2-a6b8293b"
         ]
       },
-      "goals": [
-        "defeat:enemy-black-skeleton-1x10",
-        "defeat:enemy-boss-skeleton-1x1"
-      ],
+      "goals": [],
       "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
@@ -9347,12 +9371,13 @@
       "groupId": "native-group-37",
       "eventIds": [
         "event-163",
-        "event-164"
+        "event-164",
+        "event-p2-q109-crimson-herb"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "降灵术的材料",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -9365,23 +9390,14 @@
           "leiden-s-house-42b05b3c"
         ],
         "active": [
-          "hanun-forest-3-3a1017a4",
-          "hanun-forest-4-3a7b18ae"
+          "hanun-forest-3-3a1017a4"
         ],
         "ready": [
           "leiden-s-house-42b05b3c"
         ]
       },
-      "goals": [
-        "item:red-serpent-s-tonguex10",
-        "item:black-wolf-s-heartx5",
-        "item:red-herbsx7"
-      ],
-      "handoverItems": [
-        "black-wolf-s-heartx5:quantity",
-        "red-herbsx7:quantity",
-        "red-serpent-s-tonguex10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 8460,
@@ -9694,12 +9710,13 @@
       "groupId": "native-group-42",
       "eventIds": [
         "event-98",
-        "event-99"
+        "event-99",
+        "event-p2-q117-orichalcum-vein"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "怪人的剑",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -9718,12 +9735,8 @@
           "stranger-s-house-b201c183"
         ]
       },
-      "goals": [
-        "item:orichalcumx5"
-      ],
-      "handoverItems": [
-        "orichalcumx5:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 4720,
@@ -9785,12 +9798,13 @@
         "event-102",
         "event-103",
         "event-104",
-        "event-105"
+        "event-105",
+        "event-p2-q119-bear-den"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "装扮成骨之兽人",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "(quest:quest-118:completed)",
       "giver": null,
@@ -9809,14 +9823,8 @@
           "bone-orc-district-1-e7b02a4c"
         ]
       },
-      "goals": [
-        "item:whiffy-mudx7",
-        "item:red-claw-bear-s-skullx7"
-      ],
-      "handoverItems": [
-        "red-claw-bear-s-skullx7:quantity",
-        "whiffy-mudx7:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 4890,
@@ -11688,12 +11696,13 @@
       "eventIds": [
         "event-198",
         "event-199",
-        "event-200"
+        "event-200",
+        "event-p2-q175-flesh-guard"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "肉身的碎片",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -11706,19 +11715,14 @@
           "eternal-world-1-0d80e2c5"
         ],
         "active": [
-          "eternal-world-1-0d80e2c5",
-          "eternal-world-2-5661fabf"
+          "eternal-world-1-0d80e2c5"
         ],
         "ready": [
           "eternal-world-1-0d80e2c5"
         ]
       },
-      "goals": [
-        "item:flesh-fragmentx12"
-      ],
-      "handoverItems": [
-        "flesh-fragmentx12:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 11860,
@@ -11732,12 +11736,13 @@
       "groupId": "native-group-87",
       "eventIds": [
         "event-200",
-        "event-201"
+        "event-201",
+        "event-p2-q176-soul-guard"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "灵魂碎片",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -11756,12 +11761,8 @@
           "eternal-world-2-5661fabf"
         ]
       },
-      "goals": [
-        "item:soul-fragmentx4"
-      ],
-      "handoverItems": [
-        "soul-fragmentx4:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 11860,
@@ -11945,12 +11946,13 @@
       "groupId": "native-group-89",
       "eventIds": [
         "event-207",
-        "event-208"
+        "event-208",
+        "event-p2-q183-berry-bush"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "野草莓",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": "npc-372",
@@ -11969,12 +11971,8 @@
           "eldorn-forest-clearings-9c7ba488"
         ]
       },
-      "goals": [
-        "item:raspberriesx10"
-      ],
-      "handoverItems": [
-        "raspberriesx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 12200,
@@ -12155,12 +12153,13 @@
       "groupId": "native-group-93",
       "eventIds": [
         "event-212",
-        "event-213"
+        "event-213",
+        "event-p2-q188-ambush"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "黑帽盗贼团根据地的战斗",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -12173,16 +12172,13 @@
           "blackhoods-hideout-86afa206"
         ],
         "active": [
-          "blackhoods-hideout-86afa206",
-          "eldorn-forest-clearings-9c7ba488"
+          "blackhoods-hideout-86afa206"
         ],
         "ready": [
           "blackhoods-hideout-86afa206"
         ]
       },
-      "goals": [
-        "defeat:enemy-blackhood-thieves-2x10"
-      ],
+      "goals": [],
       "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
@@ -12465,14 +12461,15 @@
         "event-226",
         "event-227",
         "event-229",
-        "event-424"
+        "event-424",
+        "event-p2-q196-ambush"
       ],
       "storyEventIds": [
         "event-228"
       ],
       "nextQuestIds": [],
       "title": "蝎子地狱",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -12485,16 +12482,13 @@
           "maze-of-death-2-6cf130f6"
         ],
         "active": [
-          "maze-of-death-2-6cf130f6",
-          "maze-of-death-3-9ec0d0d0"
+          "maze-of-death-2-6cf130f6"
         ],
         "ready": [
           "piolren-meadows-6-24b3a457"
         ]
       },
-      "goals": [
-        "defeat:enemy-arnen-s-poisonous-scorpion-1x10"
-      ],
+      "goals": [],
       "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
@@ -12513,14 +12507,16 @@
       "groupId": "native-group-246",
       "eventIds": [
         "event-229",
-        "event-230"
+        "event-230",
+        "event-p2-q197-spiders",
+        "event-p2-q197-well-ready"
       ],
       "storyEventIds": [
         "event-quest-198-well"
       ],
       "nextQuestIds": [],
       "title": "解毒剂的材料",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -12539,15 +12535,9 @@
           "piolren-meadows-6-24b3a457"
         ]
       },
-      "goals": [
-        "item:pure-waterx1",
-        "item:blue-bushspider-s-fangsx10",
-        "item:supplejack-rootsx5"
-      ],
+      "goals": [],
       "handoverItems": [
-        "blue-bushspider-s-fangsx10:quantity",
-        "pure-waterx1:quantity",
-        "supplejack-rootsx5:quantity"
+        "pure-waterx1:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -34551,6 +34541,210 @@
       "repeat": true,
       "condition": "(quest:knight-uniform:active)",
       "script": "event-knight-uniform-trial"
+    },
+    "event-p2-q102-reagent-box": {
+      "questIds": [
+        "quest-102"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "closed-dungeon-2-563efc16",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-p2-q102-reagent-box",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-102:active&!(flag:p2-q102-reagent-secured=true))",
+      "script": "event-p2-q102-reagent-box"
+    },
+    "event-p2-q105-blockade": {
+      "questIds": [
+        "quest-105"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "region",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "key": "event-p2-q105-blockade",
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": "432,288,48x96",
+      "repeat": true,
+      "condition": "(quest:quest-105:active&!(flag:p2-q105-blockade-cleared=true))",
+      "script": "event-p2-q105-blockade"
+    },
+    "event-p2-q109-crimson-herb": {
+      "questIds": [
+        "quest-109"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "hanun-forest-3-3a1017a4",
+      "key": null,
+      "near": "story-red-flower-cactus-b8b1567d",
+      "nearCharacterId": null,
+      "entity": "story-p2-q109-crimson-herb",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-109:active&!(flag:p2-q109-herb-secured=true))",
+      "script": "event-p2-q109-crimson-herb"
+    },
+    "event-p2-q117-orichalcum-vein": {
+      "questIds": [
+        "quest-117"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "hwagan-canyon-3-3ce58aef",
+      "key": null,
+      "near": "crystal-a415bc46",
+      "nearCharacterId": null,
+      "entity": "story-p2-q117-orichalcum-vein",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-117:active&!(flag:p2-q117-ore-secured=true))",
+      "script": "event-p2-q117-orichalcum-vein"
+    },
+    "event-p2-q119-bear-den": {
+      "questIds": [
+        "quest-119"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "bone-orc-district-1-e7b02a4c",
+      "key": null,
+      "near": "story-pit-ea8e757e",
+      "nearCharacterId": null,
+      "entity": "p2-q119-bear-den",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-119:active)",
+      "script": "event-p2-q119-bear-den"
+    },
+    "event-p2-q175-flesh-guard": {
+      "questIds": [
+        "quest-175"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "region",
+      "map": "eternal-world-1-0d80e2c5",
+      "key": "event-p2-q175-flesh-guard",
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": "16,208,224x48",
+      "repeat": true,
+      "condition": "(quest:quest-175:active)",
+      "script": "event-p2-q175-flesh-guard"
+    },
+    "event-p2-q176-soul-guard": {
+      "questIds": [
+        "quest-176"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "region",
+      "map": "eternal-world-2-5661fabf",
+      "key": "event-p2-q176-soul-guard",
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": "320,192,144x128",
+      "repeat": true,
+      "condition": "(quest:quest-176:active)",
+      "script": "event-p2-q176-soul-guard"
+    },
+    "event-p2-q183-berry-bush": {
+      "questIds": [
+        "quest-183"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "eldorn-forest-4-280f2bf7",
+      "key": null,
+      "near": "enemy-bush-1",
+      "nearCharacterId": null,
+      "entity": "p2-q183-berry-bush",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-183:active)",
+      "script": "event-p2-q183-berry-bush"
+    },
+    "event-p2-q188-ambush": {
+      "questIds": [
+        "quest-188"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "region",
+      "map": "blackhoods-hideout-86afa206",
+      "key": "event-p2-q188-ambush",
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": "96,384,176x56",
+      "repeat": true,
+      "condition": "(quest:quest-188:active)",
+      "script": "event-p2-q188-ambush"
+    },
+    "event-p2-q196-ambush": {
+      "questIds": [
+        "quest-196"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "region",
+      "map": "maze-of-death-2-6cf130f6",
+      "key": "event-p2-q196-ambush",
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": "472,72,32x64",
+      "repeat": true,
+      "condition": "(quest:quest-196:active)",
+      "script": "event-p2-q196-ambush"
+    },
+    "event-p2-q197-spiders": {
+      "questIds": [
+        "quest-197"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "takal-woods-51810b26",
+      "key": null,
+      "near": "enemy-bush-1",
+      "nearCharacterId": null,
+      "entity": "story-p2-q197-supplejack-root",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-197:active&!(flag:p2-q197-root-secured=true))",
+      "script": "event-p2-q197-spiders"
+    },
+    "event-p2-q197-well-ready": {
+      "questIds": [
+        "quest-197"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "event",
+      "map": null,
+      "key": null,
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": null,
+      "repeat": false,
+      "condition": "(quest:quest-197:active&flag:p2-q197-root-secured=true&item:pure-water>=1)",
+      "script": "event-p2-q197-well-ready"
     },
     "event-q76-cargo-ambush": {
       "questIds": [
@@ -62884,6 +63078,298 @@
         }
       }
     },
+    "event-p2-q102-reagent-box": {
+      "owner": "event:event-p2-q102-reagent-box",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "closed-dungeon-2-563efc16@520,488:north[pv,retain]"
+          ],
+          "commands": [
+            "flag:p2-q102-reagent-secured=true",
+            "quest:script-ready:quest-102"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "closed-dungeon-2-563efc16@520,488:north[pv,retain]"
+          ],
+          "exit": "waitEncounter:p2-q102-reagent-box-battle@closed-dungeon-2-563efc16{lost->event-p2-q102-reagent-box/battle-lost,won->event-p2-q102-reagent-box/battle-won}+b(16)"
+        }
+      }
+    },
+    "event-p2-q105-blockade": {
+      "owner": "event:event-p2-q105-blockade",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "shadow-training-dungeon-2-a6b8293b@456,328:east[pv,retain]"
+          ],
+          "commands": [
+            "flag:p2-q105-blockade-cleared=true",
+            "quest:script-ready:quest-105"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "shadow-training-dungeon-2-a6b8293b@456,328:east[pv,retain]"
+          ],
+          "exit": "waitEncounter:p2-q105-blockade-battle@shadow-training-dungeon-2-a6b8293b{lost->event-p2-q105-blockade/battle-lost,won->event-p2-q105-blockade/battle-won}+b(10)"
+        }
+      }
+    },
+    "event-p2-q109-crimson-herb": {
+      "owner": "event:event-p2-q109-crimson-herb",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "hanun-forest-3-3a1017a4@136,104:north[pv,retain]"
+          ],
+          "commands": [
+            "flag:p2-q109-herb-secured=true",
+            "quest:script-ready:quest-109"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "hanun-forest-3-3a1017a4@136,104:north[pv,retain]"
+          ],
+          "exit": "waitEncounter:p2-q109-crimson-herb-battle@hanun-forest-3-3a1017a4{lost->event-p2-q109-crimson-herb/battle-lost,won->event-p2-q109-crimson-herb/battle-won}+b(9)"
+        }
+      }
+    },
+    "event-p2-q117-orichalcum-vein": {
+      "owner": "event:event-p2-q117-orichalcum-vein",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "hwagan-canyon-3-3ce58aef@616,168:north[pv,retain]"
+          ],
+          "commands": [
+            "flag:p2-q117-ore-secured=true",
+            "quest:script-ready:quest-117"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "hwagan-canyon-3-3ce58aef@616,168:north[pv,retain]"
+          ],
+          "exit": "waitEncounter:p2-q117-silverwolf-battle@hwagan-canyon-3-3ce58aef{lost->event-p2-q117-orichalcum-vein/battle-lost,won->event-p2-q117-orichalcum-vein/battle-won}+b(5)"
+        }
+      }
+    },
+    "event-p2-q119-bear-den": {
+      "owner": "event:event-p2-q119-bear-den",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "bone-orc-district-1-e7b02a4c@168,568:west[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-119"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "bone-orc-district-1-e7b02a4c@168,568:west[pv,retain]"
+          ],
+          "exit": "waitEncounter:p2-q119-bear-den-battle@bone-orc-district-1-e7b02a4c{lost->event-p2-q119-bear-den/battle-lost,won->event-p2-q119-bear-den/battle-won}+b(10)"
+        }
+      }
+    },
+    "event-p2-q175-flesh-guard": {
+      "owner": "event:event-p2-q175-flesh-guard",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "eternal-world-1-0d80e2c5@136,232:north[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-175"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "eternal-world-1-0d80e2c5@136,232:north[pv,retain]"
+          ],
+          "exit": "waitEncounter:p2-q175-flesh-guard-battle@eternal-world-1-0d80e2c5{lost->event-p2-q175-flesh-guard/battle-lost,won->event-p2-q175-flesh-guard/battle-won}+b(12)"
+        }
+      }
+    },
+    "event-p2-q176-soul-guard": {
+      "owner": "event:event-p2-q176-soul-guard",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "eternal-world-2-5661fabf@392,312:north[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-176"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "eternal-world-2-5661fabf@392,312:north[pv,retain]"
+          ],
+          "exit": "waitEncounter:p2-q176-soul-guard-battle@eternal-world-2-5661fabf{lost->event-p2-q176-soul-guard/battle-lost,won->event-p2-q176-soul-guard/battle-won}+b(26)"
+        }
+      }
+    },
+    "event-p2-q183-berry-bush": {
+      "owner": "event:event-p2-q183-berry-bush",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "eldorn-forest-4-280f2bf7@632,536:east[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-183"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "eldorn-forest-4-280f2bf7@632,536:east[pv,retain]"
+          ],
+          "exit": "waitEncounter:p2-q183-berry-bush-battle@eldorn-forest-4-280f2bf7{lost->event-p2-q183-berry-bush/battle-lost,won->event-p2-q183-berry-bush/battle-won}+b(14)"
+        }
+      }
+    },
+    "event-p2-q188-ambush": {
+      "owner": "event:event-p2-q188-ambush",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "blackhoods-hideout-86afa206@168,424:north[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-188"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "blackhoods-hideout-86afa206@168,424:north[pv,retain]{thief-ambush:story-blackhood-thieves-83a5ef6e@168,360:v}"
+          ],
+          "exit": "waitEncounter:event-p2-q188-ambush-battle@blackhoods-hideout-86afa206{lost->event-p2-q188-ambush/battle-lost,won->event-p2-q188-ambush/battle-won}+b(19)"
+        }
+      }
+    },
+    "event-p2-q196-ambush": {
+      "owner": "event:event-p2-q196-ambush",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "maze-of-death-2-6cf130f6@488,104:east[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-196"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "maze-of-death-2-6cf130f6@488,104:east[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p2-q196-ambush-battle@maze-of-death-2-6cf130f6{lost->event-p2-q196-ambush/battle-lost,won->event-p2-q196-ambush/battle-won}+b(8)"
+        }
+      }
+    },
+    "event-p2-q197-spiders": {
+      "owner": "event:event-p2-q197-spiders",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "takal-woods-51810b26@616,88:north[pv,retain]"
+          ],
+          "commands": [
+            "flag:p2-q197-root-secured=true"
+          ],
+          "exit": "branch:item:pure-water>=1?event-p2-q197-spiders/ready-now:event-p2-q197-spiders/need-water"
+        },
+        "need-water": {
+          "exit": "end"
+        },
+        "ready-now": {
+          "commands": [
+            "quest:script-ready:quest-197"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "takal-woods-51810b26@616,88:north[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p2-q197-spiders-battle@takal-woods-51810b26{lost->event-p2-q197-spiders/battle-lost,won->event-p2-q197-spiders/battle-won}+b(9)"
+        }
+      }
+    },
+    "event-p2-q197-well-ready": {
+      "owner": "event:event-p2-q197-well-ready",
+      "entry": "scene-1",
+      "nodes": {
+        "scene-1": {
+          "stages": [
+            "takal-woods-51810b26@616,344:north[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-197"
+          ],
+          "exit": "end"
+        }
+      }
+    },
     "event-q76-cargo-ambush": {
       "owner": "event:event-q76-cargo-ambush",
       "entry": "scene-1",
@@ -65146,6 +65632,20 @@
     "enemy-rule:training-dungeon-two:enemy-slime-3": "enemy-slime-3@training-dungeon-two:(flag:story:state:ch1-barricade-cleared=true&!(quest:quest-490:accepted))",
     "enemy-rule:training-dungeon-two:enemy-starving-boss-wolf-1": "enemy-starving-boss-wolf-1@training-dungeon-two:!((event:event-156:completed|flag:story:state:ch1-barricade-cleared=true))",
     "enemy-rule:training-dungeon-two:enemy-wild-wolf-1": "enemy-wild-wolf-1@training-dungeon-two:!((event:event-156:completed|flag:story:state:ch1-barricade-cleared=true))",
+    "rule-p2-q105-boss-skeleton-hold": "enemy-boss-skeleton-1@shadow-training-dungeon-2-a6b8293b:!(quest:quest-105:active)",
+    "rule-p2-q117-silverwolf-hold": "enemy-legendary-silverwolf-1@hwagan-canyon-3-3ce58aef:!(quest:quest-117:active)",
+    "rule-p2-q119-brown-bear-hold": "enemy-hwagan-brown-bear-1@bone-orc-district-1-e7b02a4c:!(quest:quest-119:active)",
+    "rule-p2-q119-red-claw-bear-hold": "enemy-red-claw-bear-1@bone-orc-district-1-e7b02a4c:!(event:event-p2-q119-bear-den:waiting)",
+    "rule-p2-q175-creature-hold": "enemy-evil-creatures-1@eternal-world-1-0d80e2c5:!(event:event-p2-q175-flesh-guard:waiting)",
+    "rule-p2-q175-ghost-hold": "enemy-tainted-dark-ghost-1@eternal-world-1-0d80e2c5:!(event:event-p2-q175-flesh-guard:waiting)",
+    "rule-p2-q176-creature-hold": "enemy-evil-creatures-1@eternal-world-2-5661fabf:!(event:event-p2-q176-soul-guard:waiting)",
+    "rule-p2-q176-ghost-hold": "enemy-tainted-dark-ghost-1@eternal-world-2-5661fabf:!(event:event-p2-q176-soul-guard:waiting)",
+    "rule-p2-q176-sin-carrier-hold": "enemy-sin-carrier-1@eternal-world-2-5661fabf:!(event:event-p2-q176-soul-guard:waiting)",
+    "rule-p2-q183-blue-wolf-hold": "enemy-blue-wolf-2@eldorn-forest-4-280f2bf7:!(event:event-p2-q183-berry-bush:waiting)",
+    "rule-p2-q183-scorpion-hold": "enemy-bush-scorpion-1@eldorn-forest-4-280f2bf7:!(event:event-p2-q183-berry-bush:waiting)",
+    "rule-p2-q188-hideout-thieves-2-hold": "enemy-blackhood-thieves-2@blackhoods-hideout-86afa206:!(quest:quest-188:active)",
+    "rule-p2-q196-scorpion-hold": "enemy-arnen-s-poisonous-scorpion-1@maze-of-death-2-6cf130f6:!(event:event-p2-q196-ambush:waiting)",
+    "rule-p2-q197-bushspider-hold": "enemy-blue-bushspider-1@takal-woods-51810b26:!(event:event-p2-q197-spiders:waiting)",
     "rule-quest-39-guard-leader-hold": "enemy-arnen-guard-leader-2@inside-arnen-castle01-8b6ce276:!((quest:quest-39:active|quest:quest-39:ready))",
     "rule-quest-58-porcupine-cactus-hold": "enemy-porcupine-cactus-1@kamuran-wilderness-d37060c8:!(quest:quest-58:active)"
   },
@@ -65317,6 +65817,8 @@
     "exile-door-3-key": "key-3x1:(event:event-549:completed&!(event:event-552:completed))"
   },
   "placements": {
+    "p2-q119-bear-den": "actor=story-pit-ea8e757e;characterId=;map=bone-orc-district-1-e7b02a4c;x=136;y=568;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-119:active&!(event:event-p2-q119-bear-den:waiting));hint=\"沼泥熊巢\"",
+    "p2-q183-berry-bush": "actor=enemy-bush-1;characterId=;map=eldorn-forest-4-280f2bf7;x=664;y=536;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-183:active&!(event:event-p2-q183-berry-bush:waiting));hint=\"野草莓丛\"",
     "q76-cargo-crate": "actor=box-5f6f8808;characterId=;map=delos-cave-9172c82a;x=504;y=376;authority=registered;facing=south;flip=false;visible=true;condition=(quest:quest-76:active&!(event:event-q76-cargo-ambush:waiting))",
     "quest-npc-npc-101": "actor=boulder3-dc017f0f;characterId=npc-101;map=werewolf-lair-43f5b4c5;x=104;y=56;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-66:completed)",
     "quest-npc-npc-111": "actor=leap-gate-253891b2;characterId=npc-111;map=old-sanctuary-54cffd62;x=312;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
@@ -65738,6 +66240,10 @@
     "story-object-81-23": "actor=story-flame-7ce0ff5c;characterId=;map=east-kamuran-b52d2b0e;x=600;y=136;authority=story;facing=south;flip=false;visible=true;condition=event:event-81:completed",
     "story-object-81-24": "actor=story-flame-7ce0ff5c;characterId=;map=east-kamuran-b52d2b0e;x=616;y=72;authority=story;facing=south;flip=false;visible=true;condition=event:event-81:completed",
     "story-object-89-41": "actor=story-boss-treasure-chest-59456ff6;characterId=npc-212;map=secret-sanctum-1-86626b1e;x=360;y=168;authority=story;facing=south;flip=false;visible=true;condition=event:event-89:completed",
+    "story-p2-q102-reagent-box": "actor=story-old-box-bef940fc;characterId=;map=closed-dungeon-2-563efc16;x=520;y=472;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-102:active&!(flag:p2-q102-reagent-secured=true));hint=\"旧封存药匣\"",
+    "story-p2-q109-crimson-herb": "actor=story-red-flower-cactus-b8b1567d;characterId=;map=hanun-forest-3-3a1017a4;x=136;y=88;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-109:active&!(flag:p2-q109-herb-secured=true));hint=\"赤草丛\"",
+    "story-p2-q117-orichalcum-vein": "actor=crystal-a415bc46;characterId=;map=hwagan-canyon-3-3ce58aef;x=616;y=152;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-117:active&!(flag:p2-q117-ore-secured=true));hint=\"高纯钛金母矿\"",
+    "story-p2-q197-supplejack-root": "actor=enemy-bush-1;characterId=;map=takal-woods-51810b26;x=616;y=56;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-197:active&!(flag:p2-q197-root-secured=true)&!(event:event-p2-q197-spiders:waiting));hint=\"结满蓝毒蛛丝的古小勾儿茶主根\";name=\"古小勾儿茶主根\"",
     "story-quest-49-electrode-crate": "actor=box-5f6f8808;characterId=;map=mines-west-section2-b1-83d7f81e;x=312;y=408;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-49:active&!(flag:quest-49-crate-secured=true));hint=\"电极料箱\"",
     "story-quest-58-mother-cactus": "actor=story-red-flower-cactus-b8b1567d;characterId=;map=kamuran-wilderness-d37060c8;x=488;y=104;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-58:active&!(flag:quest-58-oil-secured=true)&!(event:event-quest-58-mother-cactus-ambush:waiting));hint=\"巨型仙人掌母株\""
   },
@@ -66187,6 +66693,144 @@
     "event-knight-uniform-trial-battle/barrier-1": "encounter=event-knight-uniform-trial-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-1;actor=story-boulder-b21df031;characterId=npc-134;x=88;y=408;facing=;flip=false",
     "event-knight-uniform-trial-battle/barrier-2": "encounter=event-knight-uniform-trial-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-2;actor=story-boulder-b21df031;characterId=npc-134;x=104;y=408;facing=;flip=false",
     "event-knight-uniform-trial-battle/barrier-3": "encounter=event-knight-uniform-trial-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-3;actor=story-boulder-b21df031;characterId=npc-134;x=120;y=408;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-0": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-0;actor=story-boulder-b21df031;characterId=;x=312;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-1": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-1;actor=story-boulder-b21df031;characterId=;x=328;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-2": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=344;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-3": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=360;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-4": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-4;actor=story-boulder-b21df031;characterId=;x=376;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-5": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-5;actor=story-boulder-b21df031;characterId=;x=392;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-6": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-6;actor=story-boulder-b21df031;characterId=;x=408;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-7": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-7;actor=story-boulder-b21df031;characterId=;x=424;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-8": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-8;actor=story-boulder-b21df031;characterId=;x=440;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-9": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-9;actor=story-boulder-b21df031;characterId=;x=488;y=424;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-10": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-10;actor=story-boulder-b21df031;characterId=;x=520;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-11": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-11;actor=story-boulder-b21df031;characterId=;x=536;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-12": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-12;actor=story-boulder-b21df031;characterId=;x=552;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-13": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-13;actor=story-boulder-b21df031;characterId=;x=568;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-14": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-14;actor=story-boulder-b21df031;characterId=;x=584;y=440;facing=;flip=false",
+    "p2-q102-reagent-box-battle/barrier-15": "encounter=p2-q102-reagent-box-battle;map=closed-dungeon-2-563efc16;id=barrier-15;actor=story-boulder-b21df031;characterId=;x=600;y=440;facing=;flip=false",
+    "p2-q105-blockade-battle/barrier-0": "encounter=p2-q105-blockade-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-0;actor=story-boulder-b21df031;characterId=;x=408;y=296;facing=;flip=false",
+    "p2-q105-blockade-battle/barrier-1": "encounter=p2-q105-blockade-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-1;actor=story-boulder-b21df031;characterId=;x=408;y=312;facing=;flip=false",
+    "p2-q105-blockade-battle/barrier-2": "encounter=p2-q105-blockade-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=408;y=328;facing=;flip=false",
+    "p2-q105-blockade-battle/barrier-3": "encounter=p2-q105-blockade-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=408;y=344;facing=;flip=false",
+    "p2-q105-blockade-battle/barrier-4": "encounter=p2-q105-blockade-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-4;actor=story-boulder-b21df031;characterId=;x=584;y=296;facing=;flip=false",
+    "p2-q105-blockade-battle/barrier-5": "encounter=p2-q105-blockade-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-5;actor=story-boulder-b21df031;characterId=;x=584;y=312;facing=;flip=false",
+    "p2-q105-blockade-battle/barrier-6": "encounter=p2-q105-blockade-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-6;actor=story-boulder-b21df031;characterId=;x=584;y=328;facing=;flip=false",
+    "p2-q105-blockade-battle/barrier-7": "encounter=p2-q105-blockade-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-7;actor=story-boulder-b21df031;characterId=;x=584;y=344;facing=;flip=false",
+    "p2-q105-blockade-battle/barrier-8": "encounter=p2-q105-blockade-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-8;actor=story-boulder-b21df031;characterId=;x=584;y=360;facing=;flip=false",
+    "p2-q105-blockade-battle/barrier-9": "encounter=p2-q105-blockade-battle;map=shadow-training-dungeon-2-a6b8293b;id=barrier-9;actor=story-boulder-b21df031;characterId=;x=584;y=376;facing=;flip=false",
+    "p2-q109-crimson-herb-battle/barrier-0": "encounter=p2-q109-crimson-herb-battle;map=hanun-forest-3-3a1017a4;id=barrier-0;actor=story-boulder-b21df031;characterId=;x=232;y=72;facing=;flip=false",
+    "p2-q109-crimson-herb-battle/barrier-1": "encounter=p2-q109-crimson-herb-battle;map=hanun-forest-3-3a1017a4;id=barrier-1;actor=story-boulder-b21df031;characterId=;x=232;y=88;facing=;flip=false",
+    "p2-q109-crimson-herb-battle/barrier-2": "encounter=p2-q109-crimson-herb-battle;map=hanun-forest-3-3a1017a4;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=232;y=104;facing=;flip=false",
+    "p2-q109-crimson-herb-battle/barrier-3": "encounter=p2-q109-crimson-herb-battle;map=hanun-forest-3-3a1017a4;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=232;y=120;facing=;flip=false",
+    "p2-q109-crimson-herb-battle/barrier-4": "encounter=p2-q109-crimson-herb-battle;map=hanun-forest-3-3a1017a4;id=barrier-4;actor=story-boulder-b21df031;characterId=;x=232;y=136;facing=;flip=false",
+    "p2-q109-crimson-herb-battle/barrier-5": "encounter=p2-q109-crimson-herb-battle;map=hanun-forest-3-3a1017a4;id=barrier-5;actor=story-boulder-b21df031;characterId=;x=168;y=200;facing=;flip=false",
+    "p2-q109-crimson-herb-battle/barrier-6": "encounter=p2-q109-crimson-herb-battle;map=hanun-forest-3-3a1017a4;id=barrier-6;actor=story-boulder-b21df031;characterId=;x=184;y=200;facing=;flip=false",
+    "p2-q109-crimson-herb-battle/barrier-7": "encounter=p2-q109-crimson-herb-battle;map=hanun-forest-3-3a1017a4;id=barrier-7;actor=story-boulder-b21df031;characterId=;x=200;y=200;facing=;flip=false",
+    "p2-q109-crimson-herb-battle/barrier-8": "encounter=p2-q109-crimson-herb-battle;map=hanun-forest-3-3a1017a4;id=barrier-8;actor=story-boulder-b21df031;characterId=;x=216;y=200;facing=;flip=false",
+    "p2-q117-silverwolf-battle/barrier-0": "encounter=p2-q117-silverwolf-battle;map=hwagan-canyon-3-3ce58aef;id=barrier-0;actor=story-boulder-b21df031;characterId=;x=552;y=264;facing=;flip=false",
+    "p2-q117-silverwolf-battle/barrier-1": "encounter=p2-q117-silverwolf-battle;map=hwagan-canyon-3-3ce58aef;id=barrier-1;actor=story-boulder-b21df031;characterId=;x=568;y=264;facing=;flip=false",
+    "p2-q117-silverwolf-battle/barrier-2": "encounter=p2-q117-silverwolf-battle;map=hwagan-canyon-3-3ce58aef;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=584;y=264;facing=;flip=false",
+    "p2-q117-silverwolf-battle/barrier-3": "encounter=p2-q117-silverwolf-battle;map=hwagan-canyon-3-3ce58aef;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=600;y=264;facing=;flip=false",
+    "p2-q117-silverwolf-battle/barrier-4": "encounter=p2-q117-silverwolf-battle;map=hwagan-canyon-3-3ce58aef;id=barrier-4;actor=story-boulder-b21df031;characterId=;x=616;y=264;facing=;flip=false",
+    "p2-q119-bear-den-battle/barrier-0": "encounter=p2-q119-bear-den-battle;map=bone-orc-district-1-e7b02a4c;id=barrier-0;actor=story-boulder-b21df031;characterId=;x=184;y=472;facing=;flip=false",
+    "p2-q119-bear-den-battle/barrier-1": "encounter=p2-q119-bear-den-battle;map=bone-orc-district-1-e7b02a4c;id=barrier-1;actor=story-boulder-b21df031;characterId=;x=200;y=472;facing=;flip=false",
+    "p2-q119-bear-den-battle/barrier-2": "encounter=p2-q119-bear-den-battle;map=bone-orc-district-1-e7b02a4c;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=216;y=472;facing=;flip=false",
+    "p2-q119-bear-den-battle/barrier-3": "encounter=p2-q119-bear-den-battle;map=bone-orc-district-1-e7b02a4c;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=232;y=472;facing=;flip=false",
+    "p2-q119-bear-den-battle/barrier-4": "encounter=p2-q119-bear-den-battle;map=bone-orc-district-1-e7b02a4c;id=barrier-4;actor=story-boulder-b21df031;characterId=;x=376;y=536;facing=;flip=false",
+    "p2-q119-bear-den-battle/barrier-5": "encounter=p2-q119-bear-den-battle;map=bone-orc-district-1-e7b02a4c;id=barrier-5;actor=story-boulder-b21df031;characterId=;x=376;y=552;facing=;flip=false",
+    "p2-q119-bear-den-battle/barrier-6": "encounter=p2-q119-bear-den-battle;map=bone-orc-district-1-e7b02a4c;id=barrier-6;actor=story-boulder-b21df031;characterId=;x=376;y=568;facing=;flip=false",
+    "p2-q119-bear-den-battle/barrier-7": "encounter=p2-q119-bear-den-battle;map=bone-orc-district-1-e7b02a4c;id=barrier-7;actor=story-boulder-b21df031;characterId=;x=376;y=584;facing=;flip=false",
+    "p2-q119-bear-den-battle/barrier-8": "encounter=p2-q119-bear-den-battle;map=bone-orc-district-1-e7b02a4c;id=barrier-8;actor=story-boulder-b21df031;characterId=;x=376;y=600;facing=;flip=false",
+    "p2-q119-bear-den-battle/barrier-9": "encounter=p2-q119-bear-den-battle;map=bone-orc-district-1-e7b02a4c;id=barrier-9;actor=story-boulder-b21df031;characterId=;x=376;y=616;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-0": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=104;y=88;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-1": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=120;y=88;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-2": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=136;y=88;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-3": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=152;y=88;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-4": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=56;y=328;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-5": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=72;y=328;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-6": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=88;y=328;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-7": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=104;y=328;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-8": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=120;y=328;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-9": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=136;y=328;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-10": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=152;y=328;facing=;flip=false",
+    "p2-q175-flesh-guard-battle/barrier-11": "encounter=p2-q175-flesh-guard-battle;map=eternal-world-1-0d80e2c5;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=168;y=328;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-0": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=360;y=168;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-1": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=376;y=168;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-2": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=392;y=168;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-3": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=408;y=168;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-4": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=200;y=200;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-5": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=216;y=200;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-6": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=232;y=200;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-7": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=248;y=200;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-8": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=520;y=200;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-9": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=536;y=200;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-10": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=552;y=200;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-11": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=568;y=200;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-12": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=200;y=392;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-13": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=216;y=392;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-14": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=232;y=392;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-15": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=248;y=392;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-16": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=520;y=392;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-17": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=536;y=392;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-18": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=552;y=392;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-19": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=568;y=392;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-20": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=344;y=408;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-21": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=360;y=408;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-22": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=376;y=408;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-23": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=392;y=408;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-24": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=408;y=408;facing=;flip=false",
+    "p2-q176-soul-guard-battle/barrier-25": "encounter=p2-q176-soul-guard-battle;map=eternal-world-2-5661fabf;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=424;y=408;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-0": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-0;actor=story-boulder-b21df031;characterId=;x=616;y=472;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-1": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-1;actor=story-boulder-b21df031;characterId=;x=632;y=472;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-2": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=648;y=472;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-3": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=664;y=472;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-4": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-4;actor=story-boulder-b21df031;characterId=;x=680;y=472;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-5": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-5;actor=story-boulder-b21df031;characterId=;x=696;y=472;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-6": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-6;actor=story-boulder-b21df031;characterId=;x=712;y=472;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-7": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-7;actor=story-boulder-b21df031;characterId=;x=584;y=488;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-8": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-8;actor=story-boulder-b21df031;characterId=;x=584;y=504;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-9": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-9;actor=story-boulder-b21df031;characterId=;x=584;y=520;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-10": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-10;actor=story-boulder-b21df031;characterId=;x=584;y=536;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-11": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-11;actor=story-boulder-b21df031;characterId=;x=584;y=552;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-12": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-12;actor=story-boulder-b21df031;characterId=;x=584;y=568;facing=;flip=false",
+    "p2-q183-berry-bush-battle/barrier-13": "encounter=p2-q183-berry-bush-battle;map=eldorn-forest-4-280f2bf7;id=barrier-13;actor=story-boulder-b21df031;characterId=;x=584;y=584;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-0": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-0;actor=story-boulder-b21df031;characterId=;x=136;y=520;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-1": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-1;actor=story-boulder-b21df031;characterId=;x=152;y=520;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-2": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=168;y=520;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-3": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=184;y=520;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-4": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-4;actor=story-boulder-b21df031;characterId=;x=200;y=520;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-5": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-5;actor=story-boulder-b21df031;characterId=;x=216;y=520;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-6": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-6;actor=story-boulder-b21df031;characterId=;x=184;y=232;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-7": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-7;actor=story-boulder-b21df031;characterId=;x=200;y=232;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-8": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-8;actor=story-boulder-b21df031;characterId=;x=216;y=232;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-9": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-9;actor=story-boulder-b21df031;characterId=;x=360;y=232;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-10": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-10;actor=story-boulder-b21df031;characterId=;x=376;y=232;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-11": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-11;actor=story-boulder-b21df031;characterId=;x=392;y=232;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-12": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-12;actor=story-boulder-b21df031;characterId=;x=408;y=360;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-13": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-13;actor=story-boulder-b21df031;characterId=;x=408;y=376;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-14": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-14;actor=story-boulder-b21df031;characterId=;x=408;y=392;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-15": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-15;actor=story-boulder-b21df031;characterId=;x=424;y=392;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-16": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-16;actor=story-boulder-b21df031;characterId=;x=440;y=392;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-17": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-17;actor=story-boulder-b21df031;characterId=;x=456;y=392;facing=;flip=false",
+    "event-p2-q188-ambush-battle/barrier-18": "encounter=event-p2-q188-ambush-battle;map=blackhoods-hideout-86afa206;id=barrier-18;actor=story-boulder-b21df031;characterId=;x=472;y=392;facing=;flip=false",
+    "event-p2-q196-ambush-battle/barrier-0": "encounter=event-p2-q196-ambush-battle;map=maze-of-death-2-6cf130f6;id=barrier-0;actor=story-boulder-b21df031;characterId=;x=424;y=72;facing=;flip=false",
+    "event-p2-q196-ambush-battle/barrier-1": "encounter=event-p2-q196-ambush-battle;map=maze-of-death-2-6cf130f6;id=barrier-1;actor=story-boulder-b21df031;characterId=;x=424;y=88;facing=;flip=false",
+    "event-p2-q196-ambush-battle/barrier-2": "encounter=event-p2-q196-ambush-battle;map=maze-of-death-2-6cf130f6;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=424;y=104;facing=;flip=false",
+    "event-p2-q196-ambush-battle/barrier-3": "encounter=event-p2-q196-ambush-battle;map=maze-of-death-2-6cf130f6;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=424;y=120;facing=;flip=false",
+    "event-p2-q196-ambush-battle/barrier-4": "encounter=event-p2-q196-ambush-battle;map=maze-of-death-2-6cf130f6;id=barrier-4;actor=story-boulder-b21df031;characterId=;x=600;y=168;facing=;flip=false",
+    "event-p2-q196-ambush-battle/barrier-5": "encounter=event-p2-q196-ambush-battle;map=maze-of-death-2-6cf130f6;id=barrier-5;actor=story-boulder-b21df031;characterId=;x=600;y=184;facing=;flip=false",
+    "event-p2-q196-ambush-battle/barrier-6": "encounter=event-p2-q196-ambush-battle;map=maze-of-death-2-6cf130f6;id=barrier-6;actor=story-boulder-b21df031;characterId=;x=600;y=200;facing=;flip=false",
+    "event-p2-q196-ambush-battle/barrier-7": "encounter=event-p2-q196-ambush-battle;map=maze-of-death-2-6cf130f6;id=barrier-7;actor=story-boulder-b21df031;characterId=;x=600;y=216;facing=;flip=false",
+    "event-p2-q197-spiders-battle/barrier-0": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-0;actor=story-boulder-b21df031;characterId=;x=408;y=88;facing=;flip=false",
+    "event-p2-q197-spiders-battle/barrier-1": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-1;actor=story-boulder-b21df031;characterId=;x=408;y=104;facing=;flip=false",
+    "event-p2-q197-spiders-battle/barrier-2": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-2;actor=story-boulder-b21df031;characterId=;x=408;y=120;facing=;flip=false",
+    "event-p2-q197-spiders-battle/barrier-3": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-3;actor=story-boulder-b21df031;characterId=;x=408;y=136;facing=;flip=false",
+    "event-p2-q197-spiders-battle/barrier-4": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-4;actor=story-boulder-b21df031;characterId=;x=552;y=136;facing=;flip=false",
+    "event-p2-q197-spiders-battle/barrier-5": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-5;actor=story-boulder-b21df031;characterId=;x=568;y=136;facing=;flip=false",
+    "event-p2-q197-spiders-battle/barrier-6": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-6;actor=story-boulder-b21df031;characterId=;x=584;y=136;facing=;flip=false",
+    "event-p2-q197-spiders-battle/barrier-7": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-7;actor=story-boulder-b21df031;characterId=;x=600;y=136;facing=;flip=false",
+    "event-p2-q197-spiders-battle/barrier-8": "encounter=event-p2-q197-spiders-battle;map=takal-woods-51810b26;id=barrier-8;actor=story-boulder-b21df031;characterId=;x=616;y=136;facing=;flip=false",
     "q76-mimic-ambush/barrier-0": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-0;actor=story-boulder-b21df031;characterId=npc-134;x=488;y=264;facing=;flip=false",
     "q76-mimic-ambush/barrier-1": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-1;actor=story-boulder-b21df031;characterId=npc-134;x=504;y=264;facing=;flip=false",
     "q76-mimic-ambush/barrier-2": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-2;actor=story-boulder-b21df031;characterId=npc-134;x=520;y=264;facing=;flip=false",

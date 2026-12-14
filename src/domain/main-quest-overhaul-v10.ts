@@ -74,43 +74,46 @@ function clearShortcutReferences(rows: unknown, removed: ReadonlySet<string>): v
   }
 }
 
-function purgeObsoleteBagItems(bag: unknown): void {
+/** 清理背包、仓库格子、装备栏与快捷栏中的废弃物品。 */
+export function purgeObsoleteBagItemsForSet(bag: unknown, obsoleteItems: ReadonlySet<string>): void {
   if (!isObject(bag) || !Array.isArray(bag.instances)) return;
   const removed = new Set<string>();
   const kept: unknown[] = [];
   for (const entry of bag.instances) {
-    if (isObject(entry) && typeof entry.item === 'string' && OBSOLETE_PHASE1_ITEMS_V10.has(entry.item)) {
+    if (isObject(entry) && typeof entry.item === 'string' && obsoleteItems.has(entry.item)) {
       if (typeof entry.id === 'string') removed.add(entry.id);
       continue;
     }
     kept.push(entry);
   }
-  if (removed.size === 0) return;
-  bag.instances.splice(0, bag.instances.length, ...kept);
-  if (isObject(bag.pouches)) {
-    for (const cells of Object.values(bag.pouches)) clearCellReferences(cells, removed);
-  }
-  clearCellReferences(bag.allCells, removed);
-  if (isObject(bag.pinnedItems)) {
-    for (const view of Object.keys(bag.pinnedItems)) {
-      const list = bag.pinnedItems[view];
+  if (removed.size > 0) {
+    bag.instances.splice(0, bag.instances.length, ...kept);
+    if (isObject(bag.pouches)) {
+      for (const cells of Object.values(bag.pouches)) clearCellReferences(cells, removed);
+    }
+    clearCellReferences(bag.allCells, removed);
+    if (isObject(bag.pinnedItems)) {
+      for (const view of Object.keys(bag.pinnedItems)) {
+        const list = bag.pinnedItems[view];
+        if (!Array.isArray(list)) continue;
+        const next = list.filter(id => !(typeof id === 'string' && removed.has(id)));
+        if (next.length !== list.length) list.splice(0, list.length, ...next);
+      }
+    }
+    clearEquipmentReferences(bag.worn, removed);
+    for (const field of ['companionEquipment', 'retiredEquipment'] as const) {
+      const list = bag[field];
       if (!Array.isArray(list)) continue;
-      const next = list.filter(id => !(typeof id === 'string' && removed.has(id)));
-      if (next.length !== list.length) list.splice(0, list.length, ...next);
+      for (const pair of list) {
+        if (Array.isArray(pair) && pair.length >= 2) clearEquipmentReferences(pair[1], removed);
+      }
     }
   }
-  clearEquipmentReferences(bag.worn, removed);
-  for (const field of ['companionEquipment', 'retiredEquipment'] as const) {
-    const list = bag[field];
-    if (!Array.isArray(list)) continue;
-    for (const pair of list) {
-      if (Array.isArray(pair) && pair.length >= 2) clearEquipmentReferences(pair[1], removed);
-    }
-  }
-  clearShortcutReferences(bag.shortcuts, OBSOLETE_PHASE1_ITEMS_V10);
+  clearShortcutReferences(bag.shortcuts, obsoleteItems);
 }
 
-function purgeObsoleteGroundLoot(session: JsonObject): void {
+/** 清理地面掉落与对应已退役的任务掉落生成器绑定（保留 generators 数组长度不变）。 */
+export function purgeObsoleteGroundLootForSet(session: JsonObject, obsoleteItems: ReadonlySet<string>): void {
   if (!isObject(session.groundLoot) || !Array.isArray(session.groundLoot.drops)) return;
   const removedDropIds = new Set<string>();
   const kept = session.groundLoot.drops.filter(drop => {
@@ -119,7 +122,7 @@ function purgeObsoleteGroundLoot(session: JsonObject): void {
       && isObject(drop.reward)
       && drop.reward.kind === 'item'
       && typeof drop.reward.item === 'string'
-      && OBSOLETE_PHASE1_ITEMS_V10.has(drop.reward.item)
+      && obsoleteItems.has(drop.reward.item)
     ) {
       if (typeof drop.id === 'string') removedDropIds.add(drop.id);
       return false;
@@ -154,19 +157,23 @@ function isRetiredRun(run: unknown): boolean {
   return false;
 }
 
+/** 重置跨次事件索引，避免事件数增减导致旧索引越界。 */
+export function resetPendingOccurrenceIndices(runtime: unknown): void {
+  if (!isObject(runtime) || !Array.isArray(runtime.pendingOccurrences)) return;
+  for (const entry of runtime.pendingOccurrences) {
+    if (isObject(entry) && typeof entry.nextEventIndex === 'number') {
+      entry.nextEventIndex = 0;
+    }
+  }
+}
+
 function migrateRuntimeV10(runtime: unknown): void {
   if (!isObject(runtime)) return;
   if (Array.isArray(runtime.runs)) {
     const kept = runtime.runs.filter(run => !isRetiredRun(run));
     if (kept.length !== runtime.runs.length) runtime.runs.splice(0, runtime.runs.length, ...kept);
   }
-  if (Array.isArray(runtime.pendingOccurrences)) {
-    for (const entry of runtime.pendingOccurrences) {
-      if (isObject(entry) && typeof entry.nextEventIndex === 'number') {
-        entry.nextEventIndex = 0;
-      }
-    }
-  }
+  resetPendingOccurrenceIndices(runtime);
 }
 
 function migrateQuestBookV10(session: JsonObject): void {
@@ -223,8 +230,8 @@ export function migrateSaveRecordV9ToV10(record: JsonObject): JsonObject {
   if (!session) return next;
 
   migrateQuestBookV10(session);
-  purgeObsoleteBagItems(session.bag);
-  purgeObsoleteGroundLoot(session);
+  purgeObsoleteBagItemsForSet(session.bag, OBSOLETE_PHASE1_ITEMS_V10);
+  purgeObsoleteGroundLootForSet(session, OBSOLETE_PHASE1_ITEMS_V10);
   migrateRuntimeV10(session.runtime);
   return next;
 }

@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-14] feat | 主线任务去刷子化重构 Phase 2（第 4–6 章共 11 个任务）并升档 SAVE_FORMAT = 11
+
+- **主线重构范围（`public/content/campaign.json`）**：延续凯恩冷峻人设、零换皮假道具、零修改 `drops.json`/`items.json`/地图 JSON 与严丝合缝衔接原版过场的红线，完成第 4–6 章全部 11 个主线「击杀/收集」任务重构——「雷顿的委托」（`quest-102`，封锁地下城 2 夺封存药匣并埋雷顿异样伏笔）、「打通地下训练场的路」（`quest-105`，出口通道击溃骷髅头领封锁小队并屏蔽同图野生头领防双怪）、「降灵术的材料」（`quest-109`，赤草林地速猎黑狼红蛇群取凝血祭材）、「怪人的剑」（`quest-117`，神秘之泉击败传说银狼夺整块高纯钛金母矿并屏蔽野生银狼）、「装扮成骨之兽人」（`quest-119`，沼泥熊巢战并完整保留 `event-104`/`105` 哨所拦路）、「肉身的碎片」与「灵魂碎片」（`quest-175` / `quest-176`，灵界双容器前生死试炼战）、「野草莓」（`quest-183`，艾多伦丛林莓丛护摘战）、「黑帽盗贼团根据地的战斗」（`quest-188`，根据地前场伏兵围杀战直连 `event-213`）、「蝎子地狱」（`quest-196`，亡者迷宫 2 毒蝎突围战直连 `event-424`）、「解毒剂的材料」（`quest-197`，100% 保留 v8 `event-quest-198-well` 古井打水并新增蓝毒蛛护根战，打水与讨伐双顺序自由汇合）。全战役扩展至 618 事件（536 任务 + 82 世界）、958 脚本、775 舞台、429 摆放、91 条 `enemyRules`、90 个标记与 95 场锁定遭遇（628 条 `barriers`）。
+- **对白包与基线同步（`tools/quest-dialogue-packs/batch3-main-accept.ts`、`tests/fixtures/`）**：同步 `quest-102` 与 `quest-105` 接取对白包，保持 120 条数据包幂等且工作台缺口为 0；更新 `story-contract-snapshot.json` 与 `story-actor-ledger.json`，并从 `tests/quest-enemy-story-removals.test.ts` 移除不再存在的 6 条 `quest-102`/`quest-109`/`quest-188` 旧清场登记。
+- **`SAVE_FORMAT = 11` 迁移与回归覆盖（`src/domain/save-format.ts`、`src/domain/main-quest-overhaul-v11.ts`、`src/domain/save-migrations.ts`、`tests/main-quest-overhaul-phase2.test.ts`）**：登记严格幂等的 `saveMigrationV10ToV11`（复用 `v10`/`v9` 通用清退与补水工具将 11 个任务目标全部对齐 `{}` 并保留原状态，`quest-197` 处于 `ready` 且缺水时自动补发 1 桶 `pure-water`，清退 14 种已退役独占物品的背包、快捷栏与地面掉落/生成器 `dropId` 同时保留 `pure-water`，并将 `pendingOccurrences.nextEventIndex` 归零），补齐全部 11 个任务（含败退重打与 `quest-197` 双顺序）无头 E2E 测试。
+
+---
+
 ## [2026-12-14] feat | 主线任务去刷子化重构 Phase 1（序章至第 3 章共 8 个任务）并升档 SAVE_FORMAT = 10
 
 - **主线重构范围（`public/content/campaign.json`）**：以贴合凯恩暗杀者人设、零换皮假道具、严丝合缝衔接原版过场与保留全部核心奖励为红线，完成序章至第 3 章全部 8 个主线「击杀/收集」任务重构——「贝勒塞骑士团的制服」（`knight-uniform`，地下训练场 2 失控试验体试炼战）、「孤立的格鲁曼」（`quest-11`，坡口狼王围攻现场破围，败退可重打）、「哥布林厨师」（`quest-29`，亮刀逼供护卫战 / 1 银币买路双手段交涉，缺钱回环不锁死）、「艾伦尼士兵的奇袭」（`quest-39`，城堡侧翼警卫队长合围斩首战，`event-51` 改由战后触发防中途断战）、「升降机的动力」（`quest-49`，矿坑工棚电极箱守卫战）、「尼罗妮蒂的妙招」（`quest-58`，荒野仙人掌母株速战并屏蔽同图野生 Boss 防双怪）、「被抢的交易品」（`quest-76`，德罗斯洞穴真假魔箱突袭并埋红帽盗贼团押运签伏笔）、「击退黛罗斯沼泽蛇」（`quest-77`，保留 `event-131` 密谋并在湿地 2 荒废商道清剿蛇巢识破贝恩拖延）。全战役扩展至 606 事件、946 脚本、752 舞台、423 摆放、77 条 `enemyRules` 与 85 个标记；`drops.json`、`items.json` 与全部地图 JSON 零改动。

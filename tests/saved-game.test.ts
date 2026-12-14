@@ -169,9 +169,9 @@ test('a format 8 save with redesigned goals migrates cleanly to restored origina
   assert.deepEqual(candidate.session.questBook.state('quest-215')?.goals,{objective:0,'objective-1':0,'objective-2':0});
   assert.equal(candidate.session.status('quest-197'),'completed');
   assert.equal(candidate.session.questBook.state('quest-197')?.completedCycles,1);
-  assert.deepEqual(candidate.session.questBook.state('quest-197')?.goals,{objective:0,'objective-1':0,'objective-2':0});
+  assert.deepEqual(candidate.session.questBook.state('quest-197')?.goals,{});
   assert.equal(candidate.session.status('quest-102'),'active');
-  assert.deepEqual(candidate.session.questBook.state('quest-102')?.goals,{objective:0,'objective-1':0,'objective-2':0});
+  assert.deepEqual(candidate.session.questBook.state('quest-102')?.goals,{});
   assert.deepEqual(candidate.session.questBook.state('quest-225')?.goals,{objective:0});
   assert.deepEqual(candidate.session.questBook.state('quest-170')?.goals,{objective:0,'objective-1':0});
   assert.equal(saved.format,8,'读档不修改调用方传入的记录');

@@ -55703,7 +55703,7 @@
             },
             {
               "type": "dialogue",
-              "text": "好的。考虑到剑的大小的话，大概需要$R5个$B左右吧。&P那我就边修行，边在$R家$B里等你们吧。",
+              "text": "寻常碎块修补不了龙骨刃，至少要一整块$R高纯钛金母矿$B。&P我路过$R神秘之泉$B东侧时见过一处露头母矿，但泉边有头凶兽盘踞。&P我先回$R家$B里修整，等你们取回母矿。",
               "speaker": "凯萨尔",
               "actor": "story-azad-c7a37952"
             },
@@ -57206,7 +57206,7 @@
             },
             {
               "type": "dialogue",
-              "text": "施展这个咒术之后，骨之兽人们就会把我们当成是$R友军$B了。&P为了施展这个咒术，需要$R怪味的泥土$B和$R红爪熊$B的$R头骨$B各$R7个$B。先在这附近收集这些材料吧...",
+              "text": "施展这个咒术之后，骨之兽人们就会把我们当成是$R友军$B了。&P只要去西南边的$R沼泥熊巢$B取来一份$R完整的巨熊头骨与沼泥$B就够糊出面具。",
               "speaker": "沃尔达克",
               "actor": "story-olaf-d48a31ff"
             },
@@ -87159,7 +87159,7 @@
             },
             {
               "type": "dialogue",
-              "text": "凯恩，帮我到$R哈怒恩丛林$B弄些$R降灵术的材料$B过来吧。&P需要$R红蛇的舌头$B，$R黑狼的心脏$B，$R红色药草$B等材料。",
+              "text": "凯恩，去$R哈怒恩丛林3$B深处那片赤草林地，黑狼和红蛇都盘踞在那里。&P取一株染血的$R赤草主根$B和$R狼心$B回来，够立刻起降灵阵。",
               "speaker": "费罗赛普妮",
               "actor": "portia"
             },
@@ -116822,7 +116822,7 @@
             },
             {
               "type": "dialogue",
-              "text": "我们必须做出别的$R解毒剂$B了。&P$R一桶清澈的水$B和$R10个蓝色丛林蜘蛛的毒牙$B，还有$R5个小勾儿茶之根$B。想要治好这些士兵，就得弄来这些药材。",
+              "text": "我们必须做出别的$R解毒剂$B了。&P需要古井里打上来的$R清澈的水$B，再加上$R古小勾儿茶主根$B和$R蓝毒蛛浓缩毒囊$B。想要治好这些士兵，就得先弄来这些药材。",
               "speaker": "圣女追击队医疗兵",
               "actor": "story-chasers-medic-2d56c4c6"
             },
@@ -242709,21 +242709,21 @@
               "actor": "story-leiden-the-alchemist-599a73ef",
               "portrait": null,
               "speaker": "炼金术师 雷顿",
-              "text": "给卓拉德大人这副铠甲注魔，还缺$R被封锁的地下城$B里的三样材料：$R黑色蛆虫蛋$B、$R幽灵的灵魂石$B和$R被污染的百年草$B各十份。"
+              "text": "给卓拉德大人这副铠甲注魔还差几样阴性触媒。$R被封锁的地下城2$B深处留着一只$R旧封存药匣$B，里面备有浓缩幽灵晶与变异菌种，一次就够。"
             },
             {
               "type": "dialogue",
               "actor": "story-leiden-the-alchemist-599a73ef",
               "portrait": null,
               "speaker": "炼金术师 雷顿",
-              "text": "被封锁的地下城就在地下训练场深处，麻烦你跑一趟替我找齐吧。"
+              "text": "只是游荡的怨灵太多，我实在下不去。从地下训练场深处就能进$R被封锁的地下城$B，位置就在二层东南深处。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "知道了。"
+              "text": "位置说清楚。等着。"
             }
           ],
           "commands": [
@@ -242775,21 +242775,21 @@
               "actor": "trainees-leader-324",
               "portrait": null,
               "speaker": "训练兵组长",
-              "text": "凯恩大人，我们队里还有不少伤员，眼下训练场里到处是暴走的怪物，单靠我们自己实在冲不出去。"
+              "text": "凯恩大人，队里伤员走不动，那名$R骷髅士兵头领$B带着死兵把东边出口通道死死堵住了。"
             },
             {
               "type": "dialogue",
               "actor": "trainees-leader-324",
               "portrait": null,
               "speaker": "训练兵组长",
-              "text": "请您帮忙消灭$R地下训练场$B里的$R10名骷髅士兵$B和$R骷髅士兵头领$B，把通道清出来再回来带我们撤离吧！"
+              "text": "单靠我们自己根本冲不过去，请您帮忙清理出口通道的封锁，再回来带我们撤离！"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "知道了。在这里等着。"
+              "text": "守好伤员。我去把堵路的清了。"
             }
           ],
           "commands": [
@@ -245666,6 +245666,2246 @@
           "id": "battle-lost",
           "presentation": [],
           "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q102-reagent-box": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q102-reagent-box"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "closed-dungeon-2-563efc16",
+              "x": 520,
+              "y": 488,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "教团的旧封存药匣。……怨灵围上来了。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "p2-q102-reagent-box-battle",
+              "map": "closed-dungeon-2-563efc16",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-vicious-ghost-1",
+                  "x": 472,
+                  "y": 472
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-ghost-2",
+                  "x": 456,
+                  "y": 504
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-ghost-2",
+                  "x": 568,
+                  "y": 472
+                },
+                {
+                  "id": "enemy-3",
+                  "enemyId": "enemy-enraged-magic-book-1",
+                  "x": 504,
+                  "y": 520
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "x": 312,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "x": 328,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 344,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 360,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "x": 376,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "story-boulder-b21df031",
+                  "x": 392,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "story-boulder-b21df031",
+                  "x": 424,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "story-boulder-b21df031",
+                  "x": 440,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "story-boulder-b21df031",
+                  "x": 488,
+                  "y": 424
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "story-boulder-b21df031",
+                  "x": 520,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "story-boulder-b21df031",
+                  "x": 536,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "story-boulder-b21df031",
+                  "x": 552,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "story-boulder-b21df031",
+                  "x": 568,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 440
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "story-boulder-b21df031",
+                  "x": 600,
+                  "y": 440
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p2-q102-reagent-box",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p2-q102-reagent-box",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "closed-dungeon-2-563efc16",
+              "x": 520,
+              "y": 488,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "……这股腐臭味，不像是给铠甲注魔用的。"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "$G（雷顿没说实话。不过眼下不关我的事。）$B"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p2-q102-reagent-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-102"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q105-blockade": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q105-blockade"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "shadow-training-dungeon-2-a6b8293b",
+              "x": 456,
+              "y": 328,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "通道口被死兵封死了。……一次清干净。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "p2-q105-blockade-battle",
+              "map": "shadow-training-dungeon-2-a6b8293b",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-boss-skeleton-1",
+                  "x": 536,
+                  "y": 328
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-black-skeleton-1",
+                  "x": 504,
+                  "y": 312
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-black-skeleton-1",
+                  "x": 504,
+                  "y": 344
+                },
+                {
+                  "id": "enemy-3",
+                  "enemyId": "enemy-black-skeleton-1",
+                  "x": 552,
+                  "y": 344
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 296
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 312
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 328
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 344
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 296
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 312
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 328
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 344
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 360
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 376
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p2-q105-blockade",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p2-q105-blockade",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "shadow-training-dungeon-2-a6b8293b",
+              "x": 456,
+              "y": 328,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "堵路的清干净了。回去带他们撤。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p2-q105-blockade-cleared",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-105"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q109-crimson-herb": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q109-crimson-herb"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "hanun-forest-3-3a1017a4",
+              "x": 136,
+              "y": 104,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "赤草丛就在这儿。……黑狼和红蛇都围上来了。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "p2-q109-crimson-herb-battle",
+              "map": "hanun-forest-3-3a1017a4",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-black-wolf-1",
+                  "x": 88,
+                  "y": 104
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-black-wolf-1",
+                  "x": 184,
+                  "y": 104
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-red-snake-1",
+                  "x": 104,
+                  "y": 72
+                },
+                {
+                  "id": "enemy-3",
+                  "enemyId": "enemy-red-snake-1",
+                  "x": 168,
+                  "y": 120
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "x": 232,
+                  "y": 72
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "x": 232,
+                  "y": 88
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 232,
+                  "y": 104
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 232,
+                  "y": 120
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "x": 232,
+                  "y": 136
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "story-boulder-b21df031",
+                  "x": 168,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "story-boulder-b21df031",
+                  "x": 184,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "story-boulder-b21df031",
+                  "x": 200,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "story-boulder-b21df031",
+                  "x": 216,
+                  "y": 200
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p2-q109-crimson-herb",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p2-q109-crimson-herb",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "hanun-forest-3-3a1017a4",
+              "x": 136,
+              "y": 104,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "赤草主根和狼心齐了。得趁雷顿开口前赶回去。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p2-q109-herb-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-109"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q117-orichalcum-vein": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q117-orichalcum-vein"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "hwagan-canyon-3-3ce58aef",
+              "x": 616,
+              "y": 168,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "纯度够高的钛金母矿。……泉边果然有东西守着。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "p2-q117-silverwolf-battle",
+              "map": "hwagan-canyon-3-3ce58aef",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-legendary-silverwolf-1",
+                  "x": 536,
+                  "y": 152
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-mysterious-spring-s-slime-1",
+                  "x": 568,
+                  "y": 168
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-mysterious-spring-s-slime-1",
+                  "x": 584,
+                  "y": 184
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "x": 552,
+                  "y": 264
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "x": 568,
+                  "y": 264
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 264
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 600,
+                  "y": 264
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "x": 616,
+                  "y": 264
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p2-q117-orichalcum-vein",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p2-q117-orichalcum-vein",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "hwagan-canyon-3-3ce58aef",
+              "x": 616,
+              "y": 168,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "整块母矿够修那把剑了。回去找那个怪人。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p2-q117-ore-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-117"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q119-bear-den": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q119-bear-den"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "bone-orc-district-1-e7b02a4c",
+              "x": 168,
+              "y": 568,
+              "facing": "west",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "沼泥和熊骨都在这儿。……守巢的畜生围上来了。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "p2-q119-bear-den-battle",
+              "map": "bone-orc-district-1-e7b02a4c",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-hwagan-brown-bear-1",
+                  "x": 72,
+                  "y": 568
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-red-claw-bear-1",
+                  "x": 168,
+                  "y": 520
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-red-claw-bear-1",
+                  "x": 232,
+                  "y": 568
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "x": 184,
+                  "y": 472
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "x": 200,
+                  "y": 472
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 216,
+                  "y": 472
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 232,
+                  "y": 472
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "x": 376,
+                  "y": 536
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "story-boulder-b21df031",
+                  "x": 376,
+                  "y": 552
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "story-boulder-b21df031",
+                  "x": 376,
+                  "y": 568
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "story-boulder-b21df031",
+                  "x": 376,
+                  "y": 584
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "story-boulder-b21df031",
+                  "x": 376,
+                  "y": 600
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "story-boulder-b21df031",
+                  "x": 376,
+                  "y": 616
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p2-q119-bear-den",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p2-q119-bear-den",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "bone-orc-district-1-e7b02a4c",
+              "x": 168,
+              "y": 568,
+              "facing": "west",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "完整头骨和沼泥都够了。去东北边的泉水找沃尔达克。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-119"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q175-flesh-guard": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q175-flesh-guard"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-world-1-0d80e2c5",
+              "x": 136,
+              "y": 232,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "想吞掉我的躯壳？……先问过我的刀。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "p2-q175-flesh-guard-battle",
+              "map": "eternal-world-1-0d80e2c5",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-tainted-dark-ghost-1",
+                  "x": 72,
+                  "y": 152
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-tainted-dark-ghost-1",
+                  "x": 200,
+                  "y": 152
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-evil-creatures-1",
+                  "x": 72,
+                  "y": 200
+                },
+                {
+                  "id": "enemy-3",
+                  "enemyId": "enemy-evil-creatures-1",
+                  "x": 200,
+                  "y": 200
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 104,
+                  "y": 88
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 120,
+                  "y": 88
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 136,
+                  "y": 88
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 152,
+                  "y": 88
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 56,
+                  "y": 328
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 72,
+                  "y": 328
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 88,
+                  "y": 328
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 104,
+                  "y": 328
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 120,
+                  "y": 328
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 136,
+                  "y": 328
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 152,
+                  "y": 328
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 168,
+                  "y": 328
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p2-q175-flesh-guard",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p2-q175-flesh-guard",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-world-1-0d80e2c5",
+              "x": 136,
+              "y": 232,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "……挡路的清干净了。去碰肉体之容器。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-175"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q176-soul-guard": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q176-soul-guard"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-world-2-5661fabf",
+              "x": 392,
+              "y": 312,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "灵魂之容器就在前面。……滚开。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "p2-q176-soul-guard-battle",
+              "map": "eternal-world-2-5661fabf",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-sin-carrier-1",
+                  "x": 344,
+                  "y": 248
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-sin-carrier-1",
+                  "x": 440,
+                  "y": 248
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-sin-carrier-1",
+                  "x": 392,
+                  "y": 216
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 360,
+                  "y": 168
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 376,
+                  "y": 168
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 392,
+                  "y": 168
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 408,
+                  "y": 168
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 200,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 216,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 232,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 248,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 520,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 536,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 552,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 568,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 200,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 216,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 232,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 248,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 520,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 536,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 552,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 568,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 344,
+                  "y": 408
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 360,
+                  "y": 408
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 376,
+                  "y": 408
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 392,
+                  "y": 408
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 408,
+                  "y": 408
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 424,
+                  "y": 408
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p2-q176-soul-guard",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p2-q176-soul-guard",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-world-2-5661fabf",
+              "x": 392,
+              "y": 312,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "……还差最后一个容器。我说过会回去找她。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-176"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q183-berry-bush": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q183-berry-bush"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eldorn-forest-4-280f2bf7",
+              "x": 632,
+              "y": 536,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "……就为了几颗野草莓，还真麻烦。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "p2-q183-berry-bush-battle",
+              "map": "eldorn-forest-4-280f2bf7",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-blue-wolf-2",
+                  "x": 616,
+                  "y": 504
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-blue-wolf-2",
+                  "x": 712,
+                  "y": 504
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-bush-scorpion-1",
+                  "x": 712,
+                  "y": 568
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "x": 616,
+                  "y": 472
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "x": 632,
+                  "y": 472
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 648,
+                  "y": 472
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 664,
+                  "y": 472
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "x": 680,
+                  "y": 472
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "story-boulder-b21df031",
+                  "x": 696,
+                  "y": 472
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "story-boulder-b21df031",
+                  "x": 712,
+                  "y": 472
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 488
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 504
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 520
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 536
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 552
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 568
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 584
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p2-q183-berry-bush",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p2-q183-berry-bush",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eldorn-forest-4-280f2bf7",
+              "x": 632,
+              "y": 536,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "够那小丫头吃一顿了。送完就动身。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-183"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q188-ambush": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q188-ambush"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "blackhoods-hideout-86afa206",
+              "x": 168,
+              "y": 424,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": [
+                {
+                  "id": "thief-ambush",
+                  "actor": "story-blackhood-thieves-83a5ef6e",
+                  "x": 168,
+                  "y": 360,
+                  "facing": "south",
+                  "visible": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "speaker": "黑帽盗贼",
+              "actor": "story-blackhood-thieves-83a5ef6e",
+              "portrait": null,
+              "text": "老大发话了，把这小子剁碎了喂狼！"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "……人多没用，一起上吧。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p2-q188-ambush-battle",
+              "map": "blackhoods-hideout-86afa206",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-blackhood-thieves-1",
+                  "x": 120,
+                  "y": 360
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-blackhood-thieves-1",
+                  "x": 216,
+                  "y": 360
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-blackhood-thieves-2",
+                  "x": 168,
+                  "y": 360
+                },
+                {
+                  "id": "enemy-3",
+                  "enemyId": "enemy-blackhood-thieves-2",
+                  "x": 104,
+                  "y": 392
+                },
+                {
+                  "id": "enemy-4",
+                  "enemyId": "enemy-blackhood-thieves-2",
+                  "x": 232,
+                  "y": 392
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "x": 136,
+                  "y": 520
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "x": 152,
+                  "y": 520
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 168,
+                  "y": 520
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 184,
+                  "y": 520
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "x": 200,
+                  "y": 520
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "story-boulder-b21df031",
+                  "x": 216,
+                  "y": 520
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "story-boulder-b21df031",
+                  "x": 184,
+                  "y": 232
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "story-boulder-b21df031",
+                  "x": 200,
+                  "y": 232
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "story-boulder-b21df031",
+                  "x": 216,
+                  "y": 232
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "story-boulder-b21df031",
+                  "x": 360,
+                  "y": 232
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "story-boulder-b21df031",
+                  "x": 376,
+                  "y": 232
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "story-boulder-b21df031",
+                  "x": 392,
+                  "y": 232
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 360
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 376
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "story-boulder-b21df031",
+                  "x": 424,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "story-boulder-b21df031",
+                  "x": 440,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "story-boulder-b21df031",
+                  "x": 456,
+                  "y": 392
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "story-boulder-b21df031",
+                  "x": 472,
+                  "y": 392
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p2-q188-ambush",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p2-q188-ambush",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "blackhoods-hideout-86afa206",
+              "x": 168,
+              "y": 424,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-188"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q196-ambush": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q196-ambush"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "maze-of-death-2-6cf130f6",
+              "x": 488,
+              "y": 104,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "蝎群全堵在前面了。……不杀穿出不去。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p2-q196-ambush-battle",
+              "map": "maze-of-death-2-6cf130f6",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-arnen-mutated-scorpion-1",
+                  "x": 568,
+                  "y": 152
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-arnen-s-poisonous-scorpion-1",
+                  "x": 536,
+                  "y": 120
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-arnen-s-poisonous-scorpion-1",
+                  "x": 552,
+                  "y": 168
+                },
+                {
+                  "id": "enemy-3",
+                  "enemyId": "enemy-arnen-s-poisonous-scorpion-1",
+                  "x": 584,
+                  "y": 168
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "x": 424,
+                  "y": 72
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "x": 424,
+                  "y": 88
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 424,
+                  "y": 104
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 424,
+                  "y": 120
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "x": 600,
+                  "y": 168
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "story-boulder-b21df031",
+                  "x": 600,
+                  "y": 184
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "story-boulder-b21df031",
+                  "x": 600,
+                  "y": 200
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "story-boulder-b21df031",
+                  "x": 600,
+                  "y": 216
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p2-q196-ambush",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p2-q196-ambush",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "maze-of-death-2-6cf130f6",
+              "x": 488,
+              "y": 104,
+              "facing": "east",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-196"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q197-spiders": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q197-spiders"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "takal-woods-51810b26",
+              "x": 616,
+              "y": 88,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "小勾儿茶主根就在那儿，果然结满蓝毒蛛的网。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p2-q197-spiders-battle",
+              "map": "takal-woods-51810b26",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-blue-bushspider-1",
+                  "x": 568,
+                  "y": 72
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-blue-bushspider-1",
+                  "x": 648,
+                  "y": 72
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-blue-bushspider-1",
+                  "x": 600,
+                  "y": 104
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 88
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 104
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 120
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "story-boulder-b21df031",
+                  "x": 408,
+                  "y": 136
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "story-boulder-b21df031",
+                  "x": 552,
+                  "y": 136
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "story-boulder-b21df031",
+                  "x": 568,
+                  "y": 136
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "story-boulder-b21df031",
+                  "x": 584,
+                  "y": 136
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "story-boulder-b21df031",
+                  "x": 600,
+                  "y": 136
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "story-boulder-b21df031",
+                  "x": 616,
+                  "y": 136
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p2-q197-spiders",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p2-q197-spiders",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "takal-woods-51810b26",
+              "x": 616,
+              "y": 88,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p2-q197-root-secured",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "item",
+              "item": "pure-water",
+              "atLeast": 1
+            },
+            "then": {
+              "script": "event-p2-q197-spiders",
+              "node": "ready-now"
+            },
+            "otherwise": {
+              "script": "event-p2-q197-spiders",
+              "node": "need-water"
+            }
+          }
+        },
+        {
+          "id": "ready-now",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "泉水、毒囊和药根都齐了。回营交给医疗兵。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-197"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "need-water",
+          "presentation": [
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "毒囊和药根到手了。再去古井打一桶水就能回营。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p2-q197-well-ready": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p2-q197-well-ready"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "takal-woods-51810b26",
+              "x": 616,
+              "y": 344,
+              "facing": "north",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "凯恩",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "text": "泉水、毒囊和药根都齐了。回营交给医疗兵。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-197"
+              }
+            }
+          ],
           "exit": {
             "type": "end"
           }
@@ -262353,6 +264593,433 @@
         "quest-77"
       ],
       "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q102-reagent-box",
+      "source": "near",
+      "map": "closed-dungeon-2-563efc16",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-p2-q102-reagent-box",
+      "script": "event-p2-q102-reagent-box",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-102",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p2-q102-reagent-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "closed-dungeon-2-563efc16",
+        "x": 520,
+        "y": 472,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-102"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q105-blockade",
+      "source": "region",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "key": "event-p2-q105-blockade",
+      "script": "event-p2-q105-blockade",
+      "region": {
+        "x": 432,
+        "y": 288,
+        "width": 48,
+        "height": 96
+      },
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-105",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p2-q105-blockade-cleared",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "shadow-training-dungeon-2-a6b8293b",
+        "x": 456,
+        "y": 328,
+        "source": "event-region"
+      },
+      "questIds": [
+        "quest-105"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q109-crimson-herb",
+      "source": "near",
+      "map": "hanun-forest-3-3a1017a4",
+      "near": "story-red-flower-cactus-b8b1567d",
+      "entity": "story-p2-q109-crimson-herb",
+      "script": "event-p2-q109-crimson-herb",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-109",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p2-q109-herb-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "hanun-forest-3-3a1017a4",
+        "x": 136,
+        "y": 88,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-109"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q117-orichalcum-vein",
+      "source": "near",
+      "map": "hwagan-canyon-3-3ce58aef",
+      "near": "crystal-a415bc46",
+      "entity": "story-p2-q117-orichalcum-vein",
+      "script": "event-p2-q117-orichalcum-vein",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-117",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p2-q117-ore-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "hwagan-canyon-3-3ce58aef",
+        "x": 616,
+        "y": 152,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-117"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q119-bear-den",
+      "source": "near",
+      "map": "bone-orc-district-1-e7b02a4c",
+      "near": "story-pit-ea8e757e",
+      "entity": "p2-q119-bear-den",
+      "script": "event-p2-q119-bear-den",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-119",
+            "status": "active"
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "bone-orc-district-1-e7b02a4c",
+        "x": 136,
+        "y": 568,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-119"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q175-flesh-guard",
+      "source": "region",
+      "map": "eternal-world-1-0d80e2c5",
+      "key": "event-p2-q175-flesh-guard",
+      "script": "event-p2-q175-flesh-guard",
+      "region": {
+        "x": 16,
+        "y": 208,
+        "width": 224,
+        "height": 48
+      },
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-175",
+            "status": "active"
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "eternal-world-1-0d80e2c5",
+        "x": 136,
+        "y": 232,
+        "source": "event-region"
+      },
+      "questIds": [
+        "quest-175"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q176-soul-guard",
+      "source": "region",
+      "map": "eternal-world-2-5661fabf",
+      "key": "event-p2-q176-soul-guard",
+      "script": "event-p2-q176-soul-guard",
+      "region": {
+        "x": 320,
+        "y": 192,
+        "width": 144,
+        "height": 128
+      },
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-176",
+            "status": "active"
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "eternal-world-2-5661fabf",
+        "x": 392,
+        "y": 312,
+        "source": "event-region"
+      },
+      "questIds": [
+        "quest-176"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q183-berry-bush",
+      "source": "near",
+      "map": "eldorn-forest-4-280f2bf7",
+      "near": "enemy-bush-1",
+      "entity": "p2-q183-berry-bush",
+      "script": "event-p2-q183-berry-bush",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-183",
+            "status": "active"
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "eldorn-forest-4-280f2bf7",
+        "x": 664,
+        "y": 536,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-183"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q188-ambush",
+      "source": "region",
+      "map": "blackhoods-hideout-86afa206",
+      "key": "event-p2-q188-ambush",
+      "script": "event-p2-q188-ambush",
+      "repeat": true,
+      "region": {
+        "x": 96,
+        "y": 384,
+        "width": 176,
+        "height": 56
+      },
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-188",
+            "status": "active"
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "blackhoods-hideout-86afa206",
+        "x": 168,
+        "y": 412,
+        "source": "event-region"
+      },
+      "questIds": [
+        "quest-188"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q196-ambush",
+      "source": "region",
+      "map": "maze-of-death-2-6cf130f6",
+      "key": "event-p2-q196-ambush",
+      "script": "event-p2-q196-ambush",
+      "repeat": true,
+      "region": {
+        "x": 472,
+        "y": 72,
+        "width": 32,
+        "height": 64
+      },
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-196",
+            "status": "active"
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "maze-of-death-2-6cf130f6",
+        "x": 488,
+        "y": 104,
+        "source": "event-region"
+      },
+      "questIds": [
+        "quest-196"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q197-spiders",
+      "source": "near",
+      "map": "takal-woods-51810b26",
+      "near": "enemy-bush-1",
+      "entity": "story-p2-q197-supplejack-root",
+      "script": "event-p2-q197-spiders",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-197",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p2-q197-root-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "takal-woods-51810b26",
+        "x": 616,
+        "y": 56,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-197"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p2-q197-well-ready",
+      "source": "event",
+      "script": "event-p2-q197-well-ready",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-197",
+            "status": "active"
+          },
+          {
+            "type": "flag",
+            "flag": "p2-q197-root-secured",
+            "value": true
+          },
+          {
+            "type": "item",
+            "item": "pure-water",
+            "atLeast": 1
+          }
+        ]
+      },
+      "place": {
+        "type": "current"
+      },
+      "questIds": [
+        "quest-197"
+      ],
+      "storyQuestIds": []
     }
   ],
   "quests": [
@@ -268513,7 +271180,7 @@
     {
       "id": "quest-102",
       "title": "雷顿的委托",
-      "description": "$S炼金术师雷顿$B，让你去$R被封锁的地下城$B，找$R黑色蛆虫蛋$B和$R被污染的百年草$B，还有$R幽灵的灵魂石$B。&N$R被封锁的地下城$B在$R地下训练场$B深处。",
+      "description": "$S炼金术师雷顿$B称$R被封锁的地下城2$B深处留着一只$R旧封存药匣$B，里面备有注魔所需的浓缩材料，让你前往取回。&N$R被封锁的地下城$B在$R地下训练场$B深处。",
       "guidance": {
         "available": "雷顿的委托",
         "active": "雷顿的委托"
@@ -268522,61 +271189,23 @@
       "giverCharacterId": "npc-322",
       "delivery": "story-leiden-the-alchemist-599a73ef",
       "deliveryCharacterId": "npc-322",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "black-giant-maggot-eggs",
-          "quantity": 10,
-          "label": "黑色蛆虫蛋"
-        },
-        {
-          "id": "objective-1",
-          "kind": "item",
-          "target": "phantom-soul-stone",
-          "quantity": 10,
-          "label": "幽灵的灵魂石"
-        },
-        {
-          "id": "objective-2",
-          "kind": "item",
-          "target": "contaminated-cactus",
-          "quantity": 10,
-          "label": "被污染的百年草"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "black-giant-maggot-eggs",
-          "quantity": 10,
-          "removal": "quantity"
-        },
-        {
-          "item": "phantom-soul-stone",
-          "quantity": 10,
-          "removal": "quantity"
-        },
-        {
-          "item": "contaminated-cactus",
-          "quantity": 10,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 7950,
         "money": 365,
         "items": []
       },
       "completeScript": "complete:quest-102",
-      "progressText": "$S炼金术师雷顿$B，让你去$R被封锁的地下城$B，找$R黑色蛆虫蛋$B和$R被污染的百年草$B，还有$R幽灵的灵魂石$B。&N$R被封锁的地下城$B在$R地下训练场$B深处。",
+      "progressText": "$S炼金术师雷顿$B称$R被封锁的地下城2$B深处留着一只$R旧封存药匣$B，里面备有注魔所需的浓缩材料，让你前往取回。&N$R被封锁的地下城$B在$R地下训练场$B深处。",
       "places": {
         "available": {
           "type": "fixed",
@@ -268586,135 +271215,11 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "closed-dungeon-1-61475d35",
-              "x": 104,
-              "y": 248,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-1-61475d35",
-              "x": 168,
-              "y": 504,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-1-61475d35",
-              "x": 312,
-              "y": 488,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-1-61475d35",
-              "x": 328,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-1-61475d35",
-              "x": 344,
-              "y": 280,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-1-61475d35",
-              "x": 440,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-1-61475d35",
-              "x": 536,
-              "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 72,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 136,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 152,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 168,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 184,
-              "y": 72,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 312,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 328,
-              "y": 488,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 344,
-              "y": 232,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 408,
-              "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 424,
-              "y": 504,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 552,
-              "y": 184,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 600,
-              "y": 456,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 616,
-              "y": 408,
-              "source": "item-spawn"
-            },
-            {
-              "map": "closed-dungeon-2-563efc16",
-              "x": 632,
-              "y": 200,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "closed-dungeon-2-563efc16",
+          "x": 520,
+          "y": 472,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -268726,7 +271231,8 @@
       },
       "groupId": "native-group-34",
       "eventIds": [
-        "event-158"
+        "event-158",
+        "event-p2-q102-reagent-box"
       ],
       "nextQuestIds": [],
       "storyEventIds": [],
@@ -268869,7 +271375,7 @@
     {
       "id": "quest-105",
       "title": "打通地下训练场的路",
-      "description": "杀掉怪物，开辟通道才能带训练兵出去。&N消灭$R地下训练场$B的$R骷髅士兵10名$B和$R骷髅士兵头领$B，然后返回$R训练兵组长$B那里。",
+      "description": "$R骷髅士兵头领$B带着死兵把通往出口的通道彻底堵死了。&N前往$R地下训练场2$B东侧出口通道击溃封锁小队，然后返回$R训练兵组长$B那里。",
       "guidance": {
         "available": "打通地下训练场的路",
         "active": "打通地下训练场的路"
@@ -268878,24 +271384,9 @@
       "giverCharacterId": "npc-324",
       "delivery": "trainees-leader-324",
       "deliveryCharacterId": "npc-324",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "defeat",
-          "target": "enemy-black-skeleton-1",
-          "quantity": 10,
-          "label": "骷髅士兵"
-        },
-        {
-          "id": "objective-1",
-          "kind": "defeat",
-          "target": "enemy-boss-skeleton-1",
-          "quantity": 1,
-          "label": "骷髅士兵头领"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
       "itemCompletion": "all",
       "availableWhen": {
@@ -268909,7 +271400,7 @@
         "items": []
       },
       "completeScript": "complete:quest-105",
-      "progressText": "杀掉怪物，开辟通道才能带训练兵出去。&N消灭$R地下训练场$B的$R骷髅士兵10名$B和$R骷髅士兵头领$B，然后返回$R训练兵组长$B那里。",
+      "progressText": "$R骷髅士兵头领$B带着死兵把通往出口的通道彻底堵死了。&N前往$R地下训练场2$B东侧出口通道击溃封锁小队，然后返回$R训练兵组长$B那里。",
       "completeText": "凯恩大人，这么快就回来了？",
       "places": {
         "available": {
@@ -268920,39 +271411,11 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "shadow-training-dungeon-2-a6b8293b",
-              "x": 120,
-              "y": 488,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "shadow-training-dungeon-2-a6b8293b",
-              "x": 200,
-              "y": 232,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "shadow-training-dungeon-2-a6b8293b",
-              "x": 456,
-              "y": 504,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "shadow-training-dungeon-2-a6b8293b",
-              "x": 472,
-              "y": 328,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "shadow-training-dungeon-2-a6b8293b",
-              "x": 568,
-              "y": 104,
-              "source": "enemy-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "shadow-training-dungeon-2-a6b8293b",
+          "x": 456,
+          "y": 328,
+          "source": "event-region"
         },
         "ready": {
           "type": "fixed",
@@ -268964,7 +271427,8 @@
       },
       "groupId": "native-group-36",
       "eventIds": [
-        "event-160"
+        "event-160",
+        "event-p2-q105-blockade"
       ],
       "nextQuestIds": [],
       "storyEventIds": [],
@@ -269120,67 +271584,29 @@
     {
       "id": "quest-109",
       "title": "降灵术的材料",
-      "description": "为了寻找雷顿，决定使用$R降灵术$B。&N在$R哈怒恩丛林$B收集降灵术的所有材料，去找$R雷顿之家$B的$S费罗赛普妮$B。",
+      "description": "为了寻找雷顿，决定使用$R降灵术$B。&N前往$R哈怒恩丛林3$B深处的赤草林地，击退盘踞的兽群取回$R赤草主根和狼心$B，然后回$R雷顿之家$B找$S费罗赛普妮$B。",
       "guidance": {
         "available": "降灵术的材料",
         "active": "降灵术的材料"
       },
       "delivery": "portia",
       "deliveryCharacterId": "npc-54",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "red-serpent-s-tongue",
-          "quantity": 10,
-          "label": "红蛇的舌头"
-        },
-        {
-          "id": "objective-1",
-          "kind": "item",
-          "target": "black-wolf-s-heart",
-          "quantity": 5,
-          "label": "黑狼的心脏"
-        },
-        {
-          "id": "objective-2",
-          "kind": "item",
-          "target": "red-herbs",
-          "quantity": 7,
-          "label": "红色药草"
-        }
-      ],
-      "itemCompletion": "equipped-item-shortcut",
+      "goals": [],
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "red-serpent-s-tongue",
-          "quantity": 10,
-          "removal": "quantity"
-        },
-        {
-          "item": "black-wolf-s-heart",
-          "quantity": 5,
-          "removal": "quantity"
-        },
-        {
-          "item": "red-herbs",
-          "quantity": 7,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 8460,
         "money": 340,
         "items": []
       },
       "offerScript": null,
-      "progressText": "为了寻找雷顿，决定使用$R降灵术$B。&N在$R哈怒恩丛林$B收集降灵术的所有材料，去找$R雷顿之家$B的$S费罗赛普妮$B。",
+      "progressText": "为了寻找雷顿，决定使用$R降灵术$B。&N前往$R哈怒恩丛林3$B深处的赤草林地，击退盘踞的兽群取回$R赤草主根和狼心$B，然后回$R雷顿之家$B找$S费罗赛普妮$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -269190,159 +271616,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 56,
-              "y": 280,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 72,
-              "y": 440,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 88,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 104,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 120,
-              "y": 72,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 152,
-              "y": 408,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 168,
-              "y": 472,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 184,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 248,
-              "y": 104,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 280,
-              "y": 408,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 328,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 392,
-              "y": 232,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 424,
-              "y": 104,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 424,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 440,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 440,
-              "y": 456,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 456,
-              "y": 440,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 504,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 552,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 552,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-3-3a1017a4",
-              "x": 600,
-              "y": 280,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 120,
-              "y": 456,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 136,
-              "y": 248,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 280,
-              "y": 216,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hanun-forest-4-3a7b18ae",
-              "x": 392,
-              "y": 504,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "hanun-forest-3-3a1017a4",
+          "x": 136,
+          "y": 88,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -269356,7 +271634,8 @@
       "groupId": "native-group-37",
       "eventIds": [
         "event-163",
-        "event-164"
+        "event-164",
+        "event-p2-q109-crimson-herb"
       ],
       "nextQuestIds": [],
       "storyEventIds": [],
@@ -269752,37 +272031,23 @@
     {
       "id": "quest-117",
       "title": "怪人的剑",
-      "description": "$R怪人$B说，打败$R石魔$B需要他的$R剑$B，但是刀刃已被损毁。怪人说修补刀刃需要$R5个钛金$B，让你去寻找。&N钛金在$R霍尔干峡谷3东边$B的$R神秘之泉$B可以找到。",
+      "description": "$R怪人$B说，打败$R石魔$B需要他的$R剑$B，但刀刃受损，需要一整块$R高纯钛金母矿$B才能重铸。&N前往$R霍尔干峡谷3东边$B的$R神秘之泉$B，击败守矿恶狼并劈下$R高纯钛金母矿$B。",
       "guidance": {
         "available": "怪人的剑",
         "active": "怪人的剑"
       },
       "delivery": "story-stranger-of-hwagan-b390b261",
       "deliveryCharacterId": "npc-288",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "orichalcum",
-          "quantity": 5,
-          "label": "钛金"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "orichalcum",
-          "quantity": 5,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 4720,
         "money": 0,
@@ -269795,7 +272060,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-117",
-      "progressText": "$R怪人$B说，打败$R石魔$B需要他的$R剑$B，但是刀刃已被损毁。怪人说修补刀刃需要$R5个钛金$B，让你去寻找。&N钛金在$R霍尔干峡谷3东边$B的$R神秘之泉$B可以找到。",
+      "progressText": "$R怪人$B说，打败$R石魔$B需要他的$R剑$B，但刀刃受损，需要一整块$R高纯钛金母矿$B才能重铸。&N前往$R霍尔干峡谷3东边$B的$R神秘之泉$B，击败守矿恶狼并劈下$R高纯钛金母矿$B。",
       "completeText": "$R钛金$B都收集了吗？",
       "places": {
         "available": {
@@ -269806,51 +272071,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "hwagan-canyon-3-3ce58aef",
-              "x": 472,
-              "y": 56,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hwagan-canyon-3-3ce58aef",
-              "x": 488,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hwagan-canyon-3-3ce58aef",
-              "x": 488,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hwagan-canyon-3-3ce58aef",
-              "x": 552,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hwagan-canyon-3-3ce58aef",
-              "x": 616,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hwagan-canyon-3-3ce58aef",
-              "x": 632,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "hwagan-canyon-3-3ce58aef",
-              "x": 712,
-              "y": 56,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "hwagan-canyon-3-3ce58aef",
+          "x": 616,
+          "y": 152,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -269863,7 +272088,8 @@
       "groupId": "native-group-42",
       "eventIds": [
         "event-98",
-        "event-99"
+        "event-99",
+        "event-p2-q117-orichalcum-vein"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -269940,33 +272166,18 @@
     {
       "id": "quest-119",
       "title": "装扮成骨之兽人",
-      "description": "沃尔达克说利用$R咒术$B可以蒙骗骨之兽人。&N在这一带收集$R怪味的泥土$B和$R红爪熊的头骨$B各$R7个$B后，前往$R东北边$B的$R泉水$B处。",
+      "description": "沃尔达克说利用$R钢之兽人的咒术$B可以蒙骗骨之兽人。&N前往西南方$R沼泥熊巢$B击败护巢熊群，取回$R完整的巨熊头骨与沼泥$B后，送到$R东北边$B的$R清澈的泉水$B处。",
       "guidance": {
         "available": "装扮成骨之兽人",
         "active": "装扮成骨之兽人"
       },
       "delivery": "story-clear-spring-waters-d6162db3",
       "deliveryCharacterId": "npc-289",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "whiffy-mud",
-          "quantity": 7,
-          "label": "怪味的泥土"
-        },
-        {
-          "id": "objective-1",
-          "kind": "item",
-          "target": "red-claw-bear-s-skull",
-          "quantity": 7,
-          "label": "红爪熊的头骨"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": [
@@ -269977,18 +272188,7 @@
           }
         ]
       },
-      "handoverItems": [
-        {
-          "item": "whiffy-mud",
-          "quantity": 7,
-          "removal": "quantity"
-        },
-        {
-          "item": "red-claw-bear-s-skull",
-          "quantity": 7,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 4890,
         "money": 180,
@@ -269996,7 +272196,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-119",
-      "progressText": "沃尔达克说利用$R咒术$B可以蒙骗骨之兽人。&N在这一带收集$R怪味的泥土$B和$R红爪熊的头骨$B各$R7个$B后，前往$R东北边$B的$R泉水$B处。",
+      "progressText": "沃尔达克说利用$R钢之兽人的咒术$B可以蒙骗骨之兽人。&N前往西南方$R沼泥熊巢$B击败护巢熊群，取回$R完整的巨熊头骨与沼泥$B后，送到$R东北边$B的$R清澈的泉水$B处。",
       "completeText": "清澈的泉水，足以使用钢之兽人的秘传咒术。",
       "places": {
         "available": {
@@ -270007,117 +272207,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 120,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 136,
-              "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 200,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 216,
-              "y": 488,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 280,
-              "y": 584,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 360,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 360,
-              "y": 616,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 424,
-              "y": 184,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 424,
-              "y": 408,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 424,
-              "y": 568,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 472,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 504,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 520,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 600,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 616,
-              "y": 552,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 632,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 648,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "bone-orc-district-1-e7b02a4c",
-              "x": 680,
-              "y": 248,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "bone-orc-district-1-e7b02a4c",
+          "x": 136,
+          "y": 568,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -270132,7 +272226,8 @@
         "event-102",
         "event-103",
         "event-104",
-        "event-105"
+        "event-105",
+        "event-p2-q119-bear-den"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -274213,37 +276308,23 @@
     {
       "id": "quest-175",
       "title": "肉身的碎片",
-      "description": "若不想被$R次元的缝隙吸收$B，&N就必须收集$R肉身的碎片$B填满$R肉体之容器$B。&N消灭游荡在$R灵界$B的$R生物$B，&N获得$R肉身的碎片$B并填满$R容器$B吧。",
+      "description": "若不想被次元的缝隙吞没，必须在逼近$R肉体之容器$B时斩碎围攻而来的灵界恶灵群，再以自身之力填满$R肉体之容器$B。",
       "guidance": {
         "available": "肉身的碎片",
         "active": "肉身的碎片"
       },
       "delivery": "bowl-of-flesh-8437464e",
       "deliveryCharacterId": "npc-365",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "flesh-fragment",
-          "quantity": 12,
-          "label": "肉身的碎片"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "flesh-fragment",
-          "quantity": 12,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 11860,
         "money": 480,
@@ -274251,7 +276332,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-175",
-      "progressText": "若不想被$R次元的缝隙吸收$B，&N就必须收集$R肉身的碎片$B填满$R肉体之容器$B。&N消灭游荡在$R灵界$B的$R生物$B，&N获得$R肉身的碎片$B并填满$R容器$B吧。",
+      "progressText": "若不想被次元的缝隙吞没，必须在逼近$R肉体之容器$B时斩碎围攻而来的灵界恶灵群，再以自身之力填满$R肉体之容器$B。",
       "completeText": "$R肉体之容器$B透出$R亮光$B。",
       "places": {
         "available": {
@@ -274262,147 +276343,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 56,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 56,
-              "y": 648,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 72,
-              "y": 488,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 104,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 200,
-              "y": 664,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 216,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 264,
-              "y": 520,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 296,
-              "y": 216,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 312,
-              "y": 680,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 344,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 456,
-              "y": 584,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-1-0d80e2c5",
-              "x": 472,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 184,
-              "y": 72,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 216,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 232,
-              "y": 232,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 232,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 376,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 376,
-              "y": 472,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 392,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 536,
-              "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 536,
-              "y": 536,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 552,
-              "y": 232,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 728,
-              "y": 104,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-world-1-0d80e2c5",
+          "x": 136,
+          "y": 232,
+          "source": "event-region"
         },
         "ready": {
           "type": "fixed",
@@ -274416,7 +276361,8 @@
       "eventIds": [
         "event-198",
         "event-199",
-        "event-200"
+        "event-200",
+        "event-p2-q175-flesh-guard"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -274424,37 +276370,23 @@
     {
       "id": "quest-176",
       "title": "灵魂碎片",
-      "description": "消灭游荡在$R灵界$B的$R罪恶的使者$B，&N收集$R灵魂碎片$B并填满$R灵魂之容器$B吧。",
+      "description": "逼近$R灵魂之容器$B时，守在容器周围的$R罪恶的使者$B迎面袭来。击溃守器敌群，再去激活$R灵魂之容器$B。",
       "guidance": {
         "available": "灵魂碎片",
         "active": "灵魂碎片"
       },
       "delivery": "bowl-of-soul-63903c00",
       "deliveryCharacterId": "npc-366",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "soul-fragment",
-          "quantity": 4,
-          "label": "灵魂碎片"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "soul-fragment",
-          "quantity": 4,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 11860,
         "money": 480,
@@ -274462,7 +276394,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-176",
-      "progressText": "消灭游荡在$R灵界$B的$R罪恶的使者$B，&N收集$R灵魂碎片$B并填满$R灵魂之容器$B吧。",
+      "progressText": "逼近$R灵魂之容器$B时，守在容器周围的$R罪恶的使者$B迎面袭来。击溃守器敌群，再去激活$R灵魂之容器$B。",
       "completeText": "$R灵魂之容器$B透出$R亮光$B。",
       "places": {
         "available": {
@@ -274473,33 +276405,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 56,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 56,
-              "y": 456,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 552,
-              "y": 72,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-world-2-5661fabf",
-              "x": 632,
-              "y": 472,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "eternal-world-2-5661fabf",
+          "x": 392,
+          "y": 312,
+          "source": "event-region"
         },
         "ready": {
           "type": "fixed",
@@ -274512,7 +276422,8 @@
       "groupId": "native-group-87",
       "eventIds": [
         "event-200",
-        "event-201"
+        "event-201",
+        "event-p2-q176-soul-guard"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -274746,7 +276657,7 @@
     {
       "id": "quest-183",
       "title": "野草莓",
-      "description": "$S小精灵艾丽恩$B想吃$R野草莓$B了。&N在$R艾多伦丛林$B采摘$R野草莓并$B送给$S艾丽恩$B吧。",
+      "description": "$S小精灵艾丽恩$B吵着想吃$R野草莓$B。&N前往$R艾多伦丛林4$B深处的野草莓丛，顺手清掉盘踞在旁的掠食兽群，摘一捧新鲜野草莓带回去给$S艾丽恩$B。",
       "guidance": {
         "available": "野草莓",
         "active": "野草莓"
@@ -274755,30 +276666,16 @@
       "giverCharacterId": "npc-372",
       "delivery": "story-yirien-27c6ae81",
       "deliveryCharacterId": "npc-372",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "raspberries",
-          "quantity": 10,
-          "label": "野草莓"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "raspberries",
-          "quantity": 10,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 12200,
         "money": 500,
@@ -274786,7 +276683,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-183",
-      "progressText": "$S小精灵艾丽恩$B想吃$R野草莓$B了。&N在$R艾多伦丛林$B采摘$R野草莓并$B送给$S艾丽恩$B吧。",
+      "progressText": "$S小精灵艾丽恩$B吵着想吃$R野草莓$B。&N前往$R艾多伦丛林4$B深处的野草莓丛，顺手清掉盘踞在旁的掠食兽群，摘一捧新鲜野草莓带回去给$S艾丽恩$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -274796,51 +276693,11 @@
           "source": "quest-available"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "eldorn-forest-4-280f2bf7",
-              "x": 40,
-              "y": 408,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eldorn-forest-4-280f2bf7",
-              "x": 88,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eldorn-forest-4-280f2bf7",
-              "x": 264,
-              "y": 504,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eldorn-forest-4-280f2bf7",
-              "x": 328,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eldorn-forest-4-280f2bf7",
-              "x": 472,
-              "y": 184,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eldorn-forest-4-280f2bf7",
-              "x": 568,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eldorn-forest-4-280f2bf7",
-              "x": 728,
-              "y": 552,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "eldorn-forest-4-280f2bf7",
+          "x": 664,
+          "y": 536,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -274853,7 +276710,8 @@
       "groupId": "native-group-89",
       "eventIds": [
         "event-207",
-        "event-208"
+        "event-208",
+        "event-p2-q183-berry-bush"
       ],
       "nextQuestIds": [],
       "storyEventIds": [],
@@ -275104,22 +276962,14 @@
     {
       "id": "quest-188",
       "title": "黑帽盗贼团根据地的战斗",
-      "description": "掠夺$R补给品$B的$R盗贼团$B就是曾经劫持$R艾丽恩$B的那些家伙。&N打倒那些守卫着$R盗贼团根据地$B的盗贼吧。",
+      "description": "黑帽盗贼团头领在$R黑帽盗贼团根据地$B前场下令围杀。&N击溃挡路的$R黑帽盗贼伏兵小队$B，逼问$R补给品$B下落。",
       "guidance": {
         "available": "黑帽盗贼团根据地的战斗",
         "active": "黑帽盗贼团根据地的战斗"
       },
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "defeat",
-          "target": "enemy-blackhood-thieves-2",
-          "quantity": 10,
-          "label": "黑帽盗贼"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
       "itemCompletion": "all",
       "availableWhen": {
@@ -275133,7 +276983,7 @@
         "items": []
       },
       "offerScript": null,
-      "progressText": "掠夺$R补给品$B的$R盗贼团$B就是曾经劫持$R艾丽恩$B的那些家伙。&N打倒那些守卫着$R盗贼团根据地$B的盗贼吧。",
+      "progressText": "黑帽盗贼团头领在$R黑帽盗贼团根据地$B前场下令围杀。&N击溃挡路的$R黑帽盗贼伏兵小队$B，逼问$R补给品$B下落。",
       "places": {
         "available": {
           "type": "fixed",
@@ -275143,69 +276993,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 104,
-              "y": 440,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 152,
-              "y": 360,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 200,
-              "y": 488,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 248,
-              "y": 296,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 280,
-              "y": 424,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 328,
-              "y": 264,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 344,
-              "y": 360,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 408,
-              "y": 424,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "blackhoods-hideout-86afa206",
-              "x": 488,
-              "y": 504,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "eldorn-forest-clearings-9c7ba488",
-              "x": 264,
-              "y": 152,
-              "source": "enemy-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "blackhoods-hideout-86afa206",
+          "x": 168,
+          "y": 412,
+          "source": "event-region"
         },
         "ready": {
           "type": "fixed",
@@ -275218,7 +277010,8 @@
       "groupId": "native-group-93",
       "eventIds": [
         "event-212",
-        "event-213"
+        "event-213",
+        "event-p2-q188-ambush"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -275647,22 +277440,14 @@
     {
       "id": "quest-196",
       "title": "蝎子地狱",
-      "description": "掉到$S卡娜$B的陷阱，被困在$R蝎子$B堆里了。&N先干掉一些蝎子再说吧。",
+      "description": "掉入$S卡娜$B的毒蝎陷阱后退路已被封死。&N在$R亡者的迷宫2$B通道口杀穿由$R艾伦尼突变蝎子$B领衔的毒蝎主力，打通前路。",
       "guidance": {
         "available": "蝎子地狱",
         "active": "蝎子地狱"
       },
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "defeat",
-          "target": "enemy-arnen-s-poisonous-scorpion-1",
-          "quantity": 10,
-          "label": "艾伦尼猛毒蝎子"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
       "itemCompletion": "all",
       "availableWhen": {
@@ -275676,7 +277461,7 @@
         "items": []
       },
       "offerScript": null,
-      "progressText": "掉到$S卡娜$B的陷阱，被困在$R蝎子$B堆里了。&N先干掉一些蝎子再说吧。",
+      "progressText": "掉入$S卡娜$B的毒蝎陷阱后退路已被封死。&N在$R亡者的迷宫2$B通道口杀穿由$R艾伦尼突变蝎子$B领衔的毒蝎主力，打通前路。",
       "places": {
         "available": {
           "type": "fixed",
@@ -275686,63 +277471,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "maze-of-death-2-6cf130f6",
-              "x": 120,
-              "y": 152,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "maze-of-death-2-6cf130f6",
-              "x": 136,
-              "y": 344,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "maze-of-death-2-6cf130f6",
-              "x": 184,
-              "y": 536,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "maze-of-death-2-6cf130f6",
-              "x": 216,
-              "y": 632,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "maze-of-death-2-6cf130f6",
-              "x": 392,
-              "y": 648,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "maze-of-death-2-6cf130f6",
-              "x": 520,
-              "y": 120,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "maze-of-death-2-6cf130f6",
-              "x": 536,
-              "y": 424,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "maze-of-death-3-9ec0d0d0",
-              "x": 168,
-              "y": 504,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "maze-of-death-3-9ec0d0d0",
-              "x": 312,
-              "y": 184,
-              "source": "enemy-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "maze-of-death-2-6cf130f6",
+          "x": 488,
+          "y": 104,
+          "source": "event-region"
         },
         "ready": {
           "type": "fixed",
@@ -275757,7 +277490,8 @@
         "event-226",
         "event-227",
         "event-229",
-        "event-424"
+        "event-424",
+        "event-p2-q196-ambush"
       ],
       "nextQuestIds": [],
       "storyEventIds": [
@@ -275767,39 +277501,17 @@
     {
       "id": "quest-197",
       "title": "解毒剂的材料",
-      "description": "去$R比奥利安草原6东边$B的$R塔拉加丛林$B，收集解毒剂的材料吧。&N分别是$R一桶清澈的泉水$B和$R10个蓝色树丛蜘蛛的毒牙$B、$R5个小勾儿茶之根$B。",
+      "description": "士兵中了剧毒危在旦夕。前往$R比奥利安草原6$B东边的$R塔拉加丛林$B，从$R古井$B打一桶$R清澈的水$B，并在林间深处清理守株的$R蓝色树丛蜘蛛$B、采回$R古小勾儿茶主根与蓝毒蛛浓缩毒囊$B，交给$S圣女追击队医疗兵$B。",
       "guidance": {
         "available": "解毒剂的材料",
         "active": "解毒剂的材料"
       },
       "delivery": "story-chasers-medic-2d56c4c6",
       "deliveryCharacterId": "npc-418",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "pure-water",
-          "quantity": 1,
-          "label": "清澈的水"
-        },
-        {
-          "id": "objective-1",
-          "kind": "item",
-          "target": "blue-bushspider-s-fangs",
-          "quantity": 10,
-          "label": "蓝色树丛蜘蛛的毒牙"
-        },
-        {
-          "id": "objective-2",
-          "kind": "item",
-          "target": "supplejack-roots",
-          "quantity": 5,
-          "label": "小勾儿茶之根"
-        }
-      ],
-      "itemCompletion": "equipped-item-shortcut",
+      "goals": [],
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
@@ -275808,16 +277520,6 @@
         {
           "item": "pure-water",
           "quantity": 1,
-          "removal": "quantity"
-        },
-        {
-          "item": "blue-bushspider-s-fangs",
-          "quantity": 10,
-          "removal": "quantity"
-        },
-        {
-          "item": "supplejack-roots",
-          "quantity": 5,
           "removal": "quantity"
         }
       ],
@@ -275833,7 +277535,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-197",
-      "progressText": "去$R比奥利安草原6东边$B的$R塔拉加丛林$B，收集解毒剂的材料吧。&N分别是$R一桶清澈的泉水$B和$R10个蓝色树丛蜘蛛的毒牙$B、$R5个小勾儿茶之根$B。",
+      "progressText": "士兵中了剧毒危在旦夕。前往$R比奥利安草原6$B东边的$R塔拉加丛林$B，从$R古井$B打一桶$R清澈的水$B，并在林间深处清理守株的$R蓝色树丛蜘蛛$B、采回$R古小勾儿茶主根与蓝毒蛛浓缩毒囊$B，交给$S圣女追击队医疗兵$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -275847,111 +277549,15 @@
           "spots": [
             {
               "map": "takal-woods-51810b26",
-              "x": 136,
-              "y": 360,
-              "source": "item-spawn"
+              "x": 616,
+              "y": 328,
+              "source": "native-placement"
             },
             {
               "map": "takal-woods-51810b26",
-              "x": 136,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 168,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 232,
-              "y": 88,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 248,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 264,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 280,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 296,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 328,
-              "y": 264,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 376,
-              "y": 72,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 392,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 520,
-              "y": 40,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 536,
+              "x": 616,
               "y": 56,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 552,
-              "y": 232,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 584,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 632,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 632,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "takal-woods-51810b26",
-              "x": 648,
-              "y": 56,
-              "source": "item-spawn"
+              "source": "authored-placement"
             }
           ]
         },
@@ -275967,7 +277573,9 @@
       "groupId": "native-group-246",
       "eventIds": [
         "event-229",
-        "event-230"
+        "event-230",
+        "event-p2-q197-spiders",
+        "event-p2-q197-well-ready"
       ],
       "nextQuestIds": [],
       "storyEventIds": [
@@ -311327,6 +312935,183 @@
           }
         ]
       }
+    },
+    {
+      "id": "story-p2-q102-reagent-box",
+      "map": "closed-dungeon-2-563efc16",
+      "actor": "story-old-box-bef940fc",
+      "x": 520,
+      "y": 472,
+      "facing": "south",
+      "authority": "story",
+      "hint": "旧封存药匣",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-102",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p2-q102-reagent-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-p2-q109-crimson-herb",
+      "map": "hanun-forest-3-3a1017a4",
+      "actor": "story-red-flower-cactus-b8b1567d",
+      "x": 136,
+      "y": 88,
+      "facing": "south",
+      "authority": "story",
+      "hint": "赤草丛",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-109",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p2-q109-herb-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-p2-q117-orichalcum-vein",
+      "map": "hwagan-canyon-3-3ce58aef",
+      "actor": "crystal-a415bc46",
+      "x": 616,
+      "y": 152,
+      "facing": "south",
+      "authority": "story",
+      "hint": "高纯钛金母矿",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-117",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p2-q117-ore-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "p2-q119-bear-den",
+      "map": "bone-orc-district-1-e7b02a4c",
+      "actor": "story-pit-ea8e757e",
+      "x": 136,
+      "y": 568,
+      "facing": "south",
+      "authority": "story",
+      "hint": "沼泥熊巢",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-119",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-p2-q119-bear-den",
+              "status": "waiting"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "p2-q183-berry-bush",
+      "map": "eldorn-forest-4-280f2bf7",
+      "actor": "enemy-bush-1",
+      "x": 664,
+      "y": 536,
+      "facing": "south",
+      "authority": "story",
+      "hint": "野草莓丛",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-183",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-p2-q183-berry-bush",
+              "status": "waiting"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-p2-q197-supplejack-root",
+      "map": "takal-woods-51810b26",
+      "actor": "enemy-bush-1",
+      "x": 616,
+      "y": 56,
+      "facing": "south",
+      "authority": "story",
+      "name": "古小勾儿茶主根",
+      "hint": "结满蓝毒蛛丝的古小勾儿茶主根",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-197",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p2-q197-root-secured",
+              "value": true
+            }
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "event",
+              "event": "event-p2-q197-spiders",
+              "status": "waiting"
+            }
+          }
+        ]
+      }
     }
   ],
   "enemyPlacements": [
@@ -313288,6 +315073,188 @@
           "type": "quest",
           "quest": "quest-58",
           "status": "active"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q105-boss-skeleton-hold",
+      "map": "shadow-training-dungeon-2-a6b8293b",
+      "enemyId": "enemy-boss-skeleton-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-105",
+          "status": "active"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q117-silverwolf-hold",
+      "map": "hwagan-canyon-3-3ce58aef",
+      "enemyId": "enemy-legendary-silverwolf-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-117",
+          "status": "active"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q119-brown-bear-hold",
+      "map": "bone-orc-district-1-e7b02a4c",
+      "enemyId": "enemy-hwagan-brown-bear-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-119",
+          "status": "active"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q119-red-claw-bear-hold",
+      "map": "bone-orc-district-1-e7b02a4c",
+      "enemyId": "enemy-red-claw-bear-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p2-q119-bear-den",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q175-ghost-hold",
+      "map": "eternal-world-1-0d80e2c5",
+      "enemyId": "enemy-tainted-dark-ghost-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p2-q175-flesh-guard",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q175-creature-hold",
+      "map": "eternal-world-1-0d80e2c5",
+      "enemyId": "enemy-evil-creatures-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p2-q175-flesh-guard",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q176-sin-carrier-hold",
+      "map": "eternal-world-2-5661fabf",
+      "enemyId": "enemy-sin-carrier-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p2-q176-soul-guard",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q176-ghost-hold",
+      "map": "eternal-world-2-5661fabf",
+      "enemyId": "enemy-tainted-dark-ghost-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p2-q176-soul-guard",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q176-creature-hold",
+      "map": "eternal-world-2-5661fabf",
+      "enemyId": "enemy-evil-creatures-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p2-q176-soul-guard",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q183-blue-wolf-hold",
+      "map": "eldorn-forest-4-280f2bf7",
+      "enemyId": "enemy-blue-wolf-2",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p2-q183-berry-bush",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q183-scorpion-hold",
+      "map": "eldorn-forest-4-280f2bf7",
+      "enemyId": "enemy-bush-scorpion-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p2-q183-berry-bush",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q188-hideout-thieves-2-hold",
+      "map": "blackhoods-hideout-86afa206",
+      "enemyId": "enemy-blackhood-thieves-2",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-188",
+          "status": "active"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q196-scorpion-hold",
+      "map": "maze-of-death-2-6cf130f6",
+      "enemyId": "enemy-arnen-s-poisonous-scorpion-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p2-q196-ambush",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p2-q197-bushspider-hold",
+      "map": "takal-woods-51810b26",
+      "enemyId": "enemy-blue-bushspider-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p2-q197-spiders",
+          "status": "waiting"
         }
       }
     }

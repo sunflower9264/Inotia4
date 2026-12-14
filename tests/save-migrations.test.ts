@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { emptyShortcutRow } from '../src/domain/shortcut-bar.ts';
 import { FIRST_SAVE_FORMAT, SAVE_FORMAT } from '../src/domain/save-format.ts';
 import {
   defineSaveMigrations,
@@ -11,6 +12,7 @@ import {
   saveMigrationV7ToV8,
   saveMigrationV8ToV9,
   saveMigrationV9ToV10,
+  saveMigrationV10ToV11,
 } from '../src/domain/save-migrations.ts';
 import { readSaveRecord } from '../src/domain/save-game.ts';
 import type { StoryWorldViewSnapshot } from '../src/application/world-snapshot.ts';
@@ -219,11 +221,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.ok(hasSaveMigrationChain(7));
   assert.ok(hasSaveMigrationChain(8));
   assert.ok(hasSaveMigrationChain(9));
+  assert.ok(hasSaveMigrationChain(10));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 10);
+  assert.equal(SAVE_FORMAT, 11);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -465,6 +468,10 @@ test('a failing migration returns unreadable without touching the input', () => 
     from: 9,
     to: 10,
     migrate(record) { return record; },
+  }, {
+    from: 10,
+    to: 11,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
   assert.equal(result.kind, 'unreadable');
@@ -516,6 +523,10 @@ test('migration runner advances to the record returned by each step', () => {
   }, {
     from: 9,
     to: 10,
+    migrate(record) { return record; },
+  }, {
+    from: 10,
+    to: 11,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
@@ -1679,6 +1690,151 @@ test('v9→v10 主线 Phase 1 迁移：全部 8 个任务状态转换、清退�
     assert.equal(reading.game.session.runtime.pendingOccurrences[0]?.nextEventIndex, 0);
   } finally {
     restored?.dispose();
+    h.dispose();
+  }
+});
+
+test('v10→v11 主线 Phase 2 迁移：对齐 11 个任务 goals 并保留状态，quest-197 ready 补齐纯净的水，清退 14 个退役物品、快捷栏与地面掉落（严格幂等且可经 v1→v11 全链读档）', () => {
+  const content = loadOfficialQuestContent();
+  const h = createStoryTestRuntime(content);
+  let restoredV10: ReturnType<typeof createStoryTestRuntime> | undefined;
+  let restoredV1: ReturnType<typeof createStoryTestRuntime> | undefined;
+  try {
+    h.session.applyStoryCommands([
+      { type: 'item-give', item: 'black-giant-maggot-eggs', quantity: 4 },
+      { type: 'item-give', item: 'orichalcum', quantity: 3 },
+      { type: 'item-give', item: 'supplejack-roots', quantity: 2 },
+      { type: 'item-give', item: 'flesh-fragment', quantity: 6 },
+      { type: 'item-give', item: 'whiffy-mud', quantity: 5 },
+      { type: 'item-give', item: 'healing-potion-m', quantity: 2 },
+    ]);
+    const row = emptyShortcutRow();
+    row[0] = { kind: 'item', id: 'orichalcum' };
+    row[1] = { kind: 'item', id: 'healing-potion-m' };
+    h.session.bag.setShortcuts('player', row);
+
+    const base = h.saveGame();
+    const v10Save = structuredClone(base) as unknown as Record<string, unknown>;
+    v10Save.format = 10;
+    const session = v10Save.session as Record<string, unknown>;
+    const qb = session.questBook as { quests: [string, unknown][]; runningQuestIds: string[] };
+    const setQ = (id: string, state: unknown) => {
+      const idx = qb.quests.findIndex(([qid]) => qid === id);
+      if (idx >= 0) qb.quests[idx] = [id, state];
+      else qb.quests.push([id, state]);
+    };
+    const phase2Ids = [
+      'quest-102', 'quest-105', 'quest-109', 'quest-117', 'quest-119',
+      'quest-175', 'quest-176', 'quest-183', 'quest-188', 'quest-196',
+    ];
+    for (const qid of phase2Ids) {
+      setQ(qid, {
+        status: qid === 'quest-119' || qid === 'quest-188' ? 'ready' : 'active',
+        cycle: 1,
+        completedCycles: 0,
+        goals: { objective: 3, 'objective-1': 2 },
+      });
+    }
+    setQ('quest-197', {
+      status: 'ready',
+      cycle: 1,
+      completedCycles: 0,
+      goals: { objective: 1, 'objective-1': 5, 'objective-2': 3 },
+    });
+    qb.runningQuestIds.push(...phase2Ids, 'quest-197');
+
+    session.groundLoot = {
+      nextId: 3,
+      drops: [
+        { id: 'drop-10', map: 'hwagan-canyon-3-3ce58aef', x: 56, y: 120, reward: { kind: 'item', item: 'orichalcum', quantity: 1 } },
+        { id: 'drop-11', map: 'hwagan-canyon-3-3ce58aef', x: 104, y: 120, reward: { kind: 'item', item: 'pure-water', quantity: 1 } },
+        { id: 'drop-12', map: 'eldorn-forest-4-280f2bf7', x: 88, y: 120, reward: { kind: 'money', amount: 25 } },
+      ],
+    };
+    session.questItemGeneration = {
+      map: 'hwagan-canyon-3-3ce58aef',
+      mapVisit: 2,
+      nextCheckFrame: 120,
+      generators: [
+        { id: 'quest-item-0', remainingFrames: 0, dropId: 'drop-10', exhausted: false },
+        { id: 'quest-item-1', remainingFrames: 0, dropId: 'drop-11', exhausted: false },
+      ],
+    };
+    const rt = session.runtime as { pendingOccurrences: unknown[] };
+    rt.pendingOccurrences.push({
+      occurrence: { id: 'pending-v10', source: 'quest', key: 'quest-196', sequence: 1 },
+      nextEventIndex: 14,
+    });
+
+    const snapshotBefore = structuredClone(v10Save);
+    const once = saveMigrationV10ToV11.migrate(v10Save);
+    assert.deepEqual(v10Save, snapshotBefore, 'saveMigrationV10ToV11 不得原地修改输入');
+    const twice = saveMigrationV10ToV11.migrate(once);
+    assert.deepEqual(twice, once, 'saveMigrationV10ToV11 必须严格幂等');
+
+    const readingV10 = readSaveRecord<StoryWorldViewSnapshot>(v10Save);
+    assert.equal(readingV10.kind, 'ok', readingV10.kind === 'ok' ? '' : readingV10.reason);
+    if (readingV10.kind !== 'ok') return;
+
+    restoredV10 = createStoryTestRuntime(content, { saved: readingV10.game });
+    for (const qid of phase2Ids) {
+      assert.deepEqual(restoredV10.session.questBook.state(qid)?.goals, {});
+      assert.equal(restoredV10.session.status(qid), qid === 'quest-119' || qid === 'quest-188' ? 'ready' : 'active');
+    }
+    assert.equal(restoredV10.session.status('quest-197'), 'ready');
+    assert.deepEqual(restoredV10.session.questBook.state('quest-197')?.goals, {});
+    assert.equal(restoredV10.session.bag.count('pure-water'), 1, 'quest-197 ready 缺失时应自动补 1 桶纯净的水');
+
+    assert.equal(restoredV10.session.bag.count('black-giant-maggot-eggs'), 0);
+    assert.equal(restoredV10.session.bag.count('orichalcum'), 0);
+    assert.equal(restoredV10.session.bag.count('supplejack-roots'), 0);
+    assert.equal(restoredV10.session.bag.count('flesh-fragment'), 0);
+    assert.equal(restoredV10.session.bag.count('whiffy-mud'), 0);
+    assert.ok(restoredV10.session.bag.count('healing-potion-m') >= 2);
+    const shortcuts = restoredV10.session.bag.ensureShortcuts('player', emptyShortcutRow());
+    assert.equal(shortcuts[0], null, '退役道具快捷栏引用应清空');
+    assert.deepEqual(shortcuts[1], { kind: 'item', id: 'healing-potion-m' });
+
+    assert.equal(readingV10.game.session.groundLoot.drops.length, 2);
+    assert.deepEqual(readingV10.game.session.groundLoot.drops.map(d => d.id), ['drop-11', 'drop-12']);
+    assert.equal(readingV10.game.session.questItemGeneration.generators.length, 2);
+    assert.equal(readingV10.game.session.questItemGeneration.generators[0]?.dropId, undefined);
+    assert.equal(readingV10.game.session.questItemGeneration.generators[1]?.dropId, 'drop-11');
+    assert.equal(readingV10.game.session.runtime.pendingOccurrences[0]?.nextEventIndex, 0);
+
+    // 验证 quest-197 active 状态保留已有纯净的水
+    const activeClone = structuredClone(v10Save);
+    const activeSession = activeClone.session as Record<string, unknown>;
+    const activeQb = activeSession.questBook as { quests: [string, Record<string, unknown>][] };
+    const idx197 = activeQb.quests.findIndex(([qid]) => qid === 'quest-197');
+    activeQb.quests[idx197]![1] = { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 1, 'objective-1': 4 } };
+    const bagInst = (activeSession.bag as { instances: Array<Record<string, unknown>> }).instances;
+    bagInst.push({ id: 'owned-water', item: 'pure-water', quantity: 1, enhancement: 0, gems: [] });
+    const migratedActive = saveMigrationV10ToV11.migrate(activeClone);
+    const migratedBagInst = ((migratedActive.session as Record<string, unknown>).bag as { instances: Array<Record<string, unknown>> }).instances;
+    assert.equal(migratedBagInst.filter(e => e.item === 'pure-water').reduce((s, e) => s + Number(e.quantity ?? 0), 0), 1);
+
+    // 验证 format 1 完整全链升级到 format 11
+    const syntheticV1 = readSaveRecord<StoryWorldViewSnapshot>(v1Record() as unknown as Record<string, unknown>);
+    assert.equal(syntheticV1.kind, 'ok', syntheticV1.kind === 'ok' ? '' : syntheticV1.reason);
+    if (syntheticV1.kind !== 'ok') return;
+    assert.equal(syntheticV1.game.format, SAVE_FORMAT);
+
+    const fullV1 = structuredClone(v10Save);
+    fullV1.format = 1;
+    const fullChain = readSaveRecord<StoryWorldViewSnapshot>(fullV1);
+    assert.equal(fullChain.kind, 'ok', fullChain.kind === 'ok' ? '' : fullChain.reason);
+    if (fullChain.kind !== 'ok') return;
+    assert.equal(fullChain.game.format, SAVE_FORMAT);
+    restoredV1 = createStoryTestRuntime(content, { saved: fullChain.game });
+    // format<=8 经 v8→v9 回滚会将旧版 v3 改造任务 quest-197 的 ready 重置回 active，再经 v10→v11 清空 goals
+    assert.equal(restoredV1.session.status('quest-197'), 'active');
+    assert.deepEqual(restoredV1.session.questBook.state('quest-197')?.goals, {});
+    assert.equal(restoredV1.session.status('quest-119'), 'ready');
+    assert.equal(restoredV1.session.bag.count('orichalcum'), 0);
+  } finally {
+    restoredV1?.dispose();
+    restoredV10?.dispose();
     h.dispose();
   }
 });
