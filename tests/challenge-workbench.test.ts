@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+import {
+  CHALLENGE_PREVIEW_ENTRIES,
+  challengePreviewEntry,
+  focusCrop,
+} from '../tools/warrior-viewer/challenge-model.ts';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function mapDocument(mapId: string): {
+  columns: number;
+  rows: number;
+  blocked: boolean[];
+  exits: { x: number; y: number; width: number; height: number }[];
+} {
+  const file = path.join(ROOT, 'public', 'content', 'maps', `${mapId}.json`);
+  const parsed = JSON.parse(fs.readFileSync(file, 'utf8')) as {
+    columns: number;
+    rows: number;
+    blocked: boolean[];
+    exits?: { x: number; y: number; width: number; height: number }[];
+  };
+  return {
+    columns: parsed.columns,
+    rows: parsed.rows,
+    blocked: parsed.blocked,
+    exits: parsed.exits ?? [],
+  };
+}
+
+test('代表性出口目录唯一、触发格在可走地面且不覆盖现有出口', () => {
+  assert.ok(CHALLENGE_PREVIEW_ENTRIES.length >= 4);
+  const ids = new Set(CHALLENGE_PREVIEW_ENTRIES.map(entry => entry.mapId));
+  assert.equal(ids.size, CHALLENGE_PREVIEW_ENTRIES.length);
+  for (const entry of CHALLENGE_PREVIEW_ENTRIES) {
+    assert.equal(challengePreviewEntry(entry.mapId), entry);
+    const map = mapDocument(entry.mapId);
+    const width = map.columns * 16;
+    const height = map.rows * 16;
+    assert.ok(entry.trigger.x >= 0 && entry.trigger.y >= 0, `${entry.mapId} 触发区越界`);
+    assert.ok(entry.trigger.x + entry.trigger.width <= width, `${entry.mapId} 触发区超宽`);
+    assert.ok(entry.trigger.y + entry.trigger.height <= height, `${entry.mapId} 触发区超高`);
+    const existing = new Set<string>();
+    for (const exit of map.exits) {
+      for (let dx = 0; dx < exit.width / 16; dx++) {
+        for (let dy = 0; dy < exit.height / 16; dy++) {
+          existing.add(`${exit.x / 16 + dx},${exit.y / 16 + dy}`);
+        }
+      }
+    }
+    const existingCells = [...existing].map(key => key.split(',').map(Number) as [number, number]);
+    for (let px = entry.trigger.x; px < entry.trigger.x + entry.trigger.width; px += 16) {
+      for (let py = entry.trigger.y; py < entry.trigger.y + entry.trigger.height; py += 16) {
+        const cellX = px / 16;
+        const cellY = py / 16;
+        assert.equal(map.blocked[cellY * map.columns + cellX], false, `${entry.mapId} 触发格不可走 (${cellX},${cellY})`);
+        assert.equal(existing.has(`${cellX},${cellY}`), false, `${entry.mapId} 触发格与现有出口重叠 (${cellX},${cellY})`);
+        for (const [exitX, exitY] of existingCells) {
+          const distance = Math.max(Math.abs(cellX - exitX), Math.abs(cellY - exitY));
+          assert.ok(distance >= 3, `${entry.mapId} 新触发格离现有出口太近 (${cellX},${cellY}) ↔ (${exitX},${exitY})`);
+        }
+      }
+    }
+    const spawnX = Math.floor(entry.spawn.x / 16);
+    const spawnY = Math.floor(entry.spawn.y / 16);
+    assert.ok(spawnX >= 0 && spawnX < map.columns && spawnY >= 0 && spawnY < map.rows, `${entry.mapId} 落点越界`);
+    assert.equal(map.blocked[spawnY * map.columns + spawnX], false, `${entry.mapId} 落点不可走`);
+  }
+});
+
+test('代表性出口都生成了与尺寸一致的挑战模式覆盖贴图', async () => {
+  for (const entry of CHALLENGE_PREVIEW_ENTRIES) {
+    for (const fileName of ['ground.webp', 'canopy.webp']) {
+      const original = path.join(ROOT, 'public', 'assets', 'maps', entry.mapId, fileName);
+      const variant = path.join(ROOT, 'public', 'assets', 'challenge', 'maps', entry.mapId, fileName);
+      assert.ok(fs.existsSync(original), `缺少原图 ${original}`);
+      assert.ok(fs.existsSync(variant), `缺少覆盖贴图 ${variant}`);
+      const [originalMeta, variantMeta] = await Promise.all([sharp(original).metadata(), sharp(variant).metadata()]);
+      assert.equal(variantMeta.width, originalMeta.width, `${entry.mapId}/${fileName} 宽度不一致`);
+      assert.equal(variantMeta.height, originalMeta.height, `${entry.mapId}/${fileName} 高度不一致`);
+      if (fileName === 'ground.webp') {
+        const [originalBytes, variantBytes] = await Promise.all([fs.promises.readFile(original), fs.promises.readFile(variant)]);
+        assert.ok(!originalBytes.equals(variantBytes), `${entry.mapId}/${fileName} 覆盖贴图未发生变化`);
+      }
+    }
+  }
+});
+
+test('聚焦视野保持画布宽高比并夹在地图内', () => {
+  const aspect = 960 / 600;
+  for (const entry of CHALLENGE_PREVIEW_ENTRIES) {
+    const map = mapDocument(entry.mapId);
+    const crop = focusCrop(map.columns * 16, map.rows * 16, entry.trigger, aspect);
+    assert.ok(crop.x >= 0 && crop.y >= 0);
+    assert.ok(crop.x + crop.width <= map.columns * 16 + 1e-6);
+    assert.ok(crop.y + crop.height <= map.rows * 16 + 1e-6);
+    assert.ok(Math.abs(crop.width / crop.height - aspect) < 0.02, `${entry.mapId} 视野比例失真`);
+  }
+});
