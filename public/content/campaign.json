@@ -206019,12 +206019,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R灵界$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -206048,32 +206042,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "灵界中将出现$R邪恶的召唤物$B，$R黑暗使者$B，$R游荡的幽灵$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。 如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决灵界的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "选定灵界了啊。外层的寒气已经溢出来了，里面徘徊着邪恶的召唤物、游荡的幽灵，深处还有黑暗使者。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...走吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "先清出一条路，别被深处的黑暗使者前后夹击。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "知道了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "顺手从它们身上收回 4 个记忆之碎片，投进尽头的记忆之坛。深处那段暴走的记忆就会现身。"
             }
           ],
           "commands": [],
@@ -206363,12 +206368,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R黑暗降临之森$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -206392,32 +206391,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "黑暗降临之森中将出现$R狂暴的狼$B，$R失去理性的贝勒塞士兵$B，$R失去理性的贝勒塞弓手$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决黑暗降临之森的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "黑暗降临之森...门后的杀意很急促。里面有狂暴的狼，还有失去理性的贝勒塞士兵与弓手。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...贝勒塞的追兵。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "林子里视野很暗，先打破士兵的合围，再拔掉深处的弓手吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...嗯。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "另外收集 4 个记忆之碎片，放到林子尽头的记忆之坛里。"
             }
           ],
           "commands": [],
@@ -206707,12 +206717,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R哥布林巢穴$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -206736,32 +206740,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "哥布林巢穴中将出现$R发狂的蜘蛛$B，$R愤怒的蝙蝠$B，$R被污染的哥布林$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决哥布林巢穴的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "story-elinia-8ac11fea"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "哥布林巢穴。洞口渗出的浊气又潮又腥，里面挤着发狂的蜘蛛、愤怒的蝙蝠，还有被污染的哥布林。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...地下洞窟吗。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "岩道很窄，小心拐角处被围住。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "挡路的清掉就是。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-elinia-8ac11fea",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "再从洞里的魔物身上收回 4 个记忆之碎片，投进深处的记忆之坛，把这片巢穴平息掉吧。"
             }
           ],
           "commands": [],
@@ -209521,9 +209536,24 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "4 块冰冷的碎片沉入坛底，腐朽的寒雾顺着石缝骤然翻涌起来。"
+            },
+            {
+              "type": "dialogue",
               "text": "咳啊啊啊啊！",
-              "speaker": "变异的丧失",
+              "speaker": "变异的丧尸",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...出来吧。"
             },
             {
               "type": "wait",
@@ -209836,6 +209866,14 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "4 块碎片没入坛口，漆黑松影间骤然炸开刺耳的狂笑，一道披着帝国纹章的身影逼近过来。"
+            },
+            {
+              "type": "dialogue",
               "text": "咔哈哈哈哈！",
               "speaker": "失去理性的伯爵",
               "actor": null
@@ -209849,6 +209887,13 @@
               "text": "帝国的叛徒...受死吧...！",
               "speaker": "失去理性的伯爵",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...叛徒也好。让开。"
             },
             {
               "type": "wait",
@@ -210159,9 +210204,24 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "4 块黏腻发黑的碎片沉入坛底，岩缝渗出的浊气猛然聚成一道佝偻的绿影。"
+            },
+            {
+              "type": "dialogue",
               "text": "咳呃...！人类...杀了你...！",
               "speaker": "被污染的哥布林队长",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...结束吧。"
             },
             {
               "type": "wait",
@@ -210782,12 +210842,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R被遗弃的矿山$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -210811,32 +210865,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "被遗弃的矿山中将出现$R被侵蚀记忆的魔箱怪$B，$R월랑$B，$R暴走的狼人$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决被遗弃的矿山的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "二层的躁动重了不少。被遗弃的矿山里有月狼、暴走的狼人，还有混在矿道暗处的魔箱怪。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...矿山吗。以前为了魔法石来过。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "矿灯太暗，别大意碰上伪装的魔箱怪。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...交给我。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "矿道各处散着记忆之碎片，顺路收齐 5 个投进尽头的记忆之坛吧。"
             }
           ],
           "commands": [],
@@ -211126,12 +211191,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R燃烧的沙漠$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -211155,32 +211214,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "燃烧的沙漠中将出现$R突变的沙漠乌龟$B，$R火炎仙人掌$B，$R暴走的艾伦尼士兵$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决燃烧的沙漠的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "燃烧的沙漠...门还没开，热浪就已经冲出来了。这片记忆震颤得很厉害。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...开门吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "里面是突变的沙漠乌龟、火炎仙人掌，还有暴走的艾伦尼士兵。先撕开士兵的防线会快些。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...嗯。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "沙地里散落着记忆之碎片，收齐 4 个放进尽头的记忆之坛吧。"
             }
           ],
           "commands": [],
@@ -211470,12 +211540,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R寂静的高原$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -211499,32 +211563,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "寂静的高原中将出现$R骨之兽人战士的亡灵$B，$R骨之兽人巫师的亡灵$B，$R阴森的骷髅$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决寂静的高原的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-603"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "寂静的高原，风里全是死寂与怨气。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...钢之兽人部落的高原。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "里面有阴森的骷髅，还有骨之兽人战士与巫师的亡灵。先打断后排巫师的施法，路会好走些。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...走。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-603",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "沿途收齐 5 个记忆之碎片投入祭坛，让这片高原安静下来吧。"
             }
           ],
           "commands": [],
@@ -215240,9 +215315,24 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "5 块碎裂的晶石落入坛底，铁轨尽头骤然滚过嘶哑低沉的兽嚎，一道壮硕的狼影扑出暗处。"
+            },
+            {
+              "type": "dialogue",
               "text": "咳哈哈哈...人类...消失吧...！",
               "speaker": "失去灵魂的狼人队长",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...连理智都没剩了。"
             },
             {
               "type": "wait",
@@ -215552,6 +215642,14 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "4 块滚烫的碎片刚落入坛口，热浪卷起黄沙，一道披甲的身影拦在了前方。"
+            },
+            {
+              "type": "dialogue",
               "text": "咔哈哈哈哈！",
               "speaker": "疯掉的艾伦尼追击队长",
               "actor": null
@@ -215565,6 +215663,20 @@
               "text": "你没守护好圣女的罪过...要受到惩罚...！",
               "speaker": "疯掉的艾伦尼追击队长",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...我知道。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "所以才要回去找圣女。让开。"
             },
             {
               "type": "wait",
@@ -215868,9 +215980,24 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "5 块泛灰的碎片沉入坛底，干冷的朔风卷散尘雾，一道高大的兽人战影矗立在了前方。"
+            },
+            {
+              "type": "dialogue",
               "text": "被诅咒的人类...我要杀光你们...！",
               "speaker": "兹赫库鲁夏的幻影",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...怨念还没散吗。让开。"
             },
             {
               "type": "wait",
@@ -216715,12 +216842,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R破旧的城堡$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -216744,32 +216865,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "破旧的城堡中将出现$R被黑暗感染的盗贼团战士$B，$R被黑暗感染的盗贼团弓手$B，$R沟渠老鼠$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决破旧的城堡的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "从三层开始，黑暗力量渗得更深了。破旧的城堡里，连沟渠老鼠和盗贼团都被感染了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...看得出来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "前段是老鼠和盗贼团战士，深处排着盗贼团弓手，别在石廊正中硬吃箭雨。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...记住了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "顺手从它们身上收回 4 个记忆之碎片，放进城堡尽头的记忆之坛。"
             }
           ],
           "commands": [],
@@ -217059,12 +217191,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R死亡之地$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -217088,32 +217214,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "死亡之地中将出现$R诱惑的女妖$B，$R疯掉的幽灵火$B，$R黑暗典籍$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决死亡之地的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "死亡之地...门里全是杂乱的低语和鬼火，气息非常不稳定。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...进去吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "里面有诱惑的女妖、疯掉的幽灵火和黑暗典籍。别让女妖的声音缠住心神，先毁掉典籍。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "明白。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "从它们身上收集 5 个记忆之碎片放进坛里，压住深处那股动静吧。"
             }
           ],
           "commands": [],
@@ -217403,12 +217540,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R幻影之森$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -217432,32 +217563,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "幻影之森中将出现$R暗精灵战士的亡灵$B，$R暗精灵魔法师的亡灵$B，$R发狂的眼球怪$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决幻影之森的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-604"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "幻影之森。浓雾后面是发狂的眼球怪，还有暗精灵战士与魔法师的亡灵。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...暗精灵的林子。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "眼球怪会惊动周围的亡灵，先除掉它们再拆开战法阵型。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...我进去了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-604",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "收回 5 个记忆之碎片投进坛里，平息掉林子里残留的怨气吧。"
             }
           ],
           "commands": [],
@@ -219599,9 +219741,24 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "4 块泛黑的碎片落入坛底，浓浊黑雾顺着残破石阶漫出，凝成盗贼团头领的轮廓。"
+            },
+            {
+              "type": "dialogue",
               "text": "这里就是你的坟墓...！",
               "speaker": "被黑暗感染的盗贼团头领",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...不会停在这里。"
             },
             {
               "type": "wait",
@@ -219914,6 +220071,14 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "5 块暗紫碎片坠入坛底，四散的幽火猛地收拢，一道高傲的魔族身影在黑雾中现身。"
+            },
+            {
+              "type": "dialogue",
               "text": "咔哈哈哈哈！",
               "speaker": "恶魔贵族",
               "actor": null
@@ -219927,6 +220092,13 @@
               "text": "人类啊...你的反抗也到此为止了...！",
               "speaker": "恶魔贵族",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...还没完。"
             },
             {
               "type": "wait",
@@ -220239,9 +220411,24 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "5 块冰冷的碎片滑入坛底，暗紫林雾骤然劈开，一道缠满黑气的暗精灵身影缓缓抬头。"
+            },
+            {
+              "type": "dialogue",
               "text": "被诅咒的人类...我要杀光你们...！",
               "speaker": "暴走的暗精灵副队长之亡灵",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...那块黑石已经毁了。"
             },
             {
               "type": "wait",
@@ -221184,12 +221371,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R无际的雪原$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -221213,32 +221394,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "无际的雪原中将出现$R凶狠的熊$B，$R尖锐的毒蛇$B，$R食人怪物$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决无际的雪原的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "已经到四层了。无际的雪原寒意刺骨，里面有凶狠的熊、尖锐的毒蛇，深处还聚着成群的食人怪物。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...够冷的。开门吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "雪原深处的敌群很密，先杀开一条通往尽头的路。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...继续。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "雪地里埋着记忆之碎片，顺路收齐 5 个投进尽头的记忆之坛吧。"
             }
           ],
           "commands": [],
@@ -221528,12 +221720,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R试炼之洞$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -221557,32 +221743,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "试炼之洞中将出现$R吸血蝙蝠$B，$R毒针蛆虫$B，$R尖牙魔箱怪$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决试炼之洞的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "试炼之洞。洞里阴湿难缠，出没着吸血蝙蝠、毒针蛆虫和尖牙魔箱怪，都是专耗体力的对手。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...越拖越麻烦。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "不要和它们纠缠太久，尽快穿过去吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "走。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "沿洞壁收齐 4 个记忆之碎片投进坛里吧，深处那股暴躁的气息快压不住了。"
             }
           ],
           "commands": [],
@@ -221872,12 +222069,6 @@
               "retainPlayerPosition": true
             },
             {
-              "type": "dialogue",
-              "text": "你决定消灭$R被遗忘的遗迹$B中的记忆了啊。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
               "type": "wait",
               "durationMs": 240
             },
@@ -221901,32 +222092,43 @@
               "durationMs": 240
             },
             {
-              "type": "dialogue",
-              "text": "被遗忘的遗迹中将出现$R暗精灵战士的亡灵$B，$R精灵弓手的亡灵$B，$R变质的眼球怪$B哦。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
-              "type": "dialogue",
-              "text": "各处理$R15只$B并收集$R30个$B左右的$R记忆之碎片$B吧。如果把记忆之碎片放入$R记忆之坛子$B里，就会出现你最害怕的一段记忆了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
-              "type": "dialogue",
-              "text": "如果把那个记忆消灭掉，就可以解决被遗忘的遗迹的问题了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
-              "type": "dialogue",
-              "text": "那么...快去快回吧。我就在这里等候你的佳音了。",
-              "speaker": "艾丽尼娅",
-              "actor": "elinia-605"
-            },
-            {
               "type": "wait",
               "durationMs": 180
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "被遗忘的遗迹。里面守着精灵战士的亡灵、精灵弓手的亡灵，还有变质的眼球怪。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...古代精灵的遗迹。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "破开古迹里的精灵防线吧，我在这里等你。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...开门。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "elinia-605",
+              "speaker": "艾丽尼娅",
+              "portrait": null,
+              "text": "把遗迹各处散落的 5 个记忆之碎片收齐，放进尽头的记忆之坛吧。"
             }
           ],
           "commands": [],
@@ -224050,9 +224252,24 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "5 块覆霜的碎片落入坛中，冻土沉沉一震，一具庞大的石躯撞碎积雪站了起来。"
+            },
+            {
+              "type": "dialogue",
               "text": "咳啊啊啊啊！",
               "speaker": "失去理性的石魔",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...别挡路。"
             },
             {
               "type": "wait",
@@ -224365,9 +224582,24 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "4 块湿冷的碎片落入坛中，沉重蹄声震得岩壁碎石簌簌掉落，一头暴怒的牛头怪撞破暗影冲了出来。"
+            },
+            {
+              "type": "dialogue",
               "text": "咳啊啊啊啊！",
               "speaker": "愤怒的牛头怪",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（这家伙力道太重...别正面硬扛。）"
             },
             {
               "type": "wait",
@@ -224687,9 +224919,24 @@
             },
             {
               "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "",
+              "presentation": "narration",
+              "text": "5 块微凉的碎片依次沉入坛底，残破石穹下滚过低沉的龙吟，炽烈的气流扑面压来。"
+            },
+            {
+              "type": "dialogue",
               "text": "就让我一口吃掉你吧...！",
               "speaker": "暴走的巨龙",
               "actor": null
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...我必须过去。"
             },
             {
               "type": "wait",
@@ -226466,9 +226713,16 @@
             },
             {
               "type": "dialogue",
-              "text": "看来你是准备好了你。&P最后的记忆就在那里了。",
+              "text": "看来你是准备好了。最后的记忆就在那里了。",
               "speaker": "艾丽尼娅",
               "actor": "elinia-606"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "......"
             },
             {
               "type": "wait",
@@ -226509,13 +226763,13 @@
             },
             {
               "type": "dialogue",
-              "text": "先去解决$R亡者的遗骨$B和$R暴走的记忆之蛋$B各$R15只$B吧。那样的话通往$R最后记忆$B的门将会被打开。",
+              "text": "先去解决$R亡者的遗骨$B和$R暴走的记忆之蛋$B各$R4只$B吧。那样的话，通往$R最后记忆$B的门将会被打开。",
               "speaker": "艾丽尼娅",
               "actor": "elinia-606"
             },
             {
               "type": "dialogue",
-              "text": "就像之前所说的，最后的记忆都是一些你最不愿看到也最害怕的东西。&P不过你要记得这些都只是你$R记忆$B中的东西而已...这里是你的世界，你才是这里的主宰。 ",
+              "text": "就像之前所说的，最后的记忆都是一些你最不愿看到也最害怕的东西。&P不过你要记得这些都只是你$R记忆$B中的东西而已...这里是你的世界，你才是这里的主宰。",
               "speaker": "艾丽尼娅",
               "actor": "elinia-606"
             },
@@ -226524,6 +226778,13 @@
               "text": "那么...祝你平安。我会在这里等你的。",
               "speaker": "艾丽尼娅",
               "actor": "elinia-606"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "...走吧。"
             },
             {
               "type": "wait",
@@ -297291,7 +297552,7 @@
           "kind": "defeat",
           "target": "enemy-mutated-zombie-1",
           "quantity": 1,
-          "label": "变异的丧失"
+          "label": "变异的丧尸"
         }
       ],
       "onAcceptItems": [],
@@ -297361,7 +297622,7 @@
     {
       "id": "quest-373",
       "title": "灵界2",
-      "description": "从$R灵界$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "从$R灵界$B的怪兽身上收集4个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "灵界2",
         "active": "灵界2"
@@ -297373,7 +297634,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces",
-          "quantity": 30,
+          "quantity": 4,
           "label": "记忆的碎片"
         }
       ],
@@ -297386,7 +297647,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces",
-          "quantity": 30,
+          "quantity": 4,
           "removal": "quantity"
         }
       ],
@@ -297397,7 +297658,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R灵界$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "从$R灵界$B的怪兽身上收集4个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -297592,7 +297853,7 @@
     {
       "id": "quest-374",
       "title": "灵界1",
-      "description": "在$R灵界$B消灭$R奸邪的召唤物$B、$R黑暗使者$B、$R游荡的幽灵$B各$R15只$B吧。",
+      "description": "在$R灵界$B清出一条路：击败邪恶的召唤物×3、黑暗使者×2、游荡的幽灵×3。",
       "guidance": {
         "available": "灵界1",
         "active": "灵界1"
@@ -297604,21 +297865,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-wicked-creature-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "邪恶的召唤物"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-dark-death-taker-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "黑暗使者"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-drifting-ghost-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "游荡的幽灵"
         }
       ],
@@ -297636,7 +297897,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R灵界$B消灭$R奸邪的召唤物$B、$R黑暗使者$B、$R游荡的幽灵$B各$R15只$B吧。",
+      "progressText": "在$R灵界$B清出一条路：击败邪恶的召唤物×3、黑暗使者×2、游荡的幽灵×3。",
       "places": {
         "available": {
           "type": "fixed",
@@ -297916,7 +298177,7 @@
     {
       "id": "quest-376",
       "title": "黑暗降临之森2",
-      "description": "从$R黑暗降临之森$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "从$R黑暗降临之森$B的怪兽身上收集4个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "黑暗降临之森2",
         "active": "黑暗降临之森2"
@@ -297928,7 +298189,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces-2",
-          "quantity": 30,
+          "quantity": 4,
           "label": "记忆的碎片"
         }
       ],
@@ -297941,7 +298202,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces-2",
-          "quantity": 30,
+          "quantity": 4,
           "removal": "quantity"
         }
       ],
@@ -297952,7 +298213,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R黑暗降临之森$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "从$R黑暗降临之森$B的怪兽身上收集4个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -298135,7 +298396,7 @@
     {
       "id": "quest-377",
       "title": "黑暗降临之森1",
-      "description": "在$R黑暗降临之森$B消灭$R狂暴的狼$B、$R失去理性的贝勒赛士兵$B、$R失去理性的背了赛弓手$B各$R15只$B吧。",
+      "description": "在$R黑暗降临之森$B清出一条路：击败狂暴的狼×2、失去理性的贝勒塞士兵×3、失去理性的贝勒塞弓手×3。",
       "guidance": {
         "available": "黑暗降临之森1",
         "active": "黑暗降临之森1"
@@ -298147,21 +298408,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-enraged-wolf-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "狂暴的狼"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-lunatic-berkel-soldier-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "失去理性的贝勒塞士兵"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-lunatic-berkel-archer-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "失去理性的贝勒塞弓手"
         }
       ],
@@ -298179,7 +298440,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R黑暗降临之森$B消灭$R狂暴的狼$B、$R失去理性的贝勒赛士兵$B、$R失去理性的背了赛弓手$B各$R15只$B吧。",
+      "progressText": "在$R黑暗降临之森$B清出一条路：击败狂暴的狼×2、失去理性的贝勒塞士兵×3、失去理性的贝勒塞弓手×3。",
       "places": {
         "available": {
           "type": "fixed",
@@ -298447,7 +298708,7 @@
     {
       "id": "quest-379",
       "title": "哥布林巢穴2",
-      "description": "从$R哥布林巢穴$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "从$R哥布林巢穴$B的怪兽身上收集4个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "哥布林巢穴2",
         "active": "哥布林巢穴2"
@@ -298459,7 +298720,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces-3",
-          "quantity": 30,
+          "quantity": 4,
           "label": "记忆的碎片"
         }
       ],
@@ -298472,7 +298733,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces-3",
-          "quantity": 30,
+          "quantity": 4,
           "removal": "quantity"
         }
       ],
@@ -298483,7 +298744,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R哥布林巢穴$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "从$R哥布林巢穴$B的怪兽身上收集4个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -298654,7 +298915,7 @@
     {
       "id": "quest-380",
       "title": "哥布林巢穴1",
-      "description": "在$R哥布林巢穴$B消灭$R发狂的蜘蛛$B、$R愤怒的蝙蝠$B、$R被污染的哥布林$B各$R15只$B吧。",
+      "description": "在$R哥布林巢穴$B清出一条路：击败发狂的蜘蛛×3、愤怒的蝙蝠×3、被污染的哥布林×3。",
       "guidance": {
         "available": "哥布林巢穴1",
         "active": "哥布林巢穴1"
@@ -298666,21 +298927,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-berserk-spider-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "发狂的蜘蛛"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-berserk-bat-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "愤怒的蝙蝠"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-contaminated-goblin-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "被污染的哥布林"
         }
       ],
@@ -298698,7 +298959,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R哥布林巢穴$B消灭$R发狂的蜘蛛$B、$R愤怒的蝙蝠$B、$R被污染的哥布林$B各$R15只$B吧。",
+      "progressText": "在$R哥布林巢穴$B清出一条路：击败发狂的蜘蛛×3、愤怒的蝙蝠×3、被污染的哥布林×3。",
       "places": {
         "available": {
           "type": "fixed",
@@ -298954,7 +299215,7 @@
     {
       "id": "quest-391",
       "title": "被遗弃的矿山2",
-      "description": "从$R被遗弃的矿山$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "在$R被遗弃的矿山$B各处顺路收集5个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "被遗弃的矿山2",
         "active": "被遗弃的矿山2"
@@ -298966,7 +299227,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces-4",
-          "quantity": 30,
+          "quantity": 5,
           "label": "记忆的碎片"
         }
       ],
@@ -298979,7 +299240,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces-4",
-          "quantity": 30,
+          "quantity": 5,
           "removal": "quantity"
         }
       ],
@@ -298990,7 +299251,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R被遗弃的矿山$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "在$R被遗弃的矿山$B各处顺路收集5个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -299095,7 +299356,7 @@
     {
       "id": "quest-392",
       "title": "被遗弃的矿山1",
-      "description": "在$R被遗弃的矿山$B消灭$R被侵蚀记忆的魔箱怪$B、$R月狼$B、$R暴走的狼人$B各$R15只$B吧。",
+      "description": "在$R被遗弃的矿山$B清出一条路：击败被侵蚀记忆的魔箱怪×2、月狼×3、暴走的狼人×3。",
       "guidance": {
         "available": "被遗弃的矿山1",
         "active": "被遗弃的矿山1"
@@ -299107,21 +299368,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-memory-eroding-mimic-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "被侵蚀记忆的魔箱怪"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-wolrang-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "月狼"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-raging-werewolf-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "暴走的狼人"
         }
       ],
@@ -299139,7 +299400,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R被遗弃的矿山$B消灭$R被侵蚀记忆的魔箱怪$B、$R月狼$B、$R暴走的狼人$B各$R15只$B吧。",
+      "progressText": "在$R被遗弃的矿山$B清出一条路：击败被侵蚀记忆的魔箱怪×2、月狼×3、暴走的狼人×3。",
       "places": {
         "available": {
           "type": "fixed",
@@ -299385,7 +299646,7 @@
     {
       "id": "quest-394",
       "title": "燃烧的沙漠2",
-      "description": "从$R燃烧的沙漠$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "在$R燃烧的沙漠$B各处顺路收集4个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "燃烧的沙漠2",
         "active": "燃烧的沙漠2"
@@ -299397,7 +299658,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces-5",
-          "quantity": 30,
+          "quantity": 4,
           "label": "记忆的碎片"
         }
       ],
@@ -299410,7 +299671,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces-5",
-          "quantity": 30,
+          "quantity": 4,
           "removal": "quantity"
         }
       ],
@@ -299421,7 +299682,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R燃烧的沙漠$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "在$R燃烧的沙漠$B各处顺路收集4个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -299520,7 +299781,7 @@
     {
       "id": "quest-395",
       "title": "燃烧的沙漠1",
-      "description": "在$R燃烧的沙漠$B消灭$R突变的沙漠乌龟$B、$R火炎仙人掌$B、$R暴走的艾伦尼士兵$B各$R15只$B吧。",
+      "description": "在$R燃烧的沙漠$B清出一条路：击败突变的沙漠乌龟×2、火炎仙人掌×2、暴走的艾伦尼士兵×4。",
       "guidance": {
         "available": "燃烧的沙漠1",
         "active": "燃烧的沙漠1"
@@ -299532,21 +299793,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-mutated-desert-tortoise-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "突变的沙漠乌龟"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-burning-cactus-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "火炎仙人掌"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-enraged-arnen-soldier-1",
-          "quantity": 15,
+          "quantity": 4,
           "label": "暴走的艾伦尼士兵"
         }
       ],
@@ -299564,7 +299825,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R燃烧的沙漠$B消灭$R突变的沙漠乌龟$B、$R火炎仙人掌$B、$R暴走的艾伦尼士兵$B各$R15只$B吧。",
+      "progressText": "在$R燃烧的沙漠$B清出一条路：击败突变的沙漠乌龟×2、火炎仙人掌×2、暴走的艾伦尼士兵×4。",
       "places": {
         "available": {
           "type": "fixed",
@@ -299798,7 +300059,7 @@
     {
       "id": "quest-397",
       "title": "寂静的高原2",
-      "description": "从$R寂静的高原$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "在$R寂静的高原$B各处顺路收集5个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "寂静的高原2",
         "active": "寂静的高原2"
@@ -299810,7 +300071,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces-6",
-          "quantity": 30,
+          "quantity": 5,
           "label": "记忆的碎片"
         }
       ],
@@ -299823,7 +300084,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces-6",
-          "quantity": 30,
+          "quantity": 5,
           "removal": "quantity"
         }
       ],
@@ -299834,7 +300095,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R寂静的高原$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "在$R寂静的高原$B各处顺路收集5个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -299945,7 +300206,7 @@
     {
       "id": "quest-398",
       "title": "寂静的高原1",
-      "description": "在$R寂静的高原$B消灭$R骨之兽人战士的亡灵$B、$R骨之兽人巫师的亡灵$B、$R阴森的骷髅$B各$R15只$B吧。",
+      "description": "在$R寂静的高原$B清出一条路：击败骨之兽人战士的亡灵×3、骨之兽人巫师的亡灵×3、阴森的骷髅×2。",
       "guidance": {
         "available": "寂静的高原1",
         "active": "寂静的高原1"
@@ -299957,21 +300218,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-bone-orc-warrior-ghoul-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "骨之兽人战士的亡灵"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-bone-orc-sorcerer-spirit-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "骨之兽人巫师的亡灵"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-drenched-skeleton-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "阴森的骷髅"
         }
       ],
@@ -299989,7 +300250,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R寂静的高原$B消灭$R骨之兽人战士的亡灵$B、$R骨之兽人巫师的亡灵$B、$R阴森的骷髅$B各$R15只$B吧。",
+      "progressText": "在$R寂静的高原$B清出一条路：击败骨之兽人战士的亡灵×3、骨之兽人巫师的亡灵×3、阴森的骷髅×2。",
       "places": {
         "available": {
           "type": "fixed",
@@ -300235,7 +300496,7 @@
     {
       "id": "quest-417",
       "title": "破旧的城堡2",
-      "description": "从$R破旧的城堡$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "从$R破旧的城堡$B的怪兽身上收集4个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "破旧的城堡2",
         "active": "破旧的城堡2"
@@ -300247,7 +300508,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces-7",
-          "quantity": 30,
+          "quantity": 4,
           "label": "记忆的碎片"
         }
       ],
@@ -300260,7 +300521,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces-7",
-          "quantity": 30,
+          "quantity": 4,
           "removal": "quantity"
         }
       ],
@@ -300271,7 +300532,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R破旧的城堡$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "从$R破旧的城堡$B的怪兽身上收集4个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -300460,7 +300721,7 @@
     {
       "id": "quest-418",
       "title": "破旧的城堡1",
-      "description": "在$R破旧的城堡$B消灭$R被黑暗感染的盗贼团战士$B、$R被黑暗感染的盗贼团弓手$B、$R沟渠老鼠$B各$R15只$B吧。",
+      "description": "在$R破旧的城堡$B清出一条路：击败被黑暗感染的盗贼团战士×3、被黑暗感染的盗贼团弓手×3、沟渠老鼠×2。",
       "guidance": {
         "available": "破旧的城堡1",
         "active": "破旧的城堡1"
@@ -300472,21 +300733,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-darkhoods-warrior-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "被黑暗感染的盗贼团战士"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-darkhoods-archer-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "被黑暗感染的盗贼团弓手"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-sewer-rat-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "沟渠老鼠"
         }
       ],
@@ -300504,7 +300765,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R破旧的城堡$B消灭$R被黑暗感染的盗贼团战士$B、$R被黑暗感染的盗贼团弓手$B、$R沟渠老鼠$B各$R15只$B吧。",
+      "progressText": "在$R破旧的城堡$B清出一条路：击败被黑暗感染的盗贼团战士×3、被黑暗感染的盗贼团弓手×3、沟渠老鼠×2。",
       "places": {
         "available": {
           "type": "fixed",
@@ -300762,7 +301023,7 @@
     {
       "id": "quest-420",
       "title": "死亡之地2",
-      "description": "从$R死亡之地$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "从$R死亡之地$B的怪兽身上收集5个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "死亡之地2",
         "active": "死亡之地2"
@@ -300774,7 +301035,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces-8",
-          "quantity": 30,
+          "quantity": 5,
           "label": "记忆的碎片"
         }
       ],
@@ -300787,7 +301048,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces-8",
-          "quantity": 30,
+          "quantity": 5,
           "removal": "quantity"
         }
       ],
@@ -300798,7 +301059,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R死亡之地$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "从$R死亡之地$B的怪兽身上收集5个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -301005,7 +301266,7 @@
     {
       "id": "quest-421",
       "title": "死亡之地1",
-      "description": "在$R死亡之地$B消灭$R诱惑的女妖$B、$R疯掉的幽灵火$B、$R黑暗典籍$B各$R15只$B吧。",
+      "description": "在$R死亡之地$B清出一条路：击败诱惑的女妖×3、疯掉的幽灵火×2、黑暗典籍×3。",
       "guidance": {
         "available": "死亡之地1",
         "active": "死亡之地1"
@@ -301017,21 +301278,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-enchanted-succubus-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "诱惑的女妖"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-mad-ghostfire-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "疯掉的幽灵火"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-dark-scriptures-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "黑暗典籍"
         }
       ],
@@ -301049,7 +301310,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R死亡之地$B消灭$R诱惑的女妖$B、$R疯掉的幽灵火$B、$R黑暗典籍$B各$R15只$B吧。",
+      "progressText": "在$R死亡之地$B清出一条路：击败诱惑的女妖×3、疯掉的幽灵火×2、黑暗典籍×3。",
       "places": {
         "available": {
           "type": "fixed",
@@ -301325,7 +301586,7 @@
     {
       "id": "quest-423",
       "title": "幻影之森2",
-      "description": "从$R幻影之森$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "从$R幻影之森$B的怪兽身上收集5个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "幻影之森2",
         "active": "幻影之森2"
@@ -301337,7 +301598,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces-9",
-          "quantity": 30,
+          "quantity": 5,
           "label": "记忆的碎片"
         }
       ],
@@ -301350,7 +301611,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces-9",
-          "quantity": 30,
+          "quantity": 5,
           "removal": "quantity"
         }
       ],
@@ -301361,7 +301622,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R幻影之森$B的怪兽身上收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "从$R幻影之森$B的怪兽身上收集5个记忆之碎片并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -301580,7 +301841,7 @@
     {
       "id": "quest-424",
       "title": "幻影之森1",
-      "description": "在$R幻影之森$B消灭$R暗精灵战士的亡灵$B、$R暗精灵魔法师的亡灵$B、$R发狂的眼球怪$B各$R15只$B吧。",
+      "description": "在$R幻影之森$B清出一条路：击败暗精灵战士的亡灵×3、暗精灵魔法师的亡灵×3、发狂的眼球怪×2。",
       "guidance": {
         "available": "幻影之森1",
         "active": "幻影之森1"
@@ -301592,21 +301853,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-drow-warrior-ghoul-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "暗精灵战士的亡灵"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-drow-sorcerer-spirit-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "暗精灵魔法师的亡灵"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-raging-oogle-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "发狂的眼球怪"
         }
       ],
@@ -301624,7 +301885,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R幻影之森$B消灭$R暗精灵战士的亡灵$B、$R暗精灵魔法师的亡灵$B、$R发狂的眼球怪$B各$R15只$B吧。",
+      "progressText": "在$R幻影之森$B清出一条路：击败暗精灵战士的亡灵×3、暗精灵魔法师的亡灵×3、发狂的眼球怪×2。",
       "places": {
         "available": {
           "type": "fixed",
@@ -301912,7 +302173,7 @@
     {
       "id": "quest-434",
       "title": "无际的雪原2",
-      "description": "从$R无际的雪原$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "在$R无际的雪原$B各处顺路收集5个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "无际的雪原2",
         "active": "无际的雪原2"
@@ -301924,7 +302185,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces-11",
-          "quantity": 30,
+          "quantity": 5,
           "label": "记忆的碎片"
         }
       ],
@@ -301937,7 +302198,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces-11",
-          "quantity": 30,
+          "quantity": 5,
           "removal": "quantity"
         }
       ],
@@ -301948,7 +302209,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R无际的雪原$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "在$R无际的雪原$B各处顺路收集5个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -302047,7 +302308,7 @@
     {
       "id": "quest-435",
       "title": "无际的雪原1",
-      "description": "在$R无际的雪原$B消灭$R凶狠的熊$B、$R尖锐的毒蛇$B、$R食人怪物$B各$R15只$B吧。",
+      "description": "在$R无际的雪原$B清出一条路：击败凶狠的熊×3、尖锐的毒蛇×2、食人怪物×4。",
       "guidance": {
         "available": "无际的雪原1",
         "active": "无际的雪原1"
@@ -302059,21 +302320,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-wild-bear-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "凶狠的熊"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-fangsnake-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "尖锐的毒蛇"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-ruffian-1",
-          "quantity": 15,
+          "quantity": 4,
           "label": "食人怪物"
         }
       ],
@@ -302091,7 +302352,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R无际的雪原$B消灭$R凶狠的熊$B、$R尖锐的毒蛇$B、$R食人怪物$B各$R15只$B吧。",
+      "progressText": "在$R无际的雪原$B清出一条路：击败凶狠的熊×3、尖锐的毒蛇×2、食人怪物×4。",
       "places": {
         "available": {
           "type": "fixed",
@@ -302415,7 +302676,7 @@
     {
       "id": "quest-437",
       "title": "试炼之洞2",
-      "description": "从$R试炼之洞$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "在$R试炼之洞$B各处顺路收集4个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "试炼之洞2",
         "active": "试炼之洞2"
@@ -302427,7 +302688,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces-10",
-          "quantity": 30,
+          "quantity": 4,
           "label": "记忆的碎片"
         }
       ],
@@ -302440,7 +302701,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces-10",
-          "quantity": 30,
+          "quantity": 4,
           "removal": "quantity"
         }
       ],
@@ -302451,7 +302712,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R试炼之洞$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "在$R试炼之洞$B各处顺路收集4个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -302538,7 +302799,7 @@
     {
       "id": "quest-438",
       "title": "试炼之洞1",
-      "description": "在$R试炼之洞$B消灭$R吸血蝙蝠$B、$R毒针蛆虫$B、$R尖牙魔箱怪$B各$R15只$B吧。",
+      "description": "在$R试炼之洞$B清出一条路：击败吸血蝙蝠×3、毒针蛆虫×2、尖牙魔箱怪×3。",
       "guidance": {
         "available": "试炼之洞1",
         "active": "试炼之洞1"
@@ -302550,21 +302811,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-vampire-bat-3",
-          "quantity": 15,
+          "quantity": 3,
           "label": "吸血蝙蝠"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-poisonous-sting-maggots-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "毒针蛆虫"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-sharptooth-mimic-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "尖牙魔箱怪"
         }
       ],
@@ -302582,7 +302843,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R试炼之洞$B消灭$R吸血蝙蝠$B、$R毒针蛆虫$B、$R尖牙魔箱怪$B各$R15只$B吧。",
+      "progressText": "在$R试炼之洞$B清出一条路：击败吸血蝙蝠×3、毒针蛆虫×2、尖牙魔箱怪×3。",
       "places": {
         "available": {
           "type": "fixed",
@@ -302852,7 +303113,7 @@
     {
       "id": "quest-440",
       "title": "被遗忘的遗迹2",
-      "description": "从$R被遗忘的遗迹$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "description": "在$R被遗忘的遗迹$B各处顺路收集5个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "guidance": {
         "available": "被遗忘的遗迹2",
         "active": "被遗忘的遗迹2"
@@ -302864,7 +303125,7 @@
           "id": "objective",
           "kind": "item",
           "target": "memory-pieces-12",
-          "quantity": 30,
+          "quantity": 5,
           "label": "记忆的碎片"
         }
       ],
@@ -302877,7 +303138,7 @@
       "handoverItems": [
         {
           "item": "memory-pieces-12",
-          "quantity": 30,
+          "quantity": 5,
           "removal": "quantity"
         }
       ],
@@ -302888,7 +303149,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "从$R被遗忘的遗迹$B的各处收集$R30个记忆之碎片$B并填满$R记忆之坛$B吧。",
+      "progressText": "在$R被遗忘的遗迹$B各处顺路收集5个记忆之碎片，并投入尽头的$R记忆之坛$B。",
       "places": {
         "available": {
           "type": "fixed",
@@ -302975,7 +303236,7 @@
     {
       "id": "quest-441",
       "title": "被遗忘的遗迹1",
-      "description": "在$R被遗忘的遗迹$B消灭$R精灵战士的亡灵$B、$R精灵弓手的亡灵$B、$R变质的眼球怪$B各$R15只$B吧。",
+      "description": "在$R被遗忘的遗迹$B清出一条路：击败精灵战士的亡灵×3、精灵弓手的亡灵×3、变质的眼球怪×2。",
       "guidance": {
         "available": "被遗忘的遗迹1",
         "active": "被遗忘的遗迹1"
@@ -302987,21 +303248,21 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-elf-warrior-ghoul-1",
-          "quantity": 15,
+          "quantity": 3,
           "label": "精灵战士的亡灵"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-elven-archer-wrath-2",
-          "quantity": 15,
+          "quantity": 3,
           "label": "精灵弓手的亡灵"
         },
         {
           "id": "objective-2",
           "kind": "defeat",
           "target": "enemy-tainted-oogle-1",
-          "quantity": 15,
+          "quantity": 2,
           "label": "变质的眼球怪"
         }
       ],
@@ -303019,7 +303280,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "在$R被遗忘的遗迹$B消灭$R精灵战士的亡灵$B、$R精灵弓手的亡灵$B、$R变质的眼球怪$B各$R15只$B吧。",
+      "progressText": "在$R被遗忘的遗迹$B清出一条路：击败精灵战士的亡灵×3、精灵弓手的亡灵×3、变质的眼球怪×2。",
       "places": {
         "available": {
           "type": "fixed",
@@ -304757,7 +305018,7 @@
     {
       "id": "quest-482",
       "title": "最后的记忆1",
-      "description": "为了打开最后记忆之门，需要消灭$R亡者的遗骨$B和$R暴走的记忆之蛋$B各消灭$R15只$B。除掉$R凯恩记忆最后一层$B的暴走的记忆。",
+      "description": "为了打开最后记忆之门，需要消灭$R亡者的遗骨$B和$R暴走的记忆之蛋$B各$R4只$B。",
       "guidance": {
         "available": "最后的记忆1",
         "active": "最后的记忆1"
@@ -304769,14 +305030,14 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-deceased-remains-1",
-          "quantity": 15,
+          "quantity": 4,
           "label": "亡者的遗骨"
         },
         {
           "id": "objective-1",
           "kind": "defeat",
           "target": "enemy-enraged-memory-egg-1",
-          "quantity": 15,
+          "quantity": 4,
           "label": "暴走的记忆之蛋"
         }
       ],
@@ -304794,7 +305055,7 @@
       },
       "offerScript": null,
       "completeScript": null,
-      "progressText": "为了打开最后记忆之门，需要消灭$R亡者的遗骨$B和$R暴走的记忆之蛋$B各消灭$R15只$B。除掉$R凯恩记忆最后一层$B的暴走的记忆。",
+      "progressText": "为了打开最后记忆之门，需要消灭$R亡者的遗骨$B和$R暴走的记忆之蛋$B各$R4只$B。",
       "places": {
         "available": {
           "type": "fixed",

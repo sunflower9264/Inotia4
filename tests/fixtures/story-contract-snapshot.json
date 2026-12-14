@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 13,
+  "saveFormat": 14,
   "saveIdentity": [
     "choice:choice-0",
     "choice:choice-1",
@@ -8827,67 +8827,67 @@
     "quest-goal-definition:quest-366/objective:item:incomplete-flagellum-of-lifex3",
     "quest-goal-definition:quest-37/objective:item:cave-mice-meatx4",
     "quest-goal-definition:quest-372/objective:defeat:enemy-mutated-zombie-1x1",
-    "quest-goal-definition:quest-373/objective:item:memory-piecesx30",
-    "quest-goal-definition:quest-374/objective-1:defeat:enemy-dark-death-taker-1x15",
-    "quest-goal-definition:quest-374/objective-2:defeat:enemy-drifting-ghost-1x15",
-    "quest-goal-definition:quest-374/objective:defeat:enemy-wicked-creature-1x15",
+    "quest-goal-definition:quest-373/objective:item:memory-piecesx4",
+    "quest-goal-definition:quest-374/objective-1:defeat:enemy-dark-death-taker-1x2",
+    "quest-goal-definition:quest-374/objective-2:defeat:enemy-drifting-ghost-1x3",
+    "quest-goal-definition:quest-374/objective:defeat:enemy-wicked-creature-1x3",
     "quest-goal-definition:quest-375/objective:defeat:enemy-lunatic-earl-1x1",
-    "quest-goal-definition:quest-376/objective:item:memory-pieces-2x30",
-    "quest-goal-definition:quest-377/objective-1:defeat:enemy-lunatic-berkel-soldier-1x15",
-    "quest-goal-definition:quest-377/objective-2:defeat:enemy-lunatic-berkel-archer-1x15",
-    "quest-goal-definition:quest-377/objective:defeat:enemy-enraged-wolf-1x15",
+    "quest-goal-definition:quest-376/objective:item:memory-pieces-2x4",
+    "quest-goal-definition:quest-377/objective-1:defeat:enemy-lunatic-berkel-soldier-1x3",
+    "quest-goal-definition:quest-377/objective-2:defeat:enemy-lunatic-berkel-archer-1x3",
+    "quest-goal-definition:quest-377/objective:defeat:enemy-enraged-wolf-1x2",
     "quest-goal-definition:quest-378/objective:defeat:enemy-contaminated-head-goblin-1x1",
-    "quest-goal-definition:quest-379/objective:item:memory-pieces-3x30",
-    "quest-goal-definition:quest-380/objective-1:defeat:enemy-berserk-bat-1x15",
-    "quest-goal-definition:quest-380/objective-2:defeat:enemy-contaminated-goblin-1x15",
-    "quest-goal-definition:quest-380/objective:defeat:enemy-berserk-spider-1x15",
+    "quest-goal-definition:quest-379/objective:item:memory-pieces-3x4",
+    "quest-goal-definition:quest-380/objective-1:defeat:enemy-berserk-bat-1x3",
+    "quest-goal-definition:quest-380/objective-2:defeat:enemy-contaminated-goblin-1x3",
+    "quest-goal-definition:quest-380/objective:defeat:enemy-berserk-spider-1x3",
     "quest-goal-definition:quest-39/objective:defeat:enemy-arnen-guard-leader-2x1",
     "quest-goal-definition:quest-390/objective:defeat:enemy-boss-werewolf-s-lost-soul-1x1",
-    "quest-goal-definition:quest-391/objective:item:memory-pieces-4x30",
-    "quest-goal-definition:quest-392/objective-1:defeat:enemy-wolrang-1x15",
-    "quest-goal-definition:quest-392/objective-2:defeat:enemy-raging-werewolf-1x15",
-    "quest-goal-definition:quest-392/objective:defeat:enemy-memory-eroding-mimic-1x15",
+    "quest-goal-definition:quest-391/objective:item:memory-pieces-4x5",
+    "quest-goal-definition:quest-392/objective-1:defeat:enemy-wolrang-1x3",
+    "quest-goal-definition:quest-392/objective-2:defeat:enemy-raging-werewolf-1x3",
+    "quest-goal-definition:quest-392/objective:defeat:enemy-memory-eroding-mimic-1x2",
     "quest-goal-definition:quest-393/objective:defeat:enemy-lunatic-chasers-captain-1x1",
-    "quest-goal-definition:quest-394/objective:item:memory-pieces-5x30",
-    "quest-goal-definition:quest-395/objective-1:defeat:enemy-burning-cactus-1x15",
-    "quest-goal-definition:quest-395/objective-2:defeat:enemy-enraged-arnen-soldier-1x15",
-    "quest-goal-definition:quest-395/objective:defeat:enemy-mutated-desert-tortoise-1x15",
+    "quest-goal-definition:quest-394/objective:item:memory-pieces-5x4",
+    "quest-goal-definition:quest-395/objective-1:defeat:enemy-burning-cactus-1x2",
+    "quest-goal-definition:quest-395/objective-2:defeat:enemy-enraged-arnen-soldier-1x4",
+    "quest-goal-definition:quest-395/objective:defeat:enemy-mutated-desert-tortoise-1x2",
     "quest-goal-definition:quest-396/objective:defeat:enemy-zahad-kuruhatt-s-spirit-1x1",
-    "quest-goal-definition:quest-397/objective:item:memory-pieces-6x30",
-    "quest-goal-definition:quest-398/objective-1:defeat:enemy-bone-orc-sorcerer-spirit-1x15",
-    "quest-goal-definition:quest-398/objective-2:defeat:enemy-drenched-skeleton-1x15",
-    "quest-goal-definition:quest-398/objective:defeat:enemy-bone-orc-warrior-ghoul-1x15",
+    "quest-goal-definition:quest-397/objective:item:memory-pieces-6x5",
+    "quest-goal-definition:quest-398/objective-1:defeat:enemy-bone-orc-sorcerer-spirit-1x3",
+    "quest-goal-definition:quest-398/objective-2:defeat:enemy-drenched-skeleton-1x2",
+    "quest-goal-definition:quest-398/objective:defeat:enemy-bone-orc-warrior-ghoul-1x3",
     "quest-goal-definition:quest-416/objective:defeat:enemy-darkhoods-boss-1x1",
-    "quest-goal-definition:quest-417/objective:item:memory-pieces-7x30",
-    "quest-goal-definition:quest-418/objective-1:defeat:enemy-darkhoods-archer-1x15",
-    "quest-goal-definition:quest-418/objective-2:defeat:enemy-sewer-rat-1x15",
-    "quest-goal-definition:quest-418/objective:defeat:enemy-darkhoods-warrior-1x15",
+    "quest-goal-definition:quest-417/objective:item:memory-pieces-7x4",
+    "quest-goal-definition:quest-418/objective-1:defeat:enemy-darkhoods-archer-1x3",
+    "quest-goal-definition:quest-418/objective-2:defeat:enemy-sewer-rat-1x2",
+    "quest-goal-definition:quest-418/objective:defeat:enemy-darkhoods-warrior-1x3",
     "quest-goal-definition:quest-419/objective:defeat:enemy-demon-lord-1x1",
     "quest-goal-definition:quest-42/objective:defeat:enemy-arnen-guard-leader-2x2",
-    "quest-goal-definition:quest-420/objective:item:memory-pieces-8x30",
-    "quest-goal-definition:quest-421/objective-1:defeat:enemy-mad-ghostfire-1x15",
-    "quest-goal-definition:quest-421/objective-2:defeat:enemy-dark-scriptures-1x15",
-    "quest-goal-definition:quest-421/objective:defeat:enemy-enchanted-succubus-1x15",
+    "quest-goal-definition:quest-420/objective:item:memory-pieces-8x5",
+    "quest-goal-definition:quest-421/objective-1:defeat:enemy-mad-ghostfire-1x2",
+    "quest-goal-definition:quest-421/objective-2:defeat:enemy-dark-scriptures-1x3",
+    "quest-goal-definition:quest-421/objective:defeat:enemy-enchanted-succubus-1x3",
     "quest-goal-definition:quest-422/objective:defeat:enemy-enraged-chief-drow-s-spirit-1x1",
-    "quest-goal-definition:quest-423/objective:item:memory-pieces-9x30",
-    "quest-goal-definition:quest-424/objective-1:defeat:enemy-drow-sorcerer-spirit-1x15",
-    "quest-goal-definition:quest-424/objective-2:defeat:enemy-raging-oogle-1x15",
-    "quest-goal-definition:quest-424/objective:defeat:enemy-drow-warrior-ghoul-1x15",
+    "quest-goal-definition:quest-423/objective:item:memory-pieces-9x5",
+    "quest-goal-definition:quest-424/objective-1:defeat:enemy-drow-sorcerer-spirit-1x3",
+    "quest-goal-definition:quest-424/objective-2:defeat:enemy-raging-oogle-1x2",
+    "quest-goal-definition:quest-424/objective:defeat:enemy-drow-warrior-ghoul-1x3",
     "quest-goal-definition:quest-433/objective:defeat:enemy-lunatic-golem-1x1",
-    "quest-goal-definition:quest-434/objective:item:memory-pieces-11x30",
-    "quest-goal-definition:quest-435/objective-1:defeat:enemy-fangsnake-1x15",
-    "quest-goal-definition:quest-435/objective-2:defeat:enemy-ruffian-1x15",
-    "quest-goal-definition:quest-435/objective:defeat:enemy-wild-bear-1x15",
+    "quest-goal-definition:quest-434/objective:item:memory-pieces-11x5",
+    "quest-goal-definition:quest-435/objective-1:defeat:enemy-fangsnake-1x2",
+    "quest-goal-definition:quest-435/objective-2:defeat:enemy-ruffian-1x4",
+    "quest-goal-definition:quest-435/objective:defeat:enemy-wild-bear-1x3",
     "quest-goal-definition:quest-436/objective:defeat:enemy-raging-minotaur-1x1",
-    "quest-goal-definition:quest-437/objective:item:memory-pieces-10x30",
-    "quest-goal-definition:quest-438/objective-1:defeat:enemy-poisonous-sting-maggots-1x15",
-    "quest-goal-definition:quest-438/objective-2:defeat:enemy-sharptooth-mimic-1x15",
-    "quest-goal-definition:quest-438/objective:defeat:enemy-vampire-bat-3x15",
+    "quest-goal-definition:quest-437/objective:item:memory-pieces-10x4",
+    "quest-goal-definition:quest-438/objective-1:defeat:enemy-poisonous-sting-maggots-1x2",
+    "quest-goal-definition:quest-438/objective-2:defeat:enemy-sharptooth-mimic-1x3",
+    "quest-goal-definition:quest-438/objective:defeat:enemy-vampire-bat-3x3",
     "quest-goal-definition:quest-439/objective:defeat:enemy-enraged-dragon-1x1",
-    "quest-goal-definition:quest-440/objective:item:memory-pieces-12x30",
-    "quest-goal-definition:quest-441/objective-1:defeat:enemy-elven-archer-wrath-2x15",
-    "quest-goal-definition:quest-441/objective-2:defeat:enemy-tainted-oogle-1x15",
-    "quest-goal-definition:quest-441/objective:defeat:enemy-elf-warrior-ghoul-1x15",
+    "quest-goal-definition:quest-440/objective:item:memory-pieces-12x5",
+    "quest-goal-definition:quest-441/objective-1:defeat:enemy-elven-archer-wrath-2x3",
+    "quest-goal-definition:quest-441/objective-2:defeat:enemy-tainted-oogle-1x2",
+    "quest-goal-definition:quest-441/objective:defeat:enemy-elf-warrior-ghoul-1x3",
     "quest-goal-definition:quest-453/objective-1:defeat:enemy-portia-2x1",
     "quest-goal-definition:quest-453/objective-2:defeat:enemy-shadow-of-darkness-1x1",
     "quest-goal-definition:quest-453/objective:defeat:enemy-darius-2x1",
@@ -8905,8 +8905,8 @@
     "quest-goal-definition:quest-480/objective-3:defeat:enemy-uncontrollable-guardian-1x1",
     "quest-goal-definition:quest-480/objective-4:defeat:enemy-wicked-drow-archer-figure-1x1",
     "quest-goal-definition:quest-480/objective:defeat:enemy-ancient-mutated-poison-spider-1x1",
-    "quest-goal-definition:quest-482/objective-1:defeat:enemy-enraged-memory-egg-1x15",
-    "quest-goal-definition:quest-482/objective:defeat:enemy-deceased-remains-1x15",
+    "quest-goal-definition:quest-482/objective-1:defeat:enemy-enraged-memory-egg-1x4",
+    "quest-goal-definition:quest-482/objective:defeat:enemy-deceased-remains-1x4",
     "quest-goal-definition:quest-483/objective:item:blackstriped-maggot-s-juicex5",
     "quest-goal-definition:quest-490/objective:defeat:enemy-deadly-poisonous-viper-1x30",
     "quest-goal-definition:quest-491/objective:item:wolf-fangx15",
@@ -19189,10 +19189,10 @@
         ]
       },
       "goals": [
-        "item:memory-piecesx30"
+        "item:memory-piecesx4"
       ],
       "handoverItems": [
-        "memory-piecesx30:quantity"
+        "memory-piecesx4:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -19235,9 +19235,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-wicked-creature-1x15",
-        "defeat:enemy-dark-death-taker-1x15",
-        "defeat:enemy-drifting-ghost-1x15"
+        "defeat:enemy-wicked-creature-1x3",
+        "defeat:enemy-dark-death-taker-1x2",
+        "defeat:enemy-drifting-ghost-1x3"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -19328,10 +19328,10 @@
         ]
       },
       "goals": [
-        "item:memory-pieces-2x30"
+        "item:memory-pieces-2x4"
       ],
       "handoverItems": [
-        "memory-pieces-2x30:quantity"
+        "memory-pieces-2x4:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -19374,9 +19374,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-enraged-wolf-1x15",
-        "defeat:enemy-lunatic-berkel-soldier-1x15",
-        "defeat:enemy-lunatic-berkel-archer-1x15"
+        "defeat:enemy-enraged-wolf-1x2",
+        "defeat:enemy-lunatic-berkel-soldier-1x3",
+        "defeat:enemy-lunatic-berkel-archer-1x3"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -19467,10 +19467,10 @@
         ]
       },
       "goals": [
-        "item:memory-pieces-3x30"
+        "item:memory-pieces-3x4"
       ],
       "handoverItems": [
-        "memory-pieces-3x30:quantity"
+        "memory-pieces-3x4:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -19553,9 +19553,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-berserk-spider-1x15",
-        "defeat:enemy-berserk-bat-1x15",
-        "defeat:enemy-contaminated-goblin-1x15"
+        "defeat:enemy-berserk-spider-1x3",
+        "defeat:enemy-berserk-bat-1x3",
+        "defeat:enemy-contaminated-goblin-1x3"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -19692,10 +19692,10 @@
         ]
       },
       "goals": [
-        "item:memory-pieces-4x30"
+        "item:memory-pieces-4x5"
       ],
       "handoverItems": [
-        "memory-pieces-4x30:quantity"
+        "memory-pieces-4x5:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -19738,9 +19738,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-memory-eroding-mimic-1x15",
-        "defeat:enemy-wolrang-1x15",
-        "defeat:enemy-raging-werewolf-1x15"
+        "defeat:enemy-memory-eroding-mimic-1x2",
+        "defeat:enemy-wolrang-1x3",
+        "defeat:enemy-raging-werewolf-1x3"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -19829,10 +19829,10 @@
         ]
       },
       "goals": [
-        "item:memory-pieces-5x30"
+        "item:memory-pieces-5x4"
       ],
       "handoverItems": [
-        "memory-pieces-5x30:quantity"
+        "memory-pieces-5x4:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -19875,9 +19875,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-mutated-desert-tortoise-1x15",
-        "defeat:enemy-burning-cactus-1x15",
-        "defeat:enemy-enraged-arnen-soldier-1x15"
+        "defeat:enemy-mutated-desert-tortoise-1x2",
+        "defeat:enemy-burning-cactus-1x2",
+        "defeat:enemy-enraged-arnen-soldier-1x4"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -19966,10 +19966,10 @@
         ]
       },
       "goals": [
-        "item:memory-pieces-6x30"
+        "item:memory-pieces-6x5"
       ],
       "handoverItems": [
-        "memory-pieces-6x30:quantity"
+        "memory-pieces-6x5:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -20012,9 +20012,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-bone-orc-warrior-ghoul-1x15",
-        "defeat:enemy-bone-orc-sorcerer-spirit-1x15",
-        "defeat:enemy-drenched-skeleton-1x15"
+        "defeat:enemy-bone-orc-warrior-ghoul-1x3",
+        "defeat:enemy-bone-orc-sorcerer-spirit-1x3",
+        "defeat:enemy-drenched-skeleton-1x2"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -20191,10 +20191,10 @@
         ]
       },
       "goals": [
-        "item:memory-pieces-7x30"
+        "item:memory-pieces-7x4"
       ],
       "handoverItems": [
-        "memory-pieces-7x30:quantity"
+        "memory-pieces-7x4:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -20237,9 +20237,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-darkhoods-warrior-1x15",
-        "defeat:enemy-darkhoods-archer-1x15",
-        "defeat:enemy-sewer-rat-1x15"
+        "defeat:enemy-darkhoods-warrior-1x3",
+        "defeat:enemy-darkhoods-archer-1x3",
+        "defeat:enemy-sewer-rat-1x2"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -20368,10 +20368,10 @@
         ]
       },
       "goals": [
-        "item:memory-pieces-8x30"
+        "item:memory-pieces-8x5"
       ],
       "handoverItems": [
-        "memory-pieces-8x30:quantity"
+        "memory-pieces-8x5:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -20414,9 +20414,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-enchanted-succubus-1x15",
-        "defeat:enemy-mad-ghostfire-1x15",
-        "defeat:enemy-dark-scriptures-1x15"
+        "defeat:enemy-enchanted-succubus-1x3",
+        "defeat:enemy-mad-ghostfire-1x2",
+        "defeat:enemy-dark-scriptures-1x3"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -20505,10 +20505,10 @@
         ]
       },
       "goals": [
-        "item:memory-pieces-9x30"
+        "item:memory-pieces-9x5"
       ],
       "handoverItems": [
-        "memory-pieces-9x30:quantity"
+        "memory-pieces-9x5:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -20551,9 +20551,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-drow-warrior-ghoul-1x15",
-        "defeat:enemy-drow-sorcerer-spirit-1x15",
-        "defeat:enemy-raging-oogle-1x15"
+        "defeat:enemy-drow-warrior-ghoul-1x3",
+        "defeat:enemy-drow-sorcerer-spirit-1x3",
+        "defeat:enemy-raging-oogle-1x2"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -20685,10 +20685,10 @@
         ]
       },
       "goals": [
-        "item:memory-pieces-11x30"
+        "item:memory-pieces-11x5"
       ],
       "handoverItems": [
-        "memory-pieces-11x30:quantity"
+        "memory-pieces-11x5:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -20731,9 +20731,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-wild-bear-1x15",
-        "defeat:enemy-fangsnake-1x15",
-        "defeat:enemy-ruffian-1x15"
+        "defeat:enemy-wild-bear-1x3",
+        "defeat:enemy-fangsnake-1x2",
+        "defeat:enemy-ruffian-1x4"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -20822,10 +20822,10 @@
         ]
       },
       "goals": [
-        "item:memory-pieces-10x30"
+        "item:memory-pieces-10x4"
       ],
       "handoverItems": [
-        "memory-pieces-10x30:quantity"
+        "memory-pieces-10x4:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -20868,9 +20868,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-vampire-bat-3x15",
-        "defeat:enemy-poisonous-sting-maggots-1x15",
-        "defeat:enemy-sharptooth-mimic-1x15"
+        "defeat:enemy-vampire-bat-3x3",
+        "defeat:enemy-poisonous-sting-maggots-1x2",
+        "defeat:enemy-sharptooth-mimic-1x3"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -21001,10 +21001,10 @@
         ]
       },
       "goals": [
-        "item:memory-pieces-12x30"
+        "item:memory-pieces-12x5"
       ],
       "handoverItems": [
-        "memory-pieces-12x30:quantity"
+        "memory-pieces-12x5:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -21047,9 +21047,9 @@
         ]
       },
       "goals": [
-        "defeat:enemy-elf-warrior-ghoul-1x15",
-        "defeat:enemy-elven-archer-wrath-2x15",
-        "defeat:enemy-tainted-oogle-1x15"
+        "defeat:enemy-elf-warrior-ghoul-1x3",
+        "defeat:enemy-elven-archer-wrath-2x3",
+        "defeat:enemy-tainted-oogle-1x2"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -21680,8 +21680,8 @@
         ]
       },
       "goals": [
-        "defeat:enemy-deceased-remains-1x15",
-        "defeat:enemy-enraged-memory-egg-1x15"
+        "defeat:enemy-deceased-remains-1x4",
+        "defeat:enemy-enraged-memory-egg-1x4"
       ],
       "handoverItems": [],
       "onAcceptItems": [],

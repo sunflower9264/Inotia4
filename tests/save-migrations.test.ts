@@ -15,6 +15,7 @@ import {
   saveMigrationV10ToV11,
   saveMigrationV11ToV12,
   saveMigrationV12ToV13,
+  saveMigrationV13ToV14,
 } from '../src/domain/save-migrations.ts';
 import { readSaveRecord } from '../src/domain/save-game.ts';
 import type { StoryWorldViewSnapshot } from '../src/application/world-snapshot.ts';
@@ -226,11 +227,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.ok(hasSaveMigrationChain(10));
   assert.ok(hasSaveMigrationChain(11));
   assert.ok(hasSaveMigrationChain(12));
+  assert.ok(hasSaveMigrationChain(13));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 13);
+  assert.equal(SAVE_FORMAT, 14);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -484,6 +486,10 @@ test('a failing migration returns unreadable without touching the input', () => 
     from: 12,
     to: 13,
     migrate(record) { return record; },
+  }, {
+    from: 13,
+    to: 14,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
   assert.equal(result.kind, 'unreadable');
@@ -547,6 +553,10 @@ test('migration runner advances to the record returned by each step', () => {
   }, {
     from: 12,
     to: 13,
+    migrate(record) { return record; },
+  }, {
+    from: 13,
+    to: 14,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
@@ -2038,4 +2048,39 @@ test('v12→v13 终章 Phase 4 迁移：清空 8 个任务 goals、保留状态�
     restored?.dispose();
     h.dispose();
   }
+});
+
+test('v13→v14 凯恩的记忆迁移：25 个任务目标数量收束、已达标的 active 转 ready（严格幂等且不修改输入）', () => {
+  const v13Save = {
+    format: 13,
+    summary: { name: '记忆迁移' },
+    session: {
+      questBook: {
+        version: 5,
+        quests: [
+          ['quest-374', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 5, 'objective-1': 2, 'objective-2': 7 } }],
+          ['quest-373', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 30 } }],
+          ['quest-391', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 30 } }],
+          ['quest-482', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 9, 'objective-1': 4 } }],
+          ['quest-180', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 1 } }],
+        ],
+        runningQuestIds: ['quest-374', 'quest-373', 'quest-391', 'quest-482', 'quest-180'],
+        factSequences: [],
+      },
+    },
+    world: {},
+  };
+  const snapshotBefore = structuredClone(v13Save);
+  const once = saveMigrationV13ToV14.migrate(v13Save as unknown as Record<string, unknown>) as typeof v13Save;
+  assert.deepEqual(v13Save, snapshotBefore, 'saveMigrationV13ToV14 不得原地修改输入');
+  const twice = saveMigrationV13ToV14.migrate(once as unknown as Record<string, unknown>);
+  assert.deepEqual(twice, once, 'saveMigrationV13ToV14 必须严格幂等');
+
+  const states = new Map(once.session.questBook.quests as [string, { status: string; goals: Record<string, number> }][]);
+  assert.deepEqual(states.get('quest-374'), { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 3, 'objective-1': 2, 'objective-2': 3 } });
+  assert.deepEqual(states.get('quest-373'), { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 4 } });
+  assert.deepEqual(states.get('quest-391'), { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 5 } });
+  assert.deepEqual(states.get('quest-482'), { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 4, 'objective-1': 4 } });
+  assert.deepEqual(states.get('quest-180'), { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 1 } });
+  assert.deepEqual(once.session.questBook.runningQuestIds, ['quest-374', 'quest-373', 'quest-391', 'quest-482', 'quest-180']);
 });
