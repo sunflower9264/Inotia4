@@ -4,13 +4,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { CHALLENGE_PREVIEW_ENTRIES, type ChallengePreviewEntry } from './warrior-viewer/challenge-model.ts';
 
-/**
- * 为挑战模式自在探索生成专用覆盖贴图。
- *
- * 只读取原地图 ground/canopy、同画风参考地图与原版素材，
- * 合成补丁后输出到 `public/assets/challenge/maps/<mapId>/`，不修改原地图文件。
- */
-
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_PUBLIC_DIR = path.join(ROOT, 'public');
 const DEFAULT_ASSET_SOURCE_DIR = path.join(ROOT, 'asset-source');

@@ -5,11 +5,12 @@ import {
   featureOrigin,
   focusCrop,
   groupExitClusters,
+  parseChallengeMapDocument,
   sortMapFeatures,
   type ChallengeCropRect,
+  type ChallengeMapDocument,
   type ChallengeMapFeature,
   type ChallengePreviewEntry,
-  type ChallengeTriggerRect,
   type ExitCluster,
 } from './challenge-model.ts';
 
@@ -35,14 +36,8 @@ interface LoadedPropAtlasPage {
   readonly frames: ReadonlyMap<string, AtlasFrameRect>;
 }
 
-interface ChallengeMapSceneData {
-  readonly columns: number;
-  readonly rows: number;
-  readonly blocked: readonly boolean[];
-  readonly water: readonly number[];
-  readonly exits: readonly ChallengeTriggerRect[];
+interface ChallengeMapSceneData extends ChallengeMapDocument {
   readonly exitClusters: readonly ExitCluster[];
-  readonly features: readonly ChallengeMapFeature[];
 }
 
 interface LoadedMapBundle {
@@ -126,57 +121,11 @@ function parseAtlasFrames(raw: unknown, url: string): Map<string, AtlasFrameRect
 }
 
 function parseMapSceneData(raw: unknown, mapId: string): ChallengeMapSceneData {
-  if (!isRecord(raw) || typeof raw.columns !== 'number' || typeof raw.rows !== 'number' || !Array.isArray(raw.blocked)) {
-    throw new Error(`地图数据格式异常：${mapId}`);
-  }
-  const blocked = raw.blocked.map(cell => Boolean(cell));
-  const water = Array.isArray(raw.water)
-    ? raw.water.filter((index): index is number => typeof index === 'number')
-    : [];
-  const exits: ChallengeTriggerRect[] = [];
-  if (Array.isArray(raw.exits)) {
-    for (const item of raw.exits) {
-      if (!isRecord(item)) continue;
-      const { x, y, width, height } = item;
-      if (typeof x === 'number' && typeof y === 'number' && typeof width === 'number' && typeof height === 'number') {
-        exits.push({ x, y, width, height });
-      }
-    }
-  }
-  const features: ChallengeMapFeature[] = [];
-  if (Array.isArray(raw.features)) {
-    for (const item of raw.features) {
-      if (!isRecord(item)) continue;
-      const { texture, x, y, offsetX, offsetY, width, flip, blend } = item;
-      if (
-        typeof texture === 'string' &&
-        typeof x === 'number' &&
-        typeof y === 'number' &&
-        typeof offsetX === 'number' &&
-        typeof offsetY === 'number' &&
-        typeof width === 'number'
-      ) {
-        features.push({
-          texture,
-          x,
-          y,
-          offsetX,
-          offsetY,
-          width,
-          flip: Boolean(flip),
-          blend: typeof blend === 'string' ? blend : 'normal',
-        });
-      }
-    }
-  }
+  const doc = parseChallengeMapDocument(raw, mapId);
   return {
-    columns: raw.columns,
-    rows: raw.rows,
-    blocked,
-    water,
-    exits,
-    exitClusters: groupExitClusters(exits),
-    features: sortMapFeatures(features),
+    ...doc,
+    exitClusters: groupExitClusters(doc.exits),
+    features: sortMapFeatures(doc.features),
   };
 }
 

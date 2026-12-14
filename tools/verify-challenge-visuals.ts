@@ -6,17 +6,14 @@ import { PROP_ATLAS_BY_KEY, PROP_ATLAS_PAGES } from '../src/generated/prop-atlas
 import {
   CHALLENGE_PREVIEW_ENTRIES,
   featureOrigin,
+  parseChallengeMapDocument,
   pointInTriggerRect,
   sortMapFeatures,
+  type ChallengeMapDocument,
   type ChallengeMapFeature,
   type ChallengePreviewEntry,
   type ChallengeTriggerRect,
 } from './warrior-viewer/challenge-model.ts';
-
-/**
- * 渲染挑战模式 6 张代表性地图的真实游戏内合成视图（ground -> features -> canopy），
- * 生成缩放三栏对比图、全图标注图与总览图，同时执行几何与像素硬校验。
- */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_PUBLIC_DIR = path.join(ROOT, 'public');
@@ -39,15 +36,6 @@ interface AtlasFrameRect {
 interface LoadedPropAtlas {
   readonly image: RgbaImage;
   readonly frames: ReadonlyMap<string, AtlasFrameRect>;
-}
-
-interface ParsedMapDocument {
-  readonly columns: number;
-  readonly rows: number;
-  readonly blocked: readonly boolean[];
-  readonly water: readonly number[];
-  readonly exits: readonly ChallengeTriggerRect[];
-  readonly features: readonly ChallengeMapFeature[];
 }
 
 interface DiffSummary {
@@ -271,52 +259,9 @@ function cropAndZoom(
   return { width: outW, height: outH, data };
 }
 
-function parseMapFile(file: string): ParsedMapDocument {
+function parseMapFile(file: string): ChallengeMapDocument {
   const raw: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (!isRecord(raw) || typeof raw.columns !== 'number' || typeof raw.rows !== 'number' || !Array.isArray(raw.blocked)) {
-    throw new Error(`地图 JSON 格式异常：${file}`);
-  }
-  const blocked = raw.blocked.map(cell => Boolean(cell));
-  const water = Array.isArray(raw.water)
-    ? raw.water.filter((index): index is number => typeof index === 'number')
-    : [];
-  const exits: ChallengeTriggerRect[] = [];
-  if (Array.isArray(raw.exits)) {
-    for (const item of raw.exits) {
-      if (!isRecord(item)) continue;
-      const { x, y, width, height } = item;
-      if (typeof x === 'number' && typeof y === 'number' && typeof width === 'number' && typeof height === 'number') {
-        exits.push({ x, y, width, height });
-      }
-    }
-  }
-  const features: ChallengeMapFeature[] = [];
-  if (Array.isArray(raw.features)) {
-    for (const item of raw.features) {
-      if (!isRecord(item)) continue;
-      const { texture, x, y, offsetX, offsetY, width, flip, blend } = item;
-      if (
-        typeof texture === 'string' &&
-        typeof x === 'number' &&
-        typeof y === 'number' &&
-        typeof offsetX === 'number' &&
-        typeof offsetY === 'number' &&
-        typeof width === 'number'
-      ) {
-        features.push({
-          texture,
-          x,
-          y,
-          offsetX,
-          offsetY,
-          width,
-          flip: Boolean(flip),
-          blend: typeof blend === 'string' ? blend : 'normal',
-        });
-      }
-    }
-  }
-  return { columns: raw.columns, rows: raw.rows, blocked, water, exits, features };
+  return parseChallengeMapDocument(raw, file);
 }
 
 async function loadPropAtlases(publicDir: string): Promise<Map<string, LoadedPropAtlas>> {
@@ -380,7 +325,7 @@ function markersSvg(
   offsetY: number,
   zoom: number,
   entry: ChallengePreviewEntry,
-  map: ParsedMapDocument,
+  map: ChallengeMapDocument,
   includeTiles: boolean,
 ): string {
   const parts: string[] = [];
@@ -452,7 +397,7 @@ async function rawToPngBuffer(image: RgbaImage): Promise<Buffer> {
 
 function validateGeometry(
   entry: ChallengePreviewEntry,
-  map: ParsedMapDocument,
+  map: ChallengeMapDocument,
   groundDiff: DiffSummary,
   atlases: ReadonlyMap<string, LoadedPropAtlas>,
 ): { errors: string[]; minExitDistance: number; triggerFeatureOverlaps: number } {
@@ -536,6 +481,158 @@ function validateGeometry(
   return { errors, minExitDistance, triggerFeatureOverlaps };
 }
 
+const OVERVIEW_TILE_W = 160;
+const OVERVIEW_TILE_H = 140;
+const OVERVIEW_ZOOM = 2;
+const OVERVIEW_PANEL_W = OVERVIEW_TILE_W * OVERVIEW_ZOOM;
+const OVERVIEW_PANEL_H = OVERVIEW_TILE_H * OVERVIEW_ZOOM;
+const OVERVIEW_HEADER_H = 26;
+const OVERVIEW_GAP = 2;
+const OVERVIEW_CARD_W = OVERVIEW_PANEL_W * 2 + OVERVIEW_GAP;
+const OVERVIEW_CARD_H = OVERVIEW_PANEL_H + OVERVIEW_HEADER_H;
+
+async function writeMapVisuals(
+  entry: ChallengePreviewEntry,
+  publicDir: string,
+  outDir: string,
+  atlases: ReadonlyMap<string, LoadedPropAtlas>,
+): Promise<{ summary: VerifyMapSummary; card: Buffer }> {
+  const mapFile = path.join(publicDir, 'content', 'maps', `${entry.mapId}.json`);
+  const origGroundFile = path.join(publicDir, 'assets', 'maps', entry.mapId, 'ground.webp');
+  const origCanopyFile = path.join(publicDir, 'assets', 'maps', entry.mapId, 'canopy.webp');
+  const chalGroundFile = path.join(publicDir, 'assets', 'challenge', 'maps', entry.mapId, 'ground.webp');
+  const chalCanopyFile = path.join(publicDir, 'assets', 'challenge', 'maps', entry.mapId, 'canopy.webp');
+
+  const map = parseMapFile(mapFile);
+  const [origGround, origCanopy, chalGround, chalCanopy] = await Promise.all([
+    decodeRgba(origGroundFile),
+    decodeRgba(origCanopyFile),
+    decodeRgba(chalGroundFile),
+    decodeRgba(chalCanopyFile),
+  ]);
+
+  const errors: string[] = [];
+  if (origGround.width !== chalGround.width || origGround.height !== chalGround.height) {
+    errors.push(`ground dimensions mismatch: ${chalGround.width}x${chalGround.height} vs ${origGround.width}x${origGround.height}`);
+  }
+  if (origCanopy.width !== chalCanopy.width || origCanopy.height !== chalCanopy.height) {
+    errors.push(`canopy dimensions mismatch: ${chalCanopy.width}x${chalCanopy.height} vs ${origCanopy.width}x${origCanopy.height}`);
+  }
+
+  const groundDiff = diffImages(origGround, chalGround);
+  const canopyDiff = diffImages(origCanopy, chalCanopy);
+  const geo = validateGeometry(entry, map, groundDiff, atlases);
+  errors.push(...geo.errors);
+
+  const origComposite = renderInGameComposite(origGround, origCanopy, map.features, atlases);
+  const chalComposite = renderInGameComposite(chalGround, chalCanopy, map.features, atlases);
+
+  const compareZoom = 3;
+  const compareCrop = computeCenteredCrop(origGround.width, origGround.height, entry, groundDiff.bounds, 160, 144);
+  const panelW = compareCrop.width * compareZoom;
+  const panelH = compareCrop.height * compareZoom;
+  const headerH = 28;
+  const dividerW = 4;
+  const compareTotalW = panelW * 3 + dividerW * 2;
+
+  const origPanel = await rawToPngBuffer(
+    cropAndZoom(origComposite, compareCrop.x, compareCrop.y, compareCrop.width, compareCrop.height, compareZoom),
+  );
+  const chalPanel = await rawToPngBuffer(
+    cropAndZoom(chalComposite, compareCrop.x, compareCrop.y, compareCrop.width, compareCrop.height, compareZoom),
+  );
+  const markerOverlay = Buffer.from(
+    markersSvg(panelW, panelH, compareCrop.x, compareCrop.y, compareZoom, entry, map, false),
+  );
+  const compareHeader = Buffer.from(
+    headerBarSvg(compareTotalW, headerH, [
+      { x: 10, text: `${entry.mapId} | Original` },
+      { x: panelW + dividerW + 10, text: 'Challenge (ground + features + canopy)' },
+      { x: (panelW + dividerW) * 2 + 10, text: 'Challenge + Markers' },
+    ]),
+  );
+  await sharp({
+    create: { width: compareTotalW, height: headerH + panelH, channels: 4, background: { r: 14, g: 18, b: 16, alpha: 1 } },
+  })
+    .composite([
+      { input: compareHeader, left: 0, top: 0 },
+      { input: origPanel, left: 0, top: headerH },
+      { input: chalPanel, left: panelW + dividerW, top: headerH },
+      { input: chalPanel, left: (panelW + dividerW) * 2, top: headerH },
+      { input: markerOverlay, left: (panelW + dividerW) * 2, top: headerH },
+    ])
+    .png()
+    .toFile(path.join(outDir, `${entry.mapId}-compare.png`));
+
+  const fullZoom = 2;
+  const fullW = chalComposite.width * fullZoom;
+  const fullH = chalComposite.height * fullZoom;
+  const fullImg = await rawToPngBuffer(cropAndZoom(chalComposite, 0, 0, chalComposite.width, chalComposite.height, fullZoom));
+  const fullOverlay = Buffer.from(markersSvg(fullW, fullH, 0, 0, fullZoom, entry, map, true));
+  const fullHeader = Buffer.from(
+    headerBarSvg(
+      fullW,
+      headerH,
+      [{ x: 8, text: `${entry.mapId} (${chalComposite.width}x${chalComposite.height}) | Red:Blocked Blue:Water Grn:Exit Mag:Trig Cyn:Spawn` }],
+      fullW < 620 ? 9 : fullW < 820 ? 10 : 12,
+    ),
+  );
+  await sharp({
+    create: { width: fullW, height: fullH + headerH, channels: 4, background: { r: 14, g: 18, b: 16, alpha: 1 } },
+  })
+    .composite([
+      { input: fullHeader, left: 0, top: 0 },
+      { input: fullImg, left: 0, top: headerH },
+      { input: fullOverlay, left: 0, top: headerH },
+    ])
+    .png()
+    .toFile(path.join(outDir, `${entry.mapId}-full.png`));
+
+  const triggerCx = entry.trigger.x + entry.trigger.width / 2;
+  const triggerCy = entry.trigger.y + entry.trigger.height / 2;
+  const ovCx = Math.round(((groundDiff.bounds ? groundDiff.bounds.x + groundDiff.bounds.width / 2 : triggerCx) + triggerCx) / 2);
+  const ovCy = Math.round(((groundDiff.bounds ? groundDiff.bounds.y + groundDiff.bounds.height / 2 : triggerCy) + triggerCy) / 2);
+  const ovX = Math.max(0, Math.min(origGround.width - OVERVIEW_TILE_W, ovCx - Math.floor(OVERVIEW_TILE_W / 2)));
+  const ovY = Math.max(0, Math.min(origGround.height - OVERVIEW_TILE_H, ovCy - Math.floor(OVERVIEW_TILE_H / 2)));
+  const ovOrig = await rawToPngBuffer(cropAndZoom(origComposite, ovX, ovY, OVERVIEW_TILE_W, OVERVIEW_TILE_H, OVERVIEW_ZOOM));
+  const ovChal = await rawToPngBuffer(cropAndZoom(chalComposite, ovX, ovY, OVERVIEW_TILE_W, OVERVIEW_TILE_H, OVERVIEW_ZOOM));
+  const ovHeader = Buffer.from(
+    headerBarSvg(
+      OVERVIEW_CARD_W,
+      OVERVIEW_HEADER_H,
+      [
+        { x: 8, text: `${entry.mapId} (Original)` },
+        { x: OVERVIEW_PANEL_W + OVERVIEW_GAP + 8, text: `Challenge (ground:${groundDiff.changedPixels}px canopy:${canopyDiff.changedPixels}px)` },
+      ],
+      11,
+    ),
+  );
+  const card = await sharp({
+    create: { width: OVERVIEW_CARD_W, height: OVERVIEW_CARD_H, channels: 4, background: { r: 22, g: 28, b: 25, alpha: 1 } },
+  })
+    .composite([
+      { input: ovHeader, left: 0, top: 0 },
+      { input: ovOrig, left: 0, top: OVERVIEW_HEADER_H },
+      { input: ovChal, left: OVERVIEW_PANEL_W + OVERVIEW_GAP, top: OVERVIEW_HEADER_H },
+    ])
+    .png()
+    .toBuffer();
+
+  return {
+    card,
+    summary: {
+      mapId: entry.mapId,
+      width: origGround.width,
+      height: origGround.height,
+      groundChangedPixels: groundDiff.changedPixels,
+      canopyChangedPixels: canopyDiff.changedPixels,
+      minExitDistance: geo.minExitDistance,
+      triggerFeatureOverlaps: geo.triggerFeatureOverlaps,
+      errors,
+    },
+  };
+}
+
 export async function verifyChallengeVisuals(
   options: VerifyChallengeVisualsOptions = {},
 ): Promise<VerifyChallengeVisualsResult> {
@@ -545,187 +642,22 @@ export async function verifyChallengeVisuals(
   const atlases = await loadPropAtlases(publicDir);
 
   const summaries: VerifyMapSummary[] = [];
-  const overviewCards: { mapId: string; buffer: Buffer }[] = [];
-  const overviewTileW = 160;
-  const overviewTileH = 140;
-  const overviewZoom = 2;
-  const overviewPanelW = overviewTileW * overviewZoom;
-  const overviewPanelH = overviewTileH * overviewZoom;
-  const overviewHeaderH = 26;
-  const overviewGap = 2;
-  const overviewCardW = overviewPanelW * 2 + overviewGap;
-  const overviewCardH = overviewPanelH + overviewHeaderH;
-
+  const overviewCards: Buffer[] = [];
   for (const entry of CHALLENGE_PREVIEW_ENTRIES) {
-    const mapFile = path.join(publicDir, 'content', 'maps', `${entry.mapId}.json`);
-    const origGroundFile = path.join(publicDir, 'assets', 'maps', entry.mapId, 'ground.webp');
-    const origCanopyFile = path.join(publicDir, 'assets', 'maps', entry.mapId, 'canopy.webp');
-    const chalGroundFile = path.join(publicDir, 'assets', 'challenge', 'maps', entry.mapId, 'ground.webp');
-    const chalCanopyFile = path.join(publicDir, 'assets', 'challenge', 'maps', entry.mapId, 'canopy.webp');
-
-    const map = parseMapFile(mapFile);
-    const [origGround, origCanopy, chalGround, chalCanopy] = await Promise.all([
-      decodeRgba(origGroundFile),
-      decodeRgba(origCanopyFile),
-      decodeRgba(chalGroundFile),
-      decodeRgba(chalCanopyFile),
-    ]);
-
-    const errors: string[] = [];
-    if (origGround.width !== chalGround.width || origGround.height !== chalGround.height) {
-      errors.push(`ground dimensions mismatch: ${chalGround.width}x${chalGround.height} vs ${origGround.width}x${origGround.height}`);
-    }
-    if (origCanopy.width !== chalCanopy.width || origCanopy.height !== chalCanopy.height) {
-      errors.push(`canopy dimensions mismatch: ${chalCanopy.width}x${chalCanopy.height} vs ${origCanopy.width}x${origCanopy.height}`);
-    }
-
-    const groundDiff = diffImages(origGround, chalGround);
-    const canopyDiff = diffImages(origCanopy, chalCanopy);
-    const geo = validateGeometry(entry, map, groundDiff, atlases);
-    errors.push(...geo.errors);
-
-    const origComposite = renderInGameComposite(origGround, origCanopy, map.features, atlases);
-    const chalComposite = renderInGameComposite(chalGround, chalCanopy, map.features, atlases);
-
-    const compareZoom = 3;
-    const compareCrop = computeCenteredCrop(
-      origGround.width,
-      origGround.height,
-      entry,
-      groundDiff.bounds,
-      160,
-      144,
-    );
-    const panelW = compareCrop.width * compareZoom;
-    const panelH = compareCrop.height * compareZoom;
-    const headerH = 28;
-    const dividerW = 4;
-    const compareTotalW = panelW * 3 + dividerW * 2;
-    const compareTotalH = headerH + panelH;
-
-    const origPanel = await rawToPngBuffer(
-      cropAndZoom(origComposite, compareCrop.x, compareCrop.y, compareCrop.width, compareCrop.height, compareZoom),
-    );
-    const chalPanel = await rawToPngBuffer(
-      cropAndZoom(chalComposite, compareCrop.x, compareCrop.y, compareCrop.width, compareCrop.height, compareZoom),
-    );
-    const markerOverlay = Buffer.from(
-      markersSvg(panelW, panelH, compareCrop.x, compareCrop.y, compareZoom, entry, map, false),
-    );
-    const compareHeader = Buffer.from(
-      headerBarSvg(compareTotalW, headerH, [
-        { x: 10, text: `${entry.mapId} | Original` },
-        { x: panelW + dividerW + 10, text: 'Challenge (ground + features + canopy)' },
-        { x: (panelW + dividerW) * 2 + 10, text: 'Challenge + Markers' },
-      ]),
-    );
-
-    await sharp({
-      create: { width: compareTotalW, height: compareTotalH, channels: 4, background: { r: 14, g: 18, b: 16, alpha: 1 } },
-    })
-      .composite([
-        { input: compareHeader, left: 0, top: 0 },
-        { input: origPanel, left: 0, top: headerH },
-        { input: chalPanel, left: panelW + dividerW, top: headerH },
-        { input: chalPanel, left: (panelW + dividerW) * 2, top: headerH },
-        { input: markerOverlay, left: (panelW + dividerW) * 2, top: headerH },
-      ])
-      .png()
-      .toFile(path.join(outDir, `${entry.mapId}-compare.png`));
-
-    const fullZoom = 2;
-    const fullW = chalComposite.width * fullZoom;
-    const fullH = chalComposite.height * fullZoom;
-    const fullImg = await rawToPngBuffer(
-      cropAndZoom(chalComposite, 0, 0, chalComposite.width, chalComposite.height, fullZoom),
-    );
-    const fullOverlay = Buffer.from(
-      markersSvg(fullW, fullH, 0, 0, fullZoom, entry, map, true),
-    );
-    const fullHeader = Buffer.from(
-      headerBarSvg(
-        fullW,
-        headerH,
-        [
-          {
-            x: 8,
-            text: `${entry.mapId} (${chalComposite.width}x${chalComposite.height}) | Red:Blocked Blue:Water Grn:Exit Mag:Trig Cyn:Spawn`,
-          },
-        ],
-        fullW < 620 ? 9 : fullW < 820 ? 10 : 12,
-      ),
-    );
-    await sharp({
-      create: { width: fullW, height: fullH + headerH, channels: 4, background: { r: 14, g: 18, b: 16, alpha: 1 } },
-    })
-      .composite([
-        { input: fullHeader, left: 0, top: 0 },
-        { input: fullImg, left: 0, top: headerH },
-        { input: fullOverlay, left: 0, top: headerH },
-      ])
-      .png()
-      .toFile(path.join(outDir, `${entry.mapId}-full.png`));
-
-    const ovCx = Math.round(
-      ((groundDiff.bounds ? groundDiff.bounds.x + groundDiff.bounds.width / 2 : entry.trigger.x + entry.trigger.width / 2) +
-        (entry.trigger.x + entry.trigger.width / 2)) / 2,
-    );
-    const ovCy = Math.round(
-      ((groundDiff.bounds ? groundDiff.bounds.y + groundDiff.bounds.height / 2 : entry.trigger.y + entry.trigger.height / 2) +
-        (entry.trigger.y + entry.trigger.height / 2)) / 2,
-    );
-    const ovX = Math.max(0, Math.min(origGround.width - overviewTileW, ovCx - Math.floor(overviewTileW / 2)));
-    const ovY = Math.max(0, Math.min(origGround.height - overviewTileH, ovCy - Math.floor(overviewTileH / 2)));
-    const ovOrig = await rawToPngBuffer(
-      cropAndZoom(origComposite, ovX, ovY, overviewTileW, overviewTileH, overviewZoom),
-    );
-    const ovChal = await rawToPngBuffer(
-      cropAndZoom(chalComposite, ovX, ovY, overviewTileW, overviewTileH, overviewZoom),
-    );
-    const ovHeader = Buffer.from(
-      headerBarSvg(
-        overviewCardW,
-        overviewHeaderH,
-        [
-          { x: 8, text: `${entry.mapId} (Original)` },
-          { x: overviewPanelW + overviewGap + 8, text: `Challenge (ground:${groundDiff.changedPixels}px canopy:${canopyDiff.changedPixels}px)` },
-        ],
-        11,
-      ),
-    );
-    const cardBuffer = await sharp({
-      create: { width: overviewCardW, height: overviewCardH, channels: 4, background: { r: 22, g: 28, b: 25, alpha: 1 } },
-    })
-      .composite([
-        { input: ovHeader, left: 0, top: 0 },
-        { input: ovOrig, left: 0, top: overviewHeaderH },
-        { input: ovChal, left: overviewPanelW + overviewGap, top: overviewHeaderH },
-      ])
-      .png()
-      .toBuffer();
-    overviewCards.push({ mapId: entry.mapId, buffer: cardBuffer });
-
-    summaries.push({
-      mapId: entry.mapId,
-      width: origGround.width,
-      height: origGround.height,
-      groundChangedPixels: groundDiff.changedPixels,
-      canopyChangedPixels: canopyDiff.changedPixels,
-      minExitDistance: geo.minExitDistance,
-      triggerFeatureOverlaps: geo.triggerFeatureOverlaps,
-      errors,
-    });
+    const { summary, card } = await writeMapVisuals(entry, publicDir, outDir, atlases);
+    summaries.push(summary);
+    overviewCards.push(card);
   }
 
   const cols = 2;
   const rows = Math.ceil(overviewCards.length / cols);
   const pad = 12;
-  const sheetW = pad + cols * (overviewCardW + pad);
-  const sheetH = pad + rows * (overviewCardH + pad);
-  const sheetComposites = overviewCards.map((card, index) => ({
-    input: card.buffer,
-    left: pad + (index % cols) * (overviewCardW + pad),
-    top: pad + Math.floor(index / cols) * (overviewCardH + pad),
+  const sheetW = pad + cols * (OVERVIEW_CARD_W + pad);
+  const sheetH = pad + rows * (OVERVIEW_CARD_H + pad);
+  const sheetComposites = overviewCards.map((buffer, index) => ({
+    input: buffer,
+    left: pad + (index % cols) * (OVERVIEW_CARD_W + pad),
+    top: pad + Math.floor(index / cols) * (OVERVIEW_CARD_H + pad),
   }));
 
   await sharp({
@@ -735,8 +667,7 @@ export async function verifyChallengeVisuals(
     .png()
     .toFile(path.join(outDir, 'overview-sheet.png'));
 
-  const ok = summaries.every(summary => summary.errors.length === 0);
-  return { outDir, summaries, ok };
+  return { outDir, summaries, ok: summaries.every(summary => summary.errors.length === 0) };
 }
 
 function parseOutDirArg(argv: readonly string[]): string {

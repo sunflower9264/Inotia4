@@ -44,6 +44,66 @@ export interface ExitCluster {
   readonly rects: readonly ChallengeTriggerRect[];
 }
 
+export interface ChallengeMapDocument {
+  readonly columns: number;
+  readonly rows: number;
+  readonly blocked: readonly boolean[];
+  readonly water: readonly number[];
+  readonly exits: readonly ChallengeTriggerRect[];
+  readonly features: readonly ChallengeMapFeature[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+export function parseChallengeMapDocument(raw: unknown, label: string): ChallengeMapDocument {
+  if (!isRecord(raw) || typeof raw.columns !== 'number' || typeof raw.rows !== 'number' || !Array.isArray(raw.blocked)) {
+    throw new Error(`地图数据格式异常：${label}`);
+  }
+  const blocked = raw.blocked.map(cell => Boolean(cell));
+  const water = Array.isArray(raw.water)
+    ? raw.water.filter((index): index is number => typeof index === 'number')
+    : [];
+  const exits: ChallengeTriggerRect[] = [];
+  if (Array.isArray(raw.exits)) {
+    for (const item of raw.exits) {
+      if (!isRecord(item)) continue;
+      const { x, y, width, height } = item;
+      if (typeof x === 'number' && typeof y === 'number' && typeof width === 'number' && typeof height === 'number') {
+        exits.push({ x, y, width, height });
+      }
+    }
+  }
+  const features: ChallengeMapFeature[] = [];
+  if (Array.isArray(raw.features)) {
+    for (const item of raw.features) {
+      if (!isRecord(item)) continue;
+      const { texture, x, y, offsetX, offsetY, width, flip, blend } = item;
+      if (
+        typeof texture === 'string' &&
+        typeof x === 'number' &&
+        typeof y === 'number' &&
+        typeof offsetX === 'number' &&
+        typeof offsetY === 'number' &&
+        typeof width === 'number'
+      ) {
+        features.push({
+          texture,
+          x,
+          y,
+          offsetX,
+          offsetY,
+          width,
+          flip: Boolean(flip),
+          blend: typeof blend === 'string' ? blend : 'normal',
+        });
+      }
+    }
+  }
+  return { columns: raw.columns, rows: raw.rows, blocked, water, exits, features };
+}
+
 export const CHALLENGE_PREVIEW_ENTRIES: readonly ChallengePreviewEntry[] = [
   {
     mapId: 'shadow-forest-east',
@@ -176,9 +236,6 @@ export function groupExitClusters(exits: readonly ChallengeTriggerRect[]): ExitC
   return clusters;
 }
 
-/**
- * 以触发区为中心计算聚焦视野，保持给定宽高比并夹在地图范围内。
- */
 export function focusCrop(
   mapWidth: number,
   mapHeight: number,
