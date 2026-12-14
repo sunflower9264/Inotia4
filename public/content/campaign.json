@@ -4161,10 +4161,17 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "清完了。怎么样？"
+            },
+            {
+              "type": "dialogue",
               "actor": "story-ivan-8dc12928",
               "portrait": null,
               "speaker": "艾尔凡",
-              "text": "你回来了~稍等。&N解毒魔法快结束了。"
+              "text": "撑过来了~稍等。&N解除防御的魔法快结束了。"
             }
           ],
           "commands": [
@@ -4373,6 +4380,13 @@
               "portrait": null,
               "speaker": "破碎的石巨人",
               "text": "咳咳咳...回来了..."
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "魔力之核都在这儿。"
             }
           ],
           "commands": [
@@ -4581,6 +4595,13 @@
               "portrait": null,
               "speaker": "精灵大长老",
               "text": "噢噢噢...都弄好了吗..."
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "碎片和杯子都在这儿。快恢复。"
             }
           ],
           "commands": [
@@ -4633,6 +4654,13 @@
               "portrait": null,
               "speaker": "退役骑士",
               "text": "这么快就回来了？刚刚准备好，开始放肉吧。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "熊肉带回来了。"
             }
           ],
           "commands": [
@@ -159325,7 +159353,7 @@
             },
             {
               "type": "dialogue",
-              "text": "理论上是可以的...但是完成这个操作，需要更多备用的$R齿轮$B啊。&P根据我们对神殿的了解，在这一层的东部应该有个$R仓库$B才对。你们就去那里帮我找来一些$R齿轮$B吧。",
+              "text": "理论上是可以的...但是完成这个操作，需要更多备用的$R齿轮$B啊。&P根据我们对神殿的了解，在这一层的东部应该有个$R仓库$B，里面存着一整副备用齿轮组。去东边仓库把它拿回来，我就能重排机关打开副葬品室。",
               "speaker": "多米尼克",
               "actor": "dominique-632"
             },
@@ -167597,13 +167625,13 @@
             },
             {
               "type": "dialogue",
-              "text": "你去找烧火用的$R火之结晶$B和用来做皮衣的$R狼皮$B各弄来$R10个$B吧。",
+              "text": "林子外头游荡着一只烧得最旺的$R地狱之幽灵火$B，拿它身上那块大个的火之结晶回来烧炉子；再就近剥张厚实的雪原狼皮，够给姑娘缝件皮衣就行。快去！",
               "speaker": "猎手",
               "actor": "story-hunter-a227ec65"
             },
             {
               "type": "dialogue",
-              "text": "火之结晶可以在这附近的$R幽灵火$B身上获得。这位姑娘的脸色越来越差了，你还是快点吧。",
+              "text": "这位姑娘的脸色越来越差了，你还是快点吧。",
               "speaker": "猎手",
               "actor": "story-hunter-a227ec65"
             },
@@ -174698,7 +174726,7 @@
             },
             {
               "type": "dialogue",
-              "text": "嗯... $R存在之碎片$B好像都被震飞到$R忘却之屋$B方向了。$R力量之杯$B可以在$R孕育之屋$B的$R王室亲卫队骑士$B身上获得。现在我就连维持这个身形都快办不到了，麻烦你们快点吧！",
+              "text": "嗯... $R存在之碎片$B好像都被震飞到$R失忆之屋$B方向了。$R力量之杯$B可以在$R孕育之屋$B的$R王室亲卫队骑士$B身上获得。现在我就连维持这个身形都快办不到了，麻烦你们快点吧！",
               "speaker": "精灵大长老",
               "actor": "senior-elf-497"
             },
@@ -178317,7 +178345,7 @@
             },
             {
               "type": "dialogue",
-              "text": "呵呵，可别这么说啊。只是喂饭，擦擦药而已。&P躺这么久了，也该活动一下筋骨了吧。你去抓$R宽掌巨熊$B，弄来$R10个熊肉$B吧。今晚的食材不够了。",
+              "text": "呵呵，可别这么说啊。只是喂饭，擦擦药而已。&P躺这么久了，也该活动一下筋骨了吧。去平原猎头宽掌巨熊，带块新鲜熊肉回来就行，顺便活动活动筋骨。今晚的食材不够了。",
               "speaker": "退役骑士",
               "actor": "story-veteran-eaf2cb52"
             },
@@ -236126,6 +236154,13 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "齿轮在这儿。"
+            },
+            {
+              "type": "dialogue",
               "actor": "dominique-632",
               "portrait": null,
               "speaker": "多米尼克",
@@ -236229,6 +236264,13 @@
         {
           "id": "settle",
           "presentation": [
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "东西带回来了。快生火。"
+            },
             {
               "type": "dialogue",
               "actor": "story-hunter-a227ec65",
@@ -250851,6 +250893,3629 @@
               "command": {
                 "type": "script-ready",
                 "quest": "quest-249"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p4-q274-camp": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p4-q274-camp"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "snowfield-1-2c795118",
+              "x": 520,
+              "y": 552,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "临时帐篷后面码着几只防潮火药桶和一捆捆信号爆竹，追击队副队长正带着士兵拔刀围过来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "干火药和爆竹都在帐篷后面。"
+            },
+            {
+              "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "圣女追击队副队长",
+              "text": "叛徒！别让他抢走火药，拦住他！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "别挡路。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p4-q274-camp-battle",
+              "map": "snowfield-1-2c795118",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-chasers-chief-1",
+                  "x": 504,
+                  "y": 536
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-chasers-soldier-1",
+                  "x": 520,
+                  "y": 536
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-chasers-soldier-1",
+                  "x": 536,
+                  "y": 536
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 560,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 560,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 512
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 512
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 544
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 544
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 576
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 576
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 592
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 592
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p4-q274-camp",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p4-q274-camp",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "snowfield-1-2c795118",
+              "x": 520,
+              "y": 552,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "你扛起干火药袋，顺手把信号爆竹捆紧塞进怀里。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p4-q274-explosives-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-274"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p4-q285-guard": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p4-q285-guard"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "engine-room-of-reality-a06620c7",
+              "x": 88,
+              "y": 136,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-ivan-8dc12928",
+              "portrait": null,
+              "speaker": "艾尔凡",
+              "text": "我必须集中精力侵入主锁，周围就拜托你们了！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "我来挡住。圣女，站我后面。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "艾尔凡，请不要太勉强自己...凯恩小心！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p4-q285-guard-wave1",
+              "map": "engine-room-of-reality-a06620c7",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-elven-figure-1",
+                  "x": 88,
+                  "y": 120
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-elven-figure-1",
+                  "x": 104,
+                  "y": 120
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-moving-oogle-doll-1",
+                  "x": 72,
+                  "y": 136
+                },
+                {
+                  "id": "enemy-3",
+                  "enemyId": "enemy-moving-oogle-doll-1",
+                  "x": 104,
+                  "y": 136
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 48,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 48,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 64,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 64,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 80,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 80,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 96,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 96,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 112,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 112,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 128,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 128,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 160
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 160
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 176
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p4-q285-guard",
+                "node": "wave-broken"
+              },
+              "lost": {
+                "script": "event-p4-q285-guard",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "wave-broken",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "engine-room-of-reality-a06620c7",
+              "x": 88,
+              "y": 136,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-ivan-8dc12928",
+              "portrait": null,
+              "speaker": "艾尔凡",
+              "text": "摸到主锁核心了！再撑一会儿！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "撑得住。专心解你的。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p4-q285-guard-wave2",
+              "map": "engine-room-of-reality-a06620c7",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-elven-figure-1",
+                  "x": 88,
+                  "y": 120
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-moving-oogle-doll-1",
+                  "x": 104,
+                  "y": 120
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-moving-oogle-doll-1",
+                  "x": 120,
+                  "y": 120
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "b0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 80
+                },
+                {
+                  "id": "b1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 192
+                },
+                {
+                  "id": "b2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 48,
+                  "y": 80
+                },
+                {
+                  "id": "b3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 48,
+                  "y": 192
+                },
+                {
+                  "id": "b4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 64,
+                  "y": 80
+                },
+                {
+                  "id": "b5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 64,
+                  "y": 192
+                },
+                {
+                  "id": "b6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 80,
+                  "y": 80
+                },
+                {
+                  "id": "b7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 80,
+                  "y": 192
+                },
+                {
+                  "id": "b8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 96,
+                  "y": 80
+                },
+                {
+                  "id": "b9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 96,
+                  "y": 192
+                },
+                {
+                  "id": "b10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 112,
+                  "y": 80
+                },
+                {
+                  "id": "b11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 112,
+                  "y": 192
+                },
+                {
+                  "id": "b12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 128,
+                  "y": 80
+                },
+                {
+                  "id": "b13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 128,
+                  "y": 192
+                },
+                {
+                  "id": "b14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 80
+                },
+                {
+                  "id": "b15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 192
+                },
+                {
+                  "id": "b16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 96
+                },
+                {
+                  "id": "b17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 96
+                },
+                {
+                  "id": "b18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 112
+                },
+                {
+                  "id": "b19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 112
+                },
+                {
+                  "id": "b20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 128
+                },
+                {
+                  "id": "b21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 128
+                },
+                {
+                  "id": "b22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 144
+                },
+                {
+                  "id": "b23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 144
+                },
+                {
+                  "id": "b24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 160
+                },
+                {
+                  "id": "b25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 160
+                },
+                {
+                  "id": "b26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 32,
+                  "y": 176
+                },
+                {
+                  "id": "b27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 144,
+                  "y": 176
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p4-q285-guard",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p4-q285-guard",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "engine-room-of-reality-a06620c7",
+              "x": 88,
+              "y": 136,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p4-q285-guard-cleared",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-285"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p4-q289-spider": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p4-q289-spider"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "abyss-warehouse-806a3779",
+              "x": 392,
+              "y": 136,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "石架上的备用齿轮全被灰白蛛丝缠死，穹顶阴影里传来密麻的节肢刮擦声，一只硕大的变种毒蜘蛛猛然坠落。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "凯恩，上面有只大蜘蛛！小心！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "齿轮卡在蛛网下面。小心头顶。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p4-q289-spider-battle",
+              "map": "abyss-warehouse-806a3779",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-ancient-mutated-poison-spider-1",
+                  "x": 376,
+                  "y": 120
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 352,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 352,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 144
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 160
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 160
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 176
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 176
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p4-q289-spider",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p4-q289-spider",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "abyss-warehouse-806a3779",
+              "x": 392,
+              "y": 136,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "你割断残丝，从石架上完整卸下一整套备用齿轮。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "太好了，齿轮没摔坏..."
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "整套齿轮都在。回去找多米尼克。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p4-q289-gear-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-289"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p4-q294-greedy": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p4-q294-greedy"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "east-room-of-afterlife-1a5eb722",
+              "x": 632,
+              "y": 392,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "贪婪的追击队士兵甲",
+              "text": "手脚快点！这几颗宝石带回帝国，够咱们吃香喝辣了！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "把袋子放下。"
+            },
+            {
+              "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "贪婪的追击队士兵甲",
+              "text": "是那个黑暗骑士团的叛徒！他就一个人，拿下他立头功！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "他们手里拿的就是魔力之核，凯恩小心！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "不想死就松手。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p4-q294-greedy-battle",
+              "map": "east-room-of-afterlife-1a5eb722",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-greedy-chaser-1",
+                  "x": 632,
+                  "y": 376
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-greedy-chaser-1",
+                  "x": 648,
+                  "y": 376
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-greedy-chaser-1",
+                  "x": 648,
+                  "y": 392
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 448
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 592,
+                  "y": 448
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 608,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 608,
+                  "y": 448
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 624,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 624,
+                  "y": 448
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 640,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 640,
+                  "y": 448
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 656,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 656,
+                  "y": 448
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 672,
+                  "y": 448
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 448
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 384
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 384
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 416
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 416
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 576,
+                  "y": 432
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 688,
+                  "y": 432
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p4-q294-greedy",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p4-q294-greedy",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "east-room-of-afterlife-1a5eb722",
+              "x": 632,
+              "y": 392,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "你从倒地的士兵手里拎起沉甸甸的布袋，几枚微亮的魔力之核完好无损。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "都在这儿了。回去。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p4-q294-cores-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-294"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p4-q307-ghostfire": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p4-q307-ghostfire"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-snowy-forest-3-d519c1d9",
+              "x": 472,
+              "y": 72,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "雪林深处一团幽蓝烈焰猛地蹿高，周围积雪被烧得吱吱作响。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "就它了。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p4-q307-ghostfire-battle",
+              "map": "eternal-snowy-forest-3-d519c1d9",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-hell-ghostfire-1",
+                  "x": 456,
+                  "y": 56
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 16
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 128
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 32
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 48
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 48
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 64
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 80
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 96
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 112
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 112
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p4-q307-ghostfire",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p4-q307-ghostfire",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-snowy-forest-3-d519c1d9",
+              "x": 472,
+              "y": 72,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "幽蓝烈焰轰然散开，雪地当中留下一块滚烫通红的火之结晶。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p4-q307-fire-secured",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q307-wolf-secured",
+              "value": true
+            },
+            "then": {
+              "script": "event-p4-q307-ghostfire",
+              "node": "all-ready"
+            },
+            "otherwise": {
+              "script": "event-p4-q307-ghostfire",
+              "node": "partial"
+            }
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "all-ready",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-snowy-forest-3-d519c1d9",
+              "x": 472,
+              "y": 72,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "火之结晶到手。东西齐了，回去。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-307"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "partial",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-snowy-forest-3-d519c1d9",
+              "x": 472,
+              "y": 72,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "火之结晶到手。还差狼皮。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p4-q307-wolves": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p4-q307-wolves"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-snowy-forest-3-d519c1d9",
+              "x": 392,
+              "y": 312,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "三头雪原狼从雪坡后低吼着逼近，毛色在冷风里格外厚实。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "正好。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p4-q307-wolves-battle",
+              "map": "eternal-snowy-forest-3-d519c1d9",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-snowfield-wolf-1",
+                  "x": 376,
+                  "y": 296
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-snowfield-wolf-1",
+                  "x": 392,
+                  "y": 296
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-snowfield-wolf-1",
+                  "x": 408,
+                  "y": 296
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 352,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 352,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 272
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 272
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 352
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p4-q307-wolves",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p4-q307-wolves",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-snowy-forest-3-d519c1d9",
+              "x": 392,
+              "y": 312,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "三头雪原狼倒进雪堆，你利落剥下一张毛密厚实的狼皮卷起。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p4-q307-wolf-secured",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q307-fire-secured",
+              "value": true
+            },
+            "then": {
+              "script": "event-p4-q307-wolves",
+              "node": "all-ready"
+            },
+            "otherwise": {
+              "script": "event-p4-q307-wolves",
+              "node": "partial"
+            }
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "all-ready",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-snowy-forest-3-d519c1d9",
+              "x": 392,
+              "y": 312,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "狼皮够厚。东西齐了，回去。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-307"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "partial",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-snowy-forest-3-d519c1d9",
+              "x": 392,
+              "y": 312,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "狼皮够厚。还差火之结晶。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p4-q311-fragments": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p4-q311-fragments"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "room-of-death-e4cb9150",
+              "x": 328,
+              "y": 248,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "最精锐的圣女追击队弓手",
+              "text": "叛徒闯进来了！别让他们拿走地上的东西，放箭！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "追击队守在碎片旁边。靠后。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "凯恩，当心召唤兽！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p4-q311-fragments-battle",
+              "map": "room-of-death-e4cb9150",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-chasers-elite-archer-1",
+                  "x": 312,
+                  "y": 232
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-chasers-elite-archer-1",
+                  "x": 328,
+                  "y": 232
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-yuhar-s-pet-1",
+                  "x": 344,
+                  "y": 232
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 272,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 272,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 288,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 288,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 352,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 352,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 192
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 272,
+                  "y": 208
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 208
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 272,
+                  "y": 224
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 224
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 272,
+                  "y": 240
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 240
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 272,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 272,
+                  "y": 272
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 272
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 272,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 288
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p4-q311-fragments",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p4-q311-fragments",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "room-of-death-e4cb9150",
+              "x": 328,
+              "y": 248,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "四周飘散的青光聚成一团，被你尽数收进手心。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p4-q311-fragments-secured",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q311-cup-secured",
+              "value": true
+            },
+            "then": {
+              "script": "event-p4-q311-fragments",
+              "node": "all-ready"
+            },
+            "otherwise": {
+              "script": "event-p4-q311-fragments",
+              "node": "partial"
+            }
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "all-ready",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "room-of-death-e4cb9150",
+              "x": 328,
+              "y": 248,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "碎片收齐了。东西都齐了，回回归之屋。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-311"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "partial",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "room-of-death-e4cb9150",
+              "x": 328,
+              "y": 248,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "碎片收齐了。去孕育之屋。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p4-q311-cup": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p4-q311-cup"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "room-of-life-ec807886",
+              "x": 264,
+              "y": 344,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "王室亲卫队骑士",
+              "text": "异族止步。先王遗器，不容擅动。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "等一下！精灵大长老快撑不住了，我们借这个杯子是为了救他！"
+            },
+            {
+              "type": "dialogue",
+              "actor": null,
+              "portrait": null,
+              "speaker": "王室亲卫队骑士",
+              "text": "防御令未解，擅闯者一律格杀！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "讲不通，直接打。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p4-q311-cup-battle",
+              "map": "room-of-life-ec807886",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-royal-family-s-knight-1",
+                  "x": 248,
+                  "y": 328
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-royal-family-s-knight-1",
+                  "x": 264,
+                  "y": 328
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-spirit-of-the-ancient-elves-1",
+                  "x": 280,
+                  "y": 328
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 208,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 208,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 224,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 224,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 240,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 240,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 256,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 256,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 272,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 272,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 288,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 288,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 400
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 208,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 208,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 208,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 208,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 208,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 368
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 208,
+                  "y": 384
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 384
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p4-q311-cup",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p4-q311-cup",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "room-of-life-ec807886",
+              "x": 264,
+              "y": 344,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "石台上的力量之杯微光一闪，被你稳稳收起。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p4-q311-cup-secured",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "branch",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q311-fragments-secured",
+              "value": true
+            },
+            "then": {
+              "script": "event-p4-q311-cup",
+              "node": "all-ready"
+            },
+            "otherwise": {
+              "script": "event-p4-q311-cup",
+              "node": "partial"
+            }
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "all-ready",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "room-of-life-ec807886",
+              "x": 264,
+              "y": 344,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "东西齐了。回回归之屋。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-311"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "partial",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "room-of-life-ec807886",
+              "x": 264,
+              "y": 344,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "杯子到手。去失忆之屋。"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p4-q314-bear": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p4-q314-bear"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "lonely-plains-2171f652",
+              "x": 360,
+              "y": 296,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "草坡上的风很轻，阳光晒得人发暖。前方草丛晃动，一头宽掌巨熊低吼着站起身来。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（风很轻...心里却空落落的。）"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p4-q314-bear-battle",
+              "map": "lonely-plains-2171f652",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-bigfoot-bear-1",
+                  "x": 344,
+                  "y": 280
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 240
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 240
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 320,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 240
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 336,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 352,
+                  "y": 240
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 352,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 240
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 368,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 240
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 384,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 240
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 400,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 240
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 352
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 256
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 272
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 272
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 288
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 304
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 320
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 304,
+                  "y": 336
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 416,
+                  "y": 336
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p4-q314-bear",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p4-q314-bear",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "lonely-plains-2171f652",
+              "x": 360,
+              "y": 296,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "你割下够今晚炖汤的熊肉收起刀锋，下意识往身侧空地看了一眼。草坡上只有风声，空无一人。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "（...奇怪。）"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "够晚饭了。回去。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p4-q314-bear-meat-secured",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-314"
+              }
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        },
+        {
+          "id": "battle-lost",
+          "presentation": [],
+          "commands": [],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p4-q317-wood": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p4-q317-wood"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-snowy-forest-3-d519c1d9",
+              "x": 472,
+              "y": 504,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "雪坡下横着几段被风雪折断的老松，只有最底下那根树心还沉实未裂。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "这根木心实，就它了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "看起来好沉，我帮你抬后面吧...穿上皮衣现在暖和多了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "太沉。圣女刚缓过来，别碰。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "对不起，又只能靠你一个人...小心脚下。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p4-q317-wood-picked",
+              "value": true
+            }
+          ],
+          "exit": {
+            "type": "end"
+          }
+        }
+      ]
+    },
+    "event-p4-q317-bridge": {
+      "owner": {
+        "kind": "event",
+        "event": "event-p4-q317-bridge"
+      },
+      "entry": "scene-1",
+      "nodes": [
+        {
+          "id": "scene-1",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-snowy-valley-f39c6607",
+              "x": 488,
+              "y": 552,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-hunter-a227ec65",
+              "portrait": null,
+              "speaker": "猎手",
+              "text": "挑的是老松心，眼光不错！我先把主梁楔进去..."
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "沉重的敲击声回荡峡谷，冰缝底下骤然钻出三只雪原蝎子，直扑双手死死抵住主梁的猎手。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-hunter-a227ec65",
+              "portrait": null,
+              "speaker": "猎手",
+              "text": "糟了，松手这根梁就掉进山谷了！帮我挡一下！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "你稳住主梁。蝎子交给我。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "story-eara-e221699c",
+              "portrait": null,
+              "speaker": "尤希娅",
+              "text": "猎手大叔小心！凯恩，别被尾刺伤到！"
+            }
+          ],
+          "commands": [],
+          "exit": {
+            "type": "waitEncounter",
+            "encounter": {
+              "id": "event-p4-q317-bridge-battle",
+              "map": "eternal-snowy-valley-f39c6607",
+              "status": "prepared",
+              "spawns": [
+                {
+                  "id": "enemy-0",
+                  "enemyId": "enemy-snowfield-scorpion-1",
+                  "x": 472,
+                  "y": 536
+                },
+                {
+                  "id": "enemy-1",
+                  "enemyId": "enemy-snowfield-scorpion-1",
+                  "x": 488,
+                  "y": 536
+                },
+                {
+                  "id": "enemy-2",
+                  "enemyId": "enemy-snowfield-scorpion-1",
+                  "x": 472,
+                  "y": 552
+                }
+              ],
+              "barriers": [
+                {
+                  "id": "barrier-0",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-1",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-2",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-3",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 448,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-4",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-5",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 464,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-6",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-7",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 480,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-8",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-9",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 496,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-10",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-11",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 512,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-12",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-13",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 528,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-14",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 496
+                },
+                {
+                  "id": "barrier-15",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 608
+                },
+                {
+                  "id": "barrier-16",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 512
+                },
+                {
+                  "id": "barrier-17",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 512
+                },
+                {
+                  "id": "barrier-18",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-19",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 528
+                },
+                {
+                  "id": "barrier-20",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 544
+                },
+                {
+                  "id": "barrier-21",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 544
+                },
+                {
+                  "id": "barrier-22",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-23",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 560
+                },
+                {
+                  "id": "barrier-24",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 576
+                },
+                {
+                  "id": "barrier-25",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 576
+                },
+                {
+                  "id": "barrier-26",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 432,
+                  "y": 592
+                },
+                {
+                  "id": "barrier-27",
+                  "actor": "transparent-boulder-ba4cb42f",
+                  "x": 544,
+                  "y": 592
+                }
+              ]
+            },
+            "outcomes": {
+              "won": {
+                "script": "event-p4-q317-bridge",
+                "node": "battle-won"
+              },
+              "lost": {
+                "script": "event-p4-q317-bridge",
+                "node": "battle-lost"
+              }
+            }
+          }
+        },
+        {
+          "id": "battle-won",
+          "presentation": [
+            {
+              "type": "stage",
+              "map": "eternal-snowy-valley-f39c6607",
+              "x": 488,
+              "y": 552,
+              "facing": "south",
+              "playerVisible": true,
+              "retainPlayerPosition": true,
+              "cast": []
+            },
+            {
+              "type": "dialogue",
+              "speaker": "",
+              "actor": null,
+              "portrait": null,
+              "presentation": "narration",
+              "text": "最后一只雪原蝎子翻倒在桥桩边。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "portrait": "kiyan",
+              "speaker": "凯恩",
+              "text": "清干净了。"
+            }
+          ],
+          "commands": [
+            {
+              "type": "flag",
+              "flag": "p4-q317-scorpions-cleared",
+              "value": true
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "script-ready",
+                "quest": "quest-317"
               }
             }
           ],
@@ -268317,6 +271982,429 @@
       },
       "questIds": [
         "quest-249"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p4-q274-camp",
+      "source": "near",
+      "map": "snowfield-1-2c795118",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p4-q274-camp",
+      "script": "event-p4-q274-camp",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-274",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q274-explosives-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "snowfield-1-2c795118",
+        "x": 520,
+        "y": 552,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-274"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p4-q285-guard",
+      "source": "near",
+      "map": "engine-room-of-reality-a06620c7",
+      "near": "trigger-cb2455aa",
+      "nearCharacterId": "npc-94",
+      "script": "event-p4-q285-guard",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-285",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q285-guard-cleared",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "engine-room-of-reality-a06620c7",
+        "x": 88,
+        "y": 136,
+        "source": "native-placement"
+      },
+      "questIds": [
+        "quest-285"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p4-q289-spider",
+      "source": "near",
+      "map": "abyss-warehouse-806a3779",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p4-q289-spider",
+      "script": "event-p4-q289-spider",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-289",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q289-gear-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "abyss-warehouse-806a3779",
+        "x": 392,
+        "y": 136,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-289"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p4-q294-greedy",
+      "source": "near",
+      "map": "east-room-of-afterlife-1a5eb722",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p4-q294-greedy",
+      "script": "event-p4-q294-greedy",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-294",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q294-cores-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "east-room-of-afterlife-1a5eb722",
+        "x": 632,
+        "y": 392,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-294"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p4-q307-ghostfire",
+      "source": "near",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p4-q307-ghostfire",
+      "script": "event-p4-q307-ghostfire",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-307",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q307-fire-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "eternal-snowy-forest-3-d519c1d9",
+        "x": 472,
+        "y": 72,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-307"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p4-q307-wolves",
+      "source": "near",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p4-q307-wolves",
+      "script": "event-p4-q307-wolves",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-307",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q307-wolf-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "eternal-snowy-forest-3-d519c1d9",
+        "x": 392,
+        "y": 312,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-307"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p4-q311-fragments",
+      "source": "near",
+      "map": "room-of-death-e4cb9150",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p4-q311-fragments",
+      "script": "event-p4-q311-fragments",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-311",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q311-fragments-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "room-of-death-e4cb9150",
+        "x": 328,
+        "y": 248,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-311"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p4-q311-cup",
+      "source": "near",
+      "map": "room-of-life-ec807886",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p4-q311-cup",
+      "script": "event-p4-q311-cup",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-311",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q311-cup-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "room-of-life-ec807886",
+        "x": 264,
+        "y": 344,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-311"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p4-q314-bear",
+      "source": "near",
+      "map": "lonely-plains-2171f652",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p4-q314-bear",
+      "script": "event-p4-q314-bear",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-314",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q314-bear-meat-secured",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "lonely-plains-2171f652",
+        "x": 360,
+        "y": 296,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-314"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p4-q317-wood",
+      "source": "near",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p4-q317-wood",
+      "script": "event-p4-q317-wood",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-317",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q317-wood-picked",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "eternal-snowy-forest-3-d519c1d9",
+        "x": 472,
+        "y": 504,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-317"
+      ],
+      "storyQuestIds": []
+    },
+    {
+      "id": "event-p4-q317-bridge",
+      "source": "near",
+      "map": "eternal-snowy-valley-f39c6607",
+      "near": "story-old-box-bef940fc",
+      "entity": "story-event-p4-q317-bridge",
+      "script": "event-p4-q317-bridge",
+      "repeat": true,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-317",
+            "status": "active"
+          },
+          {
+            "type": "flag",
+            "flag": "p4-q317-wood-picked",
+            "value": true
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q317-scorpions-cleared",
+              "value": true
+            }
+          }
+        ]
+      },
+      "place": {
+        "type": "fixed",
+        "map": "eternal-snowy-valley-f39c6607",
+        "x": 488,
+        "y": 552,
+        "source": "authored-placement"
+      },
+      "questIds": [
+        "quest-317"
       ],
       "storyQuestIds": []
     }
@@ -286011,54 +290099,28 @@
     {
       "id": "quest-274",
       "title": "易爆物品",
-      "description": "$R临时驻地$B的$R士兵$B或$R帐篷$B附近，收集能够爆破的东西。",
+      "description": "雪原1的追击队仍在搜捕。突袭他们的临时补给堆，从副队长手里夺下干火药与爆竹，再赶往山丘引雪崩。",
       "guidance": {
         "available": "易爆物品",
         "active": "易爆物品"
       },
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "powder",
-          "quantity": 10,
-          "label": "火药"
-        },
-        {
-          "id": "objective-1",
-          "kind": "item",
-          "target": "firecracker",
-          "quantity": 5,
-          "label": "爆竹"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "powder",
-          "quantity": 10,
-          "removal": "quantity"
-        },
-        {
-          "item": "firecracker",
-          "quantity": 5,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 13730,
         "money": 580,
         "items": []
       },
       "offerScript": null,
-      "progressText": "$R临时驻地$B的$R士兵$B或$R帐篷$B附近，收集能够爆破的东西。",
+      "progressText": "雪原1的追击队仍在搜捕。突袭他们的临时补给堆，从副队长手里夺下干火药与爆竹，再赶往山丘引雪崩。",
       "places": {
         "available": {
           "type": "fixed",
@@ -286068,237 +290130,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 136,
-              "y": 584,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 136,
-              "y": 728,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 168,
-              "y": 488,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 184,
-              "y": 744,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 248,
-              "y": 632,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 248,
-              "y": 744,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 328,
-              "y": 552,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 408,
-              "y": 664,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 472,
-              "y": 568,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 520,
-              "y": 552,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 520,
-              "y": 776,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 568,
-              "y": 648,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 664,
-              "y": 728,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-1-2c795118",
-              "x": 760,
-              "y": 728,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 104,
-              "y": 552,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 104,
-              "y": 712,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 136,
-              "y": 248,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 200,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 248,
-              "y": 680,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 296,
-              "y": 488,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 328,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 408,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 520,
-              "y": 600,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 568,
-              "y": 472,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 584,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-2-669b8e3a",
-              "x": 664,
-              "y": 680,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-east-crossroad-45fcbc15",
-              "x": 152,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-east-crossroad-45fcbc15",
-              "x": 152,
-              "y": 280,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-east-crossroad-45fcbc15",
-              "x": 248,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-east-crossroad-45fcbc15",
-              "x": 248,
-              "y": 280,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-north-crossroad-1ebeeab2",
-              "x": 136,
-              "y": 184,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-north-crossroad-1ebeeab2",
-              "x": 136,
-              "y": 248,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-north-crossroad-1ebeeab2",
-              "x": 232,
-              "y": 184,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-north-crossroad-1ebeeab2",
-              "x": 232,
-              "y": 248,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-west-crossroad-c7b20634",
-              "x": 168,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-west-crossroad-c7b20634",
-              "x": 168,
-              "y": 264,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-west-crossroad-c7b20634",
-              "x": 232,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "snowfield-west-crossroad-c7b20634",
-              "x": 232,
-              "y": 264,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "snowfield-1-2c795118",
+          "x": 520,
+          "y": 552,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -286311,7 +290147,8 @@
       "groupId": "native-group-137",
       "eventIds": [
         "event-300",
-        "event-301"
+        "event-301",
+        "event-p4-q274-camp"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -287202,31 +291039,16 @@
     {
       "id": "quest-285",
       "title": "艾尔凡的报答",
-      "description": "为了帮助凯恩而出现的$S艾尔凡$B在观察神殿的防御体系，&N为争得时间消灭$R古代精灵的蜡像$B和$R有动静的眼球怪标本$B各$R7只$B。",
+      "description": "艾尔凡正在侵入神殿防御体系。守在现世之关机关室的开关旁，击退两波扑来的守护者，为艾尔凡争取时间。",
       "guidance": {
         "available": "艾尔凡的报答",
         "active": "艾尔凡的报答"
       },
       "delivery": "story-ivan-8dc12928",
       "deliveryCharacterId": "npc-490",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "defeat",
-          "target": "enemy-elven-figure-1",
-          "quantity": 7,
-          "label": "古代精灵的蜡像"
-        },
-        {
-          "id": "objective-1",
-          "kind": "defeat",
-          "target": "enemy-moving-oogle-doll-1",
-          "quantity": 7,
-          "label": "有动静的眼球怪标本"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
       "itemCompletion": "all",
       "availableWhen": {
@@ -287241,8 +291063,8 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-285",
-      "progressText": "为了帮助凯恩而出现的$S艾尔凡$B在观察神殿的防御体系，&N为争得时间消灭$R古代精灵的蜡像$B和$R有动静的眼球怪标本$B各$R7只$B。",
-      "completeText": "你回来了~稍等。&N解毒魔法快结束了。",
+      "progressText": "艾尔凡正在侵入神殿防御体系。守在现世之关机关室的开关旁，击退两波扑来的守护者，为艾尔凡争取时间。",
+      "completeText": "撑过来了~稍等。&N解除防御的魔法快结束了。",
       "places": {
         "available": {
           "type": "fixed",
@@ -287252,111 +291074,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "engine-room-of-reality-a06620c7",
-              "x": 56,
-              "y": 184,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "engine-room-of-reality-a06620c7",
-              "x": 200,
-              "y": 152,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "engine-room-of-reality-a06620c7",
-              "x": 200,
-              "y": 536,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "engine-room-of-reality-a06620c7",
-              "x": 248,
-              "y": 280,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "engine-room-of-reality-a06620c7",
-              "x": 328,
-              "y": 408,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "engine-room-of-reality-a06620c7",
-              "x": 472,
-              "y": 216,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "engine-room-of-reality-a06620c7",
-              "x": 472,
-              "y": 360,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "engine-room-of-reality-a06620c7",
-              "x": 488,
-              "y": 488,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "engine-room-of-reality-a06620c7",
-              "x": 520,
-              "y": 616,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "engine-room-of-reality-a06620c7",
-              "x": 584,
-              "y": 152,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "engine-room-of-reality-a06620c7",
-              "x": 632,
-              "y": 552,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "hall-of-reality-bf3cc6de",
-              "x": 56,
-              "y": 248,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "hall-of-reality-bf3cc6de",
-              "x": 136,
-              "y": 152,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "hall-of-reality-bf3cc6de",
-              "x": 200,
-              "y": 264,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "hall-of-reality-bf3cc6de",
-              "x": 328,
-              "y": 264,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "hall-of-reality-bf3cc6de",
-              "x": 424,
-              "y": 184,
-              "source": "enemy-spawn"
-            },
-            {
-              "map": "hall-of-reality-bf3cc6de",
-              "x": 520,
-              "y": 296,
-              "source": "enemy-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "engine-room-of-reality-a06620c7",
+          "x": 88,
+          "y": 136,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -287369,7 +291091,8 @@
       "groupId": "native-group-236",
       "eventIds": [
         "event-321",
-        "event-476"
+        "event-476",
+        "event-p4-q285-guard"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -287602,37 +291325,23 @@
     {
       "id": "quest-289",
       "title": "多米尼克的报答",
-      "description": "$S多米尼克$B决定帮助不知所措的凯恩。&N去$R东边$B的$R深渊之关仓库$B寻找$R齿轮$B。",
+      "description": "多米尼克需要备用齿轮重排机关。前往深渊之关仓库深处，击败缠住齿轮架的变种毒蜘蛛，取回整套备用齿轮。",
       "guidance": {
         "available": "多米尼克的报答",
         "active": "多米尼克的报答"
       },
       "delivery": "dominique-632",
       "deliveryCharacterId": "npc-632",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "gear",
-          "quantity": 5,
-          "label": "齿轮"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "gear",
-          "quantity": 5,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 16450,
         "money": 700,
@@ -287640,7 +291349,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-289",
-      "progressText": "$S多米尼克$B决定帮助不知所措的凯恩。&N去$R东边$B的$R深渊之关仓库$B寻找$R齿轮$B。",
+      "progressText": "多米尼克需要备用齿轮重排机关。前往深渊之关仓库深处，击败缠住齿轮架的变种毒蜘蛛，取回整套备用齿轮。",
       "completeText": "稍等，慢工出细活~",
       "places": {
         "available": {
@@ -287651,51 +291360,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "abyss-warehouse-806a3779",
-              "x": 88,
-              "y": 520,
-              "source": "item-spawn"
-            },
-            {
-              "map": "abyss-warehouse-806a3779",
-              "x": 120,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "abyss-warehouse-806a3779",
-              "x": 152,
-              "y": 88,
-              "source": "item-spawn"
-            },
-            {
-              "map": "abyss-warehouse-806a3779",
-              "x": 152,
-              "y": 600,
-              "source": "item-spawn"
-            },
-            {
-              "map": "abyss-warehouse-806a3779",
-              "x": 344,
-              "y": 344,
-              "source": "item-spawn"
-            },
-            {
-              "map": "abyss-warehouse-806a3779",
-              "x": 424,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "abyss-warehouse-806a3779",
-              "x": 440,
-              "y": 600,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "abyss-warehouse-806a3779",
+          "x": 392,
+          "y": 136,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -287708,7 +291377,8 @@
       "groupId": "native-group-237",
       "eventIds": [
         "event-326",
-        "event-327"
+        "event-327",
+        "event-p4-q289-spider"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -287851,37 +291521,23 @@
     {
       "id": "quest-294",
       "title": "意外的友军",
-      "description": "圣女追击队士兵的贪婪反而让石巨人惊醒了。&N帮$R破碎的石巨人$B找回$R贪婪的追击队士兵$B拿走的$R5个魔力之核$B。",
+      "description": "帮破碎的石巨人夺回被追击队士兵抢走的魔力之核。前往黄泉之关东关深处，从分赃的贪兵手里抢回布袋。",
       "guidance": {
         "available": "意外的友军",
         "active": "意外的友军"
       },
       "delivery": "wrecked-guardian-846f6da3",
       "deliveryCharacterId": "npc-495",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "charm-core",
-          "quantity": 5,
-          "label": "魔力之核"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "charm-core",
-          "quantity": 5,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 16790,
         "money": 720,
@@ -287894,7 +291550,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-294",
-      "progressText": "圣女追击队士兵的贪婪反而让石巨人惊醒了。&N帮$R破碎的石巨人$B找回$R贪婪的追击队士兵$B拿走的$R5个魔力之核$B。",
+      "progressText": "帮破碎的石巨人夺回被追击队士兵抢走的魔力之核。前往黄泉之关东关深处，从分赃的贪兵手里抢回布袋。",
       "completeText": "咳咳咳...回来了...",
       "places": {
         "available": {
@@ -287905,57 +291561,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "east-room-of-afterlife-1a5eb722",
-              "x": 136,
-              "y": 376,
-              "source": "item-spawn"
-            },
-            {
-              "map": "east-room-of-afterlife-1a5eb722",
-              "x": 312,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "east-room-of-afterlife-1a5eb722",
-              "x": 360,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "east-room-of-afterlife-1a5eb722",
-              "x": 392,
-              "y": 456,
-              "source": "item-spawn"
-            },
-            {
-              "map": "east-room-of-afterlife-1a5eb722",
-              "x": 536,
-              "y": 120,
-              "source": "item-spawn"
-            },
-            {
-              "map": "east-room-of-afterlife-1a5eb722",
-              "x": 648,
-              "y": 408,
-              "source": "item-spawn"
-            },
-            {
-              "map": "east-room-of-afterlife-1a5eb722",
-              "x": 712,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "east-room-of-afterlife-1a5eb722",
-              "x": 712,
-              "y": 280,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "east-room-of-afterlife-1a5eb722",
+          "x": 632,
+          "y": 392,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -287968,7 +291578,8 @@
       "groupId": "native-group-238",
       "eventIds": [
         "event-333",
-        "event-334"
+        "event-334",
+        "event-p4-q294-greedy"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -289101,7 +292712,7 @@
     {
       "id": "quest-307",
       "title": "寻找柴火和毛衣材料",
-      "description": "收集壁炉点火需要的$R火之结晶$B和皮衣材料的$R狼皮$B各$R10个$B后返回$S猎手$B那里。",
+      "description": "找到足够烧旺壁炉的火之结晶和缝皮衣的狼皮。前往猎手之家门外的万年雪丛林3，击败地狱之幽灵火并猎取雪原狼皮。",
       "guidance": {
         "available": "寻找柴火和毛衣材料",
         "active": "寻找柴火和毛衣材料"
@@ -289110,42 +292721,16 @@
       "giverCharacterId": "npc-445",
       "delivery": "story-hunter-a227ec65",
       "deliveryCharacterId": "npc-445",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "fire-crystal",
-          "quantity": 10,
-          "label": "火之结晶"
-        },
-        {
-          "id": "objective-1",
-          "kind": "item",
-          "target": "wolfskin",
-          "quantity": 10,
-          "label": "狼皮"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "fire-crystal",
-          "quantity": 10,
-          "removal": "quantity"
-        },
-        {
-          "item": "wolfskin",
-          "quantity": 10,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 14920,
         "money": 620,
@@ -289153,7 +292738,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-307",
-      "progressText": "收集壁炉点火需要的$R火之结晶$B和皮衣材料的$R狼皮$B各$R10个$B后返回$S猎手$B那里。",
+      "progressText": "找到足够烧旺壁炉的火之结晶和缝皮衣的狼皮。前往猎手之家门外的万年雪丛林3，击败地狱之幽灵火并猎取雪原狼皮。",
       "completeText": "弄好了？那稍等。",
       "places": {
         "available": {
@@ -289167,130 +292752,16 @@
           "type": "alternatives",
           "spots": [
             {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
-              "x": 104,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
-              "x": 136,
-              "y": 600,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
-              "x": 152,
-              "y": 456,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
-              "x": 312,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
-              "x": 360,
-              "y": 584,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
-              "x": 440,
-              "y": 264,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
-              "x": 456,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
+              "map": "eternal-snowy-forest-3-d519c1d9",
               "x": 472,
-              "y": 632,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 104,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 104,
-              "y": 680,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 168,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 168,
-              "y": 552,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 216,
-              "y": 776,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 264,
-              "y": 376,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 328,
-              "y": 584,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 344,
-              "y": 88,
-              "source": "item-spawn"
+              "y": 72,
+              "source": "authored-placement"
             },
             {
               "map": "eternal-snowy-forest-3-d519c1d9",
               "x": 392,
-              "y": 776,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 408,
-              "y": 328,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 504,
-              "y": 424,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 536,
-              "y": 552,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 536,
-              "y": 728,
-              "source": "item-spawn"
+              "y": 312,
+              "source": "authored-placement"
             }
           ]
         },
@@ -289305,7 +292776,9 @@
       "groupId": "native-group-155",
       "eventIds": [
         "event-341",
-        "event-342"
+        "event-342",
+        "event-p4-q307-ghostfire",
+        "event-p4-q307-wolves"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -289371,49 +292844,23 @@
     {
       "id": "quest-311",
       "title": "频临崩溃",
-      "description": "$S精灵大长老$B的灵魂被消灭，神殿处于崩溃的边缘。&N在$R失忆之屋$B收集$R15个存在之碎片$B，&N在$R孕育之屋$B消灭$R王室亲卫队骑士$B收集$R5个盛着力量的杯子$B。",
+      "description": "大长老濒临消散。前往失忆之屋击退截走存在之碎片的追击队，再去孕育之屋突破王室亲卫队取得力量之杯。",
       "guidance": {
         "available": "频临崩溃",
         "active": "频临崩溃"
       },
       "delivery": "senior-elf-497",
       "deliveryCharacterId": "npc-497",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "existence-fragment",
-          "quantity": 15,
-          "label": "存在之碎片"
-        },
-        {
-          "id": "objective-1",
-          "kind": "item",
-          "target": "power-cup",
-          "quantity": 5,
-          "label": "盛着力量的杯子"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "existence-fragment",
-          "quantity": 15,
-          "removal": "quantity"
-        },
-        {
-          "item": "power-cup",
-          "quantity": 5,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 17640,
         "money": 740,
@@ -289430,7 +292877,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-311",
-      "progressText": "$S精灵大长老$B的灵魂被消灭，神殿处于崩溃的边缘。&N在$R失忆之屋$B收集$R15个存在之碎片$B，&N在$R孕育之屋$B消灭$R王室亲卫队骑士$B收集$R5个盛着力量的杯子$B。",
+      "progressText": "大长老濒临消散。前往失忆之屋击退截走存在之碎片的追击队，再去孕育之屋突破王室亲卫队取得力量之杯。",
       "completeText": "噢噢噢...都弄好了吗...",
       "places": {
         "available": {
@@ -289445,123 +292892,15 @@
           "spots": [
             {
               "map": "room-of-death-e4cb9150",
-              "x": 56,
-              "y": 264,
-              "source": "item-spawn"
+              "x": 328,
+              "y": 248,
+              "source": "authored-placement"
             },
             {
-              "map": "room-of-death-e4cb9150",
-              "x": 120,
-              "y": 184,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 152,
-              "y": 296,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 200,
-              "y": 88,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 248,
-              "y": 376,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
+              "map": "room-of-life-ec807886",
               "x": 264,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 312,
-              "y": 248,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 376,
-              "y": 136,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 408,
-              "y": 392,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 456,
-              "y": 440,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 488,
-              "y": 232,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 552,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 568,
-              "y": 408,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 616,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-death-e4cb9150",
-              "x": 712,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-life-ec807886",
-              "x": 136,
-              "y": 552,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-life-ec807886",
-              "x": 200,
-              "y": 248,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-life-ec807886",
-              "x": 280,
-              "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-life-ec807886",
-              "x": 392,
-              "y": 552,
-              "source": "item-spawn"
-            },
-            {
-              "map": "room-of-life-ec807886",
-              "x": 408,
-              "y": 184,
-              "source": "item-spawn"
+              "y": 344,
+              "source": "authored-placement"
             }
           ]
         },
@@ -289576,7 +292915,9 @@
       "groupId": "native-group-239",
       "eventIds": [
         "event-357",
-        "event-358"
+        "event-358",
+        "event-p4-q311-cup",
+        "event-p4-q311-fragments"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -289701,37 +293042,23 @@
     {
       "id": "quest-314",
       "title": "难得的平稳",
-      "description": "不知道为什么，凯恩和一个$S无名的退役骑士$B一起生活。&N退役骑士让你去$R宁静平原$B一带抓捕$R宽掌巨熊$B收集$R10个$B$R熊肉$B。",
+      "description": "凯恩失忆后与退役骑士同住。前往宁静平原中段草坡，猎杀一头宽掌巨熊取回新鲜熊肉。",
       "guidance": {
         "available": "难得的平稳",
         "active": "难得的平稳"
       },
       "delivery": "story-veteran-eaf2cb52",
       "deliveryCharacterId": "npc-498",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "bear-meat",
-          "quantity": 10,
-          "label": "熊肉"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "bear-meat",
-          "quantity": 10,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 17980,
         "money": 750,
@@ -289739,7 +293066,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-314",
-      "progressText": "不知道为什么，凯恩和一个$S无名的退役骑士$B一起生活。&N退役骑士让你去$R宁静平原$B一带抓捕$R宽掌巨熊$B收集$R10个$B$R熊肉$B。",
+      "progressText": "凯恩失忆后与退役骑士同住。前往宁静平原中段草坡，猎杀一头宽掌巨熊取回新鲜熊肉。",
       "places": {
         "available": {
           "type": "fixed",
@@ -289749,39 +293076,11 @@
           "source": "quest-available-event"
         },
         "active": {
-          "type": "alternatives",
-          "spots": [
-            {
-              "map": "lonely-plains-2171f652",
-              "x": 168,
-              "y": 616,
-              "source": "item-spawn"
-            },
-            {
-              "map": "lonely-plains-2171f652",
-              "x": 296,
-              "y": 200,
-              "source": "item-spawn"
-            },
-            {
-              "map": "lonely-plains-2171f652",
-              "x": 376,
-              "y": 312,
-              "source": "item-spawn"
-            },
-            {
-              "map": "lonely-plains-2171f652",
-              "x": 648,
-              "y": 168,
-              "source": "item-spawn"
-            },
-            {
-              "map": "lonely-plains-2171f652",
-              "x": 664,
-              "y": 472,
-              "source": "item-spawn"
-            }
-          ]
+          "type": "fixed",
+          "map": "lonely-plains-2171f652",
+          "x": 360,
+          "y": 296,
+          "source": "authored-placement"
         },
         "ready": {
           "type": "fixed",
@@ -289794,7 +293093,8 @@
       "groupId": "native-group-156",
       "eventIds": [
         "event-362",
-        "event-363"
+        "event-363",
+        "event-p4-q314-bear"
       ],
       "nextQuestIds": [],
       "storyEventIds": [],
@@ -289937,37 +293237,23 @@
     {
       "id": "quest-317",
       "title": "被弄坏的桥",
-      "description": "去往$R古代精灵神殿$B路上的桥坏了。&N收集修桥所需的$R粗大的树$B后，去找$R万年雪峡谷$B的$S猎手$B。&N粗大的树在$R万年雪峡谷$B处处都是。",
+      "description": "去往古代精灵神殿路上的桥坏了。沿万年雪丛林3向北去万年雪峡谷的路上挑一根粗木料，扛到桥头交给猎手并击退惊出的雪原蝎子。",
       "guidance": {
         "available": "被弄坏的桥",
         "active": "被弄坏的桥"
       },
       "delivery": "story-hunter-a227ec65",
       "deliveryCharacterId": "npc-445",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
-      "goals": [
-        {
-          "id": "objective",
-          "kind": "item",
-          "target": "thick-wood",
-          "quantity": 10,
-          "label": "粗大的树"
-        }
-      ],
+      "goals": [],
       "onAcceptItems": [],
-      "itemCompletion": "equipped-item-shortcut",
+      "itemCompletion": "all",
       "availableWhen": {
         "type": "all",
         "conditions": []
       },
-      "handoverItems": [
-        {
-          "item": "thick-wood",
-          "quantity": 10,
-          "removal": "quantity"
-        }
-      ],
+      "handoverItems": [],
       "rewards": {
         "experience": 14920,
         "money": 620,
@@ -289975,7 +293261,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-317",
-      "progressText": "去往$R古代精灵神殿$B路上的桥坏了。&N收集修桥所需的$R粗大的树$B后，去找$R万年雪峡谷$B的$S猎手$B。&N粗大的树在$R万年雪峡谷$B处处都是。",
+      "progressText": "去往古代精灵神殿路上的桥坏了。沿万年雪丛林3向北去万年雪峡谷的路上挑一根粗木料，扛到桥头交给猎手并击退惊出的雪原蝎子。",
       "completeText": "嗯，这些就差不多了，稍等。",
       "places": {
         "available": {
@@ -289989,52 +293275,16 @@
           "type": "alternatives",
           "spots": [
             {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
-              "x": 120,
-              "y": 632,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
-              "x": 248,
-              "y": 280,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
-              "x": 488,
-              "y": 360,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-2-b7e43e5f",
-              "x": 488,
-              "y": 584,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 72,
-              "y": 728,
-              "source": "item-spawn"
-            },
-            {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 200,
-              "y": 152,
-              "source": "item-spawn"
-            },
-            {
               "map": "eternal-snowy-forest-3-d519c1d9",
               "x": 472,
               "y": 504,
-              "source": "item-spawn"
+              "source": "authored-placement"
             },
             {
-              "map": "eternal-snowy-forest-3-d519c1d9",
-              "x": 536,
-              "y": 56,
-              "source": "item-spawn"
+              "map": "eternal-snowy-valley-f39c6607",
+              "x": 488,
+              "y": 552,
+              "source": "authored-placement"
             }
           ]
         },
@@ -290049,7 +293299,9 @@
       "groupId": "native-group-157",
       "eventIds": [
         "event-342",
-        "event-343"
+        "event-343",
+        "event-p4-q317-bridge",
+        "event-p4-q317-wood"
       ],
       "nextQuestIds": [],
       "storyEventIds": []
@@ -315792,6 +319044,291 @@
           }
         ]
       }
+    },
+    {
+      "id": "story-event-p4-q274-camp",
+      "map": "snowfield-1-2c795118",
+      "actor": "story-old-box-bef940fc",
+      "x": 520,
+      "y": 552,
+      "facing": "south",
+      "authority": "story",
+      "hint": "追击队补给堆",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-274",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q274-explosives-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p4-q289-spider",
+      "map": "abyss-warehouse-806a3779",
+      "actor": "story-old-box-bef940fc",
+      "x": 392,
+      "y": 136,
+      "facing": "south",
+      "authority": "story",
+      "hint": "缠满蛛丝的备用齿轮架",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-289",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q289-gear-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p4-q294-greedy",
+      "map": "east-room-of-afterlife-1a5eb722",
+      "actor": "story-old-box-bef940fc",
+      "x": 632,
+      "y": 392,
+      "facing": "south",
+      "authority": "story",
+      "hint": "走廊深处的行囊",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-294",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q294-cores-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p4-q307-ghostfire",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "actor": "story-old-box-bef940fc",
+      "x": 472,
+      "y": 72,
+      "facing": "south",
+      "authority": "story",
+      "hint": "燃烧最旺的幽蓝火堆",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-307",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q307-fire-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p4-q307-wolves",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "actor": "story-old-box-bef940fc",
+      "x": 392,
+      "y": 312,
+      "facing": "south",
+      "authority": "story",
+      "hint": "雪原狼群",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-307",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q307-wolf-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p4-q311-fragments",
+      "map": "room-of-death-e4cb9150",
+      "actor": "story-old-box-bef940fc",
+      "x": 328,
+      "y": 248,
+      "facing": "south",
+      "authority": "story",
+      "hint": "散落的存在之碎片",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-311",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q311-fragments-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p4-q311-cup",
+      "map": "room-of-life-ec807886",
+      "actor": "story-old-box-bef940fc",
+      "x": 264,
+      "y": 344,
+      "facing": "south",
+      "authority": "story",
+      "hint": "孕育之屋深处的祭台",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-311",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q311-cup-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p4-q314-bear",
+      "map": "lonely-plains-2171f652",
+      "actor": "story-old-box-bef940fc",
+      "x": 360,
+      "y": 296,
+      "facing": "south",
+      "authority": "story",
+      "hint": "草坡上的低吼",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-314",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q314-bear-meat-secured",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p4-q317-wood",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "actor": "story-old-box-bef940fc",
+      "x": 472,
+      "y": 504,
+      "facing": "south",
+      "authority": "story",
+      "hint": "雪坡下的老松木料",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-317",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q317-wood-picked",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-event-p4-q317-bridge",
+      "map": "eternal-snowy-valley-f39c6607",
+      "actor": "story-old-box-bef940fc",
+      "x": 488,
+      "y": 552,
+      "facing": "south",
+      "authority": "story",
+      "hint": "断桥南侧",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "quest-317",
+            "status": "active"
+          },
+          {
+            "type": "flag",
+            "flag": "p4-q317-wood-picked",
+            "value": true
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "flag": "p4-q317-scorpions-cleared",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ],
   "enemyPlacements": [
@@ -318000,6 +321537,162 @@
           "type": "quest",
           "quest": "quest-249",
           "status": "active"
+        }
+      }
+    },
+    {
+      "id": "rule-p4-q274-chasers-chief-hold",
+      "map": "snowfield-1-2c795118",
+      "enemyId": "enemy-chasers-chief-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-274",
+          "status": "active"
+        }
+      }
+    },
+    {
+      "id": "rule-p4-event-p4-q285-guard-waiting-enemy-elven-figure-1",
+      "map": "engine-room-of-reality-a06620c7",
+      "enemyId": "enemy-elven-figure-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p4-q285-guard",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p4-event-p4-q285-guard-waiting-enemy-moving-oogle-doll-1",
+      "map": "engine-room-of-reality-a06620c7",
+      "enemyId": "enemy-moving-oogle-doll-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p4-q285-guard",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p4-q289-poison-spider-hold",
+      "map": "abyss-warehouse-806a3779",
+      "enemyId": "enemy-ancient-mutated-poison-spider-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "quest",
+          "quest": "quest-289",
+          "status": "active"
+        }
+      }
+    },
+    {
+      "id": "rule-p4-q307-ghostfire-hold",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "enemyId": "enemy-hell-ghostfire-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "quest",
+              "quest": "quest-307",
+              "status": "active"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "flag",
+                "flag": "p4-q307-fire-secured",
+                "value": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rule-p4-event-p4-q311-fragments-waiting-enemy-chasers-elite-archer-1",
+      "map": "room-of-death-e4cb9150",
+      "enemyId": "enemy-chasers-elite-archer-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p4-q311-fragments",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p4-event-p4-q311-fragments-waiting-enemy-yuhar-s-pet-1",
+      "map": "room-of-death-e4cb9150",
+      "enemyId": "enemy-yuhar-s-pet-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p4-q311-fragments",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p4-event-p4-q311-cup-waiting-enemy-spirit-of-the-ancient-elves-1",
+      "map": "room-of-life-ec807886",
+      "enemyId": "enemy-spirit-of-the-ancient-elves-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p4-q311-cup",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p4-event-p4-q311-cup-waiting-enemy-royal-family-s-knight-1",
+      "map": "room-of-life-ec807886",
+      "enemyId": "enemy-royal-family-s-knight-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p4-q311-cup",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p4-event-p4-q314-bear-waiting-enemy-red-eyed-wolf-1",
+      "map": "lonely-plains-2171f652",
+      "enemyId": "enemy-red-eyed-wolf-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p4-q314-bear",
+          "status": "waiting"
+        }
+      }
+    },
+    {
+      "id": "rule-p4-event-p4-q314-bear-waiting-enemy-bigfoot-bear-1",
+      "map": "lonely-plains-2171f652",
+      "enemyId": "enemy-bigfoot-bear-1",
+      "condition": {
+        "type": "not",
+        "condition": {
+          "type": "event",
+          "event": "event-p4-q314-bear",
+          "status": "waiting"
         }
       }
     }

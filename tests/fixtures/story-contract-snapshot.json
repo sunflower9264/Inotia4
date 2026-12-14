@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 12,
+  "saveFormat": 13,
   "saveIdentity": [
     "choice:choice-0",
     "choice:choice-1",
@@ -673,6 +673,17 @@
     "event:event-p3-q245-wasphive",
     "event:event-p3-q246-turtle",
     "event:event-p3-q249-werewolf",
+    "event:event-p4-q274-camp",
+    "event:event-p4-q285-guard",
+    "event:event-p4-q289-spider",
+    "event:event-p4-q294-greedy",
+    "event:event-p4-q307-ghostfire",
+    "event:event-p4-q307-wolves",
+    "event:event-p4-q311-cup",
+    "event:event-p4-q311-fragments",
+    "event:event-p4-q314-bear",
+    "event:event-p4-q317-bridge",
+    "event:event-p4-q317-wood",
     "event:event-q76-cargo-ambush",
     "event:event-q77-serpent-nest",
     "event:event-quest-11-ambush",
@@ -696,6 +707,17 @@
     "flag:p3-q245-honey-secured",
     "flag:p3-q246-crystal-secured",
     "flag:p3-q249-wheat-secured",
+    "flag:p4-q274-explosives-secured",
+    "flag:p4-q285-guard-cleared",
+    "flag:p4-q289-gear-secured",
+    "flag:p4-q294-cores-secured",
+    "flag:p4-q307-fire-secured",
+    "flag:p4-q307-wolf-secured",
+    "flag:p4-q311-cup-secured",
+    "flag:p4-q311-fragments-secured",
+    "flag:p4-q314-bear-meat-secured",
+    "flag:p4-q317-scorpions-cleared",
+    "flag:p4-q317-wood-picked",
     "flag:quest-39-flank-cleared",
     "flag:quest-471-defended-charles",
     "flag:quest-471-teased-helen",
@@ -929,6 +951,16 @@
     "placement:story-event-p3-q245-wasphive",
     "placement:story-event-p3-q246-turtle",
     "placement:story-event-p3-q249-werewolf",
+    "placement:story-event-p4-q274-camp",
+    "placement:story-event-p4-q289-spider",
+    "placement:story-event-p4-q294-greedy",
+    "placement:story-event-p4-q307-ghostfire",
+    "placement:story-event-p4-q307-wolves",
+    "placement:story-event-p4-q311-cup",
+    "placement:story-event-p4-q311-fragments",
+    "placement:story-event-p4-q314-bear",
+    "placement:story-event-p4-q317-bridge",
+    "placement:story-event-p4-q317-wood",
     "placement:story-npc-100",
     "placement:story-npc-113",
     "placement:story-npc-121",
@@ -1294,8 +1326,6 @@
     "quest-goal:quest-250/objective",
     "quest-goal:quest-253/objective",
     "quest-goal:quest-261/objective",
-    "quest-goal:quest-274/objective",
-    "quest-goal:quest-274/objective-1",
     "quest-goal:quest-277/objective",
     "quest-goal:quest-278/objective",
     "quest-goal:quest-279/objective",
@@ -1303,12 +1333,8 @@
     "quest-goal:quest-281/objective",
     "quest-goal:quest-282/objective",
     "quest-goal:quest-282/objective-1",
-    "quest-goal:quest-285/objective",
-    "quest-goal:quest-285/objective-1",
     "quest-goal:quest-286/objective",
-    "quest-goal:quest-289/objective",
     "quest-goal:quest-290/objective",
-    "quest-goal:quest-294/objective",
     "quest-goal:quest-295/objective",
     "quest-goal:quest-299/objective",
     "quest-goal:quest-300/objective",
@@ -1316,12 +1342,6 @@
     "quest-goal:quest-303/objective",
     "quest-goal:quest-303/objective-1",
     "quest-goal:quest-304/objective",
-    "quest-goal:quest-307/objective",
-    "quest-goal:quest-307/objective-1",
-    "quest-goal:quest-311/objective",
-    "quest-goal:quest-311/objective-1",
-    "quest-goal:quest-314/objective",
-    "quest-goal:quest-317/objective",
     "quest-goal:quest-32/objective",
     "quest-goal:quest-33/objective",
     "quest-goal:quest-34/objective",
@@ -5683,6 +5703,46 @@
     "script-node:event-p3-q249-werewolf/battle-lost",
     "script-node:event-p3-q249-werewolf/battle-won",
     "script-node:event-p3-q249-werewolf/scene-1",
+    "script-node:event-p4-q274-camp/battle-lost",
+    "script-node:event-p4-q274-camp/battle-won",
+    "script-node:event-p4-q274-camp/scene-1",
+    "script-node:event-p4-q285-guard/battle-lost",
+    "script-node:event-p4-q285-guard/battle-won",
+    "script-node:event-p4-q285-guard/scene-1",
+    "script-node:event-p4-q285-guard/wave-broken",
+    "script-node:event-p4-q289-spider/battle-lost",
+    "script-node:event-p4-q289-spider/battle-won",
+    "script-node:event-p4-q289-spider/scene-1",
+    "script-node:event-p4-q294-greedy/battle-lost",
+    "script-node:event-p4-q294-greedy/battle-won",
+    "script-node:event-p4-q294-greedy/scene-1",
+    "script-node:event-p4-q307-ghostfire/all-ready",
+    "script-node:event-p4-q307-ghostfire/battle-lost",
+    "script-node:event-p4-q307-ghostfire/battle-won",
+    "script-node:event-p4-q307-ghostfire/partial",
+    "script-node:event-p4-q307-ghostfire/scene-1",
+    "script-node:event-p4-q307-wolves/all-ready",
+    "script-node:event-p4-q307-wolves/battle-lost",
+    "script-node:event-p4-q307-wolves/battle-won",
+    "script-node:event-p4-q307-wolves/partial",
+    "script-node:event-p4-q307-wolves/scene-1",
+    "script-node:event-p4-q311-cup/all-ready",
+    "script-node:event-p4-q311-cup/battle-lost",
+    "script-node:event-p4-q311-cup/battle-won",
+    "script-node:event-p4-q311-cup/partial",
+    "script-node:event-p4-q311-cup/scene-1",
+    "script-node:event-p4-q311-fragments/all-ready",
+    "script-node:event-p4-q311-fragments/battle-lost",
+    "script-node:event-p4-q311-fragments/battle-won",
+    "script-node:event-p4-q311-fragments/partial",
+    "script-node:event-p4-q311-fragments/scene-1",
+    "script-node:event-p4-q314-bear/battle-lost",
+    "script-node:event-p4-q314-bear/battle-won",
+    "script-node:event-p4-q314-bear/scene-1",
+    "script-node:event-p4-q317-bridge/battle-lost",
+    "script-node:event-p4-q317-bridge/battle-won",
+    "script-node:event-p4-q317-bridge/scene-1",
+    "script-node:event-p4-q317-wood/scene-1",
     "script-node:event-q76-cargo-ambush/battle-lost",
     "script-node:event-q76-cargo-ambush/battle-start",
     "script-node:event-q76-cargo-ambush/battle-won",
@@ -6809,6 +6869,17 @@
     "script:event-p3-q245-wasphive",
     "script:event-p3-q246-turtle",
     "script:event-p3-q249-werewolf",
+    "script:event-p4-q274-camp",
+    "script:event-p4-q285-guard",
+    "script:event-p4-q289-spider",
+    "script:event-p4-q294-greedy",
+    "script:event-p4-q307-ghostfire",
+    "script:event-p4-q307-wolves",
+    "script:event-p4-q311-cup",
+    "script:event-p4-q311-fragments",
+    "script:event-p4-q314-bear",
+    "script:event-p4-q317-bridge",
+    "script:event-p4-q317-wood",
     "script:event-q76-cargo-ambush",
     "script:event-q77-serpent-nest",
     "script:event-quest-11-ambush",
@@ -8692,8 +8763,6 @@
     "quest-goal-definition:quest-250/objective:item:refined-flourx1",
     "quest-goal-definition:quest-253/objective:item:purified-watersx1",
     "quest-goal-definition:quest-261/objective:interact:npc-435x2",
-    "quest-goal-definition:quest-274/objective-1:item:firecrackerx5",
-    "quest-goal-definition:quest-274/objective:item:powderx10",
     "quest-goal-definition:quest-277/objective:interact:npc-469x1",
     "quest-goal-definition:quest-278/objective:defeat:enemy-gray-eyed-mosquito-1x7",
     "quest-goal-definition:quest-279/objective:item:iceshell-turtle-s-shellx3",
@@ -8701,12 +8770,8 @@
     "quest-goal-definition:quest-281/objective:item:poisonfrost-spider-s-eggsx4",
     "quest-goal-definition:quest-282/objective-1:interact:npc-471x3",
     "quest-goal-definition:quest-282/objective:interact:npc-470x3",
-    "quest-goal-definition:quest-285/objective-1:defeat:enemy-moving-oogle-doll-1x7",
-    "quest-goal-definition:quest-285/objective:defeat:enemy-elven-figure-1x7",
     "quest-goal-definition:quest-286/objective:item:royal-necklacex1",
-    "quest-goal-definition:quest-289/objective:item:gearx5",
     "quest-goal-definition:quest-290/objective:item:royal-braceletx1",
-    "quest-goal-definition:quest-294/objective:item:charm-corex5",
     "quest-goal-definition:quest-295/objective:item:royal-daggerx1",
     "quest-goal-definition:quest-299/objective:item:sweet-honeyx3",
     "quest-goal-definition:quest-300/objective:defeat:enemy-vicious-bear-1x4",
@@ -8714,12 +8779,6 @@
     "quest-goal-definition:quest-303/objective-1:item:bush-turtle-tearsx3",
     "quest-goal-definition:quest-303/objective:item:gray-rat-fangsx3",
     "quest-goal-definition:quest-304/objective:item:drow-warrior-s-swordx1",
-    "quest-goal-definition:quest-307/objective-1:item:wolfskinx10",
-    "quest-goal-definition:quest-307/objective:item:fire-crystalx10",
-    "quest-goal-definition:quest-311/objective-1:item:power-cupx5",
-    "quest-goal-definition:quest-311/objective:item:existence-fragmentx15",
-    "quest-goal-definition:quest-314/objective:item:bear-meatx10",
-    "quest-goal-definition:quest-317/objective:item:thick-woodx10",
     "quest-goal-definition:quest-32/objective:item:prison-keyx1",
     "quest-goal-definition:quest-33/objective:item:prison-key-2x1",
     "quest-goal-definition:quest-34/objective:item:prison-key-3x1",
@@ -8901,9 +8960,9 @@
   ],
   "summary": {
     "quests": 352,
-    "events": 627,
-    "scripts": 967,
-    "stages": 797
+    "events": 638,
+    "scripts": 978,
+    "stages": 827
   },
   "quests": {
     "cardinal-summons": {
@@ -15324,12 +15383,13 @@
       "groupId": "native-group-137",
       "eventIds": [
         "event-300",
-        "event-301"
+        "event-301",
+        "event-p4-q274-camp"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "易爆物品",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -15342,24 +15402,14 @@
           "snowfield-1-2c795118"
         ],
         "active": [
-          "snowfield-1-2c795118",
-          "snowfield-2-669b8e3a",
-          "snowfield-east-crossroad-45fcbc15",
-          "snowfield-north-crossroad-1ebeeab2",
-          "snowfield-west-crossroad-c7b20634"
+          "snowfield-1-2c795118"
         ],
         "ready": [
           "snowfield-1-2c795118"
         ]
       },
-      "goals": [
-        "item:powderx10",
-        "item:firecrackerx5"
-      ],
-      "handoverItems": [
-        "firecrackerx5:quantity",
-        "powderx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 13730,
@@ -15801,12 +15851,13 @@
       "groupId": "native-group-236",
       "eventIds": [
         "event-321",
-        "event-476"
+        "event-476",
+        "event-p4-q285-guard"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "艾尔凡的报答",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -15819,17 +15870,13 @@
           "engine-room-of-reality-a06620c7"
         ],
         "active": [
-          "engine-room-of-reality-a06620c7",
-          "hall-of-reality-bf3cc6de"
+          "engine-room-of-reality-a06620c7"
         ],
         "ready": [
           "engine-room-of-reality-a06620c7"
         ]
       },
-      "goals": [
-        "defeat:enemy-elven-figure-1x7",
-        "defeat:enemy-moving-oogle-doll-1x7"
-      ],
+      "goals": [],
       "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
@@ -15977,12 +16024,13 @@
       "groupId": "native-group-237",
       "eventIds": [
         "event-326",
-        "event-327"
+        "event-327",
+        "event-p4-q289-spider"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "多米尼克的报答",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -16001,12 +16049,8 @@
           "abyss-engine-room-be5a127f"
         ]
       },
-      "goals": [
-        "item:gearx5"
-      ],
-      "handoverItems": [
-        "gearx5:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 16450,
@@ -16155,12 +16199,13 @@
       "groupId": "native-group-238",
       "eventIds": [
         "event-333",
-        "event-334"
+        "event-334",
+        "event-p4-q294-greedy"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "意外的友军",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -16179,12 +16224,8 @@
           "east-room-of-afterlife-1a5eb722"
         ]
       },
-      "goals": [
-        "item:charm-corex5"
-      ],
-      "handoverItems": [
-        "charm-corex5:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 16790,
@@ -16672,12 +16713,14 @@
       "groupId": "native-group-155",
       "eventIds": [
         "event-341",
-        "event-342"
+        "event-342",
+        "event-p4-q307-ghostfire",
+        "event-p4-q307-wolves"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "寻找柴火和毛衣材料",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": "npc-445",
@@ -16690,21 +16733,14 @@
           "hunter-s-house-41096fbb"
         ],
         "active": [
-          "eternal-snowy-forest-2-b7e43e5f",
           "eternal-snowy-forest-3-d519c1d9"
         ],
         "ready": [
           "hunter-s-house-41096fbb"
         ]
       },
-      "goals": [
-        "item:fire-crystalx10",
-        "item:wolfskinx10"
-      ],
-      "handoverItems": [
-        "fire-crystalx10:quantity",
-        "wolfskinx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 14920,
@@ -16762,12 +16798,14 @@
       "groupId": "native-group-239",
       "eventIds": [
         "event-357",
-        "event-358"
+        "event-358",
+        "event-p4-q311-cup",
+        "event-p4-q311-fragments"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "频临崩溃",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -16787,14 +16825,8 @@
           "room-of-regression-e6dc8769"
         ]
       },
-      "goals": [
-        "item:existence-fragmentx15",
-        "item:power-cupx5"
-      ],
-      "handoverItems": [
-        "existence-fragmentx15:quantity",
-        "power-cupx5:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 17640,
@@ -16900,12 +16932,13 @@
       "groupId": "native-group-156",
       "eventIds": [
         "event-362",
-        "event-363"
+        "event-363",
+        "event-p4-q314-bear"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "难得的平稳",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -16924,12 +16957,8 @@
           "lonely-plains-2171f652"
         ]
       },
-      "goals": [
-        "item:bear-meatx10"
-      ],
-      "handoverItems": [
-        "bear-meatx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 17980,
@@ -17036,12 +17065,14 @@
       "groupId": "native-group-157",
       "eventIds": [
         "event-342",
-        "event-343"
+        "event-343",
+        "event-p4-q317-bridge",
+        "event-p4-q317-wood"
       ],
       "storyEventIds": [],
       "nextQuestIds": [],
       "title": "被弄坏的桥",
-      "completion": "all",
+      "completion": "story",
       "repeat": false,
       "availableWhen": "always",
       "giver": null,
@@ -17054,19 +17085,15 @@
           "eternal-snowy-forest-3-d519c1d9"
         ],
         "active": [
-          "eternal-snowy-forest-2-b7e43e5f",
-          "eternal-snowy-forest-3-d519c1d9"
+          "eternal-snowy-forest-3-d519c1d9",
+          "eternal-snowy-valley-f39c6607"
         ],
         "ready": [
           "eternal-snowy-valley-f39c6607"
         ]
       },
-      "goals": [
-        "item:thick-woodx10"
-      ],
-      "handoverItems": [
-        "thick-woodx10:quantity"
-      ],
+      "goals": [],
+      "handoverItems": [],
       "onAcceptItems": [],
       "rewards": {
         "exp": 14920,
@@ -34907,6 +34934,193 @@
       "repeat": true,
       "condition": "(quest:quest-249:active&!(flag:p3-q249-wheat-secured=true))",
       "script": "event-p3-q249-werewolf"
+    },
+    "event-p4-q274-camp": {
+      "questIds": [
+        "quest-274"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "snowfield-1-2c795118",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p4-q274-camp",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-274:active&!(flag:p4-q274-explosives-secured=true))",
+      "script": "event-p4-q274-camp"
+    },
+    "event-p4-q285-guard": {
+      "questIds": [
+        "quest-285"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "engine-room-of-reality-a06620c7",
+      "key": null,
+      "near": "trigger-cb2455aa",
+      "nearCharacterId": "npc-94",
+      "entity": null,
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-285:active&!(flag:p4-q285-guard-cleared=true))",
+      "script": "event-p4-q285-guard"
+    },
+    "event-p4-q289-spider": {
+      "questIds": [
+        "quest-289"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "abyss-warehouse-806a3779",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p4-q289-spider",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-289:active&!(flag:p4-q289-gear-secured=true))",
+      "script": "event-p4-q289-spider"
+    },
+    "event-p4-q294-greedy": {
+      "questIds": [
+        "quest-294"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "east-room-of-afterlife-1a5eb722",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p4-q294-greedy",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-294:active&!(flag:p4-q294-cores-secured=true))",
+      "script": "event-p4-q294-greedy"
+    },
+    "event-p4-q307-ghostfire": {
+      "questIds": [
+        "quest-307"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p4-q307-ghostfire",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-307:active&!(flag:p4-q307-fire-secured=true))",
+      "script": "event-p4-q307-ghostfire"
+    },
+    "event-p4-q307-wolves": {
+      "questIds": [
+        "quest-307"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p4-q307-wolves",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-307:active&!(flag:p4-q307-wolf-secured=true))",
+      "script": "event-p4-q307-wolves"
+    },
+    "event-p4-q311-cup": {
+      "questIds": [
+        "quest-311"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "room-of-life-ec807886",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p4-q311-cup",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-311:active&!(flag:p4-q311-cup-secured=true))",
+      "script": "event-p4-q311-cup"
+    },
+    "event-p4-q311-fragments": {
+      "questIds": [
+        "quest-311"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "room-of-death-e4cb9150",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p4-q311-fragments",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-311:active&!(flag:p4-q311-fragments-secured=true))",
+      "script": "event-p4-q311-fragments"
+    },
+    "event-p4-q314-bear": {
+      "questIds": [
+        "quest-314"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "lonely-plains-2171f652",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p4-q314-bear",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-314:active&!(flag:p4-q314-bear-meat-secured=true))",
+      "script": "event-p4-q314-bear"
+    },
+    "event-p4-q317-bridge": {
+      "questIds": [
+        "quest-317"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "eternal-snowy-valley-f39c6607",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p4-q317-bridge",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-317:active&flag:p4-q317-wood-picked=true&!(flag:p4-q317-scorpions-cleared=true))",
+      "script": "event-p4-q317-bridge"
+    },
+    "event-p4-q317-wood": {
+      "questIds": [
+        "quest-317"
+      ],
+      "storyQuestIds": [],
+      "storyRole": null,
+      "source": "near",
+      "map": "eternal-snowy-forest-3-d519c1d9",
+      "key": null,
+      "near": "story-old-box-bef940fc",
+      "nearCharacterId": null,
+      "entity": "story-event-p4-q317-wood",
+      "region": null,
+      "repeat": true,
+      "condition": "(quest:quest-317:active&!(flag:p4-q317-wood-picked=true))",
+      "script": "event-p4-q317-wood"
     },
     "event-q76-cargo-ambush": {
       "questIds": [
@@ -63785,6 +63999,333 @@
         }
       }
     },
+    "event-p4-q274-camp": {
+      "owner": "event:event-p4-q274-camp",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "snowfield-1-2c795118@520,552:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p4-q274-explosives-secured=true",
+            "quest:script-ready:quest-274"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "snowfield-1-2c795118@520,552:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p4-q274-camp-battle@snowfield-1-2c795118{lost->event-p4-q274-camp/battle-lost,won->event-p4-q274-camp/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p4-q285-guard": {
+      "owner": "event:event-p4-q285-guard",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "engine-room-of-reality-a06620c7@88,136:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p4-q285-guard-cleared=true",
+            "quest:script-ready:quest-285"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "engine-room-of-reality-a06620c7@88,136:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p4-q285-guard-wave1@engine-room-of-reality-a06620c7{lost->event-p4-q285-guard/battle-lost,won->event-p4-q285-guard/wave-broken}+b(28)"
+        },
+        "wave-broken": {
+          "stages": [
+            "engine-room-of-reality-a06620c7@88,136:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p4-q285-guard-wave2@engine-room-of-reality-a06620c7{lost->event-p4-q285-guard/battle-lost,won->event-p4-q285-guard/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p4-q289-spider": {
+      "owner": "event:event-p4-q289-spider",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "abyss-warehouse-806a3779@392,136:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p4-q289-gear-secured=true",
+            "quest:script-ready:quest-289"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "abyss-warehouse-806a3779@392,136:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p4-q289-spider-battle@abyss-warehouse-806a3779{lost->event-p4-q289-spider/battle-lost,won->event-p4-q289-spider/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p4-q294-greedy": {
+      "owner": "event:event-p4-q294-greedy",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "east-room-of-afterlife-1a5eb722@632,392:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p4-q294-cores-secured=true",
+            "quest:script-ready:quest-294"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "east-room-of-afterlife-1a5eb722@632,392:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p4-q294-greedy-battle@east-room-of-afterlife-1a5eb722{lost->event-p4-q294-greedy/battle-lost,won->event-p4-q294-greedy/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p4-q307-ghostfire": {
+      "owner": "event:event-p4-q307-ghostfire",
+      "entry": "scene-1",
+      "nodes": {
+        "all-ready": {
+          "stages": [
+            "eternal-snowy-forest-3-d519c1d9@472,72:south[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-307"
+          ],
+          "exit": "end"
+        },
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "eternal-snowy-forest-3-d519c1d9@472,72:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p4-q307-fire-secured=true"
+          ],
+          "exit": "branch:flag:p4-q307-wolf-secured=true?event-p4-q307-ghostfire/all-ready:event-p4-q307-ghostfire/partial"
+        },
+        "partial": {
+          "stages": [
+            "eternal-snowy-forest-3-d519c1d9@472,72:south[pv,retain]"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "eternal-snowy-forest-3-d519c1d9@472,72:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p4-q307-ghostfire-battle@eternal-snowy-forest-3-d519c1d9{lost->event-p4-q307-ghostfire/battle-lost,won->event-p4-q307-ghostfire/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p4-q307-wolves": {
+      "owner": "event:event-p4-q307-wolves",
+      "entry": "scene-1",
+      "nodes": {
+        "all-ready": {
+          "stages": [
+            "eternal-snowy-forest-3-d519c1d9@392,312:south[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-307"
+          ],
+          "exit": "end"
+        },
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "eternal-snowy-forest-3-d519c1d9@392,312:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p4-q307-wolf-secured=true"
+          ],
+          "exit": "branch:flag:p4-q307-fire-secured=true?event-p4-q307-wolves/all-ready:event-p4-q307-wolves/partial"
+        },
+        "partial": {
+          "stages": [
+            "eternal-snowy-forest-3-d519c1d9@392,312:south[pv,retain]"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "eternal-snowy-forest-3-d519c1d9@392,312:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p4-q307-wolves-battle@eternal-snowy-forest-3-d519c1d9{lost->event-p4-q307-wolves/battle-lost,won->event-p4-q307-wolves/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p4-q311-cup": {
+      "owner": "event:event-p4-q311-cup",
+      "entry": "scene-1",
+      "nodes": {
+        "all-ready": {
+          "stages": [
+            "room-of-life-ec807886@264,344:south[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-311"
+          ],
+          "exit": "end"
+        },
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "room-of-life-ec807886@264,344:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p4-q311-cup-secured=true"
+          ],
+          "exit": "branch:flag:p4-q311-fragments-secured=true?event-p4-q311-cup/all-ready:event-p4-q311-cup/partial"
+        },
+        "partial": {
+          "stages": [
+            "room-of-life-ec807886@264,344:south[pv,retain]"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "room-of-life-ec807886@264,344:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p4-q311-cup-battle@room-of-life-ec807886{lost->event-p4-q311-cup/battle-lost,won->event-p4-q311-cup/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p4-q311-fragments": {
+      "owner": "event:event-p4-q311-fragments",
+      "entry": "scene-1",
+      "nodes": {
+        "all-ready": {
+          "stages": [
+            "room-of-death-e4cb9150@328,248:south[pv,retain]"
+          ],
+          "commands": [
+            "quest:script-ready:quest-311"
+          ],
+          "exit": "end"
+        },
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "room-of-death-e4cb9150@328,248:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p4-q311-fragments-secured=true"
+          ],
+          "exit": "branch:flag:p4-q311-cup-secured=true?event-p4-q311-fragments/all-ready:event-p4-q311-fragments/partial"
+        },
+        "partial": {
+          "stages": [
+            "room-of-death-e4cb9150@328,248:south[pv,retain]"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "room-of-death-e4cb9150@328,248:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p4-q311-fragments-battle@room-of-death-e4cb9150{lost->event-p4-q311-fragments/battle-lost,won->event-p4-q311-fragments/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p4-q314-bear": {
+      "owner": "event:event-p4-q314-bear",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "lonely-plains-2171f652@360,296:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p4-q314-bear-meat-secured=true",
+            "quest:script-ready:quest-314"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "lonely-plains-2171f652@360,296:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p4-q314-bear-battle@lonely-plains-2171f652{lost->event-p4-q314-bear/battle-lost,won->event-p4-q314-bear/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p4-q317-bridge": {
+      "owner": "event:event-p4-q317-bridge",
+      "entry": "scene-1",
+      "nodes": {
+        "battle-lost": {
+          "exit": "end"
+        },
+        "battle-won": {
+          "stages": [
+            "eternal-snowy-valley-f39c6607@488,552:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p4-q317-scorpions-cleared=true",
+            "quest:script-ready:quest-317"
+          ],
+          "exit": "end"
+        },
+        "scene-1": {
+          "stages": [
+            "eternal-snowy-valley-f39c6607@488,552:south[pv,retain]"
+          ],
+          "exit": "waitEncounter:event-p4-q317-bridge-battle@eternal-snowy-valley-f39c6607{lost->event-p4-q317-bridge/battle-lost,won->event-p4-q317-bridge/battle-won}+b(28)"
+        }
+      }
+    },
+    "event-p4-q317-wood": {
+      "owner": "event:event-p4-q317-wood",
+      "entry": "scene-1",
+      "nodes": {
+        "scene-1": {
+          "stages": [
+            "eternal-snowy-forest-3-d519c1d9@472,504:south[pv,retain]"
+          ],
+          "commands": [
+            "flag:p4-q317-wood-picked=true"
+          ],
+          "exit": "end"
+        }
+      }
+    },
     "event-q76-cargo-ambush": {
       "owner": "event:event-q76-cargo-ambush",
       "entry": "scene-1",
@@ -66065,6 +66606,17 @@
     "rule-p3-q243-etherin-hold": "enemy-etherin-the-wing-slime-1@white-valley-1-d6c55108:!((quest:quest-243:active&!(flag:p3-q243-crystal-secured=true)))",
     "rule-p3-q246-iceshell-hold": "enemy-iceshell-turtle-1@ice-fortress-cde704d5:!(quest:quest-246:active)",
     "rule-p3-q249-werewolf-hold": "enemy-frost-werewolf-1@clear-frost-plains-bda4aeea:!(quest:quest-249:active)",
+    "rule-p4-event-p4-q285-guard-waiting-enemy-elven-figure-1": "enemy-elven-figure-1@engine-room-of-reality-a06620c7:!(event:event-p4-q285-guard:waiting)",
+    "rule-p4-event-p4-q285-guard-waiting-enemy-moving-oogle-doll-1": "enemy-moving-oogle-doll-1@engine-room-of-reality-a06620c7:!(event:event-p4-q285-guard:waiting)",
+    "rule-p4-event-p4-q311-cup-waiting-enemy-royal-family-s-knight-1": "enemy-royal-family-s-knight-1@room-of-life-ec807886:!(event:event-p4-q311-cup:waiting)",
+    "rule-p4-event-p4-q311-cup-waiting-enemy-spirit-of-the-ancient-elves-1": "enemy-spirit-of-the-ancient-elves-1@room-of-life-ec807886:!(event:event-p4-q311-cup:waiting)",
+    "rule-p4-event-p4-q311-fragments-waiting-enemy-chasers-elite-archer-1": "enemy-chasers-elite-archer-1@room-of-death-e4cb9150:!(event:event-p4-q311-fragments:waiting)",
+    "rule-p4-event-p4-q311-fragments-waiting-enemy-yuhar-s-pet-1": "enemy-yuhar-s-pet-1@room-of-death-e4cb9150:!(event:event-p4-q311-fragments:waiting)",
+    "rule-p4-event-p4-q314-bear-waiting-enemy-bigfoot-bear-1": "enemy-bigfoot-bear-1@lonely-plains-2171f652:!(event:event-p4-q314-bear:waiting)",
+    "rule-p4-event-p4-q314-bear-waiting-enemy-red-eyed-wolf-1": "enemy-red-eyed-wolf-1@lonely-plains-2171f652:!(event:event-p4-q314-bear:waiting)",
+    "rule-p4-q274-chasers-chief-hold": "enemy-chasers-chief-1@snowfield-1-2c795118:!(quest:quest-274:active)",
+    "rule-p4-q289-poison-spider-hold": "enemy-ancient-mutated-poison-spider-1@abyss-warehouse-806a3779:!(quest:quest-289:active)",
+    "rule-p4-q307-ghostfire-hold": "enemy-hell-ghostfire-1@eternal-snowy-forest-3-d519c1d9:!((quest:quest-307:active&!(flag:p4-q307-fire-secured=true)))",
     "rule-quest-39-guard-leader-hold": "enemy-arnen-guard-leader-2@inside-arnen-castle01-8b6ce276:!((quest:quest-39:active|quest:quest-39:ready))",
     "rule-quest-58-porcupine-cactus-hold": "enemy-porcupine-cactus-1@kamuran-wilderness-d37060c8:!(quest:quest-58:active)"
   },
@@ -66383,6 +66935,16 @@
     "story-event-p3-q245-wasphive": "actor=story-old-box-bef940fc;characterId=;map=white-valley-2-4d816430;x=648;y=616;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-245:active&!(flag:p3-q245-honey-secured=true));hint=\"南部的巨大冰雪马蜂窝\"",
     "story-event-p3-q246-turtle": "actor=story-old-box-bef940fc;characterId=;map=ice-fortress-cde704d5;x=616;y=120;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-246:active&!(flag:p3-q246-crystal-secured=true));hint=\"冻满冰晶的背甲\"",
     "story-event-p3-q249-werewolf": "actor=story-old-box-bef940fc;characterId=;map=clear-frost-plains-bda4aeea;x=424;y=584;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-249:active&!(flag:p3-q249-wheat-secured=true));hint=\"雪坡下的干麦垛\"",
+    "story-event-p4-q274-camp": "actor=story-old-box-bef940fc;characterId=;map=snowfield-1-2c795118;x=520;y=552;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-274:active&!(flag:p4-q274-explosives-secured=true));hint=\"追击队补给堆\"",
+    "story-event-p4-q289-spider": "actor=story-old-box-bef940fc;characterId=;map=abyss-warehouse-806a3779;x=392;y=136;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-289:active&!(flag:p4-q289-gear-secured=true));hint=\"缠满蛛丝的备用齿轮架\"",
+    "story-event-p4-q294-greedy": "actor=story-old-box-bef940fc;characterId=;map=east-room-of-afterlife-1a5eb722;x=632;y=392;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-294:active&!(flag:p4-q294-cores-secured=true));hint=\"走廊深处的行囊\"",
+    "story-event-p4-q307-ghostfire": "actor=story-old-box-bef940fc;characterId=;map=eternal-snowy-forest-3-d519c1d9;x=472;y=72;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-307:active&!(flag:p4-q307-fire-secured=true));hint=\"燃烧最旺的幽蓝火堆\"",
+    "story-event-p4-q307-wolves": "actor=story-old-box-bef940fc;characterId=;map=eternal-snowy-forest-3-d519c1d9;x=392;y=312;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-307:active&!(flag:p4-q307-wolf-secured=true));hint=\"雪原狼群\"",
+    "story-event-p4-q311-cup": "actor=story-old-box-bef940fc;characterId=;map=room-of-life-ec807886;x=264;y=344;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-311:active&!(flag:p4-q311-cup-secured=true));hint=\"孕育之屋深处的祭台\"",
+    "story-event-p4-q311-fragments": "actor=story-old-box-bef940fc;characterId=;map=room-of-death-e4cb9150;x=328;y=248;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-311:active&!(flag:p4-q311-fragments-secured=true));hint=\"散落的存在之碎片\"",
+    "story-event-p4-q314-bear": "actor=story-old-box-bef940fc;characterId=;map=lonely-plains-2171f652;x=360;y=296;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-314:active&!(flag:p4-q314-bear-meat-secured=true));hint=\"草坡上的低吼\"",
+    "story-event-p4-q317-bridge": "actor=story-old-box-bef940fc;characterId=;map=eternal-snowy-valley-f39c6607;x=488;y=552;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-317:active&flag:p4-q317-wood-picked=true&!(flag:p4-q317-scorpions-cleared=true));hint=\"断桥南侧\"",
+    "story-event-p4-q317-wood": "actor=story-old-box-bef940fc;characterId=;map=eternal-snowy-forest-3-d519c1d9;x=472;y=504;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-317:active&!(flag:p4-q317-wood-picked=true));hint=\"雪坡下的老松木料\"",
     "story-npc-100": "actor=boulder2-01484abb;characterId=npc-100;map=south-pendrik-6312caf9;x=520;y=88;authority=registered;facing=south;flip=false;visible=true;condition=event:event-147:completed",
     "story-npc-113": "actor=story-bundle-of-straw-0e8b6a81;characterId=npc-113;map=east-kamuran-b52d2b0e;x=552;y=136;authority=registered;facing=south;flip=false;visible=true;condition=(event:event-72:waiting|event:event-72:completed)",
     "story-npc-121": "actor=barricade-307ed4dd;characterId=npc-121;map=inside-arnen-castle02-9a1430d7;x=568;y=216;authority=registered;facing=south;flip=false;visible=true;condition=(event:event-51:completed&!(event:event-57:completed))",
@@ -67506,6 +68068,314 @@
     "event-p3-q249-werewolf-battle/barrier-25": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=608;facing=;flip=false",
     "event-p3-q249-werewolf-battle/barrier-26": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=624;facing=;flip=false",
     "event-p3-q249-werewolf-battle/barrier-27": "encounter=event-p3-q249-werewolf-battle;map=clear-frost-plains-bda4aeea;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=624;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-0": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=496;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-1": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=608;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-2": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=496;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-3": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=608;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-4": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=496;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-5": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=608;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-6": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=496;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-7": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=608;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-8": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=496;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-9": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=608;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-10": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=496;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-11": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=608;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-12": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=560;y=496;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-13": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=560;y=608;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-14": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=496;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-15": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=608;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-16": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=512;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-17": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=512;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-18": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=528;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-19": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=528;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-20": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=544;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-21": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=544;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-22": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=560;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-23": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=560;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-24": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=576;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-25": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=576;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-26": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=592;facing=;flip=false",
+    "event-p4-q274-camp-battle/barrier-27": "encounter=event-p4-q274-camp-battle;map=snowfield-1-2c795118;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=592;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-0": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-1": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-2": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=48;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-3": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=48;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-4": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=64;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-5": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=64;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-6": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=80;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-7": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=80;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-8": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=96;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-9": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=96;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-10": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=112;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-11": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=112;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-12": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=128;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-13": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=128;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-14": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-15": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-16": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=96;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-17": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=96;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-18": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=112;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-19": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=112;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-20": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=128;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-21": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=128;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-22": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=144;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-23": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=144;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-24": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=160;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-25": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=160;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-26": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=176;facing=;flip=false",
+    "event-p4-q285-guard-wave1/barrier-27": "encounter=event-p4-q285-guard-wave1;map=engine-room-of-reality-a06620c7;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=176;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b0": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b0;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b1": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b1;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b2": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b2;actor=transparent-boulder-ba4cb42f;characterId=;x=48;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b3": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b3;actor=transparent-boulder-ba4cb42f;characterId=;x=48;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b4": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b4;actor=transparent-boulder-ba4cb42f;characterId=;x=64;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b5": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b5;actor=transparent-boulder-ba4cb42f;characterId=;x=64;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b6": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b6;actor=transparent-boulder-ba4cb42f;characterId=;x=80;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b7": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b7;actor=transparent-boulder-ba4cb42f;characterId=;x=80;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b8": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b8;actor=transparent-boulder-ba4cb42f;characterId=;x=96;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b9": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b9;actor=transparent-boulder-ba4cb42f;characterId=;x=96;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b10": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b10;actor=transparent-boulder-ba4cb42f;characterId=;x=112;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b11": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b11;actor=transparent-boulder-ba4cb42f;characterId=;x=112;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b12": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b12;actor=transparent-boulder-ba4cb42f;characterId=;x=128;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b13": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b13;actor=transparent-boulder-ba4cb42f;characterId=;x=128;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b14": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b14;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=80;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b15": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b15;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=192;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b16": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b16;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=96;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b17": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b17;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=96;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b18": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b18;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=112;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b19": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b19;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=112;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b20": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b20;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=128;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b21": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b21;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=128;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b22": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b22;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=144;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b23": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b23;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=144;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b24": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b24;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=160;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b25": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b25;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=160;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b26": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b26;actor=transparent-boulder-ba4cb42f;characterId=;x=32;y=176;facing=;flip=false",
+    "event-p4-q285-guard-wave2/b27": "encounter=event-p4-q285-guard-wave2;map=engine-room-of-reality-a06620c7;id=b27;actor=transparent-boulder-ba4cb42f;characterId=;x=144;y=176;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-0": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=80;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-1": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=192;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-2": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=352;y=80;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-3": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=352;y=192;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-4": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=80;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-5": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=192;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-6": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=80;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-7": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=192;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-8": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=80;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-9": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=192;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-10": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=80;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-11": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=192;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-12": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=80;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-13": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=192;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-14": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=80;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-15": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=192;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-16": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=96;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-17": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=96;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-18": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=112;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-19": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=112;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-20": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=128;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-21": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=128;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-22": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=144;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-23": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=144;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-24": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=160;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-25": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=160;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-26": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=176;facing=;flip=false",
+    "event-p4-q289-spider-battle/barrier-27": "encounter=event-p4-q289-spider-battle;map=abyss-warehouse-806a3779;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=176;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-0": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=336;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-1": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=448;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-2": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=336;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-3": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=592;y=448;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-4": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=608;y=336;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-5": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=608;y=448;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-6": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=624;y=336;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-7": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=624;y=448;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-8": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=640;y=336;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-9": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=640;y=448;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-10": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=656;y=336;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-11": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=656;y=448;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-12": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=336;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-13": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=672;y=448;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-14": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=336;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-15": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=448;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-16": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=352;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-17": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=352;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-18": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=368;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-19": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=368;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-20": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=384;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-21": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=384;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-22": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=400;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-23": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=400;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-24": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=416;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-25": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=416;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-26": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=576;y=432;facing=;flip=false",
+    "event-p4-q294-greedy-battle/barrier-27": "encounter=event-p4-q294-greedy-battle;map=east-room-of-afterlife-1a5eb722;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=688;y=432;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-0": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=16;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-1": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=128;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-2": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=16;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-3": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=128;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-4": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=16;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-5": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=128;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-6": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=16;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-7": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=128;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-8": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=16;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-9": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=128;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-10": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=16;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-11": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=128;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-12": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=16;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-13": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=128;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-14": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=16;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-15": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=128;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-16": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=32;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-17": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=32;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-18": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=48;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-19": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=48;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-20": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=64;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-21": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=64;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-22": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=80;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-23": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=80;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-24": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=96;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-25": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=96;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-26": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=112;facing=;flip=false",
+    "event-p4-q307-ghostfire-battle/barrier-27": "encounter=event-p4-q307-ghostfire-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=112;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-0": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=256;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-1": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=368;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-2": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=352;y=256;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-3": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=352;y=368;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-4": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=256;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-5": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=368;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-6": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=256;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-7": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=368;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-8": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=256;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-9": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=368;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-10": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=256;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-11": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=368;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-12": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=256;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-13": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=368;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-14": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=256;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-15": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=368;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-16": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=272;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-17": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=272;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-18": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=288;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-19": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=288;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-20": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=304;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-21": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=304;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-22": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=320;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-23": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=320;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-24": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=336;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-25": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=336;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-26": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=352;facing=;flip=false",
+    "event-p4-q307-wolves-battle/barrier-27": "encounter=event-p4-q307-wolves-battle;map=eternal-snowy-forest-3-d519c1d9;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=352;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-0": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=208;y=288;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-1": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=208;y=400;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-2": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=224;y=288;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-3": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=224;y=400;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-4": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=240;y=288;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-5": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=240;y=400;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-6": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=256;y=288;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-7": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=256;y=400;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-8": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=272;y=288;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-9": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=272;y=400;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-10": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=288;y=288;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-11": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=288;y=400;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-12": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=288;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-13": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=400;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-14": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=288;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-15": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=400;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-16": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=208;y=304;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-17": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=304;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-18": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=208;y=320;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-19": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=320;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-20": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=208;y=336;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-21": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=336;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-22": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=208;y=352;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-23": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=352;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-24": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=208;y=368;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-25": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=368;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-26": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=208;y=384;facing=;flip=false",
+    "event-p4-q311-cup-battle/barrier-27": "encounter=event-p4-q311-cup-battle;map=room-of-life-ec807886;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=384;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-0": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=272;y=192;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-1": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=272;y=304;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-2": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=288;y=192;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-3": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=288;y=304;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-4": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=192;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-5": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=304;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-6": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=192;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-7": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=304;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-8": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=192;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-9": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=304;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-10": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=352;y=192;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-11": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=352;y=304;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-12": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=192;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-13": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=304;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-14": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=192;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-15": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=304;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-16": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=272;y=208;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-17": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=208;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-18": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=272;y=224;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-19": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=224;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-20": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=272;y=240;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-21": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=240;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-22": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=272;y=256;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-23": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=256;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-24": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=272;y=272;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-25": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=272;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-26": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=272;y=288;facing=;flip=false",
+    "event-p4-q311-fragments-battle/barrier-27": "encounter=event-p4-q311-fragments-battle;map=room-of-death-e4cb9150;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=288;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-0": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=240;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-1": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=352;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-2": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=240;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-3": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=320;y=352;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-4": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=240;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-5": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=336;y=352;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-6": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=352;y=240;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-7": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=352;y=352;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-8": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=240;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-9": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=368;y=352;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-10": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=240;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-11": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=384;y=352;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-12": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=240;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-13": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=400;y=352;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-14": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=240;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-15": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=352;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-16": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=256;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-17": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=256;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-18": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=272;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-19": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=272;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-20": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=288;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-21": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=288;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-22": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=304;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-23": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=304;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-24": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=320;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-25": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=320;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-26": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=304;y=336;facing=;flip=false",
+    "event-p4-q314-bear-battle/barrier-27": "encounter=event-p4-q314-bear-battle;map=lonely-plains-2171f652;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=416;y=336;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-0": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-0;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=496;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-1": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-1;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=608;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-2": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-2;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=496;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-3": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-3;actor=transparent-boulder-ba4cb42f;characterId=;x=448;y=608;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-4": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-4;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=496;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-5": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-5;actor=transparent-boulder-ba4cb42f;characterId=;x=464;y=608;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-6": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-6;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=496;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-7": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-7;actor=transparent-boulder-ba4cb42f;characterId=;x=480;y=608;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-8": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-8;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=496;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-9": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-9;actor=transparent-boulder-ba4cb42f;characterId=;x=496;y=608;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-10": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-10;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=496;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-11": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-11;actor=transparent-boulder-ba4cb42f;characterId=;x=512;y=608;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-12": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-12;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=496;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-13": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-13;actor=transparent-boulder-ba4cb42f;characterId=;x=528;y=608;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-14": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-14;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=496;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-15": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-15;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=608;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-16": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-16;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=512;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-17": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-17;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=512;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-18": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-18;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=528;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-19": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-19;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=528;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-20": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-20;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=544;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-21": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-21;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=544;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-22": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-22;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=560;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-23": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-23;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=560;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-24": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-24;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=576;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-25": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-25;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=576;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-26": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-26;actor=transparent-boulder-ba4cb42f;characterId=;x=432;y=592;facing=;flip=false",
+    "event-p4-q317-bridge-battle/barrier-27": "encounter=event-p4-q317-bridge-battle;map=eternal-snowy-valley-f39c6607;id=barrier-27;actor=transparent-boulder-ba4cb42f;characterId=;x=544;y=592;facing=;flip=false",
     "q76-mimic-ambush/barrier-0": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-0;actor=story-boulder-b21df031;characterId=npc-134;x=488;y=264;facing=;flip=false",
     "q76-mimic-ambush/barrier-1": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-1;actor=story-boulder-b21df031;characterId=npc-134;x=504;y=264;facing=;flip=false",
     "q76-mimic-ambush/barrier-2": "encounter=q76-mimic-ambush;map=delos-cave-9172c82a;id=barrier-2;actor=story-boulder-b21df031;characterId=npc-134;x=520;y=264;facing=;flip=false",

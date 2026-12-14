@@ -751,13 +751,13 @@ test('displayed quest detail text never exposes internal ids', () => {
   }
 });
 
-test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧情 100% 精确覆盖 627 条事件', () => {
+test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧情 100% 精确覆盖 638 条事件', () => {
   assert.equal(workbench.total.quests, 352);
   assert.equal(workbench.total.worldGroups, 9);
   assert.equal(workbench.total.worldEvents, 82);
   assert.equal(workbench.total.itemDropRules, 3);
   assert.equal(workbench.worldGroups.length, 9);
-  assert.equal(campaign.events.length, 627);
+  assert.equal(campaign.events.length, 638);
   assert.equal((campaign.itemDropRules ?? []).length, 3);
 
   const questEventIds = new Set<string>();
@@ -765,7 +765,7 @@ test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧�
     for (const id of quest.eventIds ?? []) questEventIds.add(id);
     for (const id of quest.storyEventIds ?? []) questEventIds.add(id);
   }
-  assert.equal(questEventIds.size, 545, '352 条正式任务应覆盖 545 条独立事件');
+  assert.equal(questEventIds.size, 556, '352 条正式任务应覆盖 545 条独立事件');
 
   const worldEventIds = new Set<string>();
   let worldEventSlots = 0;
@@ -791,7 +791,7 @@ test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧�
   const unknownEvents = [...coveredEventIds].filter(id => !allCampaignEventIds.has(id));
   assert.deepEqual(missingEvents, [], '不应有未被任务或世界剧情组覆盖的 campaign.events');
   assert.deepEqual(unknownEvents, [], '覆盖集合不应出现 campaign.events 之外的事件');
-  assert.equal(coveredEventIds.size, 627);
+  assert.equal(coveredEventIds.size, 638);
 
   // 全部 3 条 itemDropRules 必须全部落入 exile-doors，且 label 与 condition 互不相同
   for (const group of workbench.worldGroups) {
@@ -817,7 +817,7 @@ test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧�
   }
 });
 
-test('零低信息退化不变量：全量任务、世界剧情组与 99 个剧情标记均无退化文案', () => {
+test('零低信息退化不变量：全量任务、世界剧情组与 110 个剧情标记均无退化文案', () => {
   const forbiddenDegraded = [
     '这个剧情印记',
     '一个剧情印记',
@@ -870,10 +870,10 @@ test('零低信息退化不变量：全量任务、世界剧情组与 99 个剧�
     assert.notEqual(label, '战斗中触发', `战斗事件 ${event.id} 的 eventLabel 不得退化为「战斗中触发」`);
   }
 
-  // 全仓 99 个 flag 均在 NameBook.flags 中有非空唯一中文名（无回退、无 ASCII slug）
+  // 全仓 110 个 flag 均在 NameBook.flags 中有非空唯一中文名（无回退、无 ASCII slug）
   const allFlags = collectAllCampaignFlags(campaign);
-  assert.equal(allFlags.size, 99);
-  assert.equal(Object.keys(workbench.names.flags).length, 99);
+  assert.equal(allFlags.size, 110);
+  assert.equal(Object.keys(workbench.names.flags).length, 110);
   const seenLabels = new Map<string, string>();
   for (const flag of allFlags) {
     const label = workbench.names.flags[flag];

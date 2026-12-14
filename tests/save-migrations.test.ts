@@ -14,6 +14,7 @@ import {
   saveMigrationV9ToV10,
   saveMigrationV10ToV11,
   saveMigrationV11ToV12,
+  saveMigrationV12ToV13,
 } from '../src/domain/save-migrations.ts';
 import { readSaveRecord } from '../src/domain/save-game.ts';
 import type { StoryWorldViewSnapshot } from '../src/application/world-snapshot.ts';
@@ -224,11 +225,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.ok(hasSaveMigrationChain(9));
   assert.ok(hasSaveMigrationChain(10));
   assert.ok(hasSaveMigrationChain(11));
+  assert.ok(hasSaveMigrationChain(12));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 12);
+  assert.equal(SAVE_FORMAT, 13);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -478,6 +480,10 @@ test('a failing migration returns unreadable without touching the input', () => 
     from: 11,
     to: 12,
     migrate(record) { return record; },
+  }, {
+    from: 12,
+    to: 13,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
   assert.equal(result.kind, 'unreadable');
@@ -537,6 +543,10 @@ test('migration runner advances to the record returned by each step', () => {
   }, {
     from: 11,
     to: 12,
+    migrate(record) { return record; },
+  }, {
+    from: 12,
+    to: 13,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
@@ -1939,6 +1949,90 @@ test('v11→v12 第 7 章 Phase 3 迁移：清空 story 任务 goals、压缩活
     assert.equal(reading.game.session.questItemGeneration.generators.length, 2);
     assert.equal(reading.game.session.questItemGeneration.generators[0]?.dropId, undefined);
     assert.equal(reading.game.session.questItemGeneration.generators[1]?.dropId, 'drop-21');
+    assert.equal(reading.game.session.runtime.pendingOccurrences[0]?.nextEventIndex, 0);
+  } finally {
+    restored?.dispose();
+    h.dispose();
+  }
+});
+
+test('v12→v13 终章 Phase 4 迁移：清空 8 个任务 goals、保留状态并清退 10 种退役物品与地面掉落（严格幂等且可拉起运行时）', () => {
+  const content = loadOfficialQuestContent();
+  const h = createStoryTestRuntime(content);
+  let restored: ReturnType<typeof createStoryTestRuntime> | undefined;
+  try {
+    h.session.applyStoryCommands([
+      { type: 'item-give', item: 'powder', quantity: 3 },
+      { type: 'item-give', item: 'thick-wood', quantity: 2 },
+      { type: 'item-give', item: 'bear-meat', quantity: 4 },
+      { type: 'item-give', item: 'healing-potion-m', quantity: 2 },
+    ]);
+    const row = emptyShortcutRow();
+    row[0] = { kind: 'item', id: 'bear-meat' };
+    row[1] = { kind: 'item', id: 'healing-potion-m' };
+    h.session.bag.setShortcuts('player', row);
+
+    const base = h.saveGame();
+    const v12Save = structuredClone(base) as unknown as Record<string, unknown>;
+    v12Save.format = 12;
+    const session = v12Save.session as Record<string, unknown>;
+    const qb = session.questBook as { quests: [string, unknown][]; runningQuestIds: string[] };
+    const setQ = (id: string, state: unknown) => {
+      const idx = qb.quests.findIndex(([qid]) => qid === id);
+      if (idx >= 0) qb.quests[idx] = [id, state];
+      else qb.quests.push([id, state]);
+    };
+    setQ('quest-274', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 4, 'objective-1': 2 } });
+    setQ('quest-307', { status: 'adaptive', cycle: 1, completedCycles: 0, goals: {} });
+    setQ('quest-307', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 5, 'objective-1': 3 } });
+    setQ('quest-317', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 10 } });
+    qb.runningQuestIds.push('quest-274', 'quest-307', 'quest-317');
+
+    session.groundLoot = {
+      nextId: 3,
+      drops: [
+        { id: 'drop-30', map: 'snowfield-1-2c795118', x: 40, y: 40, reward: { kind: 'item', item: 'powder', quantity: 1 } },
+        { id: 'drop-31', map: 'snowfield-1-2c795118', x: 56, y: 40, reward: { kind: 'item', item: 'healing-potion-m', quantity: 1 } },
+      ],
+    };
+    session.questItemGeneration = {
+      map: 'snowfield-1-2c795118',
+      mapVisit: 2,
+      nextCheckFrame: 60,
+      generators: [{ id: 'quest-item-0', remainingFrames: 0, dropId: 'drop-30', exhausted: false }],
+    };
+    const rt = session.runtime as { pendingOccurrences: unknown[] };
+    rt.pendingOccurrences.push({ occurrence: { id: 'pending-v12', source: 'quest', key: 'quest-317', sequence: 1 }, nextEventIndex: 5 });
+
+    const snapshotBefore = structuredClone(v12Save);
+    const once = saveMigrationV12ToV13.migrate(v12Save);
+    assert.deepEqual(v12Save, snapshotBefore, 'saveMigrationV12ToV13 不得原地修改输入');
+    const twice = saveMigrationV12ToV13.migrate(once);
+    assert.deepEqual(twice, once, 'saveMigrationV12ToV13 必须严格幂等');
+
+    const reading = readSaveRecord<StoryWorldViewSnapshot>(v12Save);
+    assert.equal(reading.kind, 'ok', reading.kind === 'ok' ? '' : reading.reason);
+    if (reading.kind !== 'ok') return;
+    restored = createStoryTestRuntime(content, { saved: reading.game });
+
+    assert.equal(restored.session.status('quest-274'), 'active');
+    assert.deepEqual(restored.session.questBook.state('quest-274')?.goals, {});
+    assert.equal(restored.session.status('quest-307'), 'active');
+    assert.deepEqual(restored.session.questBook.state('quest-307')?.goals, {});
+    assert.equal(restored.session.status('quest-317'), 'ready');
+    assert.deepEqual(restored.session.questBook.state('quest-317')?.goals, {});
+
+    assert.equal(restored.session.bag.count('powder'), 0);
+    assert.equal(restored.session.bag.count('thick-wood'), 0);
+    assert.equal(restored.session.bag.count('bear-meat'), 0);
+    assert.ok(restored.session.bag.count('healing-potion-m') >= 2);
+    const shortcuts = restored.session.bag.ensureShortcuts('player', emptyShortcutRow());
+    assert.equal(shortcuts[0], null);
+    assert.deepEqual(shortcuts[1], { kind: 'item', id: 'healing-potion-m' });
+
+    assert.equal(reading.game.session.groundLoot.drops.length, 1);
+    assert.deepEqual(reading.game.session.groundLoot.drops.map(d => d.id), ['drop-31']);
+    assert.equal(reading.game.session.questItemGeneration.generators[0]?.dropId, undefined);
     assert.equal(reading.game.session.runtime.pendingOccurrences[0]?.nextEventIndex, 0);
   } finally {
     restored?.dispose();
