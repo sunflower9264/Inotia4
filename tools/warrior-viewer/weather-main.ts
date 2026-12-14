@@ -80,6 +80,7 @@ const tuning: WeatherTuning = { ...WEATHER_TUNING_DEFAULTS };
 const effectButtons = new Map<WeatherPreviewKind, HTMLButtonElement>();
 const sliderRows = new Map<WeatherNumericTuningKey, SliderRow>();
 let splashToggleRow: ToggleRow | null = null;
+let snowMeltToggleRow: ToggleRow | null = null;
 const loadErrors: string[] = [];
 
 class WeatherPreviewScene extends Phaser.Scene {
@@ -240,6 +241,23 @@ function makeTextSpan(text: string): HTMLSpanElement {
   return span;
 }
 
+function createToggleRow(
+  field: 'rainSplash' | 'snowMelt',
+  label: string,
+  checked: boolean,
+  onChange: (checked: boolean) => void,
+): ToggleRow {
+  const row = document.createElement('label');
+  row.className = 'toggle-field';
+  row.dataset.field = field;
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.checked = checked;
+  input.addEventListener('change', () => onChange(input.checked));
+  row.append(makeTextSpan(label), input);
+  return { row, input };
+}
+
 function buildSliders(): void {
   const host = requiredElement<HTMLDivElement>('tuning-sliders');
   for (const { field, label } of SLIDER_FIELDS) {
@@ -263,19 +281,17 @@ function buildSliders(): void {
     host.append(row);
     sliderRows.set(field, { row, input, output });
   }
-  const toggleRow = document.createElement('label');
-  toggleRow.className = 'toggle-field';
-  toggleRow.dataset.field = 'rainSplash';
-  const toggleInput = document.createElement('input');
-  toggleInput.type = 'checkbox';
-  toggleInput.checked = tuning.rainSplash;
-  toggleInput.addEventListener('change', () => {
-    tuning.rainSplash = toggleInput.checked;
+  splashToggleRow = createToggleRow('rainSplash', '地面溅射', tuning.rainSplash, (checked) => {
+    tuning.rainSplash = checked;
     previewHandle?.setTuning(tuning);
   });
-  toggleRow.append(makeTextSpan('地面溅射'), toggleInput);
-  host.append(toggleRow);
-  splashToggleRow = { row: toggleRow, input: toggleInput };
+  host.append(splashToggleRow.row);
+
+  snowMeltToggleRow = createToggleRow('snowMelt', '落地轻融', tuning.snowMelt, (checked) => {
+    tuning.snowMelt = checked;
+    previewHandle?.setTuning(tuning);
+  });
+  host.append(snowMeltToggleRow.row);
 
   updateSliderVisibility(effectDefinition(selectedEffect));
 }
@@ -303,6 +319,7 @@ function updateSliderVisibility(definition: WeatherEffectDefinition): void {
   const fallSpeedRow = sliderRows.get('fallSpeed');
   if (fallSpeedRow) fallSpeedRow.row.hidden = !definition.supportsFallSpeed;
   if (splashToggleRow) splashToggleRow.row.hidden = !definition.supportsSplash;
+  if (snowMeltToggleRow) snowMeltToggleRow.row.hidden = !definition.supportsSnowMelt;
 }
 
 function resetTuning(): void {
@@ -313,6 +330,7 @@ function resetTuning(): void {
     row.output.textContent = formatTuning(field, value);
   }
   if (splashToggleRow) splashToggleRow.input.checked = tuning.rainSplash;
+  if (snowMeltToggleRow) snowMeltToggleRow.input.checked = tuning.snowMelt;
   rebuildPreview();
 }
 
