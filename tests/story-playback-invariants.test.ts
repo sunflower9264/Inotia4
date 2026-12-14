@@ -159,9 +159,9 @@ function verifyStageLandingContract(campaign: Campaign): number {
   return verified;
 }
 
-test('全部 978 段脚本 / 827 张舞台：正常步进与跳过展平的最终逻辑快照与世界变更集完全一致', () => {
+test('全部 977 段脚本 / 827 张舞台：正常步进与跳过展平的最终逻辑快照与世界变更集完全一致', () => {
   const { campaign } = headlessContent;
-  assert.equal(Object.keys(campaign.scripts).length, 978);
+  assert.equal(Object.keys(campaign.scripts).length, 977);
   let stagesChecked = 0;
 
   for (const [scriptId, script] of Object.entries(campaign.scripts)) {

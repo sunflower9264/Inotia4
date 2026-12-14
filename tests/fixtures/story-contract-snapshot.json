@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 14,
+  "saveFormat": 15,
   "saveIdentity": [
     "choice:choice-0",
     "choice:choice-1",
@@ -2300,8 +2300,6 @@
     "script-node:complete:quest-497/link-0",
     "script-node:complete:quest-497/reward-popup",
     "script-node:complete:quest-497/settle",
-    "script-node:complete:quest-498/done",
-    "script-node:complete:quest-498/link-0",
     "script-node:complete:quest-498/reward-popup",
     "script-node:complete:quest-498/settle",
     "script-node:complete:quest-499/reward-popup",
@@ -5838,8 +5836,6 @@
     "script-node:next:quest-496:quest-497/start-popup",
     "script-node:next:quest-497:quest-498/accept",
     "script-node:next:quest-497:quest-498/start-popup",
-    "script-node:next:quest-498:quest-502/accept",
-    "script-node:next:quest-498:quest-502/start-popup",
     "script-node:next:quest-500:quest-501/accept",
     "script-node:next:quest-500:quest-501/start-popup",
     "script-node:next:quest-502:quest-503/accept",
@@ -6915,7 +6911,6 @@
     "script:next:quest-495:quest-496",
     "script:next:quest-496:quest-497",
     "script:next:quest-497:quest-498",
-    "script:next:quest-498:quest-502",
     "script:next:quest-500:quest-501",
     "script:next:quest-502:quest-503",
     "script:next:quest-55:quest-56",
@@ -8908,30 +8903,30 @@
     "quest-goal-definition:quest-482/objective-1:defeat:enemy-enraged-memory-egg-1x4",
     "quest-goal-definition:quest-482/objective:defeat:enemy-deceased-remains-1x4",
     "quest-goal-definition:quest-483/objective:item:blackstriped-maggot-s-juicex5",
-    "quest-goal-definition:quest-490/objective:defeat:enemy-deadly-poisonous-viper-1x30",
-    "quest-goal-definition:quest-491/objective:item:wolf-fangx15",
+    "quest-goal-definition:quest-490/objective:defeat:enemy-deadly-poisonous-viper-1x4",
+    "quest-goal-definition:quest-491/objective:item:wolf-fangx1",
     "quest-goal-definition:quest-492/objective-1:item:heart-of-crimson-agouarax1",
-    "quest-goal-definition:quest-492/objective:item:slime-crystalx15",
-    "quest-goal-definition:quest-493/objective:item:abandoned-weaponx25",
-    "quest-goal-definition:quest-494/objective:interact:npc-652x30",
-    "quest-goal-definition:quest-495/objective-1:item:hard-skullx20",
-    "quest-goal-definition:quest-495/objective:item:evil-bat-wingsx20",
-    "quest-goal-definition:quest-496/objective:defeat:enemy-greedy-mimic-1x20",
-    "quest-goal-definition:quest-497/objective:item:black-sapx20",
-    "quest-goal-definition:quest-498/objective-1:interact:npc-654x15",
+    "quest-goal-definition:quest-492/objective:item:slime-crystalx2",
+    "quest-goal-definition:quest-493/objective:item:abandoned-weaponx3",
+    "quest-goal-definition:quest-494/objective:interact:npc-652x3",
+    "quest-goal-definition:quest-495/objective-1:item:hard-skullx3",
+    "quest-goal-definition:quest-495/objective:item:evil-bat-wingsx3",
+    "quest-goal-definition:quest-496/objective:defeat:enemy-greedy-mimic-1x3",
+    "quest-goal-definition:quest-497/objective:item:black-sapx3",
+    "quest-goal-definition:quest-498/objective-1:interact:npc-654x2",
     "quest-goal-definition:quest-498/objective-2:interact:npc-655x1",
-    "quest-goal-definition:quest-498/objective:interact:npc-653x15",
-    "quest-goal-definition:quest-499/objective-1:item:slime-crystalx20",
+    "quest-goal-definition:quest-498/objective:interact:npc-653x2",
+    "quest-goal-definition:quest-499/objective-1:item:slime-crystalx2",
     "quest-goal-definition:quest-499/objective-2:item:heart-of-crimson-agouarax1",
-    "quest-goal-definition:quest-499/objective:item:wolf-fangx20",
-    "quest-goal-definition:quest-500/objective:item:abandoned-weaponx25",
-    "quest-goal-definition:quest-501/objective:interact:npc-652x30",
-    "quest-goal-definition:quest-502/objective-1:item:hard-skullx20",
-    "quest-goal-definition:quest-502/objective-2:item:black-sapx20",
-    "quest-goal-definition:quest-502/objective:item:evil-bat-wingsx20",
-    "quest-goal-definition:quest-503/objective-1:interact:npc-654x20",
+    "quest-goal-definition:quest-499/objective:item:wolf-fangx2",
+    "quest-goal-definition:quest-500/objective:item:abandoned-weaponx3",
+    "quest-goal-definition:quest-501/objective:interact:npc-652x3",
+    "quest-goal-definition:quest-502/objective-1:item:hard-skullx3",
+    "quest-goal-definition:quest-502/objective-2:item:black-sapx3",
+    "quest-goal-definition:quest-502/objective:item:evil-bat-wingsx3",
+    "quest-goal-definition:quest-503/objective-1:interact:npc-654x2",
     "quest-goal-definition:quest-503/objective-2:interact:npc-655x1",
-    "quest-goal-definition:quest-503/objective:interact:npc-653x20",
+    "quest-goal-definition:quest-503/objective:interact:npc-653x2",
     "quest-goal-definition:quest-52/objective:defeat:enemy-purity-stone-protector-1x5",
     "quest-goal-definition:quest-53/objective:item:purity-stonex1",
     "quest-goal-definition:quest-55/objective:item:magic-rockx1",
@@ -8961,7 +8956,7 @@
   "summary": {
     "quests": 352,
     "events": 638,
-    "scripts": 978,
+    "scripts": 977,
     "stages": 827
   },
   "quests": {
@@ -21849,7 +21844,7 @@
         ]
       },
       "goals": [
-        "defeat:enemy-deadly-poisonous-viper-1x30"
+        "defeat:enemy-deadly-poisonous-viper-1x4"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -21892,10 +21887,10 @@
         ]
       },
       "goals": [
-        "item:wolf-fangx15"
+        "item:wolf-fangx1"
       ],
       "handoverItems": [
-        "wolf-fangx15:quantity"
+        "wolf-fangx1:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -21938,12 +21933,12 @@
         ]
       },
       "goals": [
-        "item:slime-crystalx15",
+        "item:slime-crystalx2",
         "item:heart-of-crimson-agouarax1"
       ],
       "handoverItems": [
         "heart-of-crimson-agouarax1:quantity",
-        "slime-crystalx15:quantity"
+        "slime-crystalx2:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -21987,10 +21982,10 @@
         ]
       },
       "goals": [
-        "item:abandoned-weaponx25"
+        "item:abandoned-weaponx3"
       ],
       "handoverItems": [
-        "abandoned-weaponx25:quantity"
+        "abandoned-weaponx3:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -22024,14 +22019,17 @@
           "berkel-capital"
         ],
         "active": [
-          "berkel-capital"
+          "empire-capital-alley-1-81ac0655",
+          "empire-capital-alley-2-fedba5da",
+          "empire-capital-alley-3-b7bc4d6b",
+          "empire-capital-alley-5-30743650"
         ],
         "ready": [
           "berkel-capital"
         ]
       },
       "goals": [
-        "interact:npc-652x30"
+        "interact:npc-652x3"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -22074,12 +22072,12 @@
         ]
       },
       "goals": [
-        "item:evil-bat-wingsx20",
-        "item:hard-skullx20"
+        "item:evil-bat-wingsx3",
+        "item:hard-skullx3"
       ],
       "handoverItems": [
-        "evil-bat-wingsx20:quantity",
-        "hard-skullx20:quantity"
+        "evil-bat-wingsx3:quantity",
+        "hard-skullx3:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -22120,7 +22118,7 @@
         ]
       },
       "goals": [
-        "defeat:enemy-greedy-mimic-1x20"
+        "defeat:enemy-greedy-mimic-1x3"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -22162,10 +22160,10 @@
         ]
       },
       "goals": [
-        "item:black-sapx20"
+        "item:black-sapx3"
       ],
       "handoverItems": [
-        "black-sapx20:quantity"
+        "black-sapx3:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -22184,9 +22182,7 @@
         "event-599"
       ],
       "storyEventIds": [],
-      "nextQuestIds": [
-        "quest-502"
-      ],
+      "nextQuestIds": [],
       "title": "危险的研究4",
       "completion": "all",
       "repeat": false,
@@ -22201,15 +22197,15 @@
           "shadow-hall"
         ],
         "active": [
-          "shadow-hall"
+          "closed-dungeon-2-563efc16"
         ],
         "ready": [
           "shadow-hall"
         ]
       },
       "goals": [
-        "interact:npc-653x15",
-        "interact:npc-654x15",
+        "interact:npc-653x2",
+        "interact:npc-654x2",
         "interact:npc-655x1"
       ],
       "handoverItems": [],
@@ -22220,9 +22216,7 @@
         "items": []
       },
       "completerEvents": [],
-      "nextAccepted": [
-        "script:quest-502"
-      ]
+      "nextAccepted": []
     },
     "quest-499": {
       "groupId": "native-group-257",
@@ -22257,14 +22251,14 @@
         ]
       },
       "goals": [
-        "item:wolf-fangx20",
-        "item:slime-crystalx20",
+        "item:wolf-fangx2",
+        "item:slime-crystalx2",
         "item:heart-of-crimson-agouarax1"
       ],
       "handoverItems": [
         "heart-of-crimson-agouarax1:quantity",
-        "slime-crystalx20:quantity",
-        "wolf-fangx20:quantity"
+        "slime-crystalx2:quantity",
+        "wolf-fangx2:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -22310,10 +22304,10 @@
         ]
       },
       "goals": [
-        "item:abandoned-weaponx25"
+        "item:abandoned-weaponx3"
       ],
       "handoverItems": [
-        "abandoned-weaponx25:quantity"
+        "abandoned-weaponx3:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -22347,14 +22341,17 @@
           "berkel-capital"
         ],
         "active": [
-          "berkel-capital"
+          "empire-capital-alley-1-81ac0655",
+          "empire-capital-alley-2-fedba5da",
+          "empire-capital-alley-3-b7bc4d6b",
+          "empire-capital-alley-5-30743650"
         ],
         "ready": [
           "berkel-capital"
         ]
       },
       "goals": [
-        "interact:npc-652x30"
+        "interact:npc-652x3"
       ],
       "handoverItems": [],
       "onAcceptItems": [],
@@ -22400,14 +22397,14 @@
         ]
       },
       "goals": [
-        "item:evil-bat-wingsx20",
-        "item:hard-skullx20",
-        "item:black-sapx20"
+        "item:evil-bat-wingsx3",
+        "item:hard-skullx3",
+        "item:black-sapx3"
       ],
       "handoverItems": [
-        "black-sapx20:quantity",
-        "evil-bat-wingsx20:quantity",
-        "hard-skullx20:quantity"
+        "black-sapx3:quantity",
+        "evil-bat-wingsx3:quantity",
+        "hard-skullx3:quantity"
       ],
       "onAcceptItems": [],
       "rewards": {
@@ -22441,15 +22438,15 @@
           "shadow-hall"
         ],
         "active": [
-          "shadow-hall"
+          "closed-dungeon-2-563efc16"
         ],
         "ready": [
           "shadow-hall"
         ]
       },
       "goals": [
-        "interact:npc-653x20",
-        "interact:npc-654x20",
+        "interact:npc-653x2",
+        "interact:npc-654x2",
         "interact:npc-655x1"
       ],
       "handoverItems": [],
@@ -38174,14 +38171,8 @@
       "owner": "quest:quest-498:complete",
       "entry": "settle",
       "nodes": {
-        "done": {
-          "exit": "end"
-        },
-        "link-0": {
-          "exit": "branch:quest:quest-502:available?next:quest-498:quest-502/accept:complete:quest-498/done"
-        },
         "reward-popup": {
-          "exit": "next:complete:quest-498/link-0"
+          "exit": "end"
         },
         "settle": {
           "commands": [
@@ -61480,6 +61471,7 @@
         },
         "scene-1": {
           "commands": [
+            "quest:reset:quest-500",
             "quest:reset:quest-501"
           ],
           "exit": "next:event-602/scene-3"
@@ -61501,6 +61493,7 @@
         },
         "scene-1": {
           "commands": [
+            "quest:reset:quest-502",
             "quest:reset:quest-503"
           ],
           "exit": "next:event-603/scene-3"
@@ -65004,21 +64997,6 @@
         },
         "start-popup": {
           "exit": "next:complete:quest-497/done"
-        }
-      }
-    },
-    "next:quest-498:quest-502": {
-      "owner": "chain:quest-498->quest-502",
-      "entry": "accept",
-      "nodes": {
-        "accept": {
-          "commands": [
-            "quest:accept:quest-502"
-          ],
-          "exit": "next:next:quest-498:quest-502/start-popup"
-        },
-        "start-popup": {
-          "exit": "next:complete:quest-498/done"
         }
       }
     },

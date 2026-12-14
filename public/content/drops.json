@@ -1035,31 +1035,31 @@
     "enemy-evil-bat-1": [
       {
         "item": "evil-bat-wings",
-        "threshold": 80
+        "threshold": 100
       }
     ],
     "enemy-remains-of-a-forgotten-soldier-1": [
       {
         "item": "hard-skull",
-        "threshold": 80
+        "threshold": 100
       }
     ],
     "enemy-foul-maggot-1": [
       {
         "item": "black-sap",
-        "threshold": 80
+        "threshold": 100
       }
     ],
     "enemy-starved-wolf-1": [
       {
         "item": "wolf-fang",
-        "threshold": 80
+        "threshold": 100
       }
     ],
     "enemy-heavy-slime-1": [
       {
         "item": "slime-crystal",
-        "threshold": 80
+        "threshold": 100
       }
     ],
     "enemy-crimson-agouara-1": [

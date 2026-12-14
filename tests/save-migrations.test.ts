@@ -16,6 +16,7 @@ import {
   saveMigrationV11ToV12,
   saveMigrationV12ToV13,
   saveMigrationV13ToV14,
+  saveMigrationV14ToV15,
 } from '../src/domain/save-migrations.ts';
 import { readSaveRecord } from '../src/domain/save-game.ts';
 import type { StoryWorldViewSnapshot } from '../src/application/world-snapshot.ts';
@@ -228,11 +229,12 @@ test('registry requires contiguous steps and rejects duplicate sources', () => {
   assert.ok(hasSaveMigrationChain(11));
   assert.ok(hasSaveMigrationChain(12));
   assert.ok(hasSaveMigrationChain(13));
+  assert.ok(hasSaveMigrationChain(14));
   assert.equal(hasSaveMigrationChain(FIRST_SAVE_FORMAT - 1), false);
 });
 
 test('save format status distinguishes current, migratable, obsolete, future and unknown', () => {
-  assert.equal(SAVE_FORMAT, 14);
+  assert.equal(SAVE_FORMAT, 15);
   assert.equal(saveFormatStatus(SAVE_FORMAT), 'ok');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT), 'migratable');
   assert.equal(saveFormatStatus(FIRST_SAVE_FORMAT - 1), 'obsolete');
@@ -490,6 +492,10 @@ test('a failing migration returns unreadable without touching the input', () => 
     from: 13,
     to: 14,
     migrate(record) { return record; },
+  }, {
+    from: 14,
+    to: 15,
+    migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord(sample as unknown as Record<string, unknown>, failing);
   assert.equal(result.kind, 'unreadable');
@@ -557,6 +563,10 @@ test('migration runner advances to the record returned by each step', () => {
   }, {
     from: 13,
     to: 14,
+    migrate(record) { return record; },
+  }, {
+    from: 14,
+    to: 15,
     migrate(record) { return record; },
   }]);
   const result = migrateSaveRecord({ format: 1, payload: 'old' }, registry);
@@ -2083,4 +2093,47 @@ test('v13→v14 凯恩的记忆迁移：25 个任务目标数量收束、已达�
   assert.deepEqual(states.get('quest-482'), { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 4, 'objective-1': 4 } });
   assert.deepEqual(states.get('quest-180'), { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 1 } });
   assert.deepEqual(once.session.questBook.runningQuestIds, ['quest-374', 'quest-373', 'quest-391', 'quest-482', 'quest-180']);
+});
+
+test('v14→v15 终局 14 任务迁移：收束目标数量并转 ready、清退已删除链式脚本运行与事件索引（严格幂等且不修改输入）', () => {
+  const v14Save = {
+    format: 14,
+    summary: { name: '终局迁移' },
+    session: {
+      questBook: {
+        version: 5,
+        quests: [
+          ['quest-490', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 10 } }],
+          ['quest-494', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 12 } }],
+          ['quest-499', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 20, 'objective-1': 1, 'objective-2': 1 } }],
+          ['quest-498', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 15, 'objective-1': 15, 'objective-2': 1 } }],
+          ['quest-503', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 2, 'objective-1': 0, 'objective-2': 1 } }],
+        ],
+        runningQuestIds: ['quest-490', 'quest-494', 'quest-499', 'quest-498', 'quest-503'],
+        factSequences: [],
+      },
+      runtime: {
+        runs: [
+          { id: 'retired', script: 'next:quest-498:quest-502', cursor: { script: 'next:quest-498:quest-502', node: 'accept' }, stack: [] },
+          { id: 'kept', script: 'complete:quest-490', cursor: { script: 'complete:quest-490', node: 'settle' }, stack: [] },
+        ],
+        pendingOccurrences: [{ occurrence: { id: 'pending', source: 'quest', key: 'quest-499', sequence: 1 }, nextEventIndex: 7 }],
+      },
+    },
+    world: {},
+  };
+  const snapshotBefore = structuredClone(v14Save);
+  const once = saveMigrationV14ToV15.migrate(v14Save as unknown as Record<string, unknown>) as typeof v14Save;
+  assert.deepEqual(v14Save, snapshotBefore, 'saveMigrationV14ToV15 不得原地修改输入');
+  const twice = saveMigrationV14ToV15.migrate(once as unknown as Record<string, unknown>);
+  assert.deepEqual(twice, once, 'saveMigrationV14ToV15 必须严格幂等');
+
+  const states = new Map(once.session.questBook.quests as [string, { status: string; goals: Record<string, number> }][]);
+  assert.deepEqual(states.get('quest-490'), { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 4 } });
+  assert.deepEqual(states.get('quest-494'), { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 3 } });
+  assert.deepEqual(states.get('quest-499'), { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 2, 'objective-1': 1, 'objective-2': 1 } });
+  assert.deepEqual(states.get('quest-498'), { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 2, 'objective-1': 2, 'objective-2': 1 } });
+  assert.deepEqual(states.get('quest-503'), { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 2, 'objective-1': 0, 'objective-2': 1 } });
+  assert.deepEqual(once.session.runtime.runs.map(run => run.id), ['kept']);
+  assert.equal(once.session.runtime.pendingOccurrences[0]?.nextEventIndex, 0);
 });

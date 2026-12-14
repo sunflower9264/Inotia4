@@ -6061,10 +6061,24 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "结晶和心脏都在这儿。"
+            },
+            {
+              "type": "dialogue",
               "actor": "robbins-76d09f5c",
-              "portrait": null,
               "speaker": "拉宾斯",
+              "portrait": null,
               "text": "辛苦你了！这是你收集的材料所做的项链，送给你。如果不满意，你再去弄材料来.. 也许能做出更惊人的项链.."
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "收下了。"
             }
           ],
           "commands": [
@@ -6113,10 +6127,24 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "小巷里的清完了。人已经扣下。"
+            },
+            {
+              "type": "dialogue",
               "actor": "milriah-2e303d53",
-              "portrait": null,
               "speaker": "米莉儿",
-              "text": "总算可以松口气了，谢谢！帝国首都的治安好象也越来越和谐了。"
+              "portrait": null,
+              "text": "总算可以松口气了，谢谢！帝国首都的治安好像也越来越和谐了。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "巷子里少独自进去。"
             }
           ],
           "commands": [
@@ -6165,10 +6193,17 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "材料都在这里了。"
+            },
+            {
+              "type": "dialogue",
               "actor": "robbins-76d09f5c",
-              "portrait": null,
               "speaker": "拉宾斯",
-              "text": "狼牙好锋利！这些足够了！！"
+              "portrait": null,
+              "text": "成色都很好！稍等一下，我马上开炉重打！"
             }
           ],
           "commands": [
@@ -6217,10 +6252,17 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "小巷里的清完了。三个带头的都拿下了。"
+            },
+            {
+              "type": "dialogue",
               "actor": "milriah-2e303d53",
-              "portrait": null,
               "speaker": "米莉儿",
-              "text": "总算可以松口气了，谢谢！帝国首都的治安好象也越来越和谐了。"
+              "portrait": null,
+              "text": "总算可以松口气了，谢谢！这下街坊们又能安心出门了。"
             }
           ],
           "commands": [
@@ -6269,10 +6311,17 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "力量采齐了。拿去。"
+            },
+            {
+              "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "好~好！现在好多了。"
+              "portrait": null,
+              "text": "正好赶上火候，武器马上就成！"
             }
           ],
           "commands": [
@@ -11015,16 +11064,16 @@
             {
               "type": "dialogue",
               "actor": "robbins-76d09f5c",
-              "portrait": null,
               "speaker": "拉宾斯",
-              "text": "毒蛇清干净了，总算能正式收集项链材料啦！先去$R哈怒恩丛林$B收拾饥饿的狼，帮我带回$R15个狼牙$B吧。"
+              "portrait": null,
+              "text": "毒蛇清干净了，总算能正式收集项链材料啦！去$R哈怒恩丛林$B深处收拾饥饿的狼，帮我带回 1 颗最完整的狼牙吧。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "十五个狼牙。我这就去。"
+              "portrait": "kiyan",
+              "text": "一颗完整狼牙。我去拿。"
             }
           ],
           "commands": [
@@ -11077,10 +11126,24 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "林子里的毒蛇清干净了。下次别一个人往林子里跑。"
+            },
+            {
+              "type": "dialogue",
               "actor": "robbins-76d09f5c",
-              "portrait": null,
               "speaker": "拉宾斯",
+              "portrait": null,
               "text": "哇~ 谢谢~办事效率好高啊~"
+            },
+            {
+              "type": "dialogue",
+              "actor": "robbins-76d09f5c",
+              "speaker": "拉宾斯",
+              "portrait": null,
+              "text": "放心，有你开路我就踏实多了！"
             }
           ],
           "commands": [
@@ -11163,16 +11226,16 @@
             {
               "type": "dialogue",
               "actor": "robbins-76d09f5c",
-              "portrait": null,
               "speaker": "拉宾斯",
-              "text": "现在只差最后两样主料就能完工啦~去$R哈怒恩丛林$B弄来$R15个粘液怪之结晶$B和$R1个红髻狼的心脏$B，我马上为你打造项链！"
+              "portrait": null,
+              "text": "现在只差最后两样主料就能完工啦~去$R哈怒恩丛林$B弄来 2 个粘液怪之结晶和 1 个红髻狼的心脏，我马上为你打造项链！"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "最后两样了么。我去凑齐。"
+              "portrait": "kiyan",
+              "text": "红髻狼在丛林深处。等着。"
             }
           ],
           "commands": [
@@ -11225,10 +11288,24 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "东西拿来了。"
+            },
+            {
+              "type": "dialogue",
               "actor": "robbins-76d09f5c",
-              "portrait": null,
               "speaker": "拉宾斯",
+              "portrait": null,
               "text": "狼牙好锋利！这些足够了！！"
+            },
+            {
+              "type": "dialogue",
+              "actor": "robbins-76d09f5c",
+              "speaker": "拉宾斯",
+              "portrait": null,
+              "text": "就差最后两样主料就能开炉啦！"
             }
           ],
           "commands": [
@@ -11311,16 +11388,16 @@
             {
               "type": "dialogue",
               "actor": "milriah-2e303d53",
-              "portrait": null,
               "speaker": "米莉儿",
-              "text": "不过只要那些逃兵还躲在暗处，小巷里就永远安生不了。能再麻烦您去$R帝国首都小巷$B，把那$R30名凶恶的逃兵$B一并抓获吗？"
+              "portrait": null,
+              "text": "不过只要那些逃兵还躲在暗处，小巷里就永远安生不了。能再去帝国首都小巷，把 3 名领头闹事的凶恶的逃兵一并抓获吗？"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "斩草除根也好。我去把他们清理干净。"
+              "portrait": "kiyan",
+              "text": "知道了。去把人拿下。"
             }
           ],
           "commands": [
@@ -11373,9 +11450,16 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "武器收齐了。"
+            },
+            {
+              "type": "dialogue",
               "actor": "milriah-2e303d53",
-              "portrait": null,
               "speaker": "米莉儿",
+              "portrait": null,
               "text": "非常感谢！现在居民们可以安全出行了。"
             }
           ],
@@ -11459,16 +11543,16 @@
             {
               "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "下一步实验得去$R被封锁的地下城$B取样，可里头到处是$R贪婪的魔箱怪$B，实在太碍事了。先帮我把它们清理掉吧！"
+              "portrait": null,
+              "text": "下一步实验得去被封锁的地下城一层取样，可里头到处是贪婪的魔箱怪，实在碍事。先帮我清掉 3 只把路腾出来吧！"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "知道了。我这就去把路清出来。"
+              "portrait": "kiyan",
+              "text": "知道了。我去把路清出来。"
             }
           ],
           "commands": [
@@ -11521,10 +11605,24 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "东西拿来了。"
+            },
+            {
+              "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
+              "portrait": null,
               "text": "...这么快~！你的实力不容小觑嘛~"
+            },
+            {
+              "type": "dialogue",
+              "actor": "dark-sorcerer-kane-369ccd17",
+              "speaker": "黑魔法师 卡茵",
+              "portrait": null,
+              "text": "正好趁现在进入下一步。"
             }
           ],
           "commands": [
@@ -11607,16 +11705,16 @@
             {
               "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "趁现在障碍少了，帮我再去$R被封锁的地下城$B除掉恶臭的蛆虫，收集$R20个黑色粘液$B回来。这可是炼成催化剂的关键。"
+              "portrait": null,
+              "text": "趁障碍少了，再去被封锁的地下城一层除掉恶臭的蛆虫，收集 3 个黑色粘液回来。这可是炼成催化剂的关键。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "又是让人反胃的材料……我去收集。"
+              "portrait": "kiyan",
+              "text": "刚才怎么不一起说。我去拿。"
             }
           ],
           "commands": [
@@ -11669,9 +11767,16 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "通道清通了。"
+            },
+            {
+              "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
+              "portrait": null,
               "text": "好~好！现在好多了。"
             }
           ],
@@ -11755,23 +11860,23 @@
             {
               "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "就差最后一步了！去$R被封锁的地下城$B除掉$R15个迷路者的亡灵$B、$R15个邪恶的黑暗典籍$B和$R深渊的恶灵$B。"
+              "portrait": null,
+              "text": "就差最后一步了！去被封锁的地下城二层收拾 2 个迷路者的亡灵、2 个邪恶的黑暗典籍和深渊的恶灵，把它们的黑暗力量采回来。"
             },
             {
               "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "把它们的黑暗力量带回来，我就按约定为你召唤一把强力武器。"
+              "portrait": null,
+              "text": "带回来，我就按约定为你召唤一把强力武器。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "话可别说空了。我去把它们解决掉。"
+              "portrait": "kiyan",
+              "text": "话别说空了。我去把它们解决掉。"
             }
           ],
           "commands": [
@@ -11824,9 +11929,16 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "粘液拿来了。"
+            },
+            {
+              "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
+              "portrait": null,
               "text": "很好.. 新的研究结果，即将呈现于世。"
             }
           ],
@@ -11910,16 +12022,16 @@
             {
               "type": "dialogue",
               "actor": "milriah-2e303d53",
-              "portrait": null,
               "speaker": "米莉儿",
-              "text": "武器收齐了，接下来就拜托您再把胡同里剩下的$R30名凶恶的逃兵$B也一并拿下吧。"
+              "portrait": null,
+              "text": "武器收齐了，接下来能再去胡同里把剩下带头的 3 名凶恶的逃兵也一并拿下吗？"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "这就去。顺手把胡同彻底清静下来。"
+              "portrait": "kiyan",
+              "text": "这就去。"
             }
           ],
           "commands": [
@@ -11972,9 +12084,16 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "胡同里的武器收完了。"
+            },
+            {
+              "type": "dialogue",
               "actor": "milriah-2e303d53",
-              "portrait": null,
               "speaker": "米莉儿",
+              "portrait": null,
               "text": "谢谢你多次帮忙。城市的治安好多了。"
             }
           ],
@@ -12049,69 +12168,6 @@
         "role": "complete"
       }
     },
-    "next:quest-498:quest-502": {
-      "entry": "accept",
-      "nodes": [
-        {
-          "id": "accept",
-          "presentation": [
-            {
-              "type": "dialogue",
-              "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
-              "speaker": "黑魔法师 卡茵",
-              "text": "对了，要是想让我再为你召唤更犀利的武器，就再备齐$R20个邪恶的蝙蝠翼$B、$R20个坚硬的头骨$B和$R20个黑色粘液$B送来。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "好，顺路遇到材料我就一并带回来。"
-            }
-          ],
-          "commands": [
-            {
-              "type": "quest",
-              "command": {
-                "type": "accept",
-                "quest": "quest-502"
-              }
-            }
-          ],
-          "exit": {
-            "type": "next",
-            "target": {
-              "script": "next:quest-498:quest-502",
-              "node": "start-popup"
-            }
-          }
-        },
-        {
-          "id": "start-popup",
-          "presentation": [
-            {
-              "type": "quest-popup",
-              "kind": "start",
-              "quest": "quest-502"
-            }
-          ],
-          "commands": [],
-          "exit": {
-            "type": "next",
-            "target": {
-              "script": "complete:quest-498",
-              "node": "done"
-            }
-          }
-        }
-      ],
-      "owner": {
-        "kind": "quest-chain",
-        "from": "quest-498",
-        "to": "quest-502"
-      }
-    },
     "complete:quest-498": {
       "entry": "settle",
       "nodes": [
@@ -12120,10 +12176,24 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "黑暗力量采回来了。"
+            },
+            {
+              "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
+              "portrait": null,
               "text": "终于都有了，托你的福，我的研究即将进入尾声。太感谢了。按照约定我为你召唤一把武器。我也不知道会是什么武器，但是如果还需要更犀利的武器尽管来找我。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "东西我拿走了。"
             }
           ],
           "commands": [
@@ -12154,39 +12224,6 @@
           ],
           "commands": [],
           "exit": {
-            "type": "next",
-            "target": {
-              "script": "complete:quest-498",
-              "node": "link-0"
-            }
-          }
-        },
-        {
-          "id": "link-0",
-          "presentation": [],
-          "commands": [],
-          "exit": {
-            "type": "branch",
-            "condition": {
-              "type": "quest",
-              "quest": "quest-502",
-              "status": "available"
-            },
-            "then": {
-              "script": "next:quest-498:quest-502",
-              "node": "accept"
-            },
-            "otherwise": {
-              "script": "complete:quest-498",
-              "node": "done"
-            }
-          }
-        },
-        {
-          "id": "done",
-          "presentation": [],
-          "commands": [],
-          "exit": {
             "type": "end"
           }
         }
@@ -12206,16 +12243,16 @@
             {
               "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "基础材料齐了，这次需要更浓烈的黑暗力量——再去$R被封锁的地下城$B除掉$R20个迷路者的亡灵$B、$R20个邪恶的黑暗典籍$B和$R深渊的恶灵$B。"
+              "portrait": null,
+              "text": "基础材料齐了，这次需要更浓烈的黑暗力量。再去被封锁的地下城二层，采集 2 个迷路者的亡灵、2 个邪恶的黑暗典籍和深渊的恶灵的力量。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "轻车熟路了。等我带回来，别忘了准备武器。"
+              "portrait": "kiyan",
+              "text": "知道了。等我回来，武器别忘了备好。"
             }
           ],
           "commands": [
@@ -12268,9 +12305,16 @@
           "presentation": [
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "三样材料都在这儿。"
+            },
+            {
+              "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
+              "portrait": null,
               "text": "很好.. 新的研究结果，即将呈现于世。"
             }
           ],
@@ -234279,16 +234323,16 @@
             {
               "type": "dialogue",
               "actor": "robbins-76d09f5c",
-              "portrait": null,
               "speaker": "拉宾斯",
-              "text": "这次要做出更上乘的项链，材料得多备些——去$R哈怒恩丛林$B拿$R20个狼牙$B、$R20个粘液怪之结晶$B和$R1个红髻狼的心脏$B来吧~"
+              "portrait": null,
+              "text": "这次要做出更上乘的项链，去$R哈怒恩丛林$B拿 2 个狼牙、2 个粘液怪之结晶和 1 个红髻狼的心脏来吧~"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "知道了。凑齐就拿回来给你。"
+              "portrait": "kiyan",
+              "text": "知道了。凑齐就拿回来。"
             }
           ],
           "commands": [
@@ -234390,14 +234434,14 @@
             },
             {
               "type": "choice",
-              "prompt": "能不能再帮我一次？&N希望能帮忙收集一下被遗弃的武器并搞定那些逃兵，也好让大家都安心度日。",
+              "prompt": "能不能再帮我一次？希望能帮忙收集一下被遗弃的武器并搞定那些逃兵，也好让大家都安心度日。",
               "options": [
                 {
-                  "label": "好，我愿意帮你。",
+                  "label": "好，我去处理。",
                   "value": "option-0"
                 },
                 {
-                  "label": "非常抱歉。",
+                  "label": "现在没空。",
                   "value": "option-1"
                 }
               ]
@@ -234504,16 +234548,16 @@
             {
               "type": "dialogue",
               "actor": "milriah-2e303d53",
-              "portrait": null,
               "speaker": "米莉儿",
-              "text": "太感谢您了！那还是先从$R帝国首都小巷$B收缴$R25个被遗弃的武器$B开始吧，路上一定当心。"
+              "portrait": null,
+              "text": "太好了！那还是先从$R帝国首都小巷$B收缴 3 批被遗弃的武器开始吧，路上一定当心。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "放心，很快回来。"
+              "portrait": "kiyan",
+              "text": "知道了。很快回来。"
             }
           ],
           "commands": [
@@ -234615,7 +234659,7 @@
             },
             {
               "type": "choice",
-              "prompt": "哦？你能再帮我个忙吗？&N你应该知道我现在需要什么东西吧，快去快回。我会准备好你的武器的。",
+              "prompt": "哦？你能再帮我个忙吗？你应该知道我现在需要什么东西吧，快去快回。我会准备好你的武器的。",
               "options": [
                 {
                   "label": "好，马上就去。",
@@ -234729,16 +234773,16 @@
             {
               "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "老样子，先去凑齐$R20个邪恶的蝙蝠翼$B、$R20个坚硬的头骨$B和$R20个黑色粘液$B。武器这边我替你留着位子~"
+              "portrait": null,
+              "text": "老样子，先去凑齐 3 个邪恶的蝙蝠翼、3 个坚硬的头骨和 3 个黑色粘液。武器这边我替你留着位子~"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "知道了，很快把材料带回来。"
+              "portrait": "kiyan",
+              "text": "知道了。很快带回来。"
             }
           ],
           "commands": [
@@ -234849,9 +234893,17 @@
             },
             {
               "type": "dialogue",
-              "text": "好，辛苦了。这是用你收集的材料做的项链。嗯.. 如果不满意，你再去弄材料吧。也许能制造出更惊人的项链。",
+              "actor": "robbins-76d09f5c",
               "speaker": "拉宾斯",
-              "actor": "robbins-76d09f5c"
+              "portrait": null,
+              "text": "好，辛苦了。这是用你收集的材料做的项链。嗯.. 如果不满意，你再去弄材料吧。也许能制造出更惊人的项链。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "拿上了。"
             }
           ],
           "commands": [],
@@ -234888,6 +234940,13 @@
               "type": "quest",
               "command": {
                 "type": "reset",
+                "quest": "quest-500"
+              }
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "reset",
                 "quest": "quest-501"
               }
             }
@@ -234919,9 +234978,17 @@
             },
             {
               "type": "dialogue",
-              "text": "谢谢你多次帮忙。城市的治安好多了。",
+              "actor": "milriah-2e303d53",
               "speaker": "米莉儿",
-              "actor": "milriah-2e303d53"
+              "portrait": null,
+              "text": "谢谢你多次帮忙。要是胡同里再冒出逃兵，还得请你照应一下。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "顺路再看。"
             }
           ],
           "commands": [],
@@ -234958,6 +235025,13 @@
               "type": "quest",
               "command": {
                 "type": "reset",
+                "quest": "quest-502"
+              }
+            },
+            {
+              "type": "quest",
+              "command": {
+                "type": "reset",
                 "quest": "quest-503"
               }
             }
@@ -234989,9 +235063,17 @@
             },
             {
               "type": "dialogue",
-              "text": "不愧是凯恩！&N真是好样的！",
+              "actor": "dark-sorcerer-kane-369ccd17",
               "speaker": "黑魔法师 卡茵",
-              "actor": "dark-sorcerer-kane-369ccd17"
+              "portrait": null,
+              "text": "不愧是凯恩！真是好样的！还想要更犀利的武器，随时再来找我。"
+            },
+            {
+              "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "收下了。"
             }
           ],
           "commands": [],
@@ -236824,23 +236906,23 @@
             {
               "type": "dialogue",
               "actor": "robbins-76d09f5c",
-              "portrait": null,
               "speaker": "拉宾斯",
-              "text": "嘿，我看你身手不错！我正打算照着大哥的手艺打造一条特别厉害的项链，可$R哈怒恩丛林$B里到处都是毒蛇，根本没法下手采料。"
+              "portrait": null,
+              "text": "嘿，看你身手不错！我正打算照着大哥的手艺打造一条特别厉害的项链，可$R哈怒恩丛林$B里到处都是猛毒眼镜蛇，根本没法下手采料。"
             },
             {
               "type": "dialogue",
               "actor": "robbins-76d09f5c",
-              "portrait": null,
               "speaker": "拉宾斯",
-              "text": "能帮我先清掉$R30只猛毒眼镜蛇$B吗？等凑齐材料做出项链，绝不会亏待你~"
+              "portrait": null,
+              "text": "能帮我先清掉 4 只猛毒眼镜蛇把路打开吗？等凑齐材料做出项链，绝不会亏待你~"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "三十只毒蛇么……知道了，我去清理。"
+              "portrait": "kiyan",
+              "text": "知道了。"
             }
           ],
           "commands": [
@@ -236890,23 +236972,23 @@
             {
               "type": "dialogue",
               "actor": "milriah-2e303d53",
-              "portrait": null,
               "speaker": "米莉儿",
-              "text": "不好意思，能请您帮个忙吗？最近$R帝国首都小巷$B里来了不少逃兵，到处丢着他们藏匿的武器，附近居民连门都不敢出。"
+              "portrait": null,
+              "text": "不好意思，能帮个忙吗？最近$R帝国首都小巷$B里来了不少逃兵，到处丢着他们藏匿的武器，附近居民连门都不敢出。"
             },
             {
               "type": "dialogue",
               "actor": "milriah-2e303d53",
-              "portrait": null,
               "speaker": "米莉儿",
-              "text": "请您去胡同里收缴$R25个被遗弃的武器$B交给我，至少别让那些兵器落到坏人手里。"
+              "portrait": null,
+              "text": "能去胡同里收缴 3 批被遗弃的武器交给我吗？至少别让那些兵器落到坏人手里。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "我知道了。我去胡同里把那些武器清回来。"
+              "portrait": "kiyan",
+              "text": "知道了。我去巷子里把武器清回来。"
             }
           ],
           "commands": [
@@ -236956,23 +237038,30 @@
             {
               "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
+              "portrait": null,
               "text": "哦，凯恩，你来得正好~我正在做一项能召唤稀有武器的新研究，就缺个能打的帮手。"
             },
             {
               "type": "dialogue",
+              "actor": "kiyan",
+              "speaker": "凯恩",
+              "portrait": "kiyan",
+              "text": "少废话，要什么直接说。"
+            },
+            {
+              "type": "dialogue",
               "actor": "dark-sorcerer-kane-369ccd17",
-              "portrait": null,
               "speaker": "黑魔法师 卡茵",
-              "text": "去$R黑暗骑士团地下训练场$B帮我弄来$R20个邪恶的蝙蝠翼$B和$R20个坚硬的头骨$B吧。研究成了，少不了你的好处。"
+              "portrait": null,
+              "text": "干脆！去黑暗骑士团地下训练场帮我弄来 3 个邪恶的蝙蝠翼和 3 个坚硬的头骨，研究成了少不了你的武器。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
-              "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "你的研究总让人放心不下……算了，材料我会带回来。"
+              "portrait": "kiyan",
+              "text": "知道了。别又把下面搞失控。"
             }
           ],
           "commands": [
@@ -305361,7 +305450,7 @@
     {
       "id": "quest-490",
       "title": "巴斯金的项链1",
-      "description": "为了能顺利地收集项链材料，拉宾斯委托我杀掉30只猛毒眼镜蛇。",
+      "description": "为了能顺利地收集项链材料，拉宾斯委托我清掉4只猛毒眼镜蛇。",
       "guidance": {
         "available": "巴斯金的项链1",
         "active": "巴斯金的项链1"
@@ -305377,7 +305466,7 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-deadly-poisonous-viper-1",
-          "quantity": 30,
+          "quantity": 4,
           "label": "猛毒眼镜蛇"
         }
       ],
@@ -305401,7 +305490,7 @@
       },
       "offerScript": "offer:quest-490",
       "completeScript": "complete:quest-490",
-      "progressText": "为了能顺利地收集项链材料，拉宾斯委托我杀掉30只猛毒眼镜蛇。",
+      "progressText": "为了能顺利地收集项链材料，拉宾斯委托我清掉4只猛毒眼镜蛇。",
       "completeText": "哇~ 谢谢~办事效率好高啊~",
       "places": {
         "available": {
@@ -305568,7 +305657,7 @@
     {
       "id": "quest-491",
       "title": "巴斯金的项链2",
-      "description": "拉宾斯委托我去哈怒恩丛林杀掉饥饿的狼，并收集15个狼牙。",
+      "description": "拉宾斯委托我去哈怒恩丛林深处收拾饥饿的狼，带回1颗最完整的狼牙。",
       "guidance": {
         "available": "巴斯金的项链2",
         "active": "巴斯金的项链2"
@@ -305584,7 +305673,7 @@
           "id": "objective",
           "kind": "item",
           "target": "wolf-fang",
-          "quantity": 15,
+          "quantity": 1,
           "label": "狼牙"
         }
       ],
@@ -305603,7 +305692,7 @@
       "handoverItems": [
         {
           "item": "wolf-fang",
-          "quantity": 15,
+          "quantity": 1,
           "removal": "quantity"
         }
       ],
@@ -305614,7 +305703,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-491",
-      "progressText": "拉宾斯委托我去哈怒恩丛林杀掉饥饿的狼，并收集15个狼牙。",
+      "progressText": "拉宾斯委托我去哈怒恩丛林深处收拾饥饿的狼，带回1颗最完整的狼牙。",
       "completeText": "狼牙好锋利！这些足够了！！",
       "places": {
         "available": {
@@ -305701,7 +305790,7 @@
     {
       "id": "quest-492",
       "title": "巴斯金的项链3",
-      "description": "在哈怒恩丛林收集15个粘液怪之结晶和1个红髻狼的心脏，交给拉宾斯。",
+      "description": "在哈怒恩丛林收集2个粘液怪之结晶和1个红髻狼的心脏，交给拉宾斯。",
       "guidance": {
         "available": "巴斯金的项链3",
         "active": "巴斯金的项链3"
@@ -305717,7 +305806,7 @@
           "id": "objective",
           "kind": "item",
           "target": "slime-crystal",
-          "quantity": 15,
+          "quantity": 2,
           "label": "粘液怪之结晶"
         },
         {
@@ -305743,7 +305832,7 @@
       "handoverItems": [
         {
           "item": "slime-crystal",
-          "quantity": 15,
+          "quantity": 2,
           "removal": "quantity"
         },
         {
@@ -305759,7 +305848,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-492",
-      "progressText": "在哈怒恩丛林收集15个粘液怪之结晶和1个红髻狼的心脏，交给拉宾斯。",
+      "progressText": "在哈怒恩丛林收集2个粘液怪之结晶和1个红髻狼的心脏，交给拉宾斯。",
       "completeText": "辛苦你了！这是你收集的材料所做的项链，送给你。如果不满意，你再去弄材料来.. 也许能做出更惊人的项链..",
       "places": {
         "available": {
@@ -305864,7 +305953,7 @@
     {
       "id": "quest-493",
       "title": "街边的小混混1",
-      "description": "米莉儿委托我收集帝国首都胡同的被遗弃的武器。收集25个被遗弃的武器交给米莉儿。",
+      "description": "米莉儿委托我去帝国首都小巷收缴3批被遗弃的武器。",
       "guidance": {
         "available": "街边的小混混1",
         "active": "街边的小混混1"
@@ -305880,7 +305969,7 @@
           "id": "objective",
           "kind": "item",
           "target": "abandoned-weapon",
-          "quantity": 25,
+          "quantity": 3,
           "label": "被遗弃的武器"
         }
       ],
@@ -305899,7 +305988,7 @@
       "handoverItems": [
         {
           "item": "abandoned-weapon",
-          "quantity": 25,
+          "quantity": 3,
           "removal": "quantity"
         }
       ],
@@ -305910,7 +305999,7 @@
       },
       "offerScript": "offer:quest-493",
       "completeScript": "complete:quest-493",
-      "progressText": "米莉儿委托我收集帝国首都胡同的被遗弃的武器。收集25个被遗弃的武器交给米莉儿。",
+      "progressText": "米莉儿委托我去帝国首都小巷收缴3批被遗弃的武器。",
       "completeText": "非常感谢！现在居民们可以安全出行了。",
       "places": {
         "available": {
@@ -306011,7 +306100,7 @@
     {
       "id": "quest-494",
       "title": "街边的小混混2",
-      "description": "去帝国首都胡同，抓获30名逃兵后回到米莉儿处。",
+      "description": "去帝国首都小巷抓获3名凶恶的逃兵后回到米莉儿处。",
       "guidance": {
         "available": "街边的小混混2",
         "active": "街边的小混混2"
@@ -306028,7 +306117,7 @@
           "kind": "interact",
           "target": "story-brutal-deserter-eef3302c",
           "characterId": "npc-652",
-          "quantity": 30,
+          "quantity": 3,
           "label": "凶恶的逃兵"
         }
       ],
@@ -306062,8 +306151,8 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-494",
-      "progressText": "去帝国首都胡同，抓获30名逃兵后回到米莉儿处。",
-      "completeText": "总算可以松口气了，谢谢！帝国首都的治安好象也越来越和谐了。",
+      "progressText": "去帝国首都小巷抓获3名凶恶的逃兵后回到米莉儿处。",
+      "completeText": "总算可以松口气了，谢谢！帝国首都的治安好像也越来越和谐了。",
       "places": {
         "available": {
           "type": "fixed",
@@ -306073,11 +306162,117 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "fixed",
-          "map": "berkel-capital",
-          "x": 296,
-          "y": 280,
-          "source": "quest-active-nearby"
+          "type": "alternatives",
+          "spots": [
+            {
+              "map": "empire-capital-alley-1-81ac0655",
+              "x": 88,
+              "y": 168,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-1-81ac0655",
+              "x": 328,
+              "y": 184,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-1-81ac0655",
+              "x": 248,
+              "y": 232,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-1-81ac0655",
+              "x": 104,
+              "y": 344,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-1-81ac0655",
+              "x": 312,
+              "y": 344,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-2-fedba5da",
+              "x": 72,
+              "y": 168,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-2-fedba5da",
+              "x": 280,
+              "y": 184,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-2-fedba5da",
+              "x": 184,
+              "y": 280,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-2-fedba5da",
+              "x": 296,
+              "y": 392,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-3-b7bc4d6b",
+              "x": 424,
+              "y": 88,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-3-b7bc4d6b",
+              "x": 168,
+              "y": 104,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-3-b7bc4d6b",
+              "x": 280,
+              "y": 200,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-3-b7bc4d6b",
+              "x": 408,
+              "y": 328,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-3-b7bc4d6b",
+              "x": 120,
+              "y": 360,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-5-30743650",
+              "x": 104,
+              "y": 152,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-5-30743650",
+              "x": 264,
+              "y": 184,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-5-30743650",
+              "x": 152,
+              "y": 264,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-5-30743650",
+              "x": 72,
+              "y": 328,
+              "source": "enemy-spawn"
+            }
+          ]
         },
         "ready": {
           "type": "fixed",
@@ -306097,7 +306292,7 @@
     {
       "id": "quest-495",
       "title": "危险的研究1",
-      "description": "在黑暗骑士团地下训练场收集20个邪恶的蝙蝠翼和20个坚硬的头骨，交给卡茵。",
+      "description": "在黑暗骑士团地下训练场收集3个邪恶的蝙蝠翼和3个坚硬的头骨，交给卡茵。",
       "guidance": {
         "available": "危险的研究1",
         "active": "危险的研究1"
@@ -306113,14 +306308,14 @@
           "id": "objective",
           "kind": "item",
           "target": "evil-bat-wings",
-          "quantity": 20,
+          "quantity": 3,
           "label": "邪恶的蝙蝠翼"
         },
         {
           "id": "objective-1",
           "kind": "item",
           "target": "hard-skull",
-          "quantity": 20,
+          "quantity": 3,
           "label": "坚硬的头骨"
         }
       ],
@@ -306139,12 +306334,12 @@
       "handoverItems": [
         {
           "item": "evil-bat-wings",
-          "quantity": 20,
+          "quantity": 3,
           "removal": "quantity"
         },
         {
           "item": "hard-skull",
-          "quantity": 20,
+          "quantity": 3,
           "removal": "quantity"
         }
       ],
@@ -306155,7 +306350,7 @@
       },
       "offerScript": "offer:quest-495",
       "completeScript": "complete:quest-495",
-      "progressText": "在黑暗骑士团地下训练场收集20个邪恶的蝙蝠翼和20个坚硬的头骨，交给卡茵。",
+      "progressText": "在黑暗骑士团地下训练场收集3个邪恶的蝙蝠翼和3个坚硬的头骨，交给卡茵。",
       "completeText": "...这么快~！你的实力不容小觑嘛~",
       "places": {
         "available": {
@@ -306334,7 +306529,7 @@
     {
       "id": "quest-496",
       "title": "危险的研究2",
-      "description": "杀掉25只贪婪的魔箱怪，它们太碍事儿了。",
+      "description": "杀掉3只贪婪的魔箱怪，它们太碍事儿了。",
       "guidance": {
         "available": "危险的研究2",
         "active": "危险的研究2"
@@ -306350,7 +306545,7 @@
           "id": "objective",
           "kind": "defeat",
           "target": "enemy-greedy-mimic-1",
-          "quantity": 20,
+          "quantity": 3,
           "label": "贪婪的魔箱怪"
         }
       ],
@@ -306374,7 +306569,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-496",
-      "progressText": "杀掉25只贪婪的魔箱怪，它们太碍事儿了。",
+      "progressText": "杀掉3只贪婪的魔箱怪，它们太碍事儿了。",
       "completeText": "好~好！现在好多了。",
       "places": {
         "available": {
@@ -306449,7 +306644,7 @@
     {
       "id": "quest-497",
       "title": "危险的研究3",
-      "description": "杀掉恶臭的蛆虫，收集20个黑色粘液交给卡茵。",
+      "description": "杀掉恶臭的蛆虫，收集3个黑色粘液交给卡茵。",
       "guidance": {
         "available": "危险的研究3",
         "active": "危险的研究3"
@@ -306465,7 +306660,7 @@
           "id": "objective",
           "kind": "item",
           "target": "black-sap",
-          "quantity": 20,
+          "quantity": 3,
           "label": "黑色粘液"
         }
       ],
@@ -306484,7 +306679,7 @@
       "handoverItems": [
         {
           "item": "black-sap",
-          "quantity": 20,
+          "quantity": 3,
           "removal": "quantity"
         }
       ],
@@ -306495,7 +306690,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-497",
-      "progressText": "杀掉恶臭的蛆虫，收集20个黑色粘液交给卡茵。",
+      "progressText": "杀掉恶臭的蛆虫，收集3个黑色粘液交给卡茵。",
       "completeText": "很好.. 新的研究结果，即将呈现于世。",
       "places": {
         "available": {
@@ -306570,7 +306765,7 @@
     {
       "id": "quest-498",
       "title": "危险的研究4",
-      "description": "在被封闭的地下城除掉15个迷路者的亡灵和15个邪恶的黑暗典籍以及深渊的恶灵，并采集它们的黑暗力量。",
+      "description": "在被封锁的地下城二层采集2个迷路者的亡灵、2个邪恶的黑暗典籍和深渊的恶灵的力量。",
       "guidance": {
         "available": "危险的研究4",
         "active": "危险的研究4"
@@ -306587,7 +306782,7 @@
           "kind": "interact",
           "target": "story-lost-ghost-bdd769d1",
           "characterId": "npc-653",
-          "quantity": 15,
+          "quantity": 2,
           "label": "迷路者的亡灵"
         },
         {
@@ -306595,7 +306790,7 @@
           "kind": "interact",
           "target": "story-book-of-evil-darkness-28ebb8e8",
           "characterId": "npc-654",
-          "quantity": 15,
+          "quantity": 2,
           "label": "邪恶的黑暗典籍"
         },
         {
@@ -306653,7 +306848,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-498",
-      "progressText": "在被封闭的地下城除掉15个迷路者的亡灵和15个邪恶的黑暗典籍以及深渊的恶灵，并采集它们的黑暗力量。",
+      "progressText": "在被封锁的地下城二层采集2个迷路者的亡灵、2个邪恶的黑暗典籍和深渊的恶灵的力量。",
       "completeText": "终于都有了，托你的福，我的研究即将进入尾声。太感谢了。按照约定我为你召唤一把武器。我也不知道会是什么武器，但是如果还需要更犀利的武器尽管来找我。",
       "places": {
         "available": {
@@ -306664,11 +306859,93 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "fixed",
-          "map": "shadow-hall",
-          "x": 88,
-          "y": 312,
-          "source": "quest-active-nearby"
+          "type": "alternatives",
+          "spots": [
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 296,
+              "y": 104,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 584,
+              "y": 136,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 120,
+              "y": 280,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 328,
+              "y": 312,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 600,
+              "y": 312,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 120,
+              "y": 488,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 456,
+              "y": 488,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 328,
+              "y": 152,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 152,
+              "y": 168,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 568,
+              "y": 168,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 344,
+              "y": 392,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 168,
+              "y": 424,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 568,
+              "y": 424,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 168,
+              "y": 504,
+              "source": "enemy-spawn"
+            }
+          ]
         },
         "ready": {
           "type": "fixed",
@@ -306682,15 +306959,13 @@
       "eventIds": [
         "event-599"
       ],
-      "nextQuestIds": [
-        "quest-502"
-      ],
+      "nextQuestIds": [],
       "storyEventIds": []
     },
     {
       "id": "quest-499",
       "title": "巴斯金的项链4",
-      "description": "去哈怒恩丛林收集20个粘液怪之结晶、20个狼牙、1个红髻狼的心脏，交给拉宾斯并请他制作项链。",
+      "description": "去哈怒恩丛林收集2个狼牙、2个粘液怪之结晶和1个红髻狼的心脏，交给拉宾斯并请他制作项链。",
       "guidance": {
         "available": "巴斯金的项链4",
         "active": "巴斯金的项链4"
@@ -306704,14 +306979,14 @@
           "id": "objective",
           "kind": "item",
           "target": "wolf-fang",
-          "quantity": 20,
+          "quantity": 2,
           "label": "狼牙"
         },
         {
           "id": "objective-1",
           "kind": "item",
           "target": "slime-crystal",
-          "quantity": 20,
+          "quantity": 2,
           "label": "粘液怪之结晶"
         },
         {
@@ -306731,12 +307006,12 @@
       "handoverItems": [
         {
           "item": "wolf-fang",
-          "quantity": 20,
+          "quantity": 2,
           "removal": "quantity"
         },
         {
           "item": "slime-crystal",
-          "quantity": 20,
+          "quantity": 2,
           "removal": "quantity"
         },
         {
@@ -306752,8 +307027,8 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-499",
-      "progressText": "去哈怒恩丛林收集20个粘液怪之结晶、20个狼牙、1个红髻狼的心脏，交给拉宾斯并请他制作项链。",
-      "completeText": "狼牙好锋利！这些足够了！！",
+      "progressText": "去哈怒恩丛林收集2个狼牙、2个粘液怪之结晶和1个红髻狼的心脏，交给拉宾斯并请他制作项链。",
+      "completeText": "成色都很好！稍等一下，我马上开炉重打！",
       "places": {
         "available": {
           "type": "fixed",
@@ -306913,7 +307188,7 @@
     {
       "id": "quest-500",
       "title": "街边的小混混3",
-      "description": "在帝国首都胡同收集25个被遗弃的武器。",
+      "description": "在帝国首都小巷收缴3批被遗弃的武器。",
       "guidance": {
         "available": "街边的小混混3",
         "active": "街边的小混混3"
@@ -306927,7 +307202,7 @@
           "id": "objective",
           "kind": "item",
           "target": "abandoned-weapon",
-          "quantity": 25,
+          "quantity": 3,
           "label": "被遗弃的武器"
         }
       ],
@@ -306940,7 +307215,7 @@
       "handoverItems": [
         {
           "item": "abandoned-weapon",
-          "quantity": 25,
+          "quantity": 3,
           "removal": "quantity"
         }
       ],
@@ -306951,7 +307226,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-500",
-      "progressText": "在帝国首都胡同收集25个被遗弃的武器。",
+      "progressText": "在帝国首都小巷收缴3批被遗弃的武器。",
       "completeText": "谢谢你多次帮忙。城市的治安好多了。",
       "places": {
         "available": {
@@ -307054,7 +307329,7 @@
     {
       "id": "quest-501",
       "title": "街边的小混混4",
-      "description": "抓获30个逃兵后，向米莉儿汇报。",
+      "description": "去帝国首都小巷抓获3名凶恶的逃兵，向米莉儿汇报。",
       "guidance": {
         "available": "街边的小混混4",
         "active": "街边的小混混4"
@@ -307071,7 +307346,7 @@
           "kind": "interact",
           "target": "story-brutal-deserter-eef3302c",
           "characterId": "npc-652",
-          "quantity": 30,
+          "quantity": 3,
           "label": "凶恶的逃兵"
         }
       ],
@@ -307105,8 +307380,8 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-501",
-      "progressText": "抓获30个逃兵后，向米莉儿汇报。",
-      "completeText": "总算可以松口气了，谢谢！帝国首都的治安好象也越来越和谐了。",
+      "progressText": "去帝国首都小巷抓获3名凶恶的逃兵，向米莉儿汇报。",
+      "completeText": "总算可以松口气了，谢谢！这下街坊们又能安心出门了。",
       "places": {
         "available": {
           "type": "fixed",
@@ -307116,11 +307391,117 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "fixed",
-          "map": "berkel-capital",
-          "x": 296,
-          "y": 280,
-          "source": "quest-active-nearby"
+          "type": "alternatives",
+          "spots": [
+            {
+              "map": "empire-capital-alley-1-81ac0655",
+              "x": 88,
+              "y": 168,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-1-81ac0655",
+              "x": 328,
+              "y": 184,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-1-81ac0655",
+              "x": 248,
+              "y": 232,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-1-81ac0655",
+              "x": 104,
+              "y": 344,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-1-81ac0655",
+              "x": 312,
+              "y": 344,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-2-fedba5da",
+              "x": 72,
+              "y": 168,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-2-fedba5da",
+              "x": 280,
+              "y": 184,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-2-fedba5da",
+              "x": 184,
+              "y": 280,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-2-fedba5da",
+              "x": 296,
+              "y": 392,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-3-b7bc4d6b",
+              "x": 424,
+              "y": 88,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-3-b7bc4d6b",
+              "x": 168,
+              "y": 104,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-3-b7bc4d6b",
+              "x": 280,
+              "y": 200,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-3-b7bc4d6b",
+              "x": 408,
+              "y": 328,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-3-b7bc4d6b",
+              "x": 120,
+              "y": 360,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-5-30743650",
+              "x": 104,
+              "y": 152,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-5-30743650",
+              "x": 264,
+              "y": 184,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-5-30743650",
+              "x": 152,
+              "y": 264,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "empire-capital-alley-5-30743650",
+              "x": 72,
+              "y": 328,
+              "source": "enemy-spawn"
+            }
+          ]
         },
         "ready": {
           "type": "fixed",
@@ -307140,7 +307521,7 @@
     {
       "id": "quest-502",
       "title": "危险的研究5",
-      "description": "为协助卡茵的研究，收集20个邪恶的蝙蝠翼、20个坚硬的头骨和20个黑色粘液。",
+      "description": "为协助卡茵的研究，收集3个邪恶的蝙蝠翼、3个坚硬的头骨和3个黑色粘液。",
       "guidance": {
         "available": "危险的研究5",
         "active": "危险的研究5"
@@ -307156,21 +307537,21 @@
           "id": "objective",
           "kind": "item",
           "target": "evil-bat-wings",
-          "quantity": 20,
+          "quantity": 3,
           "label": "邪恶的蝙蝠翼"
         },
         {
           "id": "objective-1",
           "kind": "item",
           "target": "hard-skull",
-          "quantity": 20,
+          "quantity": 3,
           "label": "坚硬的头骨"
         },
         {
           "id": "objective-2",
           "kind": "item",
           "target": "black-sap",
-          "quantity": 20,
+          "quantity": 3,
           "label": "黑色粘液"
         }
       ],
@@ -307189,17 +307570,17 @@
       "handoverItems": [
         {
           "item": "evil-bat-wings",
-          "quantity": 20,
+          "quantity": 3,
           "removal": "quantity"
         },
         {
           "item": "hard-skull",
-          "quantity": 20,
+          "quantity": 3,
           "removal": "quantity"
         },
         {
           "item": "black-sap",
-          "quantity": 20,
+          "quantity": 3,
           "removal": "quantity"
         }
       ],
@@ -307210,7 +307591,7 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-502",
-      "progressText": "为协助卡茵的研究，收集20个邪恶的蝙蝠翼、20个坚硬的头骨和20个黑色粘液。",
+      "progressText": "为协助卡茵的研究，收集3个邪恶的蝙蝠翼、3个坚硬的头骨和3个黑色粘液。",
       "completeText": "很好.. 新的研究结果，即将呈现于世。",
       "places": {
         "available": {
@@ -307433,7 +307814,7 @@
     {
       "id": "quest-503",
       "title": "危险的研究6",
-      "description": "迷路者的亡灵、邪恶的黑暗典籍各15个和深渊的恶灵，采集黑暗的力量送给卡茵。",
+      "description": "在被封锁的地下城二层采集2个迷路者的亡灵、2个邪恶的黑暗典籍和深渊的恶灵的力量，交给卡茵。",
       "guidance": {
         "available": "危险的研究6",
         "active": "危险的研究6"
@@ -307450,7 +307831,7 @@
           "kind": "interact",
           "target": "story-lost-ghost-bdd769d1",
           "characterId": "npc-653",
-          "quantity": 20,
+          "quantity": 2,
           "label": "迷路者的亡灵"
         },
         {
@@ -307458,7 +307839,7 @@
           "kind": "interact",
           "target": "story-book-of-evil-darkness-28ebb8e8",
           "characterId": "npc-654",
-          "quantity": 20,
+          "quantity": 2,
           "label": "邪恶的黑暗典籍"
         },
         {
@@ -307516,8 +307897,8 @@
       },
       "offerScript": null,
       "completeScript": "complete:quest-503",
-      "progressText": "迷路者的亡灵、邪恶的黑暗典籍各15个和深渊的恶灵，采集黑暗的力量送给卡茵。",
-      "completeText": "好~好！现在好多了。",
+      "progressText": "在被封锁的地下城二层采集2个迷路者的亡灵、2个邪恶的黑暗典籍和深渊的恶灵的力量，交给卡茵。",
+      "completeText": "正好赶上火候，武器马上就成！",
       "places": {
         "available": {
           "type": "fixed",
@@ -307527,11 +307908,93 @@
           "source": "quest-giver"
         },
         "active": {
-          "type": "fixed",
-          "map": "shadow-hall",
-          "x": 88,
-          "y": 312,
-          "source": "quest-active-nearby"
+          "type": "alternatives",
+          "spots": [
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 296,
+              "y": 104,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 584,
+              "y": 136,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 120,
+              "y": 280,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 328,
+              "y": 312,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 600,
+              "y": 312,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 120,
+              "y": 488,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 456,
+              "y": 488,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 328,
+              "y": 152,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 152,
+              "y": 168,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 568,
+              "y": 168,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 344,
+              "y": 392,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 168,
+              "y": 424,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 568,
+              "y": 424,
+              "source": "enemy-spawn"
+            },
+            {
+              "map": "closed-dungeon-2-563efc16",
+              "x": 168,
+              "y": 504,
+              "source": "enemy-spawn"
+            }
+          ]
         },
         "ready": {
           "type": "fixed",
