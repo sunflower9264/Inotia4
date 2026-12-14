@@ -267,7 +267,7 @@ function handleTuningInput(field: keyof WeatherTuning, value: number): void {
 }
 
 function handleTuningCommit(field: keyof WeatherTuning): void {
-  if (field !== 'wind' && field !== 'fallSpeed') return;
+  if (field !== 'wind' && field !== 'fallSpeed' && field !== 'scale') return;
   if (selectedEffect !== 'rain' && selectedEffect !== 'snow') return;
   rebuildPreview();
 }

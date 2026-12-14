@@ -233,10 +233,16 @@ export function createWeatherPreview(
     if (!layer) return;
     const settings = layer.kind === 'rain' ? rainSettings() : snowSettings();
     layer.emitter.setFrequency(settings.frequency);
-    layer.emitter.setParticleSpeed(settings.speedX, settings.speedY);
-    layer.emitter.setParticleScale(settings.scale);
-    layer.emitter.setParticleAlpha(settings.alpha);
-    layer.emitter.setParticleLifespan(settings.lifespan);
+    if (layer.kind === 'rain') {
+      layer.emitter.setParticleSpeed(settings.speedX, settings.speedY);
+      layer.emitter.setParticleScale(settings.scale);
+      layer.emitter.setParticleAlpha(settings.alpha);
+      layer.emitter.setParticleLifespan(settings.lifespan);
+      return;
+    }
+    // 雪的速度和大小是随机区间；setParticleSpeed/Scale 只接受固定值，拖动时先保留区间，
+    // 松开滑杆由场景重建发射器后再应用新的风力、落速和大小。
+    layer.emitter.setParticleAlpha({ min: settings.alpha * 0.35, max: settings.alpha });
   };
 
   const rebuild = (): void => {
