@@ -66,11 +66,11 @@ test('记忆迷宫入口与祭坛对白修正错字并加入氛围旁白与凯�
     assert.ok(lines.includes(text), `${eventId} 入口台词缺少 ${text}`);
     assert.doesNotMatch(lines, /15只|30个|记忆之坛子|월랑|贝勒赛|背了赛/);
   }
-  for (const eventId of ['event-459', 'event-462', 'event-463', 'event-482', 'event-483', 'event-484', 'event-500', 'event-501', 'event-502', 'event-519', 'event-520', 'event-521']) {
+  for (const eventId of ['event-459', 'event-460', 'event-461', 'event-482', 'event-483', 'event-484', 'event-500', 'event-501', 'event-502', 'event-519', 'event-520', 'event-521']) {
     const script = content.campaign.scripts[eventId];
-    if (!script) continue;
+    assert.ok(script, `${eventId} 缺少祭坛脚本`);
     const scene7 = script.nodes.find(node => node.id === 'scene-7');
-    if (!scene7) continue;
+    assert.ok(scene7, `${eventId} 缺少 scene-7 祭坛过场`);
     const dialogues = scene7.presentation.filter(action => action.type === 'dialogue');
     assert.ok(dialogues.some(action => action.presentation === 'narration'), `${eventId} 缺少祭坛氛围旁白`);
     assert.ok(dialogues.some(action => action.speaker === '凯恩'), `${eventId} 缺少凯恩回应`);

@@ -2076,7 +2076,7 @@ test('v12→v13 终章 Phase 4 迁移：清空 8 个任务 goals、保留状态�
   }
 });
 
-test('v13→v14 凯恩的记忆迁移：25 个任务目标数量收束、已达标的 active 转 ready（严格幂等且不修改输入）', () => {
+test('v13→v14 凯恩的记忆迁移：25 个任务目标数量收束、已达标的 active 转 ready 并收束多余碎片（严格幂等且不修改输入）', () => {
   const v13Save = {
     format: 13,
     summary: { name: '记忆迁移' },
@@ -2092,6 +2092,18 @@ test('v13→v14 凯恩的记忆迁移：25 个任务目标数量收束、已达�
         ],
         runningQuestIds: ['quest-374', 'quest-373', 'quest-391', 'quest-482', 'quest-180'],
         factSequences: [],
+      },
+      bag: {
+        instances: [
+          { id: 'old-memory', item: 'memory-pieces', quantity: 30, enhancement: 0, gems: [] },
+          { id: 'keep-potion', item: 'healing-potion-m', quantity: 2, enhancement: 0, gems: [] },
+        ],
+      },
+      groundLoot: {
+        drops: [
+          { id: 'drop-memory', map: 'eternal-world-1-e47b51f2', x: 16, y: 16, reward: { kind: 'item', item: 'memory-pieces', quantity: 1 } },
+          { id: 'drop-potion', map: 'eternal-world-1-e47b51f2', x: 32, y: 16, reward: { kind: 'item', item: 'healing-potion-m', quantity: 1 } },
+        ],
       },
     },
     world: {},
@@ -2109,9 +2121,13 @@ test('v13→v14 凯恩的记忆迁移：25 个任务目标数量收束、已达�
   assert.deepEqual(states.get('quest-482'), { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 4, 'objective-1': 4 } });
   assert.deepEqual(states.get('quest-180'), { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 1 } });
   assert.deepEqual(once.session.questBook.runningQuestIds, ['quest-374', 'quest-373', 'quest-391', 'quest-482', 'quest-180']);
+  const bag = once.session.bag as { instances: { id: string; quantity: number }[] };
+  assert.deepEqual(bag.instances.map(entry => [entry.id, entry.quantity]), [['old-memory', 4], ['keep-potion', 2]]);
+  const ground = once.session.groundLoot as { drops: { id: string }[] };
+  assert.deepEqual(ground.drops.map(entry => entry.id), ['drop-potion']);
 });
 
-test('v14→v15 终局 14 任务迁移：收束目标数量并转 ready、清退已删除链式脚本运行与事件索引（严格幂等且不修改输入）', () => {
+test('v14→v15 终局 14 任务迁移：收束目标与材料余量、清退退役脚本/节点运行与事件索引（严格幂等且不修改输入）', () => {
   const v14Save = {
     format: 14,
     summary: { name: '终局迁移' },
@@ -2131,9 +2147,25 @@ test('v14→v15 终局 14 任务迁移：收束目标数量并转 ready、清退
       runtime: {
         runs: [
           { id: 'retired', script: 'next:quest-498:quest-502', cursor: { script: 'next:quest-498:quest-502', node: 'accept' }, stack: [] },
+          { id: 'retired-node', script: 'complete:quest-498', cursor: { script: 'complete:quest-498', node: 'link-0' }, stack: [] },
           { id: 'kept', script: 'complete:quest-490', cursor: { script: 'complete:quest-490', node: 'settle' }, stack: [] },
         ],
         pendingOccurrences: [{ occurrence: { id: 'pending', source: 'quest', key: 'quest-499', sequence: 1 }, nextEventIndex: 7 }],
+      },
+      bag: {
+        instances: [
+          { id: 'old-fang', item: 'wolf-fang', quantity: 20, enhancement: 0, gems: [] },
+          { id: 'old-crystal', item: 'slime-crystal', quantity: 20, enhancement: 0, gems: [] },
+          { id: 'old-heart', item: 'heart-of-crimson-agouara', quantity: 3, enhancement: 0, gems: [] },
+          { id: 'old-sap', item: 'black-sap', quantity: 20, enhancement: 0, gems: [] },
+          { id: 'keep-potion', item: 'healing-potion-m', quantity: 1, enhancement: 0, gems: [] },
+        ],
+      },
+      groundLoot: {
+        drops: [
+          { id: 'drop-fang', map: 'berkel-capital', x: 16, y: 16, reward: { kind: 'item', item: 'wolf-fang', quantity: 1 } },
+          { id: 'drop-potent', map: 'berkel-capital', x: 32, y: 16, reward: { kind: 'item', item: 'healing-potion-m', quantity: 1 } },
+        ],
       },
     },
     world: {},
@@ -2152,9 +2184,15 @@ test('v14→v15 终局 14 任务迁移：收束目标数量并转 ready、清退
   assert.deepEqual(states.get('quest-503'), { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 2, 'objective-1': 0, 'objective-2': 1 } });
   assert.deepEqual(once.session.runtime.runs.map(run => run.id), ['kept']);
   assert.equal(once.session.runtime.pendingOccurrences[0]?.nextEventIndex, 0);
+  const bag = once.session.bag as { instances: { id: string; quantity: number }[] };
+  assert.deepEqual(bag.instances.map(entry => [entry.id, entry.quantity]), [
+    ['old-fang', 2], ['old-crystal', 2], ['old-heart', 1], ['keep-potion', 1],
+  ]);
+  const ground = once.session.groundLoot as { drops: { id: string }[] };
+  assert.deepEqual(ground.drops.map(entry => entry.id), ['drop-potent']);
 });
 
-test('v15→v16 单次支线迁移：story 任务清空目标、短猎数量收束、换敌归零并重置事件索引（严格幂等且不修改输入）', () => {
+test('v15→v16 单次支线迁移：story 任务清空目标、短猎数量收束、换敌归零、清退退役物品并重置事件索引（严格幂等且不修改输入）', () => {
   const v15Save = {
     format: 15,
     summary: { name: '支线迁移' },
@@ -2168,7 +2206,7 @@ test('v15→v16 单次支线迁移：story 任务清空目标、短猎数量收�
           ['quest-94', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 4, 'objective-1': 6 } }],
           ['quest-282', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 1, 'objective-1': 0 } }],
           ['quest-69', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 5 } }],
-          ['quest-279', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 3 } }],
+          ['quest-279', { status: 'ready', cycle: 1, completedCycles: 0, goals: { objective: 3 } }],
           ['quest-180', { status: 'active', cycle: 1, completedCycles: 0, goals: { objective: 1 } }],
         ],
         runningQuestIds: ['quest-67', 'quest-471', 'quest-37', 'quest-94', 'quest-282', 'quest-69', 'quest-279', 'quest-180'],
@@ -2181,12 +2219,17 @@ test('v15→v16 单次支线迁移：story 任务清空目标、短猎数量收�
         instances: [
           { id: 'old-platinum', item: 'solid-platinum', quantity: 1, enhancement: 0, gems: [] },
           { id: 'old-chest', item: 'treasure-chest', quantity: 1, enhancement: 0, gems: [] },
+          { id: 'old-daisies', item: 'daisies', quantity: 3, enhancement: 0, gems: [] },
+          { id: 'old-shell', item: 'iceshell-turtle-s-shell', quantity: 3, enhancement: 0, gems: [] },
+          { id: 'old-mouse', item: 'cave-mice-meat', quantity: 4, enhancement: 0, gems: [] },
           { id: 'keep-potion', item: 'healing-potion-m', quantity: 1, enhancement: 0, gems: [] },
         ],
       },
       groundLoot: {
         drops: [
           { id: 'drop-old', map: 'mine-undergrounds-b2-9407459c', x: 16, y: 16, reward: { kind: 'item', item: 'treasure-chest', quantity: 1 } },
+          { id: 'drop-daisies', map: 'training-dungeon-one', x: 16, y: 16, reward: { kind: 'item', item: 'daisies', quantity: 1 } },
+          { id: 'drop-mouse', map: 'goblin-s-lair-3-82cc1474', x: 16, y: 16, reward: { kind: 'item', item: 'cave-mice-meat', quantity: 1 } },
           { id: 'drop-keep', map: 'mine-undergrounds-b2-9407459c', x: 32, y: 16, reward: { kind: 'item', item: 'healing-potion-m', quantity: 1 } },
         ],
       },
@@ -2218,8 +2261,8 @@ test('v15→v16 单次支线迁移：story 任务清空目标、短猎数量收�
     'quest-67', 'quest-471', 'quest-37', 'quest-94', 'quest-282', 'quest-69', 'quest-279', 'quest-180',
   ]);
   assert.equal((once.session.runtime as { pendingOccurrences: { nextEventIndex: number }[] }).pendingOccurrences[0]?.nextEventIndex, 0);
-  const bag = once.session.bag as { instances: { id: string }[] };
-  assert.deepEqual(bag.instances.map(entry => entry.id), ['keep-potion']);
+  const bag = once.session.bag as { instances: { id: string; quantity: number }[] };
+  assert.deepEqual(bag.instances.map(entry => [entry.id, entry.quantity]), [['old-mouse', 1], ['keep-potion', 1]]);
   const ground = once.session.groundLoot as { drops: { id: string }[] };
   assert.deepEqual(ground.drops.map(entry => entry.id), ['drop-keep']);
   const generation = once.session.questItemGeneration as { generators: { id: string }[] };

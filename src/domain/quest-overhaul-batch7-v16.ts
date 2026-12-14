@@ -1,13 +1,14 @@
 import {
+  applyQuestGoalLimits,
+  isObject,
+  isRunningStatus,
   purgeObsoleteBagItemsForSet,
   purgeObsoleteGroundLootForSet,
   resetPendingOccurrenceIndices,
+  trimQuestItemLimits,
+  visitQuestStates,
+  type JsonObject,
 } from './main-quest-overhaul-v10.ts';
-
-type JsonObject = Record<string, unknown>;
-
-const isObject = (value: unknown): value is JsonObject =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** 单次支线改造中改为 story / goals: [] 的任务。 */
 export const SIDE_OVERHAUL_STORY_QUESTS_V16: ReadonlySet<string> = new Set([
@@ -62,9 +63,37 @@ export const SIDE_OVERHAUL_RESET_GOALS_V16: ReadonlySet<string> = new Set([
   'quest-279',
 ]);
 
+/** 压缩交付数量的任务仍需要的任务物品数量，用于收束旧档背包与地面掉落。 */
+const SIDE_OVERHAUL_HANDOVER_ITEMS_V16: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  'quest-37': { 'cave-mice-meat': 1 },
+  'quest-66': { 'gray-scorpion-s-tail': 1 },
+  'quest-72': { 'bat-meat': 1 },
+  'quest-89': { 'swamp-turtle-s-eggs': 1 },
+  'quest-303': { 'gray-rat-fangs': 3, 'bush-turtle-tears': 3 },
+};
+
+/** 单次支线改造后不再被任何任务需要、已从地图与掉落中下线的独占任务物品。 */
 export const OBSOLETE_SIDE_ITEMS_V16: ReadonlySet<string> = new Set([
   'solid-platinum',
+  'slime-oil',
+  'shrubber-branches',
+  'raging-magic-bookcores',
+  'daisies',
+  'vendor-s-goods',
+  'carnivore-flower-leaf',
   'treasure-chest',
+  'forest-spider-s-sting',
+  'iceshell-turtle-s-shell',
+  'snowflake-cactus-oil',
+  'poisonfrost-spider-s-eggs',
+  'sweet-honey',
+  'grauple-s-leaves',
+  'vampire-bat-s-flesh',
+  'thorn-needle',
+  'snake-meat',
+  'roderick-s-gold',
+  'arnen-soldiers-dog-tags',
+  'blackstriped-maggot-s-juice',
 ]);
 
 export const RETIRED_QUEST_ITEM_GENERATORS_V16: ReadonlySet<string> = new Set([
@@ -81,8 +110,6 @@ export const RETIRED_QUEST_ITEM_GENERATORS_V16: ReadonlySet<string> = new Set([
   'quest-item-83',
 ]);
 
-const isRunningStatus = (status: unknown): boolean => status === 'active' || status === 'ready';
-
 function purgeRetiredQuestItemGenerators(session: JsonObject): void {
   if (!isObject(session.questItemGeneration) || !Array.isArray(session.questItemGeneration.generators)) return;
   const generators = session.questItemGeneration.generators;
@@ -91,14 +118,13 @@ function purgeRetiredQuestItemGenerators(session: JsonObject): void {
   if (kept.length !== generators.length) generators.splice(0, generators.length, ...kept);
 }
 
-function migrateQuestBookV16(session: JsonObject): void {
-  if (!isObject(session.questBook) || !Array.isArray(session.questBook.quests)) return;
-  const runningSet = new Set<string>();
-
-  for (const pair of session.questBook.quests) {
-    if (!Array.isArray(pair) || pair.length < 2 || typeof pair[0] !== 'string' || !isObject(pair[1])) continue;
-    const questId = pair[0];
-    const state = pair[1];
+function migrateQuestBookV16(session: JsonObject): Record<string, number> | undefined {
+  if (!isObject(session.questBook) || !Array.isArray(session.questBook.quests)) return undefined;
+  const itemLimits: Record<string, number> = {};
+  for (const items of Object.values(SIDE_OVERHAUL_HANDOVER_ITEMS_V16)) {
+    for (const item of Object.keys(items)) itemLimits[item] = 0;
+  }
+  visitQuestStates(session.questBook, (questId, state) => {
     if (SIDE_OVERHAUL_STORY_QUESTS_V16.has(questId)) {
       state.goals = {};
     } else if (SIDE_OVERHAUL_RESET_GOALS_V16.has(questId)) {
@@ -106,37 +132,19 @@ function migrateQuestBookV16(session: JsonObject): void {
       const goals: Record<string, number> = {};
       for (const goalId of Object.keys(previous)) goals[goalId] = 0;
       state.goals = goals;
+      if (state.status === 'ready') state.status = 'active';
     } else {
       const limits = SIDE_OVERHAUL_GOAL_LIMITS_V16[questId];
-      if (limits) {
-        const previous = isObject(state.goals) ? state.goals : {};
-        const goals: Record<string, number> = {};
-        let complete = true;
-        for (const [goalId, quantity] of Object.entries(limits)) {
-          const raw = previous[goalId];
-          const count = typeof raw === 'number' && Number.isSafeInteger(raw) && raw > 0
-            ? Math.min(raw, quantity)
-            : 0;
-          goals[goalId] = count;
-          if (count < quantity) complete = false;
-        }
-        state.goals = goals;
-        if (state.status === 'active' && complete) state.status = 'ready';
+      if (limits) applyQuestGoalLimits(state, limits);
+    }
+    const items = SIDE_OVERHAUL_HANDOVER_ITEMS_V16[questId];
+    if (items && isRunningStatus(state.status)) {
+      for (const [item, quantity] of Object.entries(items)) {
+        itemLimits[item] = (itemLimits[item] ?? 0) + quantity;
       }
     }
-    if (isRunningStatus(state.status)) runningSet.add(questId);
-  }
-
-  if (Array.isArray(session.questBook.runningQuestIds)) {
-    const existing = session.questBook.runningQuestIds.filter(
-      (id): id is string => typeof id === 'string' && runningSet.has(id),
-    );
-    const seen = new Set(existing);
-    for (const id of runningSet) if (!seen.has(id)) existing.push(id);
-    session.questBook.runningQuestIds = existing;
-  } else {
-    session.questBook.runningQuestIds = [...runningSet];
-  }
+  });
+  return itemLimits;
 }
 
 /** 将 format 15 存档迁移到 format 16（纯函数、深拷贝不可变且严格幂等）。 */
@@ -144,7 +152,8 @@ export function migrateSaveRecordV15ToV16(record: JsonObject): JsonObject {
   const next = structuredClone(record);
   const session = isObject(next.session) ? next.session : undefined;
   if (!session) return next;
-  migrateQuestBookV16(session);
+  const itemLimits = migrateQuestBookV16(session);
+  if (itemLimits) trimQuestItemLimits(session, itemLimits);
   purgeObsoleteBagItemsForSet(session.bag, OBSOLETE_SIDE_ITEMS_V16);
   purgeObsoleteGroundLootForSet(session, OBSOLETE_SIDE_ITEMS_V16);
   purgeRetiredQuestItemGenerators(session);

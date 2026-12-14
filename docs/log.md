@@ -7,7 +7,7 @@
 ## [2026-12-15] feat | 单次支线 43 条去刷子化重构与融合器台词润色并升档 SAVE_FORMAT = 16
 
 - **内容（`public/content/campaign.json`、`public/content/drops.json`、地图 JSON）**：完成方案第五节 43 条单次支线——30 条转为单场锁区遭遇战（`StoryEncounter` + `barriers`，败退撤墙可重打），其中 `quest-171`/`quest-300`/`quest-470` 战后原地结清、`quest-303` 战斗胜利直发 3+3 修剑材料；13 条改为原生精英/1 至 2 目标短猎或保留 `targetChanges` 的低频残血活捉（`quest-92` 2 只、`quest-94` 1+2、`quest-231` 1 只、`quest-282` 1+1）；`quest-37/66/69/72/89/130/132/279` 修正活动图并配置精英/普通必掉或换敌目标；`quest-170/171/181/225/477` 移除 `KNOWN_REMOVALS` 旧登记；新增 7 条 `enemyRules` 防双精英并在离开任务后恢复；清理矿山地下2层 6 处与黑帽仓库 5 处退役 `questItemSpawns`。第六节 9 条可重复融合器支线只润色 `offer` 台词，目标、奖励、`completeText` 与 `repeat` 机制不变。
-- **存档与测试（`src/domain/quest-overhaul-batch7-v16.ts`、`tests/main-quest-overhaul-side.test.ts`、`tests/save-migrations.test.ts`）**：`SAVE_FORMAT = 16`，登记严格幂等 `saveMigrationV15ToV16`（29 个 story 任务清空目标、短猎/活捉数量收束并转 ready、换敌任务进度归零、清退 `solid-platinum`/`treasure-chest` 与 11 个退役生成器并归零事件索引）；新增 43 条任务静态契约与全量遭遇战/短猎 E2E，同步对话包（119 条幂等）、契约快照与演员台账。
+- **存档与测试（`src/domain/quest-overhaul-batch7-v16.ts`、`tests/main-quest-overhaul-side.test.ts`、`tests/save-migrations.test.ts`）**：`SAVE_FORMAT = 16`，登记严格幂等 `saveMigrationV15ToV16`（29 个 story 任务清空目标、短猎/活捉数量收束并转 ready、换敌任务进度归零、清退 20 种退役支线任务物品与 11 个退役生成器、收束进行中任务道具余量并归零事件索引）；新增 43 条任务静态契约与全量遭遇战/短猎 E2E，同步对话包（119 条幂等）、契约快照与演员台账。
 - 验证：`npm run validate:content`、`npm run story:audit`、`npm run audit:stage-maps`、`node tools/wire-complete-text.ts --check`、`node tools/apply-quest-dialogues.ts --check`、`node tools/derive-quest-places.ts --check`、`npm run audit:story:fast`、`npm test -- tests/main-quest-overhaul-side.test.ts tests/save-migrations.test.ts tests/quest-redesign-batch5.test.ts`、`npm run typecheck`、`npm run lint:code` 通过。
 
 ---

@@ -1,7 +1,11 @@
-type JsonObject = Record<string, unknown>;
-
-const isObject = (value: unknown): value is JsonObject =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+import {
+  applyQuestGoalLimits,
+  isObject,
+  isRunningStatus,
+  trimQuestItemLimits,
+  visitQuestStates,
+  type JsonObject,
+} from './main-quest-overhaul-v10.ts';
 
 /** 凯恩的记忆 25 个任务的目标数量上限（第 1 层至最终层）。 */
 export const MEMORY_OVERHAUL_GOAL_LIMITS_V14: Readonly<Record<string, Readonly<Record<string, number>>>> = {
@@ -32,52 +36,43 @@ export const MEMORY_OVERHAUL_GOAL_LIMITS_V14: Readonly<Record<string, Readonly<R
   'quest-482': { objective: 4, 'objective-1': 4 },
 };
 
-const isRunningStatus = (status: unknown): boolean => status === 'active' || status === 'ready';
-
-function migrateQuestBookV14(session: JsonObject): void {
-  if (!isObject(session.questBook) || !Array.isArray(session.questBook.quests)) return;
-  const runningSet = new Set<string>();
-
-  for (const pair of session.questBook.quests) {
-    if (!Array.isArray(pair) || pair.length < 2 || typeof pair[0] !== 'string' || !isObject(pair[1])) continue;
-    const questId = pair[0];
-    const state = pair[1];
-    const limits = MEMORY_OVERHAUL_GOAL_LIMITS_V14[questId];
-    if (limits) {
-      const previous = isObject(state.goals) ? state.goals : {};
-      const goals: Record<string, number> = {};
-      let complete = true;
-      for (const [goalId, quantity] of Object.entries(limits)) {
-        const raw = previous[goalId];
-        const count = typeof raw === 'number' && Number.isSafeInteger(raw) && raw > 0
-          ? Math.min(raw, quantity)
-          : 0;
-        goals[goalId] = count;
-        if (count < quantity) complete = false;
-      }
-      state.goals = goals;
-      if (state.status === 'active' && complete) state.status = 'ready';
-    }
-    if (isRunningStatus(state.status)) runningSet.add(questId);
-  }
-
-  if (Array.isArray(session.questBook.runningQuestIds)) {
-    const existing = session.questBook.runningQuestIds.filter(
-      (id): id is string => typeof id === 'string' && runningSet.has(id),
-    );
-    const seen = new Set(existing);
-    for (const id of runningSet) if (!seen.has(id)) existing.push(id);
-    session.questBook.runningQuestIds = existing;
-  } else {
-    session.questBook.runningQuestIds = [...runningSet];
-  }
-}
+/** 各房间 2 号碎片任务的新交付数量，用于收束旧档背包与地面掉落中的多余碎片。 */
+const MEMORY_OVERHAUL_HANDOVER_ITEMS_V14: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  'quest-373': { 'memory-pieces': 4 },
+  'quest-376': { 'memory-pieces-2': 4 },
+  'quest-379': { 'memory-pieces-3': 4 },
+  'quest-391': { 'memory-pieces-4': 5 },
+  'quest-394': { 'memory-pieces-5': 4 },
+  'quest-397': { 'memory-pieces-6': 5 },
+  'quest-417': { 'memory-pieces-7': 4 },
+  'quest-420': { 'memory-pieces-8': 5 },
+  'quest-423': { 'memory-pieces-9': 5 },
+  'quest-434': { 'memory-pieces-11': 5 },
+  'quest-437': { 'memory-pieces-10': 4 },
+  'quest-440': { 'memory-pieces-12': 5 },
+};
 
 /** 将 format 13 存档迁移到 format 14（纯函数、深拷贝不可变且严格幂等）。 */
 export function migrateSaveRecordV13ToV14(record: JsonObject): JsonObject {
   const next = structuredClone(record);
   const session = isObject(next.session) ? next.session : undefined;
   if (!session) return next;
-  migrateQuestBookV14(session);
+
+  const hasQuestBook = isObject(session.questBook) && Array.isArray(session.questBook.quests);
+  const itemLimits: Record<string, number> = {};
+  for (const items of Object.values(MEMORY_OVERHAUL_HANDOVER_ITEMS_V14)) {
+    for (const item of Object.keys(items)) itemLimits[item] = 0;
+  }
+  visitQuestStates(session.questBook, (questId, state) => {
+    const limits = MEMORY_OVERHAUL_GOAL_LIMITS_V14[questId];
+    if (limits) applyQuestGoalLimits(state, limits);
+    const items = MEMORY_OVERHAUL_HANDOVER_ITEMS_V14[questId];
+    if (items && isRunningStatus(state.status)) {
+      for (const [item, quantity] of Object.entries(items)) {
+        itemLimits[item] = (itemLimits[item] ?? 0) + quantity;
+      }
+    }
+  });
+  if (hasQuestBook) trimQuestItemLimits(session, itemLimits);
   return next;
 }
