@@ -131,7 +131,6 @@ test('only the current save format installs; older and future formats are reject
     assert.throws(()=>prepareSavedGame({...saved,format},content),/存档版本/);
 });
 
-
 test('a current-format save with stale or missing quest goals is reconciled against current definitions',()=>{
   const saved=record();
   saved.format=SAVE_FORMAT;

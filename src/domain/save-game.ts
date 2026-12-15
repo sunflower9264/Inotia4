@@ -13,7 +13,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function readSaveRecord<World>(value: unknown): { kind: 'ok'; game: SaveGame<World> } | Exclude<SaveRawReading, { kind: 'empty' | 'ok' }> {
   if (!isRecord(value)) return { kind: 'unreadable', reason: '存档内容不是对象' };
   const status = saveFormatStatus(value.format);
-  if (status === 'future') return { kind: 'future', reason: `存档版本 ${value.format} 比当前游戏新` };
+  if (status === 'future') return { kind: 'future', reason: `存档版本 ${value.format} 比当前游戏新，请先更新游戏` };
   if (status === 'obsolete') return { kind: 'obsolete', reason: `存档版本 ${value.format} 过旧` };
   if (status === 'unknown') return { kind: 'unreadable', reason: '存档缺少有效版本' };
   const game = value;
@@ -60,7 +60,7 @@ export type SlotSummaryReading =
 export function readSaveSummary(value: unknown): SlotSummaryReading {
   if (!isRecord(value)) return { kind: 'unreadable', reason: '存档内容不是对象' };
   const status = saveFormatStatus(value.format);
-  if (status === 'future') return { kind: 'unreadable', reason: `存档版本 ${value.format} 比当前游戏新` };
+  if (status === 'future') return { kind: 'unreadable', reason: `存档版本 ${value.format} 比当前游戏新，请先更新游戏` };
   if (status === 'obsolete') return { kind: 'empty' };
   if (status === 'unknown') return { kind: 'unreadable', reason: '存档缺少有效版本' };
   if (!isRecord(value.session) || !isRecord(value.world)) return { kind: 'unreadable', reason: '存档缺少会话或世界状态' };
@@ -228,9 +228,7 @@ export class SaveSlots<World = unknown> {
     catch { return { kind: 'unreadable', reason: '存档内容不是有效 JSON' }; }
     const reading = readSaveRecord<World>(parsed);
     if (reading.kind !== 'ok') return reading;
-    const sourceFormat = isRecord(parsed) ? parsed.format : undefined;
-    const normalizedRaw = reading.game.format === sourceFormat ? raw : JSON.stringify(reading.game);
-    return { kind: 'ok', raw: normalizedRaw, summary: reading.game.summary, format: reading.game.format };
+    return { kind: 'ok', raw, summary: reading.game.summary, format: reading.game.format };
   }
   writeRaw(ref: SaveSlotRef, raw: string): void {
     let parsed: unknown;

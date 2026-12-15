@@ -135,6 +135,30 @@ test('restore rejects an older cloud save without downloading it',async()=>{
   assert.equal(slots.readRaw(0).kind,'empty');
 });
 
+test('restore rejects a current-version cloud entry whose downloaded record is an older format',async()=>{
+  const s=storage(),slots=new SaveSlots(s);
+  const cloud=cloudStub({entries:[entry(0)],download:()=>JSON.parse(save(SAVE_FORMAT-1))});
+  let validated=0;
+  const result=await restoreCloudSaves({cloud:cloud.port,saves:slots,confirm:async()=>true,
+    validate:async()=>{validated+=1;}});
+  assert.equal(result.completed,0);
+  assert.match(result.failures[0]?.reason ?? '',/过旧/);
+  assert.equal(validated,0);
+  assert.equal(slots.readRaw(0).kind,'empty');
+});
+
+test('restore replaces an obsolete local save without asking for overwrite confirmation',async()=>{
+  const s=storage({'inotia4.story.v1.slot0':save(SAVE_FORMAT-1)});
+  const slots=new SaveSlots(s);
+  const cloud=cloudStub({entries:[entry(0)]});
+  let asked=0;
+  const result=await restoreCloudSaves({cloud:cloud.port,saves:slots,confirm:async()=>{asked+=1;return false;},validate:async()=>{}});
+  assert.equal(asked,0);
+  assert.equal(result.completed,1);
+  const reading=slots.readRaw(0);
+  assert.equal(reading.kind==='ok'?reading.format:undefined,SAVE_FORMAT);
+});
+
 test('restore asks before overwriting local slots and does nothing when cancelled',async()=>{
   const s=storage({'inotia4.story.v1.slot0':save()});
   const slots=new SaveSlots(s),cloud=cloudStub({entries:[entry(0)]});

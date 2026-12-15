@@ -322,7 +322,7 @@ function formatExit(exit: StoryNode['exit']): string {
 }
 
 /**
- * 存档会按 ID 引用内容，改名或删 ID 而没有迁移就会让旧档指向不存在的对象。
+ * 存档会按 ID 引用内容，改名或删 ID 而不递增 SAVE_FORMAT，已有存档会指向不存在的对象。
  * 这里把每一类引用都带类别前缀落进同一条排好序的指纹里：
  * 纯新增只会多一条，删除/改名才会少一条，reviewContractUpdate 据此拒绝更新。
  */
@@ -399,7 +399,7 @@ function buildSaveIdentity(campaign: Campaign): string[] {
 }
 
 /**
- * 任务目标定义参与旧档恢复：已有任务缺少保存过的目标、目标数量变化或目标类型变化，
+ * 任务目标定义参与存档恢复：已有任务缺少保存过的目标、目标数量变化或目标类型变化，
  * 都会改变恢复口径。这里把它们落成可比较的指纹，供更新基线时拦截。
  */
 function buildQuestGoalDefinitions(campaign: Campaign): string[] {
@@ -584,7 +584,7 @@ export interface ContractUpdateReview {
 }
 
 /**
- * 任务目标定义变化单独拦截：已有任务新增目标时，旧档没有该目标，必须走格式升级；
+ * 任务目标定义变化单独拦截：已有任务新增目标时，同格式存档没有该目标，必须递增 SAVE_FORMAT；
  * 目标数量或类型变化会让旧进度失去含义，同样不能只改内容。
  */
 function reviewGoalDefinitionUpdate(

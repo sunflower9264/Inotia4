@@ -140,7 +140,10 @@ export async function restoreCloudSaves<World>(ports: CloudSaveSyncPorts<World> 
   if (!candidates.length) return { ok: false, total: entries.length, completed: 0, failures };
   await ports.saves.refresh?.();
   if (ports.signal?.aborted) return { ok: false, total: entries.length, completed: 0, failures, aborted: true };
-  const conflicts = candidates.filter(entry => ports.saves.readRaw(entry.slot).kind !== 'empty');
+  const conflicts = candidates.filter(entry => {
+    const local = ports.saves.readRaw(entry.slot).kind;
+    return local !== 'empty' && local !== 'obsolete';
+  });
   if (conflicts.length) {
     const confirmed = await ports.confirm(
       `本机有 ${conflicts.length} 个同号存档（包括自动存档），继续会用云端存档覆盖，覆盖后本机原内容无法恢复。`,

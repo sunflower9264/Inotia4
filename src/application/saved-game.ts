@@ -95,7 +95,7 @@ function finalizeRestoredCandidate(
   return { session, world, map };
 }
 
-/** 旧格式存档可能早于当前任务目标结构；读档边界按当前定义补齐、丢弃和夹紧进度。 */
+/** 存档里的任务目标可能落后于当前内容定义；读档边界按当前定义补齐、丢弃和夹紧进度。 */
 function reconcileQuestProgressForContent(questBook: QuestBookState | undefined, campaign: Campaign): void {
   if (!questBook || !Array.isArray(questBook.quests)) return;
   const definitions = new Map(campaign.quests.map(quest => [quest.id, quest]));
