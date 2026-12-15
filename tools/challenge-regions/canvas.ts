@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import type { TileMapEditor } from './tilemap.ts';
 
 export const LEAP_GATE_SPRITE = 'assets/characters/leap-gate-253891b2/idle-south-normal.png';
 export const MEMORY_DOOR_SPRITE = 'assets/characters/door-of-memories-1d4383e7/idle-south-normal.png';
@@ -25,7 +26,8 @@ export interface PaintDefinition {
   readonly externalMaps?: readonly string[];
   readonly externalCanopyMaps?: readonly string[];
   readonly externalSprites?: readonly string[];
-  readonly paint: (context: PatchContext) => void;
+  readonly editTiles?: (tilemap: TileMapEditor) => void;
+  readonly paint?: (context: PatchContext) => void;
 }
 
 export interface RunePortalGateConfig {

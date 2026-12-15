@@ -8,6 +8,7 @@ import { ACT6_8_PAINTS } from './challenge-regions/act6-8-paint.ts';
 import { ACT9_PAINTS } from './challenge-regions/act9-paint.ts';
 import { Canvas, type PaintDefinition } from './challenge-regions/canvas.ts';
 import { INTERNAL_PAINTS } from './challenge-regions/internal-paint.ts';
+import { TileLibrary } from './challenge-regions/tilemap.ts';
 import { CHALLENGE_PREVIEW_ENTRIES } from './warrior-viewer/challenge-model.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -63,6 +64,11 @@ export async function paintChallengeMaps(options: PaintChallengeMapsOptions = {}
   const externalGroundCache = new Map<string, Canvas>();
   const externalCanopyCache = new Map<string, Canvas>();
   const externalSpriteCache = new Map<string, Canvas>();
+  let tileLibrary: TileLibrary | null = null;
+  const getTileLibrary = (): TileLibrary => {
+    if (!tileLibrary) tileLibrary = new TileLibrary(assetSourceDir);
+    return tileLibrary;
+  };
 
   const loadExternalGround = async (mapId: string): Promise<Canvas> => {
     const cached = externalGroundCache.get(mapId);
@@ -103,32 +109,46 @@ export async function paintChallengeMaps(options: PaintChallengeMapsOptions = {}
   const maps: string[] = [];
   const files: string[] = [];
   for (const patch of patches) {
-    const sourceDir = path.join(publicDir, 'assets', 'maps', patch.mapId);
-    const groundSource = path.join(sourceDir, 'ground.webp');
-    const canopySource = path.join(sourceDir, 'canopy.webp');
-    if (!fs.existsSync(groundSource) || !fs.existsSync(canopySource)) {
-      throw new Error(`找不到地图原始贴图：${patch.mapId}`);
+    let ground: Canvas;
+    let canopy: Canvas;
+    if (patch.editTiles) {
+      const editor = getTileLibrary().openEditor(patch.mapId);
+      patch.editTiles(editor);
+      const rendered = await editor.render();
+      ground = rendered.ground;
+      canopy = rendered.canopy;
+    } else {
+      const sourceDir = path.join(publicDir, 'assets', 'maps', patch.mapId);
+      const groundSource = path.join(sourceDir, 'ground.webp');
+      const canopySource = path.join(sourceDir, 'canopy.webp');
+      if (!fs.existsSync(groundSource) || !fs.existsSync(canopySource)) {
+        throw new Error(`找不到地图原始贴图：${patch.mapId}`);
+      }
+      [ground, canopy] = await Promise.all([Canvas.decode(groundSource), Canvas.decode(canopySource)]);
     }
-    const [ground, canopy] = await Promise.all([Canvas.decode(groundSource), Canvas.decode(canopySource)]);
-    patch.paint({
-      ground,
-      canopy,
-      externalGround(mapId: string) {
-        const cached = externalGroundCache.get(mapId);
-        if (!cached) throw new Error(`未预加载外部素材地图：${mapId}`);
-        return cached;
-      },
-      externalCanopy(mapId: string) {
-        const cached = externalCanopyCache.get(mapId);
-        if (!cached) throw new Error(`未预加载外部素材顶层图：${mapId}`);
-        return cached;
-      },
-      externalSprite(relativePath: string) {
-        const cached = externalSpriteCache.get(relativePath);
-        if (!cached) throw new Error(`未预加载外部素材精灵：${relativePath}`);
-        return cached;
-      },
-    });
+
+    if (patch.paint) {
+      patch.paint({
+        ground,
+        canopy,
+        externalGround(mapId: string) {
+          const cached = externalGroundCache.get(mapId);
+          if (!cached) throw new Error(`未预加载外部素材地图：${mapId}`);
+          return cached;
+        },
+        externalCanopy(mapId: string) {
+          const cached = externalCanopyCache.get(mapId);
+          if (!cached) throw new Error(`未预加载外部素材顶层图：${mapId}`);
+          return cached;
+        },
+        externalSprite(relativePath: string) {
+          const cached = externalSpriteCache.get(relativePath);
+          if (!cached) throw new Error(`未预加载外部素材精灵：${relativePath}`);
+          return cached;
+        },
+      });
+    }
+
     const outputDir = path.join(publicDir, 'assets', 'challenge', 'maps', patch.mapId);
     await fs.promises.mkdir(outputDir, { recursive: true });
     const groundOut = path.join(outputDir, 'ground.webp');
