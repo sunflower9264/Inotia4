@@ -218,7 +218,9 @@ export async function collectAssetKeep(contentDir: string, assetsDir: string): P
   const propFiles = new Map<string, string>();
   for (const prop of (world.props ?? []) as { key?: string; file?: string }[]) {
     const file = prop.file && normalizeAssetPath(prop.file);
-    if (prop.key && file) propFiles.set(prop.key, file);
+    if (!prop.key || !file) continue;
+    propFiles.set(prop.key, file);
+    if (PROP_ATLAS_BY_KEY[prop.key]) covered.set(file, 'prop-atlas');
   }
   const usedProps = new Set<string>();
   for (const entry of (world.maps ?? []) as { id?: string; file?: string }[]) {

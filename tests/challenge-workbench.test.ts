@@ -23,21 +23,12 @@ import { WorldTriggerCoordinator } from '../src/scenes/world-triggers.ts';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TILE = 16;
 
-const EXCLUDED_NON_PLAYABLE_MAPS = new Set<string>([
-  'road-of-renewal-7aa7059d',
-  'monster-ai-test-map-9ac66f1c',
-  'inn-cd5c33da',
-  'no-text-17500fa8',
+const STORY_ONLY_STAGE_MAPS = new Set<string>([
   'leap-gate-district-a474941a',
   'reminiscence-map-b3c7c620',
   'snowfield-forest-81c8d4d0',
   'space-of-despair-d3eec6ed',
   'dark-space-b5a13a13',
-  'no-text-5b4476ef',
-  'steel-orc-village-mercenary-wait-area-039f10ed',
-  'fey-village-mercenary-wait-area-f598a346',
-  'no-text-93364743',
-  'no-text-45bcc8ae',
 ]);
 
 interface MapExitDoc {
@@ -319,7 +310,7 @@ test('49 扇挑战模式出口与原出口共同保证全部 382 张有效地图
 
   const playableIds = new Set<string>();
   for (const [id, doc] of allMaps) {
-    if (EXCLUDED_NON_PLAYABLE_MAPS.has(id)) continue;
+    if (STORY_ONLY_STAGE_MAPS.has(id)) continue;
     const hasExit = doc.exits.length > 0;
     const hasIncoming = (incomingCount.get(id) ?? 0) > 0;
     const inCampaign = campaignText.includes(`"${id}"`);

@@ -193,82 +193,6 @@
       "music": null,
       "ambience": "Ambience_Dark_Forest"
     },
-    "network-map-9dee3b9b": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "begin-map-85f4ad8e": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "castle-base-map2-c241059c": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "guild-base-map2-66dd3043": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "mercenary-office-map-2-5867b53b": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "choice-map2-a7a7f0e6": {
-      "music": "BGM10",
-      "ambience": null
-    },
-    "arena-map2-aa7923cc": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "barrack-map2-076f249a": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "hospital-map2-0a1f6bec": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "warehouse-map2-e64decb4": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "siege-main-map2-42026e3e": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "network-mine-map2-a2dd7602": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "room-red-map2-79a1315b": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "room-blue-map2-0ad43483": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "room-yellow-map2-1ee3decb": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "fishsage-map2-6fe01d6f": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "fishsage-gate-map2-5cb71301": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "dimensionmap2-472a4652": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
-    "practice01-1f8d080f": {
-      "music": null,
-      "ambience": "Ambience_Dark_Forest"
-    },
     "shadow-hall": {
       "music": null,
       "ambience": "Ambience_ancient_temple"
@@ -328,14 +252,6 @@
     "shadow-warehouse-364a26cb": {
       "music": null,
       "ambience": "Ambience_Cave"
-    },
-    "inn-cd5c33da": {
-      "music": "BGM03",
-      "ambience": null
-    },
-    "no-text-17500fa8": {
-      "music": "BGM01",
-      "ambience": null
     },
     "berkel-capital": {
       "music": "BGM03",
@@ -501,10 +417,6 @@
       "music": "BGM01",
       "ambience": null
     },
-    "no-text-45bcc8ae": {
-      "music": "BGM01",
-      "ambience": null
-    },
     "kamuran-wilderness-cave-018dc18d": {
       "music": "BGM05",
       "ambience": "Ambience_Cave"
@@ -522,10 +434,6 @@
       "ambience": "Ambience_Cave"
     },
     "kamuran-village-inn-29c0e2b1": {
-      "music": "BGM01",
-      "ambience": null
-    },
-    "no-text-93364743": {
       "music": "BGM01",
       "ambience": null
     },
@@ -566,10 +474,6 @@
       "ambience": null
     },
     "pendrik-village-inn-ecaa041a": {
-      "music": "BGM01",
-      "ambience": null
-    },
-    "no-text-5b4476ef": {
       "music": "BGM01",
       "ambience": null
     },
@@ -817,10 +721,6 @@
       "music": "BGM01",
       "ambience": null
     },
-    "steel-orc-village-mercenary-wait-area-039f10ed": {
-      "music": "BGM01",
-      "ambience": null
-    },
     "steel-village-inn-445bbdcf": {
       "music": "BGM01",
       "ambience": null
@@ -870,10 +770,6 @@
       "ambience": null
     },
     "hanun-forest-3-3a1017a4": {
-      "music": null,
-      "ambience": "Ambience_Plain"
-    },
-    "monster-ai-test-map-9ac66f1c": {
       "music": null,
       "ambience": "Ambience_Plain"
     },
@@ -1143,10 +1039,6 @@
     },
     "eternal-winter-swamps-40e6e0d1": {
       "music": "BGM06",
-      "ambience": null
-    },
-    "fey-village-mercenary-wait-area-f598a346": {
-      "music": "BGM02",
       "ambience": null
     },
     "purification-cave-1-9fd1733b": {
@@ -1597,10 +1489,6 @@
       "music": "BGM06",
       "ambience": null
     },
-    "lake-sellen-af6b453c": {
-      "music": "BGM06",
-      "ambience": null
-    },
     "dark-space-b5a13a13": {
       "music": null,
       "ambience": "Ambience_Dungeon"
@@ -1608,10 +1496,6 @@
     "space-of-despair-d3eec6ed": {
       "music": null,
       "ambience": "Ambience_Dungeon"
-    },
-    "road-of-renewal-7aa7059d": {
-      "music": null,
-      "ambience": "Ambience_ancient_temple"
     },
     "phantom-forest-1-bbe4caac": {
       "music": "BGM11",

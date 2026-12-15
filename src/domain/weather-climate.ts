@@ -147,7 +147,6 @@ export const OUTDOOR_RAIN_MAP_IDS: ReadonlySet<string> = new Set([
   'eternal-forest-bounds-2-ab6dcdea',
   'forest-of-enlightenment-b4fad832',
   'western-deponin-9159ab84',
-  'lake-sellen-af6b453c',
   'eternal-forest-5-b4c4967b',
   'eternal-forest-8-94f20a7d',
   'dark-woods-1-bc45ec02',

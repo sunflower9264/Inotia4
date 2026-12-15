@@ -63,8 +63,8 @@ related:
 - **源图与运行时资源分离**：
   - `asset-source/`（进 Git，不随生产包发布）：存放图标、地图物件（props）、界面、特效、角色动作及龙枪技能原图（`asset-source/raw-art/`）；图集打包、内容构建去重与逐像素测试**只读 `asset-source/`**。
   - `public/assets/`：只存放运行时真正加载的 `*.webp` 图集页、无损 WebP 地图底图、MP3 音频及少数明确不进图集的独立小图（如 24×18 脚下选中圈）。
-- **416 张地图地面与树冠图无损 WebP（`tools/convert-maps-webp.ts`）**：
-  - 全部 416 张地图的 `ground` 与 `canopy`（共 832 张）采用与 `tools/atlas-image.ts` 相同的 `sharp` `{ lossless: true, exact: true, effort: 6 }` 确定性无损编码，逐图解码原始 RGBA 断言逐字节一致后再将地图 JSON 路径切换为 `.webp` 并清理旧 PNG（总计由 60.78 MiB 缩减至 16.13 MiB，节省 44.65 MiB / -73.46%）。
+- **387 张地图地面与树冠图无损 WebP（`tools/convert-maps-webp.ts`）**：
+  - 全部 387 张地图的 `ground` 与 `canopy`（共 774 张）采用与 `tools/atlas-image.ts` 相同的 `sharp` `{ lossless: true, exact: true, effort: 6 }` 确定性无损编码，逐图解码原始 RGBA 断言逐字节一致后再将地图 JSON 路径切换为 `.webp` 并清理旧 PNG（当前合计 15.86 MiB）。
   - 变更或新增地图图片后运行 `node tools/convert-maps-webp.ts --check` 校验 RIFF `VP8L` 无损容器、路径引用与零残留旧 PNG。
 - **五类无损 WebP 图集与紧凑生成代码（`npm run atlas:all`）**：
   - 依次执行 `atlas:icons` → `atlas:props` → `atlas:ui` → `atlas:effects` → `atlas:characters`（`npm run build` 的 `prebuild` 自动运行，并连带执行 `patch:phaser` 应用 Phaser 4.2.1 动态缓冲补丁 P-001，详见 [补丁管理](patches.md)）。

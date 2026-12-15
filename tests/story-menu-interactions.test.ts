@@ -4121,7 +4121,7 @@ test('a shop load is discarded after the player travels to another map', async t
   t.after(f.cleanup);
   f.session.storyWorld.apply({ kind: 'travel', destination: { map: 'shadow-camp', x: 16, y: 24, facing: 'south' } });
   const opened = f.menu.openShop(f.app.shops.lampShop, 'shadow-camp');
-  f.session.storyWorld.apply({ kind: 'travel', destination: { map: 'castle-base-map2-c241059c', x: 16, y: 24, facing: 'south' } });
+  f.session.storyWorld.apply({ kind: 'travel', destination: { map: 'shadow-forest-west', x: 16, y: 24, facing: 'south' } });
   load.resolve(read<ShopCatalog>('shops').equipment);
   await opened;
   assert.equal(f.menu.menuOpen, false, '跨图后不弹旧地图的商店');

@@ -167,7 +167,7 @@ test('every map destination has terrain supporting an exit foot contact',()=>{
  }
 });
 test('all exported maps have matching dimensions, assets, actors and valid destinations',()=>{
- const ids=new Set(world.maps.map(map=>map.id));assert.equal(ids.size,416);
+ const ids=new Set(world.maps.map(map=>map.id));assert.equal(ids.size,387);
  for(const item of world.maps) {
   const map=read(item.file);
   assert.equal(map.blocked.length,map.columns*map.rows);assert.equal(map.width,map.columns*map.tileSize);

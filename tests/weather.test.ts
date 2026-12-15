@@ -956,7 +956,7 @@ test('WorldScene advances weather only while canCombatControl is true and cleans
   assert.equal(fake.images[1]!.destroyed, true);
 });
 
-test('all 416 maps carry exact native weather placements (129 maps, 465 instances)', () => {
+test('all 387 maps carry exact native weather placements (128 maps, 463 instances)', () => {
   const world = JSON.parse(fs.readFileSync(new URL('../public/content/world.json', import.meta.url), 'utf8')) as {
     maps: { id: string; file: string }[];
   };
@@ -977,14 +977,14 @@ test('all 416 maps carry exact native weather placements (129 maps, 465 instance
       total++;
     }
   }
-  assert.equal(mapsWithWeather, 129);
-  assert.equal(total, 465);
+  assert.equal(mapsWithWeather, 128);
+  assert.equal(total, 463);
   assert.deepEqual(Object.fromEntries([...counts.entries()].sort()), {
     'cloud-shadow': 9,
     fog: 160,
     'lantern-glow': 2,
     shade: 137,
-    sunbeam: 43,
+    sunbeam: 41,
     sunspot: 114,
   });
 
@@ -998,7 +998,7 @@ test('all 416 maps carry exact native weather placements (129 maps, 465 instance
   assert.ok(mistVillage.weather?.every(item => item.kind === 'fog'));
 });
 
-test('416-map climate catalog references valid disjoint maps and classifies snow, outdoor, and sheltered biomes accurately', () => {
+test('387-map climate catalog references valid disjoint maps and classifies snow, outdoor, and sheltered biomes accurately', () => {
   const world = JSON.parse(fs.readFileSync(new URL('../public/content/world.json', import.meta.url), 'utf8')) as {
     maps: { id: string; file: string }[];
   };
@@ -1047,7 +1047,7 @@ test('416-map climate catalog references valid disjoint maps and classifies snow
     'redhoods-hideout-59b7c357',
     'hakan-desert-1-f08340a0',
     'blazing-desert-1-f2552cd7',
-    'monster-ai-test-map-9ac66f1c',
+    'sanctus-church',
   ]) {
     assert.equal(resolveMapClimate(shelteredId), 'sheltered', `${shelteredId} 应判定为室内/洞穴/沙漠避雨地图`);
   }
