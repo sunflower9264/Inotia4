@@ -7,8 +7,7 @@ import type { ScriptOwner, StoryCommand, StoryEvent, StoryNode, StoryNodeRef, St
 import type { StoryStage } from '../src/domain/story-performance.ts';
 import type { StoryEncounter, StoryEncounterBarrier } from '../src/domain/story-world.ts';
 import { flattenStoryActions } from '../src/domain/story-script.ts';
-import { FIRST_SAVE_FORMAT, SAVE_FORMAT } from '../src/domain/save-format.ts';
-import { hasSaveMigrationChain } from '../src/domain/save-migrations.ts';
+import { SAVE_FORMAT } from '../src/domain/save-format.ts';
 import { indexFor } from '../src/debug/quest-jump-index.ts';
 
 export interface QuestContractEntry {
@@ -611,19 +610,19 @@ function reviewGoalDefinitionUpdate(
   return {
     ok: false,
     reason: `发现 ${changed.length + addedToExistingQuest.length} 处任务目标定义变化，但 SAVE_FORMAT 仍为 ${actual.saveFormat}。`
-      + '请递增 SAVE_FORMAT 并登记对应迁移后再更新基线：\n' + lines.join('\n'),
+      + '请递增 SAVE_FORMAT 后再更新基线，旧版本存档将不再读取：\n' + lines.join('\n'),
   };
 }
 
 /**
- * 更新基线前的门禁：删掉快照里已有的存档引用 ID 必须递增 SAVE_FORMAT，
- * 递增 SAVE_FORMAT 又必须能从旧格式连续迁移到当前格式。新增任务允许，给已有任务加目标不允许。
+ * 更新基线前的门禁：删掉快照里已有的存档引用 ID 必须递增 SAVE_FORMAT。
+ * 新增任务允许，给已有任务加目标不允许。
  */
 export function reviewContractUpdate(
   previous: StoryContractSnapshot,
   actual: StoryContractSnapshot,
 ): ContractUpdateReview {
-  const previousFormat = previous.saveFormat ?? FIRST_SAVE_FORMAT;
+  const previousFormat = previous.saveFormat ?? SAVE_FORMAT;
   if (actual.saveFormat < previousFormat) {
     return { ok: false, reason: `SAVE_FORMAT 从 ${previousFormat} 回退到 ${actual.saveFormat}，存档格式不能降级。` };
   }
@@ -635,18 +634,11 @@ export function reviewContractUpdate(
       return {
         ok: false,
         reason: `发现 ${removed.length} 个存档引用 ID 被删除或改名，但 SAVE_FORMAT 仍为 ${actual.saveFormat}。`
-          + '请递增 SAVE_FORMAT 并登记对应迁移后再更新基线：\n'
+          + '请递增 SAVE_FORMAT 后再更新基线，旧版本存档将不再读取：\n'
           + removed.map(id => `  ${id}`).join('\n'),
       };
     }
     return reviewGoalDefinitionUpdate(previous, actual, previousFormat) ?? { ok: true };
-  }
-  if (!hasSaveMigrationChain(previousFormat)) {
-    return {
-      ok: false,
-      reason: `SAVE_FORMAT 从 ${previousFormat} 升到 ${actual.saveFormat}，但缺少从 ${previousFormat} 开始的连续迁移链。`
-        + '请在 src/domain/save-migrations.ts 登记每一步迁移后再更新基线。',
-    };
   }
   return { ok: true };
 }

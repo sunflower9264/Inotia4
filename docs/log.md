@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-15] refactor | 存档格式定为 100，删除旧档迁移
+
+- **存档（`src/domain/save-format.ts`、`src/domain/save-game.ts`）**：`SAVE_FORMAT` 改为 100，读档只接受这一版本；小于 100 的记录按过旧处理，本地槽位为空、云端恢复报错，大于 100 的记录提示先更新游戏。删除 `save-migrations.ts` 与只服务旧版本的任务改造迁移文件，历史存档不再升级。
+- **契约门禁（`tools/audit-story-contract.ts`）**：删改存档引用标识或已有任务目标仍需递增 `SAVE_FORMAT`，升版本时不再要求迁移链，直接更新基线即可。
+- **测试**：删除迁移专项测试，改写存档、云端和标题页断言，确认 100 可读写、99 与 16 不被升级、101 被拒绝。
+- 验证：`npm test -- tests/save-game.test.ts tests/saved-game.test.ts tests/cloud-save.test.ts tests/cloud-save-sync.test.ts tests/title-save-entry.test.ts tests/story-contract.test.ts`（108/108）；`npm run typecheck`、`npm run typecheck:tools`、`npm run lint:code`、`npm run lint:wiki` 通过。
+
+---
+
 ## [2026-12-15] feat | 单次支线 43 条去刷子化重构与融合器台词润色并升档 SAVE_FORMAT = 16
 
 - **内容（`public/content/campaign.json`、`public/content/drops.json`、地图 JSON）**：完成方案第五节 43 条单次支线——30 条转为单场锁区遭遇战（`StoryEncounter` + `barriers`，败退撤墙可重打），其中 `quest-171`/`quest-300`/`quest-470` 战后原地结清、`quest-303` 战斗胜利直发 3+3 修剑材料；13 条改为原生精英/1 至 2 目标短猎或保留 `targetChanges` 的低频残血活捉（`quest-92` 2 只、`quest-94` 1+2、`quest-231` 1 只、`quest-282` 1+1）；`quest-37/66/69/72/89/130/132/279` 修正活动图并配置精英/普通必掉或换敌目标；`quest-170/171/181/225/477` 移除 `KNOWN_REMOVALS` 旧登记；新增 7 条 `enemyRules` 防双精英并在离开任务后恢复；清理矿山地下2层 6 处与黑帽仓库 5 处退役 `questItemSpawns`。第六节 9 条可重复融合器支线只润色 `offer` 台词，目标、奖励、`completeText` 与 `repeat` 机制不变。

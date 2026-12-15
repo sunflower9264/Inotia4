@@ -12,7 +12,7 @@ import {
   reviewContractUpdate,
   type StoryContractSnapshot,
 } from '../tools/audit-story-contract.ts';
-import { FIRST_SAVE_FORMAT, SAVE_FORMAT } from '../src/domain/save-format.ts';
+import { SAVE_FORMAT } from '../src/domain/save-format.ts';
 
 const campaign = parseCampaign(JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')));
 const baseline = JSON.parse(readFileSync(new URL('./fixtures/story-contract-snapshot.json', import.meta.url), 'utf8')) as StoryContractSnapshot;
@@ -359,8 +359,8 @@ test('存档门禁：只改对白文本时允许更新', () => {
   assert.equal(diffStoryContractSnapshots(previous, actual).length, 0);
 });
 
-test('存档门禁：递增 SAVE_FORMAT 且有连续迁移链时允许含 ID 改名的更新', () => {
-  const previous = { ...buildStoryContractSnapshot(campaign), saveFormat: FIRST_SAVE_FORMAT };
+test('存档门禁：递增 SAVE_FORMAT 后允许含 ID 改名的更新，不需要迁移', () => {
+  const previous = { ...buildStoryContractSnapshot(campaign), saveFormat: SAVE_FORMAT - 1 };
   const placementId = campaign.placements[0]!.id;
   const actual = buildAfter(draft => {
     draft.placements[0]!.id = `${placementId}-renamed`;
@@ -368,15 +368,4 @@ test('存档门禁：递增 SAVE_FORMAT 且有连续迁移链时允许含 ID 改
   assert.equal(actual.saveFormat, SAVE_FORMAT);
   const review = reviewContractUpdate(previous, actual);
   assert.equal(review.ok, true, review.reason);
-});
-
-test('存档门禁：递增 SAVE_FORMAT 但没有连续迁移链时拒绝', () => {
-  const previous = { ...buildStoryContractSnapshot(campaign), saveFormat: 0 };
-  const actual = buildStoryContractSnapshot(campaign);
-  const review = reviewContractUpdate(previous, actual);
-  assert.equal(review.ok, false);
-  assert.ok(
-    (review.reason ?? '').includes('迁移链'),
-    `拒绝原因必须说明缺少迁移链，实际：${review.reason}`,
-  );
 });

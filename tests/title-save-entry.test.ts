@@ -273,18 +273,18 @@ test('mixed slots load existing saves, start empty slots and leave damaged slots
   assert.equal(f.signals[0].aborted,false);f.click('返回主菜单');assert.equal(f.signals[0].aborted,true);
 });
 
-test('title lists a migratable save as loadable and treats an obsolete save as an empty slot',async()=>{
+test('title treats every older save format as an empty slot',async()=>{
   const f=await fixture();
   f.entries.set('inotia4.story.v1.slot0',saved(undefined,SAVE_FORMAT-1));
-  f.entries.set('inotia4.story.v1.slot1',saved(undefined,0));
+  f.entries.set('inotia4.story.v1.slot1',saved(undefined,16));
   f.click('开始游戏');
   const labels=f.view.buttons.map(button=>button.getData('label'));
-  assert.ok(labels.includes('存档槽 1'),'可迁移存档仍显示为可读存档');
-  assert.ok(labels.includes('存档槽 1 改名'),'可迁移存档提供改名和删除操作');
-  assert.ok(labels.includes('存档槽 2'),'过旧存档按空槽显示');
-  assert.ok(!labels.includes('存档槽 2 删除'),'过旧存档不提供存档操作');
-  f.click('存档槽 1');f.click('存档槽 2');
-  assert.deepEqual(f.events,['load:0','new'],'可迁移存档读档，过旧槽开新游戏');
+  assert.ok(labels.includes('存档槽 1'));
+  assert.ok(labels.includes('存档槽 2'));
+  assert.ok(!labels.includes('存档槽 1 改名'));
+  assert.ok(!labels.includes('存档槽 2 删除'));
+  f.click('存档槽 1');
+  assert.deepEqual(f.events,['new']);
 });
 
 test('title slots delete a manual save only after the native confirmation',async()=>{
@@ -738,15 +738,12 @@ test('cloud download writes local slots and returns to the save list',async()=>{
   assert(f.view.buttons.some(button=>button.getData('label')==='存档槽 1'));
 });
 
-test('cloud download migrates an older cloud save into the current local format',async()=>{
+test('cloud download rejects an older cloud save without requesting it',async()=>{
   const cloud=cloudStub({loggedIn:true,entries:[cloudEntry(0,SAVE_FORMAT-1)],download:async()=>({ok:true as const,value:JSON.parse(saved(undefined,SAVE_FORMAT-1))})});
   const f=await fixture(undefined,cloud.port);
   f.click('开始游戏');f.click('云存档');await settle();
-  f.click('下载云存档');await settle();
-  assert.deepEqual(cloud.downloads,[0],'可迁移版本照常下载');
-  const reading=f.saves.inspect(0);
-  assert.equal(reading.kind==='ok'?reading.game.format:undefined,SAVE_FORMAT,'下载后按当前格式写入本机');
-  assert(f.view.buttons.some(button=>button.getData('label')==='存档槽 1'));
+  assert.deepEqual(cloud.downloads,[]);
+  assert.equal(f.saves.inspect(0).kind,'empty');
 });
 
 test('cloud download restores every slot written in the current development format',async()=>{

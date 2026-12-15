@@ -79,18 +79,12 @@ test('damaged slots stay unreadable while an older development format displays E
   assert.deepEqual(slots.inspect(0),{ kind:'empty' });
 });
 
-test('a migratable older format is readable, upgrades in memory and stays on disk until rewritten',()=>{
+test('an older format stays unreadable and is never upgraded',()=>{
   const storage=memory(),slots=new SaveSlots<World>(storage),session=createSession(),legacy=record(session);legacy.format=SAVE_FORMAT-1;
-  slots.write(1,legacy);
-  const reading=slots.inspect(1);
-  assert.equal(reading.kind,'ok');
-  assert.equal(reading.kind==='ok'&&reading.game.format,SAVE_FORMAT);
-  assert.equal(slots.peek(1).kind,'ok');
-  const rawOnDisk=JSON.parse(storage.entries.get('inotia4.story.v1.slot1')!) as {format:number};
-  assert.equal(rawOnDisk.format,SAVE_FORMAT-1,'读取旧档不写回');
-  slots.write(1,record(session));
-  const rewritten=slots.inspect(1);
-  assert.equal(rewritten.kind,'ok');assert.equal(rewritten.kind==='ok'&&rewritten.game.format,SAVE_FORMAT);
+  storage.setItem('inotia4.story.v1.slot1',JSON.stringify(legacy));
+  assert.deepEqual(slots.inspect(1),{kind:'empty'});
+  assert.deepEqual(slots.peek(1),{kind:'empty'});
+  assert.equal((JSON.parse(storage.entries.get('inotia4.story.v1.slot1')!) as {format:number}).format,SAVE_FORMAT-1,'读取不升级旧档');
 });
 
 test('a future format is unreadable instead of empty',()=>{
@@ -226,10 +220,7 @@ test('raw cloud import distinguishes versions and writes the cloud name without 
   assert.equal(slots.readRaw(3).kind,'unreadable');
   assert.equal(slots.readRaw(4).kind,'empty');
   storage.setItem('inotia4.story.v1.slot5',JSON.stringify({...game,format:SAVE_FORMAT-1}));
-  const legacyRaw=slots.readRaw(5);
-  assert.equal(legacyRaw.kind,'ok');
-  assert.equal(legacyRaw.kind==='ok'&&legacyRaw.format,SAVE_FORMAT);
-  assert.equal(legacyRaw.kind==='ok'&&JSON.parse(legacyRaw.raw).format,SAVE_FORMAT);
+  assert.equal(slots.readRaw(5).kind,'obsolete');
 
   const cloudNamed={...game,summary:{...raw.summary,name:'云端名'}};
   slots.writeRaw(0,JSON.stringify(cloudNamed));
@@ -240,10 +231,8 @@ test('raw cloud import distinguishes versions and writes the cloud name without 
   const kept=slots.peek(0);
   assert.equal(kept.kind==='ok'?kept.summary.name:undefined,'云端名','失败的导入不覆盖原槽');
 
-  slots.writeRaw(0,JSON.stringify({...cloudNamed,format:SAVE_FORMAT-1}));
-  const upgraded=slots.inspect(0);
-  assert.equal(upgraded.kind,'ok');
-  assert.equal(upgraded.kind==='ok'&&upgraded.game.format,SAVE_FORMAT,'云端旧格式写入后落成当前格式');
+  assert.throws(()=>slots.writeRaw(0,JSON.stringify({...cloudNamed,format:SAVE_FORMAT-1})),/过旧/);
+  assert.equal(slots.peek(0).kind,'ok','失败的旧格式导入不覆盖原槽');
 });
 
 test('overwriting a manual slot parses the old save at most once while the auto slot never reads it',()=>{

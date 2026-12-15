@@ -65,9 +65,10 @@ test('lock and retry messages name the number of attempts and the wait',()=>{
   assert.match(cloudRateLimitedMessage(60),/1 分钟/);
 });
 
-test('save formats distinguish readable, migratable, future and obsolete versions',()=>{
+test('save formats distinguish readable, future and obsolete versions',()=>{
+  assert.equal(SAVE_FORMAT,100);
   assert.equal(saveFormatStatus(SAVE_FORMAT),'ok');
-  assert.equal(saveFormatStatus(SAVE_FORMAT-1),'migratable');
+  assert.equal(saveFormatStatus(SAVE_FORMAT-1),'obsolete');
   assert.equal(saveFormatStatus(SAVE_FORMAT+1),'future');
   assert.equal(saveFormatStatus(0),'obsolete');
   assert.equal(saveFormatStatus(SAVE_FORMAT-0.5),'unknown');

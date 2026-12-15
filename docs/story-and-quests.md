@@ -12,16 +12,6 @@ sources:
   - src/domain/story-condition.ts
   - src/domain/story-scene.ts
   - src/domain/quest-book.ts
-  - src/domain/quest-redesign-v3.ts
-  - src/domain/off-journal-migration-v8.ts
-  - src/domain/quest-rollback-v9.ts
-  - src/domain/main-quest-overhaul-v10.ts
-  - src/domain/main-quest-overhaul-v11.ts
-  - src/domain/quest-overhaul-batch3-v12.ts
-  - src/domain/quest-overhaul-batch4-v13.ts
-  - src/domain/quest-overhaul-batch5-v14.ts
-  - src/domain/quest-overhaul-batch6-v15.ts
-  - src/domain/quest-overhaul-batch7-v16.ts
   - src/domain/story-runtime.ts
   - src/domain/story-director.ts
   - src/domain/story-event-watcher.ts
@@ -154,10 +144,10 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 | `rewards.items[].classIds` | 职业分支奖励必须覆盖该装备 `equipment.classes` 里的所有可玩职业；新增职业时逐条补齐按职业分支发装备的任务，测试见 `tests/quest-lancer-rewards.test.ts` |
 | `places.available` / `places.ready` | 可接取 / 待交付任务允许出现的地图；任务槽与头顶图标按此门禁，同款 NPC 的复制图不会串任务 |
 
-- **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id`、摆放与敌怪落点 `id`、舞台世界实体绑定以及 `flag`/`choice` 标识均写入存档恢复引用，正式内容只新增不改名；若改写标识或恢复口径（含给已有任务增删目标、改变目标类型/目标/数量），必须递增 `SAVE_FORMAT` 并在 `src/domain/save-migrations.ts` 登记迁移（见 [本地存档与云存档](save-and-cloud.md)）。
+- **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id`、摆放与敌怪落点 `id`、舞台世界实体绑定以及 `flag`/`choice` 标识均写入存档恢复引用，正式内容只新增不改名；若改写标识或恢复口径（含给已有任务增删目标、改变目标类型/目标/数量），必须递增 `SAVE_FORMAT`，旧版本存档不再读取（见 [本地存档与云存档](save-and-cloud.md)）。
 - **角色摆放条件必填**：`campaign.json` 中角色摆放的 `condition` 不得省略，常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问（如 489 号露娜评价任务），离图清理。
 - **三层世界归属模型（方案 B）**：全战役 352 任务与 1011 脚本全部解耦，正式剧本只产出语义剧情事实（任务状态、事件完成、遭遇胜负、标志与选择），不向世界写入命令式摆放、显隐或刷怪状态；正式内容契约由 `validateDeclarativeWorldContract` 在构建与加载双端强制门禁，拒绝在脚本中回流已迁移的 8 类命令式世界命令、拒绝 `authority: "registered"` 使用无条件 `always` 或在 `appear` 动作中绑定 `worldEntityId`，以及在标记、摆放标识或舞台绑定中残留旧前缀 `quest-npc-located-*`（脚本内仅保留 `remove-enemy` 战斗中途撤怪、`actor-appearance` 外观伪装与 `party-buff` 增益三类即时世界命令）：
-  1. **第一层（进度驱动声明式状态）**：所有跨访问持久化世界变化（路障、铁门、开关、祭坛、13 个 BOSS 宝箱、478 处常驻/迁徙 NPC 与锁区阻挡，其中 246 处剧情登记 NPC 统一采用语义标识 `story-npc-*`、160 条静态实体显隐规则 `campaign.entityRules`、16 处阶段性剧情敌怪落点 `campaign.enemyPlacements`、111 条静态刷怪档位规则 `campaign.enemyRules` 与 3 条剧情物品掉落条件规则 `campaign.itemDropRules`）全部声明在 `campaign.json` 中，由 `SessionWorldRules`（`src/domain/session-world-rules.ts`）建 O(1) 静态索引并在运行时直接由 `(Quests, CompletedEvents, Encounters, Flags, Choices)` 投影；`SAVE_FORMAT` 为 16，迁移链见 [本地存档与云存档](save-and-cloud.md)。`entityRules` 仅门控 `authority: "static"` 实体，不误伤同图同编号的 `registered` 摆放；`enemyRules` 仅门控地图原生 `rawMapSpawnIds`，不压制同 `enemyId` 的 `campaign.enemyPlacements`（如东卡姆兰的 `enemy-arnen-guard-2`）；`authority: "story"` 的 `campaign.placements` 宝箱经 `Session.isOneTimeChest` 自动记入一次性消耗；`resolveMapActors` / `withoutReplacedStatic`（`src/domain/map-placement.ts`）在投影地图实体时用活表 `campaign.placements` 同步覆盖已序列化存档 `generatedEntities` 的 `condition` 与非泉水 `actor`，同时剪除已从 `campaign.placements` 删除的过期非静态序列化摆放；`WorldStoryProjectionSync.refreshState` 对非渐隐中的可见实体同时恢复残留 `alpha = 1`（防止旧快照渐隐透明度连同头顶标记一起隐身）。会话端口（`WorldEnemyRosterSessionPort`、`openSessionChest`、场景交互与投影协调器）将 `isActorVisible`、`isOneTimeChest`、`isEnemyAvailable`、`isEnemyPlacementActive` 与 `runtimeRevision` 设为必选契约，不再保留回退旧命令式判定的可选分支。
+  1. **第一层（进度驱动声明式状态）**：所有跨访问持久化世界变化（路障、铁门、开关、祭坛、13 个 BOSS 宝箱、478 处常驻/迁徙 NPC 与锁区阻挡，其中 246 处剧情登记 NPC 统一采用语义标识 `story-npc-*`、160 条静态实体显隐规则 `campaign.entityRules`、16 处阶段性剧情敌怪落点 `campaign.enemyPlacements`、111 条静态刷怪档位规则 `campaign.enemyRules` 与 3 条剧情物品掉落条件规则 `campaign.itemDropRules`）全部声明在 `campaign.json` 中，由 `SessionWorldRules`（`src/domain/session-world-rules.ts`）建 O(1) 静态索引并在运行时直接由 `(Quests, CompletedEvents, Encounters, Flags, Choices)` 投影；`SAVE_FORMAT` 为 100，读取规则见 [本地存档与云存档](save-and-cloud.md)。`entityRules` 仅门控 `authority: "static"` 实体，不误伤同图同编号的 `registered` 摆放；`enemyRules` 仅门控地图原生 `rawMapSpawnIds`，不压制同 `enemyId` 的 `campaign.enemyPlacements`（如东卡姆兰的 `enemy-arnen-guard-2`）；`authority: "story"` 的 `campaign.placements` 宝箱经 `Session.isOneTimeChest` 自动记入一次性消耗；`resolveMapActors` / `withoutReplacedStatic`（`src/domain/map-placement.ts`）在投影地图实体时用活表 `campaign.placements` 同步覆盖已序列化存档 `generatedEntities` 的 `condition` 与非泉水 `actor`，同时剪除已从 `campaign.placements` 删除的过期非静态序列化摆放；`WorldStoryProjectionSync.refreshState` 对非渐隐中的可见实体同时恢复残留 `alpha = 1`（防止旧快照渐隐透明度连同头顶标记一起隐身）。会话端口（`WorldEnemyRosterSessionPort`、`openSessionChest`、场景交互与投影协调器）将 `isActorVisible`、`isOneTimeChest`、`isEnemyAvailable`、`isEnemyPlacementActive` 与 `runtimeRevision` 设为必选契约，不再保留回退旧命令式判定的可选分支。
   2. **第二层（遭遇作用域阻挡）**：全战役 149 场剧情锁定战场的空气墙/路障（共 2022 条）全部挂在 `StoryEncounter.barriers` 上，随 `encounter.status === "active"` 自动投影（绕过 `absent-actor`/`located`），战斗胜负或被后继事件结清时自动撤除，零跨脚本 `remove-character` 清理。
   3. **第三层（纯舞台瞬态）**：过场演员与演出期 `world-object` 视觉道具只活在 `StoryStageScene` 内；`StoryDirector` 提交节点时启用 `skipStageBindings: true`，绝不把舞台差量反写进 `StoryWorldState`。
   4. **内容契约与引擎底层能力边界**：上述禁令作用于正式内容源文件与加载校验；引擎底层（`story-world.ts`、`story-commit.ts`）仍刻意保留对应运行时原语，用于支撑实时玩法（残血捕捉目标 `quest-target:*` 以 `scope: "visit"` 临时投放与移除、伙伴入队清理同图旧实体）。
@@ -239,7 +229,7 @@ npm run story:map -- --format mermaid       # 实线是推进关系，虚线是�
 npm run story:audit                         # 归属校验；结构统计不作为错误
 ```
 
-剧情归属由内容作者逐条标注，不按地图硬匹配；机械引用与剧情归属都靠校验器守住。`quest-130`「奇异之书」的目标已从交互抓书改为击杀同类飞书，属于已有任务的目标定义变化，`SAVE_FORMAT` 升至 7 并登记了 6→7 迁移；51 个改造任务回滚至原版后，`SAVE_FORMAT` 升至 9 并登记了 8→9 迁移。
+剧情归属由内容作者逐条标注，不按地图硬匹配；机械引用与剧情归属都靠校验器守住。
 
 ### 任务日志排序
 
@@ -358,12 +348,12 @@ npm run release:story                             # 发版门禁：全闭环审�
 
 优先改造侧线，且满足：不是可重复的系统性刷子；有名字、有处境的 NPC 和具体地点；当前是单轴收集/击杀或 2 跳以上的直线链；文本里已有矛盾或情绪；能复用现有地图、NPC、物件。
 
-不改造：章节确认门事件、系统性刷子（可重复融合器支线）、纯教程或纯开关交互，以及需要新增地图、角色美术或新引擎字段的任务。主线默认只补表现形式；在不改故事走向、任务链和核心奖励的前提下，允许替换主线推进方式（击杀/收集改成调查、交易、机关、对峙、潜入、护送、仪式或纯对话），但必须同批升 `SAVE_FORMAT`、在 `src/domain/save-migrations.ts` 登记迁移，并刷新契约基线（见第 7 节）。
+不改造：章节确认门事件、系统性刷子（可重复融合器支线）、纯教程或纯开关交互，以及需要新增地图、角色美术或新引擎字段的任务。主线默认只补表现形式；在不改故事走向、任务链和核心奖励的前提下，允许替换主线推进方式（击杀/收集改成调查、交易、机关、对峙、潜入、护送、仪式或纯对话），但必须同批升 `SAVE_FORMAT` 并刷新契约基线，旧版本存档不再读取（见第 7 节）。
 
 ### 标识与存档
 
 - 不改 `quest.id`、`goals[].id`、`event.id`、脚本名与节点 id；新增目标用新 id。
-- 给已有任务新增或删除目标、改变目标 `kind`/`target`/`quantity` 都会改变旧档的恢复口径；必须递增 `SAVE_FORMAT` 并在 `src/domain/save-migrations.ts` 登记迁移。新增一个全新任务不受这条限制。`tools/audit-story-contract.ts -- --update` 会拦截未升格式的目标定义变化。主线推进方式改造同样受这条约束，目标改动、迁移与测试必须同批落地（历史 v2→v3 清单保留在 `src/domain/quest-redesign-v3.ts`，v8→v9 回滚迁移在 `src/domain/quest-rollback-v9.ts`，Phase 1/Phase 2 主线去刷子化迁移分别在 `src/domain/main-quest-overhaul-v10.ts` 与 `src/domain/main-quest-overhaul-v11.ts`）。
+- 给已有任务新增或删除目标、改变目标 `kind`/`target`/`quantity` 都会改变旧档的恢复口径；必须递增 `SAVE_FORMAT`，旧版本存档不再读取。新增一个全新任务不受这条限制。`tools/audit-story-contract.ts -- --update` 会拦截未升格式的目标定义变化。主线推进方式改造同样受这条约束，目标改动与测试必须同批落地。
 - 核心奖励保持不变；分支只改对白、flag 与结局文本，避免奖励漂移。
 - 改造后的 `completeScript` 要在对应分支保留作者 `completeText`，避免完成台词覆盖倒退。
 
@@ -377,7 +367,7 @@ npm run release:story                             # 发版门禁：全闭环审�
 2. **用作者已有的句子做锚点**：`completeText`、前后事件里的对白、任务说明里的原句；不新造设定。
 3. **让节拍有物理感**：`stage`、`camera`、`sound`、`effect`、`fade`、`appear`/`leave`，全部用现有资源。
 4. **一次只改一个信息或情绪**：让玩家多知道一件事，或多感受到一层关系，不堆设定。
-5. **不改故事走向、任务链与核心奖励**：主线默认优先补表现形式；在不改故事走向、任务链和核心奖励的前提下，允许替换推进方式（击杀/收集改成调查、交易、机关、对峙、潜入、护送、仪式或纯对话）。改已有任务目标必须同批升 `SAVE_FORMAT`、在 `src/domain/save-migrations.ts` 登记迁移，并用 `npm run audit:story:contract -- --update` 刷新契约基线，改完用任务定义契约与任务段存档回归验证。
+5. **不改故事走向、任务链与核心奖励**：主线默认优先补表现形式；在不改故事走向、任务链和核心奖励的前提下，允许替换推进方式（击杀/收集改成调查、交易、机关、对峙、潜入、护送、仪式或纯对话）。改已有任务目标必须同批升 `SAVE_FORMAT`，并用 `npm run audit:story:contract -- --update` 刷新契约基线，改完用任务定义契约与任务段存档回归验证。
 6. **把独白变成对话**：只有主角独白的过场，优先补一句在场角色的回应；没有在场角色时，补一句具体感受，不新增设定。
 7. **能靠对话完成就不要硬塞操作**：任务如果能靠剧情对白完成，就不要强行加一个世界操作；把对白、选择和后果写足，让玩家在对话里做决定并看到结果。
 8. **一批改造用多种推进方式**：同一批任务改造不能只套一个模板，至少覆盖多种推进方式（调查、交易、机关、对峙、潜入、护送、仪式、对话），避免把一种新模板刷成新的重复。

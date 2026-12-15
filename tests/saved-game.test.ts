@@ -123,13 +123,11 @@ test('current saves retain explicit hero posture', () => {
   assert.equal(prepareSavedGame(current, content).world.scene!.actors[0].townPose, false);
 });
 
-test('migratable and current save formats install; obsolete and future formats are rejected',()=>{
+test('only the current save format installs; older and future formats are rejected',()=>{
   const saved=record();
   assert.equal(saved.format,SAVE_FORMAT);
-  const legacy={...saved,format:SAVE_FORMAT-1};
-  assert.doesNotThrow(()=>prepareSavedGame(legacy,content));
-  assert.equal(legacy.format,SAVE_FORMAT-1,'迁移不修改调用方传入的记录');
-  for(const format of [0,SAVE_FORMAT+1])
+  assert.doesNotThrow(()=>prepareSavedGame(saved,content));
+  for(const format of [SAVE_FORMAT-1,0,SAVE_FORMAT+1])
     assert.throws(()=>prepareSavedGame({...saved,format},content),/存档版本/);
 });
 
@@ -146,49 +144,6 @@ test('a current-format save with stale or missing quest goals is reconciled agai
   const candidate=prepareSavedGame(saved,content);
   assert.equal(candidate.session.status(questId),'active');
   assert.deepEqual(candidate.session.questBook.state(questId)?.goals,{});
-});
-
-test('a format 8 save with redesigned goals migrates cleanly to restored original v9 goals',()=>{
-  const saved=record();
-  saved.format=8;
-  const add=(questId:string,state:{status:'active'|'ready'|'completed';cycle:number;completedCycles:number;goals:Record<string,number>})=>{
-    const states=saved.session.questBook.quests;
-    const index=states.findIndex(([id])=>id===questId);
-    if(index>=0) states[index]=[questId,state]; else states.push([questId,state]);
-    if((state.status==='active'||state.status==='ready')&&!saved.session.questBook.runningQuestIds.includes(questId)){
-      saved.session.questBook.runningQuestIds.push(questId);
-    }
-  };
-  add('quest-215',{status:'active',cycle:1,completedCycles:0,goals:{'trace-1':1,'trace-2':1,'trace-3':0}});
-  add('quest-197',{status:'completed',cycle:2,completedCycles:1,goals:{trade:1}});
-  add('quest-102',{status:'ready',cycle:1,completedCycles:0,goals:{}});
-  add('quest-225',{status:'active',cycle:1,completedCycles:0,goals:{objective:1,'objective-1':1,'objective-2':0}});
-  add('quest-170',{status:'active',cycle:1,completedCycles:0,goals:{objective:1,'objective-1':1}});
-  const candidate=prepareSavedGame(saved,content);
-  assert.equal(candidate.session.status('quest-215'),'active');
-  assert.deepEqual(candidate.session.questBook.state('quest-215')?.goals,{});
-  assert.equal(candidate.session.status('quest-197'),'completed');
-  assert.equal(candidate.session.questBook.state('quest-197')?.completedCycles,1);
-  assert.deepEqual(candidate.session.questBook.state('quest-197')?.goals,{});
-  assert.equal(candidate.session.status('quest-102'),'active');
-  assert.deepEqual(candidate.session.questBook.state('quest-102')?.goals,{});
-  assert.deepEqual(candidate.session.questBook.state('quest-225')?.goals,{});
-  assert.deepEqual(candidate.session.questBook.state('quest-170')?.goals,{});
-  assert.equal(saved.format,8,'读档不修改调用方传入的记录');
-});
-
-test('a format 8 save with active quest-214 grants missing prescription and stays ready on load',()=>{
-  const saved=record();
-  saved.format=8;
-  const states=saved.session.questBook.quests;
-  const index=states.findIndex(([id])=>id==='quest-214');
-  const state={status:'active' as const,cycle:1,completedCycles:0,goals:{'clue-1':1,'clue-2':0}};
-  if(index>=0) states[index]=['quest-214',state]; else states.push(['quest-214',state]);
-  if(!saved.session.questBook.runningQuestIds.includes('quest-214')) saved.session.questBook.runningQuestIds.push('quest-214');
-  const {session}=prepareSavedGame(saved,content);
-  assert.equal(session.status('quest-214'),'ready');
-  assert.equal(session.bag.count('prescription'), 1);
-  assert.deepEqual(session.questBook.state('quest-214')?.goals,{objective:1});
 });
 
 test('a save with no living member is rejected',()=>{

@@ -1,11 +1,10 @@
 import type { Session, SessionState } from './session.ts';
-import { SAVE_FORMAT } from './save-format.ts';
-import { migrateSaveRecord, saveFormatStatus } from './save-migrations.ts';
+import { SAVE_FORMAT, saveFormatStatus } from './save-format.ts';
 
 export const MANUAL_SAVE_SLOT_COUNT = 10;
-export { FIRST_SAVE_FORMAT, SAVE_FORMAT } from './save-format.ts';
+export { SAVE_FORMAT } from './save-format.ts';
 export type { SaveFormatStatus } from './save-format.ts';
-export { saveFormatStatus } from './save-migrations.ts';
+export { saveFormatStatus } from './save-format.ts';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -13,9 +12,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function readSaveRecord<World>(value: unknown): { kind: 'ok'; game: SaveGame<World> } | Exclude<SaveRawReading, { kind: 'empty' | 'ok' }> {
   if (!isRecord(value)) return { kind: 'unreadable', reason: '存档内容不是对象' };
-  const migrated = migrateSaveRecord(value);
-  if (migrated.kind !== 'ok') return migrated;
-  const game = migrated.record;
+  const status = saveFormatStatus(value.format);
+  if (status === 'future') return { kind: 'future', reason: `存档版本 ${value.format} 比当前游戏新` };
+  if (status === 'obsolete') return { kind: 'obsolete', reason: `存档版本 ${value.format} 过旧` };
+  if (status === 'unknown') return { kind: 'unreadable', reason: '存档缺少有效版本' };
+  const game = value;
   if (!isRecord(game.session) || !isRecord(game.world)) return { kind: 'unreadable', reason: '存档缺少会话或世界状态' };
   const summary = game.summary;
   if (!isRecord(summary) || typeof summary.classId !== 'string' || typeof summary.mapId !== 'string' || !Number.isFinite(summary.level))
@@ -55,7 +56,7 @@ export type SlotSummaryReading =
   | { kind: 'unreadable'; reason: string }
   | { kind: 'ok'; summary: SaveSummary };
 
-/** 标题页摘要只读外层字段；可迁移格式不必为了列槽位而克隆并迁移整份存档。 */
+/** 标题页摘要只读外层字段，列槽位时不校验整份存档。 */
 export function readSaveSummary(value: unknown): SlotSummaryReading {
   if (!isRecord(value)) return { kind: 'unreadable', reason: '存档内容不是对象' };
   const status = saveFormatStatus(value.format);
