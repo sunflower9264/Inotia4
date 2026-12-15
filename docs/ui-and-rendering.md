@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: DOM/Phaser 双层界面、衣柜合成与渲染生命周期
-updated: 2026-12-14
+updated: 2026-12-15
 sources:
   - src/main.ts
   - src/application/browser-lifecycle.ts

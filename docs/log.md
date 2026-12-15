@@ -1031,3 +1031,10 @@
 - **基线（`tests/fixtures/story-contract-snapshot.json`）**：登记当前 450 条目标定义指纹。
 - **文档（`docs/story-and-quests.md`、`docs/save-and-cloud.md`）**：写明已有任务增删目标或改变定义必须升格式并登记迁移，新增任务不受限制。
 - 验证：`npm test -- tests/story-contract.test.ts`（15/15）；`npm run audit:story:contract`（487 任务、602 事件、833 脚本、746 舞台）。
+---
+
+## [2026-12-15] feat | 自在探索 43 张地图贴图、49 扇主线后出口与地形碰撞实装
+
+- **运行时贴图与出口（`src/rendering/challenge-overlays.ts`、`src/rendering/map-assets.ts`、`src/scenes/world-prefetch.ts`、`tools/asset-keep.ts`、`tools/build-web-packs.ts`）**：43 张覆盖地图在主游戏运行时改用 `public/assets/challenge/maps/<id>/{ground,canopy}.webp`，原图保留给工作台与离线校验；49 扇新出口写入各地图 `exits`，并在 `campaign.exitRules` 以 `quest-453` 完成条件门控，主线未完成时出口不触发，覆盖贴图与地形碰撞始终生效。
+- **地形碰撞与清理（43 张覆盖地图 JSON、`public/content/`、`public/assets/maps/`）**：按 `tools/challenge-regions/*-paint.ts` 同步 29 张地图的 243 个 `blocked` 格，打通新画通道并封住新画崖壁、台地边缘与墙体，基线登记于 `tests/fixtures/challenge-terrain-collision.json`；删除 29 张无剧情、事件、出口或运行时引用的地图，保留 5 张仍被剧情事件与舞台引用的地图，当前共 387 张地图。
+- **测试与验证**：`npm run typecheck`、`typecheck:tools`、`lint:code`、`lint:wiki`、`validate:content`、`convert-maps-webp --check`、`test:content-build`、`npm run build`、`audit:assets` 与相关单测通过。

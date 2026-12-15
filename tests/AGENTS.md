@@ -13,7 +13,7 @@
   - 存档、云端、更新与调试：`save-game`、`saved-game*`、`save-storage-idb`、`cloud-save*`、`endpoints`、`serve-built`、`update-manifest`、`gm-*`。
 - `standalone.mjs`（`npm run test:standalone` 独立安装与生产构建验收）与 `content-build-smoke.mjs`（`npm run test:content-build` 编译产物战斗/剧情烟雾测试）。
 - `helpers/`、`support/`：共用测试驱动、替身、内容索引与段场景运行时（非测试入口）。
-- `fixtures/`：`map-prop-baseline.json` 与 `story-actor-ledger.json` 台账基线（变更时须显式更新并说明原因）。
+- `fixtures/`：`map-prop-baseline.json`、`story-actor-ledger.json` 与 `challenge-terrain-collision.json` 台账基线（变更时须显式更新并说明原因）。
 
 ## 红线与不变量
 

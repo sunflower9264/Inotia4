@@ -385,6 +385,28 @@ test('全部 43 张地图都生成了尺寸一致且有实际像素变化的挑�
   assert.equal(checkedMaps.size, 43);
 });
 
+test('43 张覆盖地图新增地形碰撞与绘制配方保持同步', () => {
+  const fixture = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'challenge-terrain-collision.json'), 'utf8'),
+  ) as { maps: Record<string, { blocked: number[][]; unblocked: number[][] }> };
+  assert.deepEqual(Object.keys(fixture.maps).sort(), [...CHALLENGE_OVERLAY_MAP_IDS].sort());
+  let changed = 0;
+  for (const [mapId, changes] of Object.entries(fixture.maps)) {
+    const doc = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'public', 'content', 'maps', `${mapId}.json`), 'utf8'),
+    ) as { columns: number; blocked: boolean[] };
+    for (const [col, row] of changes.blocked) {
+      assert.equal(doc.blocked[row * doc.columns + col], true, `${mapId} (${col},${row}) 新地形应为不可走`);
+      changed++;
+    }
+    for (const [col, row] of changes.unblocked) {
+      assert.equal(doc.blocked[row * doc.columns + col], false, `${mapId} (${col},${row}) 打通地形应可走`);
+      changed++;
+    }
+  }
+  assert.ok(changed > 0);
+});
+
 test('聚焦视野保持画布宽高比并夹在地图内', () => {
   const aspect = 960 / 600;
   for (const entry of CHALLENGE_PREVIEW_ENTRIES) {
