@@ -1,22 +1,45 @@
 import {
-  LEAP_GATE_CANOPY_HEIGHT,
   LEAP_GATE_SPRITE,
   MEMORY_DOOR_SPRITE,
   clampByte,
-  isRuneGemPixel,
   paintRunePortalGate,
-  smoothstep,
   type PaintDefinition,
   type PatchContext,
-  type Rgb,
 } from './canvas.ts';
+import { packTile, type TileMapEditor } from './tilemap.ts';
 
-const PRISON_DOOR_DONOR = 'underground-prison-guardpost-358b2781';
-const STEEL_DOOR_SPRITE = 'assets/characters/steel-door-185c9338/idle-south-normal.png';
-const PRISON_SRC_X = 399;
-const PRISON_SRC_Y = 89;
-const PRISON_SRC_W = 34;
-const PRISON_SRC_H = 63;
+function appendSlot(tilemap: TileMapEditor, col: number, row: number, packed: number): void {
+  const cell = tilemap.getCell(col, row);
+  const next = [...cell.slots];
+  const emptyIdx = next.indexOf(-1);
+  if (emptyIdx >= 0) next[emptyIdx] = packed;
+  else next[4] = packed;
+  tilemap.setCell(col, row, { slots: next });
+}
+
+// S01: berkel-capital (set00)
+// Adapt the northeast grass strip at rows 6..8 under the castle wall into a flush paved stone plaza alcove
+// BEFORE baking the canonical door-of-memories-1d4383e7-022 landmark.
+function editBerkelCapitalTiles(tilemap: TileMapEditor): void {
+  // Replace the grass bed under the castle wall base (rows 6..7, cols 33..38) with matching grey stone paving
+  // while keeping all original castle-wall masonry overlays (1661, 1639, 1743, 1736, 1740, 1741) and cast shadows.
+  tilemap.setCell(35, 6, { base: 1336, slots: [packTile(1639), -1, -1, -1, -1], shadow1: packTile(1819), shadow2: -1 });
+  tilemap.setCell(36, 6, { base: 1335, slots: [packTile(1743), -1, -1, -1, -1], shadow1: packTile(1820), shadow2: -1 });
+  tilemap.setCell(37, 6, { base: 1336, slots: [packTile(1736), -1, -1, -1, -1], shadow1: packTile(1821), shadow2: -1 });
+
+  tilemap.setCell(33, 7, { base: 1328, slots: [packTile(1661), -1, -1, -1, -1], shadow1: -1, shadow2: packTile(1834) });
+  tilemap.setCell(34, 7, { base: 1327, slots: [packTile(1740), -1, -1, -1, -1], shadow1: -1, shadow2: packTile(1832) });
+  tilemap.setCell(35, 7, { base: 1328, slots: [-1, -1, -1, -1, -1], shadow1: -1, shadow2: packTile(1832) });
+  tilemap.setCell(36, 7, { base: 1327, slots: [-1, -1, -1, -1, -1], shadow1: -1, shadow2: packTile(1832) });
+  tilemap.setCell(37, 7, { base: 1328, slots: [-1, -1, -1, -1, -1], shadow1: -1, shadow2: packTile(1833) });
+  tilemap.setCell(38, 7, { base: 1327, slots: [packTile(1741), -1, -1, -1, -1], shadow1: -1, shadow2: packTile(1834) });
+
+  // Clear the grass curb row at r=8 (cols 34..37) into continuous flush stone paving with subtle wall shadow
+  tilemap.setCell(34, 8, { base: 1335, slots: [-1, -1, -1, -1, -1], shadow1: -1, shadow2: packTile(1845) });
+  tilemap.setCell(35, 8, { base: 1336, slots: [-1, -1, -1, -1, -1], shadow1: -1, shadow2: packTile(1845) });
+  tilemap.setCell(36, 8, { base: 1335, slots: [-1, -1, -1, -1, -1], shadow1: -1, shadow2: packTile(1845) });
+  tilemap.setCell(37, 8, { base: 1336, slots: [-1, -1, -1, -1, -1], shadow1: -1, shadow2: packTile(1845) });
+}
 
 function paintBerkelMemoryDoor(context: PatchContext): void {
   paintRunePortalGate(context, {
@@ -39,88 +62,115 @@ function paintBerkelMemoryDoor(context: PatchContext): void {
   });
 }
 
-function paintMemoryLayer1Gate(context: PatchContext): void {
-  paintRunePortalGate(context, {
-    sprite: MEMORY_DOOR_SPRITE,
-    destX: 195,
-    destY: 120,
-    flipX: false,
-    shadowColor: [8, 12, 16],
-    shadowMaxAlpha: 0.56,
-    reflectionColor: [56, 188, 224],
-    reflectionMaxAlpha: 0.22,
-    energyMaxAlpha: 0.78,
-    energyColor: (core, swirl) => [
-      clampByte(26 + core * 92 + swirl * 26),
-      clampByte(142 + core * 88 + swirl * 18),
-      clampByte(196 + core * 59),
-    ],
-    stoneScale: [0.64, 0.72, 0.76],
-    runeTone: (r, g, b) => [clampByte(r * 0.9), clampByte(g * 1.06), clampByte(b * 1.1)],
-  });
+// S02: kiyan-s-memory-layer-1-631d46d8 (set04)
+// Transplant Layer 1's OWN native east slanted stone doorway (c=22..23, r=8..11) onto the identical
+// northeast slanted cliff face at c=19..20, r=3..6.
+function editMemoryLayer1Tiles(tilemap: TileMapEditor): void {
+  appendSlot(tilemap, 19, 3, packTile(1882, true));
+  appendSlot(tilemap, 20, 3, packTile(1881, true));
+
+  appendSlot(tilemap, 19, 4, packTile(1888, true));
+  tilemap.setCell(20, 4, { base: 1887, baseFlip: true, slots: [-1, -1, -1, -1, -1] });
+
+  appendSlot(tilemap, 19, 5, packTile(1893, true));
+  tilemap.setCell(20, 5, { base: 1892, baseFlip: true, slots: [-1, -1, -1, -1, -1] });
+
+  appendSlot(tilemap, 19, 6, packTile(1898, true));
+  appendSlot(tilemap, 20, 6, packTile(1897, true));
 }
 
-function paintMemoryLayer2Gate(context: PatchContext): void {
-  paintRunePortalGate(context, {
-    sprite: MEMORY_DOOR_SPRITE,
-    destX: 195,
-    destY: 120,
-    flipX: false,
-    shadowColor: [12, 9, 6],
-    shadowMaxAlpha: 0.58,
-    reflectionColor: [64, 212, 186],
-    reflectionMaxAlpha: 0.22,
-    energyMaxAlpha: 0.78,
-    energyColor: (core, swirl) => [
-      clampByte(32 + core * 96 + swirl * 26),
-      clampByte(172 + core * 72 + swirl * 16),
-      clampByte(156 + core * 74),
-    ],
-    stoneScale: [0.78, 0.68, 0.56],
-    runeTone: (_r, g, b) => [clampByte(g * 0.55), clampByte(b * 1.05), clampByte(b * 0.96)],
-  });
+// S03: kiyan-s-memory-layer-2-85e3306a (set06)
+// Open a 3-tile-wide native set06 cave passage on the southwest rim (c=7..9, r=20..22),
+// using the exact curved rock corners of Layer 2's own south exit (c=12..16, r=20..22).
+function editMemoryLayer2Tiles(tilemap: TileMapEditor): void {
+  // Left curved rock lip: (5,19) t:556 -> (6,19) t:521 already turn down into col 6 vertical rim t:542
+  tilemap.setCell(6, 20, { base: 618, top: packTile(542) });
+  tilemap.setCell(6, 21, { base: 618, top: packTile(542) });
+  tilemap.setCell(6, 22, { base: 618, top: packTile(542) });
+
+  // Clear jutting top lip at (8..10, 19) and open 3-tile-wide cave floor corridor across cols 7..9 (rows 19..22)
+  for (let c = 7; c <= 9; c++) {
+    tilemap.setCell(c, 19, { base: c === 7 ? 555 : 618, slots: [-1, -1, -1, -1, -1], top: -1 });
+    for (let r = 20; r <= 22; r++) {
+      tilemap.setCell(c, r, {
+        base: (c + r) % 2 === 0 ? 617 : 618,
+        baseFlip: r === 21 && c === 7,
+        slots: [-1, -1, -1, -1, -1],
+        top: -1,
+      });
+    }
+  }
+
+  // Right curved rock lip along col 10..11: (10,20) t:530 smoothly meets original (11,20) t:535 -> (12,20) t:521
+  tilemap.setCell(10, 19, { base: 618, top: -1 });
+  tilemap.setCell(10, 20, { base: 618, top: packTile(530) });
+  tilemap.setCell(10, 21, { base: 618, top: packTile(541) });
+  tilemap.setCell(10, 22, { base: 618, top: packTile(541) });
+  tilemap.setCell(11, 21, { base: 617, top: packTile(1781) });
 }
 
-function paintMemoryLayer3Gate(context: PatchContext): void {
-  paintRunePortalGate(context, {
-    sprite: MEMORY_DOOR_SPRITE,
-    destX: 179,
-    destY: 146,
-    flipX: false,
-    shadowColor: [14, 13, 20],
-    shadowMaxAlpha: 0.52,
-    reflectionColor: [148, 86, 224],
-    reflectionMaxAlpha: 0.20,
-    energyMaxAlpha: 0.78,
-    energyColor: (core, swirl) => [
-      clampByte(118 + core * 92 + swirl * 26),
-      clampByte(56 + core * 68 + swirl * 18),
-      clampByte(188 + core * 67),
-    ],
-    stoneScale: [0.82, 0.80, 0.82],
-    runeTone: (_r, g, b) => [clampByte(b * 0.92), clampByte(g * 0.52), clampByte(b * 1.08)],
-  });
+// S04: kiyan-s-memory-layer-3-b767da17 (set00)
+// Place the native set00 red-carpeted castle staircase (featureId=125, same as guardpost-floor-2 / sanctus-church)
+// flush on the unobstructed southeast angled wall edge (c=18..22, r=19..22).
+function editMemoryLayer3Tiles(tilemap: TileMapEditor): void {
+  // Move the diagonal black-void wall rim (1439/1440/1442) from canopy `top` into ground `slots` on the 4 cells
+  // beneath the staircase so the diagonal black edge stays seamless while featL2 (125) renders cleanly on top of it!
+  const moveTopToSlot = (col: number, row: number): void => {
+    const cell = tilemap.getCell(col, row);
+    if (cell.top >= 0) {
+      appendSlot(tilemap, col, row, cell.top);
+      tilemap.setCell(col, row, { top: -1 });
+    }
+  };
+  moveTopToSlot(19, 21);
+  moveTopToSlot(20, 20);
+  moveTopToSlot(20, 21);
+  moveTopToSlot(21, 20);
+  moveTopToSlot(21, 21);
+  tilemap.addFeature(2, 125, 20 * 16 + 4, 21 * 16 + 6, false);
 }
 
-function paintMemoryLayer4Gate(context: PatchContext): void {
-  paintRunePortalGate(context, {
-    sprite: MEMORY_DOOR_SPRITE,
-    destX: 195,
-    destY: 128,
-    flipX: false,
-    shadowColor: [30, 42, 56],
-    shadowMaxAlpha: 0.44,
-    reflectionColor: [84, 176, 245],
-    reflectionMaxAlpha: 0.26,
-    energyMaxAlpha: 0.84,
-    energyColor: (core, swirl) => [
-      clampByte(68 + core * 138 + swirl * 28),
-      clampByte(148 + core * 96 + swirl * 16),
-      clampByte(226 + core * 29),
-    ],
-    stoneScale: [0.95, 0.99, 1.05],
-    runeTone: (r, g, b) => [clampByte(r * 1.02), clampByte(g * 1.08), clampByte(b * 1.14)],
-  });
+// S05: kiyan-s-memory-layer-4-d2d5bba8 (set05)
+// Open a wide 2-tile-tall native set05 icy-cliff west canyon pass at c=0..2, r=10..16 (between the west doorway and SW pine tree)
+// using Layer 4's own 447..488 snow-cliff end-caps, cast shadows, and snowbank ridges so the trigger sits flush at c=2..3, r=15.
+function editMemoryLayer4Tiles(tilemap: TileMapEditor): void {
+  // Upper snowy cliff wall turning west cleanly along r=10..12, with SE cliff end-cap at col 1 (450 -> 459 -> 467 -> s[476])
+  tilemap.setCell(0, 10, { base: 451, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+  tilemap.setCell(1, 10, { base: 450, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+
+  tilemap.setCell(0, 11, { base: 460, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+  tilemap.setCell(1, 11, { base: 459, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+
+  tilemap.setCell(0, 12, { base: 468, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+  tilemap.setCell(1, 12, { base: 467, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+
+  // Upper cliff foot + soft cast shadow along r=13, transitioning cleanly into wide open snow pass
+  tilemap.setCell(0, 13, { base: 116, slots: [packTile(477), -1, -1, -1, -1], shadow1: packTile(1820) });
+  tilemap.setCell(1, 13, { base: 117, slots: [packTile(476), -1, -1, -1, -1], shadow1: packTile(1820) });
+  tilemap.setCell(2, 13, { base: 127, slots: [packTile(485), -1, -1, -1, -1], shadow1: packTile(1831) });
+  tilemap.setCell(3, 13, { base: 128, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+
+  // Wide 2-row open snowy canyon floor pass along r=14..15 (flush with trigger at c=2..3, r=15)
+  tilemap.setCell(0, 14, { base: 128, slots: [-1, -1, -1, -1, -1], shadow1: packTile(1832) });
+  tilemap.setCell(1, 14, { base: 129, slots: [-1, -1, -1, -1, -1], shadow1: packTile(1832) });
+  tilemap.setCell(2, 14, { base: 118, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+  tilemap.setCell(3, 14, { base: 115, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+
+  tilemap.setCell(0, 15, { base: 115, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+  tilemap.setCell(1, 15, { base: 116, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+  tilemap.setCell(2, 15, { base: 130, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+
+  // Lower south snowbank ridge along r=16 (horizontal 447 -> diagonal corner 448 -> existing 456/457)
+  tilemap.setCell(0, 16, { base: 121, slots: [packTile(447), -1, -1, -1, -1], shadow1: -1 });
+  tilemap.setCell(1, 16, { base: 95, slots: [packTile(447), -1, -1, -1, -1], shadow1: -1 });
+  tilemap.setCell(2, 16, { base: 116, slots: [packTile(448), -1, -1, -1, -1], shadow1: -1 });
+}
+
+// S06: eldorn-forest-3-6672bfd8 (set00)
+// Remove the colliding bone debris slot (229) at (26,16) on the eastern stone ritual pad
+// while preserving the original curved ancient stone ring, BEFORE painting the jade-cyan Spirit Rift.
+function editEldornForest3Tiles(tilemap: TileMapEditor): void {
+  tilemap.setCell(26, 16, { base: 205, slots: [-1, -1, -1, -1, -1] });
 }
 
 function paintEldornSpiritRift(context: PatchContext): void {
@@ -144,207 +194,159 @@ function paintEldornSpiritRift(context: PatchContext): void {
   });
 }
 
-function paintSlantedThresholdShadow(
-  context: PatchContext,
-  destX: number,
-  destY: number,
-  flipX: boolean,
-  shadowColor: Rgb,
-  maxAlpha: number,
-): void {
-  for (let x = -3; x < PRISON_SRC_W + 3; x++) {
-    const fx = flipX ? PRISON_SRC_W - 1 - x : x;
-    const baseY = 44.5 + fx * 0.5;
-    const xWeight = 1 - smoothstep(14, 20, Math.abs(x - 16.5));
-    if (xWeight <= 0) continue;
-    for (let dy = -3; dy <= 7; dy++) {
-      const yWeight = 1 - smoothstep(0, 7, Math.abs(dy - 1));
-      context.ground.blend(destX + x, Math.round(destY + baseY + dy), shadowColor, xWeight * yWeight * maxAlpha);
-    }
-  }
+// S07: goblin-s-lair-3-82cc1474 (set09)
+// Overlay the native set09 recessed dark cave tunnel (527/528/529 + 538/539/540 from shadow-training-dungeon1)
+// onto the EXACT matching stalactite slope already present at c=11..13, r=14..15 (469,470,460 / 478,479,468).
+function editGoblinLair3Tiles(tilemap: TileMapEditor): void {
+  // Keep original r=14 stalactites (469, 470, 460) and overlay cave arch crown (527, 528, 529)
+  appendSlot(tilemap, 11, 14, packTile(527));
+  appendSlot(tilemap, 12, 14, packTile(528));
+  appendSlot(tilemap, 13, 14, packTile(529));
+
+  // Keep original r=15 base & edge tiles (559{s[478]}, 468) and carve the recessed black cave mouth (538, 539, 540)
+  appendSlot(tilemap, 11, 15, packTile(538));
+  tilemap.setCell(12, 15, { base: 539, slots: [-1, -1, -1, -1, -1] });
+  appendSlot(tilemap, 13, 15, packTile(540));
+
+  // Finish the slanted black cave-mouth floor taper (545, 546 from shadow-training-dungeon1) cleanly into the cave floor
+  tilemap.setCell(12, 16, { base: 545, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(13, 16, { base: 546, slots: [-1, -1, -1, -1, -1] });
 }
 
-function paintGoblinCaveWoodDoor(context: PatchContext, destX: number, destY: number, flipX: boolean): void {
-  const donor = context.externalGround(PRISON_DOOR_DONOR);
-  for (let x = -2; x < PRISON_SRC_W + 2; x++) {
-    const fx = flipX ? PRISON_SRC_W - 1 - x : x;
-    const topY = Math.floor(fx * 0.5) - 3;
-    const botY = Math.ceil(44.5 + fx * 0.5) + 2;
-    const edge = x < 1 || x > PRISON_SRC_W - 2 ? 0.45 : 0.6;
-    for (let y = topY; y <= botY; y++) {
-      const topDist = y - topY;
-      const alpha = topDist < 3 ? (topDist / 3) * edge : edge * 0.8;
-      context.ground.blend(destX + x, destY + y, [6, 7, 6], alpha);
-    }
-  }
-  paintSlantedThresholdShadow(context, destX, destY, flipX, [6, 7, 5], 0.55);
+// S08: goblin-s-lair-2-86774f0b (set09)
+// Overlay the native set09 recessed dark cave tunnel (527..540) onto the matching stalactite slope
+// directly behind Chef Robbie (c=7..9, r=2..3 -> leading to goblin-s-kitchen).
+function editGoblinLair2Tiles(tilemap: TileMapEditor): void {
+  // (7,2)=469, (8,2)=470 already match; adapt (9,1..3) smoothly into the right arch side (460 / 468)
+  appendSlot(tilemap, 7, 2, packTile(527));
+  appendSlot(tilemap, 8, 2, packTile(528));
+  tilemap.setCell(9, 2, { base: 460, slots: [packTile(529), -1, -1, -1, -1] });
 
-  context.ground.copyMasked(donor, PRISON_SRC_X, PRISON_SRC_Y, PRISON_SRC_W, PRISON_SRC_H, destX, destY, {
-    flipX,
-    weight(x, y) {
-      const fx = flipX ? PRISON_SRC_W - 1 - x : x;
-      const topY = fx * 0.5;
-      const botY = 44.5 + fx * 0.5;
-      return x >= 1 && x <= PRISON_SRC_W - 2 && y >= topY && y <= botY ? 1 : 0;
-    },
-    tone(r, g, b, x, y) {
-      const sum = r + g + b;
-      if (sum < 26) return [Math.round(r * 0.65), Math.round(g * 0.65), Math.round(b * 0.68)];
-      const fx = flipX ? PRISON_SRC_W - 1 - x : x;
-      const topY = fx * 0.5;
-      const isFrame = fx <= 6 || fx >= 27 || y <= topY + 6;
-      if (isFrame) {
-        return [clampByte(r * 0.80), clampByte(g * 0.72), clampByte(b * 0.64)];
-      }
-      return [clampByte(r * 0.64), clampByte(g * 0.62), clampByte(b * 0.56)];
-    },
-  });
+  appendSlot(tilemap, 7, 3, packTile(538));
+  tilemap.setCell(8, 3, { base: 539, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(9, 3, { base: 468, slots: [packTile(540), -1, -1, -1, -1] });
+
+  // Finish the slanted black cave-mouth floor taper (545, 546 from shadow-training-dungeon1) cleanly into the dark floor
+  tilemap.setCell(8, 4, { base: 545, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(9, 4, { base: 546, slots: [-1, -1, -1, -1, -1] });
 }
 
-function paintExileIronArchGate(context: PatchContext, destX: number, destY: number, flipX: boolean): void {
-  const gate = context.externalSprite(LEAP_GATE_SPRITE);
-  const steel = context.externalSprite(STEEL_DOOR_SPRITE);
-  const toWorldX = (sx: number): number => destX + (flipX ? gate.width - 1 - sx : sx);
-  const toWorldY = (sy: number): number => destY + sy;
+// S09: land-of-exile-2-859138cb (set04)
+// Open a 3-tile-wide native set04 south-left dark brick corridor (c=8..10, r=32..34),
+// matching land-of-exile-2's own south exit (c=14..20, r=32..34).
+function editLandOfExile2Tiles(tilemap: TileMapEditor): void {
+  tilemap.setCell(6, 32, { top: packTile(704) });
+  tilemap.setCell(7, 32, { top: packTile(705) });
+  tilemap.setCell(7, 33, { base: 751, top: packTile(677) });
+  tilemap.setCell(7, 34, { base: 755, top: packTile(685) });
 
-  // Ground contact shadow matching the heavy stone pillars & dark passage base
-  const segAx = 14;
-  const segAy = 83;
-  const segVx = 43;
-  const segVy = -18;
-  const segLen2 = segVx * segVx + segVy * segVy;
-  for (let sy = 56; sy <= 94; sy++) {
-    for (let sx = -4; sx < gate.width + 4; sx++) {
-      const dLeft = Math.hypot((sx - 14) / 15, (sy - 84) / 7);
-      const dRight = Math.hypot((sx - 58) / 14, (sy - 65) / 7);
-      const t = Math.max(0, Math.min(1, ((sx - segAx) * segVx + (sy - segAy) * segVy) / segLen2));
-      const dBand = Math.hypot((sx - (segAx + t * segVx)) / 11, (sy - (segAy + t * segVy)) / 6.5);
-      const d = Math.min(dLeft, dRight, dBand);
-      if (d >= 1) continue;
-      context.ground.blend(toWorldX(sx), toWorldY(sy), [5, 5, 10], (1 - smoothstep(0.12, 1, d)) * 0.64);
+  tilemap.setCell(8, 32, { base: 755, top: -1 });
+  tilemap.setCell(9, 32, { base: 756, top: -1 });
+  tilemap.setCell(10, 32, { base: 757, top: -1 });
+  tilemap.setCell(8, 33, { base: 752, top: -1 });
+  tilemap.setCell(9, 33, { base: 759, top: -1 });
+  tilemap.setCell(10, 33, { base: 753, top: -1 });
+  tilemap.setCell(8, 34, { base: 756, top: -1 });
+  tilemap.setCell(9, 34, { base: 757, top: -1 });
+  tilemap.setCell(10, 34, { base: 758, top: -1 });
+
+  tilemap.setCell(11, 32, { top: packTile(706) });
+  tilemap.setCell(12, 32, { top: packTile(707) });
+  tilemap.setCell(11, 33, { base: 759, top: packTile(684) });
+  tilemap.setCell(11, 34, { base: 757, top: packTile(692) });
+}
+
+// S10: land-of-exile-4-dffe6d0c (set04)
+// Open a native set04 left-wall brick corridor (c=0..6, r=24..32) using the exact 90-degree
+// vertical-to-horizontal brick wall corner from land-of-exile-9-1c78a4b7 (c=8..12, r=1..5).
+function editLandOfExile4Tiles(tilemap: TileMapEditor): void {
+  // Upper brick wall across cols 0..6, rows 24..28:
+  // cols 0..5 use the repeating horizontal brick wall (666/667 -> 672/673 -> 680/681 -> 688/689 -> 695/696)
+  // col 6 uses the exact 90-degree vertical corner (670 -> 678 -> 686 -> 693 -> 759{s[699]}) joining r=23 t:685!
+  const wallRows: readonly (readonly [number, number])[] = [
+    [666, 667],
+    [672, 673],
+    [680, 681],
+    [688, 689],
+    [695, 696],
+  ];
+  for (let dy = 0; dy < wallRows.length; dy++) {
+    const r = 24 + dy;
+    const [evenTile, oddTile] = wallRows[dy]!;
+    for (let c = 0; c <= 5; c++) {
+      tilemap.setCell(c, r, {
+        base: c % 2 === 0 ? evenTile : oddTile,
+        slots: [-1, -1, -1, -1, -1],
+        top: -1,
+      });
+    }
+  }
+  tilemap.setCell(6, 24, { base: 670, slots: [-1, -1, -1, -1, -1], top: -1 });
+  tilemap.setCell(6, 25, { base: 678, slots: [-1, -1, -1, -1, -1], top: -1 });
+  tilemap.setCell(6, 26, { base: 686, slots: [-1, -1, -1, -1, -1], top: -1 });
+  tilemap.setCell(6, 27, { base: 693, slots: [-1, -1, -1, -1, -1], top: -1 });
+  tilemap.setCell(6, 28, { base: 759, slots: [packTile(699), -1, -1, -1, -1], top: -1 });
+
+  // Open dark brick floor corridor across cols 0..6, rows 29..31
+  const floorPattern: readonly (readonly [number, number, number, number])[] = [
+    [757, 758, 755, 756],
+    [751, 752, 759, 753],
+    [755, 756, 757, 758],
+  ];
+  for (let dy = 0; dy < 3; dy++) {
+    const r = 29 + dy;
+    const pat = floorPattern[dy]!;
+    for (let c = 0; c <= 6; c++) {
+      tilemap.setCell(c, r, {
+        base: pat[c % 4]!,
+        slots: [-1, -1, -1, -1, -1],
+        top: -1,
+      });
     }
   }
 
-  // Faint cold exile-dungeon emerald-slate floor bounce in front of the threshold
-  for (let sy = 62; sy <= 94; sy++) {
-    for (let sx = 12; sx <= 64; sx++) {
-      const d = Math.hypot((sx - 40) / 22, (sy - 79) / 12);
-      if (d >= 1) continue;
-      context.ground.blend(toWorldX(sx), toWorldY(sy), [96, 134, 62], (1 - smoothstep(0.08, 1, d)) * 0.16);
-    }
+  // Bottom canopy lip across cols 0..4 (t:710), turning smoothly down into col 6 vertical wall (t:704 -> t:705)
+  const bottomFloor: readonly number[] = [759, 753, 751, 752, 759, 753, 751];
+  for (let c = 0; c <= 4; c++) {
+    tilemap.setCell(c, 32, { base: bottomFloor[c]!, slots: [-1, -1, -1, -1, -1], top: packTile(710) });
   }
-
-  // Deep shadowy dungeon portal interior with faint eerie emerald-abyss undertone
-  for (let sy = 22; sy <= 80; sy++) {
-    for (let sx = 24; sx <= 50; sx++) {
-      const thresholdY = 79 - (sx - 24) * 0.69;
-      if (sy > thresholdY) continue;
-      const nx = (sx - 37) / 14;
-      const ny = (sy - 54) / 25;
-      const d = Math.hypot(nx, ny);
-      const glow = Math.max(0, 1 - d);
-      const bottomFade = 1 - smoothstep(thresholdY - 6, thresholdY, sy);
-      const alpha = Math.min(0.88, (0.72 + glow * 0.16) * bottomFade);
-      if (alpha <= 0) continue;
-      const color: Rgb = [
-        clampByte(12 + glow * 26),
-        clampByte(16 + glow * 44),
-        clampByte(18 + glow * 22),
-      ];
-      context.ground.blend(toWorldX(sx), toWorldY(sy), color, alpha);
-    }
-  }
-
-  // Raised spiked iron portcullis teeth from steel-door-185c9338 inside the upper arch opening
-  for (let sx = 25; sx <= 49; sx++) {
-    const steelX = Math.round(((sx - 25) / 24) * (steel.width - 5)) + 2;
-    const archSpan = Math.round(24 - Math.abs(sx - 37) * 0.35);
-    for (let dy = 0; dy < archSpan; dy++) {
-      const sy = 22 + dy;
-      const steelY = Math.min(steel.height - 1, Math.max(0, archSpan - 1 - dy));
-      const idx = (steelY * steel.width + steelX) * 4;
-      const a = steel.data[idx + 3]!;
-      if (a < 100) continue;
-      const r = steel.data[idx]!;
-      const g = steel.data[idx + 1]!;
-      const b = steel.data[idx + 2]!;
-      const shade = 0.68 + (dy / Math.max(1, archSpan)) * 0.28;
-      const color: Rgb = [
-        clampByte(r * shade * 0.90),
-        clampByte(g * shade * 0.90),
-        clampByte(b * shade * 1.04),
-      ];
-      context.ground.alphaOver(toWorldX(sx), toWorldY(sy), color, (a / 255) * 0.95);
-      if (sy < LEAP_GATE_CANOPY_HEIGHT) {
-        context.canopy.alphaOver(toWorldX(sx), toWorldY(sy), color, (a / 255) * 0.95);
-      }
-    }
-  }
-
-  // Stone arch re-toned to Land of Exile dark purple-slate masonry + muted ghostly green runes
-  const tone = (r: number, g: number, b: number): Rgb => {
-    if (isRuneGemPixel(r, g, b)) {
-      return [clampByte(g * 0.62), clampByte(b * 0.88), clampByte(r * 0.48 + g * 0.22)];
-    }
-    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-    return [
-      clampByte(lum * 0.44 + r * 0.03),
-      clampByte(lum * 0.42 + g * 0.02),
-      clampByte(lum * 0.52 + b * 0.04),
-    ];
-  };
-
-  context.ground.copyMasked(gate, 0, 0, gate.width, gate.height, destX, destY, {
-    flipX,
-    useAlpha: true,
-    tone,
-  });
-  context.canopy.copyMasked(gate, 0, 0, gate.width, LEAP_GATE_CANOPY_HEIGHT, destX, destY, {
-    flipX,
-    useAlpha: true,
-    tone,
-  });
+  tilemap.setCell(5, 32, { base: bottomFloor[5]!, slots: [-1, -1, -1, -1, -1], top: packTile(704) });
+  tilemap.setCell(6, 32, { base: 759, slots: [-1, -1, -1, -1, -1], top: packTile(705) });
 }
 
 export const INTERNAL_PAINTS: Readonly<Record<string, PaintDefinition>> = {
   'berkel-capital': {
     externalSprites: [MEMORY_DOOR_SPRITE],
+    editTiles: editBerkelCapitalTiles,
     paint: paintBerkelMemoryDoor,
   },
   'kiyan-s-memory-layer-1-631d46d8': {
-    externalSprites: [MEMORY_DOOR_SPRITE],
-    paint: paintMemoryLayer1Gate,
+    editTiles: editMemoryLayer1Tiles,
   },
   'kiyan-s-memory-layer-2-85e3306a': {
-    externalSprites: [MEMORY_DOOR_SPRITE],
-    paint: paintMemoryLayer2Gate,
+    editTiles: editMemoryLayer2Tiles,
   },
   'kiyan-s-memory-layer-3-b767da17': {
-    externalSprites: [MEMORY_DOOR_SPRITE],
-    paint: paintMemoryLayer3Gate,
+    editTiles: editMemoryLayer3Tiles,
   },
   'kiyan-s-memory-layer-4-d2d5bba8': {
-    externalSprites: [MEMORY_DOOR_SPRITE],
-    paint: paintMemoryLayer4Gate,
+    editTiles: editMemoryLayer4Tiles,
   },
   'eldorn-forest-3-6672bfd8': {
     externalSprites: [LEAP_GATE_SPRITE],
+    editTiles: editEldornForest3Tiles,
     paint: paintEldornSpiritRift,
   },
   'goblin-s-lair-3-82cc1474': {
-    externalMaps: [PRISON_DOOR_DONOR],
-    paint: context => paintGoblinCaveWoodDoor(context, 166, 202, false),
+    editTiles: editGoblinLair3Tiles,
   },
   'goblin-s-lair-2-86774f0b': {
-    externalMaps: [PRISON_DOOR_DONOR],
-    paint: context => paintGoblinCaveWoodDoor(context, 438, 217, false),
+    editTiles: editGoblinLair2Tiles,
   },
   'land-of-exile-2-859138cb': {
-    externalSprites: [LEAP_GATE_SPRITE, STEEL_DOOR_SPRITE],
-    paint: context => paintExileIronArchGate(context, 184, 422, false),
+    editTiles: editLandOfExile2Tiles,
   },
   'land-of-exile-4-dffe6d0c': {
-    externalSprites: [LEAP_GATE_SPRITE, STEEL_DOOR_SPRITE],
-    paint: context => paintExileIronArchGate(context, 192, 112, true),
+    editTiles: editLandOfExile4Tiles,
   },
 };

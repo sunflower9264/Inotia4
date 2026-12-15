@@ -13,7 +13,7 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '右',
     trigger: { x: 320, y: 208, width: 32, height: 16 },
     spawn: { x: 296, y: 216 },
-    summary: '在东侧仙人掌与拒马木桶之间的空白砂岩崖壁切开同画风荒漠山道缺口，平接沙地并远离南侧原出口与次元之门。',
+    summary: '以原版 set00 砂岩崖壁瓦片与投影在东侧仙人掌与拒马木桶之间切开荒漠山道，自然收束上下崖缘并平接沙地，远离南侧原出口与次元之门。',
   },
   {
     id: 'L05B',
@@ -27,7 +27,7 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '左',
     trigger: { x: 0, y: 160, width: 16, height: 48 },
     spawn: { x: 32, y: 184 },
-    summary: '在西侧低谷沙道边缘复用卡姆兰荒野同画风砂岩山口与砾石沙路，自然敞开山间逃亡通道。',
+    summary: '在西侧低谷平沙边缘以原版 set03 低矮砂岩台地收束西南角，与南侧 L06A 同属平坦谷底、零碎石贴片。',
   },
   {
     id: 'L06A',
@@ -41,7 +41,7 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '下',
     trigger: { x: 112, y: 288, width: 64, height: 16 },
     spawn: { x: 144, y: 264 },
-    summary: '在同属低谷平地的南缘空段（避开西南仙人掌与东南白骨灌木）铺设风化古石砾与帝国残砖神殿小道，与 L05B 全程同海拔平接且相距 7 格。',
+    summary: '在同属低谷平地的南缘空段以原版 set03 两侧砂岩台地收边框出 4 格平坦沙道，与 L05B 全程同海拔平接且相距 7 格。',
   },
   {
     id: 'L06B',
@@ -55,7 +55,8 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '上',
     trigger: { x: 256, y: 144, width: 64, height: 16 },
     spawn: { x: 288, y: 176 },
-    summary: '在北侧中央空白红褐神殿壁面像素级复刻秘密神殿2同款北向石砖走廊通道，避开灯台与地面骨骸并远离东南原出口。',
+    summary: '以原版 set04 瓦片复刻秘密神殿2北向红褐神殿走廊与顶层墙帽，对齐地砖纹路并避开灯台与地面骨骸，远离东南原出口。',
+    canopyChanged: true,
   },
   {
     id: 'L07A',
@@ -69,7 +70,7 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '上',
     trigger: { x: 80, y: 0, width: 64, height: 16 },
     spawn: { x: 112, y: 36 },
-    summary: '沿悬崖路北侧既有山道缺口铺设风化帝国石板路，与国境关口城门石道呼应，并远离东侧礼堂洞口。',
+    summary: '保留悬崖路北侧原版 set00 峡谷山口与崖壁阴影，仅以同画风土路瓦片微调北缘道路宽度，零额外石板贴片。',
   },
   {
     id: 'L07B',
@@ -83,7 +84,7 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '上',
     trigger: { x: 352, y: 112, width: 64, height: 16 },
     spawn: { x: 376, y: 152 },
-    summary: '在东北国境石拱门下铺设风化帝国城门石板道并提亮通行门槛，同时将拱门上沿石券与铁闸尖齿提升至顶层遮挡层。',
+    summary: '将东北国境石拱门正中券石与铁闸尖齿（避开两侧红旗）以原版 set10 顶层瓦片提至遮挡层，门前土路自然点缀同画风苔石。',
     canopyChanged: true,
   },
   {
@@ -98,7 +99,7 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '下',
     trigger: { x: 288, y: 704, width: 48, height: 16 },
     spawn: { x: 312, y: 676 },
-    summary: '在洞窟最东南端天然缺口内铺设走私通道同款苔石碎砖并无缝衔接流放之地暗灰石砖门槛，保留原有锐利洞壁轮廓。',
+    summary: '沿走私用秘密通道2东南端既有原版 set09 洞窟出口保留锐利岩壁，并统一铺设同套暗色洞穴地砖，零跨图砖块混贴。',
   },
   {
     id: 'L08B',
@@ -112,7 +113,7 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '下',
     trigger: { x: 80, y: 432, width: 64, height: 16 },
     spawn: { x: 112, y: 408 },
-    summary: '在西南空旷地牢石室底缘复用流放之地2同款南向石砖甬道出口并裁开底部黑色边界遮挡层，远离东北原出口。',
+    summary: '在西南石室底缘以原版 set04 瓦片复刻流放之地2南向石砖甬道门框与地格栅，自然敞开底部边界遮挡层并远离东北原出口。',
     canopyChanged: true,
   },
   {
@@ -127,7 +128,7 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '上',
     trigger: { x: 656, y: 80, width: 48, height: 16 },
     spawn: { x: 680, y: 112 },
-    summary: '在东北开阔草原北侧空白岩壁切开同画风北向草地林道山口，无缝平接草原土路并远离西侧地下洞口。',
+    summary: '在东北开阔草原北侧空白岩壁以原版 set00 瓦片切开完整左右崖壁与投影的北向峡谷山口，无缝平接草原土路并远离西侧洞口。',
   },
   {
     id: 'L09B',
@@ -141,7 +142,7 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '下',
     trigger: { x: 368, y: 528, width: 64, height: 16 },
     spawn: { x: 400, y: 500 },
-    summary: '在南侧土路空地沿原林间土径切开同画风南向山口，并柔边修剪遮挡道口的树冠枝叶。',
+    summary: '在南侧土路空地以原版 set01 树冠收边瓦片与草埂拐角瓦片敞开 4 格林间土径，零多余石块与模糊涂抹。',
     canopyChanged: true,
   },
   {
@@ -156,7 +157,7 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '右',
     trigger: { x: 528, y: 304, width: 16, height: 32 },
     spawn: { x: 500, y: 320 },
-    summary: '在东侧两段崖壁之间的林间空地复用哈怒恩丛林3东向土路与碎石过渡，自然延展至东缘且距所有出口均逾 12 格。',
+    summary: '在东侧既有崖壁与草埂之间以原版 set01 瓦片微调南移草埂并保留原草土过渡，自然敞开东向林间通道且距其余出口逾 12 格。',
   },
   {
     id: 'L10B',
@@ -170,6 +171,6 @@ export const ACT3_5_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '下',
     trigger: { x: 128, y: 544, width: 64, height: 16 },
     spawn: { x: 160, y: 520 },
-    summary: '在南侧开阔草湾复用比奥利安草原2同款南向土路缺口切开低矮岩埂，自然敞开林间土路并距西南出口 8 格。',
+    summary: '在南侧开阔草湾以原版 set03 草埂拐角瓦片与土路瓦片切开 4 格南向山口，保留原草地过渡并距西南出口 8 格。',
   },
 ];

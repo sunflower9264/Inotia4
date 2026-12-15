@@ -1,538 +1,228 @@
-import {
-  LEAP_GATE_SPRITE,
-  clampByte,
-  paintRunePortalGate,
-  smoothstep,
-  type Canvas,
-  type PaintDefinition,
-  type PatchContext,
-  type Rgb,
-} from './canvas.ts';
+import type { PaintDefinition } from './canvas.ts';
+import { packTile, type TileMapEditor } from './tilemap.ts';
 
-const PHANTOM_TREE_SPRITE = 'assets/props/scenery-5d0eebdb.png';
+/**
+ * Frame the east end of a set07 obsidian hallway (road-of-renewal / road-of-truth)
+ * with native Com2uS stepped obsidian wall shoulders (room-of-death + final-seal-s-center)
+ * so the east corridor exit reads natively without touching walkable center tiles.
+ */
+function editSet07EastCorridorExit(
+  tilemap: TileMapEditor,
+  options: { clearNorthGrate?: boolean; southStepStartCol?: number } = {},
+): void {
+  if (options.clearNorthGrate) {
+    tilemap.clearRect(47, 7, 3, 2, ['slots']);
+  }
 
-function celestialRiftColor(core: number, swirl: number): Rgb {
-  return [
-    clampByte(56 + core * 135 + swirl * 34),
-    clampByte(174 + core * 76 + swirl * 16),
-    clampByte(218 + core * 37),
-  ];
-}
+  // Native set07 north wall 1-row step-down shoulder at cols 47..49 (from room-of-death east exit)
+  tilemap.copyTileBlock('room-of-death-e4cb9150', 40, 4, 2, 6, 47, 1, {
+    layers: ['base', 'slots', 'top'],
+    mask: (_dx, dy) => dy < 5,
+  });
+  tilemap.setCell(47, 6, { slot: [0, packTile(701)] });
+  tilemap.setCell(48, 6, { slot: [0, packTile(702)] });
+  tilemap.setCell(48, 1, { base: 1781, top: -1 });
+  tilemap.setCell(49, 1, { base: 1781, slots: [-1, -1, -1, -1, -1], top: -1 });
+  tilemap.setCell(49, 2, { base: 667, slots: [-1, -1, -1, -1, -1], top: -1 });
+  tilemap.setCell(49, 3, { base: 673, slots: [-1, -1, -1, -1, -1], top: -1 });
+  tilemap.setCell(49, 4, { base: 681, slots: [-1, -1, -1, -1, -1], top: -1 });
+  tilemap.setCell(49, 5, { base: 689, slots: [-1, -1, -1, -1, -1], top: -1 });
+  tilemap.setCell(49, 6, { base: 696, slots: [-1, -1, -1, -1, -1], top: -1 });
 
-function celestialRuneTone(r: number, g: number, b: number): Rgb {
-  return [clampByte(r * 0.92 + 24), clampByte(g * 1.12 + 12), clampByte(b * 1.14 + 16)];
-}
-
-/** Deterministic pixel dither in [0, 1) for crisp retro pixel-art ground transitions. */
-function pixelDither(x: number, y: number): number {
-  const bayer = [
-    [0, 8, 2, 10],
-    [12, 4, 14, 6],
-    [3, 11, 1, 9],
-    [15, 7, 13, 5],
-  ];
-  return (bayer[((y % 4) + 4) % 4]![((x % 4) + 4) % 4]! + 0.5) / 16;
+  // Native set07 south wall 1-row step-up canopy cap (from final-seal-s-center east exit: 706, 707, 710 / 711, 1781)
+  const sc = options.southStepStartCol ?? 47;
+  tilemap.setCell(sc, 15, { top: packTile(706) });
+  tilemap.setCell(sc + 1, 15, { top: packTile(707) });
+  if (sc + 2 < tilemap.width) tilemap.setCell(sc + 2, 15, { top: packTile(710) });
+  tilemap.setCell(sc, 16, { top: packTile(711) });
+  tilemap.setCell(sc + 1, 16, { top: packTile(1781) });
+  if (sc + 2 < tilemap.width) tilemap.setCell(sc + 2, 16, { top: packTile(1781) });
 }
 
 /**
- * Tile the authentic seamless 16x16 ivory cobblestone fill from phantom-forest-1 (x=528..543, y=512..527)
- * across an arbitrary organic-masked path region with zero seams.
+ * Place a 100% rounded-silhouette set05 snow-pine treetop dome rising from the bottom border
+ * (exact top-edge canopy tile kit from phantom-forest-2 rows 41..42: 388, 389, 390, 391 / 439, 401, 402, 403).
  */
-function paintTiledCobblestone(
-  dest: Canvas,
-  pf1Ground: Canvas,
-  destX: number,
-  destY: number,
-  width: number,
-  height: number,
-  mask: (x: number, y: number) => number,
-  tone?: (r: number, g: number, b: number, x: number, y: number) => Rgb,
-): void {
-  for (let y = 0; y < height; y++) {
-    const ty = destY + y;
-    if (ty < 0 || ty >= dest.height) continue;
-    const sy = 512 + (((ty % 16) + 16) % 16);
-    for (let x = 0; x < width; x++) {
-      const tx = destX + x;
-      if (tx < 0 || tx >= dest.width) continue;
-      const w = mask(x, y);
-      if (w <= 0) continue;
-      const sx = 528 + (((tx % 16) + 16) % 16);
-      const si = (sy * pf1Ground.width + sx) * 4;
-      const r = pf1Ground.data[si]!;
-      const g = pf1Ground.data[si + 1]!;
-      const b = pf1Ground.data[si + 2]!;
-      const color: Rgb = tone ? tone(r, g, b, x, y) : [r, g, b];
-      dest.alphaOver(tx, ty, color, Math.min(1, w));
-    }
+function stampRoundedSouthCanopyDome(tilemap: TileMapEditor, startCol: number, topRow: number, width: 2 | 3 | 4): void {
+  if (width === 2) {
+    tilemap.setCell(startCol, topRow, { top: packTile(388) });
+    tilemap.setCell(startCol + 1, topRow, { top: packTile(391) });
+    tilemap.setCell(startCol, topRow + 1, { top: packTile(439) });
+    tilemap.setCell(startCol + 1, topRow + 1, { top: packTile(445) });
+  } else if (width === 3) {
+    tilemap.setCell(startCol, topRow, { top: packTile(388) });
+    tilemap.setCell(startCol + 1, topRow, { top: packTile(389) });
+    tilemap.setCell(startCol + 2, topRow, { top: packTile(391) });
+    tilemap.setCell(startCol, topRow + 1, { top: packTile(439) });
+    tilemap.setCell(startCol + 1, topRow + 1, { top: packTile(401) });
+    tilemap.setCell(startCol + 2, topRow + 1, { top: packTile(445) });
+  } else {
+    tilemap.setCell(startCol, topRow, { top: packTile(388) });
+    tilemap.setCell(startCol + 1, topRow, { top: packTile(389) });
+    tilemap.setCell(startCol + 2, topRow, { top: packTile(390) });
+    tilemap.setCell(startCol + 3, topRow, { top: packTile(391) });
+    tilemap.setCell(startCol, topRow + 1, { top: packTile(439) });
+    tilemap.setCell(startCol + 1, topRow + 1, { top: packTile(401) });
+    tilemap.setCell(startCol + 2, topRow + 1, { top: packTile(402) });
+    tilemap.setCell(startCol + 3, topRow + 1, { top: packTile(445) });
   }
 }
 
-/**
- * Copy a crisp coastal stone/pebble cluster from beach-146bd453 by keying out pale beach sand.
- */
-function stampBeachPebble(
-  dest: Canvas,
-  beachGround: Canvas,
-  srcX: number,
-  srcY: number,
-  width: number,
-  height: number,
-  destX: number,
-  destY: number,
-  options: { flipX?: boolean; tone?: (r: number, g: number, b: number) => Rgb } = {},
-): void {
-  dest.copyMasked(beachGround, srcX, srcY, width, height, destX, destY, {
-    flipX: options.flipX,
-    tone: options.tone ? (r, g, b) => options.tone!(r, g, b) : undefined,
-    weight(x, y, r, g, b) {
-      const dist = Math.hypot((x - width / 2) / (width * 0.5), (y - height / 2) / (height * 0.5));
-      if (dist > 1) return 0;
-      const lum = r * 0.3 + g * 0.59 + b * 0.11;
-      const warmTint = r + g - b * 2;
-      // Keep the dark outline and warm olive-tan stone body; reject pale grey-white beach sand
-      if (lum < 192 || warmTint > 24) return 1;
-      return 0;
-    },
-  });
+function editRoadOfRenewal(tilemap: TileMapEditor): void {
+  editSet07EastCorridorExit(tilemap, { clearNorthGrate: true, southStepStartCol: 47 });
 }
 
-function paintRoadOfRenewalPortal(context: PatchContext): void {
-  paintRunePortalGate(context, {
-    destX: 696,
-    destY: 142,
-    flipX: true,
-    shadowColor: [8, 6, 14],
-    shadowMaxAlpha: 0.58,
-    reflectionColor: [78, 214, 246],
-    reflectionMaxAlpha: 0.25,
-    energyMaxAlpha: 0.8,
-    energyColor: celestialRiftColor,
-    stoneScale: [0.64, 0.6, 0.72],
-    runeTone: celestialRuneTone,
+function editHuntersCabin(tilemap: TileMapEditor): void {
+  // Transplant the exact native set01 wooden interior arched stair door from healer-s-house
+  // (c=12..13, r=2..6) flush into hunter-s-cabin's blank west wooden wall (c=2..3, r=5..9).
+  tilemap.copyTileBlock('healer-s-house-d95340da', 12, 2, 2, 5, 2, 5, {
+    layers: ['base', 'slots', 'shadow1', 'shadow2', 'top'],
   });
+  // Preserve hunter-s-cabin's stone floor checkerboard parity (1276/1277 on r8, 1284/1285 on r9)
+  tilemap.setCell(3, 8, { base: 1277 });
+  tilemap.setCell(2, 9, { base: 1284 });
 }
 
-function paintHuntersCabinPortal(context: PatchContext): void {
-  paintRunePortalGate(context, {
-    destX: 142,
-    destY: 92,
-    flipX: false,
-    shadowColor: [14, 10, 8],
-    shadowMaxAlpha: 0.46,
-    reflectionColor: [84, 216, 244],
-    reflectionMaxAlpha: 0.22,
-    energyMaxAlpha: 0.78,
-    energyColor: celestialRiftColor,
-    stoneScale: [0.8, 0.76, 0.7],
-    runeTone: celestialRuneTone,
-  });
+function editRoadOfTruth(tilemap: TileMapEditor): void {
+  editSet07EastCorridorExit(tilemap, { clearNorthGrate: false, southStepStartCol: 47 });
 }
 
-function paintRoadOfTruthPath(context: PatchContext): void {
-  const pf1Ground = context.externalGround('phantom-forest-1-bbe4caac');
-  const phantomTree = context.externalSprite(PHANTOM_TREE_SPRITE);
+function editPhantomForest1(tilemap: TileMapEditor): void {
+  // Open the existing south ridge indentation (cols 30..35, rows 38..39) using native set05
+  // south ridge framing (mist-village-1b503cf0 style), keeping the exact original snow base tiles
+  // (45, 28, 10 on r38; 55, 56, 57 on r39) so there is zero color seam against row 37.
+  tilemap.setCell(30, 38, { slots: [packTile(246), -1, -1, -1, -1] });
+  tilemap.setCell(30, 39, { slots: [packTile(255), -1, -1, -1, -1] });
 
-  // 1. Crisp organic pixel-stepped forest meadow spilling in through the open east corridor mouth
-  context.ground.copyMasked(pf1Ground, 224, 96, 68, 92, 732, 122, {
-    tone(r, g, b, x) {
-      const shade = 0.62 + 0.32 * smoothstep(4, 52, x);
-      return [clampByte(r * shade * 0.96), clampByte(g * shade), clampByte(b * shade * 1.04)];
-    },
-    weight(x, y) {
-      const wobble = Math.sin(y * 0.24) * 5 + Math.cos(y * 0.53) * 2.5;
-      const edgeX = 14 + wobble + Math.pow(Math.abs(y - 46) / 44, 2) * 22;
-      const t = smoothstep(edgeX - 4, edgeX + 10, x);
-      const vMask = 1 - smoothstep(34, 45, Math.abs(y - 46));
-      const p = t * vMask;
-      return p > pixelDither(732 + x, 122 + y) * 0.85 ? Math.min(1, p * 1.25) : 0;
-    },
-  });
+  // Open 3-tile-wide snow passage (cols 31..33, rows 38..39) + 2 native flat trail stones
+  tilemap.setCell(31, 38, { slots: [packTile(231), -1, -1, -1, -1] });
+  tilemap.setCell(32, 38, { slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(33, 38, { slots: [-1, -1, -1, -1, -1] });
 
-  // 2. Crisp seamless ivory cobblestones along the central east path (zero blur halo)
-  paintTiledCobblestone(
-    context.ground,
-    pf1Ground,
-    740,
-    136,
-    60,
-    64,
-    (x, y) => {
-      const wobble = Math.sin(y * 0.28) * 4;
-      const edgeX = 10 + wobble + Math.pow(Math.abs(y - 32) / 30, 2) * 16;
-      const t = smoothstep(edgeX - 3, edgeX + 7, x);
-      const vMask = 1 - smoothstep(20, 30, Math.abs(y - 32));
-      const p = t * vMask;
-      return p > pixelDither(740 + x, 136 + y) * 0.7 ? 1 : 0;
-    },
-    (r, g, b, x) => {
-      const shade = 0.68 + 0.28 * smoothstep(0, 44, x);
-      return [clampByte(r * shade * 0.97), clampByte(g * shade), clampByte(b * shade * 1.03)];
-    },
-  );
+  tilemap.setCell(31, 39, { slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(32, 39, { slots: [packTile(232), -1, -1, -1, -1] });
+  tilemap.setCell(33, 39, { slots: [-1, -1, -1, -1, -1] });
 
-  // 3. Ground shadows under two complete organic Phantom Forest trees framing the east mouth
-  for (let y = 122; y < 146; y++) {
-    for (let x = 748; x < 800; x++) {
-      const d = Math.hypot((x - 778) / 28, (y - 134) / 11);
-      if (d < 1) context.ground.blend(x, y, [12, 14, 22], (1 - smoothstep(0.15, 1, d)) * 0.52);
-    }
-  }
-  for (let y = 212; y < 252; y++) {
-    for (let x = 752; x < 800; x++) {
-      const d = Math.hypot((x - 786) / 32, (y - 234) / 18);
-      if (d < 1) context.ground.blend(x, y, [12, 14, 22], (1 - smoothstep(0.15, 1, d)) * 0.45);
-    }
-  }
-
-  // 4. Full-silhouette silver-white Phantom Forest trees (zero straight tile cuts!)
-  const treeTone = (r: number, g: number, b: number): Rgb => [
-    clampByte(r * 0.78),
-    clampByte(g * 0.8),
-    clampByte(b * 0.87),
-  ];
-  // North-east tree: roots grounded cleanly on the corridor floor (y=118..141), upper crown in canopy
-  context.ground.copyMasked(phantomTree, 0, 0, phantomTree.width, phantomTree.height, 742, 42, {
-    useAlpha: true,
-    tone: treeTone,
-  });
-  context.canopy.copyMasked(phantomTree, 0, 0, phantomTree.width, 76, 742, 42, {
-    useAlpha: true,
-    tone: treeTone,
-  });
-  // South-east tree: organic crown rising along the lower-east shoulder (clipped cleanly above y=256 dark wall)
-  const southTreeH = 70;
-  context.ground.copyMasked(phantomTree, 0, 0, phantomTree.width, southTreeH, 748, 186, {
-    flipX: true,
-    useAlpha: true,
-    tone: treeTone,
-  });
-  context.canopy.copyMasked(phantomTree, 0, 0, phantomTree.width, southTreeH, 748, 186, {
-    flipX: true,
-    useAlpha: true,
-    tone: treeTone,
-  });
+  // Right ridge shoulder turns cleanly south at col 34 (234 -> 254)
+  tilemap.setCell(34, 38, { slots: [packTile(234), -1, -1, -1, -1] });
+  tilemap.setCell(34, 39, { slots: [packTile(254), -1, -1, -1, -1] });
+  tilemap.setCell(35, 39, { slots: [-1, -1, -1, -1, -1] });
 }
 
-function paintPhantomForest1SouthPath(context: PatchContext): void {
-  const pf1Ground = context.externalGround('phantom-forest-1-bbe4caac');
-  const pf2Ground = context.externalGround('phantom-forest-2-19d246f5');
+function editPhantomForest2(tilemap: TileMapEditor): void {
+  // Refine the main-component north forest/cliff exit mouth (cols 12..14, rows 0..3)
+  // in exact set05 north exit style (white-valley-2 / northern-winds-forest).
+  tilemap.setCell(12, 0, { base: 61, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(13, 0, { base: 62, slots: [packTile(231), -1, -1, -1, -1] });
+  tilemap.setCell(14, 0, { base: 63, slots: [-1, -1, -1, -1, -1] });
 
-  // 1. Open the bottom white ridge lip cleanly with pure same-biome pale meadow turf
-  context.ground.copyMasked(pf2Ground, 472, 624, 82, 48, 480, 592, {
-    weight(x, y) {
-      const wobble = Math.sin(y * 0.25) * 3;
-      const hDist = Math.abs(x - 41 + wobble) / 39;
-      const topRamp = smoothstep(2, 16, y);
-      return (1 - smoothstep(0.68, 1, hDist)) * topRamp;
-    },
-  });
+  tilemap.setCell(12, 1, { base: 68, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(13, 1, { base: 69, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(14, 1, { base: 62, slots: [-1, -1, -1, -1, -1] });
 
-  // 2. Single seamless organic cobblestone trail extending south from the diamond plaza to y=640
-  paintTiledCobblestone(context.ground, pf1Ground, 486, 550, 70, 90, (x, y) => {
-    const center = 35 + Math.sin(y * 0.085) * 3;
-    const halfW = 24 + Math.cos(y * 0.19) * 2.5 + Math.sin(y * 0.43) * 1.5;
-    const hDist = Math.abs(x - center) / halfW;
-    const topRamp = smoothstep(0, 12, y);
-    const p = (1 - smoothstep(0.72, 1.02, hDist)) * topRamp;
-    if (p >= 0.85) return 1;
-    return p > pixelDither(486 + x, 550 + y) * 0.85 ? p : 0;
-  });
+  tilemap.setCell(12, 2, { base: 62, slots: [packTile(232), -1, -1, -1, -1] });
+  tilemap.setCell(13, 2, { base: 63, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(14, 2, { base: 68, slots: [-1, -1, -1, -1, -1] });
+
+  tilemap.setCell(12, 3, { base: 68, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(13, 3, { base: 69, slots: [packTile(233, true), -1, -1, -1, -1] });
+  tilemap.setCell(14, 3, { base: 62, slots: [-1, -1, -1, -1, -1] });
 }
 
-function paintPhantomForest2NorthPath(context: PatchContext): void {
-  const beachGround = context.externalGround('beach-146bd453');
-  const pf1Ground = context.externalGround('phantom-forest-1-bbe4caac');
+function editBeach(tilemap: TileMapEditor): void {
+  // === Door 1: L18B South Coast-Forest Trail (cols 18..25, rows 17..19) ===
+  // Preserve beach's native rippled white sand seamlessly; place 2 clean rounded-top
+  // set05 snow-pine treetop domes (strictly east of water and strictly below flower bush y=280!)
+  // flanking the dry-sand south exit opening (cols 20..22), with native flat trail stones.
+  stampRoundedSouthCanopyDome(tilemap, 18, 18, 2);
+  stampRoundedSouthCanopyDome(tilemap, 23, 18, 3);
+  // Clean dry sand in the trail mouth (cols 20..22, rows 17..19) with 2 native stepping stones
+  tilemap.setCell(19, 17, { slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(20, 17, { base: 131, slots: [packTile(214), -1, -1, -1, -1] });
+  tilemap.setCell(21, 17, { base: 132, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(22, 17, { base: 133, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(20, 18, { base: 119, slots: [packTile(231), -1, -1, -1, -1] });
+  tilemap.setCell(21, 18, { base: 120, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(22, 18, { base: 121, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(20, 19, { base: 131, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(21, 19, { base: 132, slots: [packTile(232), -1, -1, -1, -1] });
+  tilemap.setCell(22, 19, { base: 133, slots: [packTile(215), -1, -1, -1, -1] });
 
-  // 1. Rippled white coastal beach sand drifting south through the north mouth (avoiding left cliff rim x<=182)
-  context.ground.copyMasked(beachGround, 276, 36, 58, 72, 184, 0, {
-    tone(r, g, b) {
-      return [clampByte(r * 0.99), clampByte(g * 1.0), clampByte(b * 0.98)];
-    },
-    weight(x, y) {
-      const wobble = Math.sin(y * 0.22) * 3;
-      const hDist = Math.abs(x - 27 + wobble) / 27;
-      const botFade = 1 - smoothstep(28, 70, y);
-      return (1 - smoothstep(0.58, 1, hDist)) * botFade;
-    },
-  });
-
-  // 2. Crisp organic cobblestone trail steps guiding north onto the beach
-  paintTiledCobblestone(
-    context.ground,
-    pf1Ground,
-    188,
-    0,
-    46,
-    56,
-    (x, y) => {
-      const center = 22 + Math.sin(y * 0.14) * 2;
-      const halfW = 16 + Math.cos(y * 0.3) * 2;
-      const hDist = Math.abs(x - center) / halfW;
-      const botFade = 1 - smoothstep(24, 54, y);
-      const p = (1 - smoothstep(0.65, 1, hDist)) * botFade;
-      return p > pixelDither(188 + x, y) * 0.78 ? Math.min(1, p * 1.15) : 0;
-    },
-    (r, g, b) => [clampByte(r * 1.02), clampByte(g * 1.01), clampByte(b * 0.98)],
-  );
-
-  // 3. Crisp coastal pebble accent along the right edge of the sandy mouth
-  stampBeachPebble(context.ground, beachGround, 254, 94, 20, 18, 224, 24);
+  // === Door 2: L19A East Coast-Meadow Trail (cols 26..29, rows 3..9) ===
+  // Preserve both existing coastal grass dunes (including the curved bottom border 95/96 on r=5)
+  // completely intact, enrich their coastal reeds, and place 3 native flat coastal stepping stones
+  // leading cleanly east between the two dunes.
+  tilemap.setCell(28, 3, { slots: [packTile(200), -1, -1, -1, -1] });
+  tilemap.setCell(28, 4, { slots: [packTile(211), -1, -1, -1, -1] });
+  tilemap.setCell(27, 5, { slots: [packTile(231), -1, -1, -1, -1] });
+  tilemap.setCell(28, 6, { slots: [packTile(232), -1, -1, -1, -1] });
+  tilemap.setCell(29, 6, { slots: [packTile(233, true), -1, -1, -1, -1] });
+  tilemap.setCell(26, 7, { slots: [packTile(214), -1, -1, -1, -1] });
+  tilemap.setCell(29, 7, { slots: [packTile(215), -1, -1, -1, -1] });
 }
 
-function paintBeachDoors(context: PatchContext): void {
-  const pf2Ground = context.externalGround('phantom-forest-2-19d246f5');
-  const pf1Ground = context.externalGround('phantom-forest-1-bbe4caac');
-  const phantomTree = context.externalSprite(PHANTOM_TREE_SPRITE);
-  const sm1Ground = context.externalGround('sellen-meadows-1-47c5028a');
-  const beachOrig = context.externalGround('beach-146bd453');
-
-  // === Door 1: L18B South Forest-Coast Trail (beach -> phantom-forest-2) ===
-  // 1. Pale mint forest meadow entering from y=320 (keeping original pebble at 306..324, 272..288 untouched)
-  context.ground.copyMasked(pf2Ground, 472, 624, 78, 48, 290, 272, {
-    weight(x, y) {
-      const wx = 290 + x;
-      const wy = 272 + y;
-      // Preserve the crisp roadside beach pebble at (304..324, 272..288)
-      if (wx >= 302 && wx <= 326 && wy <= 289) return 0;
-      const wobble = Math.sin(y * 0.25) * 3;
-      const hDist = Math.abs(x - 39 + wobble) / 38;
-      const topRamp = smoothstep(2, 22, y);
-      return (1 - smoothstep(0.62, 1, hDist)) * topRamp * 0.94;
-    },
-  });
-
-  // 2. Seamless organic cobblestone trail covering lower pebble (326,296) cleanly at 100% opacity
-  paintTiledCobblestone(
-    context.ground,
-    pf1Ground,
-    298,
-    274,
-    60,
-    46,
-    (x, y) => {
-      const wx = 298 + x;
-      const wy = 274 + y;
-      if (wx >= 302 && wx <= 325 && wy <= 289) return 0;
-      const center = 30 + Math.sin(y * 0.14) * 2.5;
-      const halfW = 22 + Math.cos(y * 0.31) * 2;
-      const hDist = Math.abs(x - center) / halfW;
-      const topRamp = smoothstep(0, 14, y);
-      const p = (1 - smoothstep(0.66, 1, hDist)) * topRamp;
-      if (p >= 0.8) return 1;
-      return p > pixelDither(wx, wy) * 0.8 ? 1 : 0;
-    },
-    (r, g, b) => [clampByte(r * 1.02), clampByte(g * 1.01), clampByte(b * 0.97)],
-  );
-
-  // 3. Complete conical silver-white Phantom Forest treetops rising organically from the south edge (zero cut seams!)
-  const paintSouthTreeCrown = (destX: number, destY: number, flipX: boolean): void => {
-    const visibleH = 320 - destY;
-    const cx = destX + Math.round(phantomTree.width / 2);
-    for (let y = destY + 14; y < 320; y++) {
-      for (let x = cx - 26; x <= cx + 26; x++) {
-        const d = Math.hypot((x - cx) / 26, (y - 318) / 18);
-        if (d < 1) context.ground.blend(x, y, [44, 56, 54], (1 - smoothstep(0.2, 1, d)) * 0.32);
-      }
-    }
-    context.ground.copyMasked(phantomTree, 0, 0, phantomTree.width, visibleH, destX, destY, {
-      flipX,
-      useAlpha: true,
-    });
-    context.canopy.copyMasked(phantomTree, 0, 0, phantomTree.width, visibleH, destX, destY, {
-      flipX,
-      useAlpha: true,
-    });
-  };
-  paintSouthTreeCrown(258, 286, false);
-  paintSouthTreeCrown(336, 284, true);
-
-  // === Door 2: L19A East Coastal-Meadow Trail (beach -> sellen-meadows-1) ===
-  // 1. Coastal sage meadow grass shoulders bridging cleanly between the two existing east dunes
-  context.ground.copyMasked(beachOrig, 426, 134, 54, 40, 426, 62, {
-    weight(x, y) {
-      const eastRamp = smoothstep(0, 26, x);
-      const vDist = Math.abs(y - 16) / 16;
-      return eastRamp * (1 - smoothstep(0.45, 1, vDist)) * 0.72;
-    },
-  });
-  context.ground.copyMasked(sm1Ground, 384, 320, 68, 66, 412, 70, {
-    weight(x, y) {
-      const wobble = Math.sin(y * 0.24) * 3;
-      const eastRamp = smoothstep(4 + wobble, 34 + wobble, x);
-      const vDist = Math.abs(y - 33) / 33;
-      return eastRamp * (1 - smoothstep(0.62, 1, vDist)) * 0.92;
-    },
-  });
-
-  // 2. Crisp organic cobblestone footpath running east between the grassy dunes
-  paintTiledCobblestone(
-    context.ground,
-    pf1Ground,
-    416,
-    78,
-    64,
-    52,
-    (x, y) => {
-      const center = 26 + Math.sin(x * 0.13) * 2.5;
-      const halfH = 17 + Math.cos(x * 0.28) * 2;
-      const vDist = Math.abs(y - center) / halfH;
-      const eastRamp = smoothstep(2, 22, x);
-      const p = eastRamp * (1 - smoothstep(0.66, 1, vDist));
-      if (p >= 0.78) return 1;
-      return p > pixelDither(416 + x, 78 + y) * 0.8 ? 1 : 0;
-    },
-    (r, g, b) => [clampByte(r * 0.99), clampByte(g * 1.0), clampByte(b * 0.96)],
-  );
-
-  // 3. Crisp coastal pebbles framing the east meadow trailhead
-  stampBeachPebble(context.ground, beachOrig, 254, 94, 20, 18, 434, 72);
-  stampBeachPebble(context.ground, beachOrig, 350, 158, 22, 22, 436, 120, { flipX: true });
+function editSellenMeadows1(tilemap: TileMapEditor): void {
+  // Open the SW valley mouth (cols 0..3, rows 31..38) by transplanting native set05
+  // west cliff/ridge exit tiles from sellen-meadows-2's west exit (c=0..3, r=2..8).
+  // Cliff terminates smoothly horizontally along row 33 with cast shadow on row 34.
+  tilemap.setCell(0, 31, { base: 257, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(0, 32, { base: 265, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(0, 33, { base: 62, slots: [packTile(274), -1, -1, -1, -1], shadow1: packTile(1820) });
+  tilemap.setCell(1, 33, { base: 62, slots: [packTile(274), -1, -1, -1, -1], shadow1: packTile(1820) });
+  tilemap.setCell(0, 34, { base: 62, slots: [-1, -1, -1, -1, -1], shadow1: packTile(1832) });
+  tilemap.setCell(1, 34, { base: 68, slots: [-1, -1, -1, -1, -1], shadow1: packTile(1832) });
+  tilemap.setCell(2, 34, { shadow1: packTile(1844) });
+  // Rows 35..37: open pale snow-meadow trail straight to x=0, removing the west curb (255/283/246)
+  tilemap.setCell(0, 35, { base: 68, slots: [-1, -1, -1, -1, -1], shadow1: -1 });
+  tilemap.setCell(1, 35, { base: 69, slots: [packTile(231), -1, -1, -1, -1], shadow1: -1 });
+  tilemap.setCell(0, 36, { base: 62, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(1, 36, { base: 63, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(2, 36, { base: 68, slots: [packTile(232), -1, -1, -1, -1] });
+  tilemap.setCell(0, 37, { base: 68, slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(1, 37, { base: 69, slots: [-1, -1, -1, -1, -1] });
+  // Row 38: clean south ridge rim connecting smoothly into existing (2,38):s[246]
+  tilemap.setCell(0, 38, { base: 30, slots: [packTile(235), -1, -1, -1, -1] });
+  tilemap.setCell(1, 38, { base: 8, slots: [packTile(236), -1, -1, -1, -1] });
 }
 
-function paintSellenMeadows1WestPath(context: PatchContext): void {
-  const beachGround = context.externalGround('beach-146bd453');
-  const pf1Ground = context.externalGround('phantom-forest-1-bbe4caac');
-  const sm1Orig = context.externalGround('sellen-meadows-1-47c5028a');
-
-  // 0. Cleanly erase the small dead twig at (44..66, 542..562) using adjacent same-map meadow grass
-  context.ground.copyMasked(sm1Orig, 104, 560, 30, 24, 42, 540, {
-    weight(x, y) {
-      const ex = (x - 15) / 14;
-      const ey = (y - 12) / 11;
-      return 1 - smoothstep(0.55, 1, Math.hypot(ex, ey));
-    },
-  });
-
-  // 1. Open the 16px west ridge rim and blend rippled coastal beach sand eastward,
-  //    strictly following the natural diagonal bottom contour of the mossy north cliff (no flat clip!)
-  context.ground.copyMasked(beachGround, 276, 36, 80, 52, 0, 536, {
-    weight(x, y) {
-      const wy = 536 + y;
-      // Diagonal cliff bottom runs from (16, 554) up-right to (80, 522); only open x<16 at y>=542
-      const cliffFloorY = x < 16 ? 542 : 554 - (x - 16) * 0.48;
-      if (wy < cliffFloorY) return 0;
-      const topRamp = smoothstep(cliffFloorY, cliffFloorY + 6, wy);
-      const rightFade = 1 - smoothstep(38, 79, x);
-      const botFade = 1 - smoothstep(38, 51, y);
-      return topRamp * rightFade * botFade;
-    },
-  });
-
-  // 2. Full-opacity organic cobblestone trail across the west mouth
-  paintTiledCobblestone(
-    context.ground,
-    pf1Ground,
-    0,
-    540,
-    72,
-    44,
-    (x, y) => {
-      const wy = 540 + y;
-      const cliffFloorY = x < 16 ? 544 : 556 - (x - 16) * 0.48;
-      if (wy < cliffFloorY) return 0;
-      const center = 22 + Math.sin(x * 0.12) * 2;
-      const halfH = 15 + Math.cos(x * 0.27) * 1.8;
-      const vDist = Math.abs(y - center) / halfH;
-      const rightFade = 1 - smoothstep(42, 70, x);
-      const p = rightFade * (1 - smoothstep(0.64, 1, vDist));
-      if (p >= 0.78) return 1;
-      return p > pixelDither(x, wy) * 0.8 ? 1 : 0;
-    },
-    (r, g, b) => [clampByte(r * 1.01), clampByte(g * 1.01), clampByte(b * 0.98)],
-  );
-}
-
-function paintLakeSellenSouthPath(context: PatchContext): void {
-  const sm2Ground = context.externalGround('sellen-meadows-2-8fee3900');
-  const pf1Ground = context.externalGround('phantom-forest-1-bbe4caac');
-  const beachGround = context.externalGround('beach-146bd453');
-
-  // 1. Cool-toned sunlit lakeside trail turf strictly east of the preserved mossy stone (334..354, 524..552)
-  context.ground.copyMasked(sm2Ground, 496, 16, 72, 68, 344, 492, {
-    tone(r, g, b) {
-      // Cool slightly to match Lake Sellen's icy-white & sage-olive palette
-      return [clampByte(r * 0.95), clampByte(g * 0.98), clampByte(b * 1.01)];
-    },
-    weight(x, y) {
-      const wx = 344 + x;
-      const wy = 492 + y;
-      if (wx <= 355 && wy >= 522 && wy <= 553) return 0;
-      const wobble = Math.sin(y * 0.22) * 3;
-      const hDist = Math.abs(x - 34 + wobble) / 34;
-      const topRamp = smoothstep(2, 24, y);
-      return (1 - smoothstep(0.58, 1, hDist)) * topRamp * 0.86;
-    },
-  });
-
-  // 2. Seamless cool-toned lakeside cobblestone path leading cleanly south to y=560
-  paintTiledCobblestone(
-    context.ground,
-    pf1Ground,
-    350,
-    498,
-    58,
-    62,
-    (x, y) => {
-      const wx = 350 + x;
-      const wy = 498 + y;
-      if (wx <= 355 && wy >= 522 && wy <= 553) return 0;
-      const center = 28 + Math.sin(y * 0.11) * 2.5;
-      const halfW = 21 + Math.cos(y * 0.25) * 2;
-      const hDist = Math.abs(x - center) / halfW;
-      const topRamp = smoothstep(0, 16, y);
-      const p = (1 - smoothstep(0.68, 1, hDist)) * topRamp;
-      if (p >= 0.8) return 1;
-      return p > pixelDither(wx, wy) * 0.8 ? 1 : 0;
-    },
-    (r, g, b) => [clampByte(r * 0.95), clampByte(g * 0.98), clampByte(b * 1.01)],
-  );
-
-  // 3. Matching cool-toned mossy lakeside pebble on the east shoulder to balance the original west stone
-  stampBeachPebble(context.ground, beachGround, 254, 94, 20, 18, 405, 532, {
-    flipX: true,
-    tone: (r, g, b) => [clampByte(r * 0.94), clampByte(g * 0.98), clampByte(b * 1.0)],
-  });
+function editLakeSellen(tilemap: TileMapEditor): void {
+  // Frame the south lakeside return exit (cols 18..28, rows 32..34) with two 100% rounded-top
+  // set05 snow-pine canopy domes rising organically from row 34, keeping lake-sellen's native
+  // snow & sage-meadow ground tiles completely seamless and guiding the opening with native trail stones.
+  stampRoundedSouthCanopyDome(tilemap, 18, 33, 4);
+  stampRoundedSouthCanopyDome(tilemap, 25, 33, 4);
+  // Trail stones & coastal snow grass tufts along the open center path (cols 22..24, rows 32..34)
+  tilemap.setCell(21, 33, { slots: [-1, -1, -1, -1, -1] });
+  tilemap.setCell(22, 32, { slots: [packTile(214), -1, -1, -1, -1] });
+  tilemap.setCell(23, 32, { slots: [packTile(231), -1, -1, -1, -1] });
+  tilemap.setCell(24, 33, { slots: [packTile(232), -1, -1, -1, -1] });
+  tilemap.setCell(22, 34, { slots: [packTile(233, true), -1, -1, -1, -1] });
+  tilemap.setCell(24, 34, { slots: [packTile(215), -1, -1, -1, -1] });
 }
 
 export const ACT9_PAINTS: Readonly<Record<string, PaintDefinition>> = {
   'road-of-renewal-01db105a': {
-    externalSprites: [LEAP_GATE_SPRITE],
-    paint: paintRoadOfRenewalPortal,
+    editTiles: editRoadOfRenewal,
   },
   'hunter-s-cabin-2b338220': {
-    externalSprites: [LEAP_GATE_SPRITE],
-    paint: paintHuntersCabinPortal,
+    editTiles: editHuntersCabin,
   },
   'road-of-truth-4458f0db': {
-    externalMaps: ['phantom-forest-1-bbe4caac'],
-    externalSprites: [PHANTOM_TREE_SPRITE],
-    paint: paintRoadOfTruthPath,
+    editTiles: editRoadOfTruth,
   },
   'phantom-forest-1-bbe4caac': {
-    externalMaps: ['phantom-forest-1-bbe4caac', 'phantom-forest-2-19d246f5'],
-    paint: paintPhantomForest1SouthPath,
+    editTiles: editPhantomForest1,
   },
   'phantom-forest-2-19d246f5': {
-    externalMaps: ['beach-146bd453', 'phantom-forest-1-bbe4caac'],
-    paint: paintPhantomForest2NorthPath,
+    editTiles: editPhantomForest2,
   },
   'beach-146bd453': {
-    externalMaps: [
-      'beach-146bd453',
-      'phantom-forest-2-19d246f5',
-      'phantom-forest-1-bbe4caac',
-      'sellen-meadows-1-47c5028a',
-    ],
-    externalSprites: [PHANTOM_TREE_SPRITE],
-    paint: paintBeachDoors,
+    editTiles: editBeach,
   },
   'sellen-meadows-1-47c5028a': {
-    externalMaps: ['sellen-meadows-1-47c5028a', 'beach-146bd453', 'phantom-forest-1-bbe4caac'],
-    paint: paintSellenMeadows1WestPath,
+    editTiles: editSellenMeadows1,
   },
   'lake-sellen-ad439b74': {
-    externalMaps: ['sellen-meadows-2-8fee3900', 'phantom-forest-1-bbe4caac', 'beach-146bd453'],
-    paint: paintLakeSellenSouthPath,
+    editTiles: editLakeSellen,
   },
 };

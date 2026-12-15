@@ -1,12 +1,12 @@
 # 挑战模式自在探索贴图交接说明
 
-状态：全图 43 张地图、49 扇出口已在地图连接工作台全部完成绘制、离线三栏视觉对比与全图可达性测试，待用户在工作台复核后接入挑战模式运行时。
+状态：全图 43 张地图、49 扇出口已基于原版 16×16 多层瓦片编辑渲染引擎全部重构并完成盲检视觉验收，原地图文件与故事模式均未改动，待用户在工作台复核后接入挑战模式运行时。
 
 ## 背景与目标
 
 挑战模式「自在探索」把 382 张有效玩法地图用 49 扇可见的新出入口（分布在 43 张地图上）连成一张可步行往返的世界图，故事模式的出口与画面保持不变。完整连接表与剔除清单见 `design/world-connections.md`。
 
-全部 43 张地图都在真实游戏渲染顺序（`ground` → 按 `y` 排序的 `map.features` 景物 → `canopy`）下先做网格/景物/实体勘察，再复用同生物群系原版地图切片或 `asset-source/` 原版精灵合成覆盖贴图，并通过 `verify-challenge-visuals.ts` 完成 49 扇门逐门目视验收。
+全部 43 张地图都在真实游戏渲染顺序（`ground` → 按 `y` 排序的 `map.features` 景物 → `canopy`）下先查原版出口图鉴与勘察网格，再直接编辑 `asset-source/challenge-tiles/` 中的原版多层瓦片（`base`、`layer_slots[0..4]`、`shadow1`、`shadow2`、`top`、`featL1/L2`），按原版引擎 0 像素误差管线重新渲染 `ground.webp` 与 `canopy.webp`，并通过 `verify-challenge-visuals.ts` 完成 49 扇门去标注盲检验收。
 
 ## 硬约束
 
@@ -27,7 +27,10 @@
 ## 文件结构
 
 - `tools/challenge-regions/types.ts`：浏览器安全的出口目录类型与章节常量。
-- `tools/challenge-regions/canvas.ts`：Node 侧通用像素画布、柔边蒙版拼接、原版精灵门与符文传送门合成工具。
+- `tools/challenge-regions/tilemap.ts`：原版 16×16 多层瓦片编辑与 0 像素误差渲染引擎（支持同配色集跨图复制瓦片块、水平镜像翻转、逐格修改与阴影/顶层/图层特征清理）。
+- `tools/inspect-tile-exits.ts`：按配色集生成原版现有出口图鉴、瓦片编号表并转储任意区域多层瓦片 ID。
+- `asset-source/challenge-tiles/`：自包含的原版 402 张紧凑多层瓦片图与 9 套着色瓦片/特征图集（进 Git，不进发布包）。
+- `tools/challenge-regions/canvas.ts`：Node 侧通用像素画布与剧情传送门合成工具（仅用于 4 处正统剧情传送门）。
 - `tools/challenge-regions/{act1-2,act3-5,act6-8,act9,internal}-{entries,paint}.ts`：按 5 个片区拆分的 49 扇出口数据与 43 张地图绘制配方。
 - `tools/inspect-challenge-map.ts`：离线输出带真实 `map.features`、`canopy`、阻挡格、水域、原出口、实体位置与 64px 坐标网格的勘察图。
 - `tools/paint-challenge-maps.ts`：汇总 5 个片区配方，按全量或指定 `mapId` 生成 `public/assets/challenge/maps/<mapId>/{ground,canopy}.webp`。

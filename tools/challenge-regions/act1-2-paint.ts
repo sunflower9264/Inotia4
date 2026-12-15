@@ -2,118 +2,105 @@ import {
   clampByte,
   LEAP_GATE_SPRITE,
   paintRunePortalGate,
-  smoothstep,
   type PaintDefinition,
   type PatchContext,
 } from './canvas.ts';
+import { packTile, type TileMapEditor } from './tilemap.ts';
 
-function paintShadowForestWestTrail(context: PatchContext): void {
-  const donor = context.externalGround('shadow-forest-west');
-  // Open southern cliff rim in bottom-left (x=38..104, y=658..720) with native dark-slate forest dirt trail.
-  context.ground.copyMasked(donor, 162, 540, 68, 62, 38, 658, {
-    weight(x, y) {
-      const centerX = 34 + Math.sin(y * 0.08) * 1.4;
-      const halfWidth = y < 44 ? 22 + (y / 44) * 5 : 27;
-      const edgeNoise = Math.sin(y * 0.25 + x * 0.12) * 1.8;
-      const dx = Math.abs(x - centerX);
-      const side = 1 - smoothstep(halfWidth - 9 + edgeNoise, halfWidth + 1 + edgeNoise, dx);
-      const top = smoothstep(0, 22, y);
-      return side * top;
-    },
-  });
-  // Softly round only the broken rocky bottom cliff rim (y=702..720) on left & right of the opening.
-  context.ground.copyMasked(donor, 522, 702, 20, 18, 28, 702, {
-    weight(x, y) {
-      const top = smoothstep(0, 5, y);
-      const left = smoothstep(0, 6, x);
-      const right = 1 - smoothstep(13, 19, x);
-      return top * left * right * 0.85;
-    },
-  });
-  context.ground.copyMasked(donor, 522, 702, 20, 18, 94, 702, {
-    flipX: true,
-    weight(x, y) {
-      const top = smoothstep(0, 5, y);
-      const left = smoothstep(0, 6, x);
-      const right = 1 - smoothstep(13, 19, x);
-      return top * left * right * 0.85;
-    },
-  });
-  // Native mossy stepping stones along the trail opening.
-  context.ground.copyMasked(donor, 606, 690, 22, 16, 54, 684, {
-    weight(x, y) {
-      return 1 - smoothstep(0.62, 1, Math.hypot((x - 11) / 10, (y - 8) / 7));
-    },
-  });
-  context.ground.copyMasked(donor, 236, 595, 19, 14, 73, 702, {
-    weight(x, y) {
-      return 1 - smoothstep(0.62, 1, Math.hypot((x - 9.5) / 8.5, (y - 7) / 6));
-    },
-  });
+function editShadowForestWest(tilemap: TileMapEditor): void {
+  // Open a native set04 south cliff pass at c=2..6, r=43..44 (bottom-left, clear of both treasure boxes).
+  // Left cliff end-cap: curve down from (0,43):s[240] through (1,43):s[246] to vertical right-facing rim (1,44):s[255].
+  tilemap.setCell(1, 43, { slots: [packTile(246)] });
+  tilemap.setCell(1, 44, { base: 45, baseFlip: false, slots: [packTile(255)] });
+
+  // Extend the existing dark slate forest dirt clearing cleanly to the south border using exact set04 autotile pairs:
+  // left edge = 22/23 (grass L, dirt R), center = 62/63/68 (pure dirt), right edge = 20/21 (dirt L, grass R).
+  const groundPatch: readonly (readonly [number, number, number])[] = [
+    [2, 42, 22], [3, 42, 23], [4, 42, 62], [5, 42, 63],
+    [2, 43, 22], [3, 43, 23], [4, 43, 68], [5, 43, 20], [6, 43, 21],
+    [2, 44, 22], [3, 44, 23], [4, 44, 62], [5, 44, 20], [6, 44, 21],
+  ];
+  for (const [c, r, base] of groundPatch) {
+    tilemap.setCell(c, r, { base, baseFlip: false, slots: [-1] });
+  }
+
+  // Right cliff end-cap: transition smoothly into the existing rising ridge at (8,43):s[237] & (8,44):s[248].
+  tilemap.setCell(7, 43, { base: 57, baseFlip: false, slots: [packTile(234)] });
+  tilemap.setCell(7, 44, { base: 56, baseFlip: false, slots: [packTile(254)] });
 }
 
-function paintTrainingDungeonTwoTrail(context: PatchContext): void {
-  const donor = context.externalGround('training-dungeon-two');
-  // Clear ground tree trunk & root shadow between stump (..443) and fern (491..) with native meadow grass.
-  context.ground.copyMasked(donor, 356, 72, 72, 46, 434, 0, {
-    weight(x, y) {
-      const left = smoothstep(0, 10, x);
-      const right = 1 - smoothstep(60, 71, x);
-      const bot = 1 - smoothstep(32, 45, y);
-      return left * right * bot;
-    },
-  });
-  // Lay worn sunlit Hanun forest ochre dirt path curving smoothly from the northeast clearing out the north border.
-  context.ground.copyMasked(donor, 152, 62, 80, 64, 444, 0, {
-    weight(x, y) {
-      const curve = smoothstep(22, 58, y) * 30;
-      const centerX = 27 + curve;
-      const halfWidth = 21 - smoothstep(34, 60, y) * 3;
-      const edgeNoise = Math.sin(y * 0.24 + x * 0.14) * 2.2;
-      const side = 1 - smoothstep(halfWidth - 6 + edgeNoise, halfWidth + 2 + edgeNoise, Math.abs(x - centerX));
-      const bot = 1 - smoothstep(46, 63, y);
-      const rightMerge = 1 - smoothstep(66, 79, x);
-      return side * bot * rightMerge;
-    },
-  });
-  // Native Hanun forest mossy stepping stones guiding the eye north along the curved path.
-  context.ground.copyMasked(donor, 574, 432, 20, 18, 457, 9, {
-    weight(x, y) {
-      return 1 - smoothstep(0.62, 1, Math.hypot((x - 10) / 9, (y - 9) / 8));
-    },
-  });
-  context.ground.copyMasked(donor, 590, 451, 20, 18, 474, 27, {
-    weight(x, y) {
-      return 1 - smoothstep(0.62, 1, Math.hypot((x - 10) / 9, (y - 9) / 8));
-    },
-  });
+function editTrainingDungeonTwo(tilemap: TileMapEditor): void {
+  // Remove the blocking tilemap-baked tree trunk (c=27..32, r=0..1) and its cast shadow (r=0..3).
+  tilemap.clearRect(27, 0, 6, 4, ['slots', 'shadow1', 'shadow2', 'top']);
+
+  // Restore clean autotile-matched sunlit Hanun forest dirt trail curving from NE clearing out c=28..30, r=0..2.
+  const groundPatch: readonly (readonly [number, number, number])[] = [
+    [27, 0, 47], [28, 0, 22], [29, 0, 23], [30, 0, 62], [31, 0, 20],
+    [27, 1, 57], [28, 1, 22], [29, 1, 23], [30, 1, 63], [31, 1, 20], [32, 1, 14],
+    [27, 2, 45], [28, 2, 28], [29, 2, 12], [30, 2, 62], [31, 2, 63], [32, 2, 62], [33, 2, 66],
+    [28, 3, 56], [29, 3, 28], [30, 3, 12], [31, 3, 62], [32, 3, 63],
+  ];
+  for (const [c, r, base] of groundPatch) {
+    tilemap.setCell(c, r, { base, baseFlip: false });
+  }
+
+  // Frame the north forest opening with naturally tapered set00 tree canopy (top) merging into the existing tree
+  // on the left (c=24..27) and tucking cleanly over the fern on the right (c=31..32), well clear of the fallen log.
+  const canopyPatch: readonly (readonly [number, number, number])[] = [
+    // Left overhanging tree canopy (merges seamlessly into existing tree at x=392, rounds off at c=27 & r=1..2)
+    [24, 0, 413], [25, 0, 414], [26, 0, 427], [27, 0, 428],
+    [24, 1, 435], [25, 1, 394], [26, 1, 395], [27, 1, 405],
+    [25, 2, 405],
+    // Right overhanging foliage framing the east side of the exit without touching the fallen log at c=33..35
+    [31, 0, 411], [32, 0, 428],
+    [31, 1, 442], [32, 1, 405],
+  ];
+  for (const [c, r, topId] of canopyPatch) {
+    tilemap.setCell(c, r, { top: packTile(topId) });
+  }
+
+  // Soft native multiply ground shadows beneath the overhanging left & right tree canopy edges.
+  tilemap.setCell(27, 0, { shadow1: packTile(1850) });
+  tilemap.setCell(27, 1, { shadow1: packTile(1850) });
+  tilemap.setCell(27, 2, { shadow1: packTile(1845) });
+  tilemap.setCell(31, 0, { shadow1: packTile(1847) });
+  tilemap.setCell(32, 0, { shadow1: packTile(1850) });
+  tilemap.setCell(31, 1, { shadow1: packTile(1851) });
+  tilemap.setCell(32, 1, { shadow1: packTile(1844) });
+  // Soften the leftover dark shadow on c=33 (left of the fallen log) so it blends smoothly without a vertical line.
+  tilemap.setCell(33, 0, { shadow1: packTile(1847) });
+  tilemap.setCell(33, 1, { shadow1: packTile(1851) });
 }
 
-function paintSanctusChurchDoor(context: PatchContext): void {
-  const donor = context.externalGround('berkel-church-monastery-1-16c1f7e2');
-  context.ground.copyMasked(donor, 428, 22, 38, 67, 273, 69, {
-    flipX: true,
-    weight(x, y) {
-      const topY = 19 - x * 0.5;
-      const botY = 65 - x * 0.5;
-      return x >= 1 && x <= 36 && y >= topY - 1 && y <= botY ? 1 : 0;
-    },
+function editSanctusChurch(tilemap: TileMapEditor): void {
+  // Transplant berkel-church-hall-b0cfa8b1's exact native set00 recessed church archway (c=5..6, r=6..12)
+  // onto sanctus-church's blank wall between pillar (c=15..16) and banner (c=19) at c=17..18, r=0..6.
+  // Floor checkerboard parity matches bit-for-bit: (17,6)=1498, (18,6)=1499, (17,7)=1506, (18,7)=1507.
+  tilemap.copyTileBlock('berkel-church-hall-b0cfa8b1', 5, 6, 2, 7, 17, 0, {
+    layers: ['base', 'slots', 'shadow1', 'shadow2', 'top'],
   });
+  // Clear the old diagonal baseboard slots on row 7 so the nave floor flows seamlessly into the recessed archway.
+  tilemap.setCell(17, 7, { slots: [-1] });
+  tilemap.setCell(18, 7, { slots: [-1] });
 }
 
-function paintBerkelChurchHallDoor(context: PatchContext): void {
-  const donor = context.externalGround('berkel-church-monastery-1-16c1f7e2');
-  context.ground.copyMasked(donor, 428, 22, 38, 67, 326, 91, {
-    flipX: true,
-    weight(x, y) {
-      const topY = 19 - x * 0.5;
-      const botY = 65 - x * 0.5;
-      return x >= 1 && x <= 36 && y >= topY - 1 && y <= botY ? 1 : 0;
-    },
-    tone(r, g, b) {
-      return [clampByte(r * 0.94), clampByte(g * 0.94), clampByte(b * 0.93)];
-    },
-  });
+function editBerkelChurchHall(tilemap: TileMapEditor): void {
+  // Embed the exact native set00 wooden church doorway (tiles 1190F..1203F, identical to berkel-church-monastery-1
+  // flipped & guardpost-floor-1) onto the blank diagonal wall between banners (c=19 and c=23) at c=20..21, r=6..9.
+  // Preserves the hall's own stone floor base tiles (1498/1505) & diagonal baseboard (1432/1433).
+  tilemap.setCell(20, 6, { slot: [0, packTile(1191, true)] });
+  tilemap.setCell(21, 6, { base: 1190, baseFlip: true });
+  tilemap.setCell(20, 7, { base: 1196, baseFlip: true });
+  tilemap.setCell(21, 7, { base: 1195, baseFlip: true });
+  tilemap.setCell(20, 8, { base: 1198, baseFlip: true });
+  tilemap.setCell(21, 8, { slots: [packTile(1432), packTile(1197, true)] });
+  tilemap.setCell(20, 9, { slots: [packTile(1433), packTile(1203, true)] });
+}
+
+function editTrainingDungeonOne(tilemap: TileMapEditor): void {
+  // Clear stray ground grass tufts right beneath the Dimensional Gate right pillar and threshold.
+  tilemap.setCell(7, 26, { slots: [-1] });
+  tilemap.setCell(7, 29, { slots: [-1] });
 }
 
 function paintTrainingDungeonOnePortal(context: PatchContext): void {
@@ -136,53 +123,20 @@ function paintTrainingDungeonOnePortal(context: PatchContext): void {
   });
 }
 
-function paintOldSanctuaryDesertRoad(context: PatchContext): void {
-  const donor = context.externalGround('old-sanctuary-54cffd62');
-  const tileOriginX = 288;
-  const tileOriginY = 128;
-  const tileW = 64;
-  const tileH = 80;
-  const startX = 336;
-  const startY = 324;
-  const width = context.ground.width - startX;
-  const height = context.ground.height - startY;
+function editOldSanctuary(tilemap: TileMapEditor): void {
+  // 1. L03B: Clean up the sand/stone threshold directly under the north Dimensional Gate pillars.
+  tilemap.setCell(19, 5, { base: 103, slots: [-1] });
+  tilemap.setCell(20, 5, { base: 104, slots: [-1] });
 
-  for (let dy = 0; dy < height; dy++) {
-    const ty = startY + dy;
-    for (let dx = 0; dx < width; dx++) {
-      const tx = startX + dx;
-      const centerY = 334 + (tx - 344) * 0.5;
-      const dist = Math.abs(ty - centerY);
-      const edgeNoise = Math.sin(tx * 0.17 + ty * 0.13) * 3.8 + Math.cos(tx * 0.29 - ty * 0.21) * 2.2;
-      const halfWidth = 17 + smoothstep(350, 428, tx) * 9;
-      const bandWeight = 1 - smoothstep(halfWidth - 5 + edgeNoise, halfWidth + 1 + edgeNoise, dist);
-      if (bandWeight <= 0) continue;
-
-      const cliffBoundY = 310 + (tx - 360) * 0.44;
-      const rimBoundY = 358 + (tx - 320) * 0.56 + smoothstep(386, 410, tx) * 44;
-      const cliffMask = smoothstep(cliffBoundY, cliffBoundY + 9, ty);
-      const rimMask = 1 - smoothstep(rimBoundY - 8, rimBoundY, ty);
-      const startFade = smoothstep(336, 368, tx + Math.sin(ty * 0.22) * 5);
-      const weight = bandWeight * cliffMask * rimMask * startFade * 0.95;
-      if (weight <= 0.01) continue;
-
-      const [gr, gg, gb] = context.ground.sampleRgb(tx, ty);
-      const localLuma = gr * 0.299 + gg * 0.587 + gb * 0.114;
-      const shadowScale = Math.max(0.56, Math.min(1.04, localLuma / 156));
-      const sx = tileOriginX + (((tx % tileW) + tileW) % tileW);
-      const sy = tileOriginY + (((ty % tileH) + tileH) % tileH);
-      const [cr, cg, cb] = donor.sampleRgb(sx, sy);
-      context.ground.alphaOver(
-        tx,
-        ty,
-        [clampByte(cr * shadowScale), clampByte(cg * shadowScale), clampByte(cb * shadowScale * 0.96)],
-        weight,
-      );
-    }
-  }
+  // 2. L04A: Complete the SE desert canyon pass (c=25..29, r=23..24) using 100% native set03 right-side sandstone
+  // canyon rim tiles (matching oasis-8ae7d564 / kamuran-wilderness-d37060c8), preserving all original rippled sand!
+  tilemap.setCell(28, 23, { slots: [packTile(453)] });
+  tilemap.setCell(29, 23, { slots: [packTile(454)] });
+  tilemap.setCell(28, 24, { slots: [packTile(463)] });
+  tilemap.setCell(29, 24, { base: 618, baseFlip: false, slots: [-1], shadow1: -1 });
 }
 
-function paintOldSanctuary(context: PatchContext): void {
+function paintOldSanctuaryPortal(context: PatchContext): void {
   paintRunePortalGate(context, {
     destX: 277,
     destY: 41,
@@ -201,48 +155,49 @@ function paintOldSanctuary(context: PatchContext): void {
     stoneScale: [1.0, 0.96, 0.85],
     runeTone: (r, g, b) => [r, clampByte(g * 1.08), clampByte(b * 1.1)],
   });
-  paintOldSanctuaryDesertRoad(context);
 }
 
-function paintHakanDesertCave(context: PatchContext): void {
-  const donor = context.externalGround('hakan-desert-4-7c711a9e');
-  context.ground.copyMasked(donor, 425, 34, 50, 60, 159, 12, {
-    weight(x, y) {
-      const ex = (x - 25) / 23;
-      const ey = (y - 30) / 28;
-      return 1 - smoothstep(0.72, 1, Math.hypot(ex, ey));
-    },
-  });
+function editHakanDesertOne(tilemap: TileMapEditor): void {
+  // Embed hakan-desert-4-7c711a9e's exact native set03 sandstone cave mouth tiles (293/294, 298/299, 303/304)
+  // directly onto hakan-desert-1's existing north cliff wall & original sand floor (c=11..12, r=2..4),
+  // preserving hakan-desert-1's r=0..1 cliff top and r=4 sand base so zero seams appear.
+  tilemap.setCell(11, 2, { slots: [packTile(293)] });
+  tilemap.setCell(12, 2, { slots: [packTile(294)] });
+  tilemap.setCell(10, 3, { shadow1: packTile(1820) });
+  tilemap.setCell(11, 3, { slots: [packTile(478), packTile(298)], shadow1: packTile(1821) });
+  tilemap.setCell(12, 3, { slots: [packTile(477), packTile(299)], shadow1: packTile(1822) });
+  tilemap.setCell(10, 4, { shadow1: packTile(1832) });
+  tilemap.setCell(11, 4, { slots: [packTile(303)], shadow1: packTile(1833) });
+  tilemap.setCell(12, 4, { slots: [packTile(483), packTile(304)], shadow1: packTile(1834) });
+  tilemap.setCell(12, 5, { shadow1: packTile(1845) });
+  // Smooth the right cliff footing at (13,3) where the cave's right sandstone arch meets the flat cliff.
+  tilemap.setCell(13, 3, { slots: [packTile(476)], shadow1: packTile(1819) });
 }
 
 export const ACT1_2_PAINTS: Readonly<Record<string, PaintDefinition>> = {
   'shadow-forest-west': {
-    externalMaps: ['shadow-forest-west'],
-    paint: paintShadowForestWestTrail,
+    editTiles: editShadowForestWest,
   },
   'training-dungeon-two': {
-    externalMaps: ['training-dungeon-two'],
-    paint: paintTrainingDungeonTwoTrail,
+    editTiles: editTrainingDungeonTwo,
   },
   'sanctus-church': {
-    externalMaps: ['berkel-church-monastery-1-16c1f7e2'],
-    paint: paintSanctusChurchDoor,
+    editTiles: editSanctusChurch,
   },
   'berkel-church-hall-b0cfa8b1': {
-    externalMaps: ['berkel-church-monastery-1-16c1f7e2'],
-    paint: paintBerkelChurchHallDoor,
+    editTiles: editBerkelChurchHall,
   },
   'training-dungeon-one': {
     externalSprites: [LEAP_GATE_SPRITE],
+    editTiles: editTrainingDungeonOne,
     paint: paintTrainingDungeonOnePortal,
   },
   'old-sanctuary-54cffd62': {
-    externalMaps: ['old-sanctuary-54cffd62'],
     externalSprites: [LEAP_GATE_SPRITE],
-    paint: paintOldSanctuary,
+    editTiles: editOldSanctuary,
+    paint: paintOldSanctuaryPortal,
   },
   'hakan-desert-1-f08340a0': {
-    externalMaps: ['hakan-desert-4-7c711a9e'],
-    paint: paintHakanDesertCave,
+    editTiles: editHakanDesertOne,
   },
 };
