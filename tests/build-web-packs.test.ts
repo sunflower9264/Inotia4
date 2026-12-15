@@ -42,6 +42,7 @@ async function createSampleDist(): Promise<string> {
   await writeFixtureFile(dir, 'assets/audio/bgm/BGM01.mp3', new Uint8Array([0xff, 0xfb, 0x90, 0x01]));
   await writeFixtureFile(dir, 'assets/maps/town/ground.webp', new Uint8Array([0x52, 0x49, 0x46, 0x46, 13, 14]));
   await writeFixtureFile(dir, 'assets/maps/forest/ground.webp', new Uint8Array([0x52, 0x49, 0x46, 0x46, 15, 16]));
+  await writeFixtureFile(dir, 'assets/challenge/maps/town/ground.webp', new Uint8Array([0x52, 0x49, 0x46, 0x46, 17, 18]));
   return dir;
 }
 
@@ -75,14 +76,15 @@ test('buildWebPacks covers 100% of runtime files, excludes update/meta/sw, and v
     'index.html',
     'manifest.webmanifest',
   ]);
-  assert.equal(result.totalFiles, 15);
+  assert.equal(result.totalFiles, 16);
 
   const manifestRaw = JSON.parse(await fs.readFile(path.join(dir, '_packs', 'manifest.json'), 'utf8')) as unknown;
   const manifest = parseWebPackManifest(manifestRaw);
   assert.equal(manifest.buildId, META.buildId);
-  assert.equal(manifest.packs.reduce((sum, pack) => sum + pack.fileCount, 0), 15);
+  assert.equal(manifest.packs.reduce((sum, pack) => sum + pack.fileCount, 0), 16);
 
   const seenPaths = new Set<string>();
+  const packByPath = new Map<string, string>();
   for (const descriptor of manifest.packs) {
     const bytes = new Uint8Array(await fs.readFile(path.join(dir, ...descriptor.file.split('/'))));
     assert.equal(bytes.byteLength, descriptor.bytes);
@@ -95,6 +97,7 @@ test('buildWebPacks covers 100% of runtime files, excludes update/meta/sw, and v
     for (const [entryPath, offset, length, mimeCode, gzip] of decoded.entries) {
       assert.equal(seenPaths.has(entryPath), false, `重复条目：${entryPath}`);
       seenPaths.add(entryPath);
+      packByPath.set(entryPath, descriptor.id);
       assert.ok(!entryPath.startsWith('update/'));
       assert.ok(!entryPath.startsWith('_packs/'));
       assert.notEqual(entryPath, '.build-meta.json');
@@ -110,8 +113,13 @@ test('buildWebPacks covers 100% of runtime files, excludes update/meta/sw, and v
       }
     }
   }
-  assert.equal(seenPaths.size, 15);
+  assert.equal(seenPaths.size, 16);
   assert.equal(seenPaths.has('content-manifest.json'), true);
+  assert.equal(
+    packByPath.get('assets/challenge/maps/town/ground.webp'),
+    packByPath.get('assets/maps/town/ground.webp'),
+    '同一地图的原图与覆盖贴图应进入同一个地图资源包',
+  );
 });
 
 test('buildWebPacks is deterministic across rebuilds and isolates a single-file edit to one pack', async t => {

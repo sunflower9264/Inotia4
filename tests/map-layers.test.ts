@@ -93,11 +93,11 @@ test('map surface assets keep ground, canopy and feature props together', () => 
 
 test('overlay maps load challenge ground and canopy while other maps keep originals', () => {
   const overlay = mapSurfaceAssets({
+    ...map([]),
     id: 'shadow-forest-west',
     ground: 'assets/maps/shadow-forest-west/ground.webp',
     canopy: 'assets/maps/shadow-forest-west/canopy.webp',
-    features: [],
-  } as unknown as WorldMap, []);
+  }, []);
   assert.deepEqual(overlay.map(asset => asset.file), [
     'assets/challenge/maps/shadow-forest-west/ground.webp',
     'assets/challenge/maps/shadow-forest-west/canopy.webp',
@@ -223,8 +223,8 @@ test('real maps load one atlas page only when they have features', () => {
         [`${document.id}-ground`, `${document.id}-canopy`, 'props-atlas:0']);
     }
   }
-  assert.equal(empty, 22);
-  assert.equal(withFeatures, 394);
+  assert.equal(empty, 3);
+  assert.equal(withFeatures, 384);
 });
 
 test('a failed layer construction rolls back images and composite textures', () => {

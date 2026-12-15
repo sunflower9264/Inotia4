@@ -1035,6 +1035,6 @@
 
 ## [2026-12-15] feat | 自在探索 43 张地图贴图、49 扇主线后出口与地形碰撞实装
 
-- **运行时贴图与出口（`src/rendering/challenge-overlays.ts`、`src/rendering/map-assets.ts`、`src/scenes/world-prefetch.ts`、`tools/asset-keep.ts`、`tools/build-web-packs.ts`）**：43 张覆盖地图在主游戏运行时改用 `public/assets/challenge/maps/<id>/{ground,canopy}.webp`，原图保留给工作台与离线校验；49 扇新出口写入各地图 `exits`，并在 `campaign.exitRules` 以 `quest-453` 完成条件门控，主线未完成时出口不触发，覆盖贴图与地形碰撞始终生效。
+- **运行时贴图与出口（`src/rendering/challenge-overlays.ts`、`src/rendering/map-assets.ts`、`src/scenes/world-prefetch.ts`、`tools/asset-keep.ts`、`tools/build-web-packs.ts`）**：43 张覆盖地图在主游戏运行时改用 `public/assets/challenge/maps/<id>/{ground,canopy}.webp`，原图保留给工作台与离线校验；49 扇新出口写入各地图 `exits`，成对出口落到对端落点，单向补门通过 `arrival` 声明目标落点与朝向，并在 `campaign.exitRules` 以 `quest-453` 完成条件门控，主线未完成时出口不触发，覆盖贴图与地形碰撞始终生效。
 - **地形碰撞与清理（43 张覆盖地图 JSON、`public/content/`、`public/assets/maps/`）**：按 `tools/challenge-regions/*-paint.ts` 同步 29 张地图的 243 个 `blocked` 格，打通新画通道并封住新画崖壁、台地边缘与墙体，基线登记于 `tests/fixtures/challenge-terrain-collision.json`；删除 29 张无剧情、事件、出口或运行时引用的地图，保留 5 张仍被剧情事件与舞台引用的地图，当前共 387 张地图。
 - **测试与验证**：`npm run typecheck`、`typecheck:tools`、`lint:code`、`lint:wiki`、`validate:content`、`convert-maps-webp --check`、`test:content-build`、`npm run build`、`audit:assets` 与相关单测通过。

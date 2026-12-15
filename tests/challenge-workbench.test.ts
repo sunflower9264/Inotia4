@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,8 +17,10 @@ import {
   type ChallengeTriggerRect,
 } from '../tools/warrior-viewer/challenge-model.ts';
 import { CHALLENGE_MAP_PATCHES } from '../tools/paint-challenge-maps.ts';
-import { CHALLENGE_OVERLAY_MAP_IDS } from '../src/rendering/challenge-overlays.ts';
+import type { Campaign } from '../src/domain/campaign.ts';
+import type { MapExit } from '../src/domain/content.ts';
 import { evaluateStoryCondition } from '../src/domain/story-condition.ts';
+import { CHALLENGE_OVERLAY_MAP_IDS } from '../src/rendering/challenge-overlays.ts';
 import { WorldTriggerCoordinator } from '../src/scenes/world-triggers.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,25 +34,14 @@ const STORY_ONLY_STAGE_MAPS = new Set<string>([
   'dark-space-b5a13a13',
 ]);
 
-interface MapExitDoc {
-  id?: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  destination: string;
-  facing?: string;
-  exitFacing?: string;
-  spawn?: { x: number; y: number };
-}
-
 interface MapDoc {
   id: string;
   columns: number;
   rows: number;
   blocked: boolean[];
   water: number[];
-  exits: MapExitDoc[];
+  exits: MapExit[];
+  entities: { id: string; x: number; y: number }[];
 }
 
 function mapDocument(mapId: string): MapDoc {
@@ -60,7 +52,8 @@ function mapDocument(mapId: string): MapDoc {
     rows: number;
     blocked: boolean[];
     water?: number[];
-    exits?: MapExitDoc[];
+    exits?: MapExit[];
+    entities?: { id: string; x: number; y: number }[];
   };
   return {
     id: parsed.id,
@@ -69,7 +62,27 @@ function mapDocument(mapId: string): MapDoc {
     blocked: parsed.blocked,
     water: parsed.water ?? [],
     exits: parsed.exits ?? [],
+    entities: (parsed.entities ?? []).map(entity => ({ id: entity.id, x: entity.x, y: entity.y })),
   };
+}
+
+const WALL_DIRECTION = { 上: 'north', 下: 'south', 左: 'west', 右: 'east' } as const;
+const INWARD_FACING = { 上: 'south', 下: 'north', 左: 'east', 右: 'west' } as const;
+
+function footTilesFit(map: MapDoc, spawn: { x: number; y: number }): boolean {
+  const water = new Set(map.water);
+  const left = Math.floor((spawn.x - TILE / 2) / TILE);
+  const right = Math.floor((spawn.x + TILE / 2 - 1e-7) / TILE);
+  const top = Math.floor((spawn.y - TILE / 2) / TILE);
+  const bottom = Math.floor((spawn.y + TILE / 2 - 1e-7) / TILE);
+  for (let row = top; row <= bottom; row++) {
+    for (let col = left; col <= right; col++) {
+      if (col < 0 || row < 0 || col >= map.columns || row >= map.rows) return false;
+      const index = row * map.columns + col;
+      if (map.blocked[index] || water.has(index)) return false;
+    }
+  }
+  return true;
 }
 
 function bfsWalkableFrom(map: MapDoc, seeds: readonly [number, number][]): Set<number> {
@@ -226,30 +239,33 @@ test('43 张覆盖贴图地图与 49 扇新出口已写入运行时内容并受�
   assert.deepEqual([...CHALLENGE_OVERLAY_MAP_IDS].sort(), uniqueMapIds);
   const campaign = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'public', 'content', 'campaign.json'), 'utf8'),
-  ) as { exitRules?: { id: string; map: string; condition: unknown }[] };
+  ) as Campaign;
   const rules = new Map((campaign.exitRules ?? []).map(rule => [`${rule.map}\0${rule.id}`, rule]));
-  const facingByWall = { 上: 'north', 下: 'south', 左: 'west', 右: 'east' } as const;
   for (const entry of CHALLENGE_PREVIEW_ENTRIES) {
-    const raw = JSON.parse(
-      fs.readFileSync(path.join(ROOT, 'public', 'content', 'maps', `${entry.mapId}.json`), 'utf8'),
-    ) as { exits: MapExitDoc[] };
-    const exit = raw.exits.find(candidate => candidate.id === entry.id);
+    const exit = mapDocument(entry.mapId).exits.find(candidate => candidate.id === entry.id);
     assert.ok(exit, `${entry.id} 未写入 ${entry.mapId} 的出口列表`);
+    const paired = entry.id.endsWith('A') || entry.id.endsWith('B');
+    const opposite = paired ? challengeOppositeEntry(entry) : undefined;
+    if (paired) assert.ok(opposite, `${entry.id} 缺少对端出口`);
+    const arrivalSpawn = opposite ? opposite.spawn : entry.arrival?.spawn;
+    const arrivalFacing = opposite ? INWARD_FACING[opposite.wall] : entry.arrival?.facing;
+    assert.ok(arrivalSpawn && arrivalFacing, `${entry.id} 缺少目标地图落点`);
     assert.deepEqual(
-      { x: exit.x, y: exit.y, width: exit.width, height: exit.height, destination: exit.destination, spawn: exit.spawn },
+      { x: exit.x, y: exit.y, width: exit.width, height: exit.height, destination: exit.destination, spawn: exit.spawn, facing: exit.facing, exitFacing: exit.exitFacing },
       {
         x: entry.trigger.x,
         y: entry.trigger.y,
         width: entry.trigger.width,
         height: entry.trigger.height,
         destination: entry.targetMapId,
-        spawn: entry.spawn,
+        spawn: arrivalSpawn,
+        facing: arrivalFacing,
+        exitFacing: WALL_DIRECTION[entry.wall],
       },
-      `${entry.id} 出口几何或目标与目录不一致`,
+      `${entry.id} 出口几何、目标落点或朝向与目录不一致`,
     );
-    const facing = facingByWall[entry.wall];
-    assert.equal(exit.facing, facing, `${entry.id} facing 与墙侧不一致`);
-    assert.equal(exit.exitFacing, facing, `${entry.id} exitFacing 与墙侧不一致`);
+    const target = mapDocument(entry.targetMapId);
+    assert.ok(footTilesFit(target, exit.spawn), `${entry.id} 目标地图落点不可站立或越界`);
     const rule = rules.get(`${entry.mapId}\0${entry.id}`);
     assert.ok(rule, `${entry.id} 缺少主线完成门槛规则`);
     assert.deepEqual(rule.condition, { type: 'quest', quest: 'quest-453', status: 'completed' });
@@ -259,14 +275,10 @@ test('43 张覆盖贴图地图与 49 扇新出口已写入运行时内容并受�
 test('新出口在主线终章任务交付前不可用，交付后放行', () => {
   const campaign = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'public', 'content', 'campaign.json'), 'utf8'),
-  );
-  const mapDoc = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'public', 'content', 'maps', 'shadow-forest-west.json'), 'utf8'),
-  ) as { exits: MapExitDoc[] };
-  const exit = mapDoc.exits.find(candidate => candidate.id === 'L01A');
+  ) as Campaign;
+  const exit = mapDocument('shadow-forest-west').exits.find(candidate => candidate.id === 'L01A');
   assert.ok(exit, '缺少 L01A 出口');
-  const rule = campaign.exitRules.find((entry: { id: string }) => entry.id === 'L01A');
-  assert.ok(rule, '缺少 L01A 出口规则');
+  assert.ok(campaign.exitRules?.some(entry => entry.id === 'L01A'), '缺少 L01A 出口规则');
   const coordinator = new WorldTriggerCoordinator();
   const sessionWith = (status: 'active' | 'completed') => ({
     storyWorld: { exitEnabled: () => true },
@@ -279,16 +291,15 @@ test('新出口在主线终章任务交付前不可用，交付后放行', () =>
         world: () => undefined,
       }),
   });
-  assert.equal(
-    coordinator.exitAvailable({ id: 'shadow-forest-west' }, exit as never, sessionWith('active') as never, campaign as never),
-    false,
-    '主线未完成时新出口不得触发',
-  );
-  assert.equal(
-    coordinator.exitAvailable({ id: 'shadow-forest-west' }, exit as never, sessionWith('completed') as never, campaign as never),
-    true,
-    '主线完成后新出口应当放行',
-  );
+  const exitAvailableWith = (status: 'active' | 'completed') =>
+    coordinator.exitAvailable(
+      { id: 'shadow-forest-west' },
+      exit,
+      sessionWith(status) as unknown as Parameters<WorldTriggerCoordinator['exitAvailable']>[2],
+      campaign,
+    );
+  assert.equal(exitAvailableWith('active'), false, '主线未完成时新出口不得触发');
+  assert.equal(exitAvailableWith('completed'), true, '主线完成后新出口应当放行');
 });
 
 test('49 扇挑战模式出口与原出口共同保证全部 382 张有效地图从黑暗骑士团营地双向可达', () => {
@@ -388,23 +399,55 @@ test('全部 43 张地图都生成了尺寸一致且有实际像素变化的挑�
 test('43 张覆盖地图新增地形碰撞与绘制配方保持同步', () => {
   const fixture = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'challenge-terrain-collision.json'), 'utf8'),
-  ) as { maps: Record<string, { blocked: number[][]; unblocked: number[][] }> };
+  ) as { maps: Record<string, { blockedDigest: string; blocked: number[][]; unblocked: number[][] }> };
   assert.deepEqual(Object.keys(fixture.maps).sort(), [...CHALLENGE_OVERLAY_MAP_IDS].sort());
-  let changed = 0;
+  const campaign = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'public', 'content', 'campaign.json'), 'utf8'),
+  ) as Campaign;
+  const digest = (blocked: readonly boolean[]) => createHash('sha256').update(JSON.stringify(blocked)).digest('hex').slice(0, 16);
+  const entityCells = (mapId: string) => {
+    const map = mapDocument(mapId);
+    const cells = new Set<string>([
+      ...map.exits.flatMap(exit => rectTileSeeds(exit).map(([col, row]) => `${col},${row}`)),
+      ...map.entities.map(entity => `${Math.floor(entity.x / TILE)},${Math.floor(entity.y / TILE)}`),
+      ...campaign.placements.filter(placement => placement.map === mapId)
+        .map(placement => `${Math.floor(placement.x / TILE)},${Math.floor(placement.y / TILE)}`),
+      ...(campaign.mapEntryPlacements ?? []).filter(placement => placement.map === mapId)
+        .map(placement => `${Math.floor(placement.x / TILE)},${Math.floor(placement.y / TILE)}`),
+      ...(campaign.enemyPlacements ?? []).filter(placement => placement.map === mapId)
+        .map(placement => `${Math.floor(placement.x / TILE)},${Math.floor(placement.y / TILE)}`),
+    ]);
+    return cells;
+  };
+  let changedMaps = 0;
+  let changedCells = 0;
   for (const [mapId, changes] of Object.entries(fixture.maps)) {
-    const doc = JSON.parse(
-      fs.readFileSync(path.join(ROOT, 'public', 'content', 'maps', `${mapId}.json`), 'utf8'),
-    ) as { columns: number; blocked: boolean[] };
+    const map = mapDocument(mapId);
+    assert.equal(digest(map.blocked), changes.blockedDigest, `${mapId} blocked 位图与基线不一致`);
+    if (changes.blocked.length || changes.unblocked.length) changedMaps++;
+    const occupied = entityCells(mapId);
     for (const [col, row] of changes.blocked) {
-      assert.equal(doc.blocked[row * doc.columns + col], true, `${mapId} (${col},${row}) 新地形应为不可走`);
-      changed++;
+      assert.equal(map.blocked[row * map.columns + col], true, `${mapId} (${col},${row}) 新地形应为不可走`);
+      assert.equal(occupied.has(`${col},${row}`), false, `${mapId} (${col},${row}) 新阻挡覆盖了出口、实体或剧情点位`);
+      const cell = { x: col * TILE, y: row * TILE, width: TILE, height: TILE };
+      for (const event of campaign.events) {
+        if (event.map !== mapId || !event.region) continue;
+        const region = event.region;
+        assert.ok(
+          cell.x >= region.x + region.width || region.x >= cell.x + cell.width
+          || cell.y >= region.y + region.height || region.y >= cell.y + cell.height,
+          `${mapId} (${col},${row}) 新阻挡覆盖了事件 ${event.id} 的触发区域`,
+        );
+      }
+      changedCells++;
     }
     for (const [col, row] of changes.unblocked) {
-      assert.equal(doc.blocked[row * doc.columns + col], false, `${mapId} (${col},${row}) 打通地形应可走`);
-      changed++;
+      assert.equal(map.blocked[row * map.columns + col], false, `${mapId} (${col},${row}) 打通地形应可走`);
+      changedCells++;
     }
   }
-  assert.ok(changed > 0);
+  assert.equal(changedMaps, 29);
+  assert.equal(changedCells, 243);
 });
 
 test('聚焦视野保持画布宽高比并夹在地图内', () => {

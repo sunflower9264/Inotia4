@@ -248,8 +248,6 @@ export async function collectAssetKeep(contentDir: string, assetsDir: string): P
       const page = PROP_ATLAS_PAGES.find(candidate => candidate.key === atlas.key);
       if (page) addAtlasPage(page);
       else missing.push(`props:${key}`);
-      const original = propFiles.get(key);
-      if (original) covered.set(original, 'prop-atlas');
       continue;
     }
     const file = propFiles.get(key);

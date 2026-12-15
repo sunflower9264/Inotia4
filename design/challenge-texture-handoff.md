@@ -27,7 +27,7 @@
 
 ## 文件结构
 
-- `tools/challenge-regions/types.ts`：浏览器安全的出口目录类型与章节常量。
+- `tools/challenge-regions/types.ts`：浏览器安全的出口目录类型与章节常量；单向补门通过 `arrival` 声明目标地图到达落点与朝向。
 - `tools/challenge-regions/tilemap.ts`：原版 16×16 多层瓦片编辑与 0 像素误差渲染引擎（支持同配色集跨图复制瓦片块、水平镜像翻转、逐格修改与阴影/顶层/图层特征清理）。
 - `tools/inspect-tile-exits.ts`：按配色集生成原版现有出口图鉴、瓦片编号表并转储任意区域多层瓦片 ID。
 - `asset-source/challenge-tiles/`：自包含的原版 402 张紧凑多层瓦片图与 9 套着色瓦片/特征图集（进 Git，不进发布包）。

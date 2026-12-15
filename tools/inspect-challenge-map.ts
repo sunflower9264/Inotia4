@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { PROP_ATLAS_BY_KEY, PROP_ATLAS_PAGES } from '../src/generated/prop-atlas.ts';
 import {
+  CHALLENGE_PREVIEW_ENTRIES,
   featureOrigin,
   groupExitClusters,
   parseChallengeMapDocument,
@@ -133,6 +134,8 @@ async function inspectOne(mapId: string, outDir: string, atlases: ReadonlyMap<st
       }))
     : [];
   const rawExits = Array.isArray(rawRec.exits) ? rawRec.exits.filter(isRecord) : [];
+  const entryIds = new Set(CHALLENGE_PREVIEW_ENTRIES.map(entry => entry.id));
+  const originalExits = rawExits.filter(exit => typeof exit.id !== 'string' || !entryIds.has(exit.id));
 
   const [ground, canopy] = await Promise.all([
     decodeRgba(path.join(PUBLIC_DIR, 'assets', 'maps', mapId, 'ground.webp')),
@@ -176,7 +179,7 @@ async function inspectOne(mapId: string, outDir: string, atlases: ReadonlyMap<st
 
   const clusters = groupExitClusters(doc.exits);
   const exitByDest = new Map<string, number>();
-  for (const ex of rawExits) {
+  for (const ex of originalExits) {
     const dest = String(ex.destination ?? '?');
     exitByDest.set(dest, (exitByDest.get(dest) ?? 0) + 1);
   }

@@ -128,6 +128,7 @@ export const ACT9_ENTRIES: readonly ChallengePreviewEntry[] = [
     wall: '下',
     trigger: { x: 352, y: 528, width: 48, height: 32 },
     spawn: { x: 376, y: 504 },
+    arrival: { spawn: { x: 536, y: 56 }, facing: 'south' },
     canopyChanged: true,
     summary: '在瑟林湖南缘开阔雪草缓坡处以 set05 原版雪林垂冠（入 canopy）、地面投影、草坡衔接与平石路标框出南向湖畔回程出口，完整避开两侧灌木与岩石。',
   },

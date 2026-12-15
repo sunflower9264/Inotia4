@@ -142,9 +142,8 @@ function partitionMapArtFiles(files: PreparedPackFile[]): PackBucket[] {
   if (!files.length) return [];
   const byMap = new Map<string, { hash: number; bytes: number; files: PreparedPackFile[] }>();
   for (const item of files) {
-    const mapId = item.path.startsWith('assets/challenge/maps/')
-      ? item.path.split('/')[3] ?? item.path
-      : item.path.split('/')[2] ?? item.path;
+    const segments = item.path.split('/');
+    const mapId = (segments[1] === 'challenge' ? segments[3] : segments[2]) ?? item.path;
     let group = byMap.get(mapId);
     if (!group) {
       group = { hash: hashUint32(mapId), bytes: 0, files: [] };

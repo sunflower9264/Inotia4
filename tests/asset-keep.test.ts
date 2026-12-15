@@ -75,6 +75,11 @@ test('collectAssetKeep keeps every runtime reference it can resolve', async () =
   assert.ok(existsSync(path.join(assetsDir, ground.replace(/^assets\//, ''))), `缺少地图地面文件：${ground}`);
   assert.ok(report.keep.has(ground), `缺少地图地面：${ground}`);
   assert.ok(report.keep.has(canopy), `缺少地图树冠：${canopy}`);
+  for (const overlay of [
+    'assets/challenge/maps/shadow-forest-west/ground.webp',
+    'assets/challenge/maps/shadow-forest-west/canopy.webp',
+  ]) assert.ok(report.keep.has(overlay), `缺少覆盖贴图：${overlay}`);
+  assert.equal(report.covered.get('assets/props/scenery-38b65d91.png'), 'prop-atlas');
 
   const battle = JSON.parse(await readFile(path.join(contentDir, 'battle.json'), 'utf8')) as {
     skills: Record<string, { icon?: string }>;

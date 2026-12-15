@@ -13,6 +13,13 @@ export interface ChallengePoint {
   readonly y: number;
 }
 
+export type ChallengeFacing = 'north' | 'south' | 'east' | 'west';
+
+export interface ChallengeArrival {
+  readonly spawn: ChallengePoint;
+  readonly facing: ChallengeFacing;
+}
+
 export interface ChallengeTriggerRect {
   readonly x: number;
   readonly y: number;
@@ -32,6 +39,7 @@ export interface ChallengePreviewEntry {
   readonly wall: '上' | '下' | '左' | '右';
   readonly trigger: ChallengeTriggerRect;
   readonly spawn: ChallengePoint;
+  readonly arrival?: ChallengeArrival;
   readonly summary: string;
   readonly canopyChanged?: boolean;
 }
