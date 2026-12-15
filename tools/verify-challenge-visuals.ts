@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { PROP_ATLAS_BY_KEY, PROP_ATLAS_PAGES } from '../src/generated/prop-atlas.ts';
 import {
   CHALLENGE_PREVIEW_ENTRIES,
+  challengeEntriesForMap,
   featureOrigin,
   parseChallengeMapDocument,
   pointInTriggerRect,
@@ -44,10 +45,12 @@ interface DiffSummary {
 }
 
 export interface VerifyMapSummary {
+  readonly entryId: string;
   readonly mapId: string;
   readonly width: number;
   readonly height: number;
   readonly groundChangedPixels: number;
+  readonly localGroundChangedPixels: number;
   readonly canopyChangedPixels: number;
   readonly minExitDistance: number;
   readonly triggerFeatureOverlaps: number;
@@ -57,6 +60,7 @@ export interface VerifyMapSummary {
 export interface VerifyChallengeVisualsOptions {
   publicDir?: string;
   outDir?: string;
+  only?: readonly string[];
 }
 
 export interface VerifyChallengeVisualsResult {
@@ -188,14 +192,18 @@ function renderInGameComposite(
   return out;
 }
 
-function diffImages(before: RgbaImage, after: RgbaImage): DiffSummary {
+function diffImages(before: RgbaImage, after: RgbaImage, region?: ChallengeTriggerRect): DiffSummary {
+  const x0 = region ? Math.max(0, region.x) : 0;
+  const y0 = region ? Math.max(0, region.y) : 0;
+  const x1 = region ? Math.min(before.width, region.x + region.width) : before.width;
+  const y1 = region ? Math.min(before.height, region.y + region.height) : before.height;
   let changedPixels = 0;
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -1;
   let maxY = -1;
-  for (let y = 0; y < before.height; y++) {
-    for (let x = 0; x < before.width; x++) {
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
       const i = (y * before.width + x) * 4;
       if (
         before.data[i] !== after.data[i] ||
@@ -324,7 +332,8 @@ function markersSvg(
   offsetX: number,
   offsetY: number,
   zoom: number,
-  entry: ChallengePreviewEntry,
+  entries: readonly ChallengePreviewEntry[],
+  activeId: string | null,
   map: ChallengeMapDocument,
   includeTiles: boolean,
 ): string {
@@ -355,20 +364,26 @@ function markersSvg(
       `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="rgba(85,224,125,0.18)" stroke="#55e07d" stroke-width="2" stroke-dasharray="6 4"/>`,
     );
   }
-  const tx = (entry.trigger.x - offsetX) * zoom;
-  const ty = (entry.trigger.y - offsetY) * zoom;
-  const tw = entry.trigger.width * zoom;
-  const th = entry.trigger.height * zoom;
-  parts.push(
-    `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="rgba(255,95,216,0.18)" stroke="#ff5fd8" stroke-width="2.5" stroke-dasharray="7 4"/>`,
-  );
-  const sx = (entry.spawn.x - offsetX) * zoom;
-  const sy = (entry.spawn.y - offsetY) * zoom;
-  parts.push(
-    `<circle cx="${sx}" cy="${sy}" r="8" fill="none" stroke="#7cf0ff" stroke-width="2.5"/>`,
-    `<line x1="${sx - 12}" y1="${sy}" x2="${sx + 12}" y2="${sy}" stroke="#7cf0ff" stroke-width="2.5"/>`,
-    `<line x1="${sx}" y1="${sy - 12}" x2="${sx}" y2="${sy + 12}" stroke="#7cf0ff" stroke-width="2.5"/>`,
-  );
+  for (const entry of entries) {
+    const isActive = activeId === null || entry.id === activeId;
+    const trigStroke = isActive ? '#ff5fd8' : '#ffb84d';
+    const trigFill = isActive ? 'rgba(255,95,216,0.18)' : 'rgba(255,184,77,0.15)';
+    const tx = (entry.trigger.x - offsetX) * zoom;
+    const ty = (entry.trigger.y - offsetY) * zoom;
+    const tw = entry.trigger.width * zoom;
+    const th = entry.trigger.height * zoom;
+    parts.push(
+      `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="${trigFill}" stroke="${trigStroke}" stroke-width="2.5" stroke-dasharray="7 4"/>`,
+    );
+    const sx = (entry.spawn.x - offsetX) * zoom;
+    const sy = (entry.spawn.y - offsetY) * zoom;
+    const spStroke = isActive ? '#7cf0ff' : '#ffd27a';
+    parts.push(
+      `<circle cx="${sx}" cy="${sy}" r="8" fill="none" stroke="${spStroke}" stroke-width="2.5"/>`,
+      `<line x1="${sx - 12}" y1="${sy}" x2="${sx + 12}" y2="${sy}" stroke="${spStroke}" stroke-width="2.5"/>`,
+      `<line x1="${sx}" y1="${sy - 12}" x2="${sx}" y2="${sy + 12}" stroke="${spStroke}" stroke-width="2.5"/>`,
+    );
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${parts.join('')}</svg>`;
 }
 
@@ -397,8 +412,9 @@ async function rawToPngBuffer(image: RgbaImage): Promise<Buffer> {
 
 function validateGeometry(
   entry: ChallengePreviewEntry,
+  siblings: readonly ChallengePreviewEntry[],
   map: ChallengeMapDocument,
-  groundDiff: DiffSummary,
+  localDiff: DiffSummary,
   atlases: ReadonlyMap<string, LoadedPropAtlas>,
 ): { errors: string[]; minExitDistance: number; triggerFeatureOverlaps: number } {
   const errors: string[] = [];
@@ -423,6 +439,15 @@ function validateGeometry(
       }
     }
   }
+  const siblingCells: { id: string; x: number; y: number }[] = [];
+  for (const sibling of siblings) {
+    if (sibling.id === entry.id) continue;
+    for (let px = sibling.trigger.x; px < sibling.trigger.x + sibling.trigger.width; px += TILE_SIZE) {
+      for (let py = sibling.trigger.y; py < sibling.trigger.y + sibling.trigger.height; py += TILE_SIZE) {
+        siblingCells.push({ id: sibling.id, x: Math.floor(px / TILE_SIZE), y: Math.floor(py / TILE_SIZE) });
+      }
+    }
+  }
 
   let minExitDistance = Infinity;
   for (let px = entry.trigger.x; px < entry.trigger.x + entry.trigger.width; px += TILE_SIZE) {
@@ -441,6 +466,12 @@ function validateGeometry(
         if (dist < minExitDistance) minExitDistance = dist;
         if (dist < 3) {
           errors.push(`trigger cell (${col},${row}) is within distance ${dist} (< 3) of exit (${ex},${ey})`);
+        }
+      }
+      for (const sib of siblingCells) {
+        const dist = Math.max(Math.abs(col - sib.x), Math.abs(row - sib.y));
+        if (dist < 3) {
+          errors.push(`trigger cell (${col},${row}) is within distance ${dist} (< 3) of sibling door ${sib.id}`);
         }
       }
     }
@@ -463,9 +494,14 @@ function validateGeometry(
   if (pointInTriggerRect(entry.spawn, entry.trigger)) {
     errors.push(`spawn (${entry.spawn.x},${entry.spawn.y}) lies inside trigger rect`);
   }
+  for (const sibling of siblings) {
+    if (sibling.id !== entry.id && pointInTriggerRect(entry.spawn, sibling.trigger)) {
+      errors.push(`spawn (${entry.spawn.x},${entry.spawn.y}) lies inside sibling trigger ${sibling.id}`);
+    }
+  }
 
-  if (groundDiff.changedPixels === 0) {
-    errors.push('challenge ground.webp has 0 changed pixels vs original');
+  if (localDiff.changedPixels === 0) {
+    errors.push('challenge ground.webp has 0 changed pixels near this door trigger');
   }
 
   let triggerFeatureOverlaps = 0;
@@ -491,17 +527,29 @@ const OVERVIEW_GAP = 2;
 const OVERVIEW_CARD_W = OVERVIEW_PANEL_W * 2 + OVERVIEW_GAP;
 const OVERVIEW_CARD_H = OVERVIEW_PANEL_H + OVERVIEW_HEADER_H;
 
-async function writeMapVisuals(
-  entry: ChallengePreviewEntry,
+interface LoadedMapRender {
+  readonly map: ChallengeMapDocument;
+  readonly origGround: RgbaImage;
+  readonly origCanopy: RgbaImage;
+  readonly chalGround: RgbaImage;
+  readonly chalCanopy: RgbaImage;
+  readonly origComposite: RgbaImage;
+  readonly chalComposite: RgbaImage;
+  readonly groundDiff: DiffSummary;
+  readonly canopyDiff: DiffSummary;
+  readonly dimensionErrors: readonly string[];
+}
+
+async function loadMapRender(
+  mapId: string,
   publicDir: string,
-  outDir: string,
   atlases: ReadonlyMap<string, LoadedPropAtlas>,
-): Promise<{ summary: VerifyMapSummary; card: Buffer }> {
-  const mapFile = path.join(publicDir, 'content', 'maps', `${entry.mapId}.json`);
-  const origGroundFile = path.join(publicDir, 'assets', 'maps', entry.mapId, 'ground.webp');
-  const origCanopyFile = path.join(publicDir, 'assets', 'maps', entry.mapId, 'canopy.webp');
-  const chalGroundFile = path.join(publicDir, 'assets', 'challenge', 'maps', entry.mapId, 'ground.webp');
-  const chalCanopyFile = path.join(publicDir, 'assets', 'challenge', 'maps', entry.mapId, 'canopy.webp');
+): Promise<LoadedMapRender> {
+  const mapFile = path.join(publicDir, 'content', 'maps', `${mapId}.json`);
+  const origGroundFile = path.join(publicDir, 'assets', 'maps', mapId, 'ground.webp');
+  const origCanopyFile = path.join(publicDir, 'assets', 'maps', mapId, 'canopy.webp');
+  const chalGroundFile = path.join(publicDir, 'assets', 'challenge', 'maps', mapId, 'ground.webp');
+  const chalCanopyFile = path.join(publicDir, 'assets', 'challenge', 'maps', mapId, 'canopy.webp');
 
   const map = parseMapFile(mapFile);
   const [origGround, origCanopy, chalGround, chalCanopy] = await Promise.all([
@@ -511,24 +559,52 @@ async function writeMapVisuals(
     decodeRgba(chalCanopyFile),
   ]);
 
-  const errors: string[] = [];
+  const dimensionErrors: string[] = [];
   if (origGround.width !== chalGround.width || origGround.height !== chalGround.height) {
-    errors.push(`ground dimensions mismatch: ${chalGround.width}x${chalGround.height} vs ${origGround.width}x${origGround.height}`);
+    dimensionErrors.push(`ground dimensions mismatch: ${chalGround.width}x${chalGround.height} vs ${origGround.width}x${origGround.height}`);
   }
   if (origCanopy.width !== chalCanopy.width || origCanopy.height !== chalCanopy.height) {
-    errors.push(`canopy dimensions mismatch: ${chalCanopy.width}x${chalCanopy.height} vs ${origCanopy.width}x${origCanopy.height}`);
+    dimensionErrors.push(`canopy dimensions mismatch: ${chalCanopy.width}x${chalCanopy.height} vs ${origCanopy.width}x${origCanopy.height}`);
   }
 
   const groundDiff = diffImages(origGround, chalGround);
   const canopyDiff = diffImages(origCanopy, chalCanopy);
-  const geo = validateGeometry(entry, map, groundDiff, atlases);
-  errors.push(...geo.errors);
-
   const origComposite = renderInGameComposite(origGround, origCanopy, map.features, atlases);
   const chalComposite = renderInGameComposite(chalGround, chalCanopy, map.features, atlases);
 
+  return {
+    map,
+    origGround,
+    origCanopy,
+    chalGround,
+    chalCanopy,
+    origComposite,
+    chalComposite,
+    groundDiff,
+    canopyDiff,
+    dimensionErrors,
+  };
+}
+
+async function writeEntryVisuals(
+  entry: ChallengePreviewEntry,
+  siblings: readonly ChallengePreviewEntry[],
+  render: LoadedMapRender,
+  outDir: string,
+  atlases: ReadonlyMap<string, LoadedPropAtlas>,
+): Promise<{ summary: VerifyMapSummary; card: Buffer }> {
+  const localBox: ChallengeTriggerRect = {
+    x: entry.trigger.x - 112,
+    y: entry.trigger.y - 112,
+    width: entry.trigger.width + 224,
+    height: entry.trigger.height + 224,
+  };
+  const localDiff = diffImages(render.origGround, render.chalGround, localBox);
+  const geo = validateGeometry(entry, siblings, render.map, localDiff, atlases);
+  const errors = [...render.dimensionErrors, ...geo.errors];
+
   const compareZoom = 3;
-  const compareCrop = computeCenteredCrop(origGround.width, origGround.height, entry, groundDiff.bounds, 160, 144);
+  const compareCrop = computeCenteredCrop(render.origGround.width, render.origGround.height, entry, localDiff.bounds, 160, 144);
   const panelW = compareCrop.width * compareZoom;
   const panelH = compareCrop.height * compareZoom;
   const headerH = 28;
@@ -536,17 +612,17 @@ async function writeMapVisuals(
   const compareTotalW = panelW * 3 + dividerW * 2;
 
   const origPanel = await rawToPngBuffer(
-    cropAndZoom(origComposite, compareCrop.x, compareCrop.y, compareCrop.width, compareCrop.height, compareZoom),
+    cropAndZoom(render.origComposite, compareCrop.x, compareCrop.y, compareCrop.width, compareCrop.height, compareZoom),
   );
   const chalPanel = await rawToPngBuffer(
-    cropAndZoom(chalComposite, compareCrop.x, compareCrop.y, compareCrop.width, compareCrop.height, compareZoom),
+    cropAndZoom(render.chalComposite, compareCrop.x, compareCrop.y, compareCrop.width, compareCrop.height, compareZoom),
   );
   const markerOverlay = Buffer.from(
-    markersSvg(panelW, panelH, compareCrop.x, compareCrop.y, compareZoom, entry, map, false),
+    markersSvg(panelW, panelH, compareCrop.x, compareCrop.y, compareZoom, siblings, entry.id, render.map, false),
   );
   const compareHeader = Buffer.from(
     headerBarSvg(compareTotalW, headerH, [
-      { x: 10, text: `${entry.mapId} | Original` },
+      { x: 10, text: `${entry.id} ${entry.mapId} | Original` },
       { x: panelW + dividerW + 10, text: 'Challenge (ground + features + canopy)' },
       { x: (panelW + dividerW) * 2 + 10, text: 'Challenge + Markers' },
     ]),
@@ -562,49 +638,25 @@ async function writeMapVisuals(
       { input: markerOverlay, left: (panelW + dividerW) * 2, top: headerH },
     ])
     .png()
-    .toFile(path.join(outDir, `${entry.mapId}-compare.png`));
-
-  const fullZoom = 2;
-  const fullW = chalComposite.width * fullZoom;
-  const fullH = chalComposite.height * fullZoom;
-  const fullImg = await rawToPngBuffer(cropAndZoom(chalComposite, 0, 0, chalComposite.width, chalComposite.height, fullZoom));
-  const fullOverlay = Buffer.from(markersSvg(fullW, fullH, 0, 0, fullZoom, entry, map, true));
-  const fullHeader = Buffer.from(
-    headerBarSvg(
-      fullW,
-      headerH,
-      [{ x: 8, text: `${entry.mapId} (${chalComposite.width}x${chalComposite.height}) | Red:Blocked Blue:Water Grn:Exit Mag:Trig Cyn:Spawn` }],
-      fullW < 620 ? 9 : fullW < 820 ? 10 : 12,
-    ),
-  );
-  await sharp({
-    create: { width: fullW, height: fullH + headerH, channels: 4, background: { r: 14, g: 18, b: 16, alpha: 1 } },
-  })
-    .composite([
-      { input: fullHeader, left: 0, top: 0 },
-      { input: fullImg, left: 0, top: headerH },
-      { input: fullOverlay, left: 0, top: headerH },
-    ])
-    .png()
-    .toFile(path.join(outDir, `${entry.mapId}-full.png`));
+    .toFile(path.join(outDir, `${entry.id}-${entry.mapId}-compare.png`));
 
   const triggerCx = entry.trigger.x + entry.trigger.width / 2;
   const triggerCy = entry.trigger.y + entry.trigger.height / 2;
-  const ovCx = Math.round(((groundDiff.bounds ? groundDiff.bounds.x + groundDiff.bounds.width / 2 : triggerCx) + triggerCx) / 2);
-  const ovCy = Math.round(((groundDiff.bounds ? groundDiff.bounds.y + groundDiff.bounds.height / 2 : triggerCy) + triggerCy) / 2);
-  const ovX = Math.max(0, Math.min(origGround.width - OVERVIEW_TILE_W, ovCx - Math.floor(OVERVIEW_TILE_W / 2)));
-  const ovY = Math.max(0, Math.min(origGround.height - OVERVIEW_TILE_H, ovCy - Math.floor(OVERVIEW_TILE_H / 2)));
-  const ovOrig = await rawToPngBuffer(cropAndZoom(origComposite, ovX, ovY, OVERVIEW_TILE_W, OVERVIEW_TILE_H, OVERVIEW_ZOOM));
-  const ovChal = await rawToPngBuffer(cropAndZoom(chalComposite, ovX, ovY, OVERVIEW_TILE_W, OVERVIEW_TILE_H, OVERVIEW_ZOOM));
+  const ovCx = Math.round(((localDiff.bounds ? localDiff.bounds.x + localDiff.bounds.width / 2 : triggerCx) + triggerCx) / 2);
+  const ovCy = Math.round(((localDiff.bounds ? localDiff.bounds.y + localDiff.bounds.height / 2 : triggerCy) + triggerCy) / 2);
+  const ovX = Math.max(0, Math.min(render.origGround.width - OVERVIEW_TILE_W, ovCx - Math.floor(OVERVIEW_TILE_W / 2)));
+  const ovY = Math.max(0, Math.min(render.origGround.height - OVERVIEW_TILE_H, ovCy - Math.floor(OVERVIEW_TILE_H / 2)));
+  const ovOrig = await rawToPngBuffer(cropAndZoom(render.origComposite, ovX, ovY, OVERVIEW_TILE_W, OVERVIEW_TILE_H, OVERVIEW_ZOOM));
+  const ovChal = await rawToPngBuffer(cropAndZoom(render.chalComposite, ovX, ovY, OVERVIEW_TILE_W, OVERVIEW_TILE_H, OVERVIEW_ZOOM));
   const ovHeader = Buffer.from(
     headerBarSvg(
       OVERVIEW_CARD_W,
       OVERVIEW_HEADER_H,
       [
-        { x: 8, text: `${entry.mapId} (Original)` },
-        { x: OVERVIEW_PANEL_W + OVERVIEW_GAP + 8, text: `Challenge (ground:${groundDiff.changedPixels}px canopy:${canopyDiff.changedPixels}px)` },
+        { x: 8, text: `${entry.id} ${entry.mapId} (Original)` },
+        { x: OVERVIEW_PANEL_W + OVERVIEW_GAP + 8, text: `Challenge (local:${localDiff.changedPixels}px canopy:${render.canopyDiff.changedPixels}px)` },
       ],
-      11,
+      10,
     ),
   );
   const card = await sharp({
@@ -621,16 +673,50 @@ async function writeMapVisuals(
   return {
     card,
     summary: {
+      entryId: entry.id,
       mapId: entry.mapId,
-      width: origGround.width,
-      height: origGround.height,
-      groundChangedPixels: groundDiff.changedPixels,
-      canopyChangedPixels: canopyDiff.changedPixels,
+      width: render.origGround.width,
+      height: render.origGround.height,
+      groundChangedPixels: render.groundDiff.changedPixels,
+      localGroundChangedPixels: localDiff.changedPixels,
+      canopyChangedPixels: render.canopyDiff.changedPixels,
       minExitDistance: geo.minExitDistance,
       triggerFeatureOverlaps: geo.triggerFeatureOverlaps,
       errors,
     },
   };
+}
+
+async function writeFullMapVisual(
+  mapId: string,
+  entries: readonly ChallengePreviewEntry[],
+  render: LoadedMapRender,
+  outDir: string,
+): Promise<void> {
+  const headerH = 28;
+  const fullZoom = 2;
+  const fullW = render.chalComposite.width * fullZoom;
+  const fullH = render.chalComposite.height * fullZoom;
+  const fullImg = await rawToPngBuffer(cropAndZoom(render.chalComposite, 0, 0, render.chalComposite.width, render.chalComposite.height, fullZoom));
+  const fullOverlay = Buffer.from(markersSvg(fullW, fullH, 0, 0, fullZoom, entries, null, render.map, true));
+  const fullHeader = Buffer.from(
+    headerBarSvg(
+      fullW,
+      headerH,
+      [{ x: 8, text: `${mapId} [${entries.map(e => e.id).join(',')}] (${render.chalComposite.width}x${render.chalComposite.height})` }],
+      fullW < 620 ? 9 : fullW < 820 ? 10 : 12,
+    ),
+  );
+  await sharp({
+    create: { width: fullW, height: fullH + headerH, channels: 4, background: { r: 14, g: 18, b: 16, alpha: 1 } },
+  })
+    .composite([
+      { input: fullHeader, left: 0, top: 0 },
+      { input: fullImg, left: 0, top: headerH },
+      { input: fullOverlay, left: 0, top: headerH },
+    ])
+    .png()
+    .toFile(path.join(outDir, `${mapId}-full.png`));
 }
 
 export async function verifyChallengeVisuals(
@@ -641,49 +727,88 @@ export async function verifyChallengeVisuals(
   await fs.promises.mkdir(outDir, { recursive: true });
   const atlases = await loadPropAtlases(publicDir);
 
+  const onlySet = options.only?.length ? new Set(options.only) : null;
+  const targetEntries = onlySet
+    ? CHALLENGE_PREVIEW_ENTRIES.filter(entry => onlySet.has(entry.id) || onlySet.has(entry.mapId))
+    : CHALLENGE_PREVIEW_ENTRIES;
+
+  const renderCache = new Map<string, LoadedMapRender>();
+  const writtenFull = new Set<string>();
   const summaries: VerifyMapSummary[] = [];
   const overviewCards: Buffer[] = [];
-  for (const entry of CHALLENGE_PREVIEW_ENTRIES) {
-    const { summary, card } = await writeMapVisuals(entry, publicDir, outDir, atlases);
+
+  for (const entry of targetEntries) {
+    let render = renderCache.get(entry.mapId);
+    if (!render) {
+      render = await loadMapRender(entry.mapId, publicDir, atlases);
+      renderCache.set(entry.mapId, render);
+    }
+    const siblings = challengeEntriesForMap(entry.mapId);
+    const { summary, card } = await writeEntryVisuals(entry, siblings, render, outDir, atlases);
     summaries.push(summary);
     overviewCards.push(card);
+    if (!writtenFull.has(entry.mapId)) {
+      writtenFull.add(entry.mapId);
+      await writeFullMapVisual(entry.mapId, siblings, render, outDir);
+    }
   }
 
-  const cols = 2;
-  const rows = Math.ceil(overviewCards.length / cols);
-  const pad = 12;
-  const sheetW = pad + cols * (OVERVIEW_CARD_W + pad);
-  const sheetH = pad + rows * (OVERVIEW_CARD_H + pad);
-  const sheetComposites = overviewCards.map((buffer, index) => ({
-    input: buffer,
-    left: pad + (index % cols) * (OVERVIEW_CARD_W + pad),
-    top: pad + Math.floor(index / cols) * (OVERVIEW_CARD_H + pad),
-  }));
-
-  await sharp({
-    create: { width: sheetW, height: sheetH, channels: 4, background: { r: 10, g: 13, b: 12, alpha: 1 } },
-  })
-    .composite(sheetComposites)
-    .png()
-    .toFile(path.join(outDir, 'overview-sheet.png'));
+  if (overviewCards.length > 0) {
+    const cols = 2;
+    const rowsPerPage = 6;
+    const perPage = cols * rowsPerPage;
+    const pad = 12;
+    const pages = Math.ceil(overviewCards.length / perPage);
+    for (let page = 0; page < pages; page++) {
+      const slice = overviewCards.slice(page * perPage, (page + 1) * perPage);
+      const rows = Math.ceil(slice.length / cols);
+      const sheetW = pad + cols * (OVERVIEW_CARD_W + pad);
+      const sheetH = pad + rows * (OVERVIEW_CARD_H + pad);
+      const sheetComposites = slice.map((buffer, index) => ({
+        input: buffer,
+        left: pad + (index % cols) * (OVERVIEW_CARD_W + pad),
+        top: pad + Math.floor(index / cols) * (OVERVIEW_CARD_H + pad),
+      }));
+      const fileName = pages === 1 ? 'overview-sheet.png' : `overview-sheet-${page + 1}.png`;
+      await sharp({
+        create: { width: sheetW, height: sheetH, channels: 4, background: { r: 10, g: 13, b: 12, alpha: 1 } },
+      })
+        .composite(sheetComposites)
+        .png()
+        .toFile(path.join(outDir, fileName));
+    }
+  }
 
   return { outDir, summaries, ok: summaries.every(summary => summary.errors.length === 0) };
 }
 
-function parseOutDirArg(argv: readonly string[]): string {
-  const index = argv.indexOf('--out');
-  if (index >= 0 && argv[index + 1]) return path.resolve(argv[index + 1]!);
-  return DEFAULT_OUT_DIR;
+function parseCliArgs(argv: readonly string[]): { outDir: string; only: string[] } {
+  let outDir = DEFAULT_OUT_DIR;
+  const only: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]!;
+    if (arg === '--out' && argv[i + 1]) {
+      outDir = path.resolve(argv[++i]!);
+    } else if (arg === '--only' && argv[i + 1]) {
+      for (const token of argv[++i]!.split(',')) {
+        const trimmed = token.trim();
+        if (trimmed) only.push(trimmed);
+      }
+    } else if (!arg.startsWith('--')) {
+      only.push(arg);
+    }
+  }
+  return { outDir, only };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const outDir = parseOutDirArg(process.argv.slice(2));
-  const result = await verifyChallengeVisuals({ outDir });
+  const { outDir, only } = parseCliArgs(process.argv.slice(2));
+  const result = await verifyChallengeVisuals({ outDir, only });
   for (const summary of result.summaries) {
     const status = summary.errors.length === 0 ? 'PASS' : 'FAIL';
     console.log(
-      `[${status}] ${summary.mapId} (${summary.width}x${summary.height}) ` +
-        `groundDiff=${summary.groundChangedPixels}px canopyDiff=${summary.canopyChangedPixels}px ` +
+      `[${status}] ${summary.entryId} ${summary.mapId} (${summary.width}x${summary.height}) ` +
+        `localDiff=${summary.localGroundChangedPixels}px totalDiff=${summary.groundChangedPixels}px canopyDiff=${summary.canopyChangedPixels}px ` +
         `minExitDist=${summary.minExitDistance} triggerFeatureOverlaps=${summary.triggerFeatureOverlaps}`,
     );
     for (const error of summary.errors) {

@@ -11,10 +11,10 @@
   <header class="masthead">
     <div>
       <span class="eyebrow">艾诺迪亚4 重制版 · 挑战模式地图工作台</span>
-      <h1>地图连接工作台<span>预览自在探索新增出口的覆盖贴图</span></h1>
+      <h1>地图连接工作台<span>预览全图自在探索新增出口的覆盖贴图</span></h1>
     </div>
     <div class="masthead-right">
-      <p id="status" role="status">正在读取代表性地图…</p>
+      <p id="status" role="status">正在读取出口清单…</p>
     </div>
   </header>
 
@@ -28,14 +28,21 @@
   <main class="challenge-workspace">
     <aside class="challenge-sidebar">
       <section class="challenge-section">
-        <div class="panel-heading"><h2>代表性出口</h2><span id="map-count"></span></div>
-        <nav id="map-list" class="challenge-map-list" aria-label="代表性地图"></nav>
+        <div class="panel-heading"><h2>全图出口清单</h2><span id="map-count"></span></div>
+        <div id="chapter-filters" class="chapter-filters" role="group" aria-label="章节筛选"></div>
+        <input id="map-search" class="challenge-search" type="search" placeholder="搜索地图名、编号（如 L01）或形态…">
+        <nav id="map-list" class="challenge-map-list" aria-label="挑战模式出口"></nav>
       </section>
 
       <section class="challenge-section challenge-detail">
-        <h2>出口信息</h2>
+        <div class="panel-heading">
+          <h2>出口信息</h2>
+          <button id="jump-opposite" type="button" class="jump-button" hidden>跳往对端 →</button>
+        </div>
         <dl class="challenge-meta">
+          <div><dt>编号</dt><dd id="detail-id">—</dd></div>
           <div><dt>地图</dt><dd id="detail-map">—</dd></div>
+          <div><dt>去往</dt><dd id="detail-target">—</dd></div>
           <div><dt>类型</dt><dd id="detail-type">—</dd></div>
           <div><dt>连接</dt><dd id="detail-link">—</dd></div>
           <div><dt>墙侧</dt><dd id="detail-wall">—</dd></div>
@@ -49,8 +56,9 @@
       <section class="challenge-section">
         <h2>图例与说明</h2>
         <ul class="challenge-legend">
-          <li><span class="legend-trigger"></span>品红框：挑战模式出口触发格</li>
-          <li><span class="legend-spawn"></span>青色圈：从对端走过来时的落点</li>
+          <li><span class="legend-trigger"></span>品红框：当前出口触发格</li>
+          <li><span class="legend-spawn"></span>青色圈：当前出口对端落点</li>
+          <li><span class="legend-sibling"></span>琥珀框：同张地图另一新增出口</li>
           <li><span class="legend-existing-exit"></span>绿色框：原地图已有出口</li>
         </ul>
         <p class="hint">原地图文件不动，挑战模式加载 <code>public/assets/challenge/maps/</code> 下的专属覆盖贴图。</p>

@@ -1,6 +1,6 @@
 .challenge-workspace{
   display:grid;
-  grid-template-columns:320px minmax(0,1fr);
+  grid-template-columns:340px minmax(0,1fr);
   gap:1px;
   background:var(--line);
   min-height:calc(100vh - 170px)
@@ -10,7 +10,7 @@
   padding:20px 16px 28px;
   display:grid;
   align-content:start;
-  gap:22px;
+  gap:20px;
   min-width:0
 }
 .challenge-section{
@@ -28,22 +28,54 @@
   justify-content:space-between;
   gap:8px
 }
+.chapter-filters{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px
+}
+.chapter-chip{
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:transparent;
+  color:var(--muted);
+  font-size:11px;
+  padding:3px 7px;
+  cursor:pointer
+}
+.chapter-chip[aria-pressed="true"]{
+  background:var(--green);
+  border-color:var(--green);
+  color:#fff
+}
+.challenge-search{
+  width:100%;
+  box-sizing:border-box;
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:#fff;
+  padding:6px 8px;
+  font-size:12px
+}
 .challenge-map-list{
   display:grid;
-  gap:4px
+  gap:4px;
+  max-height:360px;
+  overflow-y:auto;
+  padding-right:2px
 }
 .challenge-map-button{
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
-  gap:6px 8px;
+  gap:4px 8px;
   width:100%;
   border:0;
   border-radius:4px;
   background:transparent;
   text-align:left;
-  padding:8px 10px;
-  font-size:12px
+  padding:7px 9px;
+  font-size:12px;
+  cursor:pointer
 }
 .challenge-map-button:hover{
   background:#edf0e8
@@ -52,6 +84,21 @@
   background:#e0e9dc;
   color:#244f40;
   box-shadow:inset 3px 0 #477359
+}
+.challenge-map-title{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-width:0
+}
+.challenge-map-id{
+  font-family:ViewerMono,monospace;
+  font-size:10px;
+  padding:1px 4px;
+  border-radius:3px;
+  background:#e6ebe2;
+  color:#345646;
+  flex:0 0 auto
 }
 .challenge-map-button strong{
   font-weight:600;
@@ -74,7 +121,22 @@
 .challenge-map-sub{
   grid-column:1;
   color:var(--muted);
-  font-size:11px
+  font-size:11px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.jump-button{
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:#edf2ea;
+  color:#244f40;
+  font-size:11px;
+  padding:3px 8px;
+  cursor:pointer
+}
+.jump-button:hover{
+  background:#dde8d8
 }
 .challenge-meta{
   margin:0;
@@ -116,7 +178,7 @@
   align-items:center;
   gap:8px
 }
-.legend-trigger,.legend-spawn,.legend-existing-exit{
+.legend-trigger,.legend-spawn,.legend-sibling,.legend-existing-exit{
   width:14px;
   height:14px;
   flex:0 0 auto;
@@ -130,6 +192,10 @@
   border:2px solid #7cf0ff;
   border-radius:50%;
   background:rgba(124,240,255,.16)
+}
+.legend-sibling{
+  border:2px dashed #ffb84d;
+  background:rgba(255,184,77,.16)
 }
 .legend-existing-exit{
   border:2px dashed #55e07d;

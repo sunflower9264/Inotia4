@@ -1,12 +1,16 @@
 import { PROP_ATLAS_BY_KEY, PROP_ATLAS_PAGES, type PropAtlasPage } from '../../src/generated/prop-atlas.ts';
 import {
+  CHALLENGE_CHAPTERS,
   CHALLENGE_PREVIEW_ENTRIES,
+  challengeEntriesForMap,
+  challengeOppositeEntry,
   challengePreviewEntry,
   featureOrigin,
   focusCrop,
   groupExitClusters,
   parseChallengeMapDocument,
   sortMapFeatures,
+  type ChallengeChapter,
   type ChallengeCropRect,
   type ChallengeMapDocument,
   type ChallengeMapFeature,
@@ -16,6 +20,7 @@ import {
 
 type PreviewMode = 'original' | 'challenge' | 'compare';
 type ViewScope = 'focus' | 'full';
+type ChapterFilter = '全部' | ChallengeChapter;
 
 interface LoadedTexture {
   readonly ground: HTMLImageElement;
@@ -52,7 +57,9 @@ const PROP_ATLAS_PAGE_BY_KEY = new Map<string, PropAtlasPage>(
   PROP_ATLAS_PAGES.map(page => [page.key, page]),
 );
 
-let selectedMapId = initialMapId();
+let selectedEntryId = initialEntryId();
+let selectedChapter: ChapterFilter = '全部';
+let searchQuery = '';
 let previewMode: PreviewMode = 'challenge';
 let viewScope: ViewScope = 'focus';
 let compareSplit = 50;
@@ -63,7 +70,7 @@ let loadToken = 0;
 const bundleCache = new Map<string, LoadedMapBundle>();
 const propAtlasCache = new Map<string, Promise<LoadedPropAtlasPage>>();
 const loadedPropAtlases = new Map<string, LoadedPropAtlasPage>();
-const mapButtons = new Map<string, HTMLButtonElement>();
+const entryButtons = new Map<string, HTMLButtonElement>();
 let loadedBundle: LoadedMapBundle | null = null;
 let loadError = '';
 const mapCanvas = requiredElement<HTMLCanvasElement>('challenge-canvas');
@@ -75,10 +82,11 @@ function requiredElement<T extends HTMLElement>(id: string): T {
   return element as T;
 }
 
-function initialMapId(): string {
-  const hash = location.hash.replace(/^#/, '');
-  if (hash && challengePreviewEntry(hash)) return hash;
-  return CHALLENGE_PREVIEW_ENTRIES[0]!.mapId;
+function initialEntryId(): string {
+  const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+  const matched = hash ? challengePreviewEntry(hash) : undefined;
+  if (matched) return matched.id;
+  return CHALLENGE_PREVIEW_ENTRIES[0]!.id;
 }
 
 function describeError(error: unknown): string {
@@ -186,7 +194,17 @@ async function loadMapBundle(mapId: string): Promise<LoadedMapBundle> {
 }
 
 function activeEntry(): ChallengePreviewEntry {
-  return challengePreviewEntry(selectedMapId) ?? CHALLENGE_PREVIEW_ENTRIES[0]!;
+  return challengePreviewEntry(selectedEntryId) ?? CHALLENGE_PREVIEW_ENTRIES[0]!;
+}
+
+function filteredEntries(): readonly ChallengePreviewEntry[] {
+  const keyword = searchQuery.trim().toLowerCase();
+  return CHALLENGE_PREVIEW_ENTRIES.filter(entry => {
+    if (selectedChapter !== '全部' && entry.chapter !== selectedChapter) return false;
+    if (!keyword) return true;
+    const haystack = `${entry.id} ${entry.mapName} ${entry.targetMapName} ${entry.doorType} ${entry.link} ${entry.mapId}`.toLowerCase();
+    return haystack.includes(keyword);
+  });
 }
 
 function refreshStatus(): void {
@@ -202,43 +220,75 @@ function refreshStatus(): void {
     : previewMode === 'challenge'
       ? '挑战模式覆盖贴图'
       : `原图与覆盖贴图对比（${compareSplit}%）`;
-  status.textContent = `当前预览：${entry.mapName} · ${entry.doorType} · ${modeLabel}`;
+  status.textContent = `当前预览：${entry.id} · ${entry.mapName} · ${entry.doorType} · ${modeLabel}`;
+}
+
+function renderChapterFilters(): void {
+  const host = requiredElement<HTMLElement>('chapter-filters');
+  host.replaceChildren();
+  const chapters: readonly ChapterFilter[] = ['全部', ...CHALLENGE_CHAPTERS];
+  for (const chapter of chapters) {
+    const count = chapter === '全部'
+      ? CHALLENGE_PREVIEW_ENTRIES.length
+      : CHALLENGE_PREVIEW_ENTRIES.filter(entry => entry.chapter === chapter).length;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chapter-chip';
+    button.textContent = `${chapter} (${count})`;
+    button.setAttribute('aria-pressed', String(chapter === selectedChapter));
+    button.addEventListener('click', () => {
+      selectedChapter = chapter;
+      renderChapterFilters();
+      renderMapList();
+    });
+    host.append(button);
+  }
 }
 
 function renderMapList(): void {
   const host = requiredElement<HTMLElement>('map-list');
   host.replaceChildren();
-  mapButtons.clear();
-  for (const entry of CHALLENGE_PREVIEW_ENTRIES) {
+  entryButtons.clear();
+  const visible = filteredEntries();
+  const uniqueMaps = new Set(CHALLENGE_PREVIEW_ENTRIES.map(entry => entry.mapId)).size;
+  for (const entry of visible) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'challenge-map-button';
-    button.dataset.mapId = entry.mapId;
+    button.dataset.entryId = entry.id;
+    const title = document.createElement('span');
+    title.className = 'challenge-map-title';
+    const idTag = document.createElement('span');
+    idTag.className = 'challenge-map-id';
+    idTag.textContent = entry.id;
     const name = document.createElement('strong');
     name.textContent = entry.mapName;
+    title.append(idTag, name);
     const sub = document.createElement('span');
     sub.className = 'challenge-map-sub';
-    sub.textContent = entry.link.split('（')[0]!;
+    sub.textContent = `→ ${entry.targetMapName}`;
     const badge = document.createElement('span');
     badge.className = 'challenge-map-badge';
     badge.textContent = entry.doorType;
-    button.append(name, sub, badge);
-    button.addEventListener('click', () => selectMap(entry.mapId));
-    mapButtons.set(entry.mapId, button);
+    button.append(title, sub, badge);
+    button.addEventListener('click', () => selectEntry(entry.id));
+    entryButtons.set(entry.id, button);
     host.append(button);
   }
-  requiredElement('map-count').textContent = `${CHALLENGE_PREVIEW_ENTRIES.length} 张`;
+  requiredElement('map-count').textContent = `${visible.length} / ${CHALLENGE_PREVIEW_ENTRIES.length} 门 · ${uniqueMaps} 图`;
   syncMapSelection();
 }
 
 function syncMapSelection(): void {
-  for (const [mapId, button] of mapButtons) {
-    button.setAttribute('aria-pressed', String(mapId === selectedMapId));
+  for (const [entryId, button] of entryButtons) {
+    button.setAttribute('aria-pressed', String(entryId === selectedEntryId));
   }
 }
 
 function updateDetails(entry: ChallengePreviewEntry): void {
+  requiredElement('detail-id').textContent = `${entry.id}（${entry.chapter}）`;
   requiredElement('detail-map').textContent = entry.mapName;
+  requiredElement('detail-target').textContent = entry.targetMapName;
   requiredElement('detail-type').textContent = entry.doorType;
   requiredElement('detail-link').textContent = entry.link;
   requiredElement('detail-wall').textContent = entry.wall;
@@ -247,14 +297,34 @@ function updateDetails(entry: ChallengePreviewEntry): void {
   requiredElement('detail-summary').textContent = entry.summary;
   requiredElement('detail-source').textContent = `public/assets/maps/${entry.mapId}/`;
   requiredElement('detail-variant').textContent = `public/assets/challenge/maps/${entry.mapId}/`;
+
+  const opposite = challengeOppositeEntry(entry);
+  const jumpButton = requiredElement<HTMLButtonElement>('jump-opposite');
+  if (opposite) {
+    jumpButton.hidden = false;
+    jumpButton.textContent = `跳往 ${opposite.id} ${opposite.mapName} →`;
+    jumpButton.dataset.targetEntryId = opposite.id;
+  } else {
+    jumpButton.hidden = true;
+    delete jumpButton.dataset.targetEntryId;
+  }
 }
 
-function selectMap(mapId: string): void {
-  if (!challengePreviewEntry(mapId)) return;
-  selectedMapId = mapId;
-  if (location.hash !== `#${mapId}`) history.replaceState(null, '', `#${mapId}`);
-  syncMapSelection();
-  updateDetails(activeEntry());
+function selectEntry(entryId: string): void {
+  const entry = challengePreviewEntry(entryId);
+  if (!entry) return;
+  selectedEntryId = entry.id;
+  if (location.hash !== `#${entry.id}`) history.replaceState(null, '', `#${entry.id}`);
+  if (selectedChapter !== '全部' && entry.chapter !== selectedChapter) {
+    selectedChapter = '全部';
+    renderChapterFilters();
+    renderMapList();
+  } else {
+    syncMapSelection();
+  }
+  const activeButton = entryButtons.get(entry.id);
+  activeButton?.scrollIntoView({ block: 'nearest' });
+  updateDetails(entry);
   void reloadSelected();
 }
 
@@ -437,52 +507,67 @@ function drawExistingExits(transform: DrawTransform, clusters: readonly ExitClus
   ctx.restore();
 }
 
-function drawMarkers(
-  transform: DrawTransform,
-  entry: ChallengePreviewEntry,
-  exitClusters: readonly ExitCluster[],
-): void {
+function drawDoorMarker(transform: DrawTransform, entry: ChallengePreviewEntry, isPrimary: boolean): void {
   const ctx = canvasContext;
   if (!ctx) return;
-  drawExistingExits(transform, exitClusters);
-
   const topLeft = transform.project(entry.trigger.x, entry.trigger.y);
   const bottomRight = transform.project(
     entry.trigger.x + entry.trigger.width,
     entry.trigger.y + entry.trigger.height,
   );
+  const visible =
+    bottomRight.x >= 0 &&
+    topLeft.x <= CANVAS_WIDTH &&
+    bottomRight.y >= 0 &&
+    topLeft.y <= CANVAS_HEIGHT;
+  if (!visible) return;
   const rectX = topLeft.x;
   const rectY = topLeft.y;
   const rectWidth = bottomRight.x - topLeft.x;
   const rectHeight = bottomRight.y - topLeft.y;
   ctx.save();
-  ctx.fillStyle = 'rgba(255, 95, 216, 0.15)';
+  ctx.fillStyle = isPrimary ? 'rgba(255, 95, 216, 0.15)' : 'rgba(255, 184, 77, 0.14)';
   ctx.fillRect(rectX, rectY, rectWidth, rectHeight);
-  ctx.strokeStyle = '#ff5fd8';
+  ctx.strokeStyle = isPrimary ? '#ff5fd8' : '#ffb84d';
   ctx.lineWidth = 2.5;
   ctx.setLineDash([8, 5]);
   ctx.strokeRect(rectX, rectY, rectWidth, rectHeight);
   ctx.setLineDash([]);
-  const triggerLabelX = Math.min(Math.max(8, rectX), CANVAS_WIDTH - 78);
+  const triggerLabelX = Math.min(Math.max(8, rectX), CANVAS_WIDTH - 96);
   const triggerLabelY = rectY > 26 ? rectY - 24 : Math.min(CANVAS_HEIGHT - 24, rectY + rectHeight + 4);
-  drawMarkerLabel('触发区', triggerLabelX, triggerLabelY, '#ff8fe4');
+  drawMarkerLabel(isPrimary ? `${entry.id} 触发区` : `${entry.id} 另一出口`, triggerLabelX, triggerLabelY, isPrimary ? '#ff8fe4' : '#ffd27a');
 
-  const spawn = transform.project(entry.spawn.x, entry.spawn.y);
-  ctx.strokeStyle = '#7cf0ff';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(spawn.x, spawn.y, 9, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(spawn.x - 14, spawn.y);
-  ctx.lineTo(spawn.x + 14, spawn.y);
-  ctx.moveTo(spawn.x, spawn.y - 14);
-  ctx.lineTo(spawn.x, spawn.y + 14);
-  ctx.stroke();
-  const spawnLabelX = Math.min(Math.max(8, spawn.x + 14), CANVAS_WIDTH - 56);
-  const spawnLabelY = Math.min(Math.max(8, spawn.y - 10), CANVAS_HEIGHT - 22);
-  drawMarkerLabel('落点', spawnLabelX, spawnLabelY, '#8ff4ff');
+  if (isPrimary) {
+    const spawn = transform.project(entry.spawn.x, entry.spawn.y);
+    ctx.strokeStyle = '#7cf0ff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(spawn.x, spawn.y, 9, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(spawn.x - 14, spawn.y);
+    ctx.lineTo(spawn.x + 14, spawn.y);
+    ctx.moveTo(spawn.x, spawn.y - 14);
+    ctx.lineTo(spawn.x, spawn.y + 14);
+    ctx.stroke();
+    const spawnLabelX = Math.min(Math.max(8, spawn.x + 14), CANVAS_WIDTH - 56);
+    const spawnLabelY = Math.min(Math.max(8, spawn.y - 10), CANVAS_HEIGHT - 22);
+    drawMarkerLabel('落点', spawnLabelX, spawnLabelY, '#8ff4ff');
+  }
   ctx.restore();
+}
+
+function drawMarkers(
+  transform: DrawTransform,
+  entry: ChallengePreviewEntry,
+  exitClusters: readonly ExitCluster[],
+): void {
+  drawExistingExits(transform, exitClusters);
+  const siblings = challengeEntriesForMap(entry.mapId);
+  for (const sibling of siblings) {
+    if (sibling.id !== entry.id) drawDoorMarker(transform, sibling, false);
+  }
+  drawDoorMarker(transform, entry, true);
 }
 
 function draw(): void {
@@ -570,12 +655,22 @@ function bindControls(): void {
     showMarkers = (event.currentTarget as HTMLInputElement).checked;
     draw();
   });
+  requiredElement<HTMLInputElement>('map-search').addEventListener('input', event => {
+    searchQuery = (event.currentTarget as HTMLInputElement).value;
+    renderMapList();
+  });
+  requiredElement<HTMLButtonElement>('jump-opposite').addEventListener('click', event => {
+    const targetId = (event.currentTarget as HTMLButtonElement).dataset.targetEntryId;
+    if (targetId) selectEntry(targetId);
+  });
   window.addEventListener('hashchange', () => {
-    const mapId = location.hash.replace(/^#/, '');
-    if (mapId && challengePreviewEntry(mapId) && mapId !== selectedMapId) selectMap(mapId);
+    const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+    const entry = hash ? challengePreviewEntry(hash) : undefined;
+    if (entry && entry.id !== selectedEntryId) selectEntry(entry.id);
   });
 }
 
+renderChapterFilters();
 renderMapList();
 bindControls();
 setMode(previewMode);
