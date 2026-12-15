@@ -91,6 +91,21 @@ test('map surface assets keep ground, canopy and feature props together', () => 
   assert.throws(() => mapSurfaceAssets(map([{ texture: 'missing' } as WorldMap['features'][number]]), []), /场景物件缺少资源/);
 });
 
+test('overlay maps load challenge ground and canopy while other maps keep originals', () => {
+  const overlay = mapSurfaceAssets({
+    id: 'shadow-forest-west',
+    ground: 'assets/maps/shadow-forest-west/ground.webp',
+    canopy: 'assets/maps/shadow-forest-west/canopy.webp',
+    features: [],
+  } as unknown as WorldMap, []);
+  assert.deepEqual(overlay.map(asset => asset.file), [
+    'assets/challenge/maps/shadow-forest-west/ground.webp',
+    'assets/challenge/maps/shadow-forest-west/canopy.webp',
+  ]);
+  const original = mapSurfaceAssets(map([]), []);
+  assert.deepEqual(original.map(asset => asset.file), ['ground.png', 'canopy.png']);
+});
+
 test('dodge pixel preserves zero background and saturates a full foreground', () => {
   assert.equal(dodgePixel(0, 50), 0);
   assert.equal(dodgePixel(100, 255), 255);

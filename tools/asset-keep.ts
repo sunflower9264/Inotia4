@@ -16,6 +16,7 @@ import { controlSkinAssets } from '../src/rendering/control-skin.ts';
 import { questMarkerAssets } from '../src/rendering/quest-marker.ts';
 import { sharedCombatAssets } from '../src/rendering/combat-assets.ts';
 import { residentCombatAssets } from '../src/rendering/resident-combat-assets.ts';
+import { CHALLENGE_OVERLAY_MAP_IDS } from '../src/rendering/challenge-overlays.ts';
 import { effectAtlasLayerFrames } from '../src/rendering/effect-atlas-frames.ts';
 import type { PendingAsset } from '../src/rendering/scene-assets.ts';
 
@@ -220,7 +221,7 @@ export async function collectAssetKeep(contentDir: string, assetsDir: string): P
     if (prop.key && file) propFiles.set(prop.key, file);
   }
   const usedProps = new Set<string>();
-  for (const entry of (world.maps ?? []) as { file?: string }[]) {
+  for (const entry of (world.maps ?? []) as { id?: string; file?: string }[]) {
     if (!entry.file) continue;
     const map = mapDocument(contentDir, documents, entry.file);
     if (!map) {
@@ -229,6 +230,11 @@ export async function collectAssetKeep(contentDir: string, assetsDir: string): P
     }
     for (const key of ['ground', 'canopy']) {
       if (typeof map[key] === 'string') addPhaser(map[key] as string);
+    }
+    const mapId = typeof map.id === 'string' ? map.id : entry.id;
+    if (mapId && CHALLENGE_OVERLAY_MAP_IDS.has(mapId)) {
+      addPhaser(`assets/challenge/maps/${mapId}/ground.webp`);
+      addPhaser(`assets/challenge/maps/${mapId}/canopy.webp`);
     }
     for (const feature of (map.features ?? []) as { texture?: string }[]) {
       if (feature.texture) usedProps.add(feature.texture);

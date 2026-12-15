@@ -67,7 +67,8 @@ export function parseChallengeMapDocument(raw: unknown, label: string): Challeng
   if (Array.isArray(raw.exits)) {
     for (const item of raw.exits) {
       if (!isRecord(item)) continue;
-      const { x, y, width, height } = item;
+      const { id, x, y, width, height } = item;
+      if (typeof id === 'string' && CHALLENGE_PREVIEW_ENTRIES.some(entry => entry.id === id)) continue;
       if (typeof x === 'number' && typeof y === 'number' && typeof width === 'number' && typeof height === 'number') {
         exits.push({ x, y, width, height });
       }

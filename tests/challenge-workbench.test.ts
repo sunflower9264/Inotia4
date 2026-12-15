@@ -16,6 +16,9 @@ import {
   type ChallengeTriggerRect,
 } from '../tools/warrior-viewer/challenge-model.ts';
 import { CHALLENGE_MAP_PATCHES } from '../tools/paint-challenge-maps.ts';
+import { CHALLENGE_OVERLAY_MAP_IDS } from '../src/rendering/challenge-overlays.ts';
+import { evaluateStoryCondition } from '../src/domain/story-condition.ts';
+import { WorldTriggerCoordinator } from '../src/scenes/world-triggers.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TILE = 16;
@@ -38,11 +41,15 @@ const EXCLUDED_NON_PLAYABLE_MAPS = new Set<string>([
 ]);
 
 interface MapExitDoc {
+  id?: string;
   x: number;
   y: number;
   width: number;
   height: number;
   destination: string;
+  facing?: string;
+  exitFacing?: string;
+  spawn?: { x: number; y: number };
 }
 
 interface MapDoc {
@@ -143,6 +150,7 @@ test('挑战模式全图 49 扇出口（43 张图）编号唯一、双向配对�
     const existing = new Set<string>();
     const existingSeeds: [number, number][] = [];
     for (const exit of map.exits) {
+      if (exit.id && entryIds.has(exit.id)) continue;
       for (const [cx, cy] of rectTileSeeds(exit)) {
         existing.add(`${cx},${cy}`);
         existingSeeds.push([cx, cy]);
@@ -220,6 +228,76 @@ test('挑战模式全图 49 扇出口（43 张图）编号唯一、双向配对�
       );
     }
   }
+});
+
+test('43 张覆盖贴图地图与 49 扇新出口已写入运行时内容并受主线完成门槛门控', () => {
+  const uniqueMapIds = [...new Set(CHALLENGE_PREVIEW_ENTRIES.map(entry => entry.mapId))].sort();
+  assert.deepEqual([...CHALLENGE_OVERLAY_MAP_IDS].sort(), uniqueMapIds);
+  const campaign = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'public', 'content', 'campaign.json'), 'utf8'),
+  ) as { exitRules?: { id: string; map: string; condition: unknown }[] };
+  const rules = new Map((campaign.exitRules ?? []).map(rule => [`${rule.map}\0${rule.id}`, rule]));
+  const facingByWall = { 上: 'north', 下: 'south', 左: 'west', 右: 'east' } as const;
+  for (const entry of CHALLENGE_PREVIEW_ENTRIES) {
+    const raw = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'public', 'content', 'maps', `${entry.mapId}.json`), 'utf8'),
+    ) as { exits: MapExitDoc[] };
+    const exit = raw.exits.find(candidate => candidate.id === entry.id);
+    assert.ok(exit, `${entry.id} 未写入 ${entry.mapId} 的出口列表`);
+    assert.deepEqual(
+      { x: exit.x, y: exit.y, width: exit.width, height: exit.height, destination: exit.destination, spawn: exit.spawn },
+      {
+        x: entry.trigger.x,
+        y: entry.trigger.y,
+        width: entry.trigger.width,
+        height: entry.trigger.height,
+        destination: entry.targetMapId,
+        spawn: entry.spawn,
+      },
+      `${entry.id} 出口几何或目标与目录不一致`,
+    );
+    const facing = facingByWall[entry.wall];
+    assert.equal(exit.facing, facing, `${entry.id} facing 与墙侧不一致`);
+    assert.equal(exit.exitFacing, facing, `${entry.id} exitFacing 与墙侧不一致`);
+    const rule = rules.get(`${entry.mapId}\0${entry.id}`);
+    assert.ok(rule, `${entry.id} 缺少主线完成门槛规则`);
+    assert.deepEqual(rule.condition, { type: 'quest', quest: 'quest-453', status: 'completed' });
+  }
+});
+
+test('新出口在主线终章任务交付前不可用，交付后放行', () => {
+  const campaign = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'public', 'content', 'campaign.json'), 'utf8'),
+  );
+  const mapDoc = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'public', 'content', 'maps', 'shadow-forest-west.json'), 'utf8'),
+  ) as { exits: MapExitDoc[] };
+  const exit = mapDoc.exits.find(candidate => candidate.id === 'L01A');
+  assert.ok(exit, '缺少 L01A 出口');
+  const rule = campaign.exitRules.find((entry: { id: string }) => entry.id === 'L01A');
+  assert.ok(rule, '缺少 L01A 出口规则');
+  const coordinator = new WorldTriggerCoordinator();
+  const sessionWith = (status: 'active' | 'completed') => ({
+    storyWorld: { exitEnabled: () => true },
+    evaluateCondition: (condition: Parameters<typeof evaluateStoryCondition>[0]) =>
+      evaluateStoryCondition(condition, {
+        questStatus: () => status,
+        eventStatus: () => 'idle',
+        choice: () => undefined,
+        flag: () => false,
+        world: () => undefined,
+      }),
+  });
+  assert.equal(
+    coordinator.exitAvailable({ id: 'shadow-forest-west' }, exit as never, sessionWith('active') as never, campaign as never),
+    false,
+    '主线未完成时新出口不得触发',
+  );
+  assert.equal(
+    coordinator.exitAvailable({ id: 'shadow-forest-west' }, exit as never, sessionWith('completed') as never, campaign as never),
+    true,
+    '主线完成后新出口应当放行',
+  );
 });
 
 test('49 扇挑战模式出口与原出口共同保证全部 382 张有效地图从黑暗骑士团营地双向可达', () => {

@@ -5,6 +5,7 @@ import type { EntityPlacement, MapExit, WorldMap } from '../domain/content.ts';
 import type { DropCatalog } from '../domain/drops.ts';
 import type { SpringCatalog } from '../domain/springs.ts';
 import { storyReachableScripts } from '../domain/story-entry.ts';
+import { mapCanopyPath, mapGroundPath } from '../rendering/challenge-overlays.ts';
 import { potentialMapEnemyIds, storyPresentationAssets, type WorldAssetInputs } from '../rendering/map-assets.ts';
 import type { PendingAsset } from '../rendering/scene-assets.ts';
 import { domAssets } from '../ui/dom/assets.ts';
@@ -168,8 +169,8 @@ export class WorldPrefetcher {
           const loaded = await app.content.map(reference.file, signal);
           signal.throwIfAborted();
           const lease = await this.host.loadAssets([
-            { kind: 'image', key: loaded.id + '-ground', file: loaded.ground },
-            { kind: 'image', key: loaded.id + '-canopy', file: loaded.canopy },
+            { kind: 'image', key: loaded.id + '-ground', file: mapGroundPath(loaded) },
+            { kind: 'image', key: loaded.id + '-canopy', file: mapCanopyPath(loaded) },
           ], { lifetime: 'manual', background: true, signal });
           if (signal.aborted || this.prefetchTarget !== target) lease.release();
           else app.retainMapPrefetch(lease);

@@ -142,7 +142,9 @@ function partitionMapArtFiles(files: PreparedPackFile[]): PackBucket[] {
   if (!files.length) return [];
   const byMap = new Map<string, { hash: number; bytes: number; files: PreparedPackFile[] }>();
   for (const item of files) {
-    const mapId = item.path.split('/')[2] ?? item.path;
+    const mapId = item.path.startsWith('assets/challenge/maps/')
+      ? item.path.split('/')[3] ?? item.path
+      : item.path.split('/')[2] ?? item.path;
     let group = byMap.get(mapId);
     if (!group) {
       group = { hash: hashUint32(mapId), bytes: 0, files: [] };
@@ -218,7 +220,7 @@ function classifyPackFiles(prepared: readonly PreparedPackFile[]): PackBucket[] 
       fixed['audio-sfx']!.push(item);
     } else if (rel.startsWith('assets/audio/bgm/')) {
       bgmFiles.push(item);
-    } else if (rel.startsWith('assets/maps/')) {
+    } else if (rel.startsWith('assets/maps/') || rel.startsWith('assets/challenge/maps/')) {
       mapArtFiles.push(item);
     } else {
       fixed['ui-extra']!.push(item);
