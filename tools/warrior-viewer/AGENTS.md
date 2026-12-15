@@ -5,7 +5,7 @@
 - 龙枪武士动作工作台：可视化检查纸娃娃 7 部位切片、14 把长枪武器资产、四向动作、枪芒特效/状态染色叠加、外观测试预设及长枪原型实时导出（`http://localhost:4003/tools/warrior-viewer/index.html`）。
 - 任务剧情工作台：覆盖全部 352 条正式任务（主线 253、支线 99）与 82 条 `storyRole: 'world'` 世界事件（聚合成 9 个主题世界剧情组，自动关联 3 条 `campaign.itemDropRules`），合计 100% 覆盖 `campaign.events` 全部 672 条事件；按真实游玩时间线查看触发方式、接取/途中/交付/交付后剧情、完成台词与内容缺口（`http://localhost:4003/tools/warrior-viewer/quests.html`）。
 - 天气效果工作台：在真实地图背景上实时预览原版六种环境效果（雾、云影、阳光光束、阳光光斑、灯光、阴影）与雨雪粒子原型，可调强度、大小、不透明度、风力与下落速度（`http://localhost:4003/tools/warrior-viewer/weather.html`）。
-- 地图连接工作台：按游戏真实顺序（`ground` → `map.features` 景物 → `canopy`）预览自在探索代表性新出口的原图与挑战模式覆盖贴图，支持原图 / 挑战模式 / 左右对比、聚焦入口与整图视野、景物开关以及原出口、触发格与落点标注（`http://localhost:4003/tools/warrior-viewer/challenge.html`）。
+- 地图连接工作台：按游戏真实顺序（`ground` → `map.features` 景物 → `canopy`）预览自在探索全图 43 张地图、49 扇新增出口的原图与挑战模式覆盖贴图，支持按章节筛选、搜索、单键跳往对端地图、原图 / 挑战模式 / 左右对比、聚焦入口与整图视野、景物开关以及原出口、当前触发格、同图兄弟出口与落点标注（`http://localhost:4003/tools/warrior-viewer/challenge.html`）。
 
 ## 文件
 
@@ -21,8 +21,8 @@
 - `weather-preview.ts`：Phaser 预览层，直接复用 `src/rendering/weather-textures.ts` 与 `src/rendering/weather-precipitation.ts` 渲染原版六种效果与雨雪降水。
 - `weather-main.ts`：DOM 控件、地图背景加载与 Phaser 场景装配。
 - `challenge.html`、`challenge.css`：地图连接工作台的页面骨架与左栏信息、右栏画布布局。
-- `challenge-model.ts`：代表性新出口目录（地图、门型、连接、墙侧、触发矩形、落点、说明）、地图 JSON 纯解析器、景物定位与排序、原出口聚类、触发包含判定与聚焦视野裁切纯函数；同时供 `tools/paint-challenge-maps.ts` 与 `tools/verify-challenge-visuals.ts` 复用。
-- `challenge-main.ts`：加载原地图贴图、`public/assets/challenge/maps/<地图id>/` 覆盖贴图、地图 JSON 与物件图集页，按 `ground -> features -> canopy` 顺序绘制原图 / 挑战模式 / 对比分割，并叠加原出口、触发区与落点标注。
+- `challenge-model.ts`：汇总 `tools/challenge-regions/*-entries.ts` 全图 49 扇出口目录（编号、章节、地图、对端、门型、连接、墙侧、触发矩形、落点、说明）、对端跳转查找、地图 JSON 纯解析器、景物定位与排序、原出口聚类、触发包含判定与聚焦视野裁切纯函数；同时供 `tools/paint-challenge-maps.ts`、`tools/inspect-challenge-map.ts` 与 `tools/verify-challenge-visuals.ts` 复用。
+- `challenge-main.ts`：加载原地图贴图、`public/assets/challenge/maps/<地图id>/` 覆盖贴图、地图 JSON 与物件图集页，提供按章筛选、搜索与跳往对端，按 `ground -> features -> canopy` 顺序绘制原图 / 挑战模式 / 对比分割，并叠加原出口、当前触发区、同图兄弟出口与落点标注。
 - `prototypes/spear/`：龙枪武士可编辑像素与骨骼源数据（`weapons.ts` 及 `weapon-styles-early.ts` / `weapon-styles-mid.ts` / `weapon-styles-endgame.ts` 共 14 把长枪武器款式注册表及 32×32 图标 / 16×16 地面掉落像素网格、`held-slices/style-01-basic.ts` 至 `style-14-sovereign-dragon.ts` 共 14×30=420 张手绘多角度像素图章组装的静态手持动作像素切片、`slice-contract.ts` 与 `verify-spear-slices.ts` 切片像素与握持校验、`source.ts` 动态握把/头披风联动与动作配方、`effects-source.ts` 18 套像素特效、`export.ts` 导出脚本及生成的 `spear-prototype.json` / 透明 PNG）。
 
 ## 红线与不变量
