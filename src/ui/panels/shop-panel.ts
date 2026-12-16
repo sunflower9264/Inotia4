@@ -78,7 +78,7 @@ export class ShopPanel {
   private readonly catalog: ShopCatalog;
   private readonly frames: Record<string, string>;
   private readonly changed: () => void;
-  private readonly viewedMember: () => { classId: string; level: number } | undefined;
+  private readonly viewedMember: () => { id?: string; classId: string; level: number } | undefined;
   private readonly notify?: (message: string) => void;
   private readonly tradeModal: ShopTradeModalController;
 
@@ -88,7 +88,7 @@ export class ShopPanel {
     catalog: ShopCatalog,
     frames: Record<string, string>,
     changed: () => void,
-    viewedMember?: () => { classId: string; level: number } | undefined,
+    viewedMember?: () => { id?: string; classId: string; level: number } | undefined,
     classNames?: Record<string, string>,
     notify?: (message: string) => void,
   ) {

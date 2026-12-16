@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Bag, verifyBagState } from '../src/domain/bag.ts';
-import { ITEM_USES, SKILL_POINT_ITEM, USE_NOT_IMPLEMENTED, unimplementedItemUse, type ItemDefinition } from '../src/domain/items.ts';
+import { ITEM_USES, SKILL_POINT_ITEM, USE_NOT_IMPLEMENTED, unimplementedItemUse, type ItemDefinition, type ItemInstance } from '../src/domain/items.ts';
 import { costumeRecipe } from '../src/domain/wardrobe.ts';
 import { parseItemCatalog, parseWardrobe, validateWardrobe, parseCampaign } from '../src/application/content-validation.ts';
 import { Session } from '../src/domain/session.ts';
@@ -92,6 +92,20 @@ test('equipProblem answers like planEquip and never changes the bag',()=>{
   assert.ok(checked>100,`实际比对了 ${checked} 组`);
   assert.equal(updates,0,'只读判定不触发状态更新');
   assert.equal(JSON.stringify(bag.equipment),equipped,'只读判定不改变穿戴');
+});
+
+test('equippableSlotsFor checks off-bag equipment instances by owner class and level',()=>{
+  const bag=create('dark-knight');
+  const [itemId,definition]=Object.entries(catalog.items).find(([,item])=>{
+    const rule=item.equipment;return !!rule&&!rule.locked&&!item.pickup&&rule.classes.includes('warlock')
+      &&!rule.classes.includes('dark-knight')&&item.level>5;
+  })!;
+  const entry:ItemInstance={id:'shop-offer',item:itemId,quantity:1,enhancement:0,gems:[]};
+  assert.ok(bag.equippableSlotsFor(entry,'ally','warlock',definition.level).length>0);
+  assert.deepEqual(bag.equippableSlotsFor(entry,'ally','warlock',definition.level-1),[]);
+  assert.deepEqual(bag.equippableSlotsFor(entry,'ally','dark-knight',definition.level),[]);
+  assert.equal(bag.get(entry.id),undefined);
+  bag.verifyConsistency();
 });
 
 test('all eligible equipment has complete poses, including shield, unarmed and dual wield',()=>{

@@ -5,7 +5,7 @@ import type { ItemInstance } from '../../domain/items.ts';
 import type { ShopCatalog, Storefront } from '../../domain/shop.ts';
 import { moneyText, splitMoney } from '../../domain/money.ts';
 import { NumberPrompt } from '../number-prompt.ts';
-import { itemDescriptionBody } from '../item-detail-lines.ts';
+import { equipmentComparisonTarget, itemDescriptionBody } from '../item-detail-lines.ts';
 import { SHOP_DESCRIPTION_PRICE_RESERVE, tradeLayout, tradeMessageLayout, tradeMessageScrollLayout, type ShopLayout } from '../shop-layout.ts';
 import { TEXT_COLORS } from '../text-style.ts';
 import { BAG_DESCRIPTION_WIDTH, DESCRIPTION_PANEL, descriptionPanel, descriptionActionLayout } from '../bag-layout.ts';
@@ -79,7 +79,7 @@ export interface ShopTradeModalHost {
   readonly session: Session;
   readonly catalog: ShopCatalog;
   readonly frames: Record<string, string>;
-  readonly viewedMember: () => { classId: string; level: number } | undefined;
+  readonly viewedMember: () => { id?: string; classId: string; level: number } | undefined;
   readonly classNames?: Record<string, string>;
   readonly layout: ShopLayout;
   readonly cleaning: boolean;
@@ -133,6 +133,9 @@ export class ShopTradeModalController {
     v.rect(left, top, panel.width, DESCRIPTION_PANEL.height, 0x000000, 0).setInteractive();
     drawDescriptionPanel(v, h.frames, left, top, panel.width, DESCRIPTION_PANEL.height);
     const member = h.viewedMember();
+    const comparison = selection.kind === 'buy' && !offer?.concealed
+      ? equipmentComparisonTarget(h.session.bag, member?.id ?? 'player', member, entry, item)
+      : undefined;
     const body = itemDescriptionBody({
       item,
       entry,
@@ -144,6 +147,7 @@ export class ShopTradeModalController {
       gemNames: entry.gems.map(id => h.session.bag.catalog.items[id]?.name),
       skill: entry.skill ? h.session.bag.catalog.skillDescriptions?.[entry.skill] : undefined,
       concealed: offer?.concealed,
+      comparison,
     });
     const writer: MenuTextWriter = { add: spec => h.detailText.push(spec) };
     drawDescriptionTitle(body.title, left, top, panel.width, body.color, { writer, keyPrefix: 'shop-detail-title' });

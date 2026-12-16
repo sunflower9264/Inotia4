@@ -25,7 +25,7 @@ import { drawBagRail } from './panels/bag-rail.ts';
 import { drawPopupPanel } from './panels/popup-panel.ts';
 
 import { itemResultDetails } from './item-result-details.ts';
-import { itemDescriptionBody } from './item-detail-lines.ts';
+import { equipmentComparisonTarget, itemDescriptionBody } from './item-detail-lines.ts';
 import { slotFrameImage, updateEquipmentLock } from './slot-frame.ts';
 import { bagLayout, BAG_DESCRIPTION_WIDTH, descriptionActionLayout, descriptionActionLabelSize, descriptionPanel, EQUIPMENT_SLOTS_OFFSET_Y, SIDE_FILTER_TEXT_SIZE } from './bag-layout.ts';
 import { MENU_BODY_HEIGHT, MENU_CANVAS_HEIGHT } from './menu-layout.ts';
@@ -385,9 +385,12 @@ export class BagPage {
     v.rect(left, top, panel.width, panel.height, 0x000000, 0).setInteractive();
     drawDescriptionPanel(v, this.app.menuPanels.assets, left, top, panel.width);
     const actions = this.bagMenu(entry, worn), actionLayout = descriptionActionLayout(panel.width, actions.length);
+    const member = this.member();
+    const comparison = equipmentComparisonTarget(bag, this.host.selectedMemberId, member, entry, item);
     const body = itemDescriptionBody({
       item, entry, numbers: this.app.characterStats.equipment[entry.item], catalog: this.app.characterStats,
-      grades: this.app.shops.grades, member: this.member(), classNames: this.classNames(), gemNames: entry.gems.map(id => bag.catalog.items[id]?.name), skill: entry.skill ? bag.catalog.skillDescriptions?.[entry.skill] : undefined
+      grades: this.app.shops.grades, member, classNames: this.classNames(), gemNames: entry.gems.map(id => bag.catalog.items[id]?.name),
+      skill: entry.skill ? bag.catalog.skillDescriptions?.[entry.skill] : undefined, comparison
     });
     const titleOverflow = descriptionTitleOverflow(v, body.title, panel.width, panel.title.y, panel.scroll.y, actionLayout.scrollHeight),
       scrollX = left + panel.scroll.x, scrollY = top + panel.scroll.y + titleOverflow,

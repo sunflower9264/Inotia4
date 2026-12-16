@@ -1,5 +1,7 @@
+import type { Bag } from '../domain/bag.ts';
 import { equipmentLevel, type ChaosTier } from '../domain/chaos-equipment.ts';
 import { DEFAULT_EQUIPMENT_GRADE, THOUSANDTHS_PER_PERCENT, enhancementBonus, equipmentPower, type CharacterStatsCatalog, type EquipmentNumbers, type Modifier } from '../domain/character-stats.ts';
+import { equipmentModifierTotals } from '../domain/equipment-modifiers.ts';
 import type { ItemDefinition, ItemInstance } from '../domain/items.ts';
 import type { ShopCatalog } from '../domain/shop.ts';
 import type { DescriptionTextPart } from '../domain/description-text.ts';
@@ -9,6 +11,24 @@ import { TEXT_COLORS } from './text-style.ts';
 const GEM_MODIFIER_COLOR = TEXT_COLORS.gemModifier;
 const EQUIPMENT_MODIFIER_COLOR = '#7878ff';
 const DESCRIPTION_COLOR = '#00b4ff';
+const COMPARISON_INCREASE_COLOR = '#00ff00';
+const COMPARISON_DECREASE_COLOR = '#ff0000';
+
+export interface EquipmentComparison {
+  numbers: { label: string; delta: number }[];
+  attributes: { label: string; change: 'changed' | 'added' | 'missing'; delta?: number; percent: boolean }[];
+  traits: { text: string; change: 'added' | 'missing' }[];
+}
+
+export interface EquipmentComparisonSide {
+  item: ItemDefinition;
+  entry: ItemInstance;
+  numbers?: EquipmentNumbers;
+}
+
+export interface EquipmentComparisonOption {
+  current?: EquipmentComparisonSide;
+}
 
 export type ItemDescriptionRow = { parts: DescriptionTextPart[] };
 interface ItemDescriptionBody {
@@ -17,13 +37,22 @@ interface ItemDescriptionBody {
   rows: ItemDescriptionRow[];
 }
 
+function modifierValueText(value: number, percent: boolean): string {
+  return percent ? `${(value / THOUSANDTHS_PER_PERCENT).toFixed(1)}%` : String(value);
+}
+
+function signedModifierText(value: number, percent: boolean): string {
+  const text = modifierValueText(value, percent);
+  return value > 0 ? `+${text}` : text;
+}
+
 function equipmentAttributeLines(catalog: CharacterStatsCatalog, entry: ItemInstance,
   standaloneGem = false, gemNames?: (string | undefined)[]): DescriptionTextPart[] {
   const result: DescriptionTextPart[] = [];
   const add = (modifiers: Modifier[], color: string) => {
     for (const modifier of modifiers) {
       const descriptor = catalog.modifiers[modifier.stat];
-      const value = descriptor.percent ? `${(modifier.value / THOUSANDTHS_PER_PERCENT).toFixed(1)}%` : String(modifier.value);
+      const value = modifierValueText(modifier.value, descriptor.percent);
       if (result.length) result.push({text:'\n'});
       result.push({text:`${descriptor.label}: ${value}`, color});
     }
@@ -44,13 +73,124 @@ function equipmentAttributeLines(catalog: CharacterStatsCatalog, entry: ItemInst
   result.push({text:'镶嵌效果', color:TEXT_COLORS.white});
   gems.forEach((modifier, index) => {
     const descriptor = catalog.modifiers[modifier.stat];
-    const value = descriptor.percent ? `${(modifier.value / THOUSANDTHS_PER_PERCENT).toFixed(1)}%` : String(modifier.value);
-    const signed = modifier.value > 0 ? `+${value}` : value;
+    const signed = signedModifierText(modifier.value, descriptor.percent);
     const name = gemNames?.[index];
     result.push({text:'\n'});
     result.push({text:`${name ? `${name}：` : ''}${descriptor.label} ${signed}`, color:GEM_MODIFIER_COLOR});
   });
   return result;
+}
+
+function traitLines(item: ItemDefinition | undefined): string[] {
+  return (item?.equipment?.description?.classAttributes ?? [])
+    .flatMap(part => part.text.split('\n'))
+    .filter(line => line.trim().length > 0);
+}
+
+export function compareEquipment(catalog: CharacterStatsCatalog, viewed: EquipmentComparisonSide,
+  current?: EquipmentComparisonSide): EquipmentComparison {
+  const powerOf = (side: EquipmentComparisonSide | undefined) => {
+    if (!side) return { attack: 0, magicAttack: 0, defense: 0 };
+    const numbers = side.numbers ?? catalog.equipment[side.entry.item];
+    return numbers ? equipmentPower(numbers, side.entry) : { attack: 0, magicAttack: 0, defense: 0 };
+  };
+  const viewedPower = powerOf(viewed), currentPower = powerOf(current);
+  const powerLabels = [
+    ['attack', '物理攻击'],
+    ['magicAttack', '魔法攻击'],
+    ['defense', '防御力'],
+  ] as const;
+  const numbers = powerLabels.flatMap(([key, label]) => {
+    const delta = viewedPower[key] - currentPower[key];
+    return delta === 0 ? [] : [{ label, delta }];
+  });
+
+  const viewedTotals = equipmentModifierTotals([viewed.entry]);
+  const currentTotals = current ? equipmentModifierTotals([current.entry]) : undefined;
+  const viewedStats = [...viewedTotals].filter(([, value]) => value !== 0);
+  const viewedKeys = new Set(viewedStats.map(([stat]) => stat));
+  const descriptorFor = (stat: string) => catalog.modifiers[stat] ?? { label: stat, percent: false };
+  const attributes: EquipmentComparison['attributes'] = [];
+  for (const [stat, value] of viewedStats) {
+    const descriptor = descriptorFor(stat);
+    const otherValue = currentTotals?.get(stat) ?? 0;
+    if (otherValue === 0) {
+      attributes.push({ label: descriptor.label, change: 'added', percent: descriptor.percent });
+      continue;
+    }
+    const delta = value - otherValue;
+    if (delta !== 0) attributes.push({ label: descriptor.label, change: 'changed', delta, percent: descriptor.percent });
+  }
+  for (const [stat, value] of currentTotals ?? []) {
+    if (value === 0 || viewedKeys.has(stat)) continue;
+    const descriptor = descriptorFor(stat);
+    attributes.push({ label: descriptor.label, change: 'missing', percent: descriptor.percent });
+  }
+
+  const viewedTraits = traitLines(viewed.item), currentTraits = traitLines(current?.item);
+  const viewedTraitSet = new Set(viewedTraits), currentTraitSet = new Set(currentTraits);
+  const traits: EquipmentComparison['traits'] = [];
+  const seenTraits = new Set<string>();
+  for (const text of viewedTraits) {
+    if (currentTraitSet.has(text) || seenTraits.has(text)) continue;
+    seenTraits.add(text);
+    traits.push({ text, change: 'added' });
+  }
+  for (const text of currentTraits) {
+    if (viewedTraitSet.has(text) || seenTraits.has(text)) continue;
+    seenTraits.add(text);
+    traits.push({ text, change: 'missing' });
+  }
+  return { numbers, attributes, traits };
+}
+
+function comparisonParts(catalog: CharacterStatsCatalog, item: ItemDefinition, entry: ItemInstance,
+  numbers: EquipmentNumbers | undefined, option: EquipmentComparisonOption): DescriptionTextPart[] | undefined {
+  const comparison = compareEquipment(catalog, { item, entry, numbers }, option.current);
+  if (!comparison.numbers.length && !comparison.attributes.length && !comparison.traits.length) return undefined;
+  const parts: DescriptionTextPart[] = [{ text: '与当前装备对比', color: TEXT_COLORS.primary }];
+  const addLine = (...runs: DescriptionTextPart[]) => {
+    parts.push({ text: '\n' }, ...runs);
+  };
+  for (const { label, delta } of comparison.numbers) {
+    addLine(
+      { text: `${label} `, color: TEXT_COLORS.white },
+      { text: signedModifierText(delta, false), color: delta > 0 ? COMPARISON_INCREASE_COLOR : COMPARISON_DECREASE_COLOR },
+    );
+  }
+  for (const attribute of comparison.attributes) {
+    if (attribute.change === 'changed') {
+      const delta = attribute.delta!;
+      addLine(
+        { text: `${attribute.label} `, color: TEXT_COLORS.white },
+        { text: signedModifierText(delta, attribute.percent), color: delta > 0 ? COMPARISON_INCREASE_COLOR : COMPARISON_DECREASE_COLOR },
+      );
+    } else {
+      const added = attribute.change === 'added';
+      addLine({ text: `${added ? '+' : '-'}${attribute.label}`, color: added ? COMPARISON_INCREASE_COLOR : COMPARISON_DECREASE_COLOR });
+    }
+  }
+  for (const trait of comparison.traits) {
+    const added = trait.change === 'added';
+    addLine({ text: `${added ? '+' : '-'}${trait.text}`, color: added ? COMPARISON_INCREASE_COLOR : COMPARISON_DECREASE_COLOR });
+  }
+  return parts;
+}
+
+export function equipmentComparisonTarget(bag: Bag, ownerId: string,
+  member: { classId: string; level: number } | undefined, entry: ItemInstance,
+  item: ItemDefinition): EquipmentComparisonOption | undefined {
+  if (!member || !item.equipment) return undefined;
+  const equipment = bag.equipmentFor(ownerId);
+  if (Object.values(equipment).includes(entry.id)) return undefined;
+  const slots = bag.equippableSlotsFor(entry, ownerId, member.classId, member.level);
+  if (!slots.length) return undefined;
+  const slot = slots.find(candidate => !equipment[candidate]) ?? slots[0]!;
+  const currentId = equipment[slot];
+  if (!currentId) return { current: undefined };
+  const current = bag.get(currentId);
+  if (!current) return undefined;
+  return { current: { item: bag.catalog.items[current.item], entry: current } };
 }
 
 export function itemDescriptionBody(options: {
@@ -65,6 +205,7 @@ export function itemDescriptionBody(options: {
   skill?: { name: string; className: string };
   concealed?: boolean;
   chaosTier?: ChaosTier;
+  comparison?: EquipmentComparisonOption;
 }): ItemDescriptionBody {
   const {item, entry, numbers, catalog, grades, member, classNames, gemNames, skill} = options;
   if (options.concealed) return {title:`${item.typeName}（未鉴定）`, color:TEXT_COLORS.muted, rows:[]};
@@ -104,6 +245,13 @@ export function itemDescriptionBody(options: {
   if (attributes.length) {
     if (parts.length) parts.push({text:'\n\n'});
     parts.push(...attributes);
+  }
+  if (options.comparison) {
+    const comparison = comparisonParts(catalog, item, entry, numbers, options.comparison);
+    if (comparison) {
+      if (parts.length) parts.push({text:'\n\n'});
+      parts.push(...comparison);
+    }
   }
   if (skill) {
     if (parts.length) parts.push({text:'\n'});

@@ -1640,6 +1640,92 @@ test('companion equipment buttons validate the selected member and hero buttons 
   assert.notEqual(f.session.bag.equipment['main-hand'], other.id);
 });
 
+test('bag equipment comparison follows the selected member class, level and worn state', async t => {
+  const f = fixture('dark-knight'); t.after(f.cleanup);
+  const reveal = () => {
+    const scroll = f.internals.description.scrolls[0];
+    assert.ok(scroll, '说明滚动区已建立');
+    const point = scroll.content.getWorldTransformMatrix().transformPoint(10, 10);
+    Object.assign(f.scene.input.activePointer, point);
+    f.scene.input.emit('wheel', f.scene.input.activePointer, [], 0, 100000);
+  };
+  const candidate = f.add('dagger');
+  const state = f.session.bag.captureState(), target = state.instances.find(entry => entry.id === candidate.id)!;
+  target.numbers!.baseAttack = 999; target.numbers!.modifiers = [{ stat: 'strength', value: 5 }]; target.numbers!.gemModifiers = [];
+  f.session.bag.restoreState(state);
+  f.menu.debugDescribe(candidate.id); reveal();
+  assert.equal(visibleDomLabels(f).some(label => label.text === '与当前装备对比'), false, '等级不足不显示对比');
+  const orb = f.add('crystal-orb');
+  f.menu.debugDescribe(orb.id); reveal();
+  assert.equal(visibleDomLabels(f).some(label => label.text === '与当前装备对比'), false, '职业不符不显示对比');
+  f.hero.addExperience(Number.MAX_SAFE_INTEGER);
+  f.menu.debugDescribe(candidate.id); reveal();
+  assert.ok(visibleDomLabels(f).some(label => label.text === '与当前装备对比'), '可穿戴装备显示对比');
+  assert.ok(visibleDomLabels(f).some(label => label.style.color === '#00ff00'), '提升项用绿色');
+  f.session.bag.equip(candidate.id, 'main-hand', 'player', f.hero.classId, f.hero.level);
+  f.menu.debugDescribe(candidate.id); reveal();
+  assert.equal(visibleDomLabels(f).some(label => label.text === '与当前装备对比'), false, '已穿戴装备不显示对比');
+
+  const member = f.recruit('warlock');
+  f.select(member.id);
+  f.menu.debugDescribe(candidate.id); reveal();
+  assert.equal(visibleDomLabels(f).some(label => label.text === '与当前装备对比'), false, '切换成员后按该成员职业判定');
+  f.menu.debugDescribe(orb.id); reveal();
+  assert.ok(visibleDomLabels(f).some(label => label.text === '与当前装备对比'), '佣兵可穿戴空槽显示对比');
+  assert.ok(visibleDomLabels(f).some(label => label.text.startsWith('+')), '空槽提升带 + 前缀');
+  f.session.bag.equip(orb.id, 'main-hand', member.id, member.classId, member.level);
+  const orb2 = f.add('crystal-orb');
+  const next = f.session.bag.captureState();
+  for (const entry of next.instances) {
+    if (entry.id === orb.id) { entry.numbers!.modifiers = [{ stat: 'strength', value: 2 }]; entry.numbers!.gemModifiers = []; }
+    if (entry.id === orb2.id) { entry.numbers!.modifiers = [{ stat: 'strength', value: 5 }]; entry.numbers!.gemModifiers = []; }
+  }
+  f.session.bag.restoreState(next);
+  f.menu.debugDescribe(orb.id); reveal();
+  assert.equal(visibleDomLabels(f).some(label => label.text === '与当前装备对比'), false, '佣兵已穿戴装备不显示对比');
+  f.menu.debugDescribe(orb2.id); reveal();
+  assert.ok(visibleDomLabels(f).some(label => label.text === '与当前装备对比'), '佣兵按当前装备显示对比');
+  assert.ok(visibleDomLabels(f).some(label => label.text === '力量 ' && label.style.color === '#ffffff'), '对比词条标签为白色');
+  assert.ok(visibleDomLabels(f).some(label => label.text === '+3' && label.style.color === '#00ff00'), '对比词条提升差值显示绿色');
+});
+
+test('shop buy description compares equipment while sell description does not', t => {
+  const f = fixture('dark-knight'); t.after(f.cleanup);
+  f.hero.addExperience(Number.MAX_SAFE_INTEGER);
+  f.session.gainMoney(1_000_000);
+  const reveal = () => {
+    const scroll = f.internals.description.scrolls[0];
+    assert.ok(scroll, '说明滚动区已建立');
+    const point = scroll.content.getWorldTransformMatrix().transformPoint(10, 10);
+    Object.assign(f.scene.input.activePointer, point);
+    f.scene.input.emit('wheel', f.scene.input.activePointer, [], 0, 100000);
+  };
+  const shop = 'weapons-dealer-f31d78ce';
+  f.menu.openShop(shop, '');
+  const store = f.internals.shopPanel!.store;
+  const current = f.session.bag.get(f.session.bag.equipment['main-hand']!)!;
+  const offer = store.offers.find(value => {
+    const item = items.items[value.instance.item];
+    return !!item?.equipment && !value.sold && !value.concealed && value.instance.item !== current.item
+      && f.session.bag.equippableSlotsFor(value.instance, 'player', f.hero.classId, f.hero.level).includes('main-hand');
+  });
+  assert.ok(offer, '商店存在主角可穿戴的主手装备');
+  const usedStats = new Set([...(current.numbers?.modifiers ?? []), ...(current.numbers?.gemModifiers ?? [])].map(modifier => modifier.stat));
+  const addedStat = Object.keys(stats.modifiers).find(stat => !usedStats.has(stat))!;
+  offer.instance.numbers!.modifiers = [{ stat: addedStat, value: 7 }];
+  offer.instance.numbers!.gemModifiers = [];
+  offer.instance.gems = [];
+  f.scene.click(f.scene.buttons(`购买 ${items.items[offer.instance.item].name}`)[0]!); reveal();
+  assert.ok(visibleDomLabels(f).some(label => label.text === '与当前装备对比'), '购买详情显示对比');
+  assert.ok(visibleDomLabels(f).some(label => label.text === `+${stats.modifiers[addedStat].label}` && label.style.color === '#00ff00'), '新增属性显示绿色 + 属性');
+
+  const spare = f.add('dagger');
+  f.menu.openShop(shop, '');
+  f.scene.click(f.scene.button(`出售 ${items.items[spare.item].name}`)); reveal();
+  assert.ok(visibleDomLabels(f).some(label => label.text === items.items[spare.item].name), '出售详情已经打开');
+  assert.equal(visibleDomLabels(f).some(label => label.text === '与当前装备对比'), false, '出售详情不显示对比');
+});
+
 test('rings fill the first empty ring slot and ask which one to replace when both are full', async t => {
   const f = fixture(); t.after(f.cleanup); f.hero.addExperience(Number.MAX_SAFE_INTEGER);
   const first = f.add('ferrule'), second = f.add('copper-ring'), third = f.add('crystal-ring');

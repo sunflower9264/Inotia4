@@ -406,6 +406,12 @@ export class Bag {
     return this.slotsFor(id, classId).filter(slot => this.planEquipStep(id, slot, owner, classId, level).problem === undefined);
   }
 
+  /** 判定尚未进入背包的装备实例（如商店商品）可穿戴的槽位，不改动背包。 */
+  equippableSlotsFor(entry: ItemInstance, owner = 'player', classId = this.classId, level?: number): EquipmentSlot[] {
+    return this.slotCandidates(entry, classId, false)
+      .filter(slot => this.equipStep(entry, slot, owner, classId, level).problem === undefined);
+  }
+
   equipProblem(id: string, slot: EquipmentSlot, owner = 'player', classId = this.classId, level?: number): string | undefined {
     return this.planEquipStep(id, slot, owner, classId, level).problem;
   }

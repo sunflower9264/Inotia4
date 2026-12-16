@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { itemDescriptionBody } from '../src/ui/item-detail-lines.ts';
+import { itemDescriptionBody, type EquipmentComparisonOption } from '../src/ui/item-detail-lines.ts';
 import { itemNameColor } from '../src/ui/item-name-color.ts';
 import { plainDescription } from '../src/domain/description-text.ts';
 import { layoutDescriptionText } from '../src/ui/description-text-layout.ts';
@@ -15,9 +15,12 @@ const items = read<ItemCatalog>('items'), stats = read<CharacterStatsCatalog>('c
 const keyOf = (name: string) => Object.entries(items.items).find(([, value]) => value.name === name)![0];
 const entry = (name:string, grade=7):ItemInstance => ({id:'instance',item:keyOf(name),quantity:1,enhancement:3,gems:[],
   numbers:{modifiers:[],gemModifiers:[],magicPercent:20,sockets:3,enhancementUses:7,grade,baseAttack:300,baseDefense:50}});
-const describe = (value:ItemInstance, member?:{classId:string;level:number}, concealed=false, classNames?:Record<string,string>, chaosTier?:ChaosTier) => itemDescriptionBody({
+const describe = (value:ItemInstance, member?:{classId:string;level:number}, concealed=false, classNames?:Record<string,string>, chaosTier?:ChaosTier, comparison?:EquipmentComparisonOption) => itemDescriptionBody({
   item:items.items[value.item],entry:value,numbers:stats.equipment[value.item],catalog:stats,grades:shops.grades,member,classNames,
-  gemNames:value.gems.map(id=>items.items[id]?.name),concealed,chaosTier});
+  gemNames:value.gems.map(id=>items.items[id]?.name),concealed,chaosTier,comparison});
+const partsOf = (body:ReturnType<typeof describe>) => (body.rows[0] as {parts:{text:string;color?:string}[]}).parts;
+const compared = (viewed:ItemInstance, current?:ItemInstance, member={classId:'warrior',level:105}) =>
+  describe(viewed,member,false,undefined,undefined,{current:current?{item:items.items[current.item],entry:current}:undefined});
 const classNames = Object.fromEntries((read<{classes:{id:string;name:string}[]}>('story-classes').classes).map(value => [value.id, value.name]));
 const bodyText = (body:ReturnType<typeof describe>) => body.rows.map(row=>typeof row==='string'?row:plainDescription(row.parts)).join('\n');
 
@@ -114,6 +117,74 @@ test('color runs keep the same measured Chinese and Unicode line breaks',()=>{
   const lines=layoutDescriptionText(parts,3,text=>Array.from(text).length);
   assert.deepEqual(lines.map(line=>line.runs.map(run=>run.text).join('')),['魔法消','耗😀','下一等','级']);
   assert.deepEqual(lines[0].runs,[{text:'魔法',color:'#ff0000',x:0},{text:'消',color:'#00b4ff',x:2}]);
+});
+
+test('equipment comparison shows signed numeric and modifier deltas with increase and decrease colors',()=>{
+  const viewed=entry('短剑'),current=entry('短剑');
+  viewed.numbers={modifiers:[{stat:'strength',value:3},{stat:'vitality',value:3},{stat:'criticalRate',value:40},{stat:'evasionBonus',value:10}],
+    gemModifiers:[{stat:'strength',value:2}],magicPercent:0,sockets:3,enhancementUses:7,grade:7,baseAttack:300,baseDefense:50};
+  viewed.gems=['novice-jewel'];
+  current.numbers={modifiers:[{stat:'strength',value:2},{stat:'vitality',value:3},{stat:'criticalRate',value:50},{stat:'hitBonus',value:20}],
+    gemModifiers:[],magicPercent:0,sockets:3,enhancementUses:7,grade:7,baseAttack:288,baseDefense:55};
+  const body=compared(viewed,current),parts=partsOf(body);
+  assert.ok(bodyText(body).includes('与当前装备对比'));
+  const next=(label:string)=>{const index=parts.findIndex(part=>part.text===label);assert.ok(index>=0,`缺少 ${label}`);return parts[index+1]!;};
+  assert.deepEqual(parts.find(part=>part.text==='物理攻击 '),{text:'物理攻击 ',color:'#ffffff'});
+  assert.deepEqual(next('物理攻击 '),{text:'+12',color:'#00ff00'});
+  assert.deepEqual(next('防御力 '),{text:'-5',color:'#ff0000'});
+  assert.equal(parts.some(part=>part.text==='魔法攻击 '),false,'相同魔法攻击不显示');
+  assert.deepEqual(next('力量 '),{text:'+3',color:'#00ff00'});
+  assert.deepEqual(next('暴击率 '),{text:'-1.0%',color:'#ff0000'});
+  assert.deepEqual(parts.find(part=>part.text==='+回避率'),{text:'+回避率',color:'#00ff00'});
+  assert.deepEqual(parts.find(part=>part.text==='-命中率'),{text:'-命中率',color:'#ff0000'});
+  assert.equal(parts.some(part=>part.text==='体力 '),false,'相同属性不显示');
+});
+
+test('equipment comparison against an empty slot lists only green gains',()=>{
+  const viewed=entry('短剑');
+  viewed.numbers={modifiers:[{stat:'strength',value:4},{stat:'criticalRate',value:50}],gemModifiers:[],magicPercent:20,
+    sockets:3,enhancementUses:7,grade:7,baseAttack:300,baseDefense:50};
+  const body=compared(viewed),parts=partsOf(body);
+  assert.ok(bodyText(body).includes('与当前装备对比'));
+  assert.deepEqual(parts.find(part=>part.text==='物理攻击 '),{text:'物理攻击 ',color:'#ffffff'});
+  assert.deepEqual(parts[parts.findIndex(part=>part.text==='物理攻击 ')+1],{text:'+300',color:'#00ff00'});
+  assert.deepEqual(parts[parts.findIndex(part=>part.text==='魔法攻击 ')+1],{text:'+60',color:'#00ff00'});
+  assert.deepEqual(parts[parts.findIndex(part=>part.text==='防御力 ')+1],{text:'+50',color:'#00ff00'});
+  assert.deepEqual(parts.find(part=>part.text==='+力量'),{text:'+力量',color:'#00ff00'});
+  assert.deepEqual(parts.find(part=>part.text==='+暴击率'),{text:'+暴击率',color:'#00ff00'});
+  assert.equal(parts.some(part=>part.color==='#ff0000'),false);
+});
+
+test('equipment comparison lists trait line differences and stays hidden when nothing differs',()=>{
+  const viewed=entry('皮甲'),current=entry('长袍');
+  viewed.numbers={modifiers:[],gemModifiers:[],magicPercent:0,sockets:3,enhancementUses:7,grade:7,baseAttack:0,baseDefense:15};
+  current.numbers={modifiers:[],gemModifiers:[],magicPercent:0,sockets:3,enhancementUses:7,grade:7,baseAttack:0,baseDefense:4};
+  const parts=partsOf(compared(viewed,current));
+  assert.deepEqual(parts.find(part=>part.text==='+暴击率: 10.0%'),{text:'+暴击率: 10.0%',color:'#00ff00'});
+  assert.deepEqual(parts.find(part=>part.text==='+左手攻击概率: 5.0%'),{text:'+左手攻击概率: 5.0%',color:'#00ff00'});
+  assert.deepEqual(parts.find(part=>part.text==='-魔法攻击增加率: 12.0%'),{text:'-魔法攻击增加率: 12.0%',color:'#ff0000'});
+
+  const same=entry('皮甲');
+  same.numbers=structuredClone(viewed.numbers);
+  const hidden=compared(same,structuredClone(same));
+  assert.equal(bodyText(hidden).includes('与当前装备对比'),false,'完全相同不显示对比区');
+
+  const shared=entry('皮甲'),other=entry('皮甲');
+  shared.numbers={...structuredClone(viewed.numbers),modifiers:[{stat:'strength',value:2}]};
+  other.numbers={...structuredClone(viewed.numbers),modifiers:[]};
+  const sharedParts=partsOf(compared(shared,other));
+  assert.ok(bodyText(compared(shared,other)).includes('与当前装备对比'),'词条差异仍显示对比区');
+  assert.equal(sharedParts.some(part=>part.text.startsWith('+暴击率')||part.text.startsWith('-暴击率')),false,'相同固有属性不显示');
+});
+
+test('equipment comparison counts gem modifiers together with native modifiers',()=>{
+  const viewed=entry('短剑'),current=entry('短剑');
+  viewed.gems=['novice-jewel'];
+  viewed.numbers={modifiers:[],gemModifiers:[{stat:'criticalRate',value:50}],magicPercent:0,sockets:3,enhancementUses:7,grade:7,baseAttack:300,baseDefense:50};
+  current.numbers={modifiers:[{stat:'criticalRate',value:30}],gemModifiers:[],magicPercent:0,sockets:3,enhancementUses:7,grade:7,baseAttack:300,baseDefense:50};
+  const parts=partsOf(compared(viewed,current));
+  assert.deepEqual(parts.find(part=>part.text==='暴击率 '),{text:'暴击率 ',color:'#ffffff'});
+  assert.deepEqual(parts[parts.findIndex(part=>part.text==='暴击率 ')+1],{text:'+2.0%',color:'#00ff00'});
 });
 
 test('content validation rejects invalid native presentation colors and grades',()=>{
