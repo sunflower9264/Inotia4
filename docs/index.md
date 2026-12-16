@@ -14,7 +14,7 @@
 | 你要做什么 | 先读哪篇 Wiki 概念页 | 必看局部护栏 | 最小验证起点 |
 |---|---|---|---|
 | 理清启动装配、模块依赖方向、`Session` 事务或三套时钟 | [系统架构、分层与会话核心](architecture.md) | [src/AGENTS.md](../src/AGENTS.md)、[domain/AGENTS.md](../src/domain/AGENTS.md) | `npm test -- tests/domain-dag-and-session-collaborators.test.ts tests/session-lifecycle.test.ts` |
-| 写/改剧情脚本、任务条件、演员绑定、交互距离或跳过演出 | [剧情编排、任务状态机与电影舞台](story-and-quests.md) | [domain/AGENTS.md](../src/domain/AGENTS.md)、[scenes/AGENTS.md](../src/scenes/AGENTS.md) | `npm run validate:content`、`npm run audit:story`；浏览全部任务、对白与完成台词接入状态可开任务剧情工作台 `http://localhost:4003/tools/warrior-viewer/quests.html` |
+| 写/改剧情脚本、任务条件、演员绑定、交互距离或跳过演出 | [剧情编排、任务状态机与电影舞台](story-and-quests.md) | [domain/AGENTS.md](../src/domain/AGENTS.md)、[scenes/AGENTS.md](../src/scenes/AGENTS.md) | `npm run validate:content`、`npm run audit:story`；浏览全部任务可开任务剧情工作台 `http://localhost:4003/tools/warrior-viewer/quests.html`，对照原版与重制改动可开剧情改动工作台 `http://localhost:4003/tools/warrior-viewer/story-changes.html` |
 | 查某个任务/事件/脚本的归属与关联 | [剧情编排、任务状态机与电影舞台](story-and-quests.md)（“内容归属与关联字段”） | [application/AGENTS.md](../src/application/AGENTS.md)、[tools/AGENTS.md](../tools/AGENTS.md) | `npm run story:map -- --quest quest-301`、`npm run story:audit` |
 | 改普攻/技能范围、伤害反应、刷怪刷新、佣兵跟随/战术或召唤物 | [战斗内核、敌人生命周期与队伍 AI](combat-and-ai.md) | [domain/AGENTS.md](../src/domain/AGENTS.md)、[scenes/AGENTS.md](../src/scenes/AGENTS.md) | `npm test -- tests/combat-kernel.test.ts tests/party-follow.test.ts` |
 | 查/调五维面板、命中闪避减伤、技能/状态/仇恨公式，或查怪物缩放、佣兵掷骰、强化混沌与定价表 | [角色面板与战斗伤害数值](character-and-combat-numbers.md)、[成长、装备强化与经济数值](progression-and-economy-numbers.md) | [domain/AGENTS.md](../src/domain/AGENTS.md) | `npm test -- tests/character-stats.test.ts tests/physical-hit.test.ts tests/enemy-stats.test.ts tests/enhancement.test.ts` |
@@ -85,7 +85,7 @@
   - [tests/helpers/AGENTS.md](../tests/helpers/AGENTS.md) — 确定性无头剧情跑图与舞台快照测试驱动。
   - [tests/support/AGENTS.md](../tests/support/AGENTS.md) — 战斗/场景/DOM 测试替身、官方内容索引与段场景驱动。
 - [tools/AGENTS.md](../tools/AGENTS.md) — 构建、内容编译、五类无损 WebP 图集、静态服务、热更新、APK 与 `lint-wiki` 脚本护栏。
-  - [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md) — 角色与剧情只读调试工作台（龙枪武士 7 部位、14 把长枪、四向动作与原型导出；任务剧情工作台覆盖全部 352 条正式任务与 9 个世界剧情组，按真实游玩时间线查触发、对白、完成台词接入状态与缺口）。
+  - [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md) — 角色、剧情、剧情改动、天气与地图只读调试工作台（龙枪武士 7 部位/14 把长枪动作工作台；任务剧情工作台 100% 覆盖 352 条正式任务与 9 个世界剧情组；剧情改动工作台双栏对照 271 条改动任务与 5 项世界机制迁移的原版与现版差异；天气效果工作台与地图连接工作台）。
 
 ### 项目内置 Agent 技能（`.agents/skills/`）
 - [角色动画与特效工坊（character-animation-craft）](../.agents/skills/character-animation-craft/SKILL.md) — 2.5D 像素角色纸娃娃握把、遮挡层序、刀光/枪芒特效制作与 `inspect-animation-quality.ts` 自动化几何验收（改角色动作或新做武器样板前必读）。

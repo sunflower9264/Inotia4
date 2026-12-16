@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 剧情编排、任务状态机与电影舞台
-updated: 2026-12-15
+updated: 2026-12-16
 sources:
   - public/content/campaign.json
   - src/domain/content.ts
@@ -84,7 +84,14 @@ sources:
   - tools/warrior-viewer/quest-format.ts
   - tools/warrior-viewer/quest-script.ts
   - tools/warrior-viewer/quests-main.ts
+  - tools/warrior-viewer/story-changes-types.ts
+  - tools/warrior-viewer/story-changes-baseline.ts
+  - tools/warrior-viewer/story-changes-notes.ts
+  - tools/warrior-viewer/story-changes-model.ts
+  - tools/warrior-viewer/story-changes-main.ts
+  - tools/generate-story-changes-baseline.ts
   - tests/quest-workbench.test.ts
+  - tests/story-changes-workbench.test.ts
   - tests/formal-ui-narration.test.ts
 related:
   - architecture.md
@@ -257,6 +264,8 @@ npm run story:audit                         # 归属校验；结构统计不作�
 左栏搜索覆盖任务名、人物名、地图名、交互对象、掉落物品和对白正文，提供 `全部 / 主线 / 支线 / 世界剧情` 四项筛选（`全部` 态搜索同时命中世界剧情组并以独立分隔区展示）；URL 哈希 `#1`–`#352` 记住当前正式任务、`#world-<组键>` 记住当前世界剧情组。全量 352 条任务与 9 个世界剧情组（含掉落规则）均保持零内部 ID 泄露，不显示 `quest-*`、`event-*`、`npc-*`、`enemy-*`、`map-*`、`story:*` 等内部 ID 与文本控制码。
 
 工作台只读：它不修改 `campaign.json`，也不影响游戏运行时。要改任务、对白或演出，仍然编辑 `public/content/campaign.json`，刷新页面即可看到最新内容。页面源码是 `quest-model.ts`、`quest-format.ts`、`quest-script.ts`、`quests-main.ts`、`quests.html` 与 `quests.css`，职责见 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)，回归测试（含 672 事件与 3 掉落规则全覆盖、零退化文案与零内部 ID 泄露不变量）用 `npm test -- tests/quest-workbench.test.ts` 运行。
+
+同目录另设「剧情改动工作台」（`http://localhost:4003/tools/warrior-viewer/story-changes.html`，通过顶部 `.workbench-tabs` 与其余四个工作台互通）：由 `tools/generate-story-changes-baseline.ts` 从原版基线（`7f5578b6`）与重构前基线（`5e356d69`）提取只读快照 `story-changes-baseline.ts`，运行时实时读取 `public/content/*.json` 并在双栏对照卡中写明「原版是啥」与「现在咋改的」，覆盖全部 271 条改动任务（主线重构 37、凯恩的记忆重构与勘误 26、终局任务链 14、单次支线重构 43、融合器台词润色 9、前置对白/演出/奖励/完成台词补全 142，其中 132 条核心改造配有独立人工对照摘要，53 条仅接入完成台词默认折叠勾选可看）与 5 项世界机制迁移，支持分类筛选、关键词搜索、直接展开新增/改写剧本卡片及一键跳往 `quests.html#<序号>` 查看完整时间线。基线一致性用 `node tools/generate-story-changes-baseline.ts --check` 验证，回归测试用 `npm test -- tests/story-changes-workbench.test.ts` 运行。
 
 ## 3. 演员身份（`ActorRef`）、来源（`authority`）与舞台隔离
 

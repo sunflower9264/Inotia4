@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-16] feat | 新增「剧情改动工作台」标签页，双栏对照原版与当前剧情改动
+
+- **确定性基线提取器与只读数据层（`tools/generate-story-changes-baseline.ts`、`tools/warrior-viewer/story-changes-types.ts`、`story-changes-baseline.ts`、`story-changes-notes*.ts`）**：从原版基线（`7f5578b6`）与重构前基线（`5e356d69`）对比当前 `public/content/` 生成 271 条任务改动与 5 项世界机制迁移的只读基线快照（精确归因 38/38 条防重刷新规则、48/48 项任务道具掉率调整、1 处敌人名称勘误与 2 张地图 11 处退役地面拾取点清理），并为 129 条重构任务与 3 条支线第 5 批任务补齐 132 条以 `HEAD` 实情为准的人工原版/现版对照摘要。
+- **双栏对照界面与统一工作台导航（`tools/warrior-viewer/story-changes.{html,css}`、`story-changes-model.ts`、`story-changes-main.ts` 及全部 5 个工作台 HTML `.workbench-tabs`）**：在动作、任务剧情、天气与地图连接工作台顶部统一接入第 5 个标签页「剧情改动工作台」（`http://localhost:4003/tools/warrior-viewer/story-changes.html`）；提供 6 类筛选、关键词搜索、`含仅接入完成台词（+53）` 开关、双栏「原版是啥」vs「现在咋改的」实时对照卡、可折叠新增/改写剧本卡片及一键跳转 `quests.html#<序号>`。
+- **回归测试与文档同步（`tests/story-changes-workbench.test.ts`、`tools/warrior-viewer/AGENTS.md`、`docs/index.md`、`docs/story-and-quests.md`）**：覆盖全量 271 条任务与 5 项世界机制迁移的零内部 ID/控制码泄露、132 条人工摘要全覆盖、代表性改动核验及 5 个工作台 `.workbench-tabs` 一致性断言；`node tools/generate-story-changes-baseline.ts --check`、`npm run typecheck`、`npm run typecheck:tools`、`npx tsc --noEmit -p tools/warrior-viewer/tsconfig.json`、`npm run lint:code`、`npm run lint:wiki` 与工作台单测全部通过。
+
+---
+
 ## [2026-12-15] refactor | 存档格式定为 100，删除旧档迁移
 
 - **存档（`src/domain/save-format.ts`、`src/domain/save-game.ts`）**：`SAVE_FORMAT` 改为 100，读档只接受这一版本；小于 100 的记录按过旧处理，本地槽位为空、云端恢复报错，大于 100 的记录提示先更新游戏。删除 `save-migrations.ts` 与只服务旧版本的任务改造迁移文件，历史存档不再升级。

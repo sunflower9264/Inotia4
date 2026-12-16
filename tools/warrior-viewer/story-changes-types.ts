@@ -92,7 +92,6 @@ export interface BaselineQuestChangeRecord {
   readonly overhaulStage: 'post-v9' | 'pre-v9-only';
   readonly tags: readonly StoryChangeTag[];
   readonly original: BaselineQuestStageState;
-  readonly preOverhaul?: BaselineQuestStageState;
   readonly preOverhaulNotes?: readonly string[];
   readonly addedEventIds: readonly string[];
   readonly modifiedEventIds: readonly string[];

@@ -676,7 +676,7 @@ function buildWorldMigrations(
       originalSummary: '原版流放之地 6 层三扇封门钥匙与 7 层未知开关依赖多条日志外隐藏任务联动控制，开锁与扳动开关时缺少清晰的现场反馈文案。',
       currentSummary: `改由 ${exileEvents.length} 条独立世界事件配合 ${itemDropRuleCount} 条声明式任务道具掉落规则直接驱动，并补齐开锁与正确开关咬合时的现场旁白反馈。`,
       originalPoints: [
-        '流放之地 6 层三把封门钥匙靠隐藏任务状态判定掉落，7 层四个开关由隐藏任务计数推进',
+        '流放之地 6 层三把封门钥匙靠隐藏任务状态判定掉落，7 层三个未知开关由三条独立隐藏任务分别承接（1 处开锁、2 处陷阱传回 5 层）',
         '打开封门或扳动正确开关后缺少可读反馈，玩家难以判断机关是否生效',
       ],
       currentPoints: [
@@ -689,18 +689,18 @@ function buildWorldMigrations(
     },
     {
       key: 'bandit-and-well-switches',
-      title: '塔卡尔水井与红巾盗贼团地下室四机关原生事件化',
+      title: '塔拉加丛林古井与红帽盗贼团山寨地下四机关原生事件化',
       batchLabel: '世界机制与演出体系迁移',
       tags: ['world-mechanism', 'presentation-beat'],
-      originalSummary: '原版塔卡尔森林水井交互与红巾盗贼团地下室四个机关开关各自挂在独立的日志外隐藏任务下，与主线状态割裂且缺乏机关声效文案。',
-      currentSummary: `水井与地下室 ${banditSwitchEvents.length} 处开关全部改为直接归属对应主线的近身交互事件，并在每次扳动开关后给出机关咬合旁白。`,
+      originalSummary: '原版塔拉加丛林古井打水与红帽盗贼团山寨地下四个机关开关各自挂在独立的日志外隐藏任务下，与主线状态割裂且缺乏机关声效文案。',
+      currentSummary: `古井打水与山寨地下 ${banditSwitchEvents.length} 处开关全部改为直接归属对应主线的近身交互事件，分别补充打水旁白与扳动开关后的机关咬合旁白。`,
       originalPoints: [
-        '塔卡尔森林水井原本是一条隐藏任务，与主线「毒气弥漫的水井」分两条状态轨推进',
-        `红巾盗贼团地下室 ${banditSwitchEvents.length} 个开关原本用隐藏任务记录触发，缺乏交互提示`,
+        '塔拉加丛林古井打水原本是一条独立的日志外隐藏任务，与主线「解毒剂的材料」分两条状态轨推进',
+        `红帽盗贼团山寨地下 ${banditSwitchEvents.length} 个开关原本伪装为隐藏任务目标，缺乏交互提示`,
       ],
       currentPoints: [
-        '塔卡尔森林水井改为原生近身交互事件，直接衔接主线水井调查与投药推进',
-        `红巾盗贼团地下室 ${banditSwitchEvents.length} 个开关拆为独立近身事件，扳动即播放「地下深处传来机关咬合声」旁白`,
+        '塔拉加丛林古井改为原生近身交互事件，交互即从古井打取一桶清澈的水并衔接主线「解毒剂的材料」（与蓝毒蛛护根战支持任意顺序完成）',
+        `红帽盗贼团山寨地下 ${banditSwitchEvents.length} 个开关拆为独立近身事件，扳动即播放「扳下开关后，地下深处传来一阵沉闷的机关咬合声。」旁白`,
       ],
       relatedQuestIds: ['quest-78', 'quest-197'],
       relatedWorldGroupKeys: ['world-misc'],
@@ -1095,7 +1095,6 @@ export function generateStoryChangesBaseline(rootDir: string): GeneratedStoryCha
     const preQuest = preQuestMap.get(headQuest.id)!;
 
     const original = buildStageState(raw, rawQuest);
-    const preState = buildStageState(pre, preQuest);
     const current = buildStageState(head, headQuest);
 
     const addedEventIds = [...(addedEventsByQuest.get(headQuest.id) ?? [])].sort();
@@ -1109,8 +1108,6 @@ export function generateStoryChangesBaseline(rootDir: string): GeneratedStoryCha
     const battleNameChanges = battleNamesByQuest.get(headQuest.id) ?? [];
     const removedMapSpawns = mapSpawnsByQuest.get(headQuest.id) ?? [];
 
-    // Build preOverhaul + preOverhaulNotes for post-v9 quests that also had pre-v9 changes
-    let preOverhaul: BaselineQuestStageState | undefined;
     let preOverhaulNotes: string[] | undefined;
     if (cls.overhaulStage === 'post-v9') {
       const notes: string[] = [];
@@ -1132,18 +1129,6 @@ export function generateStoryChangesBaseline(rootDir: string): GeneratedStoryCha
       }
       if (!sameJson(rawQuest.rewards, preQuest.rewards)) {
         notes.push('早先已调整任务奖励条目');
-      }
-      const preStageMeaningfullyChanged =
-        original.completion !== preState.completion
-        || !sameJson(original.goals, preState.goals)
-        || !sameJson(original.handoverItems, preState.handoverItems)
-        || original.description !== preState.description
-        || original.rewardExp !== preState.rewardExp
-        || original.rewardMoney !== preState.rewardMoney
-        || !sameJson(original.rewardItems, preState.rewardItems)
-        || BATCH5_OVERHAULED_IDS.has(headQuest.id);
-      if (preStageMeaningfullyChanged) {
-        preOverhaul = preState;
       }
       if (notes.length > 0) {
         assertNoInternalIdLeak(`preOverhaulNotes:${headQuest.id}`, notes);
@@ -1274,7 +1259,6 @@ export function generateStoryChangesBaseline(rootDir: string): GeneratedStoryCha
       overhaulStage: cls.overhaulStage,
       tags,
       original,
-      ...(preOverhaul ? { preOverhaul } : {}),
       ...(preOverhaulNotes ? { preOverhaulNotes } : {}),
       addedEventIds,
       modifiedEventIds,
@@ -1368,7 +1352,6 @@ function compactRecordLiteral(rec: BaselineQuestChangeRecord): string {
     `tags:${toTsLiteral(rec.tags)}`,
     `original:${compactStageLiteral(rec.original)}`,
   ];
-  if (rec.preOverhaul) fields.push(`preOverhaul:${compactStageLiteral(rec.preOverhaul)}`);
   if (rec.preOverhaulNotes?.length) fields.push(`preOverhaulNotes:${toTsLiteral(rec.preOverhaulNotes)}`);
   if (rec.addedEventIds.length) fields.push(`addedEventIds:${toTsLiteral(rec.addedEventIds)}`);
   if (rec.modifiedEventIds.length) fields.push(`modifiedEventIds:${toTsLiteral(rec.modifiedEventIds)}`);
@@ -1427,7 +1410,6 @@ export function renderBaselineModule(data: GeneratedStoryChangesData): string {
     '    overhaulStage: input.overhaulStage,',
     '    tags: input.tags,',
     '    original: input.original,',
-    '    ...(input.preOverhaul ? { preOverhaul: input.preOverhaul } : {}),',
     '    ...(input.preOverhaulNotes ? { preOverhaulNotes: input.preOverhaulNotes } : {}),',
     '    addedEventIds: input.addedEventIds ?? [],',
     '    modifiedEventIds: input.modifiedEventIds ?? [],',

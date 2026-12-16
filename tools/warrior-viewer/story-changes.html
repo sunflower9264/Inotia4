@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>剧情改动工作台 · 艾诺迪亚4 重制版</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./quests.css">
+  <link rel="stylesheet" href="./story-changes.css">
+</head>
+<body class="quests-page story-changes-page">
+  <header class="masthead">
+    <div>
+      <span class="eyebrow">艾诺迪亚4 重制版 · 剧情改动对照</span>
+      <h1>剧情改动工作台<span>对照原版逐条查看玩法重构、新增剧情战与台词升级</span></h1>
+    </div>
+    <div class="masthead-right">
+      <p id="status" role="status">正在读取剧情改动基线…</p>
+    </div>
+  </header>
+
+  <nav class="workbench-tabs" aria-label="工作台分类">
+    <a href="./index.html">动作工作台</a>
+    <a href="./quests.html">任务剧情工作台</a>
+    <a href="./story-changes.html" aria-current="page">剧情改动工作台</a>
+    <a href="./weather.html">天气效果工作台</a>
+    <a href="./challenge.html">地图连接工作台</a>
+  </nav>
+
+  <main class="quests-workspace">
+    <aside class="quest-list-panel">
+      <div class="quest-controls">
+        <label class="quest-search-field">
+          <span>搜索</span>
+          <input id="change-search" type="search" placeholder="任务名、地图、敌人、原版/现版改动说明">
+        </label>
+        <div id="change-filters" class="filter-pills change-filter-pills" aria-label="改动分类筛选">
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="main-overhaul" aria-pressed="false">主线重构</button>
+          <button type="button" data-filter="postgame-overhaul" aria-pressed="false">记忆与终局</button>
+          <button type="button" data-filter="side-all" aria-pressed="false">支线重构</button>
+          <button type="button" data-filter="story-polish" aria-pressed="false">对白与补全</button>
+          <button type="button" data-filter="world-migration" aria-pressed="false">世界机制</button>
+        </div>
+        <label class="quest-toggle">
+          <input id="include-ct-only" type="checkbox">
+          <span id="include-ct-only-label">含仅接入完成台词（+53）</span>
+        </label>
+        <p id="list-summary" class="hint"></p>
+      </div>
+      <nav id="change-list" class="quest-list" aria-label="剧情改动列表"></nav>
+    </aside>
+
+    <section id="change-detail" class="quest-detail" aria-live="polite">
+      <p class="detail-placeholder">正在整理原版与现版剧情对照数据…</p>
+    </section>
+  </main>
+
+  <script type="module" src="./story-changes-main.ts"></script>
+</body>
+</html>
