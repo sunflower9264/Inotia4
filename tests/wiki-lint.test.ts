@@ -13,7 +13,7 @@ import {
 } from '../tools/lint-wiki.ts';
 
 async function buildMinimalWorkspace(): Promise<string> {
-  const root = await mkdtemp(path.join(tmpdir(), 'inoita-wiki-lint-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'game-wiki-lint-'));
   await mkdir(path.join(root, 'docs'), { recursive: true });
   await mkdir(path.join(root, 'src'), { recursive: true });
   await writeFile(
@@ -78,7 +78,7 @@ async function buildMinimalWorkspace(): Promise<string> {
 test('extractRelativeMarkdownLinks, extractRepoCodePaths and extractNpmRunScripts handle code fences and wildcards safely', () => {
   const sample = [
     '正常链接 [架构](architecture.md#state) 与 [规则](../AGENTS.md)。',
-    '外链 [网站](https://catgo.online/path) 与锚点 [本页](#top) 忽略。',
+    '外链 [网站](https://example.com/path) 与锚点 [本页](#top) 忽略。',
     '行内代码 `[伪链接](not-a-real-file.md)`、`src/app.ts`、`src/domain/story-*.ts`、`src/ui/`。',
     '命令 `npm run lint:wiki`、`npm run atlas:{icons,props}`、`npm run typecheck`。',
     '```markdown',

@@ -1,4 +1,11 @@
 {
   "version": 2,
-  "releases": []
+  "releases": [
+    {
+      "gameVersion": "0.1.0",
+      "entries": [
+        "ARPG Paper-Doll Starter Kit 初始版本。"
+      ]
+    }
+  ]
 }

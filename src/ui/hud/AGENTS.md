@@ -17,4 +17,4 @@
 ## 关联 Wiki 与验证
 
 - 关联概念页：[界面与渲染生命周期](../../../docs/ui-and-rendering.md)。
-- 验证：`npm run typecheck`；`npm test -- tests/world-hud.test.ts tests/status-hud.test.ts tests/keyboard-actions.test.ts`。
+- 验证：`npm run typecheck`；`npm test -- tests/world-hud.test.ts tests/keyboard-actions.test.ts`。

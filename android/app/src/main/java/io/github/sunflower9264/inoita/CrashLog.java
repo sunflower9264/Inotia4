@@ -14,7 +14,7 @@ import java.util.Locale;
 
 final class CrashLog {
 
-    private static final String TAG = "InotiaCrash";
+    private static final String TAG = "GameCrash";
     static final String CRASH_LOG_FILE = "crash.log";
     private static final String STARTUP_LOG_FILE = "startup.log";
     private static final long MAX_LOG_BYTES = 256 * 1024;

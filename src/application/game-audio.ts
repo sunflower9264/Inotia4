@@ -1,6 +1,7 @@
 import type { PhysicalHit } from '../domain/physical-hit.ts';
 import { versionedAsset } from './asset-version.ts';
 import { deviceStorage, readJsonStorage, writeJsonStorage } from './device-storage.ts';
+import { AUDIO_SETTINGS_STORAGE_KEY } from './game-config.ts';
 import type Phaser from 'phaser';
 
 /** 音频目录结构版本；内容 JSON 与运行时必须一致，改结构时加一。 */
@@ -64,7 +65,7 @@ export interface AudioCatalog {
 interface AudioPreferences { music: number; effects: number }
 const MUSIC_CACHE_RETENTION = 1;
 export interface StoryAudioState { music: string | null; ambience: string | null }
-const STORAGE_KEY = 'inotia4.audio.v1';
+const STORAGE_KEY = AUDIO_SETTINGS_STORAGE_KEY;
 /** 升级音效不在目录结构的任何索引里，只能按资源名直接引用。 */
 const LEVEL_UP_EFFECT = 'Common_LevelUp';
 const PRELOAD_BATCH = 6;

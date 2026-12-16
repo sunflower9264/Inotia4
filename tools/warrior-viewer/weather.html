@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>天气效果工作台 · 艾诺迪亚4 重制版</title>
+  <title>天气效果工作台</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./weather.css">
 </head>
 <body class="weather-page">
   <header class="masthead">
     <div>
-      <span class="eyebrow">艾诺迪亚4 重制版 · 天气工作台</span>
-      <h1>天气效果工作台<span>在真实地图背景上实时预览环境效果与雨雪原型</span></h1>
+      <span class="eyebrow">2.5D ARPG 开发工作台 · 天气效果</span>
+      <h1>天气效果工作台<span>在真实地图背景上实时预览环境贴图与雨雪降水效果</span></h1>
     </div>
     <div class="masthead-right">
       <p id="status" role="status">正在读取地图内容…</p>
@@ -19,21 +19,19 @@
   </header>
 
   <nav class="workbench-tabs" aria-label="工作台分类">
-    <a href="./index.html">动作工作台</a>
+    <a href="./index.html">角色与纸娃娃工作台</a>
     <a href="./quests.html">任务剧情工作台</a>
-    <a href="./story-changes.html">剧情改动工作台</a>
     <a href="./weather.html" aria-current="page">天气效果工作台</a>
-    <a href="./challenge.html">地图连接工作台</a>
   </nav>
 
   <main class="weather-workspace">
     <aside class="weather-controls">
       <section class="control-group">
         <h2>效果</h2>
-        <h3 class="control-subheading">原版环境</h3>
-        <div id="original-effects" class="effect-buttons" role="group" aria-label="原版环境效果"></div>
-        <h3 class="control-subheading">新效果（未接入）</h3>
-        <div id="prototype-effects" class="effect-buttons" role="group" aria-label="新效果原型"></div>
+        <h3 class="control-subheading">环境贴图</h3>
+        <div id="original-effects" class="effect-buttons" role="group" aria-label="环境贴图效果"></div>
+        <h3 class="control-subheading">降水粒子</h3>
+        <div id="prototype-effects" class="effect-buttons" role="group" aria-label="降水粒子效果"></div>
       </section>
 
       <section class="control-group">
@@ -48,12 +46,12 @@
     <section class="weather-preview-panel">
       <div class="preview-toolbar">
         <label>
-          <span>背景</span>
+          <span>背景地图</span>
           <select id="background-select"></select>
         </label>
       </div>
       <div id="weather-stage" class="weather-stage"></div>
-      <p class="preview-note">雾和阳光直接复用游戏内纹理与混合方式；雨雪为工作台原型，尚未接入游戏。</p>
+      <p class="preview-note">雾、云影、阳光、灯光、阴影与雨雪均直接复用游戏内纹理、气候配置与粒子调参模块。</p>
     </section>
   </main>
 

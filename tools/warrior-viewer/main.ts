@@ -10,18 +10,16 @@ import { UI_ATLAS_FRAMES, UI_ATLAS_PAGES } from '../../src/generated/ui-atlas.ts
 import { blendModeOf } from '../../src/rendering/blend-modes.ts';
 import { backdropApproximation, layerDraw } from '../../src/domain/effect-colors.ts';
 import {
-  DEFAULT_EFFECT_ANCHOR, DEFAULT_EFFECT_TARGET_DISTANCE_PX, LANCER_CORE_PARTS,
-  LANCER_WEAPON_PARTS, PART_NAMES, Playback, PoseRepository, actionChoices, actionNotices,
-  actionTimeline, activeEffectsAtFrame, armorChoices, compatibleOffhands, effectOverlayBounds,
-  facingVector, formatInventoryMarkdown, framePieces, lancerAssetInventory, lancerPoseIds,
-  lancerPresets, mergePrototypeBattle, mergePrototypeWeapon, poseBounds, variantChoices,
-  viewerRecipe, weaponChoices,
+  CORE_PARTS, DEFAULT_EFFECT_ANCHOR, DEFAULT_EFFECT_TARGET_DISTANCE_PX, KIND_LABELS,
+  PART_NAMES, Playback, PoseRepository, actionChoices, actionNotices, actionTimeline,
+  activeEffectsAtFrame, armorChoices, characterPresets, classAssetInventory, classChoices,
+  classPoseIds, compatibleOffhands, defaultClassId, effectOverlayBounds, facingVector,
+  formatInventoryMarkdown, framePieces, poseBounds, variantChoices, viewerRecipe, weaponChoices,
 } from './model.ts';
 import type {
-  ActionChoice, ActionTimeline, ActiveEffectLayer, AudioCatalogLite, CompanionCatalogLite,
-  CompanionPreset, EquipmentSelection, FramePiece, LancerAssetInventory, MenuPanelsLite,
-  PoseBounds, PrototypeActionTimelineSpec, PrototypeWeaponBundle, StatusHudLite,
-  StoryClassesLite, VariantOverrides,
+  ActionChoice, ActionTimeline, ActiveEffectLayer, AudioCatalogLite, ClassAssetInventory,
+  ClassChoice, CompanionCatalogLite, CompanionPreset, EquipmentSelection, FramePiece,
+  MenuPanelsLite, PoseBounds, StatusHudLite, StoryClassesLite, VariantOverrides,
 } from './model.ts';
 
 interface AtlasJsonFrame {
@@ -56,6 +54,7 @@ async function readImage(file: string): Promise<HTMLImageElement> {
   return image;
 }
 
+const CORE_PART_SET = new Set<string>(CORE_PARTS);
 const playback = new Playback();
 const workspace = element<HTMLElement>('inspector-view');
 const inventoryView = element<HTMLElement>('inventory-view');
@@ -69,6 +68,7 @@ const effectSummaryElement = element('effect-summary');
 const noticesElement = element('action-notices');
 const keyframeBar = element('keyframe-bar');
 const soundBar = element('sound-bar');
+const classSelect = element<HTMLSelectElement>('class-select');
 const presetSelect = element<HTMLSelectElement>('preset');
 const mainSelect = element<HTMLSelectElement>('main-hand');
 const offHandField = element<HTMLElement>('off-hand-field');
@@ -96,7 +96,7 @@ const weaponArtBackdrops = Array.from(document.querySelectorAll<HTMLElement>('[d
 
 /**
  * 画布背景由 Phaser 内部作为最底层不透明图层绘制（与 style.css 的 .stage.* 保持同色）。
- * 原版战斗特效图集的 add/screen 帧空白区是纯黑不透明像素 (0,0,0,255)；
+ * 特效图集的 add/screen 帧空白区可能是纯黑不透明像素 (0,0,0,255)；
  * 若 WebGL 画布设为 transparent: true，空帧缓冲 alpha=0，add/screen 混合后会写出不透明纯黑方块。
  */
 const STAGE_BACKGROUNDS: Record<string, number> = {
@@ -108,20 +108,16 @@ const CHECKER_TEXTURE_KEY = 'viewer-stage-checker';
 
 let catalog: WardrobeCatalog;
 let items: ItemCatalog;
-let formalBattle: BattleCatalog;
-let prototypeBattle: BattleCatalog;
-let storyClasses: StoryClassesLite;
-let menuPanels: MenuPanelsLite;
-let statusHud: StatusHudLite;
-let companions: CompanionCatalogLite;
-let audioCatalog: AudioCatalogLite;
+let battle: BattleCatalog;
+let storyClasses: StoryClassesLite | undefined;
+let menuPanels: MenuPanelsLite | undefined;
+let statusHud: StatusHudLite | undefined;
+let companions: CompanionCatalogLite | undefined;
+let audioCatalog: AudioCatalogLite | undefined;
 let repository: PoseRepository;
 let skillNames: Record<string, string> = {};
-let prototypeLabels: Record<string, string> = {};
-let prototypeTimelines: Record<string, PrototypeActionTimelineSpec> = {};
-let prototypeEffectSheet: PrototypeWeaponBundle['effectSheet'];
-let defaultWeaponId = '';
-const prototypeEffectFrames = new Map<string, { textureKey: string; frames: string[] }>();
+let availableClasses: ClassChoice[] = [];
+let selectedClassId: string | undefined;
 let presets: CompanionPreset[] = [];
 let appearanceId: string | undefined;
 let equipment: EquipmentSelection = {};
@@ -142,9 +138,9 @@ let revision = 0;
 let weaponArtRevision = 0;
 let ready = false;
 let currentView: 'inspector' | 'inventory' = 'inspector';
-let inventoryBuilt = false;
+let inventoryBuiltForClass: string | undefined;
 let inventoryPending: Promise<void> | undefined;
-let inventoryData: LancerAssetInventory | undefined;
+let inventoryData: ClassAssetInventory | undefined;
 let inventoryCategoryFilter = '全部';
 let scene: CharacterScene | undefined;
 let game: Phaser.Game | undefined;
@@ -162,8 +158,8 @@ const pieceCards = new Map<number, {
   details: HTMLElement; solo: HTMLButtonElement;
 }>();
 
-function activeBattle(): BattleCatalog {
-  return equipment['main-hand']?.startsWith('prototype-') ? prototypeBattle : formalBattle;
+function currentClassName(): string {
+  return availableClasses.find(entry => entry.id === selectedClassId)?.name ?? (selectedClassId || '默认职业');
 }
 
 function report(message: string, error = false): void {
@@ -274,7 +270,7 @@ function thumbnail(key: string): string {
 }
 
 function playSound(soundId: string): void {
-  const file = audioCatalog.effects[soundId];
+  const file = audioCatalog?.effects[soundId];
   if (!file) { report(`音效文件缺失：${soundId}`, true); return; }
   if (!previewAudio) previewAudio = new Audio();
   previewAudio.pause();
@@ -299,7 +295,7 @@ class CharacterScene extends Phaser.Scene {
   private readonly groundPool: Phaser.GameObjects.Image[] = [];
   private readonly topPool: Phaser.GameObjects.Image[] = [];
 
-  constructor() { super('lancer-viewer'); }
+  constructor() { super('character-viewer'); }
 
   private ensureCheckerTexture(): void {
     if (this.textures.exists(CHECKER_TEXTURE_KEY)) return;
@@ -330,12 +326,6 @@ class CharacterScene extends Phaser.Scene {
     for (const [key, image] of images) this.textures.addImage(key, image);
     for (const [key, piece] of Object.entries(catalog.sprites)) {
       this.textures.get(piece.texture).add(key, 0, piece.x, piece.y, piece.width, piece.height);
-    }
-    if (prototypeEffectSheet && this.textures.exists(prototypeEffectSheet.texture.key)) {
-      const texture = this.textures.get(prototypeEffectSheet.texture.key);
-      for (const [frameKey, rect] of Object.entries(prototypeEffectSheet.frames)) {
-        texture.add(frameKey, 0, rect.x, rect.y, rect.width, rect.height);
-      }
     }
     for (const atlas of atlasStore.values()) {
       if (atlas.registerInPhaser && !this.textures.exists(atlas.key)) {
@@ -379,33 +369,19 @@ class CharacterScene extends Phaser.Scene {
       const baseX = (cue.onTarget ? dir.x * dist : 0) + (useAnchor ? effectAnchor.x : 0);
       const baseY = (cue.onTarget ? dir.y * dist : 0) + (useAnchor ? effectAnchor.y : 0);
       for (const layer of clip.layers) {
-        let textureKey: string | undefined;
-        let frameName: string | undefined;
         const ref = EFFECT_ATLAS_BY_FILE[layer.file]?.[effectFrame];
-        if (ref) {
-          const page = EFFECT_ATLAS_PAGES[ref.page];
-          if (page && this.textures.exists(page.key)) {
-            textureKey = page.key;
-            frameName = ref.frame;
-          }
-        } else {
-          const protoRef = prototypeEffectFrames.get(layer.file);
-          const protoFrame = protoRef?.frames[effectFrame];
-          if (protoRef && protoFrame && this.textures.exists(protoRef.textureKey)) {
-            textureKey = protoRef.textureKey;
-            frameName = protoFrame;
-          }
-        }
-        if (!textureKey || !frameName) continue;
+        if (!ref) continue;
+        const page = EFFECT_ATLAS_PAGES[ref.page];
+        if (!page || !this.textures.exists(page.key)) continue;
         let sprite = pool[used];
         if (!sprite) {
-          sprite = this.add.image(0, 0, textureKey, frameName);
+          sprite = this.add.image(0, 0, page.key, ref.frame);
           container.add(sprite);
           pool.push(sprite);
         }
         const draw = layerDraw(layer);
         const mode = blendModeOf(draw.kind === 'backdrop' ? backdropApproximation(layer.operations) : draw.blend);
-        sprite.setTexture(textureKey, frameName)
+        sprite.setTexture(page.key, ref.frame)
           .setOrigin(clip.originX, clip.originY)
           .setPosition(baseX, baseY)
           .setScale(clip.mirrorX ? -1 : 1, 1)
@@ -426,7 +402,7 @@ class CharacterScene extends Phaser.Scene {
     const charFit = Math.max(1, Math.floor(Math.min((this.scale.width - margin) / charWidth,
       (this.scale.height - margin) / charHeight)));
     const showEffects = showEffectsInput.checked && soloOrder === undefined;
-    const effBounds = showEffects ? effectOverlayBounds(activeBattle(), currentTimeline, facing, effectAnchor) : null;
+    const effBounds = showEffects ? effectOverlayBounds(battle, currentTimeline, facing, effectAnchor) : null;
     let fit = charFit;
     let centerX = (bounds.left + bounds.right) / 2;
     let centerY = (bounds.top + bounds.bottom) / 2;
@@ -698,7 +674,7 @@ function renderPieces(): void {
 function renderFrame(): void {
   if (!pose || !ready) return;
   currentPieces = framePieces(catalog, variants, pose.frames[playback.frame]);
-  activeEffects = activeEffectsAtFrame(currentTimeline, activeBattle(), playback.frame);
+  activeEffects = activeEffectsAtFrame(currentTimeline, battle, playback.frame);
   if (soloOrder !== undefined && !currentPieces.some(entry => entry.order === soloOrder)) resetSolo();
   scene?.draw();
   syncPlayback();
@@ -755,9 +731,7 @@ async function renderWeaponArt(): Promise<void> {
     weaponArtMeta.textContent = '';
     return;
   }
-  weaponArtName.textContent = mainId === 'prototype-spear-basic'
-    ? '红缨铁枪（原型实时导出）'
-    : `Lv.${item.level} ${item.name}`;
+  weaponArtName.textContent = `Lv.${item.level} ${item.name}`;
   weaponArtEmpty.hidden = true;
   weaponArtGrid.hidden = false;
   weaponArtMeta.hidden = false;
@@ -775,10 +749,10 @@ async function renderWeaponArt(): Promise<void> {
   weaponGround4x.height = ground.height * 4;
   weaponGround4x.alt = `${item.name} 地面掉落 4×`;
 
-  const heldStyle = catalog.equipment[mainId]?.main.spear ?? Object.values(catalog.equipment[mainId]?.main ?? {})[0];
-  const styleLine = heldStyle
-    ? (variants.spear && variants.spear !== heldStyle
-      ? `手持款式：${heldStyle}（覆盖：${variants.spear}）`
+  const [heldPart, heldStyle] = Object.entries(catalog.equipment[mainId]?.main ?? {})[0] ?? [];
+  const styleLine = heldPart && heldStyle
+    ? (variants[heldPart] && variants[heldPart] !== heldStyle
+      ? `手持款式：${heldStyle}（覆盖：${variants[heldPart]}）`
       : `手持款式：${heldStyle}`)
     : undefined;
   weaponArtMeta.textContent = [
@@ -803,14 +777,14 @@ async function renderWeaponArt(): Promise<void> {
 
 function renderVariants(): void {
   variantUseLabels.clear();
-  const baseVariants = viewerRecipe(catalog, items, equipment, {}, appearanceId).variants;
-  const parts = new Set<string>([...LANCER_CORE_PARTS]);
+  const baseVariants = viewerRecipe(catalog, items, equipment, {}, selectedClassId, appearanceId).variants;
+  const parts = new Set<string>([...CORE_PARTS]);
   for (const part of [...Object.keys(baseVariants), ...Object.keys(overrides), ...Object.keys(variants)]) {
-    if (part !== 'cast-prop-1') parts.add(part);
+    if (part !== 'cast-prop-1' && part !== 'cast-prop-2') parts.add(part);
   }
   const rows: HTMLElement[] = [];
   for (const part of parts) {
-    const available = variantChoices(catalog, items, part);
+    const available = variantChoices(catalog, items, part, selectedClassId);
     if (!available.length) continue;
     const row = document.createElement('div');
     row.className = 'variant-row';
@@ -833,12 +807,12 @@ function renderVariants(): void {
     const select = document.createElement('select');
     select.setAttribute('aria-label', `${PART_NAMES[part] ?? part}外观`);
     select.append(option('', '不显示'));
-    const lancerOpts = available.filter(choice => choice.lancer);
-    const otherOpts = available.filter(choice => !choice.lancer);
-    if (lancerOpts.length && otherOpts.length) {
+    const usableOpts = available.filter(choice => choice.classUsable);
+    const otherOpts = available.filter(choice => !choice.classUsable);
+    if (usableOpts.length && otherOpts.length) {
       const g1 = document.createElement('optgroup');
-      g1.label = `龙枪可用（${lancerOpts.length}）`;
-      g1.append(...lancerOpts.map(choice => option(choice.id, choice.label)));
+      g1.label = `当前职业可用（${usableOpts.length}）`;
+      g1.append(...usableOpts.map(choice => option(choice.id, choice.label)));
       const g2 = document.createElement('optgroup');
       g2.label = `其他外观款式（${otherOpts.length}）`;
       g2.append(...otherOpts.map(choice => option(choice.id, choice.label)));
@@ -867,30 +841,33 @@ async function refresh(rebuildActions = true): Promise<void> {
   scene?.setLoading();
   report('正在准备动作与特效…');
   try {
-    const battleCatalog = activeBattle();
-    variants = viewerRecipe(catalog, items, equipment, overrides, appearanceId).variants;
+    variants = viewerRecipe(catalog, items, equipment, overrides, selectedClassId, appearanceId).variants;
     if (rebuildActions) {
-      choices = actionChoices(catalog, items, equipment, facing, skillNames,
-        equipment['main-hand']?.startsWith('prototype-') ? prototypeLabels : undefined);
+      choices = actionChoices(catalog, items, equipment, facing, skillNames, selectedClassId);
       if (!choices.some(choice => choice.key === selectedAction)) {
-        selectedAction = 'idle';
+        selectedAction = choices[0]?.key ?? 'idle';
         playback.frame = 0;
       }
       renderActions();
     }
-    const selected = choices.find(choice => choice.key === selectedAction)!;
-    const nextTimeline = actionTimeline(catalog, items, battleCatalog, equipment, selected.key, facing, audioCatalog,
-      equipment['main-hand']?.startsWith('prototype-') ? prototypeTimelines : undefined);
+    const selected = choices.find(choice => choice.key === selectedAction);
+    if (!selected) {
+      ready = true;
+      workspace.setAttribute('aria-busy', 'false');
+      report(`${currentClassName()} 当前装备组合没有可用动作`, true);
+      return;
+    }
+    const nextTimeline = actionTimeline(catalog, items, battle, equipment, selected.key, facing, audioCatalog, selectedClassId);
     const [nextPose] = await Promise.all([
       repository.get(selected.poseId),
-      ensureTimelineEffectsLoaded(nextTimeline, battleCatalog),
+      ensureTimelineEffectsLoaded(nextTimeline, battle),
     ]);
     if (request !== revision) return;
     pose = nextPose;
     currentTimeline = nextTimeline;
     bounds = poseBounds(catalog, variants, pose);
     playback.configure(pose.frames.length, pose.frameRate);
-    timeline.max = String(pose.frames.length - 1);
+    timeline.max = String(Math.max(0, pose.frames.length - 1));
     resetSolo();
     renderVariants();
     void renderWeaponArt();
@@ -908,7 +885,7 @@ async function refresh(rebuildActions = true): Promise<void> {
     workspace.setAttribute('aria-busy', 'false');
     renderFrame();
     const fxInfo = currentTimeline.effects.length ? ` · ${currentTimeline.effects.length} 组特效` : '';
-    report(`龙枪武士 · ${pose.frames.length} 帧${fxInfo} · 可切换「龙枪素材总清单」查看 14 把长枪与全套规格`);
+    report(`${currentClassName()} · ${pose.frames.length} 帧${fxInfo} · 可切换「素材规格总清单」查看与导出`);
   } catch (error) {
     if (request !== revision) return;
     report(error instanceof Error ? error.message : String(error), true);
@@ -917,7 +894,7 @@ async function refresh(rebuildActions = true): Promise<void> {
 }
 
 function refreshWeapons(): void {
-  const compatible = compatibleOffhands(catalog, items, equipment['main-hand']);
+  const compatible = compatibleOffhands(catalog, items, selectedClassId, equipment['main-hand']);
   if (!compatible.some(choice => choice.id === equipment['off-hand'])) delete equipment['off-hand'];
   offSelect.replaceChildren(option('', '空手'), ...compatible.map(choice => option(choice.id, choice.label)));
   offSelect.value = equipment['off-hand'] ?? '';
@@ -933,7 +910,69 @@ function clearOverridesForParts(partList: readonly string[]): void {
 }
 
 function clearWeaponOverrides(): void {
-  clearOverridesForParts([...LANCER_WEAPON_PARTS, 'shield']);
+  for (const part of Object.keys(overrides)) {
+    if (!CORE_PART_SET.has(part)) delete overrides[part];
+  }
+  for (const part of [...hiddenParts]) {
+    if (!CORE_PART_SET.has(part)) hiddenParts.delete(part);
+  }
+}
+
+function applyClassSelection(classId: string | undefined, requestedWeapon?: string | null): void {
+  selectedClassId = classId;
+  const cls = battle.classes.find(entry => entry.id === classId);
+  effectAnchor = cls?.actor.effectAnchor ? { ...cls.actor.effectAnchor } : { ...DEFAULT_EFFECT_ANCHOR };
+
+  presets = characterPresets(catalog, companions, currentClassName());
+  presetSelect.replaceChildren(...presets.map(preset => option(preset.id, preset.label)));
+  appearanceId = undefined;
+  presetSelect.value = 'hero';
+
+  const weaponOpts = weaponChoices(catalog, items, classId, false);
+  const starting = classId ? items.startingEquipment[classId] : undefined;
+  const defaultMain = requestedWeapon && weaponOpts.some(choice => choice.id === requestedWeapon)
+    ? requestedWeapon
+    : (starting?.['main-hand'] && weaponOpts.some(choice => choice.id === starting['main-hand'])
+      ? starting['main-hand']
+      : (weaponOpts[0]?.id ?? ''));
+
+  equipment = {};
+  if (defaultMain) equipment['main-hand'] = defaultMain;
+
+  mainSelect.replaceChildren(
+    ...weaponOpts.map(choice => option(choice.id, choice.label)),
+    option('', '空手'),
+  );
+  mainSelect.value = defaultMain;
+
+  if (starting?.['off-hand']) {
+    const offOpts = compatibleOffhands(catalog, items, classId, defaultMain || undefined);
+    if (offOpts.some(choice => choice.id === starting['off-hand'])) {
+      equipment['off-hand'] = starting['off-hand'];
+    }
+  }
+  refreshWeapons();
+
+  const populateArmor = (select: HTMLSelectElement, slot: 'body' | 'head' | 'back', emptyLabel: string) => {
+    const list = armorChoices(catalog, items, slot, classId);
+    select.replaceChildren(option('', emptyLabel), ...list.map(choice => option(choice.id, choice.label)));
+    const startItem = starting?.[slot];
+    if (startItem && list.some(choice => choice.id === startItem)) {
+      equipment[slot] = startItem;
+      select.value = startItem;
+    } else {
+      select.value = '';
+    }
+  };
+  populateArmor(bodyArmorSelect, 'body', '默认基础服装');
+  populateArmor(headArmorSelect, 'head', '默认发型');
+  populateArmor(backArmorSelect, 'back', '无披风');
+
+  overrides = {};
+  hiddenParts = new Set();
+  inventoryBuiltForClass = undefined;
+  inventoryData = undefined;
+  inventoryCategoryFilter = '全部';
 }
 
 function selectFrame(frame: number): void {
@@ -952,7 +991,7 @@ function downloadFile(filename: string, content: string, mime: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-async function renderInventoryWeapons(inventory: LancerAssetInventory): Promise<void> {
+async function renderInventoryWeapons(inventory: ClassAssetInventory): Promise<void> {
   const tbody = element('inventory-weapons');
   const rows = await Promise.all(inventory.weapons.map(async weapon => {
     const tr = document.createElement('tr');
@@ -970,6 +1009,8 @@ async function renderInventoryWeapons(inventory: LancerAssetInventory): Promise<
     const codeEl = document.createElement('code');
     codeEl.textContent = weapon.id;
     nameWrap.append(nameEl, codeEl);
+
+    const slotLabel = `${weapon.slot === 'off-hand' ? '副手' : '主手'} / ${KIND_LABELS[weapon.kind] ?? weapon.kind}`;
 
     const styleBadge = document.createElement('span');
     styleBadge.className = 'badge';
@@ -1014,10 +1055,17 @@ async function renderInventoryWeapons(inventory: LancerAssetInventory): Promise<
     previewBtn.type = 'button';
     previewBtn.textContent = '去预览';
     previewBtn.onclick = () => {
-      equipment['main-hand'] = weapon.id;
-      mainSelect.value = weapon.id;
-      clearWeaponOverrides();
-      refreshWeapons();
+      if (weapon.slot === 'off-hand') {
+        clearWeaponOverrides();
+        refreshWeapons();
+        equipment['off-hand'] = weapon.id;
+        offSelect.value = weapon.id;
+      } else {
+        equipment['main-hand'] = weapon.id;
+        mainSelect.value = weapon.id;
+        clearWeaponOverrides();
+        refreshWeapons();
+      }
       playback.frame = 0;
       switchView('inspector');
       void refresh();
@@ -1026,6 +1074,7 @@ async function renderInventoryWeapons(inventory: LancerAssetInventory): Promise<
     tr.append(
       td(`Lv.${weapon.level}`, 'weapon-level-cell'),
       td(nameWrap),
+      td(slotLabel),
       td(styleBadge),
       td(iconBox),
       td(groundPair),
@@ -1036,10 +1085,10 @@ async function renderInventoryWeapons(inventory: LancerAssetInventory): Promise<
   }));
   tbody.replaceChildren(...rows);
   const styles = new Set(inventory.weapons.map(w => w.styleId).filter(Boolean));
-  element('inventory-weapons-count').textContent = `${inventory.weapons.length} 把长枪 · ${styles.size} 种手持款式`;
+  element('inventory-weapons-count').textContent = `${inventory.weapons.length} 件武器 · ${styles.size} 种手持款式`;
 }
 
-function renderInventoryPoses(inventory: LancerAssetInventory): void {
+function renderInventoryPoses(inventory: ClassAssetInventory): void {
   const categories = ['全部', ...new Set(inventory.templates.map(row => row.category))];
   const filterBar = element('inventory-pose-filters');
   filterBar.replaceChildren(...categories.map(category => {
@@ -1105,7 +1154,7 @@ function renderInventoryPoses(inventory: LancerAssetInventory): void {
   element('inventory-poses-count').textContent = `${rows.length} / ${inventory.templates.length} 组独立模板（共 ${inventory.totalPoseFiles} 个姿态文件）`;
 }
 
-function renderInventoryParts(inventory: LancerAssetInventory): void {
+function renderInventoryParts(inventory: ClassAssetInventory): void {
   const noVisual = element('inventory-no-visual-slots');
   noVisual.textContent = `无纸娃娃切片的装备槽：${inventory.noVisualSlots.map(s => `${s.label}（${s.note}）`).join('；')}`;
 
@@ -1119,7 +1168,7 @@ function renderInventoryParts(inventory: LancerAssetInventory): void {
     title.textContent = `${part.label}（${part.part}） · ${part.slotLabel}`;
     const meta = document.createElement('span');
     meta.className = 'part-spec-meta';
-    meta.textContent = `单套 ${part.sliceCount} 张切片 · 战斗用 ${part.combatUsedCount} 张${part.dieOnlyCount ? ` · 仅阵亡用 ${part.dieOnlyCount} 张` : ''} · 龙枪可用 ${part.lancerVariantCount} 款（总 ${part.totalVariantCount} 款）`;
+    meta.textContent = `单套 ${part.sliceCount} 张切片 · 战斗用 ${part.combatUsedCount} 张${part.dieOnlyCount ? ` · 仅阵亡用 ${part.dieOnlyCount} 张` : ''} · 职业可用 ${part.classVariantCount} 款（总 ${part.totalVariantCount} 款）`;
     header.append(title, meta);
 
     const strip = document.createElement('div');
@@ -1140,7 +1189,7 @@ function renderInventoryParts(inventory: LancerAssetInventory): void {
       }
       const badge = document.createElement('span');
       badge.className = slice.combatUsed ? 'badge' : slice.dieUsed ? 'badge warn' : 'badge muted';
-      badge.textContent = slice.combatUsed ? '战斗动作' : slice.dieUsed ? '仅阵亡用' : '龙枪未用';
+      badge.textContent = slice.combatUsed ? '战斗动作' : slice.dieUsed ? '仅阵亡用' : '当前未用';
       const info = document.createElement('div');
       info.textContent = `#${slice.index} · ${slice.width}×${slice.height}`;
       const anchor = document.createElement('div');
@@ -1156,7 +1205,7 @@ function renderInventoryParts(inventory: LancerAssetInventory): void {
   element('inventory-parts-count').textContent = `${inventory.parts.length} 个部位 · 单套合计 ${totalDefaultSlices} 张切片`;
 }
 
-async function renderInventorySupplemental(inventory: LancerAssetInventory): Promise<void> {
+async function renderInventorySupplemental(inventory: ClassAssetInventory): Promise<void> {
   const { identity, skills, buffIcons, effects, sounds } = inventory.supplemental;
 
   const identityCards = await Promise.all(identity.map(async item => {
@@ -1298,23 +1347,26 @@ async function renderInventorySupplemental(inventory: LancerAssetInventory): Pro
 }
 
 async function openInventory(): Promise<void> {
-  if (inventoryBuilt && inventoryData) return;
+  const targetClass = selectedClassId ?? '';
+  if (inventoryBuiltForClass === targetClass && inventoryData) return;
   if (inventoryPending) return inventoryPending;
-  const ids = lancerPoseIds(catalog, items);
-  if (currentView === 'inventory') report(`正在汇总龙枪武士全部 ${ids.length} 个姿态与配套素材…`);
+  const ids = classPoseIds(catalog, items, selectedClassId);
+  if (currentView === 'inventory') report(`正在汇总「${currentClassName()}」全部 ${ids.length} 个姿态与配套素材…`);
   inventoryPending = (async () => {
     try {
       await Promise.all(ids.map(id => repository.get(id)));
-      inventoryData = lancerAssetInventory(catalog, items, formalBattle, storyClasses, menuPanels, statusHud, audioCatalog);
+      if ((selectedClassId ?? '') !== targetClass) return;
+      inventoryData = classAssetInventory(catalog, items, battle, storyClasses, menuPanels, statusHud, audioCatalog, selectedClassId);
+      element('inventory-title').textContent = `${inventoryData.className} · 武器、动作与素材规格总览`;
       element('inventory-summary').textContent =
-        `长枪武器 ${inventoryData.weapons.length} 把 · 合法架势 ${inventoryData.stanceCount} 种 · 独立四向动作模板 ${inventoryData.templates.length} 组（${inventoryData.totalPoseFiles} 个姿态文件） · 换装部位 ${inventoryData.parts.length} 个 · 技能 ${inventoryData.supplemental.skills.length} 项 · 状态图标 ${inventoryData.supplemental.buffIcons.length} 枚 · 特效 ${inventoryData.supplemental.effects.length} 组 · 音效 ${inventoryData.supplemental.sounds.length} 个`;
+        `武器 ${inventoryData.weapons.length} 件 · 合法架势 ${inventoryData.stanceCount} 种 · 独立四向动作模板 ${inventoryData.templates.length} 组（${inventoryData.totalPoseFiles} 个姿态文件） · 换装部位 ${inventoryData.parts.length} 个 · 技能 ${inventoryData.supplemental.skills.length} 项 · 状态图标 ${inventoryData.supplemental.buffIcons.length} 枚 · 特效 ${inventoryData.supplemental.effects.length} 组 · 音效 ${inventoryData.supplemental.sounds.length} 个`;
       await renderInventoryWeapons(inventoryData);
       renderInventoryPoses(inventoryData);
       renderInventoryParts(inventoryData);
       await renderInventorySupplemental(inventoryData);
-      inventoryBuilt = true;
+      inventoryBuiltForClass = targetClass;
       if (currentView === 'inventory') {
-        report('龙枪武士全量武器与素材规格已就绪 · 可点击任意武器或动作模板跳转画布，或导出规格清单');
+        report(`${inventoryData.className} 素材规格已就绪 · 可点击任意武器或动作模板跳转画布，或导出规格清单`);
       }
     } catch (error) {
       if (currentView === 'inventory') {
@@ -1357,11 +1409,13 @@ function wireControls(): void {
 
   element('export-markdown').onclick = () => {
     if (!inventoryData) return;
-    downloadFile('lancer-asset-spec.md', formatInventoryMarkdown(inventoryData), 'text/markdown;charset=utf-8');
+    const prefix = inventoryData.classId || 'character';
+    downloadFile(`${prefix}-asset-spec.md`, formatInventoryMarkdown(inventoryData), 'text/markdown;charset=utf-8');
   };
   element('export-json').onclick = () => {
     if (!inventoryData) return;
-    downloadFile('lancer-asset-spec.json', JSON.stringify(inventoryData, null, 2) + '\n', 'application/json;charset=utf-8');
+    const prefix = inventoryData.classId || 'character';
+    downloadFile(`${prefix}-asset-spec.json`, JSON.stringify(inventoryData, null, 2) + '\n', 'application/json;charset=utf-8');
   };
 
   playButton.onclick = () => {
@@ -1386,10 +1440,17 @@ function wireControls(): void {
   };
   showAll.onclick = () => { resetSolo(); renderFrame(); };
 
+  classSelect.onchange = () => {
+    applyClassSelection(classSelect.value || undefined);
+    playback.frame = 0;
+    if (currentView === 'inventory') void openInventory();
+    void refresh();
+  };
+
   presetSelect.onchange = () => {
     const preset = presets.find(entry => entry.id === presetSelect.value);
     appearanceId = preset?.appearanceId;
-    clearOverridesForParts(LANCER_CORE_PARTS);
+    clearOverridesForParts(CORE_PARTS);
     void refresh(false);
   };
   mainSelect.onchange = () => {
@@ -1418,16 +1479,8 @@ function wireControls(): void {
   wireArmor(backArmorSelect, 'back', ['cloak']);
 
   element('reset').onclick = () => {
-    appearanceId = undefined;
-    presetSelect.value = 'hero';
-    equipment = defaultWeaponId ? { 'main-hand': defaultWeaponId } : {};
-    overrides = {};
-    hiddenParts = new Set();
-    mainSelect.value = defaultWeaponId;
-    bodyArmorSelect.value = '';
-    headArmorSelect.value = '';
-    backArmorSelect.value = '';
-    refreshWeapons();
+    applyClassSelection(selectedClassId);
+    playback.frame = 0;
     void refresh();
   };
 
@@ -1446,85 +1499,46 @@ function wireControls(): void {
 
 async function boot(): Promise<void> {
   const [loadedBattle, loadedCatalog, loadedItems, loadedStoryClasses, loadedMenuPanels, loadedStatusHud,
-    loadedCompanions, loadedAudio, spearProto] = await Promise.all([
+    loadedCompanions, loadedAudio] = await Promise.all([
     readJson<BattleCatalog>('/content/battle.json'),
     readJson<WardrobeCatalog>('/content/wardrobe.json'),
     readJson<ItemCatalog>('/content/items.json'),
-    readJson<StoryClassesLite>('/content/story-classes.json'),
-    readJson<MenuPanelsLite>('/content/menu-panels.json'),
-    readJson<StatusHudLite>('/content/status-hud.json'),
-    readJson<CompanionCatalogLite>('/content/companions.json'),
-    readJson<AudioCatalogLite>('/content/audio.json'),
-    readJson<PrototypeWeaponBundle>('./prototypes/spear/spear-prototype.json').catch(() => undefined),
+    readJson<StoryClassesLite>('/content/story-classes.json').catch(() => undefined),
+    readJson<MenuPanelsLite>('/content/menu-panels.json').catch(() => undefined),
+    readJson<StatusHudLite>('/content/status-hud.json').catch(() => undefined),
+    readJson<CompanionCatalogLite>('/content/companions.json').catch(() => undefined),
+    readJson<AudioCatalogLite>('/content/audio.json').catch(() => undefined),
   ]);
-  formalBattle = loadedBattle;
-  prototypeBattle = loadedBattle;
+  battle = loadedBattle;
+  catalog = loadedCatalog;
+  items = loadedItems;
   storyClasses = loadedStoryClasses;
   menuPanels = loadedMenuPanels;
   statusHud = loadedStatusHud;
   companions = loadedCompanions;
   audioCatalog = loadedAudio;
-  if (spearProto) {
-    const merged = mergePrototypeWeapon(loadedCatalog, loadedItems, spearProto);
-    catalog = merged.catalog;
-    items = merged.items;
-    prototypeBattle = mergePrototypeBattle(loadedBattle, spearProto);
-    prototypeLabels = spearProto.actionLabels ?? {};
-    prototypeTimelines = spearProto.actionTimelines ?? {};
-    prototypeEffectSheet = spearProto.effectSheet;
-    if (prototypeEffectSheet) {
-      for (const [file, frameKeys] of Object.entries(prototypeEffectSheet.byFile)) {
-        prototypeEffectFrames.set(file, { textureKey: prototypeEffectSheet.texture.key, frames: frameKeys });
-      }
-    }
-  } else {
-    catalog = loadedCatalog;
-    items = loadedItems;
-  }
+
   repository = new PoseRepository(catalog, readJson<CostumePose>);
-  skillNames = Object.fromEntries(Object.entries(formalBattle.skills).map(([id, value]) => [id, value.name]));
-  const lancerClass = formalBattle.classes.find(entry => entry.id === 'lancer');
-  if (lancerClass?.actor.effectAnchor) effectAnchor = lancerClass.actor.effectAnchor;
+  skillNames = Object.fromEntries(Object.entries(battle.skills).map(([id, value]) => [id, value.name]));
 
-  presets = lancerPresets(catalog, companions);
-  presetSelect.replaceChildren(...presets.map(preset => option(preset.id, preset.label)));
-  presetSelect.value = 'hero';
-
-  const weaponOpts = weaponChoices(catalog, items);
-  const protoOpt = spearProto ? weaponOpts.find(choice => choice.id === spearProto.weaponId) : undefined;
-  const formalDefault = weaponOpts.find(choice => choice.id === (items.startingEquipment.lancer?.['main-hand'] ?? 'basic-spear'))
-    ?? weaponOpts.find(choice => !choice.isPrototype);
-  const fallbackDefault = protoOpt ?? formalDefault;
+  availableClasses = classChoices(battle, storyClasses);
+  classSelect.replaceChildren(...availableClasses.map(entry => option(entry.id, `${entry.name}（${entry.id}）`)));
 
   const params = new URLSearchParams(window.location.search);
+  const requestedClass = params.get('class');
   const requestedWeapon = params.get('weapon');
   const requestedAction = params.get('action');
   if (requestedAction) selectedAction = requestedAction;
-  defaultWeaponId = requestedWeapon && weaponOpts.some(choice => choice.id === requestedWeapon)
-    ? requestedWeapon
-    : (fallbackDefault?.id ?? '');
-  equipment = defaultWeaponId ? { 'main-hand': defaultWeaponId } : {};
 
-  mainSelect.replaceChildren(
-    ...weaponOpts.map(choice => option(choice.id, choice.label)),
-    option('', '空手'),
-  );
-  mainSelect.value = defaultWeaponId;
-  refreshWeapons();
-
-  const populateArmor = (select: HTMLSelectElement, slot: 'body' | 'head' | 'back', emptyLabel: string) => {
-    const list = armorChoices(catalog, items, slot);
-    select.replaceChildren(option('', emptyLabel), ...list.map(choice => option(choice.id, choice.label)));
-  };
-  populateArmor(bodyArmorSelect, 'body', '默认基础服装');
-  populateArmor(headArmorSelect, 'head', '默认发型');
-  populateArmor(backArmorSelect, 'back', '无披风');
+  const initialClass = requestedClass && availableClasses.some(entry => entry.id === requestedClass)
+    ? requestedClass
+    : defaultClassId(battle, storyClasses);
+  if (initialClass) classSelect.value = initialClass;
+  applyClassSelection(initialClass, requestedWeapon);
 
   wireControls();
   syncWeaponArtBackdrop(backgroundSelect.value);
-  const texturesToLoad = [...catalog.textures];
-  if (prototypeEffectSheet) texturesToLoad.push(prototypeEffectSheet.texture);
-  await Promise.all(texturesToLoad.map(async texture => { images.set(texture.key, await readImage(texture.file)); }));
+  await Promise.all(catalog.textures.map(async texture => { images.set(texture.key, await readImage(texture.file)); }));
   const parent = element('character-canvas');
   game = new Phaser.Game({
     type: Phaser.WEBGL, parent, width: parent.clientWidth, height: parent.clientHeight,

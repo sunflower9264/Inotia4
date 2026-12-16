@@ -417,8 +417,11 @@ export class CombatActorStats {
       SELF_TANK_STANCE_BUFFS.some(buff => this.port.conditions.hasBuff(id, buff)) ||
       this.port.conditions.buffSource(id, 'guardian-of-darkness') === id ||
       this.port.conditions.hasBuffFromSource(id, 'holy-sacrifice');
+    const statsCatalog = this.port.characterStats ?? this.port.hero?.catalog;
+    const classId = member.classId ?? '';
     return baseMemberThreatGenerationRate({
-      classId: member.classId ?? '',
+      classId,
+      baseThreatRate: statsCatalog?.classThreatRates?.[classId],
       offhandShield,
       armorKind,
       hasTankStance,
@@ -588,6 +591,7 @@ export class CombatActorStats {
                 ...action,
                 hitEffectStyle: skill.action.hitEffectStyle,
                 usesSkillDamageBuff: skill.action.usesSkillDamageBuff,
+                hitAdjustmentAttribute: skill.action.hitAdjustmentAttribute,
                 combatUnits: skill.action.combatUnits,
                 repeat: skill.action.repeat
                   ? {

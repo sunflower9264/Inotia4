@@ -15,28 +15,20 @@ const TAUNT_RIVAL_CEILING_PERCENT = 80;
 const IN_SIGHT_DECAY_KEEP_PERCENT = 88;
 const DECAY_FLAT_PENALTY = 10;
 
-const CLASS_BASE_THREAT_RATE: Readonly<Record<string, number>> = {
-  'dark-knight': 1600,
-  warrior: 1300,
-  lancer: 1300,
-  priest: 1000,
-  assassin: 800,
-  ranger: 700,
-  warlock: 700,
-};
 const SHIELD_THREAT_BONUS = 500;
 const PLATE_THREAT_BONUS = 200;
 const TANK_STANCE_THREAT_BONUS = 400;
 
 export interface MemberThreatProfileInput {
   classId: string;
+  baseThreatRate?: number;
   offhandShield: boolean;
   armorKind: string;
   hasTankStance: boolean;
 }
 
 export function baseMemberThreatGenerationRate(input: MemberThreatProfileInput): number {
-  const base = CLASS_BASE_THREAT_RATE[input.classId] ?? 1000;
+  const base = input.baseThreatRate ?? 1000;
   return (
     base +
     (input.offhandShield ? SHIELD_THREAT_BONUS : 0) +

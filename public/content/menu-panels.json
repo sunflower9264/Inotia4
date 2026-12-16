@@ -109,12 +109,8 @@
     "party-tab-equipment": "assets/ui/menus/party-tab-equipment.png",
     "party-tab-skills": "assets/ui/menus/party-tab-skills.png",
     "party-skill-unavailable": "assets/ui/menus/party-skill-unavailable.png",
-    "party-class-dark-knight": "assets/ui/menus/party-class-dark-knight.png",
-    "party-class-assassin": "assets/ui/menus/party-class-assassin.png",
-    "party-class-warlock": "assets/ui/menus/party-class-warlock.png",
-    "party-class-priest": "assets/ui/menus/party-class-priest.png",
-    "party-class-ranger": "assets/ui/menus/party-class-ranger.png",
-    "party-class-warrior": "assets/ui/menus/party-class-warrior.png",
+    "party-class-vanguard": "assets/ui/menus/party-class-vanguard.png",
+    "party-class-arcanist": "assets/ui/menus/party-class-arcanist.png",
     "message-edge": "assets/ui/menus/message-edge.png",
     "message-ok": "assets/ui/menus/message-ok.png",
     "message-ok-pressed": "assets/ui/menus/message-ok-pressed.png",
@@ -127,8 +123,7 @@
     "craft-button-disabled": "assets/ui/menus/craft-button-disabled.png",
     "craft-money-gold": "assets/ui/menus/craft-money-gold.png",
     "craft-money-silver": "assets/ui/menus/craft-money-silver.png",
-    "craft-money-copper": "assets/ui/menus/craft-money-copper.png",
-    "party-class-lancer": "assets/ui/menus/party-class-lancer.png"
+    "craft-money-copper": "assets/ui/menus/craft-money-copper.png"
   },
   "equipmentSlots": [
     {
@@ -279,59 +274,23 @@
     }
   ],
   "classes": {
-    "dark-knight": {
-      "preview": "assets/characters/battle-dark-knight/preview.png"
+    "vanguard": {
+      "preview": "assets/characters/battle-vanguard/preview.png"
     },
-    "assassin": {
-      "preview": "assets/characters/battle-assassin/preview.png"
-    },
-    "warlock": {
-      "preview": "assets/characters/battle-warlock/preview.png"
-    },
-    "priest": {
-      "preview": "assets/characters/battle-priest/preview.png"
-    },
-    "ranger": {
-      "preview": "assets/characters/battle-ranger/preview.png"
-    },
-    "warrior": {
-      "preview": "assets/characters/battle-warrior/preview.png"
-    },
-    "lancer": {
-      "preview": "assets/characters/battle-lancer/preview.png"
+    "arcanist": {
+      "preview": "assets/characters/battle-arcanist/preview.png"
     }
   },
   "character": {
     "portraits": {
-      "kiyan": {
-        "image": "assets/ui/menus/character-kiyan.png",
-        "partyIcon": "assets/ui/menus/character-party-kiyan.png"
-      },
-      "azad-053": {
-        "image": "assets/ui/menus/character-azad-053.png",
-        "partyIcon": "assets/ui/menus/character-party-azad-053.png"
-      },
-      "portia": {
-        "image": "assets/ui/menus/character-portia.png",
-        "partyIcon": "assets/ui/menus/character-party-portia.png"
-      },
-      "shinty": {
-        "image": "assets/ui/menus/character-shinty.png",
-        "partyIcon": "assets/ui/menus/character-party-shinty.png"
-      },
-      "olaf": {
-        "image": "assets/ui/menus/character-olaf.png",
-        "partyIcon": "assets/ui/menus/character-party-olaf.png"
+      "hero": {
+        "image": "assets/ui/menus/character-hero.png",
+        "partyIcon": "assets/ui/menus/character-party-hero.png"
       }
     },
     "classPortraits": {
-      "dark-knight": "assets/ui/menus/class-dark-knight.png",
-      "assassin": "assets/ui/menus/class-assassin.png",
-      "warlock": "assets/ui/menus/class-warlock.png",
-      "priest": "assets/ui/menus/class-priest.png",
-      "ranger": "assets/ui/menus/class-ranger.png",
-      "warrior": "assets/ui/menus/class-warrior.png",
-      "lancer": "assets/ui/menus/class-lancer.png"
+      "vanguard": "assets/ui/menus/class-vanguard.png",
+      "arcanist": "assets/ui/menus/class-arcanist.png"
     },
     "combatLabels": [
       "物理攻击",

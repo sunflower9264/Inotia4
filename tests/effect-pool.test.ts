@@ -19,8 +19,9 @@ hook.deregister();
 interface Play {key:string;startFrame?:number;repeat?:number;delay?:number}
 
 const mappedFiles=Object.keys(EFFECT_ATLAS_BY_FILE);
-const firstFile=mappedFiles.find(file=>EFFECT_ATLAS_BY_FILE[file]!.length>=10)!;
-const secondFile=mappedFiles.find(file=>file!==firstFile&&EFFECT_ATLAS_BY_FILE[file]!.length>=10)!;
+const firstFile=mappedFiles.find(file=>EFFECT_ATLAS_BY_FILE[file]!.length>=6)!;
+const secondFile=mappedFiles.find(file=>file!==firstFile&&EFFECT_ATLAS_BY_FILE[file]!.length>=6)!;
+const digitFrames=EFFECT_ATLAS_BY_FILE[firstFile]!.length;
 
 const view=(value:Phaser.GameObjects.Container)=>value as unknown as Display;
 
@@ -155,7 +156,7 @@ test('战斗开始预热结算特效，升级只复用并按角色挂载',()=>{
 test('多位伤害数字共用一个容器，位数只增加精灵',()=>{
   const f=fixture();
   const clips:Record<string,EffectClip>={default:f.clip()};
-  for(let digit=0;digit<10;digit++)clips[String(digit)]={...f.clip(10),
+  for(let digit=0;digit<10;digit++)clips[String(digit)]={...f.clip(digitFrames),
     layers:[{key:`digit-${digit}`,file:firstFile,blend:'normal',operations:[]}]};
   const catalog={attackEffects:{enemy:{clips}},feedback:{shakeOffsets:[]}} as unknown as BattleCatalog;
   const target={layers:[],actor:{effectAnchor:{x:0,y:0}},container:new Display('player')} as unknown as CharacterVisual;
@@ -179,7 +180,7 @@ test('多位伤害数字共用一个容器，位数只增加精灵',()=>{
 test('场景先销毁显示对象时，战斗反馈销毁不再访问已移除的动画组件',()=>{
   const f=fixture();
   const clips:Record<string,EffectClip>={default:f.clip()};
-  for(let digit=0;digit<10;digit++)clips[String(digit)]={...f.clip(10),
+  for(let digit=0;digit<10;digit++)clips[String(digit)]={...f.clip(digitFrames),
     layers:[{key:`digit-${digit}`,file:firstFile,blend:'normal',operations:[]}]};
   const definition={digits:{enemy:['enemy'],enemyCritical:['enemy'],party:['enemy'],partyCritical:['enemy'],miss:['enemy']},
     normalImpacts:[],skillImpact:'enemy',criticalImpact:'enemy',criticalRing:'enemy',criticalBursts:[],missEffect:'enemy',shakeOffsets:[]};
@@ -230,7 +231,7 @@ test('同一帧的暴击装饰有上限，主体冲击和下一帧不受影响',
 test('命中反馈预热建好命中特效和数字容器，重复调用不再新建',()=>{
   const f=fixture();
   const clips:Record<string,EffectClip>={default:f.clip()};
-  for(let digit=0;digit<10;digit++)clips[String(digit)]={...f.clip(10),
+  for(let digit=0;digit<10;digit++)clips[String(digit)]={...f.clip(digitFrames),
     layers:[{key:`digit-${digit}`,file:firstFile,blend:'normal',operations:[]}]};
   const definition={digits:{enemy:['enemy'],enemyCritical:['enemy'],party:['enemy'],partyCritical:['enemy'],miss:['enemy']},
     normalImpacts:[],skillImpact:'enemy',criticalImpact:'enemy',criticalRing:'enemy',criticalBursts:[],missEffect:'enemy',shakeOffsets:[]};
@@ -250,7 +251,7 @@ test('命中反馈预热建好命中特效和数字容器，重复调用不再�
 test('数字动画按序列只建一次，重复命中复用同一个数字容器',()=>{
   const f=fixture();
   const clips:Record<string,EffectClip>={default:f.clip()};
-  for(let digit=0;digit<10;digit++)clips[String(digit)]={...f.clip(10),
+  for(let digit=0;digit<10;digit++)clips[String(digit)]={...f.clip(digitFrames),
     layers:[{key:`digit-${digit}`,file:firstFile,blend:'normal',operations:[]}]};
   const catalog={attackEffects:{enemy:{clips}},feedback:{shakeOffsets:[]}} as unknown as BattleCatalog;
   const target={layers:[],actor:{effectAnchor:{x:0,y:0}},container:new Display('player')} as unknown as CharacterVisual;
@@ -261,9 +262,10 @@ test('数字动画按序列只建一次，重复命中复用同一个数字容�
   const digits=()=>f.containers.filter(value=>value.list.some(sprite=>sprite.plays.some(play=>play.key.startsWith('damage:'))));
   const digit=digits()[0]!;
   assert.equal(digit.list.length,1,'一个数字一个精灵');
-  const digitPages=[...new Set(EFFECT_ATLAS_BY_FILE[firstFile]!.slice(0,10).map(ref=>EFFECT_ATLAS_PAGES[ref.page]!.key))];
+  const digitPages=[...new Set(EFFECT_ATLAS_BY_FILE[firstFile]!.slice(0,digitFrames).map(ref=>EFFECT_ATLAS_PAGES[ref.page]!.key))];
+  const expectedSeq=Array.from({length:digitFrames},(_,i)=>i).join('.');
   assert.equal(digit.list[0]!.plays.at(-1)!.key,
-    `damage:${firstFile}:${digitPages.join('+')}:10:0.1.2.3.4.5.6.7.8.9`,'按文件、图集页与帧序列取动画键');
+    `damage:${firstFile}:${digitPages.join('+')}:10:${expectedSeq}`,'按文件、图集页与帧序列取动画键');
   const createdOnce=f.created.filter(value=>value.key.startsWith('damage:')).length;
   assert.equal(createdOnce,1);
   f.complete(digit);

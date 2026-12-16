@@ -19,7 +19,7 @@ import org.chromium.ui.base.ResourceBundle;
  */
 public class InotiaApplication extends Application {
 
-    private static final String TAG = "InotiaCefrium";
+    private static final String TAG = "GameCefrium";
     /** Android 子进程名形如「包名:进程名」，冒号是系统约定的分隔符。 */
     private static final String PRIVATE_PROCESS_SEPARATOR = ":";
     static volatile String initializeError;

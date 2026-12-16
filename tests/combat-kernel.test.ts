@@ -13,7 +13,7 @@ for(const character of catalog.classes)test(`${character.id}: real starter skill
   let frame=0,mana=10000,outputs=0,units=0,summons=0;
   const runtime=new CombatRuntime(()=>frame),cooldowns=new CombatCooldownStore(()=>frame);
   const caster:Combatant={id:'player',team:'party',position:{x:100,y:100},bounds:character.actor.collision!};
-  const target:Combatant={...caster,id:'enemy',team:'hostile',position:{x:108,y:100}};
+  const target:Combatant={...caster,id:'enemy',team:'hostile',position:{x:104,y:100}};
   const actors=new Map([caster,target].map(actor=>[actor.id,actor]));
   const dispatcher=new CombatActionDispatcher({runtime,catalog,actor:id=>actors.get(id),candidates:()=>[...actors.values()],random:()=>0.5,
     viewport:()=>({width:800,height:480}),pose:()=>{},effect:()=>outputs++,flight:()=>outputs++,screen:()=>outputs++,notify:()=>outputs++,
@@ -36,6 +36,36 @@ for(const character of catalog.classes)test(`${character.id}: real starter skill
 });
 
 const {combatFollowUp}=await import('../src/domain/combat-follow-ups.ts');
+const followUpCatalog={
+  ...catalog,
+  classes:[
+    {id:'warlock',name:'术士',skills:['lightning-of-hell']},
+    {id:'priest',name:'牧师',skills:['god-of-justice','celestial-lightning']},
+  ],
+  skills:{
+    'lightning-of-hell':{
+      id:'lightning-of-hell',name:'地狱雷击',kind:'passive',
+      reactionsByRank:Array.from({length:8},()=>[{kind:'lightning-of-hell',chanceThreshold:1000}]),
+      followUpAction:{
+        transition:{kind:'projectile',flightFrames:4,speed:10,effect:'bolt',switchFrame:4},
+        combatUnits:[{effect:'magic',source:'magicAttack',attributeWeights:{},ranks:[{}]}],
+        events:[],
+      },
+    },
+    'god-of-justice':{
+      id:'god-of-justice',name:'正义之神',kind:'passive',
+      reactionsByRank:Array.from({length:8},()=>[{kind:'god-of-justice',chanceThreshold:1000}]),
+    },
+    'celestial-lightning':{
+      id:'celestial-lightning',name:'天罚雷击',kind:'active',
+      action:{
+        transition:{kind:'delayed',switchFrame:4},
+        combatUnits:[{effect:'magic',source:'magicAttack',attributeWeights:{},ranks:[{}]}],
+        events:[],
+      },
+    },
+  },
+} as unknown as BattleCatalog;
 const followUpCases:Array<['lightning-of-hell'|'god-of-justice',string,Record<string,number>]>=[
   ['lightning-of-hell','warlock',{'lightning-of-hell':8}],
   ['god-of-justice','priest',{'god-of-justice':8,'celestial-lightning':1}],
@@ -45,7 +75,7 @@ for(const [kind,classId,levels] of followUpCases)test(`${kind}: private follow-u
   const caster:Combatant={id:'player',team:'party',position:{x:0,y:0},bounds:{x:0,y:0,width:8,height:8}};
   const target:Combatant={...caster,id:'enemy',team:'hostile',position:{x:20,y:0}};
   const actors=new Map([caster,target].map(actor=>[actor.id,actor]));
-  const port={catalog,runtime,loadout:()=>({classId,skills:{levels}}),random:()=>0,active:()=>true,actor:(id:string)=>actors.get(id),
+  const port={catalog:followUpCatalog,runtime,loadout:()=>({classId,skills:{levels}}),random:()=>0,active:()=>true,actor:(id:string)=>actors.get(id),
     casterStrikes:()=>{},flight:{actor:(id:string)=>actors.get(id),emit:()=>{},effect:()=>{}},execute:()=>hits++};
   combatFollowUp(kind,'player','enemy',port);assert.equal(hits,0);
   runtime.setPaused('menu',true);runtime.step(1);assert.equal(hits,0);runtime.setPaused('menu',false);

@@ -27,6 +27,10 @@ test('story starts with one equipped active skill and isolates drafts and new se
   }
 });
 
+const firstClassId=catalog.classes[0]!.id;
+const secondClassId=catalog.classes[1]?.id??firstClassId;
+const heroPortraitKey=Object.keys(panels.character.portraits)[0]!;
+
 test('native menu content checks positions, equipment slots, images and class coverage',()=>{
   validateMenuClasses(panels,catalog);
   const duplicate=structuredClone(panels);duplicate.skillPositions[14]={...duplicate.skillPositions[0]};
@@ -37,11 +41,11 @@ test('native menu content checks positions, equipment slots, images and class co
   assert.throws(()=>parseMenuPanels(silhouette),/内部资源路径/);
   const slot=structuredClone(panels);delete slot.assets['inventory-slot'];
   assert.throws(()=>parseMenuPanels(slot),/缺少菜单素材/);
-  const image=structuredClone(panels);image.classes['dark-knight'].preview='../work/preview.png';
+  const image=structuredClone(panels);image.classes[firstClassId].preview='../work/preview.png';
   assert.throws(()=>parseMenuPanels(image),/内部资源路径/);
-  const classes=structuredClone(panels);delete classes.classes['dark-knight'];
+  const classes=structuredClone(panels);delete classes.classes[firstClassId];
   assert.throws(()=>validateMenuClasses(classes,catalog),/职业数量/);
-  const portraits=structuredClone(panels);delete portraits.character.classPortraits.warrior;
+  const portraits=structuredClone(panels);delete portraits.character.classPortraits[secondClassId];
   assert.throws(()=>validateMenuClasses(portraits,catalog),/缺少职业立绘/);
 });
 
@@ -70,12 +74,12 @@ test('AI settings and settings tabs require native level art, locked slot and th
 });
 
 test('story members without dedicated portraits fall back to their class art, not the hero portrait',()=>{
-  const classArt=panels.assets['party-class-warrior']!;
-  assert.deepEqual(memberArt(panels,{portrait:null},'warrior','story'),{image:classArt,partyIcon:classArt});
-  assert.deepEqual(memberArt(panels,{portrait:'missing'},'warrior','story'),{image:classArt,partyIcon:classArt});
-  assert.deepEqual(memberArt(panels,{portrait:'kiyan'},'warrior','story'),panels.character.portraits.kiyan);
-  assert.deepEqual(memberArt(panels,{portrait:'kiyan'},'warrior','mercenary'),
-    {image:panels.character.classPortraits.warrior,partyIcon:classArt});
+  const classArt=panels.assets[`party-class-${firstClassId}`]!;
+  assert.deepEqual(memberArt(panels,{portrait:null},firstClassId,'story'),{image:classArt,partyIcon:classArt});
+  assert.deepEqual(memberArt(panels,{portrait:'missing'},firstClassId,'story'),{image:classArt,partyIcon:classArt});
+  assert.deepEqual(memberArt(panels,{portrait:heroPortraitKey},firstClassId,'story'),panels.character.portraits[heroPortraitKey]);
+  assert.deepEqual(memberArt(panels,{portrait:heroPortraitKey},firstClassId,'mercenary'),
+    {image:panels.character.classPortraits[firstClassId],partyIcon:classArt});
 });
 
 test('character page requires status portraits, complete native skin and eleven distinct combat labels',()=>{
@@ -83,9 +87,9 @@ test('character page requires status portraits, complete native skin and eleven 
     const missing=structuredClone(panels);delete missing.assets[key];
     assert.throws(()=>parseMenuPanels(missing),/缺少菜单素材/);
   }
-  const portrait=structuredClone(panels);delete portrait.character.portraits.kiyan;
-  assert.throws(()=>parseMenuPanels(portrait),/缺少主角属性页立绘/);
-  const path=structuredClone(panels);path.character.portraits.kiyan!.image='../work/portrait.png';
+  const portrait=structuredClone(panels);delete portrait.character.portraits[heroPortraitKey];
+  assert.throws(()=>parseMenuPanels(portrait),/至少需要一个主角属性页立绘/);
+  const path=structuredClone(panels);path.character.portraits[heroPortraitKey]!.image='../work/portrait.png';
   assert.throws(()=>parseMenuPanels(path),/内部资源路径/);
   const labels=structuredClone(panels);labels.character.combatLabels[10]=labels.character.combatLabels[0]!;
   assert.throws(()=>parseMenuPanels(labels),/十一个独立战斗属性/);

@@ -118,7 +118,7 @@ export class CombatEffectExecutor {
           const hit = unit.effect === 'magic'
             ? rollMagicHit(source, target, amount, p.random, bonus + (event.skill.action.usesSkillDamageBuff ? source.conditionalMagicDamageRate ?? 0 : 0))
             : rollPhysicalHit(source, target, p.random, amount, bonus + p.rearBonus(event.casterId, event.targetId),
-              event.skill.id === 'assassin-s-sword' ? p.attribute(event.casterId, 'assassinSwordHitAdjustment') : 0,
+              event.skill.action?.hitAdjustmentAttribute ? p.attribute(event.casterId, event.skill.action.hitAdjustmentAttribute) : 0,
               event.skill.action.usesSkillDamageBuff ? () => p.attribute(event.casterId, 'physicalAttack') : undefined);
           if (bonus > 0 && hit.kind !== 'miss') p.conditions.removeBuff(event.casterId, 'dark-strike');
           p.reactions(event, hit, unit.effect, position); p.hit(event, hit, presentation);

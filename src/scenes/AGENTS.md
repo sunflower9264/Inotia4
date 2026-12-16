@@ -20,4 +20,4 @@ Phaser 场景生命周期编排层：管理场景启停、转发输入并组装 
 ## 关联 Wiki 与验证
 
 - 关联概念页：[系统架构](../../docs/architecture.md)、[剧情与任务](../../docs/story-and-quests.md)、[战斗与 AI](../../docs/combat-and-ai.md)、[界面与渲染](../../docs/ui-and-rendering.md)、[音频与资产](../../docs/audio-and-assets.md)。
-- 验证：`npm run typecheck`；`npm test -- tests/scene-assets.test.ts tests/combat-defeat-ticket.test.ts`。
+- 验证：`npm run typecheck`；`npm test -- tests/scene-assets.test.ts tests/world-hud.test.ts tests/story-stage-scene.test.ts`。

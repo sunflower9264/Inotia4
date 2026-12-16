@@ -25,7 +25,7 @@ test('story poses play once so the completion event can settle them', () => {
       setScale() { return this; }, play() {}, destroy() {} }) },
   } as unknown as Phaser.Scene;
   const visual = {
-    entity: { actor: 'kiyan', flip: false },
+    entity: { actor: 'hero', flip: false },
     actor: { clips: { 'cry-south': clip('cry-south'), 'look-around-south': clip('look-around-south'),
       'idle-south': clip('idle-south'), 'walk-south': clip('walk-south') } },
     container: { addAt() {} }, layers: [], clipName: null,
@@ -113,12 +113,12 @@ test('a single-direction static actor still uses the placement flip as its mirro
 
 test('a refreshed mirror follows the live placement of an already drawn character', () => {
   const sprite = { scaleX: 1, setScale(x: number) { this.scaleX = x; return this; } };
-  const actor = { id: 'lying-kiyan', sharedFacingArt: true, clips: {
-    'idle-south': clip('lying-kiyan-idle-south'),
-    'idle-east': clip('lying-kiyan-idle-south'),
-    'idle-west': clip('lying-kiyan-idle-south'),
+  const actor = { id: 'lying-hero', sharedFacingArt: true, clips: {
+    'idle-south': clip('lying-hero-idle-south'),
+    'idle-east': clip('lying-hero-idle-south'),
+    'idle-west': clip('lying-hero-idle-south'),
   } } as unknown as CharacterVisual['actor'];
-  const entity = { id: 'lying-kiyan', actor: 'lying-kiyan', x: 0, y: 0, flip: true };
+  const entity = { id: 'lying-hero', actor: 'lying-hero', x: 0, y: 0, flip: true };
   const character = { entity, actor,
     container: { addAt() {} }, layers: [sprite], clipName: 'idle-east', facing: 'east' } as unknown as CharacterVisual;
   character.flipped = false;

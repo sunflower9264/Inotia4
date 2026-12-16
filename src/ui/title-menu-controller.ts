@@ -56,7 +56,7 @@ export interface TitleMenuViewFactory {
 }
 
 const art = (name: string) => `/assets/ui/title-menu/${name}.png`;
-const GAME_VERSION = (globalThis as { __inoitaBuild?: { game?: string } }).__inoitaBuild?.game || 'v2.0.0';
+const GAME_VERSION = (globalThis as { __gameBuild?: { game?: string } }).__gameBuild?.game || 'v2.0.0';
 const FAN_WORK_NOTICE = '同人作品 · 仅供个人学习研究 · 请支持官方正版';
 const CLOSE_IMAGE = '/assets/ui/menus/close.png';
 const CLOSE_PRESSED = '/assets/ui/menus/close-pressed.png';

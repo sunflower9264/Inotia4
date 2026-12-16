@@ -68,11 +68,11 @@ export function installDisplayFramePacing(host: DisplayFramePacingHost): {
   };
   const unsubscribeFrameRate = displaySettings.subscribeFrameRateLimit(applyFrameLimit);
   const hasNativeDisplayRate = (): boolean => {
-    const hz = (globalThis as { __inoitaDisplayHz?: number }).__inoitaDisplayHz;
+    const hz = (globalThis as { __gameDisplayHz?: number }).__gameDisplayHz;
     return typeof hz === 'number' && hz > 0;
   };
   // rAF 测量结果只能在页面没有安卓壳注入的真实刷新率时生效；测量是异步的，
-  // 壳可能在测量途中注入 __inoitaDisplayHz，返回时必须重新确认，不能覆盖原生值。
+  // 壳可能在测量途中注入 __gameDisplayHz，返回时必须重新确认，不能覆盖原生值。
   const applyMeasuredFrameLimit = (): void => {
     if (!hasNativeDisplayRate()) applyFrameLimit();
   };
@@ -97,13 +97,13 @@ export function installDisplayFramePacing(host: DisplayFramePacingHost): {
 
   // 壳选好显示模式后把真实刷新率写进页面；直接采用，不再靠 rAF 重测。
   const applyNativeDisplayRate = (): void => {
-    const hz = (globalThis as { __inoitaDisplayHz?: number }).__inoitaDisplayHz;
+    const hz = (globalThis as { __gameDisplayHz?: number }).__gameDisplayHz;
     if (typeof hz !== 'number' || !(hz > 0)) return;
     setRefreshRate(hz);
     applyFrameLimit();
   };
   applyNativeDisplayRate();
-  window.addEventListener('inoita-display-rate', applyNativeDisplayRate);
+  window.addEventListener('game-display-rate', applyNativeDisplayRate);
 
   // 刷新率要等页面跑起来才量得到；量到之前按 60Hz 处理，60 档先按 90 的上限跑。
   // 安卓壳若已在页面脚本前注入真实刷新率，就不要再让 rAF 初测覆盖它。
@@ -133,7 +133,7 @@ export function installDisplayFramePacing(host: DisplayFramePacingHost): {
       unsubscribeRenderScale();
       unsubscribeFrameRate();
       unsubscribeNativeFrameRate();
-      window.removeEventListener('inoita-display-rate', applyNativeDisplayRate);
+      window.removeEventListener('game-display-rate', applyNativeDisplayRate);
       window.clearTimeout(settleRefreshTimer);
       window.clearTimeout(startRefreshTimer);
       document.removeEventListener('visibilitychange', remeasureWhenVisible);

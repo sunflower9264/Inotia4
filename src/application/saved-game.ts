@@ -30,7 +30,7 @@ export function captureSessionSave(session: Session | undefined, world: WorldInd
   const name = source.storyClasses.classes.find(value => value.id === classId)?.name ?? classId;
   const actor = world.actors[session.campaign.start.actor];
   const portraits = source.menuPanels.character.portraits;
-  const portrait = (portraits[actor.portrait ?? 'kiyan'] ?? portraits.kiyan).image;
+  const portrait = (portraits[actor.portrait ?? ''] ?? Object.values(portraits)[0])?.image ?? '';
   const summary = saveSummary(session, capture.map, { name, portrait }, screenshot);
   return { ok: true, record: captureSaveGame(session, capture.world, summary) };
 }

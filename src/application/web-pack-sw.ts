@@ -5,6 +5,7 @@
  * `createWebPackSwHandlers` 供 Node 单测直接覆盖所有拦截与兜底分支。
  */
 
+import { CACHE_HEADER_NAME } from './game-config.ts';
 import {
   ACTIVE_INDEX_KEY,
   INPK_PREFIX_BYTES,
@@ -441,7 +442,7 @@ async function handlePackResourceRequest(
               'Content-Length': String(parsedRange.end - parsedRange.start + 1),
               'Content-Range': `bytes ${parsedRange.start}-${parsedRange.end}/${length}`,
               'Accept-Ranges': 'bytes',
-              'X-Inoita-Cache': 'pack',
+              [CACHE_HEADER_NAME]: 'pack',
             },
           });
         }
@@ -453,7 +454,7 @@ async function handlePackResourceRequest(
           'Content-Type': mime,
           'Content-Length': String(length),
           'Accept-Ranges': 'bytes',
-          'X-Inoita-Cache': 'pack',
+          [CACHE_HEADER_NAME]: 'pack',
         },
       });
     }
@@ -466,7 +467,7 @@ async function handlePackResourceRequest(
       headers: {
         'Content-Type': mime,
         'Content-Length': String(decompressed.byteLength),
-        'X-Inoita-Cache': 'pack',
+        [CACHE_HEADER_NAME]: 'pack',
       },
     });
   } catch (error) {

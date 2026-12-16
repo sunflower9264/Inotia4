@@ -27,6 +27,10 @@ interface RunOptions {
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const gameConfig = JSON.parse(fs.readFileSync(path.join(root, 'config', 'game.config.json'), 'utf8')) as {
+  appId: string;
+  android: { appName: string };
+};
 const androidDir = path.join(root, 'android');
 if (process.platform === 'win32') {
   console.error('[apk] APK 打包目前只支持 Linux/macOS；Windows 请使用 WSL。');
@@ -111,7 +115,7 @@ function installSdk(): void {
   const sdkmanager = path.join(sdk, 'cmdline-tools', 'latest', 'bin', 'sdkmanager');
   if (!has(sdkmanager)) {
     console.log(`[apk] 安装 cmdline-tools 到 ${sdk}`);
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-sdk-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `${gameConfig.appId}-sdk-`));
     const zip = path.join(tmp, 'cmdline-tools.zip');
     run('curl', ['-fL', '--retry', String(DOWNLOAD_RETRY_COUNT), '-o', zip, CMDLINE_TOOLS_URL]);
     fs.rmSync(path.join(sdk, 'cmdline-tools', 'latest'), { recursive: true, force: true });
@@ -144,7 +148,7 @@ function ensureGradleWrapper(): string {
   const gradle = path.join(home, '.local', `gradle-${GRADLE_VERSION}`, 'bin', 'gradle');
   if (!has(gradle)) {
     console.log(`[apk] 下载 Gradle ${GRADLE_VERSION}`);
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-gradle-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `${gameConfig.appId}-gradle-`));
     const zip = path.join(tmp, 'gradle.zip');
     run('curl', ['-fL', '--retry', String(DOWNLOAD_RETRY_COUNT), '-o', zip, GRADLE_URL]);
     run('unzip', ['-q', zip, '-d', path.join(home, '.local')]);
@@ -163,7 +167,7 @@ function ensureKeystore(): string {
   if (has(propertiesFile)) return propertiesFile;
 
   console.log('[apk] 首次打包：生成 release keystore（保存在仓库外）');
-  const keystoreDir = path.join(home, '.config', 'inoita');
+  const keystoreDir = path.join(home, '.config', gameConfig.appId);
   fs.mkdirSync(keystoreDir, { recursive: true });
   const keystore = path.join(keystoreDir, 'android-release.jks');
   const password = crypto.randomBytes(KEYSTORE_PASSWORD_BYTES).toString('base64url');
@@ -173,18 +177,18 @@ function ensureKeystore(): string {
       '-keystore', keystore,
       '-storepass', password,
       '-keypass', password,
-      '-alias', 'inoita',
+      '-alias', gameConfig.appId,
       '-keyalg', 'RSA',
       '-keysize', String(KEYSTORE_KEY_SIZE_BITS),
       '-validity', String(KEYSTORE_VALIDITY_DAYS),
-      '-dname', 'CN=Inotia 4, OU=Personal, O=Personal, L=Unknown, ST=Unknown, C=CN',
+      '-dname', `CN=${gameConfig.android.appName}, OU=Personal, O=Personal, L=Unknown, ST=Unknown, C=CN`,
     ], { env: { JAVA_HOME: javaHome } });
     fs.chmodSync(keystore, 0o600);
   }
   fs.writeFileSync(propertiesFile, [
     `storeFile=${keystore}`,
     `storePassword=${password}`,
-    'keyAlias=inoita',
+    `keyAlias=${gameConfig.appId}`,
     `keyPassword=${password}`,
     '',
   ].join('\n'));
@@ -275,7 +279,7 @@ try {
   const source = path.join(androidDir, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
   if (!has(source)) throw new Error('没有找到 app-release.apk');
   fs.mkdirSync(apkOut, { recursive: true });
-  const target = path.join(apkOut, `Inotia-4-${versionName()}.apk`);
+  const target = path.join(apkOut, `${gameConfig.appId}-${versionName()}.apk`);
   fs.copyFileSync(source, target);
 
   const bytes = fs.statSync(target).size;

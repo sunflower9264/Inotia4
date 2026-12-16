@@ -21,7 +21,7 @@ import java.util.List;
  */
 final class UpdateInstaller {
 
-    private static final String TAG = "InotiaUpdate";
+    private static final String TAG = "GameUpdate";
     private static final long RESERVE_BYTES = 16L * 1024 * 1024;
     private static final double SPACE_OVERHEAD_RATIO = 1.25d;
 

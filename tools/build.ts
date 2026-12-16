@@ -70,7 +70,7 @@ try {
       sourcemap: false,
       lib: {
         entry: path.join(root, 'src', 'application', 'web-pack-sw.ts'),
-        name: 'InoitaWebPackSw',
+        name: 'GameWebPackSw',
         formats: ['iife'],
         fileName: () => 'sw.js',
       },

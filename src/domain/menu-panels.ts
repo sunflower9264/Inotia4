@@ -30,8 +30,7 @@ export const QUEST_ASSETS = ['quest-main', 'quest-ready', 'quest-row', 'quest-ro
 
 export const PARTY_ASSETS = ['party-slot', 'party-empty', 'party-frame', 'party-selected', 'party-deployed',
   'party-page-1', 'party-page-2', 'party-dismiss', 'party-join', 'party-reserve', 'party-button-pressed',
-  'party-tab-info', 'party-tab-equipment', 'party-tab-skills', 'party-skill-unavailable',
-  ...['dark-knight','assassin','warlock','priest','ranger','warrior'].map(id=>`party-class-${id}`)];
+  'party-tab-info', 'party-tab-equipment', 'party-tab-skills', 'party-skill-unavailable'];
 
 interface MemberArt { image: string; partyIcon: string }
 

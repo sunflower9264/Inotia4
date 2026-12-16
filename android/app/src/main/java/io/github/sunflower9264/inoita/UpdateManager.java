@@ -148,7 +148,7 @@ final class UpdateManager {
         }
     }
 
-    private static final String TAG = "InotiaUpdate";
+    private static final String TAG = "GameUpdate";
     private static final String APK_BUILD_ID = "apk";
     private static final String POINTER_PATH = "update/latest.json";
     private static final String STAGING_POINTER_PATH = "update/latest-staging.json";
@@ -855,7 +855,7 @@ final class UpdateManager {
                 pending == null ? "" : pending.plan.buildId);
     }
 
-    /** 不碰磁盘，只读内存状态；给 InotiaNative.buildInfo() 用。 */
+    /** 不碰磁盘，只读内存状态；给 GameNative.buildInfo() 用。 */
     String buildInfoJson() {
         try {
             JSONObject json = new JSONObject();

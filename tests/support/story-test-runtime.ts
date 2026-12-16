@@ -74,7 +74,7 @@ const flushTurn = () => new Promise<void>(resolve => setImmediate(resolve));
 export function createStoryTestRuntime(content: QuestHarnessContent, options: QuestHarnessOptions = {}) {
   const indexes = buildCampaignIndexes(content.campaign);
   const sources = buildContentSourceIndexes(content);
-  const kiyanActor = content.world.actors[content.campaign.start.actor] ?? content.world.actors.kiyan!;
+  const heroActor = content.world.actors[content.campaign.start.actor]!;
   const validateStages = options.validateStages ?? true;
   const allowRecursiveSolve = options.allowRecursiveConditionSolve ?? true;
   const chosenClass = options.classId
@@ -115,7 +115,7 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
     session.applyStoryCommands([{ type: 'travel', destination: { ...content.campaign.start, facing: 'south' } }]);
   }
 
-  const nav = createQuestNavigation(content, sources, session, kiyanActor, {
+  const nav = createQuestNavigation(content, sources, session, heroActor, {
     enforceOneShotRegionGates: !allowRecursiveSolve,
   });
   const {
@@ -1134,7 +1134,8 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
     const portraits = Object.fromEntries(
       Object.keys(content.world.portraits).map(k => [k, { image: content.world.portraits[k]!.file, partyIcon: '' }]),
     );
-    portraits.kiyan ??= { image: 'assets/portraits/kiyan.png', partyIcon: '' };
+    const startActor = content.campaign.start.actor;
+    portraits[startActor] ??= { image: `assets/portraits/${startActor}.png`, partyIcon: '' };
     const res = captureSessionSave(session, content.world, {
       storyClasses: content.storyClasses,
       menuPanels: {

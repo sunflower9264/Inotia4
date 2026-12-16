@@ -1,13 +1,14 @@
 import { deviceStorage, readJsonStorage, writeJsonStorage, type StorageLike } from '../application/device-storage.ts';
+import { CONTROL_LAYOUT_STORAGE_KEY } from '../application/game-config.ts';
 import { GAME_WIDTH, GAME_HEIGHT, type ControlViewport } from './viewport.ts';
 export type { ControlViewport, StorageLike };
+export { CONTROL_LAYOUT_STORAGE_KEY };
 
 export const CONTROL_IDS = ['move', 'attack', 'slot-0', 'slot-1', 'slot-2', 'slot-3', 'slot-4', 'slot-5', 'swap'] as const;
 export type ControlId = typeof CONTROL_IDS[number];
 export interface ControlPoint { x: number; y: number }
 interface ControlOverride extends ControlPoint { scale?: number }
 export type ControlLayoutOverrides = Partial<Record<ControlId, ControlOverride>>;
-export const CONTROL_LAYOUT_STORAGE_KEY = 'inotia-control-layout';
 export const CONTROL_SCALE_MIN = 0.6;
 const CONTROL_SCALE_MAX = 2;
 const CONTROL_LAYOUT_STORAGE_FORMAT_VERSION = 2;

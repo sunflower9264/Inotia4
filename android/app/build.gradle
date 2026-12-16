@@ -6,7 +6,9 @@ plugins {
     id 'com.cefrium'
 }
 
-// 服务地址只在 config/endpoints.json 维护，Gradle、Java 和页面都不写域名。
+// 身份配置在 config/game.config.json 维护；服务地址只在 config/endpoints.json 维护。
+def gameConfigFile = new File(rootProject.projectDir, '../config/game.config.json')
+def gameConfig = new JsonSlurper().parse(gameConfigFile)
 def endpointsFile = new File(rootProject.projectDir, '../config/endpoints.json')
 def endpoints = new JsonSlurper().parse(endpointsFile)
 def releaseServerBaseUrl =
@@ -44,12 +46,14 @@ android {
     compileSdk 37
 
     defaultConfig {
-        applicationId 'io.github.sunflower9264.inoita'
+        applicationId gameConfig.android.applicationId.toString()
         // Cefrium 最低 Android 10。旧的 WebView 壳是 26，换引擎后不再支持 8/9。
         minSdk 29
         targetSdk 34
         versionCode 20
         versionName '2.0.0'
+        buildConfigField 'String', 'APP_ID', JsonOutput.toJson(gameConfig.appId.toString())
+        buildConfigField 'String', 'CONTENT_HOST', JsonOutput.toJson(gameConfig.android.contentHost.toString())
         buildConfigField 'String', 'BASELINE_BUILD_ID', "\"${baselineBuildId}\""
         buildConfigField 'String', 'BASELINE_BUILT_AT', "\"${baselineBuiltAt}\""
         ndk {
@@ -58,9 +62,9 @@ android {
         }
         // 诊断、云存档和热更都从同一个服务根地址派生；改服务器地址只改 config/endpoints.json。
         buildConfigField 'String', 'DIAGNOSTICS_URL',
-                JsonOutput.toJson(releaseServerBaseUrl + '/__diagnostics/report')
+                JsonOutput.toJson(releaseServerBaseUrl ? releaseServerBaseUrl + '/__diagnostics/report' : '')
         buildConfigField 'String', 'CLOUD_SAVE_URL',
-                JsonOutput.toJson(releaseServerBaseUrl + '/__cloud')
+                JsonOutput.toJson(releaseServerBaseUrl ? releaseServerBaseUrl + '/__cloud' : '')
         // 热更源：正式 latest.json，自测包（-PupdateChannel=staging）用 latest-staging.json。
         buildConfigField 'String', 'UPDATE_BASE_URL', JsonOutput.toJson(releaseServerBaseUrl)
         buildConfigField 'String', 'UPDATE_CHANNEL', JsonOutput.toJson(updateChannel)
@@ -92,6 +96,9 @@ android {
     }
 
     buildTypes {
+        all {
+            resValue "string", "app_name", gameConfig.android.appName.toString()
+        }
         release {
             minifyEnabled false
             shrinkResources false

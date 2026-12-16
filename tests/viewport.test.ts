@@ -78,7 +78,7 @@ test('safe area is measured once until the viewport changes',()=>{
 
 test('Android landscape uses the visible top edge for both browser and packaged UI',()=>{
  const globals=globalThis as unknown as Record<string,unknown>;
- const names=['window','document','navigator','getComputedStyle','innerWidth','innerHeight','InotiaNative'];
+ const names=['window','document','navigator','getComputedStyle','innerWidth','innerHeight','GameNative'];
  const original=names.map(name=>[name,Object.getOwnPropertyDescriptor(globalThis,name)] as const);
  const style={setProperty(){}};
  try{
@@ -92,9 +92,9 @@ test('Android landscape uses the visible top edge for both browser and packaged 
   assert.deepEqual(controlViewport().insets,{left:24,right:8,top:0,bottom:12},'地图和状态栏共用的坐标从画面顶边开始');
   assert.deepEqual(controlViewport(),{width:802,height:360,insets:{left:24,right:8,top:0,bottom:12}},'DOM HUD 用 CSS 宽高和安全区');
   Object.defineProperty(globalThis,'navigator',{configurable:true,value:{userAgent:'test'}});
-  globals.InotiaNative={};fitViewport();
+  globals.GameNative={};fitViewport();
   assert.deepEqual(readSafeArea(),{left:24,right:8,top:0,bottom:12},'安装包横屏同样贴近顶边');
-  delete globals.InotiaNative;fitViewport();
+  delete globals.GameNative;fitViewport();
   assert.equal(readSafeArea().top,32,'其他平台保留顶部安全边距');
   Object.defineProperty(globalThis,'navigator',{configurable:true,value:{userAgent:'Android'}});
   globals.innerWidth=360;globals.innerHeight=802;fitViewport();

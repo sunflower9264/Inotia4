@@ -14,4 +14,4 @@
 ## 关联 Wiki 与验证
 
 - 关联概念页：[音频、五类无损 WebP 图集与内容构建管线](../../docs/audio-and-assets.md)。
-- 验证：`npm run typecheck`；`npm run validate:content`；`npm test -- tests/icon-atlas.test.ts tests/prop-atlas.test.ts tests/ui-atlas.test.ts tests/effect-atlas.test.ts tests/character-atlas.test.ts`。
+- 验证：`npm run typecheck`；`npm run validate:content`；`npm test -- tests/icon-atlas.test.ts tests/ui-atlas.test.ts tests/atlas-pack.test.ts`。

@@ -1,7 +1,7 @@
 import { boundedHealth } from './status-hud.ts';
 import { calculateCharacter, experienceAfterReward, previewGemPanel, PRIMARY_STATS, primaryAttributesFrom, type CharacterPanel, type CharacterStatsCatalog, type Modifier, type PrimaryAttributes, type BattleCharacter } from './character-stats.ts';
 import type { SkillConfigurationState } from './skill-configuration.ts';
-import { CompanionSkillProgression, generateCompanion, MERCENARY_CLASS_ORDER, randomInteger, weightedIndex, type CompanionGenerationRules, type CompanionGroupEffect, type CompanionGroupSkill, type GeneratedCompanion, type MercenarySkillPoints } from './companion-progression.ts';
+import { CompanionSkillProgression, generateCompanion, mercenaryClassOrder, randomInteger, weightedIndex, type CompanionGenerationRules, type CompanionGroupEffect, type CompanionGroupSkill, type GeneratedCompanion, type MercenarySkillPoints } from './companion-progression.ts';
 export type { CompanionGroupEffect } from './companion-progression.ts';
 const MERCENARY_SLOT_COUNT = 18;
 const REVIVE_RECOVERY_RATE = 0.1;
@@ -420,7 +420,9 @@ export class PartyRoster {
     if (use?.kind !== 'recruit') throw new Error('该物品不能招募伙伴');
     if (!this.rosterSlots.includes(null)) throw new Error('佣兵名册已满');
     const rule = this.catalog.generation.emblems[entry.item]; if (!rule) throw new Error('招募徽章规则缺失');
-    const classId = rule.classId ?? MERCENARY_CLASS_ORDER[randomInteger(random, 0, MERCENARY_CLASS_ORDER.length - 1)];
+    const classOrder = mercenaryClassOrder(this.catalog.generation);
+    if (!rule.classId && !classOrder.length) throw new Error('招募职业池为空');
+    const classId = rule.classId ?? classOrder[randomInteger(random, 0, classOrder.length - 1)]!;
     const weights = [...rule.qualityWeights];
     if (!rule.guaranteedRare && this.groupModifiers()['rare-recruit-chance']) { weights[0] -= 2; weights[2] += 2; }
     const quality = weightedIndex(random, weights);

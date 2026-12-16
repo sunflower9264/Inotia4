@@ -14,7 +14,7 @@ interface Fixture {
 }
 
 async function fixture(): Promise<Fixture> {
-  const root = await mkdtemp(path.join(tmpdir(), 'inoita-cloud-store-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'game-cloud-store-'));
   const clock = { value: 1_000_000 };
   const store = createCloudSaveStore({
     dataDir: root,
@@ -133,7 +133,7 @@ test('upload rejects bad shapes and oversized saves, and enforces the account qu
 });
 
 test('a non-directory data dir fails closed instead of serving a half-initialized store',async t=>{
-  const root=await mkdtemp(path.join(tmpdir(),'inoita-cloud-store-'));
+  const root=await mkdtemp(path.join(tmpdir(),'game-cloud-store-'));
   t.after(()=>rm(root,{recursive:true,force:true}));
   const file=path.join(root,'not-a-dir');
   await writeFile(file,'x');
@@ -211,7 +211,7 @@ test('refresh rotates a due token without extending the session chain',async t=>
 });
 
 test('refresh is a no-op before the renewal window',async t=>{
-  const root=await mkdtemp(path.join(tmpdir(),'inoita-cloud-store-'));
+  const root=await mkdtemp(path.join(tmpdir(),'game-cloud-store-'));
   t.after(()=>rm(root,{recursive:true,force:true}));
   const clock={value:1_000_000};
   const store=createCloudSaveStore({dataDir:root,now:()=>clock.value});
@@ -226,7 +226,7 @@ test('refresh is a no-op before the renewal window',async t=>{
 });
 
 test('refresh refuses after the absolute session cap',async t=>{
-  const root=await mkdtemp(path.join(tmpdir(),'inoita-cloud-store-'));
+  const root=await mkdtemp(path.join(tmpdir(),'game-cloud-store-'));
   t.after(()=>rm(root,{recursive:true,force:true}));
   const clock={value:1_000_000};
   const store=createCloudSaveStore({
@@ -241,7 +241,7 @@ test('refresh refuses after the absolute session cap',async t=>{
 });
 
 test('legacy session files default the chain start to createdAt',async t=>{
-  const root=await mkdtemp(path.join(tmpdir(),'inoita-cloud-store-'));
+  const root=await mkdtemp(path.join(tmpdir(),'game-cloud-store-'));
   t.after(()=>rm(root,{recursive:true,force:true}));
   const clock={value:1_000_000};
   const token='t'.repeat(43);

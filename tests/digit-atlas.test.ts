@@ -37,13 +37,15 @@ function spriteFor(textureKey: string, animations: Map<string, Animation>) {
   };
 }
 
+const sampleDigitFile = Object.keys(EFFECT_ATLAS_BY_FILE).find(key => EFFECT_ATLAS_BY_FILE[key]!.length >= 5)!;
+
 test('图集伤害数字按页键和帧名创建动画，不再把源帧序号当纹理帧', () => {
   const animations = new Map<string, Animation>();
-  const sprite = spriteFor('effects-atlas:24', animations);
-  const file = 'assets/battle-effects/damage-enemy-0/0-.png';
+  const sprite = spriteFor('effects-atlas:0', animations);
+  const file = sampleDigitFile;
   const mapping = EFFECT_ATLAS_BY_FILE[file]!;
   const layer = { key: 'damage-enemy-0-0', file, blend: 'screen' as const, operations: [] };
-  const sequence = [0, 1, 2, 3, 4, 4, 4, 5, 6];
+  const sequence = [0, 1, 2, 3, 3, 3, 4];
 
   const spriteLike = sprite as unknown as import('phaser').GameObjects.Sprite & { playConfig?: { key: string } };
   playDigitAnimation(spriteLike, layer, sequence, 30, 0);
@@ -68,7 +70,7 @@ test('数字图集缺少文件映射或帧时直接失败', () => {
   const unmapped = { key: 'digit', file: 'assets/missing/digit.png', blend: 'screen' as const, operations: [] };
   assert.throws(() => playDigitAnimation(sprite, unmapped, [0], 30, 0), /伤害数字图集缺少文件映射/);
 
-  const file = 'assets/battle-effects/damage-enemy-0/0-.png';
+  const file = sampleDigitFile;
   const mapping = EFFECT_ATLAS_BY_FILE[file]!;
   const mapped = { key: 'digit', file, blend: 'screen' as const, operations: [] };
   assert.throws(() => playDigitAnimation(sprite, mapped, [mapping.length], 30, 0), /伤害数字图集缺少帧/);

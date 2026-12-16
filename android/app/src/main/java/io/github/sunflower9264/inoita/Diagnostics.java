@@ -17,7 +17,7 @@ import java.util.concurrent.Executors;
 /** 诊断上报：页面和更新流程共用同一条 HTTP 通道。 */
 final class Diagnostics {
 
-    private static final String TAG = "InotiaDiagnostics";
+    private static final String TAG = "GameDiagnostics";
     private static final int MAX_BODY_BYTES = 64 * 1024;
     private static final int CONNECT_TIMEOUT_MS = 8000;
     private static final int READ_TIMEOUT_MS = 8000;
@@ -76,7 +76,7 @@ final class Diagnostics {
             root.put("entries", new JSONArray().put(entry));
             REPORTER.execute(() -> post(root.toString()));
         } catch (Exception error) {
-            Log.w("InotiaUpdate", "更新事件上报失败: " + error.getMessage());
+            Log.w("GameUpdate", "更新事件上报失败: " + error.getMessage());
         }
     }
 }

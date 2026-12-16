@@ -13,12 +13,13 @@ import {
   type ActivePackFileLocation, type ActivePackIndex, type StoredWebPackRecord,
   type WebPackDescriptor, type WebPackManifest,
 } from './web-pack-format.ts';
+import { ANDROID_CONTENT_HOST } from './game-config.ts';
 import { fetchWithTimeout, readResponseJson, streamResponseBytes, withTimeout } from './web-network.ts';
 
 declare const __STORY_ASSET_VERSION__: string;
 declare const __STORY_CONTENT_VERSION__: string;
 
-const ANDROID_PACKAGED_HOSTS = new Set(['inoita.invalid', 'appassets.androidplatform.net']);
+const ANDROID_PACKAGED_HOSTS = new Set([ANDROID_CONTENT_HOST, 'appassets.androidplatform.net']);
 const DEFAULT_SW_TIMEOUT_MS = 5_000;
 const DEFAULT_SW_MESSAGE_TIMEOUT_MS = 3_000;
 const DEFAULT_IDB_TIMEOUT_MS = 10_000;
@@ -97,8 +98,8 @@ export interface WebPackCacheEnv {
   readonly buildMode: string;
   readonly assetVersion: string;
   readonly contentVersion: string;
-  readonly hasInotiaNative: boolean;
-  readonly inoitaEngine: string;
+  readonly hasNativeBridge: boolean;
+  readonly gameEngine: string;
   readonly hostname: string;
   readonly search: string;
   readonly serviceWorker?: SwContainerLike;
@@ -130,9 +131,9 @@ export interface WebPackSyncOptions {
 }
 
 interface BuildGlobals {
-  __inoitaBuild?: { mode?: string; assetVersion?: string; contentVersion?: string };
-  __inoitaEngine?: string;
-  InotiaNative?: unknown;
+  __gameBuild?: { mode?: string; assetVersion?: string; contentVersion?: string };
+  __gameEngine?: string;
+  GameNative?: unknown;
 }
 
 function defaultSha256(): ((bytes: Uint8Array<ArrayBuffer>) => Promise<string>) | undefined {
@@ -191,7 +192,7 @@ function defaultSendSwMessage(worker: SwWorkerLike, payload: unknown, timeoutMs:
 
 function resolveEnv(overrides?: Partial<WebPackCacheEnv>): WebPackCacheEnv {
   const globals = globalThis as unknown as BuildGlobals;
-  const buildInfo = globals.__inoitaBuild;
+  const buildInfo = globals.__gameBuild;
   const nav = typeof navigator !== 'undefined' ? navigator : undefined;
   const loc = typeof location !== 'undefined' ? location : undefined;
   const has = <K extends keyof WebPackCacheEnv>(key: K): boolean => !!overrides && key in overrides;
@@ -201,8 +202,8 @@ function resolveEnv(overrides?: Partial<WebPackCacheEnv>): WebPackCacheEnv {
       ?? (typeof __STORY_ASSET_VERSION__ === 'string' && __STORY_ASSET_VERSION__ ? __STORY_ASSET_VERSION__ : (buildInfo?.assetVersion ?? '')),
     contentVersion: overrides?.contentVersion
       ?? (typeof __STORY_CONTENT_VERSION__ === 'string' && __STORY_CONTENT_VERSION__ ? __STORY_CONTENT_VERSION__ : (buildInfo?.contentVersion ?? '')),
-    hasInotiaNative: overrides?.hasInotiaNative ?? Boolean(globals.InotiaNative),
-    inoitaEngine: overrides?.inoitaEngine ?? (globals.__inoitaEngine ?? ''),
+    hasNativeBridge: overrides?.hasNativeBridge ?? Boolean(globals.GameNative),
+    gameEngine: overrides?.gameEngine ?? (globals.__gameEngine ?? ''),
     hostname: overrides?.hostname ?? (loc?.hostname ?? ''),
     search: overrides?.search ?? (loc?.search ?? ''),
     serviceWorker: has('serviceWorker') ? overrides!.serviceWorker : (nav && 'serviceWorker' in nav ? nav.serviceWorker as unknown as SwContainerLike : undefined),
@@ -230,7 +231,7 @@ function resolveEnv(overrides?: Partial<WebPackCacheEnv>): WebPackCacheEnv {
 /** 严格门控：仅在 Web 生产构建、非 Android 原生壳、无 `?no-cache` 且具备全部浏览器能力时启用。 */
 export function webPackCacheSupported(overrides?: Partial<WebPackCacheEnv>): boolean {
   const env = resolveEnv(overrides);
-  if (env.buildMode !== 'build' || env.hasInotiaNative || env.inoitaEngine === 'cefrium') return false;
+  if (env.buildMode !== 'build' || env.hasNativeBridge || env.gameEngine === 'cefrium') return false;
   if (ANDROID_PACKAGED_HOSTS.has(env.hostname)) return false;
   if (env.search && new URLSearchParams(env.search).has('no-cache')) return false;
   return (

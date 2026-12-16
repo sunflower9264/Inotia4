@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   ControlSettings, nextControlMode, type ControlMode, type MoveControlStyle, type StorageLike
 } from '../src/application/control-settings.ts';
+import { CONTROL_SETTINGS_STORAGE_KEY } from '../src/application/game-config.ts';
 
 class MemoryStorage implements StorageLike {
   readonly values = new Map<string, string>();
@@ -25,13 +26,13 @@ test('control mode persists, keeps the last touch style, and reads legacy storag
   assert.equal(new ControlSettings(storage).mode, 'keyboard', '刷新后仍是电脑模式');
 
   const legacy = new MemoryStorage();
-  legacy.setItem('inotia4.control.style.v1', JSON.stringify({ moveStyle: 'dpad' }));
+  legacy.setItem(CONTROL_SETTINGS_STORAGE_KEY, JSON.stringify({ moveStyle: 'dpad' }));
   const legacySettings = new ControlSettings(legacy);
   assert.equal(legacySettings.mode, 'dpad');
   assert.equal(legacySettings.moveStyle, 'dpad');
 
   const kept = new MemoryStorage();
-  kept.setItem('inotia4.control.style.v1', JSON.stringify({ mode: 'keyboard', moveStyle: 'dpad' }));
+  kept.setItem(CONTROL_SETTINGS_STORAGE_KEY, JSON.stringify({ mode: 'keyboard', moveStyle: 'dpad' }));
   const keptSettings = new ControlSettings(kept);
   assert.equal(keptSettings.mode, 'keyboard');
   assert.equal(keptSettings.moveStyle, 'dpad', '切回触屏时恢复十字键');

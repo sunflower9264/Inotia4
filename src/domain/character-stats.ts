@@ -30,6 +30,7 @@ export interface CharacterStatsCatalog {
   maxLevel: number; statPointsPerLevel: number; skillPointsPerLevel: number;
   grades?: GradeDefinition[];
   experience: (number | null)[]; classes: Record<string, PrimaryAttributes>;
+  classThreatRates?: Record<string, number>;
   modifiers: Record<string, { label: string; percent: boolean }>;
   equipment: Record<string, EquipmentNumbers>;
   gems: Record<string, ModifierRange[][]>;

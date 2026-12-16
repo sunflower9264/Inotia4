@@ -8,12 +8,13 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const APP_ID = (JSON.parse(readFileSync(path.join(PROJECT_ROOT, 'config', 'game.config.json'), 'utf8')) as { appId?: string }).appId || 'starter-rpg';
 /** 热更新签名私钥：仓库外，PKCS#8 EC P-256 PEM，权限 600。 */
-const UPDATE_KEY_DIR = path.join(os.homedir(), '.config', 'inoita');
+const UPDATE_KEY_DIR = path.join(os.homedir(), '.config', APP_ID);
 const UPDATE_KEY_PATH = path.join(UPDATE_KEY_DIR, 'update-signing.pem');
 /** 公钥：base64(SPKI DER)，单行，随 APK 一起分发。 */
-const UPDATE_PUBLIC_KEY_PATH = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)), '..', 'android', 'update-public-key.txt');
+const UPDATE_PUBLIC_KEY_PATH = path.join(PROJECT_ROOT, 'android', 'update-public-key.txt');
 
 interface UpdateKey {
   created: boolean;

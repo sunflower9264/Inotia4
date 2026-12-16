@@ -43,6 +43,7 @@ const characterStats = shape<CharacterStatsCatalog>({
   grades: optional(array(object({ index: integer, name: text, rarity: integer, weight: integer }))),
   experience: array(nullable(count)),
   classes: record(object(Object.fromEntries(PRIMARY_STATS.map(key => [key, integer])))),
+  classThreatRates: optional(record(integer)),
   modifiers: record(object({ label: text, percent: boolean })),
   equipment: record(object({
     attack: integer,
@@ -100,6 +101,7 @@ export function parseCharacterStats(value: unknown): CharacterStatsCatalog {
 
 export function validateCharacterStats(stats: CharacterStatsCatalog, items: ItemCatalog, battle: BattleCatalog): void {
   for (const character of battle.classes) requireValue(stats.classes[character.id], 'characterStats', `职业缺失 ${character.id}`);
+  for (const id of Object.keys(stats.classThreatRates ?? {})) requireValue(stats.classes[id], 'characterStats.classThreatRates', `职业引用无效 ${id}`);
   for (const [id, item] of Object.entries(items.items)) {
     if (item.equipment) requireValue(stats.equipment[id], 'characterStats', `装备缺失 ${id}`);
     if (item.use?.kind === 'socket') requireValue(stats.gems[id], 'characterStats', `宝石缺失 ${id}`);
@@ -223,7 +225,7 @@ export function parseItemCatalog(value: unknown): ItemCatalog {
   itemCatalog(value, 'items');
   const result = value as ItemCatalog;
   const classes = Object.keys(result.startingEquipment);
-  requireValue(classes.length >= 6 && classes.length === Object.keys(result.classSkills).length, 'items.startingEquipment', '需要至少六个职业且与职业技能表一致');
+  requireValue(classes.length >= 1 && classes.length === Object.keys(result.classSkills).length, 'items.startingEquipment', '需要至少一个职业且与职业技能表一致');
   validateCatalogItems(result, classes);
   for (const [id, slots] of Object.entries(result.startingEquipment)) {
     for (const [slot, item] of Object.entries(slots)) {
@@ -332,7 +334,7 @@ export function parseShops(value: unknown): ShopCatalog {
   const result = value as ShopCatalog;
   // Production splits large shop equipment tables into shops-equipment.json for lazy loading.
   result.equipment ??= {};
-  requireValue(Object.keys(result.shops).length === 18, 'shops', '需要 18 个商店 NPC');
+  requireValue(Object.keys(result.shops).length >= 1, 'shops', '至少需要一个商店 NPC');
   requireValue(result.shops[result.lampShop], 'shops.lampShop', '缺少神灯商人');
   requireValue(result.grades.length === EQUIPMENT_GRADE_COUNT && result.rarityWeights.ordinary.length === 5 && result.rarityWeights.rare.length === 5, 'shops', '品质规则不完整');
   for (const [id, shop] of Object.entries(result.shops)) {

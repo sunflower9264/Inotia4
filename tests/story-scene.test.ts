@@ -510,9 +510,9 @@ test('a place command applies a declared flip and keeps an existing map flip whe
   assert.equal(boundSceneActor(kept, 'eara')!.flip, true, '省略 flip 时保留地图实体已有朝向');
 
   let placed = resolveStoryScene(stage([
-    member('kiyan', { actor: 'lying', characterId: 'npc-505' }),
+    member('hero', { actor: 'lying', characterId: 'npc-505' }),
   ]), source());
-  placed = applyStorySceneAction(placed, { type: 'world-object', target: 'kiyan', mode: 'reuse',
+  placed = applyStorySceneAction(placed, { type: 'world-object', target: 'hero', mode: 'reuse',
     command: { kind: 'place', entity: { id: 'lying-body', map: 'camp', actor: 'lying', characterId: 'npc-505', x: 24, y: 30, flip: true } } });
-  assert.equal(boundSceneActor(placed, 'kiyan')!.flip, true, '剧情摆放声明的 flip 要落到演员上');
+  assert.equal(boundSceneActor(placed, 'hero')!.flip, true, '剧情摆放声明的 flip 要落到演员上');
 });

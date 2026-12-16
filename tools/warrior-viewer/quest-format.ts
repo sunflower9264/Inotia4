@@ -37,33 +37,6 @@ export interface NameBook {
   flags: Readonly<Record<string, string>>;
 }
 
-const STORY_STATE_FLAG_LABELS: Readonly<Record<string, string>> = {
-  'story:state:ben-negotiation-done': '贝恩的大豪宅谈判已完成',
-  'story:state:ch1-barricade-cleared': '帝国首都外围路障已解除',
-  'story:state:ch6a-shadow-hall-exit': '黑暗教团礼堂撤离阶段',
-  'story:state:deponin-checkpoint-blocked': '德普尼恩关卡暂时封锁',
-  'story:state:goblin-lair-switch-pending': '哥布林根据地2开关待开启',
-  'story:state:hanun-forest-blocked': '哈怒恩丛林3道路封锁中',
-  'story:state:hanun-forest-breach': '哈怒恩丛林3突围阶段',
-  'story:state:house-riddle-1': '浓雾村庄旧宅2第 1 处封印祭坛谜题已解开',
-  'story:state:house-riddle-2': '浓雾村庄旧宅2第 2 处封印祭坛谜题已解开',
-  'story:state:house-riddle-3': '浓雾村庄旧宅2第 3 处封印祭坛谜题已解开',
-  'story:state:house-riddle-4': '浓雾村庄旧宅2第 4 处封印祭坛谜题已解开',
-  'story:state:mayor-riddle-1': '村长之家地下室白熊雕像谜题已解开',
-  'story:state:mayor-riddle-2': '村长之家地下室黑熊雕像谜题已解开',
-  'story:state:mayor-riddle-3': '村长之家地下室赫熊雕像谜题已解开',
-  'story:state:mayor-riddle-4': '村长之家地下室红熊雕像谜题已解开',
-  'story:state:oogle-boulder-blocked': '眼球怪栖息地3巨石阻路',
-};
-
-const STORY_MEM5_FLAG_LABELS: Readonly<Record<string, string>> = {
-  'story:mem5:active': '凯恩的记忆最终层已开启',
-  'story:mem5:idle': '凯恩的记忆最终层待出发',
-  'story:mem5:darius-pending': '凯恩的记忆最终层待挑战「卓拉德」',
-  'story:mem5:portia-pending': '凯恩的记忆最终层待挑战「费罗赛普妮」',
-  'story:mem5:darkgod-pending': '凯恩的记忆最终层待挑战「黑暗的影子」',
-};
-
 export function choiceLabelKey(choice: string, value: string): string {
   return `${choice}\u0000${value}`;
 }
@@ -374,35 +347,6 @@ function battleFlagLabel(
   return undefined;
 }
 
-function memoryLayerFlagLabel(
-  layer: string,
-  sub: string,
-  writers: readonly FlagWriter[],
-  readers: readonly StoryEvent[],
-  eventsByScript: ReadonlyMap<string, readonly StoryEvent[]>,
-  encounters: Readonly<Record<string, EncounterMeta>>,
-  questTitles: Readonly<Record<string, string>>,
-): string | undefined {
-  if (sub === 'active') return `凯恩的记忆第 ${layer} 层已开启`;
-  if (sub === 'idle') return `凯恩的记忆第 ${layer} 层待出发`;
-  if (sub === 'altar-open') return `凯恩的记忆第 ${layer} 层通往下一层的祭坛已开启`;
-  if (/^boss-\d+:done$/.test(sub)) {
-    for (const writer of writers) {
-      for (const event of eventsByScript.get(writer.scriptName) ?? []) {
-        const enc = event.key ? encounters[event.key] : undefined;
-        if (enc) return `凯恩的记忆第 ${layer} 层击败「${enc.enemies}」`;
-      }
-    }
-  }
-  if (/^report-\d+$/.test(sub)) {
-    const singleQuestNear = readers.find(event => event.source === 'near' && event.questIds?.length === 1);
-    const anyNear = singleQuestNear ?? readers.find(event => event.source === 'near' && (event.questIds?.length ?? 0) > 0);
-    const questId = anyNear?.questIds?.[0];
-    if (questId && questTitles[questId]) return `凯恩的记忆第 ${layer} 层「${questTitles[questId]}」待汇报`;
-  }
-  return undefined;
-}
-
 function buildFlags(
   campaign: Campaign,
   maps: Readonly<Record<string, string>>,
@@ -468,35 +412,8 @@ function buildFlags(
   const choiceBaseCount = new Map<string, number>();
 
   for (const flag of allFlags) {
-    const switchMatch = /^story:bandit-switch-(\d+)$/.exec(flag);
-    if (switchMatch) {
-      flags[flag] = `红帽盗贼团山寨地下开关 #${switchMatch[1]} 已开启`;
-      continue;
-    }
-    if (flag === 'story:mem:door-unlocked') {
-      flags[flag] = '帝国首都记忆之门已开启';
-      continue;
-    }
-    if (STORY_MEM5_FLAG_LABELS[flag]) {
-      flags[flag] = STORY_MEM5_FLAG_LABELS[flag];
-      continue;
-    }
-    if (STORY_STATE_FLAG_LABELS[flag]) {
-      flags[flag] = STORY_STATE_FLAG_LABELS[flag];
-      continue;
-    }
-
     const writers = trueWriters.get(flag) ?? [];
     const readers = readerEvents.get(flag) ?? [];
-
-    const memMatch = /^story:mem([1-4]):(.+)$/.exec(flag);
-    if (memMatch) {
-      const label = memoryLayerFlagLabel(memMatch[1], memMatch[2], writers, readers, eventsByScript, encounters, questTitles);
-      if (label) {
-        flags[flag] = label;
-        continue;
-      }
-    }
 
     if (flag.startsWith('story:battle:')) {
       const label = battleFlagLabel(writers, eventsByScript, encounters, maps, enemies);

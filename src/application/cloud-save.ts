@@ -16,8 +16,9 @@ import {
   writeJsonStorage,
 } from './device-storage.ts';
 import { CLOUD_PATH } from './endpoints.ts';
+import { CLOUD_SESSION_STORAGE_KEY } from './game-config.ts';
 
-const SESSION_KEY = 'inotia4.cloud.v1.session';
+const SESSION_KEY = CLOUD_SESSION_STORAGE_KEY;
 const REQUEST_TIMEOUT_MS = 12_000;
 /** 服务端限流时没带 Retry-After 的默认等待秒数。 */
 const DEFAULT_RETRY_AFTER_SECONDS = 60;

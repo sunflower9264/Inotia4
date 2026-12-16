@@ -99,6 +99,8 @@ interface MapReference {
 
 export type WeatherKind = 'fog' | 'sunspot' | 'sunbeam' | 'shade' | 'lantern-glow' | 'cloud-shadow';
 
+export type MapClimate = 'snow' | 'outdoor' | 'sheltered';
+
 export interface MapWeatherPlacement {
   kind: WeatherKind;
   x: number;
@@ -212,6 +214,7 @@ export interface WorldMap {
   ground: string;
   canopy: string;
   features: MapFeature[];
+  climate?: MapClimate;
   weather?: MapWeatherPlacement[];
   entities: EntityPlacement[];
   enemySpawns?: EnemySpawn[];

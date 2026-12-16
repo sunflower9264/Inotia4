@@ -1,7 +1,7 @@
 ---
 type: operations
 title: GM 调试与手机诊断日志
-updated: 2026-12-08
+updated: 2026-12-16
 sources:
   - src/debug/gm-actions.ts
   - src/debug/gm-mode.ts
@@ -14,7 +14,8 @@ sources:
   - public/diagnostics.js
   - tools/diagnostic-collector.mjs
   - tools/diagnostics-report.ts
-  - tests/gm-actions.test.ts
+  - tests/gm-scene.test.ts
+  - tests/diagnostics-report.test.ts
 related:
   - architecture.md
   - story-and-quests.md
@@ -42,7 +43,7 @@ related:
 `public/diagnostics.js` 在游戏模块前加载，采集 `console.error/warn`、全局异常、未处理 Promise 拒绝、资源错误、WebGL 丢失/恢复、前后台/场景切换、5 秒聚合战斗摘要、低帧率告警（5 分钟冷却）、世界内每 1 分钟 / 菜单内每 5 分钟心跳、剧情超 1000 步死循环轨迹（`storyExecution`）及跳过耗时（`story-skip-summary`）：
 
 - **客户端抗崩溃缓存与限流**：
-  - 记录先异步写入浏览器 **IndexedDB**（最多保留 5000 条或 7 天；禁用 IndexedDB 时降级为 200 条 `localStorage` 队列），每 2 秒批量 `POST /__diagnostics/report`（网页 `fetch` 最多 20 条 / 48 KiB，Android 原生桥 `InotiaNative.report` 每次最多 3 条 / 48 KiB；单条附状态快照裁剪预算为 `12,000` 字符）；**严禁在每帧回调里新建对象或读场景状态**（`FrameStats.frame` 每帧只做一次整数加减；仅错误类记录默认附完整运行快照）。
+  - 记录先异步写入浏览器 **IndexedDB**（最多保留 5000 条或 7 天；禁用 IndexedDB 时降级为 200 条 `localStorage` 队列），每 2 秒批量 `POST /__diagnostics/report`（网页 `fetch` 最多 20 条 / 48 KiB，Android 原生桥 `GameNative.report` 每次最多 3 条 / 48 KiB；单条附状态快照裁剪预算为 `12,000` 字符）；**严禁在每帧回调里新建对象或读场景状态**（`FrameStats.frame` 每帧只做一次整数加减；仅错误类记录默认附完整运行快照）。
   - 同类错误 5 秒内去重合并计数、错误/告警类每分钟总计限 120 条（常规会话事件不受此限流）；遇 413/连续 400 自动缩至单条隔离丢弃毒记录防堵死队列；正常退出写独立会话状态（`active/hidden/ended`），仅在前台活跃异常中断或遗留致命错误时才在下一次启动补报 `session-recovered`（切后台被系统正常回收不误报）；绝不采集账号、密码、token、存档正文与玩家输入文本。
 - **读档性能剖析（`load-ready`）**：地图真正可操作时记录 `slot`、`map`、`readyMs`、`images.{count,png,webp,other,transferBytes,bodyBytes,networkMs}`、`resources.{count,transferBytes,bodyBytes}` 与主线程超 50ms 的 `longTasks`，用于对比网页/APK 首次下载（看 `transferBytes`）与纯解码/图集改动耗时（看 `bodyBytes` 与 `longTasks.totalMs`）。
 - **服务端双流轮转与命令行查看**：`tools/diagnostic-collector.mjs` 按 `id` 去重后分流写入 `.diagnostics/client-errors.jsonl`（2 MiB × 8）与 `.diagnostics/client-session.jsonl`（8 MiB × 11）：

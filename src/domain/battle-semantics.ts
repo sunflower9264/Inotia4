@@ -6,7 +6,7 @@ export const BATTLE_STAT_KEYS = [
   'shieldBlock','attackSpeedRate','fireSplashChance','windStrikeChance','frostStrikeChance',
   'divineStrikeChance','darknessStrikeChance','poisonStrikeChance',
   'pendulumStunChance','frostRetaliationChance','healingEnergyChance','zealotRate','instantRecoveryPerThousand','maxHealth',
-  'maxMana','skillDamageBonus','healingPowerRate','assassinSwordHitAdjustment',
+  'maxMana','skillDamageBonus','healingPowerRate','skillHitAdjustment',
   'stealthAttackEnabled','stealthDamageRate',
   'summonDurationBonus','moveSpeed','rearPenetrationRate','bestNormalDamage','lifeFeastRate','attackRangeBonusUnits',
   'damageTransferPerThousand',

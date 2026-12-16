@@ -1,16 +1,17 @@
 import { deviceStorage, removeStorageKey } from '../application/device-storage.ts';
+import { GAME_CONFIG } from '../application/game-config.ts';
 import type { SaveStorage } from '../domain/save-game.ts';
 
 /**
  * GM（调试）开关的本地持久化。**默认关闭**，且明文可见——它是开发开关，不是需要隐藏的秘密。
  *
- * 键与存档（`inotia4.story.v1.slot0`）、音频设置（`inotia4.audio.v1`）同一套命名，但单独一个
+ * 键与存档、音频设置同一套命名，但单独一个
  * 前缀：调试开关不该混进存档键空间，玩家清存档也不该顺手把它清掉。
  *
  * 读失败（隐私模式、浏览器禁用存储）一律当关闭；写失败只保留本次运行内的值并报出来，
  * 不抛给调用方——一个调试开关不该让游戏启动失败。
  */
-const GM_KEY = 'inotia4.gm.v1.enabled';
+const GM_KEY = `${GAME_CONFIG.storage.prefix}.gm.v1.enabled`;
 
 const volatileStorage: SaveStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 

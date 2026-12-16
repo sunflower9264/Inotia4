@@ -1,6 +1,7 @@
 import { deviceStorage, readJsonStorage, writeJsonStorage } from './device-storage.ts';
+import { DISPLAY_SETTINGS_STORAGE_KEY } from './game-config.ts';
 
-const STORAGE_KEY = 'inotia4.display.v1';
+const STORAGE_KEY = DISPLAY_SETTINGS_STORAGE_KEY;
 
 export type FrameRateLimit = 30 | 60;
 export type TextureBatching = 'auto' | 'multi' | 'single';

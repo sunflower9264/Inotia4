@@ -1,3 +1,4 @@
+import { GAME_CONFIG } from '../application/game-config.ts';
 import type { FormalUiContext } from '../application/ports.ts';
 import type { GameUI } from './game-ui.ts';
 import { UiSurface, GOLD } from './widgets.ts';
@@ -184,7 +185,7 @@ export class FormalModalView {
     this.domLoadingMenu?.setVisible(show && !!state?.retry && ui.canReturn);
     if (!show || !state) return;
     const scale = this.surfacePoint(0, 0).scale, title = this.surfacePoint(480, 410), label = this.surfacePoint(480, 476);
-    this.domLoadingTitle?.setText('艾诺迪亚').setPosition(title.x, title.y)
+    this.domLoadingTitle?.setText(GAME_CONFIG.shortTitle).setPosition(title.x, title.y)
       .setStyle({ fontSize: `${42 * scale}px`, color: GOLD });
     this.domLoading?.setText(state.label).setPosition(label.x, label.y)
       .setStyle({

@@ -1,3 +1,5 @@
+import groovy.json.JsonSlurper
+
 pluginManagement {
     repositories {
         google()
@@ -18,5 +20,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = 'inoita4'
+def gameConfig = new JsonSlurper().parse(new File(settingsDir, '../config/game.config.json'))
+rootProject.name = gameConfig.android.rootProjectName.toString()
 include ':app'

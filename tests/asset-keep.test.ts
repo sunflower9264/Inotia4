@@ -28,7 +28,7 @@ test('normalizeAssetPath keeps only assets paths', () => {
 test('collectAssetKeep keeps every runtime reference it can resolve', async () => {
   const report = await collectAssetKeep(contentDir, assetsDir);
   assert.deepEqual(report.missing, []);
-  assert.ok(report.keep.size > 1000);
+  assert.ok(report.keep.size > 0);
   assert.ok(report.covered.size > 0);
 
   for (const file of report.keep) {
@@ -36,7 +36,6 @@ test('collectAssetKeep keeps every runtime reference it can resolve', async () =
   }
 
   const required = [
-    'assets/audio/bgm/BGM01.mp3',
     'assets/ui/app-icon.png',
     'assets/ui/app-icon-192.png',
     'assets/ui/app-icon-512.png',
@@ -53,12 +52,15 @@ test('collectAssetKeep keeps every runtime reference it can resolve', async () =
     'assets/ui/minimap/available.png',
     'assets/ui/minimap/active.png',
     'assets/ui/minimap/ready.png',
-    'assets/wardrobe/parts-0.png',
-    'assets/wardrobe/parts-1.png',
     'assets/effect-atlas/effects-0.webp',
-    'assets/props/atlas/props-0.webp',
   ];
   for (const file of required) assert.ok(report.keep.has(file), `缺少关键素材：${file}`);
+
+  const wardrobe = JSON.parse(await readFile(path.join(contentDir, 'wardrobe.json'), 'utf8')) as {
+    textures: { key: string; file: string }[];
+  };
+  assert.ok(wardrobe.textures.length > 0);
+  for (const tex of wardrobe.textures) assert.ok(report.keep.has(tex.file), `缺少纸娃娃图集：${tex.file}`);
 
   const world = JSON.parse(await readFile(path.join(contentDir, 'world.json'), 'utf8')) as {
     maps: { id: string; file: string }[];
@@ -75,11 +77,6 @@ test('collectAssetKeep keeps every runtime reference it can resolve', async () =
   assert.ok(existsSync(path.join(assetsDir, ground.replace(/^assets\//, ''))), `缺少地图地面文件：${ground}`);
   assert.ok(report.keep.has(ground), `缺少地图地面：${ground}`);
   assert.ok(report.keep.has(canopy), `缺少地图树冠：${canopy}`);
-  for (const overlay of [
-    'assets/challenge/maps/shadow-forest-west/ground.webp',
-    'assets/challenge/maps/shadow-forest-west/canopy.webp',
-  ]) assert.ok(report.keep.has(overlay), `缺少覆盖贴图：${overlay}`);
-  assert.equal(report.covered.get('assets/props/scenery-38b65d91.png'), 'prop-atlas');
 
   const battle = JSON.parse(await readFile(path.join(contentDir, 'battle.json'), 'utf8')) as {
     skills: Record<string, { icon?: string }>;
@@ -119,7 +116,7 @@ test('a UI atlas frame without its page is reported missing instead of keeping t
 });
 
 test('archiveUnkeptFiles moves unkept assets and records the reason', async () => {
-  const temp = await mkdtemp(path.join(tmpdir(), 'inoita-assets-'));
+  const temp = await mkdtemp(path.join(tmpdir(), 'game-assets-'));
   try {
     const source = path.join(temp, 'assets');
     const archive = path.join(temp, 'archive');
@@ -155,7 +152,7 @@ test('archiveUnkeptFiles moves unkept assets and records the reason', async () =
 });
 
 test('archiveUnkeptFiles dry run leaves files in place', async () => {
-  const temp = await mkdtemp(path.join(tmpdir(), 'inoita-assets-'));
+  const temp = await mkdtemp(path.join(tmpdir(), 'game-assets-'));
   try {
     const source = path.join(temp, 'assets');
     await mkdir(source, { recursive: true });

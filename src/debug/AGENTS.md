@@ -19,4 +19,4 @@
 ## 关联 Wiki 与验证
 
 - 关联概念页：[GM 调试与诊断日志](../../docs/debugging-and-diagnostics.md)、[剧情与任务](../../docs/story-and-quests.md)。
-- 验证：`npm test -- tests/gm-actions.test.ts tests/declarative-world-state.test.ts tests/story-contract.test.ts`；`npm run audit:story:fast`。
+- 验证：`npm test -- tests/gm-scene.test.ts tests/declarative-contract-validation-review.test.ts`。

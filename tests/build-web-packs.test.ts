@@ -15,7 +15,7 @@ async function writeFixtureFile(rootDir: string, relPath: string, content: strin
 }
 
 async function createSampleDist(): Promise<string> {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'inoita-web-packs-test-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'game-web-packs-test-'));
   // Excluded artifacts
   await writeFixtureFile(dir, '.build-meta.json', '{"schema":1}\n');
   await writeFixtureFile(dir, 'update/latest.json', '{"schema":1}\n');
@@ -140,7 +140,7 @@ test('buildWebPacks is deterministic across rebuilds and isolates a single-file 
 });
 
 test('buildWebPacks dynamically splits large map art into multiple <= 5.5 MiB buckets', async t => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'inoita-web-packs-maps-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'game-web-packs-maps-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
 
   // Create 12 distinct maps of 1 MiB each (12 MiB total -> must split into >= 3 buckets <= 5.5 MiB)

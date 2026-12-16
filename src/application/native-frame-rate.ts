@@ -9,7 +9,7 @@ import type { FrameRateLimit } from './display-settings.ts';
  */
 export function requestNativeFrameRate(rate: FrameRateLimit): void {
   const bridge = (globalThis as {
-    InotiaNative?: { setFrameRate?: (rate: number) => void };
-  }).InotiaNative;
+    GameNative?: { setFrameRate?: (rate: number) => void };
+  }).GameNative;
   try { bridge?.setFrameRate?.(rate); } catch { /* 旧壳或网页版没有这个能力 */ }
 }

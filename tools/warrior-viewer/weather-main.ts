@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { resolveMapClimate, type MapClimate } from '../../src/domain/weather-climate.ts';
 import {
   WEATHER_EFFECTS,
   WEATHER_TUNING_DEFAULTS,
@@ -21,10 +22,12 @@ interface WorldIndex {
 }
 
 interface MapDocument {
+  id?: string;
   width: number;
   height: number;
   ground: string;
-  canopy: string;
+  canopy?: string;
+  climate?: MapClimate;
 }
 
 interface MapAsset {
@@ -32,17 +35,18 @@ interface MapAsset {
   label: string;
   width: number;
   height: number;
+  climate: MapClimate;
   groundImage: HTMLImageElement;
-  canopyImage: HTMLImageElement;
+  canopyImage?: HTMLImageElement;
   groundKey: string;
-  canopyKey: string;
+  canopyKey?: string;
 }
 
 interface BackgroundLayer {
   width: number;
   height: number;
   ground: Phaser.GameObjects.Image;
-  canopy: Phaser.GameObjects.Image;
+  canopy?: Phaser.GameObjects.Image;
 }
 
 interface SliderRow {
@@ -56,12 +60,11 @@ interface ToggleRow {
   input: HTMLInputElement;
 }
 
-const MAP_TARGETS = [
-  { key: 'meadow', label: '草原', needle: '草原' },
-  { key: 'shadow-camp', label: '黑暗骑士团营地', needle: '黑暗骑士团营地' },
-  { key: 'mist-forest', label: '浓雾森林', needle: '浓雾森林' },
-  { key: 'snowfield', label: '雪原', needle: '雪原' },
-] as const;
+const CLIMATE_LABELS: Readonly<Record<MapClimate, string>> = {
+  snow: '雪地（常驻飘雪）',
+  outdoor: '室外（可触发降雨）',
+  sheltered: '室内 / 遮蔽',
+};
 
 const SLIDER_FIELDS = [
   { field: 'intensity', label: '强度' },
@@ -73,9 +76,11 @@ const SLIDER_FIELDS = [
 
 let selectedEffect: WeatherPreviewKind = 'fog';
 let selectedBackground = 'solid';
+let backgroundRevision = 0;
 let previewHandle: WeatherPreviewHandle | null = null;
-let applyBackground: (() => void) | null = null;
-let loadedMaps: readonly MapAsset[] = [];
+let sceneRef: WeatherPreviewScene | null = null;
+let worldMaps: readonly MapReference[] = [];
+const loadedMapCache = new Map<string, MapAsset>();
 const tuning: WeatherTuning = { ...WEATHER_TUNING_DEFAULTS };
 const effectButtons = new Map<WeatherPreviewKind, HTMLButtonElement>();
 const sliderRows = new Map<WeatherNumericTuningKey, SliderRow>();
@@ -84,18 +89,17 @@ let snowMeltToggleRow: ToggleRow | null = null;
 const loadErrors: string[] = [];
 
 class WeatherPreviewScene extends Phaser.Scene {
-  private readonly mapAssets: readonly MapAsset[];
+  private readonly initialAssets: readonly MapAsset[];
   private readonly layers = new Map<string, BackgroundLayer>();
 
-  constructor(mapAssets: readonly MapAsset[]) {
+  constructor(initialAssets: readonly MapAsset[]) {
     super('weather-workbench');
-    this.mapAssets = mapAssets;
+    this.initialAssets = initialAssets;
   }
 
   create(): void {
-    this.addMapTextures();
-    this.createBackgroundLayers();
-    applyBackground = () => this.applySelectedBackground();
+    sceneRef = this;
+    for (const map of this.initialAssets) this.registerMapAsset(map);
     this.applySelectedBackground();
     try {
       previewHandle = createWeatherPreview(this, this.scale.width, this.scale.height);
@@ -108,7 +112,7 @@ class WeatherPreviewScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.handleResize, this);
       previewHandle?.destroy();
       previewHandle = null;
-      applyBackground = null;
+      sceneRef = null;
     });
     refreshStatus();
   }
@@ -117,43 +121,38 @@ class WeatherPreviewScene extends Phaser.Scene {
     previewHandle?.update(delta);
   }
 
-  private addMapTextures(): void {
-    for (const map of this.mapAssets) {
-      if (!this.textures.exists(map.groundKey)) {
-        this.textures.addImage(map.groundKey, map.groundImage);
-      }
-      if (!this.textures.exists(map.canopyKey)) {
-        this.textures.addImage(map.canopyKey, map.canopyImage);
-      }
+  registerMapAsset(map: MapAsset): void {
+    if (this.layers.has(map.key)) return;
+    if (!this.textures.exists(map.groundKey)) {
+      this.textures.addImage(map.groundKey, map.groundImage);
     }
-  }
-
-  private createBackgroundLayers(): void {
-    for (const map of this.mapAssets) {
-      if (!this.textures.exists(map.groundKey) || !this.textures.exists(map.canopyKey)) continue;
-      const ground = this.add.image(0, 0, map.groundKey)
-        .setOrigin(0.5)
-        .setDepth(0)
-        .setVisible(false);
-      const canopy = this.add.image(0, 0, map.canopyKey)
+    if (map.canopyKey && map.canopyImage && !this.textures.exists(map.canopyKey)) {
+      this.textures.addImage(map.canopyKey, map.canopyImage);
+    }
+    const ground = this.add.image(0, 0, map.groundKey)
+      .setOrigin(0.5)
+      .setDepth(0)
+      .setVisible(false);
+    const canopy = map.canopyKey && this.textures.exists(map.canopyKey)
+      ? this.add.image(0, 0, map.canopyKey)
         .setOrigin(0.5)
         .setDepth(50)
-        .setVisible(false);
-      this.layers.set(map.key, { width: map.width, height: map.height, ground, canopy });
-    }
+        .setVisible(false)
+      : undefined;
+    this.layers.set(map.key, { width: map.width, height: map.height, ground, canopy });
   }
 
-  private applySelectedBackground(): void {
+  applySelectedBackground(): void {
     const width = Math.max(1, this.scale.width);
     const height = Math.max(1, this.scale.height);
     for (const [key, layer] of this.layers) {
       const active = key === selectedBackground;
       layer.ground.setVisible(active);
-      layer.canopy.setVisible(active);
+      layer.canopy?.setVisible(active);
       if (!active) continue;
       const scale = Math.max(width / layer.width, height / layer.height);
       layer.ground.setScale(scale).setPosition(width / 2, height / 2);
-      layer.canopy.setScale(scale).setPosition(width / 2, height / 2);
+      layer.canopy?.setScale(scale).setPosition(width / 2, height / 2);
     }
   }
 
@@ -195,10 +194,13 @@ function reportLoadError(message: string): void {
 function refreshStatus(): void {
   const status = document.getElementById('status');
   if (!status) return;
+  const loaded = loadedMapCache.get(selectedBackground);
+  const ref = worldMaps.find(map => map.id === selectedBackground);
   const backgroundLabel = selectedBackground === 'solid'
     ? '纯色深灰'
-    : loadedMaps.find(map => map.key === selectedBackground)?.label ?? selectedBackground;
+    : (loaded?.label ?? ref?.name ?? selectedBackground);
   const parts = [`当前预览：${effectDefinition(selectedEffect).label}`, `背景：${backgroundLabel}`];
+  if (loaded) parts.push(`气候：${CLIMATE_LABELS[loaded.climate]}`);
   if (loadErrors.length) parts.push(loadErrors.join('；'));
   status.textContent = parts.join('｜');
   status.classList.toggle('error', loadErrors.length > 0);
@@ -350,27 +352,54 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-async function loadMapAsset(world: WorldIndex, target: typeof MAP_TARGETS[number]): Promise<MapAsset> {
-  const reference = world.maps?.find(map => map.name.includes(target.needle));
-  if (!reference) throw new Error(`找不到名称包含「${target.needle}」的地图`);
+async function loadMapAsset(reference: MapReference): Promise<MapAsset> {
+  const cached = loadedMapCache.get(reference.id);
+  if (cached) return cached;
   const document = await readJson<MapDocument>(`/${reference.file}`);
-  const [groundImage, canopyImage] = await Promise.all([
-    loadImage(`/${document.ground}`),
-    loadImage(`/${document.canopy}`),
-  ]);
-  return {
-    key: target.key,
-    label: target.label,
+  const groundImage = await loadImage(`/${document.ground}`);
+  const canopyImage = document.canopy ? await loadImage(`/${document.canopy}`) : undefined;
+  const asset: MapAsset = {
+    key: reference.id,
+    label: reference.name,
     width: document.width,
     height: document.height,
+    climate: resolveMapClimate({ id: reference.id, climate: document.climate }),
     groundImage,
     canopyImage,
-    groundKey: `weather-map-${target.key}-ground`,
-    canopyKey: `weather-map-${target.key}-canopy`,
+    groundKey: `weather-map-${reference.id}-ground`,
+    canopyKey: canopyImage ? `weather-map-${reference.id}-canopy` : undefined,
   };
+  loadedMapCache.set(reference.id, asset);
+  return asset;
 }
 
-async function loadMaps(): Promise<MapAsset[]> {
+async function selectBackgroundMap(mapId: string): Promise<void> {
+  const request = ++backgroundRevision;
+  selectedBackground = mapId;
+  if (mapId === 'solid') {
+    sceneRef?.applySelectedBackground();
+    refreshStatus();
+    return;
+  }
+  const ref = worldMaps.find(map => map.id === mapId);
+  if (!ref) {
+    sceneRef?.applySelectedBackground();
+    refreshStatus();
+    return;
+  }
+  try {
+    const asset = await loadMapAsset(ref);
+    if (request !== backgroundRevision) return;
+    sceneRef?.registerMapAsset(asset);
+    sceneRef?.applySelectedBackground();
+    refreshStatus();
+  } catch (error) {
+    if (request !== backgroundRevision) return;
+    reportLoadError(`${ref.name}背景加载失败：${describeError(error)}`);
+  }
+}
+
+async function loadWorldMaps(): Promise<MapAsset[]> {
   let world: WorldIndex;
   try {
     world = await readJson<WorldIndex>('/content/world.json');
@@ -378,42 +407,38 @@ async function loadMaps(): Promise<MapAsset[]> {
     reportLoadError(`读取世界地图清单失败：${describeError(error)}`);
     return [];
   }
-  const settled = await Promise.allSettled(MAP_TARGETS.map(target => loadMapAsset(world, target)));
-  const maps: MapAsset[] = [];
-  for (let index = 0; index < settled.length; index++) {
-    const result = settled[index]!;
-    if (result.status === 'fulfilled') {
-      maps.push(result.value);
-    } else {
-      reportLoadError(`${MAP_TARGETS[index]!.label}背景加载失败：${describeError(result.reason)}`);
-    }
+  worldMaps = world.maps ?? [];
+  const firstMap = worldMaps[0];
+  if (!firstMap) return [];
+  try {
+    return [await loadMapAsset(firstMap)];
+  } catch (error) {
+    reportLoadError(`${firstMap.name}背景加载失败：${describeError(error)}`);
+    return [];
   }
-  return maps;
 }
 
-function populateBackgroundSelect(maps: readonly MapAsset[]): void {
+function populateBackgroundSelect(maps: readonly MapReference[], initialLoaded: readonly MapAsset[]): void {
   const select = requiredElement<HTMLSelectElement>('background-select');
   select.replaceChildren();
   for (const map of maps) {
     const option = document.createElement('option');
-    option.value = map.key;
-    option.textContent = map.label;
+    option.value = map.id;
+    option.textContent = map.name;
     select.append(option);
   }
   const solid = document.createElement('option');
   solid.value = 'solid';
   solid.textContent = '纯色深灰';
   select.append(solid);
-  if (maps.length) selectedBackground = maps[0]!.key;
+  selectedBackground = initialLoaded[0]?.key ?? 'solid';
   select.value = selectedBackground;
   select.addEventListener('change', () => {
-    selectedBackground = select.value;
-    applyBackground?.();
-    refreshStatus();
+    void selectBackgroundMap(select.value);
   });
 }
 
-function startGame(maps: readonly MapAsset[]): void {
+function startGame(initialAssets: readonly MapAsset[]): void {
   const stage = requiredElement<HTMLDivElement>('weather-stage');
   const width = Math.max(320, Math.round(stage.clientWidth || 800));
   const height = Math.max(240, Math.round(stage.clientHeight || 480));
@@ -432,7 +457,7 @@ function startGame(maps: readonly MapAsset[]): void {
       audio: { noAudio: true },
       scale: { mode: Phaser.Scale.NONE },
       fps: { target: 60 },
-      scene: new WeatherPreviewScene(maps),
+      scene: new WeatherPreviewScene(initialAssets),
     });
     let lastWidth = width;
     let lastHeight = height;
@@ -463,10 +488,10 @@ async function boot(): Promise<void> {
     reportLoadError(`页面初始化失败：${describeError(error)}`);
     return;
   }
-  loadedMaps = await loadMaps();
-  populateBackgroundSelect(loadedMaps);
+  const initialAssets = await loadWorldMaps();
+  populateBackgroundSelect(worldMaps, initialAssets);
   refreshStatus();
-  startGame(loadedMaps);
+  startGame(initialAssets);
 }
 
 void boot();

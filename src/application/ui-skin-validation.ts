@@ -115,7 +115,7 @@ export function parseMenuPanels(value: unknown): MenuPanels {
   ]) {
     requireValue(result.assets[key], 'menuPanels.assets', `缺少菜单素材 ${key}`);
   }
-  requireValue(result.character.portraits.kiyan, 'menuPanels.character.portraits', '缺少主角属性页立绘');
+  requireValue(Object.keys(result.character.portraits).length > 0, 'menuPanels.character.portraits', '至少需要一个主角属性页立绘');
   requireValue(result.character.combatLabels.length === 11 && new Set(result.character.combatLabels).size === 11 && result.character.combatLabels.every(label => label.trim()), 'menuPanels.character.combatLabels', '需要十一个独立战斗属性');
   const slots = new Set(result.equipmentSlots.map(slot => slot.id));
   requireValue(result.skillColumns.length === 3 && new Set(result.skillColumns.map(column => column.label)).size === 3 && result.skillColumns.every(column => column.label.trim()), 'menuPanels.skillColumns', '需要三个独立技能列标题');
@@ -130,7 +130,7 @@ export function parseMenuPanels(value: unknown): MenuPanels {
 export function validateMenuClasses(menu: MenuPanels, catalog: BattleCatalog): void {
   requireValue(Object.keys(menu.classes).length === catalog.classes.length, 'menuPanels.classes', '职业数量不匹配');
   for (const c of catalog.classes) {
-    requireValue(menu.classes[c.id] && c.skills.length === menu.skillPositions.length, c.id, '缺少职业菜单资料或技能排列不匹配');
+    requireValue(menu.classes[c.id] && c.skills.length >= 1 && c.skills.length <= menu.skillPositions.length, c.id, '缺少职业菜单资料或技能排列不匹配');
     requireValue(menu.character.classPortraits[c.id], 'menuPanels.character.classPortraits', `缺少职业立绘 ${c.id}`);
     requireValue(menu.assets[`party-class-${c.id}`], 'menuPanels.assets', `缺少队伍职业图标 party-class-${c.id}`);
   }
@@ -157,7 +157,7 @@ export function parseStoryClasses(value: unknown): StoryClassCatalog {
   storyClasses(value, 'storyClasses');
   const result = value as StoryClassCatalog;
   const formalClasses = result.classes.filter(c => !c.debugOnly);
-  requireValue(formalClasses.length >= 6 && new Set(result.classes.map(c => c.id)).size === result.classes.length, 'storyClasses', '至少需要六个正式职业且职业标识不能重复');
+  requireValue(formalClasses.length >= 1 && new Set(result.classes.map(c => c.id)).size === result.classes.length, 'storyClasses', '至少需要一个正式职业且职业标识不能重复');
   requireValue(formalClasses.some(c => c.id === result.defaultClass), 'storyClasses.defaultClass', '默认职业不存在或不能是仅调试职业');
   for (const entry of result.classes) {
     requireValue(entry.playerActor.headAnchor, entry.id, '头顶状态条需要人物头部锚点');

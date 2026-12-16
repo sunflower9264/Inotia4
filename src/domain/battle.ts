@@ -215,6 +215,7 @@ export interface SkillAction {
   manaGemDrop?: 'skill' | 'weapon';
   combatUnits?: CombatUnit[];
   usesSkillDamageBuff?: boolean;
+  hitAdjustmentAttribute?: BattleStatKey;
   repeat?: {
     restartAfterFrame: number; countByLevel: number[]; requiresLivingTarget?: boolean;
     endsWithoutTarget?: boolean; facesTargetOnRelease?: boolean

@@ -59,6 +59,7 @@ const companion = shape<CompanionDefinition>({
   fixedSkills: optional(array(text)),
 });
 const companionGeneration = shape<CompanionGenerationRules>({
+  classOrder: optional(strings),
   emblems: record(object({ classId: nullable(text), qualityWeights: array(integer), guaranteedRare: boolean })),
   training: record(object({ classId: text, position: integer, maxLevel: count, requiredLevels: array(count) })),
   skillChoices: array(array(integer)),
@@ -143,6 +144,16 @@ export function validateCompanions(
     requireValue(pool.length === 4 && pool.every(id => catalog.groupSkills[id]), classId, '佣兵团技能池不完整');
     requireValue(catalog.generation.statDice[classId]?.ordinary.length === 5 && catalog.generation.statDice[classId]?.rare.length === 5, classId, '佣兵属性骰子不完整');
   }
+  if (catalog.generation.classOrder !== undefined) {
+    requireValue(
+      catalog.generation.classOrder.length > 0 && new Set(catalog.generation.classOrder).size === catalog.generation.classOrder.length,
+      'companions.generation.classOrder',
+      '佣兵职业顺序不能为空且不能重复',
+    );
+    for (const classId of catalog.generation.classOrder) {
+      requireValue(!!catalog.generation.statDice[classId] && !!catalog.generation.groupPools[classId], 'companions.generation.classOrder', `佣兵职业顺序引用无效 ${classId}`);
+    }
+  }
   if (campaign) {
     for (const script of Object.values(campaign.scripts)) {
       for (const action of script.nodes.flatMap(node => node.commands)) {
@@ -151,14 +162,6 @@ export function validateCompanions(
     }
   }
 }
-
-/**
- * 少数任务明确把原版付费礼包作为完成奖励。礼包仍在 `reservedItems` 与
- * `reservedDrops` 里，所以在这里按「任务 + 物品」放行，而不是把它从保留掉落池移走。
- */
-const QUEST_RESERVED_REWARDS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
-  ['quest-489', new Set(['adventurer-set'])],
-]);
 
 export function validateStoryItems(campaign: Campaign, content: ItemCatalog): void {
   const reserved = reservedAcquisitionIds(content);
@@ -172,8 +175,7 @@ export function validateStoryItems(campaign: Campaign, content: ItemCatalog): vo
     for (const reward of quest.rewards?.items ?? []) {
       const definition = content.items[reward.item];
       requireValue(!!definition, quest.id, `奖励物品不存在 ${reward.item}`);
-      const questException = QUEST_RESERVED_REWARDS.get(quest.id)?.has(reward.item) ?? false;
-      requireValue(!blockedNormal.has(reward.item) || definition.use?.kind === 'recipe' || questException, quest.id, `任务奖励不能是不可正常获取的物品 ${reward.item}`);
+      requireValue(!blockedNormal.has(reward.item) || definition.use?.kind === 'recipe', quest.id, `任务奖励不能是不可正常获取的物品 ${reward.item}`);
       if (reward.classIds !== undefined) {
         hasClassBranchedReward = true;
         requireValue(reward.classIds.length > 0, quest.id, `奖励职业列表不能为空 ${reward.item}`);
@@ -294,6 +296,7 @@ const mapSchema = shape<WorldMap>({
   ground: file,
   canopy: file,
   features: array(object({ texture: text, x: number, y: number, offsetX: number, offsetY: number, width: positive, flip: boolean, blend: oneOf('normal', 'screen', 'add', 'multiply', 'color-dodge') })),
+  climate: optional(oneOf('snow', 'outdoor', 'sheltered')),
   weather: optional(array(weatherPlacement)),
   entities: array(object(entity)),
   enemySpawns: optional(array(object(enemySpawn))),

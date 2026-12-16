@@ -1,8 +1,9 @@
 import { deviceStorage, readJsonStorage, writeJsonStorage, type StorageLike } from './device-storage.ts';
+import { CONTROL_SETTINGS_STORAGE_KEY } from './game-config.ts';
 
 export type { StorageLike };
 
-const STORAGE_KEY = 'inotia4.control.style.v1';
+const STORAGE_KEY = CONTROL_SETTINGS_STORAGE_KEY;
 
 export type MoveControlStyle = 'stick' | 'dpad';
 export type ControlMode = MoveControlStyle | 'keyboard';

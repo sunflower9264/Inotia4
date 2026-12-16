@@ -38,11 +38,11 @@ final class AssetContentServer implements CefriumContentServer {
     }
 
     /** 页面 origin 是 localStorage 的身份，发布后不能改。 */
-    static final String ORIGIN = "https://inoita.invalid";
+    static final String ORIGIN = "https://" + BuildConfig.CONTENT_HOST;
     static final int FRAME_RATE_30 = 30;
     static final int FRAME_RATE_60 = 60;
 
-    private static final String TAG = "InotiaContent";
+    private static final String TAG = "GameContent";
     private static final int MAX_BODY_BYTES = 32 * 1024 * 1024;
     private static final int PROXY_CONNECT_TIMEOUT_MS = 15000;
     private static final int PROXY_READ_TIMEOUT_MS = 30000;
@@ -258,20 +258,20 @@ final class AssetContentServer implements CefriumContentServer {
                 + ",\"diagnosticsReport\":" + jsString(ORIGIN + "/__diagnostics/report")
                 + "}";
         StringBuilder script = new StringBuilder();
-        script.append("globalThis.__inoitaEngine='cefrium';");
-        script.append("globalThis.__inoitaEndpoints=").append(endpoints).append(";");
-        script.append("globalThis.__inoitaBuildInfo=").append(manager.buildInfoJson()).append(";");
-        script.append("window.InotiaNative={")
+        script.append("globalThis.__gameEngine='cefrium';");
+        script.append("globalThis.__gameEndpoints=").append(endpoints).append(";");
+        script.append("globalThis.__gameBuildInfo=").append(manager.buildInfoJson()).append(";");
+        script.append("window.GameNative={")
                 .append("report:function(body,id){")
                 .append("fetch('/__native/report',{method:'POST',headers:{'Content-Type':'application/json'},body:body})")
                 .append(".then(function(r){return r.status}).catch(function(){return 0})")
-                .append(".then(function(status){try{window.__inoitaNativeReportResult&&window.__inoitaNativeReportResult(id,status)}catch(e){}});")
+                .append(".then(function(status){try{window.__gameNativeReportResult&&window.__gameNativeReportResult(id,status)}catch(e){}});")
                 .append("},")
                 .append("markBootOk:function(){")
                 .append("var b='';try{b=new URLSearchParams(location.search).get('v')||''}catch(e){}")
                 .append("fetch('/__native/boot-ok?build='+encodeURIComponent(b),{method:'POST'}).catch(function(){});},")
                 .append("setFrameRate:function(rate){fetch('/__native/frame-rate?rate='+encodeURIComponent(rate),{method:'POST'}).catch(function(){});},")
-                .append("buildInfo:function(){return JSON.stringify(globalThis.__inoitaBuildInfo||{});}")
+                .append("buildInfo:function(){return JSON.stringify(globalThis.__gameBuildInfo||{});}")
                 .append("};");
 
         byte[] data = script.toString().getBytes(StandardCharsets.UTF_8);

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "appId": "starter-rpg",
+  "title": "ARPG Starter",
+  "shortTitle": "ARPG",
+  "lang": "zh-Hans",
+  "themeColor": "#101d24",
+  "backgroundColor": "#101d24",
+  "storage": {
+    "prefix": "starter-rpg",
+    "saveDbName": "starter-rpg-saves",
+    "packDbName": "starter-rpg-asset-packs",
+    "shellCachePrefix": "starter-rpg-shell-"
+  },
+  "android": {
+    "applicationId": "com.example.starterrpg",
+    "appName": "ARPG Starter",
+    "contentHost": "starter-rpg.invalid",
+    "rootProjectName": "starter-rpg"
+  }
+}

@@ -158,7 +158,9 @@ function renderList(): void {
     const visibleWorlds = visibleWorldGroups();
     const matchedEvents = visibleWorlds.reduce((sum, group) => sum + group.eventCount, 0);
     listElement.replaceChildren(...visibleWorlds.map(worldGroupRow));
-    listSummary.textContent = `显示 ${visibleWorlds.length} / ${workbench.worldGroups.length} 组世界剧情（共 ${matchedEvents} 条事件）`;
+    listSummary.textContent = workbench.worldGroups.length === 0
+      ? '当前内容包没有世界剧情事件'
+      : `显示 ${visibleWorlds.length} / ${workbench.worldGroups.length} 组世界剧情（共 ${matchedEvents} 条事件）`;
     markActiveRow();
     return;
   }
@@ -662,8 +664,13 @@ async function boot(): Promise<void> {
   ]);
   workbench = buildQuestWorkbench(campaign, world, items, battle);
   const fromHash = selectionFromHash();
-  const initial = fromHash ?? { kind: 'quest', order: 1 };
-  if (initial.kind === 'world') filter = 'world';
+  const initial: Selection | undefined = fromHash
+    ?? (workbench.quests.length > 0
+      ? { kind: 'quest', order: 1 }
+      : workbench.worldGroups.length > 0
+        ? { kind: 'world', key: workbench.worldGroups[0]!.key }
+        : undefined);
+  if (initial?.kind === 'world') filter = 'world';
   renderFilters();
   wireControls();
   renderList();
@@ -675,8 +682,13 @@ async function boot(): Promise<void> {
     + ` · 世界剧情 ${workbench.total.worldEvents} 条 · 有缺口 ${workbench.total.withGaps}${orderIssues}`,
   );
   const initialMode: HistoryMode = fromHash ? 'none' : 'replace';
-  if (initial.kind === 'world') selectWorldGroup(initial.key, initialMode);
-  else selectOrder(initial.order, initialMode);
+  if (!initial) {
+    detailElement.replaceChildren(create('p', 'detail-placeholder', '当前内容包暂无任务与世界剧情。'));
+  } else if (initial.kind === 'world') {
+    selectWorldGroup(initial.key, initialMode);
+  } else {
+    selectOrder(initial.order, initialMode);
+  }
 }
 
 void boot().catch(error => {

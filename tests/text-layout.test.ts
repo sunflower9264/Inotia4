@@ -17,7 +17,7 @@ const measure = (text: string): number => Array.from(text).reduce((sum, characte
 function* samples(): Generator<string> {
   let seed = 12345;
   const random = (): number => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-  const alphabet = Array.from('艾诺迪亚的四位英雄在森林里寻找失落的宝珠forestdark');
+  const alphabet = Array.from('勇者小队的四位英雄在森林里寻找失落的宝珠forestdark');
   for (let index = 0; index < 400; index++) {
     const length = Math.floor(random() * 80);
     let text = '';

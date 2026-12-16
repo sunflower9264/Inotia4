@@ -186,6 +186,7 @@ export interface QuestWorkbenchIndex {
   acceptScripts: ReadonlyMap<string, readonly string[]>;
   completeScripts: ReadonlyMap<string, readonly string[]>;
   postCompleteEvents: ReadonlyMap<string, readonly string[]>;
+  worldGroupSpecs: readonly WorldGroupSpec[];
   worldGroupEvents: ReadonlyMap<string, readonly string[]>;
   worldGroupDropRules: ReadonlyMap<string, readonly CampaignItemDropRule[]>;
   scriptStats: ReadonlyMap<string, { dialogueLines: number; stageCount: number }>;
@@ -215,18 +216,6 @@ interface WorldGroupSpec {
   title: string;
   subtitle: string;
 }
-
-const WORLD_GROUP_SPECS: readonly WorldGroupSpec[] = [
-  { key: 'epilogue', title: '终局与片尾演出', subtitle: '主线终局过场、瑟林湖结局与制作人名单' },
-  { key: 'memory-hub', title: '凯恩的记忆 · 入口与跨层传送', subtitle: '开启记忆之门过场、帝国首都记忆之门与 1–5 层选层传送' },
-  { key: 'memory-1', title: '凯恩的记忆 · 第 1 层', subtitle: '第 1 层艾丽尼娅引导、3 场首领战后与通往第 2 层祭坛' },
-  { key: 'memory-2', title: '凯恩的记忆 · 第 2 层', subtitle: '第 2 层艾丽尼娅引导、3 场首领战后与通往第 3 层祭坛' },
-  { key: 'memory-3', title: '凯恩的记忆 · 第 3 层', subtitle: '第 3 层艾丽尼娅引导、3 场首领战后与通往第 4 层祭坛' },
-  { key: 'memory-4', title: '凯恩的记忆 · 第 4 层', subtitle: '第 4 层艾丽尼娅引导、3 场首领战后与通往最终层祭坛' },
-  { key: 'memory-5', title: '凯恩的记忆 · 最终层', subtitle: '最终层艾丽尼娅引导与卓拉德、费罗赛普妮、黑暗的影子三连战' },
-  { key: 'exile-doors', title: '流放之地 6–7 层机关与钥匙掉落', subtitle: '流放之地 6 封门与钥匙掉落规则、流放之地 7 未知开关' },
-  { key: 'world-misc', title: '其他世界机关与确认拒绝分支', subtitle: '地牢机关、眼球怪栖息地开关、过图确认拒绝分支与开局状态' },
-];
 
 interface PositiveConditionDeps {
   events: Set<string>;
@@ -966,179 +955,57 @@ function eventPrimaryMap(event: StoryEvent): string | undefined {
   return event.map ?? (event.place?.type === 'fixed' ? event.place.map : undefined);
 }
 
+const GENERAL_WORLD_GROUP_KEY = 'world-general';
+
 function classifyWorldEvents(
   campaign: Campaign,
+  names: NameBook,
   eventById: ReadonlyMap<string, StoryEvent>,
-): Map<string, string[]> {
+): {
+  specs: WorldGroupSpec[];
+  eventsByGroup: Map<string, string[]>;
+  dropRulesByGroup: Map<string, CampaignItemDropRule[]>;
+} {
   const worldEvents = campaign.events.filter(event => event.storyRole === 'world');
-  const outputsById = new Map<string, EventScriptOutputs>(
-    worldEvents.map(event => [event.id, eventScriptOutputs(event, campaign)]),
-  );
-  const groupOf = new Map<string, string>();
-  const doorChoices = new Set<string>();
-  const layerChoices = new Map<string, string>();
+  const eventsByGroup = new Map<string, string[]>();
+  const mapIdsInOrder: string[] = [];
 
-  for (const event of worldEvents) {
-    const outputs = outputsById.get(event.id);
-    if (!outputs) continue;
-    if (outputs.flags.has('story:mem:door-unlocked') || event.near?.startsWith('door-of-memories')) {
-      groupOf.set(event.id, 'memory-hub');
-      for (const choice of outputs.choices) doorChoices.add(choice);
+  const ensureGroup = (key: string, mapId?: string): string[] => {
+    let list = eventsByGroup.get(key);
+    if (!list) {
+      list = [];
+      eventsByGroup.set(key, list);
+      if (mapId) mapIdsInOrder.push(mapId);
     }
-  }
-
-  for (const event of worldEvents) {
-    if (groupOf.has(event.id)) continue;
-    const deps = positiveConditionDeps(event.condition);
-    let layer: string | undefined;
-    for (const flag of deps.flags) {
-      const match = /^story:mem([1-5]):/.exec(flag);
-      if (match) {
-        layer = match[1];
-        break;
-      }
-    }
-    if (!layer) continue;
-    groupOf.set(event.id, `memory-${layer}`);
-    const outputs = outputsById.get(event.id);
-    if (outputs) {
-      for (const choice of outputs.choices) layerChoices.set(choice, layer);
-    }
-  }
-
-  for (const event of worldEvents) {
-    if (groupOf.has(event.id)) continue;
-    const outputs = outputsById.get(event.id);
-    const deps = positiveConditionDeps(event.condition);
-    let assigned: string | undefined;
-    for (const choice of deps.choices) {
-      const layer = layerChoices.get(choice);
-      if (layer) {
-        assigned = `memory-${layer}`;
-        break;
-      }
-      if (doorChoices.has(choice)) {
-        assigned = 'memory-hub';
-        break;
-      }
-    }
-    if (!assigned && outputs) {
-      for (const flag of outputs.allFlags) {
-        const match = /^story:mem([1-5]):/.exec(flag);
-        if (match) {
-          assigned = `memory-${match[1]}`;
-          break;
-        }
-      }
-    }
-    if (!assigned) {
-      const map = eventPrimaryMap(event);
-      if (map && /^land-of-exile-[67]/.test(map)) {
-        assigned = 'exile-doors';
-      } else if (
-        (map && /^(?:phantom-forest-2|sellen-meadows-2|lake-sellen)/.test(map))
-        || [...(outputs?.stageMaps ?? [])].some(stageMap => /^(?:phantom-forest-2|sellen-meadows-2|lake-sellen)/.test(stageMap))
-      ) {
-        assigned = 'epilogue';
-      } else {
-        assigned = 'world-misc';
-      }
-    }
-    groupOf.set(event.id, assigned);
-  }
-
-  const grouped = new Map<string, string[]>(WORLD_GROUP_SPECS.map(spec => [spec.key, []]));
-  for (const event of worldEvents) {
-    const key = groupOf.get(event.id) ?? 'world-misc';
-    grouped.get(key)?.push(event.id);
-  }
-  const sortCtx = { campaign, eventById };
-  for (const [key, ids] of grouped) {
-    grouped.set(
-      key,
-      key === 'memory-hub'
-        ? sortMemoryHubEvents(ids, eventById, outputsById)
-        : sortEventsChronologically(ids, sortCtx),
-    );
-  }
-  return grouped;
-}
-
-function choiceConditionDetail(condition: StoryCondition | undefined): { choice: string; optionIndex: number } | undefined {
-  if (!condition) return undefined;
-  switch (condition.type) {
-    case 'choice': {
-      const match = /^option-(\d+)$/.exec(condition.value);
-      return { choice: condition.choice, optionIndex: match ? Number(match[1]) : 99 };
-    }
-    case 'all':
-    case 'any':
-      for (const child of condition.conditions) {
-        const found = choiceConditionDetail(child);
-        if (found) return found;
-      }
-      return undefined;
-    default:
-      return undefined;
-  }
-}
-
-/** 记忆之门入口组按推进层序排布：开启过场 → 首次开门 → 1–5 层门，各层选层/返回分支紧跟所属门后。 */
-function sortMemoryHubEvents(
-  ids: readonly string[],
-  eventById: ReadonlyMap<string, StoryEvent>,
-  outputsById: ReadonlyMap<string, EventScriptOutputs>,
-): string[] {
-  const tierByChoice = new Map<string, number>();
-  const tierOf = (event: StoryEvent): { tier: number; sub: number } => {
-    const outputs = outputsById.get(event.id);
-    if (outputs?.flags.has('story:mem:door-unlocked')) return { tier: 0, sub: 0 };
-    const deps = positiveConditionDeps(event.condition);
-    if (deps.flags.has('story:mem:door-unlocked')) return { tier: 1, sub: 0 };
-    for (const flag of deps.flags) {
-      const match = /^story:mem([1-5]):active$/.exec(flag);
-      if (match) return { tier: 1 + Number(match[1]), sub: 0 };
-    }
-    const choiceInfo = choiceConditionDetail(event.condition);
-    if (choiceInfo && tierByChoice.has(choiceInfo.choice)) {
-      return { tier: tierByChoice.get(choiceInfo.choice) ?? 99, sub: 1 + choiceInfo.optionIndex };
-    }
-    return { tier: 99, sub: 0 };
+    return list;
   };
 
-  for (const id of ids) {
-    const event = eventById.get(id);
-    if (!event) continue;
-    const rank = tierOf(event);
-    if (rank.tier >= 1 && rank.tier <= 6) {
-      for (const choice of outputsById.get(id)?.choices ?? []) {
-        tierByChoice.set(choice, rank.tier);
-      }
+  for (const event of worldEvents) {
+    const directMap = eventPrimaryMap(event);
+    const stageMap = !directMap ? [...eventScriptOutputs(event, campaign).stageMaps][0] : undefined;
+    const mapId = directMap ?? stageMap;
+    if (mapId) {
+      ensureGroup(`map-${mapId}`, mapId).push(event.id);
+    } else {
+      ensureGroup(GENERAL_WORLD_GROUP_KEY).push(event.id);
     }
   }
 
-  return [...ids].sort((left, right) => {
-    const leftEvent = eventById.get(left);
-    const rightEvent = eventById.get(right);
-    const leftRank = leftEvent ? tierOf(leftEvent) : { tier: 99, sub: 0 };
-    const rightRank = rightEvent ? tierOf(rightEvent) : { tier: 99, sub: 0 };
-    if (leftRank.tier !== rightRank.tier) return leftRank.tier - rightRank.tier;
-    if (leftRank.sub !== rightRank.sub) return leftRank.sub - rightRank.sub;
-    return compareEventIds(left, right);
-  });
-}
+  const sortCtx = { campaign, eventById };
+  for (const [key, ids] of eventsByGroup) {
+    eventsByGroup.set(key, sortEventsChronologically(ids, sortCtx));
+  }
 
-function assignItemDropRules(
-  campaign: Campaign,
-  worldGroupEvents: ReadonlyMap<string, readonly string[]>,
-): Map<string, CampaignItemDropRule[]> {
   const eventToGroup = new Map<string, string>();
-  for (const [key, ids] of worldGroupEvents) {
+  for (const [key, ids] of eventsByGroup) {
     for (const id of ids) eventToGroup.set(id, key);
   }
-  const byGroup = new Map<string, CampaignItemDropRule[]>(WORLD_GROUP_SPECS.map(spec => [spec.key, []]));
+
+  const dropRulesByGroup = new Map<string, CampaignItemDropRule[]>();
+  for (const key of eventsByGroup.keys()) dropRulesByGroup.set(key, []);
+
   for (const rule of campaign.itemDropRules ?? []) {
-    let targetGroup = 'world-misc';
+    let targetGroup: string | undefined;
     for (const eventId of storyConditionReferences(rule.condition).events) {
       const matched = eventToGroup.get(eventId);
       if (matched) {
@@ -1146,9 +1013,33 @@ function assignItemDropRules(
         break;
       }
     }
-    byGroup.get(targetGroup)?.push(rule);
+    const key = targetGroup ?? GENERAL_WORLD_GROUP_KEY;
+    if (!eventsByGroup.has(key)) eventsByGroup.set(key, []);
+    let rules = dropRulesByGroup.get(key);
+    if (!rules) {
+      rules = [];
+      dropRulesByGroup.set(key, rules);
+    }
+    rules.push(rule);
   }
-  return byGroup;
+
+  const specs: WorldGroupSpec[] = mapIdsInOrder.map(mapId => {
+    const title = mapLabel(names, mapId);
+    return {
+      key: `map-${mapId}`,
+      title,
+      subtitle: `地图「${title}」的世界剧情与机关事件`,
+    };
+  });
+  if (eventsByGroup.has(GENERAL_WORLD_GROUP_KEY)) {
+    specs.push({
+      key: GENERAL_WORLD_GROUP_KEY,
+      title: '全局世界事件',
+      subtitle: '不绑定固定地图的世界剧情、机关与掉落规则',
+    });
+  }
+
+  return { specs, eventsByGroup, dropRulesByGroup };
 }
 
 function buildDropRuleViews(
@@ -1219,7 +1110,7 @@ function worldGroupMaps(eventIds: readonly string[], index: QuestWorkbenchIndex)
 }
 
 function buildWorldGroupSummaries(index: QuestWorkbenchIndex): WorldStoryGroupSummary[] {
-  return WORLD_GROUP_SPECS.map((spec, position) => {
+  return index.worldGroupSpecs.map((spec, position) => {
     const eventIds = index.worldGroupEvents.get(spec.key) ?? [];
     const rules = index.worldGroupDropRules.get(spec.key) ?? [];
     const maps = worldGroupMaps(eventIds, index);
@@ -1357,8 +1248,11 @@ export function buildQuestWorkbench(
     if (triggerQuest) addToMap(postCompleteEvents, triggerQuest, event.id);
   }
 
-  const worldGroupEvents = classifyWorldEvents(campaign, eventById);
-  const worldGroupDropRules = assignItemDropRules(campaign, worldGroupEvents);
+  const {
+    specs: worldGroupSpecs,
+    eventsByGroup: worldGroupEvents,
+    dropRulesByGroup: worldGroupDropRules,
+  } = classifyWorldEvents(campaign, names, eventById);
 
   const index: QuestWorkbenchIndex = {
     campaign,
@@ -1371,6 +1265,7 @@ export function buildQuestWorkbench(
     acceptScripts,
     completeScripts,
     postCompleteEvents,
+    worldGroupSpecs,
     worldGroupEvents,
     worldGroupDropRules,
     scriptStats: scriptStatsCache,

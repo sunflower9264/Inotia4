@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: DOM/Phaser 双层界面、衣柜合成与渲染生命周期
-updated: 2026-12-15
+updated: 2026-12-16
 sources:
   - src/main.ts
   - src/application/browser-lifecycle.ts
@@ -49,13 +49,12 @@ sources:
   - src/rendering/buff-loop-renderer.ts
   - src/rendering/characters.ts
   - tests/dom-surface.test.ts
-  - tests/wardrobe.test.ts
   - tests/viewport.test.ts
   - tests/prompt-shell.test.ts
   - tests/texture-lifecycle.test.ts
   - tests/weather.test.ts
-  - tests/buff-loop-renderer.test.ts
-  - tests/composition-services.test.ts
+  - tests/story-ui-signature.test.ts
+  - tests/effect-pool.test.ts
 related:
   - architecture.md
   - audio-and-assets.md
@@ -69,11 +68,11 @@ related:
 
 ## 1. 屏幕坐标系、安全区与键盘路由
 
-- **四子层模块级无环切分（`src/ui/`）**：顶层放纯几何布局（`*-layout.ts`）、断行、页面控制器（`BagPage`、`StatusPage`、`SavePage` 等，标题页由 `title-menu-controller.ts` 联合 `title-cloud-controller.ts` 与 `title-changelog-view.ts` 拆解）与 `StoryUI` 协调门面（页面与面板实例归 `StoryUiPageRegistry`、挂载表面归 `StoryUiSurfaces`（均位于 `story-ui-registry.ts`），弹层/提示/滚动登记归 `StoryUiOverlayController`（`story-ui-overlays.ts`），渲染路由与输入分别位于 `story-ui-pages.ts`、`story-ui-input.ts`）；文本测宽统一走 `ui/dom/node.ts` 的 `measureUiTextMetrics`，多色说明写入统一走 `ui/panels/description-text.ts` 的 `appendDescriptionTextSpecs`；通用按钮与边框图集常量统一收拢在 `src/application/ui-common-assets.ts`；`ui/dom/` 提供基础组件与图片引用计数（仅引用 `ui/` 顶层纯视口/字样/几何模块，不反向依赖页面控制器或 `panels/`、`hud/`）；`ui/panels/` 承载纯 DOM 菜单与弹层（如商店弹窗 `shop-trade-modal.ts`）；`ui/hud/` 连接世界屏幕控件（`SceneActivity` 随场景暂停/休眠同步显隐）；**仅 `ui/phaser/` 下的 3 个模块（职业背景 `class-selection-view.ts`、菜单动态角色预览 `live-character-preview.ts`、共享画布截图 `game-thumbnail.ts`）允许依赖 Phaser 画布与渲染器实例（其中仅 `class-selection-view.ts` 含值导入 `import Phaser`，其余两文件为 `import type`）**。特调光色盘由 `src/domain/effect-colors.ts` 提供；Phaser 4 未导出内部字段与失效动画帧检测统一收口于 `src/rendering/phaser-internals.ts`。
+- **四子层模块级无环切分（`src/ui/`）**：顶层放纯几何布局（`*-layout.ts`）、断行、页面控制器（`BagPage`、`StatusPage`、`SavePage` 等，标题页由 `title-menu-controller.ts` 联合 `title-cloud-controller.ts` 与 `title-changelog-view.ts` 拆解）与 `StoryUI` 协调门面（页面与面板实例归 `StoryUiPageRegistry`、挂载表面归 `StoryUiSurfaces`，弹层/提示/滚动登记归 `StoryUiOverlayController`，渲染路由与输入分别位于 `story-ui-pages.ts`、`story-ui-input.ts`）；文本测宽统一走 `ui/dom/node.ts` 的 `measureUiTextMetrics`，多色说明写入统一走 `ui/panels/description-text.ts` 的 `appendDescriptionTextSpecs`；通用按钮与边框图集常量统一收拢在 `src/application/ui-common-assets.ts`；`ui/dom/` 提供基础组件与图片引用计数（仅引用 `ui/` 顶层纯视口/字样/几何模块，不反向依赖页面控制器或 `panels/`、`hud/`）；`ui/panels/` 承载纯 DOM 菜单与弹层；`ui/hud/` 连接世界屏幕控件（`SceneActivity` 随场景暂停/休眠同步显隐）；**仅 `ui/phaser/` 下的 3 个模块（职业背景 `class-selection-view.ts`、菜单动态角色预览 `live-character-preview.ts`、共享画布截图 `game-thumbnail.ts`）允许依赖 Phaser 画布与渲染器实例**。特调光色盘由 `src/domain/effect-colors.ts` 提供；Phaser 4 未导出内部字段与失效动画帧检测统一收口于 `src/rendering/phaser-internals.ts`。
 - **统一 `#game-frame` CSS 坐标与安全区（`ui/viewport.ts`、`ui/menu-layout.ts`）**：
   - Android 壳采用 edge-to-edge 铺满整屏；`readSafeArea()` 仅用于 HUD、侧边按钮、小地图与文字避让（安卓横屏顶部贴顶边，左右与底部留安全边），不改变游戏画布尺寸。
-  - `UiSurface` 按 `#game-frame` 可用空间将设计尺寸缩放一次，支持独立横纵视口边距 `layout({ x, y })`；游戏内菜单几何常量收口于 `src/ui/menu-layout.ts`（`1024×624` 主画布、`{ x: 8, y: 2 }` 视口边距、`CONTENT_ORIGIN = { x: 32, y: 108 }`、`960×491` 正文外框、顶部页签与底栏提示坐标），标题页继续使用 `1200×640` 与默认 `SAVE_BOARD_LAYOUT`，`drawNativeMessage` 按表面实际高度自适应居中。背包、合成与商店四列格子统一采用 `INVENTORY_MIN_ROWS = 5`（20 格）下限填满 `383px` 网格视口；右侧详情面板宽取 `BAG_DESCRIPTION_WIDTH = BAG_OUTER_FRAME.width`（`456`），覆盖右侧分类栏并同步显隐分类按钮、高亮与文字。画布采样精度（1× / 2× / 3×，不超过设备像素比）只缩放 Phaser 内部渲染分辨率，1×–3× 下 DOM 界面布局与热区完全一致。菜单里的 Phaser 待机角色经 `screenRectToCanvas` 换算到画布，世界头顶拾取字经 `DomUi.worldToScreen` 投影到屏幕。
-  - **移动端系统键盘与异常视口保护**：`resolveVisualViewport()`（`ui/viewport.ts`）统一服务 `fitViewport()` 与原生输入弹窗 `placePrompt()`（`ui/dom/prompt-shell.ts`）；当 `visualViewport.width`/`height` 非正或坍缩（`< min(64, 0.5 × fallback)`）时整体回退 `window.innerWidth`/`innerHeight` 并归零偏移，防止 iPhone Safari 切后台回前台瞬时把 `visualViewport.height` 报成 `0` 时将 `#game-frame` 与 WebGL 画布压成 1px 细条。原生输入框聚焦弹出手机键盘时，`fitViewport({keepSize: true})` 只跟随位置偏移、不缩小游戏画布；`installWebAudioRecovery` 在输入聚焦时拦截窗口 `blur` 并关闭 WebAudio 的 `sound.pauseOnBlur`，防止软键盘弹出误停声音（真正的页面挂起由 `visibilitychange` 驱动）。
+  - `UiSurface` 按 `#game-frame` 可用空间将设计尺寸缩放一次，支持独立横纵视口边距 `layout({ x, y })`；游戏内菜单几何常量收口于 `src/ui/menu-layout.ts`（`1024×624` 主画布、`{ x: 8, y: 2 }` 视口边距、`CONTENT_ORIGIN = { x: 32, y: 108 }`、`960×491` 正文外框、顶部页签与底栏提示坐标），标题页使用 `1200×640` 与默认 `SAVE_BOARD_LAYOUT`，`drawNativeMessage` 按表面实际高度自适应居中。背包、合成与商店四列格子统一采用 `INVENTORY_MIN_ROWS = 5`（20 格）下限填满 `383px` 网格视口；右侧详情面板宽取 `BAG_DESCRIPTION_WIDTH = BAG_OUTER_FRAME.width`（`456`），覆盖右侧分类栏并同步显隐分类按钮、高亮与文字。画布采样精度（1× / 2× / 3×，不超过设备像素比）只缩放 Phaser 内部渲染分辨率，1×–3× 下 DOM 界面布局与热区完全一致。菜单里的 Phaser 待机角色经 `screenRectToCanvas` 换算到画布，世界头顶拾取字经 `DomUi.worldToScreen` 投影到屏幕。
+  - **移动端系统键盘与异常视口保护**：`resolveVisualViewport()`（`ui/viewport.ts`）统一服务 `fitViewport()` 与原生输入弹窗 `placePrompt()`（`ui/dom/prompt-shell.ts`）；当 `visualViewport.width`/`height` 非正或坍缩（`< min(64, 0.5 × fallback)`）时整体回退 `window.innerWidth`/`innerHeight` 并归零偏移，防止 iOS Safari 切后台回前台瞬时把 `visualViewport.height` 报成 `0` 时将 `#game-frame` 与 WebGL 画布压成 1px 细条。原生输入框聚焦弹出手机键盘时，`fitViewport({keepSize: true})` 只跟随位置偏移、不缩小游戏画布；`installWebAudioRecovery` 在输入聚焦时拦截窗口 `blur` 并关闭 WebAudio 的 `sound.pauseOnBlur`，防止软键盘弹出误停声音（真正的页面挂起由 `visibilitychange` 驱动）。
 - **全局键盘独占路由（`application/input-router.ts`）**：仅由 `FormalUiScene` 桥接一次原始 `keydown`，按优先级 `text-input > modal > menu > dialogue > world` 分发；输入框、弹窗或菜单开启时以 `exclusive` 独占键盘，防止按键穿透到地图层。`#ui-hud` 控件区与技能轮盘透明挡板同样拦截指针按下，防止点按钮间隙误触背后地图。
 
 ## 2. 显式签名重绘、排版陷阱与 8 类提示通道分工
@@ -96,14 +95,14 @@ related:
 | `GameUI.dialogue` | 剧情对白、全屏旁白、普通 NPC 闲聊与调查描述 |
 | `GameUI.loading` / `GameUI.error` | 全屏阻塞加载进度页与致命错误重试页 |
 
-- **立绘与头像裁剪（`ui/portrait-fit.ts`、`domain/menu-panels.ts`）**：`memberArt`（定义在 `src/domain/menu-panels.ts`）为唯一取图入口（主角/剧情伙伴用 `character-*.png` 252×271 立绘，佣兵用 `class-*.png` 252×271 立绘）；HUD 与菜单页面通过 `portraitFit` / `UiSurface.imageCover` 等比缩放裁边（函数默认 `anchorY = 0.5`，人物状态页用默认 `0.5`，菜单顶栏与队伍面板小头像显式传 `0.2`，世界左上角 HUD 头像显式传 `0.35` 少裁头顶多裁下沿），绝不写死宽高拉伸原图。
+- **立绘与头像裁剪（`ui/portrait-fit.ts`、`domain/menu-panels.ts`）**：`memberArt`（定义在 `src/domain/menu-panels.ts`）为唯一取图入口；HUD 与菜单页面通过 `portraitFit` / `UiSurface.imageCover` 等比缩放裁边（函数默认 `anchorY = 0.5`，人物状态页用默认 `0.5`，菜单顶栏与队伍面板小头像显式传 `0.2`，世界左上角 HUD 头像显式传 `0.35` 少裁头顶多裁下沿），绝不写死宽高拉伸原图。
 
 ## 3. 衣柜动态合成（`OutfitPool`）与 WebGL 上下文恢复
 
 - **会话级外观池与显存预算（`rendering/outfit-pool.ts`、`wardrobe.ts`）**：
   - 纸娃娃换装通过 Phaser `DynamicTexture` 将头脸、发型、盔甲、主副手与披风合成为帧贴图（城镇状态按武器是否具备专属斜背动作自动选择 `town-idle/walk` 或徒手城镇动作）。
   - `OutfitPool` 按会话共享在途合成与结果，角色容器经 `appearance-ownership.ts` 独立借用使用权（菜单预览仅合成 `idle-south`，伙伴确认招募后才 `full + pin` 预拼整套，全局 LRU 上限 **8 套**、颜色+模板缓冲估算上限 **64 MiB**）；单帧合成按约 **4ms** 时间片让出主线程（每批最多 128 个部件），防止换装卡顿。
-  - 原版人形纸娃娃共用的 11 类四向剧情姿态登记于 `wardrobe.json` 的 `storyPoses`（构建期拆入 `wardrobe/poses/`），日常战斗外观剥离 `base.clips` 中的无装扮静态剧情姿态以阻断隐式裸装回退，由 `StoryStageScene` 仅在用到对应姿态时单条按需补合（`supplementFor` 随主外观联动释放）并经 `mergeAppearances` 组合为不可变外观；开场后才入队的队员在下一次动作前由 `refreshPendingMemberAppearances` 补合成实时穿戴。
+  - 人形纸娃娃共用的四向剧情姿态登记于 `wardrobe.json` 的 `storyPoses`（构建期拆入 `wardrobe/poses/`），日常战斗外观剥离 `base.clips` 中的无装扮静态剧情姿态以阻断隐式裸装回退，由 `StoryStageScene` 仅在用到对应姿态时单条按需补合（`supplementFor` 随主外观联动释放）并经 `mergeAppearances` 组合为不可变外观；开场后才入队的队员在下一次动作前由 `refreshPendingMemberAppearances` 补合成实时穿戴。
 - **WebGL 上下文丢失原地自愈与切后台恢复（`webgl-recovery.ts`、`outfit-pool.ts`、`browser-lifecycle.ts`）**：
   - 手机切后台或驱动重置触发 `webglcontextlost` / `restorewebgl` 后，Phaser 自动重建普通图片纹理；`OutfitPool` 在 `restorewebgl` 时更新修订号并原地重画**在用的 `DynamicTexture` 合成人物外观**（角色与动画无需重建；在途半成品丢弃重跑），若此时页面仍处于 `document.hidden` 后台状态则推迟到切回前台可见后再执行重绘，避免后台向离屏帧缓冲写入。`public/diagnostics.js` 同步监听原生 `webglcontextlost` / `webglcontextrestored` 上报 `'webgl-context-lost'` / `'webgl-context-restored'` 诊断。
   - 回前台显示自愈与探测：`installViewportLayoutScheduler` 在 `visibilitychange` 恢复可见时补排视口排版与 `configureCanvas`；`installPageSuspensionLifecycle` 在后台恢复可见横屏时先同步视口与画布排版再打开系统菜单；`installDisplayResumeRecovery` 在下一动画帧同步视口与画布排版并在 200 ms 后通过 `probeWebGLDisplay` 与画框/视口坍缩检测（`layoutCollapsed`）记录 `display-resume-check` 诊断。若检测到非 WebGL 丢失导致的瞬时视口异常，宽限期内补排一次排版重试自愈；若检测到未派发事件就已丢失的静默上下文失效（`gl.isContextLost() === true`），补齐 `renderer.contextLost`；宽限期（2500 ms）内仍未恢复时记 `display-context-unrecovered` 并在纯 DOM 遮罩弹出刷新提示（游戏中同步提供「返回菜单」先切回系统页）。
@@ -116,9 +115,9 @@ related:
   - 通过微任务补推 `load.update()` 解除后台隐藏对 `rAF` 的依赖，停摆超时仅在页面前台可见时累计。
 - **零租约安全回收与动画清理（`texture-lifecycle.ts`）**：Phaser 的 `textures` 与 `anims` 全局共享。最后一个素材租约释放时，先按全局 `AnimationManager` 删除引用该贴图帧的全部角色/特效动画，再走 `releaseTextureWhenUnused` 扫描可见场景与容器——仍有画面对象引用（如未关闭的菜单预览）时推迟到帧后回收并记 `texture-retained`，彻底杜绝黑块与悬空帧。
 - **战斗高频绘制复用**：
-  - **对象池与屏外裁剪**：命中特效走 `EffectPool` 隐藏重播，伤害数字按容器增减精灵并全局缓存数字动画，进图先 `warm()` 预建避免首击 GC 尖峰；目标超出镜头外扩 520px 直接跳过特效与数字，同帧暴击光环/爆闪按出手者去重并以 8 个封顶；飞行弹道方向未变时不重建图层、纵坐标未变不写 `depth`；持续增益由 `BuffLoopRenderer` 复用容器，支持按 `loopEffects[].placement`（`'ground'` / 默认 `'above-characters'`）将地层光环置于角色容器前段、顶层循环置于末尾，切动作与附着特效统一按 `groundBuffLoopCount` / `characterTopLayerIndex`（`src/rendering/characters.ts`）对齐角色图层区间，避免地层光环被动作切换或附着打击挤乱层序；容器移除子对象时依赖 [P-004](patches.md) 补丁解绑 Phaser 的销毁监听，避免池化特效长期持有敌人容器。
+  - **对象池与屏外裁剪**：命中特效走 `EffectPool` 隐藏重播，伤害数字按容器增减精灵并全局缓存数字动画，进图先 `warm()` 预建避免首击 GC 尖峰；目标超出镜头外扩 520px 直接跳过特效与数字，同帧暴击光环/爆闪按出手者去重并以 8 个封顶；飞行弹道方向未变时不重建图层、纵坐标未变不写 `depth`；持续增益由 `BuffLoopRenderer` 复用容器，支持按 `loopEffects[].placement`（`'ground'` / 默认 `'above-characters'`）将地层光环置于角色容器前段、顶层循环置于末尾，切动作与附着特效统一按 `groundBuffLoopCount` / `characterTopLayerIndex`（`src/rendering/characters.ts`）对齐角色图层区间；容器移除子对象时依赖 [P-004](patches.md) 补丁解绑 Phaser 的销毁监听。
   - **脚下选中圈与头顶高深度标记**：脚下绿/红圈（`TargetFocus`，24×18 独立常驻小图，深度 `y - 0.5`）换目标按真实时间做 567ms 脉冲；NPC 任务与近身气泡图标（`QuestMarker`）画在高于树冠 `10000` 的独立深度 `10001`，仅随有标记角色的移动或任务版本变化更新，不挂人物容器、不逐帧扫全图。
-  - **环境雾、光影与雨雪降水（天气层，`domain/weather.ts`、`domain/weather-climate.ts`、`domain/weather-precipitation.ts`、`rendering/weather-textures.ts`、`rendering/weather-precipitation.ts`、`rendering/map-weather.ts`）**：
-    - 原版 128 张地图的 463 处环境摆放（`fog`、`cloud-shadow`、`sunbeam`、`sunspot`、`lantern-glow`、`shade`）画在树冠之上、任务图标之下的 `MAP_WEATHER_DEPTH = 10000.5`，并经 Phaser 原生 `setCrop` 裁切到 `[0, map.width] × [0, map.height]` 防止宽屏黑边溢光；6 种纹理在天气开启时按需程序化合成并缓存为 `CanvasTexture`（`color-dodge` 光斑走 WebGL 自定义混合 `[DST_COLOR, ONE]`），`fog` 与 `cloud-shadow` 按 `1000 / 120 px/s` 水平漂移并在 `[-50, mapWidth + 50]` 绕回。
-    - 全部 387 张地图在 `src/domain/weather-climate.ts` 中显式归类为 47 张雪地室外图（`SNOW_MAP_IDS`，进图常驻下雪）、105 张室外雨天候选图（`OUTDOOR_RAIN_MAP_IDS`，探索进图按 `DEFAULT_OUTDOOR_RAIN_CHANCE = 0.35` 随机触发下雨；剧情舞台关闭随机下雨保持确定性）与 235 张室内/洞穴/地下/沙漠/测试图（不下雨雪）。下雨时通过 `filterWeatherPlacementsForPrecipitation` 抑制同图的 `sunbeam` 与 `sunspot`，同时保留 `fog`、`shade`、`lantern-glow`、`cloud-shadow` 共存；下雪保留原有摆放。
-    - 雨雪下落粒子画在 `MAP_WEATHER_PRECIPITATION_DEPTH = 10000.6`（雪花经 `MapBoundsClipProcessor`、雨丝经 `alpha` 回调严格裁切至 `[0, map.width] × [0, map.height]` 防黑边溢出），雨滴地面溅射水花与雪花落地轻融画在 `MAP_WEATHER_GROUND_DEPTH = -9999`（位于地面 `-10000` 之上、物件/角色与树冠 `10000` 之下自然被遮挡）；`WorldScene` 在失控（`!canCombatControl`）或剧情舞台遮挡（`setStageOccluded`）时调用 `mapWeather.setPaused` 冻结漂移与粒子，`displaySettings.weather` 关闭时延迟物化并实时显隐暂停。
+  - **环境雾、光影与内容驱动雨雪降水（天气层，`domain/weather*.ts`、`rendering/weather-*.ts`、`rendering/map-weather.ts`）**：
+    - 地图 `weather` 摆放（`fog`、`cloud-shadow`、`sunbeam`、`sunspot`、`lantern-glow`、`shade`）画在树冠之上、任务图标之下的 `MAP_WEATHER_DEPTH = 10000.5`，并经 Phaser 原生 `setCrop` 裁切到 `[0, map.width] × [0, map.height]` 防止宽屏黑边溢光；6 种纹理在天气开启时按需程序化合成并缓存为 `CanvasTexture`（`color-dodge` 光斑走 WebGL 自定义混合 `[DST_COLOR, ONE]`），`fog` 与 `cloud-shadow` 按 `1000 / 120 px/s` 水平漂移并在 `[-50, mapWidth + 50]` 绕回。
+    - 降水气候完全由地图 JSON 的 `climate` 字段声明（`resolveMapClimate` 识别 `'snow'` 常驻下雪、`'outdoor'` 探索进图按 `DEFAULT_OUTDOOR_RAIN_CHANCE = 0.35` 随机下雨、缺省 `'sheltered'` 室内/洞穴不下雨雪；剧情舞台关闭随机下雨保持确定性）。下雨时通过 `filterWeatherPlacementsForPrecipitation` 抑制同图的 `sunbeam` 与 `sunspot`，同时保留 `fog`、`shade`、`lantern-glow`、`cloud-shadow` 共存；下雪保留原有摆放。
+    - 雨雪下落粒子画在 `MAP_WEATHER_PRECIPITATION_DEPTH = 10000.6`（雪花经 `MapBoundsClipProcessor`、雨丝经 `alpha` 回调严格裁切至 `[0, map.width] × [0, map.height]` 防黑边溢出），雨滴地面溅射水花与雪花落地轻融画在 `MAP_WEATHER_GROUND_DEPTH = -9999`；`WorldScene` 在失控或剧情舞台遮挡时调用 `mapWeather.setPaused` 冻结漂移与粒子，`displaySettings.weather` 关闭时延迟物化并实时显隐暂停。

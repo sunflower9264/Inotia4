@@ -14,7 +14,6 @@ import type { StoryNode } from '../domain/story-graph.ts';
 import type { StoryStage } from '../domain/story-performance.ts';
 import type { StoryEncounter, StoryWorldState } from '../domain/story-world.ts';
 import type { WardrobeCatalog } from '../domain/wardrobe.ts';
-import { mapCanopyPath, mapGroundPath } from './challenge-overlays.ts';
 import { characterAssets } from './combat-asset-descriptors.ts';
 import { characterSceneClips } from './combat-asset-descriptors.ts';
 import { propAtlasAssets } from './prop-atlas.ts';
@@ -58,8 +57,8 @@ export function mapSurfaceAssets(
   props: readonly { key: string; file: string }[]
 ): PendingAsset[] {
   const assets: PendingAsset[] = [
-    { kind: 'image', key: map.id + '-ground', file: mapGroundPath(map) },
-    { kind: 'image', key: map.id + '-canopy', file: mapCanopyPath(map) }
+    { kind: 'image', key: map.id + '-ground', file: map.ground },
+    { kind: 'image', key: map.id + '-canopy', file: map.canopy }
   ];
   const propKeys = new Set(map.features.map(feature => feature.texture));
   assets.push(...propAtlasAssets(propKeys, props));

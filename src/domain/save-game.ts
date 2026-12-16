@@ -125,7 +125,7 @@ export class SaveSlots<World = unknown> {
   private readonly summaryCache = new Map<string, { raw: string; reading: SlotSummaryReading }>();
   private readonly changeListeners = new Set<() => void>();
   private unsubscribeStorage?: () => void;
-  constructor(storage?: SaveStorage, prefix = 'inotia4.story.v1') {
+  constructor(storage?: SaveStorage, prefix = 'game.story.v1') {
     this.storage = storage ?? noStorage;
     this.prefix = prefix;
   }

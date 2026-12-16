@@ -14,8 +14,8 @@ import { lintWiki } from './lint-wiki.ts';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-/** 线上入口：nginx 终止 TLS 后转发到本机 4014 的静态服务。 */
-const DEFAULT_DEPLOY_URL = 'https://catgo.online';
+/** 默认校验入口：本机静态服务；部署到线上时通过 STORY_DEPLOY_URL 或 --url 指定。 */
+const DEFAULT_DEPLOY_URL = 'http://127.0.0.1:4004';
 const BUILD_PROBE_ATTEMPTS = 5;
 const BUILD_PROBE_RETRY_DELAY_MS = 300;
 const BUILD_PROBE_TIMEOUT_MS = 1200;
@@ -233,7 +233,7 @@ async function main(): Promise<number> {
   const remote = await remoteBuild(base);
   if (!remote.meta) {
     console.error(`构建完成，但 ${base} 的打包服务没有响应（${remote.error ?? '未知原因'}）。`);
-    console.error('启动：systemctl --user restart inoita-game，或在项目根目录运行 npm run serve');
+    console.error('启动：在项目根目录运行 npm run serve，或通过 STORY_DEPLOY_URL / --url 指定目标服务地址');
     return 2;
   }
   const compared = compareBuild(local, remote.meta);

@@ -5,12 +5,12 @@
  * 没收到信号就回退上一版。网页只负责发这一下。
  */
 
-interface InotiaNativeBridge {
+interface GameNativeBridge {
   markBootOk?: () => void;
 }
 
 declare global {
-  var InotiaNative: InotiaNativeBridge | undefined;
+  var GameNative: GameNativeBridge | undefined;
 }
 
 let bootReadySent = false;
@@ -19,5 +19,5 @@ let bootReadySent = false;
 export function notifyBootReady(): void {
   if (bootReadySent) return;
   bootReadySent = true;
-  try { globalThis.InotiaNative?.markBootOk?.(); } catch { /* 原生桥不可用时忽略 */ }
+  try { globalThis.GameNative?.markBootOk?.(); } catch { /* 原生桥不可用时忽略 */ }
 }

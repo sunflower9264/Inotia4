@@ -12,6 +12,7 @@ export type CompanionGroupEffect = 'low-health-resistance' | 'sword-damage' | 'p
 export interface CompanionGroupSkill { id: CompanionGroupEffect; effect: CompanionGroupEffect; name: string; description: string; icon: string; value: number; unit: 'drop-ten-thousandth' | 'milliseconds' | 'percent' | 'flag' | 'per-thousand'; }
 interface CompanionTraining { classId: string; position: number; maxLevel: number; requiredLevels: number[]; }
 export interface CompanionGenerationRules {
+  classOrder?: string[];
   emblems: Record<string, { classId: string | null; qualityWeights: number[]; guaranteedRare: boolean }>;
   training: Record<string, CompanionTraining>;
   skillChoices: number[][];
@@ -20,7 +21,10 @@ export interface CompanionGenerationRules {
   groupPools: Record<string, CompanionGroupEffect[]>;
 }
 export interface GeneratedCompanion { level: number; baseAttributes: PrimaryAttributes; skillCaps: Record<string, number>; groupSkills: CompanionGroupEffect[]; }
-export const MERCENARY_CLASS_ORDER = ['dark-knight', 'assassin', 'warlock', 'priest', 'ranger', 'warrior'] as const;
+
+export function mercenaryClassOrder(rules: CompanionGenerationRules): string[] {
+  return rules.classOrder?.length ? rules.classOrder : Object.keys(rules.statDice);
+}
 
 const RARE_COMPANION_QUALITY = 2;
 const FULL_CAP_SKILL_MIN_COUNT = 4;

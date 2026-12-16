@@ -12,6 +12,7 @@ import {
   type ActivePackIndex,
   type StoredWebPackRecord,
 } from '../src/application/web-pack-format.ts';
+import { CACHE_HEADER_NAME, SHELL_CACHE_PREFIX } from '../src/application/game-config.ts';
 import {
   createWebPackSwHandlers,
   type SwCacheLike,
@@ -130,7 +131,7 @@ function createFakeIdb(options: {
 
 function createPackFixture(): { packs: Map<string, StoredWebPackRecord>; meta: Map<string, unknown>; webpBytes: Uint8Array; jsonText: string } {
   const webpBytes = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0xaa, 0xbb, 0xcc, 0xdd]);
-  const jsonText = JSON.stringify({ version: 1, title: '艾诺迪亚4' });
+  const jsonText = JSON.stringify({ version: 1, title: 'ARPG Starter' });
   const gzippedJson = new Uint8Array(gzipSync(Buffer.from(jsonText, 'utf8')));
   const corruptedGzip = new Uint8Array([0x1f, 0x8b, 0x08, 0x00, 0xde, 0xad, 0xbe, 0xef]);
 
@@ -191,7 +192,7 @@ test('SW serves raw binary slices and gzipped JSON from IDB packs and enforces ?
   const imgResp = await handlers.resolveFetch(new Request(`${ORIGIN}/assets/maps/town/ground.webp?v=${ASSET_VER}`))!;
   assert.equal(imgResp.status, 200);
   assert.equal(imgResp.headers.get('Content-Type'), 'image/webp');
-  assert.equal(imgResp.headers.get('X-Inoita-Cache'), 'pack');
+  assert.equal(imgResp.headers.get(CACHE_HEADER_NAME), 'pack');
   assert.deepEqual(new Uint8Array(await imgResp.arrayBuffer()), webpBytes);
   assert.equal(networkCalls.length, 0);
 
@@ -207,12 +208,12 @@ test('SW serves raw binary slices and gzipped JSON from IDB packs and enforces ?
   const jsonResp = await handlers.resolveFetch(new Request(`${ORIGIN}/content/battle.json?v=${CONTENT_VER}`))!;
   assert.equal(jsonResp.status, 200);
   assert.equal(jsonResp.headers.get('Content-Type'), 'application/json; charset=utf-8');
-  assert.equal(jsonResp.headers.get('X-Inoita-Cache'), 'pack');
+  assert.equal(jsonResp.headers.get(CACHE_HEADER_NAME), 'pack');
   assert.equal(await jsonResp.text(), jsonText);
 
   // 4. Versioned content-manifest.json hit
   const manifestResp = await handlers.resolveFetch(new Request(`${ORIGIN}/content-manifest.json?v=${CONTENT_VER}`))!;
-  assert.equal(manifestResp.headers.get('X-Inoita-Cache'), 'pack');
+  assert.equal(manifestResp.headers.get(CACHE_HEADER_NAME), 'pack');
   assert.equal(await manifestResp.text(), jsonText);
   assert.equal(networkCalls.length, 0);
 
@@ -229,7 +230,7 @@ test('SW serves raw binary slices and gzipped JSON from IDB packs and enforces ?
   // 7. Missing ?v= while offline IS served from pack
   online = false;
   const unversionedOffline = await handlers.resolveFetch(new Request(`${ORIGIN}/assets/maps/town/ground.webp`))!;
-  assert.equal(unversionedOffline.headers.get('X-Inoita-Cache'), 'pack');
+  assert.equal(unversionedOffline.headers.get(CACHE_HEADER_NAME), 'pack');
   assert.deepEqual(new Uint8Array(await unversionedOffline.arrayBuffer()), webpBytes);
   assert.equal(networkCalls.length, 2);
 });
@@ -313,7 +314,7 @@ test('SW falls back transparently to network on IDB read errors or corrupted gzi
 test('SW handles navigation network-first with offline fallback, shell cache-first, activate cleanup, and messages', async () => {
   const { packs, meta } = createPackFixture();
   const caches = createMemoryCaches();
-  caches.buckets.set('inoita-shell-v0', new Map());
+  caches.buckets.set(`${SHELL_CACHE_PREFIX}v0`, new Map());
   caches.buckets.set('unrelated-cache', new Map());
 
   let online = true;
@@ -352,7 +353,7 @@ test('SW handles navigation network-first with offline fallback, shell cache-fir
   handlers.handleActivate({ waitUntil(p) { waitPromise = p; } });
   await waitPromise;
   assert.equal(claimed, true);
-  assert.equal(caches.buckets.has('inoita-shell-v0'), false, '激活时应清理旧版壳缓存');
+  assert.equal(caches.buckets.has(`${SHELL_CACHE_PREFIX}v0`), false, '激活时应清理旧版壳缓存');
   assert.equal(caches.buckets.has('unrelated-cache'), true, '不应误删非本应用缓存');
 
   // Online navigation fetches fresh HTML and caches it
@@ -457,7 +458,7 @@ test('SW serves older tab requests from previous-index while active-index holds 
 
   // Tab A (older mid-session build) gets v1 from previous-index with 0 network calls
   const r1Img = await handlers.resolveFetch(new Request(`${ORIGIN}/assets/maps/town/ground.webp?v=${v1AssetVer}`))!;
-  assert.equal(r1Img.headers.get('X-Inoita-Cache'), 'pack');
+  assert.equal(r1Img.headers.get(CACHE_HEADER_NAME), 'pack');
   assert.deepEqual(new Uint8Array(await r1Img.arrayBuffer()), v1Img);
   const r1Json = await handlers.resolveFetch(new Request(`${ORIGIN}/content/battle.json?v=${v1ContentVer}`))!;
   assert.equal(await r1Json.text(), v1Json);

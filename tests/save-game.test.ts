@@ -15,21 +15,27 @@ const read=<T>(name:string):T=>JSON.parse(readFileSync(new URL(`../public/conten
 const campaign=read<Campaign>('campaign'),items=read<ItemCatalog>('items'),stats=read<CharacterStatsCatalog>('character-stats');
 const battle=read<BattleCatalog>('battle'),companions=read<CompanionCatalog>('companions');
 
+const primaryClass=battle.classes[0]!;
+const secondaryClass=battle.classes[1]?.id??'other-class';
+const firstQuestId=campaign.quests[0]!.id;
+const firstEnemyId=battle.enemies[0]!.id;
+const secondEnemyId=battle.enemies[1]?.id??firstEnemyId;
+
 interface World { location:{ map:string } }
 function memory(initial:Record<string,string>={}):SaveStorage & { entries:Map<string,string> } {
   const entries=new Map(Object.entries(initial));
   return { entries, getItem:key=>entries.get(key) ?? null, setItem:(key,value)=>{entries.set(key,value);}, removeItem:key=>{entries.delete(key);} };
 }
 function createSession():Session {
-  return new Session(campaign,undefined,undefined,items,new BattleCharacter('dark-knight',stats,items),battle,stats,companions);
+  return new Session(campaign,undefined,undefined,items,new BattleCharacter(primaryClass.id,stats,items),battle,stats,companions);
 }
 function record(session:Session, world:World = { location:{ map:campaign.start.map } }) {
-  return captureSaveGame(session,world,saveSummary(session,{ id:campaign.start.map, name:'黑暗骑士团营地' },{ name:'黑暗骑士', portrait:'assets/ui/menus/character-kiyan.png' }));
+  return captureSaveGame(session,world,saveSummary(session,{ id:campaign.start.map, name:'晨风小镇' },{ name:primaryClass.name, portrait:'assets/ui/menus/character-hero.png' }));
 }
 
 test('a save slot round-trips the whole session and the world view into a fresh session',()=>{
   const slots=new SaveSlots<World>(memory()),session=createSession(),hero=session.hero!;
-  session.enterMap(campaign.start.map);session.accept('grafton-mission');session.trackQuest('grafton-mission');
+  session.enterMap(campaign.start.map);session.accept(firstQuestId);session.trackQuest(firstQuestId);
   hero.addExperience(stats.experience[0]!);hero.allocate('strength',1);hero.setHealth(7);hero.setMana(3);
   session.gainMoney(321);session.mark('saved-flag');session.advanceGameTime(4200);
   session.bag.add(items.startingShortcut,2);
@@ -40,8 +46,8 @@ test('a save slot round-trips the whole session and the world view into a fresh 
   assert.equal(reading.kind,'ok');
   if(reading.kind!=='ok')return;
   assert.equal(reading.game.format,SAVE_FORMAT);
-  assert.deepEqual({ ...reading.game.summary, savedAt:undefined },{ classId:'dark-knight', className:'黑暗骑士', portrait:'assets/ui/menus/character-kiyan.png',
-    level:hero.player.level, mapId:campaign.start.map, mapName:'黑暗骑士团营地', savedAt:undefined });
+  assert.deepEqual({ ...reading.game.summary, savedAt:undefined },{ classId:primaryClass.id, className:primaryClass.name, portrait:'assets/ui/menus/character-hero.png',
+    level:hero.player.level, mapId:campaign.start.map, mapName:'晨风小镇', savedAt:undefined });
   assert.ok(Number.isFinite(reading.game.summary.savedAt),'存档带上写入时间');
 
   const loaded=createSession(),world=restoreSaveGame(loaded,reading.game);
@@ -70,7 +76,7 @@ test('save summary carries the captured screenshot when present',()=>{
 });
 
 test('damaged slots stay unreadable while an older development format displays EMPTY',()=>{
-  const storage=memory({'inotia4.story.v1.slot0':'{not json','inotia4.story.v1.slot1':JSON.stringify({ format:0, summary:{ classId:'dark-knight', mapId:'m', level:1 }, session:{}, world:{} }) });
+  const storage=memory({'game.story.v1.slot0':'{not json','game.story.v1.slot1':JSON.stringify({ format:0, summary:{ classId:primaryClass.id, mapId:'m', level:1 }, session:{}, world:{} }) });
   const slots=new SaveSlots<World>(storage);
   assert.deepEqual(slots.inspect(0),{ kind:'unreadable', reason:'存档内容不是有效 JSON' });
   assert.equal(slots.inspect(1).kind,'empty');
@@ -81,10 +87,10 @@ test('damaged slots stay unreadable while an older development format displays E
 
 test('an older format stays unreadable and is never upgraded',()=>{
   const storage=memory(),slots=new SaveSlots<World>(storage),session=createSession(),legacy=record(session);legacy.format=SAVE_FORMAT-1;
-  storage.setItem('inotia4.story.v1.slot1',JSON.stringify(legacy));
+  storage.setItem('game.story.v1.slot1',JSON.stringify(legacy));
   assert.deepEqual(slots.inspect(1),{kind:'empty'});
   assert.deepEqual(slots.peek(1),{kind:'empty'});
-  assert.equal((JSON.parse(storage.entries.get('inotia4.story.v1.slot1')!) as {format:number}).format,SAVE_FORMAT-1,'读取不升级旧档');
+  assert.equal((JSON.parse(storage.entries.get('game.story.v1.slot1')!) as {format:number}).format,SAVE_FORMAT-1,'读取不升级旧档');
 });
 
 test('a future format is unreadable instead of empty',()=>{
@@ -106,7 +112,7 @@ test('ten manual slots plus one auto slot, and the auto slot refuses erase and r
   slots.write(MANUAL_SAVE_SLOT_COUNT-1,record(session));
   assert.equal(slots.inspect(MANUAL_SAVE_SLOT_COUNT-1).kind,'ok','第十个手动槽可用');
   slots.write(AUTO_SAVE_SLOT,record(session));
-  assert.ok(storage.entries.has('inotia4.story.v1.auto'),'自动槽写在自己的键上');
+  assert.ok(storage.entries.has('game.story.v1.auto'),'自动槽写在自己的键上');
   assert.equal(slots.inspect(AUTO_SAVE_SLOT).kind,'ok');
   assert.throws(()=>slots.erase(AUTO_SAVE_SLOT),/自动存档不能删除或改名/);
   assert.throws(()=>slots.rename(AUTO_SAVE_SLOT,'第一章'),/自动存档不能删除或改名/);
@@ -149,15 +155,15 @@ test('save names keep only Chinese, English and digits',()=>{
 test('restoring rejects a save made by another class instead of silently rebuilding it',()=>{
   const session=createSession();
   const foreign=record(session);
-  foreign.session.classId='assassin';
+  foreign.session.classId=secondaryClass;
   assert.throws(()=>restoreSaveGame(createSession(),foreign),/检查点与当前游戏角色不一致/);
 });
 
 
 test('defeated bosses and removed story enemies survive JSON slots while ordinary respawn timers still run',()=>{
   const session=createSession(),slots=new SaveSlots<World>(memory());
-  const boss={id:'grafton-battle',enemyId:'enemy-earl-grafton-1',x:40,y:56,respawn:false as const};
-  const ordinary={id:'ordinary-wolf',enemyId:'enemy-wild-wolf-1',x:64,y:64};
+  const boss={id:'boss-battle',enemyId:secondEnemyId,x:40,y:56,respawn:false as const};
+  const ordinary={id:'ordinary-enemy',enemyId:firstEnemyId,x:64,y:64};
   session.enemyDefeated(boss);session.enemyDefeated(ordinary);session.removeStoryEnemy('removed-by-story');
   slots.write(0,record(session));
   const saved=slots.inspect(0);assert.equal(saved.kind,'ok');if(saved.kind!=='ok')return;
@@ -212,14 +218,14 @@ test('raw cloud import distinguishes versions and writes the cloud name without 
   assert.equal(raw.kind,'ok');if(raw.kind!=='ok')return;
   assert.equal(raw.format,SAVE_FORMAT);
   const game=JSON.parse(raw.raw) as Record<string,unknown>;
-  storage.setItem('inotia4.story.v1.slot1',JSON.stringify({...game,format:SAVE_FORMAT+1}));
+  storage.setItem('game.story.v1.slot1',JSON.stringify({...game,format:SAVE_FORMAT+1}));
   assert.equal(slots.readRaw(1).kind,'future');
-  storage.setItem('inotia4.story.v1.slot2',JSON.stringify({...game,format:0}));
+  storage.setItem('game.story.v1.slot2',JSON.stringify({...game,format:0}));
   assert.equal(slots.readRaw(2).kind,'obsolete');
-  storage.setItem('inotia4.story.v1.slot3','{broken');
+  storage.setItem('game.story.v1.slot3','{broken');
   assert.equal(slots.readRaw(3).kind,'unreadable');
   assert.equal(slots.readRaw(4).kind,'empty');
-  storage.setItem('inotia4.story.v1.slot5',JSON.stringify({...game,format:SAVE_FORMAT-1}));
+  storage.setItem('game.story.v1.slot5',JSON.stringify({...game,format:SAVE_FORMAT-1}));
   assert.equal(slots.readRaw(5).kind,'obsolete');
 
   const cloudNamed={...game,summary:{...raw.summary,name:'云端名'}};
@@ -237,8 +243,8 @@ test('raw cloud import distinguishes versions and writes the cloud name without 
 
 test('overwriting a manual slot parses the old save at most once while the auto slot never reads it',()=>{
   const storage=memory(),writeSession=createSession();
-  storage.setItem('inotia4.story.v1.slot1',JSON.stringify(record(writeSession)));
-  storage.setItem('inotia4.story.v1.auto',JSON.stringify(record(writeSession)));
+  storage.setItem('game.story.v1.slot1',JSON.stringify(record(writeSession)));
+  storage.setItem('game.story.v1.auto',JSON.stringify(record(writeSession)));
   const slots=new SaveSlots<World>(storage),original=JSON.parse;
   let parses=0;
   JSON.parse=(text:string,reviver?:(this:unknown,key:string,value:unknown)=>unknown)=>{parses++;return original(text,reviver);};

@@ -40,7 +40,7 @@ import java.util.Locale;
 public class MainActivity extends Activity
         implements UpdateManager.Listener, AssetContentServer.FrameRateListener {
 
-    private static final String TAG = "InotiaCefrium";
+    private static final String TAG = "GameCefrium";
     private static final long DOUBLE_BACK_MS = 2000;
     private static final long BOOT_TIMEOUT_MS = 90000;
     /** 切换显示模式后等待系统生效，再读取实际刷新率。 */
@@ -232,8 +232,8 @@ public class MainActivity extends Activity
     /** 把屏幕实际刷新率写进页面；页面据此在「60 档的 90 上限」「30 档跟随 vsync」和「按选项限帧」之间换算。 */
     private void notifyPageDisplayRate(float hz) {
         if (hz <= 0) return;
-        String script = "window.__inoitaDisplayHz=" + hz
-                + ";window.dispatchEvent(new Event('inoita-display-rate'));";
+        String script = "window.__gameDisplayHz=" + hz
+                + ";window.dispatchEvent(new Event('game-display-rate'));";
         evaluateOnPage(script);
     }
 
@@ -440,7 +440,7 @@ public class MainActivity extends Activity
     @Override
     public void onUpdateFailed(String reason, boolean cancelled) {
         dismissProgressDialog();
-        Log.w("InotiaUpdate", "更新未完成: " + reason + (cancelled ? "（已取消）" : ""));
+        Log.w("GameUpdate", "更新未完成: " + reason + (cancelled ? "（已取消）" : ""));
         reportUpdateEvent("update-failed", "reason", reason == null ? "" : reason,
                 "cancelled", String.valueOf(cancelled), "buildInfo", updateManager.buildInfoJson());
         if (cancelled || isFinishing() || isDestroyed()) return;
@@ -490,7 +490,7 @@ public class MainActivity extends Activity
     @Override
     public void onUpdateCheckFailed(String reason) {
         if (isFinishing() || isDestroyed()) return;
-        Log.w("InotiaUpdate", "检查更新失败: " + reason);
+        Log.w("GameUpdate", "检查更新失败: " + reason);
         if (checkFailedDialog != null && checkFailedDialog.isShowing()) return;
         checkFailedDialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.update_check_failed_title)

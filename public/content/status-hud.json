@@ -3,6 +3,11 @@
     "player-shadow": "assets/ui/status/player-shadow.png",
     "player-frame": "assets/ui/status/player-frame.png",
     "player-portrait": "assets/ui/status/player-portrait.png",
+    "player-portrait-down": "assets/ui/status/player-portrait-down.png",
+    "member-shadow": "assets/ui/status/member-shadow.png",
+    "member-frame": "assets/ui/status/member-frame.png",
+    "member-portrait": "assets/ui/status/member-portrait.png",
+    "member-portrait-down": "assets/ui/status/member-portrait-down.png",
     "health-start": "assets/ui/status/health-start.png",
     "health-fill": "assets/ui/status/health-fill.png",
     "health-end": "assets/ui/status/health-end.png",
@@ -16,14 +21,9 @@
     "target-start": "assets/ui/status/target-start.png",
     "target-fill": "assets/ui/status/target-fill.png",
     "target-end": "assets/ui/status/target-end.png",
-    "member-shadow": "assets/ui/status/member-shadow.png",
-    "member-frame": "assets/ui/status/member-frame.png",
-    "member-portrait": "assets/ui/status/member-portrait.png",
-    "member-portrait-down": "assets/ui/status/member-portrait-down.png",
-    "player-portrait-down": "assets/ui/status/player-portrait-down.png",
+    "target-special": "assets/ui/status/target-special.png",
     "overhead-frame": "assets/ui/status/overhead-frame.png",
-    "overhead-leader": "assets/ui/status/overhead-leader.png",
-    "target-special": "assets/ui/status/target-special.png"
+    "overhead-leader": "assets/ui/status/overhead-leader.png"
   },
   "player": {
     "width": 98,
@@ -136,57 +136,10 @@
     "size": 24,
     "step": 27,
     "catalog": {
-      "aimed-shot": "assets/ui/status/buff-aimed-shot.png",
-      "ambush": "assets/ui/status/buff-ambush.png",
-      "apostles-of-light": "assets/ui/status/buff-apostles-of-light.png",
-      "armor-penetration": "assets/ui/status/buff-armor-penetration.png",
-      "bard-of-destruction": "assets/ui/status/buff-bard-of-destruction.png",
-      "blade-deflection": "assets/ui/status/buff-blade-deflection.png",
-      "blood-curse": "assets/ui/status/buff-blood-curse.png",
-      "blood-revenge": "assets/ui/status/buff-blood-revenge.png",
-      "blood-thirst": "assets/ui/status/buff-blood-thirst.png",
-      "celestial-armor": "assets/ui/status/buff-celestial-armor.png",
-      "curse-of-screams": "assets/ui/status/buff-curse-of-screams.png",
-      "dark-sense": "assets/ui/status/buff-dark-sense.png",
-      "dark-strike": "assets/ui/status/buff-dark-strike.png",
-      "deep-breath": "assets/ui/status/buff-deep-breath.png",
-      "demon-s-shield": "assets/ui/status/buff-demon-s-shield.png",
-      "energy-bodhi": "assets/ui/status/buff-energy-bodhi.png",
-      "enrage": "assets/ui/status/buff-enrage.png",
-      "guardian-of-darkness": "assets/ui/status/buff-guardian-of-darkness.png",
-      "holy-sacrifice": "assets/ui/status/buff-holy-sacrifice.png",
-      "light-command": "assets/ui/status/buff-light-command.png",
-      "magic-insight": "assets/ui/status/buff-magic-insight.png",
-      "mana-recovery": "assets/ui/status/buff-mana-recovery.png",
-      "molten-armor": "assets/ui/status/buff-molten-armor.png",
-      "net-shackles": "assets/ui/status/buff-net-shackles.png",
-      "ordination-prayer": "assets/ui/status/buff-ordination-prayer.png",
-      "pain-overture": "assets/ui/status/buff-pain-overture.png",
-      "phantom-clash": "assets/ui/status/buff-phantom-clash.png",
-      "poison-touch": "assets/ui/status/buff-poison-touch.png",
-      "shield-of-trust": "assets/ui/status/buff-shield-of-trust.png",
-      "shouts-of-threat": "assets/ui/status/buff-shouts-of-threat.png",
-      "sniping": "assets/ui/status/buff-sniping.png",
-      "spell-redemption": "assets/ui/status/buff-spell-redemption.png",
-      "spirit-of-nature": "assets/ui/status/buff-spirit-of-nature.png",
-      "spiritual-blade": "assets/ui/status/buff-spiritual-blade.png",
-      "spring-frenzy": "assets/ui/status/buff-spring-frenzy.png",
-      "spring-health-recovery": "assets/ui/status/buff-spring-health-recovery.png",
-      "spring-mana-cost": "assets/ui/status/buff-spring-mana-cost.png",
+      "guardian-of-darkness": "assets/ui/status/buff-vanguard-guard.png",
       "spring-mana-recovery": "assets/ui/status/buff-spring-mana-recovery.png",
-      "spring-power-up": "assets/ui/status/buff-spring-power-up.png",
-      "storm-of-frenzy": "assets/ui/status/buff-storm-of-frenzy.png",
-      "storm-of-frenzy-power": "assets/ui/status/buff-storm-of-frenzy-power.png",
-      "summon-bard": "assets/ui/status/buff-summon-bard.png",
-      "survival-instinct": "assets/ui/status/buff-survival-instinct.png",
-      "weapon-hitback": "assets/ui/status/buff-weapon-hitback.png",
-      "whist": "assets/ui/status/buff-whist.png",
-      "spring-potion-sickness": "assets/ui/status/buff-spring-potion-sickness.png",
-      "spring-potion-weakened": "assets/ui/status/buff-spring-potion-weakened.png",
-      "spring-skill-seal": "assets/ui/status/buff-spring-skill-seal.png",
-      "focus-edge": "assets/ui/status/buff-focus-edge.png",
-      "dragon-step": "assets/ui/status/buff-dragon-step.png",
-      "gale-stance": "assets/ui/status/buff-gale-stance.png"
+      "spring-health-recovery": "assets/ui/status/buff-spring-health-recovery.png",
+      "spring-power-up": "assets/ui/status/buff-spring-power-up.png"
     }
   },
   "target": {
@@ -214,32 +167,6 @@
       "height": 37
     }
   },
-  "levelColors": [
-    {
-      "minDifference": 8,
-      "color": "#9c00ff"
-    },
-    {
-      "minDifference": 5,
-      "color": "#ff0000"
-    },
-    {
-      "minDifference": 2,
-      "color": "#fcff00"
-    },
-    {
-      "minDifference": -1,
-      "color": "#ffffff"
-    },
-    {
-      "minDifference": -4,
-      "color": "#00ff00"
-    },
-    {
-      "minDifference": -7,
-      "color": "#00b4ff"
-    }
-  ],
   "overhead": {
     "frame": {
       "x": -9,
@@ -267,5 +194,31 @@
       "height": 2,
       "color": "#0f7cf9"
     }
-  }
+  },
+  "levelColors": [
+    {
+      "minDifference": 8,
+      "color": "#9c00ff"
+    },
+    {
+      "minDifference": 5,
+      "color": "#ff0000"
+    },
+    {
+      "minDifference": 2,
+      "color": "#fcff00"
+    },
+    {
+      "minDifference": -1,
+      "color": "#ffffff"
+    },
+    {
+      "minDifference": -4,
+      "color": "#00ff00"
+    },
+    {
+      "minDifference": -7,
+      "color": "#00b4ff"
+    }
+  ]
 }

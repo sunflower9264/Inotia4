@@ -1,7 +1,7 @@
 dist/
 test-results/
 __pycache__/
-node_modules/
+node_modules
 .serena/
 .tsc-cache/
 

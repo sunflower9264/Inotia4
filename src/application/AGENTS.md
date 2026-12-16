@@ -4,7 +4,7 @@
 
 ## 职责分组与核心入口
 
-- **端口、路由与进图计划**：`ports.ts`（跨层能力接口）、`scene-keys.ts`、`ui-events.ts`、`ui-common-assets.ts`、`input-router.ts`（5 级全局键盘作用域）、`entry-plan.ts`、`entry-loading.ts`、`menu-images.ts`。
+- **端口、配置、路由与进图计划**：`game-config.ts`（读取 `config/game.config.json` 并派生全部存储键/DB 名/缓存前缀与 Android 内容域名）、`ports.ts`（跨层能力接口）、`scene-keys.ts`、`ui-events.ts`、`ui-common-assets.ts`、`input-router.ts`（5 级全局键盘作用域）、`entry-plan.ts`、`entry-loading.ts`、`menu-images.ts`。
 - **启动与内容校验**：`content-bootstrap.ts`、`content-loader.ts`（含生产哨兵核验）、`content-validation.ts`（门面汇总 `validation-primitives.ts`、`battle-*-validation.ts`、`item-catalog-validation.ts`、`ui-skin-validation.ts`、`world-campaign-validation.ts`）、`content-relations.ts`、`story-*-validation.ts`（含 `story-ownership-validation.ts` 的任务/事件/脚本归属与剧情归属双向一致性校验）、`content-hash.ts`、`story-asset-preparation.ts`、`asset-version.ts`。
 - **Web 资源包与离线缓存**：`web-pack-format.ts`（零依赖 INPK v1 编解码、清单校验与共享 IndexedDB 常量）、`web-pack-sw.ts`（构建为独立 IIFE `dist/sw.js` 的 Service Worker 拦截层）、`web-asset-cache.ts`（Web 生产构建启动预下载同步、配额降级与多标签页回收）。
 - **存档、云同步与服务地址**：`device-storage.ts`（本机存储安全读写）、`save-storage.ts`（`IndexedDbSaveStorage` 内存镜像与旧档搬迁）、`saved-game*.ts`、`auto-save.ts`、`session-auto-save.ts`、`world-snapshot.ts`、`cloud-save*.ts`、`endpoints.ts`、`live-update.ts`。
@@ -21,4 +21,4 @@
 ## 关联 Wiki 与验证
 
 - 关联概念页：[系统架构](../../docs/architecture.md)、[本地与云存档](../../docs/save-and-cloud.md)、[音频与资产管线](../../docs/audio-and-assets.md)、[部署与服务地址](../../docs/deployment-and-endpoints.md)、[调试与诊断](../../docs/debugging-and-diagnostics.md)。
-- 验证：`npm test -- tests/saved-game.test.ts tests/composition-services.test.ts tests/cloud-save-sync.test.ts tests/endpoints.test.ts tests/content-loader.test.ts tests/web-pack-format.test.ts tests/web-pack-sw.test.ts tests/web-asset-cache.test.ts`。
+- 验证：`npm test -- tests/saved-game.test.ts tests/cloud-save-sync.test.ts tests/endpoints.test.ts tests/content-loader.test.ts tests/web-pack-format.test.ts tests/web-pack-sw.test.ts tests/web-asset-cache.test.ts`。

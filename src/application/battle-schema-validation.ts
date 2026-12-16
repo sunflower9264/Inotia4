@@ -292,6 +292,7 @@ export const skillAction = shape<SkillAction>({
   manaGemDrop: optional(oneOf('skill', 'weapon')),
   combatUnits: optional(array(combatUnit)),
   usesSkillDamageBuff: optional(boolean),
+  hitAdjustmentAttribute: optional(oneOf(...BATTLE_STAT_KEYS)),
   repeat: optional(object({
     restartAfterFrame: count,
     countByLevel: array(count),

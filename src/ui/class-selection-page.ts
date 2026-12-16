@@ -40,7 +40,7 @@ interface ClassDomText {
 
 const BASE_WIDTH = 960;
 const BASE_HEIGHT = 640;
-/** 正式职业超过 6 个时左右对称扩宽的安全留白，确保龙枪武士在任意屏幕比例下均不被裁切。 */
+/** 正式职业超过 6 个时左右对称扩宽的安全留白，确保额外职业在任意屏幕比例下均不被裁切。 */
 const WIDE_SIDE_PADDING = 104;
 const CLASS_BUTTON_WIDTH = 116;
 const CLASS_BUTTON_HEIGHT = 114;

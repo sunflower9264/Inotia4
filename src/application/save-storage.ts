@@ -1,12 +1,14 @@
 import type { SaveStorage } from '../domain/save-game.ts';
+import {
+  CROSS_TAB_CHANNEL_PREFIX,
+  DEFAULT_SAVE_PREFIX,
+  SAVE_DB_NAME,
+} from './game-config.ts';
 
-const SAVE_DB_NAME = 'inotia4-saves';
 const SAVE_DB_VERSION = 1;
 const SAVE_STORE_NAME = 'slots';
-const DEFAULT_SAVE_PREFIX = 'inotia4.story.v1';
 const DEFAULT_OPEN_TIMEOUT_MS = 8_000;
 const DEFAULT_TX_TIMEOUT_MS = 10_000;
-const CROSS_TAB_CHANNEL_PREFIX = 'inotia4-saves-sync:';
 
 const NON_RECOVERABLE_DB_ERRORS = new Set([
   'QuotaExceededError',
@@ -159,7 +161,7 @@ function collectLegacyEntries(storage: LegacyStorageLike | undefined, prefix: st
 
 /**
  * 浏览器存档存储：内存维护同步镜像以支撑零延迟读槽，持久化落盘到 IndexedDB（突破 localStorage 5 MiB 上限）。
- * 启动预热时一次性把旧版留在 localStorage 里的 `inotia4.story.v1.*` 存档搬入 IndexedDB 并删除旧键腾空配额；
+ * 启动预热时一次性把旧版留在 localStorage 里的 `<prefix>.*` 存档搬入 IndexedDB 并删除旧键腾空配额；
  * 若当前环境禁用或不支持 IndexedDB，则自动退回 localStorage。
  */
 export class IndexedDbSaveStorage implements SaveStorage {

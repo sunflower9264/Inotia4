@@ -17,7 +17,7 @@ function record(index=0){
   const map=content.world.maps.find(entry=>entry.id!==content.campaign.start.map)!;
   const world:StoryWorldViewSnapshot={location:{map:map.id,x:16,y:24,facing:'west'},generatedEntities:[],scene:{map:map.id,
     actors:[{id:'player',ref:{source:'party',memberId:'player'},actor:content.campaign.start.actor,x:16,y:24,facing:'west',visible:true}]}};
-  return captureSaveGame(session,world,saveSummary(session,{id:map.id,name:map.name},{name:character.name,portrait:'assets/ui/menus/character-kiyan.png'}));
+  return captureSaveGame(session,world,saveSummary(session,{id:map.id,name:map.name},{name:character.name,portrait:'assets/ui/menus/character-hero.png'}));
 }
 
 test('each class restores into a fresh candidate and retains its destination, resources and inventory',()=>{
@@ -53,12 +53,16 @@ test('未创建菜单时也能捕获当前职业和地图并存回',()=>{
   assert.deepEqual(prepareSavedGame(saved,content).world,world);
 });
 
-test('a save before the minotaur scene keeps its fishcake',()=>{
-  const saved=record(),bag=saved.session.bag,id='legacy-fishcake';
-  bag.instances.push({id,item:'special-fishcake',quantity:1,enhancement:0,gems:[]});
-  bag.pouches.quest.push(id);bag.allCells.push(id);
-  const candidate=prepareSavedGame(saved,content);
-  assert.equal(candidate.session.bag.count('special-fishcake'),1,'还没走过那段剧情时保留任务道具');
+test('a save retains quest items stored in the bag',()=>{
+  const initial=record();
+  const {session,world}=prepareSavedGame(initial,content);
+  const itemEntry=Object.entries(content.items.items).find(([,item])=>item.kind==='quest')??Object.entries(content.items.items)[0]!;
+  const itemId=itemEntry[0];
+  const beforeCount=session.bag.count(itemId);
+  session.bag.add(itemId,1);
+  const checkpoint=captureSaveGame(session,world,initial.summary);
+  const candidate=prepareSavedGame(checkpoint,content);
+  assert.equal(candidate.session.bag.count(itemId),beforeCount+1,'保留存档里的物品');
 });
 
 test('invalid class, map, position and actors are rejected without changing the saved input',()=>{
@@ -134,15 +138,16 @@ test('only the current save format installs; older and future formats are reject
 test('a current-format save with stale or missing quest goals is reconciled against current definitions',()=>{
   const saved=record();
   saved.format=SAVE_FORMAT;
-  const questId='quest-215';
-  const state={status:'active' as const,cycle:1,completedCycles:0,goals:{objective:4,extra:9}};
+  const quest=content.campaign.quests[0]!;
+  const questId=quest.id;
+  const state={status:'active' as const,cycle:1,completedCycles:0,goals:{extra:9}};
   const states=saved.session.questBook.quests;
   const index=states.findIndex(([id])=>id===questId);
   if(index>=0) states[index]=[questId,state]; else states.push([questId,state]);
   if(!saved.session.questBook.runningQuestIds.includes(questId)) saved.session.questBook.runningQuestIds.push(questId);
   const candidate=prepareSavedGame(saved,content);
   assert.equal(candidate.session.status(questId),'active');
-  assert.deepEqual(candidate.session.questBook.state(questId)?.goals,{});
+  assert.equal(candidate.session.questBook.state(questId)?.goals.extra,undefined);
 });
 
 test('a save with no living member is rejected',()=>{
@@ -150,22 +155,26 @@ test('a save with no living member is rejected',()=>{
   assert.throws(()=>prepareSavedGame(saved,content),/存档没有存活队员/);
 });
 
-test('a saved guardian quest resumes after four defeats and grants its reward once',()=>{
+test('a saved starter quest resumes defeat progress and grants its reward once',()=>{
   const initial=record();
   const {session,world}=prepareSavedGame(initial,content);
-  assert.equal(session.accept('quest-52'),true);
-  for(let i=0;i<4;i++)session.recordStoryDefeat('enemy-purity-stone-protector-1');
+  const quest=content.campaign.quests.find(q=>q.goals.some(g=>g.kind==='defeat'))!;
+  const defeatGoal=quest.goals.find(g=>g.kind==='defeat')!;
+  const itemGoal=quest.goals.find(g=>g.kind==='item');
+  assert.equal(session.accept(quest.id),true);
+  for(let i=0;i<defeatGoal.quantity-1;i++)session.recordStoryDefeat(defeatGoal.target);
   const checkpoint=captureSaveGame(session,world,initial.summary);
   const resumed=prepareSavedGame(checkpoint,content).session;
-  assert.equal(resumed.status('quest-52'),'active');
-  resumed.recordStoryDefeat('enemy-purity-stone-protector-1');
-  assert.equal(resumed.status('quest-52'),'ready');
+  assert.equal(resumed.status(quest.id),'active');
+  resumed.recordStoryDefeat(defeatGoal.target);
+  if(itemGoal){resumed.bag.add(itemGoal.target,itemGoal.quantity);resumed.refresh();}
+  assert.equal(resumed.status(quest.id),'ready');
   const money=resumed.money;
-  assert.equal(resumed.complete('quest-52'),true);
-  const reward=resumed.rewardReceiptFor('quest-52')!;
+  assert.equal(resumed.complete(quest.id),true);
+  const reward=resumed.rewardReceiptFor(quest.id)!;
   assert.ok(reward.experience>0);
   const restored=prepareSavedGame(captureSaveGame(resumed,world,initial.summary),content).session;
-  assert.deepEqual(restored.rewardReceiptFor('quest-52'),reward);
-  assert.equal(restored.complete('quest-52'),false);
+  assert.deepEqual(restored.rewardReceiptFor(quest.id),reward);
+  assert.equal(restored.complete(quest.id),false);
   assert.equal(restored.money,money+reward.money);
 });

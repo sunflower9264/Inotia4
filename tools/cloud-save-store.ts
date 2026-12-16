@@ -39,7 +39,7 @@ const SCRYPT_MAX_P = 16;
 const SCRYPT_VERIFY_MAXMEM = 128 * 1024 * 1024;
 const SCRYPT_SALT_BYTES = 16;
 const MAX_CONCURRENT_SCRYPT = 2;
-const DUMMY_SALT = Buffer.from('inoita-cloud-dummy-salt');
+const DUMMY_SALT = Buffer.from('game-cloud-dummy-salt');
 
 export type CloudStoreErrorCode =
   | 'invalid-input'

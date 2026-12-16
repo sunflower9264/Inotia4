@@ -4,18 +4,18 @@
  * 零外部依赖、零 Phaser/DOM 依赖，同时供构建脚本、浏览器主线程同步器与 Service Worker 复用。
  */
 
+import { PACK_DB_NAME, SHELL_CACHE_NAME, SHELL_CACHE_PREFIX } from './game-config.ts';
+
 export const INPK_MAGIC = 'INPK';
 export const INPK_VERSION = 1;
 export const INPK_PREFIX_BYTES = 12;
 
-export const PACK_DB_NAME = 'inotia4-asset-packs';
+export { PACK_DB_NAME, SHELL_CACHE_NAME, SHELL_CACHE_PREFIX };
 export const PACK_DB_VERSION = 1;
 export const PACK_STORE_NAME = 'packs';
 export const META_STORE_NAME = 'meta';
 export const ACTIVE_INDEX_KEY = 'active-index';
 export const PREVIOUS_INDEX_KEY = 'previous-index';
-export const SHELL_CACHE_PREFIX = 'inoita-shell-';
-export const SHELL_CACHE_NAME = 'inoita-shell-v1';
 
 const MAX_HEADER_BYTES = 16 * 1024 * 1024;
 const MAX_UINT32 = 0xffffffff;

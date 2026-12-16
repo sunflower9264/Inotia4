@@ -14,6 +14,7 @@ import {
   type WebPackDescriptor,
   type WebPackManifest,
 } from '../src/application/web-pack-format.ts';
+import { ANDROID_CONTENT_HOST } from '../src/application/game-config.ts';
 import {
   clearWebPackCache,
   formatPackBytes,
@@ -289,9 +290,9 @@ function baseEnv(
     buildMode: 'build',
     assetVersion: ASSET_VER,
     contentVersion: CONTENT_VER,
-    hasInotiaNative: false,
-    inoitaEngine: '',
-    hostname: 'catgo.online',
+    hasNativeBridge: false,
+    gameEngine: '',
+    hostname: 'game.example',
     search: '',
     serviceWorker: sw.container,
     indexedDB: idb.factory,
@@ -322,9 +323,9 @@ test('webPackCacheSupported gates strictly on Web prod build, non-Android, APIs,
 
   assert.equal(webPackCacheSupported(valid), true);
   assert.equal(webPackCacheSupported({ ...valid, buildMode: 'dev' }), false);
-  assert.equal(webPackCacheSupported({ ...valid, hasInotiaNative: true }), false);
-  assert.equal(webPackCacheSupported({ ...valid, inoitaEngine: 'cefrium' }), false);
-  assert.equal(webPackCacheSupported({ ...valid, hostname: 'inoita.invalid' }), false);
+  assert.equal(webPackCacheSupported({ ...valid, hasNativeBridge: true }), false);
+  assert.equal(webPackCacheSupported({ ...valid, gameEngine: 'cefrium' }), false);
+  assert.equal(webPackCacheSupported({ ...valid, hostname: ANDROID_CONTENT_HOST }), false);
   assert.equal(webPackCacheSupported({ ...valid, hostname: 'appassets.androidplatform.net' }), false);
   assert.equal(webPackCacheSupported({ ...valid, search: '?no-cache=1' }), false);
   assert.equal(webPackCacheSupported({ ...valid, serviceWorker: undefined }), false);

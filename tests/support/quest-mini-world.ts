@@ -22,7 +22,7 @@ export function createMiniQuestWorld(): QuestHarnessContent {
   const world = parseWorld({
     version: base.world.version,
     actors: {
-      kiyan: base.world.actors.kiyan!,
+      hero: base.world.actors[base.campaign.start.actor]!,
       captain: makeActor('captain', '营地队长', '守护营地。'),
       quartermaster: makeActor('quartermaster', '军需商人', '买卖物资。'),
       forger: makeActor('forger', '古融合器', '融合机器。', 'fusion-machine'),
@@ -88,7 +88,7 @@ export function createMiniQuestWorld(): QuestHarnessContent {
   const campaign = parseCampaign({
     version: 2,
     contentVersion: 1,
-    start: { map: 'camp', x: 64, y: 80, facing: 'south', actor: 'kiyan', script: 'event-start-intro' },
+    start: { map: 'camp', x: 64, y: 80, facing: 'south', actor: 'hero', script: 'event-start-intro' },
     questGroups: [
       { id: 'grp-main', title: '主线', kind: 'main', questIds: ['q-main-hunt', 'q-gate-confirm', 'q-equip-shortcut'] },
       { id: 'grp-side', title: '支线', kind: 'side', questIds: ['q-side-tusk-a', 'q-side-tusk-b', 'q-optional-offer', 'q-repeat-forger', 'q-wolf-capture'] },
@@ -533,7 +533,7 @@ export function createMiniQuestWorld(): QuestHarnessContent {
           },
           {
             id: 'victory',
-            presentation: [{ type: 'dialogue', speaker: '凯恩', actor: 'kiyan', text: '石魔倒下了！' }],
+            presentation: [{ type: 'dialogue', speaker: '主角', actor: 'hero', text: '石魔倒下了！' }],
             commands: [{ type: 'flag', flag: 'seal-cleared', value: true }],
             exit: { type: 'end' },
           },
@@ -543,7 +543,7 @@ export function createMiniQuestWorld(): QuestHarnessContent {
         owner: { kind: 'event', event: 'ev-seal-cancel' },
         entry: 'stay',
         nodes: [
-          { id: 'stay', presentation: [{ type: 'dialogue', speaker: '凯恩', actor: 'kiyan', text: '先把手头的事办完。' }], commands: [], exit: { type: 'end' } },
+          { id: 'stay', presentation: [{ type: 'dialogue', speaker: '主角', actor: 'hero', text: '先把手头的事办完。' }], commands: [], exit: { type: 'end' } },
         ],
       },
     },

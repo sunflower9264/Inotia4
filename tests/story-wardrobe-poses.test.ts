@@ -231,11 +231,11 @@ test('equipped hero and in-party companions keep worn hats across live poses, he
     originY: 0,
     frameRate: 10,
     mirrorX: false,
-    layers: [{ key: 'bare-static', file: 'assets/characters/kiyan/look-around-east-normal.png', blend: 'normal' as const }],
+    layers: [{ key: 'bare-static', file: 'assets/characters/hero/look-around-east-normal.png', blend: 'normal' as const }],
   };
-  const kiyanBase: ActorDefinition = {
-    id: 'kiyan',
-    name: '凯恩',
+  const heroBase: ActorDefinition = {
+    id: 'hero',
+    name: '主角',
     description: '',
     portrait: null,
     clips: {
@@ -274,7 +274,7 @@ test('equipped hero and in-party companions keep worn hats across live poses, he
   const app = {
     world: {
       maps: [{ id: 'home', name: '营地', file: 'content/maps/home.json' }],
-      actors: { kiyan: kiyanBase, 'mercenary-olaf': olafBase, 'story-olaf': olafBase },
+      actors: { hero: heroBase, 'mercenary-olaf': olafBase, 'story-olaf': olafBase },
       props: [],
     },
     wardrobe: wardrobeCatalog,
@@ -284,7 +284,7 @@ test('equipped hero and in-party companions keep worn hats across live poses, he
     content: { map: async () => homeMap, wardrobePoses: async () => ({}) },
     ui: { setSkipBackdrop() {}, showInstant() {} },
     session: {
-      character: { classId: 'dark-knight', appearance: kiyanBase },
+      character: { classId: 'dark-knight', appearance: heroBase },
       skills: { version: 0, resetVersion: 0, draft: () => ({ ranks: {}, slots: {} }) },
       storyWorld: new StoryWorldState(),
       bag: {
@@ -432,7 +432,7 @@ test('equipped hero and in-party companions keep worn hats across live poses, he
 
   const worldHost = {
     map: homeMap,
-    player: { actor: kiyanBase, container: { x: 32, y: 32 } },
+    player: { actor: heroBase, container: { x: 32, y: 32 } },
     facing: 'south' as const,
     movement: { navigation: new NavigationWorld(homeMap) },
     cameras: { main: { scrollX: 0, scrollY: 0 } },
@@ -448,7 +448,7 @@ test('equipped hero and in-party companions keep worn hats across live poses, he
     captureStoryScene: () => ({
       map: 'home',
       actors: [
-        { id: 'player', ref: { source: 'party', memberId: 'player' } as const, actor: 'kiyan', x: 32, y: 32, facing: 'south' as const, visible: true },
+        { id: 'player', ref: { source: 'party', memberId: 'player' } as const, actor: 'hero', x: 32, y: 32, facing: 'south' as const, visible: true },
         {
           id: 'member:story-mercenary-olaf',
           ref: { source: 'party', memberId: 'story-mercenary-olaf' } as const,

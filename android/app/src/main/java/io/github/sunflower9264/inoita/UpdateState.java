@@ -24,8 +24,8 @@ import java.time.format.DateTimeParseException;
  */
 final class UpdateState {
 
-    private static final String TAG = "InotiaUpdate";
-    private static final String PREFS = "inoita-update";
+    private static final String TAG = "GameUpdate";
+    private static final String PREFS = BuildConfig.APP_ID + "-update";
     private static final String KEY_ACTIVE = "active";
     private static final String KEY_PREVIOUS = "previous";
     private static final String KEY_FAILED_BUILD_ID = "failedBuildId";

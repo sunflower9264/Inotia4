@@ -13,7 +13,7 @@ test('lintCode passes with zero violations across src/ and tools/', () => {
 });
 
 test('lintCode detects explicit any, empty catch, stale work refs, non-erasable syntax, and oversized files', t => {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-lint-test-'));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'game-lint-test-'));
   t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
 
   const srcDir = path.join(tempRoot, 'src');

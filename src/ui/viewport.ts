@@ -57,7 +57,7 @@ export function readSafeArea(): { left: number; right: number; top: number; bott
     top: parseFloat(safe.paddingTop) || 0, bottom: parseFloat(safe.paddingBottom) || 0
   };
   // 安卓横屏时画面已经以可视区顶边为起点；顶部按画面边缘排布，左右仍避开挖孔与手势区。
-  const android = typeof globalThis.InotiaNative !== 'undefined'
+  const android = typeof globalThis.GameNative !== 'undefined'
     || (typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent));
   if (android && globalThis.innerWidth > globalThis.innerHeight) value.top = 0;
   safeAreaCache = { revision: safeAreaRevision, value };

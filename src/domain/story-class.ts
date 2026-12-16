@@ -32,7 +32,7 @@ export function visibleStoryClasses(catalog: StoryClassCatalog, debugMode = fals
   return debugMode ? catalog.classes : catalog.classes.filter(entry => !entry.debugOnly);
 }
 
-/** 职业决定装备与属性；剧情仍通过同一个主角身份引用凯恩。
+/** 职业决定装备与属性；剧情仍通过同一个主角身份引用默认主角。
  *
  *  主角基础定义里的剧情姿态供静态剧本校验与未挂载衣柜的无头会话使用；
  *  正式运行与剧情舞台均由衣柜按实时穿戴从 `wardrobe.storyPoses` 动态合成。

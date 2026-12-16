@@ -61,26 +61,15 @@ try {
   }
   const storyClasses = JSON.parse(await fs.readFile(path.join(contentDir, 'story-classes.json'), 'utf8'));
   const formalClasses = storyClasses.classes.filter(entry => !entry.debugOnly);
-  assert.equal(formalClasses.length, 7);
+  assert.ok(formalClasses.length >= 1, '至少需要一个正式职业');
   assert.equal(battle.classes.length, storyClasses.classes.length);
-  const darkness = world.actors['enemy-dark-forces-of-evil-1'];
-  const dialogue = new Set(characterAssets(darkness, characterSceneClips(darkness)).map(asset => asset.key));
-  const meteor = characterAssets(darkness, Object.keys(darkness.clips).filter(name => name.includes('meteor')));
-  assert.ok(meteor.length > 0);
-  const avoided = meteor.filter(asset => !dialogue.has(asset.key));
-  assert.ok(avoided.length > 0, '对白仍应避开陨石独占的页');
-  for (const asset of avoided) assert.ok(!dialogue.has(asset.key), '黑暗空间对白提前持有陨石动作');
-  let avoidedBytes = 0;
-  const avoidedFiles = new Map(avoided.map(asset => [asset.file, asset]));
-  for (const asset of avoidedFiles.values()) {
-    if (asset.kind === 'atlas') {
-      const { meta } = JSON.parse(await fs.readFile(path.join(root, 'public', asset.atlas), 'utf8'));
-      avoidedBytes += meta.size.w * meta.size.h * 4;
-    } else {
-      const header = await headerFor(asset.file); avoidedBytes += header.readUInt32BE(16) * header.readUInt32BE(20) * 4;
-    }
+  for (const enemyDef of battle.enemies) {
+    const actor = enemyDef.actor;
+    assert.ok(actor, `缺少敌人角色定义：${enemyDef.id}`);
+    const sceneClips = characterSceneClips(actor);
+    assert.ok(characterAssets(actor, sceneClips).length > 0, `敌人缺少可加载基础动作：${enemyDef.id}`);
   }
-  console.log(`${formalClasses.length} formal classes: files and atlas frames verified; dark-space dialogue avoids ${(avoidedBytes / 1048576).toFixed(2)} MiB meteor textures`);
+  console.log(`${formalClasses.length} formal classes and ${battle.enemies.length} enemies: files and atlas frames verified`);
 
   const manifest = await buildContentManifest(contentDir, hashTree(contentDir));
   assert.deepEqual(manifest.required['content/campaign.json'], ['version', 'start', 'scripts', 'quests']);
@@ -129,7 +118,11 @@ try {
     prepare: async () => {}, capture: () => undefined, present: async () => ({}), finish: async () => {},
     apply: () => {}, commit: () => {}, rollback: () => {}, evaluate: () => false,
   });
-  assert.equal(await runtime.start('complete:quest-10', undefined, undefined, 'done'), true);
+  const firstScriptId = Object.keys(campaign.scripts)[0];
+  assert.ok(firstScriptId, '战役缺少可执行的剧情脚本');
+  const firstNodeId = campaign.scripts[firstScriptId].nodes[0]?.id;
+  assert.ok(firstNodeId, '剧情脚本缺少起始节点');
+  assert.equal(await runtime.start(firstScriptId, undefined, undefined, firstNodeId), true);
   assert.equal(runtime.snapshot().runs[0]?.status, 'completed');
 
   console.log('Content build smoke passed: compiled battle IR, minimal combat and a story node');

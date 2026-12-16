@@ -20,4 +20,4 @@
 ## 关联 Wiki 与验证
 
 - 关联概念页：[界面与渲染生命周期](../../docs/ui-and-rendering.md)、[本地与云存档](../../docs/save-and-cloud.md)。
-- 验证：`npm run typecheck`；`npm test -- tests/bag-layout.test.ts tests/choice-layout.test.ts tests/story-menu-interactions.test.ts`。
+- 验证：`npm run typecheck`；`npm test -- tests/choice-layout.test.ts tests/menu-frame-geometry.test.ts tests/story-ui-signature.test.ts`。

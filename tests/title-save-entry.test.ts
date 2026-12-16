@@ -255,9 +255,9 @@ test('start opens one auto row plus ten manual slots and an empty slot launches 
 
 test('manual slots list newest first while keeping their slot identities',async()=>{
   const f=await fixture();
-  f.entries.set('inotia4.story.v1.slot0',saved(100));
-  f.entries.set('inotia4.story.v1.slot4',saved(400));
-  f.entries.set('inotia4.story.v1.slot7',saved(250));
+  f.entries.set('game.story.v1.slot0',saved(100));
+  f.entries.set('game.story.v1.slot4',saved(400));
+  f.entries.set('game.story.v1.slot7',saved(250));
   f.click('开始游戏');
   const rows=f.view.buttons.map(button=>String(button.getData('label')))
     .filter(label=>/^存档槽 \d+$/.test(label));
@@ -267,7 +267,7 @@ test('manual slots list newest first while keeping their slot identities',async(
 });
 
 test('mixed slots load existing saves, start empty slots and leave damaged slots unavailable',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());f.entries.set('inotia4.story.v1.slot1','broken JSON');
+  const f=await fixture();f.entries.set('game.story.v1.slot0',saved());f.entries.set('game.story.v1.slot1','broken JSON');
   f.click('开始游戏');assert(!f.view.buttons.some(button=>button.getData('label')==='存档槽 2'));
   f.click('存档槽 1');f.click('存档槽 3');assert.deepEqual(f.events,['load:0','new']);
   assert.equal(f.signals[0].aborted,false);f.click('返回主菜单');assert.equal(f.signals[0].aborted,true);
@@ -275,8 +275,8 @@ test('mixed slots load existing saves, start empty slots and leave damaged slots
 
 test('title treats every older save format as an empty slot',async()=>{
   const f=await fixture();
-  f.entries.set('inotia4.story.v1.slot0',saved(undefined,SAVE_FORMAT-1));
-  f.entries.set('inotia4.story.v1.slot1',saved(undefined,16));
+  f.entries.set('game.story.v1.slot0',saved(undefined,SAVE_FORMAT-1));
+  f.entries.set('game.story.v1.slot1',saved(undefined,0));
   f.click('开始游戏');
   const labels=f.view.buttons.map(button=>button.getData('label'));
   assert.ok(labels.includes('存档槽 1'));
@@ -288,7 +288,7 @@ test('title treats every older save format as an empty slot',async()=>{
 });
 
 test('title slots delete a manual save only after the native confirmation',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());f.entries.set('inotia4.story.v1.slot1','broken JSON');
+  const f=await fixture();f.entries.set('game.story.v1.slot0',saved());f.entries.set('game.story.v1.slot1','broken JSON');
   const directAudio:string[]=[];
   Object.defineProperty(f.app,'audio',{value:{ui(name:string){directAudio.push(name);}}});
   f.click('开始游戏');
@@ -301,31 +301,31 @@ test('title slots delete a manual save only after the native confirmation',async
   f.click('存档槽 1 删除');
   assert.equal(f.view.buttons.find(button=>button.getData('label')==='存档槽 1 删除'),deleteButton);
   assert.equal(f.view.scrolls.at(-1),slotsScroll);
-  assert.equal(f.entries.has('inotia4.story.v1.slot0'),true);
+  assert.equal(f.entries.has('game.story.v1.slot0'),true);
   assert(f.domTexts().includes('删除后无法恢复，确定删除这个存档？'));
   assert(f.domLabels.some(label=>label.visible&&!label.removed&&label.style.opacity==='0.35'),
     '确认框打开时页面文字压暗而不是消失');
   assert.equal(f.view.enabled(),false,'确认框打开时存档页不接受输入');
   f.clickModal('否');
-  assert.equal(f.entries.has('inotia4.story.v1.slot0'),true);
+  assert.equal(f.entries.has('game.story.v1.slot0'),true);
   assert.equal(f.view.enabled(),true,'取消后恢复输入');
   assert.equal(f.view.buttons.find(button=>button.getData('label')==='存档槽 1 删除'),deleteButton);
   assert.equal(f.view.scrolls.at(-1),slotsScroll);
   f.click('存档槽 1 删除');f.clickModal('是');
-  assert.equal(f.entries.has('inotia4.story.v1.slot0'),false);
+  assert.equal(f.entries.has('game.story.v1.slot0'),false);
   assert(!f.view.buttons.some(button=>button.getData('label')==='存档槽 1 删除'),'空槽不再给出删除');
   assert.deepEqual(directAudio,[],'标题页删除落盘回调不重复播放按钮点击音');
 });
 
 test('title confirmation takes Tab and Enter before the page underneath',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture();f.entries.set('game.story.v1.slot0',saved());
   f.click('开始游戏');f.click('存档槽 1 删除');
   assert.ok(f.domTexts().includes('删除后无法恢复，确定删除这个存档？'));
   assert.equal(f.route('Tab'),true,'Tab 聚焦确认框按钮');
   assert.equal(f.view.focusIndex,-1,'底层存档页不抢焦点');
   assert.equal(f.modal.focusIndex,0);
   assert.equal(f.route('Enter'),true);
-  assert.equal(f.entries.has('inotia4.story.v1.slot0'),false,'回车确认删除');
+  assert.equal(f.entries.has('game.story.v1.slot0'),false,'回车确认删除');
 });
 
 test('title changelog can be closed with keyboard focus',async()=>{
@@ -347,7 +347,7 @@ test('title changelog can be closed with keyboard focus',async()=>{
 });
 
 test('title ignores Escape while a save is loading',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture();f.entries.set('game.story.v1.slot0',saved());
   f.click('开始游戏');f.click('存档槽 1');
   assert.equal(f.signals.at(-1)?.aborted,false);
   const ui=f.app.ui as unknown as {ready:boolean};
@@ -362,7 +362,7 @@ test('title ignores Escape while a save is loading',async()=>{
 
 test('title shows a visible notice when deleting a save cannot be persisted',async t=>{
   t.mock.method(console,'warn',()=>{});
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture();f.entries.set('game.story.v1.slot0',saved());
   f.saves.flush=()=>Promise.reject(new Error('IndexedDB 写入失败'));
   f.click('开始游戏');f.click('存档槽 1 删除');f.clickModal('是');
   await settle();
@@ -374,7 +374,7 @@ test('title shows a visible notice when deleting a save cannot be persisted',asy
 
 test('title shows a visible notice when renaming a save cannot be persisted',async t=>{
   t.mock.method(console,'warn',()=>{});
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture();f.entries.set('game.story.v1.slot0',saved());
   f.saves.flush=()=>Promise.reject(new Error('IndexedDB 写入失败'));
   f.app.promptText=async()=>'新名字';
   f.click('开始游戏');f.click('存档槽 1 改名');
@@ -385,7 +385,7 @@ test('title shows a visible notice when renaming a save cannot be persisted',asy
 });
 
 test('title save deletion moves other rows without rebuilding them',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved(200));f.entries.set('inotia4.story.v1.slot1',saved(100));
+  const f=await fixture();f.entries.set('game.story.v1.slot0',saved(200));f.entries.set('game.story.v1.slot1',saved(100));
   f.click('开始游戏');const kept=f.view.buttons.find(button=>button.getData('label')==='存档槽 2')!,oldY=kept.y;
   const rename=f.view.buttons.find(button=>button.getData('label')==='存档槽 2 改名')!,scroll=f.view.scrolls.at(-1);
   f.click('存档槽 1 删除');f.clickModal('是');
@@ -395,7 +395,7 @@ test('title save deletion moves other rows without rebuilding them',async()=>{
 });
 
 test('title slots rename a manual save through the system keyboard',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture();f.entries.set('game.story.v1.slot0',saved());
   const initials:string[]=[];
   f.app.promptText=async(initial:string)=>{initials.push(initial);return '第一章';};
   f.click('开始游戏');const slot=f.view.buttons.find(button=>button.getData('label')==='存档槽 1')!;
@@ -411,7 +411,7 @@ test('title slots rename a manual save through the system keyboard',async()=>{
 });
 
 test('canceling title save rename keeps the current list',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture();f.entries.set('game.story.v1.slot0',saved());
   let finish!:(name:string|undefined)=>void;f.app.promptText=()=>new Promise(resolve=>{finish=resolve;});
   f.click('开始游戏');const button=f.view.buttons.find(value=>value.getData('label')==='存档槽 1 改名')!;
   f.click('存档槽 1 改名');assert.equal(f.view.enabled(),false);finish(undefined);
@@ -420,7 +420,7 @@ test('canceling title save rename keeps the current list',async()=>{
 });
 
 test('title save rename ignores input after leaving the save page',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture();f.entries.set('game.story.v1.slot0',saved());
   let finish!:(name:string|undefined)=>void;f.app.promptText=()=>new Promise(resolve=>{finish=resolve;});
   f.click('开始游戏');f.click('存档槽 1 改名');f.click('返回主菜单');finish('迟到的名称');
   await new Promise(resolve=>setImmediate(resolve));
@@ -430,8 +430,8 @@ test('title save rename ignores input after leaving the save page',async()=>{
 
 test('the auto save sits on top of the list and a renamed manual slot shows its name',async()=>{
   const f=await fixture();
-  f.entries.set('inotia4.story.v1.auto',saved());
-  f.entries.set('inotia4.story.v1.slot0',saved().replace('"classId":"dark-knight"','"name":"第一章","classId":"dark-knight"'));
+  f.entries.set('game.story.v1.auto',saved());
+  f.entries.set('game.story.v1.slot0',saved().replace('"classId":"dark-knight"','"name":"第一章","classId":"dark-knight"'));
   f.click('开始游戏');
   const labels=f.view.buttons.map(button=>button.getData('label'));
   assert.equal(labels[1],'云存档','云存档入口在标题栏');
@@ -442,7 +442,7 @@ test('the auto save sits on top of the list and a renamed manual slot shows its 
 });
 
 test('older development saves enter the same empty-slot class flow',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot1',JSON.stringify({format:0}));
+  const f=await fixture();f.entries.set('game.story.v1.slot1',JSON.stringify({format:0}));
   f.click('开始游戏');f.click('存档槽 2');assert.deepEqual(f.events,['new']);
 });
 
@@ -532,7 +532,7 @@ test('a rejected title load returns to usable slots after dismissing the loading
   const ui=f.app.ui as {ready:boolean;menuLoaded:()=>void;error:(message:string,retry:()=>void)=>void};
   ui.error=(message,again)=>{assert.equal(message,'存档内容无效');ui.ready=false;retry=again;};
   ui.menuLoaded=()=>{ui.ready=true;};
-  f.entries.set('inotia4.story.v1.slot0',saved());f.click('开始游戏');f.click('存档槽 1');
+  f.entries.set('game.story.v1.slot0',saved());f.click('开始游戏');f.click('存档槽 1');
   await new Promise<void>(resolve=>setImmediate(resolve));assert.equal(ui.ready,false);assert.ok(retry);
   retry();assert.equal(ui.ready,true);assert.equal(f.view.enabled(),true);
   f.click('存档槽 2');assert.deepEqual(f.events,['new']);
@@ -707,7 +707,7 @@ test('an unreachable cloud page does not block local saves',async()=>{
     ok:false,error:{code:'network',message:'无法连接云存档服务，请检查网络。'},
   })});
   const f=await fixture(undefined,cloud.port);
-  f.entries.set('inotia4.story.v1.slot0',saved());
+  f.entries.set('game.story.v1.slot0',saved());
   f.click('开始游戏');f.click('云存档');await settle();
   assert(f.domTexts().some(text=>text.includes('无法连接云存档服务')));
   f.click('返回存档');
@@ -719,8 +719,8 @@ test('an unreachable cloud page does not block local saves',async()=>{
 test('cloud backup uploads valid local slots and skips damaged ones',async()=>{
   const cloud=cloudStub({loggedIn:true});
   const f=await fixture(undefined,cloud.port);
-  f.entries.set('inotia4.story.v1.slot0',saved());
-  f.entries.set('inotia4.story.v1.slot1','{broken');
+  f.entries.set('game.story.v1.slot0',saved());
+  f.entries.set('game.story.v1.slot1','{broken');
   f.click('开始游戏');f.click('云存档');await settle();
   f.click('上传云存档');await settle();
   assert.deepEqual(cloud.uploads.map(item=>item.slot),[0]);
@@ -776,7 +776,7 @@ test('an obsolete cloud format produces one compressed and readable status row',
 test('cloud backup asks before overwriting and does not upload when cancelled',async()=>{
   const cloud=cloudStub({loggedIn:true,entries:[cloudEntry(0)]});
   const f=await fixture(undefined,cloud.port);
-  f.entries.set('inotia4.story.v1.slot0',saved());
+  f.entries.set('game.story.v1.slot0',saved());
   f.click('开始游戏');f.click('云存档');await settle();
   f.click('上传云存档');await settle();
   assert(f.domTexts().some(text=>text.includes('覆盖')));
@@ -788,7 +788,7 @@ test('cloud backup asks before overwriting and does not upload when cancelled',a
 test('resizing the title view recreates the cloud overwrite confirmation',async()=>{
   const cloud=cloudStub({loggedIn:true,entries:[cloudEntry(0)]});
   const f=await fixture(undefined,cloud.port);
-  f.entries.set('inotia4.story.v1.slot0',saved());
+  f.entries.set('game.story.v1.slot0',saved());
   f.click('开始游戏');f.click('云存档');await settle();
   f.click('上传云存档');await settle();
   assert(f.domTexts().some(text=>text.includes('覆盖')));
@@ -890,8 +890,8 @@ test('upload mid-batch 401 keeps the precise uploaded/failed summary',async()=>{
   });
   harness=cloud;
   const f=await fixture(undefined,cloud.port);
-  f.entries.set('inotia4.story.v1.slot0',saved());
-  f.entries.set('inotia4.story.v1.slot1',saved());
+  f.entries.set('game.story.v1.slot0',saved());
+  f.entries.set('game.story.v1.slot1',saved());
   f.click('开始游戏');f.click('云存档');await settle();
   const listsBefore=cloud.calls.filter(call=>call==='list').length;
   f.click('上传云存档');await settle();

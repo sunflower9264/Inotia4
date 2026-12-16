@@ -30,8 +30,8 @@ test('endpoint config keeps web same-origin and production on HTTPS', () => {
   });
   assert.deepEqual(endpointsFromBase(config.environments.androidRelease!.serverBaseUrl), {
     version: 1,
-    cloudBase: `https://catgo.online${CLOUD_PATH}`,
-    diagnosticsReport: `https://catgo.online${DIAGNOSTICS_REPORT_PATH}`,
+    cloudBase: '',
+    diagnosticsReport: '',
   });
 });
 
@@ -41,19 +41,19 @@ test('runtime endpoints require version 1 and keep each valid field independentl
     cloudBase: `https://cloud.example${CLOUD_PATH}`,
     diagnosticsReport: `https://cloud.example${DIAGNOSTICS_REPORT_PATH}`,
   };
-  assert.deepEqual(resolveEndpoints({ __inoitaEndpoints: injected }), injected);
+  assert.deepEqual(resolveEndpoints({ __gameEndpoints: injected }), injected);
   assert.deepEqual(resolveEndpoints({}), { version: 1, cloudBase: '', diagnosticsReport: '' });
-  assert.deepEqual(resolveEndpoints({ __inoitaEndpoints: { ...injected, version: 2 } }),
+  assert.deepEqual(resolveEndpoints({ __gameEndpoints: { ...injected, version: 2 } }),
     { version: 1, cloudBase: '', diagnosticsReport: '' });
 
   const insecureCloud = resolveEndpoints({
-    __inoitaEndpoints: { ...injected, cloudBase: 'http://cloud.example/__cloud' },
+    __gameEndpoints: { ...injected, cloudBase: 'http://cloud.example/__cloud' },
   });
   assert.equal(insecureCloud.cloudBase, '');
   assert.equal(insecureCloud.diagnosticsReport, injected.diagnosticsReport, '一个字段非法不连坐另一个');
 
   const missingPath = resolveEndpoints({
-    __inoitaEndpoints: { ...injected, cloudBase: 'https://cloud.example' },
+    __gameEndpoints: { ...injected, cloudBase: 'https://cloud.example' },
   });
   assert.equal(missingPath.cloudBase, '');
 
@@ -62,12 +62,12 @@ test('runtime endpoints require version 1 and keep each valid field independentl
     cloudBase: `http://127.0.0.1:4003${CLOUD_PATH}`,
     diagnosticsReport: `http://127.0.0.1:4003${DIAGNOSTICS_REPORT_PATH}`,
   };
-  assert.deepEqual(resolveEndpoints({ __inoitaEndpoints: local }), local);
+  assert.deepEqual(resolveEndpoints({ __gameEndpoints: local }), local);
 });
 
 test('endpoint config rejects insecure or malformed bases', () => {
   assert.equal(endpointConfigProblem(''), undefined);
-  assert.equal(endpointConfigProblem('https://catgo.online'), undefined);
+  assert.equal(endpointConfigProblem('https://example.com'), undefined);
   assert.equal(endpointConfigProblem('http://127.0.0.1:4003'), undefined);
   assert.match(endpointConfigProblem('http://cloud.example') ?? '', /HTTPS/);
   assert.match(endpointConfigProblem('javascript:alert(1)') ?? '', /HTTPS/);

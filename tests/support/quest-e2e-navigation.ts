@@ -17,7 +17,7 @@ export function createQuestNavigation(
   content: QuestHarnessContent,
   sources: ContentSourceIndexes,
   session: Session,
-  kiyanActor: ActorDefinition,
+  heroActor: ActorDefinition,
   navOptions?: { enforceOneShotRegionGates?: boolean },
 ) {
   const enforceOneShotRegionGates = navOptions?.enforceOneShotRegionGates ?? false;
@@ -139,7 +139,7 @@ export function createQuestNavigation(
           for (let cy = 0; cy < map.rows; cy++) {
             for (let cx = 0; cx < map.columns; cx++) {
               const cand = { x: cx * map.tileSize + map.tileSize / 2, y: cy * map.tileSize + map.tileSize / 2 };
-              if (findGuardAt(cand) || !nav.canPlace(kiyanActor, cand)) continue;
+              if (findGuardAt(cand) || !nav.canPlace(heroActor, cand)) continue;
               const d = Math.hypot(cand.x - sp.x, cand.y - sp.y);
               if (d < bestDist) {
                 bestDist = d;
@@ -151,7 +151,7 @@ export function createQuestNavigation(
           targetSp = bestOut;
         }
       }
-      const p = nav.nearestBody(kiyanActor, targetSp) ?? nav.nearest(kiyanActor, targetSp);
+      const p = nav.nearestBody(heroActor, targetSp) ?? nav.nearest(heroActor, targetSp);
       if (!p) return;
       const cx = Math.floor(p.x / map.tileSize);
       const cy = Math.floor(p.y / map.tileSize);
@@ -186,7 +186,7 @@ export function createQuestNavigation(
           if (visited.has(nidx)) continue;
           const pt = { x: nx * map.tileSize + map.tileSize / 2, y: ny * map.tileSize + map.tileSize / 2 };
           if (findGuardAt(pt)) continue;
-          if (!nav.canPlace(kiyanActor, pt)) continue;
+          if (!nav.canPlace(heroActor, pt)) continue;
           visited.add(nidx);
           cells.push(pt);
           if (!isStoppedByOneShotGate(pt)) queue.push(nidx);
@@ -347,7 +347,7 @@ export function createQuestNavigation(
     const map = content.maps.get(mapId);
     if (!map) return false;
     const nav = new NavigationWorld(map);
-    const actorDef = (enemyActorId ? content.world.actors[enemyActorId] : undefined) ?? kiyanActor;
+    const actorDef = (enemyActorId ? content.world.actors[enemyActorId] : undefined) ?? heroActor;
     const snapped = nav.nearestBody(actorDef, spawnPos) ?? nav.nearest(actorDef, spawnPos) ?? spawnPos;
     const { cells } = reachableCellsWithDynamicObstacles(mapId);
     return cells.some(pt => Math.hypot(pt.x - snapped.x, pt.y - snapped.y) <= 48);
@@ -436,8 +436,8 @@ export function createQuestNavigation(
     const baseCells = reachableCellsWithDynamicObstacles(mapId).cells;
     const cellKey = (pt: Point) => Math.floor(pt.y / map.tileSize) * map.columns + Math.floor(pt.x / map.tileSize);
     const baseKeySet = new Set(baseCells.map(cellKey));
-    const kiyanCol = kiyanActor.collision;
-    const playerPad = Math.max(kiyanCol?.width ?? 16, kiyanCol?.height ?? 16) + map.tileSize;
+    const heroCol = heroActor.collision;
+    const playerPad = Math.max(heroCol?.width ?? 16, heroCol?.height ?? 16) + map.tileSize;
 
     const directUnblockers: StoryEvent[] = [];
     const frontierNecessary: StoryEvent[] = [];

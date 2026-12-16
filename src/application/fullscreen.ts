@@ -29,7 +29,7 @@ export function fullscreenStatus(): FullscreenStatus {
   const doc = legacyDocument();
   if (!doc) return 'unsupported';
   // 自带 Chromium 的 Android 壳同样用隐藏系统栏实现沉浸式，不需要网页全屏。
-  if ((globalThis as { __inoitaEngine?: string }).__inoitaEngine === 'cefrium') return 'packaged';
+  if ((globalThis as { __gameEngine?: string }).__gameEngine === 'cefrium') return 'packaged';
   if (typeof location !== 'undefined' && location.hostname === PACKAGED_HOST) return 'packaged';
   const element = doc.documentElement as LegacyElement;
   const request = element.requestFullscreen ?? element.webkitRequestFullscreen;

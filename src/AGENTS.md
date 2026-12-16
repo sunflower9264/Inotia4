@@ -21,4 +21,4 @@
 ## 关联 Wiki 与验证
 
 - 关联概念页：[系统架构、分层与会话核心](../docs/architecture.md)、[界面与渲染生命周期](../docs/ui-and-rendering.md)、[音频与资产管线](../docs/audio-and-assets.md)。
-- 验证：`npm run typecheck && npm run lint:code`；`npm test -- tests/domain-dag-and-session-collaborators.test.ts tests/code-lint.test.ts tests/session-lifecycle.test.ts tests/composition-services.test.ts`。
+- 验证：`npm run typecheck && npm run lint:code`；`npm test -- tests/domain-dag-and-session-collaborators.test.ts tests/code-lint.test.ts tests/save-game.test.ts`。

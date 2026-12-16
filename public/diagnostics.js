@@ -1,14 +1,14 @@
 (() => {
   if (window.storyDiagnostics) return;
   const SCHEMA_VERSION = 1;
-  const DB_NAME = 'inotia4.diagnostics';
+  const DB_NAME = 'game.diagnostics';
   const DB_STORE = 'entries';
-  const LEGACY_KEY = 'inotia4.diagnostics.pending.v1';
+  const LEGACY_KEY = 'game.diagnostics.pending.v1';
   /** 致命记录先同步落一小份，进程被杀后下次启动补传。 */
-  const FATAL_KEY = 'inotia4.diagnostics.fatal.v1';
+  const FATAL_KEY = 'game.diagnostics.fatal.v1';
   /** 页面隐藏时写入的结束标记单独存一份，不占用致命错误的两个应急槽位。 */
-  const SESSION_END_KEY = 'inotia4.diagnostics.session-end.v1';
-  const SESSION_STATE_KEY = 'inotia4.diagnostics.session-state.v1';
+  const SESSION_END_KEY = 'game.diagnostics.session-end.v1';
+  const SESSION_STATE_KEY = 'game.diagnostics.session-state.v1';
   const MAX_BATCH_ENTRIES = 20;
   /** 批量预算按编码后的字节算；服务端和 keepalive 都按字节限制。 */
   const MAX_BATCH_BYTES = 48 * 1024;
@@ -43,19 +43,19 @@
   // 离线 APK 优先走原生桥：旧 WebView 不保证支持 document-start 注入，
   // 同源地址又会被 WebViewAssetLoader 用 204 占位，fetch 会误以为已经上报。
   const nativeBridge = (() => {
-    try { return !!(window.InotiaNative && typeof window.InotiaNative.report === 'function'); }
+    try { return !!(window.GameNative && typeof window.GameNative.report === 'function'); }
     catch { return false; }
   })();
   const offlineShell = location.hostname === 'appassets.androidplatform.net';
   const endpoint = () => {
-    const runtime = globalThis.__inoitaEndpoints;
+    const runtime = globalThis.__gameEndpoints;
     if (runtime && typeof runtime === 'object' && runtime.version === 1
       && typeof runtime.diagnosticsReport === 'string' && runtime.diagnosticsReport)
       return runtime.diagnosticsReport;
     return localEndpoint;
   };
   const build = (() => {
-    try { return window.__inoitaBuild && typeof window.__inoitaBuild === 'object' ? window.__inoitaBuild : null; }
+    try { return window.__gameBuild && typeof window.__gameBuild === 'object' ? window.__gameBuild : null; }
     catch { return null; }
   })();
 
@@ -551,7 +551,7 @@
   }
 
   const nativeCallbacks = new Map();
-  window.__inoitaNativeReportResult = function (id, status) {
+  window.__gameNativeReportResult = function (id, status) {
     const callback = nativeCallbacks.get(id);
     if (callback) { nativeCallbacks.delete(id); callback(Number(status) || 0); }
   };
@@ -559,7 +559,7 @@
     return new Promise(resolve => {
       const timer = setTimeout(() => { nativeCallbacks.delete(id); resolve(0); }, 20000);
       nativeCallbacks.set(id, status => { clearTimeout(timer); resolve(status); });
-      try { window.InotiaNative.report(body, id); }
+      try { window.GameNative.report(body, id); }
       catch { clearTimeout(timer); nativeCallbacks.delete(id); resolve(0); }
     });
   }

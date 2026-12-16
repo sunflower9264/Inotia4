@@ -1,12 +1,14 @@
 ---
 type: architecture
 title: 系统架构、分层与会话核心
-updated: 2026-12-14
+updated: 2026-12-16
 sources:
+  - config/game.config.json
   - tsconfig.json
   - tsconfig.tools.json
   - .editorconfig
   - tools/lint-code.ts
+  - tools/sync-game-config.ts
   - src/main.ts
   - src/app.ts
   - src/gm-session-bridge.ts
@@ -14,6 +16,7 @@ sources:
   - src/session-lifecycle.ts
   - src/session-handover.ts
   - src/session-lifecycle-types.ts
+  - src/application/game-config.ts
   - src/application/ports.ts
   - src/application/control-state.ts
   - src/application/device-storage.ts
@@ -32,8 +35,6 @@ sources:
   - src/rendering/phaser-internals.ts
   - tests/code-lint.test.ts
   - tests/domain-dag-and-session-collaborators.test.ts
-  - tests/session-lifecycle.test.ts
-  - tests/composition-services.test.ts
 related:
   - story-and-quests.md
   - combat-and-ai.md
@@ -43,17 +44,18 @@ related:
 
 # 系统架构、分层与会话核心
 
-本工程是自包含的 Phaser 4.2.1 + TypeScript 游戏重制版。运行、测试和构建只使用仓库内的源码（`src/`）、内容（`public/content/`）和资源（`public/assets/`、`asset-source/`）。全仓入口与任务路由见 [知识库总目录](index.md)，全局开发规范见 [AGENTS.md](../AGENTS.md)。
+本工程是自包含的 Phaser 4.2.1 + TypeScript 2.5D ARPG 游戏启动框架。运行、测试和构建只使用仓库内的配置（`config/`）、源码（`src/`）、内容（`public/content/`）和资源（`public/assets/`、`asset-source/`）。全仓入口与任务路由见 [知识库总目录](index.md)，全局开发规范见 [AGENTS.md](../AGENTS.md)。
 
-## 1. 模块依赖方向与零环路约束
+## 1. 单一身份配置与模块依赖方向（0-SCC）
 
-整个 `src/` 目录（基于单一 AST 导入图，覆盖静态 `import`/`export`、`import type` 与动态 `import('...')`）严格保持 **0 个强连通循环（0 SCC 有向无环图）**，由 `tests/domain-dag-and-session-collaborators.test.ts` 静态门禁强制守护；同时由 `npm run lint:code`（`tools/lint-code.ts` 与 `tests/code-lint.test.ts`，已接入 `deploy` 与 `release:story`）对 `src/` 与 `tools/` 执行 AST 检查（禁止显式 `any`、裸空 `catch {}`、`@ts-ignore`/`@ts-expect-error`/`@ts-nocheck`、内联 `import(...)` 类型、绕过 `device-storage.ts` 直访 `localStorage`/`sessionStorage`、陈腐 `work/` 引用、`toast`/`feedbackText`、源码硬编码服务 URL、渲染层绕过 `loadSceneAssets` 直调 `scene.load`、非可擦除 TS 语法、单文件 `> 900` 行、单函数 `> 200` 行及高圈复杂度回退——文件与函数行数棘轮均已清零），并要求 `tests/*.test.ts` 平铺且同样使用可擦除语法，再由 `npm run typecheck:tools`（`tsconfig.tools.json`）独立校对 `tools/` 脚本类型：
+- **项目身份配置（`config/game.config.json`、`src/application/game-config.ts`、`tools/sync-game-config.ts`）**：应用 ID、标题、语言、主题色、本机存储/IndexedDB/SW 缓存前缀以及 Android 包名与内置内容域名均集中在 `config/game.config.json`。运行时通过 `src/application/game-config.ts` 派生全部常量，编辑配置后运行 `npm run sync:config` 同步写入 `public/manifest.webmanifest` 与 `android/app/src/main/res/values/strings.xml`。
+- **0-SCC 严格无环分层**：整个 `src/` 目录（基于单一 AST 导入图，覆盖静态 `import`/`export`、`import type` 与动态 `import('...')`）严格保持 **0 个强连通循环（0 SCC 有向无环图）**，由 `tests/domain-dag-and-session-collaborators.test.ts` 静态门禁强制守护；同时由 `npm run lint:code`（`tools/lint-code.ts` 与 `tests/code-lint.test.ts`）对 `src/` 与 `tools/` 执行 AST 检查（禁止显式 `any`、裸空 `catch {}`、`@ts-ignore`/`@ts-expect-error`/`@ts-nocheck`、内联 `import(...)` 类型、绕过 `device-storage.ts` 直访 `localStorage`/`sessionStorage`、`toast`/`feedbackText`、源码硬编码服务 URL、渲染层绕过 `loadSceneAssets` 直调 `scene.load`、非可擦除 TS 语法、单文件 `> 900` 行、单函数 `> 200` 行及高圈复杂度回退），并要求 `tests/*.test.ts` 平铺且同样使用可擦除语法，再由 `npm run typecheck:tools`（`tsconfig.tools.json`）独立校对 `tools/` 脚本类型：
 
 ```text
 domain/        纯 TypeScript 规则层：零 Phaser 依赖，不反向引入任何上层目录（诊断经 domain-diagnostics.ts 端口注入）
   ▲
   ├── debug/       GM 动作与测试用剧情内容索引：纯逻辑，不引入 Phaser/UI，仅从 application/endpoints.ts 取地址
-  ├── application/ 端口契约、内容加载/校验、IndexedDB 存档、云同步与浏览器适配（仅 game-audio/game-timing 引 Phaser；零运行时 debug/ 依赖；device-storage 统一读写本机存储；ui-common-assets 提供共享 UI 图集键）
+  ├── application/ 身份配置、端口契约、内容加载/校验、IndexedDB 存档、云同步与浏览器适配（仅 game-audio/game-timing 引 Phaser；零运行时 debug/ 依赖；device-storage 统一读写本机存储；ui-common-assets 提供共享 UI 图集键）
   ├── rendering/   Phaser 世界、角色、衣柜合成与战斗表现（phaser-internals.ts 统一收口 Phaser 4 未导出字段适配；仅 pickup-messages.ts 允许依赖 ui/item-name-color.ts 与 ui/dom/dom-ui.ts）
   ├── ui/          布局计算、页面控制器与 4 个子层（dom/、panels/、hud/ 严禁引 Phaser；仅 phaser/ 放 3 个画布适配）
   └── scenes/      Phaser 场景生命周期与零 Phaser 世界协作者（world-* / world-combat-* 协调器 + interaction-index.ts；不写业务规则，经 application/ports.ts 取能力）
@@ -66,7 +68,7 @@ domain/        纯 TypeScript 规则层：零 Phaser 依赖，不反向引入任
 ## 2. 启动装配与会话生命周期
 
 - **`main.ts`（瘦装配根）**：首条导入引入 `browser-compat.ts`，创建 `Phaser.Game`、注册场景，并组装纯 TS 应用协调器（`createSessionLifecycle`、`StoryContentBootstrap`、`SessionAutoSaveController`、`RuntimeDiagnosticsController` 并在其中接入 `domainDiagnostics` 接收器、`browser-lifecycle`；`src/gm-session-bridge.ts` 的 `attachGmSessionBridge` 在安装会话时按需挂载）及按需注入的 `OutfitPool` / `StoryPresenter`。
-- **`StoryApp`（`src/app.ts`，分阶段运行上下文）**：内部按装配阶段划分为 `catalogs`（内容目录）、`shell`（UI 壳体）与 `activeSession`（`session` / `director`）三组显式托管容器，彻底消除 `!:` 确定赋值断言与属性强转；下层仍通过不变的属性读写与 `application/ports.ts` 获取能力。离局或回标题时经 `clearSessionBindings()` 显式清空运行期绑定。
+- **`StoryApp`（`src/app.ts`，分阶段运行上下文）**：内部按装配阶段划分为 `catalogs`（内容目录）、`shell`（UI 壳体）与 `activeSession`（`session` / `director`）三组显式托管容器，消除 `!:` 确定赋值断言与属性强转；下层仍通过不变的属性读写与 `application/ports.ts` 获取能力。离局或回标题时经 `clearSessionBindings()` 显式清空运行期绑定。
 - **`session-lifecycle.ts`、`session-handover.ts` & `gm-session-bridge.ts`（零运行时 Phaser 会话协调群）**：统一承接新局、职业选择、本机与云端候选读档交接、死亡回检查点重建、GM 桥接以及回标题收尾（共享契约见 `session-lifecycle-types.ts`）：
   - **读档与回检查点先准备后替换**：先在隔离候选会话上完成格式/内容校验、静止战斗状态恢复（`prepareCombatRestore`）与目标地图预读；全部通过并等待旧场景 `shutdown` 完成后才安装新会话，中途取消或报错保留原局。
   - **回标题与代次隔离**：先停自动保存、取消在途请求并关闭舞台与世界场景，再由 `StoryApp.releaseSession(expected)` 按捕获的会话身份清理导演、检查点、地图历史（`clearMapHistory` / `clearSessionCaches`）和资源池，防止迟到的旧局回调误清已启动的新局。

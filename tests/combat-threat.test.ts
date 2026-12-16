@@ -38,27 +38,31 @@ test('successful direct state threat scales 12 per caster level with generation 
   assert.equal(calculateStateThreat({ casterLevel: 3, generationRate: -1 }), 0);
 });
 
-test('member base threat generation rate differentiates tanks, shields, plate armor, stances and ranged classes', () => {
+test('member base threat generation rate differentiates baseThreatRate, shields, plate armor, and stances', () => {
   assert.equal(TANK_THREAT_RATE_THRESHOLD, 1500);
   assert.equal(
-    baseMemberThreatGenerationRate({ classId: 'dark-knight', offhandShield: true, armorKind: 'plate', hasTankStance: true }),
+    baseMemberThreatGenerationRate({ classId: 'vanguard', baseThreatRate: 1600, offhandShield: true, armorKind: 'plate', hasTankStance: true }),
     2700,
   );
   assert.equal(
-    baseMemberThreatGenerationRate({ classId: 'warrior', offhandShield: false, armorKind: 'plate', hasTankStance: false }),
+    baseMemberThreatGenerationRate({ classId: 'vanguard', baseThreatRate: 1300, offhandShield: false, armorKind: 'plate', hasTankStance: false }),
     1500,
   );
   assert.equal(
-    baseMemberThreatGenerationRate({ classId: 'priest', offhandShield: true, armorKind: 'cloth', hasTankStance: false }),
+    baseMemberThreatGenerationRate({ classId: 'healer', offhandShield: true, armorKind: 'cloth', hasTankStance: false }),
     1500,
   );
   assert.equal(
-    baseMemberThreatGenerationRate({ classId: 'assassin', offhandShield: false, armorKind: 'leather', hasTankStance: false }),
+    baseMemberThreatGenerationRate({ classId: 'rogue', baseThreatRate: 800, offhandShield: false, armorKind: 'leather', hasTankStance: false }),
     800,
   );
   assert.equal(
-    baseMemberThreatGenerationRate({ classId: 'warlock', offhandShield: false, armorKind: 'cloth', hasTankStance: false }),
+    baseMemberThreatGenerationRate({ classId: 'arcanist', baseThreatRate: 700, offhandShield: false, armorKind: 'cloth', hasTankStance: false }),
     700,
+  );
+  assert.equal(
+    baseMemberThreatGenerationRate({ classId: 'arcanist', offhandShield: false, armorKind: 'cloth', hasTankStance: false }),
+    1000,
   );
 });
 

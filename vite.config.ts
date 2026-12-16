@@ -84,6 +84,38 @@ function cloudSaveService(): Plugin {
   };
 }
 
+interface GameIdentityConfig {
+  appId: string;
+  title: string;
+  lang: string;
+  themeColor: string;
+}
+
+function readGameConfig(root: string): GameIdentityConfig {
+  const raw = JSON.parse(readFileSync(path.join(root, 'config', 'game.config.json'), 'utf8')) as Partial<GameIdentityConfig>;
+  return {
+    appId: raw.appId || 'starter-rpg',
+    title: raw.title || 'ARPG Starter',
+    lang: raw.lang || 'zh-Hans',
+    themeColor: raw.themeColor || '#101d24',
+  };
+}
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+function escapeHtmlText(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
 interface BuildInfo {
   game: string;
   package: string;
@@ -92,16 +124,26 @@ interface BuildInfo {
   mode: 'build' | 'dev';
 }
 
-function injectBuildInfo(info: BuildInfo): Plugin {
+function injectBuildInfo(info: BuildInfo, gameConfig: GameIdentityConfig): Plugin {
   return {
     name: 'build-info',
     transformIndexHtml: {
       order: 'pre',
-      handler: () => [{
-        tag: 'script',
-        children: `window.__inoitaBuild=${JSON.stringify(info)};`,
-        injectTo: 'head-prepend',
-      }],
+      handler: (html) => {
+        const transformed = html
+          .replace(/<html\s+lang="[^"]*"/i, `<html lang="${escapeHtmlAttr(gameConfig.lang)}"`)
+          .replace(/(<meta\s+name="theme-color"\s+content=")[^"]*(")/i, `$1${escapeHtmlAttr(gameConfig.themeColor)}$2`)
+          .replace(/(<meta\s+name="apple-mobile-web-app-title"\s+content=")[^"]*(")/i, `$1${escapeHtmlAttr(gameConfig.title)}$2`)
+          .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlText(gameConfig.title)}</title>`);
+        return {
+          html: transformed,
+          tags: [{
+            tag: 'script',
+            children: `window.__gameBuild=${JSON.stringify(info)};`,
+            injectTo: 'head-prepend',
+          }],
+        };
+      },
     },
   };
 }
@@ -136,7 +178,7 @@ function versionPublicAssets(assetVersion: string): Plugin {
   };
 }
 
-function devBuiltContent(): Plugin {
+function devBuiltContent(appId: string): Plugin {
   return {
     name: 'dev-built-content',
     apply: 'serve',
@@ -149,7 +191,7 @@ function devBuiltContent(): Plugin {
       let timer: ReturnType<typeof setTimeout> | undefined;
 
       const build = async (): Promise<void> => {
-        const next = await fs.mkdtemp(path.join(os.tmpdir(), 'inoita-dev-content-'));
+        const next = await fs.mkdtemp(path.join(os.tmpdir(), `${appId}-dev-content-`));
         directories.add(next);
         try {
           const moduleUrl = pathToFileURL(path.join(projectRoot, 'tools', 'content-build.ts')).href;
@@ -227,6 +269,7 @@ export default defineConfig(({ command }) => {
     if (!versions.assetVersion || !versions.contentVersion)
       versions = computeVersions(path.join(root, 'public'));
   }
+  const gameConfig = readGameConfig(root);
   const buildInfo = readBuildInfo(root, command, versions);
   return {
     base: './',
@@ -238,12 +281,11 @@ export default defineConfig(({ command }) => {
       __STORY_TRUST_CONTENT__: JSON.stringify(command === 'build'),
       __STORY_DEV_MODE__: JSON.stringify(command !== 'build')
     },
-    plugins: [contentGuard(), devBuiltContent(), diagnosticCollector(), cloudSaveService(), injectBuildInfo(buildInfo), versionPublicAssets(versions.assetVersion)],
+    plugins: [contentGuard(), devBuiltContent(gameConfig.appId), diagnosticCollector(), cloudSaveService(), injectBuildInfo(buildInfo, gameConfig), versionPublicAssets(versions.assetVersion)],
     server: {
       host: true,
       port: 4003,
       strictPort: true,
-      allowedHosts: ['catgo.online'],
       // 子 agent 的工作树在仓库内且各自带整套素材；Android 构建产物有两万多个文件。
       // 不忽略它们会占满系统文件监听名额，开发服务直接以 ENOSPC 退出。
       watch: { ignored: ['**/.claude/**', '**/android/**', '**/dist/**', '**/.build-*/**', '**/apk-out/**'] },

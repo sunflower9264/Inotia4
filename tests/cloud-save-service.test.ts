@@ -36,7 +36,7 @@ async function fixture(options:{
   cloudSessionTtlMs?:number;
   cloudSessionAbsoluteTtlMs?:number;
 }={}):Promise<Fixture>{
-  const root=await mkdtemp(path.join(tmpdir(),'inoita-cloud-service-'));
+  const root=await mkdtemp(path.join(tmpdir(),'game-cloud-service-'));
   const dist=path.join(root,'dist');
   await mkdir(dist,{recursive:true});
   await writeFile(path.join(dist,'index.html'),'<!doctype html><title>story</title>');
@@ -172,7 +172,7 @@ test('logout invalidates the token and static files keep serving when the API is
   const page=await request(f.port,'/');
   assert.equal(page.status,200);
 
-  const blockedRoot=await mkdtemp(path.join(tmpdir(),'inoita-cloud-blocked-'));
+  const blockedRoot=await mkdtemp(path.join(tmpdir(),'game-cloud-blocked-'));
   const blocked=path.join(blockedRoot,'blocked');
   await writeFile(blocked,'not a directory');
   const degraded=await fixture({cloudDataDir:blocked});

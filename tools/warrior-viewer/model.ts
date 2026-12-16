@@ -5,21 +5,13 @@ import type { StatusColor } from '../../src/domain/status-color.ts';
 import { costumeRecipe, sharedWardrobePoses, townMovementPoses, wardrobePoseFile } from '../../src/domain/wardrobe.ts';
 import type { CostumePart, CostumePiece, CostumePose, WardrobeCatalog } from '../../src/domain/wardrobe.ts';
 
-export const LANCER_CORE_PARTS = ['body', 'head-front', 'head-back', 'coat-front', 'coat-back', 'cloak'] as const;
-export const LANCER_WEAPON_PARTS = ['spear'] as const;
-export const LANCER_PARTS = [...LANCER_CORE_PARTS, ...LANCER_WEAPON_PARTS] as const;
+export const CORE_PARTS = ['body', 'head-front', 'head-back', 'coat-front', 'coat-back', 'cloak'] as const;
 
-export const LANCER_NO_VISUAL_SLOTS: readonly { slot: EquipmentSlot; label: string; note: string }[] = [
+export const NO_VISUAL_SLOTS: readonly { slot: EquipmentSlot; label: string; note: string }[] = [
   { slot: 'hands', label: '护手', note: '手臂与手套画在「上衣 / 双臂」切片中，护手槽位不切换外观' },
   { slot: 'feet', label: '鞋子', note: '腿脚与靴子画在「下装 / 腿脚」切片中，鞋子槽位不切换外观' },
   { slot: 'ring', label: '戒指', note: '仅提供属性与背包图标，无人物切片' },
   { slot: 'neck', label: '项链', note: '仅提供属性与背包图标，无人物切片' },
-];
-
-export const LANCER_BUFF_ICONS: readonly { id: string; label: string; source: string }[] = [
-  { id: 'focus-edge', label: '凝锋', source: '主动技能：凝锋' },
-  { id: 'dragon-step', label: '游龙步', source: '主动技能：游龙步' },
-  { id: 'gale-stance', label: '疾风枪势', source: '主动技能：疾风枪势' },
 ];
 
 export const PART_NAMES: Record<string, string> = {
@@ -29,9 +21,18 @@ export const PART_NAMES: Record<string, string> = {
   'coat-front': '上衣 / 双臂',
   'coat-back': '下装 / 腿脚',
   cloak: '披风',
-  spear: '长枪',
+  'main-dagger': '主手匕首',
+  'off-dagger': '副手匕首',
+  'main-blade': '主手单手武器',
+  'off-blade': '副手单手武器',
+  'two-handed': '双手重武器',
+  orb: '法球',
+  staff: '法杖',
+  bow: '弓',
+  crossbow: '弩',
   shield: '盾牌',
-  'cast-prop-1': '技能道具',
+  'cast-prop-1': '技能道具 1',
+  'cast-prop-2': '技能道具 2',
 };
 
 const PART_SLOT_LABELS: Record<string, string> = {
@@ -41,116 +42,115 @@ const PART_SLOT_LABELS: Record<string, string> = {
   'coat-front': '身体装备（body）',
   'coat-back': '身体装备（body）',
   cloak: '披风装备（back）',
-  spear: '主手长枪（main-hand）',
+  'main-dagger': '主手武器（main-hand）',
+  'off-dagger': '副手武器（off-hand）',
+  'main-blade': '主手武器（main-hand）',
+  'off-blade': '副手武器（off-hand）',
+  'two-handed': '主手双手武器（main-hand）',
+  orb: '主手法器（main-hand）',
+  staff: '主手法杖（main-hand）',
+  bow: '主手弓（main-hand）',
+  crossbow: '主手弩（main-hand）',
   shield: '副手盾牌（off-hand）',
 };
 
-const KIND_LABELS: Record<string, string> = {
+export const KIND_LABELS: Record<string, string> = {
   unarmed: '空手',
   empty: '空副手',
-  spear: '长枪',
+  dagger: '匕首',
+  longsword: '长剑',
+  axe: '战斧',
+  mace: '钝器',
+  'two-handed': '双手重武',
+  orb: '法球',
+  staff: '法杖',
+  bow: '长弓',
+  crossbow: '手弩',
   shield: '盾牌',
 };
 
 const ACTION_NAMES: Record<string, string> = {
-  idle: '持枪待机',
-  walk: '持枪行走',
+  idle: '战斗待机',
+  walk: '战斗行走',
   attack: '普通攻击 · 第一段',
   'attack-2': '普通攻击 · 第二段',
   'attack-3': '普通攻击 · 第三段',
-  'frenzy-spear': '狂暴攻击 · 长枪',
-  'frenzy-blade': '狂暴攻击 · 空手',
+  'dual-attack': '双持攻击',
+  'dual-quick-attack': '双持连击',
+  'frenzy-blade': '狂暴攻击 · 单手',
+  'frenzy-two-handed': '狂暴攻击 · 双手',
+  'frenzy-dagger': '狂暴攻击 · 匕首',
+  'frenzy-staff': '狂暴攻击 · 法杖',
   die: '战斗阵亡',
   thrust: '直刺',
   sweep: '横扫',
 };
 
-const WEAPON_PART_BY_KIND: Record<string, { main?: string; off?: string }> = {
-  spear: { main: 'spear' },
-  shield: { off: 'shield' },
-};
-
-const LANCER_MAIN_KINDS = new Set(['unarmed', 'spear']);
-const LANCER_OFF_KINDS = new Set(['empty', 'shield']);
 const DIRECTIONS: readonly Facing[] = ['south', 'west', 'north', 'east'];
-
-const CURATED_APPEARANCE_PRESETS: readonly { actor: string; label?: string }[] = [
-  { actor: 'mercenary-olaf', label: '外观测试 · 沃尔达克（无披风检裆）' },
-  { actor: 'mercenary-shin' },
-  { actor: 'mercenary-warrior' },
-  { actor: 'mercenary-black-knight' },
-  { actor: 'mercenary-ranger' },
-  { actor: 'mercenary-assassin' },
-];
 
 export type EquipmentSelection = Partial<Record<EquipmentSlot, string>>;
 export type VariantOverrides = Record<string, string | null>;
+
+export interface ClassChoice {
+  id: string;
+  name: string;
+}
+
 export interface WeaponChoice {
   id: string;
   label: string;
   kind: string;
+  slot: EquipmentSlot;
   level?: number;
   styleId?: string;
-  isPrototype?: boolean;
 }
-export interface PrototypeEffectSheet {
-  texture: { key: string; file: string };
-  frames: Record<string, { x: number; y: number; width: number; height: number }>;
-  byFile: Record<string, string[]>;
-}
-export interface PrototypeEffectCueSpec {
-  effect: string;
-  startFrame: number;
-  variant?: 'facing' | 'default' | Facing;
-  placement?: AttackPlacement;
-  onTarget?: boolean;
-  targetDistancePx?: number;
-  source: string;
-}
-export interface PrototypeAfterimageSpec {
+
+export interface AfterimageSpec {
   frames: number[];
   opacity: number;
   distancesPx: number[];
 }
-export interface PrototypeActionTimelineSpec {
-  cycleFrames?: number;
-  cues?: PrototypeEffectCueSpec[];
-  markers?: KeyframeMarker[];
-  shakeFrames?: number[];
-  afterimages?: PrototypeAfterimageSpec;
-  appearanceColors?: readonly StatusColor[];
-  sounds?: string[];
-  swingFrame?: number | null;
-  strikeFrame?: number;
-  swings?: string[];
-  swingPlacement?: AttackPlacement;
-  swingLabel?: string;
-  sound?: string;
+
+export interface ArmorChoice {
+  id: string;
+  label: string;
+  slot: 'body' | 'head' | 'back';
+  parts: Record<string, string>;
 }
-export interface PrototypeWeaponBundle {
-  weaponId: string;
-  weaponName: string;
-  weaponKind: string;
-  partName: string;
-  variantId: string;
-  icon?: string;
-  groundSprite?: { file: string; width: number; height: number; anchorX: number; anchorY: number };
-  texture: { key: string; file: string };
-  sprites: Record<string, CostumePiece>;
-  variants: Record<string, (string | null)[]>;
-  stancePoses: Record<string, string>;
-  actionLabels?: Record<string, string>;
-  actionTimelines?: Record<string, PrototypeActionTimelineSpec>;
-  effectSheet?: PrototypeEffectSheet;
-  attackEffects?: BattleCatalog['attackEffects'];
-  poses: Record<string, CostumePose>;
+
+export interface CompanionPreset {
+  id: string;
+  label: string;
+  appearanceId?: string;
+  fixedParts: string[];
 }
-export interface ArmorChoice { id: string; label: string; slot: 'body' | 'head' | 'back'; parts: Record<string, string> }
-export interface CompanionPreset { id: string; label: string; appearanceId?: string; fixedParts: string[] }
-export interface ActionChoice { key: string; label: string; group: string; poseId: string }
-export interface FramePiece { order: number; part: CostumePart; key: string; sprite: CostumePiece }
-export interface PoseBounds { left: number; top: number; right: number; bottom: number }
-export interface VariantOption { id: string; label: string; lancer: boolean }
+
+export interface ActionChoice {
+  key: string;
+  label: string;
+  group: string;
+  poseId: string;
+}
+
+export interface FramePiece {
+  order: number;
+  part: CostumePart;
+  key: string;
+  sprite: CostumePiece;
+}
+
+export interface PoseBounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export interface VariantOption {
+  id: string;
+  label: string;
+  classUsable: boolean;
+}
 
 export interface EffectCueSpec {
   effect: string;
@@ -176,7 +176,7 @@ export interface ActionTimeline {
   markers: KeyframeMarker[];
   sounds: string[];
   shakeFrames: number[];
-  afterimages?: PrototypeAfterimageSpec;
+  afterimages?: AfterimageSpec;
   appearanceColors?: readonly StatusColor[];
 }
 
@@ -186,9 +186,11 @@ export interface ActiveEffectLayer {
   effectFrame: number;
 }
 
-export interface LancerWeaponSpec {
+export interface ClassWeaponSpec {
   id: string;
   name: string;
+  kind: string;
+  slot: EquipmentSlot;
   level: number;
   styleId: string;
   icon: string;
@@ -196,7 +198,7 @@ export interface LancerWeaponSpec {
   storeListed: boolean;
 }
 
-export interface LancerPoseTemplate {
+export interface ClassPoseTemplate {
   id: string;
   category: string;
   labels: string[];
@@ -220,14 +222,14 @@ export interface PartSliceSpec {
   dieUsed: boolean;
 }
 
-export interface LancerPartSpec {
+export interface ClassPartSpec {
   part: string;
   label: string;
   slotLabel: string;
   sliceCount: number;
   combatUsedCount: number;
   dieOnlyCount: number;
-  lancerVariantCount: number;
+  classVariantCount: number;
   totalVariantCount: number;
   defaultVariant: string;
   slices: PartSliceSpec[];
@@ -238,17 +240,17 @@ export interface CompanionCatalogLite {
 }
 
 export interface StoryClassesLite {
-  classes: { id: string; name: string; icon: string; previewActor: { id: string; clips: Record<string, { frames: number; frameWidth: number; frameHeight: number }> } }[];
+  classes: { id: string; name: string; icon: string; previewActor?: { id: string; clips: Record<string, { frames: number; frameWidth: number; frameHeight: number }> } }[];
 }
 
 export interface MenuPanelsLite {
-  assets: Record<string, string>;
-  classes: Record<string, { preview: string }>;
-  character: { classPortraits: Record<string, string> };
+  assets?: Record<string, string>;
+  classes?: Record<string, { preview?: string }>;
+  character?: { classPortraits?: Record<string, string> };
 }
 
 export interface StatusHudLite {
-  buffIcons: { size: number; catalog: Record<string, string> };
+  buffIcons?: { size: number; catalog: Record<string, string> };
 }
 
 export interface AudioCatalogLite {
@@ -280,98 +282,153 @@ export interface SupplementalAssetInventory {
   sounds: { id: string; file: string; category: '技能音效' | '武器攻击音效'; usedBy: string[] }[];
 }
 
-export interface LancerAssetInventory {
-  weapons: LancerWeaponSpec[];
+export interface ClassAssetInventory {
+  classId: string;
+  className: string;
+  weapons: ClassWeaponSpec[];
   stanceCount: number;
   totalPoseFiles: number;
-  templates: LancerPoseTemplate[];
-  parts: LancerPartSpec[];
+  templates: ClassPoseTemplate[];
+  parts: ClassPartSpec[];
   noVisualSlots: readonly { slot: EquipmentSlot; label: string; note: string }[];
   supplemental: SupplementalAssetInventory;
 }
 
-export function weaponChoices(catalog: WardrobeCatalog, items: ItemCatalog, offhand = false): WeaponChoice[] {
+export function classChoices(battle: BattleCatalog, storyClasses?: StoryClassesLite): ClassChoice[] {
+  const result: ClassChoice[] = [];
+  const seen = new Set<string>();
+  for (const entry of battle.classes) {
+    if (seen.has(entry.id)) continue;
+    seen.add(entry.id);
+    result.push({ id: entry.id, name: entry.name });
+  }
+  for (const entry of storyClasses?.classes ?? []) {
+    if (seen.has(entry.id)) continue;
+    seen.add(entry.id);
+    result.push({ id: entry.id, name: entry.name });
+  }
+  return result;
+}
+
+export function defaultClassId(battle: BattleCatalog, storyClasses?: StoryClassesLite): string | undefined {
+  return classChoices(battle, storyClasses)[0]?.id;
+}
+
+function itemUsableByClass(classes: readonly string[], classId?: string): boolean {
+  return !classId || !classes.length || classes.includes(classId);
+}
+
+function kindLabel(kind: string): string {
+  return KIND_LABELS[kind] ?? kind;
+}
+
+export function weaponChoices(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  classId?: string,
+  offhand = false,
+): WeaponChoice[] {
   if (!offhand) {
-    const prototypes: WeaponChoice[] = [];
-    const formal: WeaponChoice[] = [];
-    for (const [id, item] of Object.entries(items.items)) {
-      const equipment = item.equipment;
-      const appearance = catalog.equipment[id];
-      if (!equipment?.classes.includes('lancer') || equipment.slot !== 'main-hand' || !appearance) continue;
-      const isPrototype = id.startsWith('prototype-');
-      const styleId = appearance.main.spear ?? Object.values(appearance.main)[0];
-      if (isPrototype) {
-        prototypes.push({
+    const collect = (filterByClass: boolean): WeaponChoice[] => {
+      const list: WeaponChoice[] = [];
+      for (const [id, item] of Object.entries(items.items)) {
+        const equipment = item.equipment;
+        const appearance = catalog.equipment[id];
+        if (!equipment || equipment.slot !== 'main-hand' || !appearance) continue;
+        if (filterByClass && !itemUsableByClass(equipment.classes, classId)) continue;
+        const styleId = Object.values(appearance.main)[0];
+        list.push({
           id,
-          label: id === 'prototype-spear-basic' ? '红缨铁枪（原型实时导出）' : item.name,
+          label: `Lv.${item.level} ${item.name}（${kindLabel(item.kind)}）`,
           kind: item.kind,
-          styleId,
-          isPrototype: true,
-        });
-      } else {
-        formal.push({
-          id,
-          label: `Lv.${item.level} ${item.name}`,
-          kind: item.kind,
+          slot: equipment.slot,
           level: item.level,
           styleId,
-          isPrototype: false,
         });
       }
-    }
-    formal.sort((a, b) =>
-      (a.level ?? 0) - (b.level ?? 0)
-      || (a.id === 'basic-spear' ? -1 : b.id === 'basic-spear' ? 1 : a.id.localeCompare(b.id)),
-    );
-    return [...prototypes, ...formal];
+      list.sort((a, b) => (a.level ?? 0) - (b.level ?? 0) || a.id.localeCompare(b.id));
+      return list;
+    };
+    const filtered = collect(true);
+    return filtered.length || !classId ? filtered : collect(false);
   }
 
+  const canDualWield = !classId || items.dualWieldClasses.includes(classId);
   const result: WeaponChoice[] = [];
   const seen = new Set<string>();
   for (const [id, item] of Object.entries(items.items)) {
     const equipment = item.equipment;
     const appearance = catalog.equipment[id];
-    if (!equipment?.classes.includes('lancer') || !appearance) continue;
-    const usable = item.kind === 'shield' || equipment.dualWield;
-    if (!usable) continue;
-    const parts = equipment.dualWield ? appearance.offHand : appearance.main;
+    if (!equipment || !appearance) continue;
+    if (!itemUsableByClass(equipment.classes, classId)) continue;
+    const isShield = equipment.slot === 'off-hand' || item.kind === 'shield';
+    const isDual = equipment.dualWield && canDualWield && Object.keys(appearance.offHand).length > 0;
+    if (!isShield && !isDual) continue;
+    const parts = isDual && equipment.slot === 'main-hand' ? appearance.offHand : appearance.main;
     const signature = JSON.stringify([item.kind, parts]);
     if (seen.has(signature)) continue;
     seen.add(signature);
     result.push({
       id,
-      label: item.name,
+      label: `Lv.${item.level} ${item.name}（${kindLabel(item.kind)}）`,
       kind: item.kind,
+      slot: isShield ? 'off-hand' : equipment.slot,
       level: item.level,
       styleId: Object.values(parts)[0],
     });
   }
+  result.sort((a, b) => (a.level ?? 0) - (b.level ?? 0) || a.id.localeCompare(b.id));
   return result;
 }
 
-export function compatibleOffhands(catalog: WardrobeCatalog, items: ItemCatalog, main?: string): WeaponChoice[] {
-  const kind = main ? items.items[main]?.kind ?? 'unarmed' : 'unarmed';
-  return weaponChoices(catalog, items, true).filter(choice => catalog.stances[`${kind}:${choice.kind}`]);
+export function compatibleOffhands(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  classId?: string,
+  main?: string,
+): WeaponChoice[] {
+  const mainItem = main ? items.items[main] : undefined;
+  if (mainItem?.equipment?.twoHanded) return [];
+  const kind = mainItem?.kind ?? 'unarmed';
+  return weaponChoices(catalog, items, classId, true).filter(choice => Boolean(catalog.stances[`${kind}:${choice.kind}`]));
 }
 
-export function armorChoices(catalog: WardrobeCatalog, items: ItemCatalog, slot: 'body' | 'head' | 'back'): ArmorChoice[] {
-  const result: ArmorChoice[] = [];
-  const seen = new Set<string>();
-  for (const [id, item] of Object.entries(items.items)) {
-    const equipment = item.equipment;
-    const appearance = catalog.equipment[id];
-    if (!equipment?.classes.includes('lancer') || equipment.slot !== slot || !appearance) continue;
-    if (!Object.keys(appearance.main).length) continue;
-    const signature = JSON.stringify(Object.entries(appearance.main).sort());
-    if (seen.has(signature)) continue;
-    seen.add(signature);
-    result.push({ id, label: item.name, slot, parts: appearance.main });
-  }
-  return result;
+export function armorChoices(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  slot: 'body' | 'head' | 'back',
+  classId?: string,
+): ArmorChoice[] {
+  const collect = (filterByClass: boolean): ArmorChoice[] => {
+    const result: ArmorChoice[] = [];
+    const seen = new Set<string>();
+    for (const [id, item] of Object.entries(items.items)) {
+      const equipment = item.equipment;
+      const appearance = catalog.equipment[id];
+      if (!equipment || equipment.slot !== slot || !appearance) continue;
+      if (filterByClass && !itemUsableByClass(equipment.classes, classId)) continue;
+      if (!Object.keys(appearance.main).length) continue;
+      const signature = JSON.stringify(Object.entries(appearance.main).sort());
+      if (seen.has(signature)) continue;
+      seen.add(signature);
+      result.push({ id, label: item.name, slot, parts: appearance.main });
+    }
+    return result;
+  };
+  const filtered = collect(true);
+  return filtered.length || !classId ? filtered : collect(false);
 }
 
-export function lancerPresets(catalog: WardrobeCatalog, companions?: CompanionCatalogLite): CompanionPreset[] {
-  const result: CompanionPreset[] = [{ id: 'hero', label: '主角 · 凯恩（龙枪武士）', fixedParts: [] }];
+export function characterPresets(
+  catalog: WardrobeCatalog,
+  companions?: CompanionCatalogLite,
+  className?: string,
+): CompanionPreset[] {
+  const result: CompanionPreset[] = [{
+    id: 'hero',
+    label: className ? `主角 · ${className}` : '默认角色外观',
+    fixedParts: [],
+  }];
   if (!catalog.companions) return result;
   const namesByActor = new Map<string, string>();
   if (companions) {
@@ -379,89 +436,26 @@ export function lancerPresets(catalog: WardrobeCatalog, companions?: CompanionCa
       if (!namesByActor.has(definition.actor)) namesByActor.set(definition.actor, definition.name);
     }
   }
-  for (const preset of CURATED_APPEARANCE_PRESETS) {
-    const entry = catalog.companions[preset.actor];
-    if (!entry) continue;
-    const name = namesByActor.get(preset.actor) ?? preset.actor;
+  for (const [actorId, entry] of Object.entries(catalog.companions)) {
+    const name = namesByActor.get(actorId) ?? actorId;
     result.push({
-      id: preset.actor,
-      label: preset.label ?? `外观测试 · ${name}`,
-      appearanceId: preset.actor,
+      id: actorId,
+      label: `外观预设 · ${name}`,
+      appearanceId: actorId,
       fixedParts: [...entry.fixedParts],
     });
   }
   return result;
 }
 
-export function mergePrototypeWeapon(catalog: WardrobeCatalog, items: ItemCatalog,
-  prototype: PrototypeWeaponBundle): { catalog: WardrobeCatalog; items: ItemCatalog } {
-  const baseStanceKey = `${prototype.weaponKind}:empty`;
-  const mergedKind = catalog.stances[baseStanceKey] ? `prototype-${prototype.weaponKind}` : prototype.weaponKind;
-  const stanceKey = `${mergedKind}:empty`;
-  const mergedVariantId = catalog.variants[prototype.variantId] ? `prototype-${prototype.variantId}` : prototype.variantId;
-  const mergedVariants = Object.fromEntries(
-    Object.entries(prototype.variants).map(([k, v]) => [
-      k === prototype.variantId ? mergedVariantId : (catalog.variants[k] ? `prototype-${k}` : k),
-      v,
-    ]),
-  );
-  const fallbackAttack = catalog.attacks[baseStanceKey] ?? Object.values(catalog.attacks)[0];
-  const mergedCatalog: WardrobeCatalog = {
-    ...catalog,
-    textures: catalog.textures.some(t => t.key === prototype.texture.key)
-      ? catalog.textures
-      : [...catalog.textures, prototype.texture],
-    sprites: { ...catalog.sprites, ...prototype.sprites },
-    variants: { ...catalog.variants, ...mergedVariants },
-    equipment: {
-      ...catalog.equipment,
-      [prototype.weaponId]: { main: { [prototype.partName]: mergedVariantId }, offHand: {} },
-    },
-    poses: { ...catalog.poses, ...prototype.poses },
-    stances: { ...catalog.stances, [stanceKey]: prototype.stancePoses },
-    attacks: { ...catalog.attacks, [stanceKey]: fallbackAttack },
-  };
-  const sampleItem = items.items['basic-spear']
-    ?? Object.values(items.items).find(item => item.equipment?.slot === 'main-hand' && item.equipment.classes.includes('lancer'))
-    ?? Object.values(items.items).find(item => item.equipment?.slot === 'main-hand')!;
-  const mergedItems: ItemCatalog = {
-    ...items,
-    items: {
-      ...items.items,
-      [prototype.weaponId]: {
-        ...sampleItem,
-        name: prototype.weaponName,
-        kind: mergedKind as ItemCatalog['items'][string]['kind'],
-        icon: prototype.icon ?? sampleItem.icon,
-        groundSprite: prototype.groundSprite ?? sampleItem.groundSprite,
-        equipment: {
-          ...sampleItem.equipment!,
-          slot: 'main-hand',
-          classes: ['lancer'],
-          dualWield: false,
-          twoHanded: true,
-        },
-      },
-    },
-  };
-  return { catalog: mergedCatalog, items: mergedItems };
-}
-
-export function mergePrototypeBattle(battle: BattleCatalog, prototype: PrototypeWeaponBundle): BattleCatalog {
-  if (!prototype.attackEffects || !Object.keys(prototype.attackEffects).length) return battle;
-  return {
-    ...battle,
-    attackEffects: {
-      ...battle.attackEffects,
-      ...prototype.attackEffects,
-    },
-  };
-}
-
-export function viewerRecipe(catalog: WardrobeCatalog, items: ItemCatalog, equipment: EquipmentSelection,
-  overrides: VariantOverrides, appearanceId?: string) {
-  const mainKind = equipment['main-hand'] ? items.items[equipment['main-hand']]?.kind : undefined;
-  const classId = !mainKind || LANCER_MAIN_KINDS.has(mainKind) ? 'lancer' : undefined;
+export function viewerRecipe(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  equipment: EquipmentSelection,
+  overrides: VariantOverrides,
+  classId?: string,
+  appearanceId?: string,
+) {
   const recipe = costumeRecipe(catalog, items, equipment, classId, appearanceId);
   const variants: Record<string, string> = { ...recipe.variants };
   for (const [part, variant] of Object.entries(overrides)) {
@@ -471,11 +465,16 @@ export function viewerRecipe(catalog: WardrobeCatalog, items: ItemCatalog, equip
   return { ...recipe, variants };
 }
 
-export function actionChoices(catalog: WardrobeCatalog, items: ItemCatalog, equipment: EquipmentSelection,
-  facing: Facing, skillNames: Record<string, string>, customLabels?: Record<string, string>): ActionChoice[] {
-  const recipe = viewerRecipe(catalog, items, equipment, {});
+export function actionChoices(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  equipment: EquipmentSelection,
+  facing: Facing,
+  skillNames: Record<string, string>,
+  classId?: string,
+): ActionChoice[] {
+  const recipe = viewerRecipe(catalog, items, equipment, {}, classId);
   const mainKind = equipment['main-hand'] ? items.items[equipment['main-hand']]?.kind : undefined;
-  const normalizedMainKind = mainKind?.replace(/^prototype-/, '');
   const result: ActionChoice[] = [];
   for (const [clip, poseId] of Object.entries(recipe.poses)) {
     const suffix = `-${facing}`;
@@ -485,24 +484,26 @@ export function actionChoices(catalog: WardrobeCatalog, items: ItemCatalog, equi
     const skill = key.startsWith('skill-');
     const group = skill ? '主动技能'
       : key.startsWith('frenzy-') ? '狂暴攻击'
-        : key.startsWith('attack') ? '普通攻击'
-          : key === 'spear-die' ? '阵亡动作'
+        : key.startsWith('attack') || key.startsWith('dual-') ? '普通攻击'
+          : key === 'die' || key.endsWith('-die') ? '阵亡动作'
             : '基础动作';
     const defaultName = (!mainKind || mainKind === 'unarmed') && (key === 'idle' || key === 'walk')
       ? (key === 'idle' ? '空手待机' : '空手行走')
       : ACTION_NAMES[key] ?? key;
-    const label = customLabels?.[key] ?? (skill ? skillNames[key.slice(6)] ?? key : defaultName);
+    const label = skill ? skillNames[key.slice(6)] ?? key : defaultName;
     result.push({ key, label, group, poseId });
   }
-  const town = townMovementPoses(catalog, mainKind);
-  for (const movement of ['idle', 'walk'] as const) {
-    const key = `town-${movement}`;
-    const poseId = town[`${movement}-${facing}`]!;
-    const fallbackLabel = normalizedMainKind === 'spear'
-      ? (movement === 'idle' ? '脱战待机（背枪）' : '脱战行走（背枪）')
-      : (movement === 'idle' ? '地图待机' : '地图行走');
-    const label = customLabels?.[key] ?? fallbackLabel;
-    result.push({ key, label, group: '地图动作', poseId });
+  try {
+    const town = townMovementPoses(catalog, mainKind);
+    for (const movement of ['idle', 'walk'] as const) {
+      const key = `town-${movement}`;
+      const poseId = town[`${movement}-${facing}`];
+      if (!poseId) continue;
+      const label = movement === 'idle' ? '城镇 / 脱战待机' : '城镇 / 脱战行走';
+      result.push({ key, label, group: '地图动作', poseId });
+    }
+  } catch {
+    // 极简内容包可能未提供城镇动作，保持可用不抛错。
   }
   if (!result.some(choice => choice.group === '阵亡动作')) {
     const shared = sharedWardrobePoses(catalog);
@@ -514,49 +515,70 @@ export function actionChoices(catalog: WardrobeCatalog, items: ItemCatalog, equi
   return result;
 }
 
-export function actionNotices(catalog: WardrobeCatalog, items: ItemCatalog, equipment: EquipmentSelection,
-  actionKey: string, pose: CostumePose): string[] {
+export function actionNotices(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  equipment: EquipmentSelection,
+  actionKey: string,
+  pose: CostumePose,
+): string[] {
   const notices: string[] = [];
-  const mainKind = equipment['main-hand'] ? items.items[equipment['main-hand']].kind : 'unarmed';
-  const normalizedMainKind = mainKind.replace(/^prototype-/, '');
-  const offKind = equipment['off-hand'] ? items.items[equipment['off-hand']].kind : 'empty';
+  const mainId = equipment['main-hand'];
+  const offId = equipment['off-hand'];
+  const mainKind = mainId ? items.items[mainId]?.kind ?? 'unarmed' : 'unarmed';
+  const offKind = offId ? items.items[offId]?.kind ?? 'empty' : 'empty';
   const stance = `${mainKind}:${offKind}`;
   const wait = catalog.frenzyWaitFrames?.[stance];
   if (wait !== undefined && !catalog.frenzyAttacks?.[stance]) {
-    notices.push(`当前架势（${KIND_LABELS[normalizedMainKind] ?? normalizedMainKind} + ${KIND_LABELS[offKind] ?? offKind}）无狂暴攻击动作，触发「战栗的狂气」时走 ${wait} 帧等待。`);
+    notices.push(`当前架势（${kindLabel(mainKind)} + ${kindLabel(offKind)}）无狂暴攻击动作，触发狂暴时走 ${wait} 帧等待。`);
   }
   const partsInPose = new Set<string>();
   for (const frame of pose.frames) for (const part of frame) partsInPose.add(part.part);
-  const mainPart = (WEAPON_PART_BY_KIND[mainKind] ?? WEAPON_PART_BY_KIND[normalizedMainKind])?.main;
-  if (mainPart && !partsInPose.has(mainPart)) {
-    notices.push(`原版骨架提示：该动作（${actionKey}）的帧数据不含「${PART_NAMES[mainPart] ?? mainPart}」槽位，播放期间主手武器会隐藏。`);
+
+  if (mainId) {
+    const mainParts = Object.keys(catalog.equipment[mainId]?.main ?? {});
+    for (const mainPart of mainParts) {
+      if (!partsInPose.has(mainPart)) {
+        notices.push(`动作骨架提示：该动作（${actionKey}）的帧数据不含「${PART_NAMES[mainPart] ?? mainPart}」槽位，播放期间主手武器会隐藏。`);
+      }
+    }
   }
-  const offPart = WEAPON_PART_BY_KIND[offKind]?.off;
-  if (offPart && !partsInPose.has(offPart)) {
-    notices.push(`原版骨架提示：该动作（${actionKey}）的帧数据不含「${PART_NAMES[offPart] ?? offPart}」槽位，播放期间副手装备会隐藏。`);
+  if (offId) {
+    const offItem = items.items[offId];
+    const offAppearance = catalog.equipment[offId];
+    const offParts = offAppearance
+      ? Object.keys(offItem?.equipment?.dualWield && offItem.equipment.slot === 'main-hand' ? offAppearance.offHand : offAppearance.main)
+      : [];
+    for (const offPart of offParts) {
+      if (!partsInPose.has(offPart)) {
+        notices.push(`动作骨架提示：该动作（${actionKey}）的帧数据不含「${PART_NAMES[offPart] ?? offPart}」槽位，播放期间副手装备会隐藏。`);
+      }
+    }
   }
   return notices;
 }
 
-function collectLancerVariants(catalog: WardrobeCatalog, items: ItemCatalog): Set<string> {
+function collectClassVariants(catalog: WardrobeCatalog, items: ItemCatalog, classId?: string): Set<string> {
   const used = new Set<string>(Object.values(catalog.defaults));
-  for (const variantId of Object.keys(catalog.variants)) {
-    if (variantId.startsWith('spear-style-') || variantId.startsWith('prototype-spear-style-')) {
-      used.add(variantId);
-    }
-  }
   for (const [id, item] of Object.entries(items.items)) {
-    if (!item.equipment?.classes.includes('lancer')) continue;
+    if (!item.equipment || !itemUsableByClass(item.equipment.classes, classId)) continue;
     const appearance = catalog.equipment[id];
     if (!appearance) continue;
-    for (const variant of [...Object.values(appearance.main), ...Object.values(appearance.offHand)]) used.add(variant);
+    for (const variant of [...Object.values(appearance.main), ...Object.values(appearance.offHand)]) {
+      used.add(variant);
+    }
   }
   return used;
 }
 
-export function variantChoices(catalog: WardrobeCatalog, items: ItemCatalog, part: string): VariantOption[] {
+export function variantChoices(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  part: string,
+  classId?: string,
+): VariantOption[] {
   const names = new Map<string, Set<string>>();
-  const lancerVariants = collectLancerVariants(catalog, items);
+  const classVariants = collectClassVariants(catalog, items, classId);
   for (const [id, appearance] of Object.entries(catalog.equipment)) {
     const name = items.items[id]?.name;
     if (!name) continue;
@@ -568,12 +590,12 @@ export function variantChoices(catalog: WardrobeCatalog, items: ItemCatalog, par
     }
   }
   return Object.keys(catalog.variants)
-    .filter(id => id === part || id.startsWith(`${part}-style-`) || id.startsWith(`prototype-${part}-style-`))
+    .filter(id => id === part || id.startsWith(`${part}-style-`))
     .map(id => ({
       id,
       label: [...(names.get(id) ?? [])].slice(0, 2).join(' / ') ||
         `${PART_NAMES[part] ?? part} · ${id.split('-style-')[1] ?? '默认'}`,
-      lancer: lancerVariants.has(id),
+      classUsable: classVariants.has(id),
     }));
 }
 
@@ -619,8 +641,18 @@ function resolveEffectVariant(battle: BattleCatalog, effectId: string, preferred
   return clips.default ? 'default' : Object.keys(clips)[0] ?? preferred;
 }
 
-function addCue(target: EffectCueSpec[], seen: Set<string>, battle: BattleCatalog,
-  effectId: string, preferredVariant: string, startFrame: number, placement: AttackPlacement, onTarget: boolean, source: string, targetDistancePx?: number): void {
+function addCue(
+  target: EffectCueSpec[],
+  seen: Set<string>,
+  battle: BattleCatalog,
+  effectId: string,
+  preferredVariant: string,
+  startFrame: number,
+  placement: AttackPlacement,
+  onTarget: boolean,
+  source: string,
+  targetDistancePx?: number,
+): void {
   const definition = battle.attackEffects[effectId];
   if (!definition) return;
   const variant = resolveEffectVariant(battle, effectId, preferredVariant);
@@ -643,7 +675,7 @@ function addCue(target: EffectCueSpec[], seen: Set<string>, battle: BattleCatalo
 }
 
 function weaponAttackSounds(audio: AudioCatalogLite | undefined, weaponKind: string): string[] {
-  const entry = audio?.combat?.weapons?.[weaponKind] ?? audio?.combat?.weapons?.[weaponKind.replace(/^prototype-/, '')];
+  const entry = audio?.combat?.weapons?.[weaponKind];
   if (!entry) return [];
   const sounds: string[] = [];
   for (const item of entry.normal ?? []) if (!sounds.includes(item.sound)) sounds.push(item.sound);
@@ -651,8 +683,13 @@ function weaponAttackSounds(audio: AudioCatalogLite | undefined, weaponKind: str
   return sounds;
 }
 
-function resolveAttackTimeline(battle: BattleCatalog, audio: AudioCatalogLite | undefined,
-  attack: BasicAttackDefinition | (BasicAttackDefinition & BasicAttackComboStep), facing: Facing, weaponKind: string): ActionTimeline {
+function resolveAttackTimeline(
+  battle: BattleCatalog,
+  audio: AudioCatalogLite | undefined,
+  attack: BasicAttackDefinition | (BasicAttackDefinition & BasicAttackComboStep),
+  facing: Facing,
+  weaponKind: string,
+): ActionTimeline {
   const effects: EffectCueSpec[] = [];
   const seen = new Set<string>();
   const markers: KeyframeMarker[] = [];
@@ -660,9 +697,9 @@ function resolveAttackTimeline(battle: BattleCatalog, audio: AudioCatalogLite | 
   const shakeFrames: number[] = [];
 
   if (attack.swingFrame !== null && attack.swingFrame !== undefined && attack.swings.length) {
-    markers.push({ frame: attack.swingFrame, kind: 'swing', label: `出枪芒（${attack.swings.join(' / ')}）` });
+    markers.push({ frame: attack.swingFrame, kind: 'swing', label: `出挥击特效（${attack.swings.join(' / ')}）` });
     for (const effectId of attack.swings) {
-      addCue(effects, seen, battle, effectId, facing, attack.swingFrame, attack.swingPlacement ?? 'above-characters', false, '普攻枪芒');
+      addCue(effects, seen, battle, effectId, facing, attack.swingFrame, attack.swingPlacement ?? 'above-characters', false, '普攻挥击');
     }
   }
   if (attack.strikes?.length) {
@@ -682,8 +719,13 @@ function resolveAttackTimeline(battle: BattleCatalog, audio: AudioCatalogLite | 
   return { cycleFrames: attack.cycleFrames, effects, markers, sounds, shakeFrames };
 }
 
-function resolveSkillTimeline(battle: BattleCatalog, audio: AudioCatalogLite | undefined,
-  skillId: string, action: SkillAction, facing: Facing): ActionTimeline {
+function resolveSkillTimeline(
+  battle: BattleCatalog,
+  audio: AudioCatalogLite | undefined,
+  skillId: string,
+  action: SkillAction,
+  facing: Facing,
+): ActionTimeline {
   const effects: EffectCueSpec[] = [];
   const seen = new Set<string>();
   const markers: KeyframeMarker[] = [];
@@ -712,10 +754,10 @@ function resolveSkillTimeline(battle: BattleCatalog, audio: AudioCatalogLite | u
       case 'swing':
         for (const visual of event.effects) {
           const variant = visual.variant ?? (visual.recipient === 'caster' ? facing : 'default');
-          addCue(effects, seen, battle, visual.effect, variant, event.frame, visual.placement, visual.recipient === 'target', '技能枪芒');
+          addCue(effects, seen, battle, visual.effect, variant, event.frame, visual.placement, visual.recipient === 'target', '技能挥击');
         }
         if (event.effects.length) {
-          markers.push({ frame: event.frame, kind: 'swing', label: `技能枪芒（${event.effects.map(e => e.effect).join(' / ')}）` });
+          markers.push({ frame: event.frame, kind: 'swing', label: `技能挥击（${event.effects.map(e => e.effect).join(' / ')}）` });
         }
         break;
       case 'impact': {
@@ -766,52 +808,25 @@ function resolveSkillTimeline(battle: BattleCatalog, audio: AudioCatalogLite | u
   return { effects, markers, sounds, shakeFrames, appearanceColors };
 }
 
-function resolvePrototypeTimeline(battle: BattleCatalog, spec: PrototypeActionTimelineSpec, facing: Facing): ActionTimeline {
-  const effects: EffectCueSpec[] = [];
-  const seen = new Set<string>();
-  const markers: KeyframeMarker[] = [...(spec.markers ?? [])];
-  const sounds = [...(spec.sounds ?? [])];
-  if (spec.sound && !sounds.includes(spec.sound)) sounds.push(spec.sound);
-
-  for (const cue of spec.cues ?? []) {
-    const preferredVariant = !cue.variant || cue.variant === 'facing' ? facing : cue.variant;
-    addCue(effects, seen, battle, cue.effect, preferredVariant, cue.startFrame,
-      cue.placement ?? 'above-characters', cue.onTarget ?? false, cue.source, cue.targetDistancePx);
-  }
-
-  const swingLabel = spec.swingLabel ?? '出特效';
-  if (spec.swingFrame !== null && spec.swingFrame !== undefined && spec.swings?.length) {
-    markers.push({ frame: spec.swingFrame, kind: 'swing', label: `${swingLabel}（${spec.swings.join(' / ')}）` });
-    for (const effectId of spec.swings) {
-      addCue(effects, seen, battle, effectId, facing, spec.swingFrame, spec.swingPlacement ?? 'above-characters', false, swingLabel);
-    }
-  }
-  if (spec.strikeFrame !== undefined) {
-    markers.push({ frame: spec.strikeFrame, kind: 'strike', label: '命中结算' });
-  }
-  markers.sort((a, b) => a.frame - b.frame);
-  return {
-    cycleFrames: spec.cycleFrames,
-    effects,
-    markers,
-    sounds,
-    shakeFrames: [...(spec.shakeFrames ?? [])],
-    afterimages: spec.afterimages,
-    appearanceColors: spec.appearanceColors,
-  };
-}
-
-export function actionTimeline(catalog: WardrobeCatalog, items: ItemCatalog, battle: BattleCatalog,
-  equipment: EquipmentSelection, actionKey: string, facing: Facing, audio?: AudioCatalogLite,
-  customTimelines?: Record<string, PrototypeActionTimelineSpec>): ActionTimeline {
-  const custom = customTimelines?.[actionKey];
-  if (custom) return resolvePrototypeTimeline(battle, custom, facing);
-  const recipe = viewerRecipe(catalog, items, equipment, {});
-  const mainKind = equipment['main-hand'] ? items.items[equipment['main-hand']].kind : 'unarmed';
+export function actionTimeline(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  battle: BattleCatalog,
+  equipment: EquipmentSelection,
+  actionKey: string,
+  facing: Facing,
+  audio?: AudioCatalogLite,
+  classId?: string,
+): ActionTimeline {
+  const recipe = viewerRecipe(catalog, items, equipment, {}, classId);
+  const mainKind = equipment['main-hand'] ? items.items[equipment['main-hand']]?.kind ?? 'unarmed' : 'unarmed';
   if (actionKey === 'attack') return resolveAttackTimeline(battle, audio, recipe.attack, facing, mainKind);
   if (actionKey === 'attack-2' || actionKey === 'attack-3') {
     const step = recipe.attack.combo?.[actionKey === 'attack-2' ? 0 : 1];
     if (step) return resolveAttackTimeline(battle, audio, { ...recipe.attack, ...step }, facing, mainKind);
+  }
+  if ((actionKey === 'dual-attack' || actionKey === 'dual-quick-attack') && recipe.dualWieldAttack) {
+    return resolveAttackTimeline(battle, audio, recipe.dualWieldAttack, facing, mainKind);
   }
   if (actionKey.startsWith('frenzy-') && recipe.frenzyAttack) {
     return resolveAttackTimeline(battle, audio, recipe.frenzyAttack, facing, mainKind);
@@ -850,8 +865,12 @@ export function facingVector(facing: Facing): { x: number; y: number } {
 export const DEFAULT_EFFECT_ANCHOR = { x: 0, y: -4 } as const;
 export const DEFAULT_EFFECT_TARGET_DISTANCE_PX = 28;
 
-export function effectOverlayBounds(battle: BattleCatalog, timeline: ActionTimeline, facing: Facing,
-  effectAnchor: { x: number; y: number } = DEFAULT_EFFECT_ANCHOR): PoseBounds | null {
+export function effectOverlayBounds(
+  battle: BattleCatalog,
+  timeline: ActionTimeline,
+  facing: Facing,
+  effectAnchor: { x: number; y: number } = DEFAULT_EFFECT_ANCHOR,
+): PoseBounds | null {
   if (!timeline.effects.length) return null;
   const dir = facingVector(facing);
   let left = 0, top = 0, right = 0, bottom = 0;
@@ -875,17 +894,24 @@ export function effectOverlayBounds(battle: BattleCatalog, timeline: ActionTimel
   return found ? { left, top, right, bottom } : null;
 }
 
-export function lancerWeaponCatalog(catalog: WardrobeCatalog, items: ItemCatalog): LancerWeaponSpec[] {
-  const result: LancerWeaponSpec[] = [];
+export function classWeaponCatalog(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  classId?: string,
+): ClassWeaponSpec[] {
+  const result: ClassWeaponSpec[] = [];
   for (const [id, item] of Object.entries(items.items)) {
-    if (id.startsWith('prototype-')) continue;
     const equipment = item.equipment;
     const appearance = catalog.equipment[id];
-    if (!equipment?.classes.includes('lancer') || equipment.slot !== 'main-hand' || !appearance) continue;
-    const styleId = appearance.main.spear ?? Object.values(appearance.main)[0] ?? '';
+    if (!equipment || !appearance) continue;
+    if (equipment.slot !== 'main-hand' && equipment.slot !== 'off-hand') continue;
+    if (!itemUsableByClass(equipment.classes, classId)) continue;
+    const styleId = Object.values(appearance.main)[0] ?? Object.values(appearance.offHand)[0] ?? '';
     result.push({
       id,
       name: item.name,
+      kind: item.kind,
+      slot: equipment.slot,
       level: item.level,
       styleId,
       icon: item.icon,
@@ -893,53 +919,83 @@ export function lancerWeaponCatalog(catalog: WardrobeCatalog, items: ItemCatalog
       storeListed: item.storeListed,
     });
   }
-  result.sort((a, b) => a.level - b.level || (a.id === 'basic-spear' ? -1 : b.id === 'basic-spear' ? 1 : a.id.localeCompare(b.id)));
+  result.sort((a, b) => a.level - b.level || a.slot.localeCompare(b.slot) || a.id.localeCompare(b.id));
   return result;
 }
 
-function stanceEquipmentMap(catalog: WardrobeCatalog, items: ItemCatalog): Map<string, EquipmentSelection> {
+function stanceEquipmentMap(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  classId?: string,
+): Map<string, EquipmentSelection> {
   const repMain = new Map<string, string | undefined>([['unarmed', undefined]]);
-  for (const choice of weaponChoices(catalog, items)) {
-    if (choice.isPrototype) continue;
+  const mainKinds = new Set<string>(['unarmed']);
+  for (const choice of weaponChoices(catalog, items, classId, false)) {
+    mainKinds.add(choice.kind);
     if (!repMain.has(choice.kind)) repMain.set(choice.kind, choice.id);
   }
   const repOff = new Map<string, string | undefined>([['empty', undefined]]);
-  for (const choice of weaponChoices(catalog, items, true)) {
+  const offKinds = new Set<string>(['empty']);
+  for (const choice of weaponChoices(catalog, items, classId, true)) {
+    offKinds.add(choice.kind);
     if (!repOff.has(choice.kind)) repOff.set(choice.kind, choice.id);
   }
 
   const orderedStances = Object.keys(catalog.stances).sort((a, b) => {
-    const aSpear = a.startsWith('spear:') ? 0 : 1;
-    const bSpear = b.startsWith('spear:') ? 0 : 1;
-    return aSpear - bSpear || a.localeCompare(b);
+    const aUnarmed = a.startsWith('unarmed:') ? 1 : 0;
+    const bUnarmed = b.startsWith('unarmed:') ? 1 : 0;
+    return aUnarmed - bUnarmed || a.localeCompare(b);
   });
 
   const map = new Map<string, EquipmentSelection>();
   for (const stance of orderedStances) {
     const [m, o] = stance.split(':');
-    if (!LANCER_MAIN_KINDS.has(m) || !LANCER_OFF_KINDS.has(o)) continue;
+    if (!mainKinds.has(m) || !offKinds.has(o)) continue;
     if (!repMain.has(m) || !repOff.has(o)) continue;
+    const mainId = repMain.get(m);
+    const offId = repOff.get(o);
+    if (mainId && offId && items.items[mainId]?.equipment?.twoHanded) continue;
     const selection: EquipmentSelection = {};
-    if (repMain.get(m)) selection['main-hand'] = repMain.get(m);
-    if (repOff.get(o)) selection['off-hand'] = repOff.get(o);
+    if (mainId) selection['main-hand'] = mainId;
+    if (offId) selection['off-hand'] = offId;
     map.set(stance, selection);
   }
   return map;
 }
 
-export function lancerPoseIds(catalog: WardrobeCatalog, items: ItemCatalog): string[] {
+function classRelevantParts(catalog: WardrobeCatalog, items: ItemCatalog, classId?: string): string[] {
+  const parts = new Set<string>([...CORE_PARTS]);
+  for (const [id, item] of Object.entries(items.items)) {
+    if (!item.equipment || !itemUsableByClass(item.equipment.classes, classId)) continue;
+    const appearance = catalog.equipment[id];
+    if (!appearance) continue;
+    for (const part of [...Object.keys(appearance.main), ...Object.keys(appearance.offHand)]) {
+      if (part !== 'cast-prop-1' && part !== 'cast-prop-2') parts.add(part);
+    }
+  }
+  return [...parts];
+}
+
+export function classPoseIds(catalog: WardrobeCatalog, items: ItemCatalog, classId?: string): string[] {
   const ids = new Set<string>();
-  const stances = stanceEquipmentMap(catalog, items);
+  const stances = stanceEquipmentMap(catalog, items, classId);
   for (const equipment of stances.values()) {
     for (const facing of DIRECTIONS) {
-      for (const action of actionChoices(catalog, items, equipment, facing, {})) ids.add(action.poseId);
+      for (const action of actionChoices(catalog, items, equipment, facing, {}, classId)) ids.add(action.poseId);
     }
   }
   return [...ids].sort();
 }
 
-export function lancerPoseMatrix(catalog: WardrobeCatalog, items: ItemCatalog, skillNames: Record<string, string>): LancerPoseTemplate[] {
-  const stances = stanceEquipmentMap(catalog, items);
+export function classPoseMatrix(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  skillNames: Record<string, string>,
+  classId?: string,
+): ClassPoseTemplate[] {
+  const stances = stanceEquipmentMap(catalog, items, classId);
+  const relevantParts = classRelevantParts(catalog, items, classId);
+  const relevantPartSet = new Set(relevantParts);
   const grouped = new Map<string, {
     category: string;
     labels: Set<string>;
@@ -951,14 +1007,14 @@ export function lancerPoseMatrix(catalog: WardrobeCatalog, items: ItemCatalog, s
 
   const formatStance = (stance: string) => {
     const [m, o] = stance.split(':');
-    return o === 'empty' ? (KIND_LABELS[m] ?? m) : `${KIND_LABELS[m] ?? m}+${KIND_LABELS[o] ?? o}`;
+    return o === 'empty' ? kindLabel(m) : `${kindLabel(m)}+${kindLabel(o)}`;
   };
 
   for (const [stance, equipment] of stances) {
-    const southActions = actionChoices(catalog, items, equipment, 'south', skillNames);
+    const southActions = actionChoices(catalog, items, equipment, 'south', skillNames, classId);
     const byFacing = Object.fromEntries(DIRECTIONS.map(facing => [
       facing,
-      new Map(actionChoices(catalog, items, equipment, facing, skillNames).map(choice => [choice.key, choice.poseId])),
+      new Map(actionChoices(catalog, items, equipment, facing, skillNames, classId).map(choice => [choice.key, choice.poseId])),
     ])) as Record<Facing, Map<string, string>>;
 
     for (const action of southActions) {
@@ -988,7 +1044,7 @@ export function lancerPoseMatrix(catalog: WardrobeCatalog, items: ItemCatalog, s
 
   const categoryOrder = ['地图动作', '基础动作', '普通攻击', '狂暴攻击', '主动技能', '阵亡动作'];
   const totalStances = stances.size;
-  const result: LancerPoseTemplate[] = [];
+  const result: ClassPoseTemplate[] = [];
   for (const [id, entry] of grouped) {
     const southPose = catalog.poses[entry.dirIds.south!];
     const westPose = catalog.poses[entry.dirIds.west!];
@@ -998,14 +1054,14 @@ export function lancerPoseMatrix(catalog: WardrobeCatalog, items: ItemCatalog, s
     const partSet = new Set<string>();
     for (const pose of [southPose, westPose, northPose, eastPose]) {
       for (const frame of pose.frames) {
-        for (const p of frame) if ((LANCER_PARTS as readonly string[]).includes(p.part)) partSet.add(p.part);
+        for (const p of frame) if (relevantPartSet.has(p.part)) partSet.add(p.part);
       }
     }
     result.push({
       id,
       category: entry.category,
       labels: [...entry.labels],
-      stances: entry.stances.size >= totalStances ? [`全部 ${totalStances} 种架势`] : [...entry.stances],
+      stances: totalStances > 1 && entry.stances.size >= totalStances ? [`全部 ${totalStances} 种架势`] : [...entry.stances],
       frames: {
         south: southPose.frames.length,
         west: westPose.frames.length,
@@ -1014,7 +1070,7 @@ export function lancerPoseMatrix(catalog: WardrobeCatalog, items: ItemCatalog, s
       },
       frameRate: southPose.frameRate,
       mirrorEast: eastPose.mirrorX,
-      parts: LANCER_PARTS.filter(part => partSet.has(part)),
+      parts: relevantParts.filter(part => partSet.has(part)),
       sampleEquipment: entry.sampleEquipment,
       sampleActionKey: entry.sampleActionKey,
     });
@@ -1023,14 +1079,14 @@ export function lancerPoseMatrix(catalog: WardrobeCatalog, items: ItemCatalog, s
   return result;
 }
 
-export function lancerPartSpecs(catalog: WardrobeCatalog, items: ItemCatalog): LancerPartSpec[] {
-  const stances = stanceEquipmentMap(catalog, items);
+export function classPartSpecs(catalog: WardrobeCatalog, items: ItemCatalog, classId?: string): ClassPartSpec[] {
+  const stances = stanceEquipmentMap(catalog, items, classId);
   const combatPoseIds = new Set<string>();
   const diePoseIds = new Set<string>();
   for (const equipment of stances.values()) {
     for (const facing of DIRECTIONS) {
-      for (const action of actionChoices(catalog, items, equipment, facing, {})) {
-        if (action.key === 'die') diePoseIds.add(action.poseId);
+      for (const action of actionChoices(catalog, items, equipment, facing, {}, classId)) {
+        if (action.key === 'die' || action.key.endsWith('-die')) diePoseIds.add(action.poseId);
         else combatPoseIds.add(action.poseId);
       }
     }
@@ -1050,11 +1106,12 @@ export function lancerPartSpecs(catalog: WardrobeCatalog, items: ItemCatalog): L
   collect(combatPoseIds, combatIndices);
   collect(diePoseIds, dieIndices);
 
-  const lancerVariants = collectLancerVariants(catalog, items);
-  return LANCER_PARTS.map(part => {
+  const classVariants = collectClassVariants(catalog, items, classId);
+  const parts = classRelevantParts(catalog, items, classId);
+  return parts.map(part => {
     const allVariants = Object.keys(catalog.variants).filter(id => id === part || id.startsWith(`${part}-style-`));
-    const lancerCount = allVariants.filter(id => lancerVariants.has(id)).length;
-    const defaultVariant = catalog.defaults[part] ?? allVariants.find(id => lancerVariants.has(id)) ?? allVariants[0];
+    const classCount = allVariants.filter(id => classVariants.has(id)).length;
+    const defaultVariant = catalog.defaults[part] ?? allVariants.find(id => classVariants.has(id)) ?? allVariants[0] ?? '';
     const entries = catalog.variants[defaultVariant] ?? [];
     const combatSet = combatIndices.get(part) ?? new Set<number>();
     const dieSet = dieIndices.get(part) ?? new Set<number>();
@@ -1078,7 +1135,7 @@ export function lancerPartSpecs(catalog: WardrobeCatalog, items: ItemCatalog): L
       sliceCount: entries.length,
       combatUsedCount: slices.filter(slice => slice.combatUsed).length,
       dieOnlyCount: slices.filter(slice => !slice.combatUsed && slice.dieUsed).length,
-      lancerVariantCount: lancerCount,
+      classVariantCount: classCount,
       totalVariantCount: allVariants.length,
       defaultVariant,
       slices,
@@ -1086,18 +1143,26 @@ export function lancerPartSpecs(catalog: WardrobeCatalog, items: ItemCatalog): L
   });
 }
 
-export function lancerSupplementalAssets(catalog: WardrobeCatalog, battle: BattleCatalog,
-  storyClasses: StoryClassesLite, menuPanels: MenuPanelsLite, statusHud: StatusHudLite,
-  audio: AudioCatalogLite): SupplementalAssetInventory {
-  const lancerClass = battle.classes.find(entry => entry.id === 'lancer');
-  const storyLancer = storyClasses.classes.find(entry => entry.id === 'lancer');
+export function classSupplementalAssets(
+  catalog: WardrobeCatalog,
+  battle: BattleCatalog,
+  items: ItemCatalog,
+  storyClasses?: StoryClassesLite,
+  menuPanels?: MenuPanelsLite,
+  statusHud?: StatusHudLite,
+  audio?: AudioCatalogLite,
+  classId?: string,
+): SupplementalAssetInventory {
+  const targetId = classId ?? defaultClassId(battle, storyClasses) ?? '';
+  const battleClass = battle.classes.find(entry => entry.id === targetId);
+  const storyClass = storyClasses?.classes.find(entry => entry.id === targetId);
   const identity: SupplementalAssetInventory['identity'] = [];
-  if (storyLancer?.icon) identity.push({ label: '选职业图标', file: storyLancer.icon, usage: '开场选职业界面（story-classes.json）' });
-  const classPortrait = menuPanels.character.classPortraits.lancer;
+  if (storyClass?.icon) identity.push({ label: '选职业图标', file: storyClass.icon, usage: '开场选职业界面（story-classes.json）' });
+  const classPortrait = targetId ? menuPanels?.character?.classPortraits?.[targetId] : undefined;
   if (classPortrait) identity.push({ label: '角色属性页职业立绘', file: classPortrait, usage: '角色属性菜单（menu-panels.json）' });
-  const partyBadge = menuPanels.assets['party-class-lancer'];
-  if (partyBadge) identity.push({ label: '队伍职业徽章', file: partyBadge, usage: '佣兵/队伍列表标识（menu-panels.json）' });
-  const preview = menuPanels.classes.lancer?.preview ?? lancerClass?.preview;
+  const partyBadge = targetId ? menuPanels?.assets?.[`party-class-${targetId}`] : undefined;
+  if (partyBadge) identity.push({ label: '队伍职业徽章', file: partyBadge, usage: '队伍列表职业标识（menu-panels.json）' });
+  const preview = (targetId ? menuPanels?.classes?.[targetId]?.preview : undefined) ?? battleClass?.preview;
   if (preview) identity.push({ label: '职业静态预览图', file: preview, usage: '职业预览（menu-panels.json / battle.json）' });
 
   const effectUsers = new Map<string, Set<string>>();
@@ -1108,7 +1173,7 @@ export function lancerSupplementalAssets(catalog: WardrobeCatalog, battle: Battl
     effectUsers.get(id)!.add(label);
   };
   const markSound = (id: string, category: '技能音效' | '武器攻击音效', label: string) => {
-    if (!audio.effects[id]) return;
+    if (!audio?.effects[id]) return;
     if (!soundUsers.has(id)) soundUsers.set(id, { category, usedBy: new Set() });
     soundUsers.get(id)!.usedBy.add(label);
   };
@@ -1127,8 +1192,22 @@ export function lancerSupplementalAssets(catalog: WardrobeCatalog, battle: Battl
     for (const child of Object.values(record)) if (child && typeof child === 'object') scanEffectsAndSounds(child, label, soundCategory);
   };
 
+  const mainKinds = new Set<string>(['unarmed']);
+  for (const choice of weaponChoices(catalog, items, targetId, false)) mainKinds.add(choice.kind);
+  const canUseShield = weaponChoices(catalog, items, targetId, true).some(choice => choice.kind === 'shield');
+
+  const buffCatalog = statusHud?.buffIcons?.catalog ?? {};
+  const buffIcons: SupplementalAssetInventory['buffIcons'] = [];
+  const seenBuffs = new Set<string>();
+  const addBuffIcon = (buffId: string, label: string, source: string) => {
+    const file = buffCatalog[buffId];
+    if (!file || seenBuffs.has(buffId)) return;
+    seenBuffs.add(buffId);
+    buffIcons.push({ id: buffId, label, file, source });
+  };
+
   const skills: SupplementalAssetInventory['skills'] = [];
-  for (const skillId of lancerClass?.skills ?? []) {
+  for (const skillId of battleClass?.skills ?? []) {
     const skill = battle.skills[skillId];
     if (!skill) continue;
     const localEffects = new Set<string>();
@@ -1143,20 +1222,24 @@ export function lancerSupplementalAssets(catalog: WardrobeCatalog, battle: Battl
           markEffect(record[field] as string, `技能：${skill.name}`);
         }
       }
-      if (typeof record.sound === 'string' && audio.effects[record.sound]) {
+      if (typeof record.sound === 'string' && audio?.effects[record.sound]) {
         localSounds.add(record.sound);
         markSound(record.sound, '技能音效', `技能：${skill.name}`);
+      }
+      if (typeof record.buff === 'string') {
+        addBuffIcon(record.buff, skill.name, `${skill.kind === 'active' ? '主动' : '被动'}技能：${skill.name}`);
       }
       for (const child of Object.values(record)) if (child && typeof child === 'object') scanSkill(child);
     };
     scanSkill(skill);
-    for (const [stance, stanceData] of Object.entries(catalog.skillStances.lancer ?? {})) {
-      if (!LANCER_MAIN_KINDS.has(stance.split(':')[0])) continue;
+    addBuffIcon(skillId, skill.name, `${skill.kind === 'active' ? '主动' : '被动'}技能：${skill.name}`);
+    for (const [stance, stanceData] of Object.entries(catalog.skillStances[targetId] ?? {})) {
+      if (!mainKinds.has(stance.split(':')[0])) continue;
       const override = stanceData.actions[skillId];
       if (override) scanSkill(override);
     }
-    const mappedSound = audio.skills?.[skillId];
-    if (mappedSound && audio.effects[mappedSound]) {
+    const mappedSound = audio?.skills?.[skillId];
+    if (mappedSound && audio?.effects[mappedSound]) {
       localSounds.add(mappedSound);
       markSound(mappedSound, '技能音效', `技能：${skill.name}`);
     }
@@ -1174,26 +1257,22 @@ export function lancerSupplementalAssets(catalog: WardrobeCatalog, battle: Battl
 
   for (const [stance, attack] of Object.entries(catalog.attacks)) {
     const main = stance.split(':')[0];
-    if (!LANCER_MAIN_KINDS.has(main)) continue;
-    scanEffectsAndSounds(attack, `普攻（${KIND_LABELS[main] ?? main}）`, '武器攻击音效');
+    if (!mainKinds.has(main)) continue;
+    scanEffectsAndSounds(attack, `普攻（${kindLabel(main)}）`, '武器攻击音效');
   }
   for (const [stance, attack] of Object.entries(catalog.frenzyAttacks ?? {})) {
     const main = stance.split(':')[0];
-    if (!LANCER_MAIN_KINDS.has(main)) continue;
-    scanEffectsAndSounds(attack, `狂暴攻击（${KIND_LABELS[main] ?? main}）`, '武器攻击音效');
+    if (!mainKinds.has(main)) continue;
+    scanEffectsAndSounds(attack, `狂暴攻击（${kindLabel(main)}）`, '武器攻击音效');
   }
-  for (const kind of LANCER_MAIN_KINDS) {
-    const entry = audio.combat?.weapons?.[kind];
+  for (const kind of mainKinds) {
+    const entry = audio?.combat?.weapons?.[kind];
     if (!entry) continue;
-    for (const item of entry.normal ?? []) markSound(item.sound, '武器攻击音效', `普攻（${KIND_LABELS[kind] ?? kind}）`);
-    if (entry.critical) markSound(entry.critical, '武器攻击音效', `暴击（${KIND_LABELS[kind] ?? kind}）`);
-    if (entry.miss) markSound(entry.miss, '武器攻击音效', `未命中（${KIND_LABELS[kind] ?? kind}）`);
+    for (const item of entry.normal ?? []) markSound(item.sound, '武器攻击音效', `普攻（${kindLabel(kind)}）`);
+    if (entry.critical) markSound(entry.critical, '武器攻击音效', `暴击（${kindLabel(kind)}）`);
+    if (entry.miss) markSound(entry.miss, '武器攻击音效', `未命中（${kindLabel(kind)}）`);
   }
-  if (audio.combat?.shieldBlock) markSound(audio.combat.shieldBlock, '武器攻击音效', '盾牌格挡');
-
-  const buffIcons = LANCER_BUFF_ICONS
-    .filter(item => statusHud.buffIcons.catalog[item.id])
-    .map(item => ({ ...item, file: statusHud.buffIcons.catalog[item.id]! }));
+  if (canUseShield && audio?.combat?.shieldBlock) markSound(audio.combat.shieldBlock, '武器攻击音效', '盾牌格挡');
 
   const effects = [...effectUsers.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, users]) => {
     const def = battle.attackEffects[id];
@@ -1216,46 +1295,61 @@ export function lancerSupplementalAssets(catalog: WardrobeCatalog, battle: Battl
 
   const sounds = [...soundUsers.entries()]
     .sort(([idA, a], [idB, b]) => a.category.localeCompare(b.category) || idA.localeCompare(idB))
-    .map(([id, info]) => ({ id, file: audio.effects[id]!, category: info.category, usedBy: [...info.usedBy].sort() }));
+    .map(([id, info]) => ({ id, file: audio!.effects[id]!, category: info.category, usedBy: [...info.usedBy].sort() }));
 
   return { identity, skills, buffIcons, effects, sounds };
 }
 
-export function lancerAssetInventory(catalog: WardrobeCatalog, items: ItemCatalog, battle: BattleCatalog,
-  storyClasses: StoryClassesLite, menuPanels: MenuPanelsLite, statusHud: StatusHudLite,
-  audio: AudioCatalogLite): LancerAssetInventory {
+export function classAssetInventory(
+  catalog: WardrobeCatalog,
+  items: ItemCatalog,
+  battle: BattleCatalog,
+  storyClasses?: StoryClassesLite,
+  menuPanels?: MenuPanelsLite,
+  statusHud?: StatusHudLite,
+  audio?: AudioCatalogLite,
+  classId?: string,
+): ClassAssetInventory {
+  const targetId = classId ?? defaultClassId(battle, storyClasses) ?? '';
+  const cls = classChoices(battle, storyClasses).find(entry => entry.id === targetId);
   const skillNames = Object.fromEntries(Object.entries(battle.skills).map(([id, value]) => [id, value.name]));
   return {
-    weapons: lancerWeaponCatalog(catalog, items),
-    stanceCount: stanceEquipmentMap(catalog, items).size,
-    totalPoseFiles: lancerPoseIds(catalog, items).length,
-    templates: lancerPoseMatrix(catalog, items, skillNames),
-    parts: lancerPartSpecs(catalog, items),
-    noVisualSlots: LANCER_NO_VISUAL_SLOTS,
-    supplemental: lancerSupplementalAssets(catalog, battle, storyClasses, menuPanels, statusHud, audio),
+    classId: targetId,
+    className: cls?.name ?? (targetId || '默认职业'),
+    weapons: classWeaponCatalog(catalog, items, targetId || undefined),
+    stanceCount: stanceEquipmentMap(catalog, items, targetId || undefined).size,
+    totalPoseFiles: classPoseIds(catalog, items, targetId || undefined).length,
+    templates: classPoseMatrix(catalog, items, skillNames, targetId || undefined),
+    parts: classPartSpecs(catalog, items, targetId || undefined),
+    noVisualSlots: NO_VISUAL_SLOTS,
+    supplemental: classSupplementalAssets(catalog, battle, items, storyClasses, menuPanels, statusHud, audio, targetId || undefined),
   };
 }
 
-export function formatInventoryMarkdown(inventory: LancerAssetInventory): string {
+export function formatInventoryMarkdown(inventory: ClassAssetInventory): string {
+  const minLv = inventory.weapons[0]?.level ?? 1;
+  const maxLv = inventory.weapons[inventory.weapons.length - 1]?.level ?? minLv;
+  const activeSkills = inventory.supplemental.skills.filter(s => s.kind === 'active').length;
+  const passiveSkills = inventory.supplemental.skills.length - activeSkills;
   const lines: string[] = [
-    '# 龙枪武士完整动作、武器与素材规格清单',
+    `# ${inventory.className}（${inventory.classId}）动作、武器与纸娃娃素材规格清单`,
     '',
-    `- 长枪武器：${inventory.weapons.length} 把（Lv.${inventory.weapons[0]?.level ?? 1} ~ Lv.${inventory.weapons[inventory.weapons.length - 1]?.level ?? 105}）`,
+    `- 可用武器：${inventory.weapons.length} 件（Lv.${minLv} ~ Lv.${maxLv}）`,
     `- 合法武器架势：${inventory.stanceCount} 种`,
     `- 独立四向动作模板：${inventory.templates.length} 组（共 ${inventory.totalPoseFiles} 个姿态文件）`,
     `- 纸娃娃换装部位：${inventory.parts.length} 个（无外观装备槽：${inventory.noVisualSlots.map(s => s.label).join('、')}）`,
-    `- 龙枪技能图标：${inventory.supplemental.skills.length} 枚（9 主动 + 6 被动）`,
-    `- 龙枪状态图标：${inventory.supplemental.buffIcons.length} 枚`,
+    `- 技能图标：${inventory.supplemental.skills.length} 枚（${activeSkills} 主动 + ${passiveSkills} 被动）`,
+    `- 状态图标：${inventory.supplemental.buffIcons.length} 枚`,
     `- 战斗与技能特效：${inventory.supplemental.effects.length} 组`,
     `- 战斗与技能音效：${inventory.supplemental.sounds.length} 个`,
     '',
-    `## 一、${inventory.weapons.length} 把长枪武器资产总表`,
+    `## 一、${inventory.weapons.length} 件武器资产总表`,
     '',
-    '| 等级 | 武器名称 | 物品编号 | 手持款式 | 商店上架 | 背包图标 | 地面掉落 |',
-    '|---|---|---|---|---|---|---|',
+    '| 等级 | 武器名称 | 物品编号 | 槽位 / 类别 | 手持款式 | 商店上架 | 背包图标 | 地面掉落 |',
+    '|---|---|---|---|---|---|---|---|',
   ];
   for (const w of inventory.weapons) {
-    lines.push(`| Lv.${w.level} | ${w.name} | \`${w.id}\` | \`${w.styleId}\` | ${w.storeListed ? '是' : '否'} | \`${w.icon}\` | \`${w.groundSprite.file}\` (${w.groundSprite.width}×${w.groundSprite.height}) |`);
+    lines.push(`| Lv.${w.level} | ${w.name} | \`${w.id}\` | ${w.slot} / ${kindLabel(w.kind)} | \`${w.styleId}\` | ${w.storeListed ? '是' : '否'} | \`${w.icon}\` | \`${w.groundSprite.file}\` (${w.groundSprite.width}×${w.groundSprite.height}) |`);
   }
 
   lines.push('', '## 二、独立动作模板表', '',
@@ -1267,11 +1361,11 @@ export function formatInventoryMarkdown(inventory: LancerAssetInventory): string
   }
 
   lines.push('', `## 三、${inventory.parts.length} 个纸娃娃换装部位规格`, '',
-    '| 部位 | 对应装备槽 | 单套切片数 | 战斗调用 | 仅阵亡调用 | 龙枪可用款式 | 逐索引参考尺寸（默认款式） |',
+    '| 部位 | 对应装备槽 | 单套切片数 | 战斗调用 | 仅阵亡调用 | 职业可用款式 | 逐索引参考尺寸（默认款式） |',
     '|---|---|---|---|---|---|---|');
   for (const part of inventory.parts) {
     const sizes = part.slices.map(s => `#${s.index}:${s.width}×${s.height}${s.combatUsed ? '' : s.dieUsed ? '(仅阵亡)' : '(未用)'}`).join(' ');
-    lines.push(`| ${part.label} (\`${part.part}\`) | ${part.slotLabel} | ${part.sliceCount} | ${part.combatUsedCount} | ${part.dieOnlyCount} | ${part.lancerVariantCount} / ${part.totalVariantCount} | ${sizes} |`);
+    lines.push(`| ${part.label} (\`${part.part}\`) | ${part.slotLabel} | ${part.sliceCount} | ${part.combatUsedCount} | ${part.dieOnlyCount} | ${part.classVariantCount} / ${part.totalVariantCount} | ${sizes} |`);
   }
   lines.push('', '### 无外观切片的装备槽', '');
   for (const slot of inventory.noVisualSlots) lines.push(`- **${slot.label}** (\`${slot.slot}\`)：${slot.note}`);
@@ -1279,7 +1373,7 @@ export function formatInventoryMarkdown(inventory: LancerAssetInventory): string
   lines.push('', '## 四、职业标识与界面素材', '', '| 名称 | 文件路径 | 用途 |', '|---|---|---|');
   for (const item of inventory.supplemental.identity) lines.push(`| ${item.label} | \`${item.file}\` | ${item.usage} |`);
 
-  lines.push('', `## 五、${inventory.supplemental.skills.length} 项龙枪技能与图标`, '', '| 技能 | 类型 | 门槛技能点 | 冷却帧 | 图标 | 关联特效 | 关联音效 |', '|---|---|---|---|---|---|---|');
+  lines.push('', `## 五、${inventory.supplemental.skills.length} 项职业技能与图标`, '', '| 技能 | 类型 | 门槛技能点 | 冷却帧 | 图标 | 关联特效 | 关联音效 |', '|---|---|---|---|---|---|---|');
   for (const s of inventory.supplemental.skills) {
     lines.push(`| ${s.name} (\`${s.id}\`) | ${s.kind === 'active' ? '主动' : '被动'} | ${s.requiredPoints} | ${s.cooldownFrames ?? '—'} | \`${s.icon}\` | ${s.effects.join('、') || '—'} | ${s.sounds.join('、') || '—'} |`);
   }
@@ -1333,9 +1427,9 @@ export class Playback {
   private rate = 1;
 
   configure(count: number, rate: number): void {
-    this.count = count;
+    this.count = Math.max(1, count);
     this.rate = rate;
-    this.frame = Math.min(this.frame, count - 1);
+    this.frame = Math.min(this.frame, this.count - 1);
     this.elapsed = 0;
   }
 

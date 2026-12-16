@@ -9,10 +9,10 @@ import {
   type KeyBindingAction
 } from '../domain/key-bindings.ts';
 import { deviceStorage, readJsonStorage, writeJsonStorage, type StorageLike } from './device-storage.ts';
+import { KEY_BINDINGS_STORAGE_KEY } from './game-config.ts';
 
 export type { StorageLike };
-
-export const KEY_BINDINGS_STORAGE_KEY = 'inotia4.keys.v1';
+export { KEY_BINDINGS_STORAGE_KEY };
 const FORMAT = 1;
 
 function defaults(): Record<KeyBindingAction, KeyBinding> {

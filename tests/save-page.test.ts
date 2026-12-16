@@ -38,17 +38,17 @@ function fixture() {
       rename: (slot: number, name: string) => written.push(`rename:${slot}:${name}`)
     },
     saveSlot: undefined as number | undefined,
-    storyClasses: { classes: [{ id: 'dark-knight', name: '暗骑士' }] },
-    menuPanels: { character: { portraits: { kiyan: { image: 'kiyan.png' } } }, assets: {} },
+    storyClasses: { classes: [{ id: 'vanguard', name: '先锋' }] },
+    menuPanels: { character: { portraits: { hero: { image: 'hero.png' } } }, assets: {} },
     captureSaveWorld: () => ({ ok: true as const, map: { id: 'map', name: '地图' }, world: { location: {} } }),
     audio: { ui(name: string) { audioCalls.push(name); } }
   } as unknown as StoryUIContext;
   const session = {
-    character: { classId: 'dark-knight' }, player: { level: 5 },
-    campaign: { start: { actor: 'kiyan' } },
+    character: { classId: 'vanguard' }, player: { level: 5 },
+    campaign: { start: { actor: 'hero' } },
     capturePersistentState: () => ({})
   } as unknown as Session;
-  const world = { actors: { kiyan: { portrait: 'kiyan' } } } as unknown as WorldIndex;
+  const world = { actors: { hero: { portrait: 'hero' } } } as unknown as WorldIndex;
   const host: SavePageHost = {
     app,
     session: () => session,
@@ -159,8 +159,8 @@ test('存档快照与摘要仍由同一入口生成', () => {
   const captured = captureSessionSave(f.session,f.world,f.app);
   assert.equal(captured.ok, true);
   if (!captured.ok) return;
-  assert.equal(captured.record.summary.className, '暗骑士');
-  assert.equal(captured.record.summary.portrait, 'kiyan.png');
+  assert.equal(captured.record.summary.className, '先锋');
+  assert.equal(captured.record.summary.portrait, 'hero.png');
   assert.equal(captured.record.summary.mapName, '地图');
   assert.equal(captured.record.summary.level, 5);
   assert.deepEqual(captured.record.world, { location: {} });
@@ -357,9 +357,9 @@ test('TitleMenuController 在场景暂停期间删除存档落盘完成不会造
     let active = true;
     let resolveFlush!: () => void;
     const entries = new Map<string, string>([
-      ['inotia4.story.v1.slot0', JSON.stringify({
+      ['game.story.v1.slot0', JSON.stringify({
         format: SAVE_FORMAT,
-        summary: { classId: 'dark-knight', className: '暗骑士', portrait: 'p.png', level: 5, mapId: 'm', mapName: '营地', savedAt: 100 },
+        summary: { classId: 'vanguard', className: '先锋', portrait: 'p.png', level: 5, mapId: 'm', mapName: '营地', savedAt: 100 },
         session: {},
         world: { location: { map: 'm' } },
       })],

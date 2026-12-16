@@ -48,9 +48,10 @@ function fixture() {
   const campaign: Campaign = {
     version: 2,
     contentVersion: 1,
-    start: { map: 'map-a', x: 32, y: 32, actor: 'hero', facing: 'south', script: 'intro' },
+    start: { map: 'map-a', x: 32, y: 32, actor: 'hero', facing: 'south', script: 'event-intro' },
     scripts: {
-      intro: {
+      'event-intro': {
+        owner: { kind: 'event', event: 'intro' },
         entry: 'n1',
         nodes: [{ id: 'n1', presentation: [], commands: [], exit: { type: 'end' } }],
       },
@@ -58,7 +59,7 @@ function fixture() {
     questGroups: [],
     quests: [],
     placements: [],
-    events: [],
+    events: [{ id: 'intro', source: 'event', script: 'event-intro', questIds: [], storyQuestIds: [], storyRole: 'world' }],
   };
   return { campaign, world, battle, maps, items };
 }
@@ -141,7 +142,7 @@ test('validateDeclarativeWorldContract rejects legacy quest-npc-located ids in m
   assert.throws(() => validateDeclarativeWorldContract(cast), /旧定位标识前缀/);
 
   const appearance = fixture().campaign;
-  appearance.scripts.intro.nodes[0]!.presentation = [{
+  appearance.scripts['event-intro'].nodes[0]!.presentation = [{
     type: 'parallel',
     actions: [{ type: 'appear', target: 'guard', x: 16, y: 16, facing: 'south', worldEntityId: 'quest-npc-located-npc-9' }],
   }];
@@ -257,7 +258,7 @@ test('world:show must reject a missing story-npc entity instead of matching an a
   const world = structuredClone(base.world);
   (world.actors as Record<string, unknown>)['npc-ghost'] = { id: 'npc-ghost', name: 'Ghost' };
   const campaign = structuredClone(base.campaign);
-  campaign.scripts.intro.nodes[0]!.commands = [{ type: 'world', command: { kind: 'show', id: 'story-npc-ghost' } }];
+  campaign.scripts['event-intro'].nodes[0]!.commands = [{ type: 'world', command: { kind: 'show', id: 'story-npc-ghost' } }];
   const parsed = parseCampaign(campaign);
   assert.throws(
     () => validateStoryReferences(parsed, world, base.battle, base.maps, base.items),
@@ -266,13 +267,13 @@ test('world:show must reject a missing story-npc entity instead of matching an a
 
   const existing = structuredClone(base.campaign);
   existing.placements = [{ id: 'story-npc-real', map: 'map-a', actor: 'guard', x: 16, y: 16, condition: { type: 'always', value: true } }];
-  existing.scripts.intro.nodes[0]!.commands = [{ type: 'world', command: { kind: 'show', id: 'story-npc-real' } }];
+  existing.scripts['event-intro'].nodes[0]!.commands = [{ type: 'world', command: { kind: 'show', id: 'story-npc-real' } }];
   assert.doesNotThrow(() => validateStoryReferences(parseCampaign(existing), base.world, base.battle, base.maps, base.items));
 });
 
 test('encounter barrier characterId must resolve to a known character identity', () => {
   const { campaign, world, battle, maps, items } = fixture();
-  campaign.scripts.intro.nodes = [
+  campaign.scripts['event-intro'].nodes = [
     {
       id: 'n1',
       presentation: [],
@@ -284,7 +285,7 @@ test('encounter barrier characterId must resolve to a known character identity',
           spawns: [{ id: 's1', enemyId: 'slime', x: 16, y: 16 }],
           barriers: [{ id: 'b1', actor: 'guard', characterId: 'npc-ghost', x: 16, y: 16 }],
         },
-        outcomes: { won: { script: 'intro', node: 'done' } },
+        outcomes: { won: { script: 'event-intro', node: 'done' } },
       },
     },
     { id: 'done', presentation: [], commands: [], exit: { type: 'end' } },
@@ -298,7 +299,7 @@ test('encounter barrier characterId must resolve to a known character identity',
 
 test('encounter barrier characterId resolves against map entities and stage cast identities', () => {
   const { campaign, world, battle, maps, items } = fixture();
-  campaign.scripts.intro.nodes = [
+  campaign.scripts['event-intro'].nodes = [
     {
       id: 'n1',
       presentation: [{
@@ -316,7 +317,7 @@ test('encounter barrier characterId resolves against map entities and stage cast
             { id: 'b2', actor: 'boulder', characterId: 'npc-boulder', x: 32, y: 32 },
           ],
         },
-        outcomes: { won: { script: 'intro', node: 'done' } },
+        outcomes: { won: { script: 'event-intro', node: 'done' } },
       },
     },
     { id: 'done', presentation: [], commands: [], exit: { type: 'end' } },
@@ -358,7 +359,7 @@ test('validateDeclarativeWorldContract rejects registered placements with always
   }
 
   const appearBinding = fixture().campaign;
-  appearBinding.scripts.intro.nodes[0]!.presentation = [{
+  appearBinding.scripts['event-intro'].nodes[0]!.presentation = [{
     type: 'parallel',
     actions: [{ type: 'appear', target: 'guard', x: 16, y: 16, facing: 'south', worldEntityId: 'story-npc-1' }],
   }];
@@ -387,10 +388,15 @@ test('validateStoryReferences rejects near events, quest goals, givers, or objec
       id: 'q-box', map: 'map-a', actor: 'ordinary-chest', characterId: 'npc-box',
       authority: 'story', x: 48, y: 48, condition: { type: 'always', value: true },
     }];
-    campaign.events = [{
+    campaign.events.push({
       id: 'ev-box', source: 'near', map: 'map-a', near: 'ordinary-chest',
-      nearCharacterId: 'npc-box', entity: 'q-box', script: 'intro',
-    }];
+      nearCharacterId: 'npc-box', entity: 'q-box', script: 'event-ev-box',
+      questIds: [], storyQuestIds: [], storyRole: 'world',
+    });
+    campaign.scripts['event-ev-box'] = {
+      owner: { kind: 'event', event: 'ev-box' }, entry: 'n1',
+      nodes: [{ id: 'n1', presentation: [], commands: [], exit: { type: 'end' } }],
+    };
     assert.throws(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items), /近身剧情事件不能绑定可开启宝箱角色/);
   }
 
@@ -401,10 +407,15 @@ test('validateStoryReferences rejects near events, quest goals, givers, or objec
       id: 'spring-1', map: 'map-a', actor: 'clear-spring', characterId: 'npc-spring',
       authority: 'story', spring: true, x: 48, y: 48, condition: { type: 'always', value: true },
     }];
-    campaign.events = [{
+    campaign.events.push({
       id: 'ev-spring', source: 'near', map: 'map-a', near: 'clear-spring',
-      nearCharacterId: 'npc-spring', entity: 'spring-1', script: 'intro',
-    }];
+      nearCharacterId: 'npc-spring', entity: 'spring-1', script: 'event-ev-spring',
+      questIds: [], storyQuestIds: [], storyRole: 'world',
+    });
+    campaign.scripts['event-ev-spring'] = {
+      owner: { kind: 'event', event: 'ev-spring' }, entry: 'n1',
+      nodes: [{ id: 'n1', presentation: [], commands: [], exit: { type: 'end' } }],
+    };
     assert.throws(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items), /近身剧情事件实体不能使用宝箱或泉水/);
   }
   {
@@ -412,10 +423,15 @@ test('validateStoryReferences rejects near events, quest goals, givers, or objec
     maps.get('map-a')!.entities.push({
       id: 'spring-static-1', actor: 'clear-spring', characterId: 'npc-spring', spring: true, x: 48, y: 48,
     });
-    campaign.events = [{
+    campaign.events.push({
       id: 'ev-spring-static', source: 'near', map: 'map-a', near: 'clear-spring',
-      nearCharacterId: 'npc-spring', script: 'intro',
-    }];
+      nearCharacterId: 'npc-spring', script: 'event-ev-spring-static',
+      questIds: [], storyQuestIds: [], storyRole: 'world',
+    });
+    campaign.scripts['event-ev-spring-static'] = {
+      owner: { kind: 'event', event: 'ev-spring-static' }, entry: 'n1',
+      nodes: [{ id: 'n1', presentation: [], commands: [], exit: { type: 'end' } }],
+    };
     assert.throws(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items), /近身剧情事件实体不能使用宝箱或泉水/);
   }
 
@@ -425,6 +441,10 @@ test('validateStoryReferences rejects near events, quest goals, givers, or objec
     campaign.questGroups = [{ id: 'g-1', title: 'G', kind: 'main', questIds: ['q-box'] }];
     campaign.quests = [{
       id: 'q-box',
+      groupId: 'g-1',
+      eventIds: [],
+      nextQuestIds: [],
+      storyEventIds: [],
       title: 'T',
       description: 'D',
       guidance: { available: '', active: '' },
@@ -444,6 +464,10 @@ test('validateStoryReferences rejects near events, quest goals, givers, or objec
     }];
     campaign.quests = [{
       id: 'q-spring',
+      groupId: 'g-1',
+      eventIds: [],
+      nextQuestIds: [],
+      storyEventIds: [],
       title: 'T',
       description: 'D',
       guidance: { available: '', active: '' },
@@ -461,6 +485,10 @@ test('validateStoryReferences rejects near events, quest goals, givers, or objec
     campaign.questGroups = [{ id: 'g-1', title: 'G', kind: 'main', questIds: ['q-delivery'] }];
     campaign.quests = [{
       id: 'q-delivery',
+      groupId: 'g-1',
+      eventIds: [],
+      nextQuestIds: [],
+      storyEventIds: [],
       title: 'T',
       description: 'D',
       giver: 'ordinary-chest',

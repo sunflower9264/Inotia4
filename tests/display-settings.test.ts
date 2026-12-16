@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const KEY='inotia4.display.v1';
+import { DISPLAY_SETTINGS_STORAGE_KEY } from '../src/application/game-config.ts';
+
+const KEY = DISPLAY_SETTINGS_STORAGE_KEY;
 const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
 let serial=0;
 

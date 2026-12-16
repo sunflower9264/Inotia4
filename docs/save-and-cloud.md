@@ -1,8 +1,10 @@
 ---
 type: subsystem
 title: 本地存档、检查点与云存档服务
-updated: 2026-12-15
+updated: 2026-12-16
 sources:
+  - config/game.config.json
+  - src/application/game-config.ts
   - src/domain/save-format.ts
   - src/domain/save-game.ts
   - tools/audit-story-contract.ts
@@ -26,11 +28,10 @@ sources:
   - tools/cloud-save-service.ts
   - tests/save-game.test.ts
   - tests/saved-game.test.ts
-  - tests/story-contract.test.ts
+  - tests/saved-game-loader.test.ts
   - tests/save-page.test.ts
-  - tests/checkpoint.test.ts
-  - tests/checkpoint-rewrite.test.ts
-  - tests/save-storage-idb.test.ts
+  - tests/auto-save.test.ts
+  - tests/session-checkpoint-install.test.ts
   - tests/cloud-save-service.test.ts
   - tests/cloud-save-sync.test.ts
 related:
@@ -42,17 +43,17 @@ related:
 
 # 本地存档、检查点与云存档服务
 
-存档系统严格区分三类数据：**内存检查点**（本局死亡/重试恢复）、**本机 IndexedDB 持久存档槽**（10 个手动槽 + 1 个自动槽）以及**旁路云存档服务**（`/__cloud`）。
+存档系统严格区分三类数据：**内存检查点**（本局死亡/重试恢复）、**本机 IndexedDB 持久存档槽**（10 个手动槽 + 1 个自动槽）以及**旁路云存档服务**（`/__cloud`）。全部本地库名、存储键前缀与跨标签页通道名均由 `config/game.config.json` 经 `src/application/game-config.ts` 派生。
 
 ## 1. 存档格式契约
 
-- **外层结构（`src/domain/save-game.ts`）**：存档记录为 `{ format, summary, session, world }`，当前 `SAVE_FORMAT = 100`（`src/domain/save-format.ts`）：
-  - **场景演员身份形状**：`world.scene` 与 `session.runtime.runs[].stage.scene/scenes[]` 的演员直接存 `ref`（可选 `placement`）。`worldEntityId`/`memberId`/`enemyKey` 是旧实现留下的可忽略字段，不参与读取，也不承担形状区分；缺 `ref` 的记录由候选读档校验拒绝。
-  - **读取版本语义**：只读取恰好为 100 的存档。小于 100 的版本按过旧处理，本地槽位显示为空槽，云端恢复报告“版本过旧，无法恢复”；大于 100 的版本按过新处理，提示先更新游戏。读取不会升级或改写原档，结构校验失败的记录在绘制空槽底图时叠画具体不可读原因。
+- **外层结构（`src/domain/save-game.ts`）**：存档记录为 `{ format, summary, session, world }`，当前 `SAVE_FORMAT = 1`（`src/domain/save-format.ts`）：
+  - **场景演员身份形状**：`world.scene` 与 `session.runtime.runs[].stage.scene/scenes[]` 的演员直接存 `ref`（可选 `placement`）。缺 `ref` 的记录由候选读档校验拒绝。
+  - **读取版本语义**：只读取恰好等于当前 `SAVE_FORMAT`（`1`）的存档。小于当前版本的记录按过旧处理，本地槽位显示为空槽，云端恢复报告“版本过旧，无法恢复”；大于当前版本的记录按过新处理，提示先更新游戏。读取不会升级或改写原档，结构校验失败的记录在绘制空槽底图时叠画具体不可读原因。
   - **写回边界**：预览（`peek`）只读外层摘要；读档（`inspect`）只校验当前格式；两者都不写存储。覆盖保存、改名、云备份与云恢复只写入当前格式，导入旧格式会失败并保留原槽。
-  - **任务目标按当前内容对齐（`src/application/saved-game.ts`）**：当前格式存档仍可能因为手工编辑或异常写入而带有缺失目标、已删除目标或超过当前数量的进度。`prepareSavedGame` 在 `restoreSaveGame` 之前按当前 `campaign.quests` 检查结构，只有出现差异才修：缺失目标补 0、已删除目标丢弃、超数量夹到目标数量。结构一致的存档完全不动，因此玩家本次读档后的正常进度不会被反复清零。未知任务仍按原有校验拒绝。
-  - **版本号与内容契约**：存档结构或存档引用标识发生不兼容变化时递增 `SAVE_FORMAT`，不提供旧版本迁移。`tools/audit-story-contract.ts -- --update` 在存档引用标识（摆放、敌怪落点、任务/目标、事件、脚本/节点、舞台演员与世界实体绑定、flag/choice）被删除或改名，或已有任务的目标被增删、目标类型/目标/数量变化，而 `SAVE_FORMAT` 未升时拒绝写入；升版本后直接更新基线，旧版本存档不再读取。新增一个全新任务及其目标允许直接写入。存档存储键前缀 `inotia4.story.v1` 是命名空间，不随 `SAVE_FORMAT` 改变。
-  - **敌人名册坐标语义**：`world.world.roster.enemies[].x/y` 与 `world.scene.visit.roster.enemies[].x/y` 是捕获瞬间的场上坐标，恢复时作为敌人落位点；运行期名册只持有 `spawn` 落位点。该语义不改变存档 JSON 形状。
+  - **任务目标按当前内容对齐（`src/application/saved-game.ts`）**：`prepareSavedGame` 在 `restoreSaveGame` 之前按当前 `campaign.quests` 检查结构，只有出现差异才修：缺失目标补 0、已删除目标丢弃、超数量夹到目标数量。结构一致的存档完全不动；未知任务仍按原有校验拒绝。
+  - **版本号与内容契约**：存档结构或存档引用标识发生不兼容变化时递增 `SAVE_FORMAT`，不提供旧版本迁移。`tools/audit-story-contract.ts -- --update` 在存档引用标识（摆放、敌怪落点、任务/目标、事件、脚本/节点、舞台演员与世界实体绑定、flag/choice）被删除或改名，或已有任务的目标被增删、目标类型/目标/数量变化，而 `SAVE_FORMAT` 未升时拒绝写入；升版本后直接更新基线，旧版本存档不再读取。新增一个全新任务及其目标允许直接写入。存档存储键前缀 `DEFAULT_SAVE_PREFIX`（`<storage.prefix>.story.v1`）是命名空间，不随 `SAVE_FORMAT` 改变。
+  - **敌人名册坐标语义**：`world.world.roster.enemies[].x/y` 与 `world.scene.visit.roster.enemies[].x/y` 是捕获瞬间的场上坐标，恢复时作为敌人落位点；运行期名册只持有 `spawn` 落位点。
 - **有效存档前提与体积裁剪**：
   - 仅在队伍至少有一人存活时允许写存档与检查点；读档遇到全灭存档、已删除任务/事件引用或散装剧情专属装备时直接拒绝。
   - **持久快照剥离可重建外观**：仅运行中的剧情舞台快照保留演员 `appearance` 引用（`StoryRuntimeSnapshot` v2）；写盘存档（`captureSaveWorld`）与内存检查点（`captureCheckpoint`）统一采用 `capturePersistentState()` + `captureStoryWorld(false)`（`StoryRuntimeSnapshot` v3），剥离主角、伙伴、怪物和地图实体的可重建外观，读档或回检查点重建场景时由衣柜与 `world.actors` 重新解析。
@@ -61,8 +62,8 @@ related:
 ## 2. 本机 `IndexedDB` 镜像存储、检查点与自动存档
 
 - **11 个槽位与 `IndexedDbSaveStorage`（`src/application/save-storage.ts`）**：
-  - 10 个手动槽为 `inotia4.story.v1.slot0..9`（可读、可覆盖、可删除、可改名），唯一自动槽为 `inotia4.story.v1.auto`（固定在**读档列表与游戏内手动存档页首行**；手动存档页仅作只读展示，不可覆盖、删除或改名）。
-  - 存储采用**内存同步镜像 + IndexedDB 异步事务落盘**（建库打开超时 **8 秒**，超时或禁用 IndexedDB 时自动降级读写 **`localStorage`**；若 `localStorage` 也不可用，写入/删除直接抛 `'当前环境不支持本地存档'`）。读写事务均设 **10 秒超时**防挂起死锁；遭遇后台挂起引起的连接断开（`InvalidStateError`、`UnknownError`、`AbortError`、`TransactionInactiveError` 或事务超时，排除磁盘配额/数据错误）时自动关闭旧句柄并重连重试 1 次（记录 `save-storage-reconnect`）。标题页启动时并行等待 `saves.ready()` 完成预热及旧版 `localStorage` 存档一次性搬迁清理（补丁 S-002）；运行期通过同源 `BroadcastChannel`（`inotia4-saves-sync:<dbName>`）及前台恢复、打开存/读档页、读档前与云备份/恢复前的 `saves.refresh()` 拉齐跨标签页镜像（保留搬迁失败留在 `localStorage` 的未搬迁旧档、跳过仍在途的本地写入键，并通过 `saves.subscribe()` 触发已打开的标题存档槽页与游戏内存/读档页自动重绘）。
+  - 10 个手动槽为 `${DEFAULT_SAVE_PREFIX}.slot0..9`（可读、可覆盖、可删除、可改名），唯一自动槽为 `${DEFAULT_SAVE_PREFIX}.auto`（固定在**读档列表与游戏内手动存档页首行**；手动存档页仅作只读展示，不可覆盖、删除或改名）。
+  - 存储采用**内存同步镜像 + IndexedDB 异步事务落盘**（库名来自 `SAVE_DB_NAME`，建库打开超时 **8 秒**，超时或禁用 IndexedDB 时自动降级读写 **`localStorage`**；若 `localStorage` 也不可用，写入/删除直接抛 `'当前环境不支持本地存档'`）。读写事务均设 **10 秒超时**防挂起死锁；遭遇后台挂起引起的连接断开（`InvalidStateError`、`UnknownError`、`AbortError`、`TransactionInactiveError` 或事务超时，排除磁盘配额/数据错误）时自动关闭旧句柄并重连重试 1 次（记录 `save-storage-reconnect`）。运行期通过同源 `BroadcastChannel`（`${CROSS_TAB_CHANNEL_PREFIX}<dbName>`）及前台恢复、打开存/读档页、读档前与云备份/恢复前的 `saves.refresh()` 拉齐跨标签页镜像，并通过 `saves.subscribe()` 触发已打开的存/读档页自动重绘。
   - **手动存档确认即承诺（`src/ui/save-page.ts`、`src/application/browser-lifecycle.ts`）**：手动保存、删除、改名与云端恢复均等待 `saves.flush()` 落盘确认后才更新成功状态。手动存档在玩家点击空槽或确认覆盖后即登记待提交记录：等待下一帧缩略图及落盘期间屏蔽 `Esc` 关菜单；若期间触发关页、切页、切后台或 `pagehide` 退出，优先以 `latestSaveThumbnail` 兜底立即进入落盘队列（先于自动存档冲刷），菜单关闭后的落盘结果经 `GameUI.showInstant` 如实反馈并同步刷新当前槽位与安全检查点，全程写入 `save`（`mode: 'manual'`）/ `save-error` 诊断日志。
 - **内存安全检查点 vs 自动存档合并去抖**：
   - **检查点（`session-checkpoint.ts`、`saved-game.ts`、`session-lifecycle.ts`）**：

@@ -3,7 +3,7 @@
  *
  * 网页始终同源（= 页面和接口在同一个域名和端口），空字符串表示请求相对的
  * `/__cloud` 和 `/__diagnostics/report`。Android/热更新页面由宿主在脚本运行前
- * 注入 `__inoitaEndpoints`；路径固定，环境只配服务根地址。
+ * 注入 `__gameEndpoints`；路径固定，环境只配服务根地址。
  */
 export const CLOUD_PATH = '/__cloud';
 export const DIAGNOSTICS_REPORT_PATH = '/__diagnostics/report';
@@ -20,7 +20,7 @@ interface RuntimeEndpoints {
 }
 
 interface EndpointGlobals {
-  __inoitaEndpoints?: unknown;
+  __gameEndpoints?: unknown;
 }
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
@@ -77,7 +77,7 @@ export function endpointsFromBase(base: string): RuntimeEndpoints {
  * 当前协议版本的对象。非法字段单独降级为空，不把坏地址交给网络层。
  */
 export function resolveEndpoints(globals: EndpointGlobals = globalThis as EndpointGlobals): RuntimeEndpoints {
-  const raw = globals.__inoitaEndpoints;
+  const raw = globals.__gameEndpoints;
   if (!raw || typeof raw !== 'object' || (raw as { version?: unknown }).version !== RUNTIME_ENDPOINTS_VERSION) return emptyEndpoints();
   const record = raw as { cloudBase?: unknown; diagnosticsReport?: unknown };
   return {

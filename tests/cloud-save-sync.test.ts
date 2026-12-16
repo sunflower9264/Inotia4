@@ -65,11 +65,11 @@ function cloudStub(options:{
 
 test('backup uploads current slots, skips obsolete ones, and reports future and damaged local slots',async()=>{
   const s=storage({
-    'inotia4.story.v1.slot0':save(),
-    'inotia4.story.v1.slot1':save(SAVE_FORMAT+1),
-    'inotia4.story.v1.slot2':'{broken',
-    'inotia4.story.v1.slot3':save(0),
-    'inotia4.story.v1.slot4':save(SAVE_FORMAT-1),
+    'game.story.v1.slot0':save(),
+    'game.story.v1.slot1':save(SAVE_FORMAT+1),
+    'game.story.v1.slot2':'{broken',
+    'game.story.v1.slot3':save(0),
+    'game.story.v1.slot4':save(SAVE_FORMAT-1),
   });
   const slots=new SaveSlots(s),cloud=cloudStub();
   const result=await backupLocalSaves({cloud:cloud.port,saves:slots,confirm:async()=>true});
@@ -81,7 +81,7 @@ test('backup uploads current slots, skips obsolete ones, and reports future and 
 });
 
 test('backup asks before overwriting a cloud slot and does nothing when cancelled',async()=>{
-  const s=storage({'inotia4.story.v1.slot0':save()});
+  const s=storage({'game.story.v1.slot0':save()});
   const slots=new SaveSlots(s),cloud=cloudStub({entries:[entry(0)]});
   let asked=0;
   const result=await backupLocalSaves({cloud:cloud.port,saves:slots,confirm:async()=>{asked+=1;return false;}});
@@ -91,7 +91,7 @@ test('backup asks before overwriting a cloud slot and does nothing when cancelle
 });
 
 test('backup stops on a network error but keeps the already uploaded slots',async()=>{
-  const s=storage({'inotia4.story.v1.slot0':save(),'inotia4.story.v1.slot1':save()});
+  const s=storage({'game.story.v1.slot0':save(),'game.story.v1.slot1':save()});
   const slots=new SaveSlots(s);
   const cloud=cloudStub({uploadError:slot=>slot===1?{code:'network',message:'offline'}:undefined});
   const result=await backupLocalSaves({cloud:cloud.port,saves:slots,confirm:async()=>true});
@@ -148,7 +148,7 @@ test('restore rejects a current-version cloud entry whose downloaded record is a
 });
 
 test('restore replaces an obsolete local save without asking for overwrite confirmation',async()=>{
-  const s=storage({'inotia4.story.v1.slot0':save(SAVE_FORMAT-1)});
+  const s=storage({'game.story.v1.slot0':save(SAVE_FORMAT-1)});
   const slots=new SaveSlots(s);
   const cloud=cloudStub({entries:[entry(0)]});
   let asked=0;
@@ -160,7 +160,7 @@ test('restore replaces an obsolete local save without asking for overwrite confi
 });
 
 test('restore asks before overwriting local slots and does nothing when cancelled',async()=>{
-  const s=storage({'inotia4.story.v1.slot0':save()});
+  const s=storage({'game.story.v1.slot0':save()});
   const slots=new SaveSlots(s),cloud=cloudStub({entries:[entry(0)]});
   let asked=0;
   const result=await restoreCloudSaves({cloud:cloud.port,saves:slots,confirm:async()=>{asked+=1;return false;},validate:async()=>{}});
@@ -186,13 +186,13 @@ test('restore stops when the local storage is full and reports the failure',asyn
 
 test('a rejected candidate keeps the original slot and a later valid download is restored',async()=>{
   const original=save(SAVE_FORMAT,'original');
-  const memory=storage({'inotia4.story.v1.slot0':original}),slots=new SaveSlots<{location:{map:string}}>(memory);
+  const memory=storage({'game.story.v1.slot0':original}),slots=new SaveSlots<{location:{map:string}}>(memory);
   const cloud=cloudStub({entries:[entry(0),entry(1)],download:slot=>{
     const game=JSON.parse(save());if(slot===0)game.world.location.map='retired-map';return game;
   }});
   const result=await restoreCloudSaves({cloud:cloud.port,saves:slots,confirm:async()=>true,
     validate:async game=>{if(game.world.location.map!=='camp')throw new Error('存档记录的地图或位置无效');}});
-  assert.equal(memory.entries.get('inotia4.story.v1.slot0'),original);
+  assert.equal(memory.entries.get('game.story.v1.slot0'),original);
   assert.deepEqual(result.failures,[{slot:0,reason:'存档记录的地图或位置无效'}]);
   assert.equal(result.completed,1);
   assert.equal(slots.peek(1).kind,'ok');
@@ -209,7 +209,7 @@ test('leaving during candidate validation prevents the downloaded slot from bein
 });
 
 test('an aborted signal stops the batch before the first write',async()=>{
-  const s=storage({'inotia4.story.v1.slot0':save()});
+  const s=storage({'game.story.v1.slot0':save()});
   const slots=new SaveSlots(s),cloud=cloudStub();
   const controller=new AbortController();controller.abort();
   const result=await backupLocalSaves({cloud:cloud.port,saves:slots,confirm:async()=>true,signal:controller.signal});
@@ -218,11 +218,11 @@ test('an aborted signal stops the batch before the first write',async()=>{
 });
 
 test('backup refreshes local storage before scanning slots so stale tabs upload latest saves',async()=>{
-  const s=storage({'inotia4.story.v1.slot0':save(SAVE_FORMAT,'stale')});
+  const s=storage({'game.story.v1.slot0':save(SAVE_FORMAT,'stale')});
   let refreshed=0;
   s.refresh=async()=>{
     refreshed+=1;
-    s.entries.set('inotia4.story.v1.slot0',save(SAVE_FORMAT,'fresh'));
+    s.entries.set('game.story.v1.slot0',save(SAVE_FORMAT,'fresh'));
     return true;
   };
   const slots=new SaveSlots(s),cloud=cloudStub();
@@ -238,7 +238,7 @@ test('restore refreshes local storage before checking conflicts so saves from an
   let refreshed=0;
   s.refresh=async()=>{
     refreshed+=1;
-    s.entries.set('inotia4.story.v1.slot0',save(SAVE_FORMAT,'other-tab'));
+    s.entries.set('game.story.v1.slot0',save(SAVE_FORMAT,'other-tab'));
     return true;
   };
   const slots=new SaveSlots(s),cloud=cloudStub({entries:[entry(0)]});

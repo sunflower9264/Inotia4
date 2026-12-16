@@ -13,7 +13,7 @@ const ASSET_VERSION = '0123456789abcdef';
 const CONTENT_VERSION = 'fedcba9876543210';
 
 test('same content rebuilds the same buildId and manifest bytes', async () => {
-  const root = await mkdtemp(path.join(tmpdir(), 'inoita-update-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'game-update-'));
   try {
     await mkdir(path.join(root, 'content'), { recursive: true });
     await mkdir(path.join(root, 'update'), { recursive: true });
@@ -66,7 +66,7 @@ test('detects tampered signatures and bytes', () => {
 });
 
 test('reports missing and mismatched files', async () => {
-  const root = await mkdtemp(path.join(tmpdir(), 'inoita-update-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'game-update-'));
   try {
     await writeFile(path.join(root, 'a.txt'), 'one');
     await writeFile(path.join(root, 'b.txt'), 'two');
@@ -82,8 +82,8 @@ test('reports missing and mismatched files', async () => {
 });
 
 test('diff counts added, changed and removed files', async () => {
-  const baseRoot = await mkdtemp(path.join(tmpdir(), 'inoita-update-base-'));
-  const remoteRoot = await mkdtemp(path.join(tmpdir(), 'inoita-update-remote-'));
+  const baseRoot = await mkdtemp(path.join(tmpdir(), 'game-update-base-'));
+  const remoteRoot = await mkdtemp(path.join(tmpdir(), 'game-update-remote-'));
   try {
     await writeFile(path.join(baseRoot, 'a.txt'), 'one');
     await writeFile(path.join(baseRoot, 'b.txt'), 'two');
@@ -103,7 +103,7 @@ test('diff counts added, changed and removed files', async () => {
 });
 
 test('excludes root _packs directory and sw.js from Android OTA manifests', async () => {
-  const root = await mkdtemp(path.join(tmpdir(), 'inoita-update-packs-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'game-update-packs-'));
   try {
     await mkdir(path.join(root, 'content'), { recursive: true });
     await mkdir(path.join(root, 'bundles'), { recursive: true });

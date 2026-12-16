@@ -11,7 +11,7 @@ const run = promisify(execFile);
 const script = fileURLToPath(new URL('../tools/diagnostics-report.ts', import.meta.url));
 
 test('records without a web session remain visible to diag:list and diag:session', async () => {
-  const root = await mkdtemp(path.join(tmpdir(), 'inotia-report-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'game-report-'));
   try {
     const lines = [
       { id: 'gm:1', kind: 'gm-state', time: '2026-01-01T00:00:00.000Z', details: { flags: ['a'] } },

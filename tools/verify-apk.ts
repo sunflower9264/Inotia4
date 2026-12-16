@@ -19,6 +19,10 @@ interface RunOptions {
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const gameConfig = JSON.parse(fs.readFileSync(path.join(root, 'config', 'game.config.json'), 'utf8')) as {
+  appId: string;
+  android: { applicationId: string; appName: string };
+};
 const dist = path.join(root, 'dist');
 const outDir = path.join(root, 'apk-out');
 const sdk = path.resolve(process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || path.join(os.homedir(), '.local/android-sdk'));
@@ -94,17 +98,21 @@ try {
   const integrity = run('unzip', ['-tqq', apk], { allowFailure: true });
   check('ZIP 完整性', integrity.status === 0);
 
+  const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const gradleText = fs.readFileSync(path.join(root, 'android', 'app', 'build.gradle'), 'utf8');
+  const expectedNamespace = /namespace\s+'([^']+)'/.exec(gradleText)?.[1] ?? gameConfig.android.applicationId;
   const badging = run(path.join(buildTools, 'aapt2'), ['dump', 'badging', apk]).stdout;
-  check('包名', /package: name='io\.github\.sunflower9264\.inoita'/.test(badging));
-  check('应用名 Inotia 4 Remake', /application-label:'Inotia 4 Remake'/.test(badging));
-  const expectedVersion =
-    /versionName\s+'([^']+)'/.exec(
-      fs.readFileSync(path.join(root, 'android', 'app', 'build.gradle'), 'utf8'))?.[1] ?? '';
+  check(`包名 ${gameConfig.android.applicationId}`,
+    new RegExp(`package: name='${escapeRegex(gameConfig.android.applicationId)}'`).test(badging));
+  check(`应用名 ${gameConfig.android.appName}`,
+    new RegExp(`application-label:'${escapeRegex(gameConfig.android.appName)}'`).test(badging));
+  const expectedVersion = /versionName\s+'([^']+)'/.exec(gradleText)?.[1] ?? '';
   check(`版本 ${expectedVersion || '未知'}`,
     expectedVersion !== '' && badging.includes(`versionName='${expectedVersion}'`));
   check('minSdk 29', /minSdkVersion:'29'/.test(badging));
   check('targetSdk 34', /targetSdkVersion:'34'/.test(badging));
-  check('启动 Activity', /launchable-activity: name='io\.github\.sunflower9264\.inoita\.MainActivity'/.test(badging));
+  check('启动 Activity',
+    new RegExp(`launchable-activity: name='${escapeRegex(expectedNamespace)}\\.MainActivity'`).test(badging));
 
   const permissions = run(path.join(buildTools, 'aapt2'), ['dump', 'permissions', apk]).stdout;
   check('申请 INTERNET 权限（诊断上报）', /android\.permission\.INTERNET/.test(permissions));
@@ -142,7 +150,7 @@ try {
   const distFiles = walk(dist).filter(name => name !== '.build-meta.json' && !name.startsWith('_packs/'));
   const apkSet = new Set(apkAssets);
 
-  const updateTemp = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-verify-apk-'));
+  const updateTemp = fs.mkdtempSync(path.join(os.tmpdir(), `${gameConfig.appId}-verify-apk-`));
   try {
     // 资源名混淆后会出现只差大小写的条目，APFS 不区分大小写，必须用 -o 覆盖，否则 unzip 会卡在交互提问。
     run('unzip', ['-o', '-q', apk, '-d', updateTemp]);

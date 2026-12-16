@@ -144,7 +144,7 @@ final class UpdateHttp {
         connection.setUseCaches(false);
         connection.setRequestProperty("Accept-Encoding", allowGzip ? "gzip" : "identity");
         connection.setRequestProperty("Cache-Control", "no-cache");
-        connection.setRequestProperty("User-Agent", "InotiaUpdater/" + BuildConfig.SHELL_VERSION);
+        connection.setRequestProperty("User-Agent", "GameUpdater/" + BuildConfig.SHELL_VERSION);
         return connection;
     }
 

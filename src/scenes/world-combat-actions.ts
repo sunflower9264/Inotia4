@@ -344,6 +344,7 @@ export class WorldCombatActionCoordinator implements WorldCombatActionOwner {
             ...selected,
             hitEffectStyle: skill.action.hitEffectStyle,
             usesSkillDamageBuff: skill.action.usesSkillDamageBuff,
+            hitAdjustmentAttribute: skill.action.hitAdjustmentAttribute,
             combatUnits: skill.action.combatUnits,
             repeat: skill.action.repeat
               ? { ...skill.action.repeat, restartAfterFrame: selected.repeat?.restartAfterFrame ?? skill.action.repeat.restartAfterFrame }

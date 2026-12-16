@@ -557,7 +557,8 @@ export function captureQuestSegmentSave(segment: QuestSegment): SaveGame<StoryWo
   const portraits = Object.fromEntries(
     Object.keys(content.world.portraits).map(key => [key, { image: content.world.portraits[key]!.file, partyIcon: '' }]),
   );
-  portraits.kiyan ??= { image: 'assets/portraits/kiyan.png', partyIcon: '' };
+  const startActor = content.campaign.start.actor;
+  portraits[startActor] ??= { image: `assets/portraits/${startActor}.png`, partyIcon: '' };
   const captured = captureSessionSave(session, content.world, {
     storyClasses: content.storyClasses,
     menuPanels: {

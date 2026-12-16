@@ -163,7 +163,7 @@ function createViewFixture() {
     dialoguePageMarkup: '',
     revealed: 999,
     portraitFile: undefined as string | undefined,
-    playerActor: 'kiyan',
+    playerActor: 'hero',
     instant: { text: '', alpha: 1, tick() {} },
   };
   const app = {
@@ -201,9 +201,9 @@ test('narration shares bottom dialogue box shell without rebuilding, hides speak
     const { view, ui, surface, domSpeaker } = createViewFixture();
 
     // 先显示一条带说话人和立绘的普通对白，建立底部对话壳层。
-    ui.dialogueLine = { speaker: '凯恩', actor: 'kiyan', portrait: 'kiyan', text: '准备好了。' };
+    ui.dialogueLine = { speaker: '主角', actor: 'hero', portrait: 'hero', text: '准备好了。' };
     ui.dialoguePageMarkup = '准备好了。';
-    ui.portraitFile = 'assets/portraits/kiyan.png';
+    ui.portraitFile = 'assets/portraits/hero.png';
     view.sync(ui);
     assert.equal(surface.clearCount, 1);
     assert.equal(domSpeaker.visible, true);
@@ -269,7 +269,7 @@ test('narration shares bottom dialogue box shell without rebuilding, hides speak
     );
 
     // 切回普通角色对白同样复用壳层且恢复立绘与说话人。
-    ui.dialogueLine = { speaker: '凯恩', actor: 'kiyan', portrait: 'kiyan', text: '走吧。' };
+    ui.dialogueLine = { speaker: '主角', actor: 'hero', portrait: 'hero', text: '走吧。' };
     ui.dialoguePageMarkup = '走吧。';
     view.sync(ui);
     assert.equal(surface.clearCount, 1, '系统旁白切回角色对白同样不重建黑框壳层');
@@ -349,7 +349,7 @@ test('narration <-> screen transitions rebuild shell cleanly and resize preserve
       text: '系统旁白正文。',
     };
     ui.dialoguePageMarkup = ui.dialogueLine.text;
-    ui.portraitFile = 'assets/portraits/kiyan.png';
+    ui.portraitFile = 'assets/portraits/hero.png';
     internal.sync(ui);
     assert.equal(surface.rects.length, 1);
     assert.equal(domSpeaker.visible, false);
