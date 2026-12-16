@@ -148,9 +148,10 @@ function comparisonParts(catalog: CharacterStatsCatalog, item: ItemDefinition, e
   numbers: EquipmentNumbers | undefined, option: EquipmentComparisonOption): DescriptionTextPart[] | undefined {
   const comparison = compareEquipment(catalog, { item, entry, numbers }, option.current);
   if (!comparison.numbers.length && !comparison.attributes.length && !comparison.traits.length) return undefined;
-  const parts: DescriptionTextPart[] = [{ text: '与当前装备对比', color: TEXT_COLORS.primary }];
+  const parts: DescriptionTextPart[] = [];
   const addLine = (...runs: DescriptionTextPart[]) => {
-    parts.push({ text: '\n' }, ...runs);
+    if (parts.length) parts.push({ text: '\n' });
+    parts.push(...runs);
   };
   for (const { label, delta } of comparison.numbers) {
     addLine(

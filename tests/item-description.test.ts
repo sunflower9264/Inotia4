@@ -127,7 +127,7 @@ test('equipment comparison shows signed numeric and modifier deltas with increas
   current.numbers={modifiers:[{stat:'strength',value:2},{stat:'vitality',value:3},{stat:'criticalRate',value:50},{stat:'hitBonus',value:20}],
     gemModifiers:[],magicPercent:0,sockets:3,enhancementUses:7,grade:7,baseAttack:288,baseDefense:55};
   const body=compared(viewed,current),parts=partsOf(body);
-  assert.ok(bodyText(body).includes('与当前装备对比'));
+  assert.equal(bodyText(body).includes('与当前装备对比'),false,'对比区不再绘制标题');
   const next=(label:string)=>{const index=parts.findIndex(part=>part.text===label);assert.ok(index>=0,`缺少 ${label}`);return parts[index+1]!;};
   assert.deepEqual(parts.find(part=>part.text==='物理攻击 '),{text:'物理攻击 ',color:'#ffffff'});
   assert.deepEqual(next('物理攻击 '),{text:'+12',color:'#00ff00'});
@@ -145,7 +145,7 @@ test('equipment comparison against an empty slot lists only green gains',()=>{
   viewed.numbers={modifiers:[{stat:'strength',value:4},{stat:'criticalRate',value:50}],gemModifiers:[],magicPercent:20,
     sockets:3,enhancementUses:7,grade:7,baseAttack:300,baseDefense:50};
   const body=compared(viewed),parts=partsOf(body);
-  assert.ok(bodyText(body).includes('与当前装备对比'));
+  assert.equal(bodyText(body).includes('与当前装备对比'),false,'对比区不再绘制标题');
   assert.deepEqual(parts.find(part=>part.text==='物理攻击 '),{text:'物理攻击 ',color:'#ffffff'});
   assert.deepEqual(parts[parts.findIndex(part=>part.text==='物理攻击 ')+1],{text:'+300',color:'#00ff00'});
   assert.deepEqual(parts[parts.findIndex(part=>part.text==='魔法攻击 ')+1],{text:'+60',color:'#00ff00'});
@@ -167,13 +167,14 @@ test('equipment comparison lists trait line differences and stays hidden when no
   const same=entry('皮甲');
   same.numbers=structuredClone(viewed.numbers);
   const hidden=compared(same,structuredClone(same));
-  assert.equal(bodyText(hidden).includes('与当前装备对比'),false,'完全相同不显示对比区');
+  assert.equal(partsOf(hidden).some(part=>part.text==='物理攻击 '||part.text==='防御力 '),false,'完全相同不显示对比行');
 
   const shared=entry('皮甲'),other=entry('皮甲');
   shared.numbers={...structuredClone(viewed.numbers),modifiers:[{stat:'strength',value:2}]};
   other.numbers={...structuredClone(viewed.numbers),modifiers:[]};
   const sharedParts=partsOf(compared(shared,other));
-  assert.ok(bodyText(compared(shared,other)).includes('与当前装备对比'),'词条差异仍显示对比区');
+  assert.deepEqual(sharedParts.find(part=>part.text==='+力量'),{text:'+力量',color:'#00ff00'},'词条差异仍显示对比行');
+  assert.equal(bodyText(compared(shared,other)).includes('与当前装备对比'),false,'对比区不绘制标题');
   assert.equal(sharedParts.some(part=>part.text.startsWith('+暴击率')||part.text.startsWith('-暴击率')),false,'相同固有属性不显示');
 });
 
