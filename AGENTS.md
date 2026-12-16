@@ -37,15 +37,24 @@ Phaser 4.2.1 + TypeScript 的艾诺迪亚4重制版。游戏行为以 `src/`、`
 
 ## 3. 测试与验证
 
-按本次改动的行为和直接依赖选相关测试：
+默认用 `npm run test:affected` 自动计算并运行受本次改动影响的静态校验与测试；也可按需单跑指定文件：
 
 ```bash
+npm run test:affected
 npm test -- tests/combat.test.ts
 ```
 
-TypeScript 改动先过 `npm run typecheck`；源码或工具结构调整后跑 `npm run lint:code`。内容、校验器或素材引用变化跑 `npm run validate:content`；素材引用或图集映射变化跑 `npm run audit:assets`；内容构建链路变化跑 `npm run test:content-build`；文档或核心路径变化跑 `npm run lint:wiki`。其余命令见 `package.json`。
+代码级强制门禁（不依赖文档记忆）：
 
-相关检查通过后继续完成任务；只有新改动、新失败或未解决疑点才扩大测试。全量单测 `npm run test:all` 只在用户明确要求时运行；任务定义静态契约用 `npm run test:quest-contract`，任务段存档回归用 `npm run test:quest-scenarios` 单独运行。
+| 规则 | 强制执行机制 |
+|---|---|
+| 提交前必须同步更新并通过受影响测试与校验 | `.githooks/pre-commit` 自动执行 `node tools/test-affected.ts --staged --mode=commit`（由 `npm run hooks:install` / `postinstall` 配置 `core.hooksPath = .githooks`） |
+| 推送前必须通过全量受影响测试（含提交时延后的重型与间接测试） | `.githooks/pre-push` 自动执行 `node tools/test-affected.ts --base <upstream> --mode=full` |
+| 发布构建前不得遗留失败测试 | `tools/deploy.ts` 在 `npm run build` 前强制执行 `test-affected --mode=full` |
+| 分层依赖、代码风格与禁用 API | `tests/domain-dag-and-session-collaborators.test.ts` 与 `tools/lint-code.ts` |
+| 内容、素材与 Wiki 契约 | `tools/validate-content.ts`、`tools/prune-assets.ts --check`、`tools/lint-wiki.ts` |
+
+全量单测 `npm run test:all` 只在用户明确要求时运行；任务定义静态契约用 `npm run test:quest-contract`，任务段存档回归用 `npm run test:quest-scenarios` 单独运行。
 
 **验证不主动调用浏览器。** Playwright、headless Chrome 及等价手段都不自行启动；界面与真机效果交给用户验收，只有用户明确要求时才用浏览器。
 

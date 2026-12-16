@@ -18,7 +18,8 @@
   "scripts": {
     "dev": "vite",
     "patch:phaser": "node tools/patch-phaser.ts",
-    "postinstall": "node tools/patch-phaser.ts",
+    "postinstall": "node tools/patch-phaser.ts && node tools/setup-hooks.ts",
+    "hooks:install": "node tools/setup-hooks.ts",
     "predev": "npm run patch:phaser",
     "prebuild": "npm run atlas:all && npm run patch:phaser",
     "serve": "node tools/serve-built.ts",
@@ -27,6 +28,7 @@
     "typecheck": "tsc --noEmit",
     "typecheck:tools": "tsc -p tsconfig.tools.json --noEmit",
     "test": "node tools/test.ts",
+    "test:affected": "node tools/test-affected.ts",
     "test:all": "node tools/test.ts --all",
     "test:quest-contract": "node tools/test.ts tests/quest-definition-contract.test.ts",
     "test:quest-scenarios": "node tools/test.ts tests/quest-segment-save.test.ts",

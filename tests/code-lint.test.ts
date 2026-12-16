@@ -74,4 +74,10 @@ test('lintCode detects explicit any, empty catch, stale work refs, non-erasable 
   assert.ok(rules.has('no-nested-test-file'), 'detects test entrypoints outside tests/ root');
   assert.ok(rules.has('max-file-lines'), 'detects file exceeding max line threshold');
   assert.ok(rules.has('max-cyclomatic-complexity'), 'detects function exceeding cyclomatic complexity limit');
+
+  const scopedViolations = lintCode(tempRoot, ['src/rendering/bad-load.ts']);
+  assert.deepEqual(
+    scopedViolations.map(v => `${v.file}:${v.rule}`),
+    ['src/rendering/bad-load.ts:no-direct-scene-load'],
+  );
 });

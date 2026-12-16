@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-16] fix & chore | 修复全量测试 31 项失败并落地代码级受影响测试同步门禁
+
+- **测试基线修复（17 个测试文件 + `tests/fixtures/story-actor-ledger.json`）**：排查并修复 `npm run test:all` 暴露的全部 31 处失败——补齐 `798f41df` 引入的剧情归属必填字段夹具（4 文件 13 例），同步地图裁剪（`84db76e9`）、挑战模式新增出口（`00ae0003`）、51 任务回滚与单次支线重构（`5e356d69`/`ed53af8b`/`4d4f9661`）、声明式世界规则迁移（`1553cc98`/`b3e998a1`/`3d4ba7e8`）与 batch2 对白变更的 12 个内容/行为测试预期，并将 `tests/composition-services.test.ts` 中 `installDisplayResumeRecovery` 的真实时钟 `setTimeout` 竞态改为确定性 `t.mock.timers`。
+- **代码级测试同步门禁（`tools/test-affected.ts`、`tools/setup-hooks.ts`、`.githooks/pre-commit`、`.githooks/pre-push`、`tools/lint-code.ts`、`tools/test.ts`、`tools/deploy.ts`、`src/application/world-campaign-validation.ts`）**：用自动化静态逆依赖图、符号级 `public/content/` 桶映射（含动态 `world.maps[].file` 与夹具/工具引用）和 Git 钩子替代 `AGENTS.md` 纯文字约定——`pre-commit` 自动跑增量 `lint:code`、类型/内容/Wiki 校验与受影响测试，`pre-push` 与 `deploy` 强制跑 `--mode=full` 无延后全集；同时导出 `parseTypedCampaign(value: ParsedCampaign)` 防止强类型夹具漏填归属字段。
+- **门禁自测与历史回放验证（`tests/test-affected.test.ts`、`tests/code-lint.test.ts`、`tests/test-runner.test.ts`）**：验证全部 `public/content/*.json` 与 `tests/` 内容读取 helper 注册无遗漏、历史破坏性提交（`798f41df`、`00ae0003`、`84db76e9`、`5e356d69`）100% 命中对应测试，并在临时工作树中实测 `.githooks/pre-commit` 拦截未同步测试的提交并在补齐测试后放行。
+
+---
+
 ## [2026-12-16] feat | 新增「剧情改动工作台」标签页，双栏对照原版与当前剧情改动
 
 - **确定性基线提取器与只读数据层（`tools/generate-story-changes-baseline.ts`、`tools/warrior-viewer/story-changes-types.ts`、`story-changes-baseline.ts`、`story-changes-notes*.ts`）**：从原版基线（`7f5578b6`）与重构前基线（`5e356d69`）对比当前 `public/content/` 生成 271 条任务改动与 5 项世界机制迁移的只读基线快照（精确归因 38/38 条防重刷新规则、48/48 项任务道具掉率调整、1 处敌人名称勘误与 2 张地图 11 处退役地面拾取点清理），并为 129 条重构任务与 3 条支线第 5 批任务补齐 132 条以 `HEAD` 实情为准的人工原版/现版对照摘要。

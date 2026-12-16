@@ -174,10 +174,29 @@ function collectCommentViolations(rel: string, content: string, violations: Lint
   }
 }
 
-export function lintCode(rootDir: string): LintViolation[] {
+function normalizeSelectedFiles(rootDir: string, onlyFiles: readonly string[]): string[] {
+  const results: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of onlyFiles) {
+    const full = path.resolve(rootDir, raw);
+    const rel = toPosix(path.relative(rootDir, full));
+    if (seen.has(rel)) continue;
+    if (!rel.endsWith('.ts') || rel.endsWith('.d.ts')) continue;
+    if (!rel.startsWith('src/') && !rel.startsWith('tools/') && !rel.startsWith('tests/')) continue;
+    if (!fs.existsSync(full) || !fs.statSync(full).isFile()) continue;
+    seen.add(rel);
+    results.push(full);
+  }
+  return results.sort();
+}
+
+export function lintCode(rootDir: string, onlyFiles?: readonly string[]): LintViolation[] {
   const violations: LintViolation[] = [];
-  const roots = [path.join(rootDir, 'src'), path.join(rootDir, 'tools')];
-  const files = roots.flatMap(dir => collectTsFiles(dir)).concat(collectTsFiles(path.join(rootDir, 'tests')));
+  const files = onlyFiles !== undefined
+    ? normalizeSelectedFiles(rootDir, onlyFiles)
+    : [path.join(rootDir, 'src'), path.join(rootDir, 'tools')]
+        .flatMap(dir => collectTsFiles(dir))
+        .concat(collectTsFiles(path.join(rootDir, 'tests')));
 
   for (const fullPath of files) {
     const rel = toPosix(path.relative(rootDir, fullPath));
@@ -333,7 +352,10 @@ export function lintCode(rootDir: string): LintViolation[] {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const violations = lintCode(root);
+  const argv = process.argv.slice(2);
+  const filesFlag = argv.indexOf('--files');
+  const onlyFiles = filesFlag >= 0 ? argv.slice(filesFlag + 1) : undefined;
+  const violations = lintCode(root, onlyFiles);
   if (violations.length > 0) {
     console.error(`lint-code 失败（共 ${violations.length} 处违规）：`);
     for (const v of violations) {
@@ -341,9 +363,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     }
     process.exitCode = 1;
   } else {
-    const fileCount =
-      collectTsFiles(path.join(root, 'src')).length +
-      collectTsFiles(path.join(root, 'tools')).length;
+    const fileCount = onlyFiles !== undefined
+      ? normalizeSelectedFiles(root, onlyFiles).length
+      : collectTsFiles(path.join(root, 'src')).length + collectTsFiles(path.join(root, 'tools')).length;
     console.log(`lint-code 通过：已检查 ${fileCount} 个 TypeScript 文件，0 处违规。`);
   }
 }

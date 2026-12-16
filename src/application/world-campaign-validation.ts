@@ -792,6 +792,11 @@ function collectCastAuthorities(
   }
 }
 
+/** 对已按 ParsedCampaign 构造的强类型战役夹具执行完整 schema 与归属校验，避免漏填必填字段逃过编译检查。 */
+export function parseTypedCampaign(value: ParsedCampaign): ParsedCampaign {
+  return parseCampaign(value);
+}
+
 export function parseCampaign(value: unknown): ParsedCampaign {
   campaignSchema(value, 'campaign');
   const result = structuredClone(value) as ParsedCampaign;

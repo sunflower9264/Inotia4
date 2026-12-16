@@ -108,6 +108,14 @@ test('a child process that cannot start reports its error and fails', t => {
   assert.deepEqual(h.messages, ['npm unavailable']);
 });
 
+test('affected mode delegates directly to tools/test-affected.ts', t => {
+  const h = harness(t, [0]);
+  assert.equal(h.run(['--affected', '--dry-run']), 0);
+  assert.deepEqual(h.calls, [
+    { command: process.execPath, args: ['tools/test-affected.ts', '--dry-run'], cwd: h.root, stdio: 'inherit' },
+  ]);
+});
+
 test('an interrupted child process returns failure', t => {
   const h = harness(t);
   const result = runTests(['tests/first.test.ts'], h.root,

@@ -217,6 +217,11 @@ async function main(): Promise<number> {
         for (const err of wiki.errors) console.error(`  - ${err}`);
         return 1;
       }
+      const hasOriginMain = spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'], { cwd: ROOT }).status === 0;
+      const affectedArgs = hasOriginMain
+        ? ['tools/test-affected.ts', '--base', 'origin/main', '--include-working', '--mode=full', '--skip-static']
+        : ['tools/test-affected.ts', '--mode=full', '--skip-static'];
+      run(process.execPath, affectedArgs);
       run(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build']);
     } catch (error) {
       console.error(error instanceof Error ? error.message : String(error));

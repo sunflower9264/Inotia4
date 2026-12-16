@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import {
+  analyzeAffected,
+  buildRepoGraph,
+  CONTENT_HELPER_FILES,
+  HEAVY_DEFERRED_ON_TRANSITIVE,
+  IGNORED_CONTENT_FILES,
+} from '../tools/test-affected.ts';
+import { HOOKS_DIR, setupGitHooks } from '../tools/setup-hooks.ts';
+
+const REPO_ROOT = path.resolve(import.meta.dirname, '..');
+const REPO_GRAPH = buildRepoGraph(REPO_ROOT);
+
+test('git hooks exist and are executable on POSIX', () => {
+  for (const hook of ['pre-commit', 'pre-push']) {
+    const full = path.join(REPO_ROOT, HOOKS_DIR, hook);
+    assert.ok(fs.existsSync(full), `missing ${HOOKS_DIR}/${hook}`);
+    const content = fs.readFileSync(full, 'utf8');
+    assert.match(content, /tools\/test-affected\.ts/, `${hook} must invoke tools/test-affected.ts`);
+    if (process.platform !== 'win32') {
+      const mode = fs.statSync(full).mode;
+      assert.ok((mode & 0o111) !== 0, `${HOOKS_DIR}/${hook} must be executable`);
+    }
+  }
+});
+
+test('setupGitHooks skips cleanly outside a git checkout', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-hooks-nogit-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const result = setupGitHooks(dir);
+  assert.equal(result.configured, false);
+});
+
+test('every public/content JSON file (except explicitly ignored ones) maps cleanly and every content-reading test helper is registered', () => {
+  const contentDir = path.join(REPO_ROOT, 'public', 'content');
+  const jsonFiles = fs.readdirSync(contentDir).filter(name => name.endsWith('.json') && !IGNORED_CONTENT_FILES.has(name));
+  for (const name of jsonFiles) {
+    const plan = analyzeAffected(REPO_ROOT, [`public/content/${name}`], { mode: 'full', graph: REPO_GRAPH });
+    assert.ok(plan.validators.includes('validate:content'), `${name} must trigger validate:content`);
+    assert.ok(plan.testsToRun.length > 0, `public/content/${name} mapped to 0 tests`);
+  }
+
+  // Prevent silent drift if a new non-test file under tests/ reads public/content directly.
+  const walk = (dir: string): string[] => {
+    const out: string[] = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walk(full));
+      else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts')) out.push(full);
+    }
+    return out;
+  };
+  const unregistered: string[] = [];
+  for (const full of walk(path.join(REPO_ROOT, 'tests'))) {
+    const rel = path.relative(REPO_ROOT, full).split(path.sep).join('/');
+    const text = fs.readFileSync(full, 'utf8');
+    if (/public\/content/.test(text) && !CONTENT_HELPER_FILES.has(rel)) {
+      unregistered.push(rel);
+    }
+  }
+  assert.deepEqual(unregistered, [], `unregistered content-reading helper(s) in tests/: ${unregistered.join(', ')}`);
+});
+
+test('retroactive regression coverage: real past breaking changes select every test they broke in commit mode', () => {
+  // 1. Commit 798f41df: mandatory script owner in world-campaign-validation.ts
+  const schemaPlan = analyzeAffected(REPO_ROOT, ['src/application/world-campaign-validation.ts'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.ok(schemaPlan.validators.includes('typecheck'));
+  assert.ok(schemaPlan.validators.includes('lint:code'));
+  assert.ok(schemaPlan.validators.includes('validate:content'));
+  for (const expected of [
+    'tests/declarative-contract-validation-review.test.ts',
+    'tests/declarative-world-state.test.ts',
+    'tests/quest-condition-and-handover.test.ts',
+    'tests/story-implicit-actors.test.ts',
+  ]) {
+    assert.ok(schemaPlan.testsToRun.includes(expected), `world-campaign-validation change must select ${expected}`);
+  }
+
+  // 2. Commit 84db76e9 & 00ae0003: world.json / maps/*.json changes
+  const mapPlan = analyzeAffected(REPO_ROOT, ['public/content/world.json', 'public/content/maps/goblin-s-lair-2-86774f0b.json'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.ok(mapPlan.testsToRun.includes('tests/story-actor-ledger.test.ts'), 'world.json change must select story-actor-ledger');
+  assert.ok(mapPlan.testsToRun.includes('tests/chest-reachability.test.ts'), 'maps/* change must select chest-reachability');
+
+  // 3. Commit 5e356d69: items.json change
+  const itemPlan = analyzeAffected(REPO_ROOT, ['public/content/items.json'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.ok(itemPlan.testsToRun.includes('tests/inventory.test.ts'), 'items.json change must select inventory.test.ts');
+
+  // 4. Campaign edits: all 9 campaign-broken tests run immediately in commit mode
+  const campaignPlan = analyzeAffected(REPO_ROOT, ['public/content/campaign.json'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.ok(campaignPlan.validators.includes('validate:content'));
+  assert.ok(campaignPlan.validators.includes('story:audit'));
+  for (const expected of [
+    'tests/boss-engagement.test.ts',
+    'tests/inventory.test.ts',
+    'tests/main-story-presentation-batch3.test.ts',
+    'tests/movement.test.ts',
+    'tests/quest-enemies.test.ts',
+    'tests/quest-rewards.test.ts',
+    'tests/story-character-locations.test.ts',
+    'tests/story-location-effect.test.ts',
+    'tests/story-map-objects.test.ts',
+    'tests/story-performance.test.ts',
+  ]) {
+    assert.ok(campaignPlan.testsToRun.includes(expected), `campaign.json change must select ${expected} in commit mode`);
+  }
+});
+
+test('commit mode defers heavy transitive outliers while full mode runs everything without deferral', () => {
+  const commitPlan = analyzeAffected(REPO_ROOT, ['src/domain/bag.ts'], { mode: 'commit', graph: REPO_GRAPH });
+  const fullPlan = analyzeAffected(REPO_ROOT, ['src/domain/bag.ts'], { mode: 'full', graph: REPO_GRAPH });
+  assert.deepEqual(fullPlan.deferredTests, []);
+  for (const deferred of commitPlan.deferredTests) {
+    assert.ok(fullPlan.testsToRun.includes(deferred), `full mode must include deferred test ${deferred}`);
+  }
+  for (const heavy of HEAVY_DEFERRED_ON_TRANSITIVE) {
+    const directPlan = analyzeAffected(REPO_ROOT, [heavy], { mode: 'commit', graph: REPO_GRAPH });
+    assert.ok(directPlan.testsToRun.includes(heavy), `directly editing ${heavy} must run it in commit mode`);
+  }
+});
+
+test('tool, fixture, config, and wiki changes route to exact validators and tests', () => {
+  const fixturePlan = analyzeAffected(REPO_ROOT, ['tests/fixtures/story-actor-ledger.json'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.ok(fixturePlan.testsToRun.includes('tests/story-actor-ledger.test.ts'));
+
+  const toolPlan = analyzeAffected(REPO_ROOT, ['tools/test.ts'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.ok(toolPlan.validators.includes('typecheck:tools'));
+  assert.ok(toolPlan.validators.includes('lint:code'));
+  assert.ok(toolPlan.testsToRun.includes('tests/test-runner.test.ts'));
+
+  const endpointPlan = analyzeAffected(REPO_ROOT, ['config/endpoints.json'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.ok(endpointPlan.testsToRun.includes('tests/endpoints.test.ts'));
+
+  const wikiPlan = analyzeAffected(REPO_ROOT, ['AGENTS.md'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.deepEqual(wikiPlan.validators, ['lint:wiki']);
+});

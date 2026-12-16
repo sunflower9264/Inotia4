@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+set -eu
+exec node tools/test-affected.ts --staged --mode=commit

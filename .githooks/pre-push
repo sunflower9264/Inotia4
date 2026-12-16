@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+set -eu
+
+if git rev-parse --verify --quiet '@{u}' >/dev/null 2>&1; then
+  BASE='@{u}'
+elif git rev-parse --verify --quiet 'origin/main' >/dev/null 2>&1; then
+  BASE='origin/main'
+else
+  exit 0
+fi
+
+exec node tools/test-affected.ts --base "$BASE" --mode=full
