@@ -125,7 +125,7 @@ export const CHARACTER_ATLAS_PAGES: readonly CharacterAtlasPage[] = ([
   ["17ae55d219-000",1022,1024],
   ["9f7595ab37-000",1022,999],
   ["c57a5f8087-000",1020,1002],
-  ["62a3d5e02b-000",1022,1005],
+  ["62a3d5e02b-000",1022,1004],
   ["7a59e95cbd-000",1022,994],
   ["86bf7f63f1-000",1022,995],
   ["4d1d698ee8-000",1021,995],
@@ -599,7 +599,7 @@ const BY_FILE_ROWS: readonly string[] = [
   "assets/characters/story-pope-erasmus-6425bd68|idle-east-normal,812efce27f,126*8|idle-north-normal,9cc1efb11a,126*8",
   "assets/characters/story-preview-assassin|idle-south-normal,661a21cb56,124*14",
   "assets/characters/story-preview-dark-knight|idle-south-normal,ed0b7cf2ae,124*14",
-  "assets/characters/story-preview-lancer|idle-south-normal,c413456fda,124*14",
+  "assets/characters/story-preview-lancer|idle-south-normal,5f9c4d4081,124*14",
   "assets/characters/story-preview-priest|idle-south-normal,09b946d8cb,123*14",
   "assets/characters/story-preview-ranger|idle-south-normal,79f9d149f5,124*14",
   "assets/characters/story-preview-warlock|idle-south-normal,98d15b7966,124*14",
@@ -636,4 +636,4 @@ const BY_FILE_ROWS: readonly string[] = [
 const byFile: Record<string, CharacterAtlasEntry> = {};
 eachRow(BY_FILE_ROWS, (file, [prefix, pages]) => { byFile[file] = { pages: runs(pages!), prefix: prefix! }; });
 export const CHARACTER_ATLAS_BY_FILE: Readonly<Record<string, CharacterAtlasEntry>> = byFile;
-export const CHARACTER_ATLAS_SOURCE_DIGEST = "fd322dc7c31f229cd1158bc8ddd9eca3f9db718706b92889b26215fafc8e935c";
+export const CHARACTER_ATLAS_SOURCE_DIGEST = "118af325e730f8ee87d5e53b685465d6a1a5ceceed04188439b77a27ac56a4e1";

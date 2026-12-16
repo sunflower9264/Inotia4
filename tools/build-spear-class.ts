@@ -741,10 +741,11 @@ function buildCharacterActors(
 
   const previewArmor = wardrobe.equipment['dragon-scale-armor'];
   if (!previewArmor) throw new Error('缺少龙枪预览护甲装备：dragon-scale-armor');
+  // 选职预览展示最高等级长枪 105 级苍龙破渊枪（外观 spear-style-14）；开局装备仍由 startingEquipment 决定。
   const previewVariants: Record<string, string> = {
     ...wardrobe.defaults,
     ...previewArmor.main,
-    spear: DEFAULT_SPEAR_STYLE.styleId,
+    spear: resolveSpearWeaponStyle('sovereign-dragon-spear').styleId,
   };
   const battleVariants: Record<string, string> = {
     ...wardrobe.defaults,
