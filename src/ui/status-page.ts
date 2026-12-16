@@ -115,8 +115,8 @@ export class StatusPage {
       this.addStatusText(`attribute-${stat}-name`, attribute.name, adjusting ? 531 : 525, bandY + 10, 23);
       // 主数字只算角色自身点数（职业基础 + 已分配 + 本次待确认），装备加成单独用绿色 +x 显示。
       const equipmentBonus = equipmentBonuses.get(stat) ?? 0;
-      this.addStatusText(`attribute-${stat}-value`, String(attributes[stat] - equipmentBonus), adjusting ? 730 : 656, bandY + 9, 23, GOLD, 1, 0);
-      this.addStatusText(`attribute-${stat}-equipment`, equipmentBonus ? `+${equipmentBonus}` : '', adjusting ? 734 : 660, bandY + 14, 18, TEXT_COLORS.success);
+      this.addStatusText(`attribute-${stat}-value`, String(attributes[stat] - equipmentBonus), adjusting ? 751 : 656, bandY + 9, 23, GOLD, 1, 0);
+      if (!adjusting) this.addStatusText(`attribute-${stat}-equipment`, equipmentBonus ? `+${equipmentBonus}` : '', 660, bandY + 14, 18, TEXT_COLORS.success);
       const added = (allocated?.[stat] ?? 0) + (this.allocation?.pending[stat] ?? 0);
       if (adjusting) this.addStatusText(`attribute-${stat}-added`, added >= 1 ? `+${added}` : '', 781, bandY + 9, 23, '#e1823b');
       if (adjusting && this.allocation) {
@@ -271,7 +271,7 @@ export class StatusPage {
       const stat = PRIMARY_STATS[index]; const equipmentBonus = equipmentBonuses.get(stat) ?? 0;
       text(`attribute-${stat}-name`, attribute.name);
       text(`attribute-${stat}-value`, String((this.allocation?.attributes[stat] ?? member.panel.attributes[stat]) - equipmentBonus));
-      text(`attribute-${stat}-equipment`, equipmentBonus ? `+${equipmentBonus}` : '');
+      if (!this.adjusting) text(`attribute-${stat}-equipment`, equipmentBonus ? `+${equipmentBonus}` : '');
       const added = (heroForAllocation?.allocated[stat] ?? 0) + (this.allocation?.pending[stat] ?? 0);
       text(`attribute-${stat}-added`, added ? `+${added}` : '');
       const buttons = this.allocationButtons.get(stat); buttons?.minus.getData('setEnabled')?.((this.allocation?.pending[stat] ?? 0) > 0); buttons?.plus.getData('setEnabled')?.((this.allocation?.remainingPoints ?? 0) > 0);

@@ -684,9 +684,9 @@ test('status page shows equipment attribute bonuses in green beside the characte
   assert.ok(strengthBonus(),'力量显示装备加成 +3');
   assert.ok(visibleDomLabels(f).some(label=>label.text===String(ownStrength())&&label.anchor[0]===1),'主数字扣除装备加成，只显示角色自身点数');
   f.scene.click(f.scene.button('查看属性加点'));
-  assert.ok(equipmentLabels().some(label=>label.text==='+3'),'加点视图继续显示装备加成');
+  assert.equal(equipmentLabels().filter(label=>label.text.startsWith('+')).length,0,'加点视图不显示绿色装备加成');
   f.scene.click(f.scene.button('增加力量'));
-  assert.ok(strengthBonus(),'加点后装备加成不变');
+  assert.equal(equipmentLabels().filter(label=>label.text.startsWith('+')).length,0,'加点后仍不显示绿色装备加成');
   assert.ok(visibleDomLabels(f).some(label=>label.text===String(ownStrength()+1)&&label.anchor[0]===1),'加点视图主数字随待确认加点变化，仍不含装备加成');
 });
 
