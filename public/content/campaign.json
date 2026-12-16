@@ -19108,24 +19108,6 @@
               "text": "……知道了。",
               "speaker": "凯恩",
               "actor": "kiyan"
-            },
-            {
-              "type": "dialogue",
-              "text": "……为什么要选我？",
-              "speaker": "凯恩",
-              "actor": "kiyan"
-            },
-            {
-              "type": "dialogue",
-              "text": "因为你看上去，不像会轻易听命的人。",
-              "speaker": "费罗赛普妮",
-              "actor": "portia"
-            },
-            {
-              "type": "dialogue",
-              "text": "……",
-              "speaker": "凯恩",
-              "actor": "kiyan"
             }
           ],
           "commands": [],

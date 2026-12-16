@@ -13,7 +13,7 @@ test('主线演出 / meet-portia 费罗赛普妮初次见面：有来有回，�
     segment.assertCompleted();
 
     assert.ok(segment.h.lines.some(text => text.includes('嘴上说没有')));
-    assert.ok(segment.h.lines.some(text => text.includes('不像会轻易听命')));
+    assert.ok(segment.h.lines.some(text => text.includes('……知道了。')));
     assert.deepEqual(segment.h.session.rewardReceiptFor('meet-portia'), {
       experience: 298,
       money: moneyGain(10),
@@ -62,8 +62,7 @@ test('主线演出 / 第三批对白结构守卫：只插对白，命令、出�
     target: { script: 'complete:meet-portia', node: 'reward-popup' },
   });
 
-  assert.ok(dialogueTexts('event-9', 'scene-1').includes('……为什么要选我？'));
-  assert.ok(dialogueTexts('event-9', 'scene-1').includes('因为你看上去，不像会轻易听命的人。'));
+  assert.ok(dialogueTexts('event-9', 'scene-1').includes('……知道了。'));
   assert.deepEqual(scriptNode('event-9', 'scene-1').commands, []);
   assert.equal(scriptNode('event-9', 'scene-1').exit.type, 'branch');
 
