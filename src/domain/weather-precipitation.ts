@@ -85,7 +85,7 @@ export const PRECIPITATION_TUNING_RANGES: Readonly<Record<PrecipitationNumericTu
 };
 
 export const RUNTIME_PRECIPITATION_TUNING: Readonly<Record<PrecipitationKind, PrecipitationTuning>> = {
-  rain: { intensity: 55, scale: 1, opacity: 92, wind: 20, fallSpeed: 100, rainSplash: true, snowMelt: false },
+  rain: { intensity: 55, scale: 0.6, opacity: 80, wind: 20, fallSpeed: 100, rainSplash: true, snowMelt: false },
   snow: { intensity: 55, scale: 1, opacity: 100, wind: 18, fallSpeed: 96, rainSplash: false, snowMelt: true },
 };
 
