@@ -889,8 +889,10 @@ test('organise sits outside the bag frame right edge, top aligned with the frame
   const f=fixture();t.after(f.cleanup);f.menu.show('bag');
   const organize=f.scene.button('整理'),all=f.scene.button('全部');
   const organizeArea=organize.input!.hitArea;
-  assert.deepEqual([organize.x,organize.y],[926,0],'整理紧贴分类栏右侧并与框顶对齐');
-  assert.equal(organize.x,all.x+all.width,'整理不再压在分类栏或页签行上');
+  assert.deepEqual([organize.x,organize.y],[960,0],'整理位于背包外框右侧边框之外并与框顶对齐');
+  assert.equal(organize.x,BAG_OUTER_FRAME.x+BAG_OUTER_FRAME.width+8,'整理左缘距外框右缘留 8 像素间隙');
+  assert.ok(organize.x>all.x+all.width,'整理不再压在分类栏或页签行上');
+  assert.ok(organize.x>BAG_OUTER_FRAME.x+BAG_OUTER_FRAME.width,'整理左缘在外框右边框之外');
   assert.equal(organizeArea.width,110);assert.equal(organizeArea.height,44);
   assert(f.scene.canHit(organize));f.scene.click(organize);
   f.scene.resize(700,480);assert(f.scene.canHit(f.scene.button('整理')),'重排后仍能点击');
