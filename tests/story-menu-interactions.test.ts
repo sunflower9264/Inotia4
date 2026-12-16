@@ -306,6 +306,17 @@ function setHeroWeapon(f: ReturnType<typeof fixture>, sockets: number, uses: num
   return weapon;
 }
 
+function setHeroEquipmentStrength(f: ReturnType<typeof fixture>, value: number) {
+  const equipment = f.hero.bag.equipmentFor('player'), equipped = new Set(Object.values(equipment));
+  const state = f.hero.bag.captureState();
+  for (const entry of state.instances) {
+    if (!equipped.has(entry.id) || !entry.numbers) continue;
+    entry.numbers.modifiers = []; entry.numbers.gemModifiers = [];
+    if (entry.id === equipment['main-hand'] && value) entry.numbers.modifiers.push({ stat: 'strength', value });
+  }
+  f.hero.bag.restoreState(state);
+}
+
 function openHeroForge(f: ReturnType<typeof fixture>, label = '强化/镶嵌') {
   f.menu.show('bag'); f.scene.click(f.scene.button('主手')); f.scene.click(f.scene.button(label));
   assert.ok(f.internals.forge, 'forge 已打开');
@@ -660,6 +671,34 @@ test('status page shows party group magic resistance and drops it when the membe
   assert.equal(Math.round((value()-before)*10)/10,3,'佣兵团技能 +30‰ 显示为 +3.0%');
   f.session.party!.reserve(member.id);f.session.party!.dismiss(member.id);
   assert.equal(value(),before,'佣兵离开名册后面板恢复');
+});
+
+test('status page shows equipment attribute bonuses in green beside the character own points',t=>{
+  const f=fixture();t.after(f.cleanup);setHeroEquipmentStrength(f,3);
+  f.hero.addExperience(f.hero.player.nextLevelExperience);
+  const ownStrength=()=>f.hero.panel.attributes.strength-3;
+  f.menu.show('status');
+  const equipmentLabels=()=>visibleDomLabels(f).filter(label=>label.style.color==='#8fd18a');
+  const strengthBonus=()=>equipmentLabels().find(label=>label.text==='+3');
+  assert.equal(equipmentLabels().filter(label=>label.text.startsWith('+')).length,1,'只有获得装备加成的属性显示绿色加成');
+  assert.ok(strengthBonus(),'力量显示装备加成 +3');
+  assert.ok(visibleDomLabels(f).some(label=>label.text===String(ownStrength())&&label.anchor[0]===1),'主数字扣除装备加成，只显示角色自身点数');
+  f.scene.click(f.scene.button('查看属性加点'));
+  assert.ok(equipmentLabels().some(label=>label.text==='+3'),'加点视图继续显示装备加成');
+  f.scene.click(f.scene.button('增加力量'));
+  assert.ok(strengthBonus(),'加点后装备加成不变');
+  assert.ok(visibleDomLabels(f).some(label=>label.text===String(ownStrength()+1)&&label.anchor[0]===1),'加点视图主数字随待确认加点变化，仍不含装备加成');
+});
+
+test('status page hides the green equipment bonus when the member has none',t=>{
+  const f=fixture();t.after(f.cleanup);setHeroEquipmentStrength(f,0);
+  f.hero.addExperience(f.hero.player.nextLevelExperience);
+  f.menu.show('status');
+  assert.equal(visibleDomLabels(f).filter(label=>label.style.color==='#8fd18a'&&label.text.startsWith('+')).length,0,'无装备加成时不显示绿色数字');
+  f.scene.click(f.scene.button('查看属性加点'));
+  assert.equal(visibleDomLabels(f).filter(label=>label.style.color==='#8fd18a'&&label.text.startsWith('+')).length,0,'加点视图同样不显示绿色数字');
+  f.scene.click(f.scene.button('增加力量'));
+  assert.equal(visibleDomLabels(f).find(label=>label.style.color==='#e1823b'&&label.text.startsWith('+'))?.text,'+1','橙色加点计数不受影响');
 });
 
 test('character titles stay clear of content-frame shadows and all attribute labels are Chinese',t=>{

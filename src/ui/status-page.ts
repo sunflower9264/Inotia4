@@ -7,6 +7,7 @@ import { memberSkillGrowth } from '../domain/battle.ts';
 import { AttributeAllocation } from '../domain/attribute-allocation.ts';
 import { effectiveCharacterPanel, PRIMARY_STATS, type PrimaryStat } from '../domain/character-stats.ts';
 import { equipmentCombatProcs } from '../domain/equipment-combat-procs.ts';
+import { equipmentModifierTotals } from '../domain/equipment-modifiers.ts';
 import type { BattleStatKey } from '../domain/battle-semantics.ts';
 import { memberCombatModifiers } from '../domain/party-combat.ts';
 import { memberArt as memberArtwork } from '../domain/menu-panels.ts';
@@ -101,6 +102,7 @@ export class StatusPage {
   private renderStatusRight(): void {
     const v = this.host.body!, member = this.member()!, panels = this.host.app.menuPanels, character = this.host.app.storyClasses.classes.find(value => value.id === member.classId)!;
     const hero = 'source' in member && member.source !== 'mercenary' ? undefined : member, statPoints = this.allocation?.remainingPoints ?? hero?.statPoints ?? 0, attributes = this.allocation?.attributes ?? member.panel.attributes;
+    const equipmentBonuses = this.equipmentAttributeBonuses(member);
     const before = new Set(v.root.list); this.allocationButtons.clear();
     const attributeWidth = this.adjusting ? 409 : 224;
     drawSolidBorder(v, ATTRIBUTE_HEADER_X, 0, attributeWidth, ATTRIBUTE_HEADER_HEIGHT);
@@ -111,7 +113,10 @@ export class StatusPage {
       const bandY = adjusting ? 78 + index * 69 : 84 + index * 78;
       drawRoundBand(v, adjusting ? 519 : 513, bandY, adjusting ? 364 : 190, 48, 50);
       this.addStatusText(`attribute-${stat}-name`, attribute.name, adjusting ? 531 : 525, bandY + 10, 23);
-      this.addStatusText(`attribute-${stat}-value`, String(attributes[stat]), adjusting ? 751 : 684, bandY + 9, 23, GOLD, 1, 0);
+      // 主数字只算角色自身点数（职业基础 + 已分配 + 本次待确认），装备加成单独用绿色 +x 显示。
+      const equipmentBonus = equipmentBonuses.get(stat) ?? 0;
+      this.addStatusText(`attribute-${stat}-value`, String(attributes[stat] - equipmentBonus), adjusting ? 730 : 656, bandY + 9, 23, GOLD, 1, 0);
+      this.addStatusText(`attribute-${stat}-equipment`, equipmentBonus ? `+${equipmentBonus}` : '', adjusting ? 734 : 660, bandY + 14, 18, TEXT_COLORS.success);
       const added = (allocated?.[stat] ?? 0) + (this.allocation?.pending[stat] ?? 0);
       if (adjusting) this.addStatusText(`attribute-${stat}-added`, added >= 1 ? `+${added}` : '', 781, bandY + 9, 23, '#e1823b');
       if (adjusting && this.allocation) {
@@ -261,8 +266,12 @@ export class StatusPage {
       if (view) { view.fill.setCrop(0, 0, view.fill.width * ratio, view.fill.height).setVisible(width > 0); view.start.setVisible(width > 0); view.end.setX(178 + Math.max(0, width - 7)).setVisible(width > 0); }
     }
     const heroForAllocation = 'source' in member && member.source !== 'mercenary' ? undefined : member;
+    const equipmentBonuses = this.equipmentAttributeBonuses(member);
     character.attributes.forEach((attribute, index) => {
-      const stat = PRIMARY_STATS[index]; text(`attribute-${stat}-name`, attribute.name); text(`attribute-${stat}-value`, String(this.allocation?.attributes[stat] ?? member.panel.attributes[stat]));
+      const stat = PRIMARY_STATS[index]; const equipmentBonus = equipmentBonuses.get(stat) ?? 0;
+      text(`attribute-${stat}-name`, attribute.name);
+      text(`attribute-${stat}-value`, String((this.allocation?.attributes[stat] ?? member.panel.attributes[stat]) - equipmentBonus));
+      text(`attribute-${stat}-equipment`, equipmentBonus ? `+${equipmentBonus}` : '');
       const added = (heroForAllocation?.allocated[stat] ?? 0) + (this.allocation?.pending[stat] ?? 0);
       text(`attribute-${stat}-added`, added ? `+${added}` : '');
       const buttons = this.allocationButtons.get(stat); buttons?.minus.getData('setEnabled')?.((this.allocation?.pending[stat] ?? 0) > 0); buttons?.plus.getData('setEnabled')?.((this.allocation?.remainingPoints ?? 0) > 0);
@@ -272,6 +281,11 @@ export class StatusPage {
     this.statusAdjustButton?.getData('setEnabled')?.(!!hero);
     this.statusCombatValues(member).forEach((value, index) => text(`combat-${index}-value`, value));
     this.host.menuText?.renderPage('status'); this.host.sync();
+  }
+  private equipmentAttributeBonuses(member: StatusMember): ReadonlyMap<string, number> {
+    const equipment = member.bag.equipmentFor(this.host.selectedMemberId);
+    const instances = Object.values(equipment).map(id => id ? member.bag.get(id) : undefined);
+    return equipmentModifierTotals(instances);
   }
   private statusCombatValues(member: StatusMember): string[] {
     const equipment = member.bag.equipmentFor(this.host.selectedMemberId);
