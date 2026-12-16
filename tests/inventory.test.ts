@@ -58,9 +58,9 @@ test('catalogue pouches are complete, disjoint and keep crafting and equipment m
   assert.equal(sizes.weapon + sizes.armor, 676, '武器与防具合起来正好是装备类');
   assert.equal(sizes.consumable, 107);
   assert.equal(sizes.material, 32);
-  assert.equal(sizes.quest, 182);
+  assert.equal(sizes.quest, 183);
   const placed = INVENTORY_POUCHES.flatMap(inPouch);
-  assert.equal(entries.length, 997);
+  assert.equal(entries.length, 998);
   assert.equal(placed.length, entries.length);
   assert.equal(new Set(placed).size, entries.length);
 });
@@ -129,7 +129,7 @@ test('session keeps organized order across pickups and hand-in without changing 
   const definitions = catalogOf({ material:definition('材料','material'), sword:definition('剑','equipment','main-hand'),
     quest:definition('任务','quest'), potion:definition('药水','consumable') });
   const source = campaign.quests.find(quest => quest.id === 'knight-uniform')!;
-  const fixture = {...campaign, quests:Object.keys(items).map(id => ({...source, id,availableWhen:undefined,goals:[{id:'item',kind:'item' as const,target:id,quantity:2,label:id}],handoverItems:[{item:id,quantity:2}]}))};
+  const fixture = {...campaign, quests:Object.keys(items).map(id => ({...source, id,completion:'all' as const,interactionEvent:undefined,availableWhen:undefined,goals:[{id:'item',kind:'item' as const,target:id,quantity:2,label:id}],handoverItems:[{item:id,quantity:2}]}))};
   const session = new Session(fixture, undefined, undefined, definitions);
   for (const id of Object.keys(items)) session.accept(id);
   for(const id of ['material','quest','sword'])session.applyStoryCommands([{type:'item-give',item:id,quantity:1}]);

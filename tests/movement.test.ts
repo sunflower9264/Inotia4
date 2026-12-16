@@ -367,5 +367,5 @@ test('all authored walks complete with actual Arcade collisions, including paral
       for (const r of routes) { assert.equal(r.route.state, 'arrived', `${script}/${r.id}: ${r.route.error?.message}; ${JSON.stringify(r.entry.actor.position())} → ${JSON.stringify(r.route.destination)}; path ${JSON.stringify(f.navigation.path(r.entry.actor,r.route.destination))}; cast ${JSON.stringify([...cast].filter(([,e])=>e.actor.enabled()).map(([id,e])=>[id,e.actor.position()]))}`); r.entry.body.halt(); r.entry.body.setImmovable(true); }
     }
   }
-  assert.equal(walks, 1277);
+  assert.equal(walks, 1278);
 });

@@ -36,8 +36,8 @@ test('task 181 grants replacement potions directly once with more than sixteen o
   assert.deepEqual(run.definition('quest-181')!.rewards!.items,[{item:'healing-potion-m',quantity:2}]);
   for(const id of normalItems.slice(0,32))run.bag.add(id);
   assert.equal(run.accept('quest-181'),true);
-  const before=run.itemCount('healing-potion-m'),goal=run.definition('quest-181')!.goals[0];
-  for(let index=0;index<goal.quantity;index++)run.enemyDefeated({id:`mosquito-${index}`,enemyId:goal.target,x:8,y:8});
+  const before=run.itemCount('healing-potion-m');
+  run.applyStoryCommands([{type:'quest',command:{type:'script-ready',quest:'quest-181'}}]);
   assert.equal(run.complete('quest-181'),true);
   assert.equal(run.itemCount('healing-potion-m'),before+2);
   assert.equal(groundLootFor(run).forMap(campaign.start.map).length,0);

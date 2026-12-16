@@ -63,9 +63,11 @@ test('a missing NPC stays offstage after a map change and its checkpoint flag su
   const member=resolved.cast.find(member=>member.characterId==='npc-451')!;
   assert.deepEqual([member.x,member.y,member.visible,member.unpositioned],[2048,2048,false,true]);
   const {scene: _scene,bindings: _bindings,...authored}=resolved;
-  const restored=parseCampaign(JSON.parse(JSON.stringify({...campaign,scripts:{...campaign.scripts,
-    'implicit-checkpoint':{entry:'end',nodes:[{id:'end',presentation:[authored],commands:[],exit:{type:'end'}}]}}})));
-  const saved=restored.scripts['implicit-checkpoint'].nodes[0].presentation[0];
+  const restored=parseCampaign(JSON.parse(JSON.stringify({...campaign,
+    events:[...campaign.events,{id:'event-implicit-checkpoint',source:'event',script:'event-implicit-checkpoint',questIds:[],storyQuestIds:[],storyRole:'world'}],
+    scripts:{...campaign.scripts,
+      'event-implicit-checkpoint':{owner:{kind:'event',event:'event-implicit-checkpoint'},entry:'end',nodes:[{id:'end',presentation:[authored],commands:[],exit:{type:'end'}}]}}})));
+  const saved=restored.scripts['event-implicit-checkpoint'].nodes[0].presentation[0];
   assert.equal(saved.type,'stage');if(saved.type==='stage')assert.equal(saved.cast.find(member=>member.characterId==='npc-451')?.unpositioned,true);
 });
 

@@ -105,6 +105,10 @@ function makeMap(id: string, patch: Partial<WorldMap> = {}): WorldMap {
 function makeQuest(id: string, patch: Partial<CampaignQuest> = {}): CampaignQuest {
   return {
     id,
+    groupId: 'g-main',
+    eventIds: [],
+    nextQuestIds: [],
+    storyEventIds: [],
     title: id,
     description: id,
     giver: 'elder',
@@ -627,8 +631,10 @@ test('isOneTimeChest persists story-authority campaign.placements chests in cons
 
 test('content validation rejects invalid barriers, enemyRules, entityRules, and enemyPlacements, and formats story contracts cleanly', () => {
   const base = makeCampaign({
+    start: { map: 'arena', x: 64, y: 64, actor: 'hero', facing: 'south', script: 'event-intro' },
     scripts: {
-      intro: {
+      'event-intro': {
+        owner: { kind: 'event', event: 'ev-intro' },
         entry: 'n1',
         nodes: [{
           id: 'n1',
@@ -643,15 +649,20 @@ test('content validation rejects invalid barriers, enemyRules, entityRules, and 
               spawns: [{ id: 's1', enemyId: 'boss', x: 100, y: 100 }],
               barriers: [{ id: 'b1', actor: 'fence', x: 80, y: 80, facing: 'south', flip: false }],
             },
-            outcomes: { won: { script: 'intro', node: 'done' } },
+            outcomes: { won: { script: 'event-intro', node: 'done' } },
           },
         }, { id: 'done', presentation: [], commands: [], exit: { type: 'end' } }],
       },
-      unlock: {
+      'event-unlock': {
+        owner: { kind: 'event', event: 'ev-unlock' },
         entry: 'n1',
         nodes: [{ id: 'n1', presentation: [], commands: [{ type: 'flag', flag: 'flag-unlock', value: true }], exit: { type: 'end' } }],
       },
     },
+    events: [
+      { id: 'ev-intro', source: 'event', map: 'arena', script: 'event-intro', questIds: [], storyQuestIds: [], storyRole: 'world' },
+      { id: 'ev-unlock', source: 'event', map: 'arena', script: 'event-unlock', questIds: [], storyQuestIds: [], storyRole: 'world' },
+    ],
     enemyPlacements: [
       { id: 'ep-cond', map: 'arena', enemyId: 'boss', x: 120, y: 120, condition: { type: 'flag', flag: 'flag-unlock', value: true } },
     ],
@@ -676,22 +687,22 @@ test('content validation rejects invalid barriers, enemyRules, entityRules, and 
 
   // Contract formatting appends +b(N) only when barriers are non-empty.
   const withBarriers = buildStoryContractSnapshot(parsed);
-  assert.ok(withBarriers.scripts.intro.nodes.n1.exit.endsWith('+b(1)'));
+  assert.ok(withBarriers.scripts['event-intro'].nodes.n1.exit.endsWith('+b(1)'));
   const noBarriers = structuredClone(parsed);
-  delete (noBarriers.scripts.intro.nodes[0].exit as { encounter: StoryEncounter }).encounter.barriers;
-  assert.equal(buildStoryContractSnapshot(noBarriers).scripts.intro.nodes.n1.exit.includes('+b('), false);
+  delete (noBarriers.scripts['event-intro'].nodes[0].exit as { encounter: StoryEncounter }).encounter.barriers;
+  assert.equal(buildStoryContractSnapshot(noBarriers).scripts['event-intro'].nodes.n1.exit.includes('+b('), false);
 
   // Invalid barriers: duplicate id in parseCampaign & out-of-bounds / unknown actor in validateStoryReferences & snapshot restore.
   const dupBarrier = structuredClone(base);
-  (dupBarrier.scripts.intro.nodes[0].exit as { encounter: StoryEncounter }).encounter.barriers!.push({ id: 'b1', actor: 'fence', x: 96, y: 96 });
+  (dupBarrier.scripts['event-intro'].nodes[0].exit as { encounter: StoryEncounter }).encounter.barriers!.push({ id: 'b1', actor: 'fence', x: 96, y: 96 });
   assert.throws(() => parseCampaign(dupBarrier), /重复/);
 
   const badBarrierActor = structuredClone(parsed);
-  (badBarrierActor.scripts.intro.nodes[0].exit as { encounter: StoryEncounter }).encounter.barriers![0]!.actor = 'missing-actor';
+  (badBarrierActor.scripts['event-intro'].nodes[0].exit as { encounter: StoryEncounter }).encounter.barriers![0]!.actor = 'missing-actor';
   assert.throws(() => validateStoryReferences(badBarrierActor, world, battle, maps, items), /遭遇阻挡人物不存在/);
 
   const badBarrierPoint = structuredClone(parsed);
-  (badBarrierPoint.scripts.intro.nodes[0].exit as { encounter: StoryEncounter }).encounter.barriers![0]!.x = 9999;
+  (badBarrierPoint.scripts['event-intro'].nodes[0].exit as { encounter: StoryEncounter }).encounter.barriers![0]!.x = 9999;
   assert.throws(() => validateStoryReferences(badBarrierPoint, world, battle, maps, items), /位置超出地图/);
 
   const badWorld = new StoryWorldState();

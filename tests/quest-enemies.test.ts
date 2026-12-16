@@ -23,12 +23,12 @@ function sessionFor(questId:string,accept:boolean):Session{
 }
 
 test('item quest restores a story-disabled drop source while active and keeps native level',()=>{
-  const session=sessionFor('quest-171',true);
-  const mapData=map('closed-dungeon-2-563efc16');
-  session.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:mapData.id,enemyId:'enemy-enraged-magic-book-1',available:false}}]);
+  const session=sessionFor('quest-32',true);
+  const mapData=map('goblin-prison-1-cee53ab6');
+  session.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:mapData.id,enemyId:'enemy-goblin-warder-1',available:false}}]);
   const roster=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems));
-  assert.ok(roster.spawns.some(spawn=>spawn.enemyId==='enemy-enraged-magic-book-1'));
-  const definition=battle.enemies.find(enemy=>enemy.id==='enemy-enraged-magic-book-1')!;
+  assert.ok(roster.spawns.some(spawn=>spawn.enemyId==='enemy-goblin-warder-1'));
+  const definition=battle.enemies.find(enemy=>enemy.id==='enemy-goblin-warder-1')!;
   const placed=roster.enemies.find(enemy=>enemy.enemyId===definition.id)!;
   assert.equal(roster.enemySnapshot(placed.key,definition,105)?.level,definition.level,'任务怪不按玩家等级缩放');
 });
@@ -42,51 +42,51 @@ test('targetChanges enemy is protected when story-disabled',()=>{
 });
 
 test('a story-hidden enemy stays spawnable while its quest is active',()=>{
-  const session=sessionFor('quest-181',true);
-  const mapData=map('shadow-training-dungeon-2-a6b8293b');
-  const target='enemy-knife-needled-mosquitoes-1';
+  const session=sessionFor('quest-69',true);
+  const mapData=map('mine-undergrounds-b2-9407459c');
+  const target='enemy-killer-werewolf-jack-1';
   session.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:mapData.id,enemyId:target,available:false}}]);
 
   const roster=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems));
   assert.ok(roster.spawns.some(spawn=>spawn.enemyId===target),'任务进行中，剧情禁用不压任务目标');
 
-  session.applyStoryCommands([{type:'quest',command:{type:'script-complete',quest:'quest-181'}}]);
+  session.applyStoryCommands([{type:'quest',command:{type:'script-complete',quest:'quest-69'}}]);
   const completed=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems));
   assert.equal(completed.spawns.some(spawn=>spawn.enemyId===target),false,'任务结束后剧情禁用重新生效');
 });
 
 test('inactive quests do not protect their enemies',()=>{
-  const session=sessionFor('quest-181',false);
+  const session=sessionFor('quest-69',false);
   const watch=new QuestEnemyWatch(session,drops.questItems);
-  assert.equal(watch.snapshot().ids.has('enemy-knife-needled-mosquitoes-1'),false);
+  assert.equal(watch.snapshot().ids.has('enemy-killer-werewolf-jack-1'),false);
 });
 
 test('accepting a quest after entry adds its story-disabled enemy on refresh',()=>{
-  const session=sessionFor('quest-181',false);
-  const mapData=map('shadow-training-dungeon-2-a6b8293b');
-  const target='enemy-knife-needled-mosquitoes-1';
+  const session=sessionFor('quest-69',false);
+  const mapData=map('mine-undergrounds-b2-9407459c');
+  const target='enemy-killer-werewolf-jack-1';
   session.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:mapData.id,enemyId:target,available:false}}]);
   const roster=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems));
   assert.equal(roster.spawns.some(spawn=>spawn.enemyId===target),false);
-  assert.equal(session.accept('quest-181'),true);
+  assert.equal(session.accept('quest-69'),true);
   assert.ok(roster.refresh().added.some(enemy=>enemy.enemyId===target));
 });
 
 test('item goals include every enemy source for the required item',()=>{
-  const session=sessionFor('quest-171',true);
+  const session=sessionFor('quest-32',true);
   const watch=new QuestEnemyWatch(session,{
-    'enemy-a':[{item:'raging-magic-bookcores',threshold:50}],
-    'enemy-b':[{item:'raging-magic-bookcores',threshold:50}],
+    'enemy-a':[{item:'prison-key',threshold:50}],
+    'enemy-b':[{item:'prison-key',threshold:50}],
     'enemy-c':[{item:'unrelated-item',threshold:50}],
   });
   assert.deepEqual([...watch.snapshot().ids].sort(),['enemy-a','enemy-b']);
 });
 
 test('quest enemy snapshot is cached by quest-book version',()=>{
-  const session=sessionFor('quest-181',true);
+  const session=sessionFor('quest-69',true);
   const watch=new QuestEnemyWatch(session,drops.questItems);
   const first=watch.snapshot();
   const second=watch.snapshot();
   assert.equal(second.ids,first.ids,'版本未变时复用同一个 Set');
-  assert.ok(first.ids.has('enemy-knife-needled-mosquitoes-1'));
+  assert.ok(first.ids.has('enemy-killer-werewolf-jack-1'));
 });

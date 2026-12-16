@@ -19,15 +19,33 @@ const world = {
   }))
 };
 
-test('native blacklist Add suppresses steel doors and Remove allows their next appearance', () => {
-  const commands = (script: string) => campaign.scripts[script].nodes.flatMap(node => node.commands)
-    .filter(command => command.type === 'world').map(command => command.command);
-  const opening = commands('event-110').filter(command => command.kind === 'actor-visibility');
+test('declarative entityRules suppress steel doors on event-110 and restore afterlife hall door on event-331', () => {
+  const rules = campaign.entityRules ?? [];
+  const fortMap = 'fort-of-screams-floor-3-c78c50b3';
+  const opening = rules.filter(rule => rule.map === fortMap && rule.actor.startsWith('steel-door-'));
   assert.ok(opening.length >= 2);
-  assert.ok(opening.every(command => command.kind === 'actor-visibility' && !command.visible));
-  const restoring = commands('event-331').filter(command => command.kind === 'actor-visibility');
-  assert.ok(restoring.some(command => command.kind === 'actor-visibility' && command.visible
-    && command.map === 'hall-of-afterlife-0780bd4c'));
+  const session = new Session(campaign);
+  const complete = (events: string[]) => session.adoptRuntime({ ...session.runtimeState, completedEvents: events });
+  for (const rule of opening) {
+    assert.equal(session.isActorVisible(fortMap, { actor: rule.actor, characterId: rule.characterId }), true);
+  }
+  complete(['event-110']);
+  for (const rule of opening) {
+    assert.equal(session.isActorVisible(fortMap, { actor: rule.actor, characterId: rule.characterId }), false);
+  }
+
+  const afterlifeMap = 'hall-of-afterlife-0780bd4c';
+  const afterlifeDoor = rules.find(rule => rule.map === afterlifeMap && rule.actor.startsWith('steel-door-'));
+  assert.ok(afterlifeDoor);
+  const target = { actor: afterlifeDoor.actor, characterId: afterlifeDoor.characterId };
+  complete([]);
+  assert.equal(session.isActorVisible(afterlifeMap, target), true);
+  complete(['event-558']);
+  assert.equal(session.isActorVisible(afterlifeMap, target), false);
+  complete(['event-558', 'event-331']);
+  assert.equal(session.isActorVisible(afterlifeMap, target), true);
+  complete(['event-558', 'event-331', 'event-354']);
+  assert.equal(session.isActorVisible(afterlifeMap, target), false);
 });
 
 test('object absence is scoped to map and actor and survives saving before the map is visited', () => {

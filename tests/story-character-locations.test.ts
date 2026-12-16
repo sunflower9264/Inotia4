@@ -12,25 +12,25 @@ test('the native uniform event registers Gunther at the native location and late
   const placement=campaign.placements.find(placement=>placement.actor===quest.giver)!;
   assert.deepEqual([placement.map,placement.x,placement.y],['training-dungeon-one',104,488]);
   assert.equal(session.visible(placement),false);
-  const runtime=new StoryRuntime({...campaign,events:[]},{async prepare(){},capture:()=>session.captureState(),
+  const trackedEvents=campaign.events.filter(event=>event.id==='event-10'||event.id==='event-49');
+  const createRuntime=(target:Session)=>new StoryRuntime({...campaign,events:trackedEvents},{async prepare(){},capture:()=>target.captureState(),
     async present(node){const stage=node.presentation.find(action=>action.type==='stage');return stage?{stage:stageSnapshot(stage)}:{};},async finish(){},
-    currentMap:()=>session.storyWorld.currentLocation?.map,
-    apply:commit=>session.applyStoryCommands(commit.commands,commit.checkpoint),commit:commit=>session.adoptRuntime(commit.checkpoint),rollback:snapshot=>session.restoreState(snapshot as ReturnType<Session['captureState']>),
-    evaluate:(condition)=>session.evaluateCondition(condition)});
-  await runtime.start('event-10');
+    currentMap:()=>target.storyWorld.currentLocation?.map,
+    apply:commit=>target.applyStoryCommands(commit.commands,commit.checkpoint),commit:commit=>target.adoptRuntime(commit.checkpoint),rollback:snapshot=>target.restoreState(snapshot as ReturnType<Session['captureState']>),
+    evaluate:(condition)=>target.evaluateCondition(condition)});
+  const runtime=createRuntime(session);
+  await runtime.start('event-10','event-10');
   assert.equal(session.visible(placement),true);
-  const projected=session.storyWorld.projectEntities(placement.map,[placement]);
+  const projected=session.storyWorld.projectEntities(placement.map,[placement]).filter(entity=>session.visible(entity));
   assert.equal(projected.filter(entity=>entity.actor===quest.giver).length,1);
   assert.ok(session.forActor(quest.giver!).some(candidate=>candidate.id===quest.id));
   const restored=new Session(campaign);restored.restoreState(session.captureState());
   assert.equal(restored.visible(placement),true);
-  const removals=campaign.scripts['event-49'].nodes.flatMap(node=>node.commands).filter(command=>
-    command.type==='world'&&command.command.kind==='remove'&&command.command.id===placement.id
-    ||command.type==='flag'&&command.flag===placement.id);
-  assert.equal(removals.length,2);
-  restored.applyStoryCommands(removals);
+  const restoredRuntime=createRuntime(restored);
+  restoredRuntime.restore(restored.runtimeState);
+  await restoredRuntime.start('event-49','event-49');
   assert.equal(restored.visible(placement),false);
-  assert.equal(restored.storyWorld.projectEntities(placement.map,[placement]).some(entity=>entity.actor===quest.giver),false);
+  assert.equal(restored.storyWorld.projectEntities(placement.map,[placement]).filter(entity=>restored.visible(entity)).some(entity=>entity.actor===quest.giver),false);
 });
 
 test('a registered location moves an existing map actor without creating a second colliding instance',()=>{

@@ -110,6 +110,10 @@ function makeWorldAndMap(): { world: WorldIndex; maps: Map<string, WorldMap>; ba
 function makeQuest(id: string, patch: Partial<CampaignQuest> = {}): CampaignQuest {
   return {
     id,
+    groupId: 'g-side',
+    eventIds: [],
+    nextQuestIds: [],
+    storyEventIds: [],
     title: id,
     description: id,
     giver: 'npc',
@@ -129,15 +133,17 @@ function makeCampaign(overrides: Partial<Campaign> = {}): Campaign {
   return {
     version: 2,
     contentVersion: 1,
-    start: { map: 'village', x: 32, y: 32, actor: 'hero', facing: 'south', script: 'start' },
+    start: { map: 'village', x: 32, y: 32, actor: 'hero', facing: 'south', script: 'event-start' },
     scripts: {
-      start: { entry: 'end', nodes: [startNode] },
+      'event-start': { owner: { kind: 'event', event: 'ev-start' }, entry: 'end', nodes: [startNode] },
       ...overrides.scripts,
     },
     questGroups: overrides.questGroups ?? [{ id: 'g-side', title: '支线', kind: 'side', questIds: ['q-rat-meat'] }],
     quests: overrides.quests ?? [makeQuest('q-rat-meat')],
     placements: overrides.placements ?? [],
-    events: overrides.events ?? [],
+    events: overrides.events ?? [
+      { id: 'ev-start', source: 'event', script: 'event-start', questIds: [], storyQuestIds: [], storyRole: 'world' },
+    ],
     ...(overrides.exitRules ? { exitRules: overrides.exitRules } : {}),
   };
 }
@@ -199,8 +205,8 @@ test('money and item StoryCondition boundaries hold via evaluateStoryCondition, 
 
   const campaign = makeCampaign({
     scripts: {
-      start: { entry: 'end', nodes: [{ id: 'end', presentation: [], commands: [], exit: { type: 'end' } }] },
-      'check-money': {
+      'event-check-money': {
+        owner: { kind: 'event', event: 'ev-check-money' },
         entry: 'branch',
         nodes: [
           {
@@ -210,15 +216,16 @@ test('money and item StoryCondition boundaries hold via evaluateStoryCondition, 
             exit: {
               type: 'branch',
               condition: { type: 'money', atLeast: 2000 },
-              then: { script: 'check-money', node: 'rich' },
-              otherwise: { script: 'check-money', node: 'poor' },
+              then: { script: 'event-check-money', node: 'rich' },
+              otherwise: { script: 'event-check-money', node: 'poor' },
             },
           },
           { id: 'rich', presentation: [], commands: [{ type: 'flag', flag: 'paid-branch' }], exit: { type: 'end' } },
           { id: 'poor', presentation: [], commands: [{ type: 'flag', flag: 'short-money-branch' }], exit: { type: 'end' } },
         ],
       },
-      'check-item': {
+      'event-check-item': {
+        owner: { kind: 'event', event: 'ev-check-item' },
         entry: 'branch',
         nodes: [
           {
@@ -228,8 +235,8 @@ test('money and item StoryCondition boundaries hold via evaluateStoryCondition, 
             exit: {
               type: 'branch',
               condition: { type: 'item', item: 'healing-potion-small', atLeast: 2 },
-              then: { script: 'check-item', node: 'enough' },
-              otherwise: { script: 'check-item', node: 'lacking' },
+              then: { script: 'event-check-item', node: 'enough' },
+              otherwise: { script: 'event-check-item', node: 'lacking' },
             },
           },
           { id: 'enough', presentation: [], commands: [{ type: 'flag', flag: 'potion-enough' }], exit: { type: 'end' } },
@@ -237,6 +244,11 @@ test('money and item StoryCondition boundaries hold via evaluateStoryCondition, 
         ],
       },
     },
+    events: [
+      { id: 'ev-start', source: 'event', script: 'event-start', questIds: [], storyQuestIds: [], storyRole: 'world' },
+      { id: 'ev-check-money', source: 'event', script: 'event-check-money', questIds: [], storyQuestIds: [], storyRole: 'world' },
+      { id: 'ev-check-item', source: 'event', script: 'event-check-item', questIds: [], storyQuestIds: [], storyRole: 'world' },
+    ],
   });
   const parsed = parseCampaign(campaign);
 
@@ -250,7 +262,7 @@ test('money and item StoryCondition boundaries hold via evaluateStoryCondition, 
     session.gainMoney(coins);
     assert.equal(session.evaluateCondition({ type: 'money', atLeast: 2000 }), expected);
     const runtime = createRuntime(parsed, session);
-    await runtime.start('check-money');
+    await runtime.start('event-check-money');
     assert.equal(session.storyWorld.hasFlag(flag), true, `money=${coins} 应走 ${flag}`);
   }
 
@@ -264,7 +276,7 @@ test('money and item StoryCondition boundaries hold via evaluateStoryCondition, 
     session.bag.add('healing-potion-small', qty);
     assert.equal(session.evaluateCondition({ type: 'item', item: 'healing-potion-small', atLeast: 2 }), expected);
     const runtime = createRuntime(parsed, session);
-    await runtime.start('check-item');
+    await runtime.start('event-check-item');
     assert.equal(session.storyWorld.hasFlag(flag), true, `item=${qty} 应走 ${flag}`);
   }
 });
@@ -326,8 +338,8 @@ test('validation rejects invalid atLeast, empty item, unknown item IDs, and inva
 
   const campaignWithBranchCondition = (condition: unknown) => makeCampaign({
     scripts: {
-      start: { entry: 'end', nodes: [{ id: 'end', presentation: [], commands: [], exit: { type: 'end' } }] },
-      probe: {
+      'event-probe': {
+        owner: { kind: 'event', event: 'ev-probe' },
         entry: 'b',
         nodes: [
           {
@@ -337,14 +349,18 @@ test('validation rejects invalid atLeast, empty item, unknown item IDs, and inva
             exit: {
               type: 'branch',
               condition: condition as StoryCondition,
-              then: { script: 'probe', node: 'done' },
-              otherwise: { script: 'probe', node: 'done' },
+              then: { script: 'event-probe', node: 'done' },
+              otherwise: { script: 'event-probe', node: 'done' },
             },
           },
           { id: 'done', presentation: [], commands: [], exit: { type: 'end' } },
         ],
       },
     },
+    events: [
+      { id: 'ev-start', source: 'event', script: 'event-start', questIds: [], storyQuestIds: [], storyRole: 'world' },
+      { id: 'ev-probe', source: 'event', script: 'event-probe', questIds: [], storyQuestIds: [], storyRole: 'world' },
+    ],
   });
 
   // Invalid money.atLeast: 0, -1, float, NaN
@@ -377,7 +393,17 @@ test('validation rejects invalid atLeast, empty item, unknown item IDs, and inva
   assert.throws(() => validateStoryReferences(unknownAvailable, world, battle, maps, items), /条件物品不存在 ghost-key/);
 
   const unknownEvent = parseCampaign(makeCampaign({
-    events: [{ id: 'ev-1', source: 'map-entry', map: 'village', script: 'start', condition: { type: 'item', item: 'ghost-ev-item', atLeast: 1 } }],
+    scripts: {
+      'event-1': {
+        owner: { kind: 'event', event: 'ev-1' },
+        entry: 'end',
+        nodes: [{ id: 'end', presentation: [], commands: [], exit: { type: 'end' } }],
+      },
+    },
+    events: [
+      { id: 'ev-start', source: 'event', script: 'event-start', questIds: [], storyQuestIds: [], storyRole: 'world' },
+      { id: 'ev-1', source: 'map-entry', map: 'village', script: 'event-1', questIds: [], storyQuestIds: [], storyRole: 'world', condition: { type: 'item', item: 'ghost-ev-item', atLeast: 1 } },
+    ],
   }));
   assert.throws(() => validateStoryReferences(unknownEvent, world, battle, maps, items), /条件物品不存在 ghost-ev-item/);
 
@@ -394,7 +420,8 @@ test('validation rejects invalid atLeast, empty item, unknown item IDs, and inva
   // skipHandover schema checks on QuestCommand
   const campaignWithQuestCommand = (command: unknown) => makeCampaign({
     scripts: {
-      start: {
+      'complete:q-rat-meat': {
+        owner: { kind: 'quest', quest: 'q-rat-meat', role: 'complete' },
         entry: 'end',
         nodes: [{ id: 'end', presentation: [], commands: [{ type: 'quest', command } as StoryCommand], exit: { type: 'end' } }],
       },
@@ -410,7 +437,8 @@ test('validation rejects invalid atLeast, empty item, unknown item IDs, and inva
     questGroups: [{ id: 'g-side', title: '支线', kind: 'side', questIds: ['q-repeat'] }],
     quests: [makeQuest('q-repeat', { repeat: true })],
     scripts: {
-      start: {
+      'complete:q-repeat': {
+        owner: { kind: 'quest', quest: 'q-repeat', role: 'complete' },
         entry: 'end',
         nodes: [{
           id: 'end', presentation: [],
@@ -522,8 +550,8 @@ test('script-complete with skipHandover succeeds for one-time quests, while repe
 test('audit-story-contract formats money/item conditions and script-complete skipHandover cleanly', () => {
   const campaign = parseCampaign(makeCampaign({
     scripts: {
-      start: { entry: 'end', nodes: [{ id: 'end', presentation: [], commands: [], exit: { type: 'end' } }] },
-      offer: {
+      'offer:q-rat-meat': {
+        owner: { kind: 'quest', quest: 'q-rat-meat', role: 'offer' },
         entry: 'check',
         nodes: [
           {
@@ -539,8 +567,8 @@ test('audit-story-contract formats money/item conditions and script-complete ski
                   { type: 'item', item: 'healing-potion-small', atLeast: 2 },
                 ],
               },
-              then: { script: 'offer', node: 'alt' },
-              otherwise: { script: 'offer', node: 'normal' },
+              then: { script: 'offer:q-rat-meat', node: 'alt' },
+              otherwise: { script: 'offer:q-rat-meat', node: 'normal' },
             },
           },
           {
@@ -561,11 +589,11 @@ test('audit-story-contract formats money/item conditions and script-complete ski
   }));
   const snapshot = buildStoryContractSnapshot(campaign);
   assert.equal(
-    snapshot.scripts.offer.nodes.check.exit,
-    'branch:(money>=2000&item:healing-potion-small>=2)?offer/alt:offer/normal',
+    snapshot.scripts['offer:q-rat-meat'].nodes.check.exit,
+    'branch:(money>=2000&item:healing-potion-small>=2)?offer:q-rat-meat/alt:offer:q-rat-meat/normal',
   );
-  assert.deepEqual(snapshot.scripts.offer.nodes.alt.commands, ['quest:script-complete:q-rat-meat[skipHandover]']);
-  assert.deepEqual(snapshot.scripts.offer.nodes.normal.commands, ['quest:script-complete:q-rat-meat']);
+  assert.deepEqual(snapshot.scripts['offer:q-rat-meat'].nodes.alt.commands, ['quest:script-complete:q-rat-meat[skipHandover]']);
+  assert.deepEqual(snapshot.scripts['offer:q-rat-meat'].nodes.normal.commands, ['quest:script-complete:q-rat-meat']);
 });
 
 test('save/load roundtrips cleanly after skipHandover settlement and condition branching', async () => {

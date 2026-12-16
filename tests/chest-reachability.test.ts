@@ -22,7 +22,7 @@ function navigationFor(map:WorldMap):NavigationWorld {
   return navigation;
 }
 
-test('85 treasure placements can be approached from map entrances; two entrance-free maps retain local access coverage',()=>{
+test('all 87 treasure placements can be approached from map entrances',()=>{
   const entrances=new Map<string,Point[]>();
   const add=(id:string,point:Point)=>{
     const points=entrances.get(id)??[];
@@ -50,9 +50,6 @@ test('85 treasure placements can be approached from map entrances; two entrance-
       checked++;
     }
   }
-  assert.equal(checked,85);
-  assert.deepEqual(withoutEntrance.sort(),[
-    'goblin-s-kitchen-f55c20ca/treasure-box-a0caef88-006',
-    'goblin-s-storage-b89e5292/treasure-box-a0caef88-001'
-  ]);
+  assert.equal(checked,87);
+  assert.deepEqual(withoutEntrance,[]);
 });

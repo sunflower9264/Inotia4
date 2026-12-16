@@ -111,11 +111,13 @@ test('主线演出 / 第三批对白结构守卫：只插对白，命令、出�
     { type: 'quest', command: { type: 'accept', quest: 'quest-306' } },
   ]);
 
-  for (const eventId of ['event-28', 'event-280']) {
-    const dialogueCount = content.campaign.scripts[eventId]!.nodes.reduce(
-      (count, node) => count + (node.presentation ?? []).filter(action => action.type === 'dialogue').length,
-      0,
-    );
-    assert.equal(dialogueCount, 0, `${eventId} 是无对白转场，不应补对白`);
-  }
+  const event28Dialogues = content.campaign.scripts['event-28']!.nodes.flatMap(node =>
+    (node.presentation ?? []).filter(action => action.type === 'dialogue').map(action => action.text),
+  );
+  assert.ok(event28Dialogues.some(text => text.includes('蜘蛛女王')), 'event-28 应保留战后对白');
+
+  const event280Dialogues = content.campaign.scripts['event-280']!.nodes.flatMap(node =>
+    (node.presentation ?? []).filter(action => action.type === 'dialogue').map(action => action.text),
+  );
+  assert.ok(event280Dialogues.some(text => text.includes('暗精灵魔法短剑')), 'event-280 应保留开路旁白');
 });

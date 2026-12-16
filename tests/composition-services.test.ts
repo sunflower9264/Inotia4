@@ -1064,7 +1064,7 @@ test('canOpenResumeMenu allows free gameplay and blocks menus, cutscenes, overla
   }
 });
 
-test('installDisplayResumeRecovery handles healthy resume, silent loss recovery, unrecovered prompt, and suspend cancellation', async () => {
+test('installDisplayResumeRecovery handles healthy resume, silent loss recovery, unrecovered prompt, and suspend cancellation', t => {
   const prevRaf = globalThis.requestAnimationFrame;
   const prevCancelRaf = globalThis.cancelAnimationFrame;
   let rafId = 0;
@@ -1080,7 +1080,7 @@ test('installDisplayResumeRecovery handles healthy resume, silent loss recovery,
   const flushRaf = () => {
     for (const [id, cb] of [...rafQueue]) { rafQueue.delete(id); cb(); }
   };
-  const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+  t.mock.timers.enable({ apis: ['setTimeout'] });
 
   try {
     let visible = true;
@@ -1115,7 +1115,9 @@ test('installDisplayResumeRecovery handles healthy resume, silent loss recovery,
     recovery.onResumeFromBackground();
     flushRaf();
     assert.equal(refreshes, 1);
-    await sleep(20);
+    t.mock.timers.tick(9);
+    assert.equal(diagnostics.length, 0);
+    t.mock.timers.tick(1);
     assert.equal(diagnostics.at(-1)?.kind, 'display-resume-check');
     assert.equal(diagnostics.at(-1)?.withState, false);
     assert.equal(unrecoveredCalls.length, 0);
@@ -1127,11 +1129,11 @@ test('installDisplayResumeRecovery handles healthy resume, silent loss recovery,
     recovery.onResumeFromBackground();
     flushRaf();
     assert.equal(refreshes, 1);
-    await sleep(18);
+    t.mock.timers.tick(10);
     assert.equal(diagnostics.at(-1)?.kind, 'display-resume-check');
     assert.equal(diagnostics.at(-1)?.withState, true);
     healOnRefresh = true;
-    await sleep(30);
+    t.mock.timers.tick(30);
     healOnRefresh = false;
     assert.equal(refreshes, 2);
     assert.equal(diagnostics.at(-1)?.kind, 'display-resume-recovered');
@@ -1144,7 +1146,7 @@ test('installDisplayResumeRecovery handles healthy resume, silent loss recovery,
     healthy = false;
     recovery.onResumeFromBackground();
     flushRaf();
-    await sleep(18);
+    t.mock.timers.tick(10);
     assert.equal(silentMarks, 1);
     assert.equal(diagnostics.at(-1)?.kind, 'display-resume-check');
     assert.equal(diagnostics.at(-1)?.withState, true);
@@ -1154,7 +1156,7 @@ test('installDisplayResumeRecovery handles healthy resume, silent loss recovery,
     restoreListener?.();
     assert.equal(diagnostics.at(-1)?.kind, 'display-resume-recovered');
     assert.equal(unrecoveredCalls.length, 0);
-    await sleep(40);
+    t.mock.timers.tick(40);
     assert.equal(unrecoveredCalls.length, 0, '已恢复后不应再触发未恢复回调');
 
     // 4. 持续未恢复触发 onUnrecovered。
@@ -1163,7 +1165,11 @@ test('installDisplayResumeRecovery handles healthy resume, silent loss recovery,
     healthy = false;
     recovery.onResumeFromBackground();
     flushRaf();
-    await sleep(60);
+    t.mock.timers.tick(10);
+    assert.equal(unrecoveredCalls.length, 0);
+    t.mock.timers.tick(29);
+    assert.equal(unrecoveredCalls.length, 0);
+    t.mock.timers.tick(1);
     assert.equal(unrecoveredCalls.length, 1);
     assert.equal(diagnostics.at(-1)?.kind, 'display-context-unrecovered');
     assert.equal(diagnostics.at(-1)?.withState, true);
@@ -1173,13 +1179,14 @@ test('installDisplayResumeRecovery handles healthy resume, silent loss recovery,
     lostListener?.();
     recovery.onSuspend();
     visible = false;
-    await sleep(50);
+    t.mock.timers.tick(50);
     assert.equal(unrecoveredCalls.length, 0);
 
     recovery.dispose();
     assert.equal(lostListener, undefined);
     assert.equal(restoreListener, undefined);
   } finally {
+    t.mock.timers.reset();
     Object.assign(globalThis, {
       requestAnimationFrame: prevRaf,
       cancelAnimationFrame: prevCancelRaf,

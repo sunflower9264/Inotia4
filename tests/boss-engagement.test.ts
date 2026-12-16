@@ -20,9 +20,9 @@ import {createCombatTestHarness,createTestEnemy} from './support/combat-test-har
 
 const read=(name:string)=>JSON.parse(readFileSync(new URL(`../public/content/${name}.json`,import.meta.url),'utf8'));
 const catalog=read('battle') as BattleCatalog;
-const cases=[
+const cases:{enemyId:string;map:string;entry:Point;prepare?:(session:Session)=>void}[]=[
   {enemyId:'enemy-starving-boss-wolf-1',map:'training-dungeon-two',entry:{x:40,y:448}},
-  {enemyId:'enemy-boss-skeleton-1',map:'shadow-training-dungeon-2-a6b8293b',entry:{x:592,y:312}},
+  {enemyId:'enemy-boss-skeleton-1',map:'shadow-training-dungeon-2-a6b8293b',entry:{x:592,y:312},prepare:session=>session.mark('story:state:ch1-barricade-cleared')},
 ];
 
 function fixture(example=cases[0],ordinary=false,fixed=false,tankOwner=true){
@@ -271,11 +271,18 @@ test('map-wide Bosses remain subject to story availability and defeated spawn re
   const campaign=read('campaign') as Campaign;
   for(const example of cases){
     const map=read(`maps/${example.map}`) as WorldMap;
+    if(example.prepare){
+      const gated=new WorldEnemyRoster(new Session(campaign),map,[]);
+      assert.equal(gated.enemies.some(enemy=>enemy.enemyId===example.enemyId),false);
+    }
     const disabled=new Session(campaign);
+    example.prepare?.(disabled);
     disabled.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:map.id,enemyId:example.enemyId,available:false}}]);
     const inactive=new WorldEnemyRoster(disabled,map,[]);
     assert.equal(inactive.enemies.some(enemy=>enemy.enemyId===example.enemyId),false);
-    const session=new Session(campaign),active=new WorldEnemyRoster(session,map,[]);
+    const session=new Session(campaign);
+    example.prepare?.(session);
+    const active=new WorldEnemyRoster(session,map,[]);
     const boss=active.enemies.find(enemy=>enemy.enemyId===example.enemyId)!;assert.ok(boss);
     session.enemyDefeated(active.source(boss.key)!);active.refresh();
     assert.equal(active.enemies.some(enemy=>enemy.key===boss.key),false);
