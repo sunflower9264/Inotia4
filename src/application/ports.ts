@@ -245,11 +245,11 @@ export interface MenuContext {
   enterGame?: (slot?: number) => Promise<void>;
   /** 标题页后台预载与存档无关的公共素材；不阻塞菜单。 */
   prefetchCommon?: () => void;
-  /** 标题页的「开始游戏」使用同一份存档槽。 */
+  /** 标题页的「重拾旧忆」使用同一份存档槽。 */
   readonly saves: SaveSlots<StoryWorldViewSnapshot>;
   /** 云存档能力；缺失时云存档页只显示不可用，本机存档照常。 */
   readonly cloud?: CloudSavePort;
-  /** 从某个有效存档槽恢复；空槽通过 enterGame 进入职业选择。 */
+  /** 从某个有效存档槽恢复；新游戏由标题页「新的征程」经 enterGame 进入职业选择（空槽不可点击）。 */
   resumeSlot?: (slot: SaveSlotRef, signal?: AbortSignal) => Promise<void>;
   /** 文本输入：默认弹系统键盘输入框；测试注入一个直接返回内容的实现。 */
   promptText?: (initial: string) => Promise<string | undefined>;

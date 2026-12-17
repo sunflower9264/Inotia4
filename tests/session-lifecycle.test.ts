@@ -271,7 +271,7 @@ test('returnToMenu restarts the menu scene when class selection never started', 
   }));
 
   lifecycle.exit();
-  assert.deepEqual(started, [{ key: 'menu', data: { page: 'slots' } }]);
+  assert.deepEqual(started, [{ key: 'menu', data: { page: 'home' } }]);
   assert.equal(app.mode, 'menu');
 });
 

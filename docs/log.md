@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-17] update | 标题页入口重命名与动态布局同步
+
+- **标题页导航与布局（`src/ui/title-menu-controller.ts`、`src/ui/title-cloud-controller.ts`、`src/ui/panels/cloud-save-panel.ts`、`src/session-lifecycle.ts`、`src/application/ports.ts`）**：移除「挑战模式」占位按钮，改为「新的征程 / 重拾旧忆」按是否有本地存档动态布局（无存档时中间为「新的征程」、右侧放「云存档」直达云页；有存档时中间为「重拾旧忆」打开存档槽、右侧为「新的征程」）。云存档关闭按来源返回标题主页或存档槽（下载成功后跳存档槽）；标题页空存档槽不可创建/读取；选职页统一返回标题主页；`saves.subscribe()` 同步触发标题主页重绘。
+- **存档契约与文档（`docs/save-and-cloud.md`）**：`SAVE_FORMAT` 保持 100 不变；同步更新 `saves.subscribe()` 自动重绘范围与云存档入口路径说明。
+
+---
+
 ## [2026-12-16] fix & chore | 修复全量测试 31 项失败并落地代码级受影响测试同步门禁
 
 - **测试基线修复（17 个测试文件 + `tests/fixtures/story-actor-ledger.json`）**：排查并修复 `npm run test:all` 暴露的全部 31 处失败——补齐 `798f41df` 引入的剧情归属必填字段夹具（4 文件 13 例），同步地图裁剪（`84db76e9`）、挑战模式新增出口（`00ae0003`）、51 任务回滚与单次支线重构（`5e356d69`/`ed53af8b`/`4d4f9661`）、声明式世界规则迁移（`1553cc98`/`b3e998a1`/`3d4ba7e8`）与 batch2 对白变更的 12 个内容/行为测试预期，并将 `tests/composition-services.test.ts` 中 `installDisplayResumeRecovery` 的真实时钟 `setTimeout` 竞态改为确定性 `t.mock.timers`。

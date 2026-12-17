@@ -95,9 +95,16 @@ function fakeView(width:number,height:number){
     },
   };
 }
-async function fixture(gmMode?:MenuContext['gmMode'],cloud?:CloudSavePort,options:{active?:()=>boolean}={}){
-  const entries=new Map<string,string>(),events:string[]=[],signals:AbortSignal[]=[];
-  const saves=new SaveSlots<StoryWorldViewSnapshot>({getItem:key=>entries.get(key)??null,setItem:(key,value)=>{entries.set(key,value);},removeItem:key=>{entries.delete(key);}});
+async function fixture(gmMode?:MenuContext['gmMode'],cloud?:CloudSavePort,options:{active?:()=>boolean;entries?:Record<string,string>}={}){
+  const entries=new Map<string,string>(Object.entries(options.entries??{})),events:string[]=[],signals:AbortSignal[]=[];
+  const saveListeners=new Set<()=>void>();
+  const saves=new SaveSlots<StoryWorldViewSnapshot>({
+    getItem:key=>entries.get(key)??null,
+    setItem:(key,value)=>{entries.set(key,value);},
+    removeItem:key=>{entries.delete(key);},
+    subscribe:listener=>{saveListeners.add(listener);return()=>{saveListeners.delete(listener);};},
+  });
+  const emitSaveChange=()=>{for(const listener of [...saveListeners])listener();};
   const domLabels:FakeDomLabel[]=[];
   const domUi={label:()=>{const label=new FakeDomLabel();domLabels.push(label);return label;}};
   const app:MenuContext={inputRouter:new InputRouter({textInputFocused:()=>false}),saves,gmMode,cloud,ui:{ready:true,suspended:false,setMode:()=>{},loading:()=>{},menuLoaded:()=>{},error:()=>{}},
@@ -131,7 +138,7 @@ async function fixture(gmMode?:MenuContext['gmMode'],cloud?:CloudSavePort,option
     .routeKey({key:value,preventDefault:()=>{}} as KeyboardEvent);
   const domTexts=()=>domLabels.filter(label=>label.visible&&!label.removed).map(label=>label.text);
   const setCredentials=(account:string,password:string)=>{credCallbacks?.onAccount(account);credCallbacks?.onPassword(password);};
-  return {controller,app,entries,events,signals,view,modal,popupMask,click,clickModal:(label:string)=>clickIn(modal,label),key,route,saves,domLabels,domTexts,setCredentials};
+  return {controller,app,entries,events,signals,view,modal,popupMask,click,clickModal:(label:string)=>clickIn(modal,label),key,route,saves,domLabels,domTexts,setCredentials,emitSaveChange};
 }
 const saved=(savedAt?:number,format=SAVE_FORMAT)=>JSON.stringify({format,summary:{...(savedAt===undefined?{}:{savedAt}),classId:'dark-knight',className:'黑暗骑士',level:1,mapId:'map',mapName:'营地',portrait:'portrait.png'},session:{},world:{location:{map:'map',x:0,y:0,facing:'south'},generatedEntities:[]}});
 
@@ -145,7 +152,7 @@ test('title changelog loads on demand and only renders visible entries',async()=
   assert.ok(f.domTexts().includes('正在加载更新日志…'));
   await new Promise(resolve=>setImmediate(resolve));
   assert.ok(f.domTexts().includes('v1.0.6 更新说明'),'默认显示最新版本');
-  for(const name of ['开始游戏','环境设置','挑战模式']){
+  for(const name of ['新的征程','环境设置','云存档']){
     const background=f.domLabels.find(label=>label.text===name&&label.visible&&!label.removed);
     assert.ok(background,`${name} 仍在弹层后显示`);
     assert.equal(background.style.zIndex,'125','主菜单文字位于遮罩和弹层后方');
@@ -168,10 +175,10 @@ test('title changelog loads on demand and only renders visible entries',async()=
   versions.scrollTop=68;versions.onScroll?.();
   assert.equal(versionLabel.y,versionY-68,'版本号跟随左侧列表滚动');
   assert.equal(f.modal.scrolls[1]?.scrollTop,scroll.extent-scroll.height,'左侧滚动不影响正文');
-  const homeButton=f.view.buttons.find(button=>button.getData('label')==='开始游戏');
+  const homeButton=f.view.buttons.find(button=>button.getData('label')==='新的征程');
   const closeButton=f.modal.buttons.find(button=>button.getData('label')==='关闭更新日志');
   f.clickModal('v1.0.5');
-  assert.equal(f.view.buttons.find(button=>button.getData('label')==='开始游戏'),homeButton);
+  assert.equal(f.view.buttons.find(button=>button.getData('label')==='新的征程'),homeButton);
   assert.equal(f.modal.buttons.find(button=>button.getData('label')==='关闭更新日志'),closeButton);
   assert.equal(f.modal.scrolls[0],versions);
   assert.equal(f.modal.scrolls[1],scroll);
@@ -182,7 +189,7 @@ test('title changelog loads on demand and only renders visible entries',async()=
   f.clickModal('关闭更新日志');
   assert.equal(f.popupMask.visible,false);
   assert.ok(!f.domLabels.some(label=>label.visible&&label.style.zIndex==='125'),'关闭弹窗后隐藏背景文字层');
-  assert.ok(f.domTexts().includes('开始游戏'),'关闭后主菜单文字正常显示');
+  assert.ok(f.domTexts().includes('新的征程'),'关闭后主菜单文字正常显示');
   assert.ok(!f.domTexts().some(text=>text.includes('第 1 条')),'关闭弹窗后日志文字撤掉');
 });
 
@@ -241,57 +248,69 @@ test('menu draws after assets finish while the scene is paused',async()=>{
   const f=await fixture(undefined,undefined,{active:()=>active});
   assert.equal(f.view.buttons.length,0,'暂停时跳过首次绘制');
   active=true;f.controller.renderOnResume();
-  assert.ok(f.view.buttons.some(button=>button.getData('label')==='开始游戏'),'恢复后补画标题菜单');
-  f.click('开始游戏');
-  assert.ok(f.view.buttons.some(button=>button.getData('label')==='云存档'),'恢复后的按钮可以操作');
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='新的征程'),'恢复后补画标题菜单');
+  f.click('新的征程');
+  assert.deepEqual(f.events,['new'],'恢复后的按钮可以操作');
 });
 
-test('start opens one auto row plus ten manual slots and an empty slot launches class selection',async()=>{
-  const f=await fixture();f.click('开始游戏');assert.deepEqual(f.events,[]);
-  assert.deepEqual(f.view.buttons.map(button=>button.getData('label')),
-    ['返回主菜单','云存档',...Array.from({length:10},(_,slot)=>`存档槽 ${slot+1}`)]);
-  f.click('存档槽 3');assert.deepEqual(f.events,['new']);
+test('title slots page leaves empty auto and manual slots non-clickable',async()=>{
+  const f=await fixture();
+  await f.controller.open({page:'slots'});
+  assert.deepEqual(f.events,[]);
+  assert.deepEqual(f.view.buttons.map(button=>button.getData('label')),['返回主菜单','云存档']);
+  assert.ok(!f.view.buttons.some(button=>/^存档槽 \d+$/.test(String(button.getData('label')))),'空手动槽不生成可点击按钮');
+  assert.ok(!f.view.buttons.some(button=>button.getData('label')==='自动存档'),'空自动存档不生成可点击按钮');
 });
 
 test('manual slots list newest first while keeping their slot identities',async()=>{
-  const f=await fixture();
-  f.entries.set('inotia4.story.v1.slot0',saved(100));
-  f.entries.set('inotia4.story.v1.slot4',saved(400));
-  f.entries.set('inotia4.story.v1.slot7',saved(250));
-  f.click('开始游戏');
+  const f=await fixture(undefined,undefined,{entries:{
+    'inotia4.story.v1.slot0':saved(100),
+    'inotia4.story.v1.slot4':saved(400),
+    'inotia4.story.v1.slot7':saved(250),
+  }});
+  f.click('重拾旧忆');
   const rows=f.view.buttons.map(button=>String(button.getData('label')))
     .filter(label=>/^存档槽 \d+$/.test(label));
-  assert.deepEqual(rows,['存档槽 5','存档槽 8','存档槽 1','存档槽 2','存档槽 3','存档槽 4','存档槽 6','存档槽 7','存档槽 9','存档槽 10'],
-    '有存档的按时间倒序，空槽按槽号排在后面');
+  assert.deepEqual(rows,['存档槽 5','存档槽 8','存档槽 1'],
+    '有存档的按时间倒序，空槽不再生成可点击按钮');
   f.click('存档槽 5');assert.deepEqual(f.events,['load:4'],'显示位置变了，操作仍落在原槽');
 });
 
-test('mixed slots load existing saves, start empty slots and leave damaged slots unavailable',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());f.entries.set('inotia4.story.v1.slot1','broken JSON');
-  f.click('开始游戏');assert(!f.view.buttons.some(button=>button.getData('label')==='存档槽 2'));
-  f.click('存档槽 1');f.click('存档槽 3');assert.deepEqual(f.events,['load:0','new']);
+test('mixed slots load existing saves and leave empty or damaged slots unavailable',async()=>{
+  const f=await fixture(undefined,undefined,{entries:{
+    'inotia4.story.v1.slot0':saved(),
+    'inotia4.story.v1.slot1':'broken JSON',
+  }});
+  f.click('重拾旧忆');
+  assert(!f.view.buttons.some(button=>button.getData('label')==='存档槽 2'),'损坏槽不可点击');
+  assert(!f.view.buttons.some(button=>button.getData('label')==='存档槽 3'),'空槽不可点击');
+  f.click('存档槽 1');assert.deepEqual(f.events,['load:0']);
   assert.equal(f.signals[0].aborted,false);f.click('返回主菜单');assert.equal(f.signals[0].aborted,true);
 });
 
 test('title treats every older save format as an empty slot',async()=>{
-  const f=await fixture();
-  f.entries.set('inotia4.story.v1.slot0',saved(undefined,SAVE_FORMAT-1));
-  f.entries.set('inotia4.story.v1.slot1',saved(undefined,16));
-  f.click('开始游戏');
+  const f=await fixture(undefined,undefined,{entries:{
+    'inotia4.story.v1.slot0':saved(undefined,SAVE_FORMAT-1),
+    'inotia4.story.v1.slot1':saved(undefined,16),
+  }});
+  const newGame=f.view.buttons.find(button=>button.getData('label')==='新的征程');
+  const cloud=f.view.buttons.find(button=>button.getData('label')==='云存档');
+  assert.ok(newGame);assert.equal(newGame.x,416,'仅含过旧存档时新的征程仍在中间');
+  assert.ok(cloud);assert.equal(cloud.x,835,'仅含过旧存档时云存档仍在右侧');
+  assert.ok(!f.view.buttons.some(button=>button.getData('label')==='重拾旧忆'));
+  await f.controller.open({page:'slots'});
   const labels=f.view.buttons.map(button=>button.getData('label'));
-  assert.ok(labels.includes('存档槽 1'));
-  assert.ok(labels.includes('存档槽 2'));
+  assert.ok(!labels.includes('存档槽 1'));
+  assert.ok(!labels.includes('存档槽 2'));
   assert.ok(!labels.includes('存档槽 1 改名'));
   assert.ok(!labels.includes('存档槽 2 删除'));
-  f.click('存档槽 1');
-  assert.deepEqual(f.events,['new']);
 });
 
 test('title slots delete a manual save only after the native confirmation',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());f.entries.set('inotia4.story.v1.slot1','broken JSON');
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot0':saved(),'inotia4.story.v1.slot1':'broken JSON'}});
   const directAudio:string[]=[];
   Object.defineProperty(f.app,'audio',{value:{ui(name:string){directAudio.push(name);}}});
-  f.click('开始游戏');
+  f.click('重拾旧忆');
   assert(!f.view.buttons.some(button=>String(button.getData('label')).startsWith('自动存档 ')));
   assert(f.view.buttons.some(button=>button.getData('label')==='存档槽 1 改名'));
   assert(!f.view.buttons.some(button=>button.getData('label')==='存档槽 2 改名'));
@@ -318,8 +337,8 @@ test('title slots delete a manual save only after the native confirmation',async
 });
 
 test('title confirmation takes Tab and Enter before the page underneath',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
-  f.click('开始游戏');f.click('存档槽 1 删除');
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot0':saved()}});
+  f.click('重拾旧忆');f.click('存档槽 1 删除');
   assert.ok(f.domTexts().includes('删除后无法恢复，确定删除这个存档？'));
   assert.equal(f.route('Tab'),true,'Tab 聚焦确认框按钮');
   assert.equal(f.view.focusIndex,-1,'底层存档页不抢焦点');
@@ -347,8 +366,8 @@ test('title changelog can be closed with keyboard focus',async()=>{
 });
 
 test('title ignores Escape while a save is loading',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
-  f.click('开始游戏');f.click('存档槽 1');
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot0':saved()}});
+  f.click('重拾旧忆');f.click('存档槽 1');
   assert.equal(f.signals.at(-1)?.aborted,false);
   const ui=f.app.ui as unknown as {ready:boolean};
   ui.ready=false;
@@ -362,9 +381,9 @@ test('title ignores Escape while a save is loading',async()=>{
 
 test('title shows a visible notice when deleting a save cannot be persisted',async t=>{
   t.mock.method(console,'warn',()=>{});
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot0':saved()}});
   f.saves.flush=()=>Promise.reject(new Error('IndexedDB 写入失败'));
-  f.click('开始游戏');f.click('存档槽 1 删除');f.clickModal('是');
+  f.click('重拾旧忆');f.click('存档槽 1 删除');f.clickModal('是');
   await settle();
   assert.ok(f.domTexts().includes('删除存档失败，请稍后重试。'),'删除落盘失败给出可见提示');
   assert.ok(f.view.buttons.some(button=>button.getData('label')==='返回主菜单'),'提示后面仍保留存档页');
@@ -374,10 +393,10 @@ test('title shows a visible notice when deleting a save cannot be persisted',asy
 
 test('title shows a visible notice when renaming a save cannot be persisted',async t=>{
   t.mock.method(console,'warn',()=>{});
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot0':saved()}});
   f.saves.flush=()=>Promise.reject(new Error('IndexedDB 写入失败'));
   f.app.promptText=async()=>'新名字';
-  f.click('开始游戏');f.click('存档槽 1 改名');
+  f.click('重拾旧忆');f.click('存档槽 1 改名');
   await settle();
   assert.ok(f.domTexts().includes('存档改名失败，请稍后重试。'),'改名落盘失败给出可见提示');
   f.clickModal('确认');
@@ -385,8 +404,8 @@ test('title shows a visible notice when renaming a save cannot be persisted',asy
 });
 
 test('title save deletion moves other rows without rebuilding them',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved(200));f.entries.set('inotia4.story.v1.slot1',saved(100));
-  f.click('开始游戏');const kept=f.view.buttons.find(button=>button.getData('label')==='存档槽 2')!,oldY=kept.y;
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot0':saved(200),'inotia4.story.v1.slot1':saved(100)}});
+  f.click('重拾旧忆');const kept=f.view.buttons.find(button=>button.getData('label')==='存档槽 2')!,oldY=kept.y;
   const rename=f.view.buttons.find(button=>button.getData('label')==='存档槽 2 改名')!,scroll=f.view.scrolls.at(-1);
   f.click('存档槽 1 删除');f.clickModal('是');
   assert.equal(f.saves.inspect(0).kind,'empty');assert.equal(f.view.buttons.find(button=>button.getData('label')==='存档槽 2'),kept);
@@ -395,10 +414,10 @@ test('title save deletion moves other rows without rebuilding them',async()=>{
 });
 
 test('title slots rename a manual save through the system keyboard',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot0':saved()}});
   const initials:string[]=[];
   f.app.promptText=async(initial:string)=>{initials.push(initial);return '第一章';};
-  f.click('开始游戏');const slot=f.view.buttons.find(button=>button.getData('label')==='存档槽 1')!;
+  f.click('重拾旧忆');const slot=f.view.buttons.find(button=>button.getData('label')==='存档槽 1')!;
   const rename=f.view.buttons.find(button=>button.getData('label')==='存档槽 1 改名')!,scroll=f.view.scrolls.at(-1);f.click('存档槽 1 改名');
   await new Promise(resolve=>setImmediate(resolve));
   assert.deepEqual(initials,[''],'改名以存档现有名字为初值');
@@ -411,28 +430,29 @@ test('title slots rename a manual save through the system keyboard',async()=>{
 });
 
 test('canceling title save rename keeps the current list',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot0':saved()}});
   let finish!:(name:string|undefined)=>void;f.app.promptText=()=>new Promise(resolve=>{finish=resolve;});
-  f.click('开始游戏');const button=f.view.buttons.find(value=>value.getData('label')==='存档槽 1 改名')!;
+  f.click('重拾旧忆');const button=f.view.buttons.find(value=>value.getData('label')==='存档槽 1 改名')!;
   f.click('存档槽 1 改名');assert.equal(f.view.enabled(),false);finish(undefined);
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(f.view.buttons.find(value=>value.getData('label')==='存档槽 1 改名'),button);assert.equal(f.view.enabled(),true);
 });
 
 test('title save rename ignores input after leaving the save page',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot0',saved());
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot0':saved()}});
   let finish!:(name:string|undefined)=>void;f.app.promptText=()=>new Promise(resolve=>{finish=resolve;});
-  f.click('开始游戏');f.click('存档槽 1 改名');f.click('返回主菜单');finish('迟到的名称');
+  f.click('重拾旧忆');f.click('存档槽 1 改名');f.click('返回主菜单');finish('迟到的名称');
   await new Promise(resolve=>setImmediate(resolve));
   const reading=f.saves.inspect(0);assert.equal(reading.kind==='ok'?reading.game.summary.name:undefined,undefined);
-  assert(f.view.buttons.some(button=>button.getData('label')==='开始游戏'));
+  assert(f.view.buttons.some(button=>button.getData('label')==='重拾旧忆'));
 });
 
 test('the auto save sits on top of the list and a renamed manual slot shows its name',async()=>{
-  const f=await fixture();
-  f.entries.set('inotia4.story.v1.auto',saved());
-  f.entries.set('inotia4.story.v1.slot0',saved().replace('"classId":"dark-knight"','"name":"第一章","classId":"dark-knight"'));
-  f.click('开始游戏');
+  const f=await fixture(undefined,undefined,{entries:{
+    'inotia4.story.v1.auto':saved(),
+    'inotia4.story.v1.slot0':saved().replace('"classId":"dark-knight"','"name":"第一章","classId":"dark-knight"'),
+  }});
+  f.click('重拾旧忆');
   const labels=f.view.buttons.map(button=>button.getData('label'));
   assert.equal(labels[1],'云存档','云存档入口在标题栏');
   assert.equal(labels[2],'自动存档','自动存档固定在存档列表第一位');
@@ -441,9 +461,12 @@ test('the auto save sits on top of the list and a renamed manual slot shows its 
   assert.deepEqual(f.events,['load:auto','load:0']);
 });
 
-test('older development saves enter the same empty-slot class flow',async()=>{
-  const f=await fixture();f.entries.set('inotia4.story.v1.slot1',JSON.stringify({format:0}));
-  f.click('开始游戏');f.click('存档槽 2');assert.deepEqual(f.events,['new']);
+test('older development saves are treated as empty on home and slots',async()=>{
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot1':JSON.stringify({format:0})}});
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='新的征程'&&button.x===416));
+  assert.ok(!f.view.buttons.some(button=>button.getData('label')==='重拾旧忆'));
+  await f.controller.open({page:'slots'});
+  assert.ok(!f.view.buttons.some(button=>button.getData('label')==='存档槽 2'));
 });
 
 test('title settings keeps every row inside a scrolling panel',async()=>{
@@ -494,13 +517,83 @@ test('title settings uses volume sliders and leftmost means silence',async()=>{
   assert.equal(music.value,0);
 });
 
-test('challenge mode entry is enabled and currently does nothing',async()=>{
-  const f=await fixture(),challenge=f.view.buttons.find(button=>button.getData('label')==='挑战模式');assert.ok(challenge);assert.equal(challenge.input.enabled,true);
-  const focus=surfaceFocusables(f.view as never);
-  assert.deepEqual(focus.map(button=>button.getData('label')),['开始游戏','环境设置','挑战模式','更新日志']);
-  f.click('挑战模式');
-  assert.deepEqual(f.events,[]);
-  assert.ok(f.view.buttons.some(button=>button.getData('label')==='开始游戏'),'点击后仍停留在标题页');
+test('empty home shows new journey centered, settings left and cloud right',async()=>{
+  const cloud=cloudStub();
+  const f=await fixture(undefined,cloud.port);
+  const newGame=f.view.buttons.find(button=>button.getData('label')==='新的征程');
+  const settings=f.view.buttons.find(button=>button.getData('label')==='环境设置');
+  const cloudButton=f.view.buttons.find(button=>button.getData('label')==='云存档');
+  assert.ok(newGame);assert.equal(newGame.x,416);assert.equal(newGame.input.enabled,true);
+  assert.ok(settings);assert.equal(settings.x,65);
+  assert.ok(cloudButton);assert.equal(cloudButton.x,835);assert.equal(cloudButton.input.enabled,true);
+  assert.ok(!f.view.buttons.some(button=>button.getData('label')==='挑战模式'));
+  assert.ok(!f.view.buttons.some(button=>button.getData('label')==='重拾旧忆'));
+  assert.deepEqual(surfaceFocusables(f.view as never).map(button=>button.getData('label')),
+    ['新的征程','环境设置','云存档','更新日志']);
+  f.click('新的征程');
+  assert.deepEqual(f.events,['new']);
+  f.click('云存档');await settle();
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='返回主菜单'));
+  f.click('返回主菜单');
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='新的征程'&&button.x===416));
+  f.click('云存档');await settle();
+  assert.equal(f.route('Escape'),true);
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='新的征程'&&button.x===416));
+});
+
+test('saved home shows continue centered and new journey right for manual, auto, or unreadable saves',async()=>{
+  const cases:[string,Record<string,string>][]=[
+    ['valid manual save',{'inotia4.story.v1.slot0':saved()}],
+    ['auto save only',{'inotia4.story.v1.auto':saved()}],
+    ['unreadable manual save',{'inotia4.story.v1.slot2':'broken JSON'}],
+  ];
+  for(const [name,entries] of cases){
+    const f=await fixture(undefined,undefined,{entries});
+    const resume=f.view.buttons.find(button=>button.getData('label')==='重拾旧忆');
+    const settings=f.view.buttons.find(button=>button.getData('label')==='环境设置');
+    const newGame=f.view.buttons.find(button=>button.getData('label')==='新的征程');
+    assert.ok(resume,`${name}: 显示重拾旧忆`);assert.equal(resume.x,416,`${name}: 重拾旧忆居中`);
+    assert.ok(settings,`${name}: 显示环境设置`);assert.equal(settings.x,65,`${name}: 环境设置居左`);
+    assert.ok(newGame,`${name}: 显示新的征程`);assert.equal(newGame.x,835,`${name}: 新的征程居右`);
+    assert.ok(!f.view.buttons.some(button=>button.getData('label')==='云存档'),`${name}: 主页不重复放云存档`);
+    assert.ok(!f.view.buttons.some(button=>button.getData('label')==='挑战模式'),`${name}: 无挑战模式`);
+    assert.deepEqual(surfaceFocusables(f.view as never).map(button=>button.getData('label')),
+      ['重拾旧忆','环境设置','新的征程','更新日志'],`${name}: 焦点顺序`);
+    f.click('新的征程');
+    assert.deepEqual(f.events,['new'],`${name}: 点新的征程进入选职`);
+    f.click('重拾旧忆');
+    assert.ok(f.view.buttons.some(button=>button.getData('label')==='返回主菜单'),`${name}: 点重拾旧忆打开存档页`);
+    assert.ok(f.view.buttons.some(button=>button.getData('label')==='云存档'),`${name}: 存档页保留云存档入口`);
+    f.controller.dispose();
+  }
+});
+
+test('deleting the last save on slots page restores empty home layout on return',async()=>{
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot0':saved()}});
+  f.click('重拾旧忆');
+  f.click('存档槽 1 删除');
+  f.clickModal('是');
+  f.click('返回主菜单');
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='新的征程'&&button.x===416));
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='云存档'&&button.x===835));
+  assert.ok(!f.view.buttons.some(button=>button.getData('label')==='重拾旧忆'));
+});
+
+test('home refreshes layout on external save changes unless changelog is open',async()=>{
+  const f=await fixture();
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='新的征程'&&button.x===416));
+  f.entries.set('inotia4.story.v1.slot0',saved());
+  f.emitSaveChange();
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='重拾旧忆'&&button.x===416));
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='新的征程'&&button.x===835));
+  f.entries.delete('inotia4.story.v1.slot0');
+  f.emitSaveChange();
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='新的征程'&&button.x===416));
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='云存档'&&button.x===835));
+  f.click('更新日志');
+  f.entries.set('inotia4.story.v1.slot0',saved());
+  f.emitSaveChange();
+  assert.ok(f.view.buttons.some(button=>button.getData('label')==='新的征程'&&button.x===416),'更新日志打开时不重绘主页');
 });
 
 test('the version number sits bottom-right at menu-button size and toggles GM',async()=>{
@@ -527,15 +620,17 @@ test('the version number sits bottom-right at menu-button size and toggles GM',a
 
 test('a rejected title load returns to usable slots after dismissing the loading error',async t=>{
   t.mock.method(console,'error',()=>{});
-  const f=await fixture();let retry:(()=>void)|undefined;
-  f.app.resumeSlot=async()=>{throw new Error('存档内容无效');};
+  const f=await fixture(undefined,undefined,{entries:{'inotia4.story.v1.slot0':saved(),'inotia4.story.v1.slot1':saved()}});
+  let retry:(()=>void)|undefined,shouldFail=true;
+  f.app.resumeSlot=async slot=>{if(shouldFail)throw new Error('存档内容无效');f.events.push(`load:${slot}`);};
   const ui=f.app.ui as {ready:boolean;menuLoaded:()=>void;error:(message:string,retry:()=>void)=>void};
   ui.error=(message,again)=>{assert.equal(message,'存档内容无效');ui.ready=false;retry=again;};
   ui.menuLoaded=()=>{ui.ready=true;};
-  f.entries.set('inotia4.story.v1.slot0',saved());f.click('开始游戏');f.click('存档槽 1');
+  f.click('重拾旧忆');f.click('存档槽 1');
   await new Promise<void>(resolve=>setImmediate(resolve));assert.equal(ui.ready,false);assert.ok(retry);
+  shouldFail=false;
   retry();assert.equal(ui.ready,true);assert.equal(f.view.enabled(),true);
-  f.click('存档槽 2');assert.deepEqual(f.events,['new']);
+  f.click('存档槽 2');assert.deepEqual(f.events,['load:1']);
 });
 
 const settle=async()=>{for(let index=0;index<12;index+=1)await new Promise(resolve=>setImmediate(resolve));};
@@ -617,22 +712,21 @@ function cloudStub(options:CloudStubOptions={}):CloudHarness {
   return {port,calls,uploads,downloads};
 }
 
-test('the cloud entry sits on the slots page and a logged-out page sends no cloud request',async()=>{
+test('the cloud entry sits on home when empty and a logged-out page sends no cloud request',async()=>{
   const cloud=cloudStub();
   const f=await fixture(undefined,cloud.port);
-  f.click('开始游戏');
   assert(f.view.buttons.some(button=>button.getData('label')==='云存档'));
-  assert.deepEqual(cloud.calls,[],'打开存档页不触发云请求');
+  assert.deepEqual(cloud.calls,[],'打开标题页不触发云请求');
   f.click('云存档');await settle();
   assert.deepEqual(cloud.calls,[],'未登录时进入云页也不请求服务器');
   assert(f.view.buttons.some(button=>button.getData('label')==='登录'));
-  assert(f.view.buttons.some(button=>button.getData('label')==='返回存档'));
+  assert(f.view.buttons.some(button=>button.getData('label')==='返回主菜单'));
 });
 
 test('the cloud page keeps labels, inputs and notes inside the framed panel',async()=>{
   const cloud=cloudStub();
   const f=await fixture(undefined,cloud.port);
-  f.click('开始游戏');f.click('云存档');await settle();
+  f.click('云存档');await settle();
   const panel=CLOUD_PAGE.panel;
   const inner={left:panel.x+40,top:panel.y+60,right:panel.x+panel.width-40,bottom:panel.y+panel.height-40};
   const inside=(left:number,top:number,width:number,height:number)=>left>=inner.left&&top>=inner.top&&left+width<=inner.right&&top+height<=inner.bottom;
@@ -660,7 +754,7 @@ test('cloud button labels stay centered in their buttons before and after login'
     const scale=loggedIn ? .55 : 1.2,offsetX=37,offsetY=19;
     f.view.root.getWorldTransformMatrix=()=>({tx:offsetX,ty:offsetY,scaleX:scale,scaleY:scale,
       transformPoint:(x:number,y:number)=>({x:offsetX+x*scale,y:offsetY+y*scale})});
-    f.click('开始游戏');f.click('云存档');await settle();
+    f.click('云存档');await settle();
     const labels=loggedIn?['修改密码','上传云存档','下载云存档','退出登录']:['登录','注册'];
     for(const text of labels){
       const button=f.view.buttons.find(item=>item.getData('label')===text)!;
@@ -677,7 +771,7 @@ test('cloud button labels stay centered in their buttons before and after login'
 test('cloud login switches to the signed-in actions',async()=>{
   const cloud=cloudStub();
   const f=await fixture(undefined,cloud.port);
-  f.click('开始游戏');f.click('云存档');await settle();
+  f.click('云存档');await settle();
   f.setCredentials('hero','secret1');
   f.click('登录');await settle();
   assert.deepEqual(cloud.calls,['login','list']);
@@ -693,7 +787,7 @@ test('a locked cloud login shows the lock message without entering the signed-in
     error:{code:'locked',message:'密码连续输错 3 次，账号已锁定，请 15 分钟后再试。',retryAfterSeconds:900},
   })});
   const f=await fixture(undefined,cloud.port);
-  f.click('开始游戏');f.click('云存档');await settle();
+  f.click('云存档');await settle();
   f.setCredentials('hero','secret1');
   const login=f.view.buttons.find(button=>button.getData('label')==='登录')!,scroll=f.view.scrolls.at(-1);
   f.click('登录');await settle();
@@ -706,9 +800,8 @@ test('an unreachable cloud page does not block local saves',async()=>{
   const cloud=cloudStub({loggedIn:true,list:async()=>({
     ok:false,error:{code:'network',message:'无法连接云存档服务，请检查网络。'},
   })});
-  const f=await fixture(undefined,cloud.port);
-  f.entries.set('inotia4.story.v1.slot0',saved());
-  f.click('开始游戏');f.click('云存档');await settle();
+  const f=await fixture(undefined,cloud.port,{entries:{'inotia4.story.v1.slot0':saved()}});
+  f.click('重拾旧忆');f.click('云存档');await settle();
   assert(f.domTexts().some(text=>text.includes('无法连接云存档服务')));
   f.click('返回存档');
   assert(f.view.buttons.some(button=>button.getData('label')==='存档槽 1'));
@@ -718,10 +811,8 @@ test('an unreachable cloud page does not block local saves',async()=>{
 
 test('cloud backup uploads valid local slots and skips damaged ones',async()=>{
   const cloud=cloudStub({loggedIn:true});
-  const f=await fixture(undefined,cloud.port);
-  f.entries.set('inotia4.story.v1.slot0',saved());
-  f.entries.set('inotia4.story.v1.slot1','{broken');
-  f.click('开始游戏');f.click('云存档');await settle();
+  const f=await fixture(undefined,cloud.port,{entries:{'inotia4.story.v1.slot0':saved(),'inotia4.story.v1.slot1':'{broken'}});
+  f.click('重拾旧忆');f.click('云存档');await settle();
   f.click('上传云存档');await settle();
   assert.deepEqual(cloud.uploads.map(item=>item.slot),[0]);
   assert(f.domTexts().some(text=>text.includes('上传成功 1 个')));
@@ -731,17 +822,18 @@ test('cloud backup uploads valid local slots and skips damaged ones',async()=>{
 test('cloud download writes local slots and returns to the save list',async()=>{
   const cloud=cloudStub({loggedIn:true,entries:[cloudEntry(0)]});
   const f=await fixture(undefined,cloud.port);
-  f.click('开始游戏');f.click('云存档');await settle();
+  f.click('云存档');await settle();
   f.click('下载云存档');await settle();
   assert.deepEqual(cloud.downloads,[0]);
   assert.equal(f.saves.inspect(0).kind,'ok');
   assert(f.view.buttons.some(button=>button.getData('label')==='存档槽 1'));
+  assert(f.view.buttons.some(button=>button.getData('label')==='返回主菜单'));
 });
 
 test('cloud download rejects an older cloud save without requesting it',async()=>{
   const cloud=cloudStub({loggedIn:true,entries:[cloudEntry(0,SAVE_FORMAT-1)],download:async()=>({ok:true as const,value:JSON.parse(saved(undefined,SAVE_FORMAT-1))})});
   const f=await fixture(undefined,cloud.port);
-  f.click('开始游戏');f.click('云存档');await settle();
+  f.click('云存档');await settle();
   assert.deepEqual(cloud.downloads,[]);
   assert.equal(f.saves.inspect(0).kind,'empty');
 });
@@ -750,7 +842,7 @@ test('cloud download restores every slot written in the current development form
   const slots:SaveSlotRef[]=[AUTO_SAVE_SLOT,...Array.from({length:MANUAL_SAVE_SLOT_COUNT},(_,slot)=>slot)];
   const cloud=cloudStub({loggedIn:true,entries:slots.map(slot=>cloudEntry(slot))});
   const f=await fixture(undefined,cloud.port);
-  f.click('开始游戏');f.click('云存档');await settle();
+  f.click('云存档');await settle();
   f.click('下载云存档');await settle();
   assert.deepEqual(cloud.downloads,slots);
   for(const slot of slots)assert.equal(f.saves.inspect(slot).kind,'ok',`${slot} 应写入本机`);
@@ -760,7 +852,7 @@ test('an obsolete cloud format produces one compressed and readable status row',
   const slots:SaveSlotRef[]=[AUTO_SAVE_SLOT,...Array.from({length:MANUAL_SAVE_SLOT_COUNT},(_,slot)=>slot)];
   const cloud=cloudStub({loggedIn:true,entries:slots.map(slot=>cloudEntry(slot,0))});
   const f=await fixture(undefined,cloud.port);
-  f.click('开始游戏');f.click('云存档');await settle();
+  f.click('云存档');await settle();
   f.click('下载云存档');await settle();
   assert.deepEqual(cloud.downloads,[],'过旧版本不发起下载');
   const texts=f.domTexts();
@@ -775,9 +867,8 @@ test('an obsolete cloud format produces one compressed and readable status row',
 
 test('cloud backup asks before overwriting and does not upload when cancelled',async()=>{
   const cloud=cloudStub({loggedIn:true,entries:[cloudEntry(0)]});
-  const f=await fixture(undefined,cloud.port);
-  f.entries.set('inotia4.story.v1.slot0',saved());
-  f.click('开始游戏');f.click('云存档');await settle();
+  const f=await fixture(undefined,cloud.port,{entries:{'inotia4.story.v1.slot0':saved()}});
+  f.click('重拾旧忆');f.click('云存档');await settle();
   f.click('上传云存档');await settle();
   assert(f.domTexts().some(text=>text.includes('覆盖')));
   assert.equal(cloud.uploads.length,0,'确认前不上传');
@@ -787,9 +878,8 @@ test('cloud backup asks before overwriting and does not upload when cancelled',a
 
 test('resizing the title view recreates the cloud overwrite confirmation',async()=>{
   const cloud=cloudStub({loggedIn:true,entries:[cloudEntry(0)]});
-  const f=await fixture(undefined,cloud.port);
-  f.entries.set('inotia4.story.v1.slot0',saved());
-  f.click('开始游戏');f.click('云存档');await settle();
+  const f=await fixture(undefined,cloud.port,{entries:{'inotia4.story.v1.slot0':saved()}});
+  f.click('重拾旧忆');f.click('云存档');await settle();
   f.click('上传云存档');await settle();
   assert(f.domTexts().some(text=>text.includes('覆盖')));
   const modalLabels=()=>f.domLabels.filter(label=>label.style.zIndex==='2'&&!label.removed);
@@ -810,7 +900,7 @@ test('cloud password change uses the password form hook and keeps the player sig
   const f=await fixture(undefined,cloud.port);
   let asked=0;
   f.app.promptPasswordChange=async()=>{asked+=1;return {currentPassword:'secret1',newPassword:'secret2'};};
-  f.click('开始游戏');f.click('云存档');await settle();
+  f.click('云存档');await settle();
   assert(f.view.buttons.some(button=>button.getData('label')==='修改密码'));
   f.click('修改密码');await settle();
   assert.equal(asked,1);
@@ -827,7 +917,7 @@ test('a near-expiry cloud session renews before listing',async()=>{
     absoluteExpiresAt:now+60*24*60*60*1000,
   });
   const f=await fixture(undefined,cloud.port);
-  f.click('开始游戏');f.click('云存档');await settle();
+  f.click('云存档');await settle();
   assert.ok(cloud.calls.includes('refresh'));
   assert.ok(cloud.calls.indexOf('refresh')<cloud.calls.indexOf('list'));
 });
@@ -840,7 +930,7 @@ test('a session far from expiry lists without renewal',async()=>{
     absoluteExpiresAt:now+90*24*60*60*1000,
   });
   const f=await fixture(undefined,cloud.port);
-  f.click('开始游戏');f.click('云存档');await settle();
+  f.click('云存档');await settle();
   assert.ok(!cloud.calls.includes('refresh'));
   assert.ok(cloud.calls.includes('list'));
 });
@@ -854,7 +944,7 @@ test('a network error during renewal still lets the list run',async()=>{
     refresh:async()=>({ok:false,error:{code:'network',message:'无法连接云存档服务，请检查网络。'}}),
   });
   const f=await fixture(undefined,cloud.port);
-  f.click('开始游戏');f.click('云存档');await settle();
+  f.click('云存档');await settle();
   assert.ok(cloud.calls.includes('refresh'));
   assert.ok(cloud.calls.includes('list'));
   assert(f.view.buttons.some(button=>button.getData('label')==='上传云存档'));
@@ -889,10 +979,8 @@ test('upload mid-batch 401 keeps the precise uploaded/failed summary',async()=>{
     },
   });
   harness=cloud;
-  const f=await fixture(undefined,cloud.port);
-  f.entries.set('inotia4.story.v1.slot0',saved());
-  f.entries.set('inotia4.story.v1.slot1',saved());
-  f.click('开始游戏');f.click('云存档');await settle();
+  const f=await fixture(undefined,cloud.port,{entries:{'inotia4.story.v1.slot0':saved(),'inotia4.story.v1.slot1':saved()}});
+  f.click('重拾旧忆');f.click('云存档');await settle();
   const listsBefore=cloud.calls.filter(call=>call==='list').length;
   f.click('上传云存档');await settle();
   assert.deepEqual(cloud.uploads.map(item=>item.slot),[0,1]);

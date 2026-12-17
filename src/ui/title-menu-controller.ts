@@ -60,6 +60,9 @@ const GAME_VERSION = (globalThis as { __inoitaBuild?: { game?: string } }).__ino
 const FAN_WORK_NOTICE = '同人作品 · 仅供个人学习研究 · 请支持官方正版';
 const CLOSE_IMAGE = '/assets/ui/menus/close.png';
 const CLOSE_PRESSED = '/assets/ui/menus/close-pressed.png';
+const HOME_LABEL_NEW_GAME = '新的征程';
+const HOME_LABEL_CONTINUE = '重拾旧忆';
+const HOME_LABEL_CLOUD = '云存档';
 
 interface ConfirmRequest {
   message: string;
@@ -83,6 +86,7 @@ export class TitleMenuController {
   private confirmBand?: NativeMessageBand;
   private readonly titleAssets: SceneUiAssets;
   private page: 'home' | 'slots' | 'settings' | 'cloud' = 'home';
+  private cloudReturnPage: 'home' | 'slots' = 'slots';
   private slotRequest?: AbortController;
   private slotBoard?: SaveBoardList;
   private readonly slotRename = new SaveSlotRename();
@@ -143,6 +147,8 @@ export class TitleMenuController {
       layout: () => ctrl.layout(),
       showConfirmation: () => ctrl.showConfirmation(),
       openSlots: () => ctrl.openSlots(),
+      closeCloud: () => ctrl.closeCloud(),
+      get cloudBackLabel() { return ctrl.cloudReturnPage === 'home' ? '返回主菜单' : '返回存档'; },
       confirm: message => ctrl.confirmCloud(message),
       closeDialogs: () => ctrl.closeDialogs(),
       cancelSlotRequest: () => ctrl.slotRequest?.abort(),
@@ -167,7 +173,7 @@ export class TitleMenuController {
     this.releaseFullscreen = onFullscreenChange(() => this.syncFullscreenSetting());
     this.releaseSaves?.();
     this.releaseSaves = this.app.saves.subscribe?.(() => {
-      if (this.disposed || this.page !== 'slots' || !this.scene.sys.isActive()) return;
+      if (this.disposed || (this.page !== 'slots' && this.page !== 'home') || !this.scene.sys.isActive()) return;
       if (this.confirmAction !== undefined || this.slotRename.active || this.changelog.openFlag) return;
       this.render();
     });
@@ -401,9 +407,15 @@ export class TitleMenuController {
       buttonText(key, label, x, y, width, height, fontSize, disabled ? 'rgba(243,222,176,.4)' : GOLD);
       return button;
     };
-    menuButton('home-start', '开始游戏', 416, 457, 369, 124, () => this.openSlots());
-    menuButton('home-settings', '环境设置', 65, 472, 300, 92, () => this.openSettings());
-    menuButton('home-challenge', '挑战模式', 835, 472, 300, 92, () => {});
+    if (this.hasAnySave()) {
+      menuButton('home-continue', HOME_LABEL_CONTINUE, 416, 457, 369, 124, () => this.openSlots());
+      menuButton('home-settings', '环境设置', 65, 472, 300, 92, () => this.openSettings());
+      menuButton('home-new-game', HOME_LABEL_NEW_GAME, 835, 472, 300, 92, () => { void this.app.enterGame?.(); });
+    } else {
+      menuButton('home-new-game', HOME_LABEL_NEW_GAME, 416, 457, 369, 124, () => { void this.app.enterGame?.(); });
+      menuButton('home-settings', '环境设置', 65, 472, 300, 92, () => this.openSettings());
+      menuButton('home-cloud', HOME_LABEL_CLOUD, 835, 472, 300, 92, () => this.openCloud('home'));
+    }
     menuButton('home-changelog', '更新日志', 982, 8, 210, 64, () => this.changelog.open(), false, 28);
     this.addVersion(view, texts);
   }
@@ -411,7 +423,7 @@ export class TitleMenuController {
   private renderSlots(view: UiSurface, texts: MenuTextSpec[], guard: () => boolean): void {
     this.slotBoard = undefined;
     texts.push({ key: 'slots-title', text: '存档槽', x: 600, y: 20, style: { size: 49, anchorX: .5, anchorY: 0 } });
-    view.button('', CLOUD_PAGE.entry.x, CLOUD_PAGE.entry.y, CLOUD_PAGE.entry.width, CLOUD_PAGE.entry.height, () => this.cloudController.open(), { fontSize: 26, guard }).setData('label', '云存档');
+    view.button('', CLOUD_PAGE.entry.x, CLOUD_PAGE.entry.y, CLOUD_PAGE.entry.width, CLOUD_PAGE.entry.height, () => this.openCloud('slots'), { fontSize: 26, guard }).setData('label', '云存档');
     texts.push({
       key: 'cloud-entry',
       text: '云存档',
@@ -437,7 +449,7 @@ export class TitleMenuController {
         reading,
         label: title,
         title,
-        action: reading.kind === 'ok' ? () => this.resume(ref) : reading.kind === 'empty' ? () => { void this.app.enterGame?.(slot); } : undefined,
+        action: reading.kind === 'ok' ? () => this.resume(ref) : undefined,
         ...this.slotControls(ref, reading),
       };
     });
@@ -778,8 +790,26 @@ export class TitleMenuController {
     });
   }
 
+  private hasAnySave(): boolean {
+    if (this.app.saves.peek(AUTO_SAVE_SLOT).kind === 'ok') return true;
+    for (let slot = 0; slot < MANUAL_SAVE_SLOT_COUNT; slot += 1) {
+      if (this.app.saves.peek(slot).kind !== 'empty') return true;
+    }
+    return false;
+  }
+
+  private openCloud(from: 'home' | 'slots'): void {
+    this.cloudReturnPage = from;
+    this.cloudController.open();
+  }
+
+  private closeCloud(): void {
+    if (this.cloudReturnPage === 'home') this.showHome();
+    else this.openSlots();
+  }
+
   private back(): void {
-    if (this.page === 'cloud') this.openSlots(); else this.showHome();
+    if (this.page === 'cloud') this.closeCloud(); else this.showHome();
   }
 
   private showHome(): void {

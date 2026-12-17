@@ -78,6 +78,7 @@ export function drawCloudSavePage(
   actions: CloudPageActions,
   assets: CloudSavePageAssets,
   domMode = false,
+  backLabel = '返回存档',
 ): CloudSaveDomOutput {
   const texts: MenuTextSpec[] = [];
   const controls: UiNode[] = [];
@@ -179,7 +180,7 @@ export function drawCloudSavePage(
   emitButton('', 28, 21, 67, 67, actions.back, {
     image: assets.close,
     pressed: assets.closePressed,
-    accessibleLabel: '返回存档',
+    accessibleLabel: backLabel,
   });
   emitPageText(`cloud-${serial++}`, '云存档', 600, CLOUD_PAGE.titleY, 760, 49, GOLD, 0.5, 0);
   const panel = CLOUD_PAGE.panel;

@@ -64,7 +64,7 @@ export function createSessionLifecycle(app: StoryApp, hooks: SessionLifecycleHoo
     const force = options?.force === true;
     if (!force && !ui.canReturn) return;
     if (!force && app.mode === 'game' && hooks.worldScene()?.loadingWorld && !ui.failed) return;
-    const returnPage = app.mode === 'class-select' ? 'slots' : 'home';
+    const returnPage = 'home';
     const departedSession = app.session;
     savedGameLoader.cancel();
     stopCurrentWork();

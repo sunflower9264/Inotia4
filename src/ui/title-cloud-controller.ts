@@ -56,6 +56,8 @@ export interface TitleCloudHost {
   layout(): void;
   showConfirmation(): void;
   openSlots(): void;
+  closeCloud(): void;
+  readonly cloudBackLabel?: string;
   confirm(message: string): Promise<boolean>;
   closeDialogs(): void;
   cancelSlotRequest(): void;
@@ -164,6 +166,7 @@ export class TitleCloudController {
       this.actions(),
       { frame: SLOT_FRAME, close: CLOSE_IMAGE, closePressed: CLOSE_PRESSED },
       true,
+      this.host.cloudBackLabel,
     );
     this.controls = controls;
     this.scroll = scroll;
@@ -195,7 +198,7 @@ export class TitleCloudController {
 
   private actions(): CloudPageActions {
     return {
-      back: () => this.host.openSlots(),
+      back: () => this.host.closeCloud(),
       login: () => { void this.submitCloud('login'); },
       register: () => { void this.submitCloud('register'); },
       upload: () => { void this.backupCloud(); },

@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 本地存档、检查点与云存档服务
-updated: 2026-12-15
+updated: 2026-12-17
 sources:
   - src/domain/save-format.ts
   - src/domain/save-game.ts
@@ -62,7 +62,7 @@ related:
 
 - **11 个槽位与 `IndexedDbSaveStorage`（`src/application/save-storage.ts`）**：
   - 10 个手动槽为 `inotia4.story.v1.slot0..9`（可读、可覆盖、可删除、可改名），唯一自动槽为 `inotia4.story.v1.auto`（固定在**读档列表与游戏内手动存档页首行**；手动存档页仅作只读展示，不可覆盖、删除或改名）。
-  - 存储采用**内存同步镜像 + IndexedDB 异步事务落盘**（建库打开超时 **8 秒**，超时或禁用 IndexedDB 时自动降级读写 **`localStorage`**；若 `localStorage` 也不可用，写入/删除直接抛 `'当前环境不支持本地存档'`）。读写事务均设 **10 秒超时**防挂起死锁；遭遇后台挂起引起的连接断开（`InvalidStateError`、`UnknownError`、`AbortError`、`TransactionInactiveError` 或事务超时，排除磁盘配额/数据错误）时自动关闭旧句柄并重连重试 1 次（记录 `save-storage-reconnect`）。标题页启动时并行等待 `saves.ready()` 完成预热及旧版 `localStorage` 存档一次性搬迁清理（补丁 S-002）；运行期通过同源 `BroadcastChannel`（`inotia4-saves-sync:<dbName>`）及前台恢复、打开存/读档页、读档前与云备份/恢复前的 `saves.refresh()` 拉齐跨标签页镜像（保留搬迁失败留在 `localStorage` 的未搬迁旧档、跳过仍在途的本地写入键，并通过 `saves.subscribe()` 触发已打开的标题存档槽页与游戏内存/读档页自动重绘）。
+  - 存储采用**内存同步镜像 + IndexedDB 异步事务落盘**（建库打开超时 **8 秒**，超时或禁用 IndexedDB 时自动降级读写 **`localStorage`**；若 `localStorage` 也不可用，写入/删除直接抛 `'当前环境不支持本地存档'`）。读写事务均设 **10 秒超时**防挂起死锁；遭遇后台挂起引起的连接断开（`InvalidStateError`、`UnknownError`、`AbortError`、`TransactionInactiveError` 或事务超时，排除磁盘配额/数据错误）时自动关闭旧句柄并重连重试 1 次（记录 `save-storage-reconnect`）。标题页启动时并行等待 `saves.ready()` 完成预热及旧版 `localStorage` 存档一次性搬迁清理（补丁 S-002）；运行期通过同源 `BroadcastChannel`（`inotia4-saves-sync:<dbName>`）及前台恢复、打开存/读档页、读档前与云备份/恢复前的 `saves.refresh()` 拉齐跨标签页镜像（保留搬迁失败留在 `localStorage` 的未搬迁旧档、跳过仍在途的本地写入键，并通过 `saves.subscribe()` 触发已打开的标题页主菜单、标题存档槽页与游戏内存/读档页自动重绘）。
   - **手动存档确认即承诺（`src/ui/save-page.ts`、`src/application/browser-lifecycle.ts`）**：手动保存、删除、改名与云端恢复均等待 `saves.flush()` 落盘确认后才更新成功状态。手动存档在玩家点击空槽或确认覆盖后即登记待提交记录：等待下一帧缩略图及落盘期间屏蔽 `Esc` 关菜单；若期间触发关页、切页、切后台或 `pagehide` 退出，优先以 `latestSaveThumbnail` 兜底立即进入落盘队列（先于自动存档冲刷），菜单关闭后的落盘结果经 `GameUI.showInstant` 如实反馈并同步刷新当前槽位与安全检查点，全程写入 `save`（`mode: 'manual'`）/ `save-error` 诊断日志。
 - **内存安全检查点 vs 自动存档合并去抖**：
   - **检查点（`session-checkpoint.ts`、`saved-game.ts`、`session-lifecycle.ts`）**：
@@ -73,7 +73,7 @@ related:
 
 ## 3. 旁路云存档协议、鉴权与安全边界（`/__cloud`）
 
-云存档完全旁路化：客户端构造不发网络请求，仅在玩家进入「开始游戏 → 存档槽 → 云存档」面板、登录或点击上传/下载时请求（12 秒超时，离开云页立即 `abort`，网络/5xx/429 错误绝不清本地 token，仅鉴权 401 清 token；云服务不可达或 503 只在云页状态行提示，不影响离线游玩）。
+云存档完全旁路化：客户端构造不发网络请求，仅在玩家进入「云存档」（无本地存档时的标题页）或「重拾旧忆 → 存档槽 → 云存档」（有本地存档时）面板、登录或点击上传/下载时请求（12 秒超时，离开云页立即 `abort`，网络/5xx/429 错误绝不清本地 token，仅鉴权 401 清 token；云服务不可达或 503 只在云页状态行提示，不影响离线游玩）。
 
 - **账号、密码与单会话续期链（`domain/cloud-save.ts`、`tools/cloud-save-store.ts`）**：
   - 账号 3–24 码点（字母/数字/下划线/汉字，NFKC 归一化且大小写不敏感）；密码 6–64 码点且不超过 `512` UTF-8 字节（区分大小写，无找回渠道，改密需验当前密码）。
