@@ -4,6 +4,7 @@ import {AUTO_SAVE_SLOT,MANUAL_SAVE_SLOT_COUNT,SaveSlots,SAVE_FORMAT,type SaveSlo
 import type {MenuContext} from '../src/application/ports.ts';
 import type {StoryWorldViewSnapshot} from '../src/application/world-snapshot.ts';
 import type {CloudSaveEntry,CloudSavePort,CloudSession} from '../src/application/cloud-save.ts';
+import {CHANGELOG_LAYOUT} from '../src/ui/changelog-layout.ts';
 import {CLOUD_PAGE} from '../src/ui/cloud-save-layout.ts';
 import {EventEmitter} from 'node:events';
 import {InputRouter} from '../src/application/input-router.ts';
@@ -142,6 +143,16 @@ async function fixture(gmMode?:MenuContext['gmMode'],cloud?:CloudSavePort,option
 }
 const saved=(savedAt?:number,format=SAVE_FORMAT)=>JSON.stringify({format,summary:{...(savedAt===undefined?{}:{savedAt}),classId:'dark-knight',className:'黑暗骑士',level:1,mapId:'map',mapName:'营地',portrait:'portrait.png'},session:{},world:{location:{map:'map',x:0,y:0,facing:'south'},generatedEntities:[]}});
 
+const panelCenterX=CHANGELOG_LAYOUT.panel.x+CHANGELOG_LAYOUT.panel.width/2;
+function assertPanelCentered(domLabels:readonly FakeDomLabel[],text:string):FakeDomLabel{
+  const label=domLabels.find(item=>item.text===text&&item.visible&&!item.removed);
+  assert.ok(label,`${text} 应可见`);
+  assert.equal(label.x,panelCenterX,`${text} 相对整个更新日志面板水平居中`);
+  assert.deepEqual(label.anchor,[0.5,0.5],`${text} 锚点居中`);
+  assert.equal(label.style.textAlign,'center',`${text} 文本居中对齐`);
+  return label;
+}
+
 test('title changelog loads on demand and only renders visible entries',async()=>{
   const f=await fixture();
   const entries=Array.from({length:40},(_,index)=>`第 ${index+1} 条更新说明。`.repeat(6));
@@ -152,6 +163,7 @@ test('title changelog loads on demand and only renders visible entries',async()=
   assert.ok(f.domTexts().includes('正在加载更新日志…'));
   await new Promise(resolve=>setImmediate(resolve));
   assert.ok(f.domTexts().includes('v1.0.6 更新说明'),'默认显示最新版本');
+  assertPanelCentered(f.domLabels,'v1.0.6 更新说明');
   for(const name of ['新的征程','环境设置','云存档']){
     const background=f.domLabels.find(label=>label.text===name&&label.visible&&!label.removed);
     assert.ok(background,`${name} 仍在弹层后显示`);
@@ -199,10 +211,13 @@ test('changelog loader keeps its receiver and empty entries show the empty state
   f.app.loadChangelog=function(this:unknown){receiver=this;return Promise.resolve({version:2 as const,releases:[]});};
   f.click('更新日志');
   assert.ok(f.domTexts().includes('正在加载更新日志…'));
+  assertPanelCentered(f.domLabels,'正在加载更新日志…');
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(receiver,f.app,'作为对象方法调用，this 不能丢');
   assert.ok(f.domTexts().includes('更新说明'),'空日志也保留标题');
   assert.ok(f.domTexts().includes('暂无更新日志。'),'空日志显示暂无数据');
+  assertPanelCentered(f.domLabels,'更新说明');
+  assertPanelCentered(f.domLabels,'暂无更新日志。');
 });
 
 test('changelog reports load errors and starts from the newest version after reopening',async()=>{
@@ -218,6 +233,9 @@ test('changelog reports load errors and starts from the newest version after reo
   f.click('更新日志');await new Promise(resolve=>setImmediate(resolve));
   f.clickModal('v1.0.5');
   assert.ok(f.domTexts().includes('暂无更新日志。'));
+  const emptyLabel=assertPanelCentered(f.domLabels,'暂无更新日志。');
+  const emptyWidth=Number.parseFloat(String(emptyLabel.style.width));
+  assert.ok(panelCenterX-emptyWidth/2>=CHANGELOG_LAYOUT.scroll.x,'空版本提示不与左侧版本列表重叠');
   const scroll=f.modal.scrolls[1]!;
   scroll.scrollTop=10;scroll.onScroll?.();
   assert.ok(!f.domTexts().some(text=>text.includes('undefined')||/^\d+\. /.test(text)),'滚动不生成伪条目');

@@ -229,12 +229,12 @@ export class TitleChangelogView {
   }
 
   private titleSpec(): MenuTextSpec {
-    const { scroll, titleY } = CHANGELOG_LAYOUT;
+    const { panel, titleY } = CHANGELOG_LAYOUT;
     const version = this.releases[this.selected]?.gameVersion;
     return {
       key: 'changelog-title',
       text: version ? `${version} 更新说明` : '更新说明',
-      x: scroll.x + scroll.width / 2,
+      x: panel.x + panel.width / 2,
       y: titleY,
       style: { size: 28, color: GOLD, anchorX: .5, anchorY: .5, align: 'center' },
       space: 'modal',
@@ -260,16 +260,18 @@ export class TitleChangelogView {
   }
 
   private showMessage(text: string): void {
-    const area = CHANGELOG_LAYOUT.scroll;
+    const { panel, scroll: area, versions } = CHANGELOG_LAYOUT;
+    const centerX = panel.x + panel.width / 2;
+    const width = this.releases.length ? (centerX - area.x) * 2 : panel.width - (versions.x - panel.x) * 2 - 40;
     this.specs = [
       this.titleSpec(),
       ...this.versionSpecs(),
       {
         key: 'changelog-message',
         text,
-        x: area.x + area.width / 2,
+        x: centerX,
         y: area.y + area.height / 2,
-        style: { size: CHANGELOG_LAYOUT.textSize, color: GOLD, anchorX: .5, anchorY: .5, width: area.width - 40, align: 'center', wrap: 'word' },
+        style: { size: CHANGELOG_LAYOUT.textSize, color: GOLD, anchorX: .5, anchorY: .5, width, align: 'center', wrap: 'word' },
         space: 'modal',
       },
     ];
