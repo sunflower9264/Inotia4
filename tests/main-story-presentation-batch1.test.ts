@@ -105,7 +105,7 @@ test('主线演出 / 结界石与防御墙结构守卫：只改演出，结算�
   assert.equal(scene273.exit.type, 'next');
 
   const settle260 = content.campaign.scripts['complete:quest-260']!.nodes.find(node => node.id === 'settle')!;
-  assert.ok((settle260.presentation ?? []).some(action => action.type === 'dialogue' && action.text.includes('亲眼看看')));
+  assert.ok((settle260.presentation ?? []).some(action => action.type === 'dialogue' && action.text.includes('解除森林的幻影魔法')));
   assert.ok(settle260.commands.some(command =>
     command.type === 'quest' && command.command?.type === 'complete' && command.command.quest === 'quest-260'));
   assert.equal(settle260.exit.type, 'next');

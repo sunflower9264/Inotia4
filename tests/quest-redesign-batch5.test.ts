@@ -115,7 +115,7 @@ test('Batch 5 / 暗精灵之剑四连：托付、寻剑、修复、归还与奖�
     assert.equal(h.session.status('quest-301'), 'completed');
     assert.equal(h.session.status('quest-302'), 'active');
     assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('暗精灵之剑')));
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('刃口若废了')));
+    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('找到了就拿来给我看看吧')));
     assert.equal(h.log.popups.filter(p => p.kind === 'start' && p.questId === 'quest-302').length, 1);
 
     // 找回锈剑。

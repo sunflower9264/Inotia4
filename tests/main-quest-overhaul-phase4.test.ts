@@ -158,7 +158,7 @@ test('Phase 4 / quest-289 多米尼克的报答：仓库毒蜘蛛单挑战（屏
     assert.equal(h.session.isEnemyAvailable('abyss-warehouse-806a3779', 'enemy-ancient-mutated-poison-spider-1'), true);
     activate(h, 'quest-289');
     assert.equal(h.session.isEnemyAvailable('abyss-warehouse-806a3779', 'enemy-ancient-mutated-poison-spider-1'), false);
-    await runSingleEncounter(h, 'quest-289', 'event-p4-q289-spider', '回去找多米尼克');
+    await runSingleEncounter(h, 'quest-289', 'event-p4-q289-spider', '你取回了备用齿轮');
     assert.equal(h.session.isEnemyAvailable('abyss-warehouse-806a3779', 'enemy-ancient-mutated-poison-spider-1'), true);
     await deliver(h, 'quest-289');
     assert.equal(h.session.status('quest-289'), 'completed');

@@ -21,7 +21,7 @@
               "actor": "drow-warrior-3c7a1bd4",
               "portrait": null,
               "speaker": "暗精灵战士",
-              "text": "你来得正好。我的剑被永恒之森的精灵夺走了——没有那把剑，我连自己的名字都不配提。"
+              "text": "我的剑被永恒之森的精灵夺走了。没有那把剑，我连自己的名字都不配提。"
             },
             {
               "type": "dialogue",
@@ -80,7 +80,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "剑修好了。精灵队长让我带话，他说剑鸣还在。"
+              "text": "剑修好了。精灵队长让我带话，精灵里也有懂剑的人。"
             },
             {
               "type": "dialogue",
@@ -330,7 +330,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "女妖都清理了。"
+              "text": "女妖都解决了。"
             },
             {
               "type": "dialogue",
@@ -354,7 +354,7 @@
           "presentation": [
             {
               "type": "choice",
-              "prompt": "赫尔兰嘴上说为了村子，眼神却一直往查尔斯家飘。要怎么接话？",
+              "prompt": "怎么回答赫尔兰？",
               "options": [
                 {
                   "label": "顺着她的话，点头",
@@ -487,14 +487,14 @@
               "actor": "melibael-9e462007",
               "portrait": null,
               "speaker": "莫里巴尔",
-              "text": "你来得正好……白色山谷1的灰色雪地蚊子，已经七天没让我睡个好觉了。"
+              "text": "白色山谷1的灰色雪地蚊子，已经七天没让我睡个好觉了。"
             },
             {
               "type": "dialogue",
               "actor": "melibael-9e462007",
               "portrait": null,
               "speaker": "莫里巴尔",
-              "text": "谷口附近聚着最吵的一群，把它们全赶走吧。我宁可数羊，也不想再数它们翅膀的拍打声。"
+              "text": "谷口附近聚着最吵的一群，把它们赶走吧。"
             }
           ],
           "commands": [
@@ -546,7 +546,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "谷口的蚊子都清掉了。"
+              "text": "谷口的蚊子赶走了。"
             },
             {
               "type": "dialogue",
@@ -4042,27 +4042,6 @@
             },
             {
               "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "麦垛旁边卧着头寒牙狼人。你倒省事。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "goblin-miller-a1aeb5aa",
-              "portrait": null,
-              "speaker": "哥布林制粉业者",
-              "text": "唧、唧唧！我哪知道它还没走啊！上次我远远瞄了一眼就跑了...可不是故意骗你！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "少废话。快磨面粉。"
-            },
-            {
-              "type": "dialogue",
               "actor": "goblin-miller-a1aeb5aa",
               "portrait": null,
               "speaker": "哥布林制粉业者",
@@ -4178,13 +4157,6 @@
               "portrait": null,
               "speaker": "司法尼亚",
               "text": "果然非常轻便！不用加工也可以使用。&N谢谢了！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "spania-f98b4640",
-              "portrait": null,
-              "speaker": "司法尼亚",
-              "text": "这副永远的冰之手套和五银八十铜你拿着。"
             }
           ],
           "commands": [
@@ -4244,13 +4216,6 @@
               "portrait": null,
               "speaker": "贝雅特丽",
               "text": "咔啊...煮好后沾起司吃比鲤鱼饼还好吃...&N咔啊！不行！要擦脸！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "beatrice-d4103820",
-              "portrait": null,
-              "speaker": "贝雅特丽",
-              "text": "咳，六银给你，快去忙吧！"
             }
           ],
           "commands": [
@@ -4310,7 +4275,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "拉罗格手脚麻利地烤好一串，自己先嚼得津津有味。"
+              "text": "过了片刻，拉罗格烤好后递过来。"
             },
             {
               "type": "dialogue",
@@ -4318,13 +4283,6 @@
               "portrait": null,
               "speaker": "拉罗格",
               "text": "怎么样？味道不错吧？&N千万不要告诉部落其他的精灵，要保密的..."
-            },
-            {
-              "type": "dialogue",
-              "actor": "largal-8104ad1c",
-              "portrait": null,
-              "speaker": "拉罗格",
-              "text": "这两套顶级强化卷轴和六银十铜全给你，千万替我守口如瓶！"
             }
           ],
           "commands": [
@@ -4820,7 +4778,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "碎片和杯子都在这儿。快恢复。"
+              "text": "碎片和力量之杯都在这儿。"
             }
           ],
           "commands": [
@@ -4873,13 +4831,6 @@
               "portrait": null,
               "speaker": "退役骑士",
               "text": "这么快就回来了？刚刚准备好，开始放肉吧。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "熊肉带回来了。"
             }
           ],
           "commands": [
@@ -6177,7 +6128,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "没过一会儿，米莉儿端出一碗奶白色的热汤，香味盖过了腥气。"
+              "text": "过了一会儿，米莉儿把蛇肉汤做好了。"
             },
             {
               "type": "dialogue",
@@ -6251,20 +6202,6 @@
               "portrait": null,
               "speaker": "爱国者 鲁德比",
               "text": "该死的艾伦尼家伙！这个身份牌也一样，沾满他们的恶臭！&N这么肮脏的东西要熔化掉，再制造成我们帝国的...&N别误会，爱国是爱国，也不能浪费资源嘛~"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "……你只是想要铁吧。钱给我。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "patriot-ludwig-06b864bb",
-              "portrait": null,
-              "speaker": "爱国者 鲁德比",
-              "text": "胡、胡说！这是四银七十铜，快去忙吧！"
             }
           ],
           "commands": [
@@ -9633,28 +9570,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "我们在找第三个结界石。森林在枯萎。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "fey-leader-434",
-              "portrait": null,
-              "speaker": "精灵队长",
-              "text": "结界石？……你们知道自己在动什么吗？"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "不知道。但再不解开，森林就撑不住了。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "fey-leader-434",
-              "portrait": null,
-              "speaker": "精灵队长",
-              "text": "……跟我来。有些事，得让你们亲眼看看。"
+              "text": "我们在找第三个结界石，要解除森林的幻影魔法。"
             }
           ],
           "commands": [
@@ -9886,7 +9802,7 @@
               "actor": "beatrice-d4103820",
               "portrait": null,
               "speaker": "贝雅特丽",
-              "text": "顺手再帮帮我嘛~去清霜平原找冰霜毒针蜘蛛，再弄四个冰霜毒蜘蛛的蛋回来！"
+              "text": "去清霜平原找冰霜毒针蜘蛛，再帮我弄四个冰霜毒蜘蛛的蛋回来！"
             }
           ],
           "commands": [
@@ -9963,7 +9879,7 @@
               "actor": "beatrice-d4103820",
               "portrait": null,
               "speaker": "贝雅特丽",
-              "text": "闭嘴，老石头！"
+              "text": "闭嘴，老糊涂！"
             }
           ],
           "commands": [
@@ -10260,7 +10176,7 @@
               "actor": "fey-leader-434",
               "portrait": null,
               "speaker": "精灵队长",
-              "text": "剑找回来就好。刃口若废了，我替他重铸。"
+              "text": "找到了就拿来给我看看吧。"
             }
           ],
           "commands": [
@@ -10316,14 +10232,14 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "打扰了。我在找一把暗精灵的剑，听说精灵这边知道它的下落。"
+              "text": "我在找一把暗精灵的剑。听说你们知道它的下落。"
             },
             {
               "type": "dialogue",
               "actor": "fey-leader-434",
               "portrait": null,
               "speaker": "精灵队长",
-              "text": "啊……在找$R暗精灵之剑$B？那把剑早就不在我手里了。斥候捡到后，又丢在了永恒之森7的落叶里。"
+              "text": "啊……在找$R暗精灵之剑$B？那把剑早就不在我手里了，大概还在永恒之森7的精灵身上。"
             }
           ],
           "commands": [
@@ -10409,20 +10325,6 @@
               "portrait": null,
               "speaker": "精灵队长",
               "text": "要修它，得用灰色老鼠的尖牙和树丛乌龟的眼泪，各三份。永恒之森5、6一带就有。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "替暗精灵修剑，没关系？"
-            },
-            {
-              "type": "dialogue",
-              "actor": "fey-leader-434",
-              "portrait": null,
-              "speaker": "精灵队长",
-              "text": "我修的是剑，不是立场。材料拿来再说。"
             }
           ],
           "commands": [
@@ -10478,7 +10380,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "我在永恒之森7找到了这把锈剑。"
+              "text": "找到了这把锈剑。"
             },
             {
               "type": "dialogue",
@@ -10722,7 +10624,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "不管他有多古怪，去问问总比坐以待毙强。"
+              "text": "去问问吧。"
             }
           ],
           "commands": [
@@ -10940,7 +10842,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "打扰一下。你见过多米尼克吗？"
+              "text": "你见过多米尼克吗？"
             },
             {
               "type": "dialogue",
@@ -11335,7 +11237,7 @@
               "actor": "robbins-76d09f5c",
               "speaker": "拉宾斯",
               "portrait": null,
-              "text": "毒蛇清干净了，总算能正式收集项链材料啦！去$R哈怒恩丛林$B深处收拾饥饿的狼，帮我带回 1 颗最完整的狼牙吧。"
+              "text": "毒蛇解决了，总算能正式收集项链材料啦！去$R哈怒恩丛林$B深处收拾饥饿的狼，帮我带回 1 颗最完整的狼牙吧。"
             }
           ],
           "commands": [
@@ -11391,7 +11293,7 @@
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "林子里的毒蛇解决了。别一个人往林子里跑。"
+              "text": "林子里的毒蛇解决了。"
             },
             {
               "type": "dialogue",
@@ -11399,13 +11301,6 @@
               "speaker": "拉宾斯",
               "portrait": null,
               "text": "哇~ 谢谢~办事效率好高啊~"
-            },
-            {
-              "type": "dialogue",
-              "actor": "robbins-76d09f5c",
-              "speaker": "拉宾斯",
-              "portrait": null,
-              "text": "放心，有你开路我就踏实多了！"
             }
           ],
           "commands": [
@@ -11554,13 +11449,6 @@
               "speaker": "拉宾斯",
               "portrait": null,
               "text": "狼牙好锋利！这些足够了！！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "robbins-76d09f5c",
-              "speaker": "拉宾斯",
-              "portrait": null,
-              "text": "就差最后两样主料就能开炉啦！"
             }
           ],
           "commands": [
@@ -11793,7 +11681,7 @@
               "actor": "dark-sorcerer-kane-369ccd17",
               "speaker": "黑魔法师 卡茵",
               "portrait": null,
-              "text": "下一步实验得去被封锁的地下城一层取样，可里头到处是贪婪的魔箱怪，实在碍事。先帮我清掉 3 只把路腾出来吧！"
+              "text": "下一步实验得去被封锁的地下城一层取样，可里头到处是贪婪的魔箱怪，实在碍事。先帮我解决 3 只，把路腾出来吧！"
             }
           ],
           "commands": [
@@ -11857,13 +11745,6 @@
               "speaker": "黑魔法师 卡茵",
               "portrait": null,
               "text": "...这么快~！你的实力不容小觑嘛~"
-            },
-            {
-              "type": "dialogue",
-              "actor": "dark-sorcerer-kane-369ccd17",
-              "speaker": "黑魔法师 卡茵",
-              "portrait": null,
-              "text": "正好趁现在进入下一步。"
             }
           ],
           "commands": [
@@ -12004,7 +11885,7 @@
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "通道清通了。"
+              "text": "魔箱怪解决了。"
             },
             {
               "type": "dialogue",
@@ -151276,7 +151157,7 @@
             },
             {
               "type": "dialogue",
-              "text": "唧呜呜呜！好了！现在可以去找麦子了。&P这一阵都没进$R清霜平原$B收割，应该会有很多麦子了。我看你长的挺有力气啊。&P清霜平原堆着去年收好的干麦垛，你有力气，扛一垛回来！我立刻给你磨面粉！",
+              "text": "唧呜呜呜！好了！现在可以去找麦子了。&P这一阵都没进$R清霜平原$B收割，我看你长得挺有力气啊。那儿堆着去年收好的干麦垛，去扛一垛回来！我立刻给你磨面粉！",
               "speaker": "哥布林制粉业者",
               "actor": "goblin-miller-a1aeb5aa"
             },
@@ -152357,12 +152238,6 @@
               "text": "看来还沉浸在鲤鱼饼的味道中啊。&P趁它还没吃完，赶紧回去把。",
               "speaker": "凯恩",
               "actor": "kiyan"
-            },
-            {
-              "type": "dialogue",
-              "actor": "story-happy-minotaur-b83e6a31",
-              "speaker": "幸福的牛头怪",
-              "text": "吧唧...吧唧...嗝。"
             }
           ],
           "commands": [
@@ -167221,18 +167096,6 @@
             },
             {
               "type": "dialogue",
-              "text": "$G（圣女的体温还在下降。）$B",
-              "speaker": "凯恩",
-              "actor": "kiyan"
-            },
-            {
-              "type": "dialogue",
-              "text": "$G（不能再耽搁了。）$B",
-              "speaker": "凯恩",
-              "actor": "kiyan"
-            },
-            {
-              "type": "dialogue",
               "text": "$G（这就说明这附近$R有人类居住$G啊...）$B",
               "speaker": "凯恩",
               "actor": "kiyan"
@@ -167826,12 +167689,6 @@
             {
               "type": "dialogue",
               "text": "林子外头游荡着一只烧得最旺的$R地狱之幽灵火$B，拿它身上那块大个的火之结晶回来烧炉子；再就近剥张厚实的雪原狼皮，够给姑娘缝件皮衣就行。快去！",
-              "speaker": "猎手",
-              "actor": "story-hunter-a227ec65"
-            },
-            {
-              "type": "dialogue",
-              "text": "这位姑娘的脸色越来越差了，你还是快点吧。",
               "speaker": "猎手",
               "actor": "story-hunter-a227ec65"
             },
@@ -178545,7 +178402,7 @@
             },
             {
               "type": "dialogue",
-              "text": "呵呵，可别这么说啊。只是喂饭，擦擦药而已。&P躺这么久了，也该活动一下筋骨了吧。去平原猎头宽掌巨熊，带块新鲜熊肉回来就行，顺便活动活动筋骨。今晚的食材不够了。",
+              "text": "呵呵，可别这么说啊。只是喂饭，擦擦药而已。&P躺这么久了，也该活动一下筋骨了吧。今晚的食材不够了，去平原猎头宽掌巨熊，带块新鲜熊肉回来吧。",
               "speaker": "退役骑士",
               "actor": "story-veteran-eaf2cb52"
             },
@@ -206254,31 +206111,10 @@
             },
             {
               "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...走吧。"
-            },
-            {
-              "type": "dialogue",
               "actor": "story-elinia-8ac11fea",
               "speaker": "艾丽尼娅",
               "portrait": null,
-              "text": "先清出一条路，别被深处的黑暗使者前后夹击。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "知道了。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "story-elinia-8ac11fea",
-              "speaker": "艾丽尼娅",
-              "portrait": null,
-              "text": "顺手从它们身上收回 4 个记忆之碎片，投进尽头的记忆之坛。深处那段暴走的记忆就会现身。"
+              "text": "从它们身上收回 4 个记忆之碎片，投进尽头的记忆之坛。深处那段暴走的记忆就会现身。"
             }
           ],
           "commands": [],
@@ -206599,28 +206435,7 @@
               "actor": "story-elinia-8ac11fea",
               "speaker": "艾丽尼娅",
               "portrait": null,
-              "text": "黑暗降临之森...门后的杀意很急促。里面有狂暴的狼，还有失去理性的贝勒塞士兵与弓手。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...贝勒塞的追兵。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "story-elinia-8ac11fea",
-              "speaker": "艾丽尼娅",
-              "portrait": null,
-              "text": "林子里视野很暗，先打破士兵的合围，再拔掉深处的弓手吧。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...嗯。"
+              "text": "黑暗降临之森...里面传来一股很重的杀气，有狂暴的狼，还有失去理性的贝勒塞士兵与弓手。"
             },
             {
               "type": "dialogue",
@@ -206952,24 +206767,10 @@
             },
             {
               "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...地下洞窟吗。"
-            },
-            {
-              "type": "dialogue",
               "actor": "story-elinia-8ac11fea",
               "speaker": "艾丽尼娅",
               "portrait": null,
               "text": "岩道很窄，小心拐角处被围住。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "挡路的清掉就是。"
             },
             {
               "type": "dialogue",
@@ -210082,13 +209883,6 @@
               "actor": null
             },
             {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...叛徒也好。让开。"
-            },
-            {
               "type": "wait",
               "durationMs": 1800
             }
@@ -211073,20 +210867,6 @@
               "actor": "elinia-603",
               "speaker": "艾丽尼娅",
               "portrait": null,
-              "text": "矿灯太暗，别大意碰上伪装的魔箱怪。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...交给我。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "elinia-603",
-              "speaker": "艾丽尼娅",
-              "portrait": null,
               "text": "矿道各处散落着记忆之碎片，收集 5 个投进尽头的记忆之坛吧。"
             }
           ],
@@ -211412,24 +211192,10 @@
             },
             {
               "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...开门吧。"
-            },
-            {
-              "type": "dialogue",
               "actor": "elinia-603",
               "speaker": "艾丽尼娅",
               "portrait": null,
-              "text": "里面是突变的沙漠乌龟、火炎仙人掌，还有暴走的艾伦尼士兵。先撕开士兵的防线会快些。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...嗯。"
+              "text": "里面是突变的沙漠乌龟、火炎仙人掌，还有暴走的艾伦尼士兵。"
             },
             {
               "type": "dialogue",
@@ -211771,14 +211537,7 @@
               "actor": "elinia-603",
               "speaker": "艾丽尼娅",
               "portrait": null,
-              "text": "里面有阴森的骷髅，还有骨之兽人战士与巫师的亡灵。先打断后排巫师的施法，路会好走些。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...走。"
+              "text": "里面有阴森的骷髅，还有骨之兽人战士与巫师的亡灵。"
             },
             {
               "type": "dialogue",
@@ -215851,13 +215610,6 @@
               "text": "...我知道。"
             },
             {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "所以才要回去找圣女。让开。"
-            },
-            {
               "type": "wait",
               "durationMs": 300
             }
@@ -216170,13 +215922,6 @@
               "text": "被诅咒的人类...我要杀光你们...！",
               "speaker": "兹赫库鲁夏的幻影",
               "actor": null
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...怨念还没散吗。让开。"
             },
             {
               "type": "wait",
@@ -217056,31 +216801,10 @@
             },
             {
               "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...看得出来。"
-            },
-            {
-              "type": "dialogue",
               "actor": "elinia-604",
               "speaker": "艾丽尼娅",
               "portrait": null,
-              "text": "前段是老鼠和盗贼团战士，深处排着盗贼团弓手，别在石廊正中硬吃箭雨。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...记住了。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "elinia-604",
-              "speaker": "艾丽尼娅",
-              "portrait": null,
-              "text": "顺手从它们身上收回 4 个记忆之碎片，放进城堡尽头的记忆之坛。"
+              "text": "从它们身上收回 4 个记忆之碎片，放进城堡尽头的记忆之坛。"
             }
           ],
           "commands": [],
@@ -217405,24 +217129,10 @@
             },
             {
               "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...进去吧。"
-            },
-            {
-              "type": "dialogue",
               "actor": "elinia-604",
               "speaker": "艾丽尼娅",
               "portrait": null,
-              "text": "里面有诱惑的女妖、疯掉的幽灵火和黑暗典籍。别让女妖的声音缠住心神，先毁掉典籍。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "明白。"
+              "text": "里面有诱惑的女妖、疯掉的幽灵火和黑暗典籍。"
             },
             {
               "type": "dialogue",
@@ -217751,27 +217461,6 @@
               "speaker": "艾丽尼娅",
               "portrait": null,
               "text": "幻影之森。浓雾后面是发狂的眼球怪，还有暗精灵战士与魔法师的亡灵。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...暗精灵的林子。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "elinia-604",
-              "speaker": "艾丽尼娅",
-              "portrait": null,
-              "text": "眼球怪会惊动周围的亡灵，先除掉它们再拆开战法阵型。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...我进去了。"
             },
             {
               "type": "dialogue",
@@ -220589,13 +220278,6 @@
               "actor": null
             },
             {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...那块黑石已经毁了。"
-            },
-            {
               "type": "wait",
               "durationMs": 1800
             }
@@ -221571,27 +221253,6 @@
             },
             {
               "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...够冷的。开门吧。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "elinia-605",
-              "speaker": "艾丽尼娅",
-              "portrait": null,
-              "text": "雪原深处的敌群很密，先杀开一条通往尽头的路。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...继续。"
-            },
-            {
-              "type": "dialogue",
               "actor": "elinia-605",
               "speaker": "艾丽尼娅",
               "portrait": null,
@@ -221916,14 +221577,7 @@
               "actor": "elinia-605",
               "speaker": "艾丽尼娅",
               "portrait": null,
-              "text": "试炼之洞。洞里阴湿难缠，出没着吸血蝙蝠、毒针蛆虫和尖牙魔箱怪，都是专耗体力的对手。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...越拖越麻烦。"
+              "text": "试炼之洞。洞里阴湿难缠，出没着吸血蝙蝠、毒针蛆虫和尖牙魔箱怪。"
             },
             {
               "type": "dialogue",
@@ -221931,13 +221585,6 @@
               "speaker": "艾丽尼娅",
               "portrait": null,
               "text": "不要和它们纠缠太久，尽快穿过去吧。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "走。"
             },
             {
               "type": "dialogue",
@@ -222269,24 +221916,10 @@
             },
             {
               "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...古代精灵的遗迹。"
-            },
-            {
-              "type": "dialogue",
               "actor": "elinia-605",
               "speaker": "艾丽尼娅",
               "portrait": null,
               "text": "破开古迹里的精灵防线吧，我在这里等你。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...开门。"
             },
             {
               "type": "dialogue",
@@ -225081,13 +224714,6 @@
               "text": "就让我一口吃掉你吧...！",
               "speaker": "暴走的巨龙",
               "actor": null
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...我必须过去。"
             },
             {
               "type": "wait",
@@ -236966,7 +236592,7 @@
               "actor": "robbins-76d09f5c",
               "speaker": "拉宾斯",
               "portrait": null,
-              "text": "能帮我先清掉 4 只猛毒眼镜蛇把路打开吗？等凑齐材料做出项链，绝不会亏待你~"
+              "text": "能帮我先除掉 4 只猛毒眼镜蛇，把路打开吗？等凑齐材料做出项链，绝不会亏待你~"
             }
           ],
           "commands": [
@@ -239245,7 +238871,7 @@
               "actor": "spania-f98b4640",
               "portrait": null,
               "speaker": "司法尼亚",
-              "text": "白色山谷2东南边的冰之要塞深处，盘着一只体格最大的冰弹乌龟。普通小龟的壳太薄，只有它背上那层老甲能拆出三块盾坯。替我取回来吧，报酬和装备都备好了。"
+              "text": "白色山谷2东南边的冰之要塞深处，盘着一只体格最大的冰弹乌龟。普通小龟的壳太薄，只有它背上那层老甲够结实。替我取回来吧，报酬都备好了。"
             }
           ],
           "commands": [
@@ -239304,7 +238930,7 @@
               "actor": "beatrice-d4103820",
               "portrait": null,
               "speaker": "贝雅特丽",
-              "text": "永恒严冬湿地入口东边长着最肥的雪花仙人掌，里头的油涂脸最润。帮我弄五份回来，我有私房钱答谢你！"
+              "text": "永恒严冬湿地入口东边长着最肥的雪花仙人掌，里头的油涂脸最润。帮我弄些回来，我有私房钱答谢你！"
             }
           ],
           "commands": [
@@ -239415,21 +239041,14 @@
               "actor": "story-sailen-81e5bc90",
               "portrait": null,
               "speaker": "塞伊莲",
-              "text": "喂，等一下！好不容易遇上不怕虫子的人类，能再帮我采一点香甜的蜜汁吗？"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "（刚被蜘蛛追着喊救命，转头就惦记吃蜜...）"
+              "text": "喂，等一下！好不容易遇上不怕虫子的人类，能帮我采一点香甜的蜜汁吗？"
             },
             {
               "type": "dialogue",
               "actor": "story-sailen-81e5bc90",
               "portrait": null,
               "speaker": "塞伊莲",
-              "text": "就在这片林子附近有蜜蜂的蜂窝，替我带一份新鲜蜜汁回来就行，不会让你白跑的！"
+              "text": "就在这片林子附近有蜜蜂的蜂窝，替我带一份新鲜蜜汁回来吧！"
             }
           ],
           "commands": [
@@ -239724,7 +239343,7 @@
               "actor": "helen-2181687e",
               "portrait": null,
               "speaker": "赫尔兰",
-              "text": "看你身手不错，出村顺手把村口那一群清掉吧，让我睡个安稳觉！"
+              "text": "看你身手不错，出村帮我把村口那一群除掉吧，让我睡个安稳觉！"
             }
           ],
           "commands": [
@@ -239835,14 +239454,14 @@
               "actor": "mountaineer-vermont-7b536a86",
               "portrait": null,
               "speaker": "登山爱好者 波文多",
-              "text": "救、救命啊！好汉留步！我本来是来爬石山的，刚想下山，坡口全被野鼠和粘液怪堵死了！"
+              "text": "救、救命啊！等等，帮帮我！我本来是来爬石山的，刚想下山，坡口全被野鼠和粘液怪堵死了！"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "腿都在抖，怎么爬上来的。"
+              "text": "你怎么爬上来的。"
             },
             {
               "type": "dialogue",
@@ -240019,7 +239638,7 @@
               "actor": "monica-5a307cb2",
               "portrait": null,
               "speaker": "莫妮卡",
-              "text": "正好，我新琢磨出一道浓汤，就差最关键的一味料。"
+              "text": "我新琢磨出一道浓汤，就差最关键的一味料了。"
             },
             {
               "type": "dialogue",
@@ -240439,14 +240058,14 @@
               "actor": "bounty-hunter-lars-9521311c",
               "portrait": null,
               "speaker": "巴文迪猎人 拉斯",
-              "text": "哦呀，好久不见！看你这一身杀气，早不是当初在丛林边热身的新手了~可惜如今这片林子和修道院早就变了天，冒出来的可全是狠茬。"
+              "text": "好久不见！你早不是当初在丛林边热身的新手了~如今这片林子和修道院不太平，冒出来几个难缠的家伙。"
             },
             {
               "type": "dialogue",
               "actor": "bounty-hunter-lars-9521311c",
               "portrait": null,
               "speaker": "巴文迪猎人 拉斯",
-              "text": "$R哈怒恩丛林2$B的$R暴走的树丛怪$B、$R哈怒恩丛林4$B的$R恶贼格尔克$B，还有躲在$R贝勒塞教团修道院2$B的$R背叛教团的高级祭司$B。把这三股祸害拔掉再回来找我，猎人公会的勋章就归你了！"
+              "text": "$R哈怒恩丛林2$B的$R暴走的树丛怪$B、$R哈怒恩丛林4$B的$R恶贼格尔克$B，还有躲在$R贝勒塞教团修道院2$B的$R背叛教团的高级祭司$B。把这三个家伙解决掉再回来找我，猎人公会的勋章就归你了！"
             }
           ],
           "commands": [
@@ -240498,21 +240117,21 @@
               "actor": "bounty-hunter-rubin-520d6d93",
               "portrait": null,
               "speaker": "巴文迪猎人 鲁宾",
-              "text": "战事一起，草原到关口全乱了套，五头悬赏恶煞趁乱占了要道。先清$R比奥利安草原5$B的$R恶徒杰夫$B和$R比奥利安草原7$B的$R草原食人乌龟$B。"
+              "text": "战事一起，草原到关口乱了套，五个悬赏目标趁乱占了要道。先除掉$R比奥利安草原5$B的$R恶徒杰夫$B和$R比奥利安草原7$B的$R草原食人乌龟$B。"
             },
             {
               "type": "dialogue",
               "actor": "bounty-hunter-rubin-520d6d93",
               "portrait": null,
               "speaker": "巴文迪猎人 鲁宾",
-              "text": "接着去$R亡者的迷宫3$B斩了$R艾伦尼突变蝎子$B，再去$R烽火台2层$B除掉$R癫疯的白发哥布林战士$B，以及堵死$R艾多伦关口$B的$R凶暴的狼人$B。"
+              "text": "接着去$R亡者的迷宫3$B解决掉$R艾伦尼突变蝎子$B，再去$R烽火台2层$B除掉$R癫疯的白发哥布林战士$B，还有堵在$R艾多伦关口$B的$R凶暴的狼人$B。"
             },
             {
               "type": "dialogue",
               "actor": "bounty-hunter-rubin-520d6d93",
               "portrait": null,
               "speaker": "巴文迪猎人 鲁宾",
-              "text": "这五头硬骨头只有高阶猎手啃得动。一路清过去后，直接到$R艾多伦丛林1$B找巴文迪猎人$S克莱伊$B领赏就行。"
+              "text": "这五个目标都不好对付。全部解决后，直接到$R艾多伦丛林1$B找巴文迪猎人$S克莱伊$B领赏就行。"
             }
           ],
           "commands": [
@@ -240571,14 +240190,14 @@
               "actor": "bounty-hunter-reeves-2c2e99ce",
               "portrait": null,
               "speaker": "巴文迪猎人 利岩",
-              "text": "先清$R黑帽盗贼团宿舍2$B的$R黑帽盗贼团副头领$B，以及$R眼球怪栖息地1$B的$R狂暴的洞穴老鼠$B。"
+              "text": "先解决掉$R黑帽盗贼团宿舍2$B的$R黑帽盗贼团副头领$B，以及$R眼球怪栖息地1$B的$R狂暴的洞穴老鼠$B。"
             },
             {
               "type": "dialogue",
               "actor": "bounty-hunter-reeves-2c2e99ce",
               "portrait": null,
               "speaker": "巴文迪猎人 利岩",
-              "text": "再除掉$R眼球怪栖息地2$B的$R魅惑之眼球怪$B和$R德普尼恩西部$B的$R猛毒丛林蜘蛛$B。解决后回罗尼恩村找我领赏，顺便谈谈进公会的事如何？"
+              "text": "再除掉$R眼球怪栖息地2$B的$R魅惑之眼球怪$B和$R德普尼恩西部$B的$R猛毒丛林蜘蛛$B。解决后回罗尼恩村找我领赏，到时候再谈谈进公会的事如何？"
             }
           ],
           "commands": [
@@ -240644,7 +240263,7 @@
               "actor": "bounty-hunter-barlog-59118b14",
               "portrait": null,
               "speaker": "巴文迪猎人贝拉",
-              "text": "完事后直接去$R永恒之森6$B找巴文迪猎人$S平陀$B领赏，顺带看看他找着出路没。"
+              "text": "解决后直接去$R永恒之森6$B找巴文迪猎人$S平陀$B领赏，也帮我看看他找着出路没。"
             }
           ],
           "commands": [
@@ -240696,14 +240315,14 @@
               "actor": "bounty-hunter-arnold-42fe291f",
               "portrait": null,
               "speaker": "巴文迪猎人伊斯塔",
-              "text": "嘿嘿，总算来了个同样不怕冷的狠角色！我一个人类孤零零站在雪之精灵部落里，总觉得周围的精灵都在瞅我，正想找个靠得住的接下这单冰原高阶悬赏。"
+              "text": "嘿嘿，总算来了个靠得住的帮手。我一个人类站在这雪之精灵部落里，总觉得周围的精灵都在瞅我，正想找人接下这单冰原悬赏呢。"
             },
             {
               "type": "dialogue",
               "actor": "bounty-hunter-arnold-42fe291f",
               "portrait": null,
               "speaker": "巴文迪猎人伊斯塔",
-              "text": "猎物分别是$R清霜平原$B的$R寒牙狼人$B、$R冰之要塞$B的$R冰弹乌龟$B，以及守在$R净化之洞2$B里的$R净化之洞监视者$B。这三头可都是冰原上的硬角色，放倒后回部落找我领赏吧。"
+              "text": "猎物分别是$R清霜平原$B的$R寒牙狼人$B、$R冰之要塞$B的$R冰弹乌龟$B，以及守在$R净化之洞2$B里的$R净化之洞监视者$B。这三个都不好对付，解决后回部落找我领赏吧。"
             }
           ],
           "commands": [
@@ -240769,7 +240388,7 @@
               "actor": "bounty-hunter-hunde-452a144f",
               "portrait": null,
               "speaker": "巴文迪猎人 旬迪尼",
-              "text": "全斩了回来找我，这顶前任猎手之头盔才算配得上你。"
+              "text": "全解决后回来找我，这顶前任猎手之头盔就归你了。"
             }
           ],
           "commands": [
@@ -241182,7 +240801,7 @@
               "actor": "fusion-machine-390578f3",
               "portrait": null,
               "speaker": "融合器",
-              "text": "多送几批料过来，组合配方管够，顺便帮我多介绍点客人啊。"
+              "text": "多送几批料过来，组合配方管够，也帮我多介绍点客人啊。"
             }
           ],
           "commands": [
@@ -241234,7 +240853,7 @@
               "actor": "fusion-machine-0aa8ba92",
               "portrait": null,
               "speaker": "融合器",
-              "text": "别误会，我可不是在求你帮忙。白色山谷1、2和冰之要塞里散着红、灰、绿三种魔力结晶，你顺手各捡 3 个回来，省得碍眼。"
+              "text": "别误会，我可不是在求你帮忙。白色山谷1、2和冰之要塞里散着红、灰、绿三种魔力结晶，你去各捡 3 个回来，省得碍眼。"
             },
             {
               "type": "dialogue",
@@ -241359,7 +240978,7 @@
               "actor": "fusion-machine-679fb40c",
               "portrait": null,
               "speaker": "融合器",
-              "text": "什么时候又吵起来，你就随时再清一趟。组合配方归你，清静归我。"
+              "text": "什么时候又吵起来，你就随时再来帮我解决。组合配方归你，清静归我。"
             }
           ],
           "commands": [
@@ -242857,7 +242476,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "路通了。一身红酒味，喝醉走上来的？"
+              "text": "路通了。你到底怎么上来的？"
             },
             {
               "type": "dialogue",
@@ -242990,20 +242609,6 @@
               "portrait": null,
               "speaker": "莫妮卡",
               "text": "哇塞~这次也都弄到了~！谢谢你！你也尝一口吧？别客气~"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "不用。钱给我。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "monica-5a307cb2",
-              "portrait": null,
-              "speaker": "莫妮卡",
-              "text": "真急呀，六银五十铜拿好！"
             }
           ],
           "commands": [
@@ -243607,7 +243212,7 @@
               "actor": "juradkiel-91bbd3f6",
               "portrait": null,
               "speaker": "兹德吉尔",
-              "text": "我的弟子$S艾塔琳$B喝错了药，变成了$R翅膀粘液怪$B……麻烦你拿着解毒剂去喂给她吧。"
+              "text": "我的弟子$S艾塔琳$B喝错了药，变成了$R翅膀粘液怪$B……麻烦你拿着解毒剂去喂给他吧。"
             }
           ],
           "commands": [
@@ -250738,13 +250343,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "一头寒牙狼人挡在了前方。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "（难怪那个哥布林自己不肯进来。）"
             }
           ],
           "commands": [],
@@ -251568,13 +251166,6 @@
               "portrait": null,
               "speaker": "艾尔凡",
               "text": "摸到主锁核心了！再撑一会儿！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "撑得住。专心解你的。"
             }
           ],
           "commands": [],
@@ -251863,13 +251454,6 @@
               "portrait": null,
               "speaker": "尤希娅",
               "text": "凯恩，有只大蜘蛛！小心！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "退开。"
             }
           ],
           "commands": [],
@@ -252090,20 +251674,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "你取回了备用齿轮。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "story-eara-e221699c",
-              "portrait": null,
-              "speaker": "尤希娅",
-              "text": "太好了，齿轮没摔坏..."
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "回去找多米尼克。"
             }
           ],
           "commands": [
@@ -252159,7 +251729,7 @@
               "actor": null,
               "portrait": null,
               "speaker": "贪婪的追击队士兵甲",
-              "text": "手脚快点！这几颗宝石带回帝国，够咱们吃香喝辣了！"
+              "text": "手脚快点！这些稀有金属带回帝国，够咱们吃香喝辣了！"
             },
             {
               "type": "dialogue",
@@ -252173,7 +251743,7 @@
               "actor": null,
               "portrait": null,
               "speaker": "贪婪的追击队士兵甲",
-              "text": "是那个黑暗骑士团的叛徒！他就一个人，拿下他立头功！"
+              "text": "是那个黑暗骑士团的叛徒！拦住他，拿下立头功！"
             },
             {
               "type": "dialogue",
@@ -252742,7 +252312,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "火之结晶到手。东西齐了，回去。"
+              "text": "东西齐了，回去。"
             }
           ],
           "commands": [
@@ -252776,7 +252346,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "火之结晶到手。还差狼皮。"
+              "text": "还差狼皮。"
             }
           ],
           "commands": [],
@@ -253097,7 +252667,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "狼皮够厚。东西齐了，回去。"
+              "text": "东西齐了，回去。"
             }
           ],
           "commands": [
@@ -253131,7 +252701,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "狼皮够厚。还差火之结晶。"
+              "text": "还差火之结晶。"
             }
           ],
           "commands": [],
@@ -253465,7 +253035,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "碎片齐了。返回回归之屋。"
+              "text": "东西齐了。返回回归之屋。"
             }
           ],
           "commands": [
@@ -253499,7 +253069,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "碎片收齐了。去孕育之屋。"
+              "text": "去孕育之屋。"
             }
           ],
           "commands": [],
@@ -253867,7 +253437,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "杯子到手。去失忆之屋。"
+              "text": "去失忆之屋。"
             }
           ],
           "commands": [],
@@ -253904,13 +253474,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "前方出现了一头巨熊。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "（风很轻...心里却空落落的。）"
             }
           ],
           "commands": [],
@@ -254517,13 +254080,6 @@
               "playerVisible": true,
               "retainPlayerPosition": true,
               "cast": []
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "解决了。"
             }
           ],
           "commands": [
@@ -258733,13 +258289,6 @@
               "playerVisible": true,
               "retainPlayerPosition": true,
               "cast": []
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "解决了。回去。"
             }
           ],
           "commands": [
@@ -259021,13 +258570,6 @@
               "playerVisible": true,
               "retainPlayerPosition": true,
               "cast": []
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "（闻着像融化的松脂...算了，够五份就行。）"
             }
           ],
           "commands": [
@@ -259303,13 +258845,6 @@
               "playerVisible": true,
               "retainPlayerPosition": true,
               "cast": []
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "四颗蛋都在，壳没碎。回去。"
             }
           ],
           "commands": [
@@ -259585,13 +259120,6 @@
               "playerVisible": true,
               "retainPlayerPosition": true,
               "cast": []
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "蜜汁拿到了。回去交给塞伊莲。"
             }
           ],
           "commands": [
@@ -260224,13 +259752,6 @@
               "playerVisible": true,
               "retainPlayerPosition": true,
               "cast": []
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "尖牙和眼泪都齐了。回去交给精灵队长。"
             }
           ],
           "commands": [
@@ -261423,7 +260944,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "蚊子都被清掉了，不远处传来赫尔兰的声音。"
+              "text": "蚊子都除掉了，不远处传来赫尔兰的声音。"
             },
             {
               "type": "dialogue",
@@ -261437,7 +260958,7 @@
               "actor": "helen-2181687e",
               "portrait": null,
               "speaker": "赫尔兰",
-              "text": "这是说好的六银三十五铜，拿去吧！"
+              "text": "这是六银三十五铜，拿去当酬劳吧！"
             }
           ],
           "commands": [
@@ -262355,7 +261876,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "下山坡口横着几只比奥利安野鼠，一只蓝色翅膀粘液怪堵在窄道中央。"
+              "text": "两只比奥利安野鼠和一只蓝色翅膀粘液怪堵住了下山坡口。"
             }
           ],
           "commands": [],

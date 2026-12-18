@@ -137,7 +137,7 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
   ]);
   assert.equal(scriptNode('complete:quest-214', 'settle').exit.type, 'next');
 
-  assert.ok(dialogueTexts('complete:quest-335', 'settle').includes('打扰一下。你见过多米尼克吗？'));
+  assert.ok(dialogueTexts('complete:quest-335', 'settle').includes('你见过多米尼克吗？'));
   assert.ok(dialogueTexts('complete:quest-335', 'settle').includes('多米尼克...？哦...那家伙清醒的时候，总往村子空地的旧宅跑...嗝...去那儿找找吧。'));
   assert.deepEqual(scriptNode('complete:quest-335', 'settle').commands, [
     { type: 'quest', command: { type: 'complete', quest: 'quest-335' } },
@@ -164,7 +164,6 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
     target: { script: 'event-190', node: 'choice-2' },
   });
 
-  assert.ok(dialogueTexts('event-313', 'scene-1').includes('吧唧...吧唧...嗝。'));
   assert.deepEqual(scriptNode('event-313', 'scene-1').commands, [
     { type: 'item-give', item: 'purified-waters', quantity: 1 },
   ]);

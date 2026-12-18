@@ -108,11 +108,11 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '哦呀，好久不见！看你这一身杀气，早不是当初在丛林边热身的新手了~可惜如今这片林子和修道院早就变了天，冒出来的可全是狠茬。',
+        text: '好久不见！你早不是当初在丛林边热身的新手了~如今这片林子和修道院不太平，冒出来几个难缠的家伙。',
       },
       {
         kind: 'npc',
-        text: '$R哈怒恩丛林2$B的$R暴走的树丛怪$B、$R哈怒恩丛林4$B的$R恶贼格尔克$B，还有躲在$R贝勒塞教团修道院2$B的$R背叛教团的高级祭司$B。把这三股祸害拔掉再回来找我，猎人公会的勋章就归你了！',
+        text: '$R哈怒恩丛林2$B的$R暴走的树丛怪$B、$R哈怒恩丛林4$B的$R恶贼格尔克$B，还有躲在$R贝勒塞教团修道院2$B的$R背叛教团的高级祭司$B。把这三个家伙解决掉再回来找我，猎人公会的勋章就归你了！',
       },
     ],
   },
@@ -123,15 +123,15 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '战事一起，草原到关口全乱了套，五头悬赏恶煞趁乱占了要道。先清$R比奥利安草原5$B的$R恶徒杰夫$B和$R比奥利安草原7$B的$R草原食人乌龟$B。',
+        text: '战事一起，草原到关口乱了套，五个悬赏目标趁乱占了要道。先除掉$R比奥利安草原5$B的$R恶徒杰夫$B和$R比奥利安草原7$B的$R草原食人乌龟$B。',
       },
       {
         kind: 'npc',
-        text: '接着去$R亡者的迷宫3$B斩了$R艾伦尼突变蝎子$B，再去$R烽火台2层$B除掉$R癫疯的白发哥布林战士$B，以及堵死$R艾多伦关口$B的$R凶暴的狼人$B。',
+        text: '接着去$R亡者的迷宫3$B解决掉$R艾伦尼突变蝎子$B，再去$R烽火台2层$B除掉$R癫疯的白发哥布林战士$B，还有堵在$R艾多伦关口$B的$R凶暴的狼人$B。',
       },
       {
         kind: 'npc',
-        text: '这五头硬骨头只有高阶猎手啃得动。一路清过去后，直接到$R艾多伦丛林1$B找巴文迪猎人$S克莱伊$B领赏就行。',
+        text: '这五个目标都不好对付。全部解决后，直接到$R艾多伦丛林1$B找巴文迪猎人$S克莱伊$B领赏就行。',
       },
     ],
   },
@@ -146,11 +146,11 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '先清$R黑帽盗贼团宿舍2$B的$R黑帽盗贼团副头领$B，以及$R眼球怪栖息地1$B的$R狂暴的洞穴老鼠$B。',
+        text: '先解决掉$R黑帽盗贼团宿舍2$B的$R黑帽盗贼团副头领$B，以及$R眼球怪栖息地1$B的$R狂暴的洞穴老鼠$B。',
       },
       {
         kind: 'npc',
-        text: '再除掉$R眼球怪栖息地2$B的$R魅惑之眼球怪$B和$R德普尼恩西部$B的$R猛毒丛林蜘蛛$B。解决后回罗尼恩村找我领赏，顺便谈谈进公会的事如何？',
+        text: '再除掉$R眼球怪栖息地2$B的$R魅惑之眼球怪$B和$R德普尼恩西部$B的$R猛毒丛林蜘蛛$B。解决后回罗尼恩村找我领赏，到时候再谈谈进公会的事如何？',
       },
     ],
   },
@@ -169,7 +169,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '完事后直接去$R永恒之森6$B找巴文迪猎人$S平陀$B领赏，顺带看看他找着出路没。',
+        text: '解决后直接去$R永恒之森6$B找巴文迪猎人$S平陀$B领赏，也帮我看看他找着出路没。',
       },
     ],
   },
@@ -180,11 +180,11 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '嘿嘿，总算来了个同样不怕冷的狠角色！我一个人类孤零零站在雪之精灵部落里，总觉得周围的精灵都在瞅我，正想找个靠得住的接下这单冰原高阶悬赏。',
+        text: '嘿嘿，总算来了个靠得住的帮手。我一个人类站在这雪之精灵部落里，总觉得周围的精灵都在瞅我，正想找人接下这单冰原悬赏呢。',
       },
       {
         kind: 'npc',
-        text: '猎物分别是$R清霜平原$B的$R寒牙狼人$B、$R冰之要塞$B的$R冰弹乌龟$B，以及守在$R净化之洞2$B里的$R净化之洞监视者$B。这三头可都是冰原上的硬角色，放倒后回部落找我领赏吧。',
+        text: '猎物分别是$R清霜平原$B的$R寒牙狼人$B、$R冰之要塞$B的$R冰弹乌龟$B，以及守在$R净化之洞2$B里的$R净化之洞监视者$B。这三个都不好对付，解决后回部落找我领赏吧。',
       },
     ],
   },
@@ -203,7 +203,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '全斩了回来找我，这顶前任猎手之头盔才算配得上你。',
+        text: '全解决后回来找我，这顶前任猎手之头盔就归你了。',
       },
     ],
   },
@@ -338,7 +338,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'fusion-machine-390578f3',
         speaker: '融合器',
-        text: '多送几批料过来，组合配方管够，顺便帮我多介绍点客人啊。',
+        text: '多送几批料过来，组合配方管够，也帮我多介绍点客人啊。',
       },
     ],
   },
@@ -351,7 +351,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'fusion-machine-0aa8ba92',
         speaker: '融合器',
-        text: '别误会，我可不是在求你帮忙。白色山谷1、2和冰之要塞里散着红、灰、绿三种魔力结晶，你顺手各捡 3 个回来，省得碍眼。',
+        text: '别误会，我可不是在求你帮忙。白色山谷1、2和冰之要塞里散着红、灰、绿三种魔力结晶，你去各捡 3 个回来，省得碍眼。',
       },
       {
         kind: 'npc',
@@ -393,7 +393,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'fusion-machine-679fb40c',
         speaker: '融合器',
-        text: '什么时候又吵起来，你就随时再清一趟。组合配方归你，清静归我。',
+        text: '什么时候又吵起来，你就随时再来帮我解决。组合配方归你，清静归我。',
       },
     ],
   },

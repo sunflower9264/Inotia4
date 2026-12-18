@@ -102,8 +102,8 @@ test('主线演出 / 第三批对白结构守卫：只插对白，命令、出�
     { type: 'quest', command: { type: 'accept', quest: 'quest-190' } },
   ]);
 
-  assert.ok(dialogueTexts('event-340', 'scene-1').some(text => text.includes('圣女的体温还在下降')));
-  assert.ok(dialogueTexts('event-340', 'scene-1').some(text => text.includes('不能再耽搁了')));
+  assert.ok(dialogueTexts('event-340', 'scene-1').some(text => text.includes('熊的尸体')));
+  assert.ok(dialogueTexts('event-340', 'scene-1').some(text => text.includes('有人类居住')));
   assert.deepEqual(scriptNode('event-340', 'scene-2').commands, [
     { type: 'quest', command: { type: 'script-complete', quest: 'quest-305' } },
   ]);
