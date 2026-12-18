@@ -296,10 +296,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '治安队队员 斯诺',
         text: '不用五只全抓，它们认两头领队龟的气味。去潘德利北部草原把那两只打累，等它们缩壳再抱回来，其余三只自己就会爬回来！千万别失手砍死了！',
       },
-      {
-        kind: 'kiyan',
-        text: '连乌龟都能看丢。',
-      },
     ],
   },
   {
@@ -426,10 +422,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '武器研究家 杰夫',
         text: '出首都往南进哈怒恩丛林2外围，那里有株缠着粘液怪的暴走树丛怪，收拾掉它把油和枝条带回来就行。',
       },
-      {
-        kind: 'kiyan',
-        text: '别拿次品糊弄我。',
-      },
     ],
   },
   {
@@ -519,10 +511,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '瞎眼的鲸肯',
         text: '什么卷轴不卷轴的，又嚼不动！再不吃东西，今晚我就得饿死在这儿了。',
       },
-      {
-        kind: 'kiyan',
-        text: '等着。',
-      },
     ],
   },
   // 敌人的首长（艾伦尼城内部01 · 圣女救援队副官）
@@ -566,10 +554,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'prisoner-ba282101',
         speaker: '罪犯',
         text: '我动不了...把门外那队看守解决掉吧，我藏在草席底下的钱全给你。',
-      },
-      {
-        kind: 'kiyan',
-        text: '退到墙根。',
       },
     ],
   },
