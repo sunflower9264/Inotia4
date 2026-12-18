@@ -80,15 +80,15 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '哟，看你这身打扮，是要往西南边的矮人部落去吧？能不能顺路帮我跑一趟腿？',
+        text: '你好！你要是正好去矮人部落，能不能帮我送个东西？',
       },
       {
         kind: 'npc',
-        text: '这是我的铁矿石订货单，麻烦你交给矮人部落的商人米奇科夫！炉子快没料了，我可指望这批铁矿练手呢。',
+        text: '这是我的铁矿石订货单，麻烦帮忙交给矮人部落的商人米奇科夫。',
       },
       {
         kind: 'kiyan',
-        text: '顺路而已，把订货单给我吧。',
+        text: '给我吧。',
       },
     ],
   },
