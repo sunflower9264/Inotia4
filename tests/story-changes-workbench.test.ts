@@ -161,9 +161,9 @@ test('统计口径与基线元数据精确一致，并支持自定义编辑摘�
   assert.equal(workbench.meta, STORY_CHANGES_BASELINE_META);
   assert.equal(workbench.counts.totalQuests, 271);
   assert.equal(workbench.counts.totalQuests, STORY_CHANGES_BASELINE_META.totalQuestChanges);
-  assert.equal(workbench.counts.completeTextOnlyQuests, 53);
+  assert.equal(workbench.counts.completeTextOnlyQuests, 54);
   assert.equal(workbench.counts.completeTextOnlyQuests, STORY_CHANGES_BASELINE_META.completeTextOnlyCount);
-  assert.equal(workbench.counts.defaultVisibleQuests, 218);
+  assert.equal(workbench.counts.defaultVisibleQuests, 217);
 
   assert.equal(workbench.counts.mainOverhaul, 37);
   assert.equal(workbench.counts.memoryOverhaul, 26);
@@ -172,7 +172,7 @@ test('统计口径与基线元数据精确一致，并支持自定义编辑摘�
   assert.equal(workbench.counts.sideOverhaul, 43);
   assert.equal(workbench.counts.fusionPolish, 9);
   assert.equal(workbench.counts.sideAll, 52);
-  assert.equal(workbench.counts.storyPolishDefault, 89);
+  assert.equal(workbench.counts.storyPolishDefault, 88);
   assert.equal(workbench.counts.storyPolishAll, 142);
   assert.equal(workbench.counts.worldMigrations, 5);
   assert.equal(workbench.counts.worldMigrations, STORY_CHANGES_BASELINE_META.worldMigrationCount);
@@ -283,12 +283,12 @@ test('零内部标识与控制码泄漏：全量 271 条任务与 5 项世界机
 });
 
 test('分类筛选、完成台词开关与关键词搜索行为精确', () => {
-  assert.equal(filterStoryChangeQuests(workbench, 'all', '', false).length, 218);
+  assert.equal(filterStoryChangeQuests(workbench, 'all', '', false).length, 217);
   assert.equal(filterStoryChangeQuests(workbench, 'all', '', true).length, 271);
   assert.equal(filterStoryChangeQuests(workbench, 'main-overhaul', '', false).length, 37);
   assert.equal(filterStoryChangeQuests(workbench, 'postgame-overhaul', '', false).length, 40);
   assert.equal(filterStoryChangeQuests(workbench, 'side-all', '', false).length, 52);
-  assert.equal(filterStoryChangeQuests(workbench, 'story-polish', '', false).length, 89);
+  assert.equal(filterStoryChangeQuests(workbench, 'story-polish', '', false).length, 88);
   assert.equal(filterStoryChangeQuests(workbench, 'story-polish', '', true).length, 142);
   assert.equal(filterStoryChangeQuests(workbench, 'world-migration', '', true).length, 0);
 
@@ -390,6 +390,13 @@ test('代表性任务与世界机制抽检：原版 vs 现版结构化事实与�
   assert.ok(q197Order && q78Order);
   assert.ok(wellMigration.relatedQuests.some(link => link.order === q197Order && link.href === `./quests.html#${q197Order}`));
   assert.ok(wellMigration.relatedQuests.some(link => link.order === q78Order && link.href === `./quests.html#${q78Order}`));
+
+  // 11. event-0 归属刺杀格里普顿伯爵，黑暗教团教主的差事仅剩完成台词接入
+  const cardinal = detailByQuestId('cardinal-summons');
+  assert.equal(cardinal.summary.completeTextOnly, true);
+  assert.equal(cardinal.eventChanges.length, 0);
+  const grafton = detailByQuestId('grafton-mission');
+  assert.ok(grafton.summary.tags.includes('bugfix-typo'));
 });
 
 test('全部 5 个工作台 HTML 的 .workbench-tabs 导航链接顺序与 aria-current 完全一致', () => {

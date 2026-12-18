@@ -225,7 +225,7 @@ const WORLD_GROUP_SPECS: readonly WorldGroupSpec[] = [
   { key: 'memory-4', title: '凯恩的记忆 · 第 4 层', subtitle: '第 4 层艾丽尼娅引导、3 场首领战后与通往最终层祭坛' },
   { key: 'memory-5', title: '凯恩的记忆 · 最终层', subtitle: '最终层艾丽尼娅引导与卓拉德、费罗赛普妮、黑暗的影子三连战' },
   { key: 'exile-doors', title: '流放之地 6–7 层机关与钥匙掉落', subtitle: '流放之地 6 封门与钥匙掉落规则、流放之地 7 未知开关' },
-  { key: 'world-misc', title: '其他世界机关与确认拒绝分支', subtitle: '地牢机关、眼球怪栖息地开关、过图确认拒绝分支与开局状态' },
+  { key: 'world-misc', title: '其他世界路障与空白事件', subtitle: '跨任务章节封锁路障与开局/地牢历史空白触发' },
 ];
 
 interface PositiveConditionDeps {

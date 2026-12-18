@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 剧情编排、任务状态机与电影舞台
-updated: 2026-12-16
+updated: 2026-12-18
 sources:
   - public/content/campaign.json
   - src/domain/content.ts
@@ -196,7 +196,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 | 凯恩的记忆 · 第 4 层 | 8 | 艾丽尼娅出发确认与拒绝、3 场记忆首领战后剧情、通往最终层祭坛的确认/拒绝与入口 |
 | 凯恩的记忆 · 最终层 | 8 | 艾丽尼娅出发确认与拒绝，以及卓拉德、费罗赛普妮、黑暗的影子 3 场挑战与战后剧情 |
 | 流放之地 6–7 层机关与锁门 | 8 | 6 层封门发现与 3 扇紧闭大门开锁（配合 3 条 `campaign.itemDropRules` 钥匙掉落规则）、7 层机关发现与 3 个未知开关 |
-| 其他世界机关与确认拒绝分支 | 6 | 序幕之后的空事件、哥布林根据地3监狱旁空白近身触发、眼球怪栖息地机关与开关、第 9 章结束与第 11 章穿越确认的拒绝分支 |
+| 其他世界路障与空白事件 | 6 | 4 条跨任务章节封锁路障（第 1 章地下训练场 1 封锁区、哈怒恩丛林 1 与 3 圣周封锁、德普尼恩关口），以及序幕后空事件与哥布林根据地 3 监狱旁空白近身触发 |
 
 需要定位具体条目时，用 `jq -r '.events[] | select(.storyRole == "world") | .id' public/content/campaign.json` 查完整清单。
 
@@ -265,7 +265,7 @@ npm run story:audit                         # 归属校验；结构统计不作�
 
 工作台只读：它不修改 `campaign.json`，也不影响游戏运行时。要改任务、对白或演出，仍然编辑 `public/content/campaign.json`，刷新页面即可看到最新内容。页面源码是 `quest-model.ts`、`quest-format.ts`、`quest-script.ts`、`quests-main.ts`、`quests.html` 与 `quests.css`，职责见 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)，回归测试（含 672 事件与 3 掉落规则全覆盖、零退化文案与零内部 ID 泄露不变量）用 `npm test -- tests/quest-workbench.test.ts` 运行。
 
-同目录另设「剧情改动工作台」（`http://localhost:4003/tools/warrior-viewer/story-changes.html`，通过顶部 `.workbench-tabs` 与其余四个工作台互通）：由 `tools/generate-story-changes-baseline.ts` 从原版基线（`7f5578b6`）与重构前基线（`5e356d69`）提取只读快照 `story-changes-baseline.ts`，运行时实时读取 `public/content/*.json` 并在双栏对照卡中写明「原版是啥」与「现在咋改的」，覆盖全部 271 条改动任务（主线重构 37、凯恩的记忆重构与勘误 26、终局任务链 14、单次支线重构 43、融合器台词润色 9、前置对白/演出/奖励/完成台词补全 142，其中 132 条核心改造配有独立人工对照摘要，53 条仅接入完成台词默认折叠勾选可看）与 5 项世界机制迁移，支持分类筛选、关键词搜索、直接展开新增/改写剧本卡片及一键跳往 `quests.html#<序号>` 查看完整时间线。基线一致性用 `node tools/generate-story-changes-baseline.ts --check` 验证，回归测试用 `npm test -- tests/story-changes-workbench.test.ts` 运行。
+同目录另设「剧情改动工作台」（`http://localhost:4003/tools/warrior-viewer/story-changes.html`，通过顶部 `.workbench-tabs` 与其余四个工作台互通）：由 `tools/generate-story-changes-baseline.ts` 从原版基线（`7f5578b6`）与重构前基线（`5e356d69`）提取只读快照 `story-changes-baseline.ts`，运行时实时读取 `public/content/*.json` 并在双栏对照卡中写明「原版是啥」与「现在咋改的」，覆盖全部 271 条改动任务（主线重构 37、凯恩的记忆重构与勘误 26、终局任务链 14、单次支线重构 43、融合器台词润色 9、前置对白/演出/奖励/完成台词补全 142，其中 132 条核心改造配有独立人工对照摘要，54 条仅接入完成台词默认折叠勾选可看）与 5 项世界机制迁移，支持分类筛选、关键词搜索、直接展开新增/改写剧本卡片及一键跳往 `quests.html#<序号>` 查看完整时间线。基线一致性用 `node tools/generate-story-changes-baseline.ts --check` 验证，回归测试用 `npm test -- tests/story-changes-workbench.test.ts` 运行。
 
 ## 3. 演员身份（`ActorRef`）、来源（`authority`）与舞台隔离
 

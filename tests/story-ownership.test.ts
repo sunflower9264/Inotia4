@@ -230,6 +230,17 @@ test('关键归属字段与拆开的脚本保持稳定', () => {
   assert.deepEqual(eventById.get('event-328')?.storyQuestIds, ['quest-290']);
   assert.deepEqual(eventById.get('event-578')?.storyQuestIds, ['quest-336']);
   assert.ok(questById.get('quest-336')?.storyEventIds?.includes('event-578'));
+
+  assert.deepEqual(eventById.get('event-0')?.storyQuestIds, ['grafton-mission']);
+  assert.deepEqual(eventById.get('event-119')?.storyQuestIds, ['quest-129']);
+  assert.deepEqual(eventById.get('event-120')?.storyQuestIds, ['quest-129']);
+  assert.deepEqual(eventById.get('event-444')?.storyQuestIds, ['quest-262']);
+  assert.deepEqual(eventById.get('event-390')?.storyQuestIds, ['quest-339']);
+  assert.deepEqual(eventById.get('event-249')?.storyQuestIds, ['quest-216']);
+  assert.deepEqual(eventById.get('event-250')?.storyQuestIds, ['quest-216']);
+  for (const barricadeId of ['event-204', 'event-205', 'event-449', 'event-262']) {
+    assert.equal(eventById.get(barricadeId)?.storyRole, 'world');
+  }
 });
 
 test('归属字段与计算规则不一致时校验失败', () => {

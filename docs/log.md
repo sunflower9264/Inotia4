@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-18] fix | 修正 11 条事件的任务与世界归属，并同步剧情改动基线
+
+- **全量归属核查与修正（`public/content/campaign.json`）**：排查全部 143 条 `storyQuestIds` 与 82 条 `storyRole: 'world'` 事件，修正 11 条归属：`event-0`（开场白）归入「刺杀格里普顿伯爵」（`grafton-mission`）；`event-119`/`event-120`（礼堂变异修道院院长战与战后）归入「前往人类领地」（`quest-129`）；`event-444`（第 9 章确认拒绝）与 `event-390`（第 11 章确认拒绝）归回「第三个结界石」（`quest-262`）与「消失的艾尔凡」（`quest-339`）；`event-249`/`event-250`（眼球怪栖息地 3 开关）归回「治疗药的材料2」（`quest-216`）；4 条跨任务章节路障（`event-204`、`event-205`、`event-449`、`event-262`）移入 `storyRole: 'world'`。世界事件总数保持 82，存档引用标识不变（`SAVE_FORMAT` 保持 100）。
+- **基线提取器与工作台同步（`tools/generate-story-changes-baseline.ts`、`tools/warrior-viewer/story-changes-baseline.ts`、`tools/warrior-viewer/quest-model.ts`、`tests/fixtures/story-contract-snapshot.json`）**：重构前事件 diff 归属改优先读取当前 `head.events` 并移除 `cardinal-summons` 硬编码特判，刷新剧情契约快照与改动基线（仅接入完成台词任务 53 → 54，总改动任务保持 271）；更新 `world-misc` 世界组标题说明。
+
+---
+
 ## [2026-12-17] update | 标题页入口重命名与动态布局同步
 
 - **标题页导航与布局（`src/ui/title-menu-controller.ts`、`src/ui/title-cloud-controller.ts`、`src/ui/panels/cloud-save-panel.ts`、`src/session-lifecycle.ts`、`src/application/ports.ts`）**：移除「挑战模式」占位按钮，改为「新的征程 / 重拾旧忆」按是否有本地存档动态布局（无存档时中间为「新的征程」、右侧放「云存档」直达云页；有存档时中间为「重拾旧忆」打开存档槽、右侧为「新的征程」）。云存档关闭按来源返回标题主页或存档槽（下载成功后跳存档槽）；标题页空存档槽不可创建/读取；选职页统一返回标题主页；`saves.subscribe()` 同步触发标题主页重绘。

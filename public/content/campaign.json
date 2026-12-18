@@ -265049,7 +265049,7 @@
       },
       "questIds": [],
       "storyQuestIds": [
-        "cardinal-summons"
+        "grafton-mission"
       ]
     },
     {
@@ -267936,7 +267936,7 @@
       },
       "questIds": [],
       "storyQuestIds": [
-        "quest-128"
+        "quest-129"
       ]
     },
     {
@@ -267953,7 +267953,7 @@
       },
       "questIds": [],
       "storyQuestIds": [
-        "quest-128"
+        "quest-129"
       ]
     },
     {
@@ -270449,9 +270449,8 @@
         "source": "event-region"
       },
       "questIds": [],
-      "storyQuestIds": [
-        "cardinal-summons"
-      ]
+      "storyQuestIds": [],
+      "storyRole": "world"
     },
     {
       "id": "event-205",
@@ -270486,9 +270485,8 @@
         "source": "event-region"
       },
       "questIds": [],
-      "storyQuestIds": [
-        "cardinal-summons"
-      ]
+      "storyQuestIds": [],
+      "storyRole": "world"
     },
     {
       "id": "event-206",
@@ -271768,8 +271766,9 @@
       },
       "map": "oogle-habitat-3-85b56ac1",
       "questIds": [],
-      "storyQuestIds": [],
-      "storyRole": "world"
+      "storyQuestIds": [
+        "quest-216"
+      ]
     },
     {
       "id": "event-250",
@@ -271796,8 +271795,9 @@
       },
       "map": "oogle-habitat-3-85b56ac1",
       "questIds": [],
-      "storyQuestIds": [],
-      "storyRole": "world"
+      "storyQuestIds": [
+        "quest-216"
+      ]
     },
     {
       "id": "event-251",
@@ -272133,9 +272133,8 @@
         "source": "event-region"
       },
       "questIds": [],
-      "storyQuestIds": [
-        "quest-213"
-      ]
+      "storyQuestIds": [],
+      "storyRole": "world"
     },
     {
       "id": "event-263",
@@ -275620,8 +275619,9 @@
         "type": "current"
       },
       "questIds": [],
-      "storyQuestIds": [],
-      "storyRole": "world"
+      "storyQuestIds": [
+        "quest-339"
+      ]
     },
     {
       "id": "event-391",
@@ -277063,8 +277063,9 @@
         "type": "current"
       },
       "questIds": [],
-      "storyQuestIds": [],
-      "storyRole": "world"
+      "storyQuestIds": [
+        "quest-262"
+      ]
     },
     {
       "id": "event-445",
@@ -277195,9 +277196,8 @@
         "source": "event-region"
       },
       "questIds": [],
-      "storyQuestIds": [
-        "quest-107"
-      ]
+      "storyQuestIds": [],
+      "storyRole": "world"
     },
     {
       "id": "event-450",
@@ -284207,6 +284207,7 @@
       ],
       "nextQuestIds": [],
       "storyEventIds": [
+        "event-0",
         "event-11",
         "event-13",
         "event-14",
@@ -284300,9 +284301,6 @@
       ],
       "nextQuestIds": [],
       "storyEventIds": [
-        "event-0",
-        "event-204",
-        "event-205",
         "event-7"
       ]
     },
@@ -290538,9 +290536,7 @@
         "event-197"
       ],
       "nextQuestIds": [],
-      "storyEventIds": [
-        "event-449"
-      ]
+      "storyEventIds": []
     },
     {
       "id": "quest-109",
@@ -291833,8 +291829,6 @@
       ],
       "nextQuestIds": [],
       "storyEventIds": [
-        "event-119",
-        "event-120",
         "event-191",
         "event-192"
       ]
@@ -291894,7 +291888,10 @@
         "event-121"
       ],
       "nextQuestIds": [],
-      "storyEventIds": []
+      "storyEventIds": [
+        "event-119",
+        "event-120"
+      ]
     },
     {
       "id": "quest-130",
@@ -296705,9 +296702,7 @@
         "event-218"
       ],
       "nextQuestIds": [],
-      "storyEventIds": [
-        "event-262"
-      ]
+      "storyEventIds": []
     },
     {
       "id": "quest-214",
@@ -296940,6 +296935,8 @@
       "nextQuestIds": [],
       "storyEventIds": [
         "event-248",
+        "event-249",
+        "event-250",
         "event-251",
         "event-252",
         "event-253",
@@ -299961,7 +299958,8 @@
       "nextQuestIds": [],
       "storyEventIds": [
         "event-284",
-        "event-443"
+        "event-443",
+        "event-444"
       ]
     },
     {
@@ -304421,7 +304419,8 @@
       ],
       "nextQuestIds": [],
       "storyEventIds": [
-        "event-389"
+        "event-389",
+        "event-390"
       ]
     },
     {

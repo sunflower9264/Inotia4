@@ -803,17 +803,19 @@ export function generateStoryChangesBaseline(rootDir: string): GeneratedStoryCha
   const packQuestIds = new Set(QUEST_DIALOGUE_PACKS.map(entry => entry.questId));
   const rawEventMap = new Map(raw.events.map(event => [event.id, event]));
   const preEventMap = new Map(pre.events.map(event => [event.id, event]));
+  const headEventMap = new Map(head.events.map(event => [event.id, event]));
 
   // Pre-scan event diffs for pre-v9-only primary owner attribution
   const preV9EventDiffsByQuest = new Map<string, { eventId: string; added: boolean; nonCt: boolean; hasTextChange: boolean }[]>();
   for (const event of pre.events) {
-    if (event.storyRole === 'world') continue;
+    const currentEvent = headEventMap.get(event.id) ?? event;
+    if (currentEvent.storyRole === 'world') continue;
     const isAdded = !rawEventMap.has(event.id);
     const rawLines = scriptDialogueLines(raw, event.script);
     const preLines = scriptDialogueLines(pre, event.script);
     const linesChanged = !arraysEqual(rawLines, preLines);
     if (!isAdded && !linesChanged) continue;
-    const primary = event.questIds?.[0] ?? event.storyQuestIds?.[0];
+    const primary = currentEvent.questIds?.[0] ?? currentEvent.storyQuestIds?.[0];
     if (!primary || !headQuestMap.has(primary) || postV9Map.has(primary)) continue;
     const rawQuest = rawQuestMap.get(primary);
     const pureCt = !isAdded && isPureCompleteTextAddition(rawLines, preLines, rawQuest?.completeText);
@@ -902,7 +904,7 @@ export function generateStoryChangesBaseline(rootDir: string): GeneratedStoryCha
     } else if (isPack) {
       batchLabel = '任务对白补齐';
     } else if (hasPreV9NonCtBeat) {
-      batchLabel = headQuest.id === 'cardinal-summons' ? '文本勘误与奖励调整' : '主线节拍与过场润色';
+      batchLabel = '主线节拍与过场润色';
     } else if (hasTextOrGoalFix || rewardChanged || completeTextStatus === 'rewritten') {
       batchLabel = '文本勘误与奖励调整';
     } else {
@@ -1193,7 +1195,7 @@ export function generateStoryChangesBaseline(rootDir: string): GeneratedStoryCha
         const afterSet = new Set(afterLines);
         const anyBeforeRemoved = beforeLines.some(line => !afterSet.has(line));
         if (anyBeforeRemoved) {
-          if (headQuest.id === 'cardinal-summons' && diff.scriptName === 'event-0') {
+          if (diff.scriptName === 'event-0') {
             tagSet.add('bugfix-typo');
           } else {
             tagSet.add('dialogue-rewritten');
@@ -1203,9 +1205,7 @@ export function generateStoryChangesBaseline(rootDir: string): GeneratedStoryCha
         }
       }
       if (diff.role === 'event' && (diff.afterLines > diff.beforeLines || diff.changeKind === 'added')) {
-        if (headQuest.id !== 'cardinal-summons') {
-          tagSet.add('presentation-beat');
-        }
+        tagSet.add('presentation-beat');
       }
     }
 

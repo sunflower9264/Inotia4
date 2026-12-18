@@ -9125,9 +9125,6 @@
         "event-8"
       ],
       "storyEventIds": [
-        "event-0",
-        "event-204",
-        "event-205",
         "event-7"
       ],
       "nextQuestIds": [],
@@ -9171,6 +9168,7 @@
         "event-6"
       ],
       "storyEventIds": [
+        "event-0",
         "event-11",
         "event-13",
         "event-14",
@@ -9583,9 +9581,7 @@
         "event-163",
         "event-197"
       ],
-      "storyEventIds": [
-        "event-449"
-      ],
+      "storyEventIds": [],
       "nextQuestIds": [],
       "title": "行踪不明的雷顿",
       "completion": "talk",
@@ -10450,8 +10446,6 @@
         "event-190"
       ],
       "storyEventIds": [
-        "event-119",
-        "event-120",
         "event-191",
         "event-192"
       ],
@@ -10497,7 +10491,10 @@
         "event-118",
         "event-121"
       ],
-      "storyEventIds": [],
+      "storyEventIds": [
+        "event-119",
+        "event-120"
+      ],
       "nextQuestIds": [],
       "title": "前往人类领地",
       "completion": "story",
@@ -13240,9 +13237,7 @@
         "event-217",
         "event-218"
       ],
-      "storyEventIds": [
-        "event-262"
-      ],
+      "storyEventIds": [],
       "nextQuestIds": [],
       "title": "与圣女的再会",
       "completion": "talk",
@@ -13376,6 +13371,8 @@
       ],
       "storyEventIds": [
         "event-248",
+        "event-249",
+        "event-250",
         "event-251",
         "event-252",
         "event-253",
@@ -15153,7 +15150,8 @@
       ],
       "storyEventIds": [
         "event-284",
-        "event-443"
+        "event-443",
+        "event-444"
       ],
       "nextQuestIds": [],
       "title": "第三个结界石",
@@ -18127,7 +18125,8 @@
         "event-388"
       ],
       "storyEventIds": [
-        "event-389"
+        "event-389",
+        "event-390"
       ],
       "nextQuestIds": [],
       "title": "消失的艾尔凡",
@@ -24465,7 +24464,7 @@
     "event-0": {
       "questIds": [],
       "storyQuestIds": [
-        "cardinal-summons"
+        "grafton-mission"
       ],
       "storyRole": null,
       "source": "start",
@@ -24864,7 +24863,7 @@
     "event-119": {
       "questIds": [],
       "storyQuestIds": [
-        "quest-128"
+        "quest-129"
       ],
       "storyRole": null,
       "source": "region",
@@ -24881,7 +24880,7 @@
     "event-120": {
       "questIds": [],
       "storyQuestIds": [
-        "quest-128"
+        "quest-129"
       ],
       "storyRole": null,
       "source": "battle",
@@ -26442,10 +26441,8 @@
     },
     "event-204": {
       "questIds": [],
-      "storyQuestIds": [
-        "cardinal-summons"
-      ],
-      "storyRole": null,
+      "storyQuestIds": [],
+      "storyRole": "world",
       "source": "region",
       "map": "shadow-training-dungeon1-5e8c19b4",
       "key": "event-204",
@@ -26459,10 +26456,8 @@
     },
     "event-205": {
       "questIds": [],
-      "storyQuestIds": [
-        "cardinal-summons"
-      ],
-      "storyRole": null,
+      "storyQuestIds": [],
+      "storyRole": "world",
       "source": "region",
       "map": "training-dungeon-one",
       "key": "event-205",
@@ -27285,8 +27280,10 @@
     },
     "event-249": {
       "questIds": [],
-      "storyQuestIds": [],
-      "storyRole": "world",
+      "storyQuestIds": [
+        "quest-216"
+      ],
+      "storyRole": null,
       "source": "near",
       "map": "oogle-habitat-3-85b56ac1",
       "key": null,
@@ -27317,8 +27314,10 @@
     },
     "event-250": {
       "questIds": [],
-      "storyQuestIds": [],
-      "storyRole": "world",
+      "storyQuestIds": [
+        "quest-216"
+      ],
+      "storyRole": null,
       "source": "near",
       "map": "oogle-habitat-3-85b56ac1",
       "key": null,
@@ -27538,10 +27537,8 @@
     },
     "event-262": {
       "questIds": [],
-      "storyQuestIds": [
-        "quest-213"
-      ],
-      "storyRole": null,
+      "storyQuestIds": [],
+      "storyRole": "world",
       "source": "region",
       "map": "rinoen-forest-4e3bc80a",
       "key": "event-262",
@@ -29936,8 +29933,10 @@
     },
     "event-390": {
       "questIds": [],
-      "storyQuestIds": [],
-      "storyRole": "world",
+      "storyQuestIds": [
+        "quest-339"
+      ],
+      "storyRole": null,
       "source": "choice",
       "map": null,
       "key": "choice-9",
@@ -30950,8 +30949,10 @@
     },
     "event-444": {
       "questIds": [],
-      "storyQuestIds": [],
-      "storyRole": "world",
+      "storyQuestIds": [
+        "quest-262"
+      ],
+      "storyRole": null,
       "source": "choice",
       "map": null,
       "key": "choice-16",
@@ -31037,10 +31038,8 @@
     },
     "event-449": {
       "questIds": [],
-      "storyQuestIds": [
-        "quest-107"
-      ],
-      "storyRole": null,
+      "storyQuestIds": [],
+      "storyRole": "world",
       "source": "region",
       "map": "hanun-forest-3-3a1017a4",
       "key": "event-449",
