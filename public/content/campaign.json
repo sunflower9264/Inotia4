@@ -250181,13 +250181,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "两只冰雪马峰的蜂窝出现在前方。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "（为了救圣女，居然得来掏蜂窝...）"
             }
           ],
           "commands": [],
