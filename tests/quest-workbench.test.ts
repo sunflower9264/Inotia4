@@ -1160,3 +1160,34 @@ test('sortEventsChronologically 遇到环依赖时安全退出、不丢事件且
   assert.deepEqual(orderA, ['event-5', 'event-10', 'event-20', 'event-30', 'event-40']);
   assert.deepEqual(orderB, orderA, '不同输入排列遇到环依赖时应输出完全相同的确定性顺序');
 });
+
+test('renderScript 识别菱形汇合并折叠纯防重弹窗的任务守卫分支', () => {
+  const collectBranchConditions = (blocks: readonly ScriptBlock[]): string[] => {
+    const out: string[] = [];
+    for (const block of blocks) {
+      if (block.type === 'branch') {
+        out.push(block.condition);
+        out.push(...collectBranchConditions(block.then));
+        out.push(...collectBranchConditions(block.otherwise));
+      } else if (block.type === 'choice') {
+        for (const option of block.options) out.push(...collectBranchConditions(option.lines));
+      }
+    }
+    return out;
+  };
+
+  const q80 = detailFor('quest-80');
+  const acceptScript = q80.accept.cards.find(card => card.script?.scriptName === 'event-138')?.script;
+  assert.ok(acceptScript);
+  assert.deepEqual(collectBranchConditions(acceptScript.blocks), [
+    '已达成「贝恩的大豪宅谈判已完成」',
+    '持有至少 3银',
+  ]);
+  assert.ok(scriptTexts(acceptScript.blocks).some(text => text.includes('接取任务「潜入警卫哨所」')));
+
+  const completeScript = q80.complete.cards.find(card => card.script?.scriptName === 'event-141')?.script;
+  assert.ok(completeScript);
+  assert.deepEqual(collectBranchConditions(completeScript.blocks), []);
+  assert.ok(scriptTexts(completeScript.blocks).some(text => text.includes('完成任务「潜入警卫哨所」')));
+  assert.ok(scriptTexts(completeScript.blocks).some(text => text.includes('接取任务「救出圣女」')));
+});

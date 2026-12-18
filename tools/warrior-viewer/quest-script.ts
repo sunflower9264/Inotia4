@@ -2,7 +2,7 @@ import type { Campaign } from '../../src/domain/campaign.ts';
 import type { ChoiceAction, DialogueLine, Facing, StoryCondition, StoryEncounterConditionStatus } from '../../src/domain/content.ts';
 import type { QuestCommand } from '../../src/domain/quest-book.ts';
 import { moneyText } from '../../src/domain/money.ts';
-import type { StoryCommand, StoryNode, StoryNodeRef } from '../../src/domain/story-graph.ts';
+import { storyExitTargets, type StoryCommand, type StoryNode, type StoryNodeRef } from '../../src/domain/story-graph.ts';
 import type { PerformanceAction, StoryStage } from '../../src/domain/story-performance.ts';
 import type { StoryEncounter, StoryWorldCommand } from '../../src/domain/story-world.ts';
 import { textRuns } from '../../src/domain/text-markup.ts';
@@ -389,6 +389,105 @@ interface RenderState {
   truncated: boolean;
 }
 
+function nodeKey(ref: StoryNodeRef): string {
+  return `${ref.script}\u0000${ref.node}`;
+}
+
+function lookupNode(campaign: Campaign, ref: StoryNodeRef): StoryNode | undefined {
+  return campaign.scripts[ref.script]?.nodes.find(candidate => candidate.id === ref.node);
+}
+
+function reachableNodes(
+  campaign: Campaign,
+  start: StoryNodeRef,
+  stopAt?: string,
+): Map<string, { ref: StoryNodeRef; dist: number }> {
+  const visited = new Map<string, { ref: StoryNodeRef; dist: number }>();
+  const queue: { ref: StoryNodeRef; dist: number }[] = [{ ref: start, dist: 0 }];
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const key = nodeKey(current.ref);
+    if (key === stopAt || visited.has(key)) continue;
+    visited.set(key, current);
+    const node = lookupNode(campaign, current.ref);
+    if (!node) continue;
+    for (const target of storyExitTargets(node.exit)) {
+      const targetKey = nodeKey(target);
+      if (targetKey !== stopAt && !visited.has(targetKey)) {
+        queue.push({ ref: target, dist: current.dist + 1 });
+      }
+    }
+  }
+  return visited;
+}
+
+function allPathsReach(
+  campaign: Campaign,
+  start: StoryNodeRef,
+  targetKey: string,
+  stopAt: string | undefined,
+  visiting: Set<string>,
+  memo: Map<string, boolean>,
+): boolean {
+  const key = nodeKey(start);
+  if (key === targetKey) return true;
+  if (key === stopAt || visiting.has(key)) return false;
+  const cached = memo.get(key);
+  if (cached !== undefined) return cached;
+  const node = lookupNode(campaign, start);
+  if (!node) return false;
+  const targets = storyExitTargets(node.exit);
+  if (targets.length === 0) {
+    memo.set(key, false);
+    return false;
+  }
+  visiting.add(key);
+  const ok = targets.every(next => allPathsReach(campaign, next, targetKey, stopAt, visiting, memo));
+  visiting.delete(key);
+  memo.set(key, ok);
+  return ok;
+}
+
+/** 找出 branch 两条分支最近的严格后支配汇合点（所有未提前终止的路径都必经该节点）。 */
+function findBranchJoin(
+  campaign: Campaign,
+  thenRef: StoryNodeRef,
+  otherwiseRef: StoryNodeRef,
+  stopAt?: string,
+): StoryNodeRef | undefined {
+  const thenReach = reachableNodes(campaign, thenRef, stopAt);
+  const otherwiseReach = reachableNodes(campaign, otherwiseRef, stopAt);
+  const candidates: { key: string; ref: StoryNodeRef; dist: number }[] = [];
+  for (const [key, entry] of thenReach) {
+    const other = otherwiseReach.get(key);
+    if (other) candidates.push({ key, ref: entry.ref, dist: entry.dist + other.dist });
+  }
+  candidates.sort((left, right) => left.dist - right.dist);
+  for (const candidate of candidates) {
+    const memoThen = new Map<string, boolean>();
+    const memoElse = new Map<string, boolean>();
+    if (
+      allPathsReach(campaign, thenRef, candidate.key, stopAt, new Set(), memoThen)
+      && allPathsReach(campaign, otherwiseRef, candidate.key, stopAt, new Set(), memoElse)
+    ) {
+      return candidate.ref;
+    }
+  }
+  return undefined;
+}
+
+function isQuestIdempotentGuard(
+  condition: StoryCondition,
+  thenBlocks: readonly ScriptBlock[],
+  otherwiseBlocks: readonly ScriptBlock[],
+): boolean {
+  if (condition.type !== 'quest') return false;
+  if (condition.status !== 'active' && condition.status !== 'completed') return false;
+  return thenBlocks.length === 0
+    && otherwiseBlocks.length > 0
+    && otherwiseBlocks.every(block => block.type === 'effect');
+}
+
 function renderNode(
   campaign: Campaign,
   names: NameBook,
@@ -398,7 +497,10 @@ function renderNode(
   state: RenderState,
   aliasNames: Map<string, string>,
   encounterLabels?: ReadonlyMap<string, string>,
+  stopAt?: string,
 ): void {
+  const key = nodeKey(ref);
+  if (stopAt && key === stopAt) return;
   if (state.truncated) return;
   if (depth > MAX_SCRIPT_DEPTH) {
     state.blocks.push({ type: 'note', text: '这段剧情分叉太深，后面的内容已省略。' });
@@ -412,7 +514,6 @@ function renderNode(
     state.truncated = true;
     return;
   }
-  const key = `${ref.script}\u0000${ref.node}`;
   if (path.has(key)) {
     state.blocks.push({ type: 'note', text: '剧情回到之前看过的节点，后续内容省略。' });
     return;
@@ -475,7 +576,7 @@ function renderNode(
     if (effect) push(effect);
   }
 
-  renderExit(campaign, names, node, choiceBlock, depth, nextPath, state, aliasNames, encounterLabels);
+  renderExit(campaign, names, node, choiceBlock, depth, nextPath, state, aliasNames, encounterLabels, stopAt);
 }
 
 function choiceView(action: ChoiceAction): ChoiceBlock {
@@ -500,8 +601,9 @@ function renderRef(
   state: RenderState,
   aliasNames: Map<string, string>,
   encounterLabels?: ReadonlyMap<string, string>,
+  stopAt?: string,
 ): void {
-  renderNode(campaign, names, ref, depth + 1, path, state, aliasNames, encounterLabels);
+  renderNode(campaign, names, ref, depth + 1, path, state, aliasNames, encounterLabels, stopAt);
 }
 
 function renderExit(
@@ -514,38 +616,52 @@ function renderExit(
   state: RenderState,
   aliasNames: Map<string, string>,
   encounterLabels?: ReadonlyMap<string, string>,
+  stopAt?: string,
 ): void {
   const exit = node.exit;
   if (state.truncated) return;
   switch (exit.type) {
     case 'next':
-      renderRef(campaign, names, exit.target, depth, path, state, aliasNames, encounterLabels);
+      renderRef(campaign, names, exit.target, depth, path, state, aliasNames, encounterLabels, stopAt);
       break;
     case 'call':
       renderRef(campaign, names, exit.target, depth, path, state, aliasNames, encounterLabels);
-      renderRef(campaign, names, exit.then, depth, path, state, aliasNames, encounterLabels);
+      renderRef(campaign, names, exit.then, depth, path, state, aliasNames, encounterLabels, stopAt);
       break;
     case 'branch': {
+      const joinRef = findBranchJoin(campaign, exit.then, exit.otherwise, stopAt);
+      const innerStop = joinRef ? nodeKey(joinRef) : stopAt;
       const thenBlocks: ScriptBlock[] = [];
       const otherwiseBlocks: ScriptBlock[] = [];
       const thenState: RenderState = { blocks: thenBlocks, lineCount: 0, stageCount: 0, truncated: false };
       const otherwiseState: RenderState = { blocks: otherwiseBlocks, lineCount: 0, stageCount: 0, truncated: false };
-      renderRef(campaign, names, exit.then, depth, new Set(path), thenState, new Map(aliasNames), encounterLabels);
-      renderRef(campaign, names, exit.otherwise, depth, new Set(path), otherwiseState, new Map(aliasNames), encounterLabels);
-      state.blocks.push({
-        type: 'branch',
-        kind: 'condition',
-        condition: storyConditionText(exit.condition, names, encounterLabels),
-        then: thenBlocks,
-        otherwise: otherwiseBlocks,
-      });
+      const thenAlias = new Map(aliasNames);
+      const otherwiseAlias = new Map(aliasNames);
+      renderRef(campaign, names, exit.then, depth, new Set(path), thenState, thenAlias, encounterLabels, innerStop);
+      renderRef(campaign, names, exit.otherwise, depth, new Set(path), otherwiseState, otherwiseAlias, encounterLabels, innerStop);
+      if (joinRef && isQuestIdempotentGuard(exit.condition, thenBlocks, otherwiseBlocks)) {
+        state.blocks.push(...otherwiseBlocks);
+      } else if (thenBlocks.length > 0 || otherwiseBlocks.length > 0) {
+        state.blocks.push({
+          type: 'branch',
+          kind: 'condition',
+          condition: storyConditionText(exit.condition, names, encounterLabels),
+          then: thenBlocks,
+          otherwise: otherwiseBlocks,
+        });
+      }
       state.lineCount += thenState.lineCount + otherwiseState.lineCount;
       state.stageCount += thenState.stageCount + otherwiseState.stageCount;
       if (thenState.truncated || otherwiseState.truncated) state.truncated = true;
+      if (joinRef && !state.truncated) {
+        for (const [aliasKey, aliasVal] of thenAlias) aliasNames.set(aliasKey, aliasVal);
+        for (const [aliasKey, aliasVal] of otherwiseAlias) aliasNames.set(aliasKey, aliasVal);
+        renderRef(campaign, names, joinRef, depth, path, state, aliasNames, encounterLabels, stopAt);
+      }
       break;
     }
     case 'choice':
-      renderChoiceExit(campaign, names, exit.cases, exit.otherwise, choiceBlock, depth, path, state, aliasNames, encounterLabels);
+      renderChoiceExit(campaign, names, exit.cases, exit.otherwise, choiceBlock, depth, path, state, aliasNames, encounterLabels, stopAt);
       break;
     case 'waitEncounter': {
       state.blocks.push({ type: 'note', text: `${encounterActionText(exit.encounter, names)}，等待战斗结果。` });
@@ -553,8 +669,8 @@ function renderExit(
       const lostBlocks: ScriptBlock[] = [];
       const wonState: RenderState = { blocks: wonBlocks, lineCount: 0, stageCount: 0, truncated: false };
       const lostState: RenderState = { blocks: lostBlocks, lineCount: 0, stageCount: 0, truncated: false };
-      if (exit.outcomes.won) renderRef(campaign, names, exit.outcomes.won, depth, new Set(path), wonState, new Map(aliasNames), encounterLabels);
-      if (exit.outcomes.lost) renderRef(campaign, names, exit.outcomes.lost, depth, new Set(path), lostState, new Map(aliasNames), encounterLabels);
+      if (exit.outcomes.won) renderRef(campaign, names, exit.outcomes.won, depth, new Set(path), wonState, new Map(aliasNames), encounterLabels, stopAt);
+      if (exit.outcomes.lost) renderRef(campaign, names, exit.outcomes.lost, depth, new Set(path), lostState, new Map(aliasNames), encounterLabels, stopAt);
       state.blocks.push({ type: 'branch', kind: 'won', condition: '战斗胜利后', then: wonBlocks, otherwise: [] });
       state.blocks.push({ type: 'branch', kind: 'lost', condition: '战斗失败后', then: lostBlocks, otherwise: [] });
       state.lineCount += wonState.lineCount + lostState.lineCount;
@@ -578,6 +694,7 @@ function renderChoiceExit(
   state: RenderState,
   aliasNames: Map<string, string>,
   encounterLabels?: ReadonlyMap<string, string>,
+  stopAt?: string,
 ): void {
   const options = choiceBlock?.options ?? [];
   const rendered = new Set<string>();
@@ -587,7 +704,7 @@ function renderChoiceExit(
     rendered.add(option.value);
     const branchBlocks: ScriptBlock[] = [];
     const branchState: RenderState = { blocks: branchBlocks, lineCount: 0, stageCount: 0, truncated: false };
-    renderRef(campaign, names, target, depth, new Set(path), branchState, new Map(aliasNames), encounterLabels);
+    renderRef(campaign, names, target, depth, new Set(path), branchState, new Map(aliasNames), encounterLabels, stopAt);
     state.blocks.push({ type: 'branch', kind: 'condition', condition: `选择「${plainText(option.label)}」`, then: branchBlocks, otherwise: [] });
     state.lineCount += branchState.lineCount;
     state.stageCount += branchState.stageCount;
@@ -597,7 +714,7 @@ function renderChoiceExit(
   if (otherwise) {
     const branchBlocks: ScriptBlock[] = [];
     const branchState: RenderState = { blocks: branchBlocks, lineCount: 0, stageCount: 0, truncated: false };
-    renderRef(campaign, names, otherwise, depth, new Set(path), branchState, new Map(aliasNames), encounterLabels);
+    renderRef(campaign, names, otherwise, depth, new Set(path), branchState, new Map(aliasNames), encounterLabels, stopAt);
     state.blocks.push({
       type: 'branch',
       kind: 'otherwise',
