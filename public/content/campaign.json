@@ -2122,13 +2122,6 @@
               "portrait": null,
               "speaker": "萨兹",
               "text": "辛苦了~你可千万不要觉得很委屈，这是你们人类留下的烂摊子，收拾这烂摊子，也是你应该做的。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "只是解决了挡路的魔物，不欠谁的。"
             }
           ],
           "commands": [
@@ -7701,13 +7694,6 @@
               "portrait": null,
               "speaker": "贝恩的管家",
               "text": "听清楚数目，去潘德利南部活捉一条黑色响尾蛇，再采两株活的红花仙人掌。一样都不能少。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "我回来时，农具最好完好无损。"
             }
           ],
           "commands": [
@@ -8465,13 +8451,6 @@
               "portrait": null,
               "speaker": "托尼",
               "text": "哥哥，城外有蛇我一个人不敢过去，能帮我摘三朵回来吗？"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "在这儿等着。"
             }
           ],
           "commands": [
@@ -8613,13 +8592,6 @@
               "portrait": null,
               "speaker": "托尼",
               "text": "我把它们扎成雏菊束了！可我一见露西就紧张得说不出话...哥哥，再帮我把花束送给她行吗？"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...拿来。"
             }
           ],
           "commands": [
@@ -9599,13 +9571,6 @@
               "portrait": null,
               "speaker": "精灵队长",
               "text": "替我将他们的遗体安置回$R坟墓$B吧。让同胞得以安息，我再告诉你们结界石的事。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "一言为定。"
             }
           ],
           "commands": [
@@ -11984,13 +11949,6 @@
               "speaker": "黑魔法师 卡茵",
               "portrait": null,
               "text": "趁障碍少了，再去被封锁的地下城一层除掉恶臭的蛆虫，收集 3 个黑色粘液回来。这可是炼成催化剂的关键。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "speaker": "凯恩",
-              "portrait": "kiyan",
-              "text": "刚才怎么不一起说。"
             }
           ],
           "commands": [
@@ -12146,13 +12104,6 @@
               "speaker": "黑魔法师 卡茵",
               "portrait": null,
               "text": "带回来，我就按约定为你召唤一把强力武器。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "speaker": "凯恩",
-              "portrait": "kiyan",
-              "text": "话别说空了。"
             }
           ],
           "commands": [
@@ -26641,13 +26592,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "拉动$R开关$B后，远处的通道打开了。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "路开了。过去看看。"
             }
           ],
           "commands": [],
@@ -152426,12 +152370,6 @@
               "actor": "story-happy-minotaur-b83e6a31",
               "speaker": "幸福的牛头怪",
               "text": "吧唧...吧唧...嗝。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "speaker": "凯恩",
-              "text": "......胃口真好。我们走。"
             }
           ],
           "commands": [
@@ -209818,13 +209756,6 @@
               "actor": null
             },
             {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...出来吧。"
-            },
-            {
               "type": "wait",
               "durationMs": 300
             }
@@ -210484,13 +210415,6 @@
               "text": "咳呃...！人类...杀了你...！",
               "speaker": "被污染的哥布林队长",
               "actor": null
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...结束吧。"
             },
             {
               "type": "wait",
@@ -215597,13 +215521,6 @@
               "actor": null
             },
             {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...连理智都没剩了。"
-            },
-            {
               "type": "wait",
               "durationMs": 300
             }
@@ -220023,13 +219940,6 @@
               "actor": null
             },
             {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...不会停在这里。"
-            },
-            {
               "type": "wait",
               "durationMs": 300
             }
@@ -220361,13 +220271,6 @@
               "text": "人类啊...你的反抗也到此为止了...！",
               "speaker": "恶魔贵族",
               "actor": null
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...还没完。"
             },
             {
               "type": "wait",
@@ -224534,13 +224437,6 @@
               "actor": null
             },
             {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...别挡路。"
-            },
-            {
               "type": "wait",
               "durationMs": 300
             }
@@ -224862,13 +224758,6 @@
               "text": "咳啊啊啊啊！",
               "speaker": "愤怒的牛头怪",
               "actor": null
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "（这家伙力道太重...别正面硬扛。）"
             },
             {
               "type": "wait",
@@ -237210,13 +237099,6 @@
               "speaker": "黑魔法师 卡茵",
               "portrait": null,
               "text": "干脆！去黑暗骑士团地下训练场帮我弄来 3 个邪恶的蝙蝠翼和 3 个坚硬的头骨，研究成了少不了你的武器。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "speaker": "凯恩",
-              "portrait": "kiyan",
-              "text": "别又把下面搞失控。"
             }
           ],
           "commands": [
@@ -239989,13 +239871,6 @@
               "portrait": null,
               "speaker": "登山爱好者 波文多",
               "text": "先别问了！帮我把下山坡口那几只魔物清开吧，身上的钱和药水都给你！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "（...满身酒味。）待着别动。"
             }
           ],
           "commands": [
@@ -240475,13 +240350,6 @@
               "portrait": null,
               "speaker": "巴文迪猎人 奥多内",
               "text": "另外还有$R悲鸣要塞3层$B的$R虐杀者兹罗帕斯$B和$R被污染的神殿入口$B的$R被下烙印者的亡灵$B。清完回来找我交差，顺便聊两句也行！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "领赏我会回来，闲聊免了。"
             }
           ],
           "commands": [
@@ -240732,13 +240600,6 @@
               "portrait": null,
               "speaker": "巴文迪猎人 利岩",
               "text": "再除掉$R眼球怪栖息地2$B的$R魅惑之眼球怪$B和$R德普尼恩西部$B的$R猛毒丛林蜘蛛$B。解决后回罗尼恩村找我领赏，顺便谈谈进公会的事如何？"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "进公会没兴趣，赏金我倒是接了。"
             }
           ],
           "commands": [
@@ -240864,13 +240725,6 @@
               "portrait": null,
               "speaker": "巴文迪猎人伊斯塔",
               "text": "猎物分别是$R清霜平原$B的$R寒牙狼人$B、$R冰之要塞$B的$R冰弹乌龟$B，以及守在$R净化之洞2$B里的$R净化之洞监视者$B。这三头可都是冰原上的硬角色，放倒后回部落找我领赏吧。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "只要赏金照付，冰天雪地也没什么区别。"
             }
           ],
           "commands": [
@@ -242535,13 +242389,6 @@
               "portrait": null,
               "speaker": "罪犯",
               "text": "回来了啊...&N没我想的那么痛快啊...只是我太想念他们了。&N不说了，给你，我能给的就这些了。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...杀完人，本来就不会痛快。"
             }
           ],
           "commands": [
@@ -242653,13 +242500,6 @@
               "portrait": null,
               "speaker": "霍金斯",
               "text": "非常感谢！我这些东西就便宜卖给您吧。&N...哦？价格一点都不便宜？&N那，那是因为之前我们是按照市场供求需要和风险指数，卖的比较贵..."
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "...我也没打算买。"
             }
           ],
           "commands": [
@@ -243303,13 +243143,6 @@
               "portrait": null,
               "speaker": "训练兵组长",
               "text": "单靠我们自己根本冲不过去，请您帮忙清理出口通道的封锁，再回来带我们撤离！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "守好伤员。"
             }
           ],
           "commands": [
@@ -245349,13 +245182,6 @@
               "actor": "story-arnen-soldier-4d35dd27",
               "portrait": null,
               "text": "想从侧翼摸过来？全队合围，别放跑一个！"
-            },
-            {
-              "type": "dialogue",
-              "speaker": "凯恩",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "text": "……省得我一个个找。"
             }
           ],
           "commands": [],
@@ -247795,13 +247621,6 @@
               "actor": "story-blackhood-thieves-83a5ef6e",
               "portrait": null,
               "text": "老大发话了，把这小子剁碎了喂狼！"
-            },
-            {
-              "type": "dialogue",
-              "speaker": "凯恩",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "text": "……人多没用，一起上吧。"
             }
           ],
           "commands": [],
@@ -248705,13 +248524,6 @@
               "portrait": null,
               "speaker": "尤希娅",
               "text": "总算凑齐了，希望还来得及..."
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "回去。"
             }
           ],
           "commands": [
@@ -249022,13 +248834,6 @@
               "portrait": null,
               "speaker": "尤希娅",
               "text": "袋子没破，太好了...老树桩爷爷肯定会很开心。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "走吧。"
             }
           ],
           "commands": [
@@ -249641,13 +249446,6 @@
               "portrait": null,
               "speaker": "尤希娅",
               "text": "愿你能安息..."
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "碎块齐了。回去找队长。"
             }
           ],
           "commands": [
@@ -250055,13 +249853,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "两条万年雪毒蛇挡在了前方。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "别挡路。"
             }
           ],
           "commands": [],
@@ -250418,13 +250209,6 @@
               "portrait": "kiyan",
               "speaker": "凯恩",
               "text": "（为了救圣女，居然得来掏蜂窝...）"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "滚开。"
             }
           ],
           "commands": [],
@@ -250627,13 +250411,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "获得了新鲜蜂蜜。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "蜂蜜拿到。回去。"
             }
           ],
           "commands": [
@@ -250996,13 +250773,6 @@
               "portrait": "kiyan",
               "speaker": "凯恩",
               "text": "（难怪那个哥布林自己不肯进来。）"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "挡路的畜生。"
             }
           ],
           "commands": [],
@@ -251223,13 +250993,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "击败了寒牙狼人，拿到了干麦垛。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "够磨面粉了。回去。"
             }
           ],
           "commands": [
@@ -251294,13 +251057,6 @@
               "portrait": null,
               "speaker": "圣女追击队副队长",
               "text": "叛徒！别让他抢走火药，拦住他！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "别挡路。"
             }
           ],
           "commands": [],
@@ -252453,13 +252209,6 @@
               "portrait": null,
               "speaker": "尤希娅",
               "text": "他们手里拿的就是魔力之核，凯恩小心！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "不想死就松手。"
             }
           ],
           "commands": [],
@@ -252692,13 +252441,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "你取回了魔力之核。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "都在这儿了。回去。"
             }
           ],
           "commands": [
@@ -252756,13 +252498,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "雪林深处出现了一团幽灵火。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "就它了。"
             }
           ],
           "commands": [],
@@ -253106,13 +252841,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "三头雪原狼围了过来。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "毛皮够厚。"
             }
           ],
           "commands": [],
@@ -253849,13 +253577,6 @@
               "portrait": null,
               "speaker": "王室亲卫队骑士",
               "text": "防御令未解，擅闯者一律格杀！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "讲不通，直接打。"
             }
           ],
           "commands": [],
@@ -254445,13 +254166,6 @@
               "portrait": "kiyan",
               "speaker": "凯恩",
               "text": "（...奇怪。）"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "够晚饭了。回去。"
             }
           ],
           "commands": [
@@ -254985,13 +254699,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "矿道里出现了狼群，挡住了退路。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "果然守在这儿。"
             }
           ],
           "commands": [],
@@ -255280,13 +254987,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "蛆虫和魔箱怪出现在周围，堵住了轨道通道。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "都出来了。"
             }
           ],
           "commands": [],
@@ -255587,13 +255287,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "几团粘液怪和一株暴走的树丛怪围了过来。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "省事了。"
             }
           ],
           "commands": [],
@@ -255889,13 +255582,6 @@
               "portrait": null,
               "speaker": "贝勒塞教团祭司",
               "text": "有入侵者！封死走廊！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "省得我一层层找。"
             }
           ],
           "commands": [],
@@ -256183,13 +255869,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "两本暴走魔法书和一头狂暴的幽灵挡住了退路。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "吵死了。"
             }
           ],
           "commands": [],
@@ -256541,13 +256220,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "一条丛林蛇和两团粘液怪挡在了前面。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "别挡路。"
             }
           ],
           "commands": [],
@@ -257138,13 +256810,6 @@
               "portrait": null,
               "speaker": "黑帽盗贼",
               "text": "关口那两个兵天黑就打盹，等下一车补给过来咱们再干一票。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "动手前先看看周围。"
             }
           ],
           "commands": [],
@@ -257438,13 +257103,6 @@
               "portrait": null,
               "speaker": "恶徒杰夫",
               "text": "黑衣小子，替那个奸商出头？他卖瓶水都敢翻三倍价，抢他一票算他活该！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "你们之间的账跟我无关。箱子留下。"
             }
           ],
           "commands": [],
@@ -257733,13 +257391,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "两只巨针蚊子和两团石灰质粘液怪挡住了洞口通道。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "就这几只。"
             }
           ],
           "commands": [],
@@ -258027,13 +257678,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "两株巨型食人花和一条剧毒眼镜蛇封住了去路。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "速战速决。"
             }
           ],
           "commands": [],
@@ -258329,13 +257973,6 @@
               "portrait": null,
               "speaker": "黑帽盗贼",
               "text": "哪儿来的小子，敢往仓库里闯？拿下他！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "闪开。箱子我带走。"
             }
           ],
           "commands": [],
@@ -258624,13 +258261,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "一只猛毒丛林蜘蛛出现在前方。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "就等它。"
             }
           ],
           "commands": [],
@@ -258907,13 +258537,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "谷口附近聚着一群灰色雪地蚊子。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "清掉。"
             }
           ],
           "commands": [],
@@ -259202,13 +258825,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "湿地东侧出现了几株雪花仙人掌。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "就是这些。"
             }
           ],
           "commands": [],
@@ -259497,13 +259113,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "两只冰霜毒针蜘蛛守在这里。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "速战速决。"
             }
           ],
           "commands": [],
@@ -259786,13 +259395,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "前方出现了两窝蜜蜂的蜂窝。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "敲下来。"
             }
           ],
           "commands": [],
@@ -260075,13 +259677,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "东侧空地上出现了两头凶恶的熊。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "赶走它们。"
             }
           ],
           "commands": [],
@@ -260433,13 +260028,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "两只灰色老鼠和一只树丛乌龟围了过来。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "一起解决。"
             }
           ],
           "commands": [],
@@ -260731,13 +260319,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "一头食人雪花怪出现在前方。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "就是它。"
             }
           ],
           "commands": [],
@@ -261014,13 +260595,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "三只吸血蝙蝠扑了过来。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "速战速决。"
             }
           ],
           "commands": [],
@@ -261309,13 +260883,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "三只针鳞蜘蛛围了过来。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "三只，够了。"
             }
           ],
           "commands": [],
@@ -261604,13 +261171,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "前方聚着一群白色毒针蚊子。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "清掉。"
             }
           ],
           "commands": [],
@@ -261968,13 +261528,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "四只魅惑的女妖围了上来。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "为了村子的和平。"
             }
           ],
           "commands": [],
@@ -262262,13 +261815,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "三条丛林蛇挡在了路前。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "来了。"
             }
           ],
           "commands": [],
@@ -262556,13 +262102,6 @@
               "portrait": null,
               "speaker": "贝勒塞警卫兵",
               "text": "哪来多管闲事的？那胖子有钱没爵位，拿他五枚算轻的！"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "钱袋交出来。"
             }
           ],
           "commands": [],
@@ -262845,13 +262384,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "下山坡口横着几只比奥利安野鼠，一只蓝色翅膀粘液怪堵在窄道中央。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "清开。"
             }
           ],
           "commands": [],
@@ -263140,13 +262672,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "癫疯的白发哥布林战士挡在了前面。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "让开。"
             }
           ],
           "commands": [],
@@ -263416,13 +262941,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "沙暴部队的巡逻队出现在林间。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "先下手。"
             }
           ],
           "commands": [],
@@ -263711,13 +263229,6 @@
               "portrait": null,
               "presentation": "narration",
               "text": "前方出现了三只黑纹蛆虫。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "……赶紧解决。"
             }
           ],
           "commands": [],

@@ -392,10 +392,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '登山爱好者 波文多',
         text: '先别问了！帮我把下山坡口那几只魔物清开吧，身上的钱和药水都给你！',
       },
-      {
-        kind: 'kiyan',
-        text: '（...满身酒味。）待着别动。',
-      },
     ],
   },
 
@@ -543,10 +539,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '贝恩的管家',
         text: '听清楚数目，去潘德利南部活捉一条黑色响尾蛇，再采两株活的红花仙人掌。一样都不能少。',
       },
-      {
-        kind: 'kiyan',
-        text: '我回来时，农具最好完好无损。',
-      },
     ],
   },
 
@@ -610,10 +602,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '托尼',
         text: '哥哥，城外有蛇我一个人不敢过去，能帮我摘三朵回来吗？',
       },
-      {
-        kind: 'kiyan',
-        text: '在这儿等着。',
-      },
     ],
   },
 
@@ -630,10 +618,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'tony-bf373568',
         speaker: '托尼',
         text: '我把它们扎成雏菊束了！可我一见露西就紧张得说不出话...哥哥，再帮我把花束送给她行吗？',
-      },
-      {
-        kind: 'kiyan',
-        text: '...拿来。',
       },
     ],
   },

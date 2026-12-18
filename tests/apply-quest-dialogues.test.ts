@@ -47,8 +47,8 @@ test('planQuestDialoguePacks rejects partial overlap on insert-node-dialogue ins
     nodeId: 'scene-1',
     position: 'end',
     lines: [
-      { kind: 'narration', text: '被改写的第一句。' },
-      { kind: 'kiyan', text: '路开了。过去看看。' },
+      { kind: 'narration', text: '拉动$R开关$B后，远处的通道打开了。' },
+      { kind: 'kiyan', text: '额外一句。' },
     ],
   }];
 

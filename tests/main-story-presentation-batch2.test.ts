@@ -165,7 +165,6 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
   });
 
   assert.ok(dialogueTexts('event-313', 'scene-1').includes('吧唧...吧唧...嗝。'));
-  assert.ok(dialogueTexts('event-313', 'scene-1').includes('......胃口真好。我们走。'));
   assert.deepEqual(scriptNode('event-313', 'scene-1').commands, [
     { type: 'item-give', item: 'purified-waters', quantity: 1 },
   ]);

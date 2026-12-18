@@ -44,10 +44,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '训练兵组长',
         text: '单靠我们自己根本冲不过去，请您帮忙清理出口通道的封锁，再回来带我们撤离！',
       },
-      {
-        kind: 'kiyan',
-        text: '守好伤员。',
-      },
     ],
   },
   // #154 勇士徽章
@@ -152,10 +148,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
         text: '干脆！去黑暗骑士团地下训练场帮我弄来 3 个邪恶的蝙蝠翼和 3 个坚硬的头骨，研究成了少不了你的武器。',
-      },
-      {
-        kind: 'kiyan',
-        text: '别又把下面搞失控。',
       },
     ],
   },
@@ -301,10 +293,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '精灵队长',
         text: '替我将他们的遗体安置回$R坟墓$B吧。让同胞得以安息，我再告诉你们结界石的事。',
       },
-      {
-        kind: 'kiyan',
-        text: '一言为定。',
-      },
     ],
   },
   // #310 多米尼克（前置 complete:quest-323 已交代清楚）
@@ -413,10 +401,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '黑魔法师 卡茵',
         text: '趁障碍少了，再去被封锁的地下城一层除掉恶臭的蛆虫，收集 3 个黑色粘液回来。这可是炼成催化剂的关键。',
       },
-      {
-        kind: 'kiyan',
-        text: '刚才怎么不一起说。',
-      },
     ],
   },
   // #482 危险的研究4
@@ -438,10 +422,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
         text: '带回来，我就按约定为你召唤一把强力武器。',
-      },
-      {
-        kind: 'kiyan',
-        text: '话别说空了。',
       },
     ],
   },

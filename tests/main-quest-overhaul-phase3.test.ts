@@ -199,7 +199,7 @@ test('Phase 3 / quest-245 鲤鱼饼的材料1：南部双蜂巢战与交付触�
   const h = createStoryTestRuntime(content);
   try {
     activate(h, 'quest-245');
-    await runSingleEncounter(h, 'quest-245', 'event-p3-q245-wasphive', '蜂蜜拿到');
+    await runSingleEncounter(h, 'quest-245', 'event-p3-q245-wasphive', '获得了新鲜蜂蜜');
     await deliver(h, 'quest-245');
     assert.equal(h.session.status('quest-245'), 'completed');
     assert.ok(h.session.runtimeState.completedEvents.includes('event-307'));

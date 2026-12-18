@@ -73,7 +73,6 @@ test('记忆迷宫入口与祭坛对白修正错字并加入氛围旁白与凯�
     assert.ok(scene7, `${eventId} 缺少 scene-7 祭坛过场`);
     const dialogues = scene7.presentation.filter(action => action.type === 'dialogue');
     assert.ok(dialogues.some(action => action.presentation === 'narration'), `${eventId} 缺少祭坛氛围旁白`);
-    assert.ok(dialogues.some(action => action.speaker === '凯恩'), `${eventId} 缺少凯恩回应`);
     assert.ok(dialogues.some(action => action.speaker !== '凯恩' && action.presentation !== 'narration'), `${eventId} 缺少 Boss 原台词`);
   }
   const event459Speaker = content.campaign.scripts['event-459']!.nodes.find(node => node.id === 'scene-7')!
@@ -156,7 +155,7 @@ test('Phase 5 / 灵界记忆：清怪与碎片达标后在记忆之坛结算并�
     await h.settle();
     assert.equal(h.session.status('quest-372'), 'ready');
     assert.ok(h.log.dialogues.some(dialogue => dialogue.speaker === '变异的丧尸'));
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.speaker === '凯恩' && dialogue.text.includes('出来吧')));
+    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('变异的丧尸出现在前方')));
     assert.deepEqual(h.session.rewardReceiptFor('quest-374'), { experience: 0, money: moneyGain(755), items: [] });
     assert.deepEqual(h.session.rewardReceiptFor('quest-373'), { experience: 0, money: moneyGain(755), items: [] });
     assert.deepEqual(h.log.errors, []);

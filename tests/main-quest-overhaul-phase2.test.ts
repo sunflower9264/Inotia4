@@ -132,7 +132,7 @@ test('Phase 2 / quest-105 打通地下训练场的路：出口封锁战（屏蔽
     h.session.questBook.forceAvailable('quest-105', false);
 
     assert.equal(h.session.status('quest-105'), 'active');
-    assert.ok(h.log.dialogues.some(d => d.text.includes('守好伤员。')));
+    assert.ok(h.log.dialogues.some(d => d.text.includes('清理出口通道的封锁')));
     assert.equal(h.session.isEnemyAvailable('shadow-training-dungeon-2-a6b8293b', 'enemy-boss-skeleton-1'), false);
 
     placeAt(h, 'shadow-training-dungeon-2-a6b8293b', 408, 328);

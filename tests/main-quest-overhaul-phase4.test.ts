@@ -173,7 +173,7 @@ test('Phase 4 / quest-294 意外的友军：黄泉之关东关三贪兵堵截夺
   const h = createStoryTestRuntime(content);
   try {
     activate(h, 'quest-294');
-    await runSingleEncounter(h, 'quest-294', 'event-p4-q294-greedy', '都在这儿了。回去');
+    await runSingleEncounter(h, 'quest-294', 'event-p4-q294-greedy', '你取回了魔力之核');
     await deliver(h, 'quest-294');
     assert.equal(h.session.status('quest-294'), 'completed');
     assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('咳咳咳...回来了')));

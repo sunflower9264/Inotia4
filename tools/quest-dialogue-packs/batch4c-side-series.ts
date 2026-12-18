@@ -84,10 +84,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '另外还有$R悲鸣要塞3层$B的$R虐杀者兹罗帕斯$B和$R被污染的神殿入口$B的$R被下烙印者的亡灵$B。清完回来找我交差，顺便聊两句也行！',
       },
-      {
-        kind: 'kiyan',
-        text: '领赏我会回来，闲聊免了。',
-      },
     ],
   },
   {
@@ -156,10 +152,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '再除掉$R眼球怪栖息地2$B的$R魅惑之眼球怪$B和$R德普尼恩西部$B的$R猛毒丛林蜘蛛$B。解决后回罗尼恩村找我领赏，顺便谈谈进公会的事如何？',
       },
-      {
-        kind: 'kiyan',
-        text: '进公会没兴趣，赏金我倒是接了。',
-      },
     ],
   },
   {
@@ -193,10 +185,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '猎物分别是$R清霜平原$B的$R寒牙狼人$B、$R冰之要塞$B的$R冰弹乌龟$B，以及守在$R净化之洞2$B里的$R净化之洞监视者$B。这三头可都是冰原上的硬角色，放倒后回部落找我领赏吧。',
-      },
-      {
-        kind: 'kiyan',
-        text: '只要赏金照付，冰天雪地也没什么区别。',
       },
     ],
   },
