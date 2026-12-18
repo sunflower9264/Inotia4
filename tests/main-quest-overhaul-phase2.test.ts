@@ -340,7 +340,7 @@ test('Phase 2 / quest-175 肉身的碎片 & quest-176 灵魂碎片：双容器�
     placeAt(h, 'eternal-world-1-0d80e2c5', 136, 232);
     await h.director.enterRegion('event-p2-q175-flesh-guard', 'eternal-world-1-0d80e2c5');
     await h.settle();
-    assert.ok(h.log.dialogues.some(d => d.text.includes('想吞掉我的躯壳？……先问过我的刀。')));
+    assert.ok(h.log.dialogues.some(d => d.text.includes('肉体之容器就在前面')));
     await loseActiveEncounter(h, 'p2-q175-flesh-guard-battle');
     assert.equal(h.session.status('quest-175'), 'active');
 
