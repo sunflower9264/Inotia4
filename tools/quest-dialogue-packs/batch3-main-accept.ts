@@ -189,11 +189,11 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'wizard-grumman-fe20dafb',
         speaker: '魔法师 格鲁曼',
-        text: '别、别过来！外面全是狼，我一出去就会被撕碎的！',
+        text: '……等等！坡口外面全是野狼，这会儿我可不敢走！',
       },
       {
         kind: 'kiyan',
-        text: '……闭嘴，退后。狼群已经摸到坡口了。',
+        text: '……真麻烦。它们已经围过来了。',
       },
     ],
   },

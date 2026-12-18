@@ -6888,14 +6888,14 @@
               "actor": "wizard-grumman-fe20dafb",
               "portrait": null,
               "speaker": "魔法师 格鲁曼",
-              "text": "别、别过来！外面全是狼，我一出去就会被撕碎的！"
+              "text": "……等等！坡口外面全是野狼，这会儿我可不敢走！"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "……闭嘴，退后。狼群已经摸到坡口了。"
+              "text": "……真麻烦。它们已经围过来了。"
             }
           ],
           "commands": [
@@ -245238,7 +245238,7 @@
               "speaker": "魔法师 格鲁曼",
               "actor": "wizard-grumman-fe20dafb",
               "portrait": null,
-              "text": "呜哇——！狼王带队扑上来了！救命啊！"
+              "text": "呜哇——！它们真扑上来了！救命啊！"
             },
             {
               "type": "dialogue",
@@ -245371,7 +245371,7 @@
               "speaker": "魔法师 格鲁曼",
               "actor": "wizard-grumman-fe20dafb",
               "portrait": null,
-              "text": "哇……狼群真的全被赶跑了？真是太感谢了……"
+              "text": "哇……狼群真的全被赶跑了！"
             }
           ],
           "commands": [
@@ -245644,7 +245644,7 @@
               "speaker": "魔法师 格鲁曼",
               "actor": "wizard-grumman-fe20dafb",
               "portrait": null,
-              "text": "哇……狼群真的全被赶跑了？真是太感谢了……"
+              "text": "哇……狼群真的全被赶跑了！"
             }
           ],
           "commands": [

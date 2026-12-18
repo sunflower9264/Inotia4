@@ -16,7 +16,7 @@ export const STORY_CHANGES_NOTES_MAIN: Readonly<Record<string, StoryChangeEditor
 
   'quest-11': {
     originalSummary: '原版要求在哈怒恩丛林2刷满 5 只野狼后再回去向格鲁曼交差，与「格鲁曼正被狼群围困」的紧迫感脱节。',
-    currentSummary: '接取时补写格鲁曼呼救与凯恩喝退对话，随即在哈怒恩丛林2高坡当场爆发狼群围攻遭遇战（饥饿的狼首领×1 + 野狼×3），击退后原地结清任务。',
+    currentSummary: '接取时补写格鲁曼临走撞见坡口狼群不敢迈步的衔接对话，随即在哈怒恩丛林2高坡当场爆发狼群围攻遭遇战（饥饿的狼首领×1 + 野狼×3），击退后原地结清任务。',
     highlights: [
       '保留原版经验与金币奖励及后续任务链',
       '提供近身重打入口，败退撤墙后可再次挑战直至过关',
