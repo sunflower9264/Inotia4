@@ -46,11 +46,11 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'narration',
-        text: '厚重的牢门被粗铁链紧紧扣死，栏杆后传来压抑的啜泣，里面显然还关着无辜的俘虏。',
+        text: '生锈的铁栅门上了沉重的锁，牢房深处隐约缩着一道身影，正焦急地向外张望。',
       },
       {
         kind: 'kiyan',
-        text: '硬砸只会惊动整座牢房。先去清理周边游荡的怪物，把开锁的钥匙找出来。',
+        text: '得先把这扇牢门打开……钥匙应该就带在附近的怪物身上，我去搜出来。',
       },
     ],
   },

@@ -237857,14 +237857,14 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "厚重的牢门被粗铁链紧紧扣死，栏杆后传来压抑的啜泣，里面显然还关着无辜的俘虏。"
+              "text": "生锈的铁栅门上了沉重的锁，牢房深处隐约缩着一道身影，正焦急地向外张望。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "硬砸只会惊动整座牢房。先去清理周边游荡的怪物，把开锁的钥匙找出来。"
+              "text": "得先把这扇牢门打开……钥匙应该就带在附近的怪物身上，我去搜出来。"
             }
           ],
           "commands": [
@@ -285449,7 +285449,7 @@
           "source": "quest-delivery"
         }
       },
-      "groupId": "native-group-31",
+      "groupId": "native-group-32",
       "eventIds": [
         "event-30"
       ],
@@ -285612,7 +285612,7 @@
           "source": "quest-delivery"
         }
       },
-      "groupId": "native-group-31",
+      "groupId": "native-group-32",
       "eventIds": [
         "event-31"
       ],
@@ -317671,20 +317671,13 @@
       ]
     },
     {
-      "id": "native-group-31",
-      "title": "哥布林监狱",
-      "kind": "side",
-      "questIds": [
-        "quest-33",
-        "quest-34"
-      ]
-    },
-    {
       "id": "native-group-32",
       "title": "艾泽林的家属",
       "kind": "side",
       "questIds": [
-        "quest-86"
+        "quest-86",
+        "quest-33",
+        "quest-34"
       ]
     },
     {

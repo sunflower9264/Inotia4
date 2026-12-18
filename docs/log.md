@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-19] fix | 统一哥布林监狱 2/3 接取对白并归入艾泽林的家属任务组
+
+- **对白与分组归属（`public/content/campaign.json`、`tools/quest-dialogue-packs/batch4a-side-early.ts`、`tests/fixtures/story-contract-snapshot.json`）**：将「哥布林监狱3」（`offer:quest-34`）接取对白改为与「哥布林监狱2」（`offer:quest-33`）一致；将 `quest-33` 与 `quest-34` 的 `groupId` 并入「艾泽林的家属」（`native-group-32`）并删除空组 `native-group-31`（任务组 186 → 185，存档格式 `SAVE_FORMAT` 保持 100）。同步 `docs/story-and-quests.md` 与 `tests/story-ownership.test.ts`。
+
+---
+
 ## [2026-12-18] fix | 修正 11 条事件的任务与世界归属，并同步剧情改动基线
 
 - **全量归属核查与修正（`public/content/campaign.json`）**：排查全部 143 条 `storyQuestIds` 与 82 条 `storyRole: 'world'` 事件，修正 11 条归属：`event-0`（开场白）归入「刺杀格里普顿伯爵」（`grafton-mission`）；`event-119`/`event-120`（礼堂变异修道院院长战与战后）归入「前往人类领地」（`quest-129`）；`event-444`（第 9 章确认拒绝）与 `event-390`（第 11 章确认拒绝）归回「第三个结界石」（`quest-262`）与「消失的艾尔凡」（`quest-339`）；`event-249`/`event-250`（眼球怪栖息地 3 开关）归回「治疗药的材料2」（`quest-216`）；4 条跨任务章节路障（`event-204`、`event-205`、`event-449`、`event-262`）移入 `storyRole: 'world'`。世界事件总数保持 82，存档引用标识不变（`SAVE_FORMAT` 保持 100）。

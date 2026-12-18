@@ -241,6 +241,8 @@ test('关键归属字段与拆开的脚本保持稳定', () => {
   for (const barricadeId of ['event-204', 'event-205', 'event-449', 'event-262']) {
     assert.equal(eventById.get(barricadeId)?.storyRole, 'world');
   }
+  assert.equal(questById.get('quest-33')?.groupId, 'native-group-32');
+  assert.equal(questById.get('quest-34')?.groupId, 'native-group-32');
 });
 
 test('归属字段与计算规则不一致时校验失败', () => {

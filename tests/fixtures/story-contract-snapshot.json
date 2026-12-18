@@ -17739,7 +17739,7 @@
       ]
     },
     "quest-33": {
-      "groupId": "native-group-31",
+      "groupId": "native-group-32",
       "eventIds": [
         "event-30"
       ],
@@ -18164,7 +18164,7 @@
       "nextAccepted": []
     },
     "quest-34": {
-      "groupId": "native-group-31",
+      "groupId": "native-group-32",
       "eventIds": [
         "event-31"
       ],
