@@ -17,7 +17,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'story-leiden-the-alchemist-599a73ef',
         speaker: '炼金术师 雷顿',
-        text: '给卓拉德大人这副铠甲注魔还差几样阴性触媒。$R被封锁的地下城2$B深处留着一只$R旧封存药匣$B，里面备有浓缩幽灵晶与变异菌种，一次就够。',
+        text: '给卓拉德大人这副铠甲注魔还差几样阴性触媒。$R被封锁的地下城2$B深处留着一只$R旧封存药匣$B，里面备有浓缩幽灵晶与变异菌种，带回来就行。',
       },
       {
         kind: 'npc',

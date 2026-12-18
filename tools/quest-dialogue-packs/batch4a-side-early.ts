@@ -414,7 +414,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'weapon-researcher-jeff-154c1083',
         speaker: '武器研究家 杰夫',
-        text: '哟，小伙子！看你这身护甲磨损得不轻，替我跑趟腿，我亲手给你打件新防具！',
+        text: '我看你的护甲磨损得不轻，要是帮我办件事，我亲手给你打件新防具。',
       },
       {
         kind: 'npc',

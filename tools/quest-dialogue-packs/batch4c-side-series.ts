@@ -33,7 +33,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '往深处走还有$R哥布林巢穴3$B的$R黑色吸血蝙蝠$B，以及$R哥布林根据地1$B的$R哥布林剑斗士马格纳杜$B。全清完别折返了，直接去$R绿洲$B找巴文迪猎人$S多尔$B领赏，顺便讨口水喝。',
+        text: '往深处走还有$R哥布林巢穴3$B的$R黑色吸血蝙蝠$B，以及$R哥布林根据地1$B的$R哥布林剑斗士马格纳杜$B。全部解决后，直接去$R绿洲$B找巴文迪猎人$S多尔$B领赏吧。',
       },
     ],
   },
@@ -82,7 +82,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '另外还有$R悲鸣要塞3层$B的$R虐杀者兹罗帕斯$B和$R被污染的神殿入口$B的$R被下烙印者的亡灵$B。清完回来找我交差，顺便聊两句也行！',
+        text: '另外还有$R悲鸣要塞3层$B的$R虐杀者兹罗帕斯$B和$R被污染的神殿入口$B的$R被下烙印者的亡灵$B。全部解决后回来找我领赏吧。',
       },
     ],
   },
@@ -93,7 +93,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '哟，你就是最近在各地猎人分会传开的那位狠角色吧？刚好，德罗斯一带冒出三头难啃的头目，正适合试一试你的真本事。',
+        text: '德罗斯一带最近冒出了三头难缠的头目，有兴趣接下这单悬赏吗？',
       },
       {
         kind: 'npc',
@@ -165,7 +165,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '拜托你顺路除掉$R永恒之森2$B的$R红花树丛怪$B、$R永恒之森4$B的$R暴走的翅膀粘液怪$B，以及$R暗精灵灵魂区域2$B的$R暗精灵精英之灵魂$B。',
+        text: '请帮我除掉$R永恒之森2$B的$R红花树丛怪$B、$R永恒之森4$B的$R暴走的翅膀粘液怪$B，以及$R暗精灵灵魂区域2$B的$R暗精灵精英之灵魂$B。',
       },
       {
         kind: 'npc',
@@ -319,7 +319,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'fusion-machine-417ebc09',
         speaker: '融合器',
-        text: '反正赶走一批又会冒出来，哪天顺路随时再来清一轮，组合配方照给。',
+        text: '它们赶走一批又会冒出来，以后随时可以再来除掉一批，组合配方照给。',
       },
     ],
   },

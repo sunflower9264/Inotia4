@@ -494,7 +494,7 @@
               "actor": "melibael-9e462007",
               "portrait": null,
               "speaker": "莫里巴尔",
-              "text": "谷口风道边聚着最吵的一群，把它们全清掉吧。我宁可数羊，也不想再数它们翅膀的拍打声。"
+              "text": "谷口附近聚着最吵的一群，把它们全赶走吧。我宁可数羊，也不想再数它们翅膀的拍打声。"
             }
           ],
           "commands": [
@@ -2797,7 +2797,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "蚊子清完了。墙角有只刻着你印记的试剂瓶，我顺手踩碎了。"
+              "text": "蚊子解决了。墙角有只刻着你印记的试剂瓶，我踩碎了。"
             },
             {
               "type": "dialogue",
@@ -4376,7 +4376,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "清完了。怎么样？"
+              "text": "解决了。怎么样？"
             },
             {
               "type": "dialogue",
@@ -6427,7 +6427,7 @@
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "小巷里的清完了。人已经扣下。"
+              "text": "小巷里的解决了。人已经扣下。"
             },
             {
               "type": "dialogue",
@@ -6545,7 +6545,7 @@
               "actor": "kiyan",
               "speaker": "凯恩",
               "portrait": "kiyan",
-              "text": "小巷里的清完了。三个带头的都拿下了。"
+              "text": "小巷里的解决了。三个带头的都拿下了。"
             },
             {
               "type": "dialogue",
@@ -9133,7 +9133,7 @@
               "actor": "deponin-s-supply-chief-d3772532",
               "portrait": null,
               "speaker": "德普尼恩 补给品商人",
-              "text": "德普尼恩西部盘着一只体格最大的猛毒丛林蜘蛛，它的毒囊够厚，摘下来正好抵四根毒针。你去一趟吧。"
+              "text": "德普尼恩西部盘着一只体格最大的猛毒丛林蜘蛛，把它的毒囊摘下来带给我吧。"
             }
           ],
           "commands": [
@@ -211094,7 +211094,7 @@
               "actor": "elinia-603",
               "speaker": "艾丽尼娅",
               "portrait": null,
-              "text": "矿道各处散着记忆之碎片，顺路收齐 5 个投进尽头的记忆之坛吧。"
+              "text": "矿道各处散落着记忆之碎片，收集 5 个投进尽头的记忆之坛吧。"
             }
           ],
           "commands": [],
@@ -221602,7 +221602,7 @@
               "actor": "elinia-605",
               "speaker": "艾丽尼娅",
               "portrait": null,
-              "text": "雪地里埋着记忆之碎片，顺路收齐 5 个投进尽头的记忆之坛吧。"
+              "text": "雪地里散落着记忆之碎片，收集 5 个投进尽头的记忆之坛吧。"
             }
           ],
           "commands": [],
@@ -238641,7 +238641,7 @@
               "actor": "weapon-researcher-jeff-154c1083",
               "portrait": null,
               "speaker": "武器研究家 杰夫",
-              "text": "哟，小伙子！看你这身护甲磨损得不轻，替我跑趟腿，我亲手给你打件新防具！"
+              "text": "我看你的护甲磨损得不轻，要是帮我办件事，我亲手给你打件新防具。"
             },
             {
               "type": "dialogue",
@@ -239509,7 +239509,7 @@
               "actor": "murphy-0ab6d138",
               "portrait": null,
               "speaker": "莫飞",
-              "text": "浓雾森林2那只大个头食人雪花怪守着最好的一丛嫩叶，我可懒得跟它耗。你顺路替我拿三片回来吧，报酬少不了。"
+              "text": "浓雾森林2那只大个头食人雪花怪守着最好的一丛嫩叶，能替我拿三片回来吗？报酬少不了。"
             }
           ],
           "commands": [
@@ -239686,7 +239686,7 @@
               "actor": "healer-franz-478",
               "portrait": null,
               "speaker": "医生 法兰兹",
-              "text": "浓雾森林3一带的针鳞蜘蛛身上长着细韧的针刺，消毒后正好能应急。顺路的话帮我带七根回来吧，酬劳照付。"
+              "text": "浓雾森林3一带的针鳞蜘蛛身上长着细韧的针刺，消毒后正好能应急。能帮我带七根回来吗？酬劳照付。"
             }
           ],
           "commands": [
@@ -239870,7 +239870,7 @@
               "actor": "mountaineer-vermont-7b536a86",
               "portrait": null,
               "speaker": "登山爱好者 波文多",
-              "text": "先别问了！帮我把下山坡口那几只魔物清开吧，身上的钱和药水都给你！"
+              "text": "先别问了！帮我把下山坡口那几只魔物赶走吧，身上的钱和药水都给你！"
             }
           ],
           "commands": [
@@ -240165,7 +240165,7 @@
               "actor": "bounty-hunter-hugh-6ac8f94d",
               "portrait": null,
               "speaker": "巴文迪猎人 霍伊",
-              "text": "往深处走还有$R哥布林巢穴3$B的$R黑色吸血蝙蝠$B，以及$R哥布林根据地1$B的$R哥布林剑斗士马格纳杜$B。全清完别折返了，直接去$R绿洲$B找巴文迪猎人$S多尔$B领赏，顺便讨口水喝。"
+              "text": "往深处走还有$R哥布林巢穴3$B的$R黑色吸血蝙蝠$B，以及$R哥布林根据地1$B的$R哥布林剑斗士马格纳杜$B。全部解决后，直接去$R绿洲$B找巴文迪猎人$S多尔$B领赏吧。"
             }
           ],
           "commands": [
@@ -240349,7 +240349,7 @@
               "actor": "bounty-hunter-othniel-17ccae6d",
               "portrait": null,
               "speaker": "巴文迪猎人 奥多内",
-              "text": "另外还有$R悲鸣要塞3层$B的$R虐杀者兹罗帕斯$B和$R被污染的神殿入口$B的$R被下烙印者的亡灵$B。清完回来找我交差，顺便聊两句也行！"
+              "text": "另外还有$R悲鸣要塞3层$B的$R虐杀者兹罗帕斯$B和$R被污染的神殿入口$B的$R被下烙印者的亡灵$B。全部解决后回来找我领赏吧。"
             }
           ],
           "commands": [
@@ -240401,7 +240401,7 @@
               "actor": "bounty-hunter-clint-e88c2f99",
               "portrait": null,
               "speaker": "巴文迪猎人 克林特",
-              "text": "哟，你就是最近在各地猎人分会传开的那位狠角色吧？刚好，德罗斯一带冒出三头难啃的头目，正适合试一试你的真本事。"
+              "text": "德罗斯一带最近冒出了三头难缠的头目，有兴趣接下这单悬赏吗？"
             },
             {
               "type": "dialogue",
@@ -240658,7 +240658,7 @@
               "actor": "bounty-hunter-barlog-59118b14",
               "portrait": null,
               "speaker": "巴文迪猎人贝拉",
-              "text": "拜托你顺路除掉$R永恒之森2$B的$R红花树丛怪$B、$R永恒之森4$B的$R暴走的翅膀粘液怪$B，以及$R暗精灵灵魂区域2$B的$R暗精灵精英之灵魂$B。"
+              "text": "请帮我除掉$R永恒之森2$B的$R红花树丛怪$B、$R永恒之森4$B的$R暴走的翅膀粘液怪$B，以及$R暗精灵灵魂区域2$B的$R暗精灵精英之灵魂$B。"
             },
             {
               "type": "dialogue",
@@ -241144,7 +241144,7 @@
               "actor": "fusion-machine-417ebc09",
               "portrait": null,
               "speaker": "融合器",
-              "text": "反正赶走一批又会冒出来，哪天顺路随时再来清一轮，组合配方照给。"
+              "text": "它们赶走一批又会冒出来，以后随时可以再来除掉一批，组合配方照给。"
             }
           ],
           "commands": [
@@ -242381,7 +242381,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "走廊清完了。"
+              "text": "走廊里的看守解决了。"
             },
             {
               "type": "dialogue",
@@ -242878,7 +242878,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "路清开了。一身红酒味，喝醉走上来的？"
+              "text": "路通了。一身红酒味，喝醉走上来的？"
             },
             {
               "type": "dialogue",
@@ -243076,7 +243076,7 @@
               "actor": "story-leiden-the-alchemist-599a73ef",
               "portrait": null,
               "speaker": "炼金术师 雷顿",
-              "text": "给卓拉德大人这副铠甲注魔还差几样阴性触媒。$R被封锁的地下城2$B深处留着一只$R旧封存药匣$B，里面备有浓缩幽灵晶与变异菌种，一次就够。"
+              "text": "给卓拉德大人这副铠甲注魔还差几样阴性触媒。$R被封锁的地下城2$B深处留着一只$R旧封存药匣$B，里面备有浓缩幽灵晶与变异菌种，带回来就行。"
             },
             {
               "type": "dialogue",
@@ -255229,7 +255229,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "轨头清完了。回去告诉卡宾。"
+              "text": "轨道旁的怪物解决了。回去告诉卡宾。"
             }
           ],
           "commands": [
@@ -256745,7 +256745,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "清完了。回去复命。"
+              "text": "解决了。回去复命。"
             }
           ],
           "commands": [
@@ -258767,7 +258767,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "清完了。回去。"
+              "text": "解决了。回去。"
             }
           ],
           "commands": [
