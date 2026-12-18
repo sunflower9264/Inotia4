@@ -146,7 +146,7 @@
               "actor": "old-lady-sasha-578d662f",
               "portrait": null,
               "speaker": "莎莎婆婆",
-              "text": "小伙子，你来得正好！婆婆最近得了个美容秘方，说用卡姆兰南边大灰蝎的新鲜尾巴敷脸，马上就能变回年轻时的模样！"
+              "text": "不好意思，能请年轻人帮个忙吗？我最近听说了一个新奇的美容秘方，需要用卡姆兰南边灰色蝎子的尾巴。"
             },
             {
               "type": "dialogue",
@@ -160,7 +160,7 @@
               "actor": "old-lady-sasha-578d662f",
               "portrait": null,
               "speaker": "莎莎婆婆",
-              "text": "哎呀，那叫以毒攻毒！去南边帮我弄一根新鲜的回来，婆婆不会亏待你的。"
+              "text": "听说处理得当就能用来调配养颜药膏呢。只要帮我找来一根就行，报酬少不了你的。"
             },
             {
               "type": "dialogue",
@@ -219,28 +219,28 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "蝎尾拿来了。尾尖带毒，别直接往脸上抹。"
+              "text": "你要的蝎尾。尾尖带毒，小心处理。"
             },
             {
               "type": "dialogue",
               "actor": "old-lady-sasha-578d662f",
               "portrait": null,
               "speaker": "莎莎婆婆",
-              "text": "放心吧，婆婆兑井水调着抹！"
+              "text": "放心吧，我会照着法子仔细配的。"
             },
             {
               "type": "dialogue",
               "actor": "old-lady-sasha-578d662f",
               "portrait": null,
               "speaker": "莎莎婆婆",
-              "text": "真是太好了~谢谢你~小伙子！这样一来，我又能找回年轻时的美貌了~村里的所有男人都会被我迷住的~呵呵"
+              "text": "真是太谢谢你了，年轻人！有了这个，说不定真能找回几分年轻时的美貌呢。"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "（...劝不动。）"
+              "text": "……"
             },
             {
               "type": "dialogue",
@@ -287591,7 +287591,7 @@
       "offerScript": "offer:quest-66",
       "completeScript": "complete:quest-66",
       "progressText": "卡姆兰村的$S莎莎婆婆$B迷上了新美容秘方，委托我去$R卡姆兰南部区域$B弄来$R1根灰色蝎子的尾巴$B，其中$R死亡之蝎$B必掉。",
-      "completeText": "真是太好了~谢谢你~小伙子！这样一来，我又能找回年轻时的美貌了~村里的所有男人都会被我迷住的~呵呵",
+      "completeText": "真是太谢谢你了，年轻人！有了这个，说不定真能找回几分年轻时的美貌呢。",
       "places": {
         "available": {
           "type": "fixed",
