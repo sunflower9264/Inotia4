@@ -20,17 +20,7 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'berkel-soldier-4e2d15b4',
         speaker: '贝勒塞士兵',
-        text: '替我清理掉十五个吧，驻军悬赏五银十铜马上结算！',
-      },
-      {
-        kind: 'kiyan',
-        text: '杀散兵没完没了。把聚在根据地门口带头的解决掉，剩下的自然会散。',
-      },
-      {
-        kind: 'npc',
-        actor: 'berkel-soldier-4e2d15b4',
-        speaker: '贝勒塞士兵',
-        text: '只要他们不再靠近关口就行！拜托了！',
+        text: '只要把聚在根据地门口带头的解决掉就行，驻军悬赏五银十铜。拜托了！',
       },
     ],
   },
