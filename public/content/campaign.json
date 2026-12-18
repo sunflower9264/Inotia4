@@ -236040,7 +236040,7 @@
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "恶魔典籍打落了，魔力已经震散。"
+              "text": "恶魔典籍打落了。"
             },
             {
               "type": "dialogue",
@@ -236048,20 +236048,6 @@
               "portrait": null,
               "speaker": "警备队员 图罗纳克",
               "text": "非常感谢！现在可以开始研究了，从哪儿开始好呢？"
-            },
-            {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "先把书转正。你拿倒了。"
-            },
-            {
-              "type": "dialogue",
-              "actor": "guard-turnak-e46028d1",
-              "portrait": null,
-              "speaker": "警备队员 图罗纳克",
-              "text": "咳！我、我那是锻炼眼力！钱给你，别往外说！"
             }
           ],
           "commands": [
@@ -238419,14 +238405,14 @@
               "actor": "guard-turnak-e46028d1",
               "portrait": null,
               "speaker": "警备队员 图罗纳克",
-              "text": "喂，人类，小点声！南边钢之兽人沼泽地区1近来飘出一堆会咬人的怪书，全围着一本黑封面的“恶魔典籍”转。"
+              "text": "喂，人类。南边钢之兽人沼泽地区1近来出现了一本「恶魔典籍」。"
             },
             {
               "type": "dialogue",
               "actor": "guard-turnak-e46028d1",
               "portrait": null,
               "speaker": "警备队员 图罗纳克",
-              "text": "我想研究研究人类魔法师的本事，替我把那本恶魔典籍打落下来行吗？酬金少不了你的！"
+              "text": "我想研究一下人类魔法师的本事，帮我把它打落下来行吗？报酬不会少了你的。"
             }
           ],
           "commands": [
