@@ -129,7 +129,7 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
   ]);
   assert.equal(scriptNode('complete:quest-104', 'settle').exit.type, 'next');
 
-  assert.ok(dialogueTexts('complete:quest-214', 'settle').includes('这是鑫迪的治疗药单。他伤得很重，麻烦您尽快配药。'));
+  assert.ok(dialogueTexts('complete:quest-214', 'settle').includes('照这张药单配药。尽快。'));
   assert.ok(dialogueTexts('complete:quest-214', 'settle').includes('药单给我看看...嗯，这些药材我这儿正好缺了几味。'));
   assert.ok(dialogueTexts('complete:quest-214', 'settle').includes('你先去德普尼恩南部收集药材吧，我先把药方理一理。'));
   assert.deepEqual(scriptNode('complete:quest-214', 'settle').commands, [
