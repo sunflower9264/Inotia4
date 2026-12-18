@@ -137646,13 +137646,6 @@
               "text": "他们不是敌人……是被困在这里的灵魂。"
             },
             {
-              "type": "dialogue",
-              "actor": "kiyan",
-              "portrait": "kiyan",
-              "speaker": "凯恩",
-              "text": "（暗精灵的灵魂……原来一直守在这里。）"
-            },
-            {
               "type": "wait",
               "durationMs": 180
             },
