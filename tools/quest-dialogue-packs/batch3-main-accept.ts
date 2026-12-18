@@ -25,10 +25,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '炼金术师 雷顿',
         text: '只是游荡的怨灵太多，我实在下不去。从地下训练场深处就能进$R被封锁的地下城$B，位置就在二层东南深处。',
       },
-      {
-        kind: 'kiyan',
-        text: '位置说清楚。等着。',
-      },
     ],
   },
   // #92 打通地下训练场的路
@@ -50,7 +46,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '守好伤员。我去把堵路的清了。',
+        text: '守好伤员。',
       },
     ],
   },
@@ -96,10 +92,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '暗精灵副官',
         text: '我先一步回去禀报。你们进$R暗精灵灵魂区域$B找$S暗精灵队长$B吧，他手里正有那把短剑。',
       },
-      {
-        kind: 'kiyan',
-        text: '明白了。我们这就过去见他。',
-      },
     ],
   },
   // #474 巴斯金的项链1
@@ -119,10 +111,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '拉宾斯',
         text: '能帮我先清掉 4 只猛毒眼镜蛇把路打开吗？等凑齐材料做出项链，绝不会亏待你~',
       },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
-      },
     ],
   },
   // #477 街边的小混混1
@@ -141,10 +129,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'milriah-2e303d53',
         speaker: '米莉儿',
         text: '能去胡同里收缴 3 批被遗弃的武器交给我吗？至少别让那些兵器落到坏人手里。',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。我去巷子里把武器清回来。',
       },
     ],
   },
@@ -171,7 +155,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '知道了。别又把下面搞失控。',
+        text: '别又把下面搞失控。',
       },
     ],
   },
@@ -215,10 +199,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '矮人部落警卫兵',
         text: '魔法石？那你可来得不巧了。$R狼人$B闯进了矿山，所有采矿都停了。真有急事的话，进部落找$S村长$B谈谈吧。',
       },
-      {
-        kind: 'kiyan',
-        text: '狼人入侵么……我去见村长。',
-      },
     ],
   },
   // #37 升降机的动力
@@ -234,10 +214,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'mine-specialist-dolpe-9e540a7c',
         speaker: '矿山技术员 多普',
         text: '升降机的蓄电池坏了，$R矿山地下一层西部2区$B深处的工棚里还封存着一整箱$R铅铜电极料$B，可那群$R坚硬的翅膀粘液怪$B霸着矿道不让靠近……',
-      },
-      {
-        kind: 'kiyan',
-        text: '箱子在西区深处？等着。',
       },
     ],
   },
@@ -271,10 +247,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '尤希娅',
         text: '鑫迪还在等药，我们快去吧，凯恩。',
       },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
-      },
     ],
   },
   // #202 治疗药的材料2
@@ -291,10 +263,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '药剂师 莫贝尔',
         text: '好，这三味先稳住伤势。最后还差一味眼球怪女王的魔力袋，在德普尼恩南边的眼球怪栖息地深处可以找到。',
       },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
-      },
     ],
   },
   // #228 黑色灵魂之石
@@ -310,10 +278,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'drow-leader-412',
         speaker: '暗精灵队长',
         text: '好了，$R暗精灵的钥匙$B已经重铸完毕，拿去吧。用它打开北边的$R暗精灵要塞$B，粉碎里面的$R黑色灵魂之石$B。',
-      },
-      {
-        kind: 'kiyan',
-        text: '交给我吧。',
       },
     ],
   },
@@ -339,7 +303,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '一言为定。我会让他们安息。',
+        text: '一言为定。',
       },
     ],
   },
@@ -353,7 +317,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'kiyan',
-        text: '村子西边的空地么……不管他有多古怪，去问问总比坐以待毙强。',
+        text: '不管他有多古怪，去问问总比坐以待毙强。',
       },
     ],
   },
@@ -367,7 +331,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'kiyan',
-        text: '多谢了。去$R浓雾村庄空地$B的$R旧宅$B找找吧。',
+        text: '去$R浓雾村庄空地$B的$R旧宅$B看看。',
       },
     ],
   },
@@ -385,10 +349,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '拉宾斯',
         text: '毒蛇清干净了，总算能正式收集项链材料啦！去$R哈怒恩丛林$B深处收拾饥饿的狼，帮我带回 1 颗最完整的狼牙吧。',
       },
-      {
-        kind: 'kiyan',
-        text: '一颗完整狼牙。我去拿。',
-      },
     ],
   },
   // #476 巴斯金的项链3
@@ -404,10 +364,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'robbins-76d09f5c',
         speaker: '拉宾斯',
         text: '现在只差最后两样主料就能完工啦~去$R哈怒恩丛林$B弄来 2 个粘液怪之结晶和 1 个红髻狼的心脏，我马上为你打造项链！',
-      },
-      {
-        kind: 'kiyan',
-        text: '红髻狼在丛林深处。等着。',
       },
     ],
   },
@@ -425,10 +381,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '米莉儿',
         text: '不过只要那些逃兵还躲在暗处，小巷里就永远安生不了。能再去帝国首都小巷，把 3 名领头闹事的凶恶的逃兵一并抓获吗？',
       },
-      {
-        kind: 'kiyan',
-        text: '知道了。去把人拿下。',
-      },
     ],
   },
   // #480 危险的研究2
@@ -444,10 +396,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
         text: '下一步实验得去被封锁的地下城一层取样，可里头到处是贪婪的魔箱怪，实在碍事。先帮我清掉 3 只把路腾出来吧！',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。我去把路清出来。',
       },
     ],
   },
@@ -467,7 +415,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '刚才怎么不一起说。我去拿。',
+        text: '刚才怎么不一起说。',
       },
     ],
   },
@@ -493,7 +441,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '话别说空了。我去把它们解决掉。',
+        text: '话别说空了。',
       },
     ],
   },
@@ -511,10 +459,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '米莉儿',
         text: '武器收齐了，接下来能再去胡同里把剩下带头的 3 名凶恶的逃兵也一并拿下吗？',
       },
-      {
-        kind: 'kiyan',
-        text: '这就去。',
-      },
     ],
   },
   // #487 危险的研究6
@@ -530,10 +474,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
         text: '基础材料齐了，这次需要更浓烈的黑暗力量。再去被封锁的地下城二层，采集 2 个迷路者的亡灵、2 个邪恶的黑暗典籍和深渊的恶灵的力量。',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。等我回来，武器别忘了备好。',
       },
     ],
   },
@@ -554,10 +494,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '拉宾斯',
         text: '这次要做出更上乘的项链，去$R哈怒恩丛林$B拿 2 个狼牙、2 个粘液怪之结晶和 1 个红髻狼的心脏来吧~',
       },
-      {
-        kind: 'kiyan',
-        text: '知道了。凑齐就拿回来。',
-      },
     ],
   },
   // #484 街边的小混混3
@@ -574,10 +510,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '米莉儿',
         text: '太好了！那还是先从$R帝国首都小巷$B收缴 3 批被遗弃的武器开始吧，路上一定当心。',
       },
-      {
-        kind: 'kiyan',
-        text: '知道了。很快回来。',
-      },
     ],
   },
   // #486 危险的研究5（返回礼堂选择接取）
@@ -593,10 +525,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
         text: '老样子，先去凑齐 3 个邪恶的蝙蝠翼、3 个坚硬的头骨和 3 个黑色粘液。武器这边我替你留着位子~',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。很快带回来。',
       },
     ],
   },

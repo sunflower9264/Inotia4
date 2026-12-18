@@ -20,10 +20,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '目标就在附近：$R哈怒恩丛林1$B的$R盐酸粘液怪$B，还有$R哈怒恩丛林2$B里的$R饥饿的狼首领$B。拿它们练练手，干掉后回来找我领赏靴和赏金吧~',
       },
-      {
-        kind: 'kiyan',
-        text: '两只头目而已，顺手清掉。',
-      },
     ],
   },
   {
@@ -38,10 +34,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '往深处走还有$R哥布林巢穴3$B的$R黑色吸血蝙蝠$B，以及$R哥布林根据地1$B的$R哥布林剑斗士马格纳杜$B。全清完别折返了，直接去$R绿洲$B找巴文迪猎人$S多尔$B领赏，顺便讨口水喝。',
-      },
-      {
-        kind: 'kiyan',
-        text: '正好要穿过沙漠。解决完我去找$S多尔$B。',
       },
     ],
   },
@@ -58,10 +50,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '$R卡姆兰南部区域$B的$R死亡之蝎$B，还有$R卡姆兰荒野$B里的$R刺猬仙人掌$B。把这两只头目收拾干净再回村找我，猎人配剑和赏金都不会少你的。',
       },
-      {
-        kind: 'kiyan',
-        text: '蝎子和仙人掌罢了。解决完就回来。',
-      },
     ],
   },
   {
@@ -76,10 +64,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '目标一共三个：$R矿山地下2层$B的$R狼人杀人魔扎克$B、$R矿山地下3层$B的$R永恒饥饿之蛆虫$B，还有盘踞在$R矿山地下4层$B的$R钢铁魔箱怪$B。劳驾替我清掉，完事回矮人部落找我结算。',
-      },
-      {
-        kind: 'kiyan',
-        text: '你留在这儿喘口气吧，矿洞里的家伙我去处理。',
       },
     ],
   },
@@ -119,10 +103,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '$R德罗斯洞穴$B里专咬冒险者的$R乱咬东西的魔箱怪$B、$R德罗斯湿地1$B的$R红鼻子湿地乌龟$B，还有$R德罗斯湿地2$B的$R黑色网纹毒蛇$B。全放倒后回潘德利村找我，我这儿还有更棘手的活等你呢。',
       },
-      {
-        kind: 'kiyan',
-        text: '先把这三头清了再说。',
-      },
     ],
   },
   {
@@ -137,10 +117,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '$R哈怒恩丛林2$B的$R暴走的树丛怪$B、$R哈怒恩丛林4$B的$R恶贼格尔克$B，还有躲在$R贝勒塞教团修道院2$B的$R背叛教团的高级祭司$B。把这三股祸害拔掉再回来找我，猎人公会的勋章就归你了！',
-      },
-      {
-        kind: 'kiyan',
-        text: '这片林子倒是比以前热闹多了。交给我吧。',
       },
     ],
   },
@@ -160,10 +136,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '这五头硬骨头只有高阶猎手啃得动。一路清过去后，直接到$R艾多伦丛林1$B找巴文迪猎人$S克莱伊$B领赏就行。',
-      },
-      {
-        kind: 'kiyan',
-        text: '五个麻烦家伙都在前路上。清完我直接找$S克莱伊$B。',
       },
     ],
   },
@@ -207,10 +179,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '完事后直接去$R永恒之森6$B找巴文迪猎人$S平陀$B领赏，顺带看看他找着出路没。',
       },
-      {
-        kind: 'kiyan',
-        text: '迷路了还不忘挂悬赏……行，我会转告$S平陀$B。',
-      },
     ],
   },
   {
@@ -248,10 +216,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '全斩了回来找我，这顶前任猎手之头盔才算配得上你。',
-      },
-      {
-        kind: 'kiyan',
-        text: '正好活动一下筋骨。等我回来吧。',
       },
     ],
   },

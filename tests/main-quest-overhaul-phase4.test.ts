@@ -116,7 +116,7 @@ test('Phase 4 / quest-274 易爆物品：营地夺药战直连原版 event-301 �
     await triggerEvent(h, trigger.mapId, 'story-event-p4-q274-camp', trigger.x, trigger.y);
     await winActiveEncounter(h, 'event-p4-q274-camp-battle');
     assert.equal(h.session.status('quest-274'), 'completed');
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('干火药和爆竹都在帐篷后面')));
+    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('防潮火药桶和一捆捆信号爆竹')));
     assert.equal(h.session.isEnemyAvailable('snowfield-1-2c795118', 'enemy-chasers-chief-1'), true);
     assert.ok(h.session.runtimeState.completedEvents.includes('event-301'));
     assert.equal(h.session.status('quest-275'), 'active');
@@ -158,7 +158,7 @@ test('Phase 4 / quest-289 多米尼克的报答：仓库毒蜘蛛单挑战（屏
     assert.equal(h.session.isEnemyAvailable('abyss-warehouse-806a3779', 'enemy-ancient-mutated-poison-spider-1'), true);
     activate(h, 'quest-289');
     assert.equal(h.session.isEnemyAvailable('abyss-warehouse-806a3779', 'enemy-ancient-mutated-poison-spider-1'), false);
-    await runSingleEncounter(h, 'quest-289', 'event-p4-q289-spider', '整套齿轮都在');
+    await runSingleEncounter(h, 'quest-289', 'event-p4-q289-spider', '回去找多米尼克');
     assert.equal(h.session.isEnemyAvailable('abyss-warehouse-806a3779', 'enemy-ancient-mutated-poison-spider-1'), true);
     await deliver(h, 'quest-289');
     assert.equal(h.session.status('quest-289'), 'completed');

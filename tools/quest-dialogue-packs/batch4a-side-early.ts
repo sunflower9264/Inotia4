@@ -20,10 +20,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '这只钢铁笼子你先拿着，要是见着它，麻烦帮我装进笼子带回来。它性子野了点，可不能丢了。',
       },
-      {
-        kind: 'kiyan',
-        text: '我去看看。',
-      },
     ],
   },
   {
@@ -36,7 +32,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '得先把这扇牢门打开……钥匙应该就带在附近的怪物身上，我去搜出来。',
+        text: '得先把牢门打开……钥匙应该在附近怪物身上。',
       },
     ],
   },
@@ -50,7 +46,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '得先把这扇牢门打开……钥匙应该就带在附近的怪物身上，我去搜出来。',
+        text: '得先把牢门打开……钥匙应该在附近怪物身上。',
       },
     ],
   },
@@ -65,10 +61,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '我一个人逃不出去不要紧，只要他们兄妹平安无事，我做牛做马也会报答您的大恩！',
-      },
-      {
-        kind: 'kiyan',
-        text: '别急，我这就去把别的牢房都查一遍，把你的儿子和女儿救出来。',
       },
     ],
   },
@@ -86,10 +78,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '这是我的铁矿石订货单，麻烦帮忙交给矮人部落的商人米奇科夫。',
       },
-      {
-        kind: 'kiyan',
-        text: '给我吧。',
-      },
     ],
   },
   {
@@ -103,10 +91,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '听说矮人部落东部区域就有沙漠马蜂窝，可我根本对付不了那些凶猛的马蜂……只要带回一块碎块，我一定好好酬谢你！',
-      },
-      {
-        kind: 'kiyan',
-        text: '矮人部落东部区域是吧。我去把蜂窝碎块取回来。',
       },
     ],
   },
@@ -126,10 +110,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '霍雷德',
         text: '矿山地下2层中段有条富白金矿脉，可底下现在全是狼人，我实在下不去。帮我凿一块够用的白金回来吧，酬金少不了你的！',
       },
-      {
-        kind: 'kiyan',
-        text: '矿山地下2层中段。我正好下去，顺路。',
-      },
     ],
   },
   {
@@ -143,10 +123,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '我自己是懒得再跟它们较劲了。你替我收拾它们，带回一只红色蝙蝠的翅膀，也算替我出这口恶气！',
-      },
-      {
-        kind: 'kiyan',
-        text: '……真够记仇的。我去矿山地下1层弄一只回来。',
       },
     ],
   },
@@ -166,10 +142,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '布德尹',
         text: '矿工说领头的是只叫扎克的疯狼人，小狼赶不完，只要把那头扎克解决了，狼群自然会散。',
       },
-      {
-        kind: 'kiyan',
-        text: '矿山地下2层的扎克。知道了。',
-      },
     ],
   },
   {
@@ -184,10 +156,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '这袋铁矿石你拿着，要是回卡姆兰村，劳烦帮我交给见习铁匠洛格。那孩子怕是等得望眼欲穿喽~',
       },
-      {
-        kind: 'kiyan',
-        text: '收好了。我回卡姆兰村时一并带给洛格。',
-      },
     ],
   },
   {
@@ -201,10 +169,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '我看上面刻着舒尔伯德的名字，想还给他又怕进村再吓着矮人们……这条项链拜托你带回矮人部落，物归原主吧。',
-      },
-      {
-        kind: 'kiyan',
-        text: '我收下了。回矮人部落时，我会交到矿工舒尔伯德手里。',
       },
     ],
   },
@@ -226,17 +190,13 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '矿山地下1层的红翼蝙蝠。一块就够？',
+        text: '一块就够？',
       },
       {
         kind: 'npc',
         actor: 'amarok-harris-234',
         speaker: '狼人 海力斯',
         text: '足够撑过这两天了。',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
       },
     ],
   },
@@ -256,10 +216,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '卡宾',
         text: '坑道里那窝贪婪的蛆虫和混在木箱里的魔箱怪不一次清干净，矿工们根本不敢下井。去地下3层轨头拉响矿车铃，把它们一口气引出来收拾掉吧！',
       },
-      {
-        kind: 'kiyan',
-        text: '一次引出来，倒省事。知道了。',
-      },
     ],
   },
   {
@@ -273,10 +229,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '他生前总戴着一顶刻着霍尔顿名字的矿工帽。如果你在矿山地下4层见到那顶帽子，请一定帮我带回来。',
-      },
-      {
-        kind: 'kiyan',
-        text: '刻着霍尔顿名字的帽子……我下到四层后会留心寻找。',
       },
     ],
   },
@@ -294,10 +246,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '只要你能收拾掉修米特，把他的双刃大砍刀带回来当凭据，村里的悬赏金一分不少归你！',
       },
-      {
-        kind: 'kiyan',
-        text: '红帽盗贼团的山寨地下，行动队长修米特——这趟悬赏我接了。',
-      },
     ],
   },
   {
@@ -311,10 +259,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '可惜我手无缚鸡之力，实在进不了洞穴。请你去德罗斯洞穴，替我带回一颗好战的魔箱怪之核，这可是关乎旷世论文的关键样本！',
-      },
-      {
-        kind: 'kiyan',
-        text: '……学者都是这么拼命的吗。我去德罗斯洞穴取一颗回来。',
       },
     ],
   },
@@ -333,10 +277,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'melanie-the-cook-3b8f4866',
         speaker: '厨师 梅拉妮',
         text: '路边那些小龟可没蛋，湿地水洼里盘着一只红鼻子湿地乌龟，守着最鲜的蛋。替我弄一份回来，酬劳现结！',
-      },
-      {
-        kind: 'kiyan',
-        text: '德罗斯湿地1的红鼻子湿地乌龟。顺路，知道了。',
       },
     ],
   },
@@ -358,7 +298,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '连乌龟都能看丢。两只，知道了。',
+        text: '连乌龟都能看丢。',
       },
     ],
   },
@@ -373,10 +313,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '没了农具，一家老小可怎么活下去啊！我根本不敢踏进贝恩的大豪宅，能不能求你替我去找贝恩的管家说说情？',
-      },
-      {
-        kind: 'kiyan',
-        text: '连谋生的农具都要抢么……我去贝恩的大豪宅见见那个管家。',
       },
     ],
   },
@@ -398,10 +334,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '警备队员 图罗纳克',
         text: '我想研究研究人类魔法师的本事，替我把那本恶魔典籍打落下来行吗？酬金少不了你的！',
       },
-      {
-        kind: 'kiyan',
-        text: '沼泽地区1的黑封面典籍。知道了。',
-      },
     ],
   },
   {
@@ -415,10 +347,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '洞里那帮剧毒蜘蛛烦得要命，我懒得再跑一趟。你去霍尔干峡谷洞穴1宰了剧毒蜘蛛，悄悄把我的剑带回来，千万别声张！',
-      },
-      {
-        kind: 'kiyan',
-        text: '……“不小心”落在蜘蛛窝里么。知道了，我去帮你拿回来。',
       },
     ],
   },
@@ -438,10 +366,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '萨兹',
         text: '哨兵说霍尔干峡谷3盘踞着一头“传说中的银狼”，那些畜生全听它号令。去把那头银狼放倒，省得我派族人白流血。',
       },
-      {
-        kind: 'kiyan',
-        text: '霍尔干峡谷3的银狼。顺路，知道了。',
-      },
     ],
   },
   {
@@ -455,10 +379,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '最后得到的消息说他正在悲鸣要塞1层当警卫兵。要是撞见叛变者贝鲁斯，替我们清理门户，除掉他吧。',
-      },
-      {
-        kind: 'kiyan',
-        text: '悲鸣要塞1层的叛变者贝鲁斯……我记下了，见到就解决他。',
       },
     ],
   },
@@ -474,10 +394,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '我快撑不住这股邪恶气息了，只求你去神殿入口消灭被诅咒的恶灵，帮我找回科酷的身份牌——那是送战友一程起码的礼仪。',
       },
-      {
-        kind: 'kiyan',
-        text: '放心吧。我会去被污染的神殿入口，把科酷的身份牌带回来。',
-      },
     ],
   },
   {
@@ -491,10 +407,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '书房里连片刻安宁都保不住了。如果你们要往地下走，请顺手除掉狂战士曼森，也算是替他解脱吧……',
-      },
-      {
-        kind: 'kiyan',
-        text: '被污染的神殿地下1层的狂战士曼森……我去解决他。',
       },
     ],
   },
@@ -516,7 +428,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '哈怒恩丛林2外围。知道了。别拿次品糊弄我。',
+        text: '别拿次品糊弄我。',
       },
     ],
   },
@@ -546,10 +458,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '黑魔法师 卡茵',
         text: '从南边地下训练场下去，进门就能看见！',
       },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
-      },
     ],
   },
   {
@@ -563,10 +471,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '这封信拜托大哥哥替我转交给托尼吧！他就在首都去往广场的路边。',
-      },
-      {
-        kind: 'kiyan',
-        text: '行，信我收好了，这就去广场路边找托尼。',
       },
     ],
   },
@@ -585,10 +489,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'dark-sorcerer-kane-da3b1c3e',
         speaker: '黑魔法师 卡茵',
         text: '八成是底下那窝刀针蚊子在作祟，你去把它们清干净。',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
       },
     ],
   },
@@ -641,14 +541,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'story-channel-rescue-crew-44453878',
         speaker: '圣女救援队副官',
         text: '你身手利索，先去把那两个领头的放倒，等敌阵一乱，我马上带人压上去！',
-      },
-      {
-        kind: 'kiyan',
-        text: '（让我先冲，自己留后面喊话。）',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
       },
     ],
   },

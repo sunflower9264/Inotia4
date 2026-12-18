@@ -48,10 +48,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         text: '我的$R尸体$B大概还留在$R亡者的迷宫$B深处某处……如果你愿意替我找到它、让我入土为安，这份恩情我绝不会忘。',
       },
-      {
-        kind: 'kiyan',
-        text: '迷宫深处吗……如果找到了，我会回来告诉你。',
-      },
     ],
   },
 
@@ -71,14 +67,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'adventurer-simon-a81b6e1f',
         speaker: '塞尔文',
         text: '只是前面洞口那些巨针蚊子和石灰质粘液怪太碍脚了。既然碰上了，你先替我把洞口清出一条路，我马上昂首挺胸走进去！',
-      },
-      {
-        kind: 'kiyan',
-        text: '（...腿都在抖了还嘴硬。）',
-      },
-      {
-        kind: 'kiyan',
-        text: '正好要进洞，顺路。',
       },
     ],
   },
@@ -100,14 +88,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '罗林斯',
         text: '只差最后一点野性的实感，帮我去卢安克峡谷2斩三片新鲜的食人花叶子回来吧！拿来之后，我立刻把新作献给你！',
       },
-      {
-        kind: 'kiyan',
-        text: '（...真是个怪人。反正要去峡谷2。）',
-      },
-      {
-        kind: 'kiyan',
-        text: '顺路。三片，记下了。',
-      },
     ],
   },
 
@@ -127,10 +107,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'village-man-389',
         speaker: '村里的男人',
         text: '你翻仓库的时候顺带帮我找回来吧，酬金绝对让你满意！',
-      },
-      {
-        kind: 'kiyan',
-        text: '正好去仓库。看到了就带回来。',
       },
     ],
   },
@@ -152,14 +128,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '眼球怪研究者',
         text: '去德普尼恩南边的眼球怪栖息地1，帮我活捉一只回来吧。别打死了，把它们收拾得没力气再装袋，姐姐重重有赏！',
       },
-      {
-        kind: 'kiyan',
-        text: '（拿那种黏糊糊的东西当宝贝...）',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。抓一只活的。',
-      },
     ],
   },
 
@@ -175,10 +143,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '村里如今没人敌得过那群亡命徒，只能厚着脸皮求你跑一趟——请务必把被抓走的$S村民$B平安救回$R罗尼恩村$B！',
-      },
-      {
-        kind: 'kiyan',
-        text: '我去趟黑帽盗贼团监狱，把人带回来。',
       },
     ],
   },
@@ -200,10 +164,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '司法尼亚',
         text: '白色山谷2东南边的冰之要塞深处，盘着一只体格最大的冰弹乌龟。普通小龟的壳太薄，只有它背上那层老甲能拆出三块盾坯。替我取回来吧，报酬和装备都备好了。',
       },
-      {
-        kind: 'kiyan',
-        text: '知道了。冰之要塞，顺路。',
-      },
     ],
   },
 
@@ -224,10 +184,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '贝雅特丽',
         text: '永恒严冬湿地入口东边长着最肥的雪花仙人掌，里头的油涂脸最润。帮我弄五份回来，我有私房钱答谢你！',
       },
-      {
-        kind: 'kiyan',
-        text: '知道了。顺路。',
-      },
     ],
   },
 
@@ -247,14 +203,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'largal-8104ad1c',
         speaker: '拉罗格',
         text: '前头净化之洞1里有白条蝙蝠和含露的蛆虫，帮我悄悄活捉各一只回来！要活的，死肉太柴！千万别往部落里说！',
-      },
-      {
-        kind: 'kiyan',
-        text: '（...蝙蝠配蛆虫。）',
-      },
-      {
-        kind: 'kiyan',
-        text: '各一只活的。知道了。',
       },
     ],
   },
@@ -280,10 +228,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '塞伊莲',
         text: '就在这片林子角落里挂着两窝蜜蜂的蜂窝，替我敲下来带一份新鲜蜜汁回来就行，不会让你白跑的！',
       },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
-      },
     ],
   },
 
@@ -304,10 +248,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '莫飞',
         text: '浓雾森林2那只大个头食人雪花怪守着最好的一丛嫩叶，我可懒得跟它耗。你顺路替我拿三片回来吧，报酬少不了。',
       },
-      {
-        kind: 'kiyan',
-        text: '顺路。知道了。',
-      },
     ],
   },
 
@@ -323,10 +263,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '据传村庄西南边的$R洞穴$B深处遗留着两百多年前的$R古书$B，只是里面魔物横行，我实在进不去。若你能帮我把那份$R古代的文书$B带回来，必有厚报！',
-      },
-      {
-        kind: 'kiyan',
-        text: '村庄西南边的洞穴……我去替你找找看。',
       },
     ],
   },
@@ -348,10 +284,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '莫妮卡',
         text: '北边封印地下城2有吸血蝙蝠，帮我弄五份吸血蝙蝠的肉回来吧，报酬不会少。',
       },
-      {
-        kind: 'kiyan',
-        text: '（...拿蝙蝠做菜。）知道了。',
-      },
     ],
   },
 
@@ -371,10 +303,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'healer-franz-478',
         speaker: '医生 法兰兹',
         text: '浓雾森林3一带的针鳞蜘蛛身上长着细韧的针刺，消毒后正好能应急。顺路的话帮我带七根回来吧，酬劳照付。',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
       },
     ],
   },
@@ -396,10 +324,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '赫尔兰',
         text: '看你身手不错，出村顺手把村口那一群清掉吧，让我睡个安稳觉！',
       },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
-      },
     ],
   },
 
@@ -419,10 +343,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'milriah-2e303d53',
         speaker: '米莉儿',
         text: '帮我去南边哈怒恩丛林1抓几条肥丛林蛇，带七份蛇肉回来吧。我以前备考囤的三盏神灯和钱全当报酬送你！',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
       },
     ],
   },
@@ -447,10 +367,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'rich-roderick-f77d4714',
         speaker: '大富豪 罗德利',
         text: '咳...找他们更麻烦。帮我去小巷3把钱袋追回来吧，五银酬劳少不了你的。',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
       },
     ],
   },
@@ -500,10 +416,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '爱国者 鲁德比',
         text: '前面艾多伦丛林2有支巡逻队，替我收拾掉他们，把七块艾伦尼士兵的身份牌全带回来作证！重重有赏！',
       },
-      {
-        kind: 'kiyan',
-        text: '顺路。知道了。',
-      },
     ],
   },
 
@@ -519,10 +431,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '若你愿伸出援手，请肃清$R歌颂黑暗的禁书$B、$R古代的变种毒蜘蛛$B、$R背叛者的遗骸$B、$R无法控制的石巨人$B与$R邪恶的精灵弓手之蜡像$B，之后前往$R转生之关大厅$B向我的同伴复命。',
-      },
-      {
-        kind: 'kiyan',
-        text: '五个失控的魔物……明白了，清完后我会去转生之关大厅找他。',
       },
     ],
   },
@@ -544,10 +452,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '莫妮卡',
         text: '西南边浓雾森林4的封印地下城3里有黑纹蛆虫，帮我装五份黑纹蛆虫的汁液回来吧，熬好请你喝第一碗！',
       },
-      {
-        kind: 'kiyan',
-        text: '（...拿蛆虫汁液熬汤。）知道了。',
-      },
     ],
   },
 
@@ -559,10 +463,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '帮我把这份$R补给品清单$B送到$R德普尼恩村商人协会$B的$S补给商$B那里，他会把补给品交给你的。',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
       },
     ],
   },
@@ -584,10 +484,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '霍金斯',
         text: '这位大人，帮我夺回来吧！只要货回手，我店里的东西统统便宜卖给您，酬劳也照付！',
       },
-      {
-        kind: 'kiyan',
-        text: '比奥利安草原5。顺路，我去看看。',
-      },
     ],
   },
 
@@ -599,10 +495,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         text: '我的弟子$S艾塔琳$B喝错了药，变成了$R翅膀粘液怪$B……麻烦你拿着解毒剂去喂给她吧。',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
       },
     ],
   },
@@ -623,10 +515,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'kernaks-1891ef9c',
         speaker: '格尔尼斯',
         text: '替我上楼解决那只癫疯的白发哥布林战士，藏起来的五瓶好药水全归你！',
-      },
-      {
-        kind: 'kiyan',
-        text: '顺路。知道了。',
       },
     ],
   },
@@ -657,7 +545,7 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '一条黑响尾蛇，两株红花仙人掌。记下了。我回来时，农具最好完好无损。',
+        text: '我回来时，农具最好完好无损。',
       },
     ],
   },
@@ -675,10 +563,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'ben-s-butler-4af2836d',
         speaker: '贝恩的管家',
         text: '快拿走！行吧，按约定把霍斯的农具给你。拿去还给霍斯吧。',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
       },
     ],
   },
@@ -728,7 +612,7 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'kiyan',
-        text: '三朵。在这儿等着。',
+        text: '在这儿等着。',
       },
     ],
   },
@@ -774,10 +658,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '德普尼恩 补给品商人',
         text: '德普尼恩西部盘着一只体格最大的猛毒丛林蜘蛛，它的毒囊够厚，摘下来正好抵四根毒针。你去一趟吧。',
       },
-      {
-        kind: 'kiyan',
-        text: '德普尼恩西部。知道了。',
-      },
     ],
   },
 
@@ -794,10 +674,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'deponin-s-supply-chief-d3772532',
         speaker: '德普尼恩 补给品商人',
         text: '$R补给品$B已经配好了，赶紧送到$R罗尼恩村$B交给$S艾伦尼追击队长$B吧。',
-      },
-      {
-        kind: 'kiyan',
-        text: '知道了。',
       },
     ],
   },
@@ -822,10 +698,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '贝雅特丽',
         text: '顺手再帮帮我嘛~去清霜平原找冰霜毒针蜘蛛，再弄四个冰霜毒蜘蛛的蛋回来！',
       },
-      {
-        kind: 'kiyan',
-        text: '（...拿毒蜘蛛的蛋敷脸。）知道了。',
-      },
     ],
   },
 
@@ -848,10 +720,6 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'spiritual-tree-fc28bf35',
         speaker: '精灵之树',
         text: '办完也不用专门绕回来，整片林子的根都连着我呢。',
-      },
-      {
-        kind: 'kiyan',
-        text: '顺路。我去处理。',
       },
     ],
   },

@@ -84,7 +84,7 @@ test('Phase 2 / quest-102 雷顿的委托：封存药匣守匣战（败退可重
     h.session.questBook.forceAvailable('quest-102', false);
 
     assert.equal(h.session.status('quest-102'), 'active');
-    assert.ok(h.log.dialogues.some(d => d.text.includes('位置说清楚。等着。')));
+    assert.ok(h.log.dialogues.some(d => d.text.includes('旧封存药匣')));
     assert.equal(h.session.questItemRemaining('quest-102', 'contaminated-cactus'), 0);
     assert.equal(h.session.questItemRemaining('quest-102', 'black-giant-maggot-eggs'), 0);
     assert.equal(h.session.questItemRemaining('quest-102', 'phantom-soul-stone'), 0);
@@ -132,7 +132,7 @@ test('Phase 2 / quest-105 打通地下训练场的路：出口封锁战（屏蔽
     h.session.questBook.forceAvailable('quest-105', false);
 
     assert.equal(h.session.status('quest-105'), 'active');
-    assert.ok(h.log.dialogues.some(d => d.text.includes('守好伤员。我去把堵路的清了。')));
+    assert.ok(h.log.dialogues.some(d => d.text.includes('守好伤员。')));
     assert.equal(h.session.isEnemyAvailable('shadow-training-dungeon-2-a6b8293b', 'enemy-boss-skeleton-1'), false);
 
     placeAt(h, 'shadow-training-dungeon-2-a6b8293b', 408, 328);
@@ -153,7 +153,7 @@ test('Phase 2 / quest-105 打通地下训练场的路：出口封锁战（屏蔽
     await h.settle();
     await winActiveEncounter(h, 'p2-q105-blockade-battle');
     assert.equal(h.session.status('quest-105'), 'ready');
-    assert.ok(h.log.dialogues.some(d => d.text.includes('堵路的清干净了。回去带他们撤。')));
+    assert.ok(h.log.dialogues.some(d => d.text.includes('路开了。回去带他们撤。')));
 
     placeAt(h, 'shadow-training-dungeon-2-a6b8293b', 120, 264);
     const leaderDeliver = findVisibleEntity(h, 'shadow-training-dungeon-2-a6b8293b', 'trainees-leader-324', 'npc-324');

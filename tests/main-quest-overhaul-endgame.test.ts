@@ -142,7 +142,7 @@ test('终局 / 巴斯金项链链：1 枚狼牙交付推进到 quest-492，复�
     assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('成色都很好')));
     assert.equal(h.log.dialogues.filter(dialogue => dialogue.text.includes('狼牙好锋利')).length, 1);
     assert.ok(h.session.runtimeState.completedEvents.includes('event-601'));
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('拿上了')));
+    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('用你收集的材料做的项链')));
     assert.equal(h.session.status('quest-499'), 'available');
     assert.deepEqual(h.session.rewardReceiptFor('quest-499'), { experience: 16960, money: moneyGain(1500), items: [] });
     assert.deepEqual(h.log.errors, []);
@@ -171,7 +171,7 @@ test('终局 / 街边小混混链：quest-493 武器 3 批交付、quest-494 修
     await deliver(h, 'quest-501');
     assert.deepEqual(h.session.rewardReceiptFor('quest-501'), { experience: 9160, money: 0, items: [] });
     assert.ok(h.session.runtimeState.completedEvents.includes('event-602'));
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('顺路再看')));
+    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('还得请你照应一下')));
     assert.notEqual(h.session.status('quest-500'), 'completed');
     assert.notEqual(h.session.status('quest-501'), 'completed');
     assert.equal(h.session.status('quest-500'), 'available');
