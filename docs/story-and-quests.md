@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 剧情编排、任务状态机与电影舞台
-updated: 2026-12-18
+updated: 2026-12-19
 sources:
   - public/content/campaign.json
   - src/domain/content.ts
@@ -96,6 +96,7 @@ sources:
 related:
   - architecture.md
   - combat-and-ai.md
+  - dialogue-style-guide.md
   - items-and-economy.md
   - ui-and-rendering.md
 ---

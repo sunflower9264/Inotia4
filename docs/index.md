@@ -14,7 +14,7 @@
 | 你要做什么 | 先读哪篇 Wiki 概念页 | 必看局部护栏 | 最小验证起点 |
 |---|---|---|---|
 | 理清启动装配、模块依赖方向、`Session` 事务或三套时钟 | [系统架构、分层与会话核心](architecture.md) | [src/AGENTS.md](../src/AGENTS.md)、[domain/AGENTS.md](../src/domain/AGENTS.md) | `npm test -- tests/domain-dag-and-session-collaborators.test.ts tests/session-lifecycle.test.ts` |
-| 写/改剧情脚本、任务条件、演员绑定、交互距离或跳过演出 | [剧情编排、任务状态机与电影舞台](story-and-quests.md) | [domain/AGENTS.md](../src/domain/AGENTS.md)、[scenes/AGENTS.md](../src/scenes/AGENTS.md) | `npm run validate:content`、`npm run audit:story`；浏览全部任务可开任务剧情工作台 `http://localhost:4003/tools/warrior-viewer/quests.html`，对照原版与重制改动可开剧情改动工作台 `http://localhost:4003/tools/warrior-viewer/story-changes.html` |
+| 写/改剧情脚本、任务条件、演员绑定、交互距离或跳过演出 | [剧情编排、任务状态机与电影舞台](story-and-quests.md)、[剧情对白风格指南与禁用约束](dialogue-style-guide.md) | [domain/AGENTS.md](../src/domain/AGENTS.md)、[scenes/AGENTS.md](../src/scenes/AGENTS.md) | `npm run validate:content`、`npm run audit:story`；浏览全部任务可开任务剧情工作台 `http://localhost:4003/tools/warrior-viewer/quests.html`，对照原版与重制改动可开剧情改动工作台 `http://localhost:4003/tools/warrior-viewer/story-changes.html` |
 | 查某个任务/事件/脚本的归属与关联 | [剧情编排、任务状态机与电影舞台](story-and-quests.md)（“内容归属与关联字段”） | [application/AGENTS.md](../src/application/AGENTS.md)、[tools/AGENTS.md](../tools/AGENTS.md) | `npm run story:map -- --quest quest-301`、`npm run story:audit` |
 | 改普攻/技能范围、伤害反应、刷怪刷新、佣兵跟随/战术或召唤物 | [战斗内核、敌人生命周期与队伍 AI](combat-and-ai.md) | [domain/AGENTS.md](../src/domain/AGENTS.md)、[scenes/AGENTS.md](../src/scenes/AGENTS.md) | `npm test -- tests/combat-kernel.test.ts tests/party-follow.test.ts` |
 | 查/调五维面板、命中闪避减伤、技能/状态/仇恨公式，或查怪物缩放、佣兵掷骰、强化混沌与定价表 | [角色面板与战斗伤害数值](character-and-combat-numbers.md)、[成长、装备强化与经济数值](progression-and-economy-numbers.md) | [domain/AGENTS.md](../src/domain/AGENTS.md) | `npm test -- tests/character-stats.test.ts tests/physical-hit.test.ts tests/enemy-stats.test.ts tests/enhancement.test.ts` |
@@ -52,6 +52,7 @@
 - [debugging-and-diagnostics.md](debugging-and-diagnostics.md) — `gm-actions` 零 Phaser 单一实现、客户端 IndexedDB 抗崩溃诊断队列、`load-ready` 加载剖析与 `.diagnostics/` 双流轮转。
 
 ### 治理与演进日志（`governance` & `log`）
+- [dialogue-style-guide.md](dialogue-style-guide.md) — 剧情对白与旁白编写指南、凯恩人设与称呼口径、八大硬性禁止项（含真实正反例）、高频警戒词速查表、同步清单与提交前自检。
 - [patches.md](patches.md) — Active 长期补丁台账（P-001 / P-002 / C-001 / S-001 / S-002）、Phaser 4.2.1 已知引擎坑速查、上线存档修补 7 条标准与普通 Bug Done 清单。
 - [log.md](log.md) — 追加式 LLM Wiki 知识编译、重构与巡检审计日志。
 

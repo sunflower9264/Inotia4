@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-19] ingest | 新增剧情对白风格指南与禁用约束文档，完成全量对白清理与工作台分支汇合
+
+- **新增治理文档（`docs/dialogue-style-guide.md`）**：提炼本轮累计 400 余条剧情对白与旁白清理的经验，沉淀 4 条核心铁律、凯恩人设与称呼口径、八大硬性禁止项（含真实正反例）、高频警戒词速查表、旁白与 NPC 编写规范、多文件同步清单与提交前自检项；同步登记至 `docs/index.md` 与 `docs/story-and-quests.md`。
+- **同步完成的专项修复**：全局清理凯恩复读/顺路/硬补收尾台词（180 + 7 + 70 条）、清理虚构地图物体与无法呈现的场景描写（105 条）、清理攻略黑话（23 条）、接手复查并清理鲤鱼仙人（`quest-246`）之后全部 131 条改动任务的 138 处违和对白，以及修复 `tools/warrior-viewer/quest-script.ts` 菱形汇合与幂等任务守卫折叠。
+
+---
+
 ## [2026-12-19] fix | 统一哥布林监狱 2/3 接取对白并归入艾泽林的家属任务组
 
 - **对白与分组归属（`public/content/campaign.json`、`tools/quest-dialogue-packs/batch4a-side-early.ts`、`tests/fixtures/story-contract-snapshot.json`）**：将「哥布林监狱3」（`offer:quest-34`）接取对白改为与「哥布林监狱2」（`offer:quest-33`）一致；将 `quest-33` 与 `quest-34` 的 `groupId` 并入「艾泽林的家属」（`native-group-32`）并删除空组 `native-group-31`（任务组 186 → 185，存档格式 `SAVE_FORMAT` 保持 100）。同步 `docs/story-and-quests.md` 与 `tests/story-ownership.test.ts`。
