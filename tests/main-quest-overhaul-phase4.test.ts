@@ -116,7 +116,7 @@ test('Phase 4 / quest-274 易爆物品：营地夺药战直连原版 event-301 �
     await triggerEvent(h, trigger.mapId, 'story-event-p4-q274-camp', trigger.x, trigger.y);
     await winActiveEncounter(h, 'event-p4-q274-camp-battle');
     assert.equal(h.session.status('quest-274'), 'completed');
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('防潮火药桶和一捆捆信号爆竹')));
+    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('你收起了火药和信号爆竹')));
     assert.equal(h.session.isEnemyAvailable('snowfield-1-2c795118', 'enemy-chasers-chief-1'), true);
     assert.ok(h.session.runtimeState.completedEvents.includes('event-301'));
     assert.equal(h.session.status('quest-275'), 'active');
@@ -244,7 +244,7 @@ test('Phase 4 / quest-314 难得的平稳：宁静平原单熊静默狩猎并接
   try {
     seedCompletedEvents(h, 'event-362');
     activate(h, 'quest-314');
-    await runSingleEncounter(h, 'quest-314', 'event-p4-q314-bear', '草坡上只有风声');
+    await runSingleEncounter(h, 'quest-314', 'event-p4-q314-bear', '周围空无一人');
     await deliver(h, 'quest-314');
     assert.equal(h.session.status('quest-314'), 'completed');
     assert.ok(h.session.runtimeState.completedEvents.includes('event-363'));

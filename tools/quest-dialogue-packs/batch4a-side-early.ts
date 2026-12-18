@@ -28,7 +28,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'narration',
-        text: '生锈的铁栅门上了沉重的锁，牢房深处隐约缩着一道身影，正焦急地向外张望。',
+        text: '牢门上了锁，里面关着人。',
       },
       {
         kind: 'kiyan',
@@ -42,7 +42,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'narration',
-        text: '生锈的铁栅门上了沉重的锁，牢房深处隐约缩着一道身影，正焦急地向外张望。',
+        text: '牢门上了锁，里面关着人。',
       },
       {
         kind: 'kiyan',

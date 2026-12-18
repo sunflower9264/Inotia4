@@ -226,7 +226,7 @@ export const BATCH4B_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'story-sailen-81e5bc90',
         speaker: '塞伊莲',
-        text: '就在这片林子角落里挂着两窝蜜蜂的蜂窝，替我敲下来带一份新鲜蜜汁回来就行，不会让你白跑的！',
+        text: '就在这片林子附近有蜜蜂的蜂窝，替我带一份新鲜蜜汁回来就行，不会让你白跑的！',
       },
     ],
   },

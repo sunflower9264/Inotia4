@@ -700,7 +700,7 @@ function buildWorldMigrations(
       ],
       currentPoints: [
         '塔拉加丛林古井改为原生近身交互事件，交互即从古井打取一桶清澈的水并衔接主线「解毒剂的材料」（与蓝毒蛛护根战支持任意顺序完成）',
-        `红帽盗贼团山寨地下 ${banditSwitchEvents.length} 个开关拆为独立近身事件，扳动即播放「扳下开关后，地下深处传来一阵沉闷的机关咬合声。」旁白`,
+        `红帽盗贼团山寨地下 ${banditSwitchEvents.length} 个开关拆为独立近身事件，扳动即播放「扳下开关，机关已触发。」旁白`,
       ],
       relatedQuestIds: ['quest-78', 'quest-197'],
       relatedWorldGroupKeys: ['world-misc'],

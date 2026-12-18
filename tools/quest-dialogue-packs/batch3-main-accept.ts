@@ -213,7 +213,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'mine-specialist-dolpe-9e540a7c',
         speaker: '矿山技术员 多普',
-        text: '升降机的蓄电池坏了，$R矿山地下一层西部2区$B深处的工棚里还封存着一整箱$R铅铜电极料$B，可那群$R坚硬的翅膀粘液怪$B霸着矿道不让靠近……',
+        text: '升降机的蓄电池坏了，$R矿山地下一层西部2区$B深处还封存着一整箱$R铅铜电极料$B，可那群$R坚硬的翅膀粘液怪$B霸着矿道不让靠近……',
       },
     ],
   },

@@ -4052,7 +4052,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "你把沾着几根白狼毛的干麦垛重重放在地上。"
+              "text": "你把干麦垛交给了哥布林制粉业者。"
             },
             {
               "type": "dialogue",
@@ -6261,14 +6261,6 @@
             },
             {
               "type": "dialogue",
-              "speaker": "",
-              "actor": null,
-              "portrait": null,
-              "presentation": "narration",
-              "text": "鲁德比接过沉甸甸的铁牌，嘴上骂得响亮，手里却顺势掂了掂分量。"
-            },
-            {
-              "type": "dialogue",
               "actor": "patriot-ludwig-06b864bb",
               "portrait": null,
               "speaker": "爱国者 鲁德比",
@@ -7002,7 +6994,7 @@
               "actor": "mine-specialist-dolpe-9e540a7c",
               "portrait": null,
               "speaker": "矿山技术员 多普",
-              "text": "升降机的蓄电池坏了，$R矿山地下一层西部2区$B深处的工棚里还封存着一整箱$R铅铜电极料$B，可那群$R坚硬的翅膀粘液怪$B霸着矿道不让靠近……"
+              "text": "升降机的蓄电池坏了，$R矿山地下一层西部2区$B深处还封存着一整箱$R铅铜电极料$B，可那群$R坚硬的翅膀粘液怪$B霸着矿道不让靠近……"
             }
           ],
           "commands": [
@@ -7920,14 +7912,6 @@
               "portrait": "kiyan",
               "speaker": "凯恩",
               "text": "活物都带回来了。黑色响尾蛇，两株红花仙人掌。"
-            },
-            {
-              "type": "dialogue",
-              "speaker": "",
-              "actor": null,
-              "portrait": null,
-              "presentation": "narration",
-              "text": "黑色响尾蛇嘶嘶吐着信子，在管家雪白的账簿旁盘起半截身子。"
             },
             {
               "type": "dialogue",
@@ -26663,7 +26647,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "拉动$R开关$B后，石壁深处传来一阵机括闷响，远处的暗门缓缓敞开了。"
+              "text": "拉动$R开关$B后，远处的通道打开了。"
             },
             {
               "type": "dialogue",
@@ -41869,7 +41853,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "用$R矿山西区的钥匙$B解开锁扣，挡路的木栅栏轰然移开，通往矿山西部区域的路打开了。"
+              "text": "用$R矿山西区的钥匙$B解开了路障，通往矿山西部区域的路打开了。"
             }
           ],
           "commands": [
@@ -137434,7 +137418,7 @@
               "actor": "story-eara-e221699c",
               "portrait": null,
               "speaker": "尤希娅",
-              "text": "这就是结界？……像是一层会呼吸的光。"
+              "text": "这就是结界？……真不可思议。"
             },
             {
               "type": "dialogue",
@@ -139502,7 +139486,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "挥动$R暗精灵魔法短剑$B劈开粘稠的防御墙，通往$R第二结界石$B的通道显现出来。"
+              "text": "用$R暗精灵魔法短剑$B破除了防御墙，通往$R第二结界石$B的通道打开了。"
             }
           ],
           "commands": [
@@ -207040,7 +207024,7 @@
               "actor": "story-elinia-8ac11fea",
               "speaker": "艾丽尼娅",
               "portrait": null,
-              "text": "哥布林巢穴。洞口渗出的浊气又潮又腥，里面挤着发狂的蜘蛛、愤怒的蝙蝠，还有被污染的哥布林。"
+              "text": "哥布林巢穴。里面有发狂的蜘蛛、愤怒的蝙蝠，还有被污染的哥布林。"
             },
             {
               "type": "dialogue",
@@ -209832,7 +209816,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "4 块冰冷的碎片沉入坛底，腐朽的寒雾顺着石缝骤然翻涌起来。"
+              "text": "将 4 块碎片放入祭坛，变异的丧尸出现在前方。"
             },
             {
               "type": "dialogue",
@@ -210162,7 +210146,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "4 块碎片没入坛口，漆黑松影间骤然炸开刺耳的狂笑，一道披着帝国纹章的身影逼近过来。"
+              "text": "将 4 块碎片放入祭坛，失去理性的伯爵出现在前方。"
             },
             {
               "type": "dialogue",
@@ -210500,7 +210484,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "4 块黏腻发黑的碎片沉入坛底，岩缝渗出的浊气猛然聚成一道佝偻的绿影。"
+              "text": "将 4 块碎片放入祭坛，被污染的哥布林队长出现在前方。"
             },
             {
               "type": "dialogue",
@@ -215611,7 +215595,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "5 块碎裂的晶石落入坛底，铁轨尽头骤然滚过嘶哑低沉的兽嚎，一道壮硕的狼影扑出暗处。"
+              "text": "将 5 块碎片放入祭坛，失去灵魂的狼人队长出现在前方。"
             },
             {
               "type": "dialogue",
@@ -215938,7 +215922,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "4 块滚烫的碎片刚落入坛口，热浪卷起黄沙，一道披甲的身影拦在了前方。"
+              "text": "将 4 块碎片放入祭坛，疯掉的艾伦尼追击队长出现在前方。"
             },
             {
               "type": "dialogue",
@@ -216276,7 +216260,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "5 块泛灰的碎片沉入坛底，干冷的朔风卷散尘雾，一道高大的兽人战影矗立在了前方。"
+              "text": "将 5 块碎片放入祭坛，兹赫库鲁夏的幻影出现在前方。"
             },
             {
               "type": "dialogue",
@@ -220037,7 +220021,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "4 块泛黑的碎片落入坛底，浓浊黑雾顺着残破石阶漫出，凝成盗贼团头领的轮廓。"
+              "text": "将 4 块碎片放入祭坛，被黑暗感染的盗贼团头领出现在前方。"
             },
             {
               "type": "dialogue",
@@ -220367,7 +220351,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "5 块暗紫碎片坠入坛底，四散的幽火猛地收拢，一道高傲的魔族身影在黑雾中现身。"
+              "text": "将 5 块碎片放入祭坛，恶魔贵族出现在前方。"
             },
             {
               "type": "dialogue",
@@ -220707,7 +220691,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "5 块冰冷的碎片滑入坛底，暗紫林雾骤然劈开，一道缠满黑气的暗精灵身影缓缓抬头。"
+              "text": "将 5 块碎片放入祭坛，暴走的暗精灵副队长之亡灵出现在前方。"
             },
             {
               "type": "dialogue",
@@ -224548,7 +224532,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "5 块覆霜的碎片落入坛中，冻土沉沉一震，一具庞大的石躯撞碎积雪站了起来。"
+              "text": "将 5 块碎片放入祭坛，失去理性的石魔出现在前方。"
             },
             {
               "type": "dialogue",
@@ -224878,7 +224862,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "4 块湿冷的碎片落入坛中，沉重蹄声震得岩壁碎石簌簌掉落，一头暴怒的牛头怪撞破暗影冲了出来。"
+              "text": "将 4 块碎片放入祭坛，愤怒的牛头怪出现在前方。"
             },
             {
               "type": "dialogue",
@@ -225215,7 +225199,7 @@
               "portrait": null,
               "speaker": "",
               "presentation": "narration",
-              "text": "5 块微凉的碎片依次沉入坛底，残破石穹下滚过低沉的龙吟，炽烈的气流扑面压来。"
+              "text": "将 5 块碎片放入祭坛，暴走的巨龙出现在前方。"
             },
             {
               "type": "dialogue",
@@ -229807,7 +229791,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "将$R钥匙$B插入锈蚀的锁孔，这扇紧闭的大门伴着沉闷的摩擦声向一侧敞开。"
+              "text": "用$R钥匙$B打开了大门。"
             }
           ],
           "commands": [
@@ -229901,7 +229885,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "转动$R钥匙$B解开暗锁，厚重的门扉缓缓退开，露出了门后的通道。"
+              "text": "用$R钥匙$B打开了大门。"
             }
           ],
           "commands": [
@@ -229995,7 +229979,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "清脆的开锁声响起，沉重的门闩随之松开，面前的封门终于打开了。"
+              "text": "面前的封门打开了。"
             }
           ],
           "commands": [
@@ -230344,7 +230328,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "扳下$R未知的开关$B后，机关发出低沉的回响，远处封路的大门缓缓敞开。"
+              "text": "扳下$R未知的开关$B后，远处封路的大门打开了。"
             }
           ],
           "commands": [],
@@ -231761,7 +231745,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "$R暗精灵的钥匙$B在掌心微微发烫，北边要塞大门的封印隐约传来共鸣。"
+              "text": "有了$R暗精灵的钥匙$B，可以去打开北边的要塞大门了。"
             }
           ],
           "commands": [],
@@ -237365,7 +237349,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "生锈的铁栅门上了沉重的锁，牢房深处隐约缩着一道身影，正焦急地向外张望。"
+              "text": "牢门上了锁，里面关着人。"
             },
             {
               "type": "dialogue",
@@ -237425,7 +237409,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "生锈的铁栅门上了沉重的锁，牢房深处隐约缩着一道身影，正焦急地向外张望。"
+              "text": "牢门上了锁，里面关着人。"
             },
             {
               "type": "dialogue",
@@ -239619,7 +239603,7 @@
               "actor": "story-sailen-81e5bc90",
               "portrait": null,
               "speaker": "塞伊莲",
-              "text": "就在这片林子角落里挂着两窝蜜蜂的蜂窝，替我敲下来带一份新鲜蜜汁回来就行，不会让你白跑的！"
+              "text": "就在这片林子附近有蜜蜂的蜂窝，替我带一份新鲜蜜汁回来就行，不会让你白跑的！"
             }
           ],
           "commands": [
@@ -241765,7 +241749,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "扳下开关后，地下深处传来一阵沉闷的机关咬合声。"
+              "text": "扳下开关，机关已触发。"
             }
           ],
           "commands": [
@@ -241823,7 +241807,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "扳下开关后，地下深处传来一阵沉闷的机关咬合声。"
+              "text": "扳下开关，机关已触发。"
             }
           ],
           "commands": [
@@ -241881,7 +241865,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "扳下开关后，地下深处传来一阵沉闷的机关咬合声。"
+              "text": "扳下开关，机关已触发。"
             }
           ],
           "commands": [
@@ -241939,7 +241923,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "扳下开关后，地下深处传来一阵沉闷的机关咬合声。"
+              "text": "扳下开关，机关已触发。"
             }
           ],
           "commands": [
@@ -242596,14 +242580,6 @@
             },
             {
               "type": "dialogue",
-              "speaker": "",
-              "actor": null,
-              "portrait": null,
-              "presentation": "narration",
-              "text": "一袋铜币从铁栏缝里推了出来。"
-            },
-            {
-              "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
@@ -243171,14 +243147,6 @@
               "portrait": null,
               "speaker": "格尔尼斯",
               "text": "咳咳！人类，非常感谢你！只要我成为我们种族的队长，特许你称我我的直属奴隶...&N当然是在开玩笑了，把刀拿开吧。咳咳！"
-            },
-            {
-              "type": "dialogue",
-              "speaker": "",
-              "actor": null,
-              "portrait": null,
-              "presentation": "narration",
-              "text": "凯恩一言不发，缓缓收回刚才亮在格尔尼斯眼前的短刃。"
             },
             {
               "type": "dialogue",
@@ -246118,7 +246086,7 @@
             },
             {
               "type": "dialogue",
-              "text": "……草丛在动。蛇巢就在前面。",
+              "text": "……蛇巢就在前面。",
               "speaker": "凯恩",
               "actor": "kiyan"
             }
@@ -246239,7 +246207,7 @@
             },
             {
               "type": "dialogue",
-              "text": "……地上的车辙早被青苔盖死了。",
+              "text": "……这里根本不像走过货车的样子。",
               "speaker": "凯恩",
               "actor": "kiyan"
             },
@@ -248539,7 +248507,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "腐泥里窜出几道黑影，沼泽植物、沼泽蛇与粘液怪把药丛围了个严实。"
+              "text": "沼泽植物、沼泽蛇和粘液怪出现了。"
             },
             {
               "type": "dialogue",
@@ -248785,7 +248753,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "你拨开腐泥，顺手收齐了根茎、蛇毒与黏稠果冻。"
+              "text": "收齐了根茎、蛇毒与果冻。"
             },
             {
               "type": "dialogue",
@@ -248856,7 +248824,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "石壁草窝里露出一角树皮种囊，头顶几双黑翼猛地张开，尖啸着扑了下来。"
+              "text": "几只巨翼蝙蝠出现了。"
             },
             {
               "type": "dialogue",
@@ -249102,7 +249070,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "你从散落的干草里捡起完整的树皮袋，里面的种子一颗没少。"
+              "text": "取回了树皮袋，里面的种子完好无损。"
             },
             {
               "type": "dialogue",
@@ -249173,14 +249141,14 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "结界石猛地一震，刺耳的鸣响引得树影一阵骚动，一头凶恶的熊带着丛林蚊子直扑过来。"
+              "text": "一头凶恶的熊和丛林蚊子出现了。"
             },
             {
               "type": "dialogue",
               "actor": "story-eara-e221699c",
               "portrait": null,
               "speaker": "尤希娅",
-              "text": "石头在震动...那些野兽冲过来了，凯恩小心！"
+              "text": "那些野兽冲过来了，凯恩小心！"
             },
             {
               "type": "dialogue",
@@ -249412,14 +249380,6 @@
               "playerVisible": true,
               "retainPlayerPosition": true,
               "cast": []
-            },
-            {
-              "type": "dialogue",
-              "speaker": "",
-              "actor": null,
-              "portrait": null,
-              "presentation": "narration",
-              "text": "最后一头野兽倒下，结界石表面躁动的光晕顿时沉静下来。"
             },
             {
               "type": "dialogue",
@@ -249800,7 +249760,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "一只长着翅膀的巨大粘液怪从雪雾里扑了出来，体内透出冰冷的蓝光。"
+              "text": "一只长着翅膀的粘液怪出现在前方。"
             },
             {
               "type": "dialogue",
@@ -250027,7 +249987,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "异变粘液怪化作一滩雪水，当中留下一块拳头大的透明结晶。"
+              "text": "击败了异变粘液怪，获得了结晶。"
             }
           ],
           "commands": [
@@ -250150,7 +250110,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "冰缝深处窜出两条万年雪毒蛇，张口吐着寒信拦在雪石前。"
+              "text": "两条万年雪毒蛇挡在了前方。"
             },
             {
               "type": "dialogue",
@@ -250383,7 +250343,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "两条雪毒蛇倒在冰雪里，你收好成对的毒牙。"
+              "text": "击败了两条雪毒蛇，收好了毒牙。"
             }
           ],
           "commands": [
@@ -250506,7 +250466,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "冰松低枝下悬着两团沉甸甸的巨型蜂巢，浓稠的蜜汁顺着冰棱往下滴，刺耳的振翅声骤然炸响。"
+              "text": "两只冰雪马峰的蜂窝出现在前方。"
             },
             {
               "type": "dialogue",
@@ -250722,7 +250682,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "你劈开冻硬的蜂壳，整块新鲜蜂蜜装进布袋。"
+              "text": "获得了新鲜蜂蜜。"
             },
             {
               "type": "dialogue",
@@ -250786,7 +250746,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "冰壁根下散着一片暗淡碎渣，深处一头背壳凝满厚冰的大乌龟缓缓抬头，蓝光在甲缝间炸亮。"
+              "text": "一头冰弹乌龟出现在前方。"
             },
             {
               "type": "dialogue",
@@ -251013,7 +250973,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "你撬开裂开的冰甲，整块冻得发青的冰元素结晶滚进掌心，冷意直往骨头里钻。"
+              "text": "击败了冰弹乌龟，获得了冰元素结晶。"
             },
             {
               "type": "dialogue",
@@ -251084,7 +251044,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "雪坡凹处堆着捆好的干麦垛，一头白毛竖起的寒牙狼人正伏在麦垛前低吼。"
+              "text": "一头寒牙狼人挡在了前方。"
             },
             {
               "type": "dialogue",
@@ -251318,7 +251278,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "寒牙狼人轰然倒地。你抖掉麦捆上的雪沫，把整垛干麦扛上肩头。"
+              "text": "击败了寒牙狼人，拿到了干麦垛。"
             },
             {
               "type": "dialogue",
@@ -251382,7 +251342,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "临时帐篷后面码着几只防潮火药桶和一捆捆信号爆竹，追击队副队长正带着士兵拔刀围过来。"
+              "text": "追击队副队长带着士兵围了过来。"
             },
             {
               "type": "dialogue",
@@ -251628,7 +251588,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "你扛起干火药袋，顺手把信号爆竹捆紧塞进怀里。"
+              "text": "你收起了火药和信号爆竹。"
             }
           ],
           "commands": [
@@ -252223,21 +252183,21 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "石架上的备用齿轮全被灰白蛛丝缠死，穹顶阴影里传来密麻的节肢刮擦声，一只硕大的变种毒蜘蛛猛然坠落。"
+              "text": "前方出现了一只变种毒蜘蛛。"
             },
             {
               "type": "dialogue",
               "actor": "story-eara-e221699c",
               "portrait": null,
               "speaker": "尤希娅",
-              "text": "凯恩，上面有只大蜘蛛！小心！"
+              "text": "凯恩，有只大蜘蛛！小心！"
             },
             {
               "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
-              "text": "齿轮在网下，退开。"
+              "text": "退开。"
             }
           ],
           "commands": [],
@@ -252457,7 +252417,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "你割断残丝，从石架上完整卸下一整套备用齿轮。"
+              "text": "你取回了备用齿轮。"
             },
             {
               "type": "dialogue",
@@ -252787,7 +252747,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "你从倒地的士兵手里拎起沉甸甸的布袋，几枚微亮的魔力之核完好无损。"
+              "text": "你取回了魔力之核。"
             },
             {
               "type": "dialogue",
@@ -252851,7 +252811,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "雪林深处一团幽蓝烈焰猛地蹿高，周围积雪被烧得吱吱作响。"
+              "text": "雪林深处出现了一团幽灵火。"
             },
             {
               "type": "dialogue",
@@ -253078,7 +253038,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "幽蓝烈焰轰然散开，雪地当中留下一块滚烫通红的火之结晶。"
+              "text": "你得到了火之结晶。"
             }
           ],
           "commands": [
@@ -253201,7 +253161,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "三头雪原狼从雪坡后低吼着逼近，毛色在冷风里格外厚实。"
+              "text": "三头雪原狼围了过来。"
             },
             {
               "type": "dialogue",
@@ -253440,7 +253400,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "三头雪原狼倒进雪堆，你利落剥下一张毛密厚实的狼皮卷起。"
+              "text": "你取得了一张狼皮。"
             }
           ],
           "commands": [
@@ -253808,7 +253768,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "四周飘散的青光聚成一团，被你尽数收进手心。"
+              "text": "你收齐了这里的碎片。"
             }
           ],
           "commands": [
@@ -254183,7 +254143,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "石台上的力量之杯微光一闪，被你稳稳收起。"
+              "text": "你收起了力量之杯。"
             }
           ],
           "commands": [
@@ -254306,7 +254266,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "草坡上的风很轻，阳光晒得人发暖。前方草丛晃动，一头宽掌巨熊低吼着站起身来。"
+              "text": "前方出现了一头巨熊。"
             },
             {
               "type": "dialogue",
@@ -254533,7 +254493,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "你割下够今晚炖汤的熊肉收起刀锋，下意识往身侧空地看了一眼。草坡上只有风声，空无一人。"
+              "text": "你收好熊肉，下意识往身侧看了一眼，周围空无一人。"
             },
             {
               "type": "dialogue",
@@ -254604,7 +254564,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "雪坡下横着几段被风雪折断的老松，只有最底下那根树心还沉实未裂。"
+              "text": "你在雪林里找到了一根还能用的老松木。"
             },
             {
               "type": "dialogue",
@@ -254681,7 +254641,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "沉重的敲击声回荡峡谷，冰缝底下骤然钻出三只雪原蝎子，直扑双手死死抵住主梁的猎手。"
+              "text": "三只雪原蝎子突然出现，朝猎手扑了过去。"
             },
             {
               "type": "dialogue",
@@ -254930,14 +254890,6 @@
             },
             {
               "type": "dialogue",
-              "speaker": "",
-              "actor": null,
-              "portrait": null,
-              "presentation": "narration",
-              "text": "最后一只雪原蝎子翻倒在桥桩边。"
-            },
-            {
-              "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
@@ -254998,7 +254950,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "两名艾伦尼警卫小队长先后倒下，走廊里的守军顿时乱作一团。"
+              "text": "两名艾伦尼警卫小队长都被击败了。"
             },
             {
               "type": "dialogue",
@@ -255088,7 +255040,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "镐尖刚敲开矿脉岩层，几双泛绿的眼睛从矿道阴影里逼近，狼群挡住了退路。"
+              "text": "矿道里出现了狼群，挡住了退路。"
             },
             {
               "type": "dialogue",
@@ -255383,7 +255335,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "空矿车上的铜铃一响，岩缝里的蛆虫和角落里的魔箱怪接连钻出，堵住了轨头通道。"
+              "text": "蛆虫和魔箱怪出现在周围，堵住了轨道通道。"
             },
             {
               "type": "dialogue",
@@ -255690,7 +255642,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "树丛根部滴着黏稠油脂，几团粘液怪从草丛里滑了出来，一株暴走的树丛怪猛地挥起枝干。"
+              "text": "几团粘液怪和一株暴走的树丛怪围了过来。"
             },
             {
               "type": "dialogue",
@@ -255985,7 +255937,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "武器柄重重敲在铁栏上，急促的脚步声很快从走廊两端围了过来。"
+              "text": "走廊里的祭司和士兵很快围了过来。"
             },
             {
               "type": "dialogue",
@@ -256286,7 +256238,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "两本剧烈翻页的暴走魔法书绕着一头狂暴的幽灵盘旋，魔力乱流瞬间封住了退路。"
+              "text": "两本暴走魔法书和一头狂暴的幽灵挡住了退路。"
             },
             {
               "type": "dialogue",
@@ -256558,14 +256510,6 @@
             },
             {
               "type": "dialogue",
-              "speaker": "",
-              "actor": null,
-              "portrait": null,
-              "presentation": "narration",
-              "text": "魔力乱流刚散，楼梯拐角悄悄探出一个戴兜帽的脑袋。"
-            },
-            {
-              "type": "dialogue",
               "actor": "kiyan",
               "portrait": "kiyan",
               "speaker": "凯恩",
@@ -256659,7 +256603,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "石阶旁开着一丛白雏菊，一条丛林蛇和两团粘液怪从草叶后钻了出来。"
+              "text": "一条丛林蛇和两团粘液怪挡在了前面。"
             },
             {
               "type": "dialogue",
@@ -256954,7 +256898,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "墙根倒着一只裂口的黑玻璃瓶，暗紫色试剂渗进砖缝，瓶底刻着卡茵的印记。三只刀针蚊子嗡嗡扑了过来。"
+              "text": "你找到了卡茵留下的试剂瓶，三只刀针蚊子扑了过来。"
             },
             {
               "type": "dialogue",
@@ -257249,7 +257193,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "几名黑帽盗贼和弓手蹲在栅栏阴影里低声商议，正朝罗尼恩丛林路指指点点。"
+              "text": "几名黑帽盗贼和弓手正聚在一起低声商议。"
             },
             {
               "type": "dialogue",
@@ -257851,7 +257795,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "刚踏进潮湿的洞口，两只巨针蚊子俯冲而下，两团石灰质粘液怪堵死了石阶转角。"
+              "text": "两只巨针蚊子和两团石灰质粘液怪挡住了洞口通道。"
             },
             {
               "type": "dialogue",
@@ -258145,7 +258089,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "路边两株巨型食人花猛地张开锯齿花颚，一条剧毒眼镜蛇从花茎下窜出封住窄道。"
+              "text": "两株巨型食人花和一条剧毒眼镜蛇封住了去路。"
             },
             {
               "type": "dialogue",
@@ -258440,7 +258384,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "五个镶着假金边的箱子堆在墙角，半掀的箱盖里露出满箱玻璃珠和铜镜。三名守仓盗贼拔刀围了过来。"
+              "text": "箱子就在这里，三名守仓盗贼围了过来。"
             },
             {
               "type": "dialogue",
@@ -258742,7 +258686,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "林间蛛网密布，一只体格硕大的猛毒丛林蜘蛛顺着丝线压了下来。"
+              "text": "一只猛毒丛林蜘蛛出现在前方。"
             },
             {
               "type": "dialogue",
@@ -259025,7 +258969,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "谷口风道边聚着一群灰色雪地蚊子，嗡嗡声贴着耳边挥之不去。"
+              "text": "谷口附近聚着一群灰色雪地蚊子。"
             },
             {
               "type": "dialogue",
@@ -259320,7 +259264,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "湿地东侧的风口边立着几株肥厚的雪花仙人掌，棘刺上凝着发亮的油珠。"
+              "text": "湿地东侧出现了几株雪花仙人掌。"
             },
             {
               "type": "dialogue",
@@ -259615,7 +259559,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "雪坡背阴处结着几团白霜蛛网，两只冰霜毒针蜘蛛护着藏在石缝里的卵囊。"
+              "text": "两只冰霜毒针蜘蛛守在这里。"
             },
             {
               "type": "dialogue",
@@ -259904,7 +259848,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "林角的老树枝上挂着两窝蜜蜂的蜂窝，靠近的动静让整窝蜂群嗡地炸开。"
+              "text": "前方出现了两窝蜜蜂的蜂窝。"
             },
             {
               "type": "dialogue",
@@ -260193,7 +260137,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "东侧幼苗空地上，两头凶恶的熊正拨弄着瑟瑟发抖的小树苗。"
+              "text": "东侧空地上出现了两头凶恶的熊。"
             },
             {
               "type": "dialogue",
@@ -260475,7 +260419,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "两头凶恶的熊咆哮着退进深林，脚底树根微微震动了两下。"
+              "text": "两头凶恶的熊被赶走了。"
             },
             {
               "type": "dialogue",
@@ -260489,7 +260433,7 @@
               "actor": "spiritual-tree-fc28bf35",
               "portrait": null,
               "speaker": "精灵之树",
-              "text": "谢礼顺着树洞滚到你脚边了，拿着吧。"
+              "text": "这是给你的谢礼，拿着吧。"
             }
           ],
           "commands": [
@@ -260551,7 +260495,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "东侧林地的腐叶下传来窸窣声响，两只灰色老鼠和一只树丛乌龟围了过来。"
+              "text": "两只灰色老鼠和一只树丛乌龟围了过来。"
             },
             {
               "type": "dialogue",
@@ -260849,7 +260793,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "浓雾里的嫩叶丛沙沙作响，一头食人雪花怪正护在叶丛前。"
+              "text": "一头食人雪花怪出现在前方。"
             },
             {
               "type": "dialogue",
@@ -261132,7 +261076,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "地下城2-1深处传来密集的振翅声，三只吸血蝙蝠从穹顶扑了下来。"
+              "text": "三只吸血蝙蝠扑了过来。"
             },
             {
               "type": "dialogue",
@@ -261427,7 +261371,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "浓雾里的枝叶上挂着细韧的蛛丝，三只针鳞蜘蛛顺着丝线围了过来。"
+              "text": "三只针鳞蜘蛛围了过来。"
             },
             {
               "type": "dialogue",
@@ -261722,7 +261666,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "出村路段的草丛上方盘着一群白色毒针蚊子，嗡嗡声刺得人耳膜发紧。"
+              "text": "前方聚着一群白色毒针蚊子。"
             },
             {
               "type": "dialogue",
@@ -262010,7 +261954,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "村口林道的嗡嗡声总算停了下来，栅栏边传来赫尔兰的声音。"
+              "text": "蚊子都被清掉了，不远处传来赫尔兰的声音。"
             },
             {
               "type": "dialogue",
@@ -262024,7 +261968,7 @@
               "actor": "helen-2181687e",
               "portrait": null,
               "speaker": "赫尔兰",
-              "text": "六银三十五铜我搁在村口木桩上了，自己拿吧！"
+              "text": "这是说好的六银三十五铜，拿去吧！"
             }
           ],
           "commands": [
@@ -262086,7 +262030,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "地下城2-1深处传来魅惑的笑声，四只魅惑的女妖循声围了上来。"
+              "text": "四只魅惑的女妖围了上来。"
             },
             {
               "type": "dialogue",
@@ -262380,7 +262324,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "林间草丛一阵骚动，三条肥硕的丛林蛇竖起前半身挡在路前。"
+              "text": "三条丛林蛇挡在了路前。"
             },
             {
               "type": "dialogue",
@@ -263258,7 +263202,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "楼梯尽头，癫疯的白发哥布林战士正挥舞武器咆哮。"
+              "text": "癫疯的白发哥布林战士挡在了前面。"
             },
             {
               "type": "dialogue",
@@ -263534,7 +263478,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "艾多伦丛林2的巡逻队正在林间列队搜查，沙暴部队的徽记在雾里晃动。"
+              "text": "沙暴部队的巡逻队出现在林间。"
             },
             {
               "type": "dialogue",
@@ -263829,7 +263773,7 @@
               "actor": null,
               "portrait": null,
               "presentation": "narration",
-              "text": "潮湿的砖缝里传来蠕动声，三只肥硕的黑纹蛆虫钻了出来。"
+              "text": "前方出现了三只黑纹蛆虫。"
             },
             {
               "type": "dialogue",

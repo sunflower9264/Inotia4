@@ -85,7 +85,7 @@ test('主线演出 / event-272 第一个结界石：结界解除前后的对白�
     await h.settle();
     assert.equal(fired, true, 'event-272 应能触发');
 
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('会呼吸的光')));
+    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('真不可思议')));
     assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('第一个结界好像被解除了')));
     assert.equal(h.session.status('quest-239'), 'ready');
   } finally {
@@ -95,7 +95,7 @@ test('主线演出 / event-272 第一个结界石：结界解除前后的对白�
 
 test('主线演出 / 结界石与防御墙结构守卫：只改演出，结算、移除与出口未变', () => {
   const scene272 = content.campaign.scripts['event-272']!.nodes.find(node => node.id === 'scene-1')!;
-  assert.ok((scene272.presentation ?? []).some(action => action.type === 'dialogue' && action.text.includes('会呼吸的光')));
+  assert.ok((scene272.presentation ?? []).some(action => action.type === 'dialogue' && action.text.includes('真不可思议')));
   assert.deepEqual(scene272.commands, []);
   assert.equal(scene272.exit.type, 'branch');
 
