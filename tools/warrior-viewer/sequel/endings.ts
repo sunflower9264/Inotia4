@@ -40,12 +40,12 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '我不是被神派来压制你的。我是自己选择站到你身边的。',
+            text: '我才不是为了压制你才留在这里的……&P我想站到你身边，全都是我自己的心意啊，凯恩。',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '这一次，不用封印。',
+            text: '嗯……这次不用再封印了。&P一起把它斩断吧。',
           },
           {
             kind: 'direction',
@@ -80,12 +80,12 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '亚尔文',
-            text: '结束了。',
+            text: '终于结束了啊。',
           },
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '嗯。他们做到了我们当年没敢做完的事。',
+            text: '嗯……他们真的做到了我们当年没敢做完的事呢。',
           },
           {
             kind: 'direction',
@@ -94,7 +94,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '亚尔文',
-            text: '接下来，你们不再是任何神的容器和化身了。好好过日子吧，凯恩——别再像我一样，连自己的名字都忘了。',
+            text: '从今往后，你们就不再是什么容器和化身了。&P好好过日子吧，凯恩。呵呵……可别像我一样，一个人待久了，连自己的名字都忘了啊。',
           },
           {
             kind: 'dialogue',
@@ -104,7 +104,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '愿你们这一次，再也不会分开。',
+            text: '愿你们从今以后，再也不会分开了……',
           },
           {
             kind: 'direction',
@@ -140,7 +140,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '黑暗教团没了，贝伦多死了，神也没了。我也没理由再把这世上烧成灰了。',
+            text: '黑暗教团没了，贝伦多也死了，连黑暗神都消失了。&P既然如此，我也没什么理由继续留在这里了啊。',
           },
           {
             kind: 'dialogue',
@@ -150,7 +150,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '保重了，凯恩。还有小圣女——谢谢你那时候拉了凯萨尔一把。',
+            text: '保重了哦，凯恩。&P还有圣女……刚才真的谢谢你拉了凯萨尔一把呢。',
           },
           {
             kind: 'direction',
@@ -371,7 +371,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '没有斩断轮回，这股黑暗马上就会去寻找下一个容器，或者先把昏迷的她吞掉。',
+            text: '凯恩，小心啊……没能斩断这份宿命的话，这股黑暗很快就会去寻找下一个容器，或者先把昏迷的她吞掉的……',
           },
           {
             kind: 'dialogue',
@@ -402,7 +402,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '卡娜',
-            text: '喂！你把她交给我们是什么意思？你要去哪儿？',
+            text: '喂！你把她交给我们是什么意思啊？你要去哪里？',
           },
           {
             kind: 'dialogue',
@@ -422,7 +422,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '卡娜',
-            text: '凯恩！你给我站住——！',
+            text: '凯恩！你给我站住……！',
           },
           {
             kind: 'direction',
@@ -445,7 +445,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '亚尔文',
-            text: '辛苦你了。',
+            text: '接下来，就辛苦你了啊……',
           },
           {
             kind: 'direction',
@@ -589,12 +589,12 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
       {
         character: '沃特与精灵大长老',
         role: '矿山下游新村与古代精灵神殿',
-        text: '沃特带领脱离诅咒的同伴在矿山下游平静度日；古代精灵神殿内，精灵大长老叹息着再度合上循环之路的门扉，静静守候着下一代不知何时到来的破局者。',
+        text: '沃特带领脱离诅咒的同伴在矿山下游平静度日；古代精灵神殿内，精灵大长老叹息着再度合上循环之路的大门，默默等候下一位能斩断枷锁的人到来。',
       },
       {
         character: '亚尔文与艾丽尼娅',
         role: '两百年前的英雄王与光之圣女',
-        text: '守望了两百年的亚尔文终于卸下重担，但艾丽尼娅的残魂仍因轮回未断而无法彻底安息。他们看着新的无名骑士走进雪原，默默祈祷下一代能走完最后一步。',
+        text: '守望了两百年的亚尔文终于卸下重担，可艾丽尼娅仍因诅咒未解而无法彻底安息。目送新的无名骑士走进雪原后，他们只盼下一代能走完这最后一步。',
       },
     ],
   },
@@ -630,7 +630,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '鑫迪',
-            text: '咳……小姐……快跑……别回头……',
+            text: '咳……圣女……快跑……别回头……',
           },
           {
             kind: 'dialogue',
@@ -640,7 +640,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '鑫迪',
-            text: '十二年前……我没能护住那个村子……对不起，小姐……这一次也……',
+            text: '十二年前……我没能护住那个村子……对不起，圣女……这次我也……',
           },
           {
             kind: 'direction',
@@ -695,7 +695,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '贝伦多想造神，约哈洛想称王。到头来，把整个世界踩在脚下的，是我们这对失败品兄弟。',
+            text: '贝伦多也好，约哈洛也罢，到头来全都成了垫脚石啊。&P他们当年当成$R失败品$B丢掉的两个人，如今反倒成了最后活下来的人。',
           },
           {
             kind: 'dialogue',
@@ -806,7 +806,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
             then: {
               character: '红帽盗贼团头领',
               role: '乱世求生者',
-              text: '长夜降临后，他将盗贼团改成了暗中转移难民的地下商队。',
+              text: '暗影帝国建立后，他将盗贼团改成了暗中转移难民的地下商队。',
             },
           },
           {
@@ -837,7 +837,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
       {
         character: '亚尔文与艾丽尼娅',
         role: '两百年前的英雄王与光之圣女',
-        text: '两百年前的守望终究化为泡影。循环之路在失控的黑暗中崩塌，英雄王与光之圣女的残魂带着无尽叹息消散，艾诺迪亚迎来了无人能救的长夜。',
+        text: '两百年前留下的封印终究没能守住。循环之路在失控的黑暗中崩塌，英雄王与光之圣女的最后执念随之消散，艾诺迪亚彻底落入了暗影的统治。',
       },
     ],
   },
@@ -908,17 +908,17 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
           {
             kind: 'dialogue',
             speaker: '亚尔文',
-            text: '艾丽尼娅，住手！燃尽最后这一点残魂，你就真的什么都不剩了！',
+            text: '艾丽尼娅，快住手啊！要是把最后这点力量都耗尽，你就真的什么都不剩了！',
           },
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '如果不拦住它，艾诺迪亚今晚就会彻底毁灭。',
+            text: '如果不拦住它，艾诺迪亚今晚就会彻底毁灭的啊……',
           },
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '哪怕只能冻住一百年……也要给后来的人，留一次重新解开它的机会。',
+            text: '哪怕只能冻住一百年……也要给后来的人，留一次重新解开它的机会呢。',
           },
           {
             kind: 'direction',
@@ -972,7 +972,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
       {
         character: '鑫迪',
         role: '冰封王城的守望者',
-        text: '寒冬降下前一刻，他仍死守在广场前线迎向涌来的混沌魔物。直到整座王城化作冰雕，他也没有后退哪怕一步。',
+        text: '寒冬降下前一刻，他仍死守在广场前线迎向涌来的混沌怪物。直到整座王城化作冰雕，他也没有后退哪怕一步。',
       },
       {
         character: '艾丽恩与雪之精灵部落',
@@ -994,7 +994,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
             then: {
               character: '沃尔达克与钢之兽人',
               role: '峡谷中停滞的战火',
-              text: '沃尔达克率钢之兽人精锐星夜驰援王城，却被骤降的永恒寒霜冻在了半途山道上，战斧仍指着南方。',
+              text: '沃尔达克率钢之兽人精锐星夜驰援王城，却被骤降的永恒寒霜冻在了半途山道上，手中的兵器仍指着南方。',
             },
             otherwise: {
               character: '沃尔达克与钢之兽人',
@@ -1017,7 +1017,7 @@ export const SEQUEL_ENDINGS: readonly SequelEnding[] = [
       {
         character: '亚尔文与艾丽尼娅',
         role: '耗尽残魂的先代守望者',
-        text: '艾丽尼娅为了替世界争取一线生机彻底燃尽了残魂；亚尔文独自守在凝结的循环之路里，守着这份迟来的寒冬，等待下一个能终结轮回的人出现。',
+        text: '艾丽尼娅为了替世界争回一线生机耗尽了最后的魂力；亚尔文独自留在冰封的循环之路里，守着这场迟来的寒冬，等待下一位能打破这份诅咒的人出现。',
       },
     ],
   },

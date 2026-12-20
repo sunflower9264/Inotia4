@@ -288,7 +288,17 @@ test('审计函数可覆盖总览、插桩、任务与结局全部分区，检�
           {
             kind: 'dialogue',
             speaker: '路人',
-            text: '请问你往哪儿走？这把短刃掉了。',
+            text: '$R合法高亮$B与&N换行不应误报，但$Z非法控制码应被拦下。请问你往哪里走？这把短刃掉了。',
+          },
+          {
+            kind: 'dialogue',
+            speaker: '凯恩',
+            text: '$G（合法灰绿独白与&P换拍应放行。）$B',
+          },
+          {
+            kind: 'dialogue',
+            speaker: '路人',
+            text: '这儿的魔物——可不好对付。',
           },
           {
             kind: 'choice',
@@ -386,6 +396,9 @@ test('审计函数可覆盖总览、插桩、任务与结局全部分区，检�
   assert.ok(styleHits.some(v => v.kind === 'style-dialogue' && v.matched === '清干净'));
   assert.ok(styleHits.some(v => v.kind === 'style-dialogue' && v.matched === '交差'));
   assert.ok(styleHits.some(v => v.kind === 'style-dialogue' && v.speaker === '黑幕旁白' && v.matched === '折返'));
+  assert.ok(styleHits.some(v => v.kind === 'style-dialogue' && v.speaker === '路人' && v.matched === '这儿'));
+  assert.ok(styleHits.some(v => v.kind === 'style-dialogue' && v.speaker === '路人' && v.matched === '魔物'));
+  assert.ok(styleHits.some(v => v.kind === 'style-dialogue' && v.speaker === '路人' && v.matched === '——'));
   assert.equal(
     styleHits.some(v => v.speaker === '路人' && (v.matched === '请问' || v.matched === '短刃')),
     false,
@@ -393,12 +406,17 @@ test('审计函数可覆盖总览、插桩、任务与结局全部分区，检�
   );
 
   const leakHits = findInternalIdLeaks(synthetic);
-  for (const expectedMatch of ['npc-', 'offer:', 'enemy-', 'event-', 'quest-', 'story:', '&N', 'complete:']) {
+  for (const expectedMatch of ['npc-', 'offer:', 'enemy-', 'event-', 'quest-', 'story:', '&N', '$Z', 'complete:']) {
     assert.ok(
       leakHits.some(v => v.matched === expectedMatch),
       `应检出内部标识/控制码泄露 ${expectedMatch}`,
     );
   }
+  assert.equal(
+    leakHits.some(v => v.text.includes('$G（合法灰绿独白与&P换拍应放行。）$B')),
+    false,
+    '对白内合法控制码（$G/$B/&P 等）不应误报为控制码泄露',
+  );
 });
 
 test('buildSequelWorkbench 统计、筛选计数、搜索、哈希路由与上一条/下一条顺序正确', () => {

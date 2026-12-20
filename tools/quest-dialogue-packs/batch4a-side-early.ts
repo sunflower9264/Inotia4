@@ -108,7 +108,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'shredder-8bc5b3b6',
         speaker: '霍雷德',
-        text: '矿山地下2层中段有条富白金矿脉，可底下现在全是狼人，我实在下不去。帮我凿一块够用的白金回来吧，酬金少不了你的！',
+        text: '矿山地下2层中段有条富白金矿脉，可是底下现在全是狼人，我实在下不去啊。帮我凿一块够用的白金回来吧，我会好好酬谢你的！',
       },
     ],
   },
@@ -230,11 +230,11 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '小伙子，看你身手不凡，对通缉悬赏有兴趣吗？红帽盗贼团的行动队长修米特就藏在他们山寨地下，最近嚣张得很。',
+        text: '小伙子，看你身手不凡啊。红帽盗贼团的行动队长修米特就藏在他们山寨地下，最近嚣张得很。',
       },
       {
         kind: 'npc',
-        text: '只要你能收拾掉修米特，把他的双刃大砍刀带回来当凭据，村里的悬赏金一分不少归你！',
+        text: '要是能帮村里收拾掉修米特，把他的双刃大砍刀带回来作证，村里的通缉赏金我立刻就付给你！',
       },
     ],
   },
@@ -244,11 +244,11 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '太奇妙了，实在太奇妙了！德罗斯洞穴里居然栖息着好战的魔箱怪——明明像箱子却能行动捕食，简直是未解之谜！',
+        text: '太奇妙了，实在太奇妙了！$R德罗斯洞穴$B里竟然栖息着$R好战的魔箱怪$B，明明长着箱子的模样却能四处捕食，真是闻所未闻啊！',
       },
       {
         kind: 'npc',
-        text: '可惜我根本对付不了魔物，进不了洞穴。请你去德罗斯洞穴，替我带回一颗好战的魔箱怪之核吧，这可是发表论文的关键样本！',
+        text: '可惜我根本对付不了那些怪物，进不去洞穴。请你去$R德罗斯洞穴$B，替我带回一颗$R好战的魔箱怪之核$B吧，这可是我研究的关键样本呢！',
       },
     ],
   },
@@ -312,7 +312,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'guard-turnak-e46028d1',
         speaker: '警备队员 图罗纳克',
-        text: '喂，人类。南边钢之兽人沼泽地区1近来出现了一本「恶魔典籍」。',
+        text: '喂，人类。南边$R钢之兽人沼泽地区1$B近来出现了一本$R恶魔典籍$B。',
       },
       {
         kind: 'npc',
@@ -350,7 +350,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'steel-orc-shultz-bb82b7e8',
         speaker: '萨兹',
-        text: '哨兵说霍尔干峡谷3盘踞着一头“传说中的银狼”，那些畜生全听它号令。去把那头银狼放倒，省得我派族人白流血。',
+        text: '哨兵说$R霍尔干峡谷3$B盘踞着一头$R传说中的银狼$B，那些畜生全听它号令。去把那头银狼除掉吧，免得我们族人再白白流血。',
       },
     ],
   },
@@ -360,7 +360,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '如果你要去骨之兽人的地盘，有件事得拜托你——部落里有个叫贝鲁斯的家伙，背叛族人投靠了骨之兽人。',
+        text: '如果你要去骨之兽人的地盘，有件事得拜托你……部落里有个叫$S贝鲁斯$B的家伙，背叛族人投靠了骨之兽人。',
       },
       {
         kind: 'npc',
@@ -428,7 +428,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
-        text: '从南边地下训练场下去就是地下城2，它们都聚在入口附近，帮我收拾掉把核心带回来吧，酬劳少不了你的！',
+        text: '从南边地下训练场下去就是地下城2，它们都聚在入口附近。帮我收拾掉把核心带回来吧，我会好好答谢你的~',
       },
     ],
   },
@@ -489,7 +489,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'blind-kinkan-4eec25f6',
         speaker: '瞎眼的鲸肯',
-        text: '什么卷轴不卷轴的，又嚼不动！再不吃东西，今晚我就得饿死在这儿了。',
+        text: '什么卷轴不卷轴的，又嚼不动！再不吃东西，今晚我就得饿死在这里了。',
       },
     ],
   },
@@ -508,7 +508,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'story-channel-rescue-crew-44453878',
         speaker: '圣女救援队副官',
-        text: '你身手利索，先去把那两个领头的放倒，等敌阵一乱，我马上带人压上去！',
+        text: '你身手利索，先去把那两个领头的解决掉吧，等敌阵一乱，我马上带人冲上去！',
       },
     ],
   },
@@ -527,7 +527,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'prisoner-ba282101',
         speaker: '罪犯',
-        text: '贝勒塞教团那群人害死了我全家，把我锁在这儿。这条走廊上的看守祭司和士兵，手里全都沾着我家人的血。',
+        text: '贝勒塞教团那群人害死了我全家，把我锁在这里。这条走廊上的看守祭司和士兵，手里全都沾着我家人的血。',
       },
       {
         kind: 'npc',

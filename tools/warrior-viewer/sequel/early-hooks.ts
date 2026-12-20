@@ -76,7 +76,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '厨师 罗飞',
-                text: '从这里往北走就能看见蜘蛛洞穴，穿过那里就是哥布林根据地。这瓶解毒剂你也拿去，遇上蜘蛛女王立刻喝！',
+                text: '从这里$R往北$B走就能看见$R蜘蛛洞穴$B，穿过那里就是哥布林根据地。&P这瓶解毒剂你也拿去，遇上$R蜘蛛女王$B立刻喝吧！',
               },
               {
                 kind: 'narration',
@@ -94,7 +94,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '拿钱，闭嘴，说路。',
+                text: '钱给你。现在把密道说出来。',
               },
               {
                 kind: 'direction',
@@ -103,12 +103,12 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '厨师 罗飞',
-                text: '嘿嘿……爽快！这就告诉你！',
+                text: '嘿嘿……真爽快啊！这就告诉你~',
               },
               {
                 kind: 'dialogue',
                 speaker: '厨师 罗飞',
-                text: '往北走就是蜘蛛洞穴，穿过那里能进根据地。洞里有只喷毒的蜘蛛女王，这瓶解毒剂送你了，撞见它时立刻喝下。',
+                text: '从这里$R往北$B走就是$R蜘蛛洞穴$B，穿过那里就能进根据地了。&P洞里有只喷毒的$R蜘蛛女王$B，这瓶解毒剂送你吧，撞见它时立刻喝下！',
               },
               {
                 kind: 'narration',
@@ -167,7 +167,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
       {
         kind: 'dialogue',
         speaker: '凯恩',
-        text: '（「如果因为这个要有人牺牲，那我回到帝国就没有任何意义了。」）',
+        text: '$G（……如果因为这个要有人牺牲，那我回到帝国就没有任何意义了……那位圣女是这么说的啊。）$B',
         note: '回扣动身前尤希娅在贝恩大豪宅里的原话，把是否破例的决定权交给玩家。',
       },
       {
@@ -190,7 +190,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '算你走运。',
+                text: '……算你走运。',
               },
               {
                 kind: 'dialogue',
@@ -205,7 +205,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '贝恩只要你的头巾。头巾留下，人走。',
+                text: '反正最初接到委托时，只答应把你的$R头巾$B带回去。&N头巾留下，你走吧。',
               },
               {
                 kind: 'direction',
@@ -214,7 +214,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '红帽盗贼团头领',
-                text: '多谢。这条命算我欠你的。',
+                text: '……真是谢谢你。这条命，这次就算我欠你的了……',
               },
               {
                 kind: 'narration',
@@ -307,12 +307,12 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
       {
         kind: 'dialogue',
         speaker: '凯恩',
-        text: '怎么了。',
+        text: '……怎么了？',
       },
       {
         kind: 'dialogue',
         speaker: '尤希娅',
-        text: '他虽然出卖了我们，可不管怎么说，能找到通往帝国的路，还是多亏他说出了洞穴的位置。',
+        text: '他虽然出卖了我们，可是……&P不管怎么说，能找到通往帝国的路，还是多亏他说出了洞穴的位置呢。',
       },
       {
         kind: 'dialogue',
@@ -352,7 +352,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '没死。只是打晕，免得他立刻跑去报信。',
+                text: '他没死，只是打晕而已。免得他又跑去报信。',
               },
               {
                 kind: 'dialogue',
@@ -386,7 +386,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '嗯，别耽搁太久。',
+                text: '嗯……那你别耽搁太久哦。',
               },
               {
                 kind: 'direction',
@@ -454,7 +454,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
       {
         kind: 'dialogue',
         speaker: '费罗赛普妮',
-        text: '回来了？修道院那边我派人收了尾，雷顿招供的审问记录和案卷都已经烧干净了。',
+        text: '回来了啊？修道院那边我已经派人收好尾了，&N雷顿招供的审问记录和案卷都已经烧干净了哦。',
         note: '顺手收拢原版 #108「救出雷顿」遗留的审问记录去向断线。',
       },
       {
@@ -465,7 +465,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
       {
         kind: 'dialogue',
         speaker: '凯恩',
-        text: '（男爵身上没搜到东西，早就交出去了。那个贝勒塞士兵临死前还说过，几天之内，多巴洛克就会下达清剿教团的命令。）',
+        text: '$G（男爵身上没搜到东西，看来早就交出去了……&P那个贝勒塞士兵临死前还说过，几天之内，多巴洛克就会下达清剿教团的命令……）$B',
         note: '只基于凯恩在 #111 现场亲耳听见与亲手搜查的事实，保留凯恩离开巷口后约哈洛暗中现身的原版悬念。',
       },
       {
@@ -488,7 +488,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '男爵和接头的贝勒塞士兵都杀了。但男爵身上没找到东西，早就交出去了。',
+                text: '男爵和接头的贝勒塞士兵都杀了。&N但是男爵身上没找到东西，早就交出去了。',
               },
               {
                 kind: 'dialogue',
@@ -503,7 +503,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '费罗赛普妮',
-                text: '呵呵，这消息可比男爵的命值钱多了。我去跟卓拉德打声招呼，先把雷顿和下面的人挪个地方。这是给你的奖赏，拿着吧。',
+                text: '呵呵，这消息可比男爵的命值钱多了呢。&P我去跟$S卓拉德$B打声招呼，先把雷顿和下面的人挪个地方。&P这是给你的$R奖赏$B，拿着吧。',
                 note: '还原费罗赛普妮原版懒散带笑、城府深沉的口吻，并自然衔接后续领赏致谢桥段。',
               },
               {
@@ -538,12 +538,12 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '费罗赛普妮',
-                text: '呵呵，审问记录毁了，背叛者也除了，要不是你这回可真要出大事了。这是给你的奖赏，拿着吧。',
+                text: '呵呵，审问记录毁了，背叛者也除了，要不是你，这回可真要出大事了。&P这是给你的$R奖赏$B，拿着吧。',
               },
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '（上面只下令除掉背叛者。其余的事，不在任务里。）',
+                text: '$G（上面只下令除掉背叛者。其余的事，不在任务里。）$B',
               },
               {
                 kind: 'narration',
@@ -644,13 +644,13 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '鑫迪，别这样，我早就察觉到了。',
+                text: '鑫迪，别这样……其实，我早就察觉到了。',
                 note: '呼应第三章「被污染的神殿」后尤希娅已察觉凯恩身份的既有设定。',
               },
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '不管凯恩过去属于哪里，是他一次次救了我，现在还救了你。',
+                text: '不管凯恩过去属于哪里，是他一次次救了我，现在也救了你啊。',
               },
               {
                 kind: 'dialogue',
@@ -660,7 +660,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '鑫迪',
-                text: '圣女既然信你，我现在不再追问。但要是你敢伤害圣女，我绝不放过你。',
+                text: '圣女既然相信你，我现在就不追问了。&N但是要是你敢伤害圣女，我绝不会放过你的！',
               },
               {
                 kind: 'dialogue',
@@ -694,7 +694,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '鑫迪',
-                text: '原来如此。先前多有冒犯，现在我们的目标一致。',
+                text: '原来如此啊……先前多有冒犯，不过现在我们的目标一致。',
               },
               {
                 kind: 'dialogue',
@@ -704,7 +704,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '鑫迪',
-                text: '好，整顿妥当后就在这里集合。',
+                text: '好，那我们做好$R准备$B后，就在这里集合吧。',
               },
               {
                 kind: 'narration',
@@ -739,17 +739,17 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
       {
         kind: 'dialogue',
         speaker: '凯恩',
-        text: '你明知道用神圣力会惊动魔力虫。为什么还要对多巴洛克动手。',
+        text: '你明知道用神圣力会惊动魔力虫，为什么还要对多巴洛克动手？',
       },
       {
         kind: 'dialogue',
         speaker: '尤希娅',
-        text: '当时你那么危险，我怎么可能眼睁睁看着你死。',
+        text: '当时凯恩你那么危险……我怎么可能眼睁睁看着你死啊？',
       },
       {
         kind: 'dialogue',
         speaker: '凯恩',
-        text: '我是为了救你才一路走到这里的。要是你死了，我做的一切还有什么用。',
+        text: '我是为了救你才一路走到这里的。要是你死了，我做的一切还有什么用？',
       },
       {
         kind: 'dialogue',
@@ -792,12 +792,12 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '我不知道什么叫喜欢。',
+                text: '我不知道什么叫喜欢……',
               },
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '但我不会丢下你。',
+                text: '可是，我不会丢下你的。',
               },
               {
                 kind: 'dialogue',
@@ -807,12 +807,12 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '嗯。能听你这么说，就已经够了。',
+                text: '嗯……能听你这么说，就已经够了啊。',
               },
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '我们一起去瑟林湖吧。鑫迪还在等我们。',
+                text: '我们一起去$R瑟林湖$B吧。$S鑫迪$B还在等我们呢。',
               },
               {
                 kind: 'narration',
@@ -830,12 +830,12 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '我从没想过这些事。',
+                text: '可是……我真的没想过这些事。',
               },
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '我不知道什么叫喜欢。我只是觉得，你不该死在那些人手里。',
+                text: '我不知道喜欢一个人的感觉是怎样的。&P我只是觉得，圣女这样的人不该死在那些人手里……',
               },
               {
                 kind: 'dialogue',
@@ -845,12 +845,12 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '我知道了。我本来也没期待你接受我，只是想让你知道我心里怎么想而已。',
+                text: '……我知道了。我本来也没期待你接受我，&P只是……想让你知道我心里怎么想而已。',
               },
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '没关系的，别放在心上。我们去瑟林湖吧，鑫迪还在等着。',
+                text: '没关系的，别放在心上啊。我们去$R瑟林湖$B吧，$S鑫迪$B还在等着呢。',
               },
               {
                 kind: 'narration',
@@ -921,7 +921,7 @@ export const EARLY_CHOICE_HOOKS: readonly EarlyChoiceHook[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '我确实杀过很多人。但我绝不是像你这样的怪物。',
+                text: '我确实杀过很多人。但是……我绝不是像你这样的怪物！',
               },
               {
                 kind: 'dialogue',

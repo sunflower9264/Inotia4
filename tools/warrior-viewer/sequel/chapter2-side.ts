@@ -61,7 +61,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '他当年替我们开过路。动身。',
+            text: '他当年帮过我们，去看看吧。',
           },
         ],
       },
@@ -109,7 +109,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '马洛德',
-            text: '快跟我来！部落正门快守不住了，沃尔达克大人正在里面硬扛！',
+            text: '快跟我来！部落正门快守不住了，$S沃尔达克$B大人正在里面拼死抵挡呢！',
           },
         ],
       },
@@ -153,12 +153,12 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
         blocks: [
           {
             kind: 'direction',
-            text: '钢之兽人部落正门前，沃尔达克持斧守在通道口，几名缠绕紫黑邪气的骨之兽人精锐正步步紧逼。',
+            text: '钢之兽人部落正门前，沃尔达克持武器守在通道口，几名缠绕紫黑邪气的骨之兽人精锐正步步紧逼。',
           },
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '来啊，骨头渣子们！想踏进钢之兽人的门，先问过我的斧子！',
+            text: '休想踏进$R钢之兽人部落$B半步！&N只要我沃尔达克还站在这里，就绝不会让你们这些卑鄙的家伙得逞！',
           },
           {
             kind: 'dialogue',
@@ -168,7 +168,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '哈哈！我就知道，你们绝不会丢下我们不管！',
+            text: '哦！是圣女和凯恩啊……&P在这种危难关头，你们竟然真的赶来相助，我真是感激不尽呢！',
           },
           {
             kind: 'narration',
@@ -189,17 +189,17 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '呼，多亏你们赶到，不然正门今晚就破了。',
+            text: '呼……真是多亏了两位及时赶到啊。&N不然的话，正门恐怕撑不过今晚了呢。',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '长老呢。',
+            text: '长老呢？',
           },
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '马洛德留守正门，长老已经带着部落里的老人和孩子退去钢之祭坛了。跟我上去见他。',
+            text: '正门先由马洛德带着战士们守着，$R长老大人$B已经护送老弱退往$R钢之祭坛$B了。&P请跟我来吧，我们一起去见长老大人。',
           },
         ],
       },
@@ -226,17 +226,17 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '长老，您看出门道了？',
+            text: '长老大人，您察觉到什么线索了吗？',
           },
           {
             kind: 'dialogue',
             speaker: '钢之兽人长老',
-            text: '以前我替西边那座秘密神殿封住出口时，从里面透出来的邪恶气息，和今天这个很像——只是如今更重、更疯。',
+            text: '以前我封印西边那座$R秘密神殿$B的出口时，从里面透出来的邪恶气息，就和今天这股非常相似……&P只是如今这股气息，似乎变得更加浓烈、也更加狂暴了啊。',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '西边的秘密神殿……就是我们当时经过的那座被污染的神殿？书房里的旧日志记过，礼堂地下早就出过怪事。',
+            text: '西边的$R秘密神殿$B……就是我们当年经过的那座被污染的神殿吗？&P书房里的旧日志确实记过，礼堂地下早就出过怪事呢。',
           },
           {
             kind: 'dialogue',
@@ -246,7 +246,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '光靠硬守早晚被那帮疯子耗死！我跟你们一起去查个明白！',
+            text: '嗯……只是一味固守的话，部落迟早会撑不住的。&P如果不弄清这股邪气的源头，我们也无法真正击退骨之兽人啊。请务必让我与你们同行吧！',
           },
         ],
       },
@@ -264,7 +264,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
     acceptCondition: '「崩裂的防线」交付后自动接取',
     goals: [
       '与沃尔达克重返被污染的神殿，深入地下2层最深处',
-      '击败盘踞地下的变异魔物与骨之兽人斥候',
+      '击败盘踞地下的变异怪物与骨之兽人斥候',
       '调查地下深处石台与审问院记事残页，查清神殿邪气被抽干与混沌碎屑遗落的真相',
     ],
     maps: [
@@ -301,7 +301,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '这是骨之兽人斥候带的东西！他们果然摸进过你们人类的神殿！',
+            text: '这些骨饰是骨之兽人斥候随身携带的东西啊……&N看来他们果然潜入过这座神殿呢。',
           },
           {
             kind: 'dialogue',
@@ -337,22 +337,22 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '这印记是贝勒塞审问院的。还有这几页撕碎的纸，字迹和约哈洛一模一样。',
+            text: '这印记是$R贝勒塞审问院$B的……还有这几页撕碎的纸，字迹和约哈洛一模一样呢。',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '上面记着……审问院早年就在这座神殿底下的暗脉试过禁术，结果邪气外泄，害死了修道院的人。',
+            text: '上面写着……审问院早年就在这座神殿底下的暗脉试过禁术，结果邪气外泄，才害死了修道院的人……',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '前不久，约哈洛翻出秘档回到这里，把偷来的混沌之心压进地脉试炼，抽干了底下的旧邪气。',
+            text: '前不久，约哈洛翻出秘档回到这里，把偷来的$R混沌之心$B压进地脉试炼，把底下的旧邪气都抽干了。',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '可石台撑不住裂开了，他只能带着东西匆忙撤走。',
+            text: '可是石台好像撑不住裂开了……他只能带着东西匆忙撤走。',
           },
           {
             kind: 'dialogue',
@@ -362,7 +362,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '这么说，那个藏头露尾的真兹赫库鲁夏，是摸进这里把凹槽里剩下的碎屑挖走吞进肚子里了？！',
+            text: '这么说来……那个一直隐藏行踪的真正$S兹赫库鲁夏$B，是潜入这里取走了残留的碎屑，还借用这股邪恶的力量来驱使部族吗……',
           },
           {
             kind: 'dialogue',
@@ -379,12 +379,12 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
         blocks: [
           {
             kind: 'direction',
-            text: '沃尔达克一拳砸在石台边沿。',
+            text: '沃尔达克神色凝重地看着裂开的石台。',
           },
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '卑鄙的骨头巫师！靠捡人类祭司丢下的毒渣滓，就敢跑来灭我们钢之兽人的族！',
+            text: '真是太卑鄙了……&P为了毁灭我们$R钢之兽人部落$B，兹赫库鲁夏竟然不惜动用这种危险的邪恶力量，实在不可原谅！',
           },
           {
             kind: 'dialogue',
@@ -394,7 +394,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '还等什么！回部落叫上能拿斧子的弟兄，直接杀上悲鸣要塞，把真的兹赫库鲁夏彻底解决了！',
+            text: '既然已经查明了源头，就不能再耽搁了呢。&P我们快回部落整顿战士们，趁他们尚未彻底站稳脚跟，立刻攻向$R悲鸣要塞$B，阻止真正的$S兹赫库鲁夏$B吧！',
           },
         ],
       },
@@ -411,7 +411,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
     gameplayType: '强攻要塞 / 破阵攻坚战',
     acceptCondition: '「被抽干的神殿」交付后自动接取',
     goals: [
-      '在骨之兽人区域2与沃尔达克率部发起反攻，切入悲鸣要塞',
+      '在骨之兽人区域2与沃尔达克率部发起反攻，攻入悲鸣要塞',
       '依次摧毁悲鸣要塞1层、2层、3层的骨之血祭阵柱',
       '在3层阶前击败狂化骨之兽人精锐亲卫，打开通往最顶层的通路',
     ],
@@ -453,11 +453,11 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '守好后路，马洛德！等我把那个假神真鬼的巫师头颅提下来！',
+            text: '外围就拜托你了，马洛德，一定要保重啊！&P我们这就进去彻底解决$S兹赫库鲁夏$B！',
           },
           {
             kind: 'direction',
-            text: '沃尔达克挥斧领路，与凯恩、尤希娅一同杀入悲鸣要塞1层。',
+            text: '沃尔达克率先行进，与凯恩、尤希娅一同攻入悲鸣要塞1层。',
           },
         ],
       },
@@ -475,7 +475,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '那根骨柱在往四周散邪气！周围的骨之兽人全被它催狂了，得先把它砸了！',
+            text: '那根骨柱正在往四周散发邪气……周围的骨之兽人好像都是被它影响才发狂的。&N我们得先把它破坏掉才行啊！',
           },
           {
             kind: 'narration',
@@ -488,7 +488,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '就剩最后一道关卡了！砸烂这根邪柱，顶层的屏障就得塌！',
+            text: '这就是最后一座阵柱了！&P大家加把劲，只要破坏掉它，通往顶层的屏障应该就会消失了！',
           },
           {
             kind: 'direction',
@@ -508,17 +508,17 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
         blocks: [
           {
             kind: 'direction',
-            text: '屏障散去，顶层方向传来低沉嘶哑的狂笑声。沃尔达克扛起战斧，转头看向凯恩。',
+            text: '屏障散去，顶层方向传来低沉嘶哑的笑声。沃尔达克神色肃然，转头看向凯恩。',
           },
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '上面那个就是正主了。当年没算完的账，今天一起结清。',
+            text: '真正的$S兹赫库鲁夏$B就在上面等着我们呢。&P为了死去的同胞，也为了部落的未来，今天一定要在这里做个了断。&N准备好了吗，凯恩？',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '上去。',
+            text: '嗯，上去吧。',
           },
         ],
       },
@@ -571,17 +571,17 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '兹赫库鲁夏！你弟弟临死前吹的牛皮，原来全靠你在人类神殿底下捡的那块邪门石头！',
+            text: '兹赫库鲁夏！你弟弟临死前所说的阴谋，原来就是你从神殿地下盗走的那股邪恶力量啊！',
           },
           {
             kind: 'dialogue',
             speaker: '兹赫库鲁夏',
-            text: '捡？咔咔咔……人类祭司自己端不住碗，撒出来的好东西，凭什么不能归我？你听听，它在骨头里唱歌呢！',
+            text: '盗走？咔咔咔……人类祭司自己没本事守住，落下来的好东西，凭什么不能归我呢~&P你听听，这股力量正在骨头里欢呼啊！',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '那不是什么咒术，是正在吃空你神智的混沌残渣！再这样下去，连你自己的部族都会跟着一起发疯！',
+            text: '那根本不是什么咒术，而是正在吞噬你心智的$R混沌碎屑$B啊……&P再这样下去，连你自己的部族都会跟着彻底失去理智的！',
           },
           {
             kind: 'dialogue',
@@ -612,7 +612,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '凯恩！我压住他的巫杖，砸碎他胸口那块黑石头！',
+            text: '凯恩，就是现在！&N我来牵制住他，快击碎他胸口那块$R混沌碎屑$B！',
           },
         ],
       },
@@ -642,7 +642,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '结束了。从今天起，骨之兽人再也别想拿这些鬼神邪术祸害这片地界。',
+            text: '总算是结束了啊……&P如此一来，骨之兽人再也无法用这种邪恶的咒术危害我们的部落了。真是太谢谢你们了，凯恩，还有圣女。',
           },
           {
             kind: 'dialogue',
@@ -704,7 +704,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '先去长老之家。有些话，我得当着长老的面，正式对两位恩人说清楚。',
+            text: '请先随我去$R长老之家$B吧。&P有些话，我想当着$R长老大人$B的面，郑重地对两位恩人说清楚呢。',
           },
         ],
       },
@@ -730,22 +730,22 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '上回送你们走的时候我说过——只要你们用得着我，就算赴汤蹈火，我也一定帮忙。',
+            text: '上次送两位离开的时候，我曾经发过誓呢。&P只要你们有什么需要我的地方，我就算$R赴汤蹈火$B，也一定会帮助你们的。',
           },
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '那个叫约哈洛的祭司手里还有一整颗混沌之心。',
+            text: '那个叫约哈洛的祭司手里，还握着一整颗$R混沌之心$B啊。',
           },
           {
             kind: 'dialogue',
             speaker: '沃尔达克',
-            text: '等帝国那边真打起来，只要你们递个信，我沃尔达克一定带着最能打的勇士南下赴约！',
+            text: '将来帝国那边战事一起，只要你们派人捎个信来，&N我沃尔达克以钢之兽人的名誉发誓，一定率领部落最精锐的战士南下相助！',
           },
           {
             kind: 'dialogue',
             speaker: '钢之兽人长老',
-            text: '我也以钢之兽人长老的名义起誓。这不只是人类一族的祸患，部落的战斧，愿与你们站在同一边。',
+            text: '我也以$R钢之兽人长老$B的名义起誓。&P这不只是人类一族的灾祸，我们钢之兽人部落，愿与你们并肩作战。',
           },
           {
             kind: 'choice',
@@ -773,7 +773,7 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '沃尔达克',
-                    text: '哈哈！一言为定！那我就先回去磨好斧子，等着你们的消息！',
+                    text: '嗯，一言为定！&P那我们就在部落里整备好战士们，静候你们的消息吧！祝你们一路顺风，我亲爱的朋友们！',
                   },
                 ],
               },
@@ -798,12 +798,12 @@ export const CHAPTER2_SIDE_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '沃尔达克',
-                    text: '别替我们省力气！话是我沃尔达克说出口的，赴汤蹈火绝不收回。',
+                    text: '请不要这么客气啊，凯恩。&P我沃尔达克以钢之兽人的名誉立下的誓言，是绝对不会收回的。',
                   },
                   {
                     kind: 'dialogue',
                     speaker: '沃尔达克',
-                    text: '到时候不管你派不派人来，只要听见帝国开打，我的斧子一定到场！',
+                    text: '等重整好部落，只要听闻帝国那边战事将起，不管你们是否来信，我都一定会率领战士们赶去相助的！&P请多保重喔，我亲爱的朋友们！',
                   },
                 ],
               },

@@ -81,9 +81,9 @@ function patchEvent141PrisonEscape(campaign: Campaign, world: WorldIndex, killed
       { type: 'camera', target: 'player', motion: 'cut' },
       { type: 'fade', opacity: 0, color: 0, durationMs: 600 },
       fxOn('player', 'story-thought'),
-      speak(world, 'kiyan', '凯恩', '被关在这种地方……虽然知道圣女在村西的安全住宅，但靠谁也指望不上。'),
+      speak(world, 'kiyan', '凯恩', '$G（被关在这种地方……虽然知道圣女在村西的安全住宅，可是现在也只能靠自己想办法出去了。）$B'),
       panTo('story-arnen-soldier-4d35dd27-69'),
-      speak(world, guardActor, '艾伦尼士兵', '上面刚传话，安全住宅外头抽调了一批人手去换防。这边只留咱俩盯着里面就行。'),
+      speak(world, guardActor, '艾伦尼士兵', '上面刚传话过来，安全住宅外头抽调了一批人去换防，这边就留我们两个盯着里面呢。'),
       speak(world, guardActor, '艾伦尼士兵', '喂，里面那个，安分点，别装死！'),
       walkTo('story-arnen-soldier-4d35dd27-69', 184, 248),
       faceDir('story-arnen-soldier-4d35dd27-69', 'north'),
@@ -146,12 +146,12 @@ function deriveEvent142SoloPresentation(
     }
     if (action.type === 'wait' && replacedEffect && !insertedRaiderShout) {
       result.push(action);
-      result.push(speak(world, RED_HAT_RAIDER_ACTOR, '红帽盗贼团', '老大的仇、还有贝恩囤的粮食，今天一起算！冲进去抢！'));
+      result.push(speak(world, RED_HAT_RAIDER_ACTOR, '红帽盗贼团', '替老大报仇！把贝恩囤的粮食全都抢光！冲进去！'));
       insertedRaiderShout = true;
       continue;
     }
     if (action.type === 'dialogue' && action.actor === 'kiyan' && action.text.includes('这么快就行动了吗')) {
-      result.push(speak(world, 'kiyan', '凯恩', '（红帽盗贼团的余党趁乱攻进村子了……正好借这阵骚乱脱身。）'));
+      result.push(speak(world, 'kiyan', '凯恩', '$G（红帽盗贼团的余党趁乱攻进村子了...趁着这阵骚乱先离开这里吧。）$B'));
       replacedKiyanAside = true;
       continue;
     }

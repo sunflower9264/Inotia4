@@ -52,7 +52,7 @@
 - [debugging-and-diagnostics.md](debugging-and-diagnostics.md) — `gm-actions` 零 Phaser 单一实现、客户端 IndexedDB 抗崩溃诊断队列、`load-ready` 加载剖析与 `.diagnostics/` 双流轮转。
 
 ### 治理与演进日志（`governance` & `log`）
-- [dialogue-style-guide.md](dialogue-style-guide.md) — 剧情对白与旁白编写指南、凯恩人设与称呼口径、八大硬性禁止项（含真实正反例）、高频警戒词速查表、同步清单与提交前自检。
+- [dialogue-style-guide.md](dialogue-style-guide.md) — 严格锚定原版 `7f5578b6` 的剧情对白风格指南：2012 韩式奇幻 RPG 译文腔正向写法、全主要人物原版语感与互称总表、九大硬性禁止项（含反 AI / 网文腔约束）、自动化门禁词表、多文件同步清单与四项可证伪自检。
 - [patches.md](patches.md) — Active 长期补丁台账（P-001 / P-002 / C-001 / S-001 / S-002）、Phaser 4.2.1 已知引擎坑速查、上线存档修补 7 条标准与普通 Bug Done 清单。
 - [log.md](log.md) — 追加式 LLM Wiki 知识编译、重构与巡检审计日志。
 

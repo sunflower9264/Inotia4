@@ -11,13 +11,13 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
     gameplayType: '主线汇合 · 遭遇战',
     acceptCondition: '第三章终幕交付后自动接取',
     goals: [
-      '突破哈怒恩丛林1外围的混沌魔物阻截',
+      '突破哈怒恩丛林1外围的混沌怪物阻截',
       '前往临时汇合点，与卡娜、鑫迪、雷顿会合',
     ],
     maps: ['哈怒恩丛林1'],
     delivery: '在哈怒恩丛林1临时营地与鑫迪对话',
     description:
-      '约哈洛已在帝国首都启动混沌之心。你与尤希娅赶回首都外围的哈怒恩丛林1，突破被混沌气息惊动的魔物，与先期抵达的同伴汇合。',
+      '约哈洛已在帝国首都启动混沌之心。你与尤希娅赶回首都外围的哈怒恩丛林1，突破被混沌气息惊动的怪物，与先期抵达的同伴汇合。',
     summary:
       '第四章开篇。凯恩与尤希娅抵达被暗沉天色与混沌结界封锁的帝国首都外围，击退外溢魔物后与卡娜、鑫迪、雷顿汇合，确认首都现状与破障方案。',
     callbacks: [
@@ -66,7 +66,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           },
           {
             kind: 'narration',
-            text: '受混沌气息驱使的魔物拦住了去路。',
+            text: '受混沌气息驱使的怪物拦住了去路。',
           },
           {
             kind: 'direction',
@@ -89,7 +89,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '鑫迪',
-            text: '圣女殿下，你没事吧？',
+            text: '圣女，您没事吧？',
           },
           {
             kind: 'dialogue',
@@ -109,7 +109,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '结界能破开吗。',
+            text: '结界能破开吗？',
           },
           {
             kind: 'dialogue',
@@ -200,7 +200,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '沃尔达克',
-                text: '哈哈！看来我们没来晚！',
+                text: '哦！看来我们没有来晚啊，我亲爱的朋友们！',
               },
               {
                 kind: 'dialogue',
@@ -215,7 +215,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '沃尔达克',
-                text: '骨之兽人那边已经摆平了。明早外城门最硬的那道门，交给我们来撞开。',
+                text: '骨之兽人那边的威胁已经解决了。&P明天一早，外城门最难攻破的那道门，就交给我们钢之兽人来打开吧。',
               },
               {
                 kind: 'dialogue',
@@ -262,7 +262,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '红帽盗贼团头领',
-                text: '早就两清了！是约哈洛把商路封死，断了老子财路，顺手替你们掀他补给线！',
+                text: '我们之间早就各不相欠了啊！&P只是约哈洛把商路全都封死了，害得兄弟们没法活命，我们这才顺手断了他的补给线。',
                 note: '尊重原版狱中援救后「各不相欠」的口径，以嘴硬姿态护短赴战。',
               },
             ],
@@ -294,7 +294,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '艾伦尼士兵队长',
-                text: '卡娜长官，还有那天夜里把牢门砸开的那位——我们回来了。',
+                text: '卡娜长官，还有那天夜里把牢门砸开的那位……我们回来了。',
               },
               {
                 kind: 'dialogue',
@@ -337,7 +337,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '艾丽恩，部落那边怎么样了。',
+                text: '艾丽恩，部落那边怎么样了？',
               },
               {
                 kind: 'dialogue',
@@ -429,17 +429,17 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '鑫迪',
-                text: '没想到……黑暗教团出来的暗杀者，最后身后会站着这么多人。',
+                text: '大家都赶来了啊……凯恩，当初刚认识你的时候，我可真没想到会有这么一天呢。',
               },
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '我只是还了该还的债。',
+                text: '$G（……真没想到，会有这么多人赶来啊。）$B&P……我只是做了该做的事罢了。',
               },
               {
                 kind: 'dialogue',
                 speaker: '卡娜',
-                text: '部署都说好了。明早分两路压向城门，外围交给他们牵制，我们四个直插礼堂。',
+                text: '行啦，都商量好了！明天一早大家兵分两路攻城门，外围交给他们拖住，我们四个直接杀进$R贝勒塞礼堂$B去！',
               },
               {
                 kind: 'dialogue',
@@ -558,7 +558,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '我答应过你的事，什么时候食言过。',
+                text: '我答应过你的事，什么时候食言过啊？',
               },
               {
                 kind: 'dialogue',
@@ -620,7 +620,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
     maps: ['哈怒恩丛林1', '帝国首都'],
     delivery: '突破帝国首都外门防线，进入王城内街',
     description:
-      '拂晓已至，总攻打响。各路盟友在城门外牵制敌军，你与同伴直插被混沌改造的帝国首都外门，护送雷顿撕开突破口。',
+      '拂晓已至，总攻打响。各路盟友在城门外牵制敌军，你与同伴直攻被混沌改造的帝国首都外门，护送雷顿撕开突破口。',
     summary:
       '全军兵分两路强攻帝国首都外门。外围盟友按集结情况替凯恩与尤希娅分担火力，雷顿以炼金药剂瓦解外门结界，众人击碎混沌构装体杀入城内。',
     callbacks: ['第四章「欠下的人，还清的债」（盟友参战表现直接落地）'],
@@ -648,7 +648,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '给我十秒钟靠近门柱就行！',
+            text: '我知道了！只要能让我靠近城门把药泼上去，结界应该就能破开啊！',
           },
           {
             kind: 'branch',
@@ -661,7 +661,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '鑫迪',
-                text: '侧翼交出去了！正面直接压过去！',
+                text: '两侧的敌人有大家帮我们挡着！我们也一口气从正面冲进去吧！',
               },
             ],
             otherwise: [
@@ -704,7 +704,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '口子开了！我留在外门替大家守住药剂和退路，城里交给你们！',
+            text: '结界破开了！&P剩下的药剂还得守着，我就留在外门替大家照应退路吧。城里就拜托你们了！',
           },
           {
             kind: 'dialogue',
@@ -813,7 +813,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '卡娜',
-                text: '外面的同伴把大道接过去了！我留在这儿帮他们卡死退路。鑫迪，你带着艾丽恩作为后援，紧跟凯恩推到礼堂外廊！',
+                text: '太好了，外面的同伴把大道接过去了！&N我留在这里帮他们守住后路，免得这帮家伙偷袭。&P鑫迪，你带着艾丽恩一起跟紧凯恩，先赶到$R礼堂$B大门外面去吧！',
               },
               {
                 kind: 'dialogue',
@@ -840,7 +840,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '鑫迪',
-                text: '卡娜！你的伤——',
+                text: '卡娜！你的伤……！',
               },
               {
                 kind: 'dialogue',
@@ -959,17 +959,17 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '啧……我以为抢先毁了这东西就行，没想到贝勒塞的杂碎还藏着这种脏阵法。',
+            text: '啧……本想抢先毁掉这东西，没想到贝勒塞的家伙们还藏着这种阴险的阵法啊。',
           },
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '欢迎光临，黑暗教团仅存的另一具容器，还有我们的光之圣女。',
+            text: '终于来了啊。黑暗教团仅存的另一具容器，还有我们的光之圣女。',
           },
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '你们真以为审问院研究了三百年黑暗神的力量，会连怎么困住一只野狗都不知道吗？',
+            text: '你们不会真以为，审问院研究了三百年黑暗神的力量，会连怎么困住一个试验体都不知道吧？',
           },
           {
             kind: 'dialogue',
@@ -984,7 +984,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '先王留下的混沌之心、黑暗神的力量，再加上圣女的神圣力——三样凑齐，以后艾诺迪亚就不再是光神和暗神摆弄的盘子，而是由我说了算。',
+            text: '先王留下的$R混沌之心$B、黑暗神的力量，再加上圣女的神圣力……&P只要凑齐这三样，艾诺迪亚就不再受光神和暗神的摆布，而是要按我的意志来运转了啊。',
           },
           {
             kind: 'direction',
@@ -993,7 +993,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '呃啊啊——！',
+            text: '呃啊啊……！',
           },
           {
             kind: 'dialogue',
@@ -1052,12 +1052,12 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '啧啧……真是的，连多巴洛克都没把你们拦在门外，看来这帮废物果然靠不住。',
+            text: '连多巴洛克都没把你们拦在门外啊……看来那帮废物果然靠不住呢。',
           },
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '不过也好，省得我再派人去请两位了。既然自己送上门来，就把剩下的神圣力和暗力都留在这里吧。',
+            text: '不过这样也好，倒免得我再派人去找两位了。&P既然自己送上门来，就把剩下的神圣力和黑暗力量都留在这里吧。',
           },
           {
             kind: 'dialogue',
@@ -1089,12 +1089,12 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '啧，真麻烦。先把这个碍事的容器除掉再说。',
+            text: '真是麻烦啊……看来得先把你这个碍事的容器解决掉才行。',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '凯恩！小心——！',
+            text: '凯恩！小心……！',
           },
           {
             kind: 'branch',
@@ -1126,7 +1126,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '约哈洛',
-                text: '啧啧……真是的，雪之精灵的小鬼也跑来坏我的好事？',
+                text: '真是碍事啊……连雪之精灵的小鬼也跑来妨碍我的计划吗？',
               },
             ],
             otherwise: [
@@ -1185,7 +1185,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '什么……法阵怎么会断？住手，这股力量怎么压不住了——！',
+            text: '什么……法阵怎么会断？！&N不好……这股力量压不住了……！',
           },
           {
             kind: 'direction',
@@ -1239,7 +1239,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '滚开！我算了这么多年，绝不能败在这里！混沌之心听我号令——把他们全给我碾碎！！',
+            text: '不可能！我筹划了这么多年，绝不能败在这里……！&P就算拼上性命，我也要掌控这股力量……全都给我消失吧！！',
           },
           {
             kind: 'direction',
@@ -1261,7 +1261,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '咳哈哈……杀了我又怎么样……',
+            text: '咳咳……呵呵……杀了我又怎么样呢……',
           },
           {
             kind: 'dialogue',
@@ -1271,7 +1271,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '混沌之心已经把黑暗空间的门彻底扯开了……谁都别想全身而退……咳哈哈哈哈……',
+            text: '混沌之心已经把通往$R黑暗空间$B的门彻底撕开了……&P就算我死了，你们谁也逃不掉的……呵呵……',
           },
           {
             kind: 'direction',
@@ -1339,7 +1339,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '凯恩……还记得冰海下面吗。当年我逃出去的时候，没能拉住你。',
+            text: '凯恩……还记得冰海下面吗？当年我逃出去的时候，没能拉住你啊。',
           },
           {
             kind: 'dialogue',
@@ -1397,7 +1397,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '凯萨尔',
-                    text: '哼，你这小子，跟小时候一样固执。',
+                    text: '哼……你这家伙，还是跟小时候一样固执啊。',
                   },
                   {
                     kind: 'direction',
@@ -1421,7 +1421,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '费罗赛普妮',
-                    text: '不——！凯萨尔！！',
+                    text: '不要……！凯萨尔！！',
                   },
                   {
                     kind: 'dialogue',
@@ -1470,7 +1470,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '凯萨尔',
-                    text: '凯恩？哈哈，好极了！这才是我的弟弟！',
+                    text: '凯恩……？呵呵，说得好。这才是我的弟弟啊。',
                   },
                   {
                     kind: 'direction',
@@ -1493,7 +1493,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '凯萨尔',
-                    text: '去黑暗空间把剩下的力量全部收回来。拦路的人——一个不留。',
+                    text: '走吧，去$R黑暗空间$B把剩下的力量全都收回来。&P至于拦路的人……一个也不用留了。',
                   },
                   {
                     kind: 'direction',
@@ -1558,7 +1558,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯萨尔',
-                text: '这地方本来就只属于我们俩。走吧，把那团老东西最后的渣滓也吞干净。',
+                text: '这地方本来就只属于我们俩。&P走吧，把黑暗神剩下的力量也彻底收回来吧。',
               },
             ],
             otherwise: [
@@ -1666,18 +1666,18 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '两百年了，亚尔文。我们终于又站在同一个地方了。',
+            text: '已经过去两百年了呢，亚尔文。&P我们终于又能站在同一个地方了啊。',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '您怎么会在这里。',
+            text: '恩人……您怎么会在这里？',
             note: '沿用原版凯恩对救命恩人退役骑士的「您」。',
           },
           {
             kind: 'dialogue',
             speaker: '亚尔文',
-            text: '来看看你最后选了哪条路。',
+            text: '呵呵，来看看你最后选了哪条路啊。',
           },
           {
             kind: 'branch',
@@ -1686,22 +1686,22 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '艾丽尼娅',
-                text: '凯恩，你终究还是选了把憎恨还给整个世界。',
+                text: '凯恩……你终究还是选了这条路啊。&P把憎恨全都还给这个世界，真的不会痛苦吗……',
               },
               {
                 kind: 'dialogue',
                 speaker: '亚尔文',
-                text: '两百年前，我也差一点变成这样。把剑把交给你的时候，我以为你会走得比我更远。',
+                text: '两百年前，我也差一点变成这样呢。&P把那个剑把交给你的时候，我还以为你会比我走得更远啊……',
               },
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '您的路是把自己关进循环之路。我不会走那条路。',
+                text: '……您的救命之恩，我一直记着。&P但是……我不想像您那样，一个人被关在$R循环之路$B里。&P既然已经走到这一步了……我要按自己的办法活下去。',
               },
               {
                 kind: 'dialogue',
                 speaker: '亚尔文',
-                text: '是我看错了人。',
+                text: '哎……原来你心里已经下定决心了啊。&P真是可惜呢，凯恩……',
               },
               {
                 kind: 'direction',
@@ -1721,7 +1721,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '艾丽尼娅',
-                    text: '外面的防线守不住了！没有援兵牵制，约哈洛留下的无主黑潮已经撕毁礼堂，正吞没整座王城。',
+                    text: '不好了……外面已经撑不住了呢。&P没有人帮忙拖住的话，礼堂里的黑暗很快就会把整座王城都吞没的啊……',
                   },
                   {
                     kind: 'dialogue',
@@ -1731,17 +1731,17 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '艾丽尼娅',
-                    text: '这一代已经来不及结束这场轮回了。我要用最后剩下的灵魂，把这片大陆的时间冻住。',
+                    text: '现在……已经来不及终结这场轮回了呢。&P只能由我用最后剩下的力量，先把这片大陆的时间停下来吧。',
                   },
                   {
                     kind: 'dialogue',
                     speaker: '亚尔文',
-                    text: '那样你会彻底消散的！',
+                    text: '可是那样的话，你会彻底消失的啊！',
                   },
                   {
                     kind: 'dialogue',
                     speaker: '艾丽尼娅',
-                    text: '总要给后来的人留一点时间。凯恩，护好尤希娅，撑到寒冬降下。',
+                    text: '没关系的哦……总要给后来的人留一点时间呢。&P凯恩，一定要护好尤希娅，撑到寒冬降下来吧。',
                   },
                 ],
                 otherwise: [
@@ -1757,22 +1757,22 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
                       {
                         kind: 'dialogue',
                         speaker: '亚尔文',
-                        text: '你真的把它重铸好了……而且，你没有否认自己体内的黑暗。',
+                        text: '呵呵，你真的把它重铸好了啊……&P而且，你也没有逃避自己体内的黑暗呢。',
                       },
                       {
                         kind: 'dialogue',
                         speaker: '艾丽尼娅',
-                        text: '当年我和亚尔文只敢选择封印，因为我怕靠近他的暗，他也怕伤到我的光。',
+                        text: '当年我和亚尔文只敢选择封印呢……&P因为我们都太害怕伤害到彼此了啊。',
                       },
                       {
                         kind: 'dialogue',
                         speaker: '尤希娅',
-                        text: '这一次不一样了。我不怕凯恩的暗，他也没有为了保护我把我推开。',
+                        text: '我……我不会害怕凯恩体内的黑暗的。&P因为凯恩也没有把我推开啊……所以我想一直陪在他身边。',
                       },
                       {
                         kind: 'dialogue',
                         speaker: '亚尔文',
-                        text: '当初我领悟到自己的命运花了很长时间。你比我快，也比我勇敢。',
+                        text: '呵呵，当初我领悟到自己的命运可是花了很长时间啊。&P看来你真的比我快，也比我勇敢多了呢。',
                       },
                       {
                         kind: 'dialogue',
@@ -1789,17 +1789,17 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
                       {
                         kind: 'dialogue',
                         speaker: '亚尔文',
-                        text: '可惜……你还差了最后一步。',
+                        text: '可惜啊……还是差了最后一步呢。',
                       },
                       {
                         kind: 'dialogue',
                         speaker: '艾丽尼娅',
-                        text: '你手里还缺着最后一环。单靠封印，光与暗迟早还会再轮回一次。',
+                        text: '只靠封印的话，光与暗迟早还是会再轮回一次的哦……',
                       },
                       {
                         kind: 'dialogue',
                         speaker: '艾丽尼娅',
-                        text: '你还能救下她，但宿命不会停下。',
+                        text: '现在你还能救下她……可是这份宿命，还是没能停下来呢。',
                       },
                       {
                         kind: 'dialogue',
@@ -1877,7 +1877,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯萨尔',
-                text: '别心软，弟弟。解决掉他，圣女就是我们的了。',
+                text: '别心软，弟弟。先把这个碍事的护卫解决掉吧。',
               },
               {
                 kind: 'dialogue',
@@ -1960,7 +1960,7 @@ export const CHAPTER4_QUESTS: readonly SequelQuest[] = [
                           {
                             kind: 'dialogue',
                             speaker: '凯萨尔',
-                            text: '呃啊——！滚出去……别碰我的身体！！',
+                            text: '呃啊……！滚出去……别碰我的身体！！',
                           },
                           {
                             kind: 'direction',

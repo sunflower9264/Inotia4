@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-20] update | 以纯原版 7f5578b6 校准剧情对白风格指南、解禁续篇合法控制码并补齐反 AI 腔门禁
+
+- **文档校准（`docs/dialogue-style-guide.md`、`docs/index.md`）**：清除此前被续篇 AI 腔污染的规则与 37 处非原版锚点，全部人物统计、称呼口径与实测锚点回锚至纯原版 `7f5578b6:public/content/campaign.json`；新增第 2 节「2012 原版韩式奇幻 RPG 译文腔正向写法」与第 4.9 节「禁止大模型 / 网文腔句式与黑话」，理顺 `~` 分级、`正好/顺便` 作用域与凯恩 `$G（...）$B` 内外反差口径，并同步第 7 节至 422 条任务与续篇编译同步链。
+- **门禁与工作台渲染（`tools/warrior-viewer/sequel-model.ts`、`sequel-render.ts`、`sequel-audit.ts`、`tests/sequel-workbench.test.ts`）**：修复续篇工作台把合法 `$R/$S/$G/$B`、`&N`、`&P` 误判为控制码泄露的死锁（剧本正文走 `textRuns` 渲染与 `findUnexpectedMarkup` 校验，元数据与后日谈仍严禁控制码），并把 `——`、`这儿/那儿/哪儿`、`魔物`、`两清`、网文/特战黑话与虚构动态词接入 `sequel-audit.ts` 自动门禁。
+
+---
+
 ## [2026-12-20] feat | 续篇战役正式合入游戏（SAVE_FORMAT 保持 100）
 
 - **条件原语与存档格式（`src/domain/story-condition.ts`、`src/domain/save-format.ts`）**：新增纯无状态加权计数条件 `flag-count`（按 `flags[].weight` 合计并判断 `atLeast` / `atMost`），`SAVE_FORMAT` 保持 100 不变。

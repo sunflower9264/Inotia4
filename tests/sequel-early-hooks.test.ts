@@ -386,7 +386,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
       phase: 'complete',
       placementId: 'story-npc-seq-12-target',
       flag: 'story:sequel:cindy-truth',
-      expectedWhenSet: '我早该知道你不是贝勒塞的人。但你那时候没骗我，这就够了。',
+      expectedWhenSet: '我早该知道你不是贝勒塞的人了。不过……你那时候没有骗我，这就够了。',
     },
     {
       label: 'Ch2 seq-15 Hook 3 (bane-spared)',

@@ -44,17 +44,17 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '卡娜',
-            text: '首都戒严还没撤，这间地下训练场迟早会被审问院残部摸进来。我留在外围盯防，鑫迪先护送雷顿去矮人部落暂避，安顿完再回来和我汇合。',
+            text: '首都戒严还没撤呢，这间地下训练场迟早会被审问院那些家伙摸进来。&P我留在外围盯着，鑫迪先护送$S雷顿$B去$R矮人部落$B避避风头，安顿好再回来和我汇合吧！',
           },
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '矮人部落有炉子也有现成矿材。我到了那边先备着中和药剂，你们查完记忆之门若有急用，直接来找我就是。',
+            text: '矮人部落有炉子，也有现成的矿材。&P我先过去备好中和药剂，你们查完$R记忆之门$B要是急用，直接来找我就行了。',
           },
           {
             kind: 'dialogue',
             speaker: '鑫迪',
-            text: '等我把雷顿先生安顿好，就立刻赶回首都外围接应艾伦尼的援军。记忆之门就在帝国首都，人多反而打眼，你们两个快去快回。',
+            text: '等我把雷顿先生安顿好，就立刻赶回首都外围接应艾伦尼的援军。&P$R记忆之门$B就在帝国首都里面，人多反而显眼，你们两个一定要小心啊！',
           },
           {
             kind: 'dialogue',
@@ -100,7 +100,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '嗯，我就在门外守着。雪之精灵长老说过，两百年前也有两个人去过神殿。我在瑟林湖也说过——如果是你的话，也许能斩断这不断延续的命运的枷锁。',
+            text: '嗯，我就在门外守着你。&P雪之精灵长老说过，两百年前也有两个人去过神殿呢。&P我在瑟林湖也说过的……如果是凯恩的话，一定可以斩断这不断延续的命运的枷锁的。',
           },
           {
             kind: 'branch',
@@ -114,7 +114,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '这一次不是教皇、不是帝国，也不是艾伦尼叫我走的。是我自己要跟你查清这一切。',
+                text: '现在既不是教皇，也不是帝国或艾伦尼叫我这么做的……&P是我自己想和凯恩一起，把这一切查清楚啊。',
               },
             ],
             otherwise: [
@@ -126,7 +126,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '只是这一次，不是帝国，也不是艾伦尼替我选的路。我想自己走下去，和你一起。',
+                text: '只是……现在不再是帝国，也不是艾伦尼替我选的路了。&P我想自己走下去，和凯恩一起。',
               },
             ],
           },
@@ -231,7 +231,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '……你怎么会有这个。',
+            text: '……你怎么会有这个呢？',
           },
           {
             kind: 'dialogue',
@@ -241,7 +241,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '连名字……都忘了吗。',
+            text: '连名字……都忘了吗……？',
           },
           {
             kind: 'dialogue',
@@ -265,12 +265,12 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '两百年前封印黑暗神的英雄王。也是上一代黑暗之子。',
+            text: '两百年前封印了$R黑暗神$B的英雄王……也是上一代的黑暗之子哦。',
           },
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '而我，是那一代的光之圣女。',
+            text: '而我……就是那一代的$R光之圣女$B呢。',
           },
           {
             kind: 'dialogue',
@@ -280,37 +280,37 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '嗯。因为我曾守在一个和你一样的人身边。',
+            text: '嗯……因为我也曾守在一个和你很像的人身边啊。',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '黑暗神不是已经封住了。为什么还会有下一代。',
+            text: '黑暗神不是已经被封印了吗？为什么还会有下一代？',
           },
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '封印消不掉它的力量。每隔一个时代，黑暗都会挑出新的容器，光之神也会再降下圣女，逼着两人相遇、彼此压制。',
+            text: '封印是消不掉它的力量的。&P每隔一个时代，黑暗都会挑出新的容器，光之神也会再降下圣女……&P逼着两人相遇、彼此压制呢。',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '两百年前，你们为什么没彻底斩断它。',
+            text: '两百年前，你们为什么没彻底斩断它？',
           },
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '因为我们不敢。',
+            text: '因为……我们不敢啊。',
           },
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '亚尔文太怕失控伤到我，我也太怕失去他。最后我们谁都不敢把光和暗合到一起，只能用这把剑把黑暗神再封一次。',
+            text: '亚尔文一直怕体内的黑暗会失控伤到我，连靠近我都小心翼翼的……&P可我心里也放不下他啊。&P到最后，我们谁也没敢把光和暗合到一起，只能用这把剑，把黑暗神又重新封印了一次呢。',
           },
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '剑碎了，封印只拖了两百年。他困进神殿的循环之路，我留在精神的夹缝里，再没见过他一面。',
+            text: '后来剑碎了，封印也就只撑了两百年。&P他留在了神殿的$R循环之路$B里，而我被留在精神世界的夹缝里……&P从那以后，就再也没见过他一面了呢。',
           },
           {
             kind: 'dialogue',
@@ -320,7 +320,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '这把剑本就是为了同时承接光与暗而铸的。条件只有一个——你们两个都心甘情愿，一起握紧完整的它。',
+            text: '这把剑本来就是为了同时承接光与暗才铸造的哦。&P不过条件只有一个……你们两个都得心甘情愿，一起握紧完整的它才行呢。',
           },
           {
             kind: 'branch',
@@ -336,19 +336,19 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '艾丽尼娅',
-                text: '不过要记住，如果黑暗之子不肯直面体内的黑暗，或是向它屈服，就算找齐碎片，也只能再造一次封印。',
+                text: '不过你可要记住哦……如果背负黑暗的人不肯直面体内的黑暗，或是向它屈服了，&P就算找齐碎片，也只能再造一次封印而已呢。',
               },
             ],
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '碎掉的剑刃在哪里。',
+            text: '碎掉的剑刃在哪里？',
           },
           {
             kind: 'dialogue',
             speaker: '艾丽尼娅',
-            text: '碎成了三块。大战后贝勒塞教团不愿承认英雄王也是黑暗容器，几乎烧光了他的记载。',
+            text: '碎成了三块哦。&P大战之后，贝勒塞教团不愿承认英雄王也是黑暗的容器，几乎把关于他的记载都烧光了呢。',
           },
           {
             kind: 'dialogue',
@@ -385,12 +385,12 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '凯恩，我不想变成下一个艾丽尼娅，也不要你变成下一个亚尔文。',
+            text: '凯恩……听到艾丽尼娅的事，我真的觉得好难过啊……&P明明那么在意彼此，却要分开两百年……我们不要变成那样，好吗？',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '不会。先去浓雾村庄找当年的书卷。',
+            text: '……不会的。&P先去$R浓雾村庄$B，找找当年的书卷吧。',
           },
         ],
       },
@@ -486,7 +486,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '这是当年住在这间屋里的学者留下的……他早就知道封印一解，自己也会随之散去，所以临走前把古书封进了石匣。',
+                text: '这是当年住在这间屋里的学者留下的……&P他大概早就知道封印一解，自己也会随之散去，所以临走前把古书封进了石匣吧。',
               },
               {
                 kind: 'narration',
@@ -495,7 +495,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '你看夹页里还有他连夜抄出来的暗注——写书的人叫哈尔迪特，是亚尔文王的亲卫副官。',
+                text: '凯恩，你看夹页里，还有他连夜抄出来的暗注呢……&P写书的人叫$S哈尔迪特$B，好像是亚尔文王的亲卫副官。',
               },
             ],
             otherwise: [
@@ -527,32 +527,32 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '潘德利一带流传过的那个英雄哈尔迪特。上面写了什么。',
+            text: '潘德利一带流传过的那个英雄哈尔迪特吗？上面写了什么？',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '上面说，亚尔文王本身就是黑暗容器。大战之后贝勒塞教团怕神权动摇，把亚尔文和并肩作战的盟友全都从史书里抹掉了。',
+            text: '上面写着……亚尔文王自己，其实也是$R黑暗的容器$B。&P大战之后，贝勒塞教团怕动摇教会的威信，竟然把亚尔文王和并肩作战的盟友全都从史书里抹掉了……',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '断剑碎片的位置。',
+            text: '断剑碎片的位置呢？',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '哈尔迪特记下了三处。第一块「光之刃片」，封在矮人矿山最深处的矿脉里。',
+            text: '哈尔迪特记下了三处地方……&P第一块$R光之刃片$B，好像封在$R矮人矿山$B最深处的矿脉里。',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '第二块「界之刃片」，托付给了古代精灵神殿的先王守护者。',
+            text: '第二块$R界之刃片$B，是托付给了$R古代精灵神殿$B的先王守护者。',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '至于第三块「暗之刃片」……手记只写了一句：沉于流放之地最深层。',
+            text: '至于第三块$R暗之刃片$B……&P手记上只写着，沉在$R流放之地$B的最深层。',
           },
           {
             kind: 'dialogue',
@@ -609,7 +609,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃特',
-            text: '快进屋！别让这些魔物闯进村子！',
+            text: '快进屋里去！别让这些怪物闯进村子！',
           },
           {
             kind: 'dialogue',
@@ -618,7 +618,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           },
           {
             kind: 'narration',
-            text: '矿山魔物冲向村口，战斗开始了。',
+            text: '矿山怪物冲向村口，战斗开始了。',
           },
         ],
       },
@@ -635,7 +635,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           },
           {
             kind: 'narration',
-            text: '骚扰村落的魔物已被击退。',
+            text: '骚扰村落的怪物已被击退。',
           },
         ],
       },
@@ -649,7 +649,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃特',
-            text: '凯恩！圣女大人！真是你们！',
+            text: '凯恩！还有圣女……！&N真的是你们啊！',
           },
           {
             kind: 'dialogue',
@@ -659,12 +659,12 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃特',
-            text: '托你们带出原石的福，矮人村长划了这块地给我们落脚。平时帮着运矿修渠，总算过上安稳日子了。',
+            text: '这全都是托了你们的福啊……&P矮人村长原谅了我们，还划了这块地给我们落脚。平时帮着矿山搬运矿石，总算能过上安稳日子了呢。',
           },
           {
             kind: 'dialogue',
             speaker: '沃特',
-            text: '就是这几天矿底老有怪动静，底层的魔物一直往外窜。',
+            text: '只是这几天矿底总有些奇怪的动静，底层的怪物也一直往外跑……',
           },
           {
             kind: 'dialogue',
@@ -682,22 +682,22 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃特',
-            text: '对上号了！那条项链你还留着啊……这块石芯是前阵子我帮矮人挖开矿底塌方时捡到的。',
+            text: '啊……那条项链，你竟然还一直带在身上啊……&P这块石芯，是我前阵子帮矮人们清理矿底塌方时捡到的。',
           },
           {
             kind: 'dialogue',
             speaker: '沃特',
-            text: '就在当年你搬走净化石原石的那座空石台底下！塌方震开了石台，下面露出一座刻满古字的石坛，缝里还透着光。',
+            text: '就在当年你们搬走$R净化石原石$B的那座空石台底下呢！&P塌方震开了石台，下面露出了一座刻满古字的石坛，石缝里还一直透着光……',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '那下面压着我要找的东西。带我们去最底层。',
+            text: '那下面应该有我要找的东西。能带我们去一趟最底层吗？',
           },
           {
             kind: 'dialogue',
             speaker: '沃特',
-            text: '恩情都还没报完呢，带个路算什么。我这就领你们下去！',
+            text: '你们的大恩大德我们还没报答完呢，带路怎么会麻烦！&N我这就领你们下去吧。',
           },
         ],
       },
@@ -812,7 +812,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '沃特',
-            text: '那股闷气全散了！这下矿山和下游的新村，总算彻底安生了。',
+            text: '那股让人难受的气息全散了啊……&P这下矿山和下游的新村，总算可以真正安稳下来了。',
           },
           {
             kind: 'dialogue',
@@ -892,12 +892,12 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '精灵大长老',
-            text: '是你们啊。黑暗之子，还有光之圣女。你们竟又踏进了这座神殿。',
+            text: '原来是你们啊……&N上次闯进来的那两个人类，怎么又回到这座神殿里来了？',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '多巴洛克当时没死，被混沌力量畸变逃回首都，前几天才解决掉。真正从转生之屋偷走混沌之心的，是他身后的祭司约哈洛。',
+            text: '多巴洛克当时没死，被混沌力量吞噬后逃回了首都，前几天才解决掉。&P可是真正从$R转生之屋$B偷走$R混沌之心$B的，是他身后的祭司$S约哈洛$B。',
           },
           {
             kind: 'dialogue',
@@ -907,7 +907,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '精灵大长老',
-            text: '我守了先王陵墓数百年，竟在混乱里漏掉了藏在暗处的贼……人类面对欲望，果然还是最不堪一击！若那东西在外界苏醒，整片大陆都会沦为焦土！',
+            text: '我守了先王陵墓这么多年，竟然在混乱里漏掉了藏在暗处的贼……&P人类面对欲望，果然还是最不堪一击啊！&P要是$R混沌之心$B在外面苏醒，整个艾诺迪亚大陆都会迎来大灾难的！',
           },
           {
             kind: 'dialogue',
@@ -926,17 +926,17 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '在神殿外救我、送我剑把的退役骑士，就是英雄王亚尔文。你早就知道。',
+            text: '在神殿外救我、送我剑把的退役骑士，就是英雄王亚尔文。你早就知道了吧？',
           },
           {
             kind: 'dialogue',
             speaker: '精灵大长老',
-            text: '不错。两百年前他肉身陨落，残魂却不肯散去，自愿困进循环之路替后人守门。',
+            text: '是啊……两百年前他失去肉身之后，残魂却不肯散去，自愿留在了$R循环之路$B里替后来的人守着门。',
           },
           {
             kind: 'dialogue',
             speaker: '精灵大长老',
-            text: '圣女，你还记得离开神殿后，体内那只无药可救的魔力虫为何不翼而飞了吗？',
+            text: '圣女，你还记得离开神殿之后，你体内那只原本没救的魔力虫为什么突然消失了吗？',
           },
           {
             kind: 'dialogue',
@@ -946,7 +946,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '精灵大长老',
-            text: '你以为我当时在敷衍你们吗？你们坠入循环之路时，是亚尔文先耗尽大半残魂替昏迷的她拔除了魔力虫，才只剩最后一口气守在雪原，把剑把交给你。',
+            text: '并不是什么古代魔法啊。&P你们坠入$R循环之路$B的时候，是亚尔文先耗尽大半残魂，替昏迷的圣女拔除了魔力虫……&P所以他才只剩最后一口气守在雪原上，把那个剑把交给了你啊。',
           },
           {
             kind: 'dialogue',
@@ -956,12 +956,12 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '第二块碎片在这里。交出来。',
+            text: '第二块碎片应该就在这里吧？能交给我们吗？',
           },
           {
             kind: 'dialogue',
             speaker: '精灵大长老',
-            text: '碎片确实封在密室里。既然亚尔文选中了你们，我不会阻拦。但密室里还留着先王护卫的最后试炼，只承认能并肩而立的光与暗。',
+            text: '碎片确实封在密室里。既然是亚尔文选中了你们，我也不会阻拦。&P但是密室里还留着先王护卫的最后试炼，只承认能够并肩而立的光与暗啊。',
           },
           {
             kind: 'dialogue',
@@ -1017,7 +1017,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '精灵大长老',
-            text: '记住，两百年前的试炼考验的不是孤身死战。若光与暗彼此排斥，结界只会反噬你们自己。',
+            text: '你们要记住啊，两百年前的试炼考验的不是孤身死战。&P要是光与暗彼此排斥，结界只会反噬你们自己的。',
           },
         ],
       },
@@ -1048,7 +1048,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '神圣力虽被封了大半，护住你这一瞬还够！别压着力量，我在你身后！',
+            text: '虽然神圣力被封了大半，但护住你这一会儿还够……！&N凯恩，别压着力量，我就在你身后！',
           },
           {
             kind: 'dialogue',
@@ -1089,7 +1089,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '精灵大长老',
-            text: '我被绑在这座神殿里，出不了这片森林。找齐最后的碎片，追回混沌之心——往后的事，就托付给你们了。',
+            text: '我被束缚在这座神殿里，没办法离开这片森林啊。&P找齐最后的碎片，把$R混沌之心$B追回来……&N往后的事，就拜托你们了。',
           },
           {
             kind: 'dialogue',
@@ -1155,17 +1155,17 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '呵呵，紧张什么呀，小圣女？我要真带了人，还会空着手站这儿陪你们闲聊吗？',
+            text: '呵呵，紧张什么呀，圣女？&P我要真带了人，还会空着手站在这里陪你们闲聊吗~？',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '凯萨尔可不知道我来找你。冰海之村的旧入口被贝伦多用暗阵冻死了，专克一号容器。',
+            text: '凯萨尔可不知道我来找你们哦。&P$R冰海之村$B的旧入口被贝伦多用暗阵封死了，偏偏专门克制凯萨尔身上的力量呢。',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '他南下去追约哈洛、找破阵的钥匙，留我在外面盯梢——我这才腾出空来见见咱们的大闷葫芦。',
+            text: '他南下去追约哈洛、找破阵的法子，留我在外面盯梢……&P我这才腾出空来，偷偷见见老是板着个脸的凯恩啊~',
           },
           {
             kind: 'dialogue',
@@ -1180,7 +1180,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '它压在流放之地最深层。外头结界只认魔族血印，没我领路，你们转到天亮也进不去。',
+            text: '它压在$R流放之地$B最深层呢。&P外头的结界只认魔族血印，没我带路，你们转到天亮也进不去哦。',
           },
           {
             kind: 'dialogue',
@@ -1190,12 +1190,12 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '爽快。两个条件——第一，进流放之地后，我要你们亲眼看看里面关着的魔族。',
+            text: '真爽快呢。我的条件只有两个。&P第一，进了$R流放之地$B以后，我要你们亲眼看看里面关着的魔族。',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '第二，拿到碎片之后，跟我去一趟极北的冰海之村。贝伦多躲在下面，你被洗脑前忘掉的一切，也全埋在冰层里。',
+            text: '第二，拿到碎片之后，跟我去一趟极北的$R冰海之村$B。&P贝伦多就躲在下面，你被洗脑之前忘掉的一切，也全都埋在冰层里呢。',
           },
           {
             kind: 'dialogue',
@@ -1205,7 +1205,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '哦？连那个死脑筋都松口了啊。那省得我费口舌了。怎么样，凯恩，这笔买卖做不做？',
+            text: '哦？连那个死脑筋都松口了啊，那倒不用我多费口舌了呢。&P怎么样，凯恩？这笔交易，你答应吗？',
           },
           {
             kind: 'choice',
@@ -1222,7 +1222,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '费罗赛普妮',
-                    text: '呵呵，这么干脆？放心吧，十年来我没坑过你一次，这回也不会。',
+                    text: '呵呵，这么干脆呀？放心吧，这十年来我可没害过你一次，这回也不会骗你的。',
                   },
                   {
                     kind: 'dialogue',
@@ -1370,7 +1370,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '这就是贝勒塞圣典里写了两百年的「灭世魔军」。去看看那块石碑吧，小圣女，你不是最熟旧教团的古字吗？',
+            text: '这就是贝勒塞圣典里写了两百年的$R灭世魔军$B呢。&P去看看那块石碑吧，圣女。你不是最熟旧教团的古字吗？',
           },
           {
             kind: 'direction',
@@ -1379,7 +1379,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '「历二百零一年，魔王格尔坤率魔族死战于东线，与英雄王亚尔文共抗黑暗神，斩暗潮三昼夜……」',
+            text: '上面刻着……历二百零一年，魔王$S格尔坤$B率魔族死战于东线，与英雄王$S亚尔文$B共抗黑暗神，斩暗潮三昼夜……',
           },
           {
             kind: 'dialogue',
@@ -1389,17 +1389,17 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '哈，好听吧？大战打完，亚尔文没了，格尔坤大人也战死了。魔族精锐十不存一，贝勒塞教团转头就把所有脏水全泼到我们头上。',
+            text: '呵呵，说得可真好听啊……&P那场大战打完之后，亚尔文没了，格尔坤大人也战死了，魔族几乎死伤殆尽。&P可是贝勒塞教团呢？他们竟然把所有罪名都推到了我们$R魔族$B头上！',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '更绝的是，他们借格尔坤祭坛上「暗之刃片」残留的黑暗神契约魔力加固了这座牢笼——把一族老弱锁死在不见天日的地底，一锁就是两百年。',
+            text: '不止这样。他们还借着格尔坤祭坛上$R暗之刃片$B残留的黑暗神契约魔力，加固了这座牢笼……&P把一族老弱关死在不见天日的地底，一关就是两百年啊！',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '所以你才替贝伦多卖命。',
+            text: '所以……你才替贝伦多卖命啊。',
           },
           {
             kind: 'direction',
@@ -1408,22 +1408,22 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '我是逃出来的少数几个。贝伦多许诺，帮他迎回黑暗神就解开封印。我明知那老狐狸满嘴假话，可看着地底这帮老人孩子，我没得选。',
+            text: '我是逃出来的少数几个。贝伦多当初骗我说，只要服从他、帮他迎回黑暗神，就会解除$R魔族的封印$B。&P我明明知道他满嘴谎话，可是看着地底这些老人和孩子……我根本没得选啊。',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '装傻，赔笑，替他干脏活，一演就是十年。',
+            text: '装糊涂，陪笑脸，替他做那些见不得人的事……这一忍就是十年啊。',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '直到那天在冰海底下，我捡到从实验室爬出来的凯萨尔。浑身是血，眼神狠得像头狼。',
+            text: '直到那天在冰海下面，我遇见了从实验室里逃出来的$S凯萨尔$B。&P浑身都是血，可眼睛里却死死咬着一股不肯服输的劲。',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '两个都没处可去的人，就这么搭伙活下来了。',
+            text: '两个都没处可去的人，就这么互相扶持着活了下来呢。',
           },
           {
             kind: 'branch',
@@ -1432,19 +1432,19 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '费罗赛普妮',
-                text: '凯萨尔想吞掉黑暗神的力量掀翻一切，替你报仇，也替我砸开这座牢。可我看得出，黑暗正在一口口吃掉他。',
+                text: '凯萨尔想靠黑暗神的力量毁掉一切，替你报仇，也替我打破这座牢笼。&P可是我看得出来……那股黑暗正在一点点吞噬他啊。',
               },
               {
                 kind: 'dialogue',
                 speaker: '费罗赛普妮',
-                text: '只要你们能用那把剑彻底斩断轮回契约，这座借契约魔力建起来的封印也会跟着瓦解。凯恩，别让我赌输。',
+                text: '只要你们真能用那把剑斩断轮回契约，这座靠契约魔力撑起来的封印也会跟着瓦解。&P凯恩……别让我赌输啊。',
               },
             ],
             otherwise: [
               {
                 kind: 'dialogue',
                 speaker: '费罗赛普妮',
-                text: '你不信我也无所谓。这座牢笼借的是「暗之刃片」残留的黑暗神契约魔力。',
+                text: '你不信我也无所谓。这座牢笼靠的就是$R暗之刃片$B残留的黑暗神契约魔力。',
               },
               {
                 kind: 'dialogue',
@@ -1456,7 +1456,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '我替教团念了那么多年祝祷，竟从不知道脚下压着这样一座牢笼。等这一切结束，我要亲眼看着它碎掉。',
+            text: '我替教团念了那么多年祷告，竟然从不知道地底压着这样一座牢笼……&P等这一切结束以后，我一定要亲眼看着封印解开。',
           },
           {
             kind: 'dialogue',
@@ -1509,7 +1509,7 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '教团就是借它残留的契约魔力加固了外面的封印，还多塞了一尊守卫看门。两百年下来，那东西早被暗气泡疯了。',
+            text: '教团就是借它残留的契约魔力加固了外面的封印，还留了一尊守卫看门呢。&P过了两百年，那家伙早就被暗气侵蚀得发疯了，小心点哦。',
           },
           {
             kind: 'dialogue',
@@ -1567,12 +1567,12 @@ export const CHAPTER3_PART_A_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '雷顿？那个动不动就发抖的炼金术师居然还活着？呵呵，有他搭手，说不定真能成。',
+            text: '雷顿？那个一紧张就发抖的炼金术师竟然还活着啊？&P呵呵，要是有他帮忙，说不定真能成呢~',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '我答应的事已经办完一半了。先去矮人部落把剑重铸——之后跟我去冰海之村，把贝伦多那笔账结了。',
+            text: '我答应你们的事已经办完一半了哦。&P先去$R矮人部落$B把剑重铸好，之后就跟我去$R冰海之村$B，找贝伦多做个了断吧。',
           },
         ],
       },

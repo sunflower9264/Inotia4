@@ -51,26 +51,26 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '雷顿',
-                text: '你们可算到了！首都政变后地下训练场待不住，鑫迪早先一步把我送来矮人部落暂避，还帮我提前找好了多普。中和药剂我都备齐了。',
+                text: '你们可算来了啊！&P首都出事之后，地下训练场待不住了，鑫迪就先一步把我送到$R矮人部落$B暂避，还帮我找来了$S多普$B。&P中和药剂我都已经备齐了哦！',
               },
             ],
             otherwise: [
               {
                 kind: 'dialogue',
                 speaker: '雷顿',
-                text: '咳……你们来了。鑫迪早先一步把我送来这边避风头，提前替我找好了多普。伤虽还没全好，替你们盯死这炉药液还撑得住。',
+                text: '咳……你们总算来了。&P鑫迪早一步把我送到这里暂避，也提前替我找好了$S多普$B。&P伤虽然还没全好，不过帮你们看好这炉药液，我还是撑得住的。',
               },
             ],
           },
           {
             kind: 'dialogue',
             speaker: '矮人村长',
-            text: '听这位炼金术师说了，你们要重铸两百年前英雄王的古剑。矮人部落承过你们帮沃特平息矿山的情，古炉尽管用。',
+            text: '听这位炼金术师说了，你们要重铸两百年前英雄王的古剑啊。&P矮人部落一直记着你们帮沃特平息矿山的恩情，古炉尽管用吧！',
           },
           {
             kind: 'dialogue',
             speaker: '矮人村长',
-            text: '但我先把丑话说在前头：三块残刃一边带圣光、一边带暗气，寻常炭火一起温，炉膛立刻就会炸飞。',
+            text: '不过我得先把丑话说在前头啊……&P这三块残刃一边带着圣光、一边带着暗气，要是用寻常炭火一起熔，炉膛立刻就会炸掉的！',
           },
           {
             kind: 'dialogue',
@@ -95,12 +95,12 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '那就说定了。可眼下还差最后一样东西：高纯导电触媒。多普，你的存货呢？',
+            text: '那就这么说定了。可是眼下还差最后一样东西，就是$R高纯导电触媒$B。&P多普，你的存货放在哪里了？',
           },
           {
             kind: 'dialogue',
             speaker: '多普',
-            text: '封在矿山地下1层西部区域2的旧货箱里。前两天废矿道渗了炼金废液，招来一群游荡的变异粘液怪占了道，我根本进不去。',
+            text: '封在$R矿山地下1层西部区域2$B的旧货箱里呢。&P前两天废矿道渗了炼金废液，招来一群变异粘液怪堵了路，我根本进不去啊。',
           },
           {
             kind: 'dialogue',
@@ -110,7 +110,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '我留这儿帮他们盯着炉火。矿道里那些粘液怪皮厚，快去快回哦。',
+            text: '我留在这里帮他们盯着炉火。矿道里那些粘液怪可不好缠，快去快回哦~',
           },
         ],
       },
@@ -220,7 +220,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '药液快烧干了！单靠外力合不了刃——得有人从里面把光和暗接起来！',
+            text: '药液快烧干了！单靠外力合不了刃……&N得有人从里面把光和暗连起来才行！',
           },
           {
             kind: 'direction',
@@ -320,7 +320,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '该兑现第二个条件了。往极北走，去冰海之村——贝伦多还在下面等着造下一个「凯恩」呢。',
+            text: '好了，该兑现第二个条件了哦。&P往极北走，去$R冰海之村$B吧……贝伦多还在下面等着造下一个$S凯恩$B呢。',
           },
         ],
       },
@@ -376,17 +376,17 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '（不对。脑子里记着的渔火和笑声，全是空的。这里早就没人住过。）',
+            text: '$G（不对……脑子里记着的渔火和笑声，全是空的。这里早就没人住过了啊……）$B',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '想起来一点了吗？冰海之村确实存在过，只是十多年前就被贝伦多派人彻底清空了。活人一个没留，全为了盖住冰层下面那座基地。',
+            text: '想起来一点了吗？&P$R冰海之村$B确实存在过，只是十多年前就被贝伦多派人彻底清空了呢。&P活人一个没留，全是为了掩盖冰层下面那座基地。',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '他给你编假记忆，连地名都懒得另想，干脆把关过你的牢房改写成了「故乡」。',
+            text: '他给你编假记忆的时候，连地名都懒得另想，干脆把关过你的牢房改写成了$R故乡$B啊。',
           },
           {
             kind: 'dialogue',
@@ -414,7 +414,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '黑暗教团暗哨',
-            text: '叛徒凯恩，还有费罗赛普妮！教主大人早料到你们会摸到这里——一个都别放进去！',
+            text: '叛徒凯恩，还有费罗赛普妮！&N教主大人早就料到你们会摸到这里来了，一个都别放进去！',
           },
           {
             kind: 'narration',
@@ -450,12 +450,12 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '没事。门怎么开。',
+            text: '……没事。这扇门怎么开？',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '贝伦多在外面加了专克一号的暗阵，偏偏没防我这把老钥匙。退开点，我把门撬开。',
+            text: '贝伦多在外面布了专门克制凯萨尔的暗阵，偏偏没防着我这把老钥匙呢。&P退开一点吧，我来把门解开。',
           },
         ],
       },
@@ -501,12 +501,12 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '清剿令下达后，贝伦多把残存人手全缩回了这里。外围都是他的死忠卫兵，还有几间老实验舱已经关不住东西了。',
+            text: '清剿令下达之后，贝伦多把剩下的人手全都缩回了这里。&P外围都是他的死忠卫兵，还有几间老实验舱，看样子已经关不住里面的东西了呢。',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '前面有奇怪的灵体在游荡……不是普通魔物。',
+            text: '前面有奇怪的灵体在游荡……不是普通的怪物。',
           },
         ],
       },
@@ -546,12 +546,12 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '早年容器研究的边角料罢了。当年他把黑暗神细胞硬往活人里灌，死了几十个孩子；为了测魔力排斥，拿残渣拼出了这批半死不活的东西。',
+            text: '不过是早年研究容器时留下的残次品罢了。&P当年他把黑暗神的细胞硬往活人身体里灌，害死了几十个孩子。&P为了测试魔力排斥，又拿剩下的东西拼出了这批半死不活的怪物。',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '失败品都舍不得扔——送训练场抽灵核，放这儿当看门狗。在他眼里，活物从来只分能用的和用废的。',
+            text: '连这些失败品他都不肯放过，送到训练场去抽灵核，剩下的就丢在这里看门……&P在贝伦多眼里，从来就没有把谁当成活生生的人看过啊。',
           },
           {
             kind: 'narration',
@@ -630,7 +630,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '凯恩，我们可以一起——',
+            text: '凯恩，我们可以一起……',
           },
           {
             kind: 'dialogue',
@@ -640,7 +640,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '听他的吧，小圣女。这疯子眼里从来只有打架，拦不住的。',
+            text: '听他的吧，圣女。这家伙眼里从来就只有打架，谁都拦不住的。',
           },
         ],
       },
@@ -679,17 +679,17 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '高斯克',
-            text: '咳哈哈……强……真强……',
+            text: '咳……好强……真的变强了……',
           },
           {
             kind: 'dialogue',
             speaker: '高斯克',
-            text: '终于……遇到够劲的了……',
+            text: '终于……遇到够强的对手了……',
           },
           {
             kind: 'dialogue',
             speaker: '高斯克',
-            text: '痛快……',
+            text: '咳啊……这次……挺有意思……',
           },
           {
             kind: 'direction',
@@ -744,17 +744,17 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '基尔格恩',
-            text: '咔咔咔！连高斯克那头只知道蛮干的蠢牛都死了？还有你，费罗赛普妮，真敢带外人闯进教主大人的老巢啊！',
+            text: '哦~？连高斯克那个只知道打架的家伙都倒下了吗？&P还有你啊，费罗赛普妮，竟然真敢带外人闯到教主大人的地方来！',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '基尔格恩！当年虐杀莱曼的救援队，在瑟林湖又丢下同僚逃跑——今天你别想再溜！',
+            text: '基尔格恩……当初你害死了那么多救援队的人，在瑟林湖又丢下同伴独自逃走。&P我们不会再让你去伤害别人了……',
           },
           {
             kind: 'dialogue',
             speaker: '基尔格恩',
-            text: '咔咔咔！那叫战略撤退，蠢女人懂什么！谁要留这儿陪高斯克送死？你们慢慢玩吧，咔哈哈！',
+            text: '咔咔咔！那叫战略撤退，你懂什么呀~？&P对教团的忠心也是在能活命的前提下啊！你们慢慢玩吧，我先走一步咯！',
           },
           {
             kind: 'direction',
@@ -768,7 +768,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '基尔格恩',
-            text: '该死的魔族贱人！不让我活，那就全给我陪葬！',
+            text: '可恶……费罗赛普妮你这家伙！&N既然你们不肯放我走，那就别怪我动手了！',
           },
         ],
       },
@@ -807,7 +807,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '基尔格恩',
-            text: '等、等等！凯恩！我也是奉命行事！饶我一命，我告诉你贝伦多把剩下的细胞藏在哪——',
+            text: '等、等等！凯恩！我也是听命行事啊！&P饶我一命吧，我告诉你教主大人把剩下的细胞藏在哪里……',
           },
           {
             kind: 'dialogue',
@@ -867,7 +867,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '就是这里。十多年前被掳来的几十个孩子里，只有「01」和「02」扛过了黑暗神细胞的排异。',
+            text: '就是这里了……&P十多年前被抓来的几十个孩子里，只有那两座培养舱里的你们，扛过了黑暗神细胞的排异啊。',
           },
           {
             kind: 'direction',
@@ -880,7 +880,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '年幼的凯萨尔',
-            text: '别睡过去，凯恩！醒醒！把这半块面包吃下去……三号和四号昨晚没挺过来，我们绝不能死在这儿！',
+            text: '别睡过去，凯恩！醒醒啊！&P快把这半块面包吃下去……昨晚又有孩子没挺过来，我们绝对不能死在这里！',
             note: '黑幕闪回演出。',
           },
           {
@@ -891,7 +891,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '年幼的凯萨尔',
-            text: '忍一忍。等我摸清换班的时辰，就带你逃出去。等我们变强了，一定要回来把这里烧成灰。拉钩，绝不食言。',
+            text: '再忍一忍啊。等我摸清守卫换班的时间，就带你逃出去。&P以后等我们变强了，一定要回来报仇……拉钩，一定算数。',
           },
           {
             kind: 'screen',
@@ -905,7 +905,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '年幼的凯恩',
-            text: '哥！我不走，一起跑——',
+            text: '哥！我不走，我们一起跑……！',
           },
           {
             kind: 'dialogue',
@@ -919,7 +919,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '贝伦多',
-            text: '跑掉了一个大的，真可惜……好在二号抓回来了。把他的记忆抹干净吧。告诉他，他是我从冰海之村捡回来的孤儿，这条命全归教团所有。',
+            text: '跑掉了一个，真是可惜呢……不过好在这个试验体还留了下来。&P把他的记忆都消除掉吧。&P就告诉他，他是我从$R冰海之村$B带回来的孤儿，这条命都是教团给的。',
           },
           {
             kind: 'screen',
@@ -928,7 +928,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮（回忆）',
-            text: '这就是逃出去那个男孩拼命想救的弟弟吗。放心吧，只要我还在教团一天，就不会让贝伦多把你当弃子处理掉。',
+            text: '这就是逃出去的那个孩子拼命想救的弟弟吗……？&P放心吧，只要我还留在教团里，就不会让贝伦多大人随便把你丢掉的。',
           },
         ],
       },
@@ -946,7 +946,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '凯萨尔逃出去后找了你整整三年。直到我在教团里偷偷递出消息，他才知道你被洗了脑，成了贝伦多手里最听话的暗杀者。',
+            text: '凯萨尔逃出去之后，整整找了你三年呢。&P直到我在教团里偷偷递出消息，他才知道你被洗了脑，成了贝伦多手里最听话的暗杀者。',
           },
           {
             kind: 'dialogue',
@@ -966,7 +966,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '贝伦多就在那扇门后面。去把这笔账算清。',
+            text: '贝伦多就在那扇门后面。&P该做个了断了。',
           },
         ],
       },
@@ -1012,32 +1012,32 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '贝伦多',
-            text: '哦？记忆恢复了啊，凯恩。难怪连一声「大人」都不肯叫了。',
+            text: '哦~？记忆已经恢复了吗，凯恩？&N难怪现在连一声大人都不肯叫了呢。',
           },
           {
             kind: 'dialogue',
             speaker: '贝伦多',
-            text: '连高斯克和基尔格恩都挡不住你——我真为你骄傲啊，二号。真可惜，再给我三天，三号就能成形了。',
+            text: '连高斯克和基尔格恩都挡不住你，看来你成长得比我想象的还要快啊。&P真是可惜呢，只要再给我三天，新的$R容器$B就能完成了。',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '把活人当成容器的勾当，今天到此为止。',
+            text: '拿活人当容器的事，今天就到此为止了。',
           },
           {
             kind: 'dialogue',
             speaker: '贝伦多',
-            text: '呵呵，现在倒学会来审问父亲了？没有我挑中你、养大你，给你名字和活命的本事，你早就和冰层底下那几十具尸体一样烂成泥了。',
+            text: '呵呵，你现在竟然敢用这种口气跟我说话了吗？&P要不是当年我选了你，把你养大、教你活命的本事，你早就和那些失败的$R试验体$B一样消失在冰层底下了啊。',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '装什么慈父呢，老东西。你连给凯恩编个故乡都懒得换地名，这会儿倒装起养育之恩来了？',
+            text: '别说笑话了，贝伦多！&P你连给凯恩编假记忆都懒得换个地名，现在竟然还好意思提什么养育之恩吗？',
           },
           {
             kind: 'dialogue',
             speaker: '贝伦多',
-            text: '闭嘴，这该死的魔族叛徒！还真当自己能替族人翻身？解除魔族封印？那从第一天起就只是拴你的狗链！',
+            text: '闭嘴，你这该死的魔族叛徒！&P你还真以为自己能替族人翻身吗？解除$R魔族的封印$B？那从一开始就只是拴住你的狗链而已！',
           },
           {
             kind: 'dialogue',
@@ -1047,7 +1047,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '贝伦多',
-            text: '咔哈哈！两个脱离掌控的残次品，加一个被废了神圣力的丫头。三号来不及养大，我就亲自把剩下的黑暗神细胞吞下去，送你们一起下地狱！',
+            text: '咔哈哈！两个失控的失败品，再加上一个失去神圣力的圣女吗？&P既然新的容器来不及完成了，那就由我亲自吸收剩下的$R黑暗神细胞$B，把你们全都送进地狱吧！',
           },
         ],
       },
@@ -1139,17 +1139,17 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '贝伦多',
-            text: '咳哈哈……一号、二号，总算凑齐了啊！回来向父亲讨债了吗？',
+            text: '咳呃……两个失败的$R试验体$B，总算全都凑齐了吗……？&N怎么，特地赶回来找我报仇的吗？',
           },
           {
             kind: 'dialogue',
             speaker: '贝伦多',
-            text: '动手啊！杀了我，你们血管里流着的照样是我种进去的黑暗神血脉！不管逃到哪儿，永远都是我造出来的怪物！',
+            text: '动手啊！就算杀了我，你们身体里流着的，照样是我种进去的$R黑暗神细胞$B！&P不管逃到哪里，你们永远都是我造出来的怪物啊！',
           },
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '闭嘴，老东西。',
+            text: '都到这种时候了，还说这么多废话，真是难看啊。',
           },
           {
             kind: 'direction',
@@ -1226,7 +1226,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '贝伦多',
-                    text: '呃啊——！',
+                    text: '呃啊啊……！',
                   },
                   {
                     kind: 'direction',
@@ -1250,12 +1250,12 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '凯恩',
-                    text: '不私刑了结。留他活口，把剩余暗阵和封印的底细全审出来。',
+                    text: '不能就这么杀了他。留他一条命，把剩下的暗阵和封印的底细都问出来。',
                   },
                   {
                     kind: 'dialogue',
                     speaker: '凯萨尔',
-                    text: '你疯了？！这种人还留着审？！让开，我来！',
+                    text: '你说什么？这种家伙还有什么好问的！让开，我来解决他！',
                   },
                   {
                     kind: 'direction',
@@ -1305,7 +1305,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '法阵炸穿了冰层承重墙！这里要塌了，快往地面撤！',
+            text: '不好，法阵炸裂把上面的冰层震塌了！快往地面撤！',
           },
           {
             kind: 'narration',
@@ -1390,7 +1390,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '凯萨尔',
-                    text: '刚才居然还指望留贝伦多那种人活口审问？十年过去，你这副天真脾气倒是一点没变。',
+                    text: '刚才竟然还想着留贝伦多一命来审问啊？&P过了十年，你这天真的性子倒是一点没变呢。',
                   },
                   {
                     kind: 'dialogue',
@@ -1411,12 +1411,12 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '贝伦多死了，旧账才算了一半。接下来是贝勒塞教团和整个帝国——在这之前，你身后那个女人必须交给我。',
+            text: '贝伦多虽然死了，但是向黑暗教团和帝国复仇的事，现在才刚刚开始。&P不过在那之前……&N你身后的那个女人，得先交给我吧，凯恩。',
           },
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '把她封印进异次元，光之化身就再也压不住我们。兄弟联手，再没人能把我们关进笼子。',
+            text: '只要把她封印进异次元，$R光之化身$B就再也压制不住我们了。&P我们兄弟联手，以后就再也不会有人能把我们关进笼子里了啊。',
           },
           {
             kind: 'direction',
@@ -1434,46 +1434,46 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '但我答应过她，不会再让任何人把她推到台前。我也绝不会变成第二个贝伦多。',
+                text: '可是我答应过她，不会再让任何人把她推到台前。&P而且……我也绝不会变成第二个贝伦多。',
               },
             ],
             otherwise: [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '但我绝不会变成第二个贝伦多。',
+                text: '但是，我绝不会变成第二个贝伦多。',
               },
             ],
           },
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '你说什么？！拿我和那个老畜生相提并论？！',
+            text: '……你说什么？&N凯恩，你竟然拿我和贝伦多相提并论吗？',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '把无辜的人关起来换自己安全——你现在做的事，和他没有区别。',
+            text: '为了自己就去把无辜的人关起来……&N哥哥，你现在做的事，和贝伦多根本没有区别。',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '两百年前的古剑已经重铸好了。能彻底斩断轮回，不用封印她，也不用再牺牲谁。',
+            text: '两百年前的古剑已经重铸好了。&P它能彻底斩断轮回，不用封印她，也不用再牺牲任何人了。',
           },
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '两百年前的老故事你也信？这世上哪有两全的路！只有强到没人敢踩在头上的力量！',
+            text: '两百年前的传说，你竟然也信啊……&P凯恩，这世上从来就没有什么两全其美的路。&P唯有掌握谁也无法抗衡的力量，才不会再任人摆布啊。',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '凯萨尔，住手！我在矮人部落亲眼见过那把剑——',
+            text: '凯萨尔，先别冲动！我在矮人部落亲眼见过那把剑……',
           },
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '闭嘴！你瞒着我带他们去流放之地的事，我还没跟你算！凯恩，不肯让开，我就亲手把你打醒！',
+            text: '别多嘴，费罗赛普妮。你瞒着我带他们去流放之地的事，回头再说。&P既然你还是想不明白，凯恩……那就只好由我亲手让你清醒过来了。',
           },
         ],
       },
@@ -1495,12 +1495,12 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '什么动静……连我体内的暗之力都在往南边拽！',
+            text: '这是什么动静……连我体内的$R黑暗力量$B都在往南边拉扯！',
           },
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '好冷……我体内的神圣力突然像被抽空了一样。是南方王城的方向——约哈洛正式启动混沌之心了！',
+            text: '好冷……我体内的神圣力突然像被抽空了一样……&P是从南方王城那边传来的！一定是约哈洛启动$R混沌之心$B了！',
           },
           {
             kind: 'dialogue',
@@ -1514,7 +1514,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '我们的账先记着。约哈洛在帝国首都，我先去拧下他的脑袋——费罗赛普妮，走！',
+            text: '我们之间的事，暂时先放一放吧。&P约哈洛既然在帝国首都，我就先去解决掉那个碍事的家伙。&N费罗赛普妮，走了！',
           },
           {
             kind: 'direction',
@@ -1523,7 +1523,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '别忘了流放之地那块石碑。也别忘了，你哥嘴上再狠，并不是真想杀你。帝国首都见。',
+            text: '别忘了流放之地那块石碑啊。&P还有……凯萨尔嘴上虽然那么说，但他并不是真的想伤害你。帝国首都见吧。',
           },
           {
             kind: 'direction',
@@ -1536,12 +1536,12 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '尤希娅',
-            text: '如果约哈洛同时吞下混沌之心和凯萨尔的力量，就真的没人挡得住了……凯恩，我们立刻南下，去哈怒恩丛林外围与鑫迪、卡娜汇合！',
+            text: '要是约哈洛同时吞下$R混沌之心$B和凯萨尔的力量，就真的没人能拦住他了……&P凯恩，我们快往南走，去$R哈怒恩丛林$B外围和鑫迪、卡娜汇合吧！',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '走。这一次，把两百年的账全结清。',
+            text: '嗯，走吧。&P不能再让约哈洛胡作非为了……两百年前留下的这一切，也该由我们来结束了。',
           },
         ],
       },
@@ -1568,7 +1568,7 @@ export const CHAPTER3_PART_B_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '两百年来的旧账，总算全替我铺平了路。来吧，黑暗之子们，还有残存的光之圣女——把你们身上的最后一份力量，全献给「最后的王」吧。',
+            text: '挡路的人，总算全都自己退场了呢。&P来吧，背负黑暗的兄弟，还有残存的光之圣女……&P把你们身上最后的那份力量，全都献给$R最后的王$B吧。',
           },
           {
             kind: 'screen',

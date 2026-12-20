@@ -159,7 +159,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '红帽盗贼团头领',
-                text: '潘德利那回我就说过，救命的账咱俩早就各不相欠了。',
+                text: '潘德利那回我可说好了，救命的恩情我们之间早就各不相欠了啊。',
               },
               {
                 kind: 'dialogue',
@@ -169,7 +169,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '卡娜',
-                text: '首都封成这样，你们还守在这儿干什么？',
+                text: '首都封成这样，你们还守在这里干什么啊？',
               },
               {
                 kind: 'dialogue',
@@ -196,7 +196,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '红帽盗贼团头领',
-                text: '往后城外用得着人手，往德罗斯高原递个信。贝勒塞的账，我还没跟他们算完。',
+                text: '往后城外用得着人手，就往$R德罗斯高原$B递个信吧。&P贝勒塞的这帮家伙，我也早就看他们不顺眼了。',
                 note: '埋下第四章终战率众驰援的伏笔；凯恩不补客套尾句。',
               },
             ],
@@ -216,7 +216,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               },
               {
                 kind: 'direction',
-                text: '转场至帝国首都地下水道。暗渠中盘踞着成群水道魔物与把守闸门的贝勒塞巡检兵。',
+                text: '转场至帝国首都地下水道。暗渠中盘踞着成群水道怪物与把守闸门的贝勒塞巡检兵。',
               },
               {
                 kind: 'narration',
@@ -229,7 +229,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               },
               {
                 kind: 'direction',
-                text: '第一场锁区遭遇战开始。击败巡检兵后拉下闸门开关，推进至水道深段再迎战重甲守卫与水道魔物。',
+                text: '第一场锁区遭遇战开始。击败巡检兵后拉下闸门开关，推进至水道深段再迎战重甲守卫与水道怪物。',
               },
               {
                 kind: 'narration',
@@ -368,7 +368,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '卡娜',
-                text: '先救圣女。其余的债，以后再算。',
+                text: '先去救$S圣女$B吧。贝勒塞这帮混蛋……以后绝对饶不了他们！',
               },
             ],
           },
@@ -458,12 +458,12 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '贝思金',
-            text: '前线一溃败，长官自己先跑了，留我们这帮新兵垫后。我捡了条命逃回首都，可身上背着逃兵的罪名……',
+            text: '前线一溃败，长官自己先跑了，留我们这帮新兵垫后。&P我好不容易捡了条命逃回首都，可是身上背着逃兵的罪名……',
           },
           {
             kind: 'dialogue',
             speaker: '贝思金',
-            text: '我还有个弟弟叫拉宾斯，守着家里的首饰铺。我这副样子，哪敢回去见他。',
+            text: '我还有个弟弟叫$S拉宾斯$B，守着家里的首饰铺。&N我这副样子，哪敢回去见他啊……',
           },
         ],
       },
@@ -556,7 +556,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
                   {
                     kind: 'dialogue',
                     speaker: '凯恩',
-                    text: '走。',
+                    text: '我带路，走吧。',
                   },
                   {
                     kind: 'direction',
@@ -744,7 +744,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '凯萨尔……往北去了。',
+            text: '$G（凯萨尔……往北去了吗……）$B',
           },
           {
             kind: 'branch',
@@ -788,7 +788,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '雷顿在哪里。那个炼金术师。',
+                text: '炼金术师$S雷顿$B呢？他在哪里？',
               },
               {
                 kind: 'dialogue',
@@ -882,7 +882,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
         blocks: [
           {
             kind: 'direction',
-            text: '三人走下黑暗骑士团地下训练场1。走廊深处隐约传来法阵爆鸣与魔物低吼。',
+            text: '三人走下黑暗骑士团地下训练场1。走廊深处隐约传来法阵爆鸣与怪物低吼。',
           },
           {
             kind: 'dialogue',
@@ -905,22 +905,22 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
             blocks: [
               {
                 kind: 'direction',
-                text: '卡茵举着法杖退在石柱旁，前方两头强化魔物狂躁冲撞。',
+                text: '卡茵举着法杖退在石柱旁，前方两头强化怪物狂躁冲撞。',
               },
               {
                 kind: 'dialogue',
                 speaker: '卡茵',
-                text: '停下停下！都说了不是喂食时间！……哼哼，凯恩？你怎么这时候冒出来了？',
+                text: '哎呀，别乱冲啊！控制魔法明明才刚调好……&P咦？凯恩？你怎么会在这里啊？！',
               },
               {
                 kind: 'dialogue',
                 speaker: '卡茵',
-                text: '别干站着，快帮我按住这两头宝贝！这纯属失误！',
+                text: '太好了，凯恩！你来得太及时了，能不能先帮我把这两头暴走的怪物制住啊？',
               },
               {
                 kind: 'dialogue',
                 speaker: '卡茵',
-                text: '清剿那天我机灵，把笼子里的宝贝全放出来吓跑那帮铁罐头，谁知道这几天脾气越养越冲！',
+                text: '清剿那天情急之下，我把笼子里的实验体全放出来才逼退了$R神圣骑士团$B的士兵……&P没想到过了几天，它们竟然又不听使唤了！',
               },
               {
                 kind: 'narration',
@@ -933,23 +933,23 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '卡茵',
-                text: '呼，总算老实了。我就说我的研究最顶用吧！上面空了就空了，我可不走，留底下接着弄我的好东西。',
+                text: '呼……真是太感谢了，凯恩，你果然很厉害啊~&P上面既然已经不能待了，我就先留在底下继续做研究吧，反正这些家伙还能帮我守门呢。',
                 note: '贴合原版自恋甩锅声纹，自然交代终局任务「危险的研究」留守地下的来由。',
               },
               {
                 kind: 'dialogue',
                 speaker: '雷顿',
-                text: '凯、凯恩？！你还活着！太好了……瑟林湖那边传回来的消息乱七八糟，我都以为见不到你了。',
+                text: '凯恩？！您还活着啊！真是太好了……&P$R瑟林湖$B那边传回来的消息乱七八糟的，我都以为再也见不到您了。',
               },
               {
                 kind: 'dialogue',
                 speaker: '雷顿',
-                text: '多亏你当初把清剿令报了回来，费罗赛普妮大人和卓拉德大人一直在审问院安插着暗哨。',
+                text: '多亏您当初把清剿令的事报了回来。$S费罗赛普妮$B大人和$S卓拉德$B大人一直在审问院安插着暗哨呢。',
               },
               {
                 kind: 'dialogue',
                 speaker: '雷顿',
-                text: '后来圣女出逃耽搁了清剿，直到清剿队动身前半天暗哨发来信号，大伙才撤进地下暗道，保住了一半人手。',
+                text: '后来圣女出逃耽搁了清剿，暗哨在骑士团动身前半天发来了信号。&P大家这才来得及撤进地下暗道，保住了一半人手啊。',
               },
               {
                 kind: 'dialogue',
@@ -965,7 +965,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
             otherwise: [
               {
                 kind: 'direction',
-                text: '地下训练场2满是游荡魔物。凯恩击退挡路实验体，见卡茵躲在结界石后。',
+                text: '地下训练场2满是游荡怪物。凯恩击退挡路实验体，见卡茵躲在结界石后。',
               },
               {
                 kind: 'dialogue',
@@ -980,18 +980,18 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '卡茵',
-                text: '要不是我机灵，把笼子里的宝贝全放出来吓跑那帮铁罐头，我也完了！',
+                text: '要不是我情急之下把笼子里的怪物全放出来，挡住了$R神圣骑士团$B的士兵，连我也逃不掉了！',
               },
               {
                 kind: 'dialogue',
                 speaker: '卡茵',
-                text: '外头哪儿都不安全，我就守着底下继续做研究。至少有这群宝贝帮我看门！',
+                text: '现在外头哪里都不安全，我干脆留在底下继续做研究好了。&P至少还有这群家伙能帮我看门呢~',
                 note: '隐瞒线同样完整交代卡茵留守礼堂做「危险的研究」的来由。',
               },
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '雷顿被关在哪里。',
+                text: '雷顿被关在哪里？',
               },
               {
                 kind: 'dialogue',
@@ -1033,7 +1033,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '凯恩',
-                text: '能走吗。',
+                text: '能走吗？',
               },
               {
                 kind: 'dialogue',
@@ -1047,7 +1047,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '雷顿',
-                text: '呼，谢谢你拉我出来。这两位是……？',
+                text: '呼……真是太谢谢您救我出来了。对了，这两位是……？',
               },
               {
                 kind: 'dialogue',
@@ -1071,7 +1071,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '圣、圣女？就是广场上准备举行册封仪式的那个？',
+            text: '圣女？！就是广场上准备举行册封仪式的那位吗？',
           },
           {
             kind: 'dialogue',
@@ -1081,12 +1081,12 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '等一下……凯恩，圣女之前是不是中过一种叫「魔力虫」的禁术？',
+            text: '等一下……凯恩，圣女之前是不是中过一种叫$R魔力虫$B的禁术啊？',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '你怎么知道。',
+            text: '你怎么知道？',
           },
           {
             kind: 'dialogue',
@@ -1110,7 +1110,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
     goals: [
       '听雷顿交代破解约哈洛秘术的药剂配方',
       '前往帝国首都小巷3黑市暗巷购买白银净草',
-      '深入被封锁的地下城2击败魔物，取回深渊凝露',
+      '深入被封锁的地下城2击败怪物，取回深渊凝露',
       '返回黑暗骑士团地下训练场2将触媒交给雷顿',
     ],
     maps: [
@@ -1144,7 +1144,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '当初男爵托我找材料，我并不知道要做什么。等我翻古书察觉不对、想上报费罗赛普妮大人时，已经晚了一步。',
+            text: '当初男爵大人托我找材料的时候，我根本不知道是用来干什么的。&P等我翻了$R古代文书$B察觉不对、想告诉$S费罗赛普妮$B大人时，已经晚了一步啊……',
           },
           {
             kind: 'dialogue',
@@ -1154,17 +1154,17 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '博鲁扎和约哈洛用的是同一脉精神秘术。我可以配出「清心药剂」，能把那股控制断开。',
+            text: '博鲁扎和约哈洛用的好像是同一脉精神秘术呢。&P我可以配出$R清心药剂$B，应该能把那股控制断开。',
           },
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '只是缺两味材料：黑市暗巷才买得到的白银净草，还有被封锁的地下城2深处的深渊凝露。',
+            text: '不过还缺两味材料啊……&N一味是黑市暗巷里才买得到的$R白银净草$B，另一味在$R被封锁的地下城2$B深处，叫$R深渊凝露$B。',
           },
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '这事终究是我经了手。你把材料带回来，我豁出命也会在仪式前把药炼成。',
+            text: '这件事终究是我经了手……&P只要您把材料带回来，就算不眠不休，我也一定会在仪式前把药炼出来的！',
           },
           {
             kind: 'dialogue',
@@ -1202,7 +1202,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '厨师 罗飞',
-                text: '好啊，又是你！上回威胁把我下锅的账我还没忘呢！想从我这儿买草药？门儿都没有！',
+                text: '好啊，又是你！上回威胁要把我下锅的事，我可还没忘呢！&P还想从我这里买草药？想都别想！',
               },
               {
                 kind: 'dialogue',
@@ -1241,7 +1241,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '厨师 罗飞',
-                text: '对了，替你通个气——审问院暗哨前两天刚换了新纹，只认新徽不认旧徽，进广场别拿老牌子硬闯。',
+                text: '哦，对了，再顺口提醒你一句吧~&P审问院的暗哨前两天刚换了$R新徽$B，只认新的不认旧的，进广场可别拿老牌子硬闯啊。',
                 note: '买路线专属情报，在 #S27 广场前夜直接兑现为绕开暗哨免战。',
               },
               {
@@ -1265,7 +1265,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           },
           {
             kind: 'direction',
-            text: '遭遇战开始。击败恶灵与地下城魔物后，凯恩从石台取下深渊凝露。',
+            text: '遭遇战开始。击败恶灵与地下城怪物后，凯恩从石台取下深渊凝露。',
           },
           {
             kind: 'narration',
@@ -1353,7 +1353,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '鑫迪',
-            text: '册封仪式定在明晚。广场外围虽然重兵把守，但东侧街口与西侧石廊在换防时有空当，我们可以分头切入。',
+            text: '册封仪式定在明晚。广场外围虽然重兵把守，但是东侧街口和广场西边在换防时都有空当，我们可以分头行动。',
           },
           {
             kind: 'dialogue',
@@ -1363,7 +1363,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '他在哪里。',
+            text: '他在哪里？',
           },
           {
             kind: 'dialogue',
@@ -1508,7 +1508,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '卓拉德',
-            text: '我还以为审问院换了新人。没想到是你小子。',
+            text: '我还以为审问院又换了人来审问呢……&N没想到竟然是你啊，凯恩。',
           },
           {
             kind: 'dialogue',
@@ -1518,7 +1518,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '卓拉德',
-            text: '教团都没了，还叫什么大人。你跑进这里干什么？连自己一条命都不知道惜。',
+            text: '教团都没了，还叫什么大人啊……&P你跑进这种地方干什么？连自己的命都不顾了吗？',
           },
           {
             kind: 'dialogue',
@@ -1555,7 +1555,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '卓拉德',
-                text: '行。至少教团没死绝。',
+                text: '……是吗。至少教团的人没有全军覆没啊。',
               },
             ],
             otherwise: [
@@ -1584,7 +1584,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '卓拉德',
-            text: '你脑子里那段「冰海之村」的记忆，故事是假的，地名是真的。',
+            text: '你记忆里那个$R冰海之村$B……发生过的事是假的，可是那个地名是真的。',
           },
           {
             kind: 'dialogue',
@@ -1594,22 +1594,22 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '卓拉德',
-            text: '在极北的冰原尽头。贝伦多拿真实地名替你编了那段假记忆，他真正的实验室，就建在冰海之村的冰层下面。',
+            text: '在极北的冰原尽头。&P贝伦多拿真实地名替你编了那段假记忆，他真正的实验室，就建在$R冰海之村$B的冰层下面。',
           },
           {
             kind: 'dialogue',
             speaker: '卓拉德',
-            text: '贝伦多最后的退路就是冰海之村，他迟早会缩回那里。你和他断了账，他就会拿剩下的细胞，再造下一个容器。',
+            text: '那里是贝伦多最后的退路，他迟早会退回$R冰海之村$B的。&P既然你脱离了他的掌控，他一定会用剩下的细胞，再造出下一个$R容器$B来。',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '您早就知道。',
+            text: '您……早就知道吗？',
           },
           {
             kind: 'dialogue',
             speaker: '卓拉德',
-            text: '当年我奉命把你从那座冰窖里领出来。上面说得很明白——把一件容器养大，教它杀人，磨掉多余的念头。',
+            text: '当年是我奉命把你从那里带回教团的。&P贝伦多大人只让我把你培养成最出色的暗杀者，好让你将来成为黑暗神的$R容器$B……',
           },
           {
             kind: 'dialogue',
@@ -1619,13 +1619,13 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '卓拉德',
-            text: '明明只是件兵器，养久了，倒真当成自己带大的孩子了。',
+            text: '明明一开始只是奉命培养一个容器……&N可是看着你一天天长大，不知不觉间，倒真把你当成自己的孩子了啊。',
             note: '极度克制的留白表达，避免直白煽情。',
           },
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '……',
+            text: '$G（卓拉德大人……）$B',
           },
           {
             kind: 'dialogue',
@@ -1758,7 +1758,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '卓拉德',
-            text: '那是什么声音。',
+            text: '那是什么声音……？',
           },
         ],
       },
@@ -1806,7 +1806,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '半龙多巴洛克',
-            text: '凯恩……黑暗教团的走狗！还有卓拉德！',
+            text: '哟~这不是$S凯恩$B嘛……黑暗教团的走狗！&N连$S卓拉德$B也凑齐了啊！',
           },
           {
             kind: 'dialogue',
@@ -1816,12 +1816,12 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '卓拉德',
-            text: '转生之屋那次你居然没死……把自己弄成了这种怪物？',
+            text: '转生之屋那次你竟然没死……还把自己弄成了这种怪物？',
           },
           {
             kind: 'dialogue',
             speaker: '半龙多巴洛克',
-            text: '咳哈哈哈……怪物？别拿你们那点可笑的眼界看我！古代神殿的力量，约哈洛那个鼠辈也配独吞？',
+            text: '咳哈哈哈……怪物？别拿你们那点可笑的眼界来评判我啊！&P$R古代神殿$B的力量，约哈洛那个鼠辈也配独吞吗？',
           },
           {
             kind: 'dialogue',
@@ -1917,7 +1917,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '您干什么。',
+            text: '您要干什么？',
           },
           {
             kind: 'dialogue',
@@ -1959,7 +1959,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '卓拉德',
-            text: '凯恩。听着——这是最后一道命令。',
+            text: '凯恩……听好了，这是最后一道命令。',
           },
           {
             kind: 'dialogue',
@@ -1973,7 +1973,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '卡娜',
-            text: '凯恩！追兵绕过来了——走！别让他白死！',
+            text: '凯恩！追兵绕过来了！&N快走啊，别让他白白送命！',
           },
           {
             kind: 'direction',
@@ -2078,7 +2078,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '卡茵',
-            text: '啧，我就说别硬闯骑士团总部嘛……那老古板平时总嫌我实验太危险，结果自己倒跑去替人挡刀。',
+            text: '哎……我就说别硬闯骑士团总部嘛……&P卓拉德大人平时总嫌我的实验太危险，结果自己倒做出这么冒险的事……',
           },
           {
             kind: 'direction',
@@ -2087,7 +2087,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '清心药剂成了。只要近身让圣女服下，或者直接洒在束缚她的咒纹上，就能断开约哈洛的精神秘术。',
+            text: '清心药剂已经炼成了。&P只要近身让圣女服下，或者直接洒在束缚她的咒纹上，就能断开约哈洛的$R精神秘术$B。',
           },
           {
             kind: 'dialogue',
@@ -2155,7 +2155,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
     maps: ['帝国首都', '帝国首都广场'],
     delivery: '潜入帝国首都广场内环石柱后就位',
     description:
-      '册封仪式即将开启。按计划由卡娜牵制外围警卫、鑫迪盯防屋顶与审问院祭司，你则直插广场高台。',
+      '册封仪式即将开启。按计划由卡娜牵制外围警卫、鑫迪牵制广场西侧的审问院祭司，你则设法登上广场高台。',
     summary:
       '大高潮前的潜入铺垫：明确三人各司其职的团队协同，按第一章「沙暴」选择呈现卡娜不同态度的临战叮嘱，并直接兑现「赎罪的配方」厨师 罗飞的新徽情报（买路线可借情报避开暗哨，逼供线则须交战突围）。',
     callbacks: [
@@ -2164,7 +2164,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
       '承接「解药成」与「赎罪的配方」：卓拉德留下的旧印记与厨师 罗飞的新徽情报共同决定潜入路线',
     ],
     assetChecks: [
-      '帝国首都广场仪式布局：高台、聚集市民、贝勒塞卫兵阵列与西侧石廊',
+      '帝国首都广场仪式布局：高台、聚集市民、贝勒塞卫兵阵列与西侧通道',
     ],
     scenes: [
       {
@@ -2185,7 +2185,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '鑫迪',
-            text: '我上西侧石廊，盯住屋顶弩手和布阵的审问院祭司。只要他们一动，我先替你拔掉。',
+            text: '那我守在广场西侧，盯紧那些布阵的$R审问院祭司$B，绝不让他们妨碍你。&P高台那边就拜托你了，一定要平安救出$S圣女$B啊！',
           },
           {
             kind: 'dialogue',
@@ -2200,7 +2200,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '卡娜',
-                text: '别把命丢在台上。人抢下来，咱俩的账照旧算。',
+                text: '喂，你可别把命丢在台上啊！&N等把$S圣女$B救出来，过去的事我可还没跟你了结呢！',
               },
             ],
             otherwise: [
@@ -2228,7 +2228,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
             blocks: [
               {
                 kind: 'direction',
-                text: '凯恩出示黑暗骑士团旧印记，普通卫兵验过便放行。临近拐角时，凯恩记起罗飞的提醒，提前避开两名佩戴新徽的审问院暗哨，改走阴影侧廊切入广场内环。',
+                text: '凯恩出示黑暗骑士团旧印记，普通卫兵验过便放行。临近拐角时，凯恩记起罗飞的提醒，提前避开两名佩戴新徽的审问院暗哨，改走阴影侧巷绕进广场内环。',
               },
               {
                 kind: 'narration',
@@ -2243,7 +2243,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '审问院暗哨',
-                text: '站住！审问院前两天刚换了新纹，拿旧徽章想蒙混过关——你是昨晚闯地牢的人！',
+                text: '站住！审问院前两天刚换了新纹，拿旧徽章也想蒙混过关？&N等等……你是昨晚闯进地牢的人！',
               },
               {
                 kind: 'narration',
@@ -2251,7 +2251,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               },
               {
                 kind: 'direction',
-                text: '遭遇战开始。迅速解决两名暗哨，抢在警报传开前切入广场内环。',
+                text: '遭遇战开始。迅速解决两名暗哨，抢在警报传开前进入广场内环。',
               },
             ],
           },
@@ -2301,7 +2301,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
     ],
     assetChecks: [
       '尤希娅高台受控状态需挂接紫黑秘术微光特效',
-      '高台东侧骚动提示与西侧鑫迪远程击倒祭司演出',
+      '高台东侧骚动提示与西侧鑫迪击倒祭司演出',
     ],
     scenes: [
       {
@@ -2317,12 +2317,12 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '教皇 埃洛斯沃斯',
-            text: '遵从神谕的人们啊！前任光之圣女已惨遭艾伦尼异教徒杀害。',
+            text: '遵从神谕的人们啊。愿神之祝福与你们同在……&P前任$S光之圣女$B已惨遭艾伦尼异教徒毒手，实在令人痛心。',
           },
           {
             kind: 'dialogue',
             speaker: '教皇 埃洛斯沃斯',
-            text: '幸得神明垂怜，新的光之化身已降临帝国。今夜，由新圣女向诸位亲自传达神的谕旨！',
+            text: '幸得神明垂怜，新的光之化身已降临帝国。&P今夜，便由$S新圣女$B向诸位亲自传达神的谕旨，你们可要听好了。',
           },
           {
             kind: 'direction',
@@ -2351,7 +2351,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '凯恩',
-            text: '（和上次一样的高台。）',
+            text: '$G（和上次一样的高台啊……）$B',
             note: '极简一句内心独白，直接点出与原版「守护圣女」的镜像关系。',
           },
         ],
@@ -2364,7 +2364,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
         blocks: [
           {
             kind: 'direction',
-            text: '广场东侧骤起火光，外围骑士团阵型大乱；西侧石廊飞出数箭，两名布阵的审问院祭司倒地。',
+            text: '广场东侧骤起火光，外围骑士团阵型大乱；广场西侧也有两名布阵的审问院祭司被鑫迪击倒。',
           },
           {
             kind: 'narration',
@@ -2394,7 +2394,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '教皇 埃洛斯沃斯',
-            text: '是你？！黑暗教团的余孽！竟然敢闯上册封高台！',
+            text: '……是你？黑暗教团的余孽，竟然敢在这种场合闯上高台。&P真是不知死活的蠢货啊……',
           },
           {
             kind: 'dialogue',
@@ -2445,7 +2445,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '教皇 埃洛斯沃斯',
-            text: '约哈洛！还愣着干什么！快把他拿下！别忘了是谁让你掌管审问院的！',
+            text: '约哈洛，你还愣在那里干什么！&N快把这个该死的暗杀者拿下！别忘了是谁让你掌管$R审问院$B的！',
           },
           {
             kind: 'direction',
@@ -2454,12 +2454,12 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '啧啧……真是的，埃洛斯沃斯。你到现在还以为，审问院代代秘传的禁忌，是为了替你守住这张教皇椅子吗？',
+            text: '哎呀……埃洛斯沃斯，事到如今您竟然还不明白吗？&P审问院代代秘传的$R古代禁忌$B，从来就不是为了替您守住那张教皇的位子啊。',
           },
           {
             kind: 'dialogue',
             speaker: '教皇 埃洛斯沃斯',
-            text: '你、你疯了？！你在说什么——',
+            text: '你、你这个混蛋……你在胡说些什么？！',
           },
           {
             kind: 'direction',
@@ -2472,12 +2472,12 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '贝勒塞的子民们看清楚了！埃洛斯沃斯私通黑暗教团余孽，伪造圣女死讯，妄图窃取神圣之力！',
+            text: '贝勒塞的子民们都看清楚了吧。&P埃洛斯沃斯私通黑暗教团余孽，伪造$S圣女$B的死讯，妄图窃取神圣之力……',
           },
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '如今罪人伏诛，刺客就在台上——审问院亲卫，拿下他！',
+            text: '如今罪人已经伏诛，刺客就在台上。&N$R审问院亲卫$B，马上拿下他吧。',
           },
           {
             kind: 'direction',
@@ -2502,7 +2502,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '这帮废物……连拖住你几步都办不到。',
+            text: '这帮废物……竟然连拖住你几步都办不到啊。',
           },
           {
             kind: 'direction',
@@ -2511,7 +2511,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '不过无所谓了。光之圣女的印记、古代神殿的遗物……盘子已经摆好，剩下的，等你们自己送上门来就是。',
+            text: '不过，既然已经拿到了想要的东西，也就不必在意这些了。&P$S光之圣女$B的印记、古代神殿的$R遗物$B……一切总算是按着计划进行下去了呢。',
           },
           {
             kind: 'dialogue',
@@ -2521,7 +2521,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '啧啧，急什么。你和那位旧上司的账还没算完呢。',
+            text: '别这么着急嘛。&N在找我之前，你那位旧上司好像还有话想跟你说呢。',
           },
         ],
       },
@@ -2538,18 +2538,18 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '半龙多巴洛克',
-            text: '呃啊啊——约哈洛！！你对我做了什么——！！',
+            text: '咳呃……约哈洛！你这卑鄙的家伙，竟然敢在背后对我动手？！',
           },
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '不过是替你把体内剩下的混沌之力再烧旺些罢了。瞧瞧，你最恨的走狗就在面前呢。',
+            text: '不过是替您把体内残留的$R混沌之力$B稍微引出来罢了。&P您瞧，您最痛恨的那个小鬼不就站在面前吗？',
             note: '约哈洛以混沌之心强行引爆多巴洛克体内残力激狂反噬，合理解释多巴洛克扑向凯恩而不听命的矛盾。',
           },
           {
             kind: 'dialogue',
             speaker: '半龙多巴洛克',
-            text: '凯恩……！！杀了你！！先撕碎你！！',
+            text: '哈啊……哈啊……原来是你啊，凯恩！&P想跑？先让我把你彻底撕碎再说！哈哈哈哈！',
           },
           {
             kind: 'narration',
@@ -2611,7 +2611,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '半龙多巴洛克',
-            text: '卓拉德那个老东西……死前还敢伤我！下一个就是你，凯恩！',
+            text: '卓拉德那个顽固的家伙……临死前竟然还敢伤了我这具完美的身体！&P咳哈哈……不过没关系，下一个就轮到你了，凯恩！',
           },
           {
             kind: 'dialogue',
@@ -2637,7 +2637,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '半龙多巴洛克',
-            text: '呃啊啊啊——不够！还不够强！把力量全都给我！',
+            text: '咳嗷嗷嗷！怎么可能……我的身体竟然出现裂痕了！&P不够，这点力量还远远不够啊！',
           },
         ],
       },
@@ -2667,7 +2667,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '约哈洛',
-            text: '啧啧……真是的。本来还打算把她也带走的。',
+            text: '哎……本来还打算把圣女一起带走的，真是有点可惜啊。&P不过继续留在这里也太危险了，我还是先告退好了。',
           },
           {
             kind: 'dialogue',
@@ -2750,7 +2750,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '你真的，没有离开。',
+                text: '你真的……没有离开啊。',
               },
               {
                 kind: 'dialogue',
@@ -2760,7 +2760,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
               {
                 kind: 'dialogue',
                 speaker: '尤希娅',
-                text: '刚才一直很黑，我听见自己说了很多违心的话……可我一直想着，你一定会来找我的。',
+                text: '刚才眼前一直好黑，我听见自己说了很多违心的话……&P可是我心里一直想着，凯恩一定会来找我的。',
               },
             ],
             otherwise: [
@@ -2923,7 +2923,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '鑫迪',
-            text: '教皇死了，首都的军队一时半会儿顾不上城外。我和卡娜先留在外围盯紧审问院残部，同时给艾伦尼报信。',
+            text: '教皇死了，首都的军队一时也顾不上城外。&P我和卡娜先留在外围盯紧审问院的残部，也给艾伦尼报个信吧。',
           },
           {
             kind: 'dialogue',
@@ -2950,7 +2950,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '雷顿',
-            text: '哎呀！光和暗……居然没有互相排斥，一起亮起来了？',
+            text: '哎呀！光和暗的力量……竟然没有互相排斥，反而一起亮起来了？',
           },
           {
             kind: 'dialogue',
@@ -3036,7 +3036,7 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '首都传来的消息你听说了吧。约哈洛当众杀了教皇，你弟弟把圣女救走了，卓拉德死在了骑士团总部。',
+            text: '首都那边传来的消息，你应该也听说了吧。&P约哈洛当众杀了教皇，你弟弟把圣女救走了，就连卓拉德也死在了骑士团总部呢。',
           },
           {
             kind: 'dialogue',
@@ -3046,17 +3046,17 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '死得倒是利索。不过眼前这摊子更麻烦。',
+            text: '是啊，死得倒是干脆。&P不过眼前这件事，可比首都那边麻烦多了呢。',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '贝伦多把冰海之村的旧入口全冰封了，还布了专克一号容器的暗阵，硬闯只会吃亏。',
+            text: '贝伦多把$R冰海之村$B的旧入口全都封死了，而且还布了专门针对你的暗阵。&N要是硬闯的话，只会吃亏的哦。',
           },
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '哼，老东西防我防得倒严实。',
+            text: '哼，贝伦多防我防得还真严实啊。',
           },
           {
             kind: 'dialogue',
@@ -3066,17 +3066,17 @@ export const CHAPTER2_QUESTS: readonly SequelQuest[] = [
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '怎么，改变主意了？',
+            text: '哦~怎么，改变主意了吗？',
           },
           {
             kind: 'dialogue',
             speaker: '凯萨尔',
-            text: '我先南下追查约哈洛的落脚处，再找破阵的钥匙。你留在这儿盯紧贝伦多，别让他把冰层底下的东西转移了。',
+            text: '我先南下去追查约哈洛的落脚处，再找破阵的钥匙。&P你就留在这里盯紧贝伦多吧，别让他把冰层底下的东西转移走了。',
           },
           {
             kind: 'dialogue',
             speaker: '费罗赛普妮',
-            text: '行啊，听你的。',
+            text: '好啊，都听你的~',
             note: '费罗赛普妮表面应承留守，实则已萌生瞒着凯萨尔去见凯恩做交易的念头，无缝衔接第三章 #S46。',
           },
         ],

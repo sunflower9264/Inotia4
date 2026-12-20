@@ -70,7 +70,7 @@ test('主线演出 / quest-323 克劳德的死路反应：结算前有对白，�
     await h.settle();
 
     assert.equal(h.session.status('quest-323'), 'completed');
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('艾尔凡那儿也没有答案')));
+    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('艾尔凡那里也没有答案')));
     assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('多米尼克')));
     assert.deepEqual(h.session.rewardReceiptFor('quest-323'), {
       experience: 3052,
@@ -112,7 +112,7 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
 
   const quest323Texts = dialogueTexts('complete:quest-323', 'settle');
   assert.ok(quest323Texts.includes('咳咳，还没有放弃？'));
-  assert.ok(quest323Texts.includes('艾尔凡那儿也没有答案。他说他也试过，最后还是失败了。'));
+  assert.ok(quest323Texts.includes('艾尔凡那里也没有答案。他说他也试过，最后还是失败了。'));
   assert.ok(dialogueTexts('next:quest-323:quest-324', 'accept').some(text => text.includes('多米尼克') && text.includes('别的门路')));
   assert.deepEqual(scriptNode('complete:quest-323', 'settle').commands, [
     { type: 'quest', command: { type: 'complete', quest: 'quest-323' } },

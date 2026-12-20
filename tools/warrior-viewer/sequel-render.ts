@@ -1,3 +1,4 @@
+import { textRuns } from '../../src/domain/text-markup.ts';
 import type { AxisDelta, SequelChapterId, SequelScene, SequelScriptBlock } from './sequel/types.ts';
 import type { SequelAuditViolation } from './sequel-audit.ts';
 import {
@@ -255,6 +256,21 @@ function formatAxisDelta(effect: AxisDelta): string {
   return effect.note ? `${label} ${sign}（${effect.note}）` : `${label} ${sign}`;
 }
 
+const LIGHT_BACKGROUND_COLORS: Readonly<Record<string, string>> = {
+  '#ffffff': 'inherit',
+  '#00ff00': '#1c7a1c',
+  '#4eff00': '#2f7a00',
+  '#00b4ff': '#0a6f9e',
+  '#7878ff': '#5050c8',
+  '#fcff00': '#8a7c00',
+  '#ff6c00': '#b34a00',
+  '#ff00c0': '#a00078',
+  '#9c00ff': '#6d00b8',
+  '#808080': '#6a6a6a',
+  '#bd9e6b': '#7a6236',
+  '#ff0000': '#bf0000',
+};
+
 function appendLineBlock(
   parent: HTMLElement,
   pClass: string,
@@ -263,9 +279,21 @@ function appendLineBlock(
   textClass: string | undefined,
   text: string,
   note: string | undefined,
+  parseMarkup = false,
 ): void {
   const line = create('p', pClass);
-  line.append(create('span', tagClass, tagText), create('span', textClass, text));
+  const body = create('span', textClass);
+  if (parseMarkup) {
+    for (const run of textRuns(text)) {
+      const span = create('span', undefined, run.text);
+      const color = LIGHT_BACKGROUND_COLORS[run.color.toLowerCase()] ?? run.color;
+      if (color !== 'inherit') span.style.color = color;
+      body.append(span);
+    }
+  } else {
+    body.textContent = text;
+  }
+  line.append(create('span', tagClass, tagText), body);
   parent.append(line);
   appendNote(parent, note);
 }
@@ -273,11 +301,11 @@ function appendLineBlock(
 function appendSequelBlocks(parent: HTMLElement, blocks: readonly SequelScriptBlock[]): void {
   for (const block of blocks) {
     if (block.kind === 'dialogue') {
-      appendLineBlock(parent, 'script-dialogue', 'script-speaker', block.speaker, 'script-line', block.text, block.note);
+      appendLineBlock(parent, 'script-dialogue', 'script-speaker', block.speaker, 'script-line', block.text, block.note, true);
     } else if (block.kind === 'narration') {
-      appendLineBlock(parent, 'sequel-narration', 'script-speaker narration', '系统旁白', 'script-line', block.text, block.note);
+      appendLineBlock(parent, 'sequel-narration', 'script-speaker narration', '系统旁白', 'script-line', block.text, block.note, true);
     } else if (block.kind === 'screen') {
-      appendLineBlock(parent, 'sequel-screen', 'script-speaker', '黑幕旁白', 'script-line', block.text, block.note);
+      appendLineBlock(parent, 'sequel-screen', 'script-speaker', '黑幕旁白', 'script-line', block.text, block.note, true);
     } else if (block.kind === 'direction') {
       appendLineBlock(parent, 'script-direction', 'script-tag', '演出', undefined, block.text, block.note);
     } else if (block.kind === 'choice') {

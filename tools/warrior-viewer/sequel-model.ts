@@ -1,4 +1,4 @@
-import { STORY_SEQUEL_FLAG_LABELS } from './quest-format.ts';
+import { STORY_SEQUEL_FLAG_LABELS, plainText } from './quest-format.ts';
 import type {
   CharacterFateEntry, DestinyAxis, DestinyAxisEntry, EarlyChoiceHook, EpilogueCard,
   SequelChapterId, SequelChapterMeta, SequelChoiceOption, SequelEnding,
@@ -163,6 +163,7 @@ export interface SequelSelectionNeighbors {
 export interface SequelTextEntry {
   readonly source: string;
   readonly text: string;
+  readonly allowMarkup?: boolean;
 }
 
 export type SequelTextEntity =
@@ -278,12 +279,20 @@ function pushTexts(out: SequelTextEntry[], source: string, ...values: readonly (
   }
 }
 
+function pushMarkupText(out: SequelTextEntry[], source: string, text: string | undefined): void {
+  if (text && text.length > 0) out.push({ source, text, allowMarkup: true });
+}
+
 function collectBlockTexts(blocks: readonly SequelScriptBlock[], source: string, out: SequelTextEntry[]): void {
   visitBlocks(blocks, source, (block, src) => {
     if (block.kind === 'dialogue') {
-      pushTexts(out, src, block.speaker, block.text);
+      pushTexts(out, src, block.speaker);
+      pushMarkupText(out, src, block.text);
       pushTexts(out, `${src} · 注释`, block.note);
-    } else if (block.kind === 'narration' || block.kind === 'screen' || block.kind === 'direction') {
+    } else if (block.kind === 'narration' || block.kind === 'screen') {
+      pushMarkupText(out, src, block.text);
+      pushTexts(out, `${src} · 注释`, block.note);
+    } else if (block.kind === 'direction') {
       pushTexts(out, src, block.text);
       pushTexts(out, `${src} · 注释`, block.note);
     } else if (block.kind === 'choice') {
@@ -377,7 +386,8 @@ function collectEpilogueCardTexts(card: EpilogueCard, cardSrc: string, out: Sequ
 function buildSearchText(entries: readonly SequelTextEntry[], extras: readonly string[] = []): string {
   const parts = [...extras];
   for (const entry of entries) {
-    if (entry.text.trim().length > 0) parts.push(entry.text);
+    const visible = entry.allowMarkup ? plainText(entry.text) : entry.text;
+    if (visible.trim().length > 0) parts.push(visible);
   }
   return parts.join('\n').toLowerCase();
 }
