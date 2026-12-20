@@ -39,9 +39,15 @@ test('remove-character also hides a static map placement through the absent flag
 });
 
 test('story presentation keeps the ending narration and omits tutorial tips',()=>{
-  const tips=Object.values(base.scripts).flatMap(script=>script.nodes.flatMap(node=>node.presentation)).filter(action=>action.type==='instant-message');
-  assert.deepEqual(tips.map(action=>action.text),[
-    '祝贺你安全回到了现实世界！','你已经完成了艾诺迪亚4的所有剧情。','后续的故事，请期待下一部作品^^'
+  const tips=Object.entries(base.scripts).flatMap(([scriptName,script])=>
+    script.nodes.flatMap(node=>node.presentation
+      .filter(action=>action.type==='instant-message')
+      .map(action=>({scriptName,text:action.text}))));
+  assert.deepEqual([...new Set(tips.map(tip=>tip.scriptName))],['event-548']);
+  assert.deepEqual(tips.map(tip=>tip.text),[
+    '祝贺你安全回到了现实世界！',
+    '记忆的尘埃落定，现实世界的钟声正在逼近。',
+    '新的篇章已开启：门外的灰烬',
   ]);
 });
 

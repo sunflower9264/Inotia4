@@ -66,7 +66,7 @@ test('lock and retry messages name the number of attempts and the wait',()=>{
 });
 
 test('save formats distinguish readable, future and obsolete versions',()=>{
-  assert.equal(SAVE_FORMAT,100);
+  assert.equal(SAVE_FORMAT,101);
   assert.equal(saveFormatStatus(SAVE_FORMAT),'ok');
   assert.equal(saveFormatStatus(SAVE_FORMAT-1),'obsolete');
   assert.equal(saveFormatStatus(SAVE_FORMAT+1),'future');

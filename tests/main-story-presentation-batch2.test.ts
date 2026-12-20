@@ -97,7 +97,7 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
   const quest100Texts = dialogueTexts('complete:quest-100', 'settle');
   assert.ok(quest100Texts.includes('恩？你找我？'));
   assert.ok(quest100Texts.includes('我是凯恩。卓拉德大人让我来取他委托你打造的$R铠甲$B。'));
-  assert.ok(quest100Texts.includes('哦，是卓拉德大人派来的啊。铠甲还在注入魔法，正缺几样材料。等准备好了，我再麻烦你跑一趟吧。'));
+  assert.ok(quest100Texts.some(text => text.includes('铠甲还在注入魔法') && text.includes('材料')));
   assert.deepEqual(scriptNode('complete:quest-100', 'settle').commands, [
     { type: 'quest', command: { type: 'complete', quest: 'quest-100' } },
   ]);
@@ -113,7 +113,7 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
   const quest323Texts = dialogueTexts('complete:quest-323', 'settle');
   assert.ok(quest323Texts.includes('咳咳，还没有放弃？'));
   assert.ok(quest323Texts.includes('艾尔凡那儿也没有答案。他说他也试过，最后还是失败了。'));
-  assert.ok(quest323Texts.includes('那就去村子西边的空地找$S多米尼克$B吧。那家伙满脑子古怪念头，说不定会知道些别的门路。'));
+  assert.ok(dialogueTexts('next:quest-323:quest-324', 'accept').some(text => text.includes('多米尼克') && text.includes('别的门路')));
   assert.deepEqual(scriptNode('complete:quest-323', 'settle').commands, [
     { type: 'quest', command: { type: 'complete', quest: 'quest-323' } },
   ]);
@@ -130,22 +130,22 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
   assert.equal(scriptNode('complete:quest-104', 'settle').exit.type, 'next');
 
   assert.ok(dialogueTexts('complete:quest-214', 'settle').includes('照这张药单配药。尽快。'));
-  assert.ok(dialogueTexts('complete:quest-214', 'settle').includes('药单给我看看...嗯，这些药材我这儿正好缺了几味。'));
-  assert.ok(dialogueTexts('complete:quest-214', 'settle').includes('你先去德普尼恩南部收集药材吧，我先把药方理一理。'));
+  assert.ok(dialogueTexts('complete:quest-214', 'settle').some(text => text.includes('药单给我看看') && text.includes('缺货')));
+  assert.ok(dialogueTexts('next:quest-214:quest-215', 'accept').some(text => text.includes('德普尼恩南部') && text.includes('泥塘')));
   assert.deepEqual(scriptNode('complete:quest-214', 'settle').commands, [
     { type: 'quest', command: { type: 'complete', quest: 'quest-214' } },
   ]);
   assert.equal(scriptNode('complete:quest-214', 'settle').exit.type, 'next');
 
   assert.ok(dialogueTexts('complete:quest-335', 'settle').includes('你见过多米尼克吗？'));
-  assert.ok(dialogueTexts('complete:quest-335', 'settle').includes('多米尼克...？哦...那家伙清醒的时候，总往村子空地的旧宅跑...嗝...去那儿找找吧。'));
+  assert.ok(dialogueTexts('next:quest-335:quest-336', 'accept').some(text => text.includes('多米尼克') && text.includes('旧宅')));
   assert.deepEqual(scriptNode('complete:quest-335', 'settle').commands, [
     { type: 'quest', command: { type: 'complete', quest: 'quest-335' } },
   ]);
   assert.equal(scriptNode('complete:quest-335', 'settle').exit.type, 'next');
 
-  assert.ok(dialogueTexts('event-563', 'scene-1').includes('门的另一边...就是我最不愿面对的记忆了。'));
-  assert.ok(dialogueTexts('event-563', 'scene-1').includes('害怕也好，不想看也好...都已经走到这里了。'));
+  assert.ok(dialogueTexts('event-563', 'scene-1').some(text => text.includes('最后的记忆')));
+  assert.ok(dialogueTexts('event-563', 'scene-1').some(text => text.includes('回到现实中去')));
   assert.deepEqual(scriptNode('event-563', 'scene-1').commands, []);
   assert.deepEqual(scriptNode('event-563', 'scene-1').exit, {
     type: 'next',
@@ -155,9 +155,8 @@ test('主线演出 / 第二批对白结构守卫：只插对白，命令、出�
     { type: 'flag', flag: 'story:mem5:darius-pending', value: true },
   ]);
 
-  assert.ok(dialogueTexts('event-190', 'scene-1').includes('$G（可这股阴森森的气息...怎么比刚才还要浓。）$B'));
-  assert.ok(dialogueTexts('event-190', 'scene-1').includes('$G（昏暗的走廊一直伸向深处...总觉得有点不对劲。）$B'));
-  assert.ok(dialogueTexts('event-190', 'scene-1').includes('$G（算了，都走到这一步了。穿过这里...就能继续往帝国走了。）$B'));
+  assert.ok(dialogueTexts('event-190', 'scene-1').some(text => text.includes('奇怪的神殿')));
+  assert.ok(dialogueTexts('event-190', 'scene-1').some(text => text.includes('总觉得有点不对劲') && text.includes('继续往帝国走了')));
   assert.deepEqual(scriptNode('event-190', 'scene-1').commands, []);
   assert.deepEqual(scriptNode('event-190', 'scene-1').exit, {
     type: 'next',

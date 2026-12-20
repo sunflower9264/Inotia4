@@ -14,11 +14,11 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '嘿，那边的新面孔！看你握兵器的架势挺稳，有没有兴趣接一单$S巴文迪猎人公会$B的入门悬赏？',
+        text: '嘿，那边的新面孔！看你身手不错，有没有兴趣接一单$S巴文迪猎人公会$B的悬赏？',
       },
       {
         kind: 'npc',
-        text: '目标就在附近：$R哈怒恩丛林1$B的$R盐酸粘液怪$B，还有$R哈怒恩丛林2$B里的$R饥饿的狼首领$B。拿它们练练手，干掉后回来找我领赏靴和赏金吧~',
+        text: '目标就在附近：$R哈怒恩丛林1$B的$R盐酸粘液怪$B，还有$R哈怒恩丛林2$B里的$R饥饿的狼首领$B。干掉后回来找我，这双猎人长靴和赏金都归你~',
       },
     ],
   },
@@ -44,11 +44,11 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '噢~风尘仆仆地从沙漠那边过来，身手应该不赖吧？卡姆兰外头有两头挡着商路的硬茬，正缺个能打的去拔钉子。',
+        text: '噢~刚从沙漠那边过来吧，身手看起来不错。卡姆兰外头有两头挡着商路的魔物，正缺个能打的去解决掉。',
       },
       {
         kind: 'npc',
-        text: '$R卡姆兰南部区域$B的$R死亡之蝎$B，还有$R卡姆兰荒野$B里的$R刺猬仙人掌$B。把这两只头目收拾干净再回村找我，猎人配剑和赏金都不会少你的。',
+        text: '$R卡姆兰南部区域$B的$R死亡之蝎$B，还有$R卡姆兰荒野$B里的$R刺猬仙人掌$B。把它们除掉后回村找我，这把猎人长剑和赏金都不会少你的。',
       },
     ],
   },
@@ -59,11 +59,11 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '咳、咳……不好意思，矿洞里的粉尘实在太呛，我这老气管炎一犯就下不了深层，这单矿山悬赏只好拜托路过的能人了。',
+        text: '不好意思，矿山深处那几头魔物实在棘手，我眼下实在下不去矿洞，这单悬赏只好拜托你了。',
       },
       {
         kind: 'npc',
-        text: '目标一共三个：$R矿山地下2层$B的$R狼人杀人魔扎克$B、$R矿山地下3层$B的$R永恒饥饿之蛆虫$B，还有盘踞在$R矿山地下4层$B的$R钢铁魔箱怪$B。劳驾替我清掉，完事回矮人部落找我结算。',
+        text: '目标一共三个：$R矿山地下2层$B的$R狼人杀人魔扎克$B、$R矿山地下3层$B的$R永恒饥饿之蛆虫$B，还有盘踞在$R矿山地下4层$B的$R钢铁魔箱怪$B。解决后回矮人部落找我领赏吧。',
       },
     ],
   },
@@ -74,11 +74,11 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '吓——哦，是活人啊！别误会，我才不是怕这神殿太阴森，只是独自守太久没个伴……',
+        text: '吓——哦，总算来了个活人！这神殿里半天见不着人影，能帮我接下这单悬赏吗？',
       },
       {
         kind: 'npc',
-        text: '这儿压着一单中级硬活：$R钢之兽人沼泽地区1$B的$R恶魔典籍$B、$R霍尔干峡谷3$B的$R传说中的银狼$B，还有$R骨之兽人区域1$B的$R霍尔干火熊$B。',
+        text: '这次的目标有五个：$R钢之兽人沼泽地区1$B的$R恶魔典籍$B、$R霍尔干峡谷3$B的$R传说中的银狼$B，还有$R骨之兽人区域1$B的$R霍尔干火熊$B。',
       },
       {
         kind: 'npc',
@@ -97,7 +97,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '$R德罗斯洞穴$B里专咬冒险者的$R乱咬东西的魔箱怪$B、$R德罗斯湿地1$B的$R红鼻子湿地乌龟$B，还有$R德罗斯湿地2$B的$R黑色网纹毒蛇$B。全放倒后回潘德利村找我，我这儿还有更棘手的活等你呢。',
+        text: '$R德罗斯洞穴$B里的$R乱咬东西的魔箱怪$B、$R德罗斯湿地1$B的$R红鼻子湿地乌龟$B，还有$R德罗斯湿地2$B的$R黑色网纹毒蛇$B。全部解决后回潘德利村找我领赏吧。',
       },
     ],
   },
@@ -108,7 +108,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '好久不见！你早不是当初在丛林边热身的新手了~如今这片林子和修道院不太平，冒出来几个难缠的家伙。',
+        text: '好久不见！如今这片林子和修道院都不太平，又冒出来几个难缠的家伙。',
       },
       {
         kind: 'npc',
@@ -142,7 +142,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '哎呀，总算见到正主了！赏金簿上早传遍了你的名号~这单高阶悬赏我特意替你留着。',
+        text: '听说你一路解决了不少棘手的悬赏，我这儿有几个难缠的目标，想不想接？',
       },
       {
         kind: 'npc',
@@ -150,7 +150,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '再除掉$R眼球怪栖息地2$B的$R魅惑之眼球怪$B和$R德普尼恩西部$B的$R猛毒丛林蜘蛛$B。解决后回罗尼恩村找我领赏，到时候再谈谈进公会的事如何？',
+        text: '再除掉$R眼球怪栖息地2$B的$R魅惑之眼球怪$B和$R德普尼恩西部$B的$R猛毒丛林蜘蛛$B。全部解决后回罗尼恩村找我领赏吧。',
       },
     ],
   },
@@ -180,7 +180,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '嘿嘿，总算来了个靠得住的帮手。我一个人类站在这雪之精灵部落里，总觉得周围的精灵都在瞅我，正想找人接下这单冰原悬赏呢。',
+        text: '嘿嘿，总算来了个靠得住的帮手。这片雪原深处有三个难缠的悬赏目标，有兴趣接下吗？',
       },
       {
         kind: 'npc',
@@ -195,7 +195,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '能在浓雾锁死的村子里遇上顶尖好手，倒也稀奇。困在这儿出不去，发发悬赏是我最后的消遣了。',
+        text: '没想到浓雾封锁的村子里还能遇上像你这样的好手。',
       },
       {
         kind: 'npc',
@@ -220,13 +220,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'fusion-machine-3d13b5ee',
         speaker: '融合器',
-        text: '滋滋，别光顾着往外走！想要组合配方，先去黑暗教团的仓库捡 5 个铁块来。',
-      },
-      {
-        kind: 'npc',
-        actor: 'fusion-machine-3d13b5ee',
-        speaker: '融合器',
-        text: '仓库地上散落着不少铁块，什么时候缺配方，随时再捡 5 个来换就行。',
+        text: '滋滋！去黑暗教团的仓库帮我捡 5 个铁块来，我给你样好东西。',
       },
     ],
   },
@@ -245,7 +239,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'fusion-machine-9942e2a8',
         speaker: '融合器',
-        text: '虚弱的仙人掌就在哈肯沙漠5，椰子树果实去绿洲地上就能捡到。常来光顾，组合配方管够噢。',
+        text: '虚弱仙人掌就在哈肯沙漠5，椰子树果实去绿洲地上就能捡到。拿来就送你组合配方噢。',
       },
     ],
   },
@@ -257,12 +251,12 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         speaker: '融合器',
-        text: '嘎吱……底座又松得直晃！快去$R被污染的神殿地下2层$B帮我找回$R1个融合器固定装置$B。',
+        text: '嘎吱……底座又松了！快去$R被污染的神殿地下2层$B帮我找回$R融合器固定装置$B。',
       },
       {
         kind: 'npc',
         speaker: '融合器',
-        text: '老毛病隔阵子就犯，每次帮我修稳，我都拿珍藏几十年的$R组合配方$B报答你。',
+        text: '老毛病隔阵子就会犯，只要帮我修好，我就送你$R组合配方$B当酬劳。',
       },
     ],
   },
@@ -277,12 +271,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '融合器',
         text: '嗡嗡！我刚换上新型融合炉，马上就要造出了不得的杰作！去哈怒恩丛林1捡 3 个巨石，再去哈怒恩丛林2捡 3 个枯树枝回来。',
       },
-      {
-        kind: 'npc',
-        actor: 'fusion-machine-3d13b5ee',
-        speaker: '融合器',
-        text: '伟大发明都得反复试验，随时再送几批材料过来，组合配方照次给你！',
-      },
     ],
   },
   {
@@ -294,13 +282,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'fusion-machine-abc1ecb0',
         speaker: '融合器',
-        text: '别用那种眼神看我，站在这悬崖风口里也得靠自己往上爬。去比奥利安草原7找草原乌龟拿 3 个龟壳，再去卢安克峡谷1找峡谷火熊拿 3 个胆囊。',
-      },
-      {
-        kind: 'npc',
-        actor: 'fusion-machine-abc1ecb0',
-        speaker: '融合器',
-        text: '我自己吞进肚子里慢慢升级就行。只要你肯多送几趟，组合配方绝不亏待你。',
+        text: '我打算给自己升个级。去比奥利安草原7找草原乌龟拿 3 个龟壳，再去卢安克峡谷1找峡谷火熊拿 3 个胆囊回来吧。',
       },
     ],
   },
@@ -315,12 +297,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '融合器',
         text: '哎哟，又被扎了！艾多伦丛林4这帮没长眼的树丛蝎子，路过就拿尾巴戳我外壳，快帮我消灭 4 只！',
       },
-      {
-        kind: 'npc',
-        actor: 'fusion-machine-417ebc09',
-        speaker: '融合器',
-        text: '它们赶走一批又会冒出来，以后随时可以再来除掉一批，组合配方照给。',
-      },
     ],
   },
   {
@@ -332,13 +308,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'fusion-machine-390578f3',
         speaker: '融合器',
-        text: '站住，活人！这片林子里的精灵从来没人用我，自我改造可不能停！去西边永恒之森4打翅膀粘液怪拿 3 个粘液怪之碎块，再去永恒之森2或3打树丛怪拿 3 个树丛怪物的枝干。',
-      },
-      {
-        kind: 'npc',
-        actor: 'fusion-machine-390578f3',
-        speaker: '融合器',
-        text: '多送几批料过来，组合配方管够，也帮我多介绍点客人啊。',
+        text: '喂，等一下！我正打算进行自我改造，缺两样材料：去西边永恒之森4从翅膀粘液怪身上拿 3 个粘液怪之碎块，再去永恒之森2或3从树丛怪身上拿 3 个树丛怪物的枝干。',
       },
     ],
   },
@@ -352,12 +322,6 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         actor: 'fusion-machine-0aa8ba92',
         speaker: '融合器',
         text: '别误会，我可不是在求你帮忙。白色山谷1、2和冰之要塞里散着红、灰、绿三种魔力结晶，你去各捡 3 个回来，省得碍眼。',
-      },
-      {
-        kind: 'npc',
-        actor: 'fusion-machine-0aa8ba92',
-        speaker: '融合器',
-        text: '伟大精灵的造物从不吝啬赏赐，每次备齐送来，组合配方随你拿。呵呵呵呵~',
       },
     ],
   },
@@ -374,7 +338,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
       {
         kind: 'npc',
         speaker: '融合器',
-        text: '请去$R冥河之路2$B，从$R精灵战士们的遗骸$B中替我找回刻着名字的$R融合器管理员的项链$B。记忆总是反复消散，若你愿意再来帮忙，我只能以$R组合配方$B相赠。',
+        text: '请去$R冥河之路2$B，从$R精灵战士们的遗骸$B里替我找回刻着我名字的$R项链$B吧。我的记忆总是反复消散，只要你肯帮忙，我会拿$R组合配方$B报答你。',
       },
     ],
   },
@@ -387,13 +351,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'fusion-machine-679fb40c',
         speaker: '融合器',
-        text: '嘘，轻点走！踩着雪地咯吱响，吵得我静不下心！宁静平原的 3 只红眼狼和东边领悟之森的 4 只澳洲毒蛇更吵，快去让它们闭嘴！',
-      },
-      {
-        kind: 'npc',
-        actor: 'fusion-machine-679fb40c',
-        speaker: '融合器',
-        text: '什么时候又吵起来，你就随时再来帮我解决。组合配方归你，清静归我。',
+        text: '吵死了，静不下心来！宁静平原的 3 只红眼狼和东边领悟之森的 4 只澳洲毒蛇闹个不停，快去让它们闭嘴！',
       },
     ],
   },
@@ -406,13 +364,7 @@ export const BATCH4C_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'fusion-machine-d14105d8',
         speaker: '融合器',
-        text: '呼呼呼！这地下神殿正适合来一场惊人的大融合！去神殿地下3层找不完整的生命体弄 3 个不完整生命体的鞭毛，再去巡礼之路找被诅咒者弄 3 个被诅咒者的刀刃！',
-      },
-      {
-        kind: 'npc',
-        actor: 'fusion-machine-d14105d8',
-        speaker: '融合器',
-        text: '只要我这身铁皮还没冒烟散架，随时欢迎再送材料来，组合配方照单奉上！',
+        text: '呼呼呼！这地下神殿正适合来一场惊人的大融合！去神殿地下3层找不完整生命体弄 3 个不完整生命体的鞭毛，再去巡礼之路找被诅咒者弄 3 个被诅咒者的刀刃！',
       },
     ],
   },

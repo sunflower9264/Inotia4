@@ -65,9 +65,9 @@ function serializeOwnership(ownership: ComputedStoryOwnership): string {
 }
 
 test('任务、事件与脚本都带显式归属字段', () => {
-  assert.equal(campaign.quests.length, 352);
-  assert.equal(campaign.events.length, 672);
-  assert.equal(Object.keys(campaign.scripts).length, 1011);
+  assert.equal(campaign.quests.length, 422);
+  assert.equal(campaign.events.length, 859);
+  assert.equal(Object.keys(campaign.scripts).length, 1198);
 
   for (const quest of campaign.quests) {
     assert.ok(typeof quest.groupId === 'string' && quest.groupId.length > 0, `${quest.id} 缺少 groupId`);

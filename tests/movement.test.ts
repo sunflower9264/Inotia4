@@ -9,9 +9,9 @@ import { MovementInterpolation } from '../src/rendering/movement-interpolation.t
 import { GAME_FRAME_TIMING, installFrameLimitClock } from '../src/application/game-timing.ts';
 import { WalkRoute } from '../src/domain/walk-route.ts';
 import type { CollisionMap, Point } from '../src/domain/navigation.ts';
-import { storyScriptActions } from './support/story-fixtures.ts';
 import type { Campaign } from '../src/domain/campaign.ts';
 import type { WorldIndex, WorldMap } from '../src/domain/content.ts';
+import { MAX_STORY_CALL_DEPTH, storyExitTargets, type StoryNodeRef } from '../src/domain/story-graph.ts';
 import type { PerformanceAction } from '../src/domain/story-performance.ts';
 
 const require = createRequire(import.meta.url);
@@ -320,52 +320,179 @@ test('routes retry after a blocker moves and fail without teleporting when the d
     if (!clear) assert.notDeepEqual(player.actor.position(), route.destination);
   }
 });
+interface CastMemberSnapshot {
+  readonly id: string;
+  readonly actor: string;
+  readonly x: number;
+  readonly y: number;
+  readonly enabled: boolean;
+  readonly unpositioned: boolean;
+}
+interface StageSnapshot {
+  readonly map: string;
+  readonly members: readonly CastMemberSnapshot[];
+}
+
 test('all authored walks complete with actual Arcade collisions, including parallel casts', () => {
   const read = (file: string) => JSON.parse(fs.readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8'));
   const campaign = read('content/campaign.json') as Campaign, world = read('content/world.json') as WorldIndex;
   const maps = new Map(world.maps.map(m => [m.id, read(m.file) as WorldMap]));
-  let walks = 0;
+  const emptyStage: StageSnapshot = { map: '', members: [] };
+  const flatten = (a: PerformanceAction): Exclude<PerformanceAction, { type: 'parallel' }>[] =>
+    a.type === 'parallel' ? a.actions.flatMap(flatten) : [a];
+  const stageSignature = (state: StageSnapshot): string =>
+    !state.map
+      ? ''
+      : `${state.map}|${state.members
+          .map(m => `${m.id}:${m.actor}:${Math.round(m.x * 100)}:${Math.round(m.y * 100)}:${m.enabled ? 1 : 0}:${m.unpositioned ? 1 : 0}`)
+          .join(',')}`;
+  const executedWalks = new Set<string>();
+  let totalBranchWalks = 0;
+
   for (const script of Object.keys(campaign.scripts).filter(name => !name.includes(':'))) {
-    const actions = storyScriptActions(campaign, script);
-    let f: ReturnType<typeof fixture> | undefined;
-    let currentMap = '';
-    const cast = new Map<string, ReturnType<ReturnType<typeof fixture>['add']>>();
-    const unpositioned = new Set<string>();
-    const flatten = (a: PerformanceAction): Exclude<PerformanceAction, { type: 'parallel' }>[] => a.type === 'parallel' ? a.actions.flatMap(flatten) : [a];
-    for (const action of actions) {
-      if (action.type === 'dialogue' || action.type === 'choice' || action.type === 'quest-popup') continue;
-      if (action.type === 'stage') {
-        cast.clear(); unpositioned.clear();
-        currentMap = action.map;
-        f = fixture(maps.get(action.map)!);
-        const player = f.add(action, world.actors[campaign.start.actor], false, true); player.body.enable = action.playerVisible; cast.set('player', player);
-        for (const member of action.cast) {
-          const e = f.add(member, world.actors[member.actor], false, true);
-          e.body.enable = member.visible; cast.set(member.id, e);
+    const pending: { reference: StoryNodeRef; state: StageSnapshot; stack: StoryNodeRef[] }[] = [
+      { reference: { script, node: campaign.scripts[script]!.entry }, state: emptyStage, stack: [] },
+    ];
+    const seen = new Set<string>();
+    let visits = 0;
+
+    while (pending.length) {
+      const { reference, state, stack } = pending.pop()!;
+      const stackKey = stack.map(ref => `${ref.script}/${ref.node}`).join('>');
+      const visitKey = `${reference.script}/${reference.node}|${stackKey}|${stageSignature(state)}`;
+      if (seen.has(visitKey)) continue;
+      seen.add(visitKey);
+      assert.ok(++visits <= 100_000, `${script}: 演出分支走位模拟超过节点上限`);
+
+      const node = campaign.scripts[reference.script]?.nodes.find(entry => entry.id === reference.node);
+      assert.ok(node, `剧情节点缺失：${reference.script}/${reference.node}`);
+
+      let f: ReturnType<typeof fixture> | undefined;
+      let currentMap = state.map;
+      let materialized = false;
+      const cast = new Map<string, { actor: string; entry: ReturnType<ReturnType<typeof fixture>['add']> }>();
+      const unpositioned = new Set<string>();
+
+      const ensureStage = (): ReturnType<typeof fixture> | undefined => {
+        if (materialized) return f;
+        materialized = true;
+        if (!state.map) return undefined;
+        currentMap = state.map;
+        f = fixture(maps.get(state.map)!);
+        for (const member of state.members) {
+          const entry = f.add({ x: member.x, y: member.y }, world.actors[member.actor], false, true);
+          entry.body.enable = member.enabled;
+          cast.set(member.id, { actor: member.actor, entry });
           if (member.unpositioned) unpositioned.add(member.id);
         }
-        f.check(); continue;
-      }
-      if (!f) continue;
-      const routes: { route: WalkRoute; entry: ReturnType<typeof f.add>; id: string }[] = [];
-      for (const a of flatten(action)) {
-        if (!('target' in a) || !a.target) continue;
-        const entry = cast.get(a.target); if (!entry) continue;
-        if (a.type === 'appear') { assert.ok(f.navigation.terrainFree(a), `${script}/${currentMap} ${a.target} appear (${a.x},${a.y})`); entry.body.reset(a.x, a.y); entry.body.updateFromGameObject(); entry.body.enable = true; unpositioned.delete(a.target); }
-        if (a.type === 'show' && !unpositioned.has(a.target)) entry.body.enable = true;
-        if (a.type === 'leave') entry.body.enable = false;
-        if (a.type === 'walk') {
-          if (!entry.body.enable || unpositioned.has(a.target)) continue;
-          const route = new WalkRoute(f.navigation, entry.actor, a, a.speedPxPerSecond);
-          entry.body.setImmovable(false); entry.body.walk(route, a.speedPxPerSecond); routes.push({ route, entry, id: a.target }); walks++;
+        return f;
+      };
+
+      const applyStage = (action: Extract<PerformanceAction, { type: 'stage' }>): void => {
+        materialized = true;
+        cast.clear();
+        unpositioned.clear();
+        currentMap = action.map;
+        f = fixture(maps.get(action.map)!);
+        const player = f.add(action, world.actors[campaign.start.actor], false, true);
+        player.body.enable = action.playerVisible;
+        cast.set('player', { actor: campaign.start.actor, entry: player });
+        for (const member of action.cast) {
+          const entry = f.add(member, world.actors[member.actor], false, true);
+          entry.body.enable = member.visible;
+          cast.set(member.id, { actor: member.actor, entry });
+          if (member.unpositioned) unpositioned.add(member.id);
+        }
+        f.check();
+      };
+
+      if (node.stage) applyStage(node.stage);
+
+      for (let actionIndex = 0; actionIndex < node.presentation.length; actionIndex++) {
+        const action = node.presentation[actionIndex]!;
+        if (action.type === 'dialogue' || action.type === 'choice' || action.type === 'quest-popup') continue;
+        if (action.type === 'stage') {
+          applyStage(action);
+          continue;
+        }
+        const leafActions = flatten(action);
+        if (!leafActions.some(a => a.type === 'appear' || a.type === 'show' || a.type === 'leave' || a.type === 'walk')) continue;
+        const stage = ensureStage();
+        if (!stage) continue;
+        const routes: { route: WalkRoute; entry: ReturnType<typeof stage.add>; id: string }[] = [];
+        for (let subIndex = 0; subIndex < leafActions.length; subIndex++) {
+          const a = leafActions[subIndex]!;
+          if (!('target' in a) || !a.target) continue;
+          const member = cast.get(a.target);
+          if (!member) continue;
+          const { entry } = member;
+          if (a.type === 'appear') {
+            assert.ok(stage.navigation.terrainFree(a), `${reference.script}/${node.id}/${currentMap} ${a.target} appear (${a.x},${a.y})`);
+            entry.body.reset(a.x, a.y);
+            entry.body.updateFromGameObject();
+            entry.body.enable = true;
+            unpositioned.delete(a.target);
+          }
+          if (a.type === 'show' && !unpositioned.has(a.target)) entry.body.enable = true;
+          if (a.type === 'leave') entry.body.enable = false;
+          if (a.type === 'walk') {
+            if (!entry.body.enable || unpositioned.has(a.target)) continue;
+            const route = new WalkRoute(stage.navigation, entry.actor, a, a.speedPxPerSecond);
+            entry.body.setImmovable(false);
+            entry.body.walk(route, a.speedPxPerSecond);
+            routes.push({ route, entry, id: a.target });
+            executedWalks.add(`${reference.script}/${node.id}/${actionIndex}/${subIndex}`);
+            totalBranchWalks++;
+          }
+        }
+        for (let i = 0; routes.some(r => r.route.state === 'walking') && i < 3000; i++) {
+          stage.step();
+          stage.check();
+          for (const r of routes) {
+            if (r.route.state === 'arrived') {
+              r.entry.body.halt();
+              r.entry.body.setImmovable(true);
+            }
+          }
+        }
+        for (const r of routes) {
+          assert.equal(
+            r.route.state,
+            'arrived',
+            `${reference.script}/${node.id}/${r.id}: ${r.route.error?.message}; ${JSON.stringify(r.entry.actor.position())} → ${JSON.stringify(r.route.destination)}; path ${JSON.stringify(stage.navigation.path(r.entry.actor, r.route.destination))}; cast ${JSON.stringify([...cast].filter(([, m]) => m.entry.actor.enabled()).map(([id, m]) => [id, m.entry.actor.position()]))}`,
+          );
+          r.entry.body.halt();
+          r.entry.body.setImmovable(true);
         }
       }
-      for (let i = 0; routes.some(r => r.route.state === 'walking') && i < 3000; i++) {
-        f.step(); f.check();
-        for (const r of routes) if (r.route.state === 'arrived') { r.entry.body.halt(); r.entry.body.setImmovable(true); }
+
+      const clearsStage = node.exit.type === 'waitEncounter'
+        || node.commands.some(command => command.type === 'travel' || (command.type === 'world' && command.command.kind === 'travel'));
+      const after: StageSnapshot = clearsStage
+        ? emptyStage
+        : !materialized
+          ? state
+          : {
+              map: currentMap,
+              members: [...cast].map(([id, { actor, entry }]) => {
+                const pos = entry.actor.position();
+                return { id, actor, x: pos.x, y: pos.y, enabled: entry.body.enable, unpositioned: unpositioned.has(id) };
+              }),
+            };
+
+      if (node.exit.type === 'call') {
+        assert.ok(stack.length < MAX_STORY_CALL_DEPTH, `${script}: 剧情调用层级超过限制`);
+        pending.push({ reference: node.exit.target, state: after, stack: [...stack, node.exit.then] });
+      } else if (node.exit.type === 'end' && stack.length) {
+        pending.push({ reference: stack.at(-1)!, state: after, stack: stack.slice(0, -1) });
+      } else {
+        for (const target of storyExitTargets(node.exit)) {
+          pending.push({ reference: target, state: after, stack });
+        }
       }
-      for (const r of routes) { assert.equal(r.route.state, 'arrived', `${script}/${r.id}: ${r.route.error?.message}; ${JSON.stringify(r.entry.actor.position())} → ${JSON.stringify(r.route.destination)}; path ${JSON.stringify(f.navigation.path(r.entry.actor,r.route.destination))}; cast ${JSON.stringify([...cast].filter(([,e])=>e.actor.enabled()).map(([id,e])=>[id,e.actor.position()]))}`); r.entry.body.halt(); r.entry.body.setImmovable(true); }
     }
   }
-  assert.equal(walks, 1278);
+
+  assert.ok(totalBranchWalks > executedWalks.size, `分支汇合点应覆盖多路前置位置：branch=${totalBranchWalks}, unique=${executedWalks.size}`);
+  assert.equal(executedWalks.size, 1298);
 });

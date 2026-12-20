@@ -42,7 +42,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'trainees-leader-324',
         speaker: '训练兵组长',
-        text: '单靠我们自己根本冲不过去，请您帮忙清理出口通道的封锁，再回来带我们撤离！',
+        text: '单靠我们自己根本冲不过去，请您帮忙打通出口通道，再回来带我们撤离！',
       },
     ],
   },
@@ -86,7 +86,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'story-drow-adjutant-579de5c2',
         speaker: '暗精灵副官',
-        text: '我先一步回去禀报。你们进$R暗精灵灵魂区域$B找$S暗精灵队长$B吧，他手里正有那把短剑。',
+        text: '你们进$R暗精灵灵魂区域$B找$S暗精灵队长$B吧，他手里正有那把短剑。',
       },
     ],
   },
@@ -124,7 +124,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'milriah-2e303d53',
         speaker: '米莉儿',
-        text: '能去胡同里收缴 3 批被遗弃的武器交给我吗？至少别让那些兵器落到坏人手里。',
+        text: '能去小巷里收缴 3 批被遗弃的武器交给我吗？至少别让那些兵器落到坏人手里。',
       },
     ],
   },
@@ -137,7 +137,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
-        text: '哦，凯恩，你来得正好~我正在做一项能召唤稀有武器的新研究，就缺个能打的帮手。',
+        text: '哦，是凯恩啊~我正在做一项能召唤稀有武器的新研究，正缺个靠得住的帮手。',
       },
       {
         kind: 'kiyan',
@@ -224,16 +224,6 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         text: '沼泽植物之根、沼泽蛇之毒、潮湿粘液怪之果冻，这三味店里全空了。要现采的话，德普尼恩南部深处的泥塘边都有，只是那片泥塘一直被沼泽怪占着。',
       },
       {
-        kind: 'kiyan',
-        text: '位置在哪。',
-      },
-      {
-        kind: 'npc',
-        actor: 'herbal-pharmicist-mabel-10b5f0ef',
-        speaker: '药剂师 莫贝尔',
-        text: '出村往南走到底，泥味最重的那片水洼就是。',
-      },
-      {
         kind: 'npc',
         actor: 'story-eara-e221699c',
         speaker: '尤希娅',
@@ -253,7 +243,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'herbal-pharmicist-mabel-10b5f0ef',
         speaker: '药剂师 莫贝尔',
-        text: '好，这三味先稳住伤势。最后还差一味眼球怪女王的魔力袋，在德普尼恩南边的眼球怪栖息地深处可以找到。',
+        text: '好，我先处理这三味药材。最后还差一味眼球怪女王的魔力袋，在德普尼恩南边的眼球怪栖息地深处可以找到。',
       },
     ],
   },
@@ -295,7 +285,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
       },
     ],
   },
-  // #310 多米尼克（前置 complete:quest-323 已交代清楚）
+  // #310 多米尼克
   {
     kind: 'insert-node-dialogue',
     questId: 'quest-324',
@@ -304,12 +294,14 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
     position: 'end',
     lines: [
       {
-        kind: 'kiyan',
-        text: '去问问吧。',
+        kind: 'npc',
+        actor: 'claude-e6e221a8',
+        speaker: '克劳德',
+        text: '那就去村子西边的空地找$S多米尼克$B吧。那家伙满脑子古怪念头，说不定会知道些别的门路。',
       },
     ],
   },
-  // #322 旧宅（前置 complete:quest-335 已交代清楚）
+  // #322 旧宅
   {
     kind: 'insert-node-dialogue',
     questId: 'quest-336',
@@ -318,8 +310,10 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
     position: 'end',
     lines: [
       {
-        kind: 'kiyan',
-        text: '去$R浓雾村庄空地$B的$R旧宅$B看看。',
+        kind: 'npc',
+        actor: 'rummy-5ae20bb9',
+        speaker: '醉鬼',
+        text: '多米尼克……？哦，那家伙清醒的时候，总往$R浓雾村庄空地$B的$R旧宅$B跑……嗝……去那儿找找吧。',
       },
     ],
   },
@@ -351,7 +345,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'robbins-76d09f5c',
         speaker: '拉宾斯',
-        text: '现在只差最后两样主料就能完工啦~去$R哈怒恩丛林$B弄来 2 个粘液怪之结晶和 1 个红髻狼的心脏，我马上为你打造项链！',
+        text: '现在只差最后两样主料就能完工了！去$R哈怒恩丛林$B弄来 2 个粘液怪之结晶和 1 个红髻狼的心脏，我马上为你打造项链！',
       },
     ],
   },
@@ -367,7 +361,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'milriah-2e303d53',
         speaker: '米莉儿',
-        text: '不过只要那些逃兵还躲在暗处，小巷里就永远安生不了。能再去帝国首都小巷，把 3 名领头闹事的凶恶的逃兵一并抓获吗？',
+        text: '不过只要那些逃兵还躲在暗处，小巷里就永远安生不了。能再去帝国首都小巷，把 3 名领头闹事的凶恶逃兵也抓起来吗？',
       },
     ],
   },
@@ -437,7 +431,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'milriah-2e303d53',
         speaker: '米莉儿',
-        text: '武器收齐了，接下来能再去胡同里把剩下带头的 3 名凶恶的逃兵也一并拿下吗？',
+        text: '武器收齐了，接下来能再去小巷里，把那 3 名凶恶的逃兵也抓起来吗？',
       },
     ],
   },
@@ -504,7 +498,7 @@ export const BATCH3_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
-        text: '老样子，先去凑齐 3 个邪恶的蝙蝠翼、3 个坚硬的头骨和 3 个黑色粘液。武器这边我替你留着位子~',
+        text: '老样子，先去凑齐 3 个邪恶的蝙蝠翼、3 个坚硬的头骨和 3 个黑色粘液。材料一到，我就替你准备新武器~',
       },
     ],
   },

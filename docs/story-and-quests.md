@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 剧情编排、任务状态机与电影舞台
-updated: 2026-12-19
+updated: 2026-12-20
 sources:
   - public/content/campaign.json
   - src/domain/content.ts
@@ -78,6 +78,9 @@ sources:
   - tools/migrate-lit-narration.ts
   - tools/apply-quest-dialogues.ts
   - tools/derive-quest-places.ts
+  - tools/integrate-sequel.ts
+  - tools/sequel-integration/early-hooks-patch.ts
+  - tools/sequel-integration/sequel-compiler.ts
   - tools/quest-dialogue-packs/index.ts
   - src/ui/formal-ui-view.ts
   - tools/warrior-viewer/quest-model.ts
@@ -92,6 +95,7 @@ sources:
   - tools/generate-story-changes-baseline.ts
   - tests/quest-workbench.test.ts
   - tests/story-changes-workbench.test.ts
+  - tests/sequel-workbench.test.ts
   - tests/formal-ui-narration.test.ts
 related:
   - architecture.md
@@ -103,9 +107,11 @@ related:
 
 # 剧情编排、任务状态机与电影舞台
 
-`public/content/campaign.json` 是全游戏剧情、任务、触发事件与永久世界摆放的唯一源文件（当前包含 352 个正式任务、185 个任务组、672 条触发事件、1011 段脚本与 891 张舞台；所有任务均为玩家可见的正式主线/支线，关卡战斗、路障/铁门/开关交互、章节确认门与状态标记全部由原生遭遇战、`source: 'near'` 事件、`itemDropRules` 与 `StoryWorldState.flags` 表达）。
+`public/content/campaign.json` 是全游戏剧情、任务、触发事件与永久世界摆放的唯一源文件（当前包含 422 个正式任务（352 条原篇 + 70 条续篇）、199 个任务组、859 条触发事件、1198 段脚本与 1113 张舞台；所有任务均为玩家可见的正式主线/支线，关卡战斗、路障/铁门/开关交互、章节确认门与状态标记全部由原生遭遇战、`source: 'near'` 事件、`itemDropRules` 与 `StoryWorldState.flags` 表达）。
 
 2026-12-15 完成第 7 章至终章主线、凯恩的记忆 25 任务、终局 14 任务与 43 条单次支线的去刷子化重构：单次支线统一收束为单场锁区遭遇战（`StoryEncounter` + `barriers`，败退撤墙可重打）、原生精英/1 至 2 目标短猎，或保留 `targetChanges` 的低频残血活捉；9 条可重复融合器支线只润色接取台词，目标、奖励与原版完成台词保持不变（详见 [log.md](log.md)）。
+
+2026-12-20 完成续篇战役正式合入并升档 `SAVE_FORMAT = 101`：由幂等编译器 `tools/integrate-sequel.ts`（`node tools/integrate-sequel.ts --check | --write`）统一编译，在原篇 7 处早中期剧情节点写入抉择钩子并在 `#60`（`event-141`）补入独自越狱分支，接续合入 70 条续篇任务（64 主线 + 6 支线、14 个任务组、187 条事件/脚本、42 场遭遇战与 137 处声明式摆放），经纯无状态加权计数条件 `flag-count` 收束为 4 条互斥结局（详见 [log.md](log.md)）。
 
 ## 1. 一条剧情从触发到落地的完整链路
 
@@ -134,7 +140,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 1. **舞台不直接改正式世界**：`StoryStageScene` 拥有独立的地图、移动世界、衣柜与纹理租约，演出跨图不改变正式地图的访问计数、宝箱或泉水状态；只有节点提交成功才修改 `Session` 与 `StoryWorldState`。真正切图必须通过节点的 `travel` 命令完成。
 2. **任务完成看 `QuestBook`，不看演出是否播完**：节点需要先播放完 `presentation`，再同步提交 `commands` 与下一游标；状态需在两句对白之间改变时必须拆成两个节点。演出以伙伴入队或人物退场收尾并交还操作时，应在执行该动作的节点直接 `end`，让存档同时记住人物变化和事件完成。
 3. **空结束节点自动折叠**：当 `next` 指向的目标节点没有 `presentation`、`commands` 和 `stage` 且出口为 `end`，同时当前无 `call` 调用栈时，`StoryRuntime` 在当前节点同一次提交内直接完成事件（有调用栈时不折叠，防止把弹栈返回误判为事件结束）。
-4. **每张舞台写明具体地图**：`stage.map` 是演出的真实地图，舞台主角、演员和走位终点都按这张图校验；内容里不存在“沿用当前地图”的舞台，单图事件脚本均声明具体舞台（多图任意顺序触发的事件如 4 间封印室的 `event-400` 与雪原东/西/北三岔口的 `event-299` 均按 `world.map` 分支到各自具体舞台）。演出从声明地图准备场景，手动触发与自然触发播放同一张图；跨图触发（含 `retainPlayerPosition: true` 舞台）在交还控制权时统一将正式世界落到该舞台的 `stage.map`。静态走位校验与 `StoryStageScene` 的 `setGhost(visual, controlled)` 一致按地形判定（受控演员互不阻挡），且同时校验 `retainPlayerPosition` 回退坐标 `terrainFree`。全量核对用 `npm run audit:stage-maps`（891 张舞台、0 缺失地图、0 无舞台事件脚本、0 残留旧标记）。
+4. **每张舞台写明具体地图**：`stage.map` 是演出的真实地图，舞台主角、演员和走位终点都按这张图校验；内容里不存在“沿用当前地图”的舞台，单图事件脚本均声明具体舞台（多图任意顺序触发的事件如 4 间封印室的 `event-400` 与雪原东/西/北三岔口的 `event-299` 均按 `world.map` 分支到各自具体舞台）。演出从声明地图准备场景，手动触发与自然触发播放同一张图；跨图触发（含 `retainPlayerPosition: true` 舞台）在交还控制权时统一将正式世界落到该舞台的 `stage.map`。静态走位校验与 `StoryStageScene` 的 `setGhost(visual, controlled)` 一致按地形判定（受控演员互不阻挡），且同时校验 `retainPlayerPosition` 回退坐标 `terrainFree`。全量核对用 `npm run audit:stage-maps`（1113 张舞台、0 缺失地图、0 无舞台事件脚本、0 残留旧标记）。
 
 ## 2. 任务状态机（`QuestBook`）与 `campaign.json` 规范
 
@@ -142,7 +148,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 
 | 关键字段 | 语义与规则 |
 |---|---|
-| `availableWhen` | 开放条件（`StoryCondition`，定义在 `src/domain/story-condition.ts`）；支持 `quest`（`accepted` 已接取、`completed` 当前周期已结算、`settled` 曾结算过）、`event`、`encounter`（`active` / `won` / `lost`）、`choice`、`flag`、`world`、`money`（原始铜币下限 `atLeast`）与 `item`（指定物品背包持有数下限 `atLeast`） |
+| `availableWhen` | 开放条件（`StoryCondition`，定义在 `src/domain/story-condition.ts`）；支持 `quest`（`accepted` 已接取、`completed` 当前周期已结算、`settled` 曾结算过）、`event`、`encounter`（`active` / `won` / `lost`）、`choice`、`flag`、`flag-count`（纯无状态加权计数条件，统计 `flags` 数组中已触发标记的 `weight` 之和并校验 `atLeast` / `atMost`，用于续篇多路因果汇聚与 4 结局分支）、`world`、`money`（原始铜币下限 `atLeast`）与 `item`（指定物品背包持有数下限 `atLeast`） |
 | `completion` | `talk`（接取即待交付）、`all`（全部目标达成后交付）、`story`（由 `script-ready` 推进后交付）；脚本结算命令 `script-complete` 支持可选 `skipHandover: true`（跳过常规 `handoverItems` 校验与扣除，只用于非重复任务的药水/替代方案捷径交付；可重复任务禁止使用，避免每周期无成本刷奖励，不改动核心奖励与 `SAVE_FORMAT`）；经验直发使用剧情命令 `{ type: "exp-give", amount }` |
 | `completeText` | 作者写好的任务完成台词，可选字段。保留时必须逐字写进交付剧情的 `dialogue` 节点，玩家才会在交付时看到；亮地图上的系统提示、环境描写与教程旁白用 `presentation: "narration"`（复用现有底部经典对话框，隐藏立绘与说话人，与角色对白共享底部框壳层），黑幕独白/日记/时间转场/演职员表保留 `presentation: "screen"`（无框 28px 居中黑幕旁白），两种旁白均强制 `actor: null`、`!portrait` 且 `speaker: ""`。已有交付对白改写覆盖原意或原文只是任务名/导航提示时直接删除字段。工作台按六种状态显示接入情况：已作为 NPC 对白写入、已作为系统旁白写入、已作为黑幕旁白写入、原文未逐字出现使用改写版、没有登记完成台词、尚未接入 |
 | `repeat` | 可重复任务每次接取开启新周期，奖励收据每个任务只保留最新周期的一张防重 |
@@ -154,9 +160,9 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 
 - **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id`、摆放与敌怪落点 `id`、舞台世界实体绑定以及 `flag`/`choice` 标识均写入存档恢复引用，正式内容只新增不改名；若改写标识或恢复口径（含给已有任务增删目标、改变目标类型/目标/数量），必须递增 `SAVE_FORMAT`，旧版本存档不再读取（见 [本地存档与云存档](save-and-cloud.md)）。
 - **角色摆放条件必填**：`campaign.json` 中角色摆放的 `condition` 不得省略，常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问（如 489 号露娜评价任务），离图清理。
-- **三层世界归属模型（方案 B）**：全战役 352 任务与 1011 脚本全部解耦，正式剧本只产出语义剧情事实（任务状态、事件完成、遭遇胜负、标志与选择），不向世界写入命令式摆放、显隐或刷怪状态；正式内容契约由 `validateDeclarativeWorldContract` 在构建与加载双端强制门禁，拒绝在脚本中回流已迁移的 8 类命令式世界命令、拒绝 `authority: "registered"` 使用无条件 `always` 或在 `appear` 动作中绑定 `worldEntityId`，以及在标记、摆放标识或舞台绑定中残留旧前缀 `quest-npc-located-*`（脚本内仅保留 `remove-enemy` 战斗中途撤怪、`actor-appearance` 外观伪装与 `party-buff` 增益三类即时世界命令）：
-  1. **第一层（进度驱动声明式状态）**：所有跨访问持久化世界变化（路障、铁门、开关、祭坛、13 个 BOSS 宝箱、478 处常驻/迁徙 NPC 与锁区阻挡，其中 246 处剧情登记 NPC 统一采用语义标识 `story-npc-*`、160 条静态实体显隐规则 `campaign.entityRules`、16 处阶段性剧情敌怪落点 `campaign.enemyPlacements`、111 条静态刷怪档位规则 `campaign.enemyRules` 与 3 条剧情物品掉落条件规则 `campaign.itemDropRules`）全部声明在 `campaign.json` 中，由 `SessionWorldRules`（`src/domain/session-world-rules.ts`）建 O(1) 静态索引并在运行时直接由 `(Quests, CompletedEvents, Encounters, Flags, Choices)` 投影；`SAVE_FORMAT` 为 100，读取规则见 [本地存档与云存档](save-and-cloud.md)。`entityRules` 仅门控 `authority: "static"` 实体，不误伤同图同编号的 `registered` 摆放；`enemyRules` 仅门控地图原生 `rawMapSpawnIds`，不压制同 `enemyId` 的 `campaign.enemyPlacements`（如东卡姆兰的 `enemy-arnen-guard-2`）；`authority: "story"` 的 `campaign.placements` 宝箱经 `Session.isOneTimeChest` 自动记入一次性消耗；`resolveMapActors` / `withoutReplacedStatic`（`src/domain/map-placement.ts`）在投影地图实体时用活表 `campaign.placements` 同步覆盖已序列化存档 `generatedEntities` 的 `condition` 与非泉水 `actor`，同时剪除已从 `campaign.placements` 删除的过期非静态序列化摆放；`WorldStoryProjectionSync.refreshState` 对非渐隐中的可见实体同时恢复残留 `alpha = 1`（防止旧快照渐隐透明度连同头顶标记一起隐身）。会话端口（`WorldEnemyRosterSessionPort`、`openSessionChest`、场景交互与投影协调器）将 `isActorVisible`、`isOneTimeChest`、`isEnemyAvailable`、`isEnemyPlacementActive` 与 `runtimeRevision` 设为必选契约，不再保留回退旧命令式判定的可选分支。
-  2. **第二层（遭遇作用域阻挡）**：全战役 149 场剧情锁定战场的空气墙/路障（共 2022 条）全部挂在 `StoryEncounter.barriers` 上，随 `encounter.status === "active"` 自动投影（绕过 `absent-actor`/`located`），战斗胜负或被后继事件结清时自动撤除，零跨脚本 `remove-character` 清理。
+- **三层世界归属模型（方案 B）**：全战役 422 任务与 1198 脚本全部解耦，正式剧本只产出语义剧情事实（任务状态、事件完成、遭遇胜负、标志与选择），不向世界写入命令式摆放、显隐或刷怪状态；正式内容契约由 `validateDeclarativeWorldContract` 在构建与加载双端强制门禁，拒绝在脚本中回流已迁移的 8 类命令式世界命令、拒绝 `authority: "registered"` 使用无条件 `always` 或在 `appear` 动作中绑定 `worldEntityId`，以及在标记、摆放标识或舞台绑定中残留旧前缀 `quest-npc-located-*`（脚本内仅保留 `remove-enemy` 战斗中途撤怪、`actor-appearance` 外观伪装与 `party-buff` 增益三类即时世界命令）：
+  1. **第一层（进度驱动声明式状态）**：所有跨访问持久化世界变化（路障、铁门、开关、祭坛、13 个 BOSS 宝箱、614 处常驻/迁徙 NPC 与锁区阻挡，其中 383 处剧情登记 NPC 统一采用语义标识 `story-npc-*`、160 条静态实体显隐规则 `campaign.entityRules`、16 处阶段性剧情敌怪落点 `campaign.enemyPlacements`、111 条静态刷怪档位规则 `campaign.enemyRules` 与 3 条剧情物品掉落条件规则 `campaign.itemDropRules`）全部声明在 `campaign.json` 中，由 `SessionWorldRules`（`src/domain/session-world-rules.ts`）建 O(1) 静态索引并在运行时直接由 `(Quests, CompletedEvents, Encounters, Flags, Choices)` 投影；`SAVE_FORMAT` 为 101，读取规则见 [本地存档与云存档](save-and-cloud.md)。`entityRules` 仅门控 `authority: "static"` 实体，不误伤同图同编号的 `registered` 摆放；`enemyRules` 仅门控地图原生 `rawMapSpawnIds`，不压制同 `enemyId` 的 `campaign.enemyPlacements`（如东卡姆兰的 `enemy-arnen-guard-2`）；`authority: "story"` 的 `campaign.placements` 宝箱经 `Session.isOneTimeChest` 自动记入一次性消耗；`resolveMapActors` / `withoutReplacedStatic`（`src/domain/map-placement.ts`）在投影地图实体时用活表 `campaign.placements` 同步覆盖已序列化存档 `generatedEntities` 的 `condition` 与非泉水 `actor`，同时剪除已从 `campaign.placements` 删除的过期非静态序列化摆放；`WorldStoryProjectionSync.refreshState` 对非渐隐中的可见实体同时恢复残留 `alpha = 1`（防止旧快照渐隐透明度连同头顶标记一起隐身）。会话端口（`WorldEnemyRosterSessionPort`、`openSessionChest`、场景交互与投影协调器）将 `isActorVisible`、`isOneTimeChest`、`isEnemyAvailable`、`isEnemyPlacementActive` 与 `runtimeRevision` 设为必选契约，不再保留回退旧命令式判定的可选分支。
+  2. **第二层（遭遇作用域阻挡）**：全战役 191 场剧情锁定战场中带空气墙/路障的 145 场（共 2022 条）全部挂在 `StoryEncounter.barriers` 上，随 `encounter.status === "active"` 自动投影（绕过 `absent-actor`/`located`），战斗胜负或被后继事件结清时自动撤除，零跨脚本 `remove-character` 清理。
   3. **第三层（纯舞台瞬态）**：过场演员与演出期 `world-object` 视觉道具只活在 `StoryStageScene` 内；`StoryDirector` 提交节点时启用 `skipStageBindings: true`，绝不把舞台差量反写进 `StoryWorldState`。
   4. **内容契约与引擎底层能力边界**：上述禁令作用于正式内容源文件与加载校验；引擎底层（`story-world.ts`、`story-commit.ts`）仍刻意保留对应运行时原语，用于支撑实时玩法（残血捕捉目标 `quest-target:*` 以 `scope: "visit"` 临时投放与移除、伙伴入队清理同图旧实体）。
 - **选择事件计数**：`choice` 事件按选择标识的**写入次数**（`choiceWriteRevision`）触发，同一选项再次选中仍产生新发生；一次选择只消费一条选择事件。
@@ -247,26 +253,26 @@ npm run story:audit                         # 归属校验；结构统计不作�
 
 改任务对白、世界事件或表现形式前，先打开任务剧情工作台看全貌。开发服运行 `npm run dev` 后访问 `http://localhost:4003/tools/warrior-viewer/quests.html`。
 
-工作台覆盖全部 352 条正式任务（主线 253、支线 99，按 `campaign.quests` 正式游玩顺序从 `#1` 编号到 `#352`）以及 9 个主题世界剧情组（汇聚全部 82 条 `storyRole: "world"` 世界事件，并按事件条件自动关联 3 条 `campaign.itemDropRules` 钥匙掉落规则），合计精确覆盖 `campaign.events` 全部 672 条事件（零遗漏、世界组零重复归属）。选中正式任务后，右栏用可折叠剧本卡片分成六块：
+工作台覆盖全部 422 条正式任务（主线 317、支线 105，按 `campaign.quests` 正式游玩顺序从 `#1` 编号到 `#422`）以及 9 个主题世界剧情组（汇聚全部 82 条 `storyRole: "world"` 世界事件，并按事件条件自动关联 3 条 `campaign.itemDropRules` 钥匙掉落规则），合计精确覆盖 `campaign.events` 全部 859 条事件（零遗漏、世界组零重复归属）。选中正式任务后，右栏用可折叠剧本卡片分成六块：
 
 1. 任务头：序号、任务名、任务组、主线或支线、是否可重复、完成方式。
 2. 一眼看全：接取方式、任务目标、交付方式、奖励、发布人和交付人、开放条件，以及完整三段地点（可接取地点、进行中地点、待交付地点）。
 3. 任务文本：日志说明、追踪提示、进度文本、作者完成台词和完成台词接入状态。
 4. 按真实游玩时间线排布的四段剧情：接取剧情 → 途中推进与关卡事件（合并 `eventIds` 与 `storyEventIds` 中的途中项，按事件/遭遇战/标记依赖做稳定拓扑并按自然序号排序，用徽章区分「推进事件」「关卡场景」「可重复」）→ 交付剧情 → 交付后剧情（仅存在任务 `completed` 后触发且未并入交付卡片的事件时展示）。
 5. 前置任务、后续任务和同组任务，按任务名跳转。
-6. 缺口提示：只统计真正待补全的对白与流程缺口——没有专属接取对白、没有专属交付对白（若任务走默认交付人交付但存在条件要求该任务 `completed` 且含对白的 `source: "quest"` 即时后续事件，则归入交付卡片「完成后触发」而不误报交付缺口），以及任务意外缺少交付人与完成脚本而停在待交付；进度文本（仅内部占位）与完成台词不计入缺口。当前 352 条正式任务工作台缺口已全部清零，补齐的对白数据包由 `tools/quest-dialogue-packs/` 维护并经 `node tools/apply-quest-dialogues.ts --check` 保持幂等。
+6. 缺口提示：只统计真正待补全的对白与流程缺口——没有专属接取对白、没有专属交付对白（若任务走默认交付人交付但存在条件要求该任务 `completed` 且含对白的 `source: "quest"` 即时后续事件，则归入交付卡片「完成后触发」而不误报交付缺口），以及任务意外缺少交付人与完成脚本而停在待交付；进度文本（仅内部占位）与完成台词不计入缺口。当前 422 条正式任务工作台缺口已全部清零，补齐的对白数据包由 `tools/quest-dialogue-packs/` 维护并经 `node tools/apply-quest-dialogues.ts --check` 保持幂等。
 
 选中世界剧情组后，右栏展示覆盖地图、事件数、对白行数、可重复触发数、关联的 `campaign.itemDropRules` 掉落规则（掉落物品、数量与中文触发条件）以及按依赖拓扑与自然序号排布的可折叠事件卡片。
 
 完成台词按六种状态显示：已作为 NPC 对白写入交付剧情、已作为系统旁白写入交付剧情、已作为黑幕旁白写入交付剧情、原文未逐字出现使用改写版、没有登记完成台词、尚未接入。前四种说明这条台词已经决定好去向；「尚未接入」只应出现在分类清单里还没处理的任务上。剧本卡片说话人标签同步区分「系统旁白」（`narration`）、「黑幕旁白」（`screen`）与无说话人兜底「旁白」。
 
-触发方式、接取对白、途中推进与关卡事件、交付对白与全部语义标签都从脚本命令和 `campaign.json` 内容图谱自动反查推导，不靠命名猜测：接取与交付分别扫描 `accept` 与 `complete` / `script-complete` 命令；全部 140 个剧情标记（`flag`）、遭遇战元信息（地图、敌人与战斗封锁场地）、`source: "near"` 近身交互（带地图名及同图多机关编号）、无显式 `event.map` 的前置事件、`world.map` 地图条件、`exp-give` 以及三类即时世界命令（`remove-enemy` / `actor-appearance` / `party-buff`）均推导为玩家可读中文，不退化为「这个剧情印记」「一个剧情印记」「战斗中触发」「世界状态符合要求」「场景物件发生了变化」「一段前置剧情」等低信息文案。
+触发方式、接取对白、途中推进与关卡事件、交付对白与全部语义标签都从脚本命令和 `campaign.json` 内容图谱自动反查推导，不靠命名猜测：接取与交付分别扫描 `accept` 与 `complete` / `script-complete` 命令；全部 181 个剧情标记（`flag`）、遭遇战元信息（地图、敌人与战斗封锁场地）、`source: "near"` 近身交互（带地图名及同图多机关编号）、无显式 `event.map` 的前置事件、`world.map` 地图条件、`exp-give` 以及三类即时世界命令（`remove-enemy` / `actor-appearance` / `party-buff`）均推导为玩家可读中文，不退化为「这个剧情印记」「一个剧情印记」「战斗中触发」「世界状态符合要求」「场景物件发生了变化」「一段前置剧情」等低信息文案。
 
-左栏搜索覆盖任务名、人物名、地图名、交互对象、掉落物品和对白正文，提供 `全部 / 主线 / 支线 / 世界剧情` 四项筛选（`全部` 态搜索同时命中世界剧情组并以独立分隔区展示）；URL 哈希 `#1`–`#352` 记住当前正式任务、`#world-<组键>` 记住当前世界剧情组。全量 352 条任务与 9 个世界剧情组（含掉落规则）均保持零内部 ID 泄露，不显示 `quest-*`、`event-*`、`npc-*`、`enemy-*`、`map-*`、`story:*` 等内部 ID 与文本控制码。
+左栏搜索覆盖任务名、人物名、地图名、交互对象、掉落物品和对白正文，提供 `全部 / 主线 / 支线 / 世界剧情` 四项筛选（`全部` 态搜索同时命中世界剧情组并以独立分隔区展示）；URL 哈希 `#1`–`#422` 记住当前正式任务、`#world-<组键>` 记住当前世界剧情组。全量 422 条任务与 9 个世界剧情组（含掉落规则）均保持零内部 ID 泄露，不显示 `quest-*`、`event-*`、`npc-*`、`enemy-*`、`map-*`、`story:*` 等内部 ID 与文本控制码。
 
-工作台只读：它不修改 `campaign.json`，也不影响游戏运行时。要改任务、对白或演出，仍然编辑 `public/content/campaign.json`，刷新页面即可看到最新内容。页面源码是 `quest-model.ts`、`quest-format.ts`、`quest-script.ts`、`quests-main.ts`、`quests.html` 与 `quests.css`，职责见 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)，回归测试（含 672 事件与 3 掉落规则全覆盖、零退化文案与零内部 ID 泄露不变量）用 `npm test -- tests/quest-workbench.test.ts` 运行。
+工作台只读：它不修改 `campaign.json`，也不影响游戏运行时。要改任务、对白或演出，仍然编辑 `public/content/campaign.json`，刷新页面即可看到最新内容。页面源码是 `quest-model.ts`、`quest-format.ts`、`quest-script.ts`、`quests-main.ts`、`quests.html` 与 `quests.css`，职责见 [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md)，回归测试（含 859 事件与 3 掉落规则全覆盖、零退化文案与零内部 ID 泄露不变量）用 `npm test -- tests/quest-workbench.test.ts` 运行。
 
-同目录另设「剧情改动工作台」（`http://localhost:4003/tools/warrior-viewer/story-changes.html`，通过顶部 `.workbench-tabs` 与其余四个工作台互通）：由 `tools/generate-story-changes-baseline.ts` 从原版基线（`7f5578b6`）与重构前基线（`5e356d69`）提取只读快照 `story-changes-baseline.ts`，运行时实时读取 `public/content/*.json` 并在双栏对照卡中写明「原版是啥」与「现在咋改的」，覆盖全部 271 条改动任务（主线重构 37、凯恩的记忆重构与勘误 26、终局任务链 14、单次支线重构 43、融合器台词润色 9、前置对白/演出/奖励/完成台词补全 142，其中 132 条核心改造配有独立人工对照摘要，54 条仅接入完成台词默认折叠勾选可看）与 5 项世界机制迁移，支持分类筛选、关键词搜索、直接展开新增/改写剧本卡片及一键跳往 `quests.html#<序号>` 查看完整时间线。基线一致性用 `node tools/generate-story-changes-baseline.ts --check` 验证，回归测试用 `npm test -- tests/story-changes-workbench.test.ts` 运行。
+同目录另设「剧情改动工作台」（`http://localhost:4003/tools/warrior-viewer/story-changes.html`，通过顶部 `.workbench-tabs` 与其余五个工作台互通）：由 `tools/generate-story-changes-baseline.ts` 从原版基线（`7f5578b6`）与重构前基线（`5e356d69`）提取只读快照 `story-changes-baseline.ts`，运行时实时读取 `public/content/*.json` 并在双栏对照卡中写明「原版是啥」与「现在咋改的」，覆盖全部 271 条改动任务（主线重构 37、凯恩的记忆重构与勘误 26、终局任务链 14、单次支线重构 43、融合器台词润色 9、前置对白/演出/奖励/完成台词补全 142，其中 132 条核心改造配有独立人工对照摘要，54 条仅接入完成台词默认折叠勾选可看）与 5 项世界机制迁移，支持分类筛选、关键词搜索、直接展开新增/改写剧本卡片及一键跳往 `quests.html#<序号>` 查看完整时间线。基线一致性用 `node tools/generate-story-changes-baseline.ts --check` 验证，回归测试用 `npm test -- tests/story-changes-workbench.test.ts` 运行。
 
 ## 3. 演员身份（`ActorRef`）、来源（`authority`）与舞台隔离
 
@@ -317,7 +323,7 @@ npm run story:audit                         # 归属校验；结构统计不作�
 任务定义静态契约按运行时语义判断交付现场：任务有完成事件时，完成事件的触发地图、声明落点或脚本舞台覆盖 `places.ready` 即视为在交付地点结清；`authority: "registered"` 的剧情迁徙摆放按运行时规则不受 `places.ready` 地图门禁；`interactionEvent` 的完成命令可以落在由交互脚本写出的选择值触发的后续事件里。契约仍不证明完成事件条件在整条任务链里可达。
 
 行为契约与全量自动化校对分两档执行（全部仓库自包含，不依赖外部目录）：
-- **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 任务阶段地点审计（`tools/derive-quest-places.ts` 与 `tests/quest-places.test.ts`，按地理连通、出口/摆放条件、支配关系与事件舞台确保 352 个任务的 `places.available` / `places.ready` 不混入跨阶段地图）+ 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 352×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互/近身路障跨图隔离矩阵（`story-negative-matrix.test.ts`）+ 1011 脚本 / 891 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。
+- **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 任务阶段地点审计（`tools/derive-quest-places.ts` 与 `tests/quest-places.test.ts`，按地理连通、出口/摆放条件、支配关系与事件舞台确保 422 个任务的 `places.available` / `places.ready` 不混入跨阶段地图）+ 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 422×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互/近身路障跨图隔离矩阵（`story-negative-matrix.test.ts`）+ 1198 脚本 / 1113 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。
 - **任务段存档与发版门禁（`npm run audit:story:full` / `npm run release:story`）**：叠加任务定义静态契约、任务段存档回归、机制与存读档回归及生产构建。
 
 ```bash

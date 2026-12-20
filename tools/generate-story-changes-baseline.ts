@@ -303,10 +303,14 @@ function isPureCompleteTextAddition(
   return added.length > 0 && added.every(line => line === completeText);
 }
 
-function countNarrationActions(campaign: Campaign): { screen: number; narration: number } {
+function countNarrationActions(
+  campaign: Campaign,
+  scriptFilter?: (name: string) => boolean,
+): { screen: number; narration: number } {
   let screen = 0;
   let narration = 0;
-  for (const script of Object.values(campaign.scripts)) {
+  for (const [name, script] of Object.entries(campaign.scripts)) {
+    if (scriptFilter && !scriptFilter(name)) continue;
     for (const node of script.nodes) {
       walkPresentation(node.presentation, action => {
         if (action.type === 'dialogue') {
@@ -630,7 +634,10 @@ function buildWorldMigrations(
   );
   const offJournalRetiredCount = beforeRetire.quests.length - afterRetire.quests.length;
   const earlierPrunedCount = raw.quests.length - beforeRetire.quests.length;
-  const worldEventCount = head.events.filter(event => event.storyRole === 'world').length;
+  const baseQuestCount = head.quests.filter(q => !q.id.startsWith('quest-seq-')).length;
+  const worldEventCount = head.events.filter(
+    event => event.storyRole === 'world' && !event.id.startsWith('event-seq-'),
+  ).length;
   const exileEvents = head.events.filter(
     event =>
       event.storyRole === 'world'
@@ -639,9 +646,9 @@ function buildWorldMigrations(
   const itemDropRuleCount = (head.itemDropRules ?? []).length;
   const rawNarr = countNarrationActions(raw);
   const preNarr = countNarrationActions(pre);
-  const headNarr = countNarrationActions(head);
+  const headNarr = countNarrationActions(head, name => !name.startsWith('event-seq-'));
   const preExitRules = (pre.exitRules ?? []).length;
-  const headExitRules = (head.exitRules ?? []).length;
+  const headExitRules = (head.exitRules ?? []).filter(rule => !rule.id.startsWith('seq-')).length;
   const challengeExitRuleCount = headExitRules - preExitRules;
   const banditSwitchEvents = head.events
     .filter(event => event.id.startsWith('event-bandit-switch-'))
@@ -655,13 +662,13 @@ function buildWorldMigrations(
       batchLabel: '世界机制与演出体系迁移',
       tags: ['world-mechanism', 'gameplay-overhaul'],
       originalSummary: `原版战役共登记 ${raw.quests.length} 条任务记录，其中 ${offJournalRetiredCount} 条是不进入任务日志的隐藏伪任务（另有 ${earlierPrunedCount} 条未接入废案），用来驱动封门、开关、跨层传送与阶段标记。`,
-      currentSummary: `正式任务统一收束为 ${head.quests.length} 条（100% 在任务日志可见），隐藏伪任务全部退役，世界级逻辑改由 ${worldEventCount} 条独立世界事件、剧情标记与声明式规则承接。`,
+      currentSummary: `正式任务统一收束为 ${baseQuestCount} 条（100% 在任务日志可见），隐藏伪任务全部退役，世界级逻辑改由 ${worldEventCount} 条独立世界事件、剧情标记与声明式规则承接。`,
       originalPoints: [
         `原版共有 ${raw.quests.length} 条任务定义，含 ${offJournalRetiredCount} 条不显示在日志里的隐藏任务与 ${earlierPrunedCount} 条早期未接入废案`,
         '开关门禁、记忆之门传送、终局过场与特殊掉落都借壳隐藏任务流转，难以排查且容易残留意料之外的进度状态',
       ],
       currentPoints: [
-        `全部 ${offJournalRetiredCount} 条日志外隐藏任务退役，正式任务精简为 ${head.quests.length} 条（主线与支线口径一致）`,
+        `全部 ${offJournalRetiredCount} 条日志外隐藏任务退役，正式任务精简为 ${baseQuestCount} 条（主线与支线口径一致）`,
         `归并出 ${worldEventCount} 条独立世界事件（按 9 个世界剧情组管理），并补齐声明式掉落规则与世界状态标记`,
       ],
       relatedQuestIds: ['quest-78', 'quest-197'],
@@ -840,6 +847,7 @@ export function generateStoryChangesBaseline(rootDir: string): GeneratedStoryCha
 
   const classifications = new Map<string, QuestClassification>();
   for (const headQuest of head.quests) {
+    if (headQuest.id.startsWith('quest-seq-')) continue;
     const rawQuest = rawQuestMap.get(headQuest.id);
     if (!rawQuest) {
       throw new Error(`找不到原版任务定义：${headQuest.id}`);

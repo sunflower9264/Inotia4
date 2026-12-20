@@ -102,7 +102,7 @@ test('Phase 2 / quest-102 雷顿的委托：封存药匣守匣战（败退可重
     await interactWith(h, boxRetry.entity);
     await winActiveEncounter(h, 'p2-q102-reagent-box-battle');
     assert.equal(h.session.status('quest-102'), 'ready');
-    assert.ok(h.log.dialogues.some(d => d.text.includes('这股腐臭味，不像是给铠甲注魔用的')));
+    assert.ok(h.log.dialogues.some(d => d.text.includes('不像是给铠甲注魔用的')));
 
     placeAt(h, 'shadow-warehouse-364a26cb', 136, 184);
     const leidenDeliver = findVisibleEntity(h, 'shadow-warehouse-364a26cb', 'story-leiden-the-alchemist-599a73ef', 'npc-322');
@@ -132,7 +132,7 @@ test('Phase 2 / quest-105 打通地下训练场的路：出口封锁战（屏蔽
     h.session.questBook.forceAvailable('quest-105', false);
 
     assert.equal(h.session.status('quest-105'), 'active');
-    assert.ok(h.log.dialogues.some(d => d.text.includes('清理出口通道的封锁')));
+    assert.ok(h.log.dialogues.some(d => d.text.includes('打通出口通道')));
     assert.equal(h.session.isEnemyAvailable('shadow-training-dungeon-2-a6b8293b', 'enemy-boss-skeleton-1'), false);
 
     placeAt(h, 'shadow-training-dungeon-2-a6b8293b', 408, 328);

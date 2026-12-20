@@ -21,7 +21,10 @@ test('black-screen and lit-map narration are marked distinctly and normal dialog
     .filter(action => action.type === 'dialogue').map(action => ({ name, action })));
   const screenLines = allDialogues.filter(entry => entry.action.presentation === 'screen');
   const narrationLines = allDialogues.filter(entry => entry.action.presentation === 'narration');
-  assert.equal(screenLines.length, 65);
+  const baseScreenLines = screenLines.filter(entry => !entry.name.startsWith('event-seq-'));
+  const sequelScreenLines = screenLines.filter(entry => entry.name.startsWith('event-seq-'));
+  assert.equal(baseScreenLines.length, 65);
+  assert.ok(sequelScreenLines.length >= 90, `续篇黑幕旁白数量不足：${sequelScreenLines.length}`);
   assert.equal(screenLines.filter(entry => entry.name === 'event-0').length, 6);
   assert.equal(screenLines.filter(entry => entry.name === 'event-2').length, 4);
   assert.ok(narrationLines.length >= 79);

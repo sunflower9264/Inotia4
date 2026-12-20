@@ -268,7 +268,7 @@ test('43 张覆盖贴图地图与 49 扇新出口已写入运行时内容并受�
     assert.ok(footTilesFit(target, exit.spawn), `${entry.id} 目标地图落点不可站立或越界`);
     const rule = rules.get(`${entry.mapId}\0${entry.id}`);
     assert.ok(rule, `${entry.id} 缺少主线完成门槛规则`);
-    assert.deepEqual(rule.condition, { type: 'quest', quest: 'quest-453', status: 'completed' });
+    assert.deepEqual(rule.condition, { type: 'quest', quest: 'quest-453', status: 'settled' });
   }
 });
 
@@ -280,26 +280,35 @@ test('新出口在主线终章任务交付前不可用，交付后放行', () =>
   assert.ok(exit, '缺少 L01A 出口');
   assert.ok(campaign.exitRules?.some(entry => entry.id === 'L01A'), '缺少 L01A 出口规则');
   const coordinator = new WorldTriggerCoordinator();
-  const sessionWith = (status: 'active' | 'completed') => ({
+  const sessionWith = (
+    status: 'available' | 'active' | 'completed',
+    completedCycles: Record<string, number> = {},
+  ) => ({
     storyWorld: { exitEnabled: () => true },
     evaluateCondition: (condition: Parameters<typeof evaluateStoryCondition>[0]) =>
       evaluateStoryCondition(condition, {
         questStatus: () => status,
+        questCompletedCycles: id => completedCycles[id] ?? 0,
         eventStatus: () => 'idle',
         choice: () => undefined,
         flag: () => false,
         world: () => undefined,
       }),
   });
-  const exitAvailableWith = (status: 'active' | 'completed') =>
+  const exitAvailableWith = (
+    status: 'available' | 'active' | 'completed',
+    completedCycles: Record<string, number> = {},
+  ) =>
     coordinator.exitAvailable(
       { id: 'shadow-forest-west' },
       exit,
-      sessionWith(status) as unknown as Parameters<WorldTriggerCoordinator['exitAvailable']>[2],
+      sessionWith(status, completedCycles) as unknown as Parameters<WorldTriggerCoordinator['exitAvailable']>[2],
       campaign,
     );
   assert.equal(exitAvailableWith('active'), false, '主线未完成时新出口不得触发');
   assert.equal(exitAvailableWith('completed'), true, '主线完成后新出口应当放行');
+  assert.equal(exitAvailableWith('available', { 'quest-453': 0 }), false, '未结算过终章任务且状态为 available 时不得触发');
+  assert.equal(exitAvailableWith('available', { 'quest-453': 1 }), true, '已结算过终章任务即使重置为 available 仍应放行');
 });
 
 test('49 扇挑战模式出口与原出口共同保证全部 382 张有效地图从黑暗骑士团营地双向可达', () => {

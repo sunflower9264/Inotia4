@@ -110,7 +110,9 @@ test('Phase 3 / quest-215 治疗药的材料：泥塘三系混战（败退可重
     assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('三样东西都在这片')));
     await deliver(h, 'quest-215');
     assert.equal(h.session.status('quest-215'), 'completed');
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('好，这三味先稳住伤势')));
+    assert.ok(h.log.dialogues.some(dialogue =>
+      dialogue.text.includes('我先处理这三味药材') && dialogue.text.includes('眼球怪女王的魔力袋'),
+    ));
     assert.deepEqual(h.session.rewardReceiptFor('quest-215'), { experience: 12540, money: moneyGain(515), items: [] });
     assert.equal(h.session.status('quest-216'), 'active');
     assert.deepEqual(h.log.errors, []);

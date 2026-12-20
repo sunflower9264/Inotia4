@@ -39,6 +39,7 @@ import {
   record,
   requireValue,
   shape,
+  signedInteger,
   strings,
   text,
   unique,
@@ -233,6 +234,27 @@ const storyCondition: Check = (v, p) => {
     encounter: object({ type: oneOf('encounter'), encounter: nonEmptyText, status: oneOf('active', 'won', 'lost') }),
     choice: object({ type: oneOf('choice'), choice: text, value: text }),
     flag: object({ type: oneOf('flag'), flag: text, value: optional(boolean) }),
+    'flag-count': (value, path) => {
+      object({
+        type: oneOf('flag-count'),
+        flags: array(object({ flag: nonEmptyText, weight: optional(signedInteger) })),
+        atLeast: optional(signedInteger),
+        atMost: optional(signedInteger),
+        label: optional(nonEmptyText),
+      })(value, path);
+      const cond = value as Extract<StoryCondition, { type: 'flag-count' }>;
+      requireValue(cond.flags.length > 0, `${path}.flags`, '标记计数列表不能为空');
+      unique(cond.flags.map(e => e.flag), `${path}.flags`);
+      for (let index = 0; index < cond.flags.length; index++) {
+        const entry = cond.flags[index]!;
+        requireValue(entry.weight !== 0, `${path}.flags[${index}].weight`, '标记计数权重不能为 0');
+      }
+      requireValue(cond.label === undefined || cond.label.trim().length > 0, `${path}.label`, '标记计数标签不能为空白');
+      requireValue(cond.atLeast !== undefined || cond.atMost !== undefined, path, '标记计数条件至少需要指定 atLeast 或 atMost');
+      if (cond.atLeast !== undefined && cond.atMost !== undefined) {
+        requireValue(cond.atLeast <= cond.atMost, path, '标记计数条件 atLeast 不能大于 atMost');
+      }
+    },
     world: object({ type: oneOf('world'), key: text, value: (value, path) => requireValue(typeof value === 'string' || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)), path, '世界条件值无效') }),
     money: object({ type: oneOf('money'), atLeast: count }),
     item: object({ type: oneOf('item'), item: nonEmptyText, atLeast: count }),

@@ -64,6 +64,50 @@ const STORY_MEM5_FLAG_LABELS: Readonly<Record<string, string>> = {
   'story:mem5:darkgod-pending': '凯恩的记忆最终层待挑战「黑暗的影子」',
 };
 
+export const STORY_SEQUEL_FLAG_LABELS: Readonly<Record<string, string>> = {
+  'story:sequel:rofi-threatened': '逼供厨师罗飞',
+  'story:sequel:rofi-bribed': '付钱向罗飞买路',
+  'story:sequel:red-hat-spared': '放过红帽盗贼团头领',
+  'story:sequel:red-hat-killed': '处决红帽盗贼团头领',
+  'story:sequel:bane-spared': '留贝恩活口',
+  'story:sequel:bane-killed': '处决贝恩',
+  'story:sequel:purge-warned': '上报清剿令',
+  'story:sequel:purge-hidden': '隐瞒清剿令',
+  'story:sequel:cindy-truth': '向鑫迪坦白身份',
+  'story:sequel:cindy-lied': '对鑫迪隐瞒身份',
+  'story:sequel:confession-accepted': '回应尤希娅告白',
+  'story:sequel:confession-declined': '婉拒尤希娅告白',
+  'story:sequel:mirror-denied': '否认自身镜像',
+  'story:sequel:mirror-accepted': '承认自身镜像',
+  'story:sequel:mirror-submitted': '放任黑暗镜像',
+  'story:sequel:confessed-to-snow-elves': '向雪之精灵担责',
+  'story:sequel:silent-to-snow-elves': '对雪之精灵沉默',
+  'story:sequel:acknowledged-sandstorm': '承认昔日屠村',
+  'story:sequel:silent-on-sandstorm': '对屠村指控沉默',
+  'story:sequel:all-prisoners-saved': '救出全部艾伦尼俘虏',
+  'story:sequel:cindy-only': '只带鑫迪突围',
+  'story:sequel:baskin-returned': '护送贝思金回家',
+  'story:sequel:baskin-left': '放弃护送贝思金',
+  'story:sequel:orc-alliance-secured': '缔结兽人同盟之誓',
+  'story:sequel:yushia-promise-ch3': '立下护佑尤希娅之约',
+  'story:sequel:yushia-promise-silent': '门前未立誓约',
+  'story:sequel:trust-ferozepne': '信任费罗赛普妮同行',
+  'story:sequel:distrust-ferozepne': '提防费罗赛普妮',
+  'story:sequel:sword-reforged': '重铸誓约古剑',
+  'story:sequel:sword-reforged-humanity': '誓约古剑铭记人心',
+  'story:sequel:sword-reforged-bond': '誓约古剑铭记情义',
+  'story:sequel:belondo-killed-by-kiyan': '凯恩亲手斩杀贝伦多',
+  'story:sequel:belondo-killed-by-kaisal': '让凯萨尔手刃贝伦多',
+  'story:sequel:belondo-trial': '留贝伦多活口审问',
+  'story:sequel:ch4-reach-for-kesar': '向坠落的凯萨尔伸手',
+  'story:sequel:ch4-let-kesar-fall': '任由凯萨尔坠入裂隙',
+  'story:sequel:ch4-side-with-kesar': '站到凯萨尔一边',
+  'story:sequel:ending-true': '达成海滩之约结局',
+  'story:sequel:ending-bittersweet': '达成无名守望结局',
+  'story:sequel:ending-dark': '达成最后的王结局',
+  'story:sequel:ending-winter': '达成滞停之冬结局',
+};
+
 export function choiceLabelKey(choice: string, value: string): string {
   return `${choice}\u0000${value}`;
 }
@@ -485,6 +529,10 @@ function buildFlags(
       flags[flag] = STORY_STATE_FLAG_LABELS[flag];
       continue;
     }
+    if (STORY_SEQUEL_FLAG_LABELS[flag]) {
+      flags[flag] = STORY_SEQUEL_FLAG_LABELS[flag];
+      continue;
+    }
 
     const writers = trueWriters.get(flag) ?? [];
     const readers = readerEvents.get(flag) ?? [];
@@ -696,7 +744,7 @@ export function choiceLabel(names: NameBook, choice: string, value: string): str
 }
 
 export function flagLabel(names: NameBook, flag: string): string {
-  return names.flags[flag] ?? '剧情状态';
+  return names.flags[flag] ?? STORY_SEQUEL_FLAG_LABELS[flag] ?? '剧情状态';
 }
 
 export function encounterMeta(names: NameBook, encounterId: string): EncounterMeta | undefined {
@@ -771,6 +819,28 @@ export function conditionText(condition: StoryCondition | undefined, names: Name
     case 'flag': {
       const label = flagLabel(names, condition.flag);
       return condition.value === false ? `尚未达成「${label}」` : `已达成「${label}」`;
+    }
+    case 'flag-count': {
+      const trimmedLabel = condition.label?.trim();
+      const subject = trimmedLabel
+        ? `「${trimmedLabel}」`
+        : condition.flags.length === 0
+          ? '累计项'
+          : `累计（${condition.flags.map(entry => {
+              const name = flagLabel(names, entry.flag);
+              const weight = entry.weight ?? 1;
+              if (weight === 1) return `「${name}」`;
+              return weight < 0 ? `「${name}」×（${weight}）` : `「${name}」×${weight}`;
+            }).join('、')}）`;
+      if (condition.atLeast !== undefined && condition.atMost !== undefined) {
+        if (condition.atLeast === condition.atMost) {
+          return `${subject}恰好为 ${condition.atLeast}`;
+        }
+        return `${subject}在 ${condition.atLeast}～${condition.atMost} 之间`;
+      }
+      if (condition.atLeast !== undefined) return `${subject}达到 ${condition.atLeast}`;
+      if (condition.atMost !== undefined) return `${subject}不超过 ${condition.atMost}`;
+      return `${subject}满足计数条件`;
     }
     case 'world':
       if (condition.key === 'map' && typeof condition.value === 'string') {

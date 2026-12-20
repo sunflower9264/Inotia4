@@ -294,6 +294,13 @@ function positiveConditionDeps(
     case 'flag':
       if (condition.value !== false) out.flags.add(condition.flag);
       break;
+    case 'flag-count':
+      if ((condition.atLeast ?? 0) > 0) {
+        for (const entry of condition.flags) {
+          if ((entry.weight ?? 1) > 0) out.flags.add(entry.flag);
+        }
+      }
+      break;
     case 'choice':
       out.choices.add(condition.choice);
       break;

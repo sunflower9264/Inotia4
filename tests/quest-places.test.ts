@@ -19,8 +19,8 @@ function assertFixedMap(place: StoryPlace | undefined, expectedMap: string, labe
   }
 }
 
-test('全部 352 个任务的接取与待交付地点严格归属当前剧情阶段', () => {
-  assert.equal(campaign.quests.length, 352);
+test('全部 422 个任务的接取与待交付地点严格归属当前剧情阶段', () => {
+  assert.equal(campaign.quests.length, 422);
   const result = auditQuestPlaces(campaign, mapsData);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.changes, [], 'campaign.json 中的 quest.places 与剧情阶段模型不一致，请运行 node tools/derive-quest-places.ts --apply');

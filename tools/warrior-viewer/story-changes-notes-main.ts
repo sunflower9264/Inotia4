@@ -26,7 +26,7 @@ export const STORY_CHANGES_NOTES_MAIN: Readonly<Record<string, StoryChangeEditor
 
   'quest-29': {
     originalSummary: '原版要玩家替厨师罗飞跑遍哥布林巢穴各层，刷齐 5 个石灰洞蛆虫肉与 5 个吸血蝙蝠之脆骨才肯说出密道位置。',
-    currentSummary: '改为在哥布林巢穴2与厨师罗飞当面交涉并新增分支选择：可亮刀逼供（触发哥布林守卫×3 遭遇战），也可直接甩 1 银币打发他套出蜘蛛洞穴密道与解毒剂。',
+    currentSummary: '改为在哥布林巢穴2与厨师罗飞当面交涉并新增分支选择：可武力逼供（触发哥布林守卫×3 遭遇战），也可直接甩 1 银币打发他套出蜘蛛洞穴密道与解毒剂。',
     highlights: [
       '选择付钱但不足 1 银币时不会锁死，可暂且离开或重新谈条件',
       '战后或贿赂成功后均直接接回原版交待密道与赠予解毒剂剧情',
@@ -45,7 +45,7 @@ export const STORY_CHANGES_NOTES_MAIN: Readonly<Record<string, StoryChangeEditor
 
   'quest-49': {
     originalSummary: '原版要玩家在矿山地下1层西部区域2反复刷 10 个铅块并捡齐 5 个铜块交给多普，耗时且打断矿山主线推进。',
-    currentSummary: '改为补写多普说明升降机蓄电池损坏的接取对白，前往矿山地下1层西部区域2深处工棚触发护箱遭遇战（坚硬的翅膀粘液怪×3），击退后直接取回整箱铅铜电极料回报多普。',
+    currentSummary: '改为补写多普说明升降机蓄电池损坏的接取对白，前往矿山地下1层西部区域2矿道深处触发护箱遭遇战（坚硬的翅膀粘液怪×3），击退后直接取回整箱铅铜电极料回报多普。',
     highlights: [
       '原版完成台词「哇~你都弄来了啊。太好了！」已接入交付剧情',
       '败退撤墙可原地重打，保留原版奖励与任务链',
@@ -242,7 +242,7 @@ export const STORY_CHANGES_NOTES_MAIN: Readonly<Record<string, StoryChangeEditor
 
   'quest-245': {
     originalSummary: '原版要求在白色山谷2南边反复刷冰雪马蜂的蜂窝收集 5 个蜜汁，交给健忘的鲤鱼仙人。',
-    currentSummary: '改写鲤鱼仙人要求，改为前往白色山谷2南部巨型蜂巢触发单场遭遇战（冰雪马峰的蜂窝×2），清完即劈开蜂壳带回一整块新鲜蜂蜜；交付后仙人要面团的对白也同步改为新目标。',
+    currentSummary: '改写鲤鱼仙人要求，改为前往白色山谷2南部巨型蜂巢触发单场遭遇战（冰雪马蜂的蜂窝×2），击败后直接带回一整块新鲜蜂蜜；交付后仙人要面团的对白也同步改为新目标。',
     highlights: [
       '原版完成台词（数矮人歌谣）已接入交付剧情并补凯恩回应',
       '败退撤墙可重打，保留原版奖励与鲤鱼饼任务链',
@@ -352,7 +352,7 @@ export const STORY_CHANGES_NOTES_MAIN: Readonly<Record<string, StoryChangeEditor
 
   'quest-314': {
     originalSummary: '原版在凯恩失忆后与退役骑士同住的宁静过渡段里，硬塞了去宁静平原刷 10 份熊肉的繁琐打猎。',
-    currentSummary: '改写退役骑士嘱托，改为在宁静平原中段草坡与 1 头宽掌巨熊单挑取肉；战后新增凯恩下意识望向空荡身侧、心里泛起空落感的失忆伏笔。',
+    currentSummary: '改写退役骑士嘱托，改为在宁静平原中段与 1 头宽掌巨熊单挑取肉；战后新增凯恩下意识望向空荡身侧、心里泛起空落感的失忆伏笔。',
     highlights: [
       '遭遇战待触发期间屏蔽宁静平原野生红眼狼与宽掌巨熊',
       '原版完成台词「这么快就回来了？刚刚准备好，开始放肉吧。」已接入交付剧情',

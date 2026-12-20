@@ -6,6 +6,7 @@ import type { Campaign, CampaignQuest } from '../src/domain/campaign.ts';
 import type { WorldIndex } from '../src/domain/content.ts';
 import type { ItemCatalog } from '../src/domain/items.ts';
 import type { QuestTextPart } from '../src/domain/quest-text.ts';
+import { storyConditionReferences, type StoryCondition } from '../src/domain/story-condition.ts';
 import type { StoryEvent, StoryScript } from '../src/domain/story-graph.ts';
 import {
   eventLabelFor,
@@ -347,16 +348,29 @@ function branchConditions(blocks: readonly ScriptBlock[]): string[] {
   return conditions;
 }
 
-function collectAllCampaignFlags(value: unknown, out: Set<string> = new Set()): Set<string> {
-  if (!value || typeof value !== 'object') return out;
-  if (Array.isArray(value)) {
-    for (const item of value) collectAllCampaignFlags(item, out);
-    return out;
+function collectAllCampaignFlags(source: Campaign): Set<string> {
+  const out = new Set<string>();
+  const addCondition = (condition: StoryCondition | undefined): void => {
+    for (const flag of storyConditionReferences(condition).flags) out.add(flag);
+  };
+  for (const script of Object.values(source.scripts)) {
+    for (const node of script.nodes) {
+      for (const command of node.commands) {
+        if (command.type === 'flag') out.add(command.flag);
+        else if (command.type === 'world' && command.command.kind === 'flag') out.add(command.command.id);
+      }
+      if (node.exit.type === 'branch') addCondition(node.exit.condition);
+    }
   }
-  const record = value as Record<string, unknown>;
-  if (record.type === 'flag' && typeof record.flag === 'string') out.add(record.flag);
-  if (record.kind === 'flag' && typeof record.id === 'string') out.add(record.id);
-  for (const child of Object.values(record)) collectAllCampaignFlags(child, out);
+  for (const event of source.events) addCondition(event.condition);
+  for (const quest of source.quests) addCondition(quest.availableWhen);
+  for (const rule of source.itemDropRules ?? []) addCondition(rule.condition);
+  for (const rule of source.exitRules ?? []) addCondition(rule.condition);
+  for (const rule of source.entityRules ?? []) addCondition(rule.condition);
+  for (const rule of source.enemyRules ?? []) addCondition(rule.condition);
+  for (const placement of source.placements) addCondition(placement.condition);
+  for (const placement of source.mapEntryPlacements ?? []) addCondition(placement.condition);
+  for (const placement of source.enemyPlacements ?? []) addCondition(placement.condition);
   return out;
 }
 
@@ -428,9 +442,9 @@ function worldDisplayTexts(detail: WorldStoryGroupDetail): string[] {
 }
 
 test('workbench follows campaign quest order and has no prerequisite direction issues', () => {
-  assert.equal(workbench.total.quests, 352);
-  assert.equal(workbench.total.main, 253);
-  assert.equal(workbench.total.side, 99);
+  assert.equal(workbench.total.quests, 422);
+  assert.equal(workbench.total.main, 317);
+  assert.equal(workbench.total.side, 105);
   assert.equal(workbench.total.withGaps, 0);
   assert.equal(workbench.total.quests, campaign.quests.length);
   assert.equal('journalOutside' in workbench.total, false);
@@ -654,15 +668,15 @@ test('完成台词状态区分缺失、NPC 对白、系统旁白、黑幕旁白�
   assert.equal(realNarration.texts.completeTextNote, '已作为系统旁白写入交付剧情');
 });
 
-test('全量 352 个任务缺口清零，且待交付与即时完成后事件口径正确', () => {
-  assert.equal(workbench.total.quests, 352);
-  assert.equal(workbench.total.main, 253);
-  assert.equal(workbench.total.side, 99);
+test('全量 422 个任务缺口清零，且待交付与即时完成后事件口径正确', () => {
+  assert.equal(workbench.total.quests, 422);
+  assert.equal(workbench.total.main, 317);
+  assert.equal(workbench.total.side, 105);
   assert.equal(workbench.total.withGaps, 0);
   assert.deepEqual(
     workbench.quests.filter(summary => summary.gaps.length > 0).map(summary => summary.id),
     [],
-    '全部 352 个任务的工作台缺口应已清零',
+    '全部 422 个任务的工作台缺口应已清零',
   );
   const fusionQuestIds = [
     'quest-353', 'quest-354', 'quest-355', 'quest-356', 'quest-357', 'quest-358',
@@ -751,13 +765,13 @@ test('displayed quest detail text never exposes internal ids', () => {
   }
 });
 
-test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧情 100% 精确覆盖 672 条事件', () => {
-  assert.equal(workbench.total.quests, 352);
+test('全量事件与掉落规则覆盖不变量：422 任务与 9 组世界剧情 100% 精确覆盖 859 条事件', () => {
+  assert.equal(workbench.total.quests, 422);
   assert.equal(workbench.total.worldGroups, 9);
   assert.equal(workbench.total.worldEvents, 82);
   assert.equal(workbench.total.itemDropRules, 3);
   assert.equal(workbench.worldGroups.length, 9);
-  assert.equal(campaign.events.length, 672);
+  assert.equal(campaign.events.length, 859);
   assert.equal((campaign.itemDropRules ?? []).length, 3);
 
   const questEventIds = new Set<string>();
@@ -765,7 +779,7 @@ test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧�
     for (const id of quest.eventIds ?? []) questEventIds.add(id);
     for (const id of quest.storyEventIds ?? []) questEventIds.add(id);
   }
-  assert.equal(questEventIds.size, 590, '352 条正式任务应覆盖 590 条独立事件');
+  assert.equal(questEventIds.size, 777, '422 条正式任务应覆盖 777 条独立事件');
 
   const worldEventIds = new Set<string>();
   let worldEventSlots = 0;
@@ -791,7 +805,7 @@ test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧�
   const unknownEvents = [...coveredEventIds].filter(id => !allCampaignEventIds.has(id));
   assert.deepEqual(missingEvents, [], '不应有未被任务或世界剧情组覆盖的 campaign.events');
   assert.deepEqual(unknownEvents, [], '覆盖集合不应出现 campaign.events 之外的事件');
-  assert.equal(coveredEventIds.size, 672);
+  assert.equal(coveredEventIds.size, 859);
 
   // 全部 3 条 itemDropRules 必须全部落入 exile-doors，且 label 与 condition 互不相同
   for (const group of workbench.worldGroups) {
@@ -817,7 +831,7 @@ test('全量事件与掉落规则覆盖不变量：352 任务与 9 组世界剧�
   }
 });
 
-test('零低信息退化不变量：全量任务、世界剧情组与 140 个剧情标记均无退化文案', () => {
+test('零低信息退化不变量：全量任务、世界剧情组与 181 个剧情标记均无退化文案', () => {
   const forbiddenDegraded = [
     '这个剧情印记',
     '一个剧情印记',
@@ -870,10 +884,10 @@ test('零低信息退化不变量：全量任务、世界剧情组与 140 个剧
     assert.notEqual(label, '战斗中触发', `战斗事件 ${event.id} 的 eventLabel 不得退化为「战斗中触发」`);
   }
 
-  // 全仓 140 个 flag 均在 NameBook.flags 中有非空唯一中文名（无回退、无 ASCII slug）
+  // 全仓 181 个 flag 均在 NameBook.flags 中有非空唯一中文名（无回退、无 ASCII slug）
   const allFlags = collectAllCampaignFlags(campaign);
-  assert.equal(allFlags.size, 140);
-  assert.equal(Object.keys(workbench.names.flags).length, 140);
+  assert.equal(allFlags.size, 181);
+  assert.equal(Object.keys(workbench.names.flags).length, 181);
   const seenLabels = new Map<string, string>();
   for (const flag of allFlags) {
     const label = workbench.names.flags[flag];
@@ -892,7 +906,7 @@ test('零低信息退化不变量：全量任务、世界剧情组与 140 个剧
 });
 
 test('全量任务与世界剧情组（含掉落规则）的展示文本都不出现内部 id 或未解析控制码', () => {
-  assert.equal(workbench.quests.length, 352);
+  assert.equal(workbench.quests.length, 422);
   for (const summary of workbench.quests) {
     const detail = buildQuestDetail(workbench, summary.order);
     assert.ok(detail);
@@ -1187,7 +1201,9 @@ test('renderScript 识别菱形汇合并折叠纯防重弹窗的任务守卫分�
 
   const completeScript = q80.complete.cards.find(card => card.script?.scriptName === 'event-141')?.script;
   assert.ok(completeScript);
-  assert.deepEqual(collectBranchConditions(completeScript.blocks), []);
+  assert.deepEqual(collectBranchConditions(completeScript.blocks), [
+    '已达成「处决红帽盗贼团头领」',
+  ]);
   assert.ok(scriptTexts(completeScript.blocks).some(text => text.includes('完成任务「潜入警卫哨所」')));
   assert.ok(scriptTexts(completeScript.blocks).some(text => text.includes('接取任务「救出圣女」')));
 });

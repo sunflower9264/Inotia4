@@ -399,11 +399,12 @@ test('代表性任务与世界机制抽检：原版 vs 现版结构化事实与�
   assert.ok(grafton.summary.tags.includes('bugfix-typo'));
 });
 
-test('全部 5 个工作台 HTML 的 .workbench-tabs 导航链接顺序与 aria-current 完全一致', () => {
+test('全部 6 个工作台 HTML 的 .workbench-tabs 导航链接顺序与 aria-current 完全一致', () => {
   const expectedTabs = [
     { href: './index.html', label: '动作工作台', file: 'index.html' },
     { href: './quests.html', label: '任务剧情工作台', file: 'quests.html' },
     { href: './story-changes.html', label: '剧情改动工作台', file: 'story-changes.html' },
+    { href: './sequel.html', label: '续篇剧情工作台', file: 'sequel.html' },
     { href: './weather.html', label: '天气效果工作台', file: 'weather.html' },
     { href: './challenge.html', label: '地图连接工作台', file: 'challenge.html' },
   ];

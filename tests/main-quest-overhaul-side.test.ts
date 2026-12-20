@@ -484,15 +484,15 @@ test('单次支线静态契约：任务链脚本与融合器 offer 台词同步'
       node.presentation.flatMap(action => action.type === 'dialogue' ? [action.text] : []),
     );
   assert.ok(dialogueText('next:quest-93:quest-94').some(text => text.includes('一条黑色响尾蛇')));
-  assert.ok(dialogueText('next:quest-94:quest-95').some(text => text.startsWith('快拿走！')));
+  assert.ok(dialogueText('next:quest-94:quest-95').some(text => text.includes('按约定把霍斯的农具给你')));
   assert.ok(dialogueText('next:quest-172:quest-173').some(text => text.includes('白雏菊')));
   assert.ok(dialogueText('next:quest-173:quest-174').some(text => text.includes('雏菊束')));
   assert.ok(dialogueText('next:quest-230:quest-232').some(text => text.includes('猛毒丛林蜘蛛')));
   assert.ok(dialogueText('next:quest-280:quest-281').some(text => text.includes('冰霜毒针蜘蛛')));
   assert.ok(dialogueText('next:quest-236:quest-300').some(text => text.includes('两头凶恶的熊')));
   assert.ok(dialogueText('next:quest-302:quest-303').some(text => text.includes('各三份')));
-  assert.ok(dialogueText('offer:quest-353').some(text => text.includes('仓库地上')));
-  assert.ok(dialogueText('offer:quest-366').some(text => text.includes('只要我这身铁皮还没冒烟散架')));
+  assert.ok(dialogueText('offer:quest-353').some(text => text.includes('黑暗教团的仓库') && text.includes('5 个铁块')));
+  assert.ok(dialogueText('offer:quest-366').some(text => text.includes('不完整生命体的鞭毛')));
 });
 
 test('单次支线 E2E / quest-94 活捉一条黑响尾蛇与两株红花仙人掌后衔接 next:quest-94:quest-95', async () => {
@@ -520,7 +520,7 @@ test('单次支线 E2E / quest-94 活捉一条黑响尾蛇与两株红花仙人�
     assert.equal(h.session.status('quest-95'), 'ready');
     assertReward(h, 'quest-94');
     assert.ok(h.log.dialogues.some(line => line.text === questOf('quest-94').completeText));
-    assert.ok(h.log.dialogues.some(line => line.text.startsWith('快拿走！')));
+    assert.ok(h.log.dialogues.some(line => line.text.includes('按约定把霍斯的农具给你')));
     assert.deepEqual(h.log.errors, []);
   } finally {
     h.dispose();

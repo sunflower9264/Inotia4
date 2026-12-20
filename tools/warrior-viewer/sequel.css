@@ -1,0 +1,827 @@
+.sequel-page.hide-notes .sequel-note-callout {
+  display: none;
+}
+
+.sequel-audit-details {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #7d2c24;
+  text-align: left;
+}
+
+.sequel-audit-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sequel-audit-details ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  max-height: 180px;
+  overflow: auto;
+  display: grid;
+  gap: 3px;
+  line-height: 1.5;
+}
+
+.sequel-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+}
+
+.sequel-filter-pills button {
+  padding: 5px 9px;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sequel-filter-pills .filter-pill-count {
+  font: 10px ViewerMono, monospace;
+  opacity: 0.78;
+}
+
+.sequel-filter-pills button[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.sequel-page .quest-row {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+
+.sequel-row-snippet {
+  grid-column: 2 / 4;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #4b5650;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sequel-row-badge {
+  grid-column: 3;
+  grid-row: 1;
+  font-size: 9.5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #e2ebe3;
+  color: #244f40;
+  white-space: nowrap;
+}
+
+.sequel-row-badge.kind-overview {
+  background: #ddeae8;
+  color: #1b4f4a;
+  font-weight: 600;
+}
+
+.sequel-row-badge.kind-hook {
+  background: #e3edf7;
+  color: #1c4c70;
+  font-weight: 600;
+}
+
+.sequel-row-badge.kind-main {
+  background: #dff0e5;
+  color: #1c503b;
+}
+
+.sequel-row-badge.kind-side {
+  background: #f5ebd2;
+  color: #704e10;
+}
+
+.sequel-row-badge.kind-ending {
+  background: #ede5f0;
+  color: #4c2d5e;
+  font-weight: 600;
+}
+
+.badge.badge-hook {
+  background: #e3edf7;
+  color: #1c4c70;
+  font-weight: 600;
+}
+
+.badge.badge-side {
+  background: #f5ebd2;
+  color: #704e10;
+}
+
+.badge.badge-ending {
+  background: #ede5f0;
+  color: #4c2d5e;
+  font-weight: 600;
+}
+
+.badge.badge-gameplay {
+  background: #ecece3;
+  color: #45514b;
+}
+
+.sequel-proof-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: -24px -30px 18px;
+  padding: 10px 30px;
+  background: rgba(250, 250, 245, 0.96);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(4px);
+}
+
+.sequel-proof-nav,
+.sequel-proof-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sequel-proof-pos {
+  font: 11px ViewerMono, monospace;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+.sequel-kbd-hint {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.origin-quest-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--green);
+  background: var(--green);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.origin-quest-link:hover {
+  background: #1f4b3d;
+}
+
+.sequel-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.sequel-stat-card {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fffefa;
+  padding: 11px 13px;
+  display: grid;
+  gap: 3px;
+}
+
+.sequel-stat-label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sequel-stat-value {
+  font: 650 20px ViewerMono, monospace;
+  color: var(--green);
+  line-height: 1.25;
+}
+
+.sequel-stat-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.chapter-roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.chapter-roadmap-card {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--green);
+  border-radius: 5px;
+  background: #fffefa;
+  padding: 13px 15px;
+  display: grid;
+  gap: 7px;
+  align-content: start;
+}
+
+.chapter-roadmap-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chapter-roadmap-head h3 {
+  margin: 0;
+  font-size: 14px;
+  color: #1f332c;
+}
+
+.chapter-roadmap-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.chapter-roadmap-line {
+  font-size: 12px;
+  line-height: 1.65;
+  color: #2b3532;
+}
+
+.chapter-roadmap-line strong {
+  color: #244f40;
+  font-weight: 600;
+}
+
+.chapter-jump-btn {
+  justify-self: start;
+  margin-top: 2px;
+  font-size: 11.5px;
+  padding: 4px 10px;
+}
+
+.world-truth-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 12px;
+}
+
+.world-truth-card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fffefa;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.world-truth-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.truth-index {
+  font: 600 11px ViewerMono, monospace;
+  color: var(--green);
+  background: #e2ebe3;
+  padding: 2px 6px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.world-truth-head h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.world-truth-summary {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #1f4a39;
+  background: #f2f7f3;
+  border-left: 3px solid var(--green);
+  padding: 6px 10px;
+  border-radius: 3px;
+}
+
+.world-truth-details {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #2d3734;
+}
+
+.truth-related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.truth-related-chip {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #efeee8;
+  color: #3a4641;
+  font-size: 10.5px;
+}
+
+.destiny-axes-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.destiny-axis-card {
+  border: 1px solid var(--line);
+  border-top-width: 4px;
+  border-radius: 6px;
+  background: #fffefa;
+  padding: 13px 15px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.destiny-axis-card.axis-humanity {
+  border-top-color: #a45a2a;
+  background: #fdfaf5;
+}
+
+.destiny-axis-card.axis-bond {
+  border-top-color: #285d4c;
+  background: #f6fbf8;
+}
+
+.destiny-axis-card.axis-darkness {
+  border-top-color: #54416b;
+  background: #f9f7fc;
+}
+
+.destiny-axis-card h3 {
+  margin: 0;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.destiny-axis-card dl {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.destiny-axis-card dt {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.destiny-axis-card dd {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.fate-ledger-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fffefa;
+}
+
+.fate-ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.fate-ledger-table th {
+  text-align: left;
+  padding: 9px 11px;
+  background: #eef1ea;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 600;
+  color: #36453f;
+  white-space: nowrap;
+}
+
+.fate-ledger-table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid #e6e7df;
+  vertical-align: top;
+}
+
+.fate-ledger-table tbody tr:nth-child(even) {
+  background: #faf9f4;
+}
+
+.fate-ledger-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.fate-char-name {
+  font-weight: 650;
+  color: #1f332c;
+  white-space: nowrap;
+}
+
+.fate-char-faction {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.fate-char-chapters {
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--green);
+}
+
+.sequel-summary-lead {
+  margin: 0;
+  padding: 10px 13px;
+  border-left: 3px solid var(--green);
+  border-radius: 4px;
+  background: #f2f7f3;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #1e332b;
+}
+
+.sequel-intent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.sequel-intent-card {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fffefa;
+  padding: 11px 13px;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+
+.sequel-intent-card h3 {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sequel-intent-card p {
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.callback-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.callback-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid #bed2c4;
+  border-radius: 999px;
+  background: #eff6f1;
+  color: #1d4c3b;
+  font-size: 12px;
+}
+
+.callback-chip:hover {
+  background: #ddece1;
+}
+
+.callback-chip-code {
+  font: 600 11px ViewerMono, monospace;
+}
+
+.sequel-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.sequel-check-card {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fffefa;
+  padding: 11px 14px;
+}
+
+.sequel-check-card h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sequel-check-card ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.stage-cast-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 8px 0 10px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: #f5f5ee;
+  border: 1px solid #e4e5dc;
+  font-size: 11.5px;
+  color: #46534d;
+}
+
+.stage-cast-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.stage-cast-label {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.stage-cast-chip {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #fffefa;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: #27312e;
+}
+
+.sequel-narration {
+  margin: 8px 0;
+  padding: 6px 11px;
+  border-left: 2px solid #bfc6bc;
+  background: #f7f7f1;
+  border-radius: 3px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #3c4641;
+}
+
+.sequel-screen {
+  margin: 9px 0;
+  padding: 8px 12px;
+  border-left: 3px solid #48545c;
+  background: #2c3438;
+  color: #eef0ea;
+  border-radius: 4px;
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+
+.sequel-screen .script-speaker {
+  color: #bfd6cc;
+}
+
+.sequel-note-callout {
+  margin: 4px 0 9px 14px;
+  padding: 5px 10px;
+  border-left: 2px solid #cab37a;
+  border-radius: 3px;
+  background: #fbf7ea;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #614d20;
+}
+
+.sequel-note-callout::before {
+  content: "✎ ";
+  font-weight: 600;
+}
+
+.sequel-choice-box {
+  margin: 12px 0;
+  padding: 11px 13px;
+  border-radius: 5px;
+  border: 1px solid #c5d8e8;
+  border-left: 4px solid #4e80aa;
+  background: #f1f6fa;
+  display: grid;
+  gap: 9px;
+}
+
+.sequel-choice-prompt {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: #1c4161;
+}
+
+.sequel-choice-options {
+  display: grid;
+  gap: 9px;
+}
+
+.sequel-choice-option {
+  border: 1px solid #d4e0e9;
+  border-radius: 5px;
+  background: #fffefa;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.sequel-option-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.sequel-option-letter {
+  font: 650 11px ViewerMono, monospace;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #e1ecf5;
+  color: #1b4a70;
+}
+
+.sequel-option-label {
+  font-size: 13px;
+  font-weight: 650;
+  color: #1f2d29;
+}
+
+.sequel-option-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.axis-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.axis-badge.axis-humanity {
+  background: #faeee3;
+  border-color: #e3c1a2;
+  color: #8a4417;
+}
+
+.axis-badge.axis-bond {
+  background: #e2f0e8;
+  border-color: #b4d4c2;
+  color: #1c503b;
+}
+
+.axis-badge.axis-darkness {
+  background: #eee8f5;
+  border-color: #cbbbe0;
+  color: #4b316b;
+}
+
+.flag-tag {
+  font-size: 10.5px;
+  padding: 1px 7px;
+  border-radius: 3px;
+  border: 1px solid #d5ccb3;
+  background: #f8f3e3;
+  color: #6a5118;
+}
+
+.sequel-option-impact {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #4f5c55;
+}
+
+.sequel-option-body {
+  padding-top: 6px;
+  border-top: 1px dashed #dde4e8;
+}
+
+.ending-requirements-box {
+  margin-top: 12px;
+  border: 1px solid #d5cce0;
+  border-left: 4px solid #634382;
+  border-radius: 5px;
+  background: #f8f5fb;
+  padding: 12px 15px;
+}
+
+.ending-requirements-box h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #4e316a;
+}
+
+.ending-requirements-box ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.epilogue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.epilogue-card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fffefa;
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.epilogue-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.epilogue-card-head strong {
+  font-size: 13.5px;
+  color: #1f332c;
+}
+
+.epilogue-card-role {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.epilogue-card p {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #2c3633;
+}
+
+@media (max-width: 1040px) {
+  .destiny-axes-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .sequel-proof-bar {
+    position: static;
+    margin: -20px -18px 16px;
+    padding: 10px 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .sequel-page .quest-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+
+  .sequel-kbd-hint {
+    display: none;
+  }
+}

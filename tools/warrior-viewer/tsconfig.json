@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["./*.ts", "./prototypes/spear/*.ts"]
+  "include": ["./*.ts", "./prototypes/spear/*.ts", "./sequel/*.ts"]
 }

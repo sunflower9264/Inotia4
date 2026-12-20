@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>续篇剧情工作台 · 艾诺迪亚4 重制版</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./quests.css">
+  <link rel="stylesheet" href="./sequel.css">
+</head>
+<body class="quests-page sequel-page">
+  <header class="masthead">
+    <div>
+      <span class="eyebrow">艾诺迪亚4 重制版 · 续篇剧本草案</span>
+      <h1>续篇剧情工作台<span>逐条校对四章新增任务、前期插桩选择、四结局与角色命运账本</span></h1>
+    </div>
+    <div class="masthead-right">
+      <p id="status" role="status">正在读取续篇剧本…</p>
+    </div>
+  </header>
+
+  <nav class="workbench-tabs" aria-label="工作台分类">
+    <a href="./index.html">动作工作台</a>
+    <a href="./quests.html">任务剧情工作台</a>
+    <a href="./story-changes.html">剧情改动工作台</a>
+    <a href="./sequel.html" aria-current="page">续篇剧情工作台</a>
+    <a href="./weather.html">天气效果工作台</a>
+    <a href="./challenge.html">地图连接工作台</a>
+  </nav>
+
+  <main class="quests-workspace">
+    <aside class="quest-list-panel">
+      <div class="quest-controls">
+        <label class="quest-search-field">
+          <span>搜索</span>
+          <input id="sequel-search" type="search" placeholder="任务名、幕名、地图、角色、对白正文或设计注释">
+        </label>
+        <div id="sequel-filters" class="filter-pills sequel-filter-pills" aria-label="续篇分类筛选"></div>
+        <label class="quest-toggle">
+          <input id="show-notes" type="checkbox" checked>
+          <span>显示设计注释（✎）</span>
+        </label>
+        <p id="list-summary" class="hint"></p>
+      </div>
+      <nav id="sequel-list" class="quest-list" aria-label="续篇目录"></nav>
+    </aside>
+
+    <section id="sequel-detail" class="quest-detail" aria-live="polite">
+      <p class="detail-placeholder">正在整理续篇剧本…</p>
+    </section>
+  </main>
+
+  <script type="module" src="./sequel-main.ts"></script>
+</body>
+</html>

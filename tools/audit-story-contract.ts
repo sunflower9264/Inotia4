@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Campaign, CampaignPlacement, CampaignQuest, ParsedCampaign } from '../src/domain/campaign.ts';
 import { parseCampaign } from '../src/application/world-campaign-validation.ts';
-import type { StoryCondition } from '../src/domain/story-condition.ts';
+import { storyConditionReferences, type StoryCondition } from '../src/domain/story-condition.ts';
 import type { ScriptOwner, StoryCommand, StoryEvent, StoryNode, StoryNodeRef, StoryPlace } from '../src/domain/story-graph.ts';
 import type { StoryStage } from '../src/domain/story-performance.ts';
 import type { StoryEncounter, StoryEncounterBarrier } from '../src/domain/story-world.ts';
@@ -114,6 +114,17 @@ function formatCondition(condition: StoryCondition | undefined): string {
   switch (condition.type) {
     case 'always': return `always:${condition.value}`;
     case 'flag': return `flag:${condition.flag}=${condition.value ?? true}`;
+    case 'flag-count': {
+      const entries = [...condition.flags]
+        .sort((a, b) => a.flag.localeCompare(b.flag) || (a.weight ?? 1) - (b.weight ?? 1))
+        .map(entry => entry.weight === undefined || entry.weight === 1 ? entry.flag : `${entry.flag}*${entry.weight}`)
+        .join(',');
+      const bounds = [
+        ...(condition.atLeast !== undefined ? [`>=${condition.atLeast}`] : []),
+        ...(condition.atMost !== undefined ? [`<=${condition.atMost}`] : []),
+      ].join('&');
+      return `flag-count(${entries})${bounds}`;
+    }
     case 'quest': return `quest:${condition.quest}:${condition.status}`;
     case 'choice': return `choice:${condition.choice}=${condition.value}`;
     case 'event': return `event:${condition.event}:${condition.status}`;
@@ -330,16 +341,9 @@ function collectConditionReferences(
   condition: StoryCondition | undefined,
   add: (kind: 'flag' | 'choice', id: string) => void,
 ): void {
-  if (!condition) return;
-  switch (condition.type) {
-    case 'flag': add('flag', condition.flag); return;
-    case 'choice': add('choice', condition.choice); return;
-    case 'not': collectConditionReferences(condition.condition, add); return;
-    case 'all':
-    case 'any':
-      for (const child of condition.conditions) collectConditionReferences(child, add);
-      return;
-  }
+  const refs = storyConditionReferences(condition);
+  for (const id of refs.flags) add('flag', id);
+  for (const id of refs.choices) add('choice', id);
 }
 
 function collectCommandReferences(command: StoryCommand, add: (kind: 'flag' | 'choice', id: string) => void): void {

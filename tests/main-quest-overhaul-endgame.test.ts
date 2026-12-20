@@ -44,14 +44,20 @@ test('终局 14 任务目标数量、活动地图、交付台词与循环重置�
     }
     assert.ok(quest.targetChanges?.length === 3, `${questId} 三组 targetChanges 必须保留`);
   }
+  const completeDialogues = (questId: string) =>
+    content.campaign.scripts[`complete:${questId}`]!.nodes.flatMap(node =>
+      node.presentation.filter(action => action.type === 'dialogue').map(action => action.text),
+    );
   assert.equal(content.campaign.quests.find(entry => entry.id === 'quest-494')!.completeText,
     '总算可以松口气了，谢谢！帝国首都的治安好像也越来越和谐了。');
-  assert.equal(content.campaign.quests.find(entry => entry.id === 'quest-499')!.completeText,
-    '成色都很好！稍等一下，我马上开炉重打！');
+  const quest499CompleteText = content.campaign.quests.find(entry => entry.id === 'quest-499')!.completeText ?? '';
+  assert.ok(quest499CompleteText.includes('动手打造'));
+  assert.ok(completeDialogues('quest-499').includes(quest499CompleteText));
   assert.equal(content.campaign.quests.find(entry => entry.id === 'quest-501')!.completeText,
     '总算可以松口气了，谢谢！这下街坊们又能安心出门了。');
-  assert.equal(content.campaign.quests.find(entry => entry.id === 'quest-503')!.completeText,
-    '正好赶上火候，武器马上就成！');
+  const quest503CompleteText = content.campaign.quests.find(entry => entry.id === 'quest-503')!.completeText ?? '';
+  assert.ok(quest503CompleteText.includes('火候刚到'));
+  assert.ok(completeDialogues('quest-503').includes(quest503CompleteText));
   assert.equal(content.campaign.scripts['next:quest-498:quest-502'], undefined);
   const complete498 = content.campaign.scripts['complete:quest-498']!;
   assert.equal(complete498.nodes.some(node => node.id === 'link-0'), false);

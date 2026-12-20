@@ -77,7 +77,7 @@ test('主线演出 / 第三批对白结构守卫：只插对白，命令、出�
   ]);
 
   assert.ok(dialogueTexts('event-169', 'scene-2').some(text => text.includes('跟丢了')));
-  assert.ok(dialogueTexts('event-169', 'scene-2').some(text => text.includes('先追上去再说')));
+  assert.ok(dialogueTexts('event-169', 'scene-2').some(text => text.includes('还在附近')));
   assert.deepEqual(scriptNode('event-169', 'scene-2').commands, []);
   assert.deepEqual(scriptNode('event-169', 'scene-2').exit, {
     type: 'next',

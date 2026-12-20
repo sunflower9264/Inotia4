@@ -3,17 +3,9 @@ import test from 'node:test';
 import fs from 'node:fs';
 import { Session } from '../src/domain/session.ts';
 import type { Campaign, CampaignPlacement } from '../src/domain/campaign.ts';
-import type { StoryCondition } from '../src/domain/story-condition.ts';
+import { storyConditionReferences } from '../src/domain/story-condition.ts';
 
 const campaign = JSON.parse(fs.readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')) as Campaign;
-
-function collectConditions(condition: StoryCondition | undefined, out: StoryCondition[] = []): StoryCondition[] {
-  if (!condition) return out;
-  out.push(condition);
-  if (condition.type === 'all' || condition.type === 'any') for (const child of condition.conditions) collectConditions(child, out);
-  if (condition.type === 'not') collectConditions(condition.condition, out);
-  return out;
-}
 
 /**
  * 构造“所有剧情事件都已完成”的终局状态。
@@ -25,7 +17,7 @@ function terminalSession(source: Campaign): Session {
   for (const [id, state] of session.quests) session.questBook.forceProgress(id, { ...state, status: 'completed' });
   const flags = new Set<string>();
   for (const placement of source.placements) {
-    for (const condition of collectConditions(placement.condition)) if (condition.type === 'flag') flags.add(condition.flag);
+    for (const flag of storyConditionReferences(placement.condition).flags) flags.add(flag);
   }
   for (const flag of flags) session.storyWorld.apply({ kind: 'flag', id: flag, value: true });
   return session;

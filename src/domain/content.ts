@@ -141,6 +141,13 @@ export type StoryCondition =
   | { type: 'encounter'; encounter: string; status: StoryEncounterConditionStatus }
   | { type: 'choice'; choice: string; value: string }
   | { type: 'flag'; flag: string; value?: boolean }
+  | {
+      type: 'flag-count';
+      flags: { flag: string; weight?: number }[];
+      atLeast?: number;
+      atMost?: number;
+      label?: string;
+    }
   | { type: 'world'; key: string; value: StoryWorldValue }
   | { type: 'money'; atLeast: number }
   | { type: 'item'; item: string; atLeast: number };

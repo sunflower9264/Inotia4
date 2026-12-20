@@ -569,13 +569,10 @@ const BANNED_SCRIPT_WORLD_COMMANDS: Readonly<Record<string, string>> = {
 };
 
 function assertNoLocatedFlagCondition(owner: string, condition: StoryCondition | undefined): void {
-  if (!condition) return;
-  if (condition.type === 'all' || condition.type === 'any') {
-    for (const child of condition.conditions) assertNoLocatedFlagCondition(owner, child);
-  } else if (condition.type === 'not') {
-    assertNoLocatedFlagCondition(owner, condition.condition);
-  } else if (condition.type === 'flag' && condition.flag.startsWith('quest-npc-located-')) {
-    throw new Error(`声明式世界契约违规：${owner} 禁止引用旧定位标记 ${condition.flag}，请直接写事件或任务条件`);
+  for (const flag of storyConditionReferences(condition).flags) {
+    if (flag.startsWith('quest-npc-located-')) {
+      throw new Error(`声明式世界契约违规：${owner} 禁止引用旧定位标记 ${flag}，请直接写事件或任务条件`);
+    }
   }
 }
 
@@ -641,6 +638,28 @@ export function validateDeclarativeWorldContract(campaign: Campaign): void {
   validateEncounterDeclarativeExclusivity(campaign);
 }
 
+function flagCountBounds(
+  condition: Extract<StoryCondition, { type: 'flag-count' }>,
+  setFlags: ReadonlySet<string>,
+): { minTotal: number; maxTotal: number } {
+  const weightsByFlag = new Map<string, number>();
+  for (const entry of condition.flags) {
+    weightsByFlag.set(entry.flag, (weightsByFlag.get(entry.flag) ?? 0) + (entry.weight ?? 1));
+  }
+  let minTotal = 0;
+  let maxTotal = 0;
+  for (const [flag, weight] of weightsByFlag) {
+    if (setFlags.has(flag)) {
+      minTotal += weight;
+      maxTotal += weight;
+    } else {
+      minTotal += Math.min(0, weight);
+      maxTotal += Math.max(0, weight);
+    }
+  }
+  return { minTotal, maxTotal };
+}
+
 function conditionGuaranteedTrueWhileWaiting(
   condition: StoryCondition | undefined,
   eventId: string,
@@ -651,6 +670,11 @@ function conditionGuaranteedTrueWhileWaiting(
     case 'always': return condition.value;
     case 'event': return condition.event === eventId && condition.status === 'waiting';
     case 'flag': return setFlags.has(condition.flag) && (condition.value ?? true);
+    case 'flag-count': {
+      const { minTotal, maxTotal } = flagCountBounds(condition, setFlags);
+      return (condition.atLeast === undefined || minTotal >= condition.atLeast)
+        && (condition.atMost === undefined || maxTotal <= condition.atMost);
+    }
     case 'not': return conditionForbidsWhileWaiting(condition.condition, eventId, setFlags);
     case 'all': return condition.conditions.every(child => conditionGuaranteedTrueWhileWaiting(child, eventId, setFlags));
     case 'any': return condition.conditions.some(child => conditionGuaranteedTrueWhileWaiting(child, eventId, setFlags));
@@ -668,6 +692,14 @@ function conditionForbidsWhileWaiting(
     case 'always': return !condition.value;
     case 'event': return condition.event === eventId && condition.status !== 'waiting';
     case 'flag': return setFlags.has(condition.flag) && condition.value === false;
+    case 'flag-count': {
+      if (condition.atLeast !== undefined && condition.atMost !== undefined && condition.atLeast > condition.atMost) {
+        return true;
+      }
+      const { minTotal, maxTotal } = flagCountBounds(condition, setFlags);
+      return (condition.atLeast !== undefined && maxTotal < condition.atLeast)
+        || (condition.atMost !== undefined && minTotal > condition.atMost);
+    }
     case 'not': return conditionGuaranteedTrueWhileWaiting(condition.condition, eventId, setFlags);
     case 'all': return condition.conditions.some(child => conditionForbidsWhileWaiting(child, eventId, setFlags));
     case 'any': return condition.conditions.length > 0 && condition.conditions.every(child => conditionForbidsWhileWaiting(child, eventId, setFlags));

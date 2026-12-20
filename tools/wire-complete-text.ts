@@ -99,11 +99,15 @@ function insertBeforeFirstQuestPopup(node: StoryNode, action: DialogueAction): v
   else node.presentation.splice(popupIndex, 0, action);
 }
 
+function baseQuestsOf(campaign: Campaign): CampaignQuest[] {
+  return campaign.quests.filter(quest => !quest.id.startsWith('quest-seq-'));
+}
+
 function planWiring(campaign: Campaign, world: WorldActors): { operations: WiringOperation[]; errors: string[] } {
   const operations: WiringOperation[] = [];
   const errors: string[] = [];
 
-  for (const quest of campaign.quests) {
+  for (const quest of baseQuestsOf(campaign)) {
     const mode = resolveCompleteTextMode(campaign, quest);
     if (!mode || mode === 'review') {
       if (quest.completeText) errors.push(`${quest.id}: completeText 尚未分类`);
@@ -248,12 +252,13 @@ function formatMode(mode: CompleteTextWiringMode | 'review' | undefined): string
 }
 
 function report(campaign: Campaign): void {
+  const quests = baseQuestsOf(campaign);
   console.log([
     'id', 'title', 'group', 'completion', 'delivery', 'interactionEvent', 'completeScript',
     'state', 'completeText', 'existingDialogue', 'auto', 'similarity', 'suggested',
   ].join('\t'));
   const counts = new Map<string, number>();
-  for (const quest of campaign.quests) {
+  for (const quest of quests) {
     const auto = autoCompleteTextMode(campaign, quest);
     const suggested = resolveCompleteTextMode(campaign, quest);
     const mode = formatMode(suggested);
@@ -274,15 +279,16 @@ function report(campaign: Campaign): void {
       mode,
     ].map(cell).join('\t'));
   }
-  console.log(`\n# 任务 ${campaign.quests.length} 个`);
+  console.log(`\n# 任务 ${quests.length} 个`);
   for (const [mode, count] of [...counts].sort((left, right) => left[0].localeCompare(right[0]))) {
     console.log(`# ${mode}\t${count}`);
   }
 }
 
 function check(campaign: Campaign, world: WorldActors): boolean {
+  const quests = baseQuestsOf(campaign);
   const { operations, errors } = planWiring(campaign, world);
-  const questIds = new Set(campaign.quests.map(quest => quest.id));
+  const questIds = new Set(quests.map(quest => quest.id));
   for (const id of Object.keys(COMPLETE_TEXT_WIRING)) {
     if (!questIds.has(id)) errors.push(`清单条目 ${id} 对应的任务不存在`);
   }
@@ -299,7 +305,7 @@ function check(campaign: Campaign, world: WorldActors): boolean {
     for (const error of errors) console.error(`✖ ${error}`);
     return false;
   }
-  console.log(`✔ ${campaign.quests.length} 个任务分类完整，写入结果幂等`);
+  console.log(`✔ ${quests.length} 个任务分类完整，写入结果幂等`);
   return true;
 }
 

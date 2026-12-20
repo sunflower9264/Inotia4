@@ -16,7 +16,7 @@ export const BATCH2_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'kiyan',
-        text: '多亏罗飞的解毒剂，总算摆平了这只蜘蛛女王。前面就是$R哥布林根据地$B了。',
+        text: '多亏罗飞的解毒剂，总算解决了这只蜘蛛女王。前面就是$R哥布林根据地$B了。',
       },
     ],
   },

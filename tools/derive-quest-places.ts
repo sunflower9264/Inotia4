@@ -114,6 +114,24 @@ function battleEnemyId(key: string | undefined): string | undefined {
   return undefined;
 }
 
+function flagCountReachBounds(
+  cond: Extract<StoryCondition, { type: 'flag-count' }>,
+  reached: ReachState,
+): { minPossible: number; maxPossible: number } {
+  const weightsByFlag = new Map<string, number>();
+  for (const entry of cond.flags) {
+    weightsByFlag.set(entry.flag, (weightsByFlag.get(entry.flag) ?? 0) + (entry.weight ?? 1));
+  }
+  let minPossible = 0;
+  let maxPossible = 0;
+  for (const [flag, weight] of weightsByFlag) {
+    if (!reached.flags.has(flag)) continue;
+    if (weight > 0) maxPossible += weight;
+    else if (weight < 0) minPossible += weight;
+  }
+  return { minPossible, maxPossible };
+}
+
 function canBeSatisfied(cond: StoryCondition | undefined, reached: ReachState): boolean {
   if (!cond) return true;
   switch (cond.type) {
@@ -126,13 +144,20 @@ function canBeSatisfied(cond: StoryCondition | undefined, reached: ReachState): 
       return true;
     case 'encounter': return reached.encounters.has(cond.encounter);
     case 'quest':
-      if (cond.status === 'completed') return reached.questsCompleted.has(cond.quest);
+      if (cond.status === 'completed' || cond.status === 'settled') return reached.questsCompleted.has(cond.quest);
       if (cond.status === 'active' || cond.status === 'ready' || cond.status === 'accepted') {
         return reached.questsAccepted.has(cond.quest);
       }
       return true;
     case 'choice': return reached.choices.has(`${cond.choice}:${cond.value}`);
     case 'flag': return cond.value === false ? true : reached.flags.has(cond.flag);
+    case 'flag-count': {
+      if (cond.atLeast !== undefined && cond.atMost !== undefined && cond.atLeast > cond.atMost) return false;
+      const { minPossible, maxPossible } = flagCountReachBounds(cond, reached);
+      if (cond.atLeast !== undefined && maxPossible < cond.atLeast) return false;
+      if (cond.atMost !== undefined && minPossible > cond.atMost) return false;
+      return true;
+    }
     default: return true;
   }
 }
@@ -180,9 +205,22 @@ function evalCond3(
     return undefined;
   }
   if (cond.type === 'quest') {
-    if (cond.status === 'completed') {
+    if (cond.status === 'completed' || cond.status === 'settled') {
       if (!reachUpper.questsCompleted.has(cond.quest)) return false;
       if (isQuestDom(cond.quest)) return true;
+    }
+    return undefined;
+  }
+  if (cond.type === 'flag-count') {
+    if (cond.atLeast !== undefined && cond.atMost !== undefined && cond.atLeast > cond.atMost) return false;
+    const { minPossible, maxPossible } = flagCountReachBounds(cond, reachUpper);
+    if (cond.atLeast !== undefined && maxPossible < cond.atLeast) return false;
+    if (cond.atMost !== undefined && minPossible > cond.atMost) return false;
+    if (
+      (cond.atLeast === undefined || minPossible >= cond.atLeast)
+      && (cond.atMost === undefined || maxPossible <= cond.atMost)
+    ) {
+      return true;
     }
     return undefined;
   }
@@ -197,7 +235,9 @@ function positiveEntryDominated(
 ): boolean {
   if (!cond || cond.type === 'always' || cond.type === 'not') return false;
   if (cond.type === 'event') return cond.status === 'completed' && isEventDom(cond.event);
-  if (cond.type === 'quest') return cond.status === 'completed' && isQuestDom(cond.quest);
+  if (cond.type === 'quest') {
+    return (cond.status === 'completed' || cond.status === 'settled') && isQuestDom(cond.quest);
+  }
   if (cond.type === 'all') {
     const positiveChildren = cond.conditions.filter(child => child.type !== 'not');
     return positiveChildren.length > 0

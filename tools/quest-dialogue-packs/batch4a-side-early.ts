@@ -60,7 +60,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '我一个人逃不出去不要紧，只要他们兄妹平安无事，我做牛做马也会报答您的大恩！',
+        text: '我一个人逃不出去不要紧，只要他们两个平安无事，我一定会报答您的大恩！',
       },
     ],
   },
@@ -86,11 +86,11 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '请问……你能帮我个忙吗？我母亲病得很重，大夫说配药少了一味沙漠马蜂之蜂窝碎块。',
+        text: '请问……你能帮我个忙吗？我母亲病得很重，药剂师说配药还差一味沙漠马蜂之蜂窝碎块。',
       },
       {
         kind: 'npc',
-        text: '听说矮人部落东部区域就有沙漠马蜂窝，可我根本对付不了那些凶猛的马蜂……只要带回一块碎块，我一定好好酬谢你！',
+        text: '听说矮人部落东部区域就有沙漠马蜂窝，可我根本对付不了那些凶猛的马蜂……只要能带回一点，我一定好好酬谢你！',
       },
     ],
   },
@@ -118,7 +118,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '啧，矿山地下1层那群红翼蝙蝠真是讨厌透顶，上回下坑差点把我的帽子连同耳朵一块啄下来！',
+        text: '啧，矿山地下1层那群红翼蝙蝠真是讨厌透顶，上回下坑差点把我的帽子连同耳朵一块咬下来！',
       },
       {
         kind: 'npc',
@@ -134,7 +134,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'baldwin-4c77766c',
         speaker: '布德尹',
-        text: '年轻的旅人，你听听地底下那阵嚎叫。矿山地下2层窜进一群蓝毛狼，半夜吵得老头子没法合眼。',
+        text: '年轻的旅人，矿山地下2层窜进一群蓝毛狼，这几天夜里嚎得老头子没法合眼。',
       },
       {
         kind: 'npc',
@@ -154,7 +154,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '这袋铁矿石你拿着，要是回卡姆兰村，劳烦帮我交给见习铁匠洛格。那孩子怕是等得望眼欲穿喽~',
+        text: '这袋铁矿石你拿着，要是回卡姆兰村，劳烦帮我交给见习铁匠洛格。那孩子怕是等急了。',
       },
     ],
   },
@@ -188,16 +188,6 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         speaker: '狼人 海力斯',
         text: '矿山地下1层盘着一只块头最大的红翼蝙蝠，能不能帮我弄一块蝙蝠肉下来给族人充充饥？',
       },
-      {
-        kind: 'kiyan',
-        text: '一块就够？',
-      },
-      {
-        kind: 'npc',
-        actor: 'amarok-harris-234',
-        speaker: '狼人 海力斯',
-        text: '足够撑过这两天了。',
-      },
     ],
   },
   {
@@ -214,7 +204,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'kevin-ba9d5a88',
         speaker: '卡宾',
-        text: '坑道里那窝贪婪的蛆虫和混在木箱里的魔箱怪不一次清干净，矿工们根本不敢下井。去地下3层轨头拉响矿车铃，把它们一口气引出来收拾掉吧！',
+        text: '坑道里那窝贪婪的蛆虫和混在木箱里的魔箱怪不除掉，矿工们根本不敢下井。去地下3层把那批木箱旁的怪物引出来一起解决吧！',
       },
     ],
   },
@@ -224,7 +214,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '你正准备下到矿山深处吧？能拜托你一件事吗……很多年前，我祖父在矿山地下4层遭遇塌方，再也没能回来。',
+        text: '如果你打算下到矿山深处，能拜托你一件事吗……很多年前，我祖父在矿山地下4层遭遇塌方，再也没能回来。',
       },
       {
         kind: 'npc',
@@ -258,7 +248,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '可惜我手无缚鸡之力，实在进不了洞穴。请你去德罗斯洞穴，替我带回一颗好战的魔箱怪之核，这可是关乎旷世论文的关键样本！',
+        text: '可惜我根本对付不了魔物，进不了洞穴。请你去德罗斯洞穴，替我带回一颗好战的魔箱怪之核吧，这可是发表论文的关键样本！',
       },
     ],
   },
@@ -294,7 +284,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'vigilance-force-member-sina-8301f259',
         speaker: '治安队队员 斯诺',
-        text: '不用五只全抓，它们认两头领队龟的气味。去潘德利北部草原把那两只打累，等它们缩壳再抱回来，其余三只自己就会爬回来！千万别失手砍死了！',
+        text: '不用五只全抓，它们认两头领队龟的气味。去潘德利北部草原把那两只打累，等它们缩壳再抱回来，其余三只自己就会爬回来！千万别失手打死了！',
       },
     ],
   },
@@ -338,11 +328,11 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '喂，小声点，别往马洛德队长那边看！我前几天去霍尔干峡谷洞穴1巡逻，一不小心……把配剑落里头了。',
+        text: '喂，小声点，别往马洛德队长那边看！我前几天去霍尔干峡谷洞穴1巡逻，一不小心……把佩剑落里头了。',
       },
       {
         kind: 'npc',
-        text: '洞里那帮剧毒蜘蛛烦得要命，我懒得再跑一趟。你去霍尔干峡谷洞穴1宰了剧毒蜘蛛，悄悄把我的剑带回来，千万别声张！',
+        text: '洞里那帮剧毒蜘蛛烦得要命，我可不想再钻进去。你替我把它们宰了，悄悄把剑带回来，千万别声张！',
       },
     ],
   },
@@ -370,11 +360,11 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '你打算去骨之兽人的地盘吧？那有件事非得拜托你——部落里有个叫贝鲁斯的家伙，竟背叛族人投靠了骨之兽人。',
+        text: '如果你要去骨之兽人的地盘，有件事得拜托你——部落里有个叫贝鲁斯的家伙，背叛族人投靠了骨之兽人。',
       },
       {
         kind: 'npc',
-        text: '最后得到的消息说他正在悲鸣要塞1层当警卫兵。要是撞见叛变者贝鲁斯，替我们清理门户，除掉他吧。',
+        text: '最后传来的消息说，他在悲鸣要塞1层当警卫兵。要是撞见那个叛徒，替我们除掉他吧。',
       },
     ],
   },
@@ -388,7 +378,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '我快撑不住这股邪恶气息了，只求你去神殿入口消灭被诅咒的恶灵，帮我找回科酷的身份牌——那是送战友一程起码的礼仪。',
+        text: '我快撑不住这股邪恶气息了。求你帮我除掉那些恶灵，把科酷的身份牌带回来，让我送战友最后一程。',
       },
     ],
   },
@@ -398,11 +388,11 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
     lines: [
       {
         kind: 'npc',
-        text: '听见下面那阵发疯似的咆哮了吗……狂战士曼森已经彻底被邪恶气息吞噬，正在被污染的神殿地下1层肆虐。',
+        text: '狂战士曼森已经彻底被邪恶气息吞噬，正在被污染的神殿地下1层发狂肆虐，吵得书房里一刻也安生不了。',
       },
       {
         kind: 'npc',
-        text: '书房里连片刻安宁都保不住了。如果你们要往地下走，请顺手除掉狂战士曼森，也算是替他解脱吧……',
+        text: '如果你们要往地下去，请帮我除掉他，也算让他解脱吧……',
       },
     ],
   },
@@ -438,17 +428,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'dark-sorcerer-kane-369ccd17',
         speaker: '黑魔法师 卡茵',
-        text: '它们都聚在地下城2入口附近，帮我收拾掉把核心带回来吧，酬劳少不了你的！',
-      },
-      {
-        kind: 'kiyan',
-        text: '又是你的实验惹出来的事。位置在哪。',
-      },
-      {
-        kind: 'npc',
-        actor: 'dark-sorcerer-kane-369ccd17',
-        speaker: '黑魔法师 卡茵',
-        text: '从南边地下训练场下去，进门就能看见！',
+        text: '从南边地下训练场下去就是地下城2，它们都聚在入口附近，帮我收拾掉把核心带回来吧，酬劳少不了你的！',
       },
     ],
   },
@@ -462,7 +442,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
       },
       {
         kind: 'npc',
-        text: '这封信拜托大哥哥替我转交给托尼吧！他就在首都去往广场的路边。',
+        text: '这封信拜托大哥哥替我转交给托尼吧！他就在去广场的路边。',
       },
     ],
   },
@@ -480,7 +460,7 @@ export const BATCH4A_DIALOGUES: readonly DialoguePackEntry[] = [
         kind: 'npc',
         actor: 'dark-sorcerer-kane-da3b1c3e',
         speaker: '黑魔法师 卡茵',
-        text: '八成是底下那窝刀针蚊子在作祟，你去把它们清干净。',
+        text: '八成是底下那窝刀针蚊子在作祟，你去把它们解决掉。',
       },
     ],
   },
