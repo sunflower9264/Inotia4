@@ -4,9 +4,9 @@
 
 ---
 
-## [2026-12-20] feat | 续篇战役正式合入游戏并升档 SAVE_FORMAT = 101
+## [2026-12-20] feat | 续篇战役正式合入游戏（SAVE_FORMAT 保持 100）
 
-- **条件原语与存档格式（`src/domain/story-condition.ts`、`src/domain/save-format.ts`）**：新增纯无状态加权计数条件 `flag-count`（按 `flags[].weight` 合计并判断 `atLeast` / `atMost`），并将 `SAVE_FORMAT` 从 100 升至 101。
+- **条件原语与存档格式（`src/domain/story-condition.ts`、`src/domain/save-format.ts`）**：新增纯无状态加权计数条件 `flag-count`（按 `flags[].weight` 合计并判断 `atLeast` / `atMost`），`SAVE_FORMAT` 保持 100 不变。
 - **续篇内容合入（`public/content/campaign.json`、`public/content/maps/{sanctus-church,dark-space-b5a13a13}.json`、`tools/integrate-sequel.ts`）**：通过幂等编译器将 7 处原篇早中期抉择钩子（含 `#60` `event-141` 独自越狱菱形汇合、`#61/#62` `event-142`/`event-147` 禁复活分支与 `event-548` 衔接提示、11 段补丁脚本、15 个标记）与 70 条续篇任务（64 主线 + 6 支线、14 个任务组、187 条事件/脚本、42 场遭遇战、137 处声明式摆放、26 个标记、4 条互斥结局与 1370 句对白/旁白）编入正式战役；同步将 `event-360/361/370/371/546` 战斗事件绑定原图避免跨图劫持、为 `sanctus-church` ↔ `dark-space-b5a13a13` 建立双向空间裂隙出入口（门控 `quest-seq-67: settled`）、将 49 条通关捷径出口规则升级为 `quest-453: settled` 并对通关后放行终末记忆 2 层铁门；全战役规模更新为 422 任务（317 主线 / 105 支线）、199 任务组、859 事件、1198 脚本、1113 舞台与 181 剧情标记。
 - **测试基线与文档同步（`tests/quest-workbench.test.ts`、`tests/story-ownership.test.ts`、`tests/story-playback-invariants.test.ts`、`tests/quest-places.test.ts`、`tests/story-quest-matrix.test.ts`、`tests/movement.test.ts`、`docs/story-and-quests.md`、`docs/index.md`、`docs/save-and-cloud.md`）**：升级 `movement.test.ts` 为按分支 CFG 走位校验，同步工作台/归属/演出不变式/地点/奖励矩阵基线计数并保持 `event-141` 防重守卫折叠，更新 Wiki 文档并通过 `lint:wiki` 与 `lint:code`。
 

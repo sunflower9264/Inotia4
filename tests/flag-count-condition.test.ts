@@ -369,7 +369,7 @@ test('parseCampaign validates flag-count schema, edge cases, isolated branch con
     ['story:sequel:bane-spared', 'story:sequel:cindy-truth'],
   ));
   const snapshot = buildStoryContractSnapshot(parsed);
-  assert.equal(snapshot.saveFormat, 101);
+  assert.equal(snapshot.saveFormat, 100);
   assert.equal(
     snapshot.events['event-check']?.condition,
     'flag-count(story:sequel:bane-spared,story:sequel:cindy-truth*2)>=2&<=3',
