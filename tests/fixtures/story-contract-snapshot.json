@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "saveFormat": 1,
+  "saveIdentity": [
+    "event:event-intro",
+    "quest-goal:quest-starter-01/collect-core",
+    "quest-goal:quest-starter-01/defeat-slimes",
+    "quest:quest-starter-01",
+    "script-node:complete:quest-starter-01/reward-popup",
+    "script-node:complete:quest-starter-01/settle",
+    "script-node:event-intro/welcome",
+    "script-node:offer:quest-starter-01/briefing",
+    "script-node:offer:quest-starter-01/start-popup",
+    "script:complete:quest-starter-01",
+    "script:event-intro",
+    "script:offer:quest-starter-01"
+  ],
+  "questGoalDefinitions": [
+    "quest-goal-definition:quest-starter-01/collect-core:item:slime-corex1",
+    "quest-goal-definition:quest-starter-01/defeat-slimes:defeat:slime-scoutx2"
+  ],
+  "summary": {
+    "quests": 1,
+    "events": 1,
+    "scripts": 3,
+    "stages": 1
+  },
+  "quests": {
+    "quest-starter-01": {
+      "groupId": "group-starter-main",
+      "eventIds": [],
+      "storyEventIds": [],
+      "nextQuestIds": [],
+      "title": "初出茅庐的试炼",
+      "completion": "all",
+      "repeat": false,
+      "availableWhen": "always",
+      "giver": "npc-guide",
+      "delivery": "npc-guide",
+      "interactionEvent": null,
+      "offerScript": "offer:quest-starter-01",
+      "completeScript": "complete:quest-starter-01",
+      "places": {
+        "available": [
+          "starter-town"
+        ],
+        "active": [
+          "starter-field"
+        ],
+        "ready": [
+          "starter-town"
+        ]
+      },
+      "goals": [
+        "defeat:slime-scoutx2",
+        "item:slime-corex1"
+      ],
+      "handoverItems": [
+        "slime-corex1:quantity"
+      ],
+      "onAcceptItems": [],
+      "rewards": {
+        "exp": 120,
+        "money": 150,
+        "items": [
+          "iron-swordx1[*]"
+        ]
+      },
+      "completerEvents": [],
+      "nextAccepted": []
+    }
+  },
+  "events": {
+    "event-intro": {
+      "questIds": [],
+      "storyQuestIds": [],
+      "storyRole": "world",
+      "source": "start",
+      "map": null,
+      "key": null,
+      "near": null,
+      "nearCharacterId": null,
+      "entity": null,
+      "region": null,
+      "repeat": false,
+      "condition": "always",
+      "script": "event-intro"
+    }
+  },
+  "scripts": {
+    "complete:quest-starter-01": {
+      "owner": "quest:quest-starter-01:complete",
+      "entry": "settle",
+      "nodes": {
+        "reward-popup": {
+          "exit": "end"
+        },
+        "settle": {
+          "commands": [
+            "quest:complete:quest-starter-01"
+          ],
+          "exit": "next:complete:quest-starter-01/reward-popup"
+        }
+      }
+    },
+    "event-intro": {
+      "owner": "event:event-intro",
+      "entry": "welcome",
+      "nodes": {
+        "welcome": {
+          "stages": [
+            "starter-town@216,264:north[pv,retain]"
+          ],
+          "exit": "end"
+        }
+      }
+    },
+    "offer:quest-starter-01": {
+      "owner": "quest:quest-starter-01:offer",
+      "entry": "briefing",
+      "nodes": {
+        "briefing": {
+          "commands": [
+            "quest:accept:quest-starter-01"
+          ],
+          "exit": "next:offer:quest-starter-01/start-popup"
+        },
+        "start-popup": {
+          "exit": "end"
+        }
+      }
+    }
+  }
+}
