@@ -312,6 +312,7 @@ export class WorldScene extends Phaser.Scene implements CombatWorldHost {
     if (facing) this.setClip(character, `idle-${facing}`);
     const player = entity.id === 'player';
     this.movement!.register(character, player, player, player ? 'party' : 'neutral');
+    character.collisionEnabled = () => this.movement!.actor(character).enabled();
     if (actor.chest) this.interactions.bindChestInteraction(character);
     if (entity.id === 'player') {
       this.overheadStatus?.destroy();
