@@ -162,6 +162,33 @@ test('focus target is the last fallback', async t => {
   world.combat.destroy();
 });
 
+function worldVisual(world: Awaited<ReturnType<typeof focusWorld>>['world'], entityId: string) {
+  const movement = world.combat.movement as unknown as {
+    positions: Map<{ entity: { id: string }; container: { setVisible(value: boolean): unknown } }, unknown>;
+  };
+  const visual = [...movement.positions.keys()].find(entry => entry.entity.id === entityId);
+  assert.ok(visual, `未找到 ${entityId} 的视觉`);
+  return visual;
+}
+
+test('hidden living target and hidden controlled player hide their focus rings', async t => {
+  const { world, calls, playerPos, enemyPos } = await focusWorld(t);
+  const enemyVisual = worldVisual(world, 'slot');
+  world.combat.selectEnemy('slot');
+  world.combat.update(16, true);
+  assert.deepEqual(calls.at(-1), [playerPos(), enemyPos(), 'slot', true, 16]);
+
+  enemyVisual.container.setVisible(false);
+  world.combat.update(16, true);
+  assert.deepEqual(calls.at(-1), [playerPos(), undefined, undefined, true, 16], 'hidden living target does not draw a ring');
+
+  enemyVisual.container.setVisible(true);
+  world.playerVisual.container.setVisible(false);
+  world.combat.update(16, true);
+  assert.deepEqual(calls.at(-1), [undefined, enemyPos(), 'slot', true, 16], 'hidden controlled player does not draw a ring');
+  world.combat.destroy();
+});
+
 test('a pending defeat hides the ring', async t => {
   t.mock.method(Math, 'random', () => 0.99);
   const { world, calls, playerPos } = await focusWorld(t, { withCompanion: true });
