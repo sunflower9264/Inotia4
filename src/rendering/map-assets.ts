@@ -110,23 +110,27 @@ export function planMapVisuals(map: WorldMap, input: WorldAssetInputs, options: 
   };
   add(campaign.start.actor);
   add(input.playerBase.id);
-  for (const entity of options.entities ?? map.entities) add(entity.actor);
-  for (const entity of storyWorld.projectEntities(map.id, map.entities, campaign.placements)) add(entity.actor);
+  if (options.entities) {
+    for (const entity of options.entities) add(entity.actor);
+    if (options.entities.some(entity => entity.spring)) add(springs.empty);
+  } else {
+    for (const entity of map.entities) {
+      add(entity.actor);
+      add(entity.downgrade?.actor);
+    }
+    for (const entity of storyWorld.projectEntities(map.id, map.entities, campaign.placements)) add(entity.actor);
+    for (const placement of campaign.placements) if (placement.map === map.id) { add(placement.actor); add(placement.downgrade?.actor); }
+    for (const placement of campaign.mapEntryPlacements ?? []) if (placement.map === map.id) { add(placement.actor); add(placement.downgrade?.actor); }
+    const hasSpring = map.entities.some(entity => entity.spring)
+      || campaign.placements.some(placement => placement.map === map.id && placement.spring);
+    if (hasSpring) {
+      for (const spring of springs.springs) add(spring.id);
+      add(springs.empty);
+    }
+  }
   for (const encounter of storyWorld.activeEncounters) {
     if (encounter.map !== map.id) continue;
     for (const barrier of encounter.barriers ?? []) add(barrier.actor);
-  }
-  for (const entity of map.entities) {
-    add(entity.actor);
-    add(entity.downgrade?.actor);
-  }
-  for (const placement of campaign.placements) if (placement.map === map.id) { add(placement.actor); add(placement.downgrade?.actor); }
-  for (const placement of campaign.mapEntryPlacements ?? []) if (placement.map === map.id) { add(placement.actor); add(placement.downgrade?.actor); }
-  const hasSpring = map.entities.some(entity => entity.spring)
-    || campaign.placements.some(placement => placement.map === map.id && placement.spring);
-  if (hasSpring) {
-    for (const spring of springs.springs) add(spring.id);
-    add(springs.empty);
   }
   const scriptNames = options.scripts ? [...options.scripts] : Object.keys(campaign.scripts);
   for (const actor of stageActorsForMap(campaign, map.id, scriptNames)) add(actor);

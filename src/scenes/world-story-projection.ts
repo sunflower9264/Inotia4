@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import type { AssetLease } from '../application/assets.ts';
 import type { StoryContext } from '../application/ports.ts';
 import type { SaveWorldResult, StoryWorldViewSnapshot } from '../application/world-snapshot.ts';
-import type { ClipName, EntityPlacement, ExitFacing, Facing, TravelDestination, WorldMap } from '../domain/content.ts';
+import type { ActorDefinition, ClipName, EntityPlacement, ExitFacing, Facing, TravelDestination, WorldMap } from '../domain/content.ts';
 import { freezeSnapshot, storyDevMode } from '../domain/dev-mode.ts';
 import { resolveMapActors } from '../domain/map-placement.ts';
 import { storyConditionReferences } from '../domain/story-condition.ts';
@@ -108,6 +108,9 @@ export class WorldStoryProjectionSync {
   private readonly host: WorldStoryProjectionHost;
   private refreshStateSignatureValue?: string;
   private refreshLoadoutSignatureValue?: string;
+  private managedEntities = false;
+  private assetLoadGeneration = 0;
+  private readonly pendingAssetActorIds = new Set<string>();
   private mapConditionDepsCache?: {
     mapId: string;
     campaign: StoryContext['campaign'] | undefined;
@@ -121,10 +124,108 @@ export class WorldStoryProjectionSync {
     this.host = host;
   }
 
+  markManagedEntities(): void {
+    this.managedEntities = true;
+  }
+
   resetSignature(): void {
     this.refreshStateSignatureValue = undefined;
     this.refreshLoadoutSignatureValue = undefined;
+    this.managedEntities = false;
+    this.assetLoadGeneration++;
+    this.pendingAssetActorIds.clear();
     this.mapConditionDepsCache = undefined;
+  }
+
+  private hasManagedWorldEntities(): boolean {
+    const host = this.host;
+    if (!host.map || !host.app.campaign || !host.app.session?.storyWorld?.projectEntities) return false;
+    return this.managedEntities || host.baseEntities.length > 0;
+  }
+
+  private appearanceIdOf(entity: Pick<EntityPlacement, 'actor'>): string {
+    return this.host.app.session.storyWorld?.actorAppearance?.(entity.actor) ?? entity.actor;
+  }
+
+  private expectedActorId(mapId: string, entity: EntityPlacement): string {
+    const session = this.host.app.session;
+    const emptySpring = this.host.springCatalog?.empty;
+    if (entity.spring && emptySpring && session.springs?.isEmpty?.(mapId, entity.id)) {
+      return emptySpring;
+    }
+    return this.appearanceIdOf(entity);
+  }
+
+  private projectedWorldEntities(): EntityPlacement[] {
+    const host = this.host;
+    const map = host.map!;
+    const campaign = host.app.campaign;
+    const session = host.app.session;
+    const resolved = resolveMapActors({
+      base: host.baseEntities,
+      map,
+      campaign,
+      active: entity => session.visible(entity),
+    });
+    return session.storyWorld.projectEntities(map.id, resolved, campaign.placements ?? []);
+  }
+
+  private filterVisibleEntities(mapId: string, entities: readonly EntityPlacement[]): EntityPlacement[] {
+    const host = this.host;
+    const session = host.app.session;
+    return entities.filter(entity => {
+      const appearanceId = this.appearanceIdOf(entity);
+      const actor = host.app.world?.actors?.[appearanceId];
+      return isWorldEntityVisible(session, {
+        mapId,
+        entity,
+        actor,
+        isFadingOut: host.chestFades.has(entity.id),
+      });
+    });
+  }
+
+  private pendingActorAssets(appearanceId: string, actor: ActorDefinition): PendingAsset[] {
+    if (this.host.projectedActorIds.has(appearanceId)) return [];
+    return characterAssets(actor, characterSceneClips(actor));
+  }
+
+  private scheduleActorAssetLoad(actorIds: ReadonlySet<string>): void {
+    const host = this.host;
+    const toLoad = [...actorIds].filter(
+      id => !host.projectedActorIds.has(id) && !this.pendingAssetActorIds.has(id),
+    );
+    if (!toLoad.length) return;
+    const assets: PendingAsset[] = [];
+    for (const id of toLoad) {
+      const actor = host.app.world?.actors?.[id];
+      if (!actor) continue;
+      assets.push(...characterAssets(actor, characterSceneClips(actor)));
+    }
+    if (!assets.length) {
+      for (const id of toLoad) host.projectedActorIds.add(id);
+      return;
+    }
+    for (const id of toLoad) this.pendingAssetActorIds.add(id);
+    const generation = this.assetLoadGeneration;
+    const mapId = host.map?.id;
+    void host.loadAssets(assets).then(
+      lease => {
+        for (const id of toLoad) this.pendingAssetActorIds.delete(id);
+        if (host.destroyed || this.assetLoadGeneration !== generation || host.map?.id !== mapId) {
+          lease.release();
+          return;
+        }
+        host.storyEntityAssets.push(lease);
+        for (const id of toLoad) host.projectedActorIds.add(id);
+        this.refreshStateSignatureValue = undefined;
+        host.refreshState();
+      },
+      error => {
+        for (const id of toLoad) this.pendingAssetActorIds.delete(id);
+        console.error(error);
+      },
+    );
   }
 
   private mapConditionDeps(): { tracksBag: boolean; tracksMoney: boolean } {
@@ -175,6 +276,7 @@ export class WorldStoryProjectionSync {
       host.map?.id ?? '',
       host.combat?.controlledId ?? 'player',
       host.charactersRevision,
+      host.chestFades?.size ?? 0,
       session.questBook?.version ?? 0,
       session.storyWorld?.revision ?? 0,
       session.chests?.revision ?? 0,
@@ -203,6 +305,93 @@ export class WorldStoryProjectionSync {
     ].join('|');
   }
 
+  private destroyCharacter(character: WorldCharacter): void {
+    const host = this.host;
+    host.movement?.remove(character);
+    host.removeQuestMarker(character);
+    character.container.destroy();
+    const index = host.characters.indexOf(character);
+    if (index >= 0) host.characters.splice(index, 1);
+  }
+
+  private syncMaterializedEntities(): boolean {
+    if (!this.hasManagedWorldEntities()) return false;
+    const host = this.host;
+    const map = host.map!;
+    const desiredVisible = this.filterVisibleEntities(map.id, this.projectedWorldEntities());
+    const desiredById = new Map(desiredVisible.map(entity => [entity.id, entity]));
+    const missingActorIds = new Set<string>();
+    const existingById = new Map<string, WorldCharacter>();
+    let changed = false;
+
+    for (const character of [...host.characters]) {
+      const entity = desiredById.get(character.entity.id);
+      if (!entity) {
+        this.destroyCharacter(character);
+        changed = true;
+        continue;
+      }
+      const expected = this.expectedActorId(map.id, entity);
+      if (character.actor.id !== expected) {
+        const nextActor = host.app.world?.actors?.[expected];
+        if (nextActor && this.pendingActorAssets(expected, nextActor).length > 0) {
+          missingActorIds.add(expected);
+          existingById.set(character.entity.id, character);
+          continue;
+        }
+        if (nextActor) {
+          this.destroyCharacter(character);
+          changed = true;
+          continue;
+        }
+      }
+      character.entity = entity;
+      existingById.set(character.entity.id, character);
+    }
+
+    const added: { visual: WorldCharacter; position: { x: number; y: number }; enabled: boolean }[] = [];
+    let addedSpring = false;
+    for (const entity of desiredVisible) {
+      if (existingById.has(entity.id)) continue;
+      const appearanceId = this.appearanceIdOf(entity);
+      const actor = host.app.world?.actors?.[appearanceId];
+      if (!actor) continue;
+      let missing = false;
+      if (this.pendingActorAssets(appearanceId, actor).length > 0) {
+        missingActorIds.add(appearanceId);
+        missing = true;
+      }
+      const emptySpring = entity.spring ? host.springCatalog?.empty : undefined;
+      const emptyActor = emptySpring ? host.app.world?.actors?.[emptySpring] : undefined;
+      if (emptySpring && emptyActor && this.pendingActorAssets(emptySpring, emptyActor).length > 0) {
+        missingActorIds.add(emptySpring);
+        missing = true;
+      }
+      if (missing) continue;
+      const character = host.createActor(entity);
+      if (!host.characters.includes(character)) host.characters.push(character);
+      existingById.set(entity.id, character);
+      added.push({
+        visual: character,
+        position: { x: entity.x, y: entity.y },
+        enabled: !host.interactions.chestOpened(character) && !host.interactions.legendarySwordConsumed(character),
+      });
+      if (entity.spring) addedSpring = true;
+      changed = true;
+    }
+
+    if (missingActorIds.size > 0) this.scheduleActorAssetLoad(missingActorIds);
+    if (!changed) return false;
+    if (addedSpring) host.interactions.restoreDrainedSprings(c => host.drainSpring(c));
+    if (added.length) {
+      host.movement?.placeAll(added, { evictOccupied: true, displaceable: host.player ? [host.player] : [] });
+    }
+    host.entities = host.characters.map(character => character.entity);
+    host.charactersRevision++;
+    host.rebuildTriggerIndex();
+    return true;
+  }
+
   refreshState(): void {
     const host = this.host;
     const { session } = host.app;
@@ -216,6 +405,9 @@ export class WorldStoryProjectionSync {
     const stateSignature = this.refreshStateSignature() + (host.worldHud?.minimap ? '|minimap' : '');
     if (stateSignature === this.refreshStateSignatureValue) return;
     this.refreshStateSignatureValue = stateSignature;
+    if (this.syncMaterializedEntities()) {
+      this.refreshStateSignatureValue = this.refreshStateSignature() + (host.worldHud?.minimap ? '|minimap' : '');
+    }
     host.interactionRevision++;
     const taskMarkers: MinimapTask[] = [];
     const interactionMarkers: MinimapInteraction[] = [];
@@ -281,8 +473,10 @@ export class WorldStoryProjectionSync {
     const map = host.map!;
     const movement = host.movement!;
     const { session } = host.app;
+    const materializedIds = new Set<string>();
     const actors: SceneActorState[] = [host.player!, ...host.characters.filter(character => character !== host.player)].map(character => {
       const player = character === host.player;
+      if (!player) materializedIds.add(character.entity.id);
       const visible = isWorldEntityVisible(session, {
         mapId: map.id,
         entity: character.entity,
@@ -310,6 +504,41 @@ export class WorldStoryProjectionSync {
         animationPlaying: animation.playing,
       };
     });
+    if (this.hasManagedWorldEntities()) {
+      for (const entity of this.projectedWorldEntities()) {
+        if (materializedIds.has(entity.id)) continue;
+        const appearanceId = this.appearanceIdOf(entity);
+        const original = host.app.world?.actors?.[appearanceId];
+        const appearance =
+          entity.spring && session.springs?.isEmpty?.(map.id, entity.id)
+            ? host.app.world?.actors?.[host.springCatalog?.empty ?? ''] ?? original
+            : original;
+        const visible = isWorldEntityVisible(session, {
+          mapId: map.id,
+          entity,
+          actor: original,
+        });
+        const facing =
+          session.storyWorld?.entity?.(entity.id)?.facing ??
+          entity.facing ??
+          (entity.flip && appearance?.clips?.['idle-east'] ? 'east' : 'south');
+        actors.push({
+          id: `entity:${entity.id}`,
+          ref: { source: 'world', map: map.id, entityId: entity.id },
+          actor: entity.actor,
+          characterId: entity.characterId,
+          authority: entity.authority ?? 'story',
+          x: entity.x,
+          y: entity.y,
+          facing,
+          visible,
+          flip: entity.flip,
+          ...(includeActorAppearance && appearance
+            ? { appearance: storyDevMode() ? freezeSnapshot(appearance) : appearance }
+            : {}),
+        });
+      }
+    }
     const visit = host.combat?.captureStoryVisit();
     return {
       map: map.id,
@@ -384,6 +613,7 @@ export class WorldStoryProjectionSync {
       host.autoAttack.release();
       host.pickupMessages?.clear();
       host.baseEntities = structuredClone(state.generatedEntities);
+      this.managedEntities = true;
       await host.projectStoryWorld(undefined, signal, state.location, { restoring: !!state.world });
       if (state.world) await host.combat?.restoreState(state.world, signal, state.scene?.visit?.breakableRolls);
       if (state.scene) {
@@ -457,11 +687,7 @@ export class WorldStoryProjectionSync {
     if (location && !host.worldReady()) await host.recoverWorld(signal);
     if (!host.worldReady()) throw new Error('正式地图尚未就绪');
     host.app.director.onSkipProgress?.('assets-start');
-    const projected = host.app.session.storyWorld.projectEntities(
-      host.map!.id,
-      resolveMapActors({ base: host.baseEntities, map: host.map!, campaign: host.app.campaign, active: entity => host.app.session.visible(entity) }),
-      host.app.campaign.placements,
-    );
+    const projected = this.filterVisibleEntities(host.map!.id, this.projectedWorldEntities());
     const projectedActors = projected.map(entity => host.app.session.storyWorld.actorAppearance(entity.actor));
     if (projected.some(entity => entity.spring) && host.springCatalog) projectedActors.push(host.springCatalog.empty);
     const needed = [...new Set(projectedActors)].filter(id => !host.projectedActorIds.has(id));
@@ -484,19 +710,13 @@ export class WorldStoryProjectionSync {
     const projectedIds = new Set(projected.map(entity => entity.id));
     for (const character of [...host.characters]) {
       if (!projectedIds.has(character.entity.id)) {
-        host.movement!.remove(character);
-        host.removeQuestMarker(character);
-        character.container.destroy();
-        host.characters.splice(host.characters.indexOf(character), 1);
+        this.destroyCharacter(character);
       }
     }
     for (const entity of projected) {
       const old = host.characters.find(character => character.entity.id === entity.id);
       if (old && old.actor.id !== host.app.session.storyWorld.actorAppearance(entity.actor)) {
-        host.movement!.remove(old);
-        host.removeQuestMarker(old);
-        old.container.destroy();
-        host.characters.splice(host.characters.indexOf(old), 1);
+        this.destroyCharacter(old);
       }
       const character = host.characters.find(entry => entry.entity.id === entity.id) ?? host.createActor(entity);
       if (!host.characters.includes(character)) host.characters.push(character);
