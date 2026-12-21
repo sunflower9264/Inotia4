@@ -169,7 +169,7 @@ export class Session {
     companions?: CompanionCatalog,
   ) {
     this.campaign = campaign;
-    this.worldRules = new SessionWorldRules(campaign);
+    this.worldRules = new SessionWorldRules(campaign, companions);
     this.questCoordinator = new SessionQuestCoordinator(campaign);
     this.playerState = player ? Object.freeze({ ...player }) : undefined;
     this.character = character ? Object.freeze({ ...character }) : undefined;
@@ -545,7 +545,9 @@ export class Session {
       && (!spawn.condition || this.evaluateCondition(spawn.condition));
   }
   isActorVisible(map: string, entity: ActorVisibilityTarget): boolean {
-    return this.worldRules.isActorVisible(this.storyWorld, map, entity, condition => this.evaluateCondition(condition));
+    const party = this.party;
+    return this.worldRules.isActorVisible(this.storyWorld, map, entity, condition => this.evaluateCondition(condition),
+      party ? memberId => Boolean(party.get(memberId)) : undefined);
   }
   isOneTimeChest(map: string, entityId: string): boolean {
     return this.worldRules.isOneTimeChest(this.storyWorld, map, entityId);

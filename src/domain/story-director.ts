@@ -423,7 +423,6 @@ export class StoryDirector {
       commit,
       this.session.storyWorld,
       this.driver.getWorldChanges(),
-      memberId => !!this.session.party?.get(memberId),
       {
         baselineLocation: this.driver.getBaselineLocation(),
         controlledMemberId: this.session.party?.controlledId,

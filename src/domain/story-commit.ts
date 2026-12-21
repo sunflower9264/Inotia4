@@ -17,7 +17,7 @@ export interface StoryCommitOptions {
 
 /** 正常演出和预演共用角色落位、转场及事件完成的提交规则。 */
 export function storyCommitCommands(commit: StoryNodeCommit, world: StoryWorldState, changes: readonly StoryEntityState[],
-  hasPartyMember: (memberId: string) => boolean = () => true, options?: StoryCommitOptions): StoryCommand[] {
+  options?: StoryCommitOptions): StoryCommand[] {
   let commands = [...commit.commands];
   const run = commit.checkpoint.runs.find(candidate => candidate.id === commit.runId);
   const explicitTravel = commands.some(command => command.type === 'travel' || command.type === 'world' && command.command.kind === 'travel');
@@ -40,16 +40,6 @@ export function storyCommitCommands(commit: StoryNodeCommit, world: StoryWorldSt
     if (existing?.map && existing.map !== map) return [projected];
     return [{ type: 'world', command: { kind: 'remove', id: previousId } }, projected];
   });
-  for (const member of stage?.cast ?? []) {
-    if (!member.memberId || !member.characterId) continue;
-    let inParty = hasPartyMember(member.memberId);
-    for (const command of commit.commands) {
-      if ((command.type === 'party-join' || command.type === 'party-leave') && `story-${command.companion}` === member.memberId)
-        inParty = command.type === 'party-join';
-    }
-    if (!inParty) continue;
-    commands.push({ type: 'world', command: { kind: 'remove-character', characterId: member.characterId, map: stage!.map, all: true } });
-  }
   const bindings: StoryCommand[] = [];
   if (!options?.skipStageBindings) {
     for (const entity of changes) {
