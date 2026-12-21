@@ -1,7 +1,7 @@
 ---
 type: architecture
 title: 系统架构、分层与会话核心
-updated: 2026-12-14
+updated: 2026-12-21
 sources:
   - tsconfig.json
   - tsconfig.tools.json
@@ -82,7 +82,7 @@ domain/        纯 TypeScript 规则层：零 Phaser 依赖，不反向引入任
 | `session-transactions.ts`（`SessionTransactionCoordinator`） | 备忘录与工作单元事务协调：管理 `atomic` 嵌套懒快照栈、剧情表演回滚基线与统一 `SessionCorePort` |
 | `session-state-snapshot.ts`（`SessionStateSnapshotter`） | 负责 `SessionState` 按版本懒缓存捕获（`capture`）、读档预校验候选准备与恢复写回 |
 | `session-enemies.ts`（`SessionEnemyStore`） | 敌人血蓝、复活截止时间、捕捉状态，分离存档用的 `enemyRevision` 与触发刷怪重算的 `enemySpawnRevision` |
-| `session-quests.ts`（`SessionQuestCoordinator`） | 任务投影缓存、条件增量刷新索引、奖励收据与待交付 NPC 临时缺席释放（推进 `visitorReleaseRevision`） |
+| `session-quests.ts`（`SessionQuestCoordinator`） | 任务投影缓存、条件增量刷新索引与奖励收据 |
 | `session-state-validation.ts` | 读档与检查点恢复时的跨子系统不变量校验（锁定装备与 `storyEquipment` 集合相等、成员穿戴归属、任务引用及联合 `bag.ts` 拦截散装专属装备等；队伍存活检查在 `saved-game.ts` 与 `session-checkpoint.ts`） |
 | `session-story-commands.ts` | 剧情命令触碰的子系统静态映射矩阵、整批命令两阶段执行，以及入离队/切控、血蓝与剧情穿脱销毁（`party-join`/`leave`/`control`、`health`/`mana`、`equip`/`unequip-destroy`）执行（人物显隐与摆放归 `story-world.ts`） |
 | `session-settlement.ts` | 敌人击杀奖励结算、宝箱开启原子提交与越界落位修正 |
@@ -91,8 +91,8 @@ domain/        纯 TypeScript 规则层：零 Phaser 依赖，不反向引入任
 
 - **`Session.batchNotifications(fn)`**：只把连续多次状态修改的界面/HUD 通知合并为末尾一次派发（例如一个渲染帧内推进多个战斗逻辑步），**失败不回滚**。
 - **`Session.atomic(operation, touched)` 与两阶段剧情提交**：
-  - 单阶段原子修改（招募 `recruit`、封印书开封 `unsealSkill`、`placeGroundRewards`、`openChest`、`settleEnemyDefeat`）走 `Session.atomic(operation, touched)`，只对 `touched` 声明实际会触碰的子系统懒拍快照（嵌套调用自动并入外层，任务刷新若释放交付人自动补入 `storyWorld`）；任何一步抛错立即回滚受影响子系统并丢弃待发通知。
-  - 剧情节点提交 `Session.applyStoryCommands` 因需跨分支求值与游标推进维持 `deferFinalize: true` 的两阶段 `StoryCommitReceipt`（支持 `rollback()` / `finalize()`），直接调用同一套 `captureStoryCommandBaseline` + `batchNotifications` 按命令映射表懒抓快照（存在访问缺席人时预加 `storyWorld`），同样无需整份会话深拷贝预演。
+  - 单阶段原子修改（招募 `recruit`、封印书开封 `unsealSkill`、`placeGroundRewards`、`openChest`、`settleEnemyDefeat`）走 `Session.atomic(operation, touched)`，只对 `touched` 声明实际会触碰的子系统懒拍快照（嵌套调用自动并入外层）；任何一步抛错立即回滚受影响子系统并丢弃待发通知。
+  - 剧情节点提交 `Session.applyStoryCommands` 因需跨分支求值与游标推进维持 `deferFinalize: true` 的两阶段 `StoryCommitReceipt`（支持 `rollback()` / `finalize()`），直接调用同一套 `captureStoryCommandBaseline` + `batchNotifications` 按命令映射表懒抓快照，同样无需整份会话深拷贝预演。
 
 ### 规则位置 vs 物理实时位置
 
@@ -132,4 +132,4 @@ domain/        纯 TypeScript 规则层：零 Phaser 依赖，不反向引入任
 
 **高频查询禁止逐帧深哈希或全表扫描**，统一采用只读单调递增修订号（不写入存档）驱动缓存失效：
 - **任务簿双版本号**：`QuestBook.version` 仅在任务状态、目标进度或运行池变化时递增（供日志、头顶图标、交互候选、刷怪资格复用）；`QuestBook.stateVersion` 在任何写入（含事件序号推进）时递增（供存档与检查点快照复用，防漏存序号）。
-- **其他核心修订号**：`PartyRoster.activeRevision`（名册写入信号）、`PartyRoster.groupModifierVersion`（组队光环）、`CombatConditions.revision`、`Session.enemyRevision` / `enemySpawnRevision` / `choiceWriteRevision` / `receiptRevision` / `runtimeRevision` / `visitorReleaseRevision` / `restorationVersion`、`StoryWorldState.revision` / `encounterRevision` / `locationRevision`、`Bag.revision`、`SkillConfiguration.version`。新增状态修改入口时必须同步推进对应修订号。
+- **其他核心修订号**：`PartyRoster.activeRevision`（名册写入信号）、`PartyRoster.groupModifierVersion`（组队光环）、`CombatConditions.revision`、`Session.enemyRevision` / `enemySpawnRevision` / `choiceWriteRevision` / `receiptRevision` / `runtimeRevision` / `restorationVersion`、`StoryWorldState.revision` / `encounterRevision` / `locationRevision`、`Bag.revision`、`SkillConfiguration.version`。新增状态修改入口时必须同步推进对应修订号。

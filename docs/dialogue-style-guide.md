@@ -1,7 +1,7 @@
 ---
 type: governance
 title: 剧情对白风格指南与禁用约束
-updated: 2026-12-20
+updated: 2026-12-21
 sources:
   - public/content/campaign.json
   - src/domain/text-markup.ts
@@ -372,7 +372,7 @@ related:
 7. **安全红线**：
    - 任何 `offer:*` / `complete:*` 删改后保留**至少 1 条**对白或旁白。
    - 合法控制码（`$R/$S/$G/$B`、`&N`、`&P`）只在剧本对白/旁白/黑幕中使用，元数据不出现控制码，全仓零内部 ID（`quest-*`/`event-*`/`npc-*`/`enemy-*`/`story:`）泄漏。
-   - **纯对白文本修改不改变存档引用标识，不递增 `SAVE_FORMAT`（当前为 100）。**
+   - **纯对白文本修改不改变存档引用标识，不递增 `SAVE_FORMAT`（当前为 101）。**
    - **未改动过的原版 `7f5578b6` 官方对白字节级保持不动。**
 
 ### 7.2 推荐验证命令
