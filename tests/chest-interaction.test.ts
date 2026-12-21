@@ -54,6 +54,7 @@ interface Character {entity:EntityPlacement;actor:ActorDefinition;container:Disp
 function fixture(map:WorldMap,entity:EntityPlacement,session=new Session(campaign,undefined,undefined,items,new BattleCharacter('dark-knight',stats,items))) {
   session.chests.enterMap(map.id);
   const calls:string[]=[],navigation=new NavigationWorld(map),enabled=new Map<Character,boolean>();
+  const registrations=new Map<Character,()=>void>(),removed=new Set<Character>();
   for(const other of map.entities)if(other.id!==entity.id)navigation.register({
     shape:()=>({collision:mirroredCollision(world.actors[other.actor].collision,other.flip)}),position:()=>other,enabled:()=>true
   });
@@ -64,15 +65,19 @@ function fixture(map:WorldMap,entity:EntityPlacement,session=new Session(campaig
     syncChestEnemies:()=>calls.push('enemies'),hasHostileTarget:()=>true,
     attack:()=>calls.push('attack')};
   const state=buildTestWorldScene(WorldScene,{
-    app:{world:visualWorld,items,session,campaign:{quests:[]},locked:false,suspended:false,director:{busy:false},characterStats:stats,
+    app:{world:visualWorld,items,session,campaign:{quests:[],placements:[]},locked:false,suspended:false,director:{busy:false},characterStats:stats,
       ui:{ready:true,controlLayoutEditing:false},audio:{ui:(sound:string)=>calls.push(sound)}},
     map,dropCatalog:drops,player:{container:new Display()},characters:[] as Character[],combat,
     movement:{navigation,register:(character:Character)=>{
-      enabled.set(character,true);navigation.register({
+      enabled.set(character,true);registrations.set(character,navigation.register({
         shape:()=>({collision:mirroredCollision(character.actor.collision,character.entity.flip)}),
         position:()=>character.container,enabled:()=>enabled.get(character)??false
-      });
-    },setEnabled:(character:Character,value:boolean)=>enabled.set(character,value)},
+      }));
+    },setEnabled:(character:Character,value:boolean)=>enabled.set(character,value),
+    remove:(character:Character)=>{
+      registrations.get(character)?.();registrations.delete(character);
+      enabled.delete(character);removed.add(character);
+    }},
     sceneOverrides:{
       active:true,
       sys:{isActive:()=>(state as unknown as {active:boolean}).active},
@@ -106,7 +111,7 @@ function fixture(map:WorldMap,entity:EntityPlacement,session=new Session(campaig
     chest.container.emit('pointerdown',{id:1},localX,localY,{stopPropagation:()=>calls.push('stopPropagation')});
     return true;
   };
-  return {scene:state,state,chest,calls,tweens,combat,session,navigation,enabled,position,click,
+  return {scene:state,state,chest,calls,tweens,combat,session,navigation,enabled,removed,position,click,
     opened:()=>session.chests.isOpened(map.id,entity.id),loot:()=>groundLootFor(session).forMap(map.id)};
 }
 
@@ -239,6 +244,7 @@ test('menu, suspension, story takeover, control editing, unavailable actors and 
 
 test('opening settles once, frees collision, spawns original rewards and pauses the 600ms fade with the menu',t=>{
   const {map,entity}=arena(),f=fixture(map,entity);f.position(entity.x-24,entity.y);
+  f.state.baseEntities=[{...entity}];
   t.mock.method(Math,'random',()=>0);
   const expected=rollChestLoot(drops,stats,'ordinary',map.chestLevel??((map.lootLevel??0)>0?map.lootLevel!:1),f.session.hero!.level,()=>0);
   assert.equal(f.navigation.canPlace(world.actors.kiyan,entity),false,'未开箱占位');
@@ -253,7 +259,20 @@ test('opening settles once, frees collision, spawns original rewards and pauses 
   const tween=f.tweens[0];assert.equal(tween.duration,600);assert.equal(tween.ease(.19),.1);
   f.state.app.locked=true;f.scene.syncHud();assert(tween.paused);
   f.state.app.locked=false;f.scene.syncHud();assert.equal(tween.paused,false);
-  tween.onComplete();assert.equal(f.chest.container.visible,false);assert.equal(f.state.chestFades.size,0);
+  f.scene.refreshState();
+  assert.equal(f.state.chestFades.has(entity.id),true,'渐隐期间仍登记 chestFades');
+  assert.equal(f.state.characters.includes(f.chest),true,'渐隐期间宝箱仍在角色列表');
+  assert.equal(f.chest.container.visible,true,'渐隐期间宝箱仍可见');
+  assert.equal(f.chest.container.active,true,'渐隐期间容器仍存活');
+  tween.onComplete();
+  assert.equal(f.state.chestFades.size,0);
+  assert.equal(f.chest.container.visible,false);
+  assert.equal(f.chest.container.active,false,'渐隐结束后容器已销毁');
+  assert.equal(f.state.characters.includes(f.chest),false,'渐隐结束后宝箱由按需投影回收');
+  assert.equal(f.state.entities.some(item=>item.id===entity.id),false,'实体列表同步移除已开宝箱');
+  assert.equal(f.removed.has(f.chest),true,'移动注册已移除');
+  assert.equal(f.enabled.has(f.chest),false,'移动索引不再保留该宝箱');
+  assert.equal(f.state.triggers.triggerIndex?.nearCharacters.some(group=>group.character===f.chest)??false,false,'触发索引不再引用该宝箱');
 });
 
 test('an enclosing session rollback restores chest rewards already placed on the map',t=>{

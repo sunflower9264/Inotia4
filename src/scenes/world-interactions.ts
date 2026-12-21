@@ -432,7 +432,7 @@ export class WorldInteractionCoordinator {
       onComplete: () => {
         host.chestFades.delete(character.entity.id);
         character.container.setVisible(false);
-        host.interactionRevision++;
+        host.refreshState();
       },
     });
     host.chestFades.set(character.entity.id, tween);
