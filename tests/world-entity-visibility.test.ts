@@ -13,6 +13,9 @@ import { prepareSceneVisit } from '../src/domain/scene-visit.ts';
 import { Session } from '../src/domain/session.ts';
 import type { SpringCatalog } from '../src/domain/springs.ts';
 import { isWorldEntityVisible } from '../src/domain/world-entity-visibility.ts';
+import { buildTestWorldScene, loadWorldSceneClass } from './support/world-scene-fixture.ts';
+
+const WorldScene = await loadWorldSceneClass();
 
 function makeActor(id: string, extra: Partial<ActorDefinition> = {}): ActorDefinition {
   const idle = (facing: string) => ({
@@ -129,6 +132,40 @@ function makeSprings(): SpringCatalog {
   return { version: 1, empty: 'spring-empty', springs: [], effects: [] };
 }
 
+interface FakeCharacter {
+  entity: EntityPlacement;
+  actor: ActorDefinition;
+  container: {
+    x: number;
+    y: number;
+    visible: boolean;
+    alpha: number;
+    active: boolean;
+    setVisible(value: boolean): FakeCharacter['container'];
+    setAlpha(value: number): FakeCharacter['container'];
+    addAt(): FakeCharacter['container'];
+    destroy(): void;
+  };
+  marker: null;
+  layers: unknown[];
+  clipName?: string;
+}
+
+function makeCharacter(entity: EntityPlacement, actor: ActorDefinition = makeActor(entity.actor)): FakeCharacter {
+  const container: FakeCharacter['container'] = {
+    x: entity.x,
+    y: entity.y,
+    visible: true,
+    alpha: 1,
+    active: true,
+    setVisible(value: boolean) { this.visible = value; return this; },
+    setAlpha(value: number) { this.alpha = value; return this; },
+    addAt() { return this; },
+    destroy() { this.active = false; },
+  };
+  return { entity, actor, container, marker: null, layers: [] };
+}
+
 test('isWorldEntityVisible enforces actor rules, entity condition, chest fade/open state, and pulled legendary swords', () => {
   const chestActor = makeActor('chest', { chest: 'ordinary' });
   const swordActor = makeActor('sword', { service: 'legendary-sword' });
@@ -226,4 +263,68 @@ test('prepareSceneVisit keeps a pulled legendary sword hidden on cross-map or re
     () => 0.99,
   );
   assert.equal(after.actors.find(actor => actor.id === 'entity:sword-1')?.visible, false, '已拔古剑在剧情预备地图中必须保持隐藏');
+});
+
+test('refreshStateSignature and refreshState react to bag item and money changes without missing a refresh', () => {
+  const campaign = makeCampaign();
+  const session = new Session(campaign, undefined, undefined, makeItemCatalog(['quest-gem']));
+  const itemEntity: EntityPlacement = {
+    id: 'item-npc',
+    actor: 'npc',
+    authority: 'story',
+    x: 64,
+    y: 64,
+    condition: { type: 'item', item: 'quest-gem', atLeast: 1 },
+  };
+  const moneyEntity: EntityPlacement = {
+    id: 'money-npc',
+    actor: 'npc',
+    authority: 'story',
+    x: 96,
+    y: 64,
+    condition: { type: 'money', atLeast: 100 },
+  };
+  const itemChar = makeCharacter(itemEntity);
+  const moneyChar = makeCharacter(moneyEntity);
+  const scene = buildTestWorldScene(WorldScene, {
+    map: makeMap('arena'),
+    characters: [itemChar, moneyChar],
+    player: { entity: { id: 'player' }, container: { x: 16, y: 16, active: true } },
+    app: {
+      session,
+      campaign,
+      storyInterface: { assets: {} },
+      director: {},
+      world: { actors: { npc: makeActor('npc') } },
+      ui: {},
+    },
+    movement: { setEnabled() {}, remove() {}, placeAll() {}, register() {} },
+    sceneOverrides: { refreshLoadout() {}, noticeQuestChanges() {}, syncHud() {}, syncControlledCharacter() {} },
+  });
+
+  scene.refreshState();
+  const initialSig = scene.refreshStateSignature();
+  assert.equal(itemChar.container.visible, false);
+  assert.equal(moneyChar.container.visible, false);
+
+  session.bag.add('quest-gem', 1);
+  assert.notEqual(scene.refreshStateSignature(), initialSig, '背包变化必须推进刷新签名');
+  scene.refreshState();
+  assert.equal(itemChar.container.visible, true);
+  assert.equal(moneyChar.container.visible, false);
+
+  const afterBagSig = scene.refreshStateSignature();
+  session.gainMoney(100);
+  assert.notEqual(scene.refreshStateSignature(), afterBagSig, '金币变化必须推进刷新签名');
+  scene.refreshState();
+  assert.equal(itemChar.container.visible, true);
+  assert.equal(moneyChar.container.visible, true);
+
+  session.spendMoney(10);
+  scene.refreshState();
+  assert.equal(moneyChar.container.visible, false);
+
+  session.bag.remove('quest-gem', 1);
+  scene.refreshState();
+  assert.equal(itemChar.container.visible, false);
 });

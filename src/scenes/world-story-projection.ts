@@ -5,6 +5,7 @@ import type { SaveWorldResult, StoryWorldViewSnapshot } from '../application/wor
 import type { ClipName, EntityPlacement, ExitFacing, Facing, TravelDestination, WorldMap } from '../domain/content.ts';
 import { freezeSnapshot, storyDevMode } from '../domain/dev-mode.ts';
 import { resolveMapActors } from '../domain/map-placement.ts';
+import { storyConditionReferences } from '../domain/story-condition.ts';
 import { isWorldEntityVisible } from '../domain/world-entity-visibility.ts';
 import { actorWorldPlacement, type SceneActorState, type SceneSnapshot } from '../domain/scene-snapshot.ts';
 import type { SpringCatalog } from '../domain/springs.ts';
@@ -107,6 +108,14 @@ export class WorldStoryProjectionSync {
   private readonly host: WorldStoryProjectionHost;
   private refreshStateSignatureValue?: string;
   private refreshLoadoutSignatureValue?: string;
+  private mapConditionDepsCache?: {
+    mapId: string;
+    campaign: StoryContext['campaign'] | undefined;
+    baseEntities: readonly EntityPlacement[];
+    charactersRevision: number;
+    tracksBag: boolean;
+    tracksMoney: boolean;
+  };
 
   constructor(host: WorldStoryProjectionHost) {
     this.host = host;
@@ -115,11 +124,53 @@ export class WorldStoryProjectionSync {
   resetSignature(): void {
     this.refreshStateSignatureValue = undefined;
     this.refreshLoadoutSignatureValue = undefined;
+    this.mapConditionDepsCache = undefined;
+  }
+
+  private mapConditionDeps(): { tracksBag: boolean; tracksMoney: boolean } {
+    const host = this.host;
+    const mapId = host.map?.id ?? '';
+    const campaign = host.app.campaign;
+    const cached = this.mapConditionDepsCache;
+    if (
+      cached &&
+      cached.mapId === mapId &&
+      cached.campaign === campaign &&
+      cached.baseEntities === host.baseEntities &&
+      cached.charactersRevision === host.charactersRevision
+    ) {
+      return cached;
+    }
+    let tracksBag = false;
+    let tracksMoney = false;
+    const inspect = (condition: EntityPlacement['condition']) => {
+      if (!condition || (tracksBag && tracksMoney)) return;
+      const refs = storyConditionReferences(condition);
+      if (refs.items.size > 0) tracksBag = true;
+      if (refs.money) tracksMoney = true;
+    };
+    for (const character of host.characters) inspect(character.entity.condition);
+    for (const entity of host.baseEntities) inspect(entity.condition);
+    if (campaign && mapId) {
+      for (const placement of campaign.placements ?? []) if (placement.map === mapId) inspect(placement.condition);
+      for (const rule of campaign.entityRules ?? []) if (rule.map === mapId) inspect(rule.condition);
+      for (const event of campaign.events ?? []) if (event.source === 'near' && (!event.map || event.map === mapId)) inspect(event.condition);
+    }
+    this.mapConditionDepsCache = {
+      mapId,
+      campaign,
+      baseEntities: host.baseEntities,
+      charactersRevision: host.charactersRevision,
+      tracksBag,
+      tracksMoney,
+    };
+    return this.mapConditionDepsCache;
   }
 
   refreshStateSignature(): string {
     const host = this.host;
     const session = host.app.session;
+    const deps = this.mapConditionDeps();
     return [
       host.map?.id ?? '',
       host.combat?.controlledId ?? 'player',
@@ -128,6 +179,9 @@ export class WorldStoryProjectionSync {
       session.storyWorld?.revision ?? 0,
       session.chests?.revision ?? 0,
       session.legendaryWeapons?.revision ?? 0,
+      deps.tracksBag ? (session.bag?.revision ?? 0) : 0,
+      deps.tracksMoney ? (session.money ?? 0) : 0,
+      session.party?.activeRevision ?? 0,
       session.runtimeRevision ?? (session.runtimeState?.sequence ?? 0) + (session.runtimeState?.completedEvents?.length ?? 0),
       session.restorationVersion ?? 0,
     ].join('|');
