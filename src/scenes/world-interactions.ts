@@ -451,7 +451,7 @@ export class WorldInteractionCoordinator {
     const actor = host.app.world.actors[host.app.shops.lampShop];
     if (!actor) throw new Error('神灯商人素材缺失');
     const lease = await host.loadAssets(characterAssets(actor, characterSceneClips(actor)));
-    let character: WorldCharacter | undefined;
+    let addedProjectedActor = false;
     try {
       signal.throwIfAborted();
       if (host.destroyed || host.map !== map || host.app.session !== session) throw new Error('当前地图已变化');
@@ -469,24 +469,18 @@ export class WorldInteractionCoordinator {
       let serial = 1;
       while (session.storyWorld.entity(`lamp-merchant-${serial}`)) serial++;
       const entity: EntityPlacement & { map: string } = { id: `lamp-merchant-${serial}`, actor: actor.id, map: map.id, authority: 'story', ...point };
-      character = host.createActor(entity);
-      movement.place(character, point);
+      if (!host.projectedActorIds.has(actor.id)) {
+        host.projectedActorIds.add(actor.id);
+        addedProjectedActor = true;
+      }
       registerLampMerchant(session, entry, entity);
     } catch (error) {
-      if (character) {
-        movement.remove(character);
-        character.container.destroy();
-      }
+      if (addedProjectedActor) host.projectedActorIds.delete(actor.id);
       lease.release();
+      host.refreshState();
       throw error;
     }
     host.storyEntityAssets.push(lease);
-    host.projectedActorIds.add(actor.id);
-    host.characters.push(character);
-    host.entities.push(character.entity);
-    host.charactersRevision++;
-    host.interactionRevision++;
-    host.rebuildTriggerIndex();
     host.refreshState();
     host.syncHud();
   }

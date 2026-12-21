@@ -8,7 +8,7 @@ import type { ActorDefinition, EntityPlacement, WorldIndex, WorldMap } from '../
 import type { DropCatalog } from '../src/domain/drops.ts';
 import type { ItemCatalog, ItemDefinition } from '../src/domain/items.ts';
 import { placementMayBeInactive } from '../src/domain/map-placement.ts';
-import type { SceneActorState } from '../src/domain/scene-snapshot.ts';
+import { validateSceneSnapshot, type SceneActorState } from '../src/domain/scene-snapshot.ts';
 import { generateMapEntities, prepareSceneVisit } from '../src/domain/scene-visit.ts';
 import { Session } from '../src/domain/session.ts';
 import { parseSprings, type SpringCatalog } from '../src/domain/springs.ts';
@@ -1119,4 +1119,218 @@ test('adoptStoryPositions keeps living allies and living enemies visible and col
   assert.equal(deadAlly.facing, 'south');
   assert.equal(deadEnemy.facing, 'south');
   assert.equal(pendingEnemy.facing, 'south');
+});
+
+function fakeLampContainer(x: number, y: number) {
+  return {
+    x,
+    y,
+    visible: true,
+    active: true,
+    alpha: 1,
+    setVisible(value: boolean) { this.visible = value; return this; },
+    setAlpha(value: number) { this.alpha = value; return this; },
+    setDepth() { return this; },
+    disableInteractive() { return this; },
+    destroy() { this.active = false; },
+  };
+}
+
+type LampTestHost = ReturnType<typeof buildTestWorldScene>;
+
+function createLampMerchantHarness(options: {
+  leaseBehavior?: (context: { host: LampTestHost; lease: { release(): void } }) => Promise<{ release(): void }>;
+} = {}) {
+  const read = <T>(file: string): T => JSON.parse(fs.readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8')) as T;
+  const world = read<WorldIndex>('content/world.json');
+  const campaign = read<Campaign>('content/campaign.json');
+  const items = read<ItemCatalog>('content/items.json');
+  const actor = world.actors['lamp-dealer-007']!;
+  const map = makeMap('review-camp');
+  const session = new Session(campaign, undefined, undefined, items);
+  session.storyWorld.apply({ kind: 'travel', destination: { map: map.id, x: 80, y: 80, facing: 'south' } });
+  session.enterMap(map.id);
+  session.bag.add('lamp', 2);
+  const entry = session.bag.entries.find(value => value.item === 'lamp')!;
+  const point = { x: 112, y: 80 };
+  const registered: string[] = [];
+  const created: string[] = [];
+  let loads = 0;
+  let releases = 0;
+  const navigation = {
+    nearestReachableBody: () => point,
+    terrainFree: () => true,
+    bodyTerrainFree: () => true,
+    canPlaceBody: () => true,
+    canPlace: () => true,
+  };
+  const movement = {
+    navigation,
+    place(visual: { container: { x: number; y: number } }, position: { x: number; y: number }) {
+      visual.container.x = position.x;
+      visual.container.y = position.y;
+    },
+    placeAll(values: readonly { visual: { container: { x: number; y: number } }; position: { x: number; y: number } }[]) {
+      for (const value of values) {
+        value.visual.container.x = value.position.x;
+        value.visual.container.y = value.position.y;
+      }
+    },
+    register(visual: { entity: { id: string } }) { registered.push(visual.entity.id); },
+    remove() {},
+    setEnabled() {},
+    position(visual: { container: { x: number; y: number } }) {
+      return { x: visual.container.x, y: visual.container.y };
+    },
+  };
+  const playerActor = world.actors[campaign.start.actor]!;
+  const player = {
+    entity: { id: 'player', actor: playerActor.id, x: 80, y: 80 },
+    actor: playerActor,
+    container: fakeLampContainer(80, 80),
+    clipName: 'idle-south',
+    layers: [],
+  };
+  const harness: { state?: LampTestHost } = {};
+  const state = buildTestWorldScene(WorldScene, {
+    map,
+    player: player as never,
+    characters: [],
+    entities: [],
+    movement: movement as never,
+    app: {
+      session,
+      campaign,
+      items,
+      world: { actors: { [actor.id]: actor, [playerActor.id]: playerActor } },
+      shops: { lampShop: actor.id },
+      storyInterface: { assets: {} },
+      ui: {},
+    },
+    sceneOverrides: {
+      refreshLoadout() {},
+      noticeQuestChanges() {},
+      syncHud() {},
+      syncControlledCharacter() {},
+      loadAssets: async () => {
+        loads++;
+        const lease = { release() { releases++; } };
+        if (!options.leaseBehavior) return lease;
+        if (!harness.state) throw new Error('场景尚未构建');
+        return options.leaseBehavior({ host: harness.state, lease });
+      },
+      createActor(entity: EntityPlacement) {
+        created.push(entity.id);
+        const character = {
+          entity,
+          actor: world.actors[entity.actor] ?? actor,
+          container: fakeLampContainer(entity.x, entity.y),
+          marker: null,
+          layers: [],
+          clipName: 'idle-south',
+        };
+        movement.register(character);
+        return character;
+      },
+    },
+  });
+  harness.state = state;
+  state.storyProjection.markManagedEntities();
+  return {
+    state,
+    session,
+    entry,
+    actor,
+    registered,
+    created,
+    loads: () => loads,
+    releases: () => releases,
+  };
+}
+
+test('summoning two lamp merchants materializes each entity once and keeps the scene snapshot valid', async () => {
+  const harness = createLampMerchantHarness();
+  const { state, session, entry, actor, registered, created } = harness;
+  const unsubscribe = session.subscribe(() => state.refreshState());
+  try {
+    state.refreshState();
+    await state.summonLampMerchant(entry.id, new AbortController().signal);
+    assert.deepEqual(state.characters.map(character => character.entity.id), ['lamp-merchant-1']);
+    assert.equal(registered.filter(id => id === 'lamp-merchant-1').length, 1);
+    assert.equal(created.filter(id => id === 'lamp-merchant-1').length, 1);
+    assert.equal(harness.loads(), 1);
+    assert.equal(harness.releases(), 0);
+    assert.equal(state.storyEntityAssets.length, 1);
+    assert.equal(state.projectedActorIds.has(actor.id), true);
+    assert.doesNotThrow(() => validateSceneSnapshot(state.captureStoryScene()));
+
+    await state.summonLampMerchant(entry.id, new AbortController().signal);
+    assert.deepEqual(
+      state.characters.map(character => character.entity.id).sort(),
+      ['lamp-merchant-1', 'lamp-merchant-2'],
+    );
+    assert.equal(registered.filter(id => id === 'lamp-merchant-1').length, 1, 'lamp-merchant-1 只注册一次');
+    assert.equal(registered.filter(id => id === 'lamp-merchant-2').length, 1, 'lamp-merchant-2 只注册一次');
+    assert.equal(created.filter(id => id === 'lamp-merchant-2').length, 1, 'lamp-merchant-2 只创建一次');
+    assert.equal(state.entities.filter(entity => entity.id === 'lamp-merchant-2').length, 1);
+    assert.equal(harness.loads(), 2);
+    assert.equal(harness.releases(), 0);
+    assert.equal(state.storyEntityAssets.length, 2);
+    assert.doesNotThrow(() => validateSceneSnapshot(state.captureStoryScene()));
+  } finally {
+    unsubscribe();
+  }
+});
+
+test('lamp merchant summon failure releases leases and rolls back projected actor bookkeeping', async () => {
+  {
+    const harness = createLampMerchantHarness();
+    harness.state.refreshState();
+    await assert.rejects(() => harness.state.summonLampMerchant('missing-entry', new AbortController().signal));
+    assert.equal(harness.state.projectedActorIds.has(harness.actor.id), false, '召唤失败后撤销本次新增的投影标记');
+    assert.equal(harness.releases(), 1);
+    assert.equal(harness.created.length, 0);
+    assert.equal(harness.state.characters.length, 0);
+    assert.equal(harness.state.storyEntityAssets.length, 0);
+  }
+  {
+    const harness = createLampMerchantHarness({
+      leaseBehavior: async () => { throw new Error('load failed'); },
+    });
+    harness.state.refreshState();
+    await assert.rejects(() => harness.state.summonLampMerchant(harness.entry.id, new AbortController().signal), /load failed/);
+    assert.equal(harness.state.projectedActorIds.has(harness.actor.id), false);
+    assert.equal(harness.releases(), 0);
+    assert.equal(harness.created.length, 0);
+    assert.equal(harness.state.characters.length, 0);
+  }
+  {
+    const controller = new AbortController();
+    const harness = createLampMerchantHarness({
+      leaseBehavior: async ({ lease }) => {
+        controller.abort();
+        return lease;
+      },
+    });
+    harness.state.refreshState();
+    await assert.rejects(() => harness.state.summonLampMerchant(harness.entry.id, controller.signal));
+    assert.equal(harness.state.projectedActorIds.has(harness.actor.id), false);
+    assert.equal(harness.releases(), 1);
+    assert.equal(harness.created.length, 0);
+    assert.equal(harness.state.characters.length, 0);
+  }
+  {
+    const harness = createLampMerchantHarness({
+      leaseBehavior: async ({ host, lease }) => {
+        host.map = makeMap('elsewhere') as never;
+        return lease;
+      },
+    });
+    harness.state.refreshState();
+    await assert.rejects(() => harness.state.summonLampMerchant(harness.entry.id, new AbortController().signal));
+    assert.equal(harness.state.projectedActorIds.has(harness.actor.id), false);
+    assert.equal(harness.releases(), 1);
+    assert.equal(harness.created.length, 0);
+    assert.equal(harness.state.characters.length, 0);
+  }
 });
