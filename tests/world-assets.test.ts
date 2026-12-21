@@ -104,6 +104,28 @@ test('visual plan includes conservative actors, springs, stage cast, placements 
   assert.ok(plan.actorIds.has('mapped'));
 });
 
+test('visual plan with explicit visible entities skips inactive placements, unrolled downgrades, and unused springs', () => {
+  const plan = planMapVisuals(map, inputs(), {
+    entities: [{ id: 'chest', actor: 'chest-actor', x: 0, y: 0 }],
+    scripts: [],
+  });
+  assert.equal(plan.actorIds.has('chest-actor'), true);
+  assert.equal(plan.actorIds.has('start-actor'), true);
+  assert.equal(plan.actorIds.has('player-base'), true);
+  assert.equal(plan.actorIds.has('placement'), false, '未激活条件摆放不应在实体过滤模式预载');
+  assert.equal(plan.actorIds.has('map-entry-actor'), false);
+  assert.equal(plan.actorIds.has('downgraded'), false);
+  assert.equal(plan.actorIds.has('spring-a'), false);
+  assert.equal(plan.actorIds.has('spring-empty'), false);
+
+  const withSpring = planMapVisuals(map, inputs(), {
+    entities: [{ id: 'e', actor: 'spring-a', x: 0, y: 0, spring: true }],
+    scripts: [],
+  });
+  assert.equal(withSpring.actorIds.has('spring-a'), true);
+  assert.equal(withSpring.actorIds.has('spring-empty'), true, '存在可见泉水时仍需预载喝空外观');
+});
+
 test('enemy ids are a conservative superset across spawns, chests, springs, encounters and checkpoints', () => {
   const ids = new Set(potentialMapEnemyIds(map, inputs(), { scripts: ['s'], checkpointEnemies: ['checkpoint-enemy'] }));
   for (const id of ['goblin', 'chest-enemy', 'spring-enemy', 'encounter-enemy', 'checkpoint-enemy',

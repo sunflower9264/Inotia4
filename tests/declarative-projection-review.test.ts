@@ -230,24 +230,27 @@ test('a declarative registered placement appears and disappears with its own con
     created.push(character);
     return character;
   };
-  const projected = (id: string) => created.find(character => character.entity.id === id) ?? (id === 'static-sign' ? staticCharacter : undefined);
+  const projected = (id: string) => scene.characters.find(character => character.entity.id === id);
 
   await scene.projectStoryWorld(undefined, new AbortController().signal);
   assert.equal(state.entities.some(entity => entity.id === 'static-sign'), true, '条件未成立时静态副本占位');
-  assert.equal(projected('story-npc-7')?.container.visible, false, '条件未成立的迁徙摆放必须隐藏');
+  assert.equal(projected('story-npc-7'), undefined, '条件未成立的迁徙摆放不得按隐藏对象实例化');
+  assert.equal(state.entities.some(entity => entity.id === 'story-npc-7'), false);
   assert.equal(staticCharacter.container.visible, true);
 
   session.adoptRuntime({ ...session.runtimeState, completedEvents: ['ev-unlock'] });
   await scene.projectStoryWorld(undefined, new AbortController().signal);
   assert.deepEqual(state.entities.map(entity => entity.id), ['story-npc-7'], '条件成立后由登记摆放接管并移除静态副本');
-  assert.equal(projected('story-npc-7')?.container.visible, true);
+  const activePlacement = projected('story-npc-7');
+  assert.equal(activePlacement?.container.visible, true);
   assert.equal(clipNames.includes('idle-east'), true, '登记摆放声明的朝向必须生效');
   assert.equal(staticCharacter.container.active, false, '被接管的静态副本从场景移除');
 
   session.adoptRuntime({ ...session.runtimeState, completedEvents: [] });
   await scene.projectStoryWorld(undefined, new AbortController().signal);
   assert.equal(state.entities.some(entity => entity.id === 'static-sign'), true, '条件撤销后恢复静态副本');
-  assert.equal(projected('story-npc-7')?.container.visible, false, '条件撤销后迁徙摆放隐藏，不留下墓碑');
+  assert.equal(projected('story-npc-7'), undefined, '条件撤销后迁徙摆放立即回收，不留下隐藏对象');
+  assert.equal(activePlacement?.container.active, false, '已回收的迁徙摆放容器必须销毁');
   assert.equal(session.storyWorld.isPlaced('story-npc-7', 'arena'), false, '条件撤销不能写成剧情摆放状态');
 });
 
