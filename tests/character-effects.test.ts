@@ -8,7 +8,7 @@ import type Phaser from 'phaser';
 import type {BattleCatalog} from '../src/domain/battle.ts';
 import type {Combatant} from '../src/domain/combat.ts';
 import type {CharacterVisual} from '../src/rendering/characters.ts';
-import {setCharacterStealth} from '../src/rendering/character-visibility.ts';
+import {setCharacterStealth} from '../src/rendering/character-stealth.ts';
 import {installTextureLoader,loadSceneAssets,type PendingAsset} from '../src/rendering/scene-assets.ts';
 const hook=registerHooks({resolve(specifier,context,next){return specifier==='phaser'
   ?{url:'data:text/javascript,export default {BlendModes:{NORMAL:0,SCREEN:1,ADD:2,MULTIPLY:3},Scene:class{},Physics:{Arcade:{Body:class{}}}}',shortCircuit:true}:next(specifier,context);}});

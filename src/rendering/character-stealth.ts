@@ -11,17 +11,24 @@ const STEALTH_ALPHA_SCALE = 0.5;
 export function setCharacterStealth(character: StealthVisualTarget, stealthed: boolean): void {
   if (hidden.has(character) === stealthed) return;
   if (stealthed) hidden.add(character); else hidden.delete(character);
-  applyCharacterVisibility(character);
+  applyCharacterStealth(character);
 }
 
 /** 动画或装备重建图层时同步当前隐身表现。 */
-export function applyCharacterVisibility(character: StealthVisualTarget): void {
+export function applyCharacterStealth(character: StealthVisualTarget): void {
+  const stealthed = hidden.has(character);
   for (const layer of character.layers) {
-    if (hidden.has(character)) {
-      if (!originalAlpha.has(layer)) { originalAlpha.set(layer, layer.alpha); layer.setAlpha(layer.alpha * STEALTH_ALPHA_SCALE); }
+    if (stealthed) {
+      if (!originalAlpha.has(layer)) {
+        originalAlpha.set(layer, layer.alpha);
+        layer.setAlpha(layer.alpha * STEALTH_ALPHA_SCALE);
+      }
     } else {
       const alpha = originalAlpha.get(layer);
-      if (alpha !== undefined) { layer.setAlpha(alpha); originalAlpha.delete(layer); }
+      if (alpha !== undefined) {
+        layer.setAlpha(alpha);
+        originalAlpha.delete(layer);
+      }
     }
   }
 }

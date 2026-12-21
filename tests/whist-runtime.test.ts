@@ -6,7 +6,7 @@ import { CombatCooldownStore } from '../src/domain/combat-cooldowns.ts';
 import { CombatHitResolution } from '../src/domain/combat-hit-resolution.ts';
 import { CombatController, type Combatant, type CombatPort, type SkillUnitHit } from '../src/domain/combat.ts';
 import type { SkillUnitOutcome } from '../src/domain/skill-unit-sequence.ts';
-import { setCharacterStealth } from '../src/rendering/character-visibility.ts';
+import { setCharacterStealth } from '../src/rendering/character-stealth.ts';
 import { dispatchFrame } from './support/combat-driver.ts';
 import {
   createCombatTestHarness,

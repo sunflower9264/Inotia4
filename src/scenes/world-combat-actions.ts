@@ -16,7 +16,7 @@ import type { PhysicalHit } from '../domain/physical-hit.ts';
 import type { RecoveryResult } from '../domain/recovery-items.ts';
 import { skillClipName, skillClips, targetsEnemies } from '../domain/skill-action.ts';
 import { costumeRecipe } from '../domain/wardrobe.ts';
-import { setCharacterStealth } from '../rendering/character-visibility.ts';
+import { setCharacterStealth } from '../rendering/character-stealth.ts';
 import { setCharacterClip } from '../rendering/characters.ts';
 import type { CombatPresenter } from '../rendering/combat-presenter.ts';
 import type { WorldCombatActionOwner, WorldCombatHost } from './world-combat-types.ts';

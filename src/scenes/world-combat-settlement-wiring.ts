@@ -10,7 +10,7 @@ import { CombatSettlementEngine, createCombatConditions } from '../domain/combat
 import type { CombatThreatSystem } from '../domain/combat-threat-system.ts';
 import type { AttackContact } from '../domain/combat.ts';
 import type { PhysicalHit } from '../domain/physical-hit.ts';
-import { setCharacterStealth } from '../rendering/character-visibility.ts';
+import { setCharacterStealth } from '../rendering/character-stealth.ts';
 import { CombatEffects } from '../rendering/combat-effects.ts';
 import { CombatFeedback } from '../rendering/combat-feedback.ts';
 import { CombatOutcomes } from '../rendering/combat-outcomes.ts';

@@ -13,7 +13,7 @@ import {CHARACTER_ATLAS_ALIASES} from '../tools/character-atlas-aliases.ts';
 const hook=registerHooks({resolve(specifier,context,next){return specifier==='phaser'
   ?{url:'data:text/javascript,export default {BlendModes:{NORMAL:0,SCREEN:1,ADD:2,MULTIPLY:3}}',shortCircuit:true}:next(specifier,context);}});
 const {createCharacter,setCharacterClip,playCharacterSequence}=await import('../src/rendering/characters.ts');
-const {setCharacterStealth}=await import('../src/rendering/character-visibility.ts');
+const {setCharacterStealth}=await import('../src/rendering/character-stealth.ts');
 const {retainLoadedSceneAssets}=await import('../src/rendering/scene-assets.ts');
 hook.deregister();
 const require=createRequire(import.meta.url);

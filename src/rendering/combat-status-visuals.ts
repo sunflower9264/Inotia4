@@ -4,7 +4,7 @@ import type { BuffLoopFrame, ConditionAppearance } from '../domain/combat-condit
 import type { ActorDefinition, Facing } from '../domain/content.ts';
 import type { Point } from '../domain/navigation.ts';
 import { BuffLoopRenderer } from './buff-loop-renderer.ts';
-import { setCharacterStealth } from './character-visibility.ts';
+import { setCharacterStealth } from './character-stealth.ts';
 import type { CharacterVisual } from './characters.ts';
 import { StateMarkers } from './state-markers.ts';
 import { StatusColorRenderer } from './status-color.ts';

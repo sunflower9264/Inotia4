@@ -4,7 +4,7 @@ import type { ActorDefinition, AnimationClip, ClipName, EntityPlacement, Facing 
 import { STORY_POSE_NAMES } from '../domain/content.ts';
 import { idlePoseFrame } from '../domain/basic-attack.ts';
 import { blendModeOf } from './blend-modes.ts';
-import { applyCharacterVisibility } from './character-visibility.ts';
+import { applyCharacterStealth } from './character-stealth.ts';
 import { currentAnimationFrame, rememberEffectAnimation } from './effect-animations.ts';
 import { hasStaleAnimationFrames } from './phaser-internals.ts';
 import { characterAtlasEntry, characterFrame, characterFrameList } from './character-atlas.ts';
@@ -208,7 +208,7 @@ function replaceLayers(scene: Phaser.Scene, character: CharacterVisual, name: Cl
     }
     for (let index = clip.layers.length; index < previous.length; index++) previous[index].destroy();
     character.layers = layers;
-    applyCharacterVisibility(character);
+    applyCharacterStealth(character);
     if (changing) {
       visualAppearances.set(character, { actor: character.actor, lease });
       held?.lease?.release();
