@@ -45,7 +45,7 @@ test('a location registration hides duplicate cinematic instances from an older 
   ],exits:[],flags:[],choices:[],encounters:[],mapVisit:0});
   assert.deepEqual(world.projectEntities('hall',[]).map(entity=>entity.id),['quest-npc-located-npc-40'],
     '旧档里的重复实例仍由投影收敛成一个卓拉德');
-  world.apply({kind:'remove-character',characterId:'npc-40',map:'hall',all:false});
+  world.apply({kind:'remove-character',characterId:'npc-40',map:'hall'});
   assert.deepEqual(world.projectEntities('hall',[]),[],'撤下登记副本时不能把同图的过场副本露出来');
 });
 
@@ -79,7 +79,7 @@ test('removing the last story instance also hides the static copies of that char
   world.apply({kind:'place',scope:'visit',entity:{id:'story-door',map:'hall',actor:'door',characterId:'npc-9',authority:'story',x:8,y:8}});
   assert.deepEqual(world.projectEntities('hall',base).map(entity=>entity.id).sort(),
     ['bystander','static-door-0','static-door-1','story-door']);
-  world.apply({kind:'remove-character',characterId:'npc-9',map:'hall',all:true});
+  world.apply({kind:'remove-character',characterId:'npc-9',map:'hall'});
   assert.deepEqual(world.projectEntities('hall',base).map(entity=>entity.id),['bystander'],
     '静态副本不能因为剧情实例先匹配过就留下来');
   world.apply({kind:'travel',destination:at('forest')});
@@ -92,21 +92,24 @@ test('an explicit visible placement clears an earlier removal flag, including vi
   const world=new StoryWorldState(),at=(map:string)=>({map,x:8,y:8,facing:'south' as const});
   const base=[{id:'static-door',actor:'door',characterId:'npc-9',x:8,y:8}];
   world.apply({kind:'travel',destination:at('hall')});
-  world.apply({kind:'remove-character',characterId:'npc-9',map:'hall',all:true});
+  world.apply({kind:'remove-character',characterId:'npc-9',map:'hall'});
   assert.equal(world.actorVisible('hall','door','npc-9'),false);
   world.apply({kind:'place',scope:'visit',entity:{id:'story-door',map:'hall',actor:'door',characterId:'npc-9',authority:'story',x:24,y:8}});
   assert.equal(world.actorVisible('hall','door','npc-9'),true,'重新登场时不能被上次移除的标记挡住');
   assert.deepEqual(world.projectEntities('hall',base).map(entity=>entity.id).sort(),['static-door','story-door']);
 });
 
-test('removing one instance with all:false keeps the remaining copies visible',()=>{
+test('remove-character permanently clears every matching instance and blocks later show',()=>{
   const world=new StoryWorldState(),at=(map:string)=>({map,x:8,y:8,facing:'south' as const});
   world.apply({kind:'travel',destination:at('hall')});
   world.apply({kind:'place',entity:{id:'first',map:'hall',actor:'guard',characterId:'npc-8',authority:'static',x:8,y:8}});
   world.apply({kind:'place',entity:{id:'second',map:'hall',actor:'guard',characterId:'npc-8',authority:'static',x:24,y:8}});
-  world.apply({kind:'remove-character',characterId:'npc-8',map:'hall',all:false});
-  assert.equal(world.actorVisible('hall','guard','npc-8'),true,'还有实例在场时不记录整图缺席');
-  assert.equal(world.projectEntities('hall',[]).length,1);
+  world.apply({kind:'remove-character',characterId:'npc-8',map:'hall'});
+  assert.equal(world.actorVisible('hall','guard','npc-8'),false,'整图清场后记录本图缺少角色');
+  assert.equal(world.projectEntities('hall',[]).length,0);
+  world.apply({kind:'show',id:'first'});
+  assert.equal(world.entity('first')?.removed,true,'永久移除后 show 不能复活');
+  assert.equal(world.projectEntities('hall',[]).length,0);
 });
 
 test('story exit gates and encounter terminal results survive a stable snapshot',()=>{

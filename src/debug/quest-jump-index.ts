@@ -458,7 +458,6 @@ export function persistentWorldCommand(command: StoryWorldCommand, map: string):
       if (command.scope === 'visit') return undefined;
       return command.mapFromStage ? { ...command, entity: { ...command.entity, map } } : command;
     case 'remove-character':
-      if (!command.all) return undefined;
       return command.mapFromStage ? { ...command, map } : command;
     case 'enemy-location':
       if (command.scope === 'visit') return undefined;

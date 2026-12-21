@@ -393,7 +393,7 @@ const worldCommand: Check = (v, p) => {
     show: object({ kind: oneOf('show'), id: text }),
     hide: object({ kind: oneOf('hide'), id: text }),
     remove: object({ kind: oneOf('remove'), id: text }),
-    'remove-character': object({ kind: oneOf('remove-character'), characterId: text, map: text, mapFromStage: optional(boolean), all: boolean }),
+    'remove-character': object({ kind: oneOf('remove-character'), characterId: text, map: text, mapFromStage: optional(boolean) }),
     'actor-visibility': object({ kind: oneOf('actor-visibility'), map: text, actor: text, characterId: optional(text), visible: boolean }),
     'enemy-availability': object({ kind: oneOf('enemy-availability'), map: text, enemyId: text, available: boolean }),
     exit: object({ kind: oneOf('exit'), id: text, enabled: boolean }),

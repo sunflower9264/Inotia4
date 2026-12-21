@@ -23,7 +23,6 @@ const boulderRemoval = (): Extract<StoryWorldCommand, { kind: 'remove-character'
   kind: 'remove-character',
   map: BOULDER_MAP,
   characterId: BOULDER_CHARACTER,
-  all: true,
 });
 
 test('正式内容 event-237 的烽火台阻挡已归属 StoryEncounter.barriers，不再写入命令式 world:place', () => {
@@ -224,17 +223,17 @@ test('重播更早事件的 hide 不能清掉永久移除状态，随后的 show
   assert.equal(world.isPlaced(placement.entity.id, BOULDER_MAP), false);
 });
 
-test('临时离场（all:false）之后的 show 仍然照常生效', () => {
+test('显式 hide 之后的 show 仍然照常生效', () => {
   const world = new StoryWorldState();
   travelTo(world, BOULDER_MAP);
   const placement = boulderPlacements()[0]!;
   world.apply(placement);
-  world.apply({ kind: 'remove-character', characterId: BOULDER_CHARACTER, map: BOULDER_MAP, all: false });
-  assert.equal(world.isPlaced(placement.entity.id, BOULDER_MAP), false);
+  world.apply({ kind: 'hide', id: placement.entity.id });
+  assert.equal(world.visible(placement.entity.id), false);
 
   world.apply({ kind: 'show', id: placement.entity.id });
 
-  assert.equal(world.isPlaced(placement.entity.id, BOULDER_MAP), true, '临时离场不是永久事实，show 仍可恢复');
+  assert.equal(world.visible(placement.entity.id), true, '显式隐藏不是永久事实，show 仍可恢复');
 });
 
 test('visit 级瞬态目标（如残血捕捉 quest-target）交互移除后，切图重入同格再次捕捉仍可正常生成', () => {

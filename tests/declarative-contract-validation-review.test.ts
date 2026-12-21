@@ -70,7 +70,7 @@ test('validateDeclarativeWorldContract rejects every banned command in call, bra
     { kind: 'remove', id: 'p1' },
     { kind: 'hide', id: 'p1' },
     { kind: 'show', id: 'p1' },
-    { kind: 'remove-character', characterId: 'npc-a', map: 'map-a', all: false },
+    { kind: 'remove-character', characterId: 'npc-a', map: 'map-a' },
     { kind: 'actor-visibility', map: 'map-a', actor: 'guard', visible: false },
     { kind: 'enemy-location', enemyId: 'slime', location: { map: 'map-a', x: 16, y: 16 } },
     { kind: 'enemy-availability', map: 'map-a', enemyId: 'slime', available: false },
@@ -516,4 +516,23 @@ test('validateStoryReferences rejects near events, quest goals, givers, or objec
     }];
     assert.doesNotThrow(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items));
   }
+});
+
+test('content validation rejects remove-character commands carrying the obsolete all field', () => {
+  for (const all of [true, false]) {
+    const { campaign } = fixture();
+    campaign.scripts['event-intro'].nodes[0]!.commands = [{
+      type: 'world',
+      command: { kind: 'remove-character', characterId: 'npc-a', map: 'map-a', all } as never,
+    }];
+    assert.throws(() => parseCampaign(campaign), /未定义字段/, `all:${all}`);
+  }
+
+  const { campaign, world, battle, maps, items } = fixture();
+  campaign.scripts['event-intro'].nodes[0]!.commands = [{
+    type: 'world',
+    command: { kind: 'remove-character', characterId: 'npc-a', map: 'map-a' },
+  }];
+  const parsed = parseCampaign(campaign);
+  assert.doesNotThrow(() => validateStoryReferences(parsed, world, battle, maps, items));
 });

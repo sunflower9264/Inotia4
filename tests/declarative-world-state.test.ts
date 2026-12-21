@@ -1055,7 +1055,7 @@ test('validateDeclarativeWorldContract passes on official campaign.json and reje
     { type: 'world' as const, command: { kind: 'remove' as const, id: 'p1' } },
     { type: 'world' as const, command: { kind: 'hide' as const, id: 'p1' } },
     { type: 'world' as const, command: { kind: 'show' as const, id: 'p1' } },
-    { type: 'world' as const, command: { kind: 'remove-character' as const, map: 'arena', characterId: 'npc-1', all: false } },
+    { type: 'world' as const, command: { kind: 'remove-character' as const, map: 'arena', characterId: 'npc-1' } },
     { type: 'world' as const, command: { kind: 'actor-visibility' as const, map: 'arena', actor: 'npc', visible: false } },
     { type: 'world' as const, command: { kind: 'enemy-location' as const, enemyId: 'wolf', location: { map: 'arena', x: 16, y: 16 } } },
     { type: 'world' as const, command: { kind: 'enemy-availability' as const, map: 'arena', enemyId: 'wolf', available: false } },

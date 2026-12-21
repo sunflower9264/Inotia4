@@ -262,7 +262,7 @@ function formatCommand(command: StoryCommand): string {
         case 'remove':
           return `world:remove:${w.id}`;
         case 'remove-character':
-          return `world:remove-character:${w.characterId}@${w.map ?? '*'}${w.all ? '[all]' : ''}${w.mapFromStage ? '[stage]' : ''}`;
+          return `world:remove-character:${w.characterId}@${w.map ?? '*'}${w.mapFromStage ? '[stage]' : ''}`;
         case 'actor-visibility':
           return `world:actor-vis:${w.actor}${w.characterId ? `(${w.characterId})` : ''}@${w.map}=${w.visible}`;
         case 'actor-appearance':

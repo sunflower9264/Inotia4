@@ -80,7 +80,7 @@ export type StoryWorldCommand =
   | { kind: 'actor-appearance'; actor: string; appearance: string }
   | { kind: 'party-buff'; buff: BattleBuffKey; strength: number }
   | { kind: 'place'; mapFromStage?: boolean; scope?: 'visit'; entity: StoryEntityState & { map: string; actor: string; x: number; y: number } }
-  | { kind: 'remove-character'; characterId: string; map: string; mapFromStage?: boolean; all: boolean }
+  | { kind: 'remove-character'; characterId: string; map: string; mapFromStage?: boolean }
   | { kind: 'show' | 'hide' | 'remove'; id: string }
   | { kind: 'actor-visibility'; map: string; actor: string; characterId?: string; visible: boolean }
   | { kind: 'enemy-availability'; map: string; enemyId: string; available: boolean }
@@ -206,11 +206,11 @@ export class StoryWorldState {
     return !this.flags.has(this.absentKey(map, actor, characterId));
   }
   /**
-   * 地图静态摆放不在 `entities` 表里。`all:true` 对应原版按 ID 清场（0x25），
+   * 地图静态摆放不在 `entities` 表里。`remove-character` 对应原版按 ID 永久清场（0x25），
    * 只要本图这个角色已经没有任何可见的剧情实例，就记永久的「本图缺少该角色」。
    */
   private recordCharacterAbsence(command: Extract<StoryWorldCommand, { kind: 'remove-character' }>): void {
-    if (!command.all || !command.characterId) return;
+    if (!command.characterId) return;
     const remaining = [...this.entities.values()].some(entity => entity.characterId === command.characterId
       && entity.map === command.map && !entity.removed);
     if (remaining) return;
@@ -343,15 +343,12 @@ export class StoryWorldState {
       case 'party-buff': this.partyBuffs.push({ buff: command.buff, strength: command.strength }); return;
       case 'place': this.applyPlacement(command); return;
       case 'remove-character': {
-        const registered = [...this.entities.values()].some(entity => entity.authority === 'registered'
-          && entity.characterId === command.characterId && entity.map === command.map && !entity.removed);
         for (const entity of this.entities.values()) if (entity.characterId === command.characterId && entity.map === command.map && !entity.removed) {
-          // all:true 是按 ID 的永久清场，被清掉的那条摆放从此不能被重播复活。
-          // all:false 只是本次进图的离场，后续事件会原样重新摆放同一角色，不能记成永久事实。
-          if (command.all) this.rememberPermanentRemoval(entity);
-          entity.removed = true; if (!command.all && !registered) break;
+          // 按角色 ID 永久清场：被清掉的每条摆放从此不能被重播复活。
+          this.rememberPermanentRemoval(entity);
+          entity.removed = true;
         }
-        if (command.all && command.characterId) this.flags.add(clearedActorKey(command.map, command.characterId));
+        if (command.characterId) this.flags.add(clearedActorKey(command.map, command.characterId));
         this.recordCharacterAbsence(command);
         return;
       }

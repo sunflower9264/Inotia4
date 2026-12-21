@@ -15,7 +15,7 @@ const map = read<WorldMap>('maps/training-dungeon-one');
 
 test('script bindings retain the complete projected scene including gates chests and springs', () => {
   const world = new StoryWorldState();
-  world.apply({ kind: 'remove-character', map: map.id, characterId: 'npc-376', all: true });
+  world.apply({ kind: 'remove-character', map: map.id, characterId: 'npc-376' });
   world.apply({ kind: 'place', scope: 'visit', entity: {
     id: 'quest-npc-located-npc-62', map: map.id, actor: 'berkel-soldier-48d3f50d', characterId: 'npc-62', authority: 'registered', x: 328, y: 440
   } });
