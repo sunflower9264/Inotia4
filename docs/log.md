@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-22] update | 同步人物显隐修复、按需物化与内容边界契约
+
+- **显隐单一真源与投影修复**：新增 `src/domain/world-entity-visibility.ts`，收口正式世界实体显隐判断（含宝箱渐隐与已拔古剑）；刷新签名按需纳入物品、金币与队伍修订号；舞台回接正式世界时存活单位保持可见；在队剧情伙伴改为声明式隐藏同图 NPC 副本。
+- **按需物化与回收**：正式世界只物化当前可见实体，保留完整 `baseEntities` 与存档 `generatedEntities`；进图贴图预载按显式实体收窄；宝箱渐隐结束后按需回收；神灯商人由统一投影物化。
+- **内容边界与工具基线**：`parseMap` 禁止静态地图实体声明 `condition`（改用 `campaign.entityRules`），`event.entity` 存在性由引用校验统一检查；补齐 `tests/fixtures/story-contract-snapshot.json` 契约审计基线。
+- **边缘显隐口径**：区域触发障碍读取真实移动碰撞启用状态（宝箱渐隐期不再阻挡）；选中圈只对可见目标绘制；`restoreScenePositions` 跳过 `stageHidden` 演员。
+- **页面同步**：更新 [剧情编排、任务状态机与电影舞台](story-and-quests.md) 的实体显隐、按需物化与声明式伙伴条款。
+
 ## [2026-12-16] ingest | 初始化可复用 2.5D ARPG 纸娃娃 Starter Framework 知识库
 
 - **项目身份与配置化（`config/game.config.json`、`src/application/game-config.ts`、`tools/sync-game-config.ts`）**：收敛全部应用标识、标题、存储前缀、IndexedDB 库名、SW 壳缓存前缀与 Android 包名/内置内容域名至单一配置文件；浏览器注入全局对象与原生桥统一命名为 `__gameEndpoints`、`GameNative` 与 `X-Game-Cache`。
