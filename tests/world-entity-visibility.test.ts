@@ -8,7 +8,7 @@ import type { ActorDefinition, EntityPlacement, WorldIndex, WorldMap } from '../
 import type { DropCatalog } from '../src/domain/drops.ts';
 import type { ItemCatalog, ItemDefinition } from '../src/domain/items.ts';
 import { placementMayBeInactive } from '../src/domain/map-placement.ts';
-import { validateSceneSnapshot, type SceneActorState } from '../src/domain/scene-snapshot.ts';
+import { validateSceneSnapshot, type SceneActorState, type SceneSnapshot } from '../src/domain/scene-snapshot.ts';
 import { generateMapEntities, prepareSceneVisit } from '../src/domain/scene-visit.ts';
 import { Session } from '../src/domain/session.ts';
 import { parseSprings, type SpringCatalog } from '../src/domain/springs.ts';
@@ -825,6 +825,98 @@ test('captureStoryScene emits lightweight hidden records for unmaterialized plac
       { id: 'entity:story-npc-150', ref: { source: 'world', map: 'arena', entityId: 'story-npc-150' }, authority: 'registered', actor: 'npc', x: 120, y: 88, facing: 'west', visible: false },
     ],
   }));
+});
+
+test('restoreScenePositions skips stage-hidden actors and restores visible actors in the same snapshot', () => {
+  const npcActor = makeActor('npc');
+  const visibleEntity: EntityPlacement = { id: 'visible-npc', actor: 'npc', authority: 'static', x: 80, y: 72 };
+  const hiddenEntity: EntityPlacement = { id: 'hidden-npc', actor: 'npc', authority: 'static', x: 120, y: 72 };
+  const visibleChar = makeCharacter(visibleEntity, npcActor);
+  const hiddenChar = makeCharacter(hiddenEntity, npcActor);
+  const hiddenCalls: string[] = [];
+  const hiddenContainer = hiddenChar.container;
+  const rawSetVisible = hiddenContainer.setVisible.bind(hiddenContainer);
+  const rawSetAlpha = hiddenContainer.setAlpha.bind(hiddenContainer);
+  hiddenContainer.setVisible = value => {
+    hiddenCalls.push('setVisible');
+    return rawSetVisible(value);
+  };
+  hiddenContainer.setAlpha = value => {
+    hiddenCalls.push('setAlpha');
+    return rawSetAlpha(value);
+  };
+  const placed: FakeCharacter[] = [];
+  const clipCalls: string[] = [];
+  const scene = buildTestWorldScene(WorldScene, {
+    map: makeMap('arena'),
+    characters: [visibleChar, hiddenChar],
+    player: { entity: { id: 'player' }, container: { x: 16, y: 16, active: true } },
+    app: {
+      session: {},
+      storyInterface: { assets: {} },
+      director: {},
+      world: { actors: { npc: npcActor } },
+      ui: {},
+    },
+    movement: {
+      placeAll(entries: { visual: FakeCharacter; position: { x: number; y: number } }[]) {
+        for (const entry of entries) {
+          Object.assign(entry.visual.container, entry.position);
+          placed.push(entry.visual);
+        }
+      },
+      setEnabled() {},
+      remove() {},
+      register() {},
+    },
+    sceneOverrides: {
+      setClip(character: FakeCharacter, name: string) { clipCalls.push(`${character.entity.id}:${name}`); },
+      refreshLoadout() {},
+      noticeQuestChanges() {},
+      syncHud() {},
+      syncControlledCharacter() {},
+    },
+  });
+  const snapshot: SceneSnapshot = {
+    map: 'arena',
+    actors: [
+      {
+        id: 'entity:visible-npc',
+        ref: { source: 'world', map: 'arena', entityId: 'visible-npc' },
+        authority: 'static',
+        actor: 'npc',
+        x: 64,
+        y: 80,
+        facing: 'east',
+        visible: true,
+        alpha: 0.5,
+      },
+      {
+        id: 'entity:hidden-npc',
+        ref: { source: 'world', map: 'arena', entityId: 'hidden-npc' },
+        authority: 'static',
+        actor: 'npc',
+        x: 200,
+        y: 200,
+        facing: 'west',
+        visible: false,
+        alpha: 0,
+        stageHidden: true,
+      },
+    ],
+  };
+
+  scene.restoreScenePositions(snapshot);
+
+  assert.deepEqual(clipCalls, ['visible-npc:idle-east'], '舞台临时隐藏的角色不切换朝向');
+  assert.deepEqual(placed, [visibleChar], '只把可见角色交给落位');
+  assert.deepEqual(hiddenCalls, [], '舞台临时隐藏的角色不改可见性和透明度');
+  assert.deepEqual([hiddenChar.container.x, hiddenChar.container.y], [120, 72], '舞台临时隐藏的角色保持原位置');
+  assert.equal(hiddenChar.container.visible, true);
+  assert.equal(hiddenChar.container.alpha, 1);
+  assert.deepEqual([visibleChar.container.x, visibleChar.container.y], [64, 80]);
+  assert.equal(visibleChar.container.visible, true);
+  assert.equal(visibleChar.container.alpha, 0.5);
 });
 
 test('openWorldEntry on busy official maps materializes only currently visible entities while retaining full baseEntities', async () => {
