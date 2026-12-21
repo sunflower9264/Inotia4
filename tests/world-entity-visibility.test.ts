@@ -414,7 +414,6 @@ test('refreshState syncs static-replacement drift when a conditional placement f
   });
   scene.baseEntities = generateMapEntities(map, campaign, makeSprings(), 1, () => 0.99, entity => !placementMayBeInactive(entity));
 
-  // Initial state: condition false -> static visible, inactive conditional placement dematerialized.
   scene.refreshState();
   assert.deepEqual(
     scene.characters.map(c => c.entity.id),
@@ -423,7 +422,6 @@ test('refreshState syncs static-replacement drift when a conditional placement f
   );
   assert.equal(placementChar.container.active, false);
 
-  // Condition flips true outside projectStoryWorld (via money gain): static removed, placement materialized on demand.
   session.gainMoney(100);
   scene.refreshState();
   assert.deepEqual(
@@ -435,7 +433,6 @@ test('refreshState syncs static-replacement drift when a conditional placement f
   assert.equal(scene.entities.map(e => e.id).join(','), 'story-npc-7');
   assert.equal(removed.includes(staticChar), true);
 
-  // Condition flips false again outside projectStoryWorld (via money spend): placement dematerialized, static restored.
   session.spendMoney(50);
   scene.refreshState();
   assert.deepEqual(
@@ -581,19 +578,16 @@ test('on-demand materialization in refreshState handles conditional placements, 
   });
   scene.baseEntities = generateMapEntities(map, campaign, makeSprings(), 1, () => 0.99, entity => !placementMayBeInactive(entity));
 
-  // Initial refresh: only chest-1, sword-1, ally-standin materialize; gated static + inactive placement are skipped.
   scene.refreshState();
   assert.deepEqual(scene.characters.map(c => c.entity.id).sort(), ['ally-standin', 'chest-1', 'sword-1']);
   assert.equal(scene.characters.some(c => c.entity.id === 'static-gated'), false);
   assert.equal(scene.characters.some(c => c.entity.id === 'cond-placement'), false);
 
-  // Enable entityRule and conditional placement flags -> both materialize immediately.
   session.mark('show-gated');
   session.mark('show-cond');
   scene.refreshState();
   assert.deepEqual(scene.characters.map(c => c.entity.id).sort(), ['ally-standin', 'chest-1', 'cond-placement', 'static-gated', 'sword-1']);
 
-  // Open chest while fade tween is active -> stays materialized until fade ends, then dematerializes.
   assert.equal(
     session.openChest({
       map,
@@ -615,12 +609,10 @@ test('on-demand materialization in refreshState handles conditional placements, 
   assert.equal(scene.characters.some(c => c.entity.id === 'chest-1'), false, '渐隐结束后宝箱必须回收');
   assert.equal(destroyedIds.includes('chest-1'), true);
 
-  // Pull legendary sword -> dematerializes immediately.
   session.legendaryWeapons.markPulled('arena', 'sword-1');
   scene.refreshState();
   assert.equal(scene.characters.some(c => c.entity.id === 'sword-1'), false, '已拔古剑必须回收');
 
-  // Companion joins party -> world stand-in dematerializes; leaves party -> re-materializes.
   partyMembers.add('story-ally');
   partyRevision++;
   scene.refreshState();
@@ -703,11 +695,9 @@ test('refreshState loads missing actor assets asynchronously before materializin
   assert.deepEqual(created, []);
   assert.equal(scene.characters.length, 0);
 
-  // Calling refreshState again with a new revision while in-flight must not duplicate loadAssets.
   session.mark('unrelated-flag');
   scene.refreshState();
   assert.equal(loadCalls, 1, '在途补载未完成前不应重复调用 loadAssets');
-  // Test normal completion on a second scene instance:
   let loadCalls2 = 0;
   let resolveLoad2!: (lease: { release(): void }) => void;
   const created2: string[] = [];
@@ -749,7 +739,6 @@ test('refreshState loads missing actor assets asynchronously before materializin
   assert.equal(scene2.projectedActorIds.has('delayed-npc'), true);
   assert.equal(scene2.storyEntityAssets.length, 1);
 
-  // Destroyed/reset scene releases stale lease without instantiating.
   scene.destroyed = true;
   resolveLoad({ release() { released++; } });
   await new Promise(resolve => setImmediate(resolve));
@@ -829,7 +818,6 @@ test('captureStoryScene emits lightweight hidden records for unmaterialized plac
   assert.equal(inactiveRecord.y, 88);
   assert.equal(inactiveRecord.facing, 'west');
 
-  // restoreScenePositions skips unmaterialized hidden actors cleanly while updating materialized ones.
   assert.doesNotThrow(() => scene.restoreScenePositions({
     map: 'arena',
     actors: [
@@ -862,8 +850,6 @@ test('openWorldEntry on busy official maps materializes only currently visible e
     const hero = new BattleCharacter('dark-knight', stats, items);
     const session = new Session(campaign, undefined, { classId: 'dark-knight', appearance: world.actors[campaign.start.actor]! }, items, hero, battle, stats);
 
-    // Measure entry materialization via loadMapCatalogs -> openWorldEntry by stubbing loadPlannedEntryAssets/mount via abort right after load?
-    // Even better: run openWorldEntry up through mountWorldRuntime with a lightweight fake host!
     const createdEntityIds: string[] = [];
     const phaserScene = createFakePhaserScene();
     const baseAdd = phaserScene.add as unknown as Record<string, unknown>;
@@ -969,8 +955,6 @@ test('openWorldEntry on busy official maps materializes only currently visible e
       switchControlled() { return false; },
     };
 
-    // Abort right after loadPlannedEntryAssets so we verify loadMapCatalogs + entry-plan filtering,
-    // AND verify the exact visible entity subset directly.
     const abortAfterPlan = new AbortController();
     host.request = abortAfterPlan;
     host.app.director.onSkipProgress = (phase: string) => {
@@ -996,7 +980,6 @@ test('openWorldEntry on busy official maps materializes only currently visible e
     );
     assert.ok(host.entities.length > 0, `${mapId} 仍保留当前可见实体`);
 
-    // Verify planMapVisuals with visible entities avoids preloading inactive conditional placement actors.
     const assetInputs = host.prefetch.assetInputs();
     const conservative = planMapVisuals(map, assetInputs as never, { scripts: [] });
     const filtered = planMapVisuals(map, assetInputs as never, { entities: host.entities, scripts: [] });

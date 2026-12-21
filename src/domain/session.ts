@@ -548,7 +548,7 @@ export class Session {
       map,
       entity,
       condition => this.evaluateCondition(condition),
-      this.party ? memberId => Boolean(this.party!.get(memberId)) : undefined,
+      this.party ? memberId => Boolean(this.party?.get(memberId)) : undefined,
     );
   }
   isOneTimeChest(map: string, entityId: string): boolean {

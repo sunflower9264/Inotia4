@@ -79,7 +79,6 @@ test('mist village variants switch visibility by quest phase and event rules', (
   assert.equal(visible('claude-654192ed-002', 'completed', 'active', 'active'), true, 'quest-335 接取后静态版应可见');
   assert.equal(visible('claude-e6e221a8-017', 'completed', 'active', 'active'), false, 'quest-335 接取后剧情版应隐藏');
 
-  // event-339 完成后（event-384 未完成前）隐藏后期变体；event-384 完成后恢复后期变体并隐藏前期变体
   for (const id of postRevealIds) {
     assert.equal(visible(id, 'completed', 'ready', 'locked', { 'event-339': 'completed' }), false, `${id} 在 event-339 完成后应隐藏`);
     assert.equal(visible(id, 'completed', 'ready', 'locked', { 'event-339': 'completed', 'event-384': 'completed' }), true, `${id} 在 event-384 完成后应恢复可见`);

@@ -442,7 +442,6 @@ test('任务定义静态契约：registered 剧情摆放按运行时规则豁免
   const staticSpania = base.maps.get('snow-fey-village-b6acd59c')?.entities.find(candidate => candidate.characterId === 'npc-465');
   assert.ok(staticSpania, '测试种子需要雪精灵村庄静态司法尼亚实体');
 
-  // 将交付地点改到司法尼亚不在的地图，先确认静态实体会报警告，加入 registered 剧情摆放后豁免。
   quest.places = {
     ...quest.places,
     ready: { type: 'fixed', map: 'western-deponin-9159ab84', x: 136, y: 504, source: 'quest-delivery' },
