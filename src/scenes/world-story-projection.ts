@@ -5,6 +5,7 @@ import type { SaveWorldResult, StoryWorldViewSnapshot } from '../application/wor
 import type { ClipName, EntityPlacement, ExitFacing, Facing, TravelDestination, WorldMap } from '../domain/content.ts';
 import { freezeSnapshot, storyDevMode } from '../domain/dev-mode.ts';
 import { resolveMapActors } from '../domain/map-placement.ts';
+import { isWorldEntityVisible } from '../domain/world-entity-visibility.ts';
 import { actorWorldPlacement, type SceneActorState, type SceneSnapshot } from '../domain/scene-snapshot.ts';
 import type { SpringCatalog } from '../domain/springs.ts';
 import type { StoryStageSnapshot } from '../domain/story-performance.ts';
@@ -165,15 +166,20 @@ export class WorldStoryProjectionSync {
     const taskMarkers: MinimapTask[] = [];
     const interactionMarkers: MinimapInteraction[] = [];
     for (const character of host.characters) {
+      const fading = host.chestFades.has(character.entity.id);
       const opened = host.interactions.chestOpened(character);
       const consumed = host.interactions.legendarySwordConsumed(character);
-      const present = !host.map || session.isActorVisible(host.map.id, character.entity);
-      const visible = present && session.visible(character.entity) && (!opened || host.chestFades.has(character.entity.id)) && !consumed;
+      const visible = isWorldEntityVisible(session, {
+        mapId: host.map?.id,
+        entity: character.entity,
+        actor: character.actor,
+        isFadingOut: fading,
+      });
       character.container.setVisible(visible);
       if (
         visible &&
         !opened &&
-        !host.chestFades.has(character.entity.id) &&
+        !fading &&
         typeof character.container.alpha === 'number' &&
         character.container.alpha !== 1
       ) {
@@ -223,11 +229,11 @@ export class WorldStoryProjectionSync {
     const { session } = host.app;
     const actors: SceneActorState[] = [host.player!, ...host.characters.filter(character => character !== host.player)].map(character => {
       const player = character === host.player;
-      const visible =
-        session.isActorVisible(map.id, character.entity) &&
-        session.visible(character.entity) &&
-        !host.interactions.chestOpened(character) &&
-        !host.interactions.legendarySwordConsumed(character);
+      const visible = isWorldEntityVisible(session, {
+        mapId: map.id,
+        entity: character.entity,
+        actor: character.actor,
+      });
       const facing = player ? host.facing : character.facing ?? undefined;
       const animation = characterAnimationState(character);
       return {
@@ -447,15 +453,15 @@ export class WorldStoryProjectionSync {
     }
     host.charactersRevision++;
     host.interactions.restoreDrainedSprings(c => host.drainSpring(c));
-    const positions = host.characters.map(character => {
-      const present = host.app.session.isActorVisible(host.map!.id, character.entity);
-      const visible = present && host.app.session.visible(character.entity);
-      return {
-        visual: character,
-        position: { x: character.entity.x, y: character.entity.y },
-        enabled: visible && !host.interactions.chestOpened(character) && !host.interactions.legendarySwordConsumed(character),
-      };
-    });
+    const positions = host.characters.map(character => ({
+      visual: character,
+      position: { x: character.entity.x, y: character.entity.y },
+      enabled: isWorldEntityVisible(host.app.session, {
+        mapId: host.map!.id,
+        entity: character.entity,
+        actor: character.actor,
+      }),
+    }));
     const playerLocation = restoredLocation ?? (location && signature !== host.lastProjectedLocation ? location : undefined);
     if (playerLocation) positions.push({ visual: host.player!, position: playerLocation, enabled: true });
     host.movement!.placeAll(positions, { evictOccupied: true, displaceable: [host.player!] });

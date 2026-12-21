@@ -1,0 +1,229 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import { parseCharacterStats } from '../src/application/content-validation.ts';
+import type { BattleCatalog } from '../src/domain/battle.ts';
+import type { Campaign } from '../src/domain/campaign.ts';
+import { BattleCharacter, type CharacterStatsCatalog } from '../src/domain/character-stats.ts';
+import type { ActorDefinition, EntityPlacement, WorldIndex, WorldMap } from '../src/domain/content.ts';
+import type { DropCatalog } from '../src/domain/drops.ts';
+import type { ItemCatalog, ItemDefinition } from '../src/domain/items.ts';
+import type { SceneActorState } from '../src/domain/scene-snapshot.ts';
+import { prepareSceneVisit } from '../src/domain/scene-visit.ts';
+import { Session } from '../src/domain/session.ts';
+import type { SpringCatalog } from '../src/domain/springs.ts';
+import { isWorldEntityVisible } from '../src/domain/world-entity-visibility.ts';
+
+function makeActor(id: string, extra: Partial<ActorDefinition> = {}): ActorDefinition {
+  const idle = (facing: string) => ({
+    frameWidth: 16,
+    frameHeight: 16,
+    frames: 1,
+    originX: 0.5,
+    originY: 1,
+    frameRate: 6,
+    mirrorX: false,
+    layers: [{ key: `${id}-${facing}`, file: '', blend: 'normal' as const }],
+  });
+  return {
+    id,
+    name: id,
+    description: '',
+    portrait: null,
+    collision: { x: -8, y: -8, width: 16, height: 16 },
+    clips: { 'idle-south': idle('south'), 'idle-east': idle('east'), 'idle-west': idle('west'), 'idle-north': idle('north') },
+    ...extra,
+  };
+}
+
+function makeItem(id: string): ItemDefinition {
+  return {
+    name: id,
+    description: id,
+    category: 'quest',
+    icon: '',
+    groundSprite: { file: '', width: 16, height: 16, anchorX: 0.5, anchorY: 1 },
+    kind: 'quest',
+    typeName: '任务物品',
+    stackable: true,
+    discardable: false,
+    shortcut: false,
+    level: 1,
+    basePrice: 1,
+    storeListed: false,
+  };
+}
+
+function makeItemCatalog(ids: readonly string[] = ['quest-gem']): ItemCatalog {
+  return {
+    items: Object.fromEntries(ids.map(id => [id, makeItem(id)])),
+    startingEquipment: {},
+    startingInventory: [],
+    startingShortcut: '',
+    dualWieldClasses: [],
+    merchantItems: [],
+    classSkills: { vanguard: [] },
+    recipes: {},
+  };
+}
+
+function makeCampaign(patch: Partial<Campaign> = {}): Campaign {
+  return {
+    version: 2,
+    contentVersion: 1,
+    start: { map: 'arena', x: 64, y: 64, actor: 'hero', facing: 'south', script: 'intro' },
+    scripts: {
+      intro: { entry: 'n1', nodes: [{ id: 'n1', presentation: [], commands: [], exit: { type: 'end' } }] },
+    },
+    events: [],
+    quests: [],
+    questGroups: [],
+    placements: [],
+    ...patch,
+  };
+}
+
+function makeMap(id: string, patch: Partial<WorldMap> = {}): WorldMap {
+  return {
+    id,
+    name: id,
+    width: 320,
+    height: 320,
+    tileSize: 16,
+    columns: 20,
+    rows: 20,
+    blocked: new Array(400).fill(false),
+    ground: `assets/${id}-ground.png`,
+    canopy: `assets/${id}-canopy.png`,
+    features: [],
+    entities: [],
+    exits: [],
+    lootLevel: 1,
+    ...patch,
+  };
+}
+
+function makeWorldIndex(mapIds: readonly string[], actors: Record<string, ActorDefinition>): WorldIndex {
+  return {
+    version: 1,
+    maps: mapIds.map(id => ({ id, name: id, file: `content/maps/${id}.json` })),
+    actors,
+    portraits: {},
+    props: [],
+  };
+}
+
+function makeDrops(): DropCatalog {
+  return JSON.parse(fs.readFileSync(new URL('../public/content/drops.json', import.meta.url), 'utf8')) as DropCatalog;
+}
+
+function makeStats(): CharacterStatsCatalog {
+  return parseCharacterStats(JSON.parse(fs.readFileSync(new URL('../public/content/character-stats.json', import.meta.url), 'utf8')));
+}
+
+function realItems(): ItemCatalog {
+  return JSON.parse(fs.readFileSync(new URL('../public/content/items.json', import.meta.url), 'utf8')) as ItemCatalog;
+}
+
+function makeSprings(): SpringCatalog {
+  return { version: 1, empty: 'spring-empty', springs: [], effects: [] };
+}
+
+test('isWorldEntityVisible enforces actor rules, entity condition, chest fade/open state, and pulled legendary swords', () => {
+  const chestActor = makeActor('chest', { chest: 'ordinary' });
+  const swordActor = makeActor('sword', { service: 'legendary-sword' });
+  const npcActor = makeActor('npc');
+  const campaign = makeCampaign({
+    entityRules: [
+      { id: 'rule-npc', map: 'arena', actor: 'npc', characterId: 'npc-1', condition: { type: 'flag', flag: 'show-npc', value: true } },
+    ],
+  });
+  const items = realItems();
+  const stats = makeStats();
+  const hero = new BattleCharacter('vanguard', stats, items);
+  const session = new Session(campaign, undefined, { classId: 'vanguard', appearance: makeActor('hero') }, items, hero, undefined, stats);
+  session.enterMap('arena');
+
+  const npcEntity: EntityPlacement = { id: 'static-npc', actor: 'npc', characterId: 'npc-1', authority: 'static', x: 32, y: 32 };
+  assert.equal(isWorldEntityVisible(session, { mapId: 'arena', entity: npcEntity, actor: npcActor }), false);
+  session.mark('show-npc');
+  assert.equal(isWorldEntityVisible(session, { mapId: 'arena', entity: npcEntity, actor: npcActor }), true);
+
+  const condEntity: EntityPlacement = {
+    id: 'cond-npc',
+    actor: 'npc',
+    authority: 'story',
+    x: 64,
+    y: 32,
+    condition: { type: 'money', atLeast: 50 },
+  };
+  assert.equal(isWorldEntityVisible(session, { mapId: 'arena', entity: condEntity, actor: npcActor }), false);
+  assert.equal(isWorldEntityVisible(session, { entity: condEntity, actor: npcActor }), false, '无 mapId 时仍检查实体条件');
+  session.gainMoney(50);
+  assert.equal(isWorldEntityVisible(session, { mapId: 'arena', entity: condEntity, actor: npcActor }), true);
+  assert.equal(isWorldEntityVisible(session, { entity: condEntity, actor: npcActor }), true);
+
+  const chestEntity: EntityPlacement = { id: 'chest-1', actor: 'chest', authority: 'static', x: 96, y: 32 };
+  assert.equal(isWorldEntityVisible(session, { mapId: 'arena', entity: chestEntity, actor: chestActor }), true);
+  assert.equal(
+    session.openChest({
+      map: makeMap('arena'),
+      entity: 'chest-1',
+      kind: 'ordinary',
+      position: { x: 96, y: 32 },
+      catalog: makeDrops(),
+      stats,
+      landing: () => ({ x: 96, y: 32 }),
+    }),
+    true,
+  );
+  assert.equal(isWorldEntityVisible(session, { mapId: 'arena', entity: chestEntity, actor: chestActor }), false);
+  assert.equal(isWorldEntityVisible(session, { mapId: 'arena', entity: chestEntity, actor: chestActor, isFadingOut: true }), true);
+
+  const swordEntity: EntityPlacement = { id: 'ancient-sword-1', actor: 'sword', authority: 'static', x: 128, y: 32 };
+  assert.equal(isWorldEntityVisible(session, { mapId: 'arena', entity: swordEntity, actor: swordActor }), true);
+  session.legendaryWeapons.markPulled('arena', 'ancient-sword-1');
+  assert.equal(isWorldEntityVisible(session, { mapId: 'arena', entity: swordEntity, actor: swordActor }), false);
+  assert.equal(isWorldEntityVisible(session, { mapId: 'other', entity: swordEntity, actor: swordActor }), true);
+});
+
+test('prepareSceneVisit keeps a pulled legendary sword hidden on cross-map or resetActors preparation', () => {
+  const swordActor = makeActor('ancient-sword', { service: 'legendary-sword' });
+  const campaign = makeCampaign();
+  const session = new Session(campaign, undefined, undefined, makeItemCatalog());
+  const arena = makeMap('arena', {
+    entities: [{ id: 'sword-1', actor: 'ancient-sword', x: 128, y: 128 }],
+  });
+  const world = makeWorldIndex(['arena'], {
+    hero: makeActor('hero'),
+    'ancient-sword': swordActor,
+    'spring-empty': makeActor('spring-empty'),
+  });
+  const player: SceneActorState = {
+    id: 'player',
+    ref: { source: 'party', memberId: 'player' },
+    actor: 'hero',
+    x: 32,
+    y: 32,
+    facing: 'south',
+    visible: true,
+  };
+  const battleCatalog = { enemies: [] } as unknown as BattleCatalog;
+
+  const before = prepareSceneVisit(
+    { session, campaign, world, battleCatalog, drops: makeDrops(), springs: makeSprings() },
+    arena,
+    player,
+    () => 0.99,
+  );
+  assert.equal(before.actors.find(actor => actor.id === 'entity:sword-1')?.visible, true);
+
+  session.legendaryWeapons.markPulled('arena', 'sword-1');
+  const after = prepareSceneVisit(
+    { session, campaign, world, battleCatalog, drops: makeDrops(), springs: makeSprings() },
+    arena,
+    player,
+    () => 0.99,
+  );
+  assert.equal(after.actors.find(actor => actor.id === 'entity:sword-1')?.visible, false, '已拔古剑在剧情预备地图中必须保持隐藏');
+});
