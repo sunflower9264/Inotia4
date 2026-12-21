@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-21] refactor | 人物显示与隐藏全链路收口、按需物化与舞台动作归一（SAVE_FORMAT 101）
+
+- **唯一可见性真源与缺陷修复（`src/domain/world-entity-visibility.ts`、`src/domain/scene-visit.ts`、`src/scenes/world-story-projection.ts`、`src/scenes/world-combat-snapshot.ts`、`tests/world-entity-visibility.test.ts`）**：抽出纯函数 `isWorldEntityVisible` 收口正式世界 4 处重复手写的实体可见性判断，修复 `prepareSceneVisit` 漏判已拔古剑（`legendaryWeapons.isPulled`）、`refreshStateSignature` 漏追踪带物品/金币/队伍条件的地图变更，以及 `adoptStoryPositions` 将舞台 `leave` 传播给存活战斗单位的 3 处缺陷。
+- **死代码清理与伙伴替身声明式隐藏（`src/domain/{story-world,session-quests,session,session-transactions,session-story-commands,story-director,story-commit,session-world-rules}.ts`）**：删除正式内容已无写入方的 `absent-actor-visit`、`releaseReadyActors`、`visitorReleaseRevision` 与 `visitorProjectionPending` 跨 6 文件链路；将 `story-commit.ts` 对在队剧情伙伴写入永久 `remove-character` 墓碑的副作用改为 `SessionWorldRules` 的 O(1) 声明式在队屏蔽，离队自动恢复且零 `flags` 污染。
+- **内容规则归一与存档升档 101（`src/domain/save-format.ts`、`src/application/world-campaign-validation.ts`、`public/content/campaign.json`、`public/content/maps/mist-village-1b503cf0.json`、`tests/fixtures/{story-contract-snapshot,story-actor-ledger}.json`）**：`SAVE_FORMAT` 由 100 升至 101；将雾隐村 6 处静态实体条件迁入 `campaign.entityRules`、删死实体 `monica-6ffc2d17-009` 并在 `parseMap` 禁止静态地图 JSON 声明 `entity.condition`；清除 136 处与静态实体重叠的冗余 `authority: "npc"` 摆放（478 条摆放、159 条静态规则），重映射 30 处剧情引用并恢复 45 处原版 `flip: true` 朝向镜像；保留 `review-invitation-37` 于 `mapEntryPlacements`（交付后离图消失）。
+- **按需物化、舞台动作归一与潜行更名（`src/scenes/world-entry.ts`、`src/scenes/world-story-projection.ts`、`src/rendering/{map-assets,character-stealth,story-presenter*}.ts`、`src/domain/{story-performance,story-scene}.ts`、`src/application/{story-reference,story-performance}-validation.ts`）**：正式世界进图仅物化当前可见实体并按需增量创建/销毁（首进训练场 1 实体 32 → 9、阿嫩城堡 1 层 24 → 5），同步收窄 `planMapVisuals` 预载；将舞台全部 285 条 `world-object` 动作归一为 `appear`（支持 `scenery`/`flip`）与 `leave` 并删去引擎/工具旧分支；将 `character-visibility.ts` 更名为 `character-stealth.ts`。
+
+---
+
 ## [2026-12-20] update | 以纯原版 7f5578b6 校准剧情对白风格指南、解禁续篇合法控制码并补齐反 AI 腔门禁
 
 - **文档校准（`docs/dialogue-style-guide.md`、`docs/index.md`）**：清除此前被续篇 AI 腔污染的规则与 37 处非原版锚点，全部人物统计、称呼口径与实测锚点回锚至纯原版 `7f5578b6:public/content/campaign.json`；新增第 2 节「2012 原版韩式奇幻 RPG 译文腔正向写法」与第 4.9 节「禁止大模型 / 网文腔句式与黑话」，理顺 `~` 分级、`正好/顺便` 作用域与凯恩 `$G（...）$B` 内外反差口径，并同步第 7 节至 422 条任务与续篇编译同步链。
