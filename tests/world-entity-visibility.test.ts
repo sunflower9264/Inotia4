@@ -13,9 +13,13 @@ import { prepareSceneVisit } from '../src/domain/scene-visit.ts';
 import { Session } from '../src/domain/session.ts';
 import type { SpringCatalog } from '../src/domain/springs.ts';
 import { isWorldEntityVisible } from '../src/domain/world-entity-visibility.ts';
+import { createFakePhaserScene, installPhaserStubHooks } from './support/world-combat-fixture.ts';
 import { buildTestWorldScene, loadWorldSceneClass } from './support/world-scene-fixture.ts';
 
 const WorldScene = await loadWorldSceneClass();
+const phaserHook = installPhaserStubHooks();
+const { WorldCombatSnapshotCoordinator } = await import('../src/scenes/world-combat-snapshot.ts');
+phaserHook.deregister();
 
 function makeActor(id: string, extra: Partial<ActorDefinition> = {}): ActorDefinition {
   const idle = (facing: string) => ({
@@ -327,4 +331,128 @@ test('refreshStateSignature and refreshState react to bag item and money changes
   session.bag.remove('quest-gem', 1);
   scene.refreshState();
   assert.equal(itemChar.container.visible, false);
+});
+test('adoptStoryPositions keeps living allies and living enemies visible and colliding even when stage actor had visible: false', () => {
+  const allyVisual = makeCharacter({ id: 'member:ally-1', actor: 'ally', x: 10, y: 10 });
+  const deadAllyVisual = makeCharacter({ id: 'member:ally-dead', actor: 'ally', x: 12, y: 12 });
+  const hiddenAllyVisual = makeCharacter({ id: 'member:ally-hidden', actor: 'ally', x: 14, y: 14 });
+  const enemyVisual = makeCharacter({ id: 'enemy:e-1', actor: 'wolf', x: 20, y: 20 });
+  const deadEnemyVisual = makeCharacter({ id: 'enemy:e-dead', actor: 'wolf', x: 24, y: 24 });
+  const pendingEnemyVisual = makeCharacter({ id: 'enemy:e-pending', actor: 'wolf', x: 28, y: 28 });
+  const removedEnemyVisual = makeCharacter({ id: 'enemy:e-removed', actor: 'wolf', x: 30, y: 30 });
+  const playerVisual = makeCharacter({ id: 'player', actor: 'hero', x: 0, y: 0 });
+
+  const ally = { id: 'ally-1', member: { alive: true }, visual: allyVisual, facing: 'south' as const };
+  const deadAlly = { id: 'ally-dead', member: { alive: false }, visual: deadAllyVisual, facing: 'south' as const };
+  const hiddenAlly = { id: 'ally-hidden', member: { alive: true }, visual: hiddenAllyVisual, facing: 'south' as const };
+  const livingEnemy = { key: 'e-1', visual: enemyVisual, facing: 'south' as const };
+  const deadEnemy = { key: 'e-dead', visual: deadEnemyVisual, facing: 'south' as const };
+  const pendingEnemy = { key: 'e-pending', visual: pendingEnemyVisual, facing: 'south' as const };
+  const removedEnemy = { key: 'e-removed', visual: removedEnemyVisual, facing: 'south' as const };
+
+  const placed: { visual: unknown; position: { x: number; y: number }; enabled: boolean }[][] = [];
+  const coordinator = new WorldCombatSnapshotCoordinator({
+    scene: { phaserScene: createFakePhaserScene() },
+    player: playerVisual,
+    party: { allies: [ally, deadAlly, hiddenAlly] },
+    enemies: { arena: [livingEnemy, deadEnemy, pendingEnemy, removedEnemy] },
+    pendingDefeats: { has: (key: string) => key === 'e-pending' },
+    isActorAlive: (key: string) => key !== 'e-dead',
+    movement: {
+      placeAll(entries: { visual: unknown; position: { x: number; y: number }; enabled: boolean }[]) {
+        placed.push(entries);
+      },
+    },
+  } as never);
+
+  const stageActors: SceneActorState[] = [
+    {
+      id: 'member:ally-1',
+      ref: { source: 'party', memberId: 'ally-1' },
+      actor: 'ally',
+      x: 80,
+      y: 90,
+      facing: 'east',
+      visible: false,
+    },
+    {
+      id: 'member:ally-dead',
+      ref: { source: 'party', memberId: 'ally-dead' },
+      actor: 'ally',
+      x: 84,
+      y: 90,
+      facing: 'north',
+      visible: false,
+    },
+    {
+      id: 'member:ally-hidden',
+      ref: { source: 'party', memberId: 'ally-hidden' },
+      actor: 'ally',
+      x: 86,
+      y: 90,
+      facing: 'west',
+      visible: false,
+      removed: true,
+    },
+    {
+      id: 'enemy:e-1',
+      ref: { source: 'combat', map: 'arena', enemyKey: 'e-1' },
+      actor: 'wolf',
+      enemyId: 'wolf',
+      x: 120,
+      y: 130,
+      facing: 'west',
+      visible: false,
+    },
+    {
+      id: 'enemy:e-dead',
+      ref: { source: 'combat', map: 'arena', enemyKey: 'e-dead' },
+      actor: 'wolf',
+      enemyId: 'wolf',
+      x: 124,
+      y: 130,
+      facing: 'north',
+      visible: true,
+    },
+    {
+      id: 'enemy:e-pending',
+      ref: { source: 'combat', map: 'arena', enemyKey: 'e-pending' },
+      actor: 'wolf',
+      enemyId: 'wolf',
+      x: 128,
+      y: 130,
+      facing: 'north',
+      visible: true,
+    },
+    {
+      id: 'enemy:e-removed',
+      ref: { source: 'combat', map: 'arena', enemyKey: 'e-removed' },
+      actor: 'wolf',
+      enemyId: 'wolf',
+      x: 132,
+      y: 130,
+      facing: 'east',
+      visible: false,
+      stageHidden: true,
+    },
+  ];
+
+  coordinator.adoptStoryPositions(stageActors);
+
+  assert.equal(placed.length, 1);
+  assert.deepEqual(
+    placed[0],
+    [
+      { visual: allyVisual, position: { x: 80, y: 90 }, enabled: true },
+      { visual: enemyVisual, position: { x: 120, y: 130 }, enabled: true },
+    ],
+    '存活队友与敌怪从剧情舞台回接时只采纳位置和朝向，enabled 必须保持 true',
+  );
+  assert.equal(ally.facing, 'east');
+  assert.equal(livingEnemy.facing, 'west');
+  assert.equal(deadAlly.facing, 'south');
+  assert.equal(deadEnemy.facing, 'south');
+  assert.equal(pendingEnemy.facing, 'south');
+  assert.equal(hiddenAlly.facing, 'south');
+  assert.equal(removedEnemy.facing, 'south');
 });
