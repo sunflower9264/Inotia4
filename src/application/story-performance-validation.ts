@@ -93,14 +93,7 @@ function collectScriptPlacesByMap(campaign: Campaign): Map<string, WorldPlacemen
     for (const node of script.nodes) {
       let currentMap = node.stage?.map;
       for (const action of flattenStoryActions(node.presentation)) {
-        if (action.type === 'stage') {
-          currentMap = action.map;
-          continue;
-        }
-        if (action.type === 'world-object' && action.command.kind === 'place') {
-          const mapId = action.command.mapFromStage && currentMap ? currentMap : action.command.entity.map;
-          add(mapId, action.command.entity);
-        }
+        if (action.type === 'stage') currentMap = action.map;
       }
       for (const command of node.commands) {
         if (command.type === 'world' && command.command.kind === 'place') {
@@ -164,10 +157,11 @@ function validateStageAction(ctx: ScriptValidationContext, action: Extract<Perfo
     ensureScript(ctx, ctx.world.actors[member.actor], `人物资源缺失 ${member.actor}`);
     ctx.cast.set(member.id, member);
   }
-  for (const member of ctx.cast.values()) {
-    for (const facing of ['north', 'south', 'east', 'west']) {
-      ensureScript(ctx, ctx.world.actors[member.actor]?.clips[`idle-${facing}` as ClipName], `待机动画缺失 ${member.actor}/${facing}`);
-    }
+  for (const facing of ['north', 'south', 'east', 'west']) {
+    ensureScript(ctx, ctx.world.actors[ctx.campaign.start.actor]?.clips[`idle-${facing}` as ClipName], `待机动画缺失 ${ctx.campaign.start.actor}/${facing}`);
+  }
+  for (const member of action.cast) {
+    ensureScript(ctx, ctx.world.actors[member.actor]?.clips[`idle-${member.facing}` as ClipName], `待机动画缺失 ${member.actor}/${member.facing}`);
   }
   if (!ctx.maps) return;
   const map = ctx.maps.get(ctx.mapId);
@@ -227,28 +221,6 @@ function applyActionPosition(ctx: ScriptValidationContext, action: Exclude<Perfo
     ctx.freshAppears.clear();
     return;
   }
-  if (action.type === 'world-object') {
-    const command = action.command;
-    if (command.kind === 'place' && action.target) {
-      const target = ctx.cast.get(action.target);
-      if (target) {
-        ctx.cast.set(action.target, {
-          ...target, ...command.entity, worldEntityId: command.entity.id,
-          visible: command.entity.visible !== false, unpositioned: false, candidatePositions: undefined, scenery: true,
-        });
-      }
-    } else {
-      for (const [id, target] of ctx.cast) {
-        const matches = command.kind === 'remove-character' ? target.characterId === command.characterId
-          : 'id' in command && target.worldEntityId === command.id;
-        if (matches) {
-          ctx.cast.set(id, { ...target, visible: command.kind === 'show' });
-          if (command.kind === 'remove-character' && !command.all) break;
-        }
-      }
-    }
-    return;
-  }
   if (!('target' in action)) return;
   const target = ctx.cast.get(action.target);
   if (!target) return;
@@ -264,6 +236,7 @@ function applyActionPosition(ctx: ScriptValidationContext, action: Exclude<Perfo
       visible: action.type === 'appear' || target.visible,
       unpositioned: action.type === 'appear' ? false : target.unpositioned,
       candidatePositions: undefined,
+      ...(action.type === 'appear' ? { scenery: action.scenery } : {}),
     });
   }
   if (action.type === 'appear' && ctx.cameraFocus) {
@@ -307,35 +280,21 @@ function visitPerformanceAction(ctx: ScriptValidationContext, action: Performanc
   }
   if (action.type === 'location-effect') { ensureScript(ctx, !!ctx.world.storyEffects?.[action.effect]?.clips.default, `特效缺失 ${action.effect}`); return; }
   if (action.type === 'map-effect') { ensureScript(ctx, typeof action.enabled === 'boolean', '地图效果开关状态无效'); return; }
-  if (action.type === 'world-object') {
-    if (action.command.kind === 'place') {
-      const entity = action.command.entity;
-      ensureScript(ctx, ctx.world.actors[entity.actor], `人物资源缺失 ${entity.actor}`);
-      if (ctx.maps) {
-        if (ctx.mapId) {
-          ensureScript(ctx, entity.map === ctx.mapId,
-            `场景物件摆放地图与舞台不一致 ${entity.id}（声明 ${entity.map}，舞台 ${ctx.mapId}）`);
-        }
-        const mapId = action.command.mapFromStage && ctx.mapId ? ctx.mapId : entity.map;
-        const map = ctx.maps.get(mapId);
-        ensureScript(ctx, map, `地图未载入 ${mapId}`);
-        ensureScript(ctx, entity.x >= 0 && entity.x < map.width && entity.y >= 0 && entity.y < map.height,
-          `场景物件坐标越界 ${entity.id} (${entity.x},${entity.y})，地图 ${mapId} (${map.width}×${map.height})`);
-      }
-    }
-    if (action.target) ensureScript(ctx, ctx.cast.has(action.target), `人物未出场 ${action.target}`);
-    applyActionPosition(ctx, action);
-    return;
-  }
   if (action.type === 'camera-point') { applyActionPosition(ctx, action); return; }
   if (!('target' in action)) return;
   const target = ctx.cast.get(action.target);
   ensureScript(ctx, target, `人物未出场 ${action.target}`);
   if (action.type === 'effect') ensureScript(ctx, ctx.world.storyEffects?.[action.effect]?.clips.default, `特效缺失 ${action.effect}`);
+  if (action.type === 'appear' || action.type === 'face') {
+    ensureScript(ctx, ctx.world.actors[target.actor]?.clips[`idle-${action.facing}` as ClipName], `待机动画缺失 ${target.actor}/${action.facing}`);
+  }
   if (action.type === 'walk' || action.type === 'pose') {
     const pose = action.type === 'walk' ? 'walk' : action.pose;
     for (const facing of ['north', 'south', 'east', 'west']) {
       ensureScript(ctx, ctx.world.actors[target.actor].clips[`${pose}-${facing}` as ClipName], `动作缺失 ${target.actor}/${pose}-${facing}`);
+      if (action.type === 'walk') {
+        ensureScript(ctx, ctx.world.actors[target.actor].clips[`idle-${facing}` as ClipName], `待机动画缺失 ${target.actor}/${facing}`);
+      }
     }
   }
   if (action.type === 'appear' && ctx.maps) {

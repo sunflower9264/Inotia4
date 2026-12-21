@@ -58,4 +58,4 @@ export interface Performer {
 
 export type VisualAction = Exclude<PerformanceAction, { type: 'parallel' }>;
 export type WalkAction = Extract<VisualAction, { type: 'walk' }>;
-export type LogicalSceneAction = Extract<VisualAction, { type: 'town-pose' | 'world-object' | 'appear' | 'show' | 'leave' | 'face' | 'pose' | 'walk' }>;
+export type LogicalSceneAction = Extract<VisualAction, { type: 'town-pose' | 'appear' | 'show' | 'leave' | 'face' | 'pose' | 'walk' }>;

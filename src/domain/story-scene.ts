@@ -263,51 +263,6 @@ export function applyStorySceneAction(previous: StoryStageSnapshot, action: Perf
     if (player) { player.townPose = action.enabled; delete player.appearance; }
     return syncStoryScene(state);
   }
-  if (action.type === 'world-object') {
-    const command = action.command;
-    if (command.kind === 'place') {
-      const entity = command.entity;
-      const map = command.mapFromStage ? state.map : entity.map;
-      if (map !== state.map) return state;
-      const member = action.target ? state.cast.find(member => member.id === action.target) : undefined;
-      let actor = state.scene.actors.find(actor => actorWorldPlacement(actor)?.entityId === entity.id)
-        ?? (action.mode !== 'create' && member ? findSceneActor(state.scene, member) : undefined);
-      if (!actor) {
-        actor = {
-          id: `entity:${entity.id}`, ref: { source: 'world', map, entityId: entity.id }, authority: entity.authority ?? 'story',
-          actor: entity.actor!, characterId: entity.characterId, x: entity.x!, y: entity.y!, facing: entity.facing ?? 'south', visible: true
-        };
-        if (state.scene.actors.some(other => other.id === actor!.id)) actor.id = newId(state.scene, entity.id);
-        state.scene.actors.push(actor);
-      }
-      setWorldPlacement(actor, map, entity.id, entity.authority);
-      const appearanceChanged = actor.actor !== entity.actor;
-      Object.assign(actor, {
-        actor: entity.actor!, authority: entity.authority ?? actor.authority,
-        characterId: entity.characterId, x: entity.x!, y: entity.y!,
-        facing: entity.facing ?? actor.facing, flip: entity.flip ?? actor.flip,
-        visible: entity.visible !== false, unpositioned: false, removed: false
-      });
-      delete actor.alpha;
-      delete actor.storyPoseHold; actor.clip = `idle-${actor.facing}`; actor.animationProgress = 0; actor.animationPlaying = true;
-      if (appearanceChanged) delete actor.appearance;
-      controlIndependently(actor);
-      if (action.target) bind(state, action.target, actor);
-    } else if (command.kind === 'remove-character') {
-      if ((command.mapFromStage ? state.map : command.map) !== state.map) return state;
-      const matches = state.scene.actors.filter(actor => actor.characterId === command.characterId && !actor.unpositioned && !actor.removed);
-      for (const actor of command.all ? matches : matches.slice(0, 1)) {
-        controlIndependently(actor); actor.visible = false; actor.removed = true;
-      }
-    } else {
-      for (const actor of state.scene.actors) if (actorWorldPlacement(actor)?.entityId === command.id) {
-        controlIndependently(actor);
-        actor.visible = command.kind === 'show'; actor.removed = command.kind === 'remove';
-        if (command.kind === 'show') { delete actor.alpha; delete actor.stageHidden; }
-      }
-    }
-    return syncStoryScene(state);
-  }
   if (!('target' in action)) return state;
   let actor = boundSceneActor(state, action.target);
   if (!actor) throw new Error(`剧情没有声明对象：${action.target}`);
@@ -324,7 +279,11 @@ export function applyStorySceneAction(previous: StoryStageSnapshot, action: Perf
       bind(state, action.target, actor);
     }
     if (action.worldEntityId) setWorldPlacement(actor, state.map, action.worldEntityId);
-    Object.assign(actor, { x: action.x, y: action.y, facing: action.facing, visible: true, unpositioned: false, removed: false });
+    Object.assign(actor, {
+      x: action.x, y: action.y, facing: action.facing,
+      ...(action.flip !== undefined ? { flip: action.flip } : {}),
+      visible: true, unpositioned: false, removed: false,
+    });
     delete actor.alpha;
     delete actor.storyPoseHold; actor.clip = `idle-${actor.facing}`; actor.animationProgress = 0; actor.animationPlaying = true;
     controlIndependently(actor);

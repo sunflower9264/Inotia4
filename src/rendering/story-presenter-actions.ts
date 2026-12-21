@@ -71,7 +71,6 @@ export async function executeSkippingStoryAction(
       host.applyLogicalAction(action);
       if (action.followCamera) focusLogicalCameraOnActor(host.state, action.target);
       return;
-    case 'world-object':
     case 'appear':
     case 'show':
     case 'leave':
@@ -110,26 +109,6 @@ async function executeTownPoseAction(
     return;
   }
   await host.stage(next, playback.signal, undefined, playback.skipSignal);
-}
-
-async function executeWorldObjectAction(
-  host: StoryActionHost,
-  action: Extract<VisualAction, { type: 'world-object' }>,
-  playback: PerformancePlayback,
-): Promise<void> {
-  if (action.command.kind === 'place') {
-    const actor = action.command.entity.actor;
-    const prepared = await host.prepareVisual(playback.signal, playback.skipSignal,
-      visualSignal => host.scene().prepareActorAssets(actor, visualSignal));
-    if (!prepared) {
-      const logical = host.captureStage();
-      if (logical) host.applyLogicalStage(logical);
-      host.applyLogicalAction(action);
-      return;
-    }
-  }
-  playback.signal.throwIfAborted();
-  host.applySceneAction(action);
 }
 
 function executeLeaveAction(host: StoryActionHost, action: Extract<VisualAction, { type: 'leave' }>): void {
@@ -235,7 +214,6 @@ export async function executeLiveStoryAction(
       return;
     }
     case 'stage': await host.stage(action, playback.signal, pendingEntrances, playback.skipSignal); return;
-    case 'world-object': await executeWorldObjectAction(host, action, playback); return;
     case 'appear':
     case 'show':
       host.applySceneAction(action); return;

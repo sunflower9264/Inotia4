@@ -130,10 +130,6 @@ export function storyReferenceMaps(campaign: Campaign): Set<string> {
   ]);
   for (const action of storyActions(campaign)) {
     if (action.type === 'stage') ids.add(action.map);
-    if (action.type === 'world-object') {
-      if (action.command.kind === 'place') ids.add(action.command.entity.map);
-      if (action.command.kind === 'remove-character') ids.add(action.command.map);
-    }
   }
   for (const script of Object.values(campaign.scripts)) for (const node of script.nodes) {
     if (node.stage) ids.add(node.stage.map);
@@ -165,7 +161,6 @@ interface PlacedReferenceEntity {
 interface CollectedReferenceEntities {
   entities: Set<string>;
   entityMaps: Map<string, Set<string>>;
-  explicitEntityMaps: Map<string, Set<string>>;
   nearEntities: PlacedReferenceEntity[];
   characters: Set<string>;
 }
@@ -179,47 +174,31 @@ function collectReferenceEntities(
 ): CollectedReferenceEntities {
   const entities = new Set<string>();
   const entityMaps = new Map<string, Set<string>>();
-  const explicitEntityMaps = new Map<string, Set<string>>();
   const nearEntities: PlacedReferenceEntity[] = [];
   const characters = new Set<string>();
-  const register = (entry: PlacedReferenceEntity, explicit: boolean): void => {
+  const register = (entry: PlacedReferenceEntity): void => {
     entities.add(entry.id);
     addMapEntry(entityMaps, entry.id, entry.map);
-    if (explicit) addMapEntry(explicitEntityMaps, entry.id, entry.map);
     nearEntities.push(entry);
     if (entry.characterId) characters.add(entry.characterId);
   };
   for (const map of maps.values()) {
-    for (const entity of map.entities) register({ map: map.id, id: entity.id, actor: entity.actor, characterId: entity.characterId }, true);
+    for (const entity of map.entities) register({ map: map.id, id: entity.id, actor: entity.actor, characterId: entity.characterId });
   }
   for (const entity of allPlacements) {
-    register({ map: entity.map, id: entity.id, actor: entity.actor, characterId: entity.characterId }, true);
+    register({ map: entity.map, id: entity.id, actor: entity.actor, characterId: entity.characterId });
   }
   for (const [scriptName, script] of Object.entries(campaign.scripts)) {
     for (const node of script.nodes) {
       const nodeKey = `${scriptName}/${node.id}`;
       for (const member of node.stage?.cast ?? []) if (member.characterId) characters.add(member.characterId);
-      let activeMaps: readonly string[] = node.stage ? [node.stage.map] : [...(nodeStageMaps.entry.get(nodeKey) ?? [])];
-      for (const action of flattenStoryActions(node.presentation)) {
-        if (action.type === 'stage') {
-          activeMaps = [action.map];
-          continue;
-        }
-        if (action.type === 'world-object' && action.command.kind === 'place') {
-          const placed = action.command.entity;
-          const targetMaps = action.command.mapFromStage && activeMaps.length ? activeMaps : [placed.map];
-          for (const mapId of targetMaps) {
-            register({ map: mapId, id: placed.id, actor: placed.actor, characterId: placed.characterId }, !action.command.mapFromStage);
-          }
-        }
-      }
       const endMaps = [...(nodeStageMaps.end.get(nodeKey) ?? [])];
       for (const command of node.commands) {
         if (command.type === 'world' && command.command.kind === 'place') {
           const placed = command.command.entity;
           const targetMaps = command.command.mapFromStage && endMaps.length ? endMaps : [placed.map];
           for (const mapId of targetMaps) {
-            register({ map: mapId, id: placed.id, actor: placed.actor, characterId: placed.characterId }, !command.command.mapFromStage);
+            register({ map: mapId, id: placed.id, actor: placed.actor, characterId: placed.characterId });
           }
         }
       }
@@ -236,7 +215,7 @@ function collectReferenceEntities(
       if (goal?.characterId) characters.add(goal.characterId);
     }
   }
-  return { entities, entityMaps, explicitEntityMaps, nearEntities, characters };
+  return { entities, entityMaps, nearEntities, characters };
 }
 
 function validateEncounterBarriers(
@@ -380,7 +359,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
   const allPlacements = allCampaignPlacements(campaign);
   const actions = storyActions(campaign);
   const nodeStageMaps = computeNodeStageMaps(campaign);
-  const { entities, entityMaps, explicitEntityMaps, nearEntities, characters } =
+  const { entities, entityMaps, nearEntities, characters } =
     collectReferenceEntities(campaign, maps, allPlacements, actions, nodeStageMaps);
   const mapCharacters = new Map<string, Set<string>>();
   for (const entity of nearEntities) if (entity.characterId) addMapEntry(mapCharacters, entity.map, entity.characterId);
@@ -392,10 +371,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
   const enemies = new Set(battle.enemies.map(enemy => enemy.id));
   const exits = new Map([...maps.values()].flatMap(map => map.exits.map(exit => [storyExitId(map.id, exit), map.id] as const)));
   const regionEventIds = new Set(campaign.events.filter(event => event.source === 'region').map(event => event.id));
-  const commands: StoryCommand[] = [
-    ...Object.values(campaign.scripts).flatMap(script => script.nodes.flatMap(node => node.commands)),
-    ...actions.flatMap(action => action.type === 'world-object' ? [{ type: 'world' as const, command: action.command }] : []),
-  ];
+  const commands: StoryCommand[] = Object.values(campaign.scripts).flatMap(script => script.nodes.flatMap(node => node.commands));
   for (const action of actions) {
     if (action.type === 'appear' && action.worldEntityId) ensure(entities.has(action.worldEntityId), '出场实体不存在 ' + action.worldEntityId);
   }
@@ -505,14 +481,6 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
         validateStage(action, node.id);
       } else if (action.type === 'appear' && action.worldEntityId) {
         for (const stageMap of activeMaps) checkEntityMap(entityMaps, action.worldEntityId, stageMap, '出场实体跨越地图');
-      } else if (action.type === 'world-object' && action.command.kind === 'place' && action.command.mapFromStage) {
-        for (const stageMap of activeMaps) {
-          checkEntityMap(explicitEntityMaps, action.command.entity.id, stageMap, '演出摆放跨越地图');
-        }
-        const targetMaps = activeMaps.length ? activeMaps : [action.command.entity.map];
-        for (const mapId of targetMaps) {
-          point(mapId, action.command.entity.x, action.command.entity.y, action.command.entity.id);
-        }
       }
     }
     const endMaps = [...(nodeStageMaps.end.get(nodeKey) ?? activeMaps)];

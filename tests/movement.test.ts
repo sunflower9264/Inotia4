@@ -427,7 +427,9 @@ test('all authored walks complete with actual Arcade collisions, including paral
           if (!member) continue;
           const { entry } = member;
           if (a.type === 'appear') {
-            assert.ok(stage.navigation.terrainFree(a), `${reference.script}/${node.id}/${currentMap} ${a.target} appear (${a.x},${a.y})`);
+            if (!a.scenery) {
+              assert.ok(stage.navigation.terrainFree(a), `${reference.script}/${node.id}/${currentMap} ${a.target} appear (${a.x},${a.y})`);
+            }
             entry.body.reset(a.x, a.y);
             entry.body.updateFromGameObject();
             entry.body.enable = true;

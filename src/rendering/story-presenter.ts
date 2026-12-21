@@ -547,6 +547,7 @@ export class StoryPresenter implements StoryPresentationPort {
     if (!movement) return;
     const placements = flat.flatMap(action => {
       if (action.type !== 'walk' && action.type !== 'appear' && action.type !== 'leave') return [];
+      if (action.type === 'appear' && action.scenery) return [];
       const bound = this.state?.bindings.find(([alias]) => alias === action.target)?.[1];
       const performer = this.actors.get(bound ?? action.target);
       if (!performer || action.type === 'walk' && performer.unpositioned) return [];
@@ -585,7 +586,7 @@ export class StoryPresenter implements StoryPresentationPort {
         else this.face(performer, actor.facing);
       }
     }
-    if (action.type === 'world-object') {
+    if (action.type === 'appear' && action.scenery) {
       for (const placement of placements) scene.movement!.placeContent(placement.visual, placement.position, placement.enabled);
     } else if (placements.length) scene.movement!.placeAll(placements);
   }

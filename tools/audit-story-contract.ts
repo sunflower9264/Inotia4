@@ -54,7 +54,6 @@ export interface NodeContractEntry {
   walks?: string[];
   appears?: string[];
   leaves?: string[];
-  worldObjects?: string[];
   commands?: string[];
   exit: string;
 }
@@ -512,23 +511,12 @@ export function buildStoryContractSnapshot(campaign: ParsedCampaign): StoryContr
       const walks = actions.filter(action => action.type === 'walk').map(action => `${action.target}->${action.x},${action.y}`);
       const appears = actions.filter(action => action.type === 'appear').map(action => `${action.target}:${action.mode}@${action.x},${action.y}`);
       const leaves = actions.filter(action => action.type === 'leave').map(action => action.target);
-      const worldObjects = actions.filter(action => action.type === 'world-object').map(action => {
-        const w = action.command;
-        if (w.kind === 'place') {
-          return `place:${w.entity.id}@${w.entity.map}:${w.entity.x},${w.entity.y}:visible=${w.entity.visible !== false}${w.scope ? `[${w.scope}]` : ''}${w.mapFromStage ? '[stage]' : ''}`;
-        }
-        if (w.kind === 'remove-character') {
-          return `remove-character:${w.characterId}@${w.map}${w.all ? '[all]' : ''}${w.mapFromStage ? '[stage]' : ''}`;
-        }
-        return `${w.kind}:${w.id}`;
-      });
       const commands = (node.commands ?? []).map(formatCommand);
       const entry: NodeContractEntry = {
         ...(stages.length ? { stages } : {}),
         ...(walks.length ? { walks } : {}),
         ...(appears.length ? { appears } : {}),
         ...(leaves.length ? { leaves } : {}),
-        ...(worldObjects.length ? { worldObjects } : {}),
         ...(commands.length ? { commands } : {}),
         exit: formatExit(node.exit),
       };

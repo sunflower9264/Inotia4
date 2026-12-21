@@ -285,10 +285,7 @@ function patchHook3Bane(campaign: Campaign, world: WorldIndex, stats: PatchStats
   }
   scene1.exit = { type: 'next', target: { script: scriptId, node: 'hook-3-choice' } };
 
-  const removeBen: PerformanceAction = {
-    type: 'world-object',
-    command: { kind: 'remove-character', characterId: 'npc-239', map: 'south-pendrik-6312caf9', mapFromStage: true, all: false },
-  };
+  const removeBen: PerformanceAction = { type: 'leave', target: 'ben-a380d77f' };
   const earaLeave: readonly PresentationAction[] = [walkTo(EARA, 456, 248), { type: 'leave', target: EARA }];
 
   applyAuthoredChoice(

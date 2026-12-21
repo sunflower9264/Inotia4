@@ -426,8 +426,7 @@ const performanceChecks: Record<string, Check> = {
     curtain: optional(object({ opacity: (v, p) => { nonnegative(v, p); requireValue((v as number) <= 1, p, '透明度不得大于一'); }, color: integer })),
     audio: optional(object({ music: nullable(text), ambience: nullable(text) })),
   }),
-  appear: object({ type: oneOf('appear'), target: text, x: number, y: number, facing, mode: optional(oneOf('reuse', 'create')), worldEntityId: optional(text) }),
-  'world-object': object({ type: oneOf('world-object'), target: optional(text), mode: optional(oneOf('reuse', 'create')), command: (v, p) => { worldCommand(v, p); requireValue(['place', 'show', 'hide', 'remove', 'remove-character'].includes((v as { kind: string }).kind), p, '需要场景物件命令'); } }),
+  appear: object({ type: oneOf('appear'), target: text, x: number, y: number, facing, mode: optional(oneOf('reuse', 'create')), worldEntityId: optional(text), flip: optional(boolean), scenery: optional(boolean) }),
   show: object({ type: oneOf('show'), target: text }),
   leave: object({ type: oneOf('leave'), target: text }),
   walk: object({ type: oneOf('walk'), target: text, x: number, y: number, speedPxPerSecond: positive, followCamera: optional(boolean), ensure: optional(boolean) }),
@@ -785,19 +784,6 @@ function normalizePlacementAuthority(
   known.set(entity.id, authority);
 }
 
-function collectPlaceAuthorities(
-  actions: readonly PresentationAction[],
-  known: Map<string, PlacementAuthority>,
-): void {
-  for (const action of actions) {
-    if (action.type === 'world-object') {
-      if (action.command.kind === 'place') normalizePlacementAuthority(action.command.entity, known);
-    } else if (action.type === 'parallel') {
-      collectPlaceAuthorities(action.actions, known);
-    }
-  }
-}
-
 function normalizeCastAuthority(member: StoryCastMember, known: Map<string, PlacementAuthority>): void {
   if (member.worldEntityId === undefined) return;
   member.authority ??= known.get(member.worldEntityId) ?? resolvePlacementAuthority({ id: member.worldEntityId });
@@ -864,7 +850,6 @@ export function parseCampaign(value: unknown): ParsedCampaign {
     for (const command of node.commands) {
       if (command.type === 'world' && command.command.kind === 'place') normalizePlacementAuthority(command.command.entity, authorities);
     }
-    collectPlaceAuthorities(node.presentation, authorities);
   }
   for (const node of nodes) {
     collectCastAuthorities(node.presentation, authorities);

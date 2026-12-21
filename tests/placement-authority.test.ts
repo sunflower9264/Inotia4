@@ -2,8 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { parseCampaign } from '../src/application/content-validation.ts';
-import type { StoryNode } from '../src/domain/story-graph.ts';
-import type { PerformanceAction } from '../src/domain/story-performance.ts';
 import { baseMapEntities } from '../src/domain/map-placement.ts';
 import type { WorldMap } from '../src/domain/content.ts';
 import { StoryWorldState } from '../src/domain/story-world.ts';
@@ -11,27 +9,12 @@ import { StoryWorldState } from '../src/domain/story-world.ts';
 const campaign = parseCampaign(JSON.parse(readFileSync(
   new URL('../public/content/campaign.json', import.meta.url), 'utf8')));
 
-function collectWorldObjectPlaces(actions: readonly StoryNode['presentation'][number][]): number {
-  let count = 0;
-  for (const action of actions) {
-    if (action.type === 'world-object') {
-      if (action.command.kind === 'place') {
-        assert.ok(action.command.entity.authority, `world-object 摆放缺少 authority：${action.command.entity.id}`);
-        count++;
-      }
-    } else if (action.type === 'parallel') {
-      count += collectWorldObjectPlaces(action.actions as PerformanceAction[]);
-    }
+test('campaign compilation resolves authority for every declarative placement', () => {
+  const all = [...campaign.placements, ...(campaign.mapEntryPlacements ?? [])];
+  assert.ok(all.length > 0, '正式内容里应当有声明式世界摆放');
+  for (const placement of all) {
+    assert.ok(placement.authority, `声明式摆放缺少 authority：${placement.id}`);
   }
-  return count;
-}
-
-test('campaign compilation resolves authority for every presentation placement, including parallel actions', () => {
-  let placements = 0;
-  for (const script of Object.values(campaign.scripts)) {
-    for (const node of script.nodes) placements += collectWorldObjectPlaces(node.presentation);
-  }
-  assert.ok(placements > 0, '正式内容里应当有 world-object 摆放');
 });
 
 test('campaign compilation resolves authority for stage cast world references', () => {

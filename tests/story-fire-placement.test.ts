@@ -12,14 +12,14 @@ const actors = read('world').actors as Record<string, { collision?: CollisionBox
 const FIRE = 'story-flame-7ce0ff5c';
 const TILE = 16;
 
-function placedFires(collection: readonly { entity: EntityPlacement }[]): EntityPlacement[] {
-  return collection.map(entry => entry.entity).filter(entity => entity.actor === FIRE);
-}
+interface SceneFire { id: string; actor: string; x: number; y: number }
 
-function sceneFires(): EntityPlacement[] {
+function sceneFires(): SceneFire[] {
   const node = campaign.scripts['event-81'].nodes.find(entry => entry.id === 'scene-1');
   assert.ok(node, 'event-81 缺少 scene-1');
-  const actions = placedFires(node.presentation.flatMap(action => action.type === 'world-object' && action.command.kind === 'place' ? [action.command] : []));
+  const actions = node.presentation
+    .filter((action): action is Extract<typeof action, { type: 'appear' }> => action.type === 'appear' && action.target === FIRE)
+    .map((action, index) => ({ id: `${FIRE}#${index + 1}`, actor: FIRE, x: action.x, y: action.y }));
   assert.equal(actions.length, 5, '演出里应当摆放五团火');
   return actions;
 }
@@ -59,14 +59,10 @@ test('event-81 的五团火都不压住仓库房间的可走地面', () => {
 });
 
 test('演出摆放与声明式世界摆放的五团火坐标一致', () => {
-  const presentation = new Map(sceneFires().map(fire => [fire.id, fire]));
-  const declared = declarativeFires();
-  assert.equal(declared.length, presentation.size, '声明式 campaign.placements 应当承接同一批火焰');
-  for (const fire of declared) {
-    const shown = presentation.get(fire.id);
-    assert.ok(shown, `声明式摆放了演出里没有的火焰 ${fire.id}`);
-    assert.deepEqual({ x: fire.x, y: fire.y }, { x: shown.x, y: shown.y }, `${fire.id} 两处坐标不一致`);
-  }
+  const keyOf = (fire: { x: number; y: number }) => `${fire.x},${fire.y}`;
+  const presentation = sceneFires().map(keyOf).sort();
+  const declared = declarativeFires().map(keyOf).sort();
+  assert.deepEqual(declared, presentation, '声明式 campaign.placements 与演出火焰坐标应当完全一致');
 });
 
 test('仓库宝箱和主角演出落点都不在火焰碰撞盒里', () => {

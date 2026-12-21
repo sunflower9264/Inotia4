@@ -1124,18 +1124,18 @@ test('stage startup failure settles the waiting begin and release', async () => 
   await run.presenter.release();
 });
 
-test('skipping on-demand actor preparation still commits its logical placement', async () => {
+test('skipping on-demand clip preparation for a held pose face still commits its logical facing', async () => {
   const run = harness(), signal = new AbortController().signal, skip = new AbortController();
   await run.presenter.begin(signal);
+  await run.presenter.execute({ type: 'pose', target: 'player', pose: 'attack', durationMs: 0, hold: true }, { signal, skipSignal: signal });
+  run.stage.player!.clipName = 'attack-south';
   const painted = run.rendered(); let visualSignal: AbortSignal | undefined, done = false, release!: () => void;
-  run.stage.prepareActorAssets = async (_actor, loading) => { visualSignal = loading; await new Promise<void>(resolve => { release = resolve; }); loading.throwIfAborted(); };
-  const action = { type: 'world-object' as const, command: { kind: 'place' as const,
-    entity: { id: 'new-guard', map: 'home', actor: 'guard', x: 80, y: 90, facing: 'north' as const, visible: true } } };
-  const running = run.presenter.execute(action, { signal, skipSignal: skip.signal }).then(() => { done = true; });
+  run.stage.prepareClipAssets = async (_actor, _clip, loading) => { visualSignal = loading; await new Promise<void>(resolve => { release = resolve; }); loading.throwIfAborted(); };
+  const running = run.presenter.execute({ type: 'face', target: 'player', facing: 'north' }, { signal, skipSignal: skip.signal }).then(() => { done = true; });
   await new Promise(resolve => setImmediate(resolve)); skip.abort(); await new Promise(resolve => setImmediate(resolve));
   assert.equal(done, true); assert.equal(visualSignal!.aborted, true); await running;
   assert.equal(run.rendered(), painted);
-  assert.ok(run.presenter.getWorldChanges().some(actor => actor.id === 'new-guard' && actor.x === 80 && actor.y === 90));
+  assert.equal(run.presenter.captureStage()!.facing, 'north');
   release(); await new Promise(resolve => setImmediate(resolve));
   await run.presenter.flushStage(signal); assert.equal(run.rendered(), painted + 1);
 });

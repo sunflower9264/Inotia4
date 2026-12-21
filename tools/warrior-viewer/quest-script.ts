@@ -268,8 +268,6 @@ function performanceDirection(
     }
     case 'instant-message':
       return { type: 'direction', label: '屏幕文字', text: plainText(action.text) };
-    case 'world-object':
-      return { type: 'direction', label: '场景', text: `场景物件${action.command.kind === 'place' ? '出现' : action.command.kind === 'show' ? '显现' : '变化'}` };
     case 'town-pose':
       return { type: 'direction', label: '演出', text: action.enabled ? '主角收起武器' : '主角拿出武器' };
     case 'refresh-appearance':

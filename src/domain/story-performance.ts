@@ -1,5 +1,5 @@
 import type { ChoiceAction, DialogueAction, Facing, PlacementAuthority, StoryPose, TravelDestination } from './content.ts';
-import type { StoryEntityState, StoryWorldCommand } from './story-world.ts';
+import type { StoryEntityState } from './story-world.ts';
 import { actorWorldPlacement, validateSceneSnapshot, type SceneSnapshot } from './scene-snapshot.ts';
 
 export interface StoryCurtain { opacity: number; color: number }
@@ -48,12 +48,9 @@ export interface StoryStageSnapshot extends StoryStage {
   bindings: [string, string][];
 }
 
-type StoryObjectCommand = Extract<StoryWorldCommand, { kind: 'place' | 'remove-character' | 'remove' | 'show' | 'hide' }>;
-
 export type PerformanceAction =
   | StoryStage
-  | { type: 'appear'; target: string; x: number; y: number; facing: Facing; mode?: 'reuse' | 'create'; worldEntityId?:string }
-  | { type: 'world-object'; command: StoryObjectCommand; target?: string; mode?: 'reuse' | 'create' }
+  | { type: 'appear'; target: string; x: number; y: number; facing: Facing; mode?: 'reuse' | 'create'; worldEntityId?: string; flip?: boolean; scenery?: boolean }
   /** 原地显形：不改变位置，只让已经站在台上但不可见的角色出现。 */
   | { type: 'show'; target: string }
   | { type: 'leave'; target: string }
@@ -120,6 +117,7 @@ export function pendingEntranceAliases(actions: readonly (PerformanceAction | { 
   const walk = (action: PerformanceAction | { type: 'dialogue' | 'choice' | 'quest-popup' }): void => {
     if (action.type === 'stage') return;
     if (action.type === 'parallel') { for (const child of action.actions) walk(child); return; }
+    if (action.type === 'leave') { seen.add(action.target); return; }
     if ((action.type === 'appear' || action.type === 'show') && !seen.has(action.target)) {
       seen.add(action.target); aliases.push(action.target);
     }
@@ -133,13 +131,6 @@ export function pendingEntranceAliases(actions: readonly (PerformanceAction | { 
 
 export function performanceTargets(action: PerformanceAction): string[] {
   if (action.type === 'parallel') return action.actions.flatMap(performanceTargets);
-  if (action.type === 'world-object') {
-    const command = action.command;
-    if (command.kind === 'place') return [action.mode === 'create' ? `entity:${command.entity.id}`
-      : action.target ?? `character:${command.entity.characterId ?? command.entity.id}`];
-    if (command.kind === 'remove-character') return [`character:${command.characterId}`];
-    return [`entity:${command.id}`];
-  }
   if (action.type === 'camera' || action.type === 'camera-point') return ['camera'];
   if (action.type === 'fade') return ['fade'];
   if (action.type === 'music') return ['music'];

@@ -375,7 +375,7 @@ test('validateStoryPerformance clears cast and mapId after travel command or wai
   assert.doesNotThrow(() => validateStoryPerformance(synthWorld, afterEncounter, maps));
 });
 
-test('validateStoryPerformance reports unreachable script nodes and validates world-object place bounds and stage map', () => {
+test('validateStoryPerformance reports unreachable script nodes and validates appear bounds and scenery placement', () => {
   const { synthWorld, maps, makeCampaign } = syntheticPerfFixture();
   const withDeadNode = makeCampaign({
     demo: {
@@ -391,28 +391,23 @@ test('validateStoryPerformance reports unreachable script nodes and validates wo
   validateStoryPerformance(synthWorld, withDeadNode, maps, undefined, error => collected.push(error.message));
   assert.deepEqual(collected, ['剧情 demo: 存在不可达节点 dead']);
 
-  const stage = { type: 'stage' as const, map: 'perf-a', x: 24, y: 24, facing: 'south' as const, playerVisible: true, cast: [] };
+  const stage = {
+    type: 'stage' as const, map: 'perf-a', x: 24, y: 24, facing: 'south' as const, playerVisible: true,
+    cast: [{ id: 'obj-1', actor: 'shadow-soldier', x: 2048, y: 2048, facing: 'south' as const, visible: false, unpositioned: true }],
+  };
   const validPlace = makeCampaign({
     demo: compileScript('demo', [
       stage,
-      { type: 'world-object', command: { kind: 'place', entity: { id: 'obj-1', map: 'perf-a', actor: 'shadow-soldier', x: 40, y: 40 } } },
+      { type: 'appear', target: 'obj-1', mode: 'reuse', x: 40, y: 40, facing: 'south', scenery: true },
     ]),
   });
   assert.doesNotThrow(() => validateStoryPerformance(synthWorld, validPlace, maps));
 
-  const wrongMapPlace = makeCampaign({
-    demo: compileScript('demo', [
-      stage,
-      { type: 'world-object', command: { kind: 'place', entity: { id: 'obj-1', map: 'perf-b', actor: 'shadow-soldier', x: 40, y: 40 } } },
-    ]),
-  });
-  assert.throws(() => validateStoryPerformance(synthWorld, wrongMapPlace, maps), /场景物件摆放地图与舞台不一致 obj-1/);
-
   const oobPlace = makeCampaign({
     demo: compileScript('demo', [
       stage,
-      { type: 'world-object', command: { kind: 'place', entity: { id: 'obj-1', map: 'perf-a', actor: 'shadow-soldier', x: 200, y: 40 } } },
+      { type: 'appear', target: 'obj-1', mode: 'reuse', x: 200, y: 40, facing: 'south', scenery: true },
     ]),
   });
-  assert.throws(() => validateStoryPerformance(synthWorld, oobPlace, maps), /场景物件坐标越界 obj-1/);
+  assert.throws(() => validateStoryPerformance(synthWorld, oobPlace, maps), /人物出场坐标越界 obj-1/);
 });

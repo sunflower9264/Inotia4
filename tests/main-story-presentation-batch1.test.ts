@@ -113,8 +113,12 @@ test('主线演出 / 结界石与防御墙结构守卫：只改演出，结算�
   const scene280 = content.campaign.scripts['event-280']!.nodes.find(node => node.id === 'scene-1')!;
   assert.ok(scene280.commands.some(command => command.type === 'item-take'));
   assert.equal(scene280.exit.type, 'next');
-  const removals = (scene280.presentation ?? [])
-    .filter(action => action.type === 'world-object')
-    .map(action => action.command?.kind === 'remove-character' ? action.command.characterId : undefined);
+  const stage280 = (scene280.presentation ?? []).find(action => action.type === 'stage');
+  assert.ok(stage280 && stage280.type === 'stage');
+  const charByAlias = new Map(stage280.cast.map(member => [member.id, member.characterId]));
+  const removals = [...new Set((scene280.presentation ?? [])
+    .filter(action => action.type === 'leave')
+    .map(action => charByAlias.get(action.target))
+    .filter((id): id is string => Boolean(id)))];
   assert.deepEqual(removals, ['npc-410', 'npc-97']);
 });

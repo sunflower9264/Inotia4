@@ -3,7 +3,7 @@ import test from 'node:test';
 import type {ActorDefinition} from '../src/domain/content.ts';
 import {actorWorldPlacement,type SceneActorState,type SceneSnapshot} from '../src/domain/scene-snapshot.ts';
 import type {PerformanceAction,StoryCastMember,StoryStage} from '../src/domain/story-performance.ts';
-import {applyStorySceneAction,boundSceneActor,findSceneActor,hidePendingEntrances,hideUnboundStageActors,resolveStoryScene,syncStoryScene} from '../src/domain/story-scene.ts';
+import {applyStorySceneAction,boundSceneActor,hidePendingEntrances,hideUnboundStageActors,resolveStoryScene,syncStoryScene} from '../src/domain/story-scene.ts';
 import {validateStoryStageSnapshot} from '../src/domain/story-performance.ts';
 import {stageSnapshot} from './helpers/story-stage.ts';
 
@@ -69,10 +69,9 @@ test('reuse preserves canonical instance and real outfit while explicit create k
   let snapshot=resolveStoryScene(stage([member('soldier',{characterId:'soldier-character'})]),source([
     actor('entity:original',{actor:'soldier',characterId:'soldier-character',worldEntityId:'original',appearance})
   ]));
-  snapshot=applyStorySceneAction(snapshot,{type:'world-object',target:'soldier',mode:'reuse',command:{kind:'place',entity:{
-    id:'registered',actor:'soldier',characterId:'soldier-character',authority:'story',map:'camp',x:30,y:40}}});
+  snapshot=applyStorySceneAction(snapshot,{type:'appear',target:'soldier',mode:'reuse',x:30,y:40,facing:'south',scenery:true});
   assert.equal(boundSceneActor(snapshot,'soldier')?.id,'entity:original');
-  assert.equal(actorWorldPlacement(boundSceneActor(snapshot,'soldier')!)?.entityId,'registered');
+  assert.equal(actorWorldPlacement(boundSceneActor(snapshot,'soldier')!)?.entityId,'original');
   assert.deepEqual(boundSceneActor(snapshot,'soldier')?.appearance,appearance);
   snapshot=applyStorySceneAction(snapshot,{type:'appear',target:'soldier',mode:'create',x:50,y:60,facing:'north'});
   const first=boundSceneActor(snapshot,'soldier')!;
@@ -82,20 +81,19 @@ test('reuse preserves canonical instance and real outfit while explicit create k
   assert.equal(actorWorldPlacement(boundSceneActor(snapshot,'soldier')!),undefined);
 });
 
-test('delayed object placement and sequential removals update the roster at the action boundary',()=>{
-  let snapshot=resolveStoryScene(stage([member('fire',{actor:'campfire',characterId:'fire-character'})]),source());
-  assert.equal(boundSceneActor(snapshot,'fire')?.visible,false);
+test('delayed stage appear and leave update visibility at the action boundary',()=>{
+  let snapshot=resolveStoryScene(stage([
+    member('fire-1',{actor:'campfire',binding:undefined,characterId:undefined}),
+    member('fire-2',{actor:'campfire',binding:undefined,characterId:undefined}),
+  ]),source());
+  assert.equal(boundSceneActor(snapshot,'fire-1')?.visible,false);
   snapshot=applyStorySceneAction(snapshot,{type:'wait',durationMs:100});
-  assert.equal(boundSceneActor(snapshot,'fire')?.visible,false);
-  for(const id of ['fire-one','fire-two'])snapshot=applyStorySceneAction(snapshot,{type:'world-object',target:'fire',mode:'create',
-    command:{kind:'place',entity:{id,map:'camp',actor:'campfire',characterId:'fire-character',x:30,y:40}}});
-  const remove:PerformanceAction={type:'world-object',command:{kind:'remove-character',characterId:'fire-character',map:'camp',all:false}};
-  snapshot=applyStorySceneAction(snapshot,remove);
-  assert.equal(snapshot.scene.actors.filter(actor=>actor.characterId==='fire-character'&&actor.visible).length,1);
-  snapshot=applyStorySceneAction(snapshot,remove);
-  assert.equal(snapshot.scene.actors.filter(actor=>actor.characterId==='fire-character'&&actor.visible).length,0);
-  assert.equal(snapshot.scene.actors.filter(actor=>actor.removed).length,2);
-  assert.equal(findSceneActor(snapshot.scene,member('lookup',{characterId:'fire-character'}))?.unpositioned,true);
+  assert.equal(boundSceneActor(snapshot,'fire-1')?.visible,false);
+  for(const target of ['fire-1','fire-2'])snapshot=applyStorySceneAction(snapshot,{type:'appear',target,mode:'create',x:30,y:40,facing:'south',scenery:true});
+  snapshot=applyStorySceneAction(snapshot,{type:'leave',target:'fire-1'});
+  assert.equal(snapshot.scene.actors.filter(actor=>actor.actor==='campfire'&&actor.visible).length,1);
+  snapshot=applyStorySceneAction(snapshot,{type:'leave',target:'fire-2'});
+  assert.equal(snapshot.scene.actors.filter(actor=>actor.actor==='campfire'&&actor.visible).length,0);
 });
 
 test('snapshot synchronization follows aliases, final walking direction and parallel actions',()=>{
@@ -371,7 +369,7 @@ test('pending entrances leave non-entrance actors, declared-visible actors and t
   assert.equal(unchanged.scene.actors.find(candidate=>candidate.id==='player')!.visible,true);
 });
 
-test('show clears a pending entrance; world-object placement stays a pure object move', () => {
+test('show and appear clear a pending entrance on a bound world actor', () => {
   const declaration=stage([member('boss',{actor:'boss',characterId:'boss-character',x:40,y:50,visible:false})]);
   const snapshot=resolveStoryScene(declaration,source([
     actor('entity:boss',{actor:'boss',characterId:'boss-character',worldEntityId:'boss',x:300,y:200}),
@@ -380,11 +378,9 @@ test('show clears a pending entrance; world-object placement stays a pure object
   const shown=applyStorySceneAction(hidden,{type:'show',target:'boss'});
   const afterShow=boundSceneActor(shown,'boss')!;
   assert.deepEqual([afterShow.visible,afterShow.stageHidden],[true,undefined]);
-  const placed=applyStorySceneAction(hidden,{type:'world-object',target:'boss',mode:'reuse',command:{kind:'place',entity:{
-    id:'boss-registered',map:'camp',actor:'boss',characterId:'boss-character',authority:'registered',x:60,y:70}}});
-  const afterPlace=boundSceneActor(placed,'boss')!;
-  assert.equal(afterPlace.visible,true);
-  assert.equal(afterPlace.stageHidden,true,'world-object 只放置物件，不算角色出场');
+  const appeared=applyStorySceneAction(hidden,{type:'appear',target:'boss',mode:'reuse',x:60,y:70,facing:'south',scenery:true});
+  const afterAppear=boundSceneActor(appeared,'boss')!;
+  assert.deepEqual([afterAppear.visible,afterAppear.stageHidden],[true,undefined]);
 });
 
 test('pending entrance hiding runs after the unbound-actor pass', () => {
@@ -485,34 +481,17 @@ test('an unnamed actor cannot borrow a declared identity unless it is the same p
   assert.throws(() => validateStoryStageSnapshot(wrongShape), /演员身份不一致/);
 });
 
-test('a rebuilt unnamed actor does not borrow the declared character id', () => {
-  let snapshot = resolveStoryScene(stage([
-    member('olaf', { actor: 'olaf', memberId: 'story-mercenary-olaf', characterId: 'npc-249', x: 1, y: 2, visible: true }),
-  ]), source([
-    actor('member:story-mercenary-olaf', { actor: 'mercenary-olaf', memberId: 'story-mercenary-olaf', x: 1, y: 2 }),
-  ]));
-  snapshot = applyStorySceneAction(snapshot, { type: 'world-object', target: 'olaf', mode: 'create',
-    command: { kind: 'place', entity: { id: 'story-unnamed', map: 'camp', actor: 'olaf', x: 8, y: 9 } } });
-  const bound = boundSceneActor(snapshot, 'olaf')!;
-  assert.equal(bound.id, 'entity:story-unnamed');
-  assert.equal(bound.ref.source === 'party' ? bound.ref.memberId : undefined, undefined);
-  assert.equal(snapshot.cast[0]?.characterId, undefined, '重绑到无名实体后不借声明身份');
-  validateStoryStageSnapshot(snapshot);
-});
-
-test('a place command applies a declared flip and keeps an existing map flip when omitted', () => {
+test('appear applies a declared flip and keeps an existing map flip when omitted', () => {
   const existing = actor('entity:eara', { actor: 'eara', flip: true, worldEntityId: 'eara', characterId: 'npc-475' });
   let kept = resolveStoryScene(stage([
     member('eara', { actor: 'eara', characterId: 'npc-475', worldEntityId: 'eara' }),
   ]), source([existing]));
-  kept = applyStorySceneAction(kept, { type: 'world-object', target: 'eara', mode: 'reuse',
-    command: { kind: 'place', entity: { id: 'eara', map: 'camp', actor: 'eara', characterId: 'npc-475', x: 12, y: 22 } } });
+  kept = applyStorySceneAction(kept, { type: 'appear', target: 'eara', mode: 'reuse', x: 12, y: 22, facing: 'south', scenery: true });
   assert.equal(boundSceneActor(kept, 'eara')!.flip, true, '省略 flip 时保留地图实体已有朝向');
 
   let placed = resolveStoryScene(stage([
     member('kiyan', { actor: 'lying', characterId: 'npc-505' }),
   ]), source());
-  placed = applyStorySceneAction(placed, { type: 'world-object', target: 'kiyan', mode: 'reuse',
-    command: { kind: 'place', entity: { id: 'lying-body', map: 'camp', actor: 'lying', characterId: 'npc-505', x: 24, y: 30, flip: true } } });
-  assert.equal(boundSceneActor(placed, 'kiyan')!.flip, true, '剧情摆放声明的 flip 要落到演员上');
+  placed = applyStorySceneAction(placed, { type: 'appear', target: 'kiyan', mode: 'reuse', x: 24, y: 30, facing: 'south', flip: true, scenery: true });
+  assert.equal(boundSceneActor(placed, 'kiyan')!.flip, true, '出场声明的 flip 要落到演员上');
 });

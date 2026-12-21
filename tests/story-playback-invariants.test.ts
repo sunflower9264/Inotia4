@@ -6,7 +6,7 @@ import { NavigationWorld } from '../src/domain/navigation-world.ts';
 import { collectStoryWorldChanges } from '../src/domain/scene-delta.ts';
 import type { SceneActorState, SceneSnapshot } from '../src/domain/scene-snapshot.ts';
 import { storyCommitCommands } from '../src/domain/story-commit.ts';
-import type { PerformanceAction, StoryStage, StoryStageSnapshot } from '../src/domain/story-performance.ts';
+import { pendingEntranceAliases, type PerformanceAction, type StoryStage, type StoryStageSnapshot } from '../src/domain/story-performance.ts';
 import { applyStorySceneAction, hidePendingEntrances, resolveStoryScene } from '../src/domain/story-scene.ts';
 import { flattenStoryActions } from '../src/domain/story-script.ts';
 import { StoryWorldState } from '../src/domain/story-world.ts';
@@ -51,8 +51,7 @@ function replayStageActions(
   const base = baseSceneForStage(stage, campaign);
   const committed = new Map<string, SceneSnapshot>([[stage.map, structuredClone(base)]]);
   let snapshot = resolveStoryScene(stage, base);
-  const pendingEntrances = flattenStoryActions(actions as never)
-    .flatMap(action => (action.type === 'appear' || action.type === 'show') ? [action.target] : []);
+  const pendingEntrances = pendingEntranceAliases(actions as never);
   if (pendingEntrances.length) snapshot = hidePendingEntrances(snapshot, stage, pendingEntrances);
 
   const sequence = skipFlattened ? flattenStoryActions(actions as never) : actions;

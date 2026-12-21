@@ -354,43 +354,27 @@ test('flushStage keeps skipping mode active when renderStage fails', async () =>
   assert.deepEqual([presenter.getStageState()?.x, presenter.getStageState()?.y], [80, 96]);
 });
 
-test('getWorldChanges skips removed actors, while resolveStoryScene and world-object show clear stageHidden', async () => {
-  const { presenter } = createHarness();
-  const signal = new AbortController().signal;
-  const skip = new AbortController();
-  skip.abort('skip');
+test('resolveStoryScene, appear, and show clear stageHidden on bound world actors', async () => {
+  const hiddenBase = worldSceneSnapshot('map-a');
+  hiddenBase.actors[1]!.stageHidden = true;
+  hiddenBase.actors[1]!.visible = false;
 
-  await presenter.begin(signal, {
+  const staged = resolveStoryScene({
     type: 'stage',
     map: 'map-a',
     x: 16,
     y: 16,
     facing: 'south',
     playerVisible: true,
-    cast: [],
-  }, undefined, false, skip.signal);
-  await presenter.execute({
-    type: 'world-object',
-    command: { kind: 'remove', id: 'npc-slot' },
-  }, { signal, skipSignal: skip.signal });
-  assert.deepEqual(presenter.getWorldChanges(), [], 'removed 演员不应再作为实体增量写回正式世界');
+    cast: [{ id: 'guide', actor: 'npc-sprite', binding: 'world', worldEntityId: 'npc-slot', characterId: 'npc-1', x: 64, y: 64, facing: 'south', visible: false }],
+  }, structuredClone(hiddenBase));
+  assert.equal(staged.scene.actors.find(actor => actor.id === 'placement:map-a:npc-slot')?.stageHidden, true);
 
-  // story-scene.ts: stageHidden 仅在显式可见重绑与 world-object show 时清除，world-object place 保留原语义
-  const hiddenBase = worldSceneSnapshot('map-a');
-  hiddenBase.actors[1]!.stageHidden = true;
-  hiddenBase.actors[1]!.visible = false;
-
-  const afterPlace = applyStorySceneAction(
-    resolveStoryScene({ type: 'stage', map: 'map-a', x: 16, y: 16, facing: 'south', playerVisible: true, cast: [] }, structuredClone(hiddenBase)),
-    { type: 'world-object', command: { kind: 'place', entity: { id: 'npc-slot', map: 'map-a', actor: 'npc-sprite', characterId: 'npc-1', x: 80, y: 80, visible: true } } },
-  );
-  assert.equal(afterPlace.scene.actors.find(actor => actor.id === 'placement:map-a:npc-slot')?.stageHidden, true);
-
-  const afterShow = applyStorySceneAction(
-    structuredClone(afterPlace),
-    { type: 'world-object', command: { kind: 'show', id: 'npc-slot' } },
-  );
+  const afterShow = applyStorySceneAction(structuredClone(staged), { type: 'show', target: 'guide' });
   assert.equal(afterShow.scene.actors.find(actor => actor.id === 'placement:map-a:npc-slot')?.stageHidden, undefined);
+
+  const afterAppear = applyStorySceneAction(structuredClone(staged), { type: 'appear', target: 'guide', mode: 'reuse', x: 80, y: 80, facing: 'south', scenery: true });
+  assert.equal(afterAppear.scene.actors.find(actor => actor.id === 'placement:map-a:npc-slot')?.stageHidden, undefined);
 
   const rebound = resolveStoryScene({
     type: 'stage',
