@@ -39,11 +39,18 @@ test('declarative event conditions drive visibility for opening quest NPCs witho
   }
 });
 
-test('native unconditional NPC placements remain visible before and after story events complete', () => {
-  const placements = campaign.placements.filter(placement => placement.condition.type === 'always' && placement.condition.value);
-  assert.ok(placements.length > 0);
-  for (const placement of placements) for (const completed of [new Set<string>(), new Set(['event-1'])])
-    assert.equal(evaluateStoryCondition(placement.condition, context(completed)), true, placement.id);
+test('permanent map residents live in static map.entities instead of redundant always campaign.placements', () => {
+  const redundantNpc = campaign.placements.filter(placement => placement.authority === 'npc');
+  assert.deepEqual(redundantNpc, [], '常驻任务 NPC 应归属静态地图实体，不应在 campaign.placements 中重复摆放');
+  const alwaysPlacements = campaign.placements.filter(placement => placement.condition.type === 'always' && placement.condition.value);
+  assert.deepEqual(alwaysPlacements, [], 'campaign.placements 不应残留无条件 always 冗余摆放');
+  const goblinLair2 = JSON.parse(readFileSync(new URL('../public/content/maps/goblin-s-lair-2-86774f0b.json', import.meta.url), 'utf8')) as {
+    entities: { id: string; characterId?: string; flip?: boolean; condition?: unknown }[];
+  };
+  const chef = goblinLair2.entities.find(entity => entity.id === 'chef-robbie-3401d91d-003');
+  assert.ok(chef, '静态地图实体 chef-robbie-3401d91d-003 应存在');
+  assert.equal(chef.flip, true, '静态地图实体应保留原版 flip: true 朝向镜像');
+  assert.equal(chef.condition, undefined, '静态地图实体不应携带 condition');
 });
 
 test('the cave encounter declares separate native identities for the earl and guards', () => {

@@ -439,10 +439,10 @@ test('任务定义静态契约：registered 剧情摆放按运行时规则豁免
   const campaign = structuredClone(base.campaign);
   const quest = campaign.quests.find(candidate => candidate.id === 'quest-279');
   assert.ok(quest, '测试种子需要 quest-279');
-  const placement = campaign.placements.find(candidate => candidate.characterId === 'npc-465');
-  assert.ok(placement, '测试种子需要司法尼亚摆放');
+  const staticSpania = base.maps.get('snow-fey-village-b6acd59c')?.entities.find(candidate => candidate.characterId === 'npc-465');
+  assert.ok(staticSpania, '测试种子需要雪精灵村庄静态司法尼亚实体');
 
-  // 将交付地点改到补给商不在的地图，先确认普通摆放会报警告，改为 registered 后豁免。
+  // 将交付地点改到司法尼亚不在的地图，先确认静态实体会报警告，加入 registered 剧情摆放后豁免。
   quest.places = {
     ...quest.places,
     ready: { type: 'fixed', map: 'western-deponin-9159ab84', x: 136, y: 504, source: 'quest-delivery' },
@@ -453,7 +453,16 @@ test('任务定义静态契约：registered 剧情摆放按运行时规则豁免
     `普通摆放离开交付地图应触发警告，实际：${before.warnings.join('；')}`,
   );
 
-  placement.authority = 'registered';
+  campaign.placements.push({
+    id: 'story-npc-465-test',
+    map: 'snow-fey-village-b6acd59c',
+    actor: staticSpania.actor,
+    characterId: staticSpania.characterId,
+    x: staticSpania.x,
+    y: staticSpania.y,
+    authority: 'registered',
+    condition: { type: 'quest', quest: 'quest-279', status: 'ready' },
+  });
   const issues = collectIssues({ ...base, campaign }, [quest]);
   assert.ok(
     !issues.warnings.some(line => line.includes('只出现在')),

@@ -84,7 +84,7 @@ test('在拉宾斯身边读档保留已触发的邀请，走开后才可再触�
     app:{ui:{},session:{hasLivingMember:true}},
     sceneOverrides:{captureStoryScene:()=>undefined,projectStoryWorld:async()=>{},syncControlledCharacter(){}},
   });
-  const robbins={id:'quest-npc-npc-362'};
+  const robbins={id:'robbins-76d09f5c-023'};
   const contacts={regions:['square'],characters:[robbins.id],nearEvents:['event-595']};
   host.restoreTriggerContacts(contacts);
   const capture=host.captureSaveWorld();

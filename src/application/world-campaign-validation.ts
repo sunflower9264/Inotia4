@@ -642,6 +642,9 @@ export function parseMap(value: unknown): WorldMap {
   if (result.lootLevel !== undefined) requireValue(result.lootLevel >= 0 && result.lootLevel <= 255, 'map.lootLevel', '掉落等级需要在 0–255 之间');
   if (result.chestLevel !== undefined) requireValue(result.chestLevel >= 1 && result.chestLevel <= 255, 'map.chestLevel', '宝箱等级需要在 1–255 之间');
   unique(result.entities.map(item => item.id), `map.${result.id}.entities`);
+  for (const item of result.entities) {
+    requireValue(item.condition === undefined, `map.${result.id}.entities.${item.id}`, '静态地图实体禁止声明 condition，请改用 campaign.entityRules');
+  }
   requireValue(result.blocked.length === result.columns * result.rows, 'map.blocked', '格数不匹配');
   if (result.water !== undefined) {
     const cells = result.columns * result.rows;
@@ -719,7 +722,6 @@ function validateCampaignReferences(result: Campaign, questIds: Set<string>, eve
   for (const event of result.events) {
     conditions.push({ owner: event.id, value: event.condition });
     requireValue(event.source !== 'region' || (event.region && event.map), event.id, '区域事件缺少地图和矩形');
-    if (event.entity) requireValue(result.placements.some(placement => placement.id === event.entity), event.id, '事件交互对象不存在');
   }
   for (const placement of [...result.placements, ...result.mapEntryPlacements ?? []]) {
     conditions.push({ owner: placement.id, value: placement.condition });

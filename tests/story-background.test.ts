@@ -33,7 +33,7 @@ test('script bindings retain the complete projected scene including gates chests
     return placement ? [placement.entityId] : [];
   }));
   assert.ok(ids.has('quest-npc-located-npc-62'));
-  assert.ok(ids.has('quest-npc-npc-351'));
+  assert.ok(ids.has('bounty-hunter-lars-ff7d92aa-012'));
   assert.ok(ids.has('leap-gate-253891b2-000'));
   assert.ok(ids.has('treasure-box-a0caef88-004'));
   assert.ok(ids.has('well-7abb1f76-010'));

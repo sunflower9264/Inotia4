@@ -259,7 +259,7 @@ test('event 66 opens the werewolf lair exit while the original boulders block it
 
 test('event 32 opens the prison gates before Izelynn can be approached',()=>{
  const map=read<WorldMap>('content/maps/goblin-prison-1-cee53ab6.json');
- const target=campaign.placements.find(entity=>entity.id==='quest-npc-npc-175')!;
+ const target=map.entities.find(entity=>entity.id==='prisoner-izelynn-d7282ce6-004')!;
  const goal=(point:Point)=>Math.abs(point.x-target.x)+Math.abs(point.y-target.y)<=24;
  assert.equal(approachExists(map,gateWorld(map),{x:440,y:472},goal),false);
  assert.equal(approachExists(map,gateWorld(map,'event-32'),{x:440,y:472},goal),true);

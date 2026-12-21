@@ -400,7 +400,7 @@ test('Fort of Screams 2F horns display minimap-talk and minimap-interact until i
     },
   });
 
-  const hornIds = ['quest-npc-npc-290', 'quest-npc-npc-291', 'quest-npc-npc-292', 'quest-npc-npc-293'];
+  const hornIds = ['horn-eeb4761a-013', 'horn-089799f8-014', 'horn-a08b0019-008', 'horn-749abb78-007'];
   assert.equal(hornIds.every(id => characters.some(character => character.entity.id === id)), true);
 
   scene.refreshState();
@@ -418,11 +418,11 @@ test('Fort of Screams 2F horns display minimap-talk and minimap-interact until i
     assert.equal(interactionLists.at(-1)!.some(point => point.id === id), true, '号角显示小地图交互圆环');
   }
 
-  assert.equal(session.interact('horn-eeb4761a', 'quest-npc-npc-290', 'npc-290'), true);
+  assert.equal(session.interact('horn-eeb4761a', 'horn-eeb4761a-013', 'npc-290'), true);
   scene.refreshState();
-  assert.equal(markerFiles.get('quest-npc-npc-290'), undefined, '已吹响的号角清除头顶对话气泡');
-  assert.equal(interactionLists.at(-1)!.some(point => point.id === 'quest-npc-npc-290'), false, '已吹响的号角移除小地图交互圆环');
-  for (const id of ['quest-npc-npc-291', 'quest-npc-npc-292', 'quest-npc-npc-293']) {
+  assert.equal(markerFiles.get('horn-eeb4761a-013'), undefined, '已吹响的号角清除头顶对话气泡');
+  assert.equal(interactionLists.at(-1)!.some(point => point.id === 'horn-eeb4761a-013'), false, '已吹响的号角移除小地图交互圆环');
+  for (const id of ['horn-089799f8-014', 'horn-a08b0019-008', 'horn-749abb78-007']) {
     assert.equal(markerFiles.get(id), 'assets/ui/minimap/talk.png', `未吹响的 ${id} 保留对话气泡`);
     assert.equal(interactionLists.at(-1)!.some(point => point.id === id), true, `未吹响的 ${id} 保留小地图交互圆环`);
   }

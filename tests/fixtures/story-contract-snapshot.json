@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 100,
+  "saveFormat": 101,
   "saveIdentity": [
     "choice:choice-0",
     "choice:choice-1",
@@ -1099,142 +1099,6 @@
     "placement:p2-q119-bear-den",
     "placement:p2-q183-berry-bush",
     "placement:q76-cargo-crate",
-    "placement:quest-npc-npc-101",
-    "placement:quest-npc-npc-111",
-    "placement:quest-npc-npc-116",
-    "placement:quest-npc-npc-120",
-    "placement:quest-npc-npc-137",
-    "placement:quest-npc-npc-163",
-    "placement:quest-npc-npc-164",
-    "placement:quest-npc-npc-167",
-    "placement:quest-npc-npc-170",
-    "placement:quest-npc-npc-172",
-    "placement:quest-npc-npc-175",
-    "placement:quest-npc-npc-200",
-    "placement:quest-npc-npc-201",
-    "placement:quest-npc-npc-204",
-    "placement:quest-npc-npc-227",
-    "placement:quest-npc-npc-228",
-    "placement:quest-npc-npc-229",
-    "placement:quest-npc-npc-230",
-    "placement:quest-npc-npc-231",
-    "placement:quest-npc-npc-232",
-    "placement:quest-npc-npc-235",
-    "placement:quest-npc-npc-236",
-    "placement:quest-npc-npc-237",
-    "placement:quest-npc-npc-238",
-    "placement:quest-npc-npc-247",
-    "placement:quest-npc-npc-248",
-    "placement:quest-npc-npc-259",
-    "placement:quest-npc-npc-260",
-    "placement:quest-npc-npc-268",
-    "placement:quest-npc-npc-269",
-    "placement:quest-npc-npc-270",
-    "placement:quest-npc-npc-271",
-    "placement:quest-npc-npc-272",
-    "placement:quest-npc-npc-273",
-    "placement:quest-npc-npc-282",
-    "placement:quest-npc-npc-283",
-    "placement:quest-npc-npc-285",
-    "placement:quest-npc-npc-286",
-    "placement:quest-npc-npc-290",
-    "placement:quest-npc-npc-291",
-    "placement:quest-npc-npc-292",
-    "placement:quest-npc-npc-293",
-    "placement:quest-npc-npc-297",
-    "placement:quest-npc-npc-298",
-    "placement:quest-npc-npc-299",
-    "placement:quest-npc-npc-300",
-    "placement:quest-npc-npc-338",
-    "placement:quest-npc-npc-339",
-    "placement:quest-npc-npc-340",
-    "placement:quest-npc-npc-341",
-    "placement:quest-npc-npc-350",
-    "placement:quest-npc-npc-351",
-    "placement:quest-npc-npc-352",
-    "placement:quest-npc-npc-353",
-    "placement:quest-npc-npc-354",
-    "placement:quest-npc-npc-355",
-    "placement:quest-npc-npc-356",
-    "placement:quest-npc-npc-361",
-    "placement:quest-npc-npc-362",
-    "placement:quest-npc-npc-363",
-    "placement:quest-npc-npc-364",
-    "placement:quest-npc-npc-365",
-    "placement:quest-npc-npc-366",
-    "placement:quest-npc-npc-382",
-    "placement:quest-npc-npc-388",
-    "placement:quest-npc-npc-392",
-    "placement:quest-npc-npc-393",
-    "placement:quest-npc-npc-398",
-    "placement:quest-npc-npc-400",
-    "placement:quest-npc-npc-402",
-    "placement:quest-npc-npc-403",
-    "placement:quest-npc-npc-404",
-    "placement:quest-npc-npc-406",
-    "placement:quest-npc-npc-407",
-    "placement:quest-npc-npc-408",
-    "placement:quest-npc-npc-409",
-    "placement:quest-npc-npc-410",
-    "placement:quest-npc-npc-430",
-    "placement:quest-npc-npc-431",
-    "placement:quest-npc-npc-432",
-    "placement:quest-npc-npc-443",
-    "placement:quest-npc-npc-444",
-    "placement:quest-npc-npc-447",
-    "placement:quest-npc-npc-449",
-    "placement:quest-npc-npc-453",
-    "placement:quest-npc-npc-454",
-    "placement:quest-npc-npc-456",
-    "placement:quest-npc-npc-457",
-    "placement:quest-npc-npc-464",
-    "placement:quest-npc-npc-465",
-    "placement:quest-npc-npc-466",
-    "placement:quest-npc-npc-467",
-    "placement:quest-npc-npc-468",
-    "placement:quest-npc-npc-473",
-    "placement:quest-npc-npc-479",
-    "placement:quest-npc-npc-483",
-    "placement:quest-npc-npc-495",
-    "placement:quest-npc-npc-496",
-    "placement:quest-npc-npc-511",
-    "placement:quest-npc-npc-512",
-    "placement:quest-npc-npc-573",
-    "placement:quest-npc-npc-574",
-    "placement:quest-npc-npc-575",
-    "placement:quest-npc-npc-576",
-    "placement:quest-npc-npc-577",
-    "placement:quest-npc-npc-578",
-    "placement:quest-npc-npc-580",
-    "placement:quest-npc-npc-581",
-    "placement:quest-npc-npc-582",
-    "placement:quest-npc-npc-583",
-    "placement:quest-npc-npc-584",
-    "placement:quest-npc-npc-585",
-    "placement:quest-npc-npc-586",
-    "placement:quest-npc-npc-593",
-    "placement:quest-npc-npc-594",
-    "placement:quest-npc-npc-595",
-    "placement:quest-npc-npc-596",
-    "placement:quest-npc-npc-597",
-    "placement:quest-npc-npc-60",
-    "placement:quest-npc-npc-601",
-    "placement:quest-npc-npc-602",
-    "placement:quest-npc-npc-613",
-    "placement:quest-npc-npc-614",
-    "placement:quest-npc-npc-615",
-    "placement:quest-npc-npc-616",
-    "placement:quest-npc-npc-617",
-    "placement:quest-npc-npc-622",
-    "placement:quest-npc-npc-626",
-    "placement:quest-npc-npc-627",
-    "placement:quest-npc-npc-628",
-    "placement:quest-npc-npc-629",
-    "placement:quest-npc-npc-630",
-    "placement:quest-npc-npc-631",
-    "placement:quest-npc-npc-649",
-    "placement:quest-npc-npc-76",
-    "placement:quest-npc-npc-91",
     "placement:story-event-p3-q215-marsh",
     "placement:story-event-p3-q237-bats",
     "placement:story-event-p3-q241-elite",
@@ -8649,14 +8513,14 @@
     "stage-cast-binding:event-136/scene-2/ben-a380d77f=ben-a380d77f-005",
     "stage-cast-binding:event-140/scene-1/captain-of-arnen-chasers-c9df1bc7=captain-of-arnen-chasers-c9df1bc7-004",
     "stage-cast-binding:event-144/scene-1/ben-a380d77f=story-npc-239",
-    "stage-cast-binding:event-15/scene-2/wizard-grumman-fe20dafb=quest-npc-npc-60",
+    "stage-cast-binding:event-15/scene-2/wizard-grumman-fe20dafb=wizard-grumman-fe20dafb-002",
     "stage-cast-binding:event-151/scene-2/steel-door-185c9338=steel-door-185c9338-000",
     "stage-cast-binding:event-157/scene-1/janus=story-npc-55--p3",
-    "stage-cast-binding:event-168/scene-2/rich-roderick-f77d4714=quest-npc-npc-626",
+    "stage-cast-binding:event-168/scene-2/rich-roderick-f77d4714=rich-roderick-f77d4714-007",
     "stage-cast-binding:event-183/scene-2/portia=story-npc-54",
     "stage-cast-binding:event-2/scene-2/berkel-soldier-48d3f50d=berkel-soldier-48d3f50d-004",
     "stage-cast-binding:event-2/scene-2/berkel-soldier-787a0359=berkel-soldier-787a0359-001",
-    "stage-cast-binding:event-200/scene-2/bowl-of-soul-63903c00=quest-npc-npc-366",
+    "stage-cast-binding:event-200/scene-2/bowl-of-soul-63903c00=bowl-of-soul-63903c00-002",
     "stage-cast-binding:event-204/scene-1/dark-knight-guard-73d31196=dark-knight-guard-73d31196-010",
     "stage-cast-binding:event-204/scene-1/dark-knight-guard-a2696d17=dark-knight-guard-a2696d17-009",
     "stage-cast-binding:event-205/scene-1/berkel-castle-knight-28dd5010=berkel-castle-knight-28dd5010-005",
@@ -8677,9 +8541,9 @@
     "stage-cast-binding:event-229/scene-1/story-chasers-medic-2d56c4c6=story-npc-418",
     "stage-cast-binding:event-23/scene-2/goblin-s-lair-gateway-150=story-npc-150",
     "stage-cast-binding:event-242/scene-1/shinty=story-npc-56",
-    "stage-cast-binding:event-25/scene-2/chef-robbie-3401d91d=quest-npc-npc-164",
+    "stage-cast-binding:event-25/scene-2/chef-robbie-3401d91d=chef-robbie-3401d91d-003",
     "stage-cast-binding:event-256/scene-2/story-eara-e221699c=story-npc-58--p5",
-    "stage-cast-binding:event-26/scene-2/chef-robbie-3401d91d=quest-npc-npc-164",
+    "stage-cast-binding:event-26/scene-2/chef-robbie-3401d91d=chef-robbie-3401d91d-003",
     "stage-cast-binding:event-260/scene-1/story-eara-e221699c=story-npc-58--p5",
     "stage-cast-binding:event-260/scene-6/captain-of-arnen-chasers-c9df1bc7=story-npc-205",
     "stage-cast-binding:event-265/scene-3/story-healer-0ea2b701=story-npc-455",
@@ -8688,21 +8552,21 @@
     "stage-cast-binding:event-268/scene-2/story-sailen-81e5bc90=story-npc-405",
     "stage-cast-binding:event-29/scene-2/prisoner-1-42b30bce=prisoner-1-42b30bce-006",
     "stage-cast-binding:event-303/scene-2/story-eara-22d61f15=story-npc-142",
-    "stage-cast-binding:event-305/scene-3/carp-sage-7311190b=quest-npc-npc-456",
+    "stage-cast-binding:event-305/scene-3/carp-sage-7311190b=carp-sage-7311190b-000",
     "stage-cast-binding:event-312/scene-1/story-happy-minotaur-b83e6a31=story-npc-459",
     "stage-cast-binding:event-313/scene-1/story-happy-minotaur-b83e6a31=story-npc-459--p2",
-    "stage-cast-binding:event-316/scene-3/juradkiel-91bbd3f6=quest-npc-npc-468",
-    "stage-cast-binding:event-316/scene-3/melibael-9e462007=quest-npc-npc-467",
+    "stage-cast-binding:event-316/scene-3/juradkiel-91bbd3f6=juradkiel-91bbd3f6-007",
+    "stage-cast-binding:event-316/scene-3/melibael-9e462007=melibael-9e462007-006",
     "stage-cast-binding:event-316/scene-3/merchandise-dealer-6f429947=merchandise-dealer-6f429947-008",
-    "stage-cast-binding:event-316/scene-3/spania-f98b4640=quest-npc-npc-465",
+    "stage-cast-binding:event-316/scene-3/spania-f98b4640=spania-f98b4640-010",
     "stage-cast-binding:event-320/scene-1/steel-door-185c9338=steel-door-185c9338-006",
     "stage-cast-binding:event-324/scene-2/collapsed-berkel-soldier-2c527b41=collapsed-berkel-soldier-2c527b41-005",
     "stage-cast-binding:event-324/scene-2/collapsed-berkel-soldier-97792716=collapsed-berkel-soldier-97792716-007",
     "stage-cast-binding:event-331/scene-1/steel-door-185c9338=steel-door-185c9338-006",
-    "stage-cast-binding:event-332/scene-1/wrecked-guardian-846f6da3=quest-npc-npc-495",
+    "stage-cast-binding:event-332/scene-1/wrecked-guardian-846f6da3=wrecked-guardian-846f6da3-004",
     "stage-cast-binding:event-337/scene-4/janus=story-npc-55--p3",
     "stage-cast-binding:event-342/scene-2/story-hunter-a227ec65=story-npc-445",
-    "stage-cast-binding:event-347/scene-2/claude-e6e221a8=quest-npc-npc-449",
+    "stage-cast-binding:event-347/scene-2/claude-e6e221a8=claude-e6e221a8-017",
     "stage-cast-binding:event-348/scene-1/ivan-451=story-npc-451",
     "stage-cast-binding:event-381/scene-1/box-5f6f8808=box-5f6f8808-005",
     "stage-cast-binding:event-384/scene-2/healer-franz-478=story-npc-478",
@@ -8712,17 +8576,17 @@
     "stage-cast-binding:event-4/scene-1/berkel-soldier-787a0359=berkel-soldier-787a0359-001",
     "stage-cast-binding:event-4/scene-1/earl-grafton=earl-grafton-002",
     "stage-cast-binding:event-42/scene-2/saint=saint-011",
-    "stage-cast-binding:event-42/scene-8/bounty-hunter-duey-72929a03=quest-npc-npc-382",
+    "stage-cast-binding:event-42/scene-8/bounty-hunter-duey-72929a03=bounty-hunter-duey-72929a03-000",
     "stage-cast-binding:event-43/scene-2/collapsed-berkel-soldier-2c527b41=story-npc-82",
     "stage-cast-binding:event-43/scene-2/story-lehman-7f389159=story-npc-246",
     "stage-cast-binding:event-44/scene-4/collapsed-berkel-soldier-2c527b41=story-npc-82",
     "stage-cast-binding:event-44/scene-4/story-lehman-7f389159=story-npc-246",
     "stage-cast-binding:event-445/scene-2/door-of-memories-1d4383e7=door-of-memories-1d4383e7-022",
-    "stage-cast-binding:event-445/scene-2/maria-a5ef27b3=quest-npc-npc-340",
-    "stage-cast-binding:event-445/scene-2/milriah-2e303d53=quest-npc-npc-363",
-    "stage-cast-binding:event-445/scene-2/robbins-76d09f5c=quest-npc-npc-362",
-    "stage-cast-binding:event-445/scene-2/tony-bf373568=quest-npc-npc-361",
-    "stage-cast-binding:event-445/scene-2/weapon-researcher-jeff-154c1083=quest-npc-npc-338",
+    "stage-cast-binding:event-445/scene-2/maria-a5ef27b3=maria-a5ef27b3-025",
+    "stage-cast-binding:event-445/scene-2/milriah-2e303d53=milriah-2e303d53-024",
+    "stage-cast-binding:event-445/scene-2/robbins-76d09f5c=robbins-76d09f5c-023",
+    "stage-cast-binding:event-445/scene-2/tony-bf373568=tony-bf373568-027",
+    "stage-cast-binding:event-445/scene-2/weapon-researcher-jeff-154c1083=weapon-researcher-jeff-154c1083-028",
     "stage-cast-binding:event-449/scene-1/berkel-soldier-48d3f50d=berkel-soldier-48d3f50d-006",
     "stage-cast-binding:event-450/scene-1/berkel-soldier-48d3f50d=berkel-soldier-48d3f50d-006",
     "stage-cast-binding:event-450/scene-1/berkel-soldier-787a0359=berkel-soldier-787a0359-007",
@@ -8749,10 +8613,10 @@
     "stage-cast-binding:event-53/scene-1/berkel-soldier-1f8decbe=story-npc-64--p4",
     "stage-cast-binding:event-53/scene-1/berkel-soldier-8821283f=story-npc-65--p5",
     "stage-cast-binding:event-53/scene-1/story-lehman-90989efd=story-npc-59--p3",
-    "stage-cast-binding:event-549/scene-1/closed-door-1ce9564b=quest-npc-npc-613",
-    "stage-cast-binding:event-549/scene-1/closed-door-e7764435=quest-npc-npc-614",
-    "stage-cast-binding:event-549/scene-1/closed-door-f859a8ad=quest-npc-npc-602",
-    "stage-cast-binding:event-553/scene-1/unidentified-switch-40f96743=quest-npc-npc-616",
+    "stage-cast-binding:event-549/scene-1/closed-door-1ce9564b=closed-door-1ce9564b-006",
+    "stage-cast-binding:event-549/scene-1/closed-door-e7764435=closed-door-e7764435-010",
+    "stage-cast-binding:event-549/scene-1/closed-door-f859a8ad=closed-door-f859a8ad-002",
+    "stage-cast-binding:event-553/scene-1/unidentified-switch-40f96743=unidentified-switch-40f96743-005",
     "stage-cast-binding:event-558/scene-3/dominique-632=story-npc-632",
     "stage-cast-binding:event-560/scene-2/story-elinia-8ac11fea=story-npc-598",
     "stage-cast-binding:event-6/scene-2/darius=story-npc-40",
@@ -8766,17 +8630,17 @@
     "stage-cast-binding:event-84/scene-3/story-eara-e221699c=story-npc-58",
     "stage-cast-binding:event-88/scene-2/amarok-harris-234=story-npc-234",
     "stage-cast-binding:event-88/scene-2/story-amarok-eric-2491eaca=story-npc-233",
-    "stage-cast-binding:event-90/scene-1/bounty-hunter-othniel-17ccae6d=quest-npc-npc-354",
+    "stage-cast-binding:event-90/scene-1/bounty-hunter-othniel-17ccae6d=bounty-hunter-othniel-17ccae6d-009",
     "stage-cast-binding:event-91/scene-1/story-chief-guard-marduk-9f22e5ce=story-npc-250",
     "stage-cast-binding:event-97/scene-1/story-stranger-of-hwagan-b390b261=story-npc-288",
     "stage-cast-binding:event-q76-cargo-ambush/scene-1/q76-cargo-crate=q76-cargo-crate",
-    "stage-cast-binding:event-quest-11-ambush-retry/battle-won/wizard-grumman-fe20dafb=quest-npc-npc-60",
-    "stage-cast-binding:event-quest-11-ambush-retry/scene-1/wizard-grumman-fe20dafb=quest-npc-npc-60",
-    "stage-cast-binding:event-quest-11-ambush/battle-won/wizard-grumman-fe20dafb=quest-npc-npc-60",
-    "stage-cast-binding:event-quest-11-ambush/scene-1/wizard-grumman-fe20dafb=quest-npc-npc-60",
-    "stage-cast-binding:event-quest-29-negotiation/intro/chef-robbie-3401d91d=quest-npc-npc-164",
-    "stage-cast-binding:event-quest-29-negotiation/retry-intro/chef-robbie-3401d91d=quest-npc-npc-164",
-    "stage-cast-binding:event-quest-29-negotiation/threaten-won/chef-robbie-3401d91d=quest-npc-npc-164",
+    "stage-cast-binding:event-quest-11-ambush-retry/battle-won/wizard-grumman-fe20dafb=wizard-grumman-fe20dafb-002",
+    "stage-cast-binding:event-quest-11-ambush-retry/scene-1/wizard-grumman-fe20dafb=wizard-grumman-fe20dafb-002",
+    "stage-cast-binding:event-quest-11-ambush/battle-won/wizard-grumman-fe20dafb=wizard-grumman-fe20dafb-002",
+    "stage-cast-binding:event-quest-11-ambush/scene-1/wizard-grumman-fe20dafb=wizard-grumman-fe20dafb-002",
+    "stage-cast-binding:event-quest-29-negotiation/intro/chef-robbie-3401d91d=chef-robbie-3401d91d-003",
+    "stage-cast-binding:event-quest-29-negotiation/retry-intro/chef-robbie-3401d91d=chef-robbie-3401d91d-003",
+    "stage-cast-binding:event-quest-29-negotiation/threaten-won/chef-robbie-3401d91d=chef-robbie-3401d91d-003",
     "stage-cast:event-0/scene-3/shadow-soldier",
     "stage-cast:event-1/scene-2/berkel-soldier-1f8decbe",
     "stage-cast:event-1/scene-2/berkel-soldier-48d3f50d",
@@ -39874,7 +39738,7 @@
       "key": null,
       "near": "enchanted-stone-9ecf10f5",
       "nearCharacterId": "npc-407",
-      "entity": "quest-npc-npc-407",
+      "entity": "enchanted-stone-9ecf10f5-000",
       "region": null,
       "repeat": true,
       "condition": "(quest:quest-238:active&!(flag:p3-q238-stone-secured=true))",
@@ -50283,7 +50147,7 @@
         },
         "scene-2": {
           "stages": [
-            "training-dungeon-two@504,72:south[pv,reset]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:h/w:quest-npc-npc-60}"
+            "training-dungeon-two@504,72:south[pv,reset]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:h/w:wizard-grumman-fe20dafb-002}"
           ],
           "walks": [
             "wizard-grumman-fe20dafb->504,56"
@@ -51302,7 +51166,7 @@
         },
         "scene-2": {
           "stages": [
-            "berkel-capital-square-3807c990@440,136:south[pv,reset]{rich-roderick-f77d4714:rich-roderick-f77d4714(npc-626)@168,424:v/w:quest-npc-npc-626;berkel-soldier-4e2d15b4:berkel-soldier-4e2d15b4(npc-61)@232,264:h;story-baron-borgia-458b0fa5:story-baron-borgia-458b0fa5(npc-323)@168,424:h}"
+            "berkel-capital-square-3807c990@440,136:south[pv,reset]{rich-roderick-f77d4714:rich-roderick-f77d4714(npc-626)@168,424:v/w:rich-roderick-f77d4714-007;berkel-soldier-4e2d15b4:berkel-soldier-4e2d15b4(npc-61)@232,264:h;story-baron-borgia-458b0fa5:story-baron-borgia-458b0fa5(npc-323)@168,424:h}"
           ],
           "walks": [
             "player->440,168",
@@ -52748,7 +52612,7 @@
         },
         "scene-2": {
           "stages": [
-            "eternal-world-2-5661fabf@376,536:south[pv,reset]{story-azad-c7a37952:story-azad-c7a37952(npc-53)@408,424:h;bowl-of-soul-63903c00:bowl-of-soul-63903c00(npc-366)@392,248:v/w:quest-npc-npc-366}"
+            "eternal-world-2-5661fabf@376,536:south[pv,reset]{story-azad-c7a37952:story-azad-c7a37952(npc-53)@408,424:h;bowl-of-soul-63903c00:bowl-of-soul-63903c00(npc-366)@392,248:v/w:bowl-of-soul-63903c00-002}"
           ],
           "walks": [
             "player->360,424",
@@ -55412,7 +55276,7 @@
         },
         "scene-2": {
           "stages": [
-            "goblin-s-lair-2-86774f0b@8,136:south[pv,reset]{story-boulder-b21df031:story-boulder-b21df031(npc-134)@?:h;chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:quest-npc-npc-164}"
+            "goblin-s-lair-2-86774f0b@8,136:south[pv,reset]{story-boulder-b21df031:story-boulder-b21df031(npc-134)@?:h;chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:chef-robbie-3401d91d-003}"
           ],
           "appears": [
             "player:reuse@8,136"
@@ -55789,7 +55653,7 @@
         },
         "scene-2": {
           "stages": [
-            "goblin-s-lair-2-86774f0b@152,104:south[pv,reset]{chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:quest-npc-npc-164}"
+            "goblin-s-lair-2-86774f0b@152,104:south[pv,reset]{chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:chef-robbie-3401d91d-003}"
           ],
           "appears": [
             "player:reuse@152,104"
@@ -58171,7 +58035,7 @@
         },
         "scene-3": {
           "stages": [
-            "sage-s-house-e9fc38c1@40,360:south[pv,reset]{carp-sage-7311190b:carp-sage-7311190b(npc-456)@264,120:v/w:quest-npc-npc-456}"
+            "sage-s-house-e9fc38c1@40,360:south[pv,reset]{carp-sage-7311190b:carp-sage-7311190b(npc-456)@264,120:v/w:carp-sage-7311190b-000}"
           ],
           "walks": [
             "player->88,360"
@@ -58661,7 +58525,7 @@
         },
         "scene-3": {
           "stages": [
-            "snow-fey-village-b6acd59c@248,504:south[pv,reset]{spania-f98b4640:spania-f98b4640(npc-465)@232,504:v/w:quest-npc-npc-465;melibael-9e462007:melibael-9e462007(npc-467)@648,280:v/w:quest-npc-npc-467;juradkiel-91bbd3f6:juradkiel-91bbd3f6(npc-468)@248,312:v/w:quest-npc-npc-468;merchandise-dealer-6f429947:merchandise-dealer-6f429947(npc-589)@216,424:v/w:merchandise-dealer-6f429947-008;story-snow-fey-s-guard-captain-04f37690:story-snow-fey-s-guard-captain-04f37690(npc-462)@424,312:h;story-snow-fey-s-guard-473fada6:story-snow-fey-s-guard-473fada6(npc-463)@520,280:h;story-alexander-ed2defb7:story-alexander-ed2defb7(npc-57)@424,408:h;story-yuhar-c13293b8:story-yuhar-c13293b8(npc-396)@456,440:h;berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@376,488:h;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@408,488:h;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@440,488:h;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@472,488:h;story-yirien-27c6ae81:story-yirien-27c6ae81(npc-372)@424,520:h;collapsed-berkel-soldier-2c527b41:collapsed-berkel-soldier-2c527b41(npc-82)@504,456:h;collapsed-berkel-soldier-97792716:collapsed-berkel-soldier-97792716(npc-83)@312,440:h;story-snow-fey-s-youngman-9d7d2cb8:story-snow-fey-s-youngman-9d7d2cb8(npc-461)@?:h;story-snow-fey-s-elder-48224184:story-snow-fey-s-elder-48224184(npc-460)@328,232:h;story-healer-0ea2b701:story-healer-0ea2b701(npc-455)@296,232:h}"
+            "snow-fey-village-b6acd59c@248,504:south[pv,reset]{spania-f98b4640:spania-f98b4640(npc-465)@232,504:v/w:spania-f98b4640-010;melibael-9e462007:melibael-9e462007(npc-467)@648,280:v/w:melibael-9e462007-006;juradkiel-91bbd3f6:juradkiel-91bbd3f6(npc-468)@248,312:v/w:juradkiel-91bbd3f6-007;merchandise-dealer-6f429947:merchandise-dealer-6f429947(npc-589)@216,424:v/w:merchandise-dealer-6f429947-008;story-snow-fey-s-guard-captain-04f37690:story-snow-fey-s-guard-captain-04f37690(npc-462)@424,312:h;story-snow-fey-s-guard-473fada6:story-snow-fey-s-guard-473fada6(npc-463)@520,280:h;story-alexander-ed2defb7:story-alexander-ed2defb7(npc-57)@424,408:h;story-yuhar-c13293b8:story-yuhar-c13293b8(npc-396)@456,440:h;berkel-soldier-48d3f50d:berkel-soldier-48d3f50d(npc-62)@376,488:h;berkel-soldier-787a0359:berkel-soldier-787a0359(npc-63)@408,488:h;berkel-soldier-1f8decbe:berkel-soldier-1f8decbe(npc-64)@440,488:h;berkel-soldier-8821283f:berkel-soldier-8821283f(npc-65)@472,488:h;story-yirien-27c6ae81:story-yirien-27c6ae81(npc-372)@424,520:h;collapsed-berkel-soldier-2c527b41:collapsed-berkel-soldier-2c527b41(npc-82)@504,456:h;collapsed-berkel-soldier-97792716:collapsed-berkel-soldier-97792716(npc-83)@312,440:h;story-snow-fey-s-youngman-9d7d2cb8:story-snow-fey-s-youngman-9d7d2cb8(npc-461)@?:h;story-snow-fey-s-elder-48224184:story-snow-fey-s-elder-48224184(npc-460)@328,232:h;story-healer-0ea2b701:story-healer-0ea2b701(npc-455)@296,232:h}"
           ],
           "walks": [
             "story-snow-fey-s-guard-captain-04f37690->424,376",
@@ -59382,7 +59246,7 @@
         },
         "scene-1": {
           "stages": [
-            "east-room-of-afterlife-1a5eb722@232,376:south[pv]{story-chasers-soldier-28387be1-493:story-chasers-soldier-28387be1(npc-493)@456,312:h;story-chasers-soldier-28387be1-494:story-chasers-soldier-28387be1(npc-494)@456,344:h;wrecked-guardian-846f6da3:wrecked-guardian-846f6da3(npc-495)@504,328:v/w:quest-npc-npc-495}"
+            "east-room-of-afterlife-1a5eb722@232,376:south[pv]{story-chasers-soldier-28387be1-493:story-chasers-soldier-28387be1(npc-493)@456,312:h;story-chasers-soldier-28387be1-494:story-chasers-soldier-28387be1(npc-494)@456,344:h;wrecked-guardian-846f6da3:wrecked-guardian-846f6da3(npc-495)@504,328:v/w:wrecked-guardian-846f6da3-004}"
           ],
           "walks": [
             "story-chasers-soldier-28387be1-493->456,392",
@@ -60191,7 +60055,7 @@
         },
         "scene-2": {
           "stages": [
-            "mist-village-1b503cf0@328,56:south[ph,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@344,104:h;claude-e6e221a8:claude-e6e221a8(npc-449)@216,232:v/w:quest-npc-npc-449}"
+            "mist-village-1b503cf0@328,56:south[ph,reset]{story-eara-e221699c:story-eara-e221699c(npc-58)@344,104:h;claude-e6e221a8:claude-e6e221a8(npc-449)@216,232:v/w:claude-e6e221a8-017}"
           ],
           "walks": [
             "player->296,104",
@@ -63482,7 +63346,7 @@
         },
         "scene-8": {
           "stages": [
-            "oasis-8ae7d564@152,232:south[pv,reset]{saint:saint(npc-79)@408,232:h;story-eara-e221699c:story-eara-e221699c(npc-58)@200,232:h;bounty-hunter-duey-72929a03:bounty-hunter-duey-72929a03(npc-382)@?:h/w:quest-npc-npc-382;story-boss-treasure-chest-59456ff6:story-boss-treasure-chest-59456ff6(npc-212)@?:h}"
+            "oasis-8ae7d564@152,232:south[pv,reset]{saint:saint(npc-79)@408,232:h;story-eara-e221699c:story-eara-e221699c(npc-58)@200,232:h;bounty-hunter-duey-72929a03:bounty-hunter-duey-72929a03(npc-382)@?:h/w:bounty-hunter-duey-72929a03-000;story-boss-treasure-chest-59456ff6:story-boss-treasure-chest-59456ff6(npc-212)@?:h}"
           ],
           "walks": [
             "saint->280,232",
@@ -64135,7 +63999,7 @@
         },
         "scene-2": {
           "stages": [
-            "berkel-capital@376,328:south[pv,reset]{milriah-2e303d53:milriah-2e303d53(npc-363)@296,280:v/w:quest-npc-npc-363;robbins-76d09f5c:robbins-76d09f5c(npc-362)@424,216:v/w:quest-npc-npc-362;tony-bf373568:tony-bf373568(npc-361)@216,552:v/w:quest-npc-npc-361;maria-a5ef27b3:maria-a5ef27b3(npc-340)@456,472:v/w:quest-npc-npc-340;weapon-researcher-jeff-154c1083:weapon-researcher-jeff-154c1083(npc-338)@616,600:v/w:quest-npc-npc-338;story-elinia-8ac11fea:story-elinia-8ac11fea(npc-598)@376,232:h;door-of-memories-1d4383e7:door-of-memories-1d4383e7(npc-611)@?:h/w:door-of-memories-1d4383e7-022}"
+            "berkel-capital@376,328:south[pv,reset]{milriah-2e303d53:milriah-2e303d53(npc-363)@296,280:v/w:milriah-2e303d53-024;robbins-76d09f5c:robbins-76d09f5c(npc-362)@424,216:v/w:robbins-76d09f5c-023;tony-bf373568:tony-bf373568(npc-361)@216,552:v/w:tony-bf373568-027;maria-a5ef27b3:maria-a5ef27b3(npc-340)@456,472:v/w:maria-a5ef27b3-025;weapon-researcher-jeff-154c1083:weapon-researcher-jeff-154c1083(npc-338)@616,600:v/w:weapon-researcher-jeff-154c1083-028;story-elinia-8ac11fea:story-elinia-8ac11fea(npc-598)@376,232:h;door-of-memories-1d4383e7:door-of-memories-1d4383e7(npc-611)@?:h/w:door-of-memories-1d4383e7-022}"
           ],
           "walks": [
             "story-elinia-8ac11fea->376,264",
@@ -69092,7 +68956,7 @@
         },
         "scene-1": {
           "stages": [
-            "land-of-exile-6-d87a215d@472,424:south[pv]{closed-door-f859a8ad:closed-door-f859a8ad(npc-602)@72,88:v/w:quest-npc-npc-602;closed-door-1ce9564b:closed-door-1ce9564b(npc-613)@264,88:v/w:quest-npc-npc-613;closed-door-e7764435:closed-door-e7764435(npc-614)@456,88:v/w:quest-npc-npc-614;enemy-experimented-djinn-1:enemy-experimented-djinn-1@280,216:h/e:enemy-experimented-djinn-1}"
+            "land-of-exile-6-d87a215d@472,424:south[pv]{closed-door-f859a8ad:closed-door-f859a8ad(npc-602)@72,88:v/w:closed-door-f859a8ad-002;closed-door-1ce9564b:closed-door-1ce9564b(npc-613)@264,88:v/w:closed-door-1ce9564b-006;closed-door-e7764435:closed-door-e7764435(npc-614)@456,88:v/w:closed-door-e7764435-010;enemy-experimented-djinn-1:enemy-experimented-djinn-1@280,216:h/e:enemy-experimented-djinn-1}"
           ],
           "appears": [
             "player:reuse@472,424",
@@ -69284,7 +69148,7 @@
         },
         "scene-1": {
           "stages": [
-            "land-of-exile-7-78b5df46@200,280:south[pv]{unidentified-switch-40f96743:unidentified-switch-40f96743(npc-616)@184,120:v/w:quest-npc-npc-616}"
+            "land-of-exile-7-78b5df46@200,280:south[pv]{unidentified-switch-40f96743:unidentified-switch-40f96743(npc-616)@184,120:v/w:unidentified-switch-40f96743-005}"
           ],
           "appears": [
             "player:reuse@200,280"
@@ -71914,7 +71778,7 @@
       "nodes": {
         "scene-1": {
           "stages": [
-            "secret-sanctum-2-4e041f9e@360,168:south[pv]{story-eara-e221699c:story-eara-e221699c(npc-58)@392,152:h;story-olaf-d48a31ff:story-olaf-d48a31ff(npc-249)@440,408:h/m:story-mercenary-olaf;bounty-hunter-othniel-17ccae6d:bounty-hunter-othniel-17ccae6d(npc-354)@?:h/w:quest-npc-npc-354}"
+            "secret-sanctum-2-4e041f9e@360,168:south[pv]{story-eara-e221699c:story-eara-e221699c(npc-58)@392,152:h;story-olaf-d48a31ff:story-olaf-d48a31ff(npc-249)@440,408:h/m:story-mercenary-olaf;bounty-hunter-othniel-17ccae6d:bounty-hunter-othniel-17ccae6d(npc-354)@?:h/w:bounty-hunter-othniel-17ccae6d-009}"
           ],
           "walks": [
             "player->424,200",
@@ -74242,7 +74106,7 @@
         },
         "battle-won": {
           "stages": [
-            "training-dungeon-two@504,72:east[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:quest-npc-npc-60}"
+            "training-dungeon-two@504,72:east[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:wizard-grumman-fe20dafb-002}"
           ],
           "commands": [
             "quest:script-complete:quest-11"
@@ -74257,7 +74121,7 @@
         },
         "scene-1": {
           "stages": [
-            "training-dungeon-two@504,72:west[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:quest-npc-npc-60;boss-wolf:enemy-starving-boss-wolf-1@424,56:h;wild-wolf-1:enemy-wild-wolf-1@456,40:h;wild-wolf-2:enemy-wild-wolf-1@456,72:h;wild-wolf-3:enemy-wild-wolf-1@408,72:h}"
+            "training-dungeon-two@504,72:west[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:wizard-grumman-fe20dafb-002;boss-wolf:enemy-starving-boss-wolf-1@424,56:h;wild-wolf-1:enemy-wild-wolf-1@456,40:h;wild-wolf-2:enemy-wild-wolf-1@456,72:h;wild-wolf-3:enemy-wild-wolf-1@408,72:h}"
           ],
           "appears": [
             "boss-wolf:create@424,56",
@@ -74278,7 +74142,7 @@
         },
         "battle-won": {
           "stages": [
-            "training-dungeon-two@504,72:east[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:quest-npc-npc-60}"
+            "training-dungeon-two@504,72:east[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:wizard-grumman-fe20dafb-002}"
           ],
           "commands": [
             "quest:script-complete:quest-11"
@@ -74293,7 +74157,7 @@
         },
         "scene-1": {
           "stages": [
-            "training-dungeon-two@504,72:west[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:quest-npc-npc-60;boss-wolf:enemy-starving-boss-wolf-1@424,56:h;wild-wolf-1:enemy-wild-wolf-1@456,40:h;wild-wolf-2:enemy-wild-wolf-1@456,72:h;wild-wolf-3:enemy-wild-wolf-1@408,72:h}"
+            "training-dungeon-two@504,72:west[pv]{wizard-grumman-fe20dafb:wizard-grumman-fe20dafb(npc-60)@552,72:v/w:wizard-grumman-fe20dafb-002;boss-wolf:enemy-starving-boss-wolf-1@424,56:h;wild-wolf-1:enemy-wild-wolf-1@456,40:h;wild-wolf-2:enemy-wild-wolf-1@456,72:h;wild-wolf-3:enemy-wild-wolf-1@408,72:h}"
           ],
           "appears": [
             "boss-wolf:create@424,56",
@@ -74356,7 +74220,7 @@
         },
         "intro": {
           "stages": [
-            "goblin-s-lair-2-86774f0b@152,104:west[pv]{chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:quest-npc-npc-164;guard-0:enemy-goblin-guard-1@216,104:h;guard-1:enemy-goblin-guard-1@200,152:h;guard-2:enemy-goblin-guard-1@168,152:h}"
+            "goblin-s-lair-2-86774f0b@152,104:west[pv]{chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:chef-robbie-3401d91d-003;guard-0:enemy-goblin-guard-1@216,104:h;guard-1:enemy-goblin-guard-1@200,152:h;guard-2:enemy-goblin-guard-1@168,152:h}"
           ],
           "commands": [
             "quest:accept:quest-29"
@@ -74368,7 +74232,7 @@
         },
         "retry-intro": {
           "stages": [
-            "goblin-s-lair-2-86774f0b@152,104:west[pv]{chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:quest-npc-npc-164;guard-0:enemy-goblin-guard-1@216,104:h;guard-1:enemy-goblin-guard-1@200,152:h;guard-2:enemy-goblin-guard-1@168,152:h}"
+            "goblin-s-lair-2-86774f0b@152,104:west[pv]{chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:chef-robbie-3401d91d-003;guard-0:enemy-goblin-guard-1@216,104:h;guard-1:enemy-goblin-guard-1@200,152:h;guard-2:enemy-goblin-guard-1@168,152:h}"
           ],
           "exit": "next:event-quest-29-negotiation/choose-approach"
         },
@@ -74388,7 +74252,7 @@
         },
         "threaten-won": {
           "stages": [
-            "goblin-s-lair-2-86774f0b@152,104:west[pv]{chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:quest-npc-npc-164}"
+            "goblin-s-lair-2-86774f0b@152,104:west[pv]{chef-robbie-3401d91d:chef-robbie-3401d91d(npc-164)@104,104:v/w:chef-robbie-3401d91d-003}"
           ],
           "commands": [
             "quest:script-complete:quest-29[skipHandover]",
@@ -81208,13 +81072,12 @@
     "entity-vis:mines-lowest-floor-22a46945:npc-91": "purity-stone-0db733e6(npc-91)@mines-lowest-floor-22a46945:!(event:event-66:completed)",
     "entity-vis:mines-west-section-b1-92dc85b5:npc-98": "gateway-a8e8889c(npc-98)@mines-west-section-b1-92dc85b5:!(event:event-64:completed)",
     "entity-vis:mist-forest-1-897898be:npc-101": "boulder3-dc017f0f(npc-101)@mist-forest-1-897898be:!(event:event-347:completed)",
-    "entity-vis:mist-village-1b503cf0:npc-448": "charles-d7fb0023(npc-448)@mist-village-1b503cf0:!(event:event-384:completed)",
-    "entity-vis:mist-village-1b503cf0:npc-449": "claude-e6e221a8(npc-449)@mist-village-1b503cf0:!(event:event-384:completed)",
-    "entity-vis:mist-village-1b503cf0:npc-450": "felix-3fb0f273(npc-450)@mist-village-1b503cf0:!(event:event-384:completed)",
-    "entity-vis:mist-village-1b503cf0:npc-480": "monica-6ffc2d17(npc-480)@mist-village-1b503cf0:!(event:event-339:completed)",
-    "entity-vis:mist-village-1b503cf0:npc-481": "charles-a302dcb7(npc-481)@mist-village-1b503cf0:(!(event:event-339:completed)|event:event-384:completed)",
-    "entity-vis:mist-village-1b503cf0:npc-482": "claude-654192ed(npc-482)@mist-village-1b503cf0:(!(event:event-339:completed)|event:event-384:completed)",
-    "entity-vis:mist-village-1b503cf0:npc-483": "felix-a1cb422a(npc-483)@mist-village-1b503cf0:(!(event:event-339:completed)|event:event-384:completed)",
+    "entity-vis:mist-village-1b503cf0:npc-448": "charles-d7fb0023(npc-448)@mist-village-1b503cf0:(!((quest:quest-334:ready|quest:quest-335:accepted))&!(event:event-384:completed))",
+    "entity-vis:mist-village-1b503cf0:npc-449": "claude-e6e221a8(npc-449)@mist-village-1b503cf0:(!((quest:quest-334:ready|quest:quest-335:accepted))&!(event:event-384:completed))",
+    "entity-vis:mist-village-1b503cf0:npc-450": "felix-3fb0f273(npc-450)@mist-village-1b503cf0:(!((quest:quest-334:ready|quest:quest-335:accepted))&!(event:event-384:completed))",
+    "entity-vis:mist-village-1b503cf0:npc-481": "charles-a302dcb7(npc-481)@mist-village-1b503cf0:((quest:quest-334:ready|quest:quest-335:accepted)&(!(event:event-339:completed)|event:event-384:completed))",
+    "entity-vis:mist-village-1b503cf0:npc-482": "claude-654192ed(npc-482)@mist-village-1b503cf0:((quest:quest-334:ready|quest:quest-335:accepted)&(!(event:event-339:completed)|event:event-384:completed))",
+    "entity-vis:mist-village-1b503cf0:npc-483": "felix-a1cb422a(npc-483)@mist-village-1b503cf0:((quest:quest-334:ready|quest:quest-335:accepted)&(!(event:event-339:completed)|event:event-384:completed))",
     "entity-vis:mist-village-clearings-c1defcd5:npc-341": "barricade-a63be1c1(npc-341)@mist-village-clearings-c1defcd5:!(event:event-407:completed)",
     "entity-vis:mist-village-clearings-c1defcd5:npc-452": "dominique-850ecc9b(npc-452)@mist-village-clearings-c1defcd5:!(event:event-350:completed)",
     "entity-vis:mist-village-deserted-house-2-cfd8b6d3:npc-101": "boulder3-dc017f0f(npc-101)@mist-village-deserted-house-2-cfd8b6d3:!(event:event-577:completed)",
@@ -81291,142 +81154,6 @@
     "p2-q119-bear-den": "actor=story-pit-ea8e757e;characterId=;map=bone-orc-district-1-e7b02a4c;x=136;y=568;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-119:active&!(event:event-p2-q119-bear-den:waiting));hint=\"沼泥熊巢\"",
     "p2-q183-berry-bush": "actor=enemy-bush-1;characterId=;map=eldorn-forest-4-280f2bf7;x=664;y=536;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-183:active&!(event:event-p2-q183-berry-bush:waiting));hint=\"野草莓丛\"",
     "q76-cargo-crate": "actor=box-5f6f8808;characterId=;map=delos-cave-9172c82a;x=504;y=376;authority=registered;facing=south;flip=false;visible=true;condition=(quest:quest-76:active&!(event:event-q76-cargo-ambush:waiting))",
-    "quest-npc-npc-101": "actor=boulder3-dc017f0f;characterId=npc-101;map=werewolf-lair-43f5b4c5;x=104;y=56;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-66:completed)",
-    "quest-npc-npc-111": "actor=leap-gate-253891b2;characterId=npc-111;map=old-sanctuary-54cffd62;x=312;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-116": "actor=gravestone-3635b2b6;characterId=npc-116;map=forest-graveyard-5c61d015;x=56;y=152;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-120": "actor=barricade-a1eb664e;characterId=npc-120;map=shadow-forest-east;x=312;y=152;authority=npc;facing=;flip=false;visible=true;condition=!((event:event-13:waiting|event:event-13:completed))",
-    "quest-npc-npc-137": "actor=well-dc439825;characterId=npc-137;map=takal-woods-51810b26;x=616;y=328;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-163": "actor=blind-kinkan-4eec25f6;characterId=npc-163;map=goblin-s-lair-3-82cc1474;x=360;y=104;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-164": "actor=chef-robbie-3401d91d;characterId=npc-164;map=goblin-s-lair-2-86774f0b;x=104;y=104;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-167": "actor=prison-gates-0d7bba14;characterId=npc-167;map=goblin-prison-1-cee53ab6;x=360;y=408;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-32:completed)",
-    "quest-npc-npc-170": "actor=prison-gates-680a1a1e;characterId=npc-170;map=goblin-prison-2-27ab25e1;x=88;y=424;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-30:completed)",
-    "quest-npc-npc-172": "actor=prison-gates-92ac57a9;characterId=npc-172;map=goblin-prison-2-27ab25e1;x=456;y=200;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-31:completed)",
-    "quest-npc-npc-175": "actor=prisoner-izelynn-d7282ce6;characterId=npc-175;map=goblin-prison-1-cee53ab6;x=376;y=328;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-200": "actor=dwarf-village-mayor-c541de1b;characterId=npc-200;map=dwarf-village-mayor-s-house-7d3aec06;x=232;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-201": "actor=dwarf-village-guard-8826e45e;characterId=npc-201;map=dwarf-village-east-30be1f8e;x=56;y=424;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-204": "actor=mine-specialist-dolpe-9e540a7c;characterId=npc-204;map=mines-west-section-b1-92dc85b5;x=136;y=104;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-227": "actor=rodger-e773e0b6;characterId=npc-227;map=kamuran-village-ea786378;x=136;y=280;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-228": "actor=dylan-a44dda29;characterId=npc-228;map=kamuran-village-ea786378;x=360;y=344;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-229": "actor=merchant-michikoff-16a8f21b;characterId=npc-229;map=dwarf-village-f9a49628;x=312;y=408;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-230": "actor=old-lady-sasha-578d662f;characterId=npc-230;map=kamuran-village-ea786378;x=392;y=168;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-231": "actor=shredder-8bc5b3b6;characterId=npc-231;map=dwarf-village-f9a49628;x=216;y=88;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-232": "actor=jackie-ddc12ac2;characterId=npc-232;map=dwarf-village-f9a49628;x=184;y=184;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-235": "actor=kevin-ba9d5a88;characterId=npc-235;map=mines-west-section-b1-92dc85b5;x=232;y=136;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-236": "actor=haiden-iii-427a30fc;characterId=npc-236;map=mines-west-section-b1-92dc85b5;x=104;y=280;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-237": "actor=mine-dwarf-schreiber-330d6c15;characterId=npc-237;map=dwarf-village-f9a49628;x=88;y=408;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-238": "actor=baldwin-4c77766c;characterId=npc-238;map=dwarf-village-f9a49628;x=232;y=296;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-247": "actor=izelynn-s-daughter-d2585c72;characterId=npc-247;map=goblin-prison-2-27ab25e1;x=72;y=360;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-557:completed)",
-    "quest-npc-npc-248": "actor=izelynn-s-son-dd8c72f3;characterId=npc-248;map=goblin-prison-2-27ab25e1;x=472;y=136;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-557:completed)",
-    "quest-npc-npc-259": "actor=guard-turnak-e46028d1;characterId=npc-259;map=steel-orc-village-57c67f8c;x=216;y=424;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-260": "actor=steel-orc-bauer-908f46c9;characterId=npc-260;map=steel-orc-village-57c67f8c;x=376;y=424;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-268": "actor=vigilance-force-leader-reims-dfe55364;characterId=npc-268;map=pendrik-village-14276a64;x=136;y=88;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-269": "actor=biologist-benzino-a12fad65;characterId=npc-269;map=pendrik-village-14276a64;x=264;y=136;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-270": "actor=vigilance-force-member-sina-8301f259;characterId=npc-270;map=pendrik-village-14276a64;x=344;y=536;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-147:completed)",
-    "quest-npc-npc-271": "actor=farmer-jose-c5f09630;characterId=npc-271;map=pendrik-village-14276a64;x=168;y=552;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-272": "actor=melanie-the-cook-3b8f4866;characterId=npc-272;map=pendrik-village-14276a64;x=488;y=200;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-273": "actor=ben-s-butler-4af2836d;characterId=npc-273;map=ben-s-mansion-6cab4760;x=296;y=184;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-282": "actor=steel-orc-shultz-bb82b7e8;characterId=npc-282;map=steel-orc-village-57c67f8c;x=408;y=552;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-283": "actor=steel-orc-guste-600ee8f7;characterId=npc-283;map=steel-orc-village-57c67f8c;x=392;y=312;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-285": "actor=guard-hedfeld-51496c08;characterId=npc-285;map=noxious-sanctum-basement-1-15574f1e;x=152;y=184;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-286": "actor=noxious-librarian-brinner-bac5428c;characterId=npc-286;map=noxious-sanctum-basement-1-15574f1e;x=264;y=296;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-290": "actor=horn-eeb4761a;characterId=npc-290;map=fort-of-screams-floor-2-17b0bc2d;x=120;y=392;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-291": "actor=horn-089799f8;characterId=npc-291;map=fort-of-screams-floor-2-17b0bc2d;x=520;y=392;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-292": "actor=horn-a08b0019;characterId=npc-292;map=fort-of-screams-floor-2-17b0bc2d;x=504;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-293": "actor=horn-749abb78;characterId=npc-293;map=fort-of-screams-floor-2-17b0bc2d;x=120;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-297": "actor=switch-81c1a471;characterId=npc-297;map=redhoods-hideout-basement-6ad1e625;x=104;y=488;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-298": "actor=switch-697e2a44;characterId=npc-298;map=redhoods-hideout-basement-6ad1e625;x=488;y=488;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-299": "actor=switch-2bef1b1d;characterId=npc-299;map=redhoods-hideout-basement-6ad1e625;x=120;y=216;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-300": "actor=switch-13827c9a;characterId=npc-300;map=redhoods-hideout-basement-6ad1e625;x=488;y=216;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-338": "actor=weapon-researcher-jeff-154c1083;characterId=npc-338;map=berkel-capital;x=616;y=600;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-339": "actor=prisoner-ba282101;characterId=npc-339;map=berkel-church-monastery-2-9be24245;x=136;y=408;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-340": "actor=maria-a5ef27b3;characterId=npc-340;map=berkel-capital;x=456;y=472;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-341": "actor=barricade-a63be1c1;characterId=npc-341;map=mine-undergrounds-b1-2a701c06;x=56;y=376;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-63:completed)",
-    "quest-npc-npc-350": "actor=bundle-of-straw-at-the-storage-3be2dd3c;characterId=npc-350;map=east-kamuran-b52d2b0e;x=520;y=136;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-351": "actor=bounty-hunter-lars-ff7d92aa;characterId=npc-351;map=training-dungeon-one;x=424;y=120;authority=npc;facing=;flip=false;visible=true;condition=!(flag:story:state:ch1-barricade-cleared=true)",
-    "quest-npc-npc-352": "actor=bounty-hunter-hugh-6ac8f94d;characterId=npc-352;map=hakan-desert-1-f08340a0;x=264;y=360;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-353": "actor=bounty-hunter-mowanza-d0d69c26;characterId=npc-353;map=kamuran-village-ea786378;x=56;y=216;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-354": "actor=bounty-hunter-othniel-17ccae6d;characterId=npc-354;map=secret-sanctum-2-4e041f9e;x=568;y=168;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-355": "actor=bounty-hunter-clint-e88c2f99;characterId=npc-355;map=pendrik-village-14276a64;x=440;y=168;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-356": "actor=bounty-hunter-boaz-ffa6cf3b;characterId=npc-356;map=dwarf-village-f9a49628;x=312;y=168;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-361": "actor=tony-bf373568;characterId=npc-361;map=berkel-capital;x=216;y=552;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-362": "actor=robbins-76d09f5c;characterId=npc-362;map=berkel-capital;x=424;y=216;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-363": "actor=milriah-2e303d53;characterId=npc-363;map=berkel-capital;x=296;y=280;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-364": "actor=dark-sorcerer-kane-369ccd17;characterId=npc-364;map=shadow-hall;x=88;y=312;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-156:idle)",
-    "quest-npc-npc-365": "actor=bowl-of-flesh-8437464e;characterId=npc-365;map=eternal-world-1-0d80e2c5;x=168;y=168;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-366": "actor=bowl-of-soul-63903c00;characterId=npc-366;map=eternal-world-2-5661fabf;x=392;y=248;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-382": "actor=bounty-hunter-duey-72929a03;characterId=npc-382;map=oasis-8ae7d564;x=392;y=168;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-388": "actor=rinoen-village-mayor-6e9c7cb7;characterId=npc-388;map=rinoen-mayor-s-house-31c42422;x=152;y=136;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-392": "actor=supplies-46445ec0;characterId=npc-392;map=blackhoods-storage-0bf7e1a1;x=488;y=136;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-216:completed)",
-    "quest-npc-npc-393": "actor=herbal-pharmicist-mabel-10b5f0ef;characterId=npc-393;map=deponin-s-herbhouse-b551b38c;x=168;y=168;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-398": "actor=deponin-s-supply-chief-d3772532;characterId=npc-398;map=deponin-dealers-union-d78b718f;x=344;y=264;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-400": "actor=oogle-researcher-10d39548;characterId=npc-400;map=deponin-dealers-union-d78b718f;x=296;y=200;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-402": "actor=captive-6ca9887c;characterId=npc-402;map=blackhoods-prison-1edb468e;x=456;y=88;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-403": "actor=captive-f0cb34f8;characterId=npc-403;map=blackhoods-prison-1edb468e;x=504;y=392;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-404": "actor=captive-61b45937;characterId=npc-404;map=blackhoods-prison-1edb468e;x=120;y=88;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-406": "actor=spiritual-tree-fc28bf35;characterId=npc-406;map=eternal-forest-bounds-1-ee91af66;x=312;y=504;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-407": "actor=enchanted-stone-9ecf10f5;characterId=npc-407;map=eternal-forest-bounds-1-ee91af66;x=488;y=72;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-408": "actor=enchanted-stone-3509eb9a;characterId=npc-408;map=eternal-forest-bounds-2-ab6dcdea;x=232;y=216;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-409": "actor=enchanted-stone-418e8345;characterId=npc-409;map=eternal-forest-bounds-3-422e3aba;x=216;y=216;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-410": "actor=sealed-dungeon-barrier-eaae1bdd;characterId=npc-410;map=eternal-forest-4-b171b16c;x=552;y=88;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-280:completed)",
-    "quest-npc-npc-430": "actor=street-vendor-hawkins-6e10848d;characterId=npc-430;map=piolren-meadows-4-391c0785;x=88;y=376;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-431": "actor=ghost-josh-50e3df18;characterId=npc-431;map=maze-of-death-1-516dea72;x=648;y=408;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-432": "actor=josh-s-body-438c064b;characterId=npc-432;map=maze-of-death-3-9ec0d0d0;x=712;y=136;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-443": "actor=drow-warrior-3c7a1bd4;characterId=npc-443;map=drow-s-soul-district-1-0a15bce1;x=408;y=472;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-444": "actor=bear-s-body-403c5c60;characterId=npc-444;map=eternal-snowy-forest-2-b7e43e5f;x=104;y=408;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-341:completed)",
-    "quest-npc-npc-447": "actor=monica-5a307cb2;characterId=npc-447;map=mist-village-1b503cf0;x=504;y=360;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-449": "actor=claude-e6e221a8;characterId=npc-449;map=mist-village-1b503cf0;x=216;y=232;authority=npc;facing=;flip=false;visible=true;condition=(!((quest:quest-334:ready|quest:quest-335:accepted))&!(event:event-384:completed))",
-    "quest-npc-npc-453": "actor=adventurer-simon-a81b6e1f;characterId=npc-453;map=piolren-meadows-6-24b3a457;x=168;y=152;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-454": "actor=lawrence-f5eb5c6d;characterId=npc-454;map=ronarck-canyon-1-ae9578a7;x=40;y=312;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-456": "actor=carp-sage-7311190b;characterId=npc-456;map=sage-s-house-e9fc38c1;x=264;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-457": "actor=goblin-miller-a1aeb5aa;characterId=npc-457;map=miller-s-house-92326c07;x=152;y=152;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-464": "actor=beatrice-d4103820;characterId=npc-464;map=miller-s-house-92326c07;x=120;y=184;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-465": "actor=spania-f98b4640;characterId=npc-465;map=snow-fey-village-b6acd59c;x=232;y=504;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-466": "actor=largal-8104ad1c;characterId=npc-466;map=white-valley-1-d6c55108;x=504;y=248;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-467": "actor=melibael-9e462007;characterId=npc-467;map=snow-fey-village-b6acd59c;x=648;y=280;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-468": "actor=juradkiel-91bbd3f6;characterId=npc-468;map=snow-fey-village-b6acd59c;x=248;y=312;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-473": "actor=rummy-5ae20bb9;characterId=npc-473;map=mist-village-clearings-c1defcd5;x=312;y=152;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-479": "actor=bookshelf-1963f09b;characterId=npc-479;map=mayor-s-house-7dcaf242;x=440;y=104;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-380:completed)",
-    "quest-npc-npc-483": "actor=felix-a1cb422a;characterId=npc-483;map=mist-village-1b503cf0;x=584;y=568;authority=npc;facing=;flip=false;visible=true;condition=((quest:quest-334:ready|quest:quest-335:accepted)&(!(event:event-339:completed)|event:event-384:completed))",
-    "quest-npc-npc-495": "actor=wrecked-guardian-846f6da3;characterId=npc-495;map=east-room-of-afterlife-1a5eb722;x=504;y=328;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-496": "actor=altar-of-covenant-e803f6da;characterId=npc-496;map=west-room-of-afterlife-a247174f;x=456;y=424;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-511": "actor=bloody-den-68a7be08;characterId=npc-511;map=noxious-sanctum-basement-1-15574f1e;x=408;y=184;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-512": "actor=bounty-hunter-rubin-520d6d93;characterId=npc-512;map=piolren-rocky-mountain-d5173358;x=520;y=520;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-573": "actor=bounty-hunter-craig-c9c26b77;characterId=npc-573;map=eldorn-forest-1-2ed30fcf;x=328;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-574": "actor=bounty-hunter-arnold-42fe291f;characterId=npc-574;map=snow-fey-village-b6acd59c;x=552;y=488;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-575": "actor=shin-d28fab6e;characterId=npc-575;map=rinoen-safehouse-109e5fcb;x=248;y=120;authority=npc;facing=;flip=true;visible=true;condition=!(event:event-256:completed)",
-    "quest-npc-npc-576": "actor=fusion-machine-3d13b5ee;characterId=npc-576;map=shadow-hall;x=328;y=120;authority=npc;facing=;flip=false;visible=true;condition=!(flag:story:state:ch1-barricade-cleared=true)",
-    "quest-npc-npc-577": "actor=fusion-machine-9942e2a8;characterId=npc-577;map=hakan-desert-5-5067c1d3;x=520;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-578": "actor=fusion-machine-55b7b351;characterId=npc-578;map=noxious-sanctum-basement-1-15574f1e;x=152;y=296;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-580": "actor=fusion-machine-abc1ecb0;characterId=npc-580;map=ronarck-cliffs-4f1b6c32;x=104;y=344;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-581": "actor=fusion-machine-417ebc09;characterId=npc-581;map=eldorn-forest-4-280f2bf7;x=264;y=424;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-582": "actor=fusion-machine-390578f3;characterId=npc-582;map=drow-s-soul-district-1-0a15bce1;x=168;y=232;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-583": "actor=fusion-machine-0aa8ba92;characterId=npc-583;map=snow-fey-village-b6acd59c;x=552;y=232;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-584": "actor=fusion-machine-45caedc2;characterId=npc-584;map=hall-of-afterlife-0780bd4c;x=40;y=200;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-585": "actor=fusion-machine-679fb40c;characterId=npc-585;map=lonely-plains-2171f652;x=216;y=232;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-586": "actor=fusion-machine-d14105d8;characterId=npc-586;map=noxious-sanctum-floor-b3-a2b38108;x=376;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-593": "actor=bounty-hunter-lars-9521311c;characterId=npc-593;map=training-dungeon-one;x=376;y=120;authority=npc;facing=;flip=false;visible=true;condition=flag:story:state:ch1-barricade-cleared=true",
-    "quest-npc-npc-594": "actor=bounty-hunter-reeves-2c2e99ce;characterId=npc-594;map=rinoen-village-07e6707c;x=312;y=312;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-595": "actor=bounty-hunter-barlog-59118b14;characterId=npc-595;map=eternal-forest-2-a10ecefa;x=168;y=376;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-596": "actor=bounty-hunter-hunde-452a144f;characterId=npc-596;map=mist-village-1b503cf0;x=424;y=536;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-597": "actor=bounty-hunter-pinto-1b04ad71;characterId=npc-597;map=eternal-forest-6-ea15883d;x=648;y=536;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-60": "actor=wizard-grumman-fe20dafb;characterId=npc-60;map=training-dungeon-two;x=552;y=72;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-15:completed)",
-    "quest-npc-npc-601": "actor=boulder-blocking-the-cave-fc43f63b;characterId=npc-601;map=south-pendrik-6312caf9;x=488;y=72;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-147:completed)",
-    "quest-npc-npc-602": "actor=closed-door-f859a8ad;characterId=npc-602;map=land-of-exile-6-d87a215d;x=72;y=88;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-550:completed)",
-    "quest-npc-npc-613": "actor=closed-door-1ce9564b;characterId=npc-613;map=land-of-exile-6-d87a215d;x=264;y=88;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-551:completed)",
-    "quest-npc-npc-614": "actor=closed-door-e7764435;characterId=npc-614;map=land-of-exile-6-d87a215d;x=456;y=88;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-552:completed)",
-    "quest-npc-npc-615": "actor=unidentified-switch-1af7ecfc;characterId=npc-615;map=land-of-exile-7-78b5df46;x=120;y=152;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-616": "actor=unidentified-switch-40f96743;characterId=npc-616;map=land-of-exile-7-78b5df46;x=184;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-617": "actor=unidentified-switch-f3ba53ae;characterId=npc-617;map=land-of-exile-7-78b5df46;x=248;y=152;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-622": "actor=murphy-0ab6d138;characterId=npc-622;map=mist-village-1b503cf0;x=392;y=232;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-626": "actor=rich-roderick-f77d4714;characterId=npc-626;map=berkel-capital-square-3807c990;x=168;y=424;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-627": "actor=mountaineer-vermont-7b536a86;characterId=npc-627;map=piolren-rocky-mountain-d5173358;x=216;y=168;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-628": "actor=kernaks-1891ef9c;characterId=npc-628;map=beacon-hill-floor-1-7f80ae24;x=584;y=120;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-629": "actor=patriot-ludwig-06b864bb;characterId=npc-629;map=eldorn-forest-1-2ed30fcf;x=584;y=552;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-630": "actor=elven-sanctuary-keeper-88d7e689;characterId=npc-630;map=hall-of-abyss-f7a501f5;x=88;y=328;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-631": "actor=elven-sanctuary-keeper-4783ec1b;characterId=npc-631;map=hall-of-resurrection-0784afc3;x=552;y=200;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-649": "actor=helen-2181687e;characterId=npc-649;map=mist-village-1b503cf0;x=184;y=680;authority=npc;facing=;flip=false;visible=true;condition=always:true",
-    "quest-npc-npc-76": "actor=dark-sorcerer-kane-da3b1c3e;characterId=npc-76;map=shadow-hall;x=88;y=312;authority=npc;facing=;flip=false;visible=true;condition=event:event-156:idle",
-    "quest-npc-npc-91": "actor=purity-stone-0db733e6;characterId=npc-91;map=mines-lowest-floor-22a46945;x=248;y=184;authority=npc;facing=;flip=false;visible=true;condition=!(event:event-66:completed)",
     "story-event-p3-q215-marsh": "actor=story-old-box-bef940fc;characterId=;map=southern-deponin-2c09661f;x=392;y=376;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-215:active&!(flag:p3-q215-herb-secured=true));hint=\"泥塘边的药丛\"",
     "story-event-p3-q237-bats": "actor=story-old-box-bef940fc;characterId=;map=eternal-forest-cave-a23ae3ff;x=440;y=152;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-237:active&!(flag:p3-q237-seed-secured=true));hint=\"蝙蝠藏种的草窝\"",
     "story-event-p3-q241-elite": "actor=story-old-box-bef940fc;characterId=;map=drow-s-soul-district-2-6eb82a4a;x=472;y=136;authority=story;facing=south;flip=false;visible=true;condition=(quest:quest-241:active&!(flag:p3-q241-key-secured=true));hint=\"暗精灵亲卫亡魂\"",

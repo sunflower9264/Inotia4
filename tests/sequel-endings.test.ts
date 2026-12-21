@@ -347,8 +347,8 @@ test('条件尾声卡独立贡献：三项盟友标记（兽人同盟 / 放走�
   }
 });
 
-test('存档/读档往返（SAVE_FORMAT = 100）：标记、任务状态与可观察四结局求值完全一致，读档后可完整触发真结局', async () => {
-  assert.equal(SAVE_FORMAT, 100);
+test('存档/读档往返（SAVE_FORMAT = 101）：标记、任务状态与可观察四结局求值完全一致，读档后可完整触发真结局', async () => {
+  assert.equal(SAVE_FORMAT, 101);
   const trackedFlags = [
     'story:sequel:rofi-bribed',
     'story:sequel:red-hat-spared',
@@ -373,7 +373,7 @@ test('存档/读档往返（SAVE_FORMAT = 100）：标记、任务状态与可�
 
     const eligibilitiesBefore = evaluateAllEndingEligibilities(h);
     const saved = h.saveGame();
-    assert.equal(saved.format, 100, '正式存档版本号必须为 SAVE_FORMAT = 100');
+    assert.equal(saved.format, 101, '正式存档版本号必须为 SAVE_FORMAT = 101');
     return {
       roundtripped: JSON.parse(JSON.stringify(saved)) as typeof saved,
       eligibilitiesBefore,
