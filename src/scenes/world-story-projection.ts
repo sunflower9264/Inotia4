@@ -583,7 +583,7 @@ export class WorldStoryProjectionSync {
     const placements: { visual: WorldCharacter; position: { x: number; y: number }; enabled: boolean }[] = [];
     for (const actor of snapshot.actors) {
       const placement = actorWorldPlacement(actor);
-      if (!placement || actor.removed || actor.unpositioned) continue;
+      if (!placement || actor.removed || actor.unpositioned || actor.stageHidden) continue;
       const character = host.characters.find(entry => entry.entity.id === placement.entityId);
       if (!character) continue;
       if (actor.appearance) {
