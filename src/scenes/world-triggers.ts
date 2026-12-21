@@ -14,7 +14,7 @@ const FOOT_BOX = footRect({ x: 0, y: 0 });
 
 /** 实体障碍在触发器坐标系里的碰撞盒；隐藏或没有碰撞的实体不阻挡。 */
 function characterCollisionBox(character: TriggerCharacter): GameRectangle | undefined {
-  if (!character.container.visible) return undefined;
+  if (!character.container.visible || !(character.collisionEnabled?.() ?? true)) return undefined;
   const collision = mirroredCollision(character.actor.collision, character.entity.flip);
   if (!collision) return undefined;
   return { x: character.container.x + collision.x, y: character.container.y + collision.y, width: collision.width, height: collision.height };
@@ -70,6 +70,7 @@ export interface TriggerCharacter {
   };
   readonly actor: { readonly collision?: CollisionBox };
   readonly container: { readonly x: number; readonly y: number; readonly visible: boolean };
+  readonly collisionEnabled?: () => boolean;
 }
 
 export interface WorldTriggerStepInput {

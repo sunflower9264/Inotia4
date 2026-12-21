@@ -23,6 +23,7 @@ import type { CheckpointCaptureReason } from './world-checkpoint.ts';
 
 export interface WorldCharacter extends CharacterVisual {
   marker: QuestMarker | null;
+  collisionEnabled?: () => boolean;
 }
 
 interface InteractionScanCache {
