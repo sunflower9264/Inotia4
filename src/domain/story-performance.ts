@@ -111,13 +111,13 @@ export interface StoryPresentationPort {
 /**
  * 本幕稍后会出场的别名。演出动作按顺序执行，所以只看到下一个舞台动作为止：
  * 下一幕的 appear 属于下一段调度，不能拿来隐藏本幕已经需要出镜的演员。
+ * `leave` 只是演出过程中的退场，不会抵消同一幕稍后的 `appear` / `show`。
  */
 export function pendingEntranceAliases(actions: readonly (PerformanceAction | { type: 'dialogue' | 'choice' | 'quest-popup' })[]): readonly string[] {
   const aliases: string[] = [], seen = new Set<string>();
   const walk = (action: PerformanceAction | { type: 'dialogue' | 'choice' | 'quest-popup' }): void => {
     if (action.type === 'stage') return;
     if (action.type === 'parallel') { for (const child of action.actions) walk(child); return; }
-    if (action.type === 'leave') { seen.add(action.target); return; }
     if ((action.type === 'appear' || action.type === 'show') && !seen.has(action.target)) {
       seen.add(action.target); aliases.push(action.target);
     }

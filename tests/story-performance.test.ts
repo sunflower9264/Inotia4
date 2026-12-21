@@ -247,6 +247,24 @@ test('pending entrances flatten parallels and stop at the next stage', () => {
   assert.deepEqual(pendingEntranceAliases(actions), ['now', 'parallel', 'shown']);
 });
 
+test('a leave does not cancel a later entrance in the same act', () => {
+  const actions = [
+    { type: 'leave' as const, target: 'reentered' },
+    { type: 'appear' as const, target: 'reentered', x: 1, y: 2, facing: 'south' as const },
+    { type: 'leave' as const, target: 'shown-again' },
+    { type: 'parallel' as const, actions: [
+      { type: 'show' as const, target: 'shown-again' },
+      { type: 'leave' as const, target: 'parallel-reentered' },
+      { type: 'appear' as const, target: 'parallel-reentered', x: 3, y: 4, facing: 'south' as const },
+    ] },
+    { type: 'appear' as const, target: 'reentered', x: 5, y: 6, facing: 'south' as const },
+    { type: 'stage' as const, map: 'next', x: 7, y: 8, facing: 'south' as const, playerVisible: true, cast: [] },
+    { type: 'leave' as const, target: 'next-act' },
+    { type: 'appear' as const, target: 'next-act', x: 9, y: 10, facing: 'south' as const },
+  ];
+  assert.deepEqual(pendingEntranceAliases(actions), ['reentered', 'shown-again', 'parallel-reentered']);
+});
+
 test('a stage receives the aliases that still have an entrance before the next stage', async () => {
   const received: (readonly string[] | undefined)[] = [];
   const h = harness([

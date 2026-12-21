@@ -33,7 +33,6 @@ function worldCopy(stage:StoryStage,alias:string,x:number,y:number):SceneActorSt
 
 function assertHiddenUntilAppearance(script:string,map:string,alias:string,worldX:number,worldY:number):void{
   const {node,index,stage}=firstStage(script,map);
-  const member=stage.cast.find(candidate=>candidate.id===alias)!;
   const snapshot=resolveStoryScene(stage,source(stage,[worldCopy(stage,alias,worldX,worldY)]));
   const pending=pendingEntranceAliases(node.presentation.slice(index+1));
   assert.ok(pending.includes(alias),`${script} 本幕稍后应有 ${alias} 的 appear`);
@@ -46,7 +45,7 @@ function assertHiddenUntilAppearance(script:string,map:string,alias:string,world
   const shown=applyStorySceneAction(hidden,appear);
   const appeared=boundSceneActor(shown,alias)!;
   assert.deepEqual([appeared.visible,appeared.stageHidden,appeared.x,appeared.y],
-    [true,undefined,member.x,member.y],`${script}：出场后清掉临时隐藏，回到剧本位置`);
+    [true,undefined,appear.x,appear.y],`${script}：出场后清掉临时隐藏，回到剧本位置`);
 }
 
 test('main-story entrances hide the map copy until their scripted appearance',()=>{
@@ -68,4 +67,24 @@ test('event-4 keeps the saint visible because she has no entrance in this act',(
 
 test('event-8 hides Janus until his scripted appearance in the same act',()=>{
   assertHiddenUntilAppearance('event-8','cardinal-study','janus',408,168);
+});
+
+test('event-45 scene-1 keeps Lehman hidden until action 31 despite his earlier leave',()=>{
+  const {node,index,stage}=firstStage('event-45','leap-gate-district-1da2f793');
+  const alias='story-lehman-7f389159';
+  const member=stage.cast.find(candidate=>candidate.id===alias)!;
+  assert.deepEqual([member.x,member.y,member.visible,member.unpositioned],[2048,2048,false,true]);
+  const snapshot=resolveStoryScene(stage,source(stage,[worldCopy(stage,alias,184,248)]));
+  const pending=pendingEntranceAliases(node.presentation.slice(index+1));
+  assert.ok(pending.includes(alias),'event-45 本幕稍后应有莱曼的 appear，前面的 leave 不能抵消');
+  const hidden=hidePendingEntrances(snapshot,stage,pending);
+  const actor=boundSceneActor(hidden,alias)!;
+  assert.deepEqual([actor.visible,actor.stageHidden,actor.x,actor.y],[false,true,184,248]);
+  const appearIndex=node.presentation.findIndex((action,at)=>at>index&&action.type==='appear'&&action.target===alias);
+  const appear=node.presentation[appearIndex] as Extract<PerformanceAction,{type:'appear'}>;
+  assert.deepEqual([appear.x,appear.y],[184,248]);
+  const shown=applyStorySceneAction(hidden,appear);
+  const appeared=boundSceneActor(shown,alias)!;
+  assert.deepEqual([appeared.visible,appeared.stageHidden,appeared.x,appeared.y],
+    [true,undefined,appear.x,appear.y]);
 });
