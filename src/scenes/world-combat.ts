@@ -709,11 +709,12 @@ export class WorldCombat {
 
   private syncFocusRings(shown: boolean, delta: number): void {
     const alive = (this.memberOf(this.controlledId)?.player.health ?? 0) > 0;
-    const player = shown && alive ? this.movement.displayPosition(this.controlledVisual) : undefined;
+    const controlledVisual = this.controlledVisual;
+    const player = shown && alive && controlledVisual.container.visible ? this.movement.displayPosition(controlledVisual) : undefined;
     const controller = this.partyCoordinator.partyControllers.get(this.controlledId);
     const targetId = controller?.activeAction()?.targetId ?? controller?.selectedTargetId() ?? this.partyTarget() ?? this.focusTargetId;
     const target = targetId && !this.pendingDefeats.has(targetId) ? this.visualOf(targetId) : undefined;
-    const targetPoint = shown && target?.container.active ? this.movement.displayPosition(target) : undefined;
+    const targetPoint = shown && target?.container.active && target.container.visible ? this.movement.displayPosition(target) : undefined;
     this.statusVisuals.syncFocusRings(player, targetPoint, targetPoint ? targetId : undefined, shown, delta);
   }
 
