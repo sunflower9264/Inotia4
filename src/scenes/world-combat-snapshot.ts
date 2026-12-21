@@ -46,7 +46,7 @@ export class WorldCombatSnapshotCoordinator {
       if (ally) ally.facing = actor.facing;
       if (enemy) enemy.facing = actor.facing;
       setCharacterClip(host.scene.phaserScene, visual, `idle-${actor.facing}`);
-      placements.push({ visual, position: { x: actor.x, y: actor.y }, enabled: actor.visible });
+      placements.push({ visual, position: { x: actor.x, y: actor.y }, enabled: true });
     }
     if (placements.length) host.movement.placeAll(placements, { evictOccupied: true, displaceable: [host.player] });
   }

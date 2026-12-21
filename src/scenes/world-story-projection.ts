@@ -4,7 +4,9 @@ import type { StoryContext } from '../application/ports.ts';
 import type { SaveWorldResult, StoryWorldViewSnapshot } from '../application/world-snapshot.ts';
 import type { ClipName, EntityPlacement, ExitFacing, Facing, TravelDestination, WorldMap } from '../domain/content.ts';
 import { freezeSnapshot, storyDevMode } from '../domain/dev-mode.ts';
-import { resolveMapActors } from '../domain/map-placement.ts';
+import { authoredPlacements, resolveMapActors, withoutReplacedStatic } from '../domain/map-placement.ts';
+import { storyConditionReferences } from '../domain/story-condition.ts';
+import { isWorldEntityVisible } from '../domain/world-entity-visibility.ts';
 import { actorWorldPlacement, type SceneActorState, type SceneSnapshot } from '../domain/scene-snapshot.ts';
 import type { SpringCatalog } from '../domain/springs.ts';
 import type { StoryStageSnapshot } from '../domain/story-performance.ts';
@@ -106,6 +108,22 @@ export class WorldStoryProjectionSync {
   private readonly host: WorldStoryProjectionHost;
   private refreshStateSignatureValue?: string;
   private refreshLoadoutSignatureValue?: string;
+  private staticReplacementCache?: {
+    mapId: string;
+    campaign: StoryContext['campaign'];
+    baseEntities: readonly EntityPlacement[];
+    authored: readonly EntityPlacement[];
+    staticIds: ReadonlySet<string>;
+    activePlacementSignature?: string;
+    replacedStaticIds: ReadonlySet<string>;
+  };
+  private mapConditionDepsCache?: {
+    mapId: string;
+    campaign: StoryContext['campaign'] | undefined;
+    charactersRevision: number;
+    tracksBag: boolean;
+    tracksMoney: boolean;
+  };
 
   constructor(host: WorldStoryProjectionHost) {
     this.host = host;
@@ -114,11 +132,45 @@ export class WorldStoryProjectionSync {
   resetSignature(): void {
     this.refreshStateSignatureValue = undefined;
     this.refreshLoadoutSignatureValue = undefined;
+    this.staticReplacementCache = undefined;
+    this.mapConditionDepsCache = undefined;
+  }
+
+  private mapConditionDeps(): { tracksBag: boolean; tracksMoney: boolean } {
+    const host = this.host;
+    const mapId = host.map?.id ?? '';
+    const campaign = host.app.campaign;
+    const cached = this.mapConditionDepsCache;
+    if (
+      cached &&
+      cached.mapId === mapId &&
+      cached.campaign === campaign &&
+      cached.charactersRevision === host.charactersRevision
+    ) {
+      return cached;
+    }
+    let tracksBag = false;
+    let tracksMoney = false;
+    const inspect = (condition: EntityPlacement['condition']) => {
+      if (!condition || (tracksBag && tracksMoney)) return;
+      const refs = storyConditionReferences(condition);
+      if (refs.items.size > 0) tracksBag = true;
+      if (refs.money) tracksMoney = true;
+    };
+    for (const character of host.characters) inspect(character.entity.condition);
+    if (campaign && mapId) {
+      for (const placement of campaign.placements ?? []) if (placement.map === mapId) inspect(placement.condition);
+      for (const rule of campaign.entityRules ?? []) if (rule.map === mapId) inspect(rule.condition);
+      for (const event of campaign.events ?? []) if (event.source === 'near' && (!event.map || event.map === mapId)) inspect(event.condition);
+    }
+    this.mapConditionDepsCache = { mapId, campaign, charactersRevision: host.charactersRevision, tracksBag, tracksMoney };
+    return this.mapConditionDepsCache;
   }
 
   refreshStateSignature(): string {
     const host = this.host;
     const session = host.app.session;
+    const deps = this.mapConditionDeps();
     return [
       host.map?.id ?? '',
       host.combat?.controlledId ?? 'player',
@@ -127,6 +179,9 @@ export class WorldStoryProjectionSync {
       session.storyWorld?.revision ?? 0,
       session.chests?.revision ?? 0,
       session.legendaryWeapons?.revision ?? 0,
+      deps.tracksBag ? (session.bag?.revision ?? 0) : 0,
+      deps.tracksMoney ? (session.money ?? 0) : 0,
+      session.party?.activeRevision ?? 0,
       session.runtimeRevision ?? (session.runtimeState?.sequence ?? 0) + (session.runtimeState?.completedEvents?.length ?? 0),
       session.restorationVersion ?? 0,
     ].join('|');
@@ -148,6 +203,119 @@ export class WorldStoryProjectionSync {
     ].join('|');
   }
 
+  private staticReplacementState() {
+    const host = this.host;
+    const map = host.map;
+    const campaign = host.app.campaign;
+    if (!map || !campaign?.placements?.length || !map.entities?.length) return undefined;
+    if (
+      !this.staticReplacementCache ||
+      this.staticReplacementCache.mapId !== map.id ||
+      this.staticReplacementCache.campaign !== campaign ||
+      this.staticReplacementCache.baseEntities !== host.baseEntities
+    ) {
+      this.staticReplacementCache = {
+        mapId: map.id,
+        campaign,
+        baseEntities: host.baseEntities,
+        authored: authoredPlacements(map, campaign),
+        staticIds: new Set(map.entities.map(entity => entity.id)),
+        activePlacementSignature: undefined,
+        replacedStaticIds: new Set(),
+      };
+    }
+    return this.staticReplacementCache.authored.length ? this.staticReplacementCache : undefined;
+  }
+
+  private activePlacementSignature(authored: readonly EntityPlacement[]): string {
+    const session = this.host.app.session;
+    let signature = '';
+    for (const placement of authored) {
+      if (session.visible(placement)) {
+        signature += signature ? `|${placement.id}` : placement.id;
+      }
+    }
+    return signature;
+  }
+
+  private syncStaticReplacements(): { replacedStaticIds?: ReadonlySet<string>; changed: boolean } {
+    const cache = this.staticReplacementState();
+    if (!cache) return { changed: false };
+    const signature = this.activePlacementSignature(cache.authored);
+    if (signature === cache.activePlacementSignature) {
+      return { replacedStaticIds: cache.replacedStaticIds, changed: false };
+    }
+    const host = this.host;
+    const map = host.map!;
+    const campaign = host.app.campaign;
+    const session = host.app.session;
+    const baseSource = host.baseEntities.length > 0 ? host.baseEntities : map.entities;
+    const resolved = withoutReplacedStatic(baseSource, map, campaign, entity => session.visible(entity));
+    const keptStatic = new Map<string, EntityPlacement>();
+    for (const entity of resolved) {
+      if (cache.staticIds.has(entity.id)) keptStatic.set(entity.id, entity);
+    }
+    const replacedStaticIds = new Set<string>();
+    for (const id of cache.staticIds) {
+      if (!keptStatic.has(id)) replacedStaticIds.add(id);
+    }
+    cache.activePlacementSignature = signature;
+    cache.replacedStaticIds = replacedStaticIds;
+    if (host.baseEntities.length === 0) {
+      return { replacedStaticIds, changed: false };
+    }
+
+    let changed = false;
+    for (const character of [...host.characters]) {
+      if (!replacedStaticIds.has(character.entity.id)) continue;
+      host.movement?.remove(character);
+      host.removeQuestMarker(character);
+      character.container.destroy();
+      const index = host.characters.indexOf(character);
+      if (index >= 0) host.characters.splice(index, 1);
+      changed = true;
+    }
+
+    const projected = session.storyWorld?.projectEntities?.(map.id, resolved, campaign.placements) ?? resolved;
+    const existingIds = new Set(host.characters.map(character => character.entity.id));
+    const restored: { visual: WorldCharacter; position: { x: number; y: number }; enabled: boolean }[] = [];
+    const restoredEntities: EntityPlacement[] = [];
+    let restoredSpring = false;
+    for (const entity of projected) {
+      if (!keptStatic.has(entity.id) || existingIds.has(entity.id)) continue;
+      const appearanceId = session.storyWorld?.actorAppearance?.(entity.actor) ?? entity.actor;
+      if (!host.app.world?.actors?.[appearanceId]) continue;
+      const character = host.createActor(entity);
+      if (!host.characters.includes(character)) host.characters.push(character);
+      existingIds.add(entity.id);
+      restoredEntities.push(entity);
+      restored.push({
+        visual: character,
+        position: { x: entity.x, y: entity.y },
+        enabled: isWorldEntityVisible(session, { mapId: map.id, entity, actor: character.actor }),
+      });
+      if (entity.spring) restoredSpring = true;
+      changed = true;
+    }
+
+    if (!changed) return { replacedStaticIds, changed: false };
+    if (restoredSpring) host.interactions.restoreDrainedSprings(c => host.drainSpring(c));
+    if (restored.length) {
+      host.movement?.placeAll(restored, { evictOccupied: true, displaceable: host.player ? [host.player] : [] });
+    }
+    if (host.entities.length > 0 || restoredEntities.length > 0) {
+      const nextEntities = host.entities.filter(entity => !replacedStaticIds.has(entity.id));
+      const nextEntityIds = new Set(nextEntities.map(entity => entity.id));
+      for (const entity of restoredEntities) {
+        if (!nextEntityIds.has(entity.id)) nextEntities.push(entity);
+      }
+      host.entities = nextEntities;
+    }
+    host.charactersRevision++;
+    host.rebuildTriggerIndex();
+    return { replacedStaticIds, changed: true };
+  }
+
   refreshState(): void {
     const host = this.host;
     const { session } = host.app;
@@ -161,19 +329,31 @@ export class WorldStoryProjectionSync {
     const stateSignature = this.refreshStateSignature() + (host.worldHud?.minimap ? '|minimap' : '');
     if (stateSignature === this.refreshStateSignatureValue) return;
     this.refreshStateSignatureValue = stateSignature;
+    const { replacedStaticIds, changed } = this.syncStaticReplacements();
+    if (changed) {
+      this.refreshStateSignatureValue = this.refreshStateSignature() + (host.worldHud?.minimap ? '|minimap' : '');
+    }
     host.interactionRevision++;
     const taskMarkers: MinimapTask[] = [];
     const interactionMarkers: MinimapInteraction[] = [];
     for (const character of host.characters) {
+      const fading = host.chestFades.has(character.entity.id);
       const opened = host.interactions.chestOpened(character);
       const consumed = host.interactions.legendarySwordConsumed(character);
-      const present = !host.map || session.isActorVisible(host.map.id, character.entity);
-      const visible = present && session.visible(character.entity) && (!opened || host.chestFades.has(character.entity.id)) && !consumed;
+      const replaced = replacedStaticIds?.has(character.entity.id) ?? false;
+      const visible =
+        !replaced &&
+        isWorldEntityVisible(session, {
+          mapId: host.map?.id,
+          entity: character.entity,
+          actor: character.actor,
+          isFadingOut: fading,
+        });
       character.container.setVisible(visible);
       if (
         visible &&
         !opened &&
-        !host.chestFades.has(character.entity.id) &&
+        !fading &&
         typeof character.container.alpha === 'number' &&
         character.container.alpha !== 1
       ) {
@@ -223,11 +403,11 @@ export class WorldStoryProjectionSync {
     const { session } = host.app;
     const actors: SceneActorState[] = [host.player!, ...host.characters.filter(character => character !== host.player)].map(character => {
       const player = character === host.player;
-      const visible =
-        session.isActorVisible(map.id, character.entity) &&
-        session.visible(character.entity) &&
-        !host.interactions.chestOpened(character) &&
-        !host.interactions.legendarySwordConsumed(character);
+      const visible = isWorldEntityVisible(session, {
+        mapId: map.id,
+        entity: character.entity,
+        actor: character.actor,
+      });
       const facing = player ? host.facing : character.facing ?? undefined;
       const animation = characterAnimationState(character);
       return {
@@ -447,15 +627,15 @@ export class WorldStoryProjectionSync {
     }
     host.charactersRevision++;
     host.interactions.restoreDrainedSprings(c => host.drainSpring(c));
-    const positions = host.characters.map(character => {
-      const present = host.app.session.isActorVisible(host.map!.id, character.entity);
-      const visible = present && host.app.session.visible(character.entity);
-      return {
-        visual: character,
-        position: { x: character.entity.x, y: character.entity.y },
-        enabled: visible && !host.interactions.chestOpened(character) && !host.interactions.legendarySwordConsumed(character),
-      };
-    });
+    const positions = host.characters.map(character => ({
+      visual: character,
+      position: { x: character.entity.x, y: character.entity.y },
+      enabled: isWorldEntityVisible(host.app.session, {
+        mapId: host.map!.id,
+        entity: character.entity,
+        actor: character.actor,
+      }),
+    }));
     const playerLocation = restoredLocation ?? (location && signature !== host.lastProjectedLocation ? location : undefined);
     if (playerLocation) positions.push({ visual: host.player!, position: playerLocation, enabled: true });
     host.movement!.placeAll(positions, { evictOccupied: true, displaceable: [host.player!] });
