@@ -4,7 +4,6 @@ import type { QuestDropRequirement } from './drops.ts';
 import type { QuestBook, QuestFact, QuestGoal, QuestProgress, QuestSettlement } from './quest-book.ts';
 import { storyConditionReferences, type StoryCondition, type StoryConditionContext, type StoryWorldValue } from './story-condition.ts';
 import type { StoryPlace } from './story-graph.ts';
-import type { StoryWorldState } from './story-world.ts';
 
 /** 任务阶段声明的地图；`current` / `unavailable` 没有固定地图，不参与门禁。 */
 function placeMaps(place: StoryPlace | undefined): ReadonlySet<string> | undefined {
@@ -22,7 +21,7 @@ export type WaitingGoalEntry = {
 };
 
 /**
- * 协调会话的任务查询、版本化投影缓存、奖励收据与交付人释放。
+ * 协调会话的任务查询、版本化投影缓存与奖励收据。
  * 与 `Session` 分离以控制单文件职责，内部缓存仍严格按任务簿和背包版本号复用。
  */
 export class SessionQuestCoordinator {
@@ -32,7 +31,6 @@ export class SessionQuestCoordinator {
   private readonly questConditionInputs: { key: string; read: (context: StoryConditionContext) => StoryWorldValue | undefined }[] = [];
   private readonly receipts = new Map<string, QuestSettlement>();
   private receiptRevisionValue = 0;
-  private visitorReleaseRevisionValue = 0;
   private trackedQuest?: string;
   private questProjection?: { questVersion: number; bagVersion: number; owner: string; conditions: (StoryWorldValue | undefined)[] };
   private waitingGoalProjection?: { version: number; entries: readonly WaitingGoalEntry[] };
@@ -42,7 +40,6 @@ export class SessionQuestCoordinator {
   private readonly availablePlaceMaps: ReadonlyMap<string, ReadonlySet<string>>;
   private readonly readyPlaceMaps: ReadonlyMap<string, ReadonlySet<string>>;
   private readonly interactionEventMaps: ReadonlyMap<string, string>;
-  private readonly characterPlacementMaps: ReadonlyMap<string, readonly string[]>;
 
   constructor(campaign: Campaign) {
     this.campaign = campaign;
@@ -61,14 +58,6 @@ export class SessionQuestCoordinator {
     this.interactionEventMaps = new Map(
       campaign.events.flatMap(event => (event.map ? [[event.id, event.map] as const] : [])),
     );
-    const placementMaps = new Map<string, Set<string>>();
-    for (const placement of campaign.placements) {
-      if (!placement.characterId) continue;
-      const maps = placementMaps.get(placement.characterId);
-      if (maps) maps.add(placement.map);
-      else placementMaps.set(placement.characterId, new Set([placement.map]));
-    }
-    this.characterPlacementMaps = new Map([...placementMaps].map(([id, maps]) => [id, [...maps]]));
     const inputs = { events: new Set<string>(), encounters: new Set<string>(), choices: new Set<string>(), flags: new Set<string>(), world: new Set<string>() };
     for (const quest of campaign.quests) {
       const references = storyConditionReferences(quest.availableWhen);
@@ -84,8 +73,6 @@ export class SessionQuestCoordinator {
   }
 
   get receiptRevision(): number { return this.receiptRevisionValue; }
-  get visitorReleaseRevision(): number { return this.visitorReleaseRevisionValue; }
-  setVisitorReleaseRevision(revision: number): void { this.visitorReleaseRevisionValue = revision; }
   get trackedQuestId(): string | undefined { return this.trackedQuest; }
   setTrackedQuestId(id: string | undefined): void { this.trackedQuest = id; }
 
@@ -136,7 +123,7 @@ export class SessionQuestCoordinator {
     bagVersion: number,
     owner: string,
     getContext: () => StoryConditionContext,
-    hooks: { onMutateQuestBook: () => void; storyWorld: StoryWorldState; onBeforeReleaseVisitors: () => void },
+    hooks: { onMutateQuestBook: () => void },
   ): void {
     if (!questBook) return;
     const questVersion = questBook.version;
@@ -163,45 +150,7 @@ export class SessionQuestCoordinator {
         questBook.refreshChanges({ keys, bagChanged, ownerChanged });
       }
     }
-    if (questBook.version !== previous?.questVersion) {
-      this.releaseReadyActors(questBook, hooks.storyWorld, hooks.onBeforeReleaseVisitors);
-    }
     this.recordProjection(questBook, bagVersion, owner, getContext);
-  }
-
-  /**
-   * 任务已经待交付时，交付人不能被本次进图的临时剧情缺席挡住。
-   * 只清访问级缺席（原版 0x28 leave）；永久清除名单（原版 0x26）仍按剧情保持隐藏。
-   */
-  releaseReadyActors(questBook: QuestBook, storyWorld: StoryWorldState, onBeforeRelease: () => void): void {
-    if (!storyWorld.hasVisitAbsences) return;
-    const currentMap = storyWorld.currentLocation?.map;
-    let released = false;
-    const tryRelease = (map: string, actor: string, characterId: string | undefined): void => {
-      if (!storyWorld.hasVisitAbsence(map, actor, characterId)) return;
-      if (!released) onBeforeRelease();
-      released = storyWorld.clearVisitAbsence(map, actor, characterId) || released;
-    };
-    for (const id of questBook.runningQuestIds) {
-      if (questBook.status(id) !== 'ready') continue;
-      const quest = this.definition(id);
-      if (!quest) continue;
-      // 交付人与身份必须成对取：交付人有 actor 但没有 characterId 时，
-      // 不能拿发布者的 characterId 去清缺席，否则会把发布者误复活。
-      const delivery = quest.delivery
-        ? { actor: quest.delivery, characterId: quest.deliveryCharacterId }
-        : { actor: quest.giver, characterId: quest.giverCharacterId };
-      const key = delivery.actor ?? delivery.characterId;
-      if (!key) continue;
-      const characterId = delivery.characterId;
-      if (currentMap) tryRelease(currentMap, key, characterId);
-      if (characterId) {
-        for (const map of this.characterPlacementMaps.get(characterId) ?? []) {
-          if (map !== currentMap) tryRelease(map, key, characterId);
-        }
-      }
-    }
-    if (released) this.visitorReleaseRevisionValue++;
   }
 
   rewardReceiptFor(id: string): QuestRewardReceipt | undefined {

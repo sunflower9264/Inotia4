@@ -197,50 +197,24 @@ export class StoryWorldState {
   }
   exitEnabled(map: string, exit: MapExit): boolean { return this.exits.get(storyExitId(map, exit)) !== false; }
   /**
-   * 「角色不在场」有两种寿命：
-   * - `absent-actor`：原版 `0x26`/`0x27` 的地图清除名单，离开再回来也不生成；
-   * - `absent-actor-visit`：原版 `0x28` 的 leave 只撤下当前地图实例，新一次进图静态人物会重新生成。
+   * 「角色不在场」：`absent-actor` 对应原版 `0x26`/`0x27` 的地图清除名单，离开再回来也不生成。
    */
   private absentKey(map: string, actor: string, characterId?: string): string {
     return JSON.stringify(['absent-actor', map, characterId ?? actor]);
   }
-  private absentVisitKey(map: string, actor: string, characterId: string | undefined, visit: number): string {
-    return JSON.stringify(['absent-actor-visit', visit, map, characterId ?? actor]);
-  }
-  get hasVisitAbsences(): boolean {
-    for (const flag of this.flags) if (flag.startsWith('["absent-actor-visit",')) return true;
-    return false;
-  }
-  actorVisible(map: string, actor: string, characterId?: string, visit = this.mapVisit): boolean {
-    return !this.flags.has(this.absentKey(map, actor, characterId))
-      && !this.flags.has(this.absentVisitKey(map, actor, characterId, visit));
-  }
-  hasVisitAbsence(map: string, actor: string, characterId?: string): boolean {
-    return this.flags.has(this.absentVisitKey(map, actor, characterId, this.mapVisit));
-  }
-  /** 清掉这次进图的临时缺席；永久清除名单（absent-actor）按剧情保持。 */
-  clearVisitAbsence(map: string, actor: string, characterId?: string): boolean {
-    if (!this.flags.delete(this.absentVisitKey(map, actor, characterId, this.mapVisit))) return false;
-    this.revisionValue++; return true;
+  actorVisible(map: string, actor: string, characterId?: string): boolean {
+    return !this.flags.has(this.absentKey(map, actor, characterId));
   }
   /**
-   * 地图静态摆放不在 `entities` 表里。只要本图这个角色已经没有任何可见的剧情实例，
-   * 就记「本图缺少该角色」：场景刷新会同时隐藏静态副本并停掉碰撞。
-   * 只在还有剧情实例留下时不记，避免 `all:false` 误伤同图的其他副本。
-   * `all:true` 对应原版按 ID 清场（0x25），是永久的地图清除；`all:false` 对应 leave
-   * （0x28），只撤下当前进图的静态副本，离开再回来由地图重新生成。
+   * 地图静态摆放不在 `entities` 表里。`all:true` 对应原版按 ID 清场（0x25），
+   * 只要本图这个角色已经没有任何可见的剧情实例，就记永久的「本图缺少该角色」。
    */
   private recordCharacterAbsence(command: Extract<StoryWorldCommand, { kind: 'remove-character' }>): void {
-    if (!command.characterId) return;
+    if (!command.all || !command.characterId) return;
     const remaining = [...this.entities.values()].some(entity => entity.characterId === command.characterId
       && entity.map === command.map && !entity.removed);
     if (remaining) return;
-    // 跨图离场要和随后的 `travel` 用同一次进图编号：旅行会把 mapVisit 加 1 并清掉
-    // 旧编号的缺席标记，这里提前按目的地进图编号记账，切图后才挡得住静态副本。
-    const visit = this.mapVisit + (command.map !== this.location?.map ? 1 : 0);
-    this.flags.add(command.all
-      ? this.absentKey(command.map, command.characterId, command.characterId)
-      : this.absentVisitKey(command.map, command.characterId, command.characterId, visit));
+    this.flags.add(this.absentKey(command.map, command.characterId, command.characterId));
   }
   /** 进行中遭遇的阻挡实体不进入持久 entities 表，随遭遇结束自动撤下。 */
   isEncounterBarrier(entityId: string, map?: string): boolean {
@@ -261,13 +235,13 @@ export class StoryWorldState {
       if (entity.authority !== 'registered' && located.has(entity.characterId ?? entity.actor)) continue;
       const stored = this.entities.get(entity.id);
       const override = stored?.mapVisit !== undefined && stored.mapVisit !== visit ? undefined : stored;
-      if (override?.removed || (override?.map && override.map !== map) || !this.actorVisible(map, override?.actor ?? entity.actor, override?.characterId ?? entity.characterId, visit)) continue;
+      if (override?.removed || (override?.map && override.map !== map) || !this.actorVisible(map, override?.actor ?? entity.actor, override?.characterId ?? entity.characterId)) continue;
       projected.set(entity.id, { ...entity, ...override, authority: override?.authority ?? entity.authority });
     }
     for (const entity of this.entities.values()) {
       if (entity.removed || entity.map !== map || entity.mapVisit !== undefined && entity.mapVisit !== visit
         || entity.authority !== 'registered' && located.has(entity.characterId ?? entity.actor)
-        || !entity.actor || !this.actorVisible(map, entity.actor, entity.characterId, visit) || entity.x === undefined || entity.y === undefined || projected.has(entity.id)) continue;
+        || !entity.actor || !this.actorVisible(map, entity.actor, entity.characterId) || entity.x === undefined || entity.y === undefined || projected.has(entity.id)) continue;
       const definition = definitions.find(candidate => candidate.id === entity.id);
       projected.set(entity.id, { ...definition, ...entity, authority: entity.authority ?? definition?.authority, actor: entity.actor, x: entity.x, y: entity.y });
     }
@@ -351,7 +325,6 @@ export class StoryWorldState {
       // 一条新的可见摆放就是新的剧情事实：它可以把角色重新带回这张图，并允许之后的可见性命令。
       this.flags.delete(clearedActorKey(entity.map, entity.characterId));
       this.flags.delete(this.absentKey(entity.map, entity.actor, entity.characterId));
-      this.flags.delete(this.absentVisitKey(entity.map, entity.actor, entity.characterId, this.mapVisit));
     }
   }
   apply(command: StoryWorldCommand): void {
@@ -400,8 +373,6 @@ export class StoryWorldState {
         if (available) {
           if (command.kind === 'actor-visibility' && this.isPermanentlyCleared(command.map, command.characterId ?? command.actor)) return;
           this.flags.delete(key);
-          if (command.kind === 'actor-visibility')
-            this.flags.delete(this.absentVisitKey(command.map, command.actor, command.characterId, this.mapVisit));
         } else this.flags.add(key); return;
       }
       case 'exit': this.exits.set(command.id, command.enabled); return;
@@ -412,10 +383,6 @@ export class StoryWorldState {
         if (this.location?.map !== command.destination.map) this.mapVisit++;
         for (const entity of this.entities.values()) if (entity.mapVisit !== undefined && entity.mapVisit !== this.mapVisit) this.entities.delete(entity.id);
         for (const [id, enemy] of this.enemyLocations) if (enemy.mapVisit !== undefined && enemy.mapVisit !== this.mapVisit) this.enemyLocations.delete(id);
-        for (const flag of [...this.flags]) if (flag.startsWith('["absent-actor-visit"')) {
-          const value = JSON.parse(flag) as unknown[];
-          if (value[1] !== this.mapVisit) this.flags.delete(flag);
-        }
         this.location = { ...command.destination };
         this.locationRevisionValue++; return;
       }

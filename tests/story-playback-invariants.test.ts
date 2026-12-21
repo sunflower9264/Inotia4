@@ -129,7 +129,6 @@ function verifyStageLandingContract(campaign: Campaign): number {
         },
         storyWorld,
         worldChanges,
-        () => false,
         { baselineLocation },
       );
 

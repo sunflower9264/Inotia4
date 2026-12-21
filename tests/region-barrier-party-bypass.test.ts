@@ -435,7 +435,6 @@ test('重复区域阻拦连续触发与操控佣兵踩入阻拦区（含主角�
       },
       session.storyWorld,
       [],
-      () => true,
       { controlledMemberId: ally.id, heroHealth: { health: 0, maxHealth: 3520 } },
     );
     const healthIdx = explicitCommands.findIndex(c => c.type === 'health' && c.member === 'player');
@@ -461,7 +460,6 @@ test('重复区域阻拦连续触发与操控佣兵踩入阻拦区（含主角�
       },
       session.storyWorld,
       [],
-      () => false,
       { controlledMemberId: 'player', heroHealth: { health: 0, maxHealth: 2400 } },
     );
     assert.deepEqual(

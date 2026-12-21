@@ -247,50 +247,6 @@ test('provisional branch apply rollback does not leak travelPending, projectionP
   }
 });
 
-test('idle queueProjection drains a second visitor release arriving mid-projection and clears on restore', async () => {
-  const q1 = makeQuest('q1', { giver: 'npc-a', delivery: 'npc-a', deliveryCharacterId: 'npc-a' });
-  const q2 = makeQuest('q2', { giver: 'npc-a', delivery: 'npc-a', deliveryCharacterId: 'npc-a' });
-  const campaign = makeCampaign({ quests: [q1, q2] });
-  const session = new Session(campaign);
-  session.applyStoryCommands([{ type: 'travel', destination: { map: 'map-a', x: 16, y: 16, facing: 'south' } }]);
-  const firstProjection = deferred<void>();
-  let projectCalls = 0;
-  const world: StoryWorldPort = {
-    capture: () => ({}),
-    async restore() {},
-    async project() {
-      projectCalls++;
-      if (projectCalls === 1) await firstProjection.promise;
-    },
-    checkpoint() {},
-  };
-  const director = new StoryDirector(campaign, session, silentUi(), () => {}, noopPresentation(), world);
-  try {
-    const saved = session.captureState();
-    session.storyWorld.apply({ kind: 'remove-character', map: 'map-a', characterId: 'npc-a', all: false });
-    assert.equal(session.accept('q1'), true);
-    await tick();
-    assert.equal(projectCalls, 1, '首次访问释放应立即触发投影');
-
-    session.storyWorld.apply({ kind: 'remove-character', map: 'map-a', characterId: 'npc-a', all: false });
-    assert.equal(session.accept('q2'), true);
-    await tick();
-    assert.equal(projectCalls, 1);
-
-    firstProjection.resolve();
-    await tick();
-    await tick();
-    assert.equal(projectCalls, 2, '首轮投影结束后应排空期间新到的 visitorProjectionPending');
-
-    const beforeRestore = projectCalls;
-    session.restoreState(saved);
-    await tick();
-    assert.equal(projectCalls, beforeRestore, '读档恢复不应触发残留的 visitor 投影');
-  } finally {
-    director.dispose();
-  }
-});
-
 test('map-scoped and global quest events sharing the same key do not drop the global candidate after a map travel', async () => {
   const q1 = makeQuest('q1', { completion: 'story' });
   const campaign = makeCampaign({

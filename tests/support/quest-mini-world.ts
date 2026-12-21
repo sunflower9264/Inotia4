@@ -370,7 +370,6 @@ export function createMiniQuestWorld(): QuestHarnessContent {
             ],
             commands: [
               { type: 'quest', command: { type: 'accept', quest: 'q-main-hunt' } },
-              { type: 'world', command: { kind: 'remove-character', map: 'camp', characterId: 'npc-qm', all: false } },
             ],
             exit: { type: 'next', target: { script: 'event-accept-main', node: 'popup' } },
           },
@@ -555,6 +554,15 @@ export function createMiniQuestWorld(): QuestHarnessContent {
       { id: 'ev-seal-prompt', source: 'near', questIds: ['q-gate-confirm'], storyQuestIds: [], near: 'sealstone', nearCharacterId: 'npc-seal', repeat: true, script: 'event-seal-prompt', condition: { type: 'quest', quest: 'q-gate-confirm', status: 'ready' }, place: { type: 'fixed', map: 'camp', x: 128, y: 64, source: 'authored-placement' } },
       { id: 'ev-seal-confirm', source: 'choice', questIds: ['q-gate-confirm'], storyQuestIds: [], key: 'ch-seal', script: 'event-seal-confirm', condition: { type: 'choice', choice: 'ch-seal', value: 'option-0' }, place: { type: 'current' } },
       { id: 'ev-seal-cancel', source: 'choice', questIds: [], storyQuestIds: [], key: 'ch-seal', repeat: true, script: 'event-seal-cancel', condition: { type: 'choice', choice: 'ch-seal', value: 'option-1' }, place: { type: 'current' } },
+    ],
+    entityRules: [
+      {
+        id: 'entity-vis:camp:npc-qm',
+        map: 'camp',
+        actor: 'quartermaster',
+        characterId: 'npc-qm',
+        condition: { type: 'not', condition: { type: 'quest', quest: 'q-main-hunt', status: 'active' } },
+      },
     ],
   });
 

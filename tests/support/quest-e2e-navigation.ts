@@ -33,7 +33,7 @@ export function createQuestNavigation(
 
   const visibleEntities = (mapId?: string): EntityPlacement[] => {
     const map = mapId ? content.maps.get(mapId)! : currentMapObj();
-    const ver = `${session.storyWorld.revision}\0${session.questBook.version}\0${session.runtimeRevision}\0${session.hero?.level ?? 1}`;
+    const ver = `${session.storyWorld.revision}\0${session.questBook.version}\0${session.runtimeRevision}\0${session.hero?.level ?? 1}\0${session.party?.activeRevision ?? 0}`;
     if (ver !== visCacheVer) {
       visCacheVer = ver;
       visCacheByMap.clear();

@@ -130,11 +130,6 @@ export class SessionTransactionCoordinator {
     if (fresh.size) Object.assign(this.performanceBaseline, this.captureBaseline(fresh));
   }
 
-  touchCurrentAtomic(subsystems: Iterable<AtomicSubsystem>): void {
-    const frame = this.atomicFrames[0];
-    if (frame) this.touchAtomicFrame(frame, subsystems);
-  }
-
   runDeferredStoryScope<T>(deferFinalize: boolean, operation: () => T): T {
     if (!deferFinalize) return operation();
     this.storyCommandDepth++;
@@ -182,7 +177,6 @@ export class SessionTransactionCoordinator {
     if (touched.has('storyWorld')) {
       baseline.world = h.storyWorld.captureState();
       baseline.choiceWrites = [...h.choiceWrites];
-      baseline.visitorReleaseRevision = h.questCoordinator.visitorReleaseRevision;
     }
     if (touched.has('enemies')) baseline.enemies = h.enemyStore.captureEntries();
     if (touched.has('groundLoot')) baseline.loot = h.groundLoot().captureState();
@@ -217,9 +211,6 @@ export class SessionTransactionCoordinator {
       h.choiceWrites.clear();
       for (const [id, count] of baseline.choiceWrites ?? []) h.choiceWrites.set(id, count);
       h.bumpChoiceWriteRevision();
-      if (baseline.visitorReleaseRevision !== undefined) {
-        h.questCoordinator.setVisitorReleaseRevision(baseline.visitorReleaseRevision);
-      }
     }
     if (touched.has('enemies')) h.enemyStore.restoreEntries(baseline.enemies!);
     if (touched.has('groundLoot')) h.groundLoot().restoreState(baseline.loot!);

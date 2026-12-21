@@ -122,7 +122,6 @@ export class Session {
   get enemySpawnRevision(): number { return this.enemyStore.spawnRevision; }
   get restorationVersion(): number { return this.restoreRevision; }
   get runtimeRevision(): number { return this.runtimeRevisionValue; }
-  get visitorReleaseRevision(): number { return this.questCoordinator.visitorReleaseRevision; }
   get money(): number { return this.coins; }
   get player(): Readonly<StoryPlayerState> | undefined { return this.hero?.player ?? this.playerState; }
   /** 上阵队伍是否至少还有一人活着；没有队伍时看主角。存档和检查点用它挡住全灭状态。 */
@@ -169,7 +168,7 @@ export class Session {
     companions?: CompanionCatalog,
   ) {
     this.campaign = campaign;
-    this.worldRules = new SessionWorldRules(campaign);
+    this.worldRules = new SessionWorldRules(campaign, companions);
     this.questCoordinator = new SessionQuestCoordinator(campaign);
     this.playerState = player ? Object.freeze({ ...player }) : undefined;
     this.character = character ? Object.freeze({ ...character }) : undefined;
@@ -484,7 +483,6 @@ export class Session {
       try {
         applyRestore();
         this.refresh();
-        this.releaseReadyQuestActors();
         this.restoreRevision++;
         this.emit();
       } catch (error) {
@@ -545,7 +543,13 @@ export class Session {
       && (!spawn.condition || this.evaluateCondition(spawn.condition));
   }
   isActorVisible(map: string, entity: ActorVisibilityTarget): boolean {
-    return this.worldRules.isActorVisible(this.storyWorld, map, entity, condition => this.evaluateCondition(condition));
+    return this.worldRules.isActorVisible(
+      this.storyWorld,
+      map,
+      entity,
+      condition => this.evaluateCondition(condition),
+      this.party ? memberId => Boolean(this.party!.get(memberId)) : undefined,
+    );
   }
   isOneTimeChest(map: string, entityId: string): boolean {
     return this.worldRules.isOneTimeChest(this.storyWorld, map, entityId);
@@ -663,13 +667,6 @@ export class Session {
     for (const listener of this.listeners) listener(this);
   }
 
-  private releaseReadyQuestActors(): void {
-    this.questCoordinator.releaseReadyActors(this.questBook, this.storyWorld, () => {
-      this.transactions.recordPerformance(['storyWorld']);
-      this.transactions.touchCurrentAtomic(['storyWorld']);
-    });
-  }
-
   refresh(): void {
     this.questCoordinator.refresh(
       this.questBook,
@@ -678,11 +675,6 @@ export class Session {
       () => this.questContext(),
       {
         onMutateQuestBook: () => this.transactions.recordPerformance(['questBook']),
-        storyWorld: this.storyWorld,
-        onBeforeReleaseVisitors: () => {
-          this.transactions.recordPerformance(['storyWorld']);
-          this.transactions.touchCurrentAtomic(['storyWorld']);
-        },
       },
     );
   }
@@ -874,7 +866,6 @@ export class Session {
       batchNotifications: operation => this.batchNotifications(operation),
       emit: () => this.emit(),
       refresh: () => this.refresh(),
-      releaseReadyQuestActors: () => this.releaseReadyQuestActors(),
       questContext: () => this.questContext(),
       applyQuestCommand: questCommand => this.applyQuestCommand(questCommand),
       recordPerformance: touched => this.transactions.recordPerformance(touched),

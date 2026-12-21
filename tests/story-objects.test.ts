@@ -33,7 +33,7 @@ test('remove-character also hides a static map placement through the absent flag
   const world=new StoryWorldState();
   world.apply({kind:'travel',destination:location('cave')});
   assert.equal(world.actorVisible('cave','barricade-a1eb664e','npc-120'),true);
-  world.apply({kind:'remove-character',map:'cave',characterId:'npc-120',all:false});
+  world.apply({kind:'remove-character',map:'cave',characterId:'npc-120',all:true});
   assert.equal(world.actorVisible('cave','barricade-a1eb664e','npc-120'),false,'静态摆放也要按本图缺少角色处理');
   assert.equal(world.actorVisible('forest','barricade-a1eb664e','npc-120'),true,'只影响命令指定的地图');
 });

@@ -49,8 +49,6 @@ export interface StoryCommandBaseline {
   departures?: Map<string, () => void>;
   quests?: QuestBookCheckpoint;
   world?: StoryWorldSnapshot;
-  /** 交付人可见性版本；随世界快照一起回滚，避免失败事务留下领先的投影信号。 */
-  visitorReleaseRevision?: number;
   /** 完成遭遇被历史上限裁掉时，同一批次会删除它的一次性敌人状态；回滚必须一起恢复。 */
   enemies?: [string, EnemyState][];
   /** 选择标识的写入次数；和世界快照一起回滚，避免取消演出后留下假的“又选了一次”。 */
@@ -491,7 +489,6 @@ export interface ApplyStoryCommandsHost {
   batchNotifications<T>(operation: () => T): T;
   emit(): void;
   refresh(): void;
-  releaseReadyQuestActors(): void;
   questContext(): QuestContext;
   applyQuestCommand(command: QuestCommand): void;
   recordPerformance(touched: Iterable<StorySubsystem>): void;
@@ -528,7 +525,6 @@ export function applySessionStoryCommands(
   const touched = new Set<StorySubsystem>();
   for (const command of commands) for (const subsystem of storyCommandSubsystems(command)) touched.add(subsystem);
   touched.add('questBook');
-  if (host.storyWorld.hasVisitAbsences) touched.add('storyWorld');
   if (checkpoint) touched.add('runtimeSnapshot');
   if (!options.deferFinalize) host.recordPerformance(touched);
   const baseline = host.captureBaseline(touched);
@@ -583,7 +579,6 @@ export function applySessionStoryCommands(
           validateSessionStoryLinks(host.campaign, host.storyWorld.captureState(), runtime);
         }
         host.refresh();
-        host.releaseReadyQuestActors();
         host.questCoordinator.recordProjection(
           host.questBook,
           host.bag.revision,

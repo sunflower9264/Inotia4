@@ -727,41 +727,6 @@ test('WorldScene.restoreStoryWorld does not clear StoryDirector pending projecti
   assert.equal(acknowledged, 0, 'restoreStoryWorld 不得反向清掉 StoryDirector.recover() 随后要跑的投影');
 });
 
-test('StoryDirector.release awaits visitorProjectionPending before run() invokes world.checkpoint()', async () => {
-  const { campaign, world, items, battle, stats, storyClasses, companions } = headlessContent;
-  const session = newStorySession(campaign, world.actors[campaign.start.actor], storyClasses.classes[0]!, items, stats, battle, companions);
-  const ui: StoryUI = {
-    dialogue: async () => {},
-    choice: async () => ({ label: 'ok', value: 'ok' }),
-    questPopup: async () => {},
-    closeDialogue() {},
-    skipDialogue() {},
-  };
-  const order: string[] = [];
-  let finishProject!: () => void;
-  const worldPort: StoryWorldPort = {
-    capture: () => ({}),
-    restore: async () => {},
-    project: async () => {
-      order.push('project:start');
-      await new Promise<void>(resolve => { finishProject = resolve; });
-      order.push('project:end');
-    },
-    checkpoint: () => { order.push('checkpoint'); },
-  };
-  const director = new StoryDirector(campaign, session, ui, () => {}, undefined, worldPort);
-  const runPromise = director.run(async () => {
-    (director as unknown as { visitorProjectionPending: boolean; manualCheckpoint: boolean }).visitorProjectionPending = true;
-    (director as unknown as { manualCheckpoint: boolean }).manualCheckpoint = true;
-  });
-  await new Promise<void>(resolve => setTimeout(resolve, 10));
-  assert.deepEqual(order, ['project:start'], '异步投影尚未完成前不得并发调用 checkpoint');
-  finishProject();
-  await runPromise;
-  assert.deepEqual(order, ['project:start', 'project:end', 'checkpoint'], '必须等投影完成后再抓取检查点');
-  director.dispose();
-});
-
 test('restoreCheckpoint surfaces a recoverable error overlay if install throws after stopCurrent()', async () => {
   const { campaign, world, items, battle, stats, storyClasses, companions, maps } = headlessContent;
   const selected = storyClasses.classes[0]!;

@@ -72,8 +72,6 @@ export class StoryDirector {
     travel?: TravelDestination;
   };
   private restorationVersion: number;
-  private observedVisitorReleaseRevision = 0;
-  private visitorProjectionPending = false;
   private disposed = false;
   private unsubscribe: () => void;
   private unsubscribeDefeats: () => void;
@@ -114,7 +112,6 @@ export class StoryDirector {
       get onSkipProgress() { return director.onSkipProgress; },
     });
     this.restorationVersion = session.restorationVersion;
-    this.observedVisitorReleaseRevision = session.visitorReleaseRevision;
     this.runtime = this.createRuntime(campaign);
     this.unsubscribeDefeats = session.subscribeDefeats(enemy => {
       void this.notify('battle', 'defeat:' + enemy, session.storyWorld.currentLocation?.map).catch(error => {
@@ -213,22 +210,15 @@ export class StoryDirector {
         this.recovery = undefined;
         this.completedEventPending = undefined;
         this.projectionPending = session.runtimeState.runs.some(run => run.status === 'running');
-        this.visitorProjectionPending = false;
         this.projectionStage = undefined;
         this.travelPending = undefined;
         this.travelApplied = false;
         if (!this.busy) this.releaseIdleWaiters();
       }
       this.observeChanges(false);
-      this.observedVisitorReleaseRevision = session.visitorReleaseRevision;
       return;
     }
     this.observeChanges(true);
-    if (session.visitorReleaseRevision !== this.observedVisitorReleaseRevision) {
-      this.observedVisitorReleaseRevision = session.visitorReleaseRevision;
-      if (this.busy || this.projectionPending) this.visitorProjectionPending = true;
-      else this.queueProjection();
-    }
   }
 
   private notifyError(error: unknown): void {
@@ -291,16 +281,6 @@ export class StoryDirector {
           this.driver.clearInteractiveState();
           this.setLocked(false);
           this.onSkipProgress?.('released');
-          if (this.visitorProjectionPending && !this.disposed) {
-            this.visitorProjectionPending = false;
-            this.projectionPending = true;
-            if (this.manual.signal.aborted) this.manual = new AbortController();
-            try {
-              await this.project(this.manual.signal, false);
-            } catch (error) {
-              this.notifyError(error);
-            }
-          }
         }
       }
     });
@@ -423,7 +403,6 @@ export class StoryDirector {
       commit,
       this.session.storyWorld,
       this.driver.getWorldChanges(),
-      memberId => !!this.session.party?.get(memberId),
       {
         baselineLocation: this.driver.getBaselineLocation(),
         controlledMemberId: this.session.party?.controlledId,
@@ -480,29 +459,21 @@ export class StoryDirector {
   }
 
   private async project(signal: AbortSignal, checkpointAfter = false): Promise<void> {
-    while (true) {
-      if (!this.projectionPending && !this.travelPending) return;
-      signal.throwIfAborted();
-      if (this.travelPending && !this.travelApplied) {
-        await this.onTravel?.(this.travelPending, signal);
-        this.travelApplied = true;
-      }
-      await this.world?.project(this.projectionStage, signal);
-      signal.throwIfAborted();
-      if (this.travelPending) await this.driver.releaseTravelStage();
-      this.projectionPending = false;
-      this.projectionStage = undefined;
-      this.travelPending = undefined;
-      this.travelApplied = false;
-      if (this.visitorProjectionPending && !this.busy && !this.disposed) {
-        this.visitorProjectionPending = false;
-        this.projectionPending = true;
-        continue;
-      }
-      if (checkpointAfter && !this.runtime.snapshot().runs.some(run => run.status === 'running')) {
-        this.world?.checkpoint();
-      }
-      return;
+    if (!this.projectionPending && !this.travelPending) return;
+    signal.throwIfAborted();
+    if (this.travelPending && !this.travelApplied) {
+      await this.onTravel?.(this.travelPending, signal);
+      this.travelApplied = true;
+    }
+    await this.world?.project(this.projectionStage, signal);
+    signal.throwIfAborted();
+    if (this.travelPending) await this.driver.releaseTravelStage();
+    this.projectionPending = false;
+    this.projectionStage = undefined;
+    this.travelPending = undefined;
+    this.travelApplied = false;
+    if (checkpointAfter && !this.runtime.snapshot().runs.some(run => run.status === 'running')) {
+      this.world?.checkpoint();
     }
   }
 

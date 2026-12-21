@@ -555,7 +555,7 @@ test('unequip-destroy removes both hands when unequipping the main hand cascades
   assert.equal(hero.bag.count('basic-longsword'),0);
 });
 
-test('external QuestBook mutations refresh dependents and release native ready delivery actors without resurrecting givers',t=>{
+test('external QuestBook mutations refresh dependents without cloning storyWorld',t=>{
   const content=campaign([
     quest('first',{
       giver:'sender',giverCharacterId:'npc-sender',delivery:'recipient',deliveryCharacterId:'npc-delivery',
@@ -565,19 +565,11 @@ test('external QuestBook mutations refresh dependents and release native ready d
   ]);
   const session=new Session(content);
   session.storyWorld.apply({kind:'travel',destination:{map:'camp',x:16,y:16,facing:'south'}});
-  session.storyWorld.apply({kind:'remove-character',map:'camp',characterId:'npc-sender',all:false});
-  session.storyWorld.apply({kind:'remove-character',map:'camp',characterId:'npc-delivery',all:false});
-
-  session.questBook.forceProgress('first',{status:'ready',cycle:0,completedCycles:0,goals:{token:1}});
-  session.emit();
-  assert.equal(session.storyWorld.actorVisible('camp','recipient','npc-delivery'),true,'地图原生交付人被释放');
-  assert.equal(session.storyWorld.actorVisible('camp','sender','npc-sender'),false,'独立发布者不被错误复活');
-  assert.equal(session.visitorReleaseRevision,1);
 
   const captureSpy=t.mock.method(session.storyWorld,'captureState');
   session.questBook.forceProgress('dependent',{status:'ready',cycle:0,completedCycles:0,goals:{}});
   session.refresh();
-  assert.equal(captureSpy.mock.callCount(),0,'无可释放缺席时不提前克隆 storyWorld');
+  assert.equal(captureSpy.mock.callCount(),0,'刷新任务状态时不提前克隆 storyWorld');
 
   const trusted=structuredClone(session.questBook.captureState());
   trusted.quests.find(([id])=>id==='first')![1].status='completed';
@@ -587,22 +579,6 @@ test('external QuestBook mutations refresh dependents and release native ready d
   session.questBook.installTrustedState(trusted);
   session.refresh();
   assert.equal(session.status('dependent'),'available','外部 installTrustedState 后刷新会解锁依赖任务');
-});
-
-test('a ready delivery without its own character id does not release the giver character',()=>{
-  const content=campaign([
-    quest('mixed',{
-      giver:'sender',giverCharacterId:'npc-sender',delivery:'recipient',
-      completion:'all',goals:[{id:'token',kind:'item',target:'token',quantity:1}],
-    }),
-  ]);
-  const session=new Session(content);
-  session.storyWorld.apply({kind:'travel',destination:{map:'camp',x:16,y:16,facing:'south'}});
-  session.storyWorld.apply({kind:'remove-character',map:'camp',characterId:'npc-sender',all:false});
-  session.questBook.forceProgress('mixed',{status:'ready',cycle:0,completedCycles:0,goals:{token:1}});
-  session.emit();
-  assert.equal(session.storyWorld.actorVisible('camp','sender','npc-sender'),false,
-    '交付人没有独立角色身份时不能拿发布者身份去清缺席');
 });
 
 test('markerActor and canInteract refresh live state and reject stale quest-target instances',()=>{
