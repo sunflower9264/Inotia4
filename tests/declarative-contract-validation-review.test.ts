@@ -4,7 +4,7 @@ import type { Campaign } from '../src/domain/campaign.ts';
 import type { WorldIndex, WorldMap } from '../src/domain/content.ts';
 import type { BattleCatalog } from '../src/domain/battle.ts';
 import type { ItemCatalog } from '../src/domain/items.ts';
-import { parseCampaign } from '../src/application/content-validation.ts';
+import { parseCampaign, parseMap } from '../src/application/content-validation.ts';
 import { validateDeclarativeWorldContract, validateStoryReferences } from '../src/application/story-reference-validation.ts';
 
 function makeMap(id: string, entities: WorldMap['entities'] = []): WorldMap {
@@ -525,4 +525,39 @@ test('validateStoryReferences rejects near events, quest goals, givers, or objec
     }];
     assert.doesNotThrow(() => validateStoryReferences(parseCampaign(campaign), world, battle, maps, items));
   }
+});
+
+test('parseMap rejects condition on static map entities and accepts plain static entities', () => {
+  const plain = makeMap('map-plain', [{ id: 'static-a', actor: 'guard', characterId: 'npc-a', x: 32, y: 32 }]);
+  assert.doesNotThrow(() => parseMap(plain));
+
+  const conditioned = makeMap('map-cond', [{
+    id: 'static-a', actor: 'guard', characterId: 'npc-a', x: 32, y: 32,
+    condition: { type: 'always', value: true },
+  }]);
+  assert.throws(
+    () => parseMap(conditioned),
+    /内容无效 map\.map-cond\.entities\.static-a: 静态地图实体禁止声明 condition，请改用 campaign\.entityRules/,
+  );
+});
+
+test('event.entity may reference a static map entity and missing entities are rejected by reference validation', () => {
+  const staticEvent = fixture();
+  staticEvent.campaign.events[0]!.entity = 'static-a';
+  assert.doesNotThrow(() => parseCampaign(staticEvent.campaign));
+  assert.doesNotThrow(() => validateStoryReferences(
+    parseCampaign(staticEvent.campaign),
+    staticEvent.world,
+    staticEvent.battle,
+    staticEvent.maps,
+    staticEvent.items,
+  ));
+
+  const missingEvent = fixture();
+  missingEvent.campaign.events[0]!.entity = 'missing-entity';
+  const parsed = parseCampaign(missingEvent.campaign);
+  assert.throws(
+    () => validateStoryReferences(parsed, missingEvent.world, missingEvent.battle, missingEvent.maps, missingEvent.items),
+    /事件实体不存在 missing-entity/,
+  );
 });
