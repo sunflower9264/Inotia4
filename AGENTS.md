@@ -37,11 +37,21 @@ Phaser 4.2.1 + TypeScript 的可复用 2.5D 俯视角 ARPG Starter Framework。�
 
 ## 3. 测试与验证
 
-按本次改动的行为和直接依赖选相关测试：
+默认用 `npm run test:affected` 自动计算本次改动影响的静态校验与测试，提交与推送前由仓库自带 Git 钩子自动执行；也可按需单跑指定文件：
 
 ```bash
+npm run test:affected
 npm test -- tests/combat-kernel.test.ts
 ```
+
+代码级强制门禁（不依赖文档记忆）：
+
+| 规则 | 强制执行机制 |
+|---|---|
+| 提交前必须通过受影响校验与测试 | `.githooks/pre-commit` 自动执行 `node tools/test-affected.ts --staged --mode=commit`（`npm run hooks:install` 或 `postinstall` 将 `core.hooksPath` 设为相对路径 `.githooks`） |
+| 推送前必须通过完整受影响测试（含提交时延后的重型与间接测试） | `.githooks/pre-push` 自动执行 `node tools/test-affected.ts --base <upstream> --mode=full` |
+| 分层依赖、代码风格与禁用 API | `tests/domain-dag-and-session-collaborators.test.ts` 与 `tools/lint-code.ts`（支持 `--files` 增量检查） |
+| 内容、素材与 Wiki 契约 | `tools/validate-content.ts`、`tools/prune-assets.ts --check`、`tools/lint-wiki.ts` |
 
 常用验证与构建门禁：
 - TypeScript 改动先过 `npm run typecheck`（工具脚本跑 `npm run typecheck:tools`）；源码或工具结构调整后跑 `npm run lint:code`。

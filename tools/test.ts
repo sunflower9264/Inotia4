@@ -9,7 +9,7 @@ type Execute = (command: string, args: string[], options: { cwd: string; stdio: 
   signal?: string | null;
 };
 
-const usage = '请指定相关测试文件：npm test -- tests/example.test.ts；全量测试：npm run test:all';
+const usage = '请指定相关测试文件：npm test -- tests/example.test.ts；受影响测试：npm run test:affected；全量测试：npm run test:all';
 
 /**
  * Windows 上直接 `spawnSync('npm')` 会 ENOENT：npm 实际是 `npm.cmd`，而 Node 不允许
@@ -47,6 +47,12 @@ function selectTests(args: string[], root: string): string[] {
 export function runTests(args: string[], root: string, execute: Execute = runCommand,
   report: (message: string) => void = console.error): number {
   try {
+    if (args[0] === '--affected') {
+      const result = execute(process.execPath, ['tools/test-affected.ts', ...args.slice(1)], { cwd: root, stdio: 'inherit' });
+      if (result.error) throw result.error;
+      if (result.signal) throw new Error(`${process.execPath} 被信号 ${result.signal} 中断`);
+      return result.status ?? 1;
+    }
     const files = selectTests(args, root);
     const steps: [string, string[]][] = [
       ['npm', ['run', 'typecheck']],

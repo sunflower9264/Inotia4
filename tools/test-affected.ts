@@ -1,0 +1,816 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+export type AffectedMode = 'commit' | 'full';
+
+export type ValidatorId =
+  | 'lint:code'
+  | 'lint:wiki'
+  | 'story:audit'
+  | 'typecheck'
+  | 'typecheck:tools'
+  | 'validate:content'
+  | 'audit:assets';
+
+export interface AffectedPlan {
+  mode: AffectedMode;
+  changedFiles: string[];
+  lintFiles: string[];
+  validators: ValidatorId[];
+  directTests: string[];
+  transitiveTests: string[];
+  testsToRun: string[];
+  deferredTests: string[];
+  reasons: Record<string, string[]>;
+}
+
+export interface AnalyzeOptions {
+  mode?: AffectedMode;
+  skipStatic?: boolean;
+  graph?: RepoGraph;
+}
+
+export const CONTENT_HELPER_FILES = new Set<string>([
+  'tests/support/combat-test-harness.ts',
+  'tests/support/quest-content.ts',
+  'tests/support/world-entity-fixtures.ts',
+  'tests/helpers/story-playthrough.ts',
+]);
+
+export const HARNESS_SYMBOL_BUCKETS: Readonly<Record<string, readonly string[]>> = {
+  loadBattleCatalog: ['battle'],
+  loadItemCatalog: ['items'],
+  loadWardrobeCatalog: ['wardrobe'],
+  loadCharacterStatsCatalog: ['character-stats'],
+  loadCampaignCatalog: ['campaign'],
+  loadCompanionCatalog: ['companions'],
+  loadDropCatalog: ['drops'],
+};
+
+const WORLD_ENTITY_FIXTURE_BUCKETS: Readonly<Record<string, readonly string[]>> = {
+  makeTestDrops: ['drops'],
+  makeTestStats: ['character-stats'],
+  loadRealItems: ['items'],
+};
+
+const OFFICIAL_CONTENT_BUCKETS = [
+  'campaign',
+  'world',
+  'maps',
+  'items',
+  'character-stats',
+  'battle',
+  'story-classes',
+  'companions',
+  'drops',
+  'springs',
+  'shops',
+] as const;
+
+const PLAYTHROUGH_CONTENT_BUCKETS = [
+  'campaign',
+  'world',
+  'maps',
+  'items',
+  'character-stats',
+  'battle',
+  'story-classes',
+  'companions',
+  'drops',
+  'springs',
+] as const;
+
+/** 仅在传递依赖放大时于 commit 阶段延后到 pre-push/deploy 的重型测试（直接命中仍立刻执行）。 */
+export const HEAVY_DEFERRED_ON_TRANSITIVE = new Set<string>([
+  'tests/warrior-viewer.test.ts',
+  'tests/story-runtime.test.ts',
+  'tests/story-director.test.ts',
+  'tests/quest-workbench.test.ts',
+  'tests/world-entity-materialization.test.ts',
+]);
+
+const CAMPAIGN_DIRECT_PREFIXES = [
+  'story-',
+  'quest-',
+  'main-',
+  'boss-',
+  'movement',
+  'inventory',
+  'declarative-',
+  'placement-',
+  'interaction',
+  'world-interaction',
+  'chest-',
+  'navigation-',
+  'event-',
+  'chapter-',
+];
+
+function toPosix(filePath: string): string {
+  return filePath.split(path.sep).join('/');
+}
+
+function stripComments(source: string): string {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/(^|[^:\\])\/\/[^\n]*/g, '$1 ');
+}
+
+function collectCodeFiles(root: string, dirRel: string): string[] {
+  const start = path.join(root, dirRel);
+  if (!fs.existsSync(start)) return [];
+  const results: string[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === 'dist') continue;
+        walk(full);
+      } else if (
+        (entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts')) ||
+        entry.name.endsWith('.mjs') ||
+        entry.name.endsWith('.js')
+      ) {
+        results.push(toPosix(path.relative(root, full)));
+      }
+    }
+  };
+  walk(start);
+  return results.sort();
+}
+
+interface ParsedImport {
+  specifier: string;
+  runtime: boolean;
+  runtimeNames: string[];
+}
+
+function parseNamedRuntimeSpecifiers(clause: string): string[] {
+  const braceMatch = /\{([^}]*)\}/.exec(clause);
+  if (!braceMatch) return [];
+  const names: string[] = [];
+  for (const part of braceMatch[1]!.split(',')) {
+    const trimmed = part.trim();
+    if (!trimmed || /^type\s+/.test(trimmed)) continue;
+    const orig = trimmed.split(/\s+as\s+/)[0]!.trim();
+    if (orig) names.push(orig);
+  }
+  return names;
+}
+
+function parseRuntimeImports(source: string): ParsedImport[] {
+  const clean = stripComments(source);
+  const imports: ParsedImport[] = [];
+
+  const staticRe = /\b(?:import|export)\s+(type\b)?([\s\S]*?)\s+from\s+['"]([^'"]+)['"]/g;
+  let match: RegExpExecArray | null;
+  while ((match = staticRe.exec(clean)) !== null) {
+    const isTypeKeyword = Boolean(match[1]);
+    const clause = match[2]!.trim();
+    const specifier = match[3]!;
+    if (isTypeKeyword) {
+      imports.push({ specifier, runtime: false, runtimeNames: [] });
+      continue;
+    }
+    if (clause.startsWith('*')) {
+      imports.push({ specifier, runtime: true, runtimeNames: ['*'] });
+      continue;
+    }
+    if (clause.startsWith('{') && clause.endsWith('}')) {
+      const names = parseNamedRuntimeSpecifiers(clause);
+      imports.push({ specifier, runtime: names.length > 0, runtimeNames: names });
+      continue;
+    }
+    const named = parseNamedRuntimeSpecifiers(clause);
+    const defaultPart = clause.split('{')[0]!.replace(/,$/, '').trim();
+    const runtimeNames = defaultPart && !/^type\b/.test(defaultPart) ? ['default', ...named] : named;
+    imports.push({ specifier, runtime: true, runtimeNames });
+  }
+
+  const sideEffectRe = /\bimport\s+['"]([^'"]+)['"]/g;
+  while ((match = sideEffectRe.exec(clean)) !== null) {
+    imports.push({ specifier: match[1]!, runtime: true, runtimeNames: [] });
+  }
+
+  const dynamicRe = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+  while ((match = dynamicRe.exec(clean)) !== null) {
+    imports.push({ specifier: match[1]!, runtime: true, runtimeNames: ['*'] });
+  }
+
+  return imports;
+}
+
+function resolveImportPath(fromRel: string, specifier: string, knownFiles: ReadonlySet<string>): string | null {
+  if (!specifier.startsWith('.')) return null;
+  const baseDir = path.posix.dirname(fromRel);
+  const candidate = path.posix.normalize(path.posix.join(baseDir, specifier));
+  if (knownFiles.has(candidate)) return candidate;
+  for (const ext of ['.ts', '.js', '.mjs', '/index.ts', '/index.js']) {
+    if (knownFiles.has(candidate + ext)) return candidate + ext;
+  }
+  return null;
+}
+
+function addMapSet(map: Map<string, Set<string>>, key: string, value: string): void {
+  let set = map.get(key);
+  if (!set) {
+    set = new Set<string>();
+    map.set(key, set);
+  }
+  set.add(value);
+}
+
+export interface RepoGraph {
+  allTests: string[];
+  reverseImports: Map<string, Set<string>>;
+  directContentReaders: Map<string, Set<string>>;
+  indirectContentReaders: Map<string, Set<string>>;
+  fixtureAndToolReaders: Map<string, Set<string>>;
+}
+
+function extractDirectContentBuckets(source: string, knownBuckets: ReadonlySet<string>): Set<string> {
+  const buckets = new Set<string>();
+  const clean = stripComments(source);
+
+  const literalPathRe = /(?:public\/)?content\/([a-z0-9-]+)\.json/g;
+  let match: RegExpExecArray | null;
+  while ((match = literalPathRe.exec(clean)) !== null) {
+    if (knownBuckets.has(match[1]!)) buckets.add(match[1]!);
+  }
+
+  if (/(?:public\/)?content\/maps\b|['"`]maps\/|\/maps\//.test(clean)) {
+    buckets.add('maps');
+  }
+
+  const readHelperRe = /\b(?:read|readJson|readContent|loadContentCatalog)\s*(?:<[^>]*>)?\s*\(\s*['"](?:content\/)?([a-z0-9-]+)(?:\.json)?['"]\s*\)/g;
+  while ((match = readHelperRe.exec(clean)) !== null) {
+    if (knownBuckets.has(match[1]!)) buckets.add(match[1]!);
+  }
+
+  // 动态按 world.maps[].file 读取地图文件（例如 tests/chest-reachability.test.ts）
+  if (buckets.has('world') && /\.file\b/.test(clean) && /readFile(?:Sync)?\s*\(/.test(clean)) {
+    buckets.add('maps');
+  }
+
+  return buckets;
+}
+
+function isCampaignDirectTest(testRel: string): boolean {
+  const base = path.posix.basename(testRel);
+  return CAMPAIGN_DIRECT_PREFIXES.some(prefix => base.startsWith(prefix));
+}
+
+function recordBarrelUsage(
+  fileRel: string,
+  target: string,
+  runtimeNames: readonly string[],
+  directContentReaders: Map<string, Set<string>>,
+  indirectContentReaders: Map<string, Set<string>>,
+): void {
+  if (target === 'tests/support/combat-test-harness.ts') {
+    for (const name of runtimeNames) {
+      if (name === '*') {
+        for (const list of Object.values(HARNESS_SYMBOL_BUCKETS)) {
+          for (const bucket of list) addMapSet(directContentReaders, bucket, fileRel);
+        }
+      } else {
+        const list = HARNESS_SYMBOL_BUCKETS[name];
+        if (list) {
+          for (const bucket of list) addMapSet(directContentReaders, bucket, fileRel);
+        }
+      }
+    }
+    return;
+  }
+
+  if (target === 'tests/support/world-entity-fixtures.ts') {
+    for (const name of runtimeNames) {
+      if (name === '*') {
+        for (const list of Object.values(WORLD_ENTITY_FIXTURE_BUCKETS)) {
+          for (const bucket of list) addMapSet(directContentReaders, bucket, fileRel);
+        }
+      } else {
+        const list = WORLD_ENTITY_FIXTURE_BUCKETS[name];
+        if (list) {
+          for (const bucket of list) addMapSet(directContentReaders, bucket, fileRel);
+        }
+      }
+    }
+    return;
+  }
+
+  if (target === 'tests/support/quest-content.ts') {
+    const loadsContent = runtimeNames.includes('*') || runtimeNames.includes('loadOfficialQuestContent');
+    if (!loadsContent) return;
+    for (const bucket of OFFICIAL_CONTENT_BUCKETS) {
+      if (bucket === 'campaign' && !isCampaignDirectTest(fileRel)) {
+        addMapSet(indirectContentReaders, bucket, fileRel);
+      } else {
+        addMapSet(directContentReaders, bucket, fileRel);
+      }
+    }
+    return;
+  }
+
+  if (target === 'tests/helpers/story-playthrough.ts') {
+    for (const bucket of PLAYTHROUGH_CONTENT_BUCKETS) {
+      if (bucket === 'campaign' && !isCampaignDirectTest(fileRel)) {
+        addMapSet(indirectContentReaders, bucket, fileRel);
+      } else {
+        addMapSet(directContentReaders, bucket, fileRel);
+      }
+    }
+  }
+}
+
+export function buildRepoGraph(root: string): RepoGraph {
+  const srcFiles = collectCodeFiles(root, 'src');
+  const toolFiles = collectCodeFiles(root, 'tools');
+  const testFiles = collectCodeFiles(root, 'tests');
+  const allCodeFiles = [...srcFiles, ...toolFiles, ...testFiles];
+  const knownFiles = new Set<string>(allCodeFiles);
+  const allTests = testFiles.filter(f => path.posix.dirname(f) === 'tests' && f.endsWith('.test.ts'));
+
+  const knownBuckets = new Set<string>(['maps']);
+  const contentDir = path.join(root, 'public', 'content');
+  if (fs.existsSync(contentDir)) {
+    for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
+      if (entry.isFile() && entry.name.endsWith('.json')) {
+        knownBuckets.add(entry.name.slice(0, -'.json'.length));
+      }
+    }
+  }
+
+  const reverseImports = new Map<string, Set<string>>();
+  const directContentReaders = new Map<string, Set<string>>();
+  const indirectContentReaders = new Map<string, Set<string>>();
+  const fixtureAndToolReaders = new Map<string, Set<string>>();
+
+  for (const fileRel of allCodeFiles) {
+    const content = fs.readFileSync(path.join(root, fileRel), 'utf8');
+    const isContentHelper = CONTENT_HELPER_FILES.has(fileRel);
+
+    const parsedImports = parseRuntimeImports(content);
+    for (const imp of parsedImports) {
+      if (!imp.runtime) continue;
+      const target = resolveImportPath(fileRel, imp.specifier, knownFiles);
+      if (!target) continue;
+      addMapSet(reverseImports, target, fileRel);
+      recordBarrelUsage(fileRel, target, imp.runtimeNames, directContentReaders, indirectContentReaders);
+    }
+
+    if (!isContentHelper && (fileRel.startsWith('tests/') || fileRel.startsWith('tools/'))) {
+      for (const bucket of extractDirectContentBuckets(content, knownBuckets)) {
+        addMapSet(directContentReaders, bucket, fileRel);
+      }
+    }
+
+    if (fileRel.startsWith('tests/')) {
+      const fixtureRe = /fixtures\/([a-zA-Z0-9._-]+)/g;
+      let match: RegExpExecArray | null;
+      while ((match = fixtureRe.exec(content)) !== null) {
+        addMapSet(fixtureAndToolReaders, `tests/fixtures/${match[1]!}`, fileRel);
+      }
+      const toolRefRe = /(?:\.\.\/)?tools\/([a-zA-Z0-9._/-]+\.(?:ts|mjs|js))/g;
+      while ((match = toolRefRe.exec(content)) !== null) {
+        addMapSet(fixtureAndToolReaders, `tools/${match[1]!}`, fileRel);
+      }
+      if (/config\/endpoints\.json/.test(content)) {
+        addMapSet(fixtureAndToolReaders, 'config/endpoints.json', fileRel);
+      }
+    }
+  }
+
+  return { allTests, reverseImports, directContentReaders, indirectContentReaders, fixtureAndToolReaders };
+}
+
+function collectTestImporters(
+  seeds: readonly string[],
+  reverseImports: ReadonlyMap<string, Set<string>>,
+  allTestsSet: ReadonlySet<string>,
+): { direct: Set<string>; transitive: Set<string> } {
+  const direct = new Set<string>();
+  const transitive = new Set<string>();
+  const visited = new Set<string>();
+  const queue: { file: string; depth: number }[] = [];
+
+  for (const seed of seeds) {
+    if (visited.has(seed)) continue;
+    visited.add(seed);
+    if (allTestsSet.has(seed)) {
+      direct.add(seed);
+    }
+    queue.push({ file: seed, depth: 0 });
+  }
+
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const parents = reverseImports.get(current.file);
+    if (!parents) continue;
+    for (const parent of parents) {
+      if (visited.has(parent)) continue;
+      visited.add(parent);
+      const nextDepth = current.depth + 1;
+      if (allTestsSet.has(parent)) {
+        if (nextDepth <= 1) direct.add(parent);
+        else transitive.add(parent);
+      }
+      queue.push({ file: parent, depth: nextDepth });
+    }
+  }
+
+  return { direct, transitive };
+}
+
+function contentBucketForFile(rel: string): string | null {
+  if (!rel.startsWith('public/content/')) return null;
+  const sub = rel.slice('public/content/'.length);
+  if (sub.startsWith('maps/')) return 'maps';
+  if (sub.endsWith('.json') && !sub.includes('/')) {
+    return sub.slice(0, -'.json'.length);
+  }
+  return null;
+}
+
+export function analyzeAffected(
+  root: string,
+  rawChangedFiles: readonly string[],
+  options: AnalyzeOptions = {},
+): AffectedPlan {
+  const mode: AffectedMode = options.mode ?? 'commit';
+  const skipStatic = options.skipStatic ?? false;
+  const changedFiles = [...new Set(rawChangedFiles.map(f => toPosix(f).replace(/^\.\//, '')).filter(Boolean))].sort();
+  const graph = options.graph ?? buildRepoGraph(root);
+  const allTestsSet = new Set<string>(graph.allTests);
+
+  const validators = new Set<ValidatorId>();
+  const lintFiles = new Set<string>();
+  const directTests = new Set<string>();
+  const transitiveTests = new Set<string>();
+  const deferredTests = new Set<string>();
+  const reasons = new Map<string, Set<string>>();
+
+  const recordReason = (testFile: string, reason: string): void => {
+    addMapSet(reasons, testFile, reason);
+  };
+
+  for (const changed of changedFiles) {
+    if (changed.endsWith('.ts') && !changed.endsWith('.d.ts')) {
+      if (changed.startsWith('src/') || changed.startsWith('tests/')) {
+        validators.add('typecheck');
+        validators.add('lint:code');
+        lintFiles.add(changed);
+      }
+      if (changed.startsWith('tools/')) {
+        validators.add('typecheck:tools');
+        validators.add('lint:code');
+        lintFiles.add(changed);
+      }
+    }
+
+    if (changed.startsWith('src/') && allTestsSet.has('tests/domain-dag-and-session-collaborators.test.ts')) {
+      directTests.add('tests/domain-dag-and-session-collaborators.test.ts');
+      recordReason('tests/domain-dag-and-session-collaborators.test.ts', `src-layer:${changed}`);
+    }
+
+    if (changed.startsWith('docs/') || changed === 'AGENTS.md' || changed.endsWith('/AGENTS.md')) {
+      validators.add('lint:wiki');
+    }
+
+    if (changed.startsWith('public/assets/') || changed.startsWith('asset-source/')) {
+      validators.add('audit:assets');
+    }
+
+    if (changed.startsWith('public/content/')) {
+      validators.add('validate:content');
+      if (changed === 'public/content/campaign.json') {
+        validators.add('story:audit');
+      }
+    }
+
+    if (changed === 'src/application/content-validation.ts' || changed === 'src/application/world-campaign-validation.ts' || changed === 'src/application/story-ownership-validation.ts' || changed === 'tools/validate-content.ts') {
+      validators.add('validate:content');
+    }
+
+    // 1. 直接或传递导入依赖图（src / tools / tests）
+    if (changed.startsWith('src/') || changed.startsWith('tools/') || changed.startsWith('tests/')) {
+      const seeds = [changed];
+      const refReaders = graph.fixtureAndToolReaders.get(changed);
+      if (refReaders) seeds.push(...refReaders);
+      const { direct, transitive } = collectTestImporters(seeds, graph.reverseImports, allTestsSet);
+      for (const testFile of direct) {
+        directTests.add(testFile);
+        recordReason(testFile, `direct:${changed}`);
+      }
+      for (const testFile of transitive) {
+        if (!directTests.has(testFile)) transitiveTests.add(testFile);
+        recordReason(testFile, `import:${changed}`);
+      }
+    }
+
+    // 2. 非代码配置文件（config/endpoints.json 等）
+    if (changed === 'config/endpoints.json') {
+      const refReaders = graph.fixtureAndToolReaders.get(changed);
+      if (refReaders) {
+        const { direct, transitive } = collectTestImporters([...refReaders], graph.reverseImports, allTestsSet);
+        for (const testFile of [...direct, ...transitive]) {
+          directTests.add(testFile);
+          recordReason(testFile, `config:${changed}`);
+        }
+      }
+    }
+
+    // 3. 内容文件（public/content/**）
+    const bucket = contentBucketForFile(changed);
+    if (bucket) {
+      const directSeeds = [...(graph.directContentReaders.get(bucket) ?? [])];
+      const directHit = collectTestImporters(directSeeds, graph.reverseImports, allTestsSet);
+      for (const testFile of [...directHit.direct, ...directHit.transitive]) {
+        directTests.add(testFile);
+        recordReason(testFile, `content:${bucket}`);
+      }
+
+      const indirectSeeds = [...(graph.indirectContentReaders.get(bucket) ?? [])];
+      const indirectHit = collectTestImporters(indirectSeeds, graph.reverseImports, allTestsSet);
+      for (const testFile of [...indirectHit.direct, ...indirectHit.transitive]) {
+        if (directTests.has(testFile)) continue;
+        if (mode === 'commit') {
+          deferredTests.add(testFile);
+          recordReason(testFile, `deferred-indirect-content:${bucket}`);
+        } else {
+          transitiveTests.add(testFile);
+          recordReason(testFile, `indirect-content:${bucket}`);
+        }
+      }
+    }
+  }
+
+  // 在 commit 模式下，仅对纯传递命中的极端重型测试延后到 pre-push/deploy；直接命中仍运行。
+  for (const testFile of [...transitiveTests]) {
+    if (directTests.has(testFile)) {
+      transitiveTests.delete(testFile);
+      continue;
+    }
+    if (mode === 'commit' && HEAVY_DEFERRED_ON_TRANSITIVE.has(testFile)) {
+      transitiveTests.delete(testFile);
+      deferredTests.add(testFile);
+      recordReason(testFile, 'deferred-heavy-transitive');
+    }
+  }
+
+  for (const testFile of directTests) deferredTests.delete(testFile);
+
+  const validatorOrder: ValidatorId[] = [
+    'lint:code',
+    'lint:wiki',
+    'story:audit',
+    'typecheck',
+    'typecheck:tools',
+    'validate:content',
+    'audit:assets',
+  ];
+  const orderedValidators = skipStatic ? [] : validatorOrder.filter(v => validators.has(v));
+
+  const sortedDirect = [...directTests].sort();
+  const sortedTransitive = [...transitiveTests].sort();
+  const sortedDeferred = [...deferredTests].sort();
+  const testsToRun = [...sortedDirect, ...sortedTransitive];
+
+  const reasonsObj: Record<string, string[]> = {};
+  for (const [key, set] of [...reasons.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    reasonsObj[key] = [...set].sort();
+  }
+
+  return {
+    mode,
+    changedFiles,
+    lintFiles: [...lintFiles].sort(),
+    validators: orderedValidators,
+    directTests: sortedDirect,
+    transitiveTests: sortedTransitive,
+    testsToRun,
+    deferredTests: sortedDeferred,
+    reasons: reasonsObj,
+  };
+}
+
+function runGit(root: string, args: string[]): string {
+  const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(`git ${args.join(' ')} 失败：${result.stderr.trim() || `exit ${result.status}`}`);
+  }
+  return result.stdout;
+}
+
+function splitLines(text: string): string[] {
+  return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+}
+
+export function detectChangedFiles(
+  root: string,
+  selector: { staged?: boolean; base?: string; commit?: string; includeWorking?: boolean },
+): string[] {
+  const files = new Set<string>();
+  if (selector.commit) {
+    for (const line of splitLines(runGit(root, ['diff-tree', '--no-commit-id', '--name-only', '-r', '-m', '--first-parent', selector.commit]))) {
+      files.add(line);
+    }
+    return [...files].sort();
+  }
+  if (selector.staged) {
+    for (const line of splitLines(runGit(root, ['diff', '--cached', '--name-only', '--diff-filter=ACMRD']))) {
+      files.add(line);
+    }
+    return [...files].sort();
+  }
+  if (selector.base) {
+    for (const line of splitLines(runGit(root, ['diff', '--name-only', '--diff-filter=ACMRD', `${selector.base}...HEAD`]))) {
+      files.add(line);
+    }
+    if (selector.includeWorking) {
+      for (const line of splitLines(runGit(root, ['diff', '--name-only', '--diff-filter=ACMRD', 'HEAD']))) files.add(line);
+      for (const line of splitLines(runGit(root, ['ls-files', '--others', '--exclude-standard']))) files.add(line);
+    }
+    return [...files].sort();
+  }
+  for (const line of splitLines(runGit(root, ['diff', '--name-only', '--diff-filter=ACMRD', 'HEAD']))) files.add(line);
+  for (const line of splitLines(runGit(root, ['ls-files', '--others', '--exclude-standard']))) files.add(line);
+  return [...files].sort();
+}
+
+function runStep(root: string, label: string, command: string, args: string[]): number {
+  console.log(`\n[test-affected] ${label}`);
+  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' });
+  if (result.error) {
+    console.error(`[test-affected] 启动失败：${result.error.message}`);
+    return 1;
+  }
+  if (result.signal) {
+    console.error(`[test-affected] 被信号 ${result.signal} 中断`);
+    return 1;
+  }
+  return result.status ?? 1;
+}
+
+function executePlan(root: string, plan: AffectedPlan): number {
+  const tscBin = path.join(root, 'node_modules', 'typescript', 'bin', 'tsc');
+
+  for (const validator of plan.validators) {
+    let status = 0;
+    switch (validator) {
+      case 'lint:code':
+        status = runStep(
+          root,
+          `lint:code (${plan.lintFiles.length} 个变更 TS 文件)`,
+          process.execPath,
+          ['tools/lint-code.ts', '--files', ...plan.lintFiles],
+        );
+        break;
+      case 'lint:wiki':
+        status = runStep(root, 'lint:wiki', process.execPath, ['tools/lint-wiki.ts']);
+        break;
+      case 'story:audit':
+        status = runStep(root, 'story:audit', process.execPath, ['tools/story-map.ts', '--audit']);
+        break;
+      case 'typecheck':
+        status = runStep(root, 'typecheck', process.execPath, [tscBin, '--noEmit']);
+        break;
+      case 'typecheck:tools':
+        status = runStep(root, 'typecheck:tools', process.execPath, [tscBin, '-p', 'tsconfig.tools.json', '--noEmit']);
+        break;
+      case 'validate:content':
+        status = runStep(root, 'validate:content', process.execPath, ['tools/validate-content.ts']);
+        break;
+      case 'audit:assets':
+        status = runStep(root, 'audit:assets', process.execPath, ['tools/prune-assets.ts', '--check']);
+        break;
+    }
+    if (status !== 0) return status;
+  }
+
+  if (plan.testsToRun.length === 0) {
+    console.log('[test-affected] 无受影响的测试文件需要运行。');
+    return 0;
+  }
+
+  const concurrency = Math.max(1, Math.min(os.availableParallelism(), 6));
+  return runStep(
+    root,
+    `运行 ${plan.testsToRun.length} 个受影响测试文件（直接 ${plan.directTests.length} + 传递 ${plan.transitiveTests.length}，并发 ${concurrency}）`,
+    process.execPath,
+    ['--test', `--test-concurrency=${concurrency}`, ...plan.testsToRun],
+  );
+}
+
+interface CliArgs {
+  staged: boolean;
+  base?: string;
+  commit?: string;
+  includeWorking: boolean;
+  mode?: AffectedMode;
+  dryRun: boolean;
+  json: boolean;
+  skipStatic: boolean;
+  explicitFiles: string[];
+}
+
+function parseCliArgs(argv: readonly string[]): CliArgs {
+  const args: CliArgs = {
+    staged: false,
+    includeWorking: false,
+    dryRun: false,
+    json: false,
+    skipStatic: false,
+    explicitFiles: [],
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i]!;
+    if (token === '--staged') args.staged = true;
+    else if (token === '--include-working') args.includeWorking = true;
+    else if (token === '--dry-run') args.dryRun = true;
+    else if (token === '--json') args.json = true;
+    else if (token === '--skip-static') args.skipStatic = true;
+    else if (token === '--base') args.base = argv[++i];
+    else if (token.startsWith('--base=')) args.base = token.slice('--base='.length);
+    else if (token === '--commit') args.commit = argv[++i];
+    else if (token.startsWith('--commit=')) args.commit = token.slice('--commit='.length);
+    else if (token === '--mode') {
+      const value = argv[++i];
+      if (value === 'commit' || value === 'full') args.mode = value;
+      else throw new Error(`无效 --mode：${value ?? ''}`);
+    } else if (token.startsWith('--mode=')) {
+      const value = token.slice('--mode='.length);
+      if (value === 'commit' || value === 'full') args.mode = value;
+      else throw new Error(`无效 --mode：${value}`);
+    } else if (token === '--files') {
+      while (i + 1 < argv.length && !argv[i + 1]!.startsWith('--')) {
+        args.explicitFiles.push(argv[++i]!);
+      }
+    } else {
+      throw new Error(`未知参数：${token}`);
+    }
+  }
+  return args;
+}
+
+function main(): number {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const cli = parseCliArgs(process.argv.slice(2));
+  const mode: AffectedMode = cli.mode ?? (cli.base ? 'full' : 'commit');
+
+  const changedFiles = cli.explicitFiles.length > 0
+    ? cli.explicitFiles
+    : detectChangedFiles(root, {
+        staged: cli.staged,
+        base: cli.base,
+        commit: cli.commit,
+        includeWorking: cli.includeWorking,
+      });
+
+  if (changedFiles.length === 0) {
+    if (cli.json) {
+      console.log(JSON.stringify({ mode, changedFiles: [], validators: [], testsToRun: [], deferredTests: [] }, null, 2));
+    } else {
+      console.log('[test-affected] 没有检测到变更文件，跳过检查。');
+    }
+    return 0;
+  }
+
+  const plan = analyzeAffected(root, changedFiles, { mode, skipStatic: cli.skipStatic });
+
+  if (cli.json) {
+    console.log(JSON.stringify(plan, null, 2));
+    return 0;
+  }
+
+  console.log(`[test-affected] 模式=${plan.mode}，变更文件=${plan.changedFiles.length}，校验=${plan.validators.join(', ') || '无'}，测试=${plan.testsToRun.length}（直接 ${plan.directTests.length} / 传递 ${plan.transitiveTests.length} / 延后 ${plan.deferredTests.length}）`);
+  if (plan.deferredTests.length > 0) {
+    console.log(`[test-affected] 延后至 pre-push/deploy 的重型/间接测试：${plan.deferredTests.length} 个`);
+  }
+
+  if (cli.dryRun) {
+    for (const file of plan.testsToRun) {
+      const why = (plan.reasons[file] ?? []).slice(0, 3).join(', ');
+      console.log(`  RUN   ${file}${why ? `  (${why})` : ''}`);
+    }
+    for (const file of plan.deferredTests) {
+      console.log(`  DEFER ${file}`);
+    }
+    return 0;
+  }
+
+  return executePlan(root, plan);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    process.exitCode = main();
+  } catch (error) {
+    console.error(`[test-affected] ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+  }
+}
