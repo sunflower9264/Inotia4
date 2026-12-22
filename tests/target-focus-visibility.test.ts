@@ -13,7 +13,7 @@ import {
   loadWardrobeCatalog,
 } from './support/combat-test-harness.ts';
 import { PLAYER_RING_FILE, TARGET_RING_FILE } from '../src/rendering/target-focus-assets.ts';
-import { createFakePhaserScene, createTestWorldCombat } from './support/world-combat-fixture.ts';
+import { createFakeCombatPhaserScene, createTestWorldCombat, type FakeDisplayNode } from './support/world-combat-fixture.ts';
 
 function stripActorFiles(actor: ActorDefinition): ActorDefinition {
   const clips: ActorDefinition['clips'] = {};
@@ -22,64 +22,6 @@ function stripActorFiles(actor: ActorDefinition): ActorDefinition {
     clips[name] = { ...clip, layers: clip.layers.map(layer => ({ ...layer, file: '' })) };
   }
   return { ...actor, clips };
-}
-
-type FakeDisplay = Record<string, unknown> & {
-  x: number;
-  y: number;
-  visible: boolean;
-  active: boolean;
-  setVisible(value: boolean): FakeDisplay;
-  setActive(value: boolean): FakeDisplay;
-};
-
-function completePhaserScene() {
-  const base = createFakePhaserScene();
-  const baseAdd = base.add as unknown as {
-    sprite: (...args: unknown[]) => Record<string, unknown>;
-    container: (x?: number, y?: number, children?: unknown[]) => Record<string, unknown>;
-    image: (...args: unknown[]) => Record<string, unknown>;
-  };
-  const baseTweens = base.tweens as unknown as Record<string, unknown>;
-  const containers: Record<string, unknown>[] = [];
-  const images: { key: string; node: FakeDisplay }[] = [];
-  const scene = createFakePhaserScene({
-    tweens: { ...baseTweens, killTweensOf: () => {}, getTweensOf: () => [] },
-    add: {
-      ...baseAdd,
-      container: (...args: [number?, number?, unknown[]?]) => {
-        const container = baseAdd.container(...args);
-        containers.push(container);
-        return container;
-      },
-      image: (...args: unknown[]) => {
-        const node = baseAdd.image(...args) as FakeDisplay;
-        images.push({ key: String(args[2] ?? ''), node });
-        return node;
-      },
-      sprite: (...args: unknown[]) => {
-        const sprite = baseAdd.sprite(...args);
-        const anims = sprite.anims as Record<string, unknown>;
-        Object.assign(anims, {
-          isPlaying: false,
-          getProgress: () => 0,
-          create: (config: unknown) => { const anim = { ...(config as object), destroy: () => {} }; anims.currentAnim = anim; return anim; },
-        });
-        return Object.assign(sprite, {
-          scene,
-          texture: sprite.texture ?? { key: '' },
-          setTexture() { return sprite; },
-          play() { anims.isPlaying = true; return sprite; },
-          setPosition() { return sprite; },
-          setOrigin() { return sprite; },
-          setBlendMode() { return sprite; },
-          setScale() { return sprite; },
-          setVisible() { return sprite; },
-        });
-      },
-    },
-  });
-  return { scene, containers, images };
 }
 
 function localBattleCatalog(base = loadBattleCatalog()): BattleCatalog {
@@ -119,7 +61,7 @@ async function focusWorld() {
     exits: [],
     enemySpawns: [{ id: 'slot', enemyId: 'slime-scout', x: 80, y: 64 }],
   };
-  const phaser = completePhaserScene();
+  const phaser = createFakeCombatPhaserScene();
   const world = await createTestWorldCombat({
     phaserScene: phaser.scene,
     hero,
@@ -142,13 +84,13 @@ async function focusWorld() {
     assert.ok(image, `缺少选中圈贴图：${key}`);
     return image.node;
   };
-  const enemyContainer = () => {
+  const enemyContainer = (): FakeDisplayNode => {
     const position = enemyPos();
     const container = phaser.containers.find(
       candidate => candidate.x === position.x && candidate.y === position.y,
     );
     assert.ok(container, '敌人容器应已创建');
-    return container as unknown as FakeDisplay;
+    return container;
   };
   return {
     world,

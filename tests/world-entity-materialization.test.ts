@@ -1,164 +1,34 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { parseCharacterStats } from '../src/application/content-validation.ts';
 import type { Campaign } from '../src/domain/campaign.ts';
-import { BattleCharacter, type CharacterStatsCatalog } from '../src/domain/character-stats.ts';
-import type { ActorDefinition, EntityPlacement, WorldIndex, WorldMap } from '../src/domain/content.ts';
-import type { DropCatalog } from '../src/domain/drops.ts';
-import type { ItemCatalog, ItemDefinition } from '../src/domain/items.ts';
+import { BattleCharacter } from '../src/domain/character-stats.ts';
+import type { ActorDefinition, EntityPlacement, WorldIndex } from '../src/domain/content.ts';
 import { placementMayBeInactive } from '../src/domain/map-placement.ts';
 import { validateSceneSnapshot } from '../src/domain/scene-snapshot.ts';
 import { generateMapEntities } from '../src/domain/scene-visit.ts';
 import { Session } from '../src/domain/session.ts';
-import type { SpringCatalog } from '../src/domain/springs.ts';
 import { findSceneActor } from '../src/domain/story-scene.ts';
 import { createFakePhaserScene, installPhaserStubHooks } from './support/world-combat-fixture.ts';
+import {
+  type FakeWorldCharacter,
+  loadRealItems as realItems,
+  makeTestActor as makeActor,
+  makeTestCampaign as makeCampaign,
+  makeTestCharacter as makeCharacter,
+  makeTestDrops as makeDrops,
+  makeTestItem as makeItem,
+  makeTestItemCatalog as makeItemCatalog,
+  makeTestMap as makeMap,
+  makeTestSprings as makeSprings,
+  makeTestStats as makeStats,
+} from './support/world-entity-fixtures.ts';
 import { buildTestWorldScene, loadWorldSceneClass } from './support/world-scene-fixture.ts';
 
 const WorldScene = await loadWorldSceneClass();
 const phaserHook = installPhaserStubHooks();
 const { openWorldEntry } = await import('../src/scenes/world-entry.ts');
 phaserHook.deregister();
-
-function makeActor(id: string, extra: Partial<ActorDefinition> = {}): ActorDefinition {
-  const idle = (facing: string) => ({
-    frameWidth: 16,
-    frameHeight: 16,
-    frames: 1,
-    originX: 0.5,
-    originY: 1,
-    frameRate: 6,
-    mirrorX: false,
-    layers: [{ key: `${id}-${facing}`, file: '', blend: 'normal' as const }],
-  });
-  return {
-    id,
-    name: id,
-    description: '',
-    portrait: null,
-    collision: { x: -8, y: -8, width: 16, height: 16 },
-    clips: { 'idle-south': idle('south'), 'idle-east': idle('east'), 'idle-west': idle('west'), 'idle-north': idle('north') },
-    ...extra,
-  };
-}
-
-function makeItem(id: string): ItemDefinition {
-  return {
-    name: id,
-    description: id,
-    category: 'quest',
-    icon: '',
-    groundSprite: { file: '', width: 16, height: 16, anchorX: 0.5, anchorY: 1 },
-    kind: 'quest',
-    typeName: '任务物品',
-    stackable: true,
-    discardable: false,
-    shortcut: false,
-    level: 1,
-    basePrice: 1,
-    storeListed: false,
-  };
-}
-
-function makeItemCatalog(ids: readonly string[] = ['quest-gem']): ItemCatalog {
-  return {
-    items: Object.fromEntries(ids.map(id => [id, makeItem(id)])),
-    startingEquipment: {},
-    startingInventory: [],
-    startingShortcut: '',
-    dualWieldClasses: [],
-    merchantItems: [],
-    classSkills: { vanguard: [] },
-    recipes: {},
-  };
-}
-
-function makeCampaign(patch: Partial<Campaign> = {}): Campaign {
-  return {
-    version: 2,
-    contentVersion: 1,
-    start: { map: 'arena', x: 64, y: 64, actor: 'hero', facing: 'south', script: 'intro' },
-    scripts: {
-      intro: { entry: 'n1', nodes: [{ id: 'n1', presentation: [], commands: [], exit: { type: 'end' } }] },
-    },
-    events: [],
-    quests: [],
-    questGroups: [],
-    placements: [],
-    ...patch,
-  };
-}
-
-function makeMap(id: string, patch: Partial<WorldMap> = {}): WorldMap {
-  return {
-    id,
-    name: id,
-    width: 320,
-    height: 320,
-    tileSize: 16,
-    columns: 20,
-    rows: 20,
-    blocked: new Array(400).fill(false),
-    ground: `assets/${id}-ground.png`,
-    canopy: `assets/${id}-canopy.png`,
-    features: [],
-    entities: [],
-    exits: [],
-    lootLevel: 1,
-    ...patch,
-  };
-}
-
-function makeSprings(): SpringCatalog {
-  return { version: 1, empty: 'spring-empty', springs: [], effects: [] };
-}
-
-function makeDrops(): DropCatalog {
-  return JSON.parse(fs.readFileSync(new URL('../public/content/drops.json', import.meta.url), 'utf8')) as DropCatalog;
-}
-
-function makeStats(): CharacterStatsCatalog {
-  return parseCharacterStats(JSON.parse(fs.readFileSync(new URL('../public/content/character-stats.json', import.meta.url), 'utf8')));
-}
-
-function realItems(): ItemCatalog {
-  return JSON.parse(fs.readFileSync(new URL('../public/content/items.json', import.meta.url), 'utf8')) as ItemCatalog;
-}
-
-interface FakeCharacter {
-  entity: EntityPlacement;
-  actor: ActorDefinition;
-  container: {
-    x: number;
-    y: number;
-    visible: boolean;
-    alpha: number;
-    active: boolean;
-    setVisible(value: boolean): FakeCharacter['container'];
-    setAlpha(value: number): FakeCharacter['container'];
-    addAt(): FakeCharacter['container'];
-    destroy(): void;
-  };
-  marker: null;
-  layers: unknown[];
-  clipName?: string;
-}
-
-function makeCharacter(entity: EntityPlacement, actor: ActorDefinition = makeActor(entity.actor)): FakeCharacter {
-  const container: FakeCharacter['container'] = {
-    x: entity.x,
-    y: entity.y,
-    visible: true,
-    alpha: 1,
-    active: true,
-    setVisible(value: boolean) { this.visible = value; return this; },
-    setAlpha(value: number) { this.alpha = value; return this; },
-    addAt() { return this; },
-    destroy() { this.active = false; },
-  };
-  return { entity, actor, container, marker: null, layers: [] };
-}
 
 test('refreshState syncs static-replacement drift when a conditional placement flips outside projectStoryWorld', () => {
   const staticEntity: EntityPlacement = {
@@ -190,7 +60,7 @@ test('refreshState syncs static-replacement drift when a conditional placement f
   const placementChar = makeCharacter(placement, movedActor);
   const removed: unknown[] = [];
   const placed: unknown[][] = [];
-  const created: FakeCharacter[] = [];
+  const created: FakeWorldCharacter[] = [];
 
   const scene = buildTestWorldScene(WorldScene, {
     map,
@@ -331,7 +201,7 @@ test('destroying a materialized chest during fade stops its tween and clears the
   const session = new Session(campaign, undefined, undefined, makeItemCatalog());
   session.enterMap('arena');
   session.mark('chest-visible');
-  const created: FakeCharacter[] = [];
+  const created: FakeWorldCharacter[] = [];
   const scene = buildTestWorldScene(WorldScene, {
     map,
     characters: [],
@@ -487,7 +357,7 @@ test('on-demand materialization in refreshState handles conditional placements, 
     },
     movement: {
       setEnabled() {},
-      remove(visual: FakeCharacter) { destroyedIds.push(visual.entity.id); },
+      remove(visual: FakeWorldCharacter) { destroyedIds.push(visual.entity.id); },
       placeAll() {},
       register() {},
     },
@@ -798,7 +668,7 @@ test('captureStoryScene emits lightweight hidden records for unmaterialized plac
       ui: {},
     },
     movement: {
-      position: (visual: FakeCharacter) => ({ x: visual.container.x, y: visual.container.y }),
+      position: (visual: FakeWorldCharacter) => ({ x: visual.container.x, y: visual.container.y }),
       setEnabled() {},
       remove() {},
       placeAll() {},

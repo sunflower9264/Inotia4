@@ -294,6 +294,61 @@ export function createFakePhaserScene(overrides: Record<string, unknown> = {}): 
   return scene as unknown as Phaser.Scene;
 }
 
+export interface FakeCombatPhaserScene {
+  scene: Phaser.Scene;
+  containers: FakeDisplayNode[];
+  images: { key: string; node: FakeDisplayNode }[];
+}
+
+export function createFakeCombatPhaserScene(): FakeCombatPhaserScene {
+  const base = createFakePhaserScene();
+  const baseAdd = base.add as unknown as {
+    sprite: (...args: unknown[]) => Record<string, unknown>;
+    container: (x?: number, y?: number, children?: unknown[]) => Record<string, unknown>;
+    image: (...args: unknown[]) => Record<string, unknown>;
+  };
+  const baseTweens = base.tweens as unknown as Record<string, unknown>;
+  const containers: FakeDisplayNode[] = [];
+  const images: { key: string; node: FakeDisplayNode }[] = [];
+  const scene = createFakePhaserScene({
+    tweens: { ...baseTweens, killTweensOf: () => {}, getTweensOf: () => [] },
+    add: {
+      ...baseAdd,
+      container: (...args: [number?, number?, unknown[]?]) => {
+        const container = baseAdd.container(...args) as unknown as FakeDisplayNode;
+        containers.push(container);
+        return container;
+      },
+      image: (...args: unknown[]) => {
+        const node = baseAdd.image(...args) as unknown as FakeDisplayNode;
+        images.push({ key: String(args[2] ?? ''), node });
+        return node;
+      },
+      sprite: (...args: unknown[]) => {
+        const sprite = baseAdd.sprite(...args);
+        const anims = sprite.anims as Record<string, unknown>;
+        Object.assign(anims, {
+          isPlaying: false,
+          getProgress: () => 0,
+          create: (config: unknown) => { const anim = { ...(config as object), destroy: () => {} }; anims.currentAnim = anim; return anim; },
+        });
+        return Object.assign(sprite, {
+          scene,
+          texture: sprite.texture ?? { key: '' },
+          setTexture() { return sprite; },
+          play() { anims.isPlaying = true; return sprite; },
+          setPosition() { return sprite; },
+          setOrigin() { return sprite; },
+          setBlendMode() { return sprite; },
+          setScale() { return sprite; },
+          setVisible() { return sprite; },
+        });
+      },
+    },
+  });
+  return { scene, containers, images };
+}
+
 export function createFakeMovementWorld(navigation: NavigationWorld): MovementWorld & {
   positions: Map<CharacterVisual, Point>;
   moved: Point[];

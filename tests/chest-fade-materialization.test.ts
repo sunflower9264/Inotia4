@@ -2,109 +2,22 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { parseCharacterStats } from '../src/application/content-validation.ts';
-import type { Campaign } from '../src/domain/campaign.ts';
 import { BattleCharacter } from '../src/domain/character-stats.ts';
 import { CHEST_OPEN_MS } from '../src/domain/chests.ts';
-import type { ActorDefinition, EntityPlacement, WorldMap } from '../src/domain/content.ts';
+import type { EntityPlacement } from '../src/domain/content.ts';
 import type { DropCatalog } from '../src/domain/drops.ts';
 import type { ItemCatalog } from '../src/domain/items.ts';
 import { Session } from '../src/domain/session.ts';
+import {
+  type FakeWorldCharacter,
+  makeTestActor as makeActor,
+  makeTestCampaign as makeCampaign,
+  makeTestCharacter as makeCharacter,
+  makeTestMap as makeMap,
+} from './support/world-entity-fixtures.ts';
 import { buildTestWorldScene, loadWorldSceneClass } from './support/world-scene-fixture.ts';
 
 const WorldScene = await loadWorldSceneClass();
-
-function makeActor(id: string, extra: Partial<ActorDefinition> = {}): ActorDefinition {
-  const idle = (facing: string) => ({
-    frameWidth: 16,
-    frameHeight: 16,
-    frames: 1,
-    originX: 0.5,
-    originY: 1,
-    frameRate: 6,
-    mirrorX: false,
-    layers: [{ key: `${id}-${facing}`, file: '', blend: 'normal' as const }],
-  });
-  return {
-    id,
-    name: id,
-    description: '',
-    portrait: null,
-    collision: { x: -8, y: -8, width: 16, height: 16 },
-    clips: { 'idle-south': idle('south'), 'idle-east': idle('east'), 'idle-west': idle('west'), 'idle-north': idle('north') },
-    ...extra,
-  };
-}
-
-function makeCampaign(patch: Partial<Campaign> = {}): Campaign {
-  return {
-    version: 2,
-    contentVersion: 1,
-    start: { map: 'arena', x: 64, y: 64, actor: 'hero', facing: 'south', script: 'intro' },
-    scripts: {
-      intro: { entry: 'n1', nodes: [{ id: 'n1', presentation: [], commands: [], exit: { type: 'end' } }] },
-    },
-    events: [],
-    quests: [],
-    questGroups: [],
-    placements: [],
-    ...patch,
-  };
-}
-
-function makeMap(id: string, patch: Partial<WorldMap> = {}): WorldMap {
-  return {
-    id,
-    name: id,
-    width: 320,
-    height: 320,
-    tileSize: 16,
-    columns: 20,
-    rows: 20,
-    blocked: new Array(400).fill(false),
-    ground: `assets/${id}-ground.png`,
-    canopy: `assets/${id}-canopy.png`,
-    features: [],
-    entities: [],
-    exits: [],
-    lootLevel: 1,
-    ...patch,
-  };
-}
-
-interface FakeChest {
-  entity: EntityPlacement;
-  actor: ActorDefinition;
-  container: {
-    x: number;
-    y: number;
-    visible: boolean;
-    alpha: number;
-    active: boolean;
-    setVisible(value: boolean): FakeChest['container'];
-    setAlpha(value: number): FakeChest['container'];
-    setDepth(): FakeChest['container'];
-    disableInteractive(): FakeChest['container'];
-    destroy(): void;
-  };
-  marker: null;
-  layers: unknown[];
-}
-
-function makeChestCharacter(entity: EntityPlacement, actor: ActorDefinition): FakeChest {
-  const container: FakeChest['container'] = {
-    x: entity.x,
-    y: entity.y,
-    visible: true,
-    alpha: 1,
-    active: true,
-    setVisible(value: boolean) { this.visible = value; return this; },
-    setAlpha(value: number) { this.alpha = value; return this; },
-    setDepth() { return this; },
-    disableInteractive() { return this; },
-    destroy() { this.active = false; },
-  };
-  return { entity, actor, container, marker: null, layers: [] };
-}
 
 test('openChest keeps the faded chest until the tween completes, then reclaims its container, movement entry, and trigger index', () => {
   const chestActor = makeActor('chest', { chest: 'ordinary' });
@@ -120,11 +33,11 @@ test('openChest keeps the faded chest until the tween completes, then reclaims i
   const session = new Session(campaign, undefined, { classId: 'vanguard', appearance: makeActor('hero') }, items, hero, undefined, stats);
   session.enterMap(map.id);
 
-  const removed = new Set<FakeChest>();
-  const enabled = new Map<FakeChest, boolean>();
+  const removed = new Set<FakeWorldCharacter>();
+  const enabled = new Map<FakeWorldCharacter, boolean>();
   const placed: unknown[][] = [];
   const tweens: { duration: number; ease(value: number): number; onComplete(): void; pause(): void; resume(): void; paused: boolean }[] = [];
-  let chest: FakeChest | undefined;
+  let chest: FakeWorldCharacter | undefined;
   const scene = buildTestWorldScene(WorldScene, {
     map,
     characters: [],
@@ -132,8 +45,8 @@ test('openChest keeps the faded chest until the tween completes, then reclaims i
     player: { entity: { id: 'player', actor: 'hero', x: 40, y: 64, facing: 'east' }, container: { x: 40, y: 64 } },
     dropCatalog: drops,
     movement: {
-      setEnabled(visual: FakeChest, value: boolean) { enabled.set(visual, value); },
-      remove(visual: FakeChest) { removed.add(visual); enabled.delete(visual); },
+      setEnabled(visual: FakeWorldCharacter, value: boolean) { enabled.set(visual, value); },
+      remove(visual: FakeWorldCharacter) { removed.add(visual); enabled.delete(visual); },
       placeAll(entries: unknown[]) { placed.push(entries); },
       register() {},
     },
@@ -178,7 +91,7 @@ test('openChest keeps the faded chest until the tween completes, then reclaims i
         getTweensOf() { return []; },
       },
       createActor(entity: EntityPlacement) {
-        chest = makeChestCharacter(entity, chestActor);
+        chest = makeCharacter(entity, chestActor);
         return chest;
       },
     },
