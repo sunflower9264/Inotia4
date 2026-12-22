@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import { prepareSavedGame } from '../src/application/saved-game.ts';
 import { groundLootFor } from '../src/domain/ground-loot.ts';
 import { createPlaythroughHarness } from './support/playthrough-harness.ts';
 import { createMiniQuestWorld } from './support/quest-mini-world.ts';
@@ -15,6 +19,7 @@ import {
   validateMilestones,
 } from './support/campaign-route-profiles.ts';
 import { loadOfficialQuestContent } from './support/story-test-runtime.ts';
+import { runCampaignClassMatrix, runCampaignPlaythrough } from './support/campaign-planner.ts';
 
 test('覆盖台账期望集合直接从 campaign.json 推导且 20 个里程碑配置校验通过', () => {
   const content = loadOfficialQuestContent();
@@ -92,5 +97,76 @@ test('地面可堆叠任务物品拾取会真正进入背包（回归 bag.add �
     assert.equal(groundLootFor(h.session).forMap('wilds').length, 0);
   } finally {
     h.dispose();
+  }
+});
+
+test('职业矩阵在 7 个正式职业上真实执行并完成 classIds 奖励任务', async () => {
+  const content = loadOfficialQuestContent();
+  const classIds = content.storyClasses.classes.map(entry => entry.id);
+  assert.equal(classIds.length, 7);
+  const result = await runCampaignClassMatrix({
+    route: 'main',
+    untilQuest: 'knight-uniform',
+    content,
+  });
+  assert.equal(result.classes.length, 7);
+  assert.deepEqual(result.classes.map(row => row.classId), classIds);
+  for (const row of result.classes) {
+    assert.equal(row.status, 'completed', `${row.classId} 切片失败：${row.issues.map(issue => issue.message).join('; ')}`);
+    assert.equal(row.issues.length, 0);
+    assert.ok(row.classRewardQuestsCompleted.includes('knight-uniform'), `${row.classId} 未完成职业奖励任务`);
+    assert.ok(row.classRewardItemsObtained.length > 0, `${row.classId} 未获得 classIds 奖励装备`);
+    assert.ok(row.coverageSummary.includes('classes 1/7'));
+  }
+  assert.equal(result.coverage.counts.classes.executed, 7);
+  assert.equal(result.coverage.counts.classes.expected, 7);
+  assert.equal(result.issues.length, 0);
+});
+
+test('选择分叉从选择前稳定检查点强制其余 option 并真实计入 choiceCases', async () => {
+  const content = loadOfficialQuestContent();
+  const forkDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-forks-'));
+  try {
+    const result = await runCampaignPlaythrough({
+      route: 'main',
+      untilQuest: 'quest-9',
+      content,
+      forks: true,
+      forkDir,
+      issuesPath: false,
+      checkpointPath: path.join(forkDir, 'route.json'),
+    });
+    try {
+      assert.equal(result.status, 'completed', result.stopReason);
+      assert.equal(result.issues.length, 0);
+      assert.ok(result.forks);
+      assert.ok(result.forks.checkpointsRecorded >= 2, '应记录选择前的稳定检查点');
+      assert.ok(result.forks.cases.length >= 4, '应重放其余 option case');
+      const forced = result.forks.cases.filter(entry => entry.forcedValue !== entry.value);
+      assert.ok(forced.length >= 4, '应实际强制与原路线不同的选项');
+      const savedContent = {
+        campaign: content.campaign,
+        world: content.world,
+        storyClasses: content.storyClasses,
+        items: content.items,
+        characterStats: content.stats,
+        battleCatalog: content.battle,
+        companions: content.companions,
+      };
+      for (const entry of result.forks.cases) {
+        assert.equal(entry.executed, true, `${entry.choiceId} 未真实执行：${entry.error ?? ''}`);
+        assert.ok(fs.existsSync(entry.checkpointPath), '检查点文件应存在');
+        const saved = JSON.parse(fs.readFileSync(entry.checkpointPath, 'utf8')) as Parameters<typeof prepareSavedGame>[0];
+        assert.doesNotThrow(() => prepareSavedGame(saved, savedContent), '选择前检查点应是可读的稳定存档');
+        assert.ok(entry.executedChoiceCases.includes(entry.choiceId), '台账必须包含实际选中的目标 option');
+        assert.ok(result.coverage.executedIds.choiceCases.includes(entry.choiceId), '强制 option 必须计入主台账');
+      }
+      assert.ok(result.coverage.counts.choiceCases.executed > 2, '分叉后应覆盖多个 choiceCases');
+      assert.ok(result.forks.executedChoiceCases.every(id => result.coverage.executedIds.choiceCases.includes(id)));
+    } finally {
+      result.harness.dispose();
+    }
+  } finally {
+    fs.rmSync(forkDir, { recursive: true, force: true });
   }
 });

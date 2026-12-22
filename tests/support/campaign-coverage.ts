@@ -119,6 +119,53 @@ export interface CampaignCoverageLedgerOptions {
  * 运行期覆盖台账：每一步从真实 Session / 运行时日志读取实际执行记录，
  * 与 expectedCampaignCoverage 从内容推导的期望 ID 集做精确差集。
  */
+export function mergeCampaignCoverageReports(
+  reports: readonly CampaignCoverageReport[],
+  route: string,
+  stopReason: string,
+): CampaignCoverageReport {
+  if (reports.length === 0) {
+    const expected = emptySets();
+    const executed = emptySets();
+    const counts = {} as CampaignCoverageReport['counts'];
+    const diffs = {} as CampaignCoverageReport['diffs'];
+    const missingWithReasons = {} as CampaignCoverageReport['missingWithReasons'];
+    for (const category of CAMPAIGN_COVERAGE_CATEGORIES) {
+      counts[category] = { expected: 0, executed: 0, missing: 0 };
+      diffs[category] = { expected: 0, executed: 0, missing: [], unexpected: [], reasons: {} };
+      missingWithReasons[category] = [];
+    }
+    return { route, stopReason, expectedIds: expected, executedIds: executed, counts, diffs, missingWithReasons, complete: true };
+  }
+  const expectedIds = reports[0]!.expectedIds;
+  const executedIds = emptySets();
+  for (const category of CAMPAIGN_COVERAGE_CATEGORIES) {
+    const union = new Set<string>();
+    for (const report of reports) for (const id of report.executedIds[category]) union.add(id);
+    executedIds[category] = sortedUnique(union);
+  }
+  const counts = {} as CampaignCoverageReport['counts'];
+  const diffs = {} as CampaignCoverageReport['diffs'];
+  const missingWithReasons = {} as CampaignCoverageReport['missingWithReasons'];
+  let complete = true;
+  for (const category of CAMPAIGN_COVERAGE_CATEGORIES) {
+    const expected = expectedIds[category];
+    const executed = new Set(executedIds[category]);
+    const expectedSet = new Set(expected);
+    const missing = expected.filter(id => !executed.has(id));
+    const unexpected = executedIds[category].filter(id => !expectedSet.has(id));
+    const reasons: Record<string, string> = {};
+    for (const id of missing) {
+      reasons[id] = reports.map(report => report.diffs[category].reasons[id]).find(Boolean) ?? stopReason;
+    }
+    counts[category] = { expected: expected.length, executed: executedIds[category].length, missing: missing.length };
+    diffs[category] = { expected: expected.length, executed: executedIds[category].length, missing, unexpected, reasons };
+    missingWithReasons[category] = missing.map(id => ({ id, reason: reasons[id]! }));
+    if (missing.length > 0 || unexpected.length > 0) complete = false;
+  }
+  return { route, stopReason, expectedIds, executedIds, counts, diffs, missingWithReasons, complete };
+}
+
 export class CampaignCoverageLedger {
   readonly expected: CampaignCoverageSets;
   readonly route: string;
@@ -228,7 +275,9 @@ export class CampaignCoverageLedger {
         cycle: progress.cycle,
         completedCycles: progress.completedCycles,
       });
-      if (['active', 'ready', 'completed'].includes(progress.status)) this.executedSets.quests.add(id);
+      if (['active', 'ready', 'completed'].includes(progress.status) || progress.completedCycles > 0) {
+        this.executedSets.quests.add(id);
+      }
       if (progress.completedCycles >= 2) this.executedSets.repeatQuests.add(id);
       if (previous && progress.cycle > previous.cycle) {
         for (const resetId of this.resetCommandsByQuest.get(id) ?? []) {
@@ -291,6 +340,11 @@ export class CampaignCoverageLedger {
         this.executedSets.endings.add(id);
       }
     }
+  }
+
+  /** 合并其他真实运行（例如检查点重放分叉）观察到的 choiceCases，只记录实际选中的节点。 */
+  recordChoiceCases(ids: readonly string[]): void {
+    for (const id of ids) this.executedSets.choiceCases.add(id);
   }
 
   executedSetsSnapshot(): CampaignCoverageSets {

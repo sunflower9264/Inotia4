@@ -22,7 +22,9 @@ import {
   type PlaythroughMilestone,
 } from '../tests/support/campaign-route-profiles.ts';
 import {
+  runCampaignClassMatrix,
   runCampaignPlaythrough,
+  type CampaignClassMatrixResult,
   type CampaignPlaythroughResult,
   type ExportedMilestone,
   type PlaythroughIssue,
@@ -37,6 +39,10 @@ interface CliOptions {
   fromSave?: string;
   exportMilestones: boolean;
   seed?: number;
+  classId?: string;
+  matrixClasses: boolean;
+  completeSideQuests: boolean;
+  forks: boolean;
   help: boolean;
 }
 
@@ -128,6 +134,8 @@ interface CampaignRouteReport {
   coverageSummary: string;
   lastCheckpointPath?: string;
   exportedMilestones: ExportedMilestone[];
+  sideQuests?: CampaignPlaythroughResult['sideQuests'];
+  forks?: CampaignPlaythroughResult['forks'];
   actions: PlaythroughAction[];
   checkpointSummary: { label: string; bytes: number; format: number; sha256: string; actionIndex: number }[];
 }
@@ -149,6 +157,10 @@ const USAGE = [
   '  --from-save <路径>      从稳定存档继续自然推进/重放（单路线）',
   '  --max-steps <正整数>    最多执行多少条规划步骤',
   '  --seed <整数>           固定随机种子',
+  '  --class <classId>       指定职业（默认随路线）',
+  '  --matrix-classes        在 7 个正式职业上各跑一段真实切片（默认直到 quest-44，可用 --until-quest 覆盖）',
+  '  --complete-side-quests  到达目标后继续自然接取并完成可接到的支线任务',
+  '  --forks                 记录选择前稳定检查点并重放其余选择分支',
   '  --out <路径>            写出完整 JSON 报告',
   '  --export-milestones     按 20 个显式里程碑配置导出稳定存档到 .diagnostics/playthrough/milestones/',
 ].join('\n');
@@ -169,7 +181,15 @@ function parseInteger(raw: string, flag: string): number {
 }
 
 function parseArgs(argv: string[]): CliOptions {
-  const options: CliOptions = { route: 'prologue', routeProvided: false, exportMilestones: false, help: false };
+  const options: CliOptions = {
+    route: 'prologue',
+    routeProvided: false,
+    exportMilestones: false,
+    matrixClasses: false,
+    completeSideQuests: false,
+    forks: false,
+    help: false,
+  };
   for (let index = 0; index < argv.length; index++) {
     const raw = argv[index]!;
     const equalAt = raw.indexOf('=');
@@ -189,12 +209,20 @@ function parseArgs(argv: string[]): CliOptions {
     if (flag === '--until-quest') { options.untilQuest = takeValue(); continue; }
     if (flag === '--from-save') { options.fromSave = takeValue(); continue; }
     if (flag === '--seed') { options.seed = parseInteger(takeValue(), flag); continue; }
+    if (flag === '--class') { options.classId = takeValue(); continue; }
+    if (flag === '--matrix-classes') { options.matrixClasses = true; continue; }
+    if (flag === '--complete-side-quests') { options.completeSideQuests = true; continue; }
+    if (flag === '--forks') { options.forks = true; continue; }
     if (flag === '--export-milestones') { options.exportMilestones = true; continue; }
     throw new Error(`未知参数：${raw}`);
   }
   if (options.help) return options;
   if (!PLAYTHROUGH_ROUTE_NAMES.includes(options.route as (typeof PLAYTHROUGH_ROUTE_NAMES)[number])) {
     throw new Error(`未知路线：${options.route}（支持：${PLAYTHROUGH_ROUTE_NAMES.join(', ')}）`);
+  }
+  if (!options.routeProvided
+    && (options.matrixClasses || options.classId !== undefined || options.completeSideQuests || options.forks)) {
+    options.route = 'main';
   }
   return options;
 }
@@ -279,6 +307,8 @@ function toCampaignRouteReport(result: CampaignPlaythroughResult): CampaignRoute
     coverageSummary: result.coverageSummary,
     ...(result.lastCheckpointPath ? { lastCheckpointPath: result.lastCheckpointPath } : {}),
     exportedMilestones: result.exportedMilestones,
+    ...(result.sideQuests ? { sideQuests: result.sideQuests } : {}),
+    ...(result.forks ? { forks: result.forks } : {}),
     actions: result.actions,
     checkpointSummary: result.checkpoints.map(checkpoint => ({
       label: checkpoint.label,
@@ -301,6 +331,14 @@ function printCampaignReport(report: CampaignReport, outPath: string | undefined
     if (route.lastCheckpointPath) lines.push(`  最后稳定存档：${route.lastCheckpointPath}`);
     if (route.exportedMilestones.length > 0) {
       lines.push(`  里程碑：${route.exportedMilestones.map(milestone => milestone.id).join(', ')}`);
+    }
+    if (route.sideQuests) {
+      const blocked = route.sideQuests.blocked;
+      lines.push(`  支线收尾：${route.sideQuests.completed}/${route.sideQuests.expected}${blocked.length > 0 ? `，未完成 ${blocked.length} 条` : ''}`);
+    }
+    if (route.forks) {
+      const executedCases = route.forks.cases.filter(entry => entry.executed).length;
+      lines.push(`  选择分叉：检查点 ${route.forks.checkpointsRecorded} 个，重放 case ${route.forks.cases.length} 个，实际执行 ${executedCases} 个，台账 choiceCases ${route.forks.executedChoiceCases.length} 个`);
     }
   }
   if (report.exportedMilestones.length > 0 || report.missingMilestones.length > 0) {
@@ -465,6 +503,65 @@ async function runPrologue(options: CliOptions): Promise<number> {
   }
 }
 
+interface ClassMatrixReport {
+  mode: 'class-matrix';
+  route: CampaignRouteName;
+  untilQuest: string;
+  classes: CampaignClassMatrixResult['classes'];
+  coverage: CampaignClassMatrixResult['coverage'];
+  coverageSummary: string;
+  issues: PlaythroughIssue[];
+  durationMs: number;
+}
+
+function printClassMatrixReport(report: ClassMatrixReport, outPath: string | undefined): void {
+  const lines: string[] = [
+    `职业矩阵：路线 ${report.route}，切片直到 ${report.untilQuest}，职业 ${report.classes.length} 个，耗时 ${report.durationMs.toFixed(0)} ms`,
+  ];
+  for (const row of report.classes) {
+    lines.push(
+      `- ${row.classId}(${row.className})：${row.status === 'completed' ? '完成' : '失败'}（任务 ${row.completedQuests}，步数 ${row.steps}，问题 ${row.issues.length}，耗时 ${row.durationMs.toFixed(0)} ms）`,
+    );
+    lines.push(`  职业奖励任务：${row.classRewardQuestsCompleted.join(', ') || '无'}；获得：${row.classRewardItemsObtained.join(', ') || '无'}；穿戴：${row.equippedClassRewardItems.join(', ') || '无'}`);
+    lines.push(`  equipped-item-shortcut：${row.shortcutQuestsCompleted.join(', ') || '无'}；换装姿态：${row.posesExecuted.join(', ') || '无'}`);
+    lines.push(`  覆盖：${row.coverageSummary}`);
+  }
+  lines.push(`合计覆盖：${report.coverageSummary}`);
+  lines.push(`问题合计：${report.issues.length}`);
+  lines.push(...issueLines(report.issues));
+  if (outPath) lines.push(`报告：${outPath}`);
+  for (const line of lines) console.log(line);
+}
+
+async function runClassMatrix(options: CliOptions): Promise<number> {
+  if (!isCampaignRouteName(options.route)) {
+    console.error('--matrix-classes 只支持战役路线');
+    return 2;
+  }
+  const untilQuest = options.untilQuest ?? 'quest-44';
+  const result = await runCampaignClassMatrix({
+    route: options.route,
+    untilQuest,
+    ...(options.maxSteps !== undefined ? { maxSteps: options.maxSteps } : {}),
+    ...(options.seed !== undefined ? { seed: options.seed } : {}),
+    ...(options.classId !== undefined ? { classes: [options.classId] } : {}),
+  });
+  const report: ClassMatrixReport = {
+    mode: 'class-matrix',
+    route: result.route,
+    untilQuest,
+    classes: result.classes,
+    coverage: result.coverage,
+    coverageSummary: result.coverageSummary,
+    issues: result.issues,
+    durationMs: result.durationMs,
+  };
+  const outPath = writeReport(options.out, report);
+  printClassMatrixReport(report, outPath);
+  const failed = report.classes.some(row => row.status !== 'completed') || report.issues.length > 0;
+  return failed ? 1 : 0;
+}
+
 async function runCampaign(options: CliOptions, routes: CampaignRouteName[]): Promise<number> {
   const startedAt = performance.now();
   const reports: CampaignRouteReport[] = [];
@@ -479,6 +576,9 @@ async function runCampaign(options: CliOptions, routes: CampaignRouteName[]): Pr
       ...(options.untilQuest !== undefined ? { untilQuest: options.untilQuest } : {}),
       ...(options.maxSteps !== undefined ? { maxSteps: options.maxSteps } : {}),
       ...(options.seed !== undefined ? { seed: options.seed } : {}),
+      ...(options.classId !== undefined ? { classId: options.classId } : {}),
+      ...(options.completeSideQuests ? { completeSideQuests: true } : {}),
+      ...(options.forks ? { forks: true } : {}),
       ...(options.fromSave !== undefined ? { fromSavePath: options.fromSave } : {}),
     });
     try {
@@ -571,6 +671,7 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   if (options.exportMilestones) return exportMilestones(options);
+  if (options.matrixClasses) return runClassMatrix(options);
   if (isStaticPlaythroughRouteName(options.route)) {
     if (options.fromSave) {
       console.error('--from-save 仅适用于战役规划器路线');
