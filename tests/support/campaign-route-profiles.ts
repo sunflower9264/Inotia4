@@ -16,6 +16,42 @@ export interface CampaignRouteProfile {
   readonly classId?: string;
 }
 
+const SEQUEL_TRUE_CHOICES: Readonly<Record<string, string>> = {
+  'choice-event-seq-02-accept-0': 'opt-0',
+  'choice-event-seq-09-complete-0': 'opt-0',
+  'choice-event-seq-11-during-0': 'opt-0',
+  'choice-event-seq-17-accept-0': 'opt-0',
+  'choice-event-seq-38-complete-0': 'opt-0',
+  'choice-event-seq-39-complete-0': 'opt-0',
+  'choice-event-seq-46-accept-0': 'opt-0',
+  'choice-event-seq-50-accept-0': 'opt-0',
+  'choice-event-seq-57-accept-0': 'opt-2',
+};
+
+const SEQUEL_DARK_CHOICES: Readonly<Record<string, string>> = {
+  'choice-event-seq-02-accept-0': 'opt-1',
+  'choice-event-seq-09-complete-0': 'opt-1',
+  'choice-event-seq-11-during-0': 'opt-1',
+  'choice-event-seq-17-accept-0': 'opt-1',
+  'choice-event-seq-38-complete-0': 'opt-0',
+  'choice-event-seq-39-complete-0': 'opt-1',
+  'choice-event-seq-46-accept-0': 'opt-1',
+  'choice-event-seq-50-accept-0': 'opt-0',
+  'choice-event-seq-57-accept-0': 'opt-0',
+};
+
+const SEQUEL_WINTER_CHOICES: Readonly<Record<string, string>> = {
+  'choice-event-seq-02-accept-0': 'opt-1',
+  'choice-event-seq-09-complete-0': 'opt-1',
+  'choice-event-seq-11-during-0': 'opt-1',
+  'choice-event-seq-17-accept-0': 'opt-1',
+  'choice-event-seq-38-complete-0': 'opt-1',
+  'choice-event-seq-39-complete-0': 'opt-1',
+  'choice-event-seq-46-accept-0': 'opt-1',
+  'choice-event-seq-50-accept-0': 'opt-0',
+  'choice-event-seq-57-accept-0': 'opt-2',
+};
+
 const BASE_MAIN_CHOICES: Readonly<Record<string, string>> = {
   'choice-10': 'option-3',
   'choice-11': 'option-3',
@@ -30,12 +66,15 @@ export const CAMPAIGN_ROUTE_PROFILES: Readonly<Record<CampaignRouteName, Campaig
     untilQuest: 'quest-453',
     choices: {
       ...BASE_MAIN_CHOICES,
+      ...SEQUEL_TRUE_CHOICES,
       'choice-sequel-hook-2': 'opt-0',
       'choice-sequel-hook-3': 'opt-0',
       'choice-sequel-hook-4': 'opt-0',
       'choice-sequel-hook-5': 'opt-0',
       'choice-sequel-hook-6': 'opt-0',
       'choice-sequel-hook-7': 'opt-1',
+      'choice-event-seq-67-complete-0': 'opt-0',
+      'choice-event-seq-67-complete-0-base': 'opt-0',
     },
     hooks: {
       'quest-29-approach': 'threaten',
@@ -55,6 +94,7 @@ export const CAMPAIGN_ROUTE_PROFILES: Readonly<Record<CampaignRouteName, Campaig
     flagCountThreshold: { axis: 'humanity', atLeast: 5 },
     choices: {
       ...BASE_MAIN_CHOICES,
+      ...SEQUEL_TRUE_CHOICES,
       'quest-29-approach': 'bribe',
       'choice-sequel-hook-2': 'opt-0',
       'choice-sequel-hook-3': 'opt-0',
@@ -83,6 +123,7 @@ export const CAMPAIGN_ROUTE_PROFILES: Readonly<Record<CampaignRouteName, Campaig
     flagCountThreshold: { axis: 'darkness', atLeast: 6 },
     choices: {
       ...BASE_MAIN_CHOICES,
+      ...SEQUEL_DARK_CHOICES,
       'choice-sequel-hook-2': 'opt-1',
       'choice-sequel-hook-3': 'opt-1',
       'choice-sequel-hook-4': 'opt-1',
@@ -110,10 +151,11 @@ export const CAMPAIGN_ROUTE_PROFILES: Readonly<Record<CampaignRouteName, Campaig
     flagCountThreshold: { axis: 'bond', atMost: 2 },
     choices: {
       ...BASE_MAIN_CHOICES,
-      'choice-sequel-hook-2': 'opt-0',
-      'choice-sequel-hook-3': 'opt-0',
+      ...SEQUEL_WINTER_CHOICES,
+      'choice-sequel-hook-2': 'opt-1',
+      'choice-sequel-hook-3': 'opt-1',
       'choice-sequel-hook-4': 'opt-1',
-      'choice-sequel-hook-5': 'opt-0',
+      'choice-sequel-hook-5': 'opt-1',
       'choice-sequel-hook-6': 'opt-1',
       'choice-sequel-hook-7': 'opt-0',
       'choice-event-seq-67-complete-0': 'opt-1',
@@ -121,10 +163,10 @@ export const CAMPAIGN_ROUTE_PROFILES: Readonly<Record<CampaignRouteName, Campaig
     },
     hooks: {
       'quest-29-approach': 'threaten',
-      'choice-sequel-hook-2': 'opt-0',
-      'choice-sequel-hook-3': 'opt-0',
+      'choice-sequel-hook-2': 'opt-1',
+      'choice-sequel-hook-3': 'opt-1',
       'choice-sequel-hook-4': 'opt-1',
-      'choice-sequel-hook-5': 'opt-0',
+      'choice-sequel-hook-5': 'opt-1',
       'choice-sequel-hook-6': 'opt-1',
       'choice-sequel-hook-7': 'opt-0',
     },
@@ -137,6 +179,7 @@ export const CAMPAIGN_ROUTE_PROFILES: Readonly<Record<CampaignRouteName, Campaig
     flagCountThreshold: { axis: 'humanity', atMost: 4 },
     choices: {
       ...BASE_MAIN_CHOICES,
+      ...SEQUEL_TRUE_CHOICES,
       'choice-sequel-hook-2': 'opt-0',
       'choice-sequel-hook-3': 'opt-0',
       'choice-sequel-hook-4': 'opt-0',

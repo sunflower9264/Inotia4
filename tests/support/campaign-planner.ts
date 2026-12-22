@@ -10,6 +10,7 @@ import type { ChoiceOption } from '../../src/domain/content.ts';
 import type { EquipmentSlot } from '../../src/domain/items.ts';
 import { storyConditionReferences, type StoryCondition } from '../../src/domain/story-condition.ts';
 import type { StoryCommand, StoryEvent, StoryNode, StoryPlace } from '../../src/domain/story-graph.ts';
+import { storyExitId } from '../../src/domain/story-world.ts';
 import { encounterSpawnId } from '../../src/domain/world-enemies.ts';
 import {
   buildCampaignIndexes,
@@ -221,6 +222,7 @@ function conditionTokens(condition: StoryCondition | undefined): {
   quests: string[];
   events: string[];
   items: string[];
+  encounters: string[];
 } {
   const refs = storyConditionReferences(condition);
   return {
@@ -229,6 +231,7 @@ function conditionTokens(condition: StoryCondition | undefined): {
     quests: [...refs.quests],
     events: [...refs.events],
     items: [...refs.items],
+    encounters: [...refs.encounters],
   };
 }
 
@@ -252,8 +255,11 @@ export class CampaignPlaythroughPlanner {
   private readonly eventOrder: Map<string, number>;
   private readonly eventMeta: Map<string, EventMeta>;
   private readonly eventsByBattleKey: Map<string, StoryEvent[]>;
+  private readonly acceptingEventsByQuest = new Map<string, StoryEvent[]>();
+  private readonly enemySpawnEvents = new Map<string, StoryEvent[]>();
   private readonly choiceProducerEvents = new Map<string, StoryEvent[]>();
   private readonly flagProducerEvents = new Map<string, StoryEvent[]>();
+  private readonly encounterProducerEvents = new Map<string, StoryEvent[]>();
   private readonly groupKindByQuest: Map<string, 'main' | 'side'>;
   private readonly issuesPath: string | false;
   private readonly checkpointPath: string;
@@ -267,9 +273,18 @@ export class CampaignPlaythroughPlanner {
   private readonly completedMainHistory: string[] = [];
   private readonly completedMainSeen = new Set<string>();
   private reachableCache?: { key: string; maps: ReadonlySet<string> };
-  private storyEntityCache?: {
+  private frontierDependencyEventIds = new Set<string>();
+  private frontierDependencyMaps = new Set<string>();
+  private frontierDependencyCache?: {
+    key: string;
+    quests: Set<string>;
+    eventIds: Set<string>;
+    maps: Set<string>;
+  };
+  private unlockedExitReachCache = new Map<string, Set<string>>();
+  private worldSnapshotCache?: {
     revision: number;
-    entities: ReturnType<PlaythroughHarness['session']['storyWorld']['captureState']>['entities'];
+    snapshot: ReturnType<PlaythroughHarness['session']['storyWorld']['captureState']>;
   };
 
   constructor(options: CampaignPlannerOptions) {
@@ -285,6 +300,47 @@ export class CampaignPlaythroughPlanner {
     this.eventById = new Map(this.content.campaign.events.map(event => [event.id, event]));
     this.eventOrder = new Map(this.content.campaign.events.map((event, index) => [event.id, index]));
     this.eventMeta = collectEventMeta(this.content);
+    const eventsByScriptAll = new Map<string, StoryEvent[]>();
+    for (const event of this.content.campaign.events) {
+      const list = eventsByScriptAll.get(event.script) ?? [];
+      list.push(event);
+      eventsByScriptAll.set(event.script, list);
+    }
+    for (const scriptId of Object.keys(this.content.campaign.scripts)) {
+      const quests = new Set<string>();
+      for (const node of this.scriptNodes(scriptId)) {
+        for (const command of node.commands) {
+          if (command.type === 'quest' && 'quest' in command.command && command.command.type === 'accept') {
+            quests.add(command.command.quest);
+          }
+        }
+      }
+      for (const questId of quests) {
+        const list = this.acceptingEventsByQuest.get(questId) ?? [];
+        for (const event of eventsByScriptAll.get(scriptId) ?? []) list.push(event);
+        this.acceptingEventsByQuest.set(questId, list);
+      }
+    }
+    for (const [scriptId, script] of Object.entries(this.content.campaign.scripts)) {
+      const enemies = new Set<string>();
+      for (const node of script.nodes) {
+        if (node.exit.type === 'waitEncounter') {
+          for (const spawn of node.exit.encounter.spawns ?? []) enemies.add(spawn.enemyId);
+        }
+        for (const command of node.commands) {
+          if (command.type === 'encounter') {
+            for (const spawn of command.encounter.spawns ?? []) enemies.add(spawn.enemyId);
+          }
+        }
+      }
+      for (const enemyId of enemies) {
+        const list = this.enemySpawnEvents.get(enemyId) ?? [];
+        for (const event of eventsByScriptAll.get(scriptId) ?? []) {
+          if (!list.includes(event)) list.push(event);
+        }
+        this.enemySpawnEvents.set(enemyId, list);
+      }
+    }
     for (const event of this.content.campaign.events) {
       const script = this.content.campaign.scripts[event.script];
       const choices = new Set<string>();
@@ -301,6 +357,28 @@ export class CampaignPlaythroughPlanner {
         const list = this.flagProducerEvents.get(flag) ?? [];
         list.push(event);
         this.flagProducerEvents.set(flag, list);
+      }
+    }
+    const eventsByScript = new Map<string, StoryEvent[]>();
+    for (const event of this.content.campaign.events) {
+      const list = eventsByScript.get(event.script) ?? [];
+      list.push(event);
+      eventsByScript.set(event.script, list);
+    }
+    for (const [scriptId, script] of Object.entries(this.content.campaign.scripts)) {
+      const producers: string[] = [];
+      for (const node of script.nodes) {
+        if (node.exit.type === 'waitEncounter') producers.push(node.exit.encounter.id);
+        for (const command of node.commands) {
+          if (command.type === 'encounter') producers.push(command.encounter.id);
+        }
+      }
+      for (const encounterId of producers) {
+        for (const event of eventsByScript.get(scriptId) ?? []) {
+          const list = this.encounterProducerEvents.get(encounterId) ?? [];
+          if (!list.includes(event)) list.push(event);
+          this.encounterProducerEvents.set(encounterId, list);
+        }
       }
     }
     this.eventsByBattleKey = new Map();
@@ -385,9 +463,149 @@ export class CampaignPlaythroughPlanner {
     return result;
   }
 
+  private optionDestinationMaps(value: string, context: ChoicePolicyContext): string[] {
+    const maps = new Set<string>();
+    const collectFromScript = (scriptId: string, nodes: readonly StoryNode[]): void => {
+      void scriptId;
+      for (const node of nodes) {
+        for (const action of node.presentation) {
+          if (action.type === 'stage' && this.content.maps.has(action.map)) maps.add(action.map);
+        }
+      }
+    };
+    void collectFromScript;
+    const target = context.casesMap?.[value];
+    if (target) {
+      const nodes = this.scriptNodesFromNode(target.script, target.node);
+      for (const node of nodes) {
+        for (const action of node.presentation) {
+          if (action.type === 'stage' && this.content.maps.has(action.map)) maps.add(action.map);
+        }
+        for (const command of node.commands) {
+          if (command.type === 'travel' && this.content.maps.has(command.destination.map)) maps.add(command.destination.map);
+          if (command.type === 'world' && command.command.kind === 'travel' && this.content.maps.has(command.command.destination.map)) {
+            maps.add(command.command.destination.map);
+          }
+        }
+      }
+    }
+    if (context.choiceKey) {
+      for (const event of this.indexes.choiceEvents.get(`${context.choiceKey}=${value}`) ?? []) {
+        for (const node of this.scriptNodes(event.script)) {
+          for (const action of node.presentation) {
+            if (action.type === 'stage' && this.content.maps.has(action.map)) maps.add(action.map);
+          }
+          for (const command of node.commands) {
+            if (command.type === 'travel' && this.content.maps.has(command.destination.map)) maps.add(command.destination.map);
+            if (command.type === 'world' && command.command.kind === 'travel' && this.content.maps.has(command.command.destination.map)) {
+              maps.add(command.command.destination.map);
+            }
+          }
+        }
+      }
+    }
+    return [...maps];
+  }
+
+  private scriptNodesFromNode(scriptId: string, nodeId: string): StoryNode[] {
+    const script = this.content.campaign.scripts[scriptId];
+    if (!script) return [];
+    const nodes = new Map(script.nodes.map(node => [node.id, node]));
+    const result: StoryNode[] = [];
+    const seen = new Set<string>();
+    const visit = (id: string): void => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      const node = nodes.get(id);
+      if (!node) return;
+      result.push(node);
+      const exit = node.exit;
+      if (exit.type === 'next') visit(exit.target.node);
+      else if (exit.type === 'branch') { visit(exit.then.node); visit(exit.otherwise.node); }
+      else if (exit.type === 'choice') for (const target of Object.values(exit.cases)) visit(target.node);
+      else if (exit.type === 'call') { visit(exit.target.node); visit(exit.then.node); }
+      else if (exit.type === 'waitEncounter') for (const target of Object.values(exit.outcomes)) visit(target.node);
+    };
+    visit(nodeId);
+    return result;
+  }
+
+  private mapsReachableWithoutLockedExits(startMap: string): Set<string> {
+    const session = this.harness.session;
+    const cacheKey = [
+      startMap,
+      session.storyWorld.revision,
+      session.questBook.stateVersion,
+      session.questBook.version,
+      session.runtimeState.sequence,
+      session.runtimeRevision,
+    ].join('|');
+    const cached = this.unlockedExitReachCache.get(cacheKey);
+    if (cached) return cached;
+    if (this.unlockedExitReachCache.size >= 512) this.unlockedExitReachCache.clear();
+    const seen = new Set<string>([startMap]);
+    const queue = [startMap];
+    for (let index = 0; index < queue.length && queue.length < 80; index++) {
+      const mapId = queue[index]!;
+      const map = this.content.maps.get(mapId);
+      if (!map) continue;
+      for (const exit of map.exits) {
+        if (exit.destination === mapId || seen.has(exit.destination)) continue;
+        if (!this.content.maps.has(exit.destination)) continue;
+        const rule = this.sources.exitRuleByKey.get(`${mapId}\0${storyExitId(mapId, exit)}`);
+        if (rule && !session.evaluateCondition(rule)) continue;
+        if (!session.storyWorld.exitEnabled(mapId, exit)) continue;
+        seen.add(exit.destination);
+        queue.push(exit.destination);
+      }
+    }
+    this.unlockedExitReachCache.set(cacheKey, seen);
+    return seen;
+  }
+
+  private directChoiceMaps(): Set<string> {
+    const session = this.harness.session;
+    const direct = new Set<string>();
+    const main = this.mainQuestOrder();
+    const frontierRank = main.findIndex(quest => !this.questCompleted(quest.id));
+    for (const [rank, quest] of main.entries()) {
+      const status = session.status(quest.id);
+      const inWindow = frontierRank >= 0 && rank >= frontierRank && rank <= frontierRank + 10;
+      if (status !== 'active' && status !== 'ready' && !(status === 'available' && inWindow)) continue;
+      for (const mapId of this.targetMapsForQuest(quest)) direct.add(mapId);
+      for (const eventId of [...(quest.eventIds ?? []), ...(quest.storyEventIds ?? [])]) {
+        const event = this.eventById.get(eventId);
+        if (!event) continue;
+        for (const mapId of this.targetMapsForEvent(event)) direct.add(mapId);
+      }
+    }
+    return direct;
+  }
+
+  private preferredChoiceMaps(): Set<string> {
+    const session = this.harness.session;
+    const preferred = new Set<string>();
+    const main = this.mainQuestOrder();
+    const frontierRank = main.findIndex(quest => !this.questCompleted(quest.id));
+    for (const mapId of this.frontierDependencyMaps) preferred.add(mapId);
+    for (const [rank, quest] of main.entries()) {
+      const status = session.status(quest.id);
+      const inWindow = frontierRank >= 0 && rank >= frontierRank && rank <= frontierRank + 10;
+      if (status !== 'active' && status !== 'ready' && !(status === 'available' && inWindow)) continue;
+      for (const mapId of this.targetMapsForQuest(quest)) preferred.add(mapId);
+      for (const eventId of [...(quest.eventIds ?? []), ...(quest.storyEventIds ?? [])]) {
+        const event = this.eventById.get(eventId);
+        if (!event) continue;
+        for (const mapId of this.targetMapsForEvent(event)) preferred.add(mapId);
+      }
+    }
+    return preferred;
+  }
+
   private scoreChoiceOption(
     value: string,
     context: ChoicePolicyContext,
+    dependencyQuests: ReadonlySet<string>,
   ): { score: number; hasEffect: boolean } {
     const commands: StoryCommand[] = [];
     const target = context.casesMap?.[value];
@@ -398,13 +616,36 @@ export class CampaignPlaythroughPlanner {
       }
     }
     const session = this.harness.session;
+    const destinations = this.optionDestinationMaps(value, context);
+    const preferredMaps = this.preferredChoiceMaps();
+    const directMaps = this.directChoiceMaps();
+    let mapScore = 0;
+    for (const destination of destinations) {
+      if (directMaps.has(destination)) mapScore += 2000;
+      else if (preferredMaps.has(destination)) mapScore += 500;
+      const reachable = this.mapsReachableWithoutLockedExits(destination);
+      let directHits = 0;
+      for (const direct of directMaps) if (reachable.has(direct)) directHits += 1;
+      mapScore += directHits * 200;
+      let hits = 0;
+      for (const preferred of preferredMaps) if (reachable.has(preferred)) hits += 1;
+      mapScore += hits * 60;
+      let actionable = 0;
+      for (const eventId of this.frontierDependencyEventIds) {
+        const event = this.eventById.get(eventId);
+        if (!event || session.runtimeState.completedEvents.includes(event.id)) continue;
+        if (event.condition && !session.evaluateCondition(event.condition)) continue;
+        if (this.targetMapsForEvent(event).some(mapId => reachable.has(mapId))) actionable += 1;
+      }
+      mapScore += actionable * 200;
+    }
     const mainOrder = this.mainQuestOrder();
     const mainRank = new Map(mainOrder.map((quest, index) => [quest.id, index]));
-    const frontierRank = mainOrder.findIndex(quest => session.status(quest.id) !== 'completed');
+    const frontierRank = mainOrder.findIndex(quest => !this.questCompleted(quest.id));
     const frontier = frontierRank < 0 ? mainOrder.length : frontierRank;
     let questScore = 0;
     let flagScore = 0;
-    let hasEffect = false;
+    let hasEffect = destinations.length > 0;
     for (const command of commands) {
       if (command.type === 'flag') {
         hasEffect = true;
@@ -426,20 +667,24 @@ export class CampaignPlaythroughPlanner {
         const rank = mainRank.get(questId) ?? Number.POSITIVE_INFINITY;
         const distance = Number.isFinite(rank) ? Math.max(0, rank - frontier) : 0;
         if (questCommand.type === 'accept') {
-          if (status === 'completed') questScore -= 500;
+          if (status === 'completed' || session.questBook.completedCycles(questId) >= 1) questScore -= 500;
           else if (status === 'active' || status === 'ready') questScore -= 120;
+          else if (dependencyQuests.has(questId)) questScore += 700;
           else questScore += relevant ? 600 - distance * 15 : 20;
         } else if (questCommand.type === 'complete' || questCommand.type === 'script-complete') {
-          if (status === 'active' || status === 'ready') questScore += relevant ? 550 - distance * 10 : 25;
-          else if (status === 'completed') questScore -= 200;
+          if (status === 'active' || status === 'ready') {
+            questScore += dependencyQuests.has(questId) ? 650 : relevant ? 550 - distance * 10 : 25;
+          } else if (status === 'completed' || session.questBook.completedCycles(questId) >= 1) questScore -= 200;
         } else if (questCommand.type === 'script-ready') {
-          if (status === 'active') questScore += relevant ? 400 - distance * 10 : 15;
+          if (status === 'active') {
+            questScore += dependencyQuests.has(questId) ? 540 : relevant ? 400 - distance * 10 : 15;
+          }
         } else if (questCommand.type === 'reset') {
           questScore -= 50;
         }
       }
     }
-    return { score: questScore + Math.min(flagScore, 10), hasEffect };
+    return { score: questScore + Math.min(flagScore, 10) + mapScore, hasEffect };
   }
 
   private pickChoice(
@@ -451,7 +696,11 @@ export class CampaignPlaythroughPlanner {
     if (!choiceKey) return undefined;
     const wanted = overrides[choiceKey] ?? this.profile.choices[choiceKey];
     if (wanted !== undefined) return optionsList.find(option => option.value === wanted);
-    const scored = optionsList.map(option => ({ option, ...this.scoreChoiceOption(option.value, context) }));
+    const dependencyQuests = this.frontierDependencyQuests();
+    const scored = optionsList.map(option => ({
+      option,
+      ...this.scoreChoiceOption(option.value, context, dependencyQuests),
+    }));
     if (!scored.some(entry => entry.hasEffect)) return undefined;
     let best = scored[0]!;
     for (const entry of scored) {
@@ -470,6 +719,11 @@ export class CampaignPlaythroughPlanner {
     });
   }
 
+  private questCompleted(questId: string): boolean {
+    const session = this.harness.session;
+    return session.status(questId) === 'completed' || session.questBook.completedCycles(questId) >= 1;
+  }
+
   private isRelevantQuest(quest: CampaignQuest): boolean {
     if (this.groupKindByQuest.get(quest.id) !== 'main') return false;
     if (this.route === 'main' && quest.id.startsWith('quest-seq-')) return false;
@@ -478,14 +732,14 @@ export class CampaignPlaythroughPlanner {
 
   private nextMainQuest(): CampaignQuest | undefined {
     for (const quest of this.mainQuestOrder()) {
-      if (this.harness.session.status(quest.id) !== 'completed') return quest;
+      if (!this.questCompleted(quest.id)) return quest;
     }
     return undefined;
   }
 
   private targetReached(): boolean {
     const session = this.harness.session;
-    if (session.status(this.untilQuest) !== 'completed') return false;
+    if (!this.questCompleted(this.untilQuest)) return false;
     if (this.profile.endingEvent && this.untilQuest === this.profile.untilQuest) {
       return session.runtimeState.completedEvents.includes(this.profile.endingEvent);
     }
@@ -587,16 +841,6 @@ export class CampaignPlaythroughPlanner {
     return reachable;
   }
 
-  private scriptHasQuestCommand(scriptId: string, questId: string, types: readonly string[]): boolean {
-    for (const node of this.scriptNodes(scriptId)) {
-      for (const command of node.commands) {
-        if (command.type !== 'quest' || !('quest' in command.command)) continue;
-        if (command.command.quest === questId && types.includes(command.command.type)) return true;
-      }
-    }
-    return false;
-  }
-
   private questRelevantEvents(quest: CampaignQuest): StoryEvent[] {
     const ids: string[] = [];
     const add = (id: string | undefined): void => {
@@ -635,12 +879,16 @@ export class CampaignPlaythroughPlanner {
     return maps;
   }
 
-  private storyEntities(): NonNullable<CampaignPlaythroughPlanner['storyEntityCache']>['entities'] {
+  private worldSnapshot(): ReturnType<PlaythroughHarness['session']['storyWorld']['captureState']> {
     const storyWorld = this.harness.session.storyWorld;
-    if (this.storyEntityCache?.revision !== storyWorld.revision) {
-      this.storyEntityCache = { revision: storyWorld.revision, entities: storyWorld.captureState().entities };
+    if (this.worldSnapshotCache?.revision !== storyWorld.revision) {
+      this.worldSnapshotCache = { revision: storyWorld.revision, snapshot: storyWorld.captureState() };
     }
-    return this.storyEntityCache.entities;
+    return this.worldSnapshotCache.snapshot;
+  }
+
+  private storyEntities(): ReturnType<PlaythroughHarness['session']['storyWorld']['captureState']>['entities'] {
+    return this.worldSnapshot().entities;
   }
 
   private reachableMapOrder(preferred: readonly string[] = []): string[] {
@@ -917,9 +1165,7 @@ export class CampaignPlaythroughPlanner {
     const result: PlannerDecision[] = [];
     const ids = new Set<string>();
     for (const event of this.indexes.eventsAcceptingQuest.get(quest.id) ?? []) ids.add(event.id);
-    for (const event of this.content.campaign.events) {
-      if (this.scriptHasQuestCommand(event.script, quest.id, ['accept'])) ids.add(event.id);
-    }
+    for (const event of this.acceptingEventsByQuest.get(quest.id) ?? []) ids.add(event.id);
     const ordered = [...ids]
       .map(id => this.eventById.get(id))
       .filter((event): event is StoryEvent => event !== undefined)
@@ -1150,7 +1396,7 @@ export class CampaignPlaythroughPlanner {
       for (const value of tokens.items) items.add(value);
     };
     const main = this.mainQuestOrder();
-    const unfinished = main.filter(quest => session.status(quest.id) !== 'completed').slice(0, 4);
+    const unfinished = main.filter(quest => !this.questCompleted(quest.id)).slice(0, 4);
     for (const quest of unfinished) {
       quests.add(quest.id);
       addCondition(quest.availableWhen);
@@ -1203,6 +1449,44 @@ export class CampaignPlaythroughPlanner {
     return result;
   }
 
+  private eventChoiceCanReachPreferred(event: StoryEvent): boolean {
+    const script = this.content.campaign.scripts[event.script];
+    if (!script) return false;
+    const preferred = this.preferredChoiceMaps();
+    if (preferred.size === 0) return false;
+    const nodeMaps = (nodes: readonly StoryNode[]): string[] => {
+      const maps: string[] = [];
+      for (const node of nodes) {
+        for (const action of node.presentation) {
+          if (action.type === 'stage' && this.content.maps.has(action.map)) maps.push(action.map);
+        }
+        for (const command of node.commands) {
+          if (command.type === 'travel' && this.content.maps.has(command.destination.map)) {
+            maps.push(command.destination.map);
+          }
+          if (command.type === 'world' && command.command.kind === 'travel'
+            && this.content.maps.has(command.command.destination.map)) {
+            maps.push(command.command.destination.map);
+          }
+        }
+      }
+      return maps;
+    };
+    for (const node of script.nodes) {
+      if (node.exit.type !== 'choice') continue;
+      for (const option of Object.keys(node.exit.cases)) {
+        for (const choiceEvent of this.indexes.choiceEvents.get(`${node.exit.choice}=${option}`) ?? []) {
+          for (const mapId of nodeMaps(this.scriptNodes(choiceEvent.script))) {
+            if (preferred.has(mapId)) return true;
+            const reachable = this.mapsReachableWithoutLockedExits(mapId);
+            for (const target of preferred) if (reachable.has(target)) return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
   private fallbackEventCandidates(priorityBase: number): PlannerDecision[] {
     const session = this.harness.session;
     const tokens = this.mainFrontierTokens();
@@ -1216,12 +1500,20 @@ export class CampaignPlaythroughPlanner {
       for (const id of quest.storyEventIds ?? []) mainEventMentions.add(id);
     }
     for (const event of this.content.campaign.events) {
-      if (session.runtimeState.completedEvents.includes(event.id)) continue;
+      const completed = session.runtimeState.completedEvents.includes(event.id);
+      const usefulChoiceDestination = this.eventChoiceCanReachPreferred(event);
+      if (completed) {
+        if (!event.repeat) continue;
+        const autoRepeatSource = event.source === 'choice' || event.source === 'quest' || event.source === 'event';
+        if (autoRepeatSource) continue;
+        if (!usefulChoiceDestination) continue;
+      }
       if (event.condition && !session.evaluateCondition(event.condition)) continue;
       const key = `event:${event.id}`;
       if ((this.failedCounts.get(key) ?? 0) > 0) continue;
       const meta = this.eventMeta.get(event.id);
       let score = 0;
+      if (this.frontierDependencyEventIds.has(event.id)) score += 520;
       if (tokens.events.has(event.id)) score += 500;
       if (meta) {
         for (const questId of meta.effectsQuests) {
@@ -1233,6 +1525,7 @@ export class CampaignPlaythroughPlanner {
         if (meta.resetSideQuests) score += 0;
       }
       if (mainEventMentions.has(event.id)) score += 260;
+      if (usefulChoiceDestination) score += 300;
       if (event.map && event.map === currentMap) score += 20;
       const battleDecision = event.source === 'battle'
         ? this.battleEventDecision(event, priorityBase + 260, undefined, '主线战斗事件')
@@ -1263,8 +1556,9 @@ export class CampaignPlaythroughPlanner {
 
   private semanticStateSignature(): string {
     const session = this.harness.session;
-    const world = session.storyWorld.captureState();
+    const world = this.worldSnapshot();
     return JSON.stringify([
+      session.storyWorld.currentLocation?.map ?? '',
       session.runtimeState.completedEvents,
       [...world.flags].sort(),
       [...world.choices].sort(),
@@ -1276,11 +1570,20 @@ export class CampaignPlaythroughPlanner {
 
   private frontierDependencyQuests(): Set<string> {
     const session = this.harness.session;
+    const cacheKey = `${session.questBook.stateVersion}|${session.questBook.version}`;
+    if (this.frontierDependencyCache?.key === cacheKey) {
+      const cached = this.frontierDependencyCache;
+      this.frontierDependencyEventIds = cached.eventIds;
+      this.frontierDependencyMaps = cached.maps;
+      return cached.quests;
+    }
     const quests = new Set<string>();
     const queue: string[] = [];
     const eventsSeen = new Set<string>();
     const flagsSeen = new Set<string>();
     const choicesSeen = new Set<string>();
+    this.frontierDependencyEventIds = eventsSeen;
+    this.frontierDependencyMaps = new Set<string>();
     const addMain = (questId: string): void => {
       if (quests.has(questId)) return;
       if (this.groupKindByQuest.get(questId) !== 'main') return;
@@ -1293,7 +1596,12 @@ export class CampaignPlaythroughPlanner {
       eventsSeen.add(eventId);
       const event = this.eventById.get(eventId);
       if (!event) return;
+      for (const mapId of this.targetMapsForEvent(event)) this.frontierDependencyMaps.add(mapId);
       processCondition(event.condition);
+    };
+    const addEncounter = (encounterId: string): void => {
+      for (const event of this.encounterProducerEvents.get(encounterId) ?? []) addEvent(event.id);
+      for (const event of this.eventsByBattleKey.get(encounterId) ?? []) addEvent(event.id);
     };
     const addChoice = (choice: string): void => {
       if (choicesSeen.has(choice)) return;
@@ -1311,10 +1619,12 @@ export class CampaignPlaythroughPlanner {
       for (const id of tokens.events) addEvent(id);
       for (const flag of tokens.flags) addFlag(flag);
       for (const choice of tokens.choices) addChoice(choice);
+      for (const encounter of tokens.encounters) addEncounter(encounter);
     };
     const next = this.nextMainQuest();
     if (next) addMain(next.id);
     for (const quest of this.mainQuestOrder()) {
+      if (this.questCompleted(quest.id)) continue;
       if (session.status(quest.id) === 'active' || session.status(quest.id) === 'ready') addMain(quest.id);
     }
     for (let index = 0; index < queue.length && index < 80; index++) {
@@ -1322,17 +1632,25 @@ export class CampaignPlaythroughPlanner {
       const quest = this.content.campaign.quests.find(entry => entry.id === questId);
       if (!quest) continue;
       processCondition(quest.availableWhen);
+      for (const eventId of quest.eventIds ?? []) addEvent(eventId);
+      for (const eventId of quest.storyEventIds ?? []) addEvent(eventId);
       for (const event of this.indexes.eventsAcceptingQuest.get(questId) ?? []) addEvent(event.id);
-      for (const event of this.content.campaign.events) {
-        if (this.scriptHasQuestCommand(event.script, questId, ['accept'])) addEvent(event.id);
-      }
+      for (const event of this.indexes.eventsReadyingQuest.get(questId) ?? []) addEvent(event.id);
+      for (const event of this.indexes.eventsCompletingQuest.get(questId) ?? []) addEvent(event.id);
+      for (const event of this.acceptingEventsByQuest.get(questId) ?? []) addEvent(event.id);
     }
+    this.frontierDependencyCache = {
+      key: cacheKey,
+      quests,
+      eventIds: this.frontierDependencyEventIds,
+      maps: this.frontierDependencyMaps,
+    };
     return quests;
   }
 
   private noteCompletedMain(): void {
     for (const quest of this.mainQuestOrder()) {
-      if (this.harness.session.status(quest.id) !== 'completed') continue;
+      if (!this.questCompleted(quest.id)) continue;
       if (this.completedMainSeen.has(quest.id)) continue;
       this.completedMainSeen.add(quest.id);
       this.completedMainHistory.push(quest.id);
@@ -1346,7 +1664,11 @@ export class CampaignPlaythroughPlanner {
     const nextMain = this.nextMainQuest();
     this.harness.runtime.setTargetQuest(nextMain?.id ?? this.untilQuest);
     const candidates: PlannerDecision[] = [];
-    const mainRank = new Map(this.mainQuestOrder().map((quest, index) => [quest.id, index]));
+    const mainOrder = this.mainQuestOrder();
+    const mainRank = new Map(mainOrder.map((quest, index) => [quest.id, index]));
+    const frontierRank = mainOrder.findIndex(quest => !this.questCompleted(quest.id));
+    const questPriority = (rank: number, stateBonus: number): number =>
+      5000 - Math.min(rank, 400) * 10 + stateBonus;
 
     for (const encounter of session.storyWorld.activeEncounters) {
       const target = encounter.definitionId ?? encounter.id;
@@ -1367,7 +1689,7 @@ export class CampaignPlaythroughPlanner {
         candidates.push({
           kind: 'weaken-enemy',
           key: `threshold:${encounter.id}:${spawn.enemyId}`,
-          priority: 1050,
+          priority: 105000,
           reason: `遭遇战 ${target} 先将 ${spawn.enemyId} 打到 30% 血线触发 ${thresholdEvents[0]!.id}`,
           enemyId: spawn.enemyId,
           source,
@@ -1376,18 +1698,19 @@ export class CampaignPlaythroughPlanner {
       candidates.push({
         kind: 'win-encounter',
         key: `win-encounter:${encounter.id}`,
-        priority: 1000,
+        priority: 100000,
         reason: `解决进行中的遭遇战 ${target}`,
         target,
       });
     }
 
     const readyQuests = campaign.quests
-      .filter(quest => session.status(quest.id) === 'ready' && this.isRelevantQuest(quest))
+      .filter(quest => session.status(quest.id) === 'ready' && this.isRelevantQuest(quest)
+        && !this.questCompleted(quest.id))
       .sort((left, right) => (mainRank.get(left.id) ?? 999) - (mainRank.get(right.id) ?? 999));
     for (const quest of readyQuests) {
       const rank = mainRank.get(quest.id) ?? 999;
-      const base = 960 - Math.min(rank, 200);
+      const base = questPriority(rank, 30);
       let missingHandover = false;
       for (const item of quest.handoverItems ?? []) {
         if (session.itemCount(item.item) < item.quantity) {
@@ -1475,11 +1798,12 @@ export class CampaignPlaythroughPlanner {
     }
 
     const activeQuests = campaign.quests
-      .filter(quest => session.status(quest.id) === 'active' && this.isRelevantQuest(quest))
+      .filter(quest => session.status(quest.id) === 'active' && this.isRelevantQuest(quest)
+        && !this.questCompleted(quest.id))
       .sort((left, right) => (mainRank.get(left.id) ?? 999) - (mainRank.get(right.id) ?? 999));
     for (const quest of activeQuests) {
       const rank = mainRank.get(quest.id) ?? 999;
-      const base = 900 - Math.min(rank, 200);
+      const base = questPriority(rank, 20);
       const progress = session.quests.get(quest.id)?.goals ?? {};
       for (const goal of quest.goals) {
         if ((progress[goal.id] ?? 0) >= goal.quantity) continue;
@@ -1498,7 +1822,30 @@ export class CampaignPlaythroughPlanner {
               questId: quest.id,
             });
           } else {
-            candidates.push(...this.eventCandidatesForQuest(quest, base - 20));
+            const spawnCandidates = this.enemySpawnEvents.get(goal.target) ?? [];
+            for (const event of spawnCandidates) {
+              const priority = base - 20;
+              const battleDecision = this.battleEventDecision(event, priority, quest.id, `触发 ${goal.target} 战斗事件`);
+              if (battleDecision) {
+                candidates.push(battleDecision);
+                continue;
+              }
+              const key = `event:${event.id}`;
+              if ((this.failedCounts.get(key) ?? 0) > 0) continue;
+              if (!this.eventEligibility(event).ok) continue;
+              candidates.push({
+                kind: 'advance-event',
+                key,
+                priority,
+                reason: `触发刷出 ${goal.target} 的事件 ${event.id}`,
+                eventId: event.id,
+                questId: quest.id,
+              });
+            }
+            if (spawnCandidates.length === 0 || spawnCandidates.every(event =>
+              (this.failedCounts.get(`event:${event.id}`) ?? 0) > 0 || !this.eventEligibility(event).ok)) {
+              candidates.push(...this.eventCandidatesForQuest(quest, base - 20));
+            }
           }
           continue;
         }
@@ -1561,8 +1908,6 @@ export class CampaignPlaythroughPlanner {
       candidates.push(...this.eventCandidatesForQuest(quest, base - 30));
     }
 
-    const mainOrder = this.mainQuestOrder();
-    const frontierRank = mainOrder.findIndex(quest => session.status(quest.id) !== 'completed');
     const trailingCompleted = [...this.completedMainHistory]
       .filter(questId => (mainRank.get(questId) ?? Number.POSITIVE_INFINITY) < (frontierRank < 0 ? mainOrder.length : frontierRank))
       .slice(-10)
@@ -1577,12 +1922,13 @@ export class CampaignPlaythroughPlanner {
     const dependencyQuests = this.frontierDependencyQuests();
     const availableMain = campaign.quests
       .filter(quest => session.status(quest.id) === 'available' && this.isRelevantQuest(quest)
+        && !this.questCompleted(quest.id)
         && ((mainRank.get(quest.id) ?? Number.POSITIVE_INFINITY) <= availableRankLimit
           || dependencyQuests.has(quest.id)))
       .sort((left, right) => (mainRank.get(left.id) ?? 999) - (mainRank.get(right.id) ?? 999));
     for (const quest of availableMain) {
       const rank = mainRank.get(quest.id) ?? 999;
-      const base = dependencyQuests.has(quest.id) ? 820 - Math.min(rank, 200) : 420 - Math.min(rank, 200);
+      const base = questPriority(rank, 10) - (dependencyQuests.has(quest.id) ? 0 : 5);
       let accepted = false;
       if (quest.giver || quest.giverCharacterId) {
         const found = this.findVisibleEntity({
@@ -1690,7 +2036,7 @@ export class CampaignPlaythroughPlanner {
     for (const milestone of this.milestones) {
       if (milestone.route !== this.route) continue;
       if (this.exportedMilestoneIds.has(milestone.id)) continue;
-      if (this.harness.session.status(milestone.untilQuest) !== 'completed') continue;
+      if (!this.questCompleted(milestone.untilQuest)) continue;
       try {
         const save = this.harness.captureStableSave(`milestone:${milestone.id}`);
         const parsed = JSON.parse(save.serialized) as unknown;
@@ -1725,7 +2071,7 @@ export class CampaignPlaythroughPlanner {
   private stuckReason(): string {
     const session = this.harness.session;
     const main = this.mainQuestOrder();
-    const completedMain = main.filter(quest => session.status(quest.id) === 'completed');
+    const completedMain = main.filter(quest => this.questCompleted(quest.id));
     const activeMain = main
       .filter(quest => session.status(quest.id) === 'active')
       .map(quest => `${quest.id}(${quest.title}) 目标=${quest.goals
@@ -1809,11 +2155,13 @@ export class CampaignPlaythroughPlanner {
         break;
       }
       const repeatEvent = decision.kind === 'advance-event' ? this.eventById.get(decision.eventId) : undefined;
-      const repeatBefore = repeatEvent?.repeat ? this.semanticStateSignature() : undefined;
+      const trackProgress = decision.kind === 'interact' || repeatEvent?.repeat === true;
+      const progressBefore = trackProgress ? this.semanticStateSignature() : undefined;
       try {
         await this.executeDecision(decision);
-        if (repeatEvent && repeatBefore !== undefined && repeatBefore === this.semanticStateSignature()) {
-          this.failedCounts.set(decision.key, Math.max(this.failedCounts.get(decision.key) ?? 0, this.maxFailuresFor(decision)));
+        if (progressBefore !== undefined && progressBefore === this.semanticStateSignature()) {
+          const bump = decision.kind === 'interact' ? 1 : this.maxFailuresFor(decision);
+          this.failedCounts.set(decision.key, (this.failedCounts.get(decision.key) ?? 0) + bump);
         }
       } catch (error) {
         this.failedCounts.set(decision.key, (this.failedCounts.get(decision.key) ?? 0) + 1);
@@ -1836,7 +2184,7 @@ export class CampaignPlaythroughPlanner {
     const coverage = this.ledger.report(stopReason);
     const main = this.mainQuestOrder();
     const completedQuests = this.content.campaign.quests
-      .filter(quest => h.session.status(quest.id) === 'completed')
+      .filter(quest => this.questCompleted(quest.id))
       .map(quest => quest.id);
     const coverageSummary = [
       `quests ${coverage.counts.quests.executed}/${coverage.counts.quests.expected}`,
@@ -1855,8 +2203,8 @@ export class CampaignPlaythroughPlanner {
       status,
       stopReason,
       untilQuest: this.untilQuest,
-      reachedTarget: this.harness.session.status(this.untilQuest) === 'completed',
-      mainCompleted: main.filter(quest => h.session.status(quest.id) === 'completed').length,
+      reachedTarget: this.questCompleted(this.untilQuest),
+      mainCompleted: main.filter(quest => this.questCompleted(quest.id)).length,
       completedQuests,
       steps,
       issues: this.issues,
@@ -1879,9 +2227,7 @@ export class CampaignPlaythroughPlanner {
   }
 
   private afterStep(steps: number): void {
-    const mainCompleted = this.mainQuestOrder().filter(
-      quest => this.harness.session.status(quest.id) === 'completed',
-    ).length;
+    const mainCompleted = this.mainQuestOrder().filter(quest => this.questCompleted(quest.id)).length;
     if (
       mainCompleted !== this.lastMainCompleted
       || steps % 10 === 0

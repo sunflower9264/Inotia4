@@ -131,6 +131,10 @@ export class CampaignCoverageLedger {
   private readonly recordedChoiceIds = new Set<string>();
   private completedEvents = new Set<string>();
   private classId?: string;
+  private worldSnapshotCache?: {
+    revision: number;
+    world: ReturnType<PlaythroughHarness['session']['storyWorld']['captureState']>;
+  };
 
   constructor(content: QuestHarnessContent, options: CampaignCoverageLedgerOptions) {
     this.expected = expectedCampaignCoverage(content);
@@ -269,7 +273,11 @@ export class CampaignCoverageLedger {
       this.executedSets.choiceCases.add(id);
     }
 
-    const world = session.storyWorld.captureState();
+    const worldRevision = session.storyWorld.revision;
+    if (!this.worldSnapshotCache || this.worldSnapshotCache.revision !== worldRevision) {
+      this.worldSnapshotCache = { revision: worldRevision, world: session.storyWorld.captureState() };
+    }
+    const world = this.worldSnapshotCache.world;
     const flags = new Set(world.flags);
     for (const flag of flags) {
       for (const id of this.skipHandoverIdsByFlag.get(flag) ?? []) this.executedSets.skipHandover.add(id);
