@@ -253,6 +253,69 @@ test('campaign.entityRules characterId must resolve to a character identity on i
   assert.doesNotThrow(() => validateStoryReferences(parseCampaign(valid.campaign), world, battle, maps, items));
 });
 
+test('campaign.entityRules only accepts static map entities, rejecting placement-only characterId and actor targets', () => {
+  const placementCharacter = fixture();
+  placementCharacter.campaign.placements = [{
+    id: 'placed-npc', map: 'map-b', actor: 'guard', characterId: 'npc-placed',
+    x: 32, y: 32, condition: { type: 'always', value: true },
+  }];
+  placementCharacter.campaign.entityRules = [{
+    id: 'vr', map: 'map-b', actor: 'guard', characterId: 'npc-placed',
+    condition: { type: 'always', value: true },
+  }];
+  assert.throws(
+    () => validateStoryReferences(
+      parseCampaign(placementCharacter.campaign),
+      placementCharacter.world, placementCharacter.battle, placementCharacter.maps, placementCharacter.items,
+    ),
+    /实体规则人物身份不存在 npc-placed/,
+  );
+
+  const mapEntryCharacter = fixture();
+  mapEntryCharacter.campaign.mapEntryPlacements = [{
+    id: 'entry-npc', map: 'map-b', actor: 'guard', characterId: 'npc-entry',
+    x: 32, y: 32, condition: { type: 'always', value: true },
+  }];
+  mapEntryCharacter.campaign.entityRules = [{
+    id: 'vr', map: 'map-b', actor: 'guard', characterId: 'npc-entry',
+    condition: { type: 'always', value: true },
+  }];
+  assert.throws(
+    () => validateStoryReferences(
+      parseCampaign(mapEntryCharacter.campaign),
+      mapEntryCharacter.world, mapEntryCharacter.battle, mapEntryCharacter.maps, mapEntryCharacter.items,
+    ),
+    /实体规则人物身份不存在 npc-entry/,
+  );
+
+  const placementActor = fixture();
+  placementActor.campaign.placements = [{
+    id: 'placed-boulder', map: 'map-b', actor: 'boulder',
+    x: 32, y: 32, condition: { type: 'always', value: true },
+  }];
+  placementActor.campaign.entityRules = [{
+    id: 'vr', map: 'map-b', actor: 'boulder',
+    condition: { type: 'always', value: true },
+  }];
+  assert.throws(
+    () => validateStoryReferences(
+      parseCampaign(placementActor.campaign),
+      placementActor.world, placementActor.battle, placementActor.maps, placementActor.items,
+    ),
+    /实体规则人物不在静态地图实体中 boulder/,
+  );
+
+  const staticTargets = fixture();
+  staticTargets.campaign.entityRules = [
+    { id: 'vr-character', map: 'map-a', actor: 'guard', characterId: 'npc-a', condition: { type: 'always', value: true } },
+    { id: 'vr-actor', map: 'map-a', actor: 'guard', condition: { type: 'always', value: true } },
+  ];
+  assert.doesNotThrow(() => validateStoryReferences(
+    parseCampaign(staticTargets.campaign),
+    staticTargets.world, staticTargets.battle, staticTargets.maps, staticTargets.items,
+  ));
+});
+
 test('world:show must reject a missing story-npc entity instead of matching an actor key by character name', () => {
   const base = fixture();
   const world = structuredClone(base.world);
