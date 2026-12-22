@@ -64,8 +64,9 @@
     "story:audit": "node tools/story-map.ts --audit",
     "story:generators-check": "node tools/integrate-sequel.ts --check && node tools/apply-quest-dialogues.ts --check && node tools/generate-story-changes-baseline.ts --check && node tools/derive-quest-places.ts --check",
     "story:playthrough": "node tools/run-story-playthrough.ts",
-    "test:story-playthrough": "node tools/test.ts tests/story-oracle-calibration.test.ts tests/playthrough-oracle.test.ts tests/story-full-playthrough.test.ts",
-    "audit:story:matrix": "node tools/run-story-playthrough.ts --route all --export-milestones"
+    "test:story-playthrough": "node tools/test.ts tests/story-oracle-calibration.test.ts tests/playthrough-oracle.test.ts tests/story-full-playthrough.test.ts tests/campaign-playthrough.test.ts",
+    "story:milestones": "node tools/run-story-playthrough.ts --route all --export-milestones",
+    "audit:story:matrix": "node tools/run-story-playthrough.ts --matrix-classes && node tools/run-story-playthrough.ts --route all --complete-side-quests --forks"
   },
   "engines": {
     "node": ">=24"
