@@ -1,0 +1,128 @@
+import { readFileSync } from 'node:fs';
+import type { StoryEventConditionStatus } from '../../src/domain/content.ts';
+import type {
+  OracleAudioCatalog,
+  OracleContent,
+  OracleEntity,
+  OracleObservation,
+  OracleSessionState,
+  OracleWardrobeCatalog,
+} from './playthrough-oracle-types.ts';
+import type { PlaythroughHarness } from './playthrough-harness.ts';
+
+let extraCatalogs: { wardrobe?: OracleWardrobeCatalog; audio?: OracleAudioCatalog } | undefined;
+
+function loadExtraCatalogs(): { wardrobe?: OracleWardrobeCatalog; audio?: OracleAudioCatalog } {
+  if (extraCatalogs) return extraCatalogs;
+  const read = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../../public/content/${name}.json`, import.meta.url), 'utf8')) as T;
+  extraCatalogs = {
+    wardrobe: read<OracleWardrobeCatalog>('wardrobe'),
+    audio: read<OracleAudioCatalog>('audio'),
+  };
+  return extraCatalogs;
+}
+
+function buildContent(harness: PlaythroughHarness, override?: OracleContent): OracleContent {
+  if (override) return override;
+  const extras = loadExtraCatalogs();
+  return {
+    campaign: harness.content.campaign,
+    maps: harness.content.maps,
+    world: harness.content.world,
+    storyClasses: harness.content.storyClasses,
+    companions: harness.content.companions,
+    shopActors: harness.content.shopActors,
+    ...(extras.wardrobe ? { wardrobe: extras.wardrobe } : {}),
+    ...(extras.audio ? { audio: extras.audio } : {}),
+  };
+}
+
+/** 从真实自动通关宿主公开成员读取中性状态快照；不调用投影/交互函数生成预期。 */
+export function observePlaythroughHarness(
+  harness: PlaythroughHarness,
+  contentOverride?: OracleContent,
+  extras: Partial<OracleObservation> = {},
+): OracleObservation {
+  const content = buildContent(harness, contentOverride);
+  const session = harness.session;
+  const location = session.storyWorld.currentLocation;
+  const mapId = location?.map ?? content.campaign.start.map;
+  const worldSnapshot = session.storyWorld.captureState();
+  const quests: Record<string, ReturnType<typeof session.status>> = {};
+  const progress: Record<string, Record<string, number>> = {};
+  const completedCycles: Record<string, number> = {};
+  for (const quest of content.campaign.quests) {
+    quests[quest.id] = session.status(quest.id);
+    const state = session.quests.get(quest.id);
+    if (state) progress[quest.id] = { ...state.goals };
+    completedCycles[quest.id] = session.questBook.completedCycles(quest.id);
+  }
+  const eventStatuses: Record<string, StoryEventConditionStatus> = {};
+  const runningEventIds: string[] = [];
+  for (const id of session.runtimeState.completedEvents) eventStatuses[id] = 'completed';
+  for (const run of session.runtimeState.runs) {
+    if (!run.eventId) continue;
+    if (run.status === 'running' || run.status === 'waiting') {
+      eventStatuses[run.eventId] = run.status;
+      runningEventIds.push(run.eventId);
+    }
+  }
+  const encounterStatuses: Record<string, string> = {};
+  for (const [id, status] of session.storyWorld.encounterStatuses()) encounterStatuses[id] = status.status;
+  const chestState = session.chests.captureState();
+  const state: OracleSessionState = {
+    quests,
+    questProgress: progress,
+    runningQuestIds: [...session.questBook.runningQuestIds],
+    questCompletedCycles: completedCycles,
+    completedEvents: [...session.runtimeState.completedEvents],
+    eventStatuses,
+    runningEventIds,
+    encounterStatuses,
+    choices: Object.fromEntries(worldSnapshot.choices),
+    flags: [...worldSnapshot.flags],
+    money: session.money,
+    itemCounts: Object.fromEntries(session.bag.counts),
+    partyMemberIds: [...(session.party?.activeIds ?? [])],
+    appearanceOverrides: Object.fromEntries(worldSnapshot.appearances ?? []),
+    chests: { opened: [...chestState.opened], consumed: [...chestState.consumed] },
+    pulledSwords: [...session.legendaryWeapons.captureState().used],
+    fadingEntityIds: [],
+    storyEntities: worldSnapshot.entities,
+    mapVisit: worldSnapshot.mapVisit,
+    activeEncounters: session.storyWorld.activeEncounters.map(encounter => ({
+      id: encounter.id,
+      ...(encounter.definitionId !== undefined ? { definitionId: encounter.definitionId } : {}),
+      map: encounter.map,
+      status: encounter.status,
+      spawns: encounter.spawns,
+      ...(encounter.barriers ? { barriers: encounter.barriers } : {}),
+    })),
+    exits: worldSnapshot.exits,
+    ...(location ? { location: { ...location } } : {}),
+  };
+  const runtimeEntities: OracleEntity[] = (harness.visibleEntities(mapId) ?? []).map(entity => ({
+    id: entity.id,
+    actor: entity.actor,
+    ...(entity.characterId !== undefined ? { characterId: entity.characterId } : {}),
+    ...(entity.authority !== undefined ? { authority: entity.authority } : {}),
+    x: entity.x,
+    y: entity.y,
+    ...(entity.facing !== undefined ? { facing: entity.facing } : {}),
+    ...(entity.flip !== undefined ? { flip: entity.flip } : {}),
+    visible: true,
+    ...(entity.objective !== undefined ? { objective: entity.objective } : {}),
+    ...(entity.hint !== undefined ? { hint: entity.hint } : {}),
+    ...(entity.spring ? { spring: true } : {}),
+    ...(entity.condition !== undefined ? { condition: entity.condition } : {}),
+  }));
+  const base: OracleObservation = {
+    content,
+    mapId,
+    state,
+    ...(location ? { player: { x: location.x, y: location.y } } : {}),
+    playerActor: content.campaign.start.actor,
+    runtimeEntities,
+  };
+  return { ...base, ...extras };
+}
