@@ -3,6 +3,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import {
+  CONTENT_DIRECTORY_SCANNERS,
+  extractDirectContentBuckets,
+  type ScannedImport,
+} from './content-read-scan.ts';
+
+export { CONTENT_DIRECTORY_SCANNERS, extractDirectContentBuckets };
 
 export type AffectedMode = 'commit' | 'full';
 
@@ -13,7 +20,9 @@ export type ValidatorId =
   | 'typecheck'
   | 'typecheck:tools'
   | 'validate:content'
-  | 'audit:assets';
+  | 'audit:assets'
+  | 'audit:stage-maps'
+  | 'story:generators-check';
 
 export interface AffectedPlan {
   mode: AffectedMode;
@@ -88,6 +97,64 @@ export const HEAVY_DEFERRED_ON_TRANSITIVE = new Set<string>([
   'tests/navigation-placement.test.ts',
   'tests/warrior-viewer.test.ts',
 ]);
+
+export const STORY_GENERATOR_CHECKS: readonly { label: string; args: readonly string[] }[] = [
+  { label: 'story:generators-check (integrate-sequel)', args: ['tools/integrate-sequel.ts', '--check'] },
+  { label: 'story:generators-check (apply-quest-dialogues)', args: ['tools/apply-quest-dialogues.ts', '--check'] },
+  { label: 'story:generators-check (generate-story-changes-baseline)', args: ['tools/generate-story-changes-baseline.ts', '--check'] },
+  { label: 'story:generators-check (derive-quest-places)', args: ['tools/derive-quest-places.ts', '--check'] },
+];
+
+const STORY_GENERATOR_SOURCE_FILES = new Set<string>([
+  'tools/integrate-sequel.ts',
+  'tools/apply-quest-dialogues.ts',
+  'tools/generate-story-changes-baseline.ts',
+  'tools/derive-quest-places.ts',
+]);
+
+const STAGE_MAP_SOURCE_FILES = new Set<string>([
+  'public/content/campaign.json',
+  'public/content/world.json',
+  'src/application/story-performance-validation.ts',
+  'tools/audit-stage-maps.ts',
+]);
+
+const GATE_CONFIG_TEST_FILES = [
+  'tests/test-affected.test.ts',
+  'tests/test-affected-gate.test.ts',
+];
+
+/** 显式维护通过 world.maps[].file 动态读取真实地图 JSON 的测试/工具依赖表（按文件路径）。 */
+export const MAP_CROSS_FILE_READERS: readonly string[] = [
+  'tests/asset-keep.test.ts',
+  'tests/chest-interaction.test.ts',
+  'tests/chest-reachability.test.ts',
+  'tests/chests.test.ts',
+  'tests/combat-visual-coverage.test.ts',
+  'tests/content.test.ts',
+  'tests/entry-plan.test.ts',
+  'tests/map-layers.test.ts',
+  'tests/map-placement.test.ts',
+  'tests/map-prop-baseline.test.ts',
+  'tests/movement.test.ts',
+  'tests/navigation-placement.test.ts',
+  'tests/prop-atlas.test.ts',
+  'tests/quest-item-spawn-content.test.ts',
+  'tests/story-cast-audit.test.ts',
+  'tests/story-map-objects.test.ts',
+  'tests/story-performance.test.ts',
+  'tests/story-stage-isolation.test.ts',
+  'tests/weather.test.ts',
+  'tests/world-interaction.test.ts',
+  'tools/asset-keep.ts',
+  'tools/audit-story-actors.ts',
+  'tools/audit-stage-maps.ts',
+  'tools/audit-stage-context.ts',
+  'tools/derive-quest-places.ts',
+  'tools/generate-story-changes-baseline.ts',
+  'tools/integrate-sequel.ts',
+  'tools/validate-content.ts',
+];
 
 const CAMPAIGN_DIRECT_PREFIXES = [
   'story-',
@@ -228,32 +295,6 @@ export interface RepoGraph {
   fixtureAndToolReaders: Map<string, Set<string>>;
 }
 
-function extractDirectContentBuckets(source: string, knownBuckets: ReadonlySet<string>): Set<string> {
-  const buckets = new Set<string>();
-  const clean = stripComments(source);
-
-  const literalPathRe = /(?:public\/)?content\/([a-z0-9-]+)\.json/g;
-  let match: RegExpExecArray | null;
-  while ((match = literalPathRe.exec(clean)) !== null) {
-    if (knownBuckets.has(match[1]!)) buckets.add(match[1]!);
-  }
-
-  if (/(?:public\/)?content\/maps\b|['"`]maps\/|\/maps\//.test(clean)) {
-    buckets.add('maps');
-  }
-
-  const readHelperRe = /\b(?:read|readJson|readContent|loadContentCatalog)\s*(?:<[^>]*>)?\s*\(\s*['"](?:content\/)?([a-z0-9-]+)(?:\.json)?['"]\s*\)/g;
-  while ((match = readHelperRe.exec(clean)) !== null) {
-    if (knownBuckets.has(match[1]!)) buckets.add(match[1]!);
-  }
-
-  // 动态按 world.maps[].file 读取地图文件（例如 tests/chest-reachability.test.ts）
-  if (buckets.has('world') && /\.file\b/.test(clean) && /readFile(?:Sync)?\s*\(/.test(clean)) {
-    buckets.add('maps');
-  }
-
-  return buckets;
-}
 
 function isCampaignDirectTest(testRel: string): boolean {
   const base = path.posix.basename(testRel);
@@ -335,16 +376,18 @@ export function buildRepoGraph(root: string): RepoGraph {
     const isContentHelper = CONTENT_HELPER_FILES.has(fileRel);
 
     const parsedImports = parseRuntimeImports(content);
+    const resolvedImports: ScannedImport[] = [];
     for (const imp of parsedImports) {
       if (!imp.runtime) continue;
       const target = resolveImportPath(fileRel, imp.specifier, knownFiles);
       if (!target) continue;
       addMapSet(reverseImports, target, fileRel);
+      resolvedImports.push({ target, runtimeNames: imp.runtimeNames });
       recordBarrelUsage(fileRel, target, imp.runtimeNames, directContentReaders, indirectContentReaders);
     }
 
     if (!isContentHelper && (fileRel.startsWith('tests/') || fileRel.startsWith('tools/'))) {
-      for (const bucket of extractDirectContentBuckets(content, knownBuckets)) {
+      for (const bucket of extractDirectContentBuckets(content, knownBuckets, fileRel, { fileRel, imports: resolvedImports })) {
         addMapSet(directContentReaders, bucket, fileRel);
       }
     }
@@ -468,8 +511,27 @@ export function analyzeAffected(
 
     if (changed.startsWith('public/content/')) {
       validators.add('validate:content');
+      validators.add('story:generators-check');
       if (changed === 'public/content/campaign.json') {
         validators.add('story:audit');
+      }
+    }
+
+    if (STAGE_MAP_SOURCE_FILES.has(changed) || changed.startsWith('public/content/maps/')) {
+      validators.add('audit:stage-maps');
+    }
+
+    if (changed.startsWith('tools/sequel-integration/') || changed.startsWith('tools/quest-dialogue-packs/')
+      || STORY_GENERATOR_SOURCE_FILES.has(changed)) {
+      validators.add('story:generators-check');
+    }
+
+    if (changed === 'package.json' || changed.startsWith('.githooks/')) {
+      validators.add('lint:wiki');
+      for (const gateTest of GATE_CONFIG_TEST_FILES) {
+        if (!allTestsSet.has(gateTest)) continue;
+        directTests.add(gateTest);
+        recordReason(gateTest, `gate-config:${changed}`);
       }
     }
 
@@ -549,6 +611,8 @@ export function analyzeAffected(
     'lint:code',
     'lint:wiki',
     'story:audit',
+    'audit:stage-maps',
+    'story:generators-check',
     'typecheck',
     'typecheck:tools',
     'validate:content',
@@ -598,7 +662,7 @@ export function detectChangedFiles(
 ): string[] {
   const files = new Set<string>();
   if (selector.commit) {
-    for (const line of splitLines(runGit(root, ['diff-tree', '--no-commit-id', '--name-only', '-r', '-m', '--first-parent', selector.commit]))) {
+    for (const line of splitLines(runGit(root, ['diff-tree', '--no-commit-id', '--name-only', '-r', '-m', '--first-parent', '--root', selector.commit]))) {
       files.add(line);
     }
     return [...files].sort();
@@ -610,7 +674,18 @@ export function detectChangedFiles(
     return [...files].sort();
   }
   if (selector.base) {
-    for (const line of splitLines(runGit(root, ['diff', '--name-only', '--diff-filter=ACMRD', `${selector.base}...HEAD`]))) {
+    let baseOutput: string;
+    try {
+      baseOutput = runGit(root, ['diff', '--name-only', '--diff-filter=ACMRD', `${selector.base}...HEAD`]);
+    } catch (error) {
+      const type = spawnSync('git', ['cat-file', '-t', selector.base], { cwd: root, encoding: 'utf8' });
+      if (type.status === 0 && type.stdout.trim() === 'tree') {
+        baseOutput = runGit(root, ['diff', '--name-only', '--diff-filter=ACMRD', selector.base, 'HEAD']);
+      } else {
+        throw error;
+      }
+    }
+    for (const line of splitLines(baseOutput)) {
       files.add(line);
     }
     if (selector.includeWorking) {
@@ -638,14 +713,16 @@ function runStep(root: string, label: string, command: string, args: string[]): 
   return result.status ?? 1;
 }
 
-function executePlan(root: string, plan: AffectedPlan): number {
+export type PlanStepRunner = (root: string, label: string, command: string, args: string[]) => number;
+
+export function executePlan(root: string, plan: AffectedPlan, run: PlanStepRunner = runStep): number {
   const tscBin = path.join(root, 'node_modules', 'typescript', 'bin', 'tsc');
 
   for (const validator of plan.validators) {
     let status = 0;
     switch (validator) {
       case 'lint:code':
-        status = runStep(
+        status = run(
           root,
           `lint:code (${plan.lintFiles.length} 个变更 TS 文件)`,
           process.execPath,
@@ -653,22 +730,31 @@ function executePlan(root: string, plan: AffectedPlan): number {
         );
         break;
       case 'lint:wiki':
-        status = runStep(root, 'lint:wiki', process.execPath, ['tools/lint-wiki.ts']);
+        status = run(root, 'lint:wiki', process.execPath, ['tools/lint-wiki.ts']);
         break;
       case 'story:audit':
-        status = runStep(root, 'story:audit', process.execPath, ['tools/story-map.ts', '--audit']);
+        status = run(root, 'story:audit', process.execPath, ['tools/story-map.ts', '--audit']);
+        break;
+      case 'audit:stage-maps':
+        status = run(root, 'audit:stage-maps', process.execPath, ['tools/audit-stage-maps.ts']);
+        break;
+      case 'story:generators-check':
+        for (const generator of STORY_GENERATOR_CHECKS) {
+          status = run(root, generator.label, process.execPath, [...generator.args]);
+          if (status !== 0) return status;
+        }
         break;
       case 'typecheck':
-        status = runStep(root, 'typecheck', process.execPath, [tscBin, '--noEmit']);
+        status = run(root, 'typecheck', process.execPath, [tscBin, '--noEmit']);
         break;
       case 'typecheck:tools':
-        status = runStep(root, 'typecheck:tools', process.execPath, [tscBin, '-p', 'tsconfig.tools.json', '--noEmit']);
+        status = run(root, 'typecheck:tools', process.execPath, [tscBin, '-p', 'tsconfig.tools.json', '--noEmit']);
         break;
       case 'validate:content':
-        status = runStep(root, 'validate:content', process.execPath, ['tools/validate-content.ts']);
+        status = run(root, 'validate:content', process.execPath, ['tools/validate-content.ts']);
         break;
       case 'audit:assets':
-        status = runStep(root, 'audit:assets', process.execPath, ['tools/prune-assets.ts', '--check']);
+        status = run(root, 'audit:assets', process.execPath, ['tools/prune-assets.ts', '--check']);
         break;
     }
     if (status !== 0) return status;
@@ -680,7 +766,7 @@ function executePlan(root: string, plan: AffectedPlan): number {
   }
 
   const concurrency = Math.max(1, Math.min(os.availableParallelism(), 6));
-  return runStep(
+  return run(
     root,
     `运行 ${plan.testsToRun.length} 个受影响测试文件（直接 ${plan.directTests.length} + 传递 ${plan.transitiveTests.length}，并发 ${concurrency}）`,
     process.execPath,

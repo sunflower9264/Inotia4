@@ -1,3 +1,101 @@
 #!/usr/bin/env sh
 set -eu
+
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+cd "$ROOT"
+
+# 暂存区与工作区同时有改动的已跟踪文件会在提交里只带一半改动，必须先处理。
+if ! git status --porcelain=v1 -z | node -e '
+const fs = require("node:fs");
+const entries = fs.readFileSync(0, "utf8").split("\0").filter(Boolean);
+const bad = [];
+for (let i = 0; i < entries.length; i++) {
+  const entry = entries[i];
+  if (entry.length < 4) continue;
+  const x = entry[0];
+  const y = entry[1];
+  const file = entry.slice(3);
+  if (x === "R" || x === "C" || y === "R" || y === "C") i++;
+  const xClean = x === " " || x === "?" || x === "!";
+  const yClean = y === " " || y === "?" || y === "!";
+  if (!xClean && !yClean) bad.push(file);
+}
+if (bad.length > 0) {
+  console.error("以下文件在暂存区和工作区同时有改动，请统一后再提交：");
+  for (const file of bad) console.error(`  ${file}`);
+  process.exit(1);
+}
+'; then
+  exit 1
+fi
+
+# tools/lint-code-ratchet.json 的调试覆盖上限只降不升；文件暂不存在时放行。
+node -e '
+const { execFileSync } = require("node:child_process");
+function show(ref) {
+  try {
+    return execFileSync("git", ["show", ref], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    return null;
+  }
+}
+const currentText = show(":tools/lint-code-ratchet.json");
+if (currentText === null) process.exit(0);
+const previousText = show("HEAD:tools/lint-code-ratchet.json");
+if (previousText === null) process.exit(0);
+let current;
+let previous;
+try {
+  current = JSON.parse(currentText);
+  previous = JSON.parse(previousText);
+} catch (error) {
+  console.error(`tools/lint-code-ratchet.json 不是合法 JSON：${error.message}`);
+  process.exit(1);
+}
+const increases = [];
+function compare(oldValue, newValue, at) {
+  if (typeof newValue === "number") {
+    if (typeof oldValue !== "number" || newValue > oldValue) {
+      increases.push(`${at}: ${typeof oldValue === "number" ? oldValue : 0} -> ${newValue}`);
+    }
+    return;
+  }
+  if (Array.isArray(newValue)) {
+    const oldArray = Array.isArray(oldValue) ? oldValue : [];
+    const keyOf = (value) => {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+      for (const key of ["file", "method", "key", "name", "id", "path"]) {
+        if (typeof value[key] === "string") return `${key}:${value[key]}`;
+      }
+      return null;
+    };
+    const newKeys = newValue.map(keyOf);
+    const oldKeys = oldArray.map(keyOf);
+    if (newValue.length > 0 && newKeys.every(Boolean) && oldKeys.every(Boolean)) {
+      const oldMap = new Map(oldKeys.map((key, index) => [key, oldArray[index]]));
+      for (let i = 0; i < newValue.length; i++) {
+        compare(oldMap.get(newKeys[i]), newValue[i], `${at}.${newKeys[i]}`);
+      }
+      return;
+    }
+    for (let i = 0; i < newValue.length; i++) {
+      compare(oldArray[i], newValue[i], `${at}[${i}]`);
+    }
+    return;
+  }
+  if (newValue && typeof newValue === "object") {
+    const oldObject = oldValue && typeof oldValue === "object" && !Array.isArray(oldValue) ? oldValue : {};
+    for (const key of Object.keys(newValue)) {
+      compare(oldObject[key], newValue[key], at ? `${at}.${key}` : key);
+    }
+  }
+}
+compare(previous, current, "");
+if (increases.length > 0) {
+  console.error("tools/lint-code-ratchet.json 只能下降，以下上限被调高：");
+  for (const line of increases) console.error(`  ${line}`);
+  process.exit(1);
+}
+'
+
 exec node tools/test-affected.ts --staged --mode=commit

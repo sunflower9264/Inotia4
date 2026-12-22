@@ -93,6 +93,8 @@ test('retroactive regression coverage: real past breaking changes select every t
   const campaignPlan = analyzeAffected(REPO_ROOT, ['public/content/campaign.json'], { mode: 'commit', graph: REPO_GRAPH });
   assert.ok(campaignPlan.validators.includes('validate:content'));
   assert.ok(campaignPlan.validators.includes('story:audit'));
+  assert.ok(campaignPlan.validators.includes('audit:stage-maps'));
+  assert.ok(campaignPlan.validators.includes('story:generators-check'));
   for (const expected of [
     'tests/boss-engagement.test.ts',
     'tests/inventory.test.ts',
@@ -107,6 +109,22 @@ test('retroactive regression coverage: real past breaking changes select every t
   ]) {
     assert.ok(campaignPlan.testsToRun.includes(expected), `campaign.json change must select ${expected} in commit mode`);
   }
+  for (const expected of ['tests/challenge-workbench.test.ts', 'tests/chests.test.ts', 'tests/encounter-barrier-seals.test.ts']) {
+    assert.ok(campaignPlan.testsToRun.includes(expected), `campaign.json change must select ${expected}`);
+  }
+
+  // 5. 先前漏跑的真实内容读取测试与临时目录反例
+  const mapPlanFull = analyzeAffected(REPO_ROOT, ['public/content/maps/shadow-forest-west.json'], { mode: 'full', graph: REPO_GRAPH });
+  for (const expected of ['tests/challenge-workbench.test.ts', 'tests/chests.test.ts', 'tests/encounter-barrier-seals.test.ts', 'tests/asset-keep.test.ts']) {
+    assert.ok(mapPlanFull.testsToRun.includes(expected), `maps change must select ${expected}`);
+  }
+  assert.ok(!mapPlanFull.testsToRun.includes('tests/story-contract.test.ts'), '只读 campaign 的 story-contract 不应塞进 maps 桶');
+  for (const tempTest of ['tests/content-build.test.ts', 'tests/asset-report.test.ts', 'tests/build-version.test.ts']) {
+    assert.ok(!mapPlanFull.testsToRun.includes(tempTest), `临时目录测试 ${tempTest} 不应归入 maps 桶`);
+  }
+
+  const dropsPlan = analyzeAffected(REPO_ROOT, ['public/content/drops.json'], { mode: 'full', graph: REPO_GRAPH });
+  assert.ok(dropsPlan.testsToRun.includes('tests/chests.test.ts'), 'drops.json change must select chests');
 });
 
 test('commit mode defers heavy transitive outliers while full mode runs everything without deferral', () => {
@@ -136,4 +154,21 @@ test('tool, fixture, config, and wiki changes route to exact validators and test
 
   const wikiPlan = analyzeAffected(REPO_ROOT, ['AGENTS.md'], { mode: 'commit', graph: REPO_GRAPH });
   assert.deepEqual(wikiPlan.validators, ['lint:wiki']);
+
+  for (const gateFile of ['package.json', '.githooks/pre-commit', '.githooks/pre-push']) {
+    const gatePlan = analyzeAffected(REPO_ROOT, [gateFile], { mode: 'commit', graph: REPO_GRAPH });
+    assert.ok(gatePlan.validators.includes('lint:wiki'), `${gateFile} must trigger lint:wiki`);
+    assert.ok(gatePlan.directTests.includes('tests/test-affected.test.ts'), `${gateFile} must run test-affected.test.ts`);
+    assert.ok(gatePlan.directTests.includes('tests/test-affected-gate.test.ts'), `${gateFile} must run test-affected-gate.test.ts`);
+  }
+
+  const generatorPlan = analyzeAffected(REPO_ROOT, ['tools/derive-quest-places.ts'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.ok(generatorPlan.validators.includes('story:generators-check'));
+  assert.ok(!generatorPlan.validators.includes('audit:stage-maps'));
+  const stagePlan = analyzeAffected(REPO_ROOT, ['src/application/story-performance-validation.ts'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.ok(stagePlan.validators.includes('audit:stage-maps'));
+  assert.ok(!stagePlan.validators.includes('story:generators-check'));
+  const battlePlan = analyzeAffected(REPO_ROOT, ['public/content/battle.json'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.ok(battlePlan.validators.includes('story:generators-check'));
+  assert.ok(!battlePlan.validators.includes('audit:stage-maps'));
 });
