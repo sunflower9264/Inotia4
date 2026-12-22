@@ -99,11 +99,6 @@ async function focusWorld(t: test.TestContext, options: { withCompanion?: boolea
   };
   const movement = createFakeMovementWorld(new NavigationWorld(map));
   const calls: unknown[][] = [];
-  const originalUpdate = TargetFocus.prototype.update;
-  t.mock.method(TargetFocus.prototype, 'update', function (this: InstanceType<typeof TargetFocus>, ...args: Parameters<InstanceType<typeof TargetFocus>['update']>) {
-    calls.push(args);
-    return originalUpdate.apply(this, args);
-  });
   const world = await createTestWorldCombat({
     phaserScene: completePhaserScene(),
     hero,
@@ -116,6 +111,13 @@ async function focusWorld(t: test.TestContext, options: { withCompanion?: boolea
     appOverrides: { world: { actors } as never },
   });
   await world.combat.start();
+  const statusVisuals = (world.combat as unknown as { statusVisuals: { focusRings?: InstanceType<typeof TargetFocus> } }).statusVisuals;
+  const focusRings = statusVisuals.focusRings!;
+  const originalUpdate = focusRings.update.bind(focusRings);
+  t.mock.method(focusRings, 'update', (...args: Parameters<InstanceType<typeof TargetFocus>['update']>) => {
+    calls.push(args);
+    return originalUpdate(...args);
+  });
   const playerPos = () => world.combat.captureState().party.find(member => member.id === 'player')!.position;
   const enemyPos = () => {
     const enemy = world.combat.captureState().roster.enemies.find(entry => entry.key === 'slot')!;

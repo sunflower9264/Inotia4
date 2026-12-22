@@ -8,6 +8,7 @@ import { NavigationWorld } from '../src/domain/navigation-world.ts';
 import type { Point } from '../src/domain/navigation.ts';
 import { PartyController } from '../src/domain/party-ai.ts';
 import { Session } from '../src/domain/session.ts';
+import type { WorldCombat } from '../src/scenes/world-combat.ts';
 import { CHARACTER_ATLAS_ALIASES } from '../tools/character-atlas-aliases.ts';
 import {
   loadBattleCatalog,
@@ -36,6 +37,20 @@ function normalizeBattleCatalog(raw: BattleCatalog): BattleCatalog {
   for (const cls of copy.classes) normalizeActorClips(cls.actor);
   for (const enemy of copy.enemies) normalizeActorClips(enemy.actor);
   return copy;
+}
+
+function spyPartyCancels(t: test.TestContext, combat: WorldCombat): string[] {
+  const cancelled: string[] = [];
+  const coordinator = (combat as unknown as {
+    partyCoordinator: { allies: { id: string; ai: PartyController }[]; heroAi?: PartyController };
+  }).partyCoordinator;
+  const wrap = (id: string, ai: PartyController) => {
+    const original = ai.cancel.bind(ai);
+    t.mock.method(ai, 'cancel', () => { cancelled.push(id); original(); });
+  };
+  for (const ally of coordinator.allies) wrap(ally.id, ally.ai);
+  if (coordinator.heroAi) wrap('player', coordinator.heroAi);
+  return cancelled;
 }
 
 async function regroupFixture(options:{sealed?:boolean;wall?:boolean;enemySpawns?:WorldMap['enemySpawns'];heroClass?:string}={}){
@@ -108,12 +123,7 @@ test('regrouping pulls every living ally beside the hero without changing the co
   let switches=0;
   const origSwitch=f.party.switchControl.bind(f.party);
   t.mock.method(f.party,'switchControl',(id:string)=>{switches++;return origSwitch(id);});
-  const cancelled:string[]=[];
-  const origCancel=PartyController.prototype.cancel;
-  t.mock.method(PartyController.prototype,'cancel',function(this:PartyController){
-    cancelled.push((this as unknown as {id:string}).id);
-    return origCancel.call(this);
-  });
+  const cancelled=spyPartyCancels(t,f.combat);
 
   f.combat.regroupPartyAroundHero();
   const hero=f.positionOf('player');
@@ -129,12 +139,7 @@ test('regrouping pulls every living ally beside the hero without changing the co
 
 test('setting a focus target does not cancel companion AI',async t=>{
   const f=await regroupFixture({enemySpawns:[{id:'enemy',enemyId:'enemy-wolf-1',x:200,y:200}]});
-  const cancelled:string[]=[];
-  const origCancel=PartyController.prototype.cancel;
-  t.mock.method(PartyController.prototype,'cancel',function(this:PartyController){
-    cancelled.push((this as unknown as {id:string}).id);
-    return origCancel.call(this);
-  });
+  const cancelled=spyPartyCancels(t,f.combat);
   f.combat.focusTarget('enemy');
   assert.deepEqual(cancelled,[],'软集火只影响下一拍的目标优先级');
   f.combat.destroy();
@@ -148,12 +153,7 @@ test('a far stuck follower is pulled beside the controlled member without moving
   f.placeActor(follower.id,{x:0,y:0});
   f.combat.update(60,true);
   const otherBefore=f.positionOf(other.id);
-  const cancelled:string[]=[];
-  const origCancel=PartyController.prototype.cancel;
-  t.mock.method(PartyController.prototype,'cancel',function(this:PartyController){
-    cancelled.push((this as unknown as {id:string}).id);
-    return origCancel.call(this);
-  });
+  const cancelled=spyPartyCancels(t,f.combat);
 
   f.placeActor('player',{x:512,y:512});
   f.combat.update(60,true);
@@ -174,10 +174,12 @@ test('story settlement moves far or trapped allies and friendly summons, but not
   f.placeActor(f.second.id,{x:460,y:500});
   f.placeActor(f.first.id,{x:64,y:64});
   let summonCancels=0;
-  const origSummonCancel=FriendlySummonController.prototype.cancel;
-  t.mock.method(FriendlySummonController.prototype,'cancel',function(this:FriendlySummonController){
+  const arena=(f.combat as unknown as {enemyManager:{arena:{key:string;controller?:FriendlySummonController}[]}}).enemyManager.arena;
+  const summonController=arena.find(entry=>entry.key===summon.key)!.controller!;
+  const origSummonCancel=summonController.cancel.bind(summonController);
+  t.mock.method(summonController,'cancel',()=>{
     summonCancels++;
-    return origSummonCancel.call(this);
+    return origSummonCancel();
   });
   const hostileBefore=f.positionOf('hostile');
 
@@ -203,12 +205,7 @@ test('story settlement still pulls idle units when the handoff encounter is alre
     },
   }]);
   const far=f.first,before=f.positionOf(far.id);
-  const cancelled:string[]=[];
-  const origCancel=PartyController.prototype.cancel;
-  t.mock.method(PartyController.prototype,'cancel',function(this:PartyController){
-    cancelled.push((this as unknown as {id:string}).id);
-    return origCancel.call(this);
-  });
+  const cancelled=spyPartyCancels(t,f.combat);
   f.combat.settleFriendlyUnitsAroundHero();
   assert.notDeepEqual(f.positionOf(far.id),before,'剧情开战时遭遇已 active，也不能吞掉闲置佣兵的收拢');
   const hero=f.positionOf('player'),point=f.positionOf(far.id);
@@ -262,12 +259,7 @@ test('a fallen ally stays where it fell while the rest regroup',async t=>{
   f.first.setHealth(0);
   f.combat.update(60,true);
   const fallenBefore=f.positionOf(f.first.id);
-  const cancelled:string[]=[];
-  const origCancel=PartyController.prototype.cancel;
-  t.mock.method(PartyController.prototype,'cancel',function(this:PartyController){
-    cancelled.push((this as unknown as {id:string}).id);
-    return origCancel.call(this);
-  });
+  const cancelled=spyPartyCancels(t,f.combat);
   f.combat.regroupPartyAroundHero();
   assert.deepEqual(f.positionOf(f.first.id),fallenBefore);
   assert.ok(!cancelled.includes(f.first.id),'倒下的成员不该被移动');
@@ -305,12 +297,7 @@ test('a stuck follower is placed beside the controlled member',async t=>{
   f.placeActor(f.first.id,{x:500,y:512});
   f.placeActor(follower.id,{x:0,y:0});
   const before=f.positionOf(follower.id);
-  const cancelled:string[]=[];
-  const origCancel=PartyController.prototype.cancel;
-  t.mock.method(PartyController.prototype,'cancel',function(this:PartyController){
-    cancelled.push((this as unknown as {id:string}).id);
-    return origCancel.call(this);
-  });
+  const cancelled=spyPartyCancels(t,f.combat);
   for(let step=0;step<90&&!cancelled.includes(follower.id);step++)f.combat.update(60,true);
   assert.notDeepEqual(f.positionOf(follower.id),before);
   assert.ok(cancelled.includes(follower.id));

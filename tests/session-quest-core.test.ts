@@ -287,7 +287,9 @@ test('a failed batch restores quest progress refreshed in the middle of the batc
 
 test('empty batches and internal checkpoints neither copy nor fully validate the session',t=>{
   const session=new Session(campaign([quest('one')]));
-  const validation=t.mock.method(StoryRuntime.prototype,'prepareRestore',()=>{throw new Error('read-level validation should not run');});
+  session.adoptRuntime(session.runtimeState);
+  const runtime=(session as unknown as {runtimeValidator:StoryRuntime}).runtimeValidator!;
+  const validation=t.mock.method(runtime,'prepareRestore',()=>{throw new Error('read-level validation should not run');});
   const capture=session.captureState.bind(session);let captures=0;
   t.mock.method(session,'captureState',()=>{captures++;return capture();});
   const checkpoint=session.runtimeState;

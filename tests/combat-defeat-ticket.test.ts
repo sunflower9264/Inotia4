@@ -133,7 +133,8 @@ test('zero-health and awaiting-defeat enemies stay out of the combatant list',as
   await world.combat.start();
   assert.equal(world.combat.hasHostileTarget(),true,'正常敌人照常返回');
 
-  const awaitingMock=t.mock.method(CombatHitResolution.prototype,'isAwaitingDefeat',(id:string)=>id==='zero');
+  const hitResolution=(world.combat as unknown as {hitResolution:CombatHitResolution}).hitResolution;
+  const awaitingMock=t.mock.method(hitResolution,'isAwaitingDefeat',(id:string)=>id==='zero');
   world.combat.update(60,true);
   assert.equal(world.combat.hasHostileTarget(),false,'同串命中里等待死亡结算的敌人也不能进入候选名单');
   awaitingMock.mock.restore();
@@ -143,9 +144,10 @@ test('zero-health and awaiting-defeat enemies stay out of the combatant list',as
 
   world.roster.setEnemyHealth('zero',1,wolf);
   const threatActors:Array<{id:string;active:boolean}|undefined>=[];
-  const origThreatActor=CombatSettlementEngine.prototype.threatActor;
-  t.mock.method(CombatSettlementEngine.prototype,'threatActor',function(this:CombatSettlementEngine,id:string){
-    const result=origThreatActor.call(this,id);
+  const settlement=(world.combat as unknown as {settlement:CombatSettlementEngine}).settlement;
+  const origThreatActor=settlement.threatActor.bind(settlement);
+  t.mock.method(settlement,'threatActor',(id:string)=>{
+    const result=origThreatActor(id);
     if(id==='zero'&&world.roster.hasZeroHealth('zero'))threatActors.push(result?{id:result.id,active:result.active}:undefined);
     return result;
   });
@@ -211,15 +213,17 @@ test('rollback discards pending defeats without settling them',async t=>{
     return origSettle(req);
   });
   const cancelled:string[]=[],runtimeCancelled:string[]=[];
-  const origCancelDeath=CombatOutcomes.prototype.cancelDeath;
-  t.mock.method(CombatOutcomes.prototype,'cancelDeath',function(this:InstanceType<typeof CombatOutcomes>,key:string){
+  const outcomes=(world.combat as unknown as {outcomes:InstanceType<typeof CombatOutcomes>}).outcomes;
+  const origCancelDeath=outcomes.cancelDeath.bind(outcomes);
+  t.mock.method(outcomes,'cancelDeath',(key:string)=>{
     cancelled.push(key);
-    return origCancelDeath.call(this,key);
+    return origCancelDeath(key);
   });
-  const origRuntimeCancel=CombatRuntime.prototype.cancel;
-  t.mock.method(CombatRuntime.prototype,'cancel',function(this:CombatRuntime,owner:string){
+  const runtime=(world.combat as unknown as {runtime:CombatRuntime}).runtime;
+  const origRuntimeCancel=runtime.cancel.bind(runtime);
+  t.mock.method(runtime,'cancel',(owner:string)=>{
     runtimeCancelled.push(owner);
-    return origRuntimeCancel.call(this,owner);
+    return origRuntimeCancel(owner);
   });
 
   world.roster.setEnemyHealth('wolf',1,wolf);
@@ -334,10 +338,11 @@ test('combat destruction releases pending defeats without applying rewards',asyn
     rewards++;
     return origSettle(req);
   });
-  const origDestroy=CombatOutcomes.prototype.destroy;
-  t.mock.method(CombatOutcomes.prototype,'destroy',function(this:InstanceType<typeof CombatOutcomes>){
+  const outcomes=(world.combat as unknown as {outcomes:InstanceType<typeof CombatOutcomes>}).outcomes;
+  const origDestroy=outcomes.destroy.bind(outcomes);
+  t.mock.method(outcomes,'destroy',()=>{
     destroyed++;
-    return origDestroy.call(this);
+    return origDestroy();
   });
   world.roster.setEnemyHealth('wolf',1,wolf);
   world.combat.selectEnemy('wolf');

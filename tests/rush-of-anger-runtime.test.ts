@@ -468,7 +468,8 @@ test('a second active skill input is ignored before it reaches the runtime while
   await world.combat.start();
   world.combat.selectEnemy(placed.key);
   const manaBefore = hero.player.mana;
-  const request = t.mock.method(CombatController.prototype, 'requestManualSkill');
+  const controller = (world.combat as unknown as { combat: CombatController }).combat;
+  const request = t.mock.method(controller, 'requestManualSkill');
   world.combat.attack(skill.id);
   assert.equal(world.combat.castingSkill, true);
   assert.equal(world.combat.cooldowns[skill.id].remainingMs, 3600);

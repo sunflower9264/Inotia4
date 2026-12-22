@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
-import { registerHooks } from 'node:module';
+import { createRequire, registerHooks } from 'node:module';
 import type Phaser from 'phaser';
 import type { StoryContext } from '../src/application/ports.ts';
 import type { ActorDefinition, MapWeatherPlacement, WeatherKind, WorldMap } from '../src/domain/content.ts';
@@ -34,7 +34,11 @@ import {
 } from '../src/rendering/depths.ts';
 import { stageSnapshot } from './helpers/story-stage.ts';
 
+const require = createRequire(import.meta.url);
+const ArcadeWorld = require('../node_modules/phaser/src/physics/arcade/World.js') as typeof Phaser.Physics.Arcade.World;
+const bodyUrl = new URL('../node_modules/phaser/src/physics/arcade/Body.js', import.meta.url).href;
 const PHASER_TEST_STUB = `
+import Body from ${JSON.stringify(bodyUrl)};
 export default {
   BlendModes: { NORMAL: 0, ADD: 1, MULTIPLY: 2, SCREEN: 3 },
   TintModes: { FILL: 0, OVERLAY: 1 },
@@ -74,7 +78,7 @@ export default {
   Cameras: { Scene2D: { Events: { PAN_COMPLETE: 'pancomplete' } } },
   Input: { Events: { POINTER_DOWN: 'pointerdown' } },
   Scene: class { constructor(config) { this.config = config; } },
-  Physics: { Arcade: { Body: class {} } },
+  Physics: { Arcade: { Body } },
 };
 `;
 
@@ -96,7 +100,6 @@ const {
 } = await import('../src/rendering/weather-precipitation.ts');
 const { createMapWeather } = await import('../src/rendering/map-weather.ts');
 const { StoryStageScene } = await import('../src/scenes/story-stage-scene.ts');
-const { MovementWorld } = await import('../src/rendering/movement-world.ts');
 const { WorldScene } = await import('../src/scenes/world-scene.ts');
 hook.deregister();
 
@@ -703,6 +706,7 @@ test('StoryStageScene renders static weather, skips weatherless subscription, to
     tileSize: 16, blocked: [], ground: 'ground.png', canopy: 'canopy.png', features: [], entities: [],
   } as unknown as WorldMap;
 
+  let failStageBuild = false;
   function createFakeStageHost() {
     const events = new EventEmitter();
     const images: FakeWeatherImage[] = [];
@@ -727,21 +731,30 @@ test('StoryStageScene renders static weather, skips weatherless subscription, to
       return image;
     };
     const container = () => {
-      const value: Record<string, any> = { x: 0, y: 0, scene: {}, visible: true };
-      value.setDepth = () => value;
-      value.setVisible = (next: boolean) => { value.visible = next; return value; };
-      value.setAlpha = () => value;
-      value.addAt = () => {};
-      value.destroy = () => { value.scene = undefined; };
+      const value = Object.assign(new EventEmitter(), {
+        x: 0, y: 0, scene: {} as object | undefined, visible: true, active: true,
+        angle: 0, rotation: 0, scaleX: 1, scaleY: 1, displayOriginX: 0, displayOriginY: 0,
+        setOrigin() { return value; }, setDepth() { return value; }, setFlipX() { return value; }, setBlendMode() { return value; },
+        setPosition(x: number, y: number) { value.x = x; value.y = y; return value; },
+        setVisible(next: boolean) { value.visible = next; return value; },
+        setAlpha() { return value; }, addAt() {},
+        destroy() { value.scene = undefined; value.emit('destroy'); value.removeAllListeners(); },
+      });
       return value;
     };
     const sprite = () => {
-      const value: Record<string, any> = { anims: {} };
-      value.setOrigin = () => value;
-      value.setBlendMode = () => value;
-      value.setScale = () => value;
-      value.destroy = () => {};
+      if (failStageBuild) throw new Error('模拟舞台搭建失败');
+      const value: { anims: Record<string, unknown>; setOrigin(): unknown; setBlendMode(): unknown; setScale(): unknown; destroy(): void } = {
+        anims: {},
+        setOrigin() { return value; }, setBlendMode() { return value; }, setScale() { return value; },
+        destroy() {},
+      };
       return value;
+    };
+    const physicsWorld = new ArcadeWorld({ sys: { scale: { width: 960, height: 640 } } } as unknown as Phaser.Scene, { gravity: { x: 0, y: 0 }, debug: false });
+    const group = () => {
+      const members = new Set<unknown>();
+      return { scene: {}, add(value: unknown) { members.add(value); }, remove(value: unknown) { members.delete(value); }, destroy() { members.clear(); } };
     };
     const camera = {
       scrollX: 0, scrollY: 0, width: 960, height: 640, zoom: 1,
@@ -755,11 +768,11 @@ test('StoryStageScene renders static weather, skips weatherless subscription, to
         events,
         scale: { width: 960, height: 640, on() {}, off() {} },
         game: { canvas: { getBoundingClientRect: () => ({ width: 960, height: 640 }) }, renderer: {} },
-        sys: { isActive: () => true },
+        sys: { isActive: () => true, scale: { width: 960, height: 640 } },
         cameras: { main: camera },
         scene: { get: () => undefined },
-        add: { image: addImage, container, sprite, group: () => ({ add() {} }) },
-        physics: { world: { on() {}, add() {} }, add: { collider: () => ({}) } },
+        add: { image: addImage, container, sprite, group },
+        physics: { world: physicsWorld, add: { collider: (...args: Parameters<typeof physicsWorld.addCollider>) => physicsWorld.addCollider(...args) } },
         textures: {
           exists: (key: string) => !key.startsWith('weather-proc:') || textures.has(key),
           get: () => ({ has: () => true }),
@@ -782,30 +795,6 @@ test('StoryStageScene renders static weather, skips weatherless subscription, to
       },
     };
   }
-
-  const saved = {
-    register: MovementWorld.prototype.register,
-    setEnabled: MovementWorld.prototype.setEnabled,
-    setGhost: MovementWorld.prototype.setGhost,
-    remove: MovementWorld.prototype.remove,
-    destroy: MovementWorld.prototype.destroy,
-  };
-  let failRegister = false;
-  MovementWorld.prototype.register = function () {
-    if (failRegister) throw new Error('模拟舞台搭建失败');
-    return {} as never;
-  };
-  MovementWorld.prototype.setEnabled = function () {};
-  MovementWorld.prototype.setGhost = function () {};
-  MovementWorld.prototype.remove = function () {};
-  MovementWorld.prototype.destroy = function () {};
-  t.after(() => {
-    MovementWorld.prototype.register = saved.register;
-    MovementWorld.prototype.setEnabled = saved.setEnabled;
-    MovementWorld.prototype.setGhost = saved.setGhost;
-    MovementWorld.prototype.remove = saved.remove;
-    MovementWorld.prototype.destroy = saved.destroy;
-  });
 
   const subscribeSpy = t.mock.method(displaySettings, 'subscribeWeather');
   const mapsByFile: Record<string, WorldMap> = { 'camp.json': weatherMap, 'plain.json': plainMap };
@@ -848,12 +837,12 @@ test('StoryStageScene renders static weather, skips weatherless subscription, to
   displaySettings.setWeather(true);
   assert.equal(fogImages[0]!.visible, true);
 
-  failRegister = true;
+  failStageBuild = true;
   await assert.rejects(
     () => scene.showStage(weatherStage, new AbortController().signal, playerAppearance),
     /模拟舞台搭建失败/,
   );
-  failRegister = false;
+  failStageBuild = false;
   const leakedWeather = fake.images.filter(image => image.depth === MAP_WEATHER_DEPTH && !image.destroyed);
   assert.equal(leakedWeather.length, 1, '失败的新天气层已销毁，旧舞台天气层保持完整');
   assert.equal(leakedWeather[0], fogImages[0]);

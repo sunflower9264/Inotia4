@@ -1,5 +1,5 @@
 import { AttributeAllocation } from '../src/domain/attribute-allocation.ts';
-import { installMenuDom, menuFrame, domEvent, domWindow } from './support/menu-dom.ts';
+import { installMenuDom, menuFrame, domEvent, domWindow, type MenuElement } from './support/menu-dom.ts';
 import { domAssets } from '../src/ui/dom/assets.ts';
 import { UI_ATLAS_FRAMES } from '../src/generated/ui-atlas.ts';
 import { UI_ICON_FRAMES } from '../src/generated/icon-atlas.ts';
@@ -41,22 +41,23 @@ import { InputRouter } from '../src/application/input-router.ts';
 import type { CharacterPreviewFactory } from '../src/ui/character-preview-port.ts';
 import { LiveCharacterPreview } from '../src/ui/phaser/live-character-preview.ts';
 
+type EventListener = (...args: never[]) => void;
 class Events {
-  private listeners = new Map<string, { callback: (...args: any[]) => void; context?: unknown; once: boolean }[]>();
-  on(event: string, callback: (...args: any[]) => void, context?: unknown) {
+  private listeners = new Map<string, { callback: EventListener; context?: unknown; once: boolean }[]>();
+  on(event: string, callback: EventListener, context?: unknown) {
     const listeners = this.listeners.get(event) ?? []; listeners.push({ callback, context, once: false });
     this.listeners.set(event, listeners); return this;
   }
-  once(event: string, callback: (...args: any[]) => void, context?: unknown) {
+  once(event: string, callback: EventListener, context?: unknown) {
     this.on(event, callback, context); this.listeners.get(event)!.at(-1)!.once = true; return this;
   }
-  off(event: string, callback: (...args: any[]) => void, context?: unknown) {
+  off(event: string, callback: EventListener, context?: unknown) {
     this.listeners.set(event, (this.listeners.get(event) ?? []).filter(value => value.callback !== callback || value.context !== context)); return this;
   }
-  emit(event: string, ...args: any[]) {
+  emit(event: string, ...args: unknown[]) {
     for (const value of [...this.listeners.get(event) ?? []]) {
       if (value.once) this.off(event, value.callback, value.context);
-      value.callback.apply(value.context, args);
+      (value.callback as (...args: unknown[]) => void).apply(value.context, args);
     }
     return this;
   }
@@ -164,6 +165,16 @@ function labelScreenHeight(label: FakeDomLabel, scale = 1): number {
   return Number.parseFloat(String(label.style.fontSize ?? '0')) * 1.2 / scale;
 }
 
+type PromptNode = MenuElement & { value: string; inputMode?: string; type?: string; disabled?: boolean };
+function findPromptNode(node: MenuElement, predicate: (node: PromptNode) => boolean): PromptNode | undefined {
+  if (predicate(node as PromptNode)) return node as PromptNode;
+  for (const child of node.children) {
+    const found = findPromptNode(child, predicate);
+    if (found) return found;
+  }
+  return undefined;
+}
+
 const read = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../public/content/${name}.json`, import.meta.url), 'utf8')) as T;
 const items = read<ItemCatalog>('items'), stats = read<CharacterStatsCatalog>('character-stats'), battle = read<BattleCatalog>('battle');
 const campaign = read<Campaign>('campaign'), companions = read<CompanionCatalog>('companions'), world = read<WorldIndex>('world');
@@ -192,7 +203,8 @@ interface MenuInternals {
   notice?: string;
   shortcutEditor?: { readonly active:boolean };
   shortcutScreen: UiSurface;
-  shopPanel?: { store: Storefront; bagScroll?: ScrollArea };
+  shopPanel?: { store: Storefront; bagScroll?: ScrollArea; quantityButtons?: { plus: Display }; selection?: { quantity: number } };
+  statusPage?: { allocation?: AttributeAllocation };
   savePage?: { isSaving: boolean; isBusy: boolean; flushPendingSave(): void };
   confirmOperation(): void;
 }
@@ -231,12 +243,13 @@ function fixture(classId = 'dark-knight', options: { lazyShopEquipment?: () => P
   } } });
   const scene = new MenuScene(), menu = new StoryUI(app);
   const emit=scene.input.emit.bind(scene.input);
-  scene.input.emit=(name:string,...args:any[])=>{
-    const pointer=args[0]??scene.input.activePointer;
+  scene.input.emit=(name:string,...args:unknown[])=>{
+    const pointer=(args[0] as typeof scene.input.activePointer | undefined)??scene.input.activePointer;
     if(name==='wheel'||name==='pointerdown'){
       const surfaces=[internals.modal,internals.description,internals.body,internals.surface];
       const scroll=surfaces.flatMap(v=>v?.scrolls??[]).find(scroll=>scroll.contains(pointer));
-      if(scroll)scene.native(scroll.layer.element,name,pointer,args[3]??0);
+      const deltaY=typeof args[3]==='number'?args[3]:0;
+      if(scroll)scene.native(scroll.layer.element,name,pointer,deltaY);
     }else if(name==='gameout')domWindow.dispatchEvent(new Event('blur'));
     else scene.native(domWindow,name,pointer);
     return emit(name,...args);
@@ -369,7 +382,8 @@ test('allocation failure preserves the page and confirmation controls',t=>{
   f.menu.show('status');f.scene.click(f.scene.button('查看属性加点'));f.scene.click(f.scene.button('增加力量'));
   f.scene.click(f.scene.button('确认属性加点'));
   const confirm=f.scene.button('确定'),cancel=f.scene.button('取消'),tab=f.scene.button('人物');
-  t.mock.method(AttributeAllocation.prototype,'commit',()=>{throw new Error('加点失败');});f.scene.click(confirm);
+  const allocation=f.internals.statusPage!.allocation!;
+  t.mock.method(allocation,'commit',()=>{throw new Error('加点失败');});f.scene.click(confirm);
   assert.ok(f.scene.button('确定')===confirm);assert.ok(f.scene.button('取消')===cancel);assert.ok(f.scene.button('人物')===tab);
   assert.ok(visibleDomLabels(f).some(label=>label.text==='加点失败'));
 });
@@ -413,11 +427,10 @@ test('allocation points can be typed and stop at the remaining points',t=>{
   const points=f.hero.statPoints;
   f.menu.show('status');f.scene.click(f.scene.button('查看属性加点'));
   const prompt=()=>{
-    const documentRoot=domWindow.children[0]!,find=(node:any,predicate:(node:any)=>boolean):any=>
-      predicate(node)?node:[...node.children].map((child:any)=>find(child,predicate)).find(Boolean);
+    const documentRoot=domWindow.children[0]!;
     const root=documentRoot.children.filter(node=>String(node.className).includes('number-prompt')).at(-1)!;
-    return {root,input:find(root,node=>node.inputMode==='numeric'),confirm:find(root,node=>node.type==='submit'),
-      error:find(root,node=>String(node.className).includes('text-prompt-error'))};
+    return {root,input:findPromptNode(root,node=>node.inputMode==='numeric')!,confirm:findPromptNode(root,node=>node.type==='submit')!,
+      error:findPromptNode(root,node=>String(node.className).includes('text-prompt-error'))!};
   };
   const added=()=>visibleDomLabels(f).find(label=>label.style.color==='#e1823b'&&label.text.startsWith('+'));
   f.scene.click(f.scene.button('输入力量加点'));
@@ -1335,7 +1348,7 @@ test('forge actions retain the page and unchanged material cells', t => {
   openHeroForge(f);
   const frame=f.internals.body.staticRoot.list.slice();
   assert.ok(frame.length);
-  const render=t.mock.method(f.menu as any,'render') as any;
+  const render=t.mock.method(f.menu as unknown as {render():void},'render');
   const source=f.scene.button('卷轴:低级武器强化卷轴'),scrolls=f.internals.body.scrolls.slice();
   f.scene.click(source);
   assert.equal(f.scene.button('卷轴:低级武器强化卷轴'),source);
@@ -1352,7 +1365,7 @@ test('forge actions retain the page and unchanged material cells', t => {
 test('quest page redraws only when the quest book version changes', t => {
   const f=fixture();t.after(f.cleanup);
   f.menu.show('quests');
-  const render=t.mock.method(f.menu as any,'render') as any;
+  const render=t.mock.method(f.menu as unknown as {render():void},'render');
   f.session.gainMoney(1);
   assert.equal(render.mock.callCount(),0,'金币变化不重绘任务页');
   f.session.emit();
@@ -2410,27 +2423,27 @@ test('shop quantity can be typed and stops above the money limit',async t=>{
   const price=store.buyPrice(offer.id),item=items.items[offer.instance.item],before=f.session.bag.count(offer.instance.item);
   f.session.gainMoney(price*3);
   f.scene.click(f.scene.buttons(`购买 ${item.name}`)[0]!);f.scene.click(f.scene.button('购买'));
-  const plus=(f.internals.shopPanel as any).quantityButtons.plus;
+  const shopPanel=f.internals.shopPanel!;
+  const plus=shopPanel.quantityButtons!.plus;
   f.scene.press(plus);await new Promise(resolve=>setTimeout(resolve,380));
-  const heldQuantity=(f.internals.shopPanel as any).selection.quantity;
+  const heldQuantity=shopPanel.selection!.quantity;
   assert.ok(heldQuantity>=2,'长按已经加过数量');
   f.scene.click(f.scene.button('输入数量'));
   await new Promise(resolve=>setTimeout(resolve,140));
-  assert.equal((f.internals.shopPanel as any).selection.quantity,heldQuantity,'打开输入卡后长按不再改数量');
-  const documentRoot=domWindow.children[0]!,find=(node:any,predicate:(node:any)=>boolean):any=>
-    predicate(node)?node:[...node.children].map((child:any)=>find(child,predicate)).find(Boolean);
+  assert.equal(shopPanel.selection!.quantity,heldQuantity,'打开输入卡后长按不再改数量');
+  const documentRoot=domWindow.children[0]!;
   const root=documentRoot.children.filter(node=>String(node.className).includes('number-prompt')).at(-1)!;
   assert.ok(root,'数量输入卡已打开');
-  const input=find(root,node=>node.inputMode==='numeric'),confirm=find(root,node=>node.type==='submit');
-  const error=find(root,node=>String(node.className).includes('text-prompt-error'));
-  assert.ok(input&&confirm&&error);
+  const input=findPromptNode(root,node=>node.inputMode==='numeric'),confirm=findPromptNode(root,node=>node.type==='submit');
+  const error=findPromptNode(root,node=>String(node.className).includes('text-prompt-error'));
+  assert.ok(input);assert.ok(confirm);assert.ok(error);
   input.value=String(store.buyLimit(offer.id)+1);input.dispatchEvent(new Event('input',{bubbles:true}));
   assert.equal(error.hidden,false,'超过金币可买数量时显示红字');assert.equal(confirm.disabled,true,'非法数量不能确定');
   assert.ok(String(error.textContent).includes('金币不足'));
   input.value='3';input.dispatchEvent(new Event('input',{bubbles:true}));
   assert.equal(error.hidden,true);assert.equal(confirm.disabled,false,'合法数量恢复确定');
   const form=input.parentElement!;form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
-  assert.equal((f.internals.shopPanel as any).selection.quantity,3,'输入值写回数量框');
+  assert.equal(shopPanel.selection!.quantity,3,'输入值写回数量框');
   f.scene.click(f.scene.button('确定'));f.scene.click(f.scene.button('确定'));
   assert.equal(f.session.bag.count(offer.instance.item),before+3);
 });
@@ -2464,12 +2477,10 @@ test('shop sell quantity can be typed and the card closes with the menu',t=>{
   const openSell=()=>{f.scene.click(f.scene.button(`出售 ${item.name}`));f.scene.click(f.scene.button('出售'));};
   openSell();f.scene.click(f.scene.button('输入数量'));
   assert.ok(root(),'出售数量输入卡已打开');
-  const find=(node:any,predicate:(node:any)=>boolean):any=>
-    predicate(node)?node:[...node.children].map((child:any)=>find(child,predicate)).find(Boolean);
-  const input=find(root(),node=>node.inputMode==='numeric');
+  const input=findPromptNode(root()!,node=>node.inputMode==='numeric')!;
   input.value='2';input.dispatchEvent(new Event('input',{bubbles:true}));
   input.parentElement!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
-  assert.equal((f.internals.shopPanel as any).selection.quantity,2,'出售数量写回');
+  assert.equal(f.internals.shopPanel!.selection!.quantity,2,'出售数量写回');
   f.scene.click(f.scene.button('确定'));f.scene.click(f.scene.button('确定'));
   assert.equal(f.session.bag.count(entry.item),count-2);
   assert(f.session.money>money);

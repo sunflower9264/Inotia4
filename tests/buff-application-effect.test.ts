@@ -102,10 +102,11 @@ test('the buff host uses fixed placement at zero HP and while defeat is confirme
   const world=await createTestWorldCombat({phaserScene});
   await world.combat.start();
   const follows:boolean[]=[];
-  const originalShow=CombatPresenter.prototype.showBuffApplication;
-  t.mock.method(CombatPresenter.prototype,'showBuffApplication',function(this:InstanceType<typeof CombatPresenter>,id:string,name:string,followTarget=true){
+  const presenter=(world.combat as unknown as {presenter:InstanceType<typeof CombatPresenter>}).presenter;
+  const originalShow=presenter.showBuffApplication.bind(presenter);
+  t.mock.method(presenter,'showBuffApplication',(id:string,name:string,followTarget=true)=>{
     follows.push(followTarget);
-    return originalShow.call(this,id,name,followTarget);
+    return originalShow(id,name,followTarget);
   });
   world.combat.applySpringBuff('story-trap','single');
   world.hero.setHealth(0);

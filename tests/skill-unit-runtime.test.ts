@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {registerHooks} from 'node:module';
 import test from 'node:test';
+import type Phaser from 'phaser';
 import type {BattleCatalog,SkillAction,SkillEffectCue} from '../src/domain/battle.ts';
 import {CombatController} from '../src/domain/combat.ts';
 import type {ActionPlayback,Combatant,CombatPort,SkillUnitHit} from '../src/domain/combat.ts';
@@ -46,13 +47,14 @@ function fixture(action:SkillAction){
   let frame:(index:number)=>void=()=>{},finish=()=>{};
   let playback:ActionPlayback|undefined;
   const resolution=new CombatHitResolution();
-  const presenter=Object.setPrototypeOf({
+  const presenter=new CombatPresenter({} as Phaser.Scene,catalog,()=>undefined,()=>[]);
+  Object.assign(presenter,{
     pose:()=>{},candidates:()=>[...actors.values()],
     visual:(id:string)=>actors.has(id)?{container:{active:true,...actors.get(id)!.position}}:undefined,
     visualEffect:(effect:{effect:string},_variant:string,actor:Combatant)=>order.push(`fx:${effect.effect}:${actor.id}`),
     placedEffect:(name:string)=>order.push(`world-fx:${name}`),
     transition:(_transition:unknown,_target:unknown,_position:unknown,_facing:unknown,arrive:(center?:Point)=>void)=>arrivals.push(arrive),
-  },CombatPresenter.prototype) as InstanceType<typeof CombatPresenter>;
+  });
   const port:CombatPort={cooldowns:new CombatCooldownStore(()=>0).forActor(caster.id),
     actor:id=>actors.get(id),candidates:()=>[...actors.values()],facing:()=> 'east',
     moveToward:()=>{},stop:()=>{},canStand:()=>true,relocate:()=>{},clearEffects:()=>{},

@@ -94,12 +94,14 @@ test('the real party frame port plays explicit sound for the hero and mercenarie
     },
   });
   await world.combat.start();
-  const origUnit=CombatSettlementEngine.prototype.skillUnit;
-  t.mock.method(CombatSettlementEngine.prototype,'skillUnit',function(this:CombatSettlementEngine,...args:Parameters<CombatSettlementEngine['skillUnit']>){
+  const settlement=(world.combat as unknown as {settlement:CombatSettlementEngine}).settlement;
+  const origUnit=settlement.skillUnit.bind(settlement);
+  t.mock.method(settlement,'skillUnit',(...args:Parameters<CombatSettlementEngine['skillUnit']>)=>{
     order.push('units');
-    return origUnit.apply(this,args);
+    return origUnit(...args);
   });
-  t.mock.method(CombatFeedback.prototype,'startShake',()=>order.push('shake'));
+  const feedback=(world.combat as unknown as {feedback:InstanceType<typeof CombatFeedback>}).feedback;
+  t.mock.method(feedback,'startShake',()=>{order.push('shake');});
 
   world.combat.attack('sword-of-hell');
   for(let step=0;step<11;step++)world.combat.update(60,true);
@@ -210,10 +212,12 @@ test('world hit feedback follows the critical decoration preference',async t=>{
   const world=await createTestWorldCombat({map,phaserScene,battleCatalog:catalog});
   await world.combat.start();
   const shown:CombatFeedbackSelection[]=[];let flashes=0;
-  t.mock.method(CombatFeedback.prototype,'show',(event:{casterControlled?:boolean},_target:unknown,selection:CombatFeedbackSelection)=>{
+  const feedback=(world.combat as unknown as {feedback:InstanceType<typeof CombatFeedback>}).feedback;
+  const statusVisuals=(world.combat as unknown as {statusVisuals:InstanceType<typeof CombatStatusVisuals>}).statusVisuals;
+  t.mock.method(feedback,'show',(event:{casterControlled?:boolean},_target:unknown,selection:CombatFeedbackSelection)=>{
     if(event.casterControlled)shown.push(selection);
   });
-  t.mock.method(CombatStatusVisuals.prototype,'flash',()=>{flashes++;});
+  t.mock.method(statusVisuals,'flash',()=>{flashes++;});
   world.combat.selectEnemy('foe');
   const swingUntilHit=(expectedCount:number)=>{
     world.combat.attack();

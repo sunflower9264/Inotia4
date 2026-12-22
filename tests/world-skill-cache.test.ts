@@ -836,11 +836,11 @@ test('condition rendering skips unaffected actors and refreshes only changed sta
   const visualOf = (id: string) => { reads++; return visuals.get(id) as never; };
   const markers: string[] = [];
   const removed: string[] = [];
-  t.mock.method(StateMarkers.prototype, 'sync', (id: string) => markers.push(id));
-  t.mock.method(StateMarkers.prototype, 'remove', (id: string) => { removed.push(id); });
-  t.mock.method(StatusColorRenderer.prototype, 'paint', () => {});
-
   const statusVisuals = new CombatStatusVisuals(phaserScene, catalog);
+  const rendererInternals = statusVisuals as unknown as { stateMarkers: InstanceType<typeof StateMarkers>; statusColors: InstanceType<typeof StatusColorRenderer> };
+  t.mock.method(rendererInternals.stateMarkers, 'sync', (id: string) => { markers.push(id); });
+  t.mock.method(rendererInternals.stateMarkers, 'remove', (id: string) => { removed.push(id); });
+  t.mock.method(rendererInternals.statusColors, 'paint', () => {});
   const conditions = new CombatConditions();
   statusVisuals.syncStateMarkers(true, 0, conditions.activeAppearances(), visualOf, () => false);
   statusVisuals.syncStateMarkers(true, 0, conditions.activeAppearances(), visualOf, () => false);
@@ -885,10 +885,10 @@ test('condition colors use the combat clock while pause, defeat and restore inva
   const visual = { layers: [], container: createFakeContainer(0, 0) };
   const frames: number[] = [];
   const shown: boolean[] = [];
-  t.mock.method(StatusColorRenderer.prototype, 'paint', (_visual: unknown, _colors: unknown, frame: number) => frames.push(frame));
-  t.mock.method(StateMarkers.prototype, 'sync', (_id: string, _visual: unknown, _states: unknown, visible: boolean) => shown.push(visible));
-
   const statusVisuals = new CombatStatusVisuals(phaserScene, catalog);
+  const rendererInternals = statusVisuals as unknown as { stateMarkers: InstanceType<typeof StateMarkers>; statusColors: InstanceType<typeof StatusColorRenderer> };
+  t.mock.method(rendererInternals.statusColors, 'paint', (_visual: unknown, _colors: unknown, frame: number) => { frames.push(frame); });
+  t.mock.method(rendererInternals.stateMarkers, 'sync', (_id: string, _visual: unknown, _states: unknown, visible: boolean) => { shown.push(visible); });
   const conditions = new CombatConditions();
   let tick = 0;
   const pending = new Set<string>();

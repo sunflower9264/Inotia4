@@ -381,21 +381,6 @@ async function pauseWorld(t:test.TestContext) {
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'slot',enemyId:'enemy-scorpion-1',x:80,y:64}]};
   const paused:boolean[]=[],stopped:string[]=[],temporary:string[]=[],cancelled:string[]=[];
-  const origSetPaused=CombatPresenter.prototype.setPaused;
-  t.mock.method(CombatPresenter.prototype,'setPaused',function(this:InstanceType<typeof CombatPresenter>,value:boolean){
-    paused.push(value);
-    return origSetPaused.call(this,value);
-  });
-  const origCancel=CombatController.prototype.cancel;
-  t.mock.method(CombatController.prototype,'cancel',function(this:CombatController,...args:Parameters<CombatController['cancel']>){
-    cancelled.push((this as unknown as {casterId:string}).casterId);
-    return origCancel.apply(this,args);
-  });
-  const origClearTemp=CombatConditions.prototype.clearTemporary;
-  t.mock.method(CombatConditions.prototype,'clearTemporary',function(this:CombatConditions,id:string){
-    temporary.push(id);
-    return origClearTemp.call(this,id);
-  });
   const world=await createTestWorldCombat({
     phaserScene:completePhaserScene(),
     map,hero,session,battleCatalog:battle,items,characterStats:stats,
@@ -408,6 +393,35 @@ async function pauseWorld(t:test.TestContext) {
     return origStop(visual);
   });
   await world.combat.start();
+  const internals=world.combat as unknown as {
+    presenter?:InstanceType<typeof CombatPresenter>;
+    conditions:CombatConditions;
+    partyCoordinator:{
+      partyControllers:Map<string,CombatController>;
+      allies:{id:string;presenter:InstanceType<typeof CombatPresenter>}[];
+    };
+  };
+  const presenters=[internals.presenter,...internals.partyCoordinator.allies.map(ally=>ally.presenter)]
+    .filter((presenter):presenter is InstanceType<typeof CombatPresenter>=>!!presenter);
+  for(const presenter of presenters){
+    const original=presenter.setPaused.bind(presenter);
+    t.mock.method(presenter,'setPaused',(value:boolean)=>{
+      paused.push(value);
+      return original(value);
+    });
+  }
+  for(const [id,controller] of internals.partyCoordinator.partyControllers){
+    const original=controller.cancel.bind(controller);
+    t.mock.method(controller,'cancel',(...args:Parameters<CombatController['cancel']>)=>{
+      cancelled.push(id);
+      return original(...args);
+    });
+  }
+  const originalClearTemp=internals.conditions.clearTemporary.bind(internals.conditions);
+  t.mock.method(internals.conditions,'clearTemporary',(id:string)=>{
+    temporary.push(id);
+    return originalClearTemp(id);
+  });
   const beginBoth=()=>{
     world.session.cooldowns.resetActor('player');
     world.session.cooldowns.resetActor(ally.id);

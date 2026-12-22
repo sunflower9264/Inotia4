@@ -3,11 +3,12 @@ import { installTextureLoader } from '../src/rendering/scene-assets.ts';
 import { EFFECT_ATLAS_BY_FILE, EFFECT_ATLAS_PAGES } from '../src/generated/effect-atlas.ts';
 import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
+import { createRequire, registerHooks } from 'node:module';
+import type Phaser from 'phaser';
 import test from 'node:test';
 import type { StoryContext } from '../src/application/ports.ts';
 import type { ActorDefinition, WorldIndex, WorldMap } from '../src/domain/content.ts';
-import { actorWorldPlacement } from '../src/domain/scene-snapshot.ts';
+import { actorWorldPlacement, type SceneSnapshot } from '../src/domain/scene-snapshot.ts';
 import type { Campaign } from '../src/domain/campaign.ts';
 import { mirroredCollision, NavigationWorld } from '../src/domain/navigation-world.ts';
 import { WalkRoute } from '../src/domain/walk-route.ts';
@@ -20,16 +21,19 @@ import type { WorldScene } from '../src/scenes/world-scene.ts';
 import type { StoryStageScene as StageSceneType } from '../src/scenes/story-stage-scene.ts';
 import type { CharacterVisual } from '../src/rendering/characters.ts';
 
+const require = createRequire(import.meta.url);
+const ArcadeWorld = require('../node_modules/phaser/src/physics/arcade/World.js') as typeof Phaser.Physics.Arcade.World;
+const bodyUrl = new URL('../node_modules/phaser/src/physics/arcade/Body.js', import.meta.url).href;
 const hook = registerHooks({ resolve(specifier, context, next) {
   return specifier === 'phaser' ? { shortCircuit: true, url: `data:text/javascript,${encodeURIComponent(`
-    export default {Scene:class {}, Physics:{Arcade:{Body:class {}}},BlendModes:{NORMAL:0,SCREEN:1,ADD:2,MULTIPLY:3},
+    import Body from ${JSON.stringify(bodyUrl)};
+    export default {Scene:class {}, Physics:{Arcade:{Body}},BlendModes:{NORMAL:0,SCREEN:1,ADD:2,MULTIPLY:3},
       Scenes:{Events:{CREATE:'create',SHUTDOWN:'shutdown',PRE_UPDATE:'preupdate',POST_UPDATE:'postupdate',PRE_RENDER:'prerender',RENDER:'render'}},
       Cameras:{Scene2D:{Events:{PAN_COMPLETE:'pancomplete'}}}};
   `)}` } : next(specifier, context);
 } });
 const { StoryPresenter } = await import('../src/rendering/story-presenter.ts');
 const { StoryStageScene, STAGE_BACKDROP_COLOR, STAGE_TRANSPARENT_COLOR } = await import('../src/scenes/story-stage-scene.ts');
-const { MovementWorld } = await import('../src/rendering/movement-world.ts');
 hook.deregister();
 
 const appearance = { id: 'hero', clips: {} } as ActorDefinition;
@@ -93,74 +97,70 @@ test('the stage backdrop turns opaque only after a map is drawn and transparent 
     return value;
   };
   const container = () => {
-    const value = Object.assign(new EventEmitter(), { x: 0, y: 0, scene: {}, visible: true,
+    const value = Object.assign(new EventEmitter(), { x: 0, y: 0, scene: {} as object | undefined, visible: true, active: true,
+      angle: 0, rotation: 0, scaleX: 1, scaleY: 1, displayOriginX: 0, displayOriginY: 0,
       setOrigin() { return value; }, setDepth() { return value; }, setScrollFactor() { return value; },
-      setPosition() { return value; }, setSize() { return value; }, setAlpha() { return value; },
+      setPosition(x: number, y: number) { value.x = x; value.y = y; return value; },
+      setSize() { return value; }, setAlpha() { return value; },
       setVisible(next: boolean) { value.visible = next; return value; },
-      destroy() { (value as { scene?: unknown }).scene = undefined; } });
+      destroy() { value.scene = undefined; value.emit('destroy'); value.removeAllListeners(); } });
     return value;
   };
   const camera = { scrollX: 0, scrollY: 0, width: 960, height: 640, zoom: 1,
     setBackgroundColor(color: string) { colors.push(color); return camera; },
     setZoom() { return camera; }, setRoundPixels() { return camera; }, setBounds() { return camera; }, centerOn() { return camera; } };
   const occlusions: boolean[] = [];
+  const makeGroup = () => {
+    const members = new Set<unknown>();
+    return { scene: {}, add(value: unknown) { members.add(value); }, remove(value: unknown) { members.delete(value); }, destroy() { members.clear(); } };
+  };
+  const physicsWorld = new ArcadeWorld({ sys: { scale: { width: 960, height: 640 } } } as unknown as Phaser.Scene, { gravity: { x: 0, y: 0 }, debug: false });
   Object.assign(scene, {
     scene: { get: (key: string) => key === SCENE_KEYS.world
       ? { setStageOccluded(value: boolean) { occlusions.push(value); } } : undefined },
     events: new EventEmitter(), scale: { width: 960, height: 640, on() {}, off() {} },
     game: { canvas: { getBoundingClientRect: () => ({ width: 960, height: 640 }) } },
-    sys: { isActive: () => true }, cameras: { main: camera },
-    add: { image, container, group: () => ({ add() {} }) },
-    physics: { world: { on() {}, add() {} }, add: { collider: () => ({}) } },
+    sys: { isActive: () => true, scale: { width: 960, height: 640 } }, cameras: { main: camera },
+    add: { image, container, group: makeGroup },
+    physics: { world: physicsWorld, add: { collider: (...args: Parameters<typeof physicsWorld.addCollider>) => physicsWorld.addCollider(...args) } },
     textures: { exists: () => true, get: () => ({ has: () => true }), remove() {}, createCanvas() {} },
     anims: { exists: () => false, remove() {} }, input: {},
     load: { image() {}, start() {}, on() {}, once() {}, off() {} }
   });
-  const saved = { register: MovementWorld.prototype.register, setEnabled: MovementWorld.prototype.setEnabled,
-    destroy: MovementWorld.prototype.destroy };
-  MovementWorld.prototype.register = function () { return {} as never; };
-  MovementWorld.prototype.setEnabled = function () {};
-  MovementWorld.prototype.destroy = function () {};
   const stage = stageSnapshot({ type: 'stage', map: 'small', x: 16, y: 16, facing: 'south', playerVisible: true, cast: [] });
   const content = app.content as unknown as { map: (file: string, signal?: AbortSignal) => Promise<WorldMap> };
-  try {
-    content.map = async () => { throw new Error('load failed'); };
-    await assert.rejects(scene.showStage(stage, new AbortController().signal, appearance));
-    assert.ok(!colors.includes(STAGE_BACKDROP_COLOR));
-    assert.ok(!occlusions.includes(true), '首张图失败时正式世界不被遮挡');
+  content.map = async () => { throw new Error('load failed'); };
+  await assert.rejects(scene.showStage(stage, new AbortController().signal, appearance));
+  assert.ok(!colors.includes(STAGE_BACKDROP_COLOR));
+  assert.ok(!occlusions.includes(true), '首张图失败时正式世界不被遮挡');
 
-    content.map = async () => map;
-    await scene.showStage(stage, new AbortController().signal, appearance);
-    assert.equal(colors.at(-1), STAGE_BACKDROP_COLOR);
-    assert.deepEqual(occlusions, [true], '舞台铺满后才停掉正式世界');
-    const previousPlayer=scene.player;
-    app.world.actors.broken={id:'broken',clips:{'idle-east':{layers:[]}}} as unknown as ActorDefinition;
-    const invalidCast=stageSnapshot({...stage,cast:[{id:'broken',actor:'broken',x:8,y:8,facing:'south',visible:true}]});
-    await assert.rejects(scene.showStage(invalidCast,new AbortController().signal,appearance),/角色动作缺少资源/);
-    assert.equal(scene.player,previousPlayer);assert.equal(scene.characters.size,1);
-    assert.ok(previousPlayer?.container.scene,'下一幕构造失败保留当前角色');
-    previousPlayer!.container.x=99;
-    scene.ensureActors(stageSnapshot({...stage},[{id:'entity:door',ref:{source:'world',map:stage.map,entityId:'door'},authority:'static',actor:'hero',x:24,y:40,facing:'west',visible:true}]));
-    assert.equal(scene.player,previousPlayer);assert.equal(scene.player!.container.x,99,'补充物件不打断既有走位');
-    assert.ok(scene.characters.has('entity:door'));
+  content.map = async () => map;
+  await scene.showStage(stage, new AbortController().signal, appearance);
+  assert.equal(colors.at(-1), STAGE_BACKDROP_COLOR);
+  assert.deepEqual(occlusions, [true], '舞台铺满后才停掉正式世界');
+  const previousPlayer=scene.player;
+  app.world.actors.broken={id:'broken',clips:{'idle-east':{layers:[]}}} as unknown as ActorDefinition;
+  const invalidCast=stageSnapshot({...stage,cast:[{id:'broken',actor:'broken',x:8,y:8,facing:'south',visible:true}]});
+  await assert.rejects(scene.showStage(invalidCast,new AbortController().signal,appearance),/角色动作缺少资源/);
+  assert.equal(scene.player,previousPlayer);assert.equal(scene.characters.size,1);
+  assert.ok(previousPlayer?.container.scene,'下一幕构造失败保留当前角色');
+  previousPlayer!.container.x=99;
+  scene.ensureActors(stageSnapshot({...stage},[{id:'entity:door',ref:{source:'world',map:stage.map,entityId:'door'},authority:'static',actor:'hero',x:24,y:40,facing:'west',visible:true}]));
+  assert.equal(scene.player,previousPlayer);assert.equal(scene.player!.container.x,99,'补充物件不打断既有走位');
+  assert.ok(scene.characters.has('entity:door'));
 
-    content.map = async () => { throw new Error('load failed'); };
-    await assert.rejects(scene.showStage({ ...stage, map: 'other' }, new AbortController().signal, appearance));
-    assert.equal(colors.at(-1), STAGE_BACKDROP_COLOR);
-    assert.equal(occlusions.at(-1), true, '换图失败时保留遮挡，不露出正式世界');
+  content.map = async () => { throw new Error('load failed'); };
+  await assert.rejects(scene.showStage({ ...stage, map: 'other' }, new AbortController().signal, appearance));
+  assert.equal(colors.at(-1), STAGE_BACKDROP_COLOR);
+  assert.equal(occlusions.at(-1), true, '换图失败时保留遮挡，不露出正式世界');
 
-    scene.releaseStage();
-    assert.equal(colors.at(-1), STAGE_TRANSPARENT_COLOR);
-    assert.deepEqual(occlusions, [true, false], '舞台释放后正式世界恢复渲染');
-    // SHUTDOWN 时 CameraManager 可能已经销毁主相机，清理路径不能抛错。
-    (scene.cameras as unknown as { main?: unknown }).main = undefined;
-    assert.doesNotThrow(() => scene.releaseStage());
-    assert.equal(occlusions.at(-1), false);
-  } finally {
-    MovementWorld.prototype.register = saved.register;
-    MovementWorld.prototype.setEnabled = saved.setEnabled;
-    MovementWorld.prototype.destroy = saved.destroy;
-  }
+  scene.releaseStage();
+  assert.equal(colors.at(-1), STAGE_TRANSPARENT_COLOR);
+  assert.deepEqual(occlusions, [true, false], '舞台释放后正式世界恢复渲染');
+  // SHUTDOWN 时 CameraManager 可能已经销毁主相机，清理路径不能抛错。
+  (scene.cameras as unknown as { main?: unknown }).main = undefined;
+  assert.doesNotThrow(() => scene.releaseStage());
+  assert.equal(occlusions.at(-1), false);
 });
 
 test('a stage map draws static map entities and removes them with the map', async () => {
@@ -1049,7 +1049,7 @@ test('a run skipped before its first frame never launches the stage scene', asyn
 
 test('restoring a scene on map B retains prepared map A objects and positions for the return trip',async()=>{
   const signal=new AbortController().signal,run=harness();
-  const sceneCache=(run.presenter as unknown as {scenes:Map<string,import('../src/domain/scene-snapshot.ts').SceneSnapshot>}).scenes;
+  const sceneCache=(run.presenter as unknown as {scenes:Map<string,SceneSnapshot>}).scenes;
   sceneCache.get('hall')!.actors.push({id:'entity:portal',ref:{source:'world',map:'hall',entityId:'portal'},authority:'static',actor:'guard',x:140,y:180,facing:'south',visible:true});
   await run.presenter.begin(signal);
   const declaration:StoryStage={type:'stage',map:'hall',x:30,y:40,facing:'east',playerVisible:true,

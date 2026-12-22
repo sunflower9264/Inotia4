@@ -71,54 +71,70 @@ async function clockFixture(){
 }
 
 test('the actual scene advances every actor once on the shared frame and recovers resources after them',async t=>{
-  let currentEvents:string[]=[];
-  let currentSession!:Session;
-  let aiDepth=0;
-  const enemyNames=new WeakMap<EnemyController,string>();
-  let enemyIndex=0;
-  const record=(kind:string)=>currentEvents.push(`${currentSession.combatTick}:${kind}`);
-
-  const origCombatUpdate=CombatController.prototype.update;
-  t.mock.method(CombatController.prototype,'update',function(this:CombatController){
-    if(aiDepth===0)record('player');
-    return origCombatUpdate.call(this);
-  });
-  const origPartyStep=PartyController.prototype.step;
-  t.mock.method(PartyController.prototype,'step',function(this:PartyController){
-    record('ally');
-    aiDepth++;
-    try{return origPartyStep.call(this);}
-    finally{aiDepth--;}
-  });
-  const origEnemyStep=EnemyController.prototype.step;
-  t.mock.method(EnemyController.prototype,'step',function(this:EnemyController,nowMs?:number){
-    let name=enemyNames.get(this);
-    if(!name){name=enemyIndex++%2===0?'enemy-a':'enemy-b';enemyNames.set(this,name);}
-    record(name);
-    aiDepth++;
-    try{return origEnemyStep.call(this,nowMs);}
-    finally{aiDepth--;}
-  });
-  const origObserve=SummonCombatAwareness.prototype.observe;
-  t.mock.method(SummonCombatAwareness.prototype,'observe',function(this:SummonCombatAwareness,...args:Parameters<SummonCombatAwareness['observe']>){
-    record('summon-awareness');
-    return origObserve.apply(this,args);
-  });
-  const origRecover=CombatSettlementEngine.prototype.recoverResources;
-  t.mock.method(CombatSettlementEngine.prototype,'recoverResources',function(this:CombatSettlementEngine){
-    record('recovery');
-    return origRecover.call(this);
-  });
+  function instrument(fixture:Awaited<ReturnType<typeof clockFixture>>,events:string[]){
+    const session=fixture.session;
+    const record=(kind:string)=>events.push(`${session.combatTick}:${kind}`);
+    let aiDepth=0;
+    const internals=fixture.world.combat as unknown as {
+      combat:CombatController;
+      settlement:CombatSettlementEngine;
+      enemyManager:{awareness:SummonCombatAwareness;arena:{controller?:unknown}[]};
+      partyCoordinator:{allies:{ai:PartyController}[];heroAi?:PartyController};
+    };
+    const controlled=internals.combat;
+    const origUpdate=controlled.update.bind(controlled);
+    t.mock.method(controlled,'update',()=>{
+      if(aiDepth===0)record('player');
+      return origUpdate();
+    });
+    const partyAis=[...internals.partyCoordinator.allies.map(ally=>ally.ai),
+      ...(internals.partyCoordinator.heroAi?[internals.partyCoordinator.heroAi]:[])];
+    for(const ai of partyAis){
+      const origStep=ai.step.bind(ai);
+      t.mock.method(ai,'step',()=>{
+        record('ally');
+        aiDepth++;
+        try{return origStep();}
+        finally{aiDepth--;}
+      });
+    }
+    const enemyNames=new WeakMap<EnemyController,string>();
+    let enemyIndex=0;
+    for(const entry of internals.enemyManager.arena){
+      const controller=entry.controller;
+      if(!(controller instanceof EnemyController))continue;
+      const origStep=controller.step.bind(controller);
+      t.mock.method(controller,'step',(nowMs?:number)=>{
+        let name=enemyNames.get(controller);
+        if(!name){name=enemyIndex++%2===0?'enemy-a':'enemy-b';enemyNames.set(controller,name);}
+        record(name);
+        aiDepth++;
+        try{return origStep(nowMs);}
+        finally{aiDepth--;}
+      });
+    }
+    const awareness=internals.enemyManager.awareness;
+    const origObserve=awareness.observe.bind(awareness);
+    t.mock.method(awareness,'observe',(nowMs:Parameters<SummonCombatAwareness['observe']>[0],observations:Parameters<SummonCombatAwareness['observe']>[1])=>{
+      record('summon-awareness');
+      return origObserve(nowMs,observations);
+    });
+    const settlement=internals.settlement;
+    const origRecover=settlement.recoverResources.bind(settlement);
+    t.mock.method(settlement,'recoverResources',()=>{
+      record('recovery');
+      return origRecover();
+    });
+  }
 
   const long=await clockFixture();
   const longEvents:string[]=[];
-  currentEvents=longEvents;currentSession=long.session;
+  instrument(long,longEvents);
   long.world.combat.update(960,true);
 
-  enemyIndex=0;
   const split=await clockFixture();
   const splitEvents:string[]=[];
-  currentEvents=splitEvents;currentSession=split.session;
+  instrument(split,splitEvents);
   for(const delta of [59,1,60,119,120,121,120,120,120,120])split.world.combat.update(delta,true);
 
   const expected=Array.from({length:16},(_,index)=>index+1).flatMap(frame=>
@@ -128,7 +144,6 @@ test('the actual scene advances every actor once on the shared frame and recover
   assert.deepEqual(splitEvents,expected);
   assert.deepEqual(long.session.captureState().combatClock,split.session.captureState().combatClock);
   const before=long.session.captureState().combatClock;
-  currentEvents=longEvents;currentSession=long.session;
   long.world.combat.update(600,false);
   assert.deepEqual(long.session.captureState().combatClock,before);
   assert.deepEqual(longEvents,expected);

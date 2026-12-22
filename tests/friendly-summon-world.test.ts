@@ -370,9 +370,10 @@ test('world observation preserves the summoners own target when control switches
     customEnemyOverrides:{'enemy-wolf-1':{maxHealth:99_999,behavior:{...catalog.enemies.find(e=>e.id==='enemy-wolf-1')!.behavior,awarenessRangeUnits:1,canMove:false}}},
   });
   const observed:Array<ReturnType<SummonCombatAwareness['tactics']>>=[];
-  const origTactics=SummonCombatAwareness.prototype.tactics;
-  t.mock.method(SummonCombatAwareness.prototype,'tactics',function(this:SummonCombatAwareness,ownerId:string,partyIds:readonly string[],focus?:string){
-    const result=origTactics.call(this,ownerId,partyIds,focus);
+  const awareness=(f.combat as unknown as {enemyManager:{awareness:SummonCombatAwareness}}).enemyManager.awareness;
+  const origTactics=awareness.tactics.bind(awareness);
+  t.mock.method(awareness,'tactics',(ownerId:string,partyIds:readonly string[],focus?:string)=>{
+    const result=origTactics(ownerId,partyIds,focus);
     if(ownerId==='player')observed.push(result);
     return result;
   });
