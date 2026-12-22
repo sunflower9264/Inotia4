@@ -11,7 +11,7 @@
 - **纸娃娃换装与像素特效**：支持 `OutfitPool` 动态换装合成（含 LRU/显存预算与 WebGL 丢失原地自愈）及五类无损 WebP 图集管线。
 - **内容驱动剧情与任务**：声明式 `campaign.json` 任务状态机、对白/分支选择、隔离式 `StoryStageScene` 电影舞台与三层内容校验器。
 - **实时战斗与队伍 AI**：固定 60 ms 逻辑帧、技能几何范围与攻击视线、仇恨账本、共享流场 + 公平预算 A\* 寻路、佣兵战术 AI 与召唤物体系。
-- **存档、云同步与诊断闭环**：IndexedDB 本地槽位（`SAVE_FORMAT = 1`）、内存安全检查点、旁路云存档服务（`/__cloud`）、GM 调试模式（`?gm`）与抗崩溃客户端诊断上报。
+- **存档、云同步与诊断闭环**：IndexedDB 本地槽位（`SAVE_FORMAT = 2`）、内存安全检查点、旁路云存档服务（`/__cloud`）、GM 调试模式（`?gm`）与抗崩溃客户端诊断上报。
 - **Web / PWA / Android 全端交付**：Web 生产构建自动输出 `INPK` 分包 + Service Worker 离线缓存；Android 壳内置 Chromium 156 并支持 ECDSA P-256 增量热更新。
 
 ## 环境要求

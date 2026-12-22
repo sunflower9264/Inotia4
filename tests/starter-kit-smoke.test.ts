@@ -170,8 +170,8 @@ test('quest-starter-01 accepts, progresses on slime-scout defeats and slime-core
   assert.equal(session.bag.count('iron-sword'), ironSwordBefore + 1, 'quest completion should grant iron-sword');
 });
 
-test('save & restore roundtrip succeeds with SAVE_FORMAT === 1 and neutral portrait resolution', () => {
-  assert.equal(SAVE_FORMAT, 1);
+test('save & restore roundtrip succeeds with SAVE_FORMAT === 2 and neutral portrait resolution', () => {
+  assert.equal(SAVE_FORMAT, 2);
   const kit = loadStarterKit();
   const heroActor = kit.world.actors[kit.campaign.start.actor]!;
   const vanguard = kit.storyClasses.classes.find(entry => entry.id === 'vanguard')!;
@@ -215,7 +215,7 @@ test('save & restore roundtrip succeeds with SAVE_FORMAT === 1 and neutral portr
   assert.equal(captured.ok, true);
   if (!captured.ok) return;
 
-  assert.equal(captured.record.format, 1);
+  assert.equal(captured.record.format, 2);
   assert.equal(captured.record.summary.classId, 'vanguard');
   assert.equal(captured.record.summary.mapId, 'starter-town');
   assert.equal(captured.record.summary.portrait, kit.menuPanels.character.portraits.hero!.image);

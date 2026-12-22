@@ -11,7 +11,7 @@ A reusable, data-driven 2.5D top-down Action RPG framework built with **Phaser 4
 - **Paper-doll wardrobe & pixel VFX**: Dynamic multi-layer equipment composition (`OutfitPool` with LRU + VRAM budget and WebGL context-loss recovery) plus 5 lossless WebP atlas pipelines.
 - **Data-driven story & quests**: Declarative `campaign.json` quests, dialogue, choices, isolated cinematic `StoryStageScene`, and multi-tier content validation.
 - **Real-time combat & party AI**: Fixed 60 ms logic frames, skill geometry & line-of-attack, threat ledger, shared flow-field + fair-budget A\* pathfinding, party tactics, and summons.
-- **Saves, cloud sync & diagnostics**: IndexedDB local slots (`SAVE_FORMAT = 1`), in-memory safety checkpoints, bypass cloud-save server (`/__cloud`), GM debug mode (`?gm`), and offline-queued client diagnostics.
+- **Saves, cloud sync & diagnostics**: IndexedDB local slots (`SAVE_FORMAT = 2`), in-memory safety checkpoints, bypass cloud-save server (`/__cloud`), GM debug mode (`?gm`), and offline-queued client diagnostics.
 - **Web / PWA / Android Cefrium delivery**: Deterministic `INPK` offline asset packs + Service Worker on web, and a bundled Chromium 156 Android shell with ECDSA P-256 delta hot updates.
 
 ## Requirements

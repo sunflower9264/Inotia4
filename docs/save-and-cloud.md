@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 本地存档、检查点与云存档服务
-updated: 2026-12-16
+updated: 2026-12-22
 sources:
   - config/game.config.json
   - src/application/game-config.ts
@@ -47,9 +47,9 @@ related:
 
 ## 1. 存档格式契约
 
-- **外层结构（`src/domain/save-game.ts`）**：存档记录为 `{ format, summary, session, world }`，当前 `SAVE_FORMAT = 1`（`src/domain/save-format.ts`）：
+- **外层结构（`src/domain/save-game.ts`）**：存档记录为 `{ format, summary, session, world }`，当前 `SAVE_FORMAT = 2`（`src/domain/save-format.ts`）：
   - **场景演员身份形状**：`world.scene` 与 `session.runtime.runs[].stage.scene/scenes[]` 的演员直接存 `ref`（可选 `placement`）。缺 `ref` 的记录由候选读档校验拒绝。
-  - **读取版本语义**：只读取恰好等于当前 `SAVE_FORMAT`（`1`）的存档。小于当前版本的记录按过旧处理，本地槽位显示为空槽，云端恢复报告“版本过旧，无法恢复”；大于当前版本的记录按过新处理，提示先更新游戏。读取不会升级或改写原档，结构校验失败的记录在绘制空槽底图时叠画具体不可读原因。
+  - **读取版本语义**：只读取恰好等于当前 `SAVE_FORMAT`（`2`）的存档。小于当前版本的记录按过旧处理，本地槽位显示为空槽，云端恢复报告“版本过旧，无法恢复”；大于当前版本的记录按过新处理，提示先更新游戏。读取不会升级或改写原档，结构校验失败的记录在绘制空槽底图时叠画具体不可读原因。
   - **写回边界**：预览（`peek`）只读外层摘要；读档（`inspect`）只校验当前格式；两者都不写存储。覆盖保存、改名、云备份与云恢复只写入当前格式，导入旧格式会失败并保留原槽。
   - **任务目标按当前内容对齐（`src/application/saved-game.ts`）**：`prepareSavedGame` 在 `restoreSaveGame` 之前按当前 `campaign.quests` 检查结构，只有出现差异才修：缺失目标补 0、已删除目标丢弃、超数量夹到目标数量。结构一致的存档完全不动；未知任务仍按原有校验拒绝。
   - **版本号与内容契约**：存档结构或存档引用标识发生不兼容变化时递增 `SAVE_FORMAT`，不提供旧版本迁移。`tools/audit-story-contract.ts -- --update` 在存档引用标识（摆放、敌怪落点、任务/目标、事件、脚本/节点、舞台演员与世界实体绑定、flag/choice）被删除或改名，或已有任务的目标被增删、目标类型/目标/数量变化，而 `SAVE_FORMAT` 未升时拒绝写入；升版本后直接更新基线，旧版本存档不再读取。新增一个全新任务及其目标允许直接写入。存档存储键前缀 `DEFAULT_SAVE_PREFIX`（`<storage.prefix>.story.v1`）是命名空间，不随 `SAVE_FORMAT` 改变。

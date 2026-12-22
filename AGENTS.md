@@ -32,7 +32,7 @@ Phaser 4.2.1 + TypeScript 的可复用 2.5D 俯视角 ARPG Starter Framework。�
 - **内容驱动与 Starter Pack**：`public/content/` 是剧情、任务、地图、战斗、物品、衣柜与音频数据的唯一源文件；需要快速初始化或重置最小可运行样板内容与源图时运行 `npm run starter:generate`（由 `tools/generate-starter-kit.ts` 生成）。增删物品时同步核对剧情/掉落引用和背包分类统计（见 [物品与经济系统](docs/items-and-economy.md)）。
 - **源图与图集流水线**：`asset-source/` 存放图标、景物、UI、特效与角色纸娃娃源图（进 Git，不进发布包）；新增或替换源图后运行 `npm run atlas:all` 打包五类无损 WebP 图集并生成 `src/generated/*.ts`。角色动作与武器像素特效先读 [角色动画工坊技能](.agents/skills/character-animation-craft/SKILL.md)。
 - **剧情独立创作**：`public/content/campaign.json` 是剧情、任务和角色摆放的源文件；新增字段先定义游戏含义、单位和消费方式，内容加载和构建共用校验器（见 [剧情与任务](docs/story-and-quests.md)）。
-- **存档格式以 `SAVE_FORMAT` 为准（当前为 1）**：`SAVE_FORMAT`（`src/domain/save-format.ts`）记录存档结构版本，读档只接受当前版本，旧版本按空槽或过旧处理。改存档结构、存档引用标识（含摆放、敌怪落点、flag/choice）或恢复口径必须递增 `SAVE_FORMAT`，不改写旧档也不保留迁移代码（见 [本地存档与云存档](docs/save-and-cloud.md)）。
+- **存档格式以 `SAVE_FORMAT` 为准（当前为 2）**：`SAVE_FORMAT`（`src/domain/save-format.ts`）记录存档结构版本，读档只接受当前版本，旧版本按空槽或过旧处理。改存档结构、存档引用标识（含摆放、敌怪落点、flag/choice）或恢复口径必须递增 `SAVE_FORMAT`，不改写旧档也不保留迁移代码（见 [本地存档与云存档](docs/save-and-cloud.md)）。
 - **服务地址**：网页始终同源，不硬编码域名；Android 壳在页面脚本前注入 `__gameEndpoints` 和 `GameNative` 原生桥，环境根地址维护在 `config/endpoints.json`（见 [部署与服务地址](docs/deployment-and-endpoints.md) 与 [Android 宿主与热更新](docs/android-and-update.md)）。
 
 ## 3. 测试与验证

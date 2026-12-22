@@ -1,4 +1,4 @@
-export const SAVE_FORMAT = 1;
+export const SAVE_FORMAT = 2;
 export type SaveFormatStatus = 'ok' | 'future' | 'obsolete' | 'unknown';
 
 export function saveFormatStatus(format: unknown): SaveFormatStatus {

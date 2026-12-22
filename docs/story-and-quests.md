@@ -32,6 +32,7 @@ sources:
   - src/domain/story-commit.ts
   - src/rendering/story-presenter.ts
   - src/rendering/story-presenter-types.ts
+  - src/rendering/map-assets.ts
   - src/rendering/characters.ts
   - src/rendering/quest-marker.ts
   - src/scenes/story-stage-scene.ts
@@ -70,6 +71,13 @@ sources:
   - tests/quest-workbench.test.ts
   - tests/declarative-contract-validation-review.test.ts
   - tests/formal-ui-narration.test.ts
+  - tests/world-entity-visibility.test.ts
+  - tests/world-entity-materialization.test.ts
+  - tests/story-companion-visibility.test.ts
+  - tests/chest-fade-materialization.test.ts
+  - tests/restore-stage-hidden.test.ts
+  - tests/target-focus-visibility.test.ts
+  - tests/trigger-collision-state.test.ts
 related:
   - architecture.md
   - combat-and-ai.md
@@ -126,14 +134,14 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 | `rewards.items[].classIds` | 职业分支奖励必须覆盖该装备 `equipment.classes` 里的所有可玩职业 |
 | `places.available` / `places.ready` | 可接取 / 待交付任务允许出现的地图；任务槽与头顶图标按此门禁，避免多图同款 NPC 串任务 |
 
-- **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id`、摆放与敌怪落点 `id`、舞台世界实体绑定以及 `flag`/`choice` 标识均写入存档恢复引用；若改写标识或修改已有任务的目标定义，必须递增 `SAVE_FORMAT`（当前为 `1`），旧版本存档不再读取（见 [本地存档与云存档](save-and-cloud.md)）。
-- **角色摆放条件必填**：`campaign.json` 中角色摆放的 `condition` 不得省略，常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问，离图清理。静态地图 JSON 的 `entities` 禁止声明 `condition`，静态实体显隐统一写入 `campaign.entityRules`；事件的 `entity` 可引用地图静态实体或 `campaign.placements`，存在性由引用校验按全部实体统一检查。
-- **正式世界实体按需物化**：进图与 `refreshState` 依据 `isWorldEntityVisible`（`src/domain/world-entity-visibility.ts`，综合地图缺席、实体规则、条件可见性、宝箱开启/渐隐与已拔古剑）只创建当前可见的 `WorldCharacter`，完整摆放仍保存在 `baseEntities` 与存档 `generatedEntities`；未物化实体在舞台快照中输出轻量不可见记录。`planMapVisuals` 传入显式可见实体列表时只预载这些实体与泉水喝空外观；宝箱渐隐结束后由按需投影立即回收容器、移动与触发索引。
+- **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id`、摆放与敌怪落点 `id`、舞台世界实体绑定以及 `flag`/`choice` 标识均写入存档恢复引用；若改写标识或修改已有任务的目标定义，必须递增 `SAVE_FORMAT`（当前为 `2`），旧版本存档不再读取（见 [本地存档与云存档](save-and-cloud.md)）。
+- **角色摆放条件必填**：`campaign.json` 中角色摆放的 `condition` 不得省略，常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问，离图清理。静态地图 JSON 的 `entities` 禁止声明 `condition`，静态实体显隐统一写入 `campaign.entityRules`；事件的 `entity` 可引用地图静态实体、`campaign.placements` 或 `campaign.mapEntryPlacements`，存在性由引用校验按全部实体统一检查。
+- **正式世界实体按需物化**：进图与 `refreshState` 依据 `isWorldEntityVisible`（`src/domain/world-entity-visibility.ts`，综合地图缺席、实体规则、条件可见性、宝箱开启/渐隐与已拔古剑）只创建当前可见的 `WorldCharacter`，完整摆放仍保存在 `baseEntities` 与存档 `generatedEntities`；未物化实体在舞台快照中输出轻量记录（不含 Phaser 容器，可见性仍按同一判定入口计算）。`planMapVisuals` 传入显式可见实体列表时，实体部分只预载列表中的角色，存在泉水时补载喝空外观；主角起点外观与玩家基础外观始终预载。宝箱渐隐结束后由按需投影立即回收容器、移动与触发索引。
 - **三层声明式世界归属模型**：正式剧本只产出语义剧情事实（任务状态、事件完成、遭遇胜负、标志与选择），不向世界写入命令式摆放、显隐或刷怪状态；`validateDeclarativeWorldContract` 在构建与加载双端拒绝已废弃的 8 类命令式世界命令（脚本内仅保留 `remove-enemy` 战斗中途撤怪、`actor-appearance` 外观伪装与 `party-buff` 增益三类即时世界命令）：
   1. **第一层（进度驱动声明式状态）**：跨访问持久化世界变化（路障、开关、祭坛、BOSS 宝箱、常驻/迁徙 NPC、`campaign.entityRules`、`campaign.enemyPlacements`、`campaign.enemyRules`、`campaign.itemDropRules`）全部声明在 `campaign.json` 中，由 `SessionWorldRules`（`src/domain/session-world-rules.ts`）建 O(1) 静态索引并在运行时直接由 `(Quests, CompletedEvents, Encounters, Flags, Choices)` 投影；在队剧情伙伴按同一索引声明式隐藏同 `characterId` / `actor` 的地图 NPC 副本，离队自动恢复。
   2. **第二层（遭遇作用域阻挡）**：剧情锁定战场的空气墙/路障全部挂在 `StoryEncounter.barriers` 上，随 `encounter.status === "active"` 自动投影，战斗胜负或被后继事件结清时自动撤除。
   3. **第三层（纯舞台瞬态）**：过场演员与演出期 `world-object` 视觉道具只活在 `StoryStageScene` 内；`StoryDirector` 提交节点时启用 `skipStageBindings: true`，绝不把舞台差量反写进 `StoryWorldState`。
-  4. **引擎底层运行时原语**：`story-world.ts` 与 `story-commit.ts` 保留对应运行时原语，用于支撑实时玩法（残血捕捉目标以 `scope: "visit"` 临时投放与移除；在队剧情伙伴由 `SessionWorldRules` 声明式隐藏同图 NPC 副本，离队自动恢复）。
+  4. **引擎底层运行时原语**：`story-world.ts` 与 `story-commit.ts` 保留对应运行时原语，用于支撑实时玩法（残血捕捉目标以 `scope: "visit"` 临时投放与移除）。
 - **选择事件计数与待交付人释放**：`choice` 事件按选择标识的写入次数（`choiceWriteRevision`）触发；任务进入待交付时自动解除交付人在本次进图的临时缺席并推进 `visitorReleaseRevision`。
 - **任务阶段地图门禁**：`session-quests.ts` 对 `available` 与 `ready` 状态分别按 `places.available` / `places.ready` 过滤地图；声明了 `interactionEvent` 的任务严格以事件地图为准；条件门控的 `authority: "registered"` 声明式迁徙摆放不受 `places.ready` 门禁，按剧情当前位置交付。
 

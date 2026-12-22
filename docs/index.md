@@ -42,7 +42,7 @@
 - [items-and-economy.md](items-and-economy.md) — 背包合并键与锁定、等级掉落窗与全队黄紫保底、独立保留道具通道（`reservedDrops`）、剧情专属装备（`storyEquipment`）与离队退役表、世界设施与货币倍率。
 - [ui-and-rendering.md](ui-and-rendering.md) — DOM/Phaser 双层界面职责、`#game-frame` CSS 坐标与安全区、`InputRouter` 5 级键盘路由、显式签名重绘、8 类提示通道铁律、`OutfitPool` 动态外观合成/WebGL 自愈、内容驱动地图气候与 `loadSceneAssets` 贴图回收。
 - [audio-and-assets.md](audio-and-assets.md) — `AudioScene` 生命周期与 iOS 音频恢复、`Starter Pack` 与 `asset-source/` 五类无损 WebP 图集紧凑编码、运行时保留集裁剪、`content-build` 编译拆包与生产哨兵、Web `INPK` 资源包离线缓存、标题后台预载与进图素材边界。
-- [save-and-cloud.md](save-and-cloud.md) — `SAVE_FORMAT = 1` 与单版本读取规则、`IndexedDbSaveStorage` 内存镜像与落盘、检查点 vs 自动存档合并去抖、候选读档准备，以及 `/__cloud` scrypt 鉴权与 30/90 天单会话云同步。
+- [save-and-cloud.md](save-and-cloud.md) — `SAVE_FORMAT = 2` 与单版本读取规则、`IndexedDbSaveStorage` 内存镜像与落盘、检查点 vs 自动存档合并去抖、候选读档准备，以及 `/__cloud` scrypt 鉴权与 30/90 天单会话云同步。
 
 ### 平台运维与调试（`operations`）
 - [deployment-and-endpoints.md](deployment-and-endpoints.md) — 4003 / 4004 / 生产静态服务端口拓扑、`config/game.config.json` 与 `config/endpoints.json` 单点配置、`__gameEndpoints` 同源/宿主注入契约、`serve-built.ts` 版本化缓存与 `npm run deploy` 核验。
