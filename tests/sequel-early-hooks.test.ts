@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { StoryNode } from '../src/domain/story-graph.ts';
 import type { PerformanceAction } from '../src/domain/story-performance.ts';
-import { findVisibleEntity } from './support/quest-content-helpers.ts';
+import { findVisibleEntity, type QuestHarness } from './support/quest-content-helpers.ts';
 import {
+  acceptAvailableQuest,
   activeEncounterByPrefix,
   FORBIDDEN_META_TEXT_RE,
-  forceAcceptQuest,
   interactPlacement,
-  markEventsCompleted,
   PATCHED_EARLY_HOOK_SCRIPTS,
   placeAt,
   recordStageActors,
@@ -16,7 +15,31 @@ import {
   setFlags,
   winActiveEncounter,
   withRuntime,
+  type SequelProgressThrough,
 } from './support/sequel-test-helpers.ts';
+
+function prepareQuest219Ready(h: QuestHarness): void {
+  acceptAvailableQuest(h, 'quest-214');
+  if (h.session.status('quest-214') !== 'ready') {
+    h.session.applyStoryCommands([{ type: 'item-give', item: 'prescription', quantity: 1 }]);
+  }
+  assert.equal(h.session.status('quest-214'), 'ready', 'quest-214 交付处方后应 ready');
+  assert.equal(h.session.complete('quest-214'), true, '应完成 quest-214');
+
+  acceptAvailableQuest(h, 'quest-215');
+  h.session.applyStoryCommands([{ type: 'quest', command: { type: 'script-complete', quest: 'quest-215' } }]);
+  assert.equal(h.session.status('quest-215'), 'completed', 'quest-215 应完成');
+
+  acceptAvailableQuest(h, 'quest-216');
+  if (h.session.status('quest-216') !== 'ready') {
+    h.session.applyStoryCommands([{ type: 'item-give', item: 'oogle-queen-s-charm-pouch', quantity: 1 }]);
+  }
+  assert.equal(h.session.status('quest-216'), 'ready', 'quest-216 交付魔力袋后应 ready');
+  assert.equal(h.session.complete('quest-216'), true, '应完成 quest-216');
+
+  acceptAvailableQuest(h, 'quest-219');
+  assert.equal(h.session.status('quest-219'), 'ready', 'quest-219 接取后应 ready');
+}
 
 type PresentationAction = StoryNode['presentation'][number];
 
@@ -35,7 +58,7 @@ async function runRedHatHookAndPrisonEscape(choice: 'opt-0' | 'opt-1') {
       const killedFlag = h.session.flags.has('story:sequel:red-hat-killed');
 
       h.director.holdTriggers();
-      forceAcceptQuest(h, 'quest-80');
+      acceptAvailableQuest(h, 'quest-80');
       h.placeAtDestination({ map: 'guardpost-floor-3-de2fa89d', x: 136, y: 232, facing: 'south' });
       h.director.releaseTriggers();
 
@@ -76,7 +99,7 @@ async function runEvent142WithRedHatFlag(flag: 'story:sequel:red-hat-spared' | '
     async h => {
       h.director.holdTriggers();
       setFlags(h, [flag]);
-      forceAcceptQuest(h, 'quest-83');
+      acceptAvailableQuest(h, 'quest-83');
       h.placeAtDestination({ map: 'pendrik-village-14276a64', x: 88, y: 200, facing: 'south' });
       h.director.releaseTriggers();
 
@@ -119,7 +142,7 @@ async function runConfessionBranch(priorFlags: readonly string[], choice: 'opt-0
   return withRuntime(async h => {
     h.director.holdTriggers();
     setFlags(h, priorFlags);
-    forceAcceptQuest(h, 'quest-315');
+    acceptAvailableQuest(h, 'quest-315');
     h.placeAtDestination({ map: 'road-of-truth-4458f0db', x: 248, y: 184, facing: 'south' });
     h.director.releaseTriggers();
 
@@ -166,7 +189,7 @@ function scanPresentationAction(
 
 test('早中期抉择 Hook 1（event-quest-29-negotiation）：逼供写入 rofi-threatened，买路写入 rofi-bribed', async () => {
   await withRuntime(async h => {
-    h.session.questBook.forceAvailable('quest-29', true);
+    assert.equal(h.session.status('quest-29'), 'available');
     placeAt(h, 'goblin-s-lair-2-86774f0b', 152, 104);
     h.queueChoices('threaten');
     const robbie = findVisibleEntity(h, 'goblin-s-lair-2-86774f0b', 'chef-robbie-3401d91d', 'npc-164');
@@ -180,7 +203,7 @@ test('早中期抉择 Hook 1（event-quest-29-negotiation）：逼供写入 rofi
   });
 
   await withRuntime(async h => {
-    h.session.questBook.forceAvailable('quest-29', true);
+    assert.equal(h.session.status('quest-29'), 'available');
     h.session.applyStoryCommands([{ type: 'money-give', amount: 150 }]);
     placeAt(h, 'goblin-s-lair-2-86774f0b', 152, 104);
     h.queueChoices('bribe');
@@ -242,9 +265,13 @@ test('早中期抉择 Hook 3（event-145）：打晕贝恩写入 bane-spared，�
 
   for (const spec of cases) {
     await withRuntime(async h => {
+      acceptAvailableQuest(h, 'quest-83');
+      assert.equal(h.session.complete('quest-83'), true, 'quest-83 应可完成并触发 event-143');
+      await h.settle();
+      assert.ok(h.session.runtimeState.completedEvents.includes('event-143'));
+      assert.equal(h.session.status('quest-84'), 'active', 'event-143 应接取 quest-84');
+
       h.director.holdTriggers();
-      markEventsCompleted(h, ['event-143']);
-      forceAcceptQuest(h, 'quest-84');
       h.placeAtDestination({ map: 'south-pendrik-6312caf9', x: 376, y: 376, facing: 'north' });
       h.director.releaseTriggers();
 
@@ -274,7 +301,7 @@ test('早中期抉择 Hook 4（event-174）：如实上报写入 purge-warned，
   for (const spec of cases) {
     await withRuntime(async h => {
       h.director.holdTriggers();
-      forceAcceptQuest(h, 'quest-142');
+      acceptAvailableQuest(h, 'quest-142');
       h.placeAtDestination({ map: 'shadow-hall', x: 216, y: 264, facing: 'south' });
       h.director.releaseTriggers();
 
@@ -299,9 +326,7 @@ test('早中期抉择 Hook 5（event-256）：坦白身份写入 cindy-truth，�
   for (const spec of cases) {
     await withRuntime(async h => {
       h.director.holdTriggers();
-      forceAcceptQuest(h, 'quest-219');
-      const state219 = h.session.questBook.state('quest-219')!;
-      h.session.questBook.forceProgress('quest-219', { ...state219, status: 'ready' });
+      prepareQuest219Ready(h);
       h.placeAtDestination({ map: 'rinoen-village-07e6707c', x: 152, y: 200, facing: 'south' });
       h.director.releaseTriggers();
 
@@ -373,6 +398,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
   const scenarios: readonly {
     readonly label: string;
     readonly questId: string;
+    readonly progressThrough: SequelProgressThrough;
     readonly phase: 'accept' | 'complete';
     readonly placementId: string;
     readonly flag: string;
@@ -383,6 +409,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
     {
       label: 'Ch1 seq-12 Hook 5 (cindy-truth)',
       questId: 'quest-seq-12',
+      progressThrough: 11,
       phase: 'complete',
       placementId: 'story-npc-seq-12-target',
       flag: 'story:sequel:cindy-truth',
@@ -391,6 +418,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
     {
       label: 'Ch2 seq-15 Hook 3 (bane-spared)',
       questId: 'quest-seq-15',
+      progressThrough: 14,
       phase: 'accept',
       placementId: 'story-npc-seq-15-giver',
       flag: 'story:sequel:bane-spared',
@@ -399,6 +427,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
     {
       label: 'Ch3 seq-39 Hook 6 (confession-accepted)',
       questId: 'quest-seq-39',
+      progressThrough: 32,
       phase: 'complete',
       placementId: 'story-npc-seq-39-target',
       flag: 'story:sequel:confession-accepted',
@@ -409,6 +438,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
     {
       label: 'Ch4 seq-60 Hook 2 (red-hat-spared)',
       questId: 'quest-seq-60',
+      progressThrough: 59,
       phase: 'accept',
       placementId: 'story-npc-seq-60-giver',
       flag: 'story:sequel:red-hat-spared',
@@ -421,15 +451,14 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
       withRuntime(async h => {
         h.director.holdTriggers();
         if (withFlag) setFlags(h, [spec.flag]);
-        if (spec.phase === 'accept') h.session.questBook.forceAvailable(spec.questId, true);
-        else forceAcceptQuest(h, spec.questId);
+        if (spec.phase === 'complete') acceptAvailableQuest(h, spec.questId);
         h.director.releaseTriggers();
 
         if (spec.choice) h.queueChoices(spec.choice);
         await interactPlacement(h, spec.placementId);
         assert.deepEqual(h.log.errors, [], `${spec.label} 不应产生运行错误`);
         return h.log.dialogues.map(line => line.text);
-      });
+      }, { progressThrough: spec.progressThrough });
 
     const linesWithFlag = await run(true);
     const linesWithoutFlag = await run(false);

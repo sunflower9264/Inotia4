@@ -36,73 +36,181 @@ const { ClassSelectionPage } = await import('../src/ui/class-selection-page.ts')
 const { createPhaserClassSelectionCanvas } = await import('../src/ui/phaser/class-selection-view.ts');
 hook.deregister();
 
+import type { StoryClass, StoryClassCatalog } from '../src/domain/story-class.ts';
+import type { CharacterPreviewPort } from '../src/ui/character-preview-port.ts';
+import type { DomLabel } from '../src/ui/dom/dom-ui.ts';
+
+interface FakeAnimation { key: string; repeat?: number }
+interface FakeSprite {
+  scene: FakeRuntime;
+  alpha: number;
+  anims: { timeScale: number; accumulator: number };
+  setOrigin(): this;
+  setBlendMode(): this;
+  setScale(): this;
+  play(config: { key: string }): this;
+}
+interface FakeContainer {
+  list: FakeSprite[];
+  destroyed: boolean;
+  visible: boolean;
+  x: number;
+  y: number;
+  scale: number;
+  setDepth(): this;
+  setScrollFactor(): this;
+  setVisible(value: boolean): this;
+  setScale(value: number): this;
+  setPosition(x: number, y: number): this;
+  addAt(sprite: FakeSprite, index: number): this;
+  destroy(): void;
+}
+interface FakeBackground {
+  width: number;
+  height: number;
+  setOrigin(): this;
+  setScrollFactor(): this;
+  setDepth(): this;
+  setPosition(x: number, y: number): this;
+  setDisplaySize(width: number, height: number): this;
+  destroy(): void;
+}
+interface FakeTextureLayer { has(): boolean; setFilter(key: string): void }
+interface FakeAnims {
+  exists(key: string): boolean;
+  get(key: string): FakeAnimation | undefined;
+  generateFrameNumbers(key: string, range: { start: number; end: number }): { key: string; frame: number }[];
+  create(config: FakeAnimation): void;
+  remove(key: string): void;
+}
+interface FakeRuntime {
+  events: EventEmitter;
+  scale: EventEmitter & { width: number; height: number };
+  game: { events: EventEmitter; canvas: { getBoundingClientRect(): typeof menuFrame } };
+  textures: EventEmitter & { exists(key?: string): boolean; get(key?: string): FakeTextureLayer; remove(): void };
+  anims: FakeAnims;
+  add: { image(): FakeBackground; container(): FakeContainer; sprite(): FakeSprite };
+}
+interface SelectionPageSeams {
+  surface: UiSurface;
+  preview: CharacterPreviewPort;
+  selections: UiImage[];
+  choose(entry: StoryClass): void;
+  open(signal: AbortSignal): Promise<void>;
+  update(): void;
+  layout(): void;
+  dispose(): void;
+}
+interface FakeHost {
+  events: EventEmitter;
+  scale: EventEmitter & { width: number; height: number };
+  game: { events: EventEmitter; canvas: { getBoundingClientRect(): { left: number; top: number; width: number; height: number } } };
+  bridgeKey(event: FakeEvent): void;
+}
+interface ChoiceScrollSeam { scroll: { scrollTop: number } }
+interface ChoiceViewSeams {
+  choiceDom: { prompt: DomLabel[]; description: ChoiceScrollSeam; list: ChoiceScrollSeam };
+  surface: { root: { list: UiNode[] } };
+  key(event: FakeEvent): boolean;
+  update(): void;
+  destroy(): void;
+}
+interface ModalViewSeams {
+  key(event: FakeEvent): boolean;
+  invalidate(): void;
+  destroy(): void;
+}
+interface FormalViewSeams {
+  surface: UiSurface;
+  choiceView: ChoiceViewSeams;
+  modalView: ModalViewSeams;
+  background: UiNode;
+  blocker: UiNode;
+  questPopup: { sync(): void };
+  domInstant: DomLabel;
+  domSpeaker: DomLabel;
+  dialogueDomRuns: DomLabel[];
+  sync(ui: GameUI): void;
+  update(): void;
+  resize(): void;
+}
+
 test('class selection plays live previews and retains the page when changing classes',async t=>{
   const restore=installMenuDom();t.after(restore);
   t.mock.method(domAssets,'preloadFiles',async()=>({release(){}}));
-  const catalog=JSON.parse(readFileSync(new URL('../public/content/story-classes.json',import.meta.url),'utf8'));
-  for(const entry of catalog.classes)for(const clip of Object.values(entry.previewActor.clips) as any[])
+  const catalog=JSON.parse(readFileSync(new URL('../public/content/story-classes.json',import.meta.url),'utf8')) as StoryClassCatalog;
+  for(const entry of catalog.classes)for(const clip of Object.values(entry.previewActor.clips)){
+    if(!clip)continue;
     for(const layer of clip.layers){
       if(!layer.file||CHARACTER_ATLAS_BY_FILE[layer.file])continue;
       const replacement=Object.entries(CHARACTER_ATLAS_BY_FILE).find(([,value])=>value.pages.length>=clip.frames);
       assert.ok(replacement,`没有覆盖 ${clip.frames} 帧的图集文件`);
-      layer.file=replacement[0];
+      layer.file=replacement[0]!;
     }
+  }
   const app={storyClasses:catalog,ui:{ready:true,loading(){},loaded(){},error(){}},suspended:false};
-  const runtime={} as any;
-  const scene=new ClassSelectionPage(runtime,app as never,undefined,createPhaserClassSelectionCanvas(runtime)) as any;
+  const runtime={} as FakeRuntime;
+  const scene=new ClassSelectionPage(
+    runtime as never,
+    app as never,
+    undefined,
+    createPhaserClassSelectionCanvas(runtime as unknown as Parameters<typeof createPhaserClassSelectionCanvas>[0]),
+  ) as unknown as SelectionPageSeams;
   runtime.events=new EventEmitter();runtime.scale=Object.assign(new EventEmitter(),{width:1024,height:640});
   runtime.game={events:new EventEmitter(),canvas:{getBoundingClientRect:()=>({...menuFrame})}};
-  const filters:string[]=[],animations=new Map<string,any>(),played:string[]=[],containers:any[]=[];
-  runtime.textures=Object.assign(new EventEmitter(),{exists:()=>true,get:(key:string)=>({has:()=>true,setFilter:()=>filters.push(key)}),remove(){}});
+  const filters:string[]=[],animations=new Map<string,FakeAnimation>(),played:string[]=[],containers:FakeContainer[]=[];
+  runtime.textures=Object.assign(new EventEmitter(),{exists:()=>true,get:(key:string):FakeTextureLayer=>({has:()=>true,setFilter:()=>filters.push(key)}),remove(){}});
   runtime.anims={exists:(key:string)=>animations.has(key),get:(key:string)=>animations.get(key),
     generateFrameNumbers:(key:string,{start,end}:{start:number;end:number})=>Array.from({length:end-start+1},(_,i)=>({key,frame:start+i})),
-    create:(config:any)=>{animations.set(config.key,config);},remove:(key:string)=>animations.delete(key)};
-  const background={width:0,height:0,setOrigin(){return this;},setScrollFactor(){return this;},setDepth(){return this;},
+    create:(config:FakeAnimation)=>{animations.set(config.key,config);},remove:(key:string)=>{animations.delete(key);}};
+  const background:FakeBackground={width:0,height:0,setOrigin(){return this;},setScrollFactor(){return this;},setDepth(){return this;},
     setPosition(x:number,y:number){Object.assign(this,{x,y});return this;},setDisplaySize(width:number,height:number){Object.assign(this,{width,height});return this;},destroy(){}};
   runtime.add={image:()=>background,container:()=>{
-    const container={list:[] as any[],destroyed:false,visible:true,x:0,y:0,scale:1,
+    const container:FakeContainer={list:[],destroyed:false,visible:true,x:0,y:0,scale:1,
       setDepth(){return this;},setScrollFactor(){return this;},setVisible(value:boolean){this.visible=value;return this;},
       setScale(value:number){this.scale=value;return this;},setPosition(x:number,y:number){this.x=x;this.y=y;return this;},
-      addAt(sprite:any,index:number){this.list.splice(index,0,sprite);return this;},destroy(){this.destroyed=true;}};
+      addAt(sprite:FakeSprite,index:number){this.list.splice(index,0,sprite);return this;},destroy(){this.destroyed=true;}};
     containers.push(container);return container;
   },sprite:()=>({scene:runtime,alpha:1,anims:{timeScale:1,accumulator:0},
     setOrigin(){return this;},setBlendMode(){return this;},setScale(){return this;},play(config:{key:string}){played.push(config.key);return this;}})};
   await scene.open(new AbortController().signal);
-  const page=[...scene.surface.root.list],preview=scene.preview,first=containers[0];
-  const visibleClasses=catalog.classes.filter((entry:any)=>!entry.debugOnly);
+  const page=[...scene.surface.root.list],preview=scene.preview,first=containers[0]!;
+  const visibleClasses=catalog.classes.filter(entry=>!entry.debugOnly);
   assert.equal(visibleClasses.length,7,'默认非调试模式只加载并展示七个正式职业');
   const expectedPreviewTextures=new Set<string>();
-  for(const entry of visibleClasses)for(const clip of Object.values(entry.previewActor.clips))
-    for(const layer of (clip as any).layers){
+  for(const entry of visibleClasses)for(const clip of Object.values(entry.previewActor.clips)){
+    if(!clip)continue;
+    for(const layer of clip.layers){
       const pages=characterAtlasPageKeys(layer.file);
       if(pages.length)for(const key of pages)expectedPreviewTextures.add(key);
       else expectedPreviewTextures.add(layer.key);
     }
+  }
   assert.deepEqual([...new Set(filters)].sort(),[...expectedPreviewTextures].sort(),'每个职业的动画使用真实纹理并保持清晰像素');
-  assert.equal(played.length,1);assert.equal(animations.get(played[0]).repeat,-1);
-  scene.choose(visibleClasses.find((entry:any)=>entry.id===catalog.defaultClass));
+  assert.equal(played.length,1);assert.equal(animations.get(played[0]!)!.repeat,-1);
+  scene.choose(visibleClasses.find(entry=>entry.id===catalog.defaultClass)!);
   assert.equal(containers.length,1,'重复选择当前职业不重建角色');
   for(const [index,entry] of visibleClasses.entries()){
     scene.choose(entry);
     assert.deepEqual(scene.surface.root.list,page,'切换职业保留原来的按钮和面板');
-    assert.equal(scene.preview,preview);assert.equal(scene.selections[index].visible,true);
-    assert.equal(scene.selections.filter((selection:any)=>selection.visible).length,1);
-    const clip=entry.previewActor.clips['idle-south'];
-    const layer=clip.layers[0];
-    assert.ok(Math.abs(containers.at(-1).scale-3*scene.surface.root.scaleX)<1e-9,'角色预览跟随页面缩放');
+    assert.equal(scene.preview,preview);assert.equal(scene.selections[index]!.visible,true);
+    assert.equal(scene.selections.filter(selection=>selection.visible).length,1);
+    const clip=entry.previewActor.clips['idle-south']!;
+    const layer=clip.layers[0]!;
+    assert.ok(Math.abs(containers.at(-1)!.scale-3*scene.surface.root.scaleX)<1e-9,'角色预览跟随页面缩放');
     assert.ok(played.at(-1)!.startsWith(`${layer.file||layer.key}#`),'预览播放该职业动作图集');
     assert.ok(played.at(-1)!.includes(`#clip:${clip.frames}:${clip.frameRate}:`),'动画键保留动作帧数与帧率');
   }
   assert.equal(first.destroyed,true,'切换职业释放旧角色');
-  app.suspended=true;scene.update();assert.equal(containers.at(-1).visible,false);
-  app.suspended=false;scene.update();assert.equal(containers.at(-1).visible,true);
+  app.suspended=true;scene.update();assert.equal(containers.at(-1)!.visible,false);
+  app.suspended=false;scene.update();assert.equal(containers.at(-1)!.visible,true);
   Object.assign(menuFrame,{width:800,height:480});runtime.scale.width=800;runtime.scale.height=480;scene.layout();
-  assert.ok(Math.abs(containers.at(-1).scale-3*scene.surface.root.scaleX)<1e-9,'窗口变化时角色跟随页面缩放');
+  assert.ok(Math.abs(containers.at(-1)!.scale-3*scene.surface.root.scaleX)<1e-9,'窗口变化时角色跟随页面缩放');
   assert.ok(Math.abs(background.width-800*scene.surface.root.scaleX)<1e-9,'画布背景跟随页面缩放');
   const cssScale=scene.surface.root.scaleX;
   runtime.scale.width=2400;runtime.scale.height=1440;scene.layout();
   assert.equal(scene.surface.root.scaleX,cssScale,'采样提高后 DOM 页面尺寸不变');
-  assert.ok(Math.abs(containers.at(-1).scale-9*cssScale)<1e-6,'画布里的角色按采样倍率放大');
+  assert.ok(Math.abs(containers.at(-1)!.scale-9*cssScale)<1e-6,'画布里的角色按采样倍率放大');
   assert.ok(Math.abs(background.width-2400*cssScale)<1e-9,'画布背景与角色一起换算');
   scene.dispose();
   await new Promise(resolve=>setTimeout(resolve,0));
@@ -111,25 +219,30 @@ test('class selection plays live previews and retains the page when changing cla
 test('class selection aligns lancer to the right of warrior without clipping narrow viewports',async t=>{
   const restore=installMenuDom();t.after(restore);
   t.mock.method(domAssets,'preloadFiles',async()=>({release(){}}));
-  const catalog=JSON.parse(readFileSync(new URL('../public/content/story-classes.json',import.meta.url),'utf8'));
+  const catalog=JSON.parse(readFileSync(new URL('../public/content/story-classes.json',import.meta.url),'utf8')) as StoryClassCatalog;
   const app={storyClasses:catalog,ui:{ready:true,loading(){},loaded(){},error(){}},suspended:false};
-  const runtime={} as any;
-  const scene=new ClassSelectionPage(runtime,app as never,undefined,createPhaserClassSelectionCanvas(runtime)) as any;
+  const runtime={} as FakeRuntime;
+  const scene=new ClassSelectionPage(
+    runtime as never,
+    app as never,
+    undefined,
+    createPhaserClassSelectionCanvas(runtime as unknown as Parameters<typeof createPhaserClassSelectionCanvas>[0]),
+  ) as unknown as SelectionPageSeams;
   runtime.events=new EventEmitter();runtime.scale=Object.assign(new EventEmitter(),{width:1024,height:640});
   runtime.game={events:new EventEmitter(),canvas:{getBoundingClientRect:()=>({...menuFrame})}};
   runtime.textures=Object.assign(new EventEmitter(),{exists:()=>true,get:()=>({has:()=>true,setFilter(){}}),remove(){}});
   runtime.anims={exists:()=>false,get:()=>undefined,generateFrameNumbers:()=>[],create(){},remove(){}};
-  const background={width:0,height:0,setOrigin(){return this;},setScrollFactor(){return this;},setDepth(){return this;},
+  const background:FakeBackground={width:0,height:0,setOrigin(){return this;},setScrollFactor(){return this;},setDepth(){return this;},
     setPosition(x:number,y:number){Object.assign(this,{x,y});return this;},setDisplaySize(width:number,height:number){Object.assign(this,{width,height});return this;},destroy(){}};
-  runtime.add={image:()=>background,container:()=>({list:[] as any[],destroyed:false,visible:true,x:0,y:0,scale:1,
+  runtime.add={image:()=>background,container:()=>({list:[],destroyed:false,visible:true,x:0,y:0,scale:1,
     setDepth(){return this;},setScrollFactor(){return this;},setVisible(value:boolean){this.visible=value;return this;},
     setScale(value:number){this.scale=value;return this;},setPosition(x:number,y:number){this.x=x;this.y=y;return this;},
-    addAt(sprite:any,index:number){this.list.splice(index,0,sprite);return this;},destroy(){this.destroyed=true;}}),
+    addAt(sprite:FakeSprite,index:number){this.list.splice(index,0,sprite);return this;},destroy(){this.destroyed=true;}}),
     sprite:()=>({scene:runtime,alpha:1,anims:{timeScale:1,accumulator:0},setOrigin(){return this;},setBlendMode(){return this;},setScale(){return this;},play(){return this;}})};
   await scene.open(new AbortController().signal);
-  const buttons=scene.surface.root.list.filter((node:any)=>node.getData('uiAction'));
-  const warrior=buttons.find((node:any)=>node.getData('label')==='狂战士');
-  const lancer=buttons.find((node:any)=>node.getData('label')==='龙枪武士');
+  const buttons=scene.surface.root.list.filter(node=>node.getData('uiAction'));
+  const warrior=buttons.find(node=>node.getData('label')==='狂战士');
+  const lancer=buttons.find(node=>node.getData('label')==='龙枪武士');
   assert.ok(warrior&&lancer,'正式选职页中狂战士与龙枪武士按钮同时存在');
   assert.equal(lancer.y,warrior.y,'龙枪武士与狂战士水平对齐');
   assert.equal(lancer.height,warrior.height);
@@ -156,54 +269,56 @@ test('dialogue and choice text stays above its shade and hides during occlusion'
     choices:undefined as GameUI['choices'],quest:undefined,
     pressDialogue:()=>{},releaseDialogue:()=>{},resetInput:()=>{},reflowDialogue:()=>{}};
   const app={ui,domUi:dom,storyInterface:{assets:{}},director:{canSkip:false}};
-  const host=new FormalUiScene(app as never) as any;
-  const scene=new FormalUiView(host,app as never,{} as never) as any;
+  const host=new FormalUiScene(app as never) as unknown as FakeHost;
+  const scene=new FormalUiView(host as never,app as never,{} as never) as unknown as FormalViewSeams;
+  const sync = () => scene.sync(ui as unknown as GameUI);
   host.events=new EventEmitter();host.scale=Object.assign(new EventEmitter(),{width:1024,height:640});
   host.game={events:new EventEmitter(),canvas:{getBoundingClientRect:()=>({left:0,top:0,width:1024,height:640})}};
-  scene.surface=new UiSurface(host,960,640,1000,'overlay');
-  scene.choiceView=new FormalChoiceView(host,dom);scene.modalView=new FormalModalView(host,app as never);
-  scene.background=new UiNode(host,scene.surface.mount);scene.blocker=new UiNode(host,scene.surface.mount).setInteractive();
+  scene.surface=new UiSurface(host as never,960,640,1000,'overlay');
+  scene.choiceView=new FormalChoiceView(host as never,dom) as unknown as ChoiceViewSeams;
+  scene.modalView=new FormalModalView(host as never,app as never) as unknown as ModalViewSeams;
+  scene.background=new UiNode(host as never,scene.surface.mount);scene.blocker=new UiNode(host as never,scene.surface.mount).setInteractive();
   scene.questPopup={sync:()=>{}};scene.domInstant=dom.label('screen','dom-instant',{x:.5,y:0});scene.domSpeaker=dom.label('overlay','dom-speaker');
   t.after(()=>{scene.surface.destroy();scene.background.destroy();scene.blocker.destroy();scene.choiceView.destroy();scene.modalView.destroy();scene.domInstant.remove();host.events.emit('shutdown');restore();});
-  scene.sync(ui);
+  sync();
   const overlay=document.getElementById('ui-overlay') as unknown as MenuElement;
-  const speaker=scene.domSpeaker.element as unknown as MenuElement,run=scene.dialogueDomRuns[0].element as unknown as MenuElement;
+  const speaker=scene.domSpeaker.element as unknown as MenuElement,run=scene.dialogueDomRuns[0]!.element as unknown as MenuElement;
   assert.equal(scene.surface.mount.parentElement,overlay);assert.equal(speaker.parentElement,overlay);assert.equal(run.parentElement,overlay);
   assert.equal(speaker.hidden,false);assert.equal(run.hidden,false);
   const frame:UiNode[]=scene.surface.root.list.slice();
-  ui.canSkip=true;scene.sync(ui);
-  ui.canSkip=false;ui.page='第二页';scene.sync(ui);
-  ui.canSkip=true;scene.sync(ui);
+  ui.canSkip=true;sync();
+  ui.canSkip=false;ui.page='第二页';sync();
+  ui.canSkip=true;sync();
   assert.ok(frame.every((part,index)=>scene.surface.root.list[index]===part),'翻到下一页仍沿用同一个对白框');
-  assert.equal(scene.dialogueDomRuns[0].element,run);assert.equal(run.textContent,'第二页');
-  ui.dialogueLine.speaker='另一位';ui.dialogueLine.actor='other';ui.page='另一句';scene.sync(ui);
+  assert.equal(scene.dialogueDomRuns[0]!.element,run);assert.equal(run.textContent,'第二页');
+  ui.dialogueLine.speaker='另一位';ui.dialogueLine.actor='other';ui.page='另一句';sync();
   assert.deepEqual(scene.surface.root.list,frame,'说话人变化时保留对白底框');
-  assert.equal(scene.domSpeaker.element,speaker);assert.equal(scene.dialogueDomRuns[0].element,run);
+  assert.equal(scene.domSpeaker.element,speaker);assert.equal(scene.dialogueDomRuns[0]!.element,run);
   assert.equal(speaker.textContent,'另一位');assert.equal(run.textContent,'另一句');
-  ui.suspended=true;scene.sync(ui);assert.equal(speaker.hidden,true);assert.equal(run.hidden,true);
-  ui.page='暂停期间更新';scene.sync(ui);assert.equal(run.hidden,true,'遮挡期间正文变化不会让文字重新出现');
-  ui.suspended=false;scene.sync(ui);assert.equal(speaker.hidden,false);assert.equal(run.hidden,false);
-  ui.worldRebuildCover=true;scene.sync(ui);assert.equal(speaker.hidden,true);assert.equal(run.hidden,true);
-  ui.worldRebuildCover=false;scene.sync(ui);assert.equal(run.hidden,false);
+  ui.suspended=true;sync();assert.equal(speaker.hidden,true);assert.equal(run.hidden,true);
+  ui.page='暂停期间更新';sync();assert.equal(run.hidden,true,'遮挡期间正文变化不会让文字重新出现');
+  ui.suspended=false;sync();assert.equal(speaker.hidden,false);assert.equal(run.hidden,false);
+  ui.worldRebuildCover=true;sync();assert.equal(speaker.hidden,true);assert.equal(run.hidden,true);
+  ui.worldRebuildCover=false;sync();assert.equal(run.hidden,false);
   ui.choices={prompt:'选择',description:'一行说明&N'.repeat(30),
-    options:Array.from({length:30},(_,i)=>({label:'选项'+i,value:String(i)})),choose:()=>{}};scene.sync(ui);
-  const choice=scene.choiceView.choiceDom.prompt[0].element as MenuElement;
+    options:Array.from({length:30},(_,i)=>({label:'选项'+i,value:String(i)})),choose:()=>{}};sync();
+  const choice=scene.choiceView.choiceDom.prompt[0]!.element as unknown as MenuElement;
   assert.equal(choice.parentElement,overlay);assert.equal(choice.hidden,false);assert.equal(run.hidden,true);
   const choiceNodes=scene.choiceView.surface.root.list.slice(),choiceScroll=scene.choiceView.choiceDom.list.scroll;
-  ui.instant={text:'屏幕提示',alpha:1};scene.update();scene.sync(ui);
+  ui.instant={text:'屏幕提示',alpha:1};scene.update();sync();
   assert.equal((scene.domInstant.element as unknown as MenuElement).hidden,true,'选项打开期间隐藏屏幕轻提示');
   assert.deepEqual(scene.choiceView.surface.root.list,choiceNodes,'屏幕提示更新与重复同步保留选项按钮');
   assert.equal(scene.choiceView.choiceDom.list.scroll,choiceScroll,'屏幕提示更新与重复同步保留选项滚动区');
   scene.choiceView.choiceDom.description.scroll.scrollTop=45;
   choiceScroll.scrollTop=90;
-  ui.suspended=true;scene.sync(ui);assert.equal(choice.hidden,true);
-  ui.suspended=false;scene.sync(ui);assert.equal(choice.hidden,false);
+  ui.suspended=true;sync();assert.equal(choice.hidden,true);
+  ui.suspended=false;sync();assert.equal(choice.hidden,false);
   scene.resize();
   assert.equal(scene.choiceView.choiceDom.description.scroll.scrollTop,45);
   assert.equal(scene.choiceView.choiceDom.list.scroll.scrollTop,90);
   const nextChoices={...ui.choices};
-  ui.choices=undefined;scene.sync(ui);
-  ui.choices=nextChoices;scene.sync(ui);
+  ui.choices=undefined;sync();
+  ui.choices=nextChoices;sync();
   assert.equal(scene.choiceView.choiceDom.description.scroll.scrollTop,0);
   assert.equal(scene.choiceView.choiceDom.list.scroll.scrollTop,0);
 });
@@ -227,8 +342,8 @@ function formalFixture(menuOpen = false) {
     ui, storyUI: { menuOpen },
     inputRouter: new InputRouter({ textInputFocused: () => false })
   };
-  const host=new FormalUiScene(app as never) as any;
-  const scene = new FormalUiView(host,app as never,{} as never) as unknown as {
+  const host=new FormalUiScene(app as never) as unknown as FakeHost;
+  const scene = new FormalUiView(host as never,app as never,{} as never) as unknown as {
     key(event: FakeEvent): boolean;
     modalExclusive(): boolean;
     bridgeKey(event: FakeEvent): void;

@@ -1,7 +1,24 @@
 import { readFileSync } from 'node:fs';
 
+function createMenuStyle(): Record<string, string> {
+  const style = {} as Record<string, string>;
+  Object.assign(style, {
+    setProperty(name: string, value: string) { style[name] = value; },
+    removeProperty(name: string) { delete style[name]; },
+  } as unknown as Record<string, string>);
+  return style;
+}
+
+interface MenuListener {
+  run: (event: Event) => void;
+  capture: boolean;
+  once: boolean;
+}
+
 export class MenuElement {
-  style = Object.assign({} as Record<string, any>, { setProperty(name: string, value: string) { (this as Record<string,any>)[name] = value; }, removeProperty(name: string) { delete (this as Record<string,any>)[name]; } });
+  style = createMenuStyle();
+  declare type?: string;
+  declare value?: string;
   dataset: Record<string,string> = {};
   children: MenuElement[] = [];
   parentElement?: MenuElement;
@@ -24,7 +41,7 @@ export class MenuElement {
     contains: (name: string) => this.className.split(/\s+/).includes(name),
   };
   private captures = new Set<number>();
-  private listeners = new Map<string, { run: (event:any)=>void; capture:boolean; once:boolean }[]>();
+  private listeners = new Map<string, MenuListener[]>();
   get firstChild() { return this.children[0] ?? null; }
   get isConnected():boolean { return (this as MenuElement)===domWindow || !!this.parentElement?.isConnected; }
   appendChild(child: MenuElement) { child.remove(); this.children.push(child); child.parentElement=this; return child; }
@@ -32,7 +49,7 @@ export class MenuElement {
   insertBefore(child:MenuElement,before:MenuElement|null) { if(child===before)return child;child.remove();const index=before?this.children.indexOf(before):-1;this.children.splice(index<0?this.children.length:index,0,child);child.parentElement=this;return child; }
   remove() { if(this.parentElement){const siblings=this.parentElement.children; siblings.splice(siblings.indexOf(this),1);this.parentElement=undefined;} }
   getContext() { return {font:'22px',measureText(text:string){return {width:text.length*Number.parseFloat(this.font)*.55};}}; }
-  setAttribute(name:string,value:string) { (this as any)[name]=value; }
+  setAttribute(name:string,value:string) { (this as unknown as Record<string, unknown>)[name]=value; }
   setPointerCapture(id:number) { this.captures.add(id); }
   hasPointerCapture(id:number) { return this.captures.has(id); }
   releasePointerCapture(id:number) { this.captures.delete(id); }
@@ -41,9 +58,18 @@ export class MenuElement {
   blur() {}
   select() {}
   setSelectionRange() {}
-  addEventListener(name:string,run:(event:any)=>void,options:any={}) { if(options.signal?.aborted)return;const row={run,capture:options===true||!!options.capture,once:!!options.once};const rows=this.listeners.get(name)??[];rows.push(row);this.listeners.set(name,rows);options.signal?.addEventListener('abort',()=>this.removeEventListener(name,run,options),{once:true}); }
-  removeEventListener(name:string,run:(event:any)=>void,options:any={}) { this.listeners.set(name,(this.listeners.get(name)??[]).filter(row=>row.run!==run||row.capture!==(options===true||!!options.capture))); }
-  dispatchEvent(event:any) {
+  addEventListener(name:string,run:(event:Event)=>void,options:AddEventListenerOptions|boolean={}) {
+    const normalized = typeof options === 'boolean' ? { capture: options } : options;
+    if(normalized.signal?.aborted)return;
+    const row={run,capture:normalized.capture===true,once:normalized.once===true};
+    const rows=this.listeners.get(name)??[];rows.push(row);this.listeners.set(name,rows);
+    normalized.signal?.addEventListener('abort',()=>this.removeEventListener(name,run,options),{once:true});
+  }
+  removeEventListener(name:string,run:(event:Event)=>void,options:EventListenerOptions|boolean={}) {
+    const capture = typeof options === 'boolean' ? options : options.capture === true;
+    this.listeners.set(name,(this.listeners.get(name)??[]).filter(row=>row.run!==run||row.capture!==capture));
+  }
+  dispatchEvent(event:Event) {
     let stopped=false;const stop=event.stopPropagation.bind(event);event.stopPropagation=()=>{stopped=true;stop();};
     Object.defineProperty(event,'target',{value:this,configurable:true});
     const path:MenuElement[]=[];for(let node:MenuElement|undefined=this;node;node=node.parentElement)path.push(node);

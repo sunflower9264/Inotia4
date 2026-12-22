@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {resolveVisualViewport,fitViewport,configureCanvas,screenRectToCanvas,readSafeArea} from '../src/ui/viewport.ts';
 import {controlViewport} from '../src/ui/viewport.ts';
+import type { Game, Scene } from 'phaser';
 
 interface FakeWindow {
  visualViewport?: {width: number; height: number; offsetLeft: number; offsetTop: number};
@@ -110,7 +111,7 @@ test('screen rectangles convert only at the canvas boundary, including offsets a
  Object.defineProperty(globalThis,'document',{configurable:true,value:{getElementById:()=>({getBoundingClientRect:()=>frame})}});
  try{
   const canvas={...frame,left:17,top:28};
-  const scene={scale:{width:767,height:360},game:{canvas:{getBoundingClientRect:()=>canvas}}} as unknown as import('phaser').Scene;
+  const scene={scale:{width:767,height:360},game:{canvas:{getBoundingClientRect:()=>canvas}}} as unknown as Scene;
   for(const density of [1,2,2.625,3]){
    Object.assign(scene.scale,{width:Math.round(frame.width*density),height:Math.round(frame.height*density)});
    const rect=screenRectToCanvas(scene,{x:105,y:53,width:80,height:160});
@@ -133,7 +134,7 @@ test('canvas follows the chosen render scale without exceeding the device pixel 
  try{
   globals.document={getElementById:()=>({getBoundingClientRect:()=>bounds})};
   globals.window={devicePixelRatio:3};
-  const game={scale,canvas:{style,getBoundingClientRect:()=>bounds}} as unknown as import('phaser').Game;
+  const game={scale,canvas:{style,getBoundingClientRect:()=>bounds}} as unknown as Game;
   (game as unknown as {game:unknown}).game=game;
   // 1× 保持 CSS 尺寸；2×/3× 放大画布像素，再用 zoom 缩回 CSS 尺寸。
   configureCanvas(game,1);

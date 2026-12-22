@@ -5,6 +5,7 @@ import { EventEmitter } from 'node:events';
 import type Phaser from 'phaser';
 import { installTextureLoader, loadSceneAssets, missingSceneAssets, retainLoadedSceneAssets } from '../src/rendering/scene-assets.ts';
 import type { PendingAsset } from '../src/rendering/scene-assets.ts';
+import type { TextureLoaderScene } from '../src/scenes/texture-loader-scene.ts';
 
 const asset: PendingAsset = { kind: 'spritesheet', key: 'skill-effect', file: 'assets/effect.png', config: { frameWidth: 8, frameHeight: 8, endFrame: 2 } };
 const diagnostic = (pattern: RegExp) => (error: unknown) => error instanceof Error && pattern.test(String(error.cause));
@@ -584,7 +585,7 @@ test('game destruction without shutdown cancels requests and detaches the actual
   const hook = registerHooks({ resolve(specifier, context, next) {
     return specifier === 'phaser' ? { url: 'data:text/javascript,export default {Scene:class{}}', shortCircuit: true } : next(specifier, context);
   } });
-  let Loader: typeof import('../src/scenes/texture-loader-scene.ts').TextureLoaderScene;
+  let Loader: new () => TextureLoaderScene;
   try { ({ TextureLoaderScene: Loader } = await import('../src/scenes/texture-loader-scene.ts')); }
   finally { hook.deregister(); }
   const run = setup(); run.detach(); run.outcome('pending');

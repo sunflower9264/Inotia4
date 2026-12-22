@@ -5,6 +5,10 @@ import { findUnexpectedMarkup, textRuns, typedIndex, typedLength, typedOffset, v
 import { validateStoryPerformance } from '../src/application/story-performance-validation.ts';
 import { layoutMarkupText } from '../src/ui/dialogue-text.ts';
 import { plainText } from './support/story-fixtures.ts';
+import type { Campaign } from '../src/domain/campaign.ts';
+import type { StoryNode } from '../src/domain/story-graph.ts';
+
+type ScriptAction = StoryNode['presentation'][number];
 
 const CHOICE_GOLD = '#f3deb0';
 const measure = (value: string): number => Array.from(value).length * 10;
@@ -95,16 +99,16 @@ test('findUnexpectedMarkup catches malformed $ and & tokens while allowing valid
 });
 
 test('campaign dialogue, choices, instant messages, and quests contain no unresolved markup codes', () => {
-  const campaign = JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8'));
+  const campaign = JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')) as Campaign;
   const offenders: string[] = [];
   const check = (where: string, value: unknown): void => {
     if (typeof value !== 'string') return;
     const unexpected = findUnexpectedMarkup(value);
     if (unexpected.length) offenders.push(`${where}: ${unexpected.join(',')} in ${value}`);
   };
-  const visitAction = (where: string, action: any): void => {
+  const visitAction = (where: string, action: ScriptAction): void => {
     if (action.type === 'parallel') {
-      for (const child of action.actions ?? []) visitAction(where, child);
+      for (const child of action.actions) visitAction(where, child);
       return;
     }
     if (action.type === 'dialogue' || action.type === 'instant-message') {
@@ -112,16 +116,16 @@ test('campaign dialogue, choices, instant messages, and quests contain no unreso
     } else if (action.type === 'choice') {
       check(`${where}.prompt`, action.prompt);
       check(`${where}.description`, action.description);
-      for (const option of action.options ?? []) {
+      for (const option of action.options) {
         check(`${where}.option`, option.label);
         for (const line of option.lines ?? []) check(`${where}.option.line`, line.text);
       }
     }
   };
-  for (const [scriptId, script] of Object.entries(campaign.scripts as Record<string, { nodes: any[] }>)) {
+  for (const [scriptId, script] of Object.entries(campaign.scripts)) {
     for (const node of script.nodes) {
-      for (let i = 0; i < (node.presentation ?? []).length; i++) {
-        visitAction(`${scriptId}/${node.id}[${i}]`, node.presentation[i]);
+      for (let i = 0; i < node.presentation.length; i++) {
+        visitAction(`${scriptId}/${node.id}[${i}]`, node.presentation[i]!);
       }
     }
   }
@@ -131,27 +135,30 @@ test('campaign dialogue, choices, instant messages, and quests contain no unreso
     check(`quest/${quest.id}.progressText`, quest.progressText);
     check(`quest/${quest.id}.completeText`, quest.completeText);
     for (let i = 0; i < (quest.goals ?? []).length; i++) check(`quest/${quest.id}.goal[${i}]`, quest.goals[i].label);
-    for (let i = 0; i < (quest.targetChanges ?? []).length; i++) {
-      check(`quest/${quest.id}.targetChanges[${i}].changedText`, quest.targetChanges[i].changedText);
-      check(`quest/${quest.id}.targetChanges[${i}].interactText`, quest.targetChanges[i].interactText);
+    const targetChanges = quest.targetChanges ?? [];
+    for (let i = 0; i < targetChanges.length; i++) {
+      check(`quest/${quest.id}.targetChanges[${i}].changedText`, targetChanges[i]!.changedText);
+      check(`quest/${quest.id}.targetChanges[${i}].interactText`, targetChanges[i]!.interactText);
     }
   }
   assert.deepEqual(offenders, [], `存在未解析文本控制码：\n${offenders.join('\n')}`);
 
-  const ev0Line = campaign.scripts['event-0'].nodes[2].presentation.find(
-    (a: any) => a.type === 'dialogue' && a.text.includes('影子丛林'),
+  const ev0Line = campaign.scripts['event-0']!.nodes[2]!.presentation.find(
+    (a): a is Extract<ScriptAction, { type: 'dialogue' }> => a.type === 'dialogue' && a.text.includes('影子丛林'),
   )?.text;
   assert.equal(ev0Line, '是的。卓拉德大人要您到$R东边$B的$S影子丛林$B里去找他。');
+  assert.ok(ev0Line);
   assert.deepEqual(textRuns(ev0Line, '#f5eedf').find(run => run.text === '东边'), { text: '东边', color: '#ff0000' });
 
-  const ev158Line = campaign.scripts['event-158'].nodes[0].presentation.find(
-    (a: any) => a.type === 'dialogue' && a.text.includes('休息了'),
+  const ev158Line = campaign.scripts['event-158']!.nodes[0]!.presentation.find(
+    (a): a is Extract<ScriptAction, { type: 'dialogue' }> => a.type === 'dialogue' && a.text.includes('休息了'),
   )?.text;
   assert.equal(ev158Line, '$G（我也该回$R房间$G休息了...）$B');
+  assert.ok(ev158Line);
   assert.equal(plainText(ev158Line), '（我也该回房间休息了...）');
 
-  const creditsLine = campaign.scripts['event-559'].nodes[0].presentation.find(
-    (a: any) => a.type === 'dialogue' && a.text.includes('scenario&Game Design'),
+  const creditsLine = campaign.scripts['event-559']!.nodes[0]!.presentation.find(
+    (a): a is Extract<ScriptAction, { type: 'dialogue' }> => a.type === 'dialogue' && a.text.includes('scenario&Game Design'),
   )?.text;
   assert.ok(creditsLine && plainText(creditsLine).includes('scenario&Game Design'), '职员表字面英文 & 不应被破坏');
 });

@@ -2,27 +2,30 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {mapPlacementCandidates} from '../src/domain/map-placement.ts';
+import type {Campaign} from '../src/domain/campaign.ts';
+import type {WorldIndex,WorldMap} from '../src/domain/content.ts';
+import type {StoryStage} from '../src/domain/story-performance.ts';
 
-const read=(name:string)=>JSON.parse(readFileSync(new URL(`../public/content/${name}.json`,import.meta.url),'utf8'));
-const campaign=read('campaign');
-const world=read('world');
-const maps=new Map<string,unknown>(world.maps.map((reference:{id:string;file:string})=>[
-  reference.id,JSON.parse(readFileSync(new URL(`../public/${reference.file}`,import.meta.url),'utf8')),
+const read=(name:string):unknown=>JSON.parse(readFileSync(new URL(`../public/content/${name}.json`,import.meta.url),'utf8')) as unknown;
+const campaign=read('campaign') as Campaign;
+const world=read('world') as WorldIndex;
+const maps=new Map<string,WorldMap>(world.maps.map((reference:{id:string;file:string})=>[
+  reference.id,JSON.parse(readFileSync(new URL(`../public/${reference.file}`,import.meta.url),'utf8')) as WorldMap,
 ]));
 
 test('every stage cast names at most one map instance without an explicit world entity',()=>{
   let stages=0,castMembers=0;
-  for(const [script,body] of Object.entries(campaign.scripts as Record<string,{nodes:any[]}>)){
+  for(const [script,body] of Object.entries(campaign.scripts)){
     for(const node of body.nodes){
-      const declarations=[
+      const declarations:StoryStage[]=[
         ...(node.stage?[node.stage]:[]),
-        ...(node.presentation??[]).filter((action:any)=>action.type==='stage'),
+        ...node.presentation.filter((action):action is StoryStage=>action.type==='stage'),
       ];
       for(const stage of declarations){
         stages++;
         const map=maps.get(stage.map);
         assert.ok(map,`${script}/${node.id}: 地图不存在 ${stage.map}`);
-        const candidates=mapPlacementCandidates(map as never,campaign as never);
+        const candidates=mapPlacementCandidates(map,campaign);
         const chosen=new Map<string,string>();
         for(const member of stage.cast??[]){
           castMembers++;

@@ -7,6 +7,7 @@ import { QuestEnemyWatch } from '../src/domain/quest-enemies.ts';
 import { BattleCharacter, type CharacterStatsCatalog } from '../src/domain/character-stats.ts';
 import type { WorldMap } from '../src/domain/content.ts';
 import type { Campaign } from '../src/domain/campaign.ts';
+import type { EnemyDefinition } from '../src/domain/battle.ts';
 import type { DropCatalog } from '../src/domain/drops.ts';
 import type { ItemCatalog } from '../src/domain/items.ts';
 import { playthrough } from './helpers/story-playthrough.ts';
@@ -256,7 +257,7 @@ test('native quest spirits use ordinary map spawns and deaths alone do not grant
 
 test('map resources survive scene rebuilds while summoned instances stay local to the roster',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const definitions=content('battle.json').enemies as import('../src/domain/battle.ts').EnemyDefinition[];
+  const definitions=content('battle.json').enemies as EnemyDefinition[];
   const roster=new WorldEnemyRoster(session,map,[]),spawn=roster.enemies[0];
   const definition=definitions.find(enemy=>enemy.id===spawn.enemyId)!;
   roster.setEnemyHealth(spawn.key,Math.trunc(definition.maxHealth/2),definition);

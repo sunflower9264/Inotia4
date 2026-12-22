@@ -5,14 +5,12 @@ import { SAVE_FORMAT } from '../src/domain/save-format.ts';
 import {
   ENDING_EVENT_IDS,
   ENDING_FLAG_IDS,
+  acceptAvailableQuest,
   evaluateAllEndingEligibilities,
   evaluateEndingEligibility,
   eventOf,
   FORBIDDEN_META_TEXT_RE,
-  forceAcceptQuest,
-  forceCompleteQuestQuietly,
   interactPlacement,
-  markEventsCompleted,
   setFlags,
   withRuntime,
   type EndingEventId,
@@ -38,7 +36,7 @@ async function runEndingProfile(
   await withRuntime(async h => {
     h.director.holdTriggers();
     setFlags(h, flags);
-    forceAcceptQuest(h, 'quest-seq-70');
+    acceptAvailableQuest(h, 'quest-seq-70');
     h.director.releaseTriggers();
 
     const dialogueCountBefore = h.log.dialogues.length;
@@ -69,7 +67,7 @@ async function runEndingProfile(
     assert.equal(loc?.x, 344, `${label}：落脚坐标 x 应为 344`);
     assert.equal(loc?.y, 312, `${label}：落脚坐标 y 应为 312`);
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { progressThrough: 69 });
 }
 
 async function runS67ChoiceWithFlags(flags: readonly string[], pickValue?: string) {
@@ -78,7 +76,7 @@ async function runS67ChoiceWithFlags(flags: readonly string[], pickValue?: strin
     async h => {
       h.director.holdTriggers();
       setFlags(h, flags);
-      forceAcceptQuest(h, 'quest-seq-67');
+      acceptAvailableQuest(h, 'quest-seq-67');
       h.director.releaseTriggers();
 
       await interactPlacement(h, 'story-npc-seq-67-target');
@@ -90,6 +88,7 @@ async function runS67ChoiceWithFlags(flags: readonly string[], pickValue?: strin
       };
     },
     {
+      progressThrough: 66,
       chooseOption: options => {
         seenOptions = [...options];
         if (pickValue) return options.find(opt => opt.value === pickValue) ?? options[0];
@@ -103,7 +102,7 @@ async function runTrueEndingDialogueLines(extraFlags: readonly string[]): Promis
   return withRuntime(async h => {
     h.director.holdTriggers();
     setFlags(h, [...TRUE_ENDING_BASE_FLAGS, ...extraFlags]);
-    forceAcceptQuest(h, 'quest-seq-70');
+    acceptAvailableQuest(h, 'quest-seq-70');
     h.director.releaseTriggers();
 
     const before = h.log.dialogues.length;
@@ -114,7 +113,7 @@ async function runTrueEndingDialogueLines(extraFlags: readonly string[]): Promis
     assert.equal(h.session.flags.has('story:sequel:ending-true'), true);
     assert.deepEqual(h.log.errors, []);
     return h.log.dialogues.slice(before).map(line => line.text);
-  });
+  }, { progressThrough: 69 });
 }
 
 test('续篇四结局严格优先级：暗线 > 滞停之冬 > 真结局 > 无名守望', async () => {
@@ -272,17 +271,16 @@ test('「坠落的兄长」（#S67）暗线选项门槛精确为 darkness >= 3�
 });
 
 test('「黑暗空间」（#S68）站边分支与暗蚀门槛解耦：仅持 ch4-side-with-kesar（暗蚀 3 < 6）仍走站边演出', async () => {
-  const runSeq68Accept = (flags: readonly string[]) =>
+  const runSeq68Accept = (flags: readonly string[], choice: 'opt-0' | 'opt-2') =>
     withRuntime(async h => {
       h.director.holdTriggers();
       setFlags(h, flags);
-      forceCompleteQuestQuietly(h, 'quest-seq-67');
-      markEventsCompleted(h, ['event-seq-67-complete']);
+      acceptAvailableQuest(h, 'quest-seq-67');
       h.director.releaseTriggers();
 
       const darkEndingEligible = evaluateEndingEligibility(h, 'event-seq-70-end-dark');
-      await h.director.notify('event', 'event-seq-67-complete', h.session.storyWorld.currentLocation?.map);
-      await h.settle();
+      h.queueChoices(choice);
+      await interactPlacement(h, 'story-npc-seq-67-target');
 
       assert.ok(h.session.runtimeState.completedEvents.includes('event-seq-68-accept'));
       assert.equal(h.session.status('quest-seq-68'), 'active');
@@ -291,9 +289,9 @@ test('「黑暗空间」（#S68）站边分支与暗蚀门槛解耦：仅持 ch4
         darkEndingEligible,
         dialogues: h.log.dialogues.map(line => line.text),
       };
-    });
+    }, { progressThrough: 66 });
 
-  const sidedLowDarkness = await runSeq68Accept(['story:sequel:ch4-side-with-kesar']);
+  const sidedLowDarkness = await runSeq68Accept(['story:sequel:ch4-side-with-kesar'], 'opt-2');
   assert.equal(sidedLowDarkness.darkEndingEligible, false, '仅持 ch4-side-with-kesar 时暗蚀仅 3，不应满足暗线结局');
   assert.ok(
     sidedLowDarkness.dialogues.some(text => text.includes('这地方本来就只属于我们俩')),
@@ -304,7 +302,7 @@ test('「黑暗空间」（#S68）站边分支与暗蚀门槛解耦：仅持 ch4
     false,
   );
 
-  const regular = await runSeq68Accept([]);
+  const regular = await runSeq68Accept([], 'opt-0');
   assert.ok(
     regular.dialogues.some(text => text.includes('我的光在这里变弱了')),
     '未站边凯萨尔时 #S68 应走常规分支对白',
@@ -366,8 +364,7 @@ test('存档/读档往返（SAVE_FORMAT = 101）：标记、任务状态与可�
   const { roundtripped, eligibilitiesBefore } = await withRuntime(h => {
     h.director.holdTriggers();
     setFlags(h, trackedFlags);
-    forceCompleteQuestQuietly(h, 'quest-seq-01');
-    forceAcceptQuest(h, 'quest-seq-02');
+    acceptAvailableQuest(h, 'quest-seq-70');
     h.placeAtDestination({ map: 'berkel-capital', x: 344, y: 312, facing: 'south' });
     h.director.releaseTriggers();
 
@@ -378,7 +375,7 @@ test('存档/读档往返（SAVE_FORMAT = 101）：标记、任务状态与可�
       roundtripped: JSON.parse(JSON.stringify(saved)) as typeof saved,
       eligibilitiesBefore,
     };
-  });
+  }, { progressThrough: 69 });
 
   await withRuntime(
     async restored => {
@@ -386,7 +383,8 @@ test('存档/读档往返（SAVE_FORMAT = 101）：标记、任务状态与可�
         assert.equal(restored.session.flags.has(flag), true, `读档后应保留标记 ${flag}`);
       }
       assert.equal(restored.session.status('quest-seq-01'), 'completed');
-      assert.equal(restored.session.status('quest-seq-02'), 'active');
+      assert.equal(restored.session.status('quest-seq-69'), 'completed');
+      assert.equal(restored.session.status('quest-seq-70'), 'active', '读档后应保留进行中的终章任务');
 
       const eligibilitiesAfter = evaluateAllEndingEligibilities(restored);
       assert.deepEqual(eligibilitiesAfter, eligibilitiesBefore);
@@ -397,9 +395,6 @@ test('存档/读档往返（SAVE_FORMAT = 101）：标记、任务状态与可�
         ['event-seq-70-end-bittersweet', false],
       ]);
 
-      restored.director.holdTriggers();
-      forceAcceptQuest(restored, 'quest-seq-70');
-      restored.director.releaseTriggers();
       restored.session.applyStoryCommands([{ type: 'quest', command: { type: 'script-complete', quest: 'quest-seq-70' } }]);
       await restored.settle();
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { registerHooks } from 'node:module';
 import { EFFECT_ATLAS_BY_FILE, EFFECT_ATLAS_PAGES } from '../src/generated/effect-atlas.ts';
+import type { GameObjects } from 'phaser';
 
 const hook = registerHooks({ resolve(specifier, context, next) {
   return specifier === 'phaser'
@@ -45,7 +46,7 @@ test('图集伤害数字按页键和帧名创建动画，不再把源帧序号�
   const layer = { key: 'damage-enemy-0-0', file, blend: 'screen' as const, operations: [] };
   const sequence = [0, 1, 2, 3, 4, 4, 4, 5, 6];
 
-  const spriteLike = sprite as unknown as import('phaser').GameObjects.Sprite & { playConfig?: { key: string } };
+  const spriteLike = sprite as unknown as GameObjects.Sprite & { playConfig?: { key: string } };
   playDigitAnimation(spriteLike, layer, sequence, 30, 0);
 
   const animation = animations.get(sprite.playConfig!.key)!;
@@ -63,7 +64,7 @@ test('图集伤害数字按页键和帧名创建动画，不再把源帧序号�
 
 test('数字图集缺少文件映射或帧时直接失败', () => {
   const animations = new Map<string, Animation>();
-  const sprite = spriteFor('plain-digit-sheet', animations) as unknown as import('phaser').GameObjects.Sprite;
+  const sprite = spriteFor('plain-digit-sheet', animations) as unknown as GameObjects.Sprite;
 
   const unmapped = { key: 'digit', file: 'assets/missing/digit.png', blend: 'screen' as const, operations: [] };
   assert.throws(() => playDigitAnimation(sprite, unmapped, [0], 30, 0), /伤害数字图集缺少文件映射/);
@@ -77,7 +78,7 @@ test('数字图集缺少文件映射或帧时直接失败', () => {
 test('未进图集的数字仍按原纹理和数字帧播放', () => {
   const animations = new Map<string, Animation>();
   const sprite = spriteFor('plain-digit-sheet', animations);
-  const spriteLike = sprite as unknown as import('phaser').GameObjects.Sprite & { playConfig?: { key: string } };
+  const spriteLike = sprite as unknown as GameObjects.Sprite & { playConfig?: { key: string } };
   playDigitAnimation(spriteLike, undefined, [0, 1, 2], 30, 0);
   const animation = animations.get(sprite.playConfig!.key)!;
   assert.deepEqual(animation.frames, [

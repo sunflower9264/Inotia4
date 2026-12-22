@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import type { displaySettings, parallelTextureUnits } from '../src/application/display-settings.ts';
 
 const KEY='inotia4.display.v1';
 const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
@@ -22,7 +23,7 @@ function installStorage(initial:Record<string,string>={},failWrite=false):Map<st
 async function freshSettings(){
   const url=new URL('../src/application/display-settings.ts',import.meta.url);
   url.searchParams.set('case',String(++serial));
-  return (await import(url.href)) as typeof import('../src/application/display-settings.ts');
+  return (await import(url.href)) as { displaySettings: typeof displaySettings; parallelTextureUnits: typeof parallelTextureUnits };
 }
 
 test('display settings default both switches on and upgrade an old fps-only record',async t=>{

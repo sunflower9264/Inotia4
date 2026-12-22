@@ -9,7 +9,7 @@ import { TITLE_MESSAGE_ASSETS, titleMenuImages } from '../src/application/menu-i
 import { sourceAssetPath } from '../tools/asset-source.ts';
 import { atlasImageSize } from './support/atlas-image.ts';
 
-const content = (file: string): any => JSON.parse(fs.readFileSync(`public/content/${file}`, 'utf8'));
+const content = (file: string): unknown => JSON.parse(fs.readFileSync(`public/content/${file}`, 'utf8')) as unknown;
 
 function pngSize(file: string): { w: number; h: number } {
   const bytes = fs.readFileSync(file);
@@ -101,10 +101,10 @@ test('title menu paths resolve to the title page once single-file exceptions are
 });
 
 test('shared buttons, title message bars and Phaser texture files stay on single-file loading', () => {
-  const story = content('story-interface.json');
-  const storyClasses = content('story-classes.json');
-  const statusHud = content('status-hud.json');
-  const controlSkin = content('control-skin.json');
+  const story = content('story-interface.json') as { assets: Record<string, string> };
+  const storyClasses = content('story-classes.json') as { background: string };
+  const statusHud = content('status-hud.json') as { assets: Record<string, string> };
+  const controlSkin = content('control-skin.json') as Record<string, string>;
   const files = [
     ...COMMON_BUTTON_IMAGES,
     ...Object.values(TITLE_MESSAGE_ASSETS),

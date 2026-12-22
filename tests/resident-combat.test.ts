@@ -9,7 +9,7 @@ import { characterAssets } from '../src/rendering/combat-asset-descriptors.ts';
 import { residentCombatCoverageGaps } from '../src/rendering/combat-visual-coverage.ts';
 import { residentCombatAssets } from '../src/rendering/resident-combat-assets.ts';
 
-const read = (file: string): any => JSON.parse(fs.readFileSync(new URL(`../public/content/${file}`, import.meta.url), 'utf8'));
+const read = (file: string): unknown => JSON.parse(fs.readFileSync(new URL(`../public/content/${file}`, import.meta.url), 'utf8')) as unknown;
 const battle = parseBattle(read('battle.json'));
 const wardrobe = parseWardrobe(read('wardrobe.json'));
 const world = parseWorld(read('world.json'));

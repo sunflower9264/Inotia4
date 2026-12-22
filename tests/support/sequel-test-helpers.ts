@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import type { StoryWorldViewSnapshot } from '../../src/application/world-snapshot.ts';
 import type { MapExit } from '../../src/domain/content.ts';
+import type { SaveGame } from '../../src/domain/save-game.ts';
 import { evaluateStoryCondition } from '../../src/domain/story-condition.ts';
 import type { StoryEvent } from '../../src/domain/story-graph.ts';
 import type { PerformanceAction } from '../../src/domain/story-performance.ts';
@@ -54,11 +56,64 @@ export function eventOf(id: string): StoryEvent {
   return found;
 }
 
+const PROGRESS_CHECKPOINTS = [0, 5, 6, 11, 13, 14, 16, 31, 32, 57, 59, 65, 66, 69] as const;
+export type SequelProgressThrough = (typeof PROGRESS_CHECKPOINTS)[number];
+
+interface SequelRuntimeOptions extends Omit<QuestHarnessOptions, 'saved'> {
+  saved?: SaveGame<StoryWorldViewSnapshot>;
+  /** 使用一份合法存档：编号不超过该任务的续篇任务均已完成。 */
+  progressThrough?: SequelProgressThrough;
+}
+
+let progressSavesPromise: Promise<ReadonlyMap<number, SaveGame<StoryWorldViewSnapshot>>> | undefined;
+
+async function buildProgressSaves(): Promise<ReadonlyMap<number, SaveGame<StoryWorldViewSnapshot>>> {
+  const h = createStoryTestRuntime(sequelContent, { validateStages: false });
+  try {
+    await completeQuest453(h);
+    const saves = new Map<number, SaveGame<StoryWorldViewSnapshot>>();
+    saves.set(0, h.saveGame());
+    h.director.holdTriggers();
+    for (let order = 1; order <= 69; order++) {
+      const questId = `quest-seq-${String(order).padStart(2, '0')}`;
+      if (h.session.status(questId) !== 'completed') {
+        if (h.session.status(questId) === 'available') acceptAvailableQuest(h, questId);
+        assert.equal(
+          h.session.status(questId),
+          'active',
+          `${questId} 应可通过剧情接取进入 active，实际为 ${h.session.status(questId)}`,
+        );
+        h.session.applyStoryCommands([{ type: 'quest', command: { type: 'script-complete', quest: questId } }]);
+      }
+      assert.equal(h.session.status(questId), 'completed', `${questId} 应已完成`);
+      if ((PROGRESS_CHECKPOINTS as readonly number[]).includes(order)) {
+        saves.set(order, h.saveGame());
+      }
+    }
+    return saves;
+  } finally {
+    h.dispose();
+  }
+}
+
+async function progressSave(through: SequelProgressThrough): Promise<SaveGame<StoryWorldViewSnapshot>> {
+  progressSavesPromise ??= buildProgressSaves();
+  const saved = (await progressSavesPromise).get(through);
+  assert.ok(saved, `缺少续篇进度存档：${through}`);
+  return structuredClone(saved);
+}
+
 export async function withRuntime<T>(
   fn: (h: Harness) => Promise<T> | T,
-  options?: QuestHarnessOptions,
+  options: SequelRuntimeOptions = {},
 ): Promise<T> {
-  const h = createStoryTestRuntime(sequelContent, options);
+  const { progressThrough, saved: explicitSaved, ...runtimeOptions } = options;
+  assert.ok(
+    progressThrough === undefined || explicitSaved === undefined,
+    'progressThrough 与 saved 不能同时指定',
+  );
+  const saved = progressThrough === undefined ? explicitSaved : await progressSave(progressThrough);
+  const h = createStoryTestRuntime(sequelContent, saved ? { ...runtimeOptions, saved } : runtimeOptions);
   try {
     return await fn(h);
   } finally {
@@ -77,34 +132,22 @@ export function setFlags(h: Harness, flags: readonly string[]): void {
   h.session.applyStoryCommands(flags.map(flag => ({ type: 'flag', flag, value: true })));
 }
 
-export function forceAcceptQuest(h: Harness, questId: string): void {
-  h.session.questBook.forceAvailable(questId, true);
+export function acceptAvailableQuest(h: Harness, questId: string): void {
+  assert.equal(
+    h.session.status(questId),
+    'available',
+    `${questId} 应处于可接取状态，实际为 ${h.session.status(questId)}`,
+  );
   assert.equal(h.session.accept(questId), true, `应成功接取 ${questId}`);
-  h.session.questBook.forceAvailable(questId, false);
-}
-
-export function markEventsCompleted(h: Harness, eventIds: readonly string[]): void {
-  const merged = [...new Set([...h.session.runtimeState.completedEvents, ...eventIds])];
-  const next = { ...h.session.runtimeState, completedEvents: merged };
-  h.session.adoptRuntime(next);
-  h.director.runtime.restore(next);
-  h.session.refresh();
-}
-
-export function forceCompleteQuestQuietly(h: Harness, questId: string): void {
-  h.director.holdTriggers();
-  forceAcceptQuest(h, questId);
-  h.session.applyStoryCommands([{ type: 'quest', command: { type: 'script-complete', quest: questId } }]);
-  h.director.releaseTriggers();
-  assert.equal(h.session.status(questId), 'completed', `${questId} 应进入 completed`);
 }
 
 export async function completeQuest453(h: Harness): Promise<void> {
   h.director.holdTriggers();
-  forceAcceptQuest(h, 'quest-453');
-  const state453 = h.session.questBook.state('quest-453');
-  assert.ok(state453, 'quest-453 接取后应存在任务状态');
-  h.session.questBook.forceProgress('quest-453', { ...state453, status: 'ready' });
+  acceptAvailableQuest(h, 'quest-453');
+  for (const enemyId of ['enemy-darius-2', 'enemy-portia-2', 'enemy-shadow-of-darkness-1']) {
+    h.session.recordQuestFact('defeat', enemyId, `test:quest-453:${enemyId}`);
+  }
+  assert.equal(h.session.status('quest-453'), 'ready', 'quest-453 击败目标后应进入 ready');
   h.director.releaseTriggers();
 
   assert.equal(h.session.complete('quest-453'), true, '应成功完成 quest-453');

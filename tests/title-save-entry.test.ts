@@ -10,10 +10,10 @@ import {EventEmitter} from 'node:events';
 import {InputRouter} from '../src/application/input-router.ts';
 import {routeSurfaceKey, surfaceFocusables} from '../src/ui/dom/surface.ts';
 import {installMenuDom,menuFrame} from './support/menu-dom.ts';
+import type {TitleMenuViewFactory} from '../src/ui/title-menu-controller.ts';
 after(installMenuDom());
 menuFrame.width=1200;
 const {TitleMenuController}=await import('../src/ui/title-menu-controller.ts');
-type TitleMenuViewFactory=import('../src/ui/title-menu-controller.ts').TitleMenuViewFactory;
 const activeControllers=new Set<InstanceType<typeof TitleMenuController>>();
 afterEach(()=>{for(const controller of activeControllers)controller.dispose();activeControllers.clear();});
 class Button {

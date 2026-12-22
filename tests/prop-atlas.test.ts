@@ -10,15 +10,32 @@ import { packPropAtlas, propFiles, propSourceDigest } from '../tools/build-prop-
 import { sourceAssetPath } from '../tools/asset-source.ts';
 import { atlasImageSize } from './support/atlas-image.ts';
 
-const read = (file: string): any => JSON.parse(fs.readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8'));
+interface AtlasFrame {
+  frame: { x: number; y: number; w: number; h: number };
+  sourceSize: { w: number; h: number };
+  trimmed: boolean;
+  rotated: boolean;
+}
+interface AtlasPage {
+  frames: Record<string, AtlasFrame>;
+  meta: { size: { w: number; h: number } };
+}
+interface WorldManifest {
+  maps: { file: string }[];
+}
+interface MapDocument {
+  features: { texture: string }[];
+}
+
+const read = (file: string): unknown => JSON.parse(fs.readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8')) as unknown;
 const pngSize = (file: string | URL) => {
   const bytes = fs.readFileSync(file);
   assert.equal(bytes.toString('ascii', 1, 4), 'PNG', String(file));
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 };
 const props = propFiles();
-const world = read('content/world.json');
-const pages = new Map<string, any>(PROP_ATLAS_PAGES.map(page => [page.key, read(page.data)]));
+const world = read('content/world.json') as WorldManifest;
+const pages = new Map<string, AtlasPage>(PROP_ATLAS_PAGES.map(page => [page.key, read(page.data) as AtlasPage]));
 
 test('every map prop and feature resolves to a complete, untrimmed atlas frame', async () => {
   assert.equal(props.length, 763);
@@ -43,13 +60,13 @@ test('every map prop and feature resolves to a complete, untrimmed atlas frame',
     assert.ok(size.w <= 2048 && size.h <= 2048);
     assert.ok(atlas.frames[page.frame], `missing sample frame ${page.frame}`);
     const atlasImage = await sharp(fs.readFileSync(pageFile)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const rects = Object.entries(atlas.frames).map(([name, value]: [string, any]) => ({ name, ...value.frame }));
+    const rects = Object.entries(atlas.frames).map(([name, value]) => ({ name, ...value.frame }));
     for (let first = 0; first < rects.length; first++) for (let second = first + 1; second < rects.length; second++) {
       const a = rects[first]!, b = rects[second]!;
       assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y,
         `overlapping frames ${a.name} / ${b.name}`);
     }
-    for (const [name, value] of Object.entries(atlas.frames) as [string, any][]) {
+    for (const [name, value] of Object.entries(atlas.frames)) {
       const source = PNG.sync.read(fs.readFileSync(sourceAssetPath(name)));
       assert.deepEqual({ w: value.frame.w, h: value.frame.h }, { w: source.width, h: source.height });
       for (let row = 0; row < value.frame.h; row++) {
@@ -77,7 +94,7 @@ test('every map prop and feature resolves to a complete, untrimmed atlas frame',
     assert.ok(frame.frame.y + frame.frame.h <= page.meta.size.h);
   }
   for (const map of world.maps) {
-    const document = read(map.file);
+    const document = read(map.file) as MapDocument;
     for (const feature of document.features) assert.ok(PROP_ATLAS_BY_KEY[feature.texture], `missing feature prop ${feature.texture}`);
   }
 });

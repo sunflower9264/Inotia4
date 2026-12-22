@@ -5,6 +5,7 @@ import { readFile, writeFile, mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
+import type { StoryDirector } from '../src/domain/story-director.ts';
 
 const source = await readFile(new URL('../public/diagnostics.js', import.meta.url), 'utf8');
 const { installDiagnosticSnapshot, installStorySkipDiagnostics, FrameStats, startLoadResourceMeter } = await import('../src/application/game-diagnostics.ts');
@@ -622,7 +623,7 @@ test('a failed write does not mark the id as delivered', async () => {
 });
 
 test('resource phases stay in the skip summary until actual input release', () => {
-  const director: Pick<import('../src/domain/story-director.ts').StoryDirector, 'onSkipProgress'> = {};
+  const director: Pick<StoryDirector, 'onSkipProgress'> = {};
   const records: object[] = []; let now = 0;
   installStorySkipDiagnostics(director, (_kind, details) => records.push(details), () => now);
   director.onSkipProgress!('requested');
@@ -636,7 +637,7 @@ test('resource phases stay in the skip summary until actual input release', () =
 });
 
 test('skip diagnostics report logical completion, world readiness and actual unlock once', () => {
-  const director: Pick<import('../src/domain/story-director.ts').StoryDirector, 'onSkipProgress'> = {};
+  const director: Pick<StoryDirector, 'onSkipProgress'> = {};
   const records: { kind: string; details: object }[] = []; let now = 100;
   installStorySkipDiagnostics(director, (kind, details) => records.push({ kind, details }), () => now);
   director.onSkipProgress!('requested'); now = 110; director.onSkipProgress!('requested');

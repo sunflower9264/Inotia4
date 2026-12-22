@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Bag, verifyBagState } from '../src/domain/bag.ts';
-import { ITEM_USES, SKILL_POINT_ITEM, USE_NOT_IMPLEMENTED, unimplementedItemUse, type ItemDefinition, type ItemInstance } from '../src/domain/items.ts';
+import { ITEM_USES, SKILL_POINT_ITEM, USE_NOT_IMPLEMENTED, unimplementedItemUse, type EquipmentSlot, type ItemDefinition, type ItemInstance } from '../src/domain/items.ts';
 import { costumeRecipe } from '../src/domain/wardrobe.ts';
 import { parseItemCatalog, parseWardrobe, validateWardrobe, parseCampaign } from '../src/application/content-validation.ts';
 import { Session } from '../src/domain/session.ts';
@@ -14,7 +14,7 @@ const catalog=parseItemCatalog(read('items')), wardrobe=parseWardrobe(read('ward
 const create=(classId='dark-knight',changed=()=>{},initial:readonly string[]=['healing-potion-s'])=>{
   let ready=false;const bag=new Bag(()=>{if(ready)changed();},catalog,classId);
   for(const item of initial)bag.add(item);
-  for(const [slot,item] of Object.entries(catalog.startingEquipment[classId]))bag.addEquipped(item!,slot as import('../src/domain/items.ts').EquipmentSlot,'player',classId);
+  for(const [slot,item] of Object.entries(catalog.startingEquipment[classId]))bag.addEquipped(item!,slot as EquipmentSlot,'player',classId);
   ready=true;return bag;
 };
 const prepareItem=(bag:Bag,predicate:(item:ItemDefinition,id:string)=>boolean)=>{

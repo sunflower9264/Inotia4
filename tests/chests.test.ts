@@ -222,8 +222,8 @@ test('breakable spawns overwrite the same slot id instead of appending',()=>{
 
 test('restoring a save keeps saved breakable records and permanent states',()=>{
   const session=new Session(campaign);
-  const state=session.captureState() as any;
-  const spawn=(id:string)=>({id,enemyId:mimic,x:0,y:0,respawn:false});
+  const state=session.captureState();
+  const spawn=(id:string)=>({id,enemyId:mimic,x:0,y:0,respawn:false as const});
   state.chests={map:'forest',visit:3,opened:[],consumed:[],enemies:[
     spawn('breakable:3:forest:jar:0'),spawn('chest:3:forest:box:0'),
   ]};
@@ -236,7 +236,7 @@ test('restoring a save keeps saved breakable records and permanent states',()=>{
 
 test('leaving a map clears permanent breakable records',()=>{
   const session=new Session(campaign);
-  const state=session.captureState() as any;
+  const state=session.captureState();
   state.chests={map:'forest',visit:3,opened:[],consumed:[],enemies:[]};
   state.enemies=[['breakable:3:forest:jar:0',{deadUntil:'permanent'}]];
   session.restoreState(state);

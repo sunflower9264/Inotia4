@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Bag } from '../src/domain/bag.ts';
-import { USE_INTERFACE_ONLY } from '../src/domain/items.ts';
+import { USE_INTERFACE_ONLY, type ItemDefinition } from '../src/domain/items.ts';
 import { ShortcutBar } from '../src/domain/shortcut-bar.ts';
 import { RecoveryItems } from '../src/domain/recovery-items.ts';
 import { Session } from '../src/domain/session.ts';
@@ -107,10 +107,13 @@ test('generic bag use cannot bypass recovery checks; last potion clears shortcut
   assert.equal(shortcuts.page(0)[5],null,'用完的消耗品会从快捷栏上撤掉');
 });
 test('content rejects missing, inverted and off-frame recovery definitions',()=>{
-  for(const change of [(use:any)=>delete use.recovery,
-    (use:any)=>use.recovery={mode:'rate',ratePercent:0,restoresMana:false,cooldownMs:9900},
-    (use:any)=>use.recovery.cooldownMs=9901]){
-    const value=structuredClone(catalog);change(value.items[potions[0][0]].use);
+  type ItemUse = NonNullable<ItemDefinition['use']>;
+  for(const change of [
+    (use:ItemUse)=>{delete use.recovery;},
+    (use:ItemUse)=>{use.recovery={mode:'rate',ratePercent:0,restoresMana:false,cooldownMs:9900};},
+    (use:ItemUse)=>{use.recovery!.cooldownMs=9901;},
+  ]){
+    const value=structuredClone(catalog);change(value.items[potions[0][0]]!.use!);
     assert.throws(()=>parseItemCatalog(value));
   }
 });

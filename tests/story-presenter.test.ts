@@ -9,6 +9,7 @@ import { Session } from '../src/domain/session.ts';
 import { applyStorySceneAction, resolveStoryScene } from '../src/domain/story-scene.ts';
 import type { StoryStage, StoryStageSnapshot } from '../src/domain/story-performance.ts';
 import type { StoryStageHost, StoryWorldHost } from '../src/rendering/story-presenter-types.ts';
+import type { CharacterVisual } from '../src/rendering/characters.ts';
 
 const hook = registerHooks({
   resolve(specifier, context, next) {
@@ -103,8 +104,21 @@ function worldSceneSnapshot(map = 'map-a'): SceneSnapshot {
   };
 }
 
-function makeVisual(actor: SceneActorState) {
-  const container: Record<string, any> = {
+interface FakeVisualContainer {
+  x: number;
+  y: number;
+  visible: boolean;
+  alpha: number;
+  scene: object | undefined;
+  setPosition(x: number, y: number): FakeVisualContainer;
+  setVisible(v: boolean): FakeVisualContainer;
+  setAlpha(a: number): FakeVisualContainer;
+  setDepth(): FakeVisualContainer;
+  destroy(): void;
+}
+
+function makeVisual(actor: SceneActorState): CharacterVisual {
+  const container: FakeVisualContainer = {
     x: actor.x,
     y: actor.y,
     visible: actor.visible,
@@ -119,19 +133,20 @@ function makeVisual(actor: SceneActorState) {
   return {
     actor: actor.appearance ?? npcActor,
     entity: actor,
-    container,
+    container: container as unknown as CharacterVisual['container'],
     layers: [],
     clipName: 'idle-south',
+    facing: actor.facing,
   };
 }
 
 function createHarness(options: {
   onShowStage?: (snapshot: StoryStageSnapshot) => Promise<void>;
   hasPendingMemberAppearances?: () => boolean;
-  onRefreshPending?: (signal: AbortSignal) => Promise<Map<string, any>>;
+  onRefreshPending?: (signal: AbortSignal) => Promise<Map<string, CharacterVisual>>;
 } = {}) {
   let captureCount = 0;
-  const stageChars = new Map<string, any>();
+  const stageChars = new Map<string, CharacterVisual>();
   let stageMap: WorldMap | undefined;
   const stageHost = {
     get map() { return stageMap; },
@@ -182,7 +197,7 @@ function createHarness(options: {
     async prepareClipAssets() {},
     async prepareEffectAssets() {},
     hasPendingMemberAppearances: () => options.hasPendingMemberAppearances?.() ?? false,
-    async refreshPendingMemberAppearances(_stage: StoryStageSnapshot, _appearance: ActorDefinition | undefined, signal: AbortSignal) {
+    async refreshPendingMemberAppearances(_stage: StoryStageSnapshot, _appearance: ActorDefinition | undefined, signal: AbortSignal): Promise<Map<string, CharacterVisual>> {
       return options.onRefreshPending ? options.onRefreshPending(signal) : new Map();
     },
     releaseStage() { stageMap = undefined; stageChars.clear(); },

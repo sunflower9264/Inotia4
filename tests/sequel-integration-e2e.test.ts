@@ -6,21 +6,20 @@ import { createWorldBindings } from '../tools/sequel-integration/world-bindings.
 import { SEQUEL_QUESTS } from '../tools/warrior-viewer/sequel/index.ts';
 import { findVisibleEntity } from './support/quest-content-helpers.ts';
 import {
+  acceptAvailableQuest,
   activeEncounterByPrefix,
   bfsReachableMaps,
   completeQuest453,
   eventOf,
   exitAvailableInSession,
-  forceAcceptQuest,
-  forceCompleteQuestQuietly,
   interactPlacement,
   loseActiveEncounter,
-  markEventsCompleted,
   placeAt,
   sequelContent as content,
   setFlags,
   winActiveEncounter,
   withRuntime,
+  type SequelProgressThrough,
 } from './support/sequel-test-helpers.ts';
 
 const POSTGAME_SHORTCUT_EXIT_RE = /^(?:L\d+[AB]|S\d+)$/;
@@ -51,21 +50,26 @@ test('原版终局无缝交接续篇（quest-453 -> event-548 -> #S01 门外的�
   );
 
   await withRuntime(async h => {
-    h.director.holdTriggers();
-    markEventsCompleted(h, ['event-548']);
-    assert.equal(h.session.status('quest-seq-01'), 'available');
-    h.director.releaseTriggers();
+    await completeQuest453(h);
+    assert.equal(h.session.status('quest-seq-01'), 'active');
+    const startPopups = h.log.popups.filter(popup => popup.kind === 'start' && popup.questId === 'quest-seq-01').length;
 
     await h.director.notify('event', 'event-548', h.session.storyWorld.currentLocation?.map);
     await h.settle();
-    assert.equal(h.session.status('quest-seq-01'), 'active');
+    assert.equal(h.session.status('quest-seq-01'), 'active', '重复通知已完成事件不得重复接取续篇首任务');
+    assert.equal(
+      h.log.popups.filter(popup => popup.kind === 'start' && popup.questId === 'quest-seq-01').length,
+      startPopups,
+      '重复通知不得重复弹出同一任务的开始提示',
+    );
     assert.deepEqual(h.log.errors, []);
   });
 });
 
 test('通关后世界通路与全续篇地图 100% BFS 可达性（含黑暗空间双向裂隙，零豁免）', async () => {
   await withRuntime(async h => {
-    await completeQuest453(h);
+    assert.equal(h.session.status('quest-seq-67'), 'available', '#S67 应可接取');
+    assert.ok(h.session.runtimeState.completedEvents.includes('event-548'), '存档应已通关原版终局');
 
     const postGameRules = (content.campaign.exitRules ?? []).filter(rule => POSTGAME_SHORTCUT_EXIT_RE.test(rule.id));
     assert.equal(postGameRules.length, 49, 'campaign.exitRules 应包含全部 49 条通关捷径');
@@ -97,7 +101,11 @@ test('通关后世界通路与全续篇地图 100% BFS 可达性（含黑暗空�
     assert.equal(exitAvailableInSession(h, 'sanctus-church', churchRift), false, '完成 #S67 前黑暗空间裂隙应关闭');
     assert.equal(exitAvailableInSession(h, 'dark-space-b5a13a13', darkReturn), true, '黑暗空间返回出口必须始终开放');
 
-    forceCompleteQuestQuietly(h, 'quest-seq-67');
+    h.director.holdTriggers();
+    acceptAvailableQuest(h, 'quest-seq-67');
+    h.session.applyStoryCommands([{ type: 'quest', command: { type: 'script-complete', quest: 'quest-seq-67' } }]);
+    h.director.releaseTriggers();
+    assert.equal(h.session.status('quest-seq-67'), 'completed');
     assert.equal(exitAvailableInSession(h, 'sanctus-church', churchRift), true, '结算 #S67 后黑暗空间裂隙应开启');
 
     const reachable = bfsReachableMaps(h, 'berkel-capital');
@@ -110,28 +118,28 @@ test('通关后世界通路与全续篇地图 100% BFS 可达性（含黑暗空�
     const unreachable = [...allSequelPlacementMaps].filter(mapId => !reachable.has(mapId));
     assert.deepEqual(unreachable, [], `存在从 berkel-capital 经开放出口不可达的续篇地图：[${unreachable.join(', ')}]`);
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { progressThrough: 66 });
 });
 
 test('第二章兽人支线（#S33–#S38）：前置为 #S32（非 #S16）、不阻塞第三章，且全链路实机通关写入 orc-alliance-secured', async () => {
   await withRuntime(h => {
-    assert.equal(h.session.status('quest-seq-33'), 'locked');
-    assert.equal(h.session.status('quest-seq-39'), 'locked');
-
-    forceCompleteQuestQuietly(h, 'quest-seq-16');
+    assert.equal(h.session.status('quest-seq-16'), 'completed');
     assert.equal(h.session.status('quest-seq-33'), 'locked', '仅完成 #S16 不得提前开放 #S33');
+    assert.equal(h.session.status('quest-seq-39'), 'locked', '未完成 #S32 前 #S39 不得开放');
+    assert.deepEqual(h.log.errors, []);
+  }, { progressThrough: 16 });
 
-    forceCompleteQuestQuietly(h, 'quest-seq-32');
+  await withRuntime(h => {
+    assert.equal(h.session.status('quest-seq-32'), 'completed');
     assert.equal(h.session.status('quest-seq-33'), 'available', '完成 #S32「破局的起点」后应开放 #S33');
     assert.equal(h.session.status('quest-seq-39'), 'available', '未碰 #S33–#S38 时完成 #S32 应直接开放 #S39');
     for (let order = 34; order <= 38; order++) {
       assert.equal(h.session.status(`quest-seq-${order}`), 'locked');
     }
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { progressThrough: 32 });
 
   await withRuntime(async h => {
-    forceCompleteQuestQuietly(h, 'quest-seq-32');
     assert.equal(h.session.status('quest-seq-33'), 'available');
 
     for (const order of [33, 34, 35, 36, 37] as const) {
@@ -155,14 +163,12 @@ test('第二章兽人支线（#S33–#S38）：前置为 #S32（非 #S16）、�
     assert.equal(h.session.flags.has('story:sequel:orc-alliance-secured'), true, '完成 #S38 必须写入 orc-alliance-secured');
     assert.ok((h.session.rewardReceiptFor('quest-seq-38')?.experience ?? 0) > 0);
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { progressThrough: 32 });
 });
 
 test('续篇实机战斗任务（quest-seq-01）：waitEncounter 开战、战败无锁死可重打、战胜结算并发放奖励', async () => {
   await withRuntime(async h => {
-    h.director.holdTriggers();
-    forceAcceptQuest(h, 'quest-seq-01');
-    h.director.releaseTriggers();
+    assert.equal(h.session.status('quest-seq-01'), 'active');
 
     await interactPlacement(h, 'story-npc-seq-01-target');
     assert.ok(activeEncounterByPrefix(h, 'event-seq-01-battle'));
@@ -184,7 +190,7 @@ test('续篇实机战斗任务（quest-seq-01）：waitEncounter 开战、战败
     assert.ok(h.log.popups.some(popup => popup.kind === 'complete' && popup.questId === 'quest-seq-01'));
     assert.ok((h.session.rewardReceiptFor('quest-seq-01')?.experience ?? 0) > 0);
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { progressThrough: 0 });
 });
 
 test('原版 Boss 战斗事件地图限定与 event-546 防劫持：在 #S66 圣堂与 #S70 黑暗空间击败暗影 Boss 绝不触发 event-546', async () => {
@@ -203,7 +209,7 @@ test('原版 Boss 战斗事件地图限定与 event-546 防劫持：在 #S66 圣
 
   await withRuntime(async h => {
     h.director.holdTriggers();
-    forceAcceptQuest(h, 'quest-seq-66');
+    acceptAvailableQuest(h, 'quest-seq-66');
     h.director.releaseTriggers();
 
     await interactPlacement(h, 'story-npc-seq-66-target');
@@ -216,11 +222,11 @@ test('原版 Boss 战斗事件地图限定与 event-546 防劫持：在 #S66 圣
     assert.equal(h.session.status('quest-seq-66'), 'completed');
     assert.equal(h.session.storyWorld.currentLocation?.map, 'sanctus-church', '#S66 胜利后应留在 sanctus-church');
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { progressThrough: 65 });
 
   await withRuntime(async h => {
     h.director.holdTriggers();
-    forceAcceptQuest(h, 'quest-seq-70');
+    acceptAvailableQuest(h, 'quest-seq-70');
     h.director.releaseTriggers();
 
     await interactPlacement(h, 'story-npc-seq-70-target');
@@ -232,7 +238,7 @@ test('原版 Boss 战斗事件地图限定与 event-546 防劫持：在 #S66 圣
     assert.ok(h.session.runtimeState.completedEvents.includes('event-seq-70-complete'));
     assert.equal(h.session.status('quest-seq-70'), 'completed');
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { progressThrough: 69 });
 });
 
 test('终局连贯实机 E2E（#S67 -> #S68 -> #S69 -> #S70 -> 真结局）：自动传送入黑暗空间并最终落脚 berkel-capital@(344,312)', async () => {
@@ -246,7 +252,7 @@ test('终局连贯实机 E2E（#S67 -> #S68 -> #S69 -> #S70 -> 真结局）：�
       'story:sequel:confessed-to-snow-elves',
       'story:sequel:sword-reforged',
     ]);
-    forceAcceptQuest(h, 'quest-seq-67');
+    acceptAvailableQuest(h, 'quest-seq-67');
     h.director.releaseTriggers();
 
     h.queueChoices('opt-0');
@@ -283,12 +289,13 @@ test('终局连贯实机 E2E（#S67 -> #S68 -> #S69 -> #S70 -> 真结局）：�
     assert.equal(loc?.x, 344);
     assert.equal(loc?.y, 312);
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { progressThrough: 66 });
 });
 
 test('反派幕间剧不传送玩家（event-seq-14 / 32 / 58-complete）：反派舞台隐藏主角且尾幕回归凯恩所在地图', async () => {
   const cases: readonly {
     readonly questId: string;
+    readonly progressThrough: SequelProgressThrough;
     readonly scriptId: string;
     readonly targetPlacementId: string;
     readonly villainMaps: readonly string[];
@@ -296,6 +303,7 @@ test('反派幕间剧不传送玩家（event-seq-14 / 32 / 58-complete）：反�
   }[] = [
     {
       questId: 'quest-seq-14',
+      progressThrough: 13,
       scriptId: 'event-seq-14-complete',
       targetPlacementId: 'story-npc-seq-14-target',
       villainMaps: ['land-of-exile-9-1c78a4b7', 'ronarck-cliffs-4f1b6c32'],
@@ -303,6 +311,7 @@ test('反派幕间剧不传送玩家（event-seq-14 / 32 / 58-complete）：反�
     },
     {
       questId: 'quest-seq-32',
+      progressThrough: 31,
       scriptId: 'event-seq-32-complete',
       targetPlacementId: 'story-npc-seq-32-target',
       villainMaps: ['endless-snowfield-2-3f6ae6b6'],
@@ -310,6 +319,7 @@ test('反派幕间剧不传送玩家（event-seq-14 / 32 / 58-complete）：反�
     },
     {
       questId: 'quest-seq-58',
+      progressThrough: 57,
       scriptId: 'event-seq-58-complete',
       targetPlacementId: 'story-npc-seq-58-target',
       villainMaps: ['berkel-capital-square-3807c990'],
@@ -339,7 +349,7 @@ test('反派幕间剧不传送玩家（event-seq-14 / 32 / 58-complete）：反�
 
     await withRuntime(async h => {
       h.director.holdTriggers();
-      forceAcceptQuest(h, spec.questId);
+      acceptAvailableQuest(h, spec.questId);
       h.director.releaseTriggers();
 
       await interactPlacement(h, spec.targetPlacementId);
@@ -350,7 +360,7 @@ test('反派幕间剧不传送玩家（event-seq-14 / 32 / 58-complete）：反�
         `${spec.scriptId} 结束后玩家应回到凯恩地图 ${spec.expectedReturnMap}，不得滞留反派地图`,
       );
       assert.deepEqual(h.log.errors, []);
-    });
+    }, { progressThrough: spec.progressThrough });
   }
 });
 
@@ -365,7 +375,7 @@ test('无伪造替身说话人：#S07 由踏入罗尼恩村自动接取无多余
   );
 
   await withRuntime(async h => {
-    forceCompleteQuestQuietly(h, 'quest-seq-06');
+    assert.equal(h.session.status('quest-seq-06'), 'completed');
     assert.equal(h.session.status('quest-seq-07'), 'available');
 
     placeAt(h, 'rinoen-village-07e6707c', 328, 424);
@@ -375,7 +385,7 @@ test('无伪造替身说话人：#S07 由踏入罗尼恩村自动接取无多余
     assert.ok(h.session.runtimeState.completedEvents.includes('event-seq-07-accept'));
     assert.equal(h.session.status('quest-seq-07'), 'active', '踏入罗尼恩村应自动接取 quest-seq-07');
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { progressThrough: 6 });
 
   const ev70During = eventOf('event-seq-70-during');
   assert.equal(ev70During.near, 'enemy-dark-forces-of-evil-1');
@@ -387,12 +397,12 @@ test('无伪造替身说话人：#S07 由踏入罗尼恩村自动接取无多余
 
   await withRuntime(async h => {
     h.director.holdTriggers();
-    forceAcceptQuest(h, 'quest-seq-70');
+    acceptAvailableQuest(h, 'quest-seq-70');
     h.director.releaseTriggers();
     placeAt(h, 'dark-space-b5a13a13', target70.x, target70.y);
     const visibleTarget70 = findVisibleEntity(h, 'dark-space-b5a13a13', 'enemy-dark-forces-of-evil-1', 'story-npc-seq-70-target');
     assert.equal(visibleTarget70.actor, 'enemy-dark-forces-of-evil-1');
-  });
+  }, { progressThrough: 69 });
 });
 
 test('全量 70 续篇任务地图一致性与摆放最小间距（>= 16px，零重叠）', () => {

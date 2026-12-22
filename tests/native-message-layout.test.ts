@@ -25,7 +25,7 @@ function surface(originX=70.4,originY=64,textHeight=48,surfaceHeight=640) {
     mount:new MenuElement(),
     root:{shown:true,x:originX,y:originY,scaleX:.8,scaleY:.8,
       getWorldTransformMatrix(){return {tx:state.x,ty:state.y,scaleX:state.scale,scaleY:state.scale,
-        transformPoint(x:number,y:number){return {x:state.x+x*state.scale,y:state.y+y*state.scale};}}}} as any,
+        transformPoint(x:number,y:number){return {x:state.x+x*state.scale,y:state.y+y*state.scale};}}}},
     scene:{scale:{width:960,height:640}},
     rect(){throw new Error('全屏覆盖不再画进弹层根节点');},
     text(){return text;},
