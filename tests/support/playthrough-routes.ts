@@ -7,7 +7,7 @@ import type {
   StableSave,
 } from './playthrough-harness.ts';
 
-export const PLAYTHROUGH_ROUTE_NAMES = ['prologue'] as const;
+export const PLAYTHROUGH_ROUTE_NAMES = ['prologue', 'main', 'true', 'dark', 'winter', 'bittersweet', 'all'] as const;
 export type PlaythroughRouteName = (typeof PLAYTHROUGH_ROUTE_NAMES)[number];
 
 interface RouteStepBase {
@@ -64,19 +64,26 @@ export const PROLOGUE_ROUTE: readonly PlaythroughRouteStep[] = [
   { name: 'checkpoint-prologue-complete', kind: 'checkpoint', label: 'prologue:complete' },
 ];
 
-const ROUTES: Readonly<Record<PlaythroughRouteName, readonly PlaythroughRouteStep[]>> = {
+const ROUTES: Readonly<Partial<Record<PlaythroughRouteName, readonly PlaythroughRouteStep[]>>> = {
   prologue: PROLOGUE_ROUTE,
 };
+
+export const STATIC_PLAYTHROUGH_ROUTE_NAMES = ['prologue'] as const;
+export type StaticPlaythroughRouteName = (typeof STATIC_PLAYTHROUGH_ROUTE_NAMES)[number];
 
 export function isPlaythroughRouteName(value: string): value is PlaythroughRouteName {
   return (PLAYTHROUGH_ROUTE_NAMES as readonly string[]).includes(value);
 }
 
+export function isStaticPlaythroughRouteName(value: string): value is StaticPlaythroughRouteName {
+  return (STATIC_PLAYTHROUGH_ROUTE_NAMES as readonly string[]).includes(value);
+}
+
 export function routeSteps(name: string): readonly PlaythroughRouteStep[] {
-  if (!isPlaythroughRouteName(name)) {
-    throw new Error(`未知路线：${name}（支持：${PLAYTHROUGH_ROUTE_NAMES.join(', ')}）`);
+  if (!isStaticPlaythroughRouteName(name)) {
+    throw new Error(`未知静态路线：${name}（支持：${STATIC_PLAYTHROUGH_ROUTE_NAMES.join(', ')}）`);
   }
-  return ROUTES[name];
+  return ROUTES[name]!;
 }
 
 export interface RouteStepObservation {
@@ -104,7 +111,7 @@ export interface RouteFailure {
 }
 
 export interface PlaythroughRouteResult {
-  route: PlaythroughRouteName;
+  route: StaticPlaythroughRouteName;
   status: 'completed' | 'failed';
   plannedSteps: number;
   executedSteps: number;
@@ -226,7 +233,7 @@ export async function runPlaythroughRoute(
     };
   }
   return {
-    route: route as PlaythroughRouteName,
+    route: route as StaticPlaythroughRouteName,
     status: failure ? 'failed' : 'completed',
     plannedSteps: steps.length,
     executedSteps: observations.length,

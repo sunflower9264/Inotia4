@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { prepareSavedGame, type SavedGameContent } from '../../src/application/saved-game.ts';
 import type { StoryWorldViewSnapshot } from '../../src/application/world-snapshot.ts';
-import type { ChoiceOption, QuestRewardReceipt, QuestStatus, TravelDestination } from '../../src/domain/content.ts';
+import type {
+  ChoiceOption,
+  QuestRewardReceipt,
+  QuestStatus,
+  TravelDestination,
+} from '../../src/domain/content.ts';
+import type { EquipmentSlot } from '../../src/domain/items.ts';
 import { groundLootFor } from '../../src/domain/ground-loot.ts';
 import type { SaveGame } from '../../src/domain/save-game.ts';
 import type { StoryEvent } from '../../src/domain/story-graph.ts';
@@ -48,17 +54,27 @@ export function createSeededRandom(seed: number): SeededRandom {
   };
 }
 
+export type ChoicePolicyContext = {
+  choiceKey?: string;
+  casesMap?: Record<string, { script: string; node: string }>;
+};
+
+export type ChoicePolicy = (options: ChoiceOption[], context: ChoicePolicyContext) => ChoiceOption | undefined;
+
 export interface PlaythroughHarnessOptions {
   content?: QuestHarnessContent;
   classId?: string;
   targetQuestId?: string;
   seed?: number;
+  /** 从稳定检查点恢复时把随机源推进到保存时的抽取次数。 */
+  skipRandomDraws?: number;
   validateStages?: boolean;
   saved?: SaveGame<StoryWorldViewSnapshot>;
   /** 默认 false：任务弹窗会停在等待确认，必须显式调用 confirmPopup 才继续。 */
   autoConfirmPopups?: boolean;
   allowRecursiveConditionSolve?: boolean;
   onStageAction?: QuestHarnessOptions['onStageAction'];
+  choicePolicy?: ChoicePolicy;
 }
 
 export interface PendingPopup {
@@ -138,8 +154,35 @@ export interface EncounterOutcome {
 export interface RecordedChoice {
   value: string;
   choiceKey?: string;
+  script?: string;
+  node?: string;
   options: string[];
   actionIndex: number;
+}
+
+export interface EnemyFightOutcome {
+  mapId: string;
+  spawnId: string;
+  enemyId: string;
+  encounterId?: string;
+  pickedDrops: { item?: string; money?: number; quantity: number }[];
+  waivedRespawnRounds: number;
+}
+
+export interface FightEnemyOptions {
+  /** 只在这些地图里寻找目标；默认遍历当前可达地图。 */
+  maps?: readonly string[];
+  /** 目标已死亡且可重生时最多等待几轮重生。 */
+  maxRespawnRounds?: number;
+  /** 是否走到掉落点拾取战利品，默认 true。 */
+  collect?: boolean;
+  /** 优先离屏 20 秒重生（需要另一张可达地图）；默认按本地 60 秒重生。 */
+  preferOffscreen?: boolean;
+}
+
+export interface ReplayAction {
+  kind: string;
+  params?: Record<string, unknown>;
 }
 
 export interface SaveRoundtrip<T extends PlaythroughHarness = PlaythroughHarness> {
@@ -239,17 +282,23 @@ export class PlaythroughHarness {
   private readonly popupWaiters: (() => void)[] = [];
   private readonly deferredActions: DeferredAction[] = [];
   private pauseGate: PopupGate | undefined;
+  private choicePolicy: ChoicePolicy | undefined;
 
   constructor(options: PlaythroughHarnessOptions = {}) {
     this.content = options.content ?? loadOfficialQuestContent();
     this.seed = options.seed ?? DEFAULT_PLAYTHROUGH_SEED;
     this.random = createSeededRandom(this.seed);
+    if (options.skipRandomDraws !== undefined) {
+      assert.ok(Number.isSafeInteger(options.skipRandomDraws) && options.skipRandomDraws >= 0, `随机抽取跳过次数无效：${options.skipRandomDraws}`);
+      for (let draw = 0; draw < options.skipRandomDraws; draw++) this.random.next();
+    }
     this.autoConfirmPopups = options.autoConfirmPopups ?? false;
     this.classId = options.classId;
     this.targetQuestId = options.targetQuestId;
     this.validateStages = options.validateStages ?? true;
     this.allowRecursiveConditionSolve = options.allowRecursiveConditionSolve ?? true;
     this.startedFromSave = options.saved !== undefined;
+    this.choicePolicy = options.choicePolicy;
     this.startedAtMs = performance.now();
 
     // onPopupOpen 在运行时检查暂停门前执行；在这里给每个弹窗重新装门，
@@ -547,6 +596,354 @@ export class PlaythroughHarness {
     return this.winEncounter(undefined);
   }
 
+  /** 设置规划器使用的选择策略；只在没有排队选项时生效，不绕过真实选项列表。 */
+  setChoicePolicy(policy: ChoicePolicy | undefined): void {
+    this.choicePolicy = policy;
+  }
+
+  /** 推进只能由剧情状态自动触发的 quest/event/battle（已获胜遭遇）/interaction/map-entry 事件。 */
+  async advanceEvent(eventId: string): Promise<void> {
+    const event = this.content.campaign.events.find(entry => entry.id === eventId);
+    assert.ok(event, `缺少剧情事件：${eventId}`);
+    assert.notEqual(event.source, 'start', `开场事件只能通过 startNewGame 触发：${eventId}`);
+    if (event.source === 'choice') {
+      assert.ok(
+        event.condition !== undefined && this.session.evaluateCondition(event.condition),
+        `选择事件必须由玩家选择驱动，或选择结果已写入：${eventId}`,
+      );
+    }
+    assert.ok(
+      !(event.source === 'battle' && event.key && (event.key.startsWith('defeat:') || event.key.startsWith('health-below-30:'))),
+      `战斗事件 ${eventId} 必须通过真实击杀或削弱触发，不能直接派发`,
+    );
+    assert.ok(
+      event.repeat || !this.session.runtimeState.completedEvents.includes(event.id),
+      `剧情事件已完成：${eventId}`,
+    );
+    assert.ok(
+      event.condition === undefined || this.session.evaluateCondition(event.condition),
+      `剧情事件条件尚未满足：${eventId}`,
+    );
+    await this.runAction('advance-event', `advanceEvent:${eventId}`, { eventId }, async () => {
+      const fired = await this.runtime.fireStoryEvent(event);
+      assert.equal(
+        fired,
+        true,
+        `事件未触发：${eventId}（source=${event.source}，当前地图=${this.currentLocation?.map ?? '未知'}）`,
+      );
+      await this.runtime.settle();
+      return {};
+    }, {
+      raceAtPopup: true,
+      summarize: () => ({
+        eventId,
+        source: event.source,
+        map: this.currentLocation?.map ?? null,
+        completed: this.session.runtimeState.completedEvents.includes(eventId),
+      }),
+    });
+  }
+
+  /** 在真实可达地图上找到并击败指定敌人；通过 settleEnemyDefeat 结算掉落、经验与任务事实。 */
+  async fightEnemy(enemyId: string, options: FightEnemyOptions = {}): Promise<EnemyFightOutcome> {
+    const maxRespawnRounds = options.maxRespawnRounds ?? 2;
+    return this.runAction(
+      'fight-enemy',
+      `fightEnemy:${enemyId}`,
+      {
+        enemyId,
+        ...(options.maps !== undefined ? { maps: [...options.maps] } : {}),
+        maxRespawnRounds,
+        collect: options.collect ?? true,
+        preferOffscreen: options.preferOffscreen ?? false,
+      },
+      async () => {
+        const active = this.session.storyWorld.activeEncounters.find(encounter =>
+          encounter.spawns.some(spawn => spawn.enemyId === enemyId),
+        );
+        if (active) {
+          const settled = await this.settleEncounter(active);
+          return {
+            mapId: active.map,
+            spawnId: settled.spawns.find(spawn => spawn.enemyId === enemyId)?.key ?? enemyId,
+            enemyId,
+            encounterId: active.definitionId ?? active.id,
+            pickedDrops: settled.spawns.flatMap(spawn => spawn.rewards.map(reward => ({ quantity: 1, item: reward }))),
+            waivedRespawnRounds: 0,
+          } satisfies EnemyFightOutcome;
+        }
+        const candidates = this.enemySpawnCandidates(enemyId, options.maps);
+        assert.ok(candidates.length > 0, `找不到战斗目标 ${enemyId} 的地图刷点或遭遇战`);
+        const enemy = this.content.battle.enemies.find(entry => entry.id === enemyId);
+        assert.ok(enemy, `敌人定义不存在：${enemyId}`);
+        const failures: string[] = [];
+        for (const candidate of candidates) {
+          const map = this.content.maps.get(candidate.mapId);
+          if (!map) continue;
+          if (this.currentLocation?.map !== candidate.mapId) {
+            this.runtime.travelToMapEntrance(candidate.mapId);
+            await this.runtime.settle();
+          }
+          const { cells } = this.runtime.reachableCellsWithDynamicObstacles(candidate.mapId);
+          if (!cells.some(pt => Math.hypot(pt.x - candidate.spawn.x, pt.y - candidate.spawn.y) <= 48)) {
+            failures.push(`${candidate.mapId}:${candidate.spawn.id} 不可到达`);
+            continue;
+          }
+          let waived = 0;
+          if (this.session.enemyVitals(candidate.spawn.id).deadUntil !== undefined) {
+            if (candidate.spawn.respawn === false) {
+              failures.push(`${candidate.mapId}:${candidate.spawn.id} 已永久死亡`);
+              continue;
+            }
+            let cleared = false;
+            for (let round = 0; round < maxRespawnRounds && !cleared; round++) {
+              if (options.preferOffscreen) {
+                const other = [...this.runtime.reachableMapsFrom()].find(id => id !== candidate.mapId);
+                if (other) {
+                  this.runtime.travelToMapEntrance(other);
+                  await this.runtime.settle();
+                  this.advanceTime(20_000);
+                  await this.runtime.settle();
+                  cleared = this.session.clearEnemyDefeat(candidate.spawn.id, true);
+                  waived += 1;
+                  this.runtime.travelToMapEntrance(candidate.mapId);
+                  await this.runtime.settle();
+                }
+              }
+              if (!cleared) {
+                this.advanceTime(60_000);
+                await this.runtime.settle();
+                cleared = this.session.clearEnemyDefeat(candidate.spawn.id, false);
+                waived += 1;
+              }
+            }
+            if (!cleared) {
+              failures.push(`${candidate.mapId}:${candidate.spawn.id} 等待 ${maxRespawnRounds} 轮后仍未重生`);
+              continue;
+            }
+          }
+          const key = candidate.spawn.id;
+          const result = this.session.settleEnemyDefeat({
+            key,
+            spawn: candidate.spawn,
+            enemy,
+            map: candidate.mapId,
+            x: candidate.spawn.x,
+            y: candidate.spawn.y,
+            lootLevel: map.lootLevel ?? 1,
+            enemyLevel: enemy.level ?? 1,
+            elite: false,
+            earnsExperience: true,
+            drops: this.content.drops,
+            stats: this.content.stats,
+            random: () => this.random.next(),
+            landing: (x, y) => ({ x, y }),
+          });
+          assert.ok(
+            result,
+            `敌人无法结算：${key} 地图=${candidate.mapId}@(${candidate.spawn.x},${candidate.spawn.y})`,
+          );
+          result.notify();
+          const picked = options.collect === false
+            ? []
+            : await this.collectLootNear(candidate.mapId, candidate.spawn.x, candidate.spawn.y);
+          this.session.emit();
+          await this.runtime.settle();
+          return {
+            mapId: candidate.mapId,
+            spawnId: key,
+            enemyId,
+            pickedDrops: picked,
+            waivedRespawnRounds: waived,
+          } satisfies EnemyFightOutcome;
+        }
+        assert.fail(`找不到可到达且可击败的敌人 ${enemyId}：${failures.join('；') || '没有候选刷点'}`);
+      },
+      {
+        raceAtPopup: true,
+        summarize: result => ({
+          map: result.mapId,
+          spawnId: result.spawnId,
+          enemyId: result.enemyId,
+          pickedDrops: result.pickedDrops,
+          waivedRespawnRounds: result.waivedRespawnRounds,
+        }),
+      },
+    );
+  }
+
+  /** 把目标敌人打到 30% 血线以下，走真实 director.healthChanged 与任务投影。 */
+  async weakenEnemy(
+    enemyId: string,
+    source: { id: string; map: string; x: number; y: number },
+    healthAfter = 25,
+  ): Promise<{ triggered: boolean }> {
+    return this.runAction(
+      'weaken-enemy',
+      `weakenEnemy:${enemyId}`,
+      { enemyId, source: { ...source }, healthAfter },
+      async () => {
+        assert.ok(this.content.maps.has(source.map), `削弱目标地图不存在：${source.map}`);
+        if (this.currentLocation?.map !== source.map) {
+          assert.equal(
+            this.runtime.reachableMapsFrom().has(source.map),
+            true,
+            `跨图不可达：无法前往 ${source.map} 削弱 ${enemyId}`,
+          );
+          this.runtime.travelToMapEntrance(source.map);
+          await this.runtime.settle();
+        }
+        const triggered = this.director.healthChanged(enemyId, 100, healthAfter, 100, source);
+        await this.runtime.settle();
+        return { triggered };
+      },
+      { raceAtPopup: true, summarize: result => ({ triggered: result.triggered }) },
+    );
+  }
+
+  /** 等待敌人重生：离屏模式要求玩家在另一张地图并推进 20 秒，否则本地推进 60 秒。 */
+  async waitForRespawn(
+    mapId: string,
+    spawnId: string,
+    options: { offscreen?: boolean } = {},
+  ): Promise<void> {
+    await this.runAction(
+      'wait-respawn',
+      `waitForRespawn:${spawnId}`,
+      { mapId, spawnId, offscreen: options.offscreen ?? false },
+      async () => {
+        const offscreen = options.offscreen ?? false;
+        if (offscreen) {
+          assert.notEqual(this.currentLocation?.map, mapId, `离屏重生要求玩家不在 ${mapId}`);
+          this.advanceTime(20_000);
+        } else {
+          this.advanceTime(60_000);
+        }
+        await this.runtime.settle();
+        const cleared = this.session.clearEnemyDefeat(spawnId, offscreen);
+        assert.equal(cleared, true, `敌人 ${spawnId} 在等待后仍未重生`);
+      },
+      { summarize: () => ({ spawnId, gameTimeMs: this.session.nowMs }) },
+    );
+  }
+
+  /** 真实使用背包中的招募徽章（走 PartyRoster.recruit 与注入随机源）。 */
+  async useRecruitItem(item: string): Promise<{ memberId: string; message: string }> {
+    return this.runAction('use-recruit', `useRecruit:${item}`, { item }, async () => {
+      const entry = this.session.bag.entries.find(candidate => candidate.item === item);
+      assert.ok(entry, `背包里没有招募物品：${item}`);
+      assert.ok(this.session.party, '队伍尚未装配，无法使用招募物品');
+      const { member, result } = this.session.party.recruit(entry.id, () => this.random.next());
+      await this.runtime.settle();
+      return { memberId: member.id, message: result.message };
+    }, { raceAtPopup: true, summarize: result => ({ memberId: result.memberId, message: result.message }) });
+  }
+
+  /** 把背包里的装备穿戴到主角身上（真实 Bag.equip 规则检查）。 */
+  async equipItem(item: string): Promise<{ slot: EquipmentSlot }> {
+    return this.runAction('equip', `equip:${item}`, { item }, async () => {
+      const entry = this.session.bag.entries.find(candidate => candidate.item === item);
+      assert.ok(entry, `背包里没有可穿戴物品：${item}`);
+      const level = this.session.hero?.level ?? this.session.player?.level ?? 1;
+      const classId = this.session.hero?.classId ?? this.session.character?.classId ?? this.classId ?? this.session.bag.classId;
+      const slots = this.session.bag.equippableSlots(entry.id, 'player', classId, level);
+      assert.ok(slots.length > 0, `物品 ${item} 当前不可穿戴（职业=${classId ?? '未知'}，等级=${level}）`);
+      this.session.bag.equip(entry.id, slots[0]!, 'player', classId, level);
+      await this.runtime.settle();
+      return { slot: slots[0]! };
+    }, { raceAtPopup: true, summarize: result => ({ slot: result.slot }) });
+  }
+
+  /** 卸下主角对应槽位的装备并放回背包。 */
+  async unequipItem(slot: EquipmentSlot): Promise<void> {
+    await this.runAction('unequip', `unequip:${slot}`, { slot }, async () => {
+      this.session.bag.unequip(slot, 'player');
+      await this.runtime.settle();
+    }, { summarize: () => ({ slot }) });
+  }
+
+  /** 从稳定检查点或当前位置按动作日志重放玩家动作；遇到第一个失败即抛出。 */
+  async replayActions(actions: readonly ReplayAction[]): Promise<void> {
+    for (const action of actions) {
+      const params = action.params ?? {};
+      switch (action.kind) {
+        case 'load':
+        case 'checkpoint':
+          break;
+        case 'new-game':
+          if (!this.startedFromSave) await this.startNewGame();
+          break;
+        case 'trigger-event':
+          await this.triggerEvent(String(params.eventId));
+          break;
+        case 'advance-event':
+          await this.advanceEvent(String(params.eventId));
+          break;
+        case 'travel':
+          await this.travel(String(params.mapId));
+          break;
+        case 'interact':
+          await this.interact({
+            actor: String(params.actor),
+            ...(typeof params.characterId === 'string' ? { characterId: params.characterId } : {}),
+            ...(typeof params.mapId === 'string' ? { mapId: params.mapId } : {}),
+          });
+          break;
+        case 'choose':
+          await this.choose(String(params.value));
+          break;
+        case 'confirm-popup':
+          await this.confirmPopup({
+            ...(typeof params.kind === 'string' ? { kind: params.kind as 'start' | 'complete' } : {}),
+            ...(typeof params.questId === 'string' ? { questId: params.questId } : {}),
+          });
+          break;
+        case 'win-encounter':
+          await this.winEncounter(typeof params.target === 'string' ? params.target : undefined);
+          break;
+        case 'wait':
+          await this.wait(Number(params.milliseconds));
+          break;
+        case 'pickup':
+          await this.pickup(
+            String(params.item),
+            Number(params.quantity ?? 1),
+            params.maxRounds !== undefined ? { maxRounds: Number(params.maxRounds) } : {},
+          );
+          break;
+        case 'fight-enemy':
+          await this.fightEnemy(String(params.enemyId), {
+            ...(Array.isArray(params.maps) ? { maps: params.maps.map(String) } : {}),
+            ...(params.maxRespawnRounds !== undefined ? { maxRespawnRounds: Number(params.maxRespawnRounds) } : {}),
+            ...(params.collect !== undefined ? { collect: Boolean(params.collect) } : {}),
+            ...(params.preferOffscreen !== undefined ? { preferOffscreen: Boolean(params.preferOffscreen) } : {}),
+          });
+          break;
+        case 'wait-respawn':
+          await this.waitForRespawn(String(params.mapId), String(params.spawnId), {
+            offscreen: Boolean(params.offscreen),
+          });
+          break;
+        case 'weaken-enemy': {
+          const source = params.source as { id: string; map: string; x: number; y: number };
+          await this.weakenEnemy(String(params.enemyId), source, params.healthAfter !== undefined ? Number(params.healthAfter) : 25);
+          break;
+        }
+        case 'equip':
+          await this.equipItem(String(params.item));
+          break;
+        case 'unequip':
+          await this.unequipItem(String(params.slot) as EquipmentSlot);
+          break;
+        case 'use-recruit':
+          await this.useRecruitItem(String(params.item));
+          break;
+        default:
+          throw new Error(`replayActions 不支持的动作类型：${action.kind}`);
+      }
+    }
+  }
+
   async wait(milliseconds: number): Promise<void> {
     assert.ok(Number.isFinite(milliseconds) && milliseconds >= 0, `等待时间无效：${milliseconds}`);
     await this.runAction(
@@ -824,7 +1221,14 @@ export class PlaythroughHarness {
       });
     }
     const resolved = await this.director.encounterResult(encounter.id, 'won', `playthrough:${encounter.id}:won`);
-    assert.equal(resolved, true, `导演未接受遭遇战胜利结果：${encounter.id}`);
+    if (!resolved) {
+      const current = this.session.storyWorld.encounter(encounter.id);
+      assert.equal(
+        current?.status,
+        'won',
+        `导演未接受遭遇战胜利结果：${encounter.id}（当前状态=${current?.status ?? '不存在'}）`,
+      );
+    }
     await this.runtime.settle();
     return {
       id: encounter.id,
@@ -849,22 +1253,118 @@ export class PlaythroughHarness {
     context: { choiceKey?: string; casesMap?: Record<string, { script: string; node: string }> },
   ): ChoiceOption | undefined {
     const queued = this.pendingChoices.shift();
-    if (!queued) return undefined;
-    const picked = choices.find(option => option.value === queued.value);
-    if (!picked) {
-      assert.fail(
-        `玩家选项 ${queued.value} 不在当前选择中（choice=${context.choiceKey ?? '未知'}，可选=[${choices
-          .map(option => option.value)
-          .join(', ')}]）`,
-      );
+    let picked: ChoiceOption | undefined;
+    let actionIndex = this.actions.at(-1)?.index ?? 0;
+    if (queued) {
+      picked = choices.find(option => option.value === queued.value);
+      actionIndex = queued.actionIndex;
+      if (!picked) {
+        assert.fail(
+          `玩家选项 ${queued.value} 不在当前选择中（choice=${context.choiceKey ?? '未知'}，可选=[${choices
+            .map(option => option.value)
+            .join(', ')}]）`,
+        );
+      }
+    } else if (this.choicePolicy) {
+      const policyPick = this.choicePolicy(choices, context);
+      if (policyPick) {
+        picked = choices.find(option => option.value === policyPick.value);
+        if (!picked) {
+          assert.fail(
+            `选择策略返回了不在当前选择中的选项：${policyPick.value}（choice=${context.choiceKey ?? '未知'}）`,
+          );
+        }
+      }
     }
+    if (!picked) return undefined;
+    const activeNode = this.activeChoiceNode(context);
     this.recordedChoices.push({
       value: picked.value,
       ...(context.choiceKey !== undefined ? { choiceKey: context.choiceKey } : {}),
+      ...(activeNode ? { script: activeNode.script, node: activeNode.node } : {}),
       options: choices.map(option => option.value),
-      actionIndex: queued.actionIndex,
+      actionIndex,
     });
     return picked;
+  }
+
+  private activeChoiceNode(
+    context: { choiceKey?: string },
+  ): { script: string; node: string } | undefined {
+    if (context.choiceKey === undefined) return undefined;
+    for (const run of this.director.runtime.snapshot().runs) {
+      if (run.status !== 'running') continue;
+      const script = this.content.campaign.scripts[run.cursor.script];
+      const node = script?.nodes.find(entry => entry.id === run.cursor.node);
+      if (node?.exit.type === 'choice' && node.exit.choice === context.choiceKey) {
+        return { script: run.cursor.script, node: run.cursor.node };
+      }
+    }
+    return undefined;
+  }
+
+  private enemySpawnCandidates(
+    enemyId: string,
+    onlyMaps?: readonly string[],
+  ): { mapId: string; spawn: { id: string; enemyId: string; x: number; y: number; respawn?: false } }[] {
+    const reachable = this.runtime.reachableMapsFrom();
+    const current = this.currentLocation?.map;
+    const ordered = onlyMaps ? [...onlyMaps] : [current ?? '', ...this.content.maps.keys()];
+    const mapIds = [...new Set(ordered)].filter(
+      id => id && this.content.maps.has(id) && (id === current || reachable.has(id)),
+    );
+    const candidates: { mapId: string; spawn: { id: string; enemyId: string; x: number; y: number; respawn?: false } }[] = [];
+    for (const mapId of mapIds) {
+      const map = this.content.maps.get(mapId)!;
+      for (const spawn of map.enemySpawns ?? []) {
+        if (spawn.enemyId === enemyId && this.session.isEnemyAvailable(mapId, enemyId)) {
+          candidates.push({ mapId, spawn });
+        }
+      }
+      for (const spawn of this.content.campaign.enemyPlacements ?? []) {
+        if (spawn.map === mapId && spawn.enemyId === enemyId && this.session.isEnemyPlacementActive(spawn)) {
+          candidates.push({ mapId, spawn });
+        }
+      }
+      for (const spawn of this.session.storyWorld.enemySpawns(mapId)) {
+        if (spawn.enemyId === enemyId) candidates.push({ mapId, spawn });
+      }
+    }
+    return candidates;
+  }
+
+  private async collectLootNear(
+    mapId: string,
+    x: number,
+    y: number,
+  ): Promise<{ item?: string; money?: number; quantity: number }[]> {
+    const { cells } = this.runtime.reachableCellsWithDynamicObstacles(mapId);
+    const nearby = cells.filter(pt => Math.abs(pt.x - x) <= 12 && Math.abs(pt.y - y) <= 12);
+    if (!nearby.length) return [];
+    const current = this.currentLocation;
+    if (!current || current.map !== mapId) return [];
+    nearby.sort(
+      (left, right) => Math.hypot(left.x - current.x, left.y - current.y) - Math.hypot(right.x - current.x, right.y - current.y),
+    );
+    const stand = nearby[0]!;
+    this.session.movePlayer({ ...current, x: stand.x, y: stand.y });
+    const picked = groundLootFor(this.session).collectNearby(mapId, stand.x, stand.y, reward => {
+      if (reward.kind === 'money') {
+        this.session.gainMoney(reward.amount);
+        return true;
+      }
+      return reward.instance
+        ? Boolean(this.session.bag.receiveDrop(reward.instance))
+        : Boolean(this.session.bag.add(reward.item, reward.quantity));
+    });
+    if (picked.length > 0) {
+      this.session.questItemGenerators.collected(picked.map(drop => drop.id), this.session.combatTick);
+    }
+    return picked.map(drop => {
+      if (drop.reward.kind === 'item') return { item: drop.reward.item, quantity: drop.reward.quantity };
+      if (drop.reward.kind === 'money') return { money: drop.reward.amount, quantity: 1 };
+      return { quantity: 1 };
+    });
   }
 
   private async runAction<T>(

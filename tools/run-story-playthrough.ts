@@ -3,8 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   PLAYTHROUGH_ROUTE_NAMES,
-  isPlaythroughRouteName,
-  routeSteps,
+  isStaticPlaythroughRouteName,
   runPlaythroughRoute,
 } from '../tests/support/playthrough-routes.ts';
 import {
@@ -13,11 +12,31 @@ import {
   type PlaythroughStateSummary,
 } from '../tests/support/playthrough-harness.ts';
 import { loadOfficialQuestContent } from '../tests/support/story-test-runtime.ts';
+import {
+  CAMPAIGN_ROUTE_NAMES,
+  PLAYTHROUGH_MILESTONES,
+  campaignRouteProfile,
+  isCampaignRouteName,
+  validateMilestones,
+  type CampaignRouteName,
+  type PlaythroughMilestone,
+} from '../tests/support/campaign-route-profiles.ts';
+import {
+  runCampaignPlaythrough,
+  type CampaignPlaythroughResult,
+  type ExportedMilestone,
+  type PlaythroughIssue,
+} from '../tests/support/campaign-planner.ts';
 
 interface CliOptions {
   route: string;
+  routeProvided: boolean;
   out?: string;
   maxSteps?: number;
+  untilQuest?: string;
+  fromSave?: string;
+  exportMilestones: boolean;
+  seed?: number;
   help: boolean;
 }
 
@@ -54,7 +73,8 @@ interface ReportRoundtrip {
   restoredQuests: Record<string, string>;
 }
 
-interface PlaythroughReport {
+interface PrologueReport {
+  mode: 'prologue';
   route: string;
   status: 'completed' | 'failed';
   success: boolean;
@@ -92,12 +112,49 @@ interface PlaythroughReport {
   }[];
 }
 
+interface CampaignRouteReport {
+  route: CampaignRouteName;
+  status: CampaignPlaythroughResult['status'];
+  success: boolean;
+  stopReason: string;
+  untilQuest: string;
+  reachedTarget: boolean;
+  mainCompleted: number;
+  completedQuests: string[];
+  steps: number;
+  durationMs: number;
+  issues: PlaythroughIssue[];
+  coverage: CampaignPlaythroughResult['coverage'];
+  coverageSummary: string;
+  lastCheckpointPath?: string;
+  exportedMilestones: ExportedMilestone[];
+  actions: PlaythroughAction[];
+  checkpointSummary: { label: string; bytes: number; format: number; sha256: string; actionIndex: number }[];
+}
+
+interface CampaignReport {
+  mode: 'campaign' | 'milestones';
+  routes: CampaignRouteReport[];
+  issues: PlaythroughIssue[];
+  exportedMilestones: ExportedMilestone[];
+  missingMilestones: PlaythroughMilestone[];
+  durationMs: number;
+}
+
 const USAGE = [
-  '用法：node tools/run-story-playthrough.ts [--route prologue] [--out <路径>] [--max-steps <正整数>]',
-  `支持的路线：${PLAYTHROUGH_ROUTE_NAMES.join(', ')}（默认 prologue）`,
-  '  --out <路径>       写出完整 JSON 报告（动作日志、观察、检查点摘要）',
-  '  --max-steps <n>    最多执行多少条路线步骤（默认等于路线步数）',
+  '用法：node tools/run-story-playthrough.ts [选项]',
+  `路线：${PLAYTHROUGH_ROUTE_NAMES.join(' | ')}（默认 prologue）`,
+  '  --route <路线>          prologue 走静态序章；main/true/dark/winter/bittersweet 走自然战役规划器；all 跑 5 条战役路线',
+  '  --until-quest <任务ID>  推进到指定任务完成（覆盖路线默认终点）',
+  '  --from-save <路径>      从稳定存档继续自然推进/重放（单路线）',
+  '  --max-steps <正整数>    最多执行多少条规划步骤',
+  '  --seed <整数>           固定随机种子',
+  '  --out <路径>            写出完整 JSON 报告',
+  '  --export-milestones     按 20 个显式里程碑配置导出稳定存档到 .diagnostics/playthrough/milestones/',
 ].join('\n');
+
+const DEFAULT_ISSUES_PATH = '.diagnostics/playthrough/issues.jsonl';
+const DEFAULT_MILESTONE_DIR = '.diagnostics/playthrough/milestones';
 
 function parsePositiveInteger(raw: string, flag: string): number {
   const value = Number(raw);
@@ -105,8 +162,14 @@ function parsePositiveInteger(raw: string, flag: string): number {
   return value;
 }
 
+function parseInteger(raw: string, flag: string): number {
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value)) throw new Error(`${flag} 需要整数，收到：${raw}`);
+  return value;
+}
+
 function parseArgs(argv: string[]): CliOptions {
-  const options: CliOptions = { route: 'prologue', help: false };
+  const options: CliOptions = { route: 'prologue', routeProvided: false, exportMilestones: false, help: false };
   for (let index = 0; index < argv.length; index++) {
     const raw = argv[index]!;
     const equalAt = raw.indexOf('=');
@@ -119,27 +182,20 @@ function parseArgs(argv: string[]): CliOptions {
       index += 1;
       return next;
     };
-    if (flag === '--help' || flag === '-h') {
-      options.help = true;
-      continue;
-    }
-    if (flag === '--route') {
-      options.route = takeValue();
-      continue;
-    }
-    if (flag === '--out') {
-      options.out = takeValue();
-      continue;
-    }
-    if (flag === '--max-steps') {
-      options.maxSteps = parsePositiveInteger(takeValue(), flag);
-      continue;
-    }
+    if (flag === '--help' || flag === '-h') { options.help = true; continue; }
+    if (flag === '--route') { options.route = takeValue(); options.routeProvided = true; continue; }
+    if (flag === '--out') { options.out = takeValue(); continue; }
+    if (flag === '--max-steps') { options.maxSteps = parsePositiveInteger(takeValue(), flag); continue; }
+    if (flag === '--until-quest') { options.untilQuest = takeValue(); continue; }
+    if (flag === '--from-save') { options.fromSave = takeValue(); continue; }
+    if (flag === '--seed') { options.seed = parseInteger(takeValue(), flag); continue; }
+    if (flag === '--export-milestones') { options.exportMilestones = true; continue; }
     throw new Error(`未知参数：${raw}`);
   }
   if (options.help) return options;
-  const supported = routeSteps(options.route);
-  if (!supported.length) throw new Error(`路线 ${options.route} 没有步骤`);
+  if (!PLAYTHROUGH_ROUTE_NAMES.includes(options.route as (typeof PLAYTHROUGH_ROUTE_NAMES)[number])) {
+    throw new Error(`未知路线：${options.route}（支持：${PLAYTHROUGH_ROUTE_NAMES.join(', ')}）`);
+  }
   return options;
 }
 
@@ -183,14 +239,88 @@ function checkpointReport(checkpoint: {
   };
 }
 
-function printSummary(report: PlaythroughReport, outPath: string | undefined): void {
+function writeReport(outPath: string | undefined, report: unknown): string | undefined {
+  if (!outPath) return undefined;
+  const full = path.resolve(process.cwd(), outPath);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  return full;
+}
+
+function appendIssuesRaw(records: PlaythroughIssue[]): void {
+  if (!records.length) return;
+  const full = path.resolve(process.cwd(), DEFAULT_ISSUES_PATH);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  for (const issue of records) fs.appendFileSync(full, `${JSON.stringify(issue)}\n`, 'utf8');
+}
+
+function issueLines(issues: PlaythroughIssue[], limit = 8): string[] {
+  const lines = issues.slice(0, limit).map(issue =>
+    `  - [${issue.code}/${issue.assertionCode}] step=${issue.step}${issue.questId ? ` quest=${issue.questId}` : ''}${issue.eventId ? ` event=${issue.eventId}` : ''}${issue.mapId ? ` @${issue.mapId}(${issue.x ?? 0},${issue.y ?? 0})` : ''} ${issue.message}`,
+  );
+  if (issues.length > limit) lines.push(`  - … 另有 ${issues.length - limit} 条，详见 ${DEFAULT_ISSUES_PATH}`);
+  return lines;
+}
+
+function toCampaignRouteReport(result: CampaignPlaythroughResult): CampaignRouteReport {
+  return {
+    route: result.route,
+    status: result.status,
+    success: result.status === 'completed' && result.issues.length === 0,
+    stopReason: result.stopReason,
+    untilQuest: result.untilQuest,
+    reachedTarget: result.reachedTarget,
+    mainCompleted: result.mainCompleted,
+    completedQuests: result.completedQuests,
+    steps: result.steps,
+    durationMs: result.durationMs,
+    issues: result.issues,
+    coverage: result.coverage,
+    coverageSummary: result.coverageSummary,
+    ...(result.lastCheckpointPath ? { lastCheckpointPath: result.lastCheckpointPath } : {}),
+    exportedMilestones: result.exportedMilestones,
+    actions: result.actions,
+    checkpointSummary: result.checkpoints.map(checkpoint => ({
+      label: checkpoint.label,
+      bytes: checkpoint.bytes,
+      format: checkpoint.format,
+      sha256: checkpoint.sha256,
+      actionIndex: checkpoint.actionIndex,
+    })),
+  };
+}
+
+function printCampaignReport(report: CampaignReport, outPath: string | undefined): void {
+  const lines: string[] = [`自动通关模式：${report.mode}，路线 ${report.routes.length} 条，耗时 ${report.durationMs.toFixed(0)} ms`];
+  for (const route of report.routes) {
+    lines.push(
+      `- ${route.route} → ${route.untilQuest}：${route.status === 'completed' ? '完成' : '失败'}（主线完成 ${route.mainCompleted}，步数 ${route.steps}，动作 ${route.actions.length}，问题 ${route.issues.length}）`,
+    );
+    lines.push(`  停止原因：${route.stopReason}`);
+    lines.push(`  覆盖：${route.coverageSummary}`);
+    if (route.lastCheckpointPath) lines.push(`  最后稳定存档：${route.lastCheckpointPath}`);
+    if (route.exportedMilestones.length > 0) {
+      lines.push(`  里程碑：${route.exportedMilestones.map(milestone => milestone.id).join(', ')}`);
+    }
+  }
+  if (report.exportedMilestones.length > 0 || report.missingMilestones.length > 0) {
+    lines.push(`里程碑导出：${report.exportedMilestones.length}/${PLAYTHROUGH_MILESTONES.length}`);
+    if (report.missingMilestones.length > 0) {
+      lines.push(`未导出里程碑：${report.missingMilestones.map(milestone => `${milestone.id}(${milestone.untilQuest})`).join(', ')}`);
+    }
+  }
+  lines.push(`问题合计：${report.issues.length}`);
+  lines.push(...issueLines(report.issues));
+  if (outPath) lines.push(`报告：${outPath}`);
+  for (const line of lines) console.log(line);
+}
+
+function printPrologueSummary(report: PrologueReport, outPath: string | undefined): void {
   const lines: string[] = [];
   lines.push(`自动通关路线：${report.route}`);
   lines.push(`结果：${report.success ? '完成' : '失败'}`);
   lines.push(`步骤：已执行 ${report.executedSteps}/${report.plannedSteps}`);
-  lines.push(
-    `耗时：总 ${report.durationMs.toFixed(1)} ms，路线 ${report.routeDurationMs.toFixed(1)} ms`,
-  );
+  lines.push(`耗时：总 ${report.durationMs.toFixed(1)} ms，路线 ${report.routeDurationMs.toFixed(1)} ms`);
   lines.push(
     `存档：最后 ${formatBytes(report.saveBytes.lastCheckpoint)}，最大 ${formatBytes(report.saveBytes.maxCheckpoint)}，检查点 ${report.saveBytes.checkpoints} 个` +
       (report.saveBytes.roundtrip !== undefined ? `，往返读档 ${formatBytes(report.saveBytes.roundtrip)}` : ''),
@@ -201,9 +331,7 @@ function printSummary(report: PlaythroughReport, outPath: string | undefined): v
   );
   const popupSteps = report.observations.filter(step => step.popups.length > 0);
   const finalPopups = popupSteps.at(-1)?.popups ?? [];
-  lines.push(
-    `弹窗：${finalPopups.map(popup => `${popup.kind}:${popup.questId}`).join(' → ') || '无'}`,
-  );
+  lines.push(`弹窗：${finalPopups.map(popup => `${popup.kind}:${popup.questId}`).join(' → ') || '无'}`);
   lines.push(`动作：${report.actions.length} 次，观察步骤 ${report.observations.length} 条`);
   lines.push(`问题：${report.issues.length}`);
   for (const issue of report.issues) {
@@ -214,37 +342,15 @@ function printSummary(report: PlaythroughReport, outPath: string | undefined): v
   for (const line of lines) console.log(line);
 }
 
-async function main(argv: string[]): Promise<number> {
-  let options: CliOptions;
-  try {
-    options = parseArgs(argv);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error(`参数错误：${message}`);
-    console.error(USAGE);
-    return 2;
-  }
-  if (options.help) {
-    console.log(USAGE);
-    return 0;
-  }
-  if (!isPlaythroughRouteName(options.route)) {
-    console.error(`未知路线：${options.route}`);
-    console.error(USAGE);
-    return 2;
-  }
-
+async function runPrologue(options: CliOptions): Promise<number> {
   const startedAtMs = performance.now();
   const memoryBefore = process.memoryUsage();
   const content = loadOfficialQuestContent();
-  const harness = createPlaythroughHarness({
-    content,
-    targetQuestId: 'grafton-mission',
-  });
+  const harness = createPlaythroughHarness({ content, targetQuestId: 'grafton-mission' });
   const issues: CliIssue[] = [];
   let roundtrip: ReportRoundtrip | undefined;
   try {
-    const result = await runPlaythroughRoute(harness, options.route, {
+    const result = await runPlaythroughRoute(harness, 'prologue', {
       ...(options.maxSteps !== undefined ? { maxSteps: options.maxSteps } : {}),
     });
     if (result.failure) {
@@ -277,10 +383,7 @@ async function main(argv: string[]): Promise<number> {
           restored.dispose();
         }
       } catch (error) {
-        issues.push({
-          code: 'SAVE_ROUNDTRIP',
-          message: error instanceof Error ? error.message : String(error),
-        });
+        issues.push({ code: 'SAVE_ROUNDTRIP', message: error instanceof Error ? error.message : String(error) });
       }
     }
     for (const entry of harness.log.errors) {
@@ -293,7 +396,8 @@ async function main(argv: string[]): Promise<number> {
     const checkpoints = harness.checkpoints.map(checkpointReport);
     const lastCheckpointBytes = checkpoints.at(-1)?.bytes ?? 0;
     const maxCheckpointBytes = checkpoints.reduce((max, checkpoint) => Math.max(max, checkpoint.bytes), 0);
-    const report: PlaythroughReport = {
+    const report: PrologueReport = {
+      mode: 'prologue',
       route: options.route,
       status: result.status,
       success: result.status === 'completed' && issues.length === 0,
@@ -330,17 +434,154 @@ async function main(argv: string[]): Promise<number> {
         popups: step.popups,
       })),
     };
-    let outPath: string | undefined;
-    if (options.out) {
-      outPath = path.resolve(process.cwd(), options.out);
-      fs.mkdirSync(path.dirname(outPath), { recursive: true });
-      fs.writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+    for (const issue of issues) {
+      const record: PlaythroughIssue = {
+        code: issue.code,
+        assertionCode: /ROUTE_FAILED/.test(issue.code) ? 'I-05_CHAIN_LIVENESS' : 'PROLOGUE_RUN',
+        message: issue.message,
+        route: 'prologue',
+        step: result.executedSteps,
+        seed: harness.seed,
+        draws: harness.randomDraws,
+        actionIndex: issue.actionIndex ?? null,
+        ...(issue.lastCheckpoint ? { lastCheckpoint: issue.lastCheckpoint } : {}),
+        actionLog: result.actions.slice(-80).map(action => ({
+          index: action.index,
+          kind: action.kind,
+          name: action.name,
+          params: action.params,
+          ...(action.result !== undefined ? { result: action.result } : {}),
+          ...(action.error !== undefined ? { error: action.error } : {}),
+        })),
+        reproduceCommand: 'node tools/run-story-playthrough.ts --route prologue',
+      };
+      appendIssuesRaw([record]);
     }
-    printSummary(report, outPath);
+    const outPath = writeReport(options.out, report);
+    printPrologueSummary(report, outPath);
     return report.success ? 0 : 1;
   } finally {
     harness.dispose();
   }
+}
+
+async function runCampaign(options: CliOptions, routes: CampaignRouteName[]): Promise<number> {
+  const startedAt = performance.now();
+  const reports: CampaignRouteReport[] = [];
+  const allIssues: PlaythroughIssue[] = [];
+  for (const route of routes) {
+    if (options.fromSave && routes.length > 1) {
+      console.error('--from-save 只能与单一战役路线一起使用');
+      return 2;
+    }
+    const result = await runCampaignPlaythrough({
+      route,
+      ...(options.untilQuest !== undefined ? { untilQuest: options.untilQuest } : {}),
+      ...(options.maxSteps !== undefined ? { maxSteps: options.maxSteps } : {}),
+      ...(options.seed !== undefined ? { seed: options.seed } : {}),
+      ...(options.fromSave !== undefined ? { fromSavePath: options.fromSave } : {}),
+    });
+    try {
+      reports.push(toCampaignRouteReport(result));
+      allIssues.push(...result.issues);
+    } finally {
+      result.harness.dispose();
+    }
+  }
+  const report: CampaignReport = {
+    mode: 'campaign',
+    routes: reports,
+    issues: allIssues,
+    exportedMilestones: [],
+    missingMilestones: [],
+    durationMs: performance.now() - startedAt,
+  };
+  const outPath = writeReport(options.out, report);
+  printCampaignReport(report, outPath);
+  const failed = reports.some(route => route.status !== 'completed');
+  return failed ? 1 : 0;
+}
+
+async function exportMilestones(options: CliOptions): Promise<number> {
+  const startedAt = performance.now();
+  const content = loadOfficialQuestContent();
+  try {
+    validateMilestones(new Set(content.campaign.quests.map(quest => quest.id)));
+  } catch (error) {
+    console.error(`里程碑配置无效：${error instanceof Error ? error.message : String(error)}`);
+    return 2;
+  }
+  const selectedRoutes: CampaignRouteName[] =
+    options.routeProvided && isCampaignRouteName(options.route)
+      ? [options.route]
+      : [...CAMPAIGN_ROUTE_NAMES];
+  const requested = PLAYTHROUGH_MILESTONES.filter(milestone => selectedRoutes.includes(milestone.route));
+  const exported: ExportedMilestone[] = [];
+  const routes: CampaignRouteReport[] = [];
+  const allIssues: PlaythroughIssue[] = [];
+  for (const route of selectedRoutes) {
+    const milestones = requested.filter(milestone => milestone.route === route);
+    if (!milestones.length) continue;
+    const profile = campaignRouteProfile(route);
+    const result = await runCampaignPlaythrough({
+      route,
+      untilQuest: profile.untilQuest,
+      milestones,
+      milestoneDir: DEFAULT_MILESTONE_DIR,
+      ...(options.maxSteps !== undefined ? { maxSteps: options.maxSteps } : {}),
+      ...(options.seed !== undefined ? { seed: options.seed } : {}),
+    });
+    try {
+      routes.push(toCampaignRouteReport(result));
+      allIssues.push(...result.issues);
+      exported.push(...result.exportedMilestones);
+    } finally {
+      result.harness.dispose();
+    }
+  }
+  const exportedIds = new Set(exported.map(milestone => milestone.id));
+  const missingMilestones = requested.filter(milestone => !exportedIds.has(milestone.id));
+  const report: CampaignReport = {
+    mode: 'milestones',
+    routes,
+    issues: allIssues,
+    exportedMilestones: exported,
+    missingMilestones,
+    durationMs: performance.now() - startedAt,
+  };
+  const manifestPath = path.resolve(process.cwd(), DEFAULT_MILESTONE_DIR, '_manifest.json');
+  fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+  fs.writeFileSync(manifestPath, `${JSON.stringify({ exported, missingMilestones }, null, 2)}\n`, 'utf8');
+  const outPath = writeReport(options.out, report);
+  printCampaignReport(report, outPath);
+  return missingMilestones.length === 0 ? 0 : 1;
+}
+
+async function main(argv: string[]): Promise<number> {
+  let options: CliOptions;
+  try {
+    options = parseArgs(argv);
+  } catch (error) {
+    console.error(`参数错误：${error instanceof Error ? error.message : String(error)}`);
+    console.error(USAGE);
+    return 2;
+  }
+  if (options.help) {
+    console.log(USAGE);
+    return 0;
+  }
+  if (options.exportMilestones) return exportMilestones(options);
+  if (isStaticPlaythroughRouteName(options.route)) {
+    if (options.fromSave) {
+      console.error('--from-save 仅适用于战役规划器路线');
+      return 2;
+    }
+    return runPrologue(options);
+  }
+  const routes: CampaignRouteName[] = options.route === 'all'
+    ? [...CAMPAIGN_ROUTE_NAMES]
+    : [options.route as CampaignRouteName];
+  return runCampaign(options, routes);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

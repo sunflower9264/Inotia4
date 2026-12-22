@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import { prepareSavedGame } from '../src/application/saved-game.ts';
 import { SAVE_FORMAT } from '../src/domain/save-format.ts';
+import { expectedCampaignCoverage } from './support/campaign-coverage.ts';
+import { runCampaignPlaythrough } from './support/campaign-planner.ts';
 import { createPlaythroughHarness } from './support/playthrough-harness.ts';
 import {
   PROLOGUE_ROUTE,
@@ -235,5 +241,128 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     }
   } finally {
     h.dispose();
+  }
+});
+
+test('主路线自动通关切片：规划器从真实新局自然推进到《前往兽人部落》并导出可读里程碑', async () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-playthrough-'));
+  const milestoneDir = path.join(tempDir, 'milestones');
+  const checkpointPath = path.join(tempDir, 'last-stable.json');
+  try {
+    const result = await runCampaignPlaythrough({
+      route: 'main',
+      untilQuest: 'quest-44',
+      maxSteps: 300,
+      issuesPath: false,
+      checkpointPath,
+      milestoneDir,
+      milestones: [
+        { id: 'slice-main-grafton', route: 'main', untilQuest: 'grafton-mission', label: '序章·刺杀格里普顿伯爵' },
+      ],
+    });
+    const h = result.harness;
+    try {
+      assert.equal(
+        result.status,
+        'completed',
+        `主路线切片失败：${result.stopReason}；问题=${JSON.stringify(result.issues.slice(0, 3))}`,
+      );
+      assert.equal(result.reachedTarget, true);
+      assert.deepEqual(result.issues, [], '自然推进不应产生未解决的断言/动作问题');
+      assert.equal(h.session.status('quest-44'), 'completed');
+      assert.equal(h.session.status('grafton-mission'), 'completed');
+      assert.equal(h.session.status('quest-29'), 'completed');
+      assert.ok(result.mainCompleted >= 20, `应完成多章主线，当前 ${result.mainCompleted}`);
+
+      // 动作日志全部来自公开玩家原语，未出现强制接取/推进/瞬移。
+      const allowedKinds = new Set([
+        'new-game', 'advance-event', 'confirm-popup', 'win-encounter', 'travel', 'interact',
+        'fight-enemy', 'pickup', 'weaken-enemy', 'use-recruit', 'equip', 'unequip', 'wait', 'checkpoint', 'load',
+      ]);
+      for (const action of result.actions) {
+        assert.ok(allowedKinds.has(action.kind), `出现未知或调试动作：${action.kind}:${action.name}`);
+        assert.equal(action.error, undefined, `动作日志记录了失败动作：${action.name}:${action.error}`);
+        assert.ok(!/forceAvailable|forceProgress|installTrustedState/.test(action.name));
+      }
+      assert.ok(result.actions.some(action => action.kind === 'confirm-popup'));
+      assert.ok(result.actions.some(action => action.kind === 'advance-event'));
+      assert.ok(result.actions.some(action => action.kind === 'interact'));
+
+      // 选择分支与跳过交付机制按路线配置真实执行。
+      const choices = h.recordedChoices.map(choice => `${choice.choiceKey}:${choice.value}`);
+      assert.ok(choices.includes('choice-10:option-3'));
+      assert.ok(choices.includes('choice-11:option-3'));
+      assert.ok(choices.includes('choice-3:option-0'));
+      assert.ok(choices.includes('quest-29-approach:threaten'));
+      assert.deepEqual(result.coverage.executedIds.skipHandover, [
+        'event-quest-29-negotiation#threaten-won:skipHandover:quest-29',
+      ]);
+      assert.ok(result.coverage.executedIds.choiceCases.includes('event-6#choice-3:choice-10:option-3'));
+      assert.ok(result.coverage.executedIds.resetSideQuests.length >= 1, 'choice-3 的 reset-side-quests 应记录到台账');
+
+      // 覆盖台账期望集合与 campaign.json 推导一致，缺失项必须带原因。
+      const expected = expectedCampaignCoverage(h.content);
+      assert.deepEqual(result.coverage.expectedIds, expected);
+      assert.ok(result.coverage.executedIds.quests.includes('quest-44'));
+      assert.ok(result.coverage.executedIds.events.includes('event-0'));
+      assert.ok(result.coverage.executedIds.encounters.length >= 5);
+      assert.equal(result.coverage.complete, false);
+      assert.equal(result.coverage.diffs.quests.unexpected.length, 0);
+      assert.ok(result.coverage.missingWithReasons.quests.every(entry => entry.reason.length > 0));
+
+      // 稳定性与真实存读档可读性。
+      assert.deepEqual(h.log.errors, []);
+      h.assertNoDirectorErrors();
+      h.assertStable();
+      h.assertNoPendingChoices();
+      assert.ok(result.lastCheckpointPath && fs.existsSync(result.lastCheckpointPath));
+      const finalRecord = JSON.parse(fs.readFileSync(result.lastCheckpointPath, 'utf8')) as { format: number };
+      assert.equal(finalRecord.format, SAVE_FORMAT);
+
+      // 里程碑导出写入文件并用 prepareSavedGame 验证可读。
+      assert.equal(result.exportedMilestones.length, 1);
+      const milestone = result.exportedMilestones[0]!;
+      assert.equal(milestone.id, 'slice-main-grafton');
+      assert.ok(fs.existsSync(milestone.path));
+      const milestoneRecord = JSON.parse(fs.readFileSync(milestone.path, 'utf8')) as Parameters<typeof prepareSavedGame>[0];
+      const prepared = prepareSavedGame(milestoneRecord, {
+        campaign: h.content.campaign,
+        world: h.content.world,
+        storyClasses: h.content.storyClasses,
+        items: h.content.items,
+        characterStats: h.content.stats,
+        battleCatalog: h.content.battle,
+        companions: h.content.companions,
+      });
+      assert.equal(prepared.session.status('grafton-mission'), 'completed');
+      assert.ok(prepared.world.location);
+    } finally {
+      h.dispose();
+    }
+
+    // 从稳定存档读回并继续真实推进（不重新开新局）。
+    const continued = await runCampaignPlaythrough({
+      route: 'main',
+      untilQuest: 'quest-45',
+      fromSavePath: checkpointPath,
+      maxSteps: 60,
+      issuesPath: false,
+      checkpointPath,
+    });
+    try {
+      assert.equal(continued.harness.startedFromSave, true, '读档续跑不得重新开始新局');
+      assert.equal(
+        continued.status,
+        'completed',
+        `从稳定存档续跑失败：${continued.stopReason}`,
+      );
+      assert.ok(continued.actions.every(action => action.kind !== 'new-game'));
+      assert.equal(continued.harness.session.status('quest-45'), 'completed');
+      assert.deepEqual(continued.issues, []);
+    } finally {
+      continued.harness.dispose();
+    }
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
   }
 });
