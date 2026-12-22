@@ -12,11 +12,8 @@ import {
   loadItemCatalog,
   loadWardrobeCatalog,
 } from './support/combat-test-harness.ts';
-import { createFakePhaserScene, createTestWorldCombat, installPhaserStubHooks } from './support/world-combat-fixture.ts';
-
-const phaserHook = installPhaserStubHooks();
-const { TargetFocus } = await import('../src/rendering/target-focus.ts');
-phaserHook.deregister();
+import { PLAYER_RING_FILE, TARGET_RING_FILE } from '../src/rendering/target-focus-assets.ts';
+import { createFakePhaserScene, createTestWorldCombat } from './support/world-combat-fixture.ts';
 
 function stripActorFiles(actor: ActorDefinition): ActorDefinition {
   const clips: ActorDefinition['clips'] = {};
@@ -27,14 +24,25 @@ function stripActorFiles(actor: ActorDefinition): ActorDefinition {
   return { ...actor, clips };
 }
 
+type FakeDisplay = Record<string, unknown> & {
+  x: number;
+  y: number;
+  visible: boolean;
+  active: boolean;
+  setVisible(value: boolean): FakeDisplay;
+  setActive(value: boolean): FakeDisplay;
+};
+
 function completePhaserScene() {
   const base = createFakePhaserScene();
   const baseAdd = base.add as unknown as {
     sprite: (...args: unknown[]) => Record<string, unknown>;
     container: (x?: number, y?: number, children?: unknown[]) => Record<string, unknown>;
+    image: (...args: unknown[]) => Record<string, unknown>;
   };
   const baseTweens = base.tweens as unknown as Record<string, unknown>;
   const containers: Record<string, unknown>[] = [];
+  const images: { key: string; node: FakeDisplay }[] = [];
   const scene = createFakePhaserScene({
     tweens: { ...baseTweens, killTweensOf: () => {}, getTweensOf: () => [] },
     add: {
@@ -43,6 +51,11 @@ function completePhaserScene() {
         const container = baseAdd.container(...args);
         containers.push(container);
         return container;
+      },
+      image: (...args: unknown[]) => {
+        const node = baseAdd.image(...args) as FakeDisplay;
+        images.push({ key: String(args[2] ?? ''), node });
+        return node;
       },
       sprite: (...args: unknown[]) => {
         const sprite = baseAdd.sprite(...args);
@@ -66,7 +79,7 @@ function completePhaserScene() {
       },
     },
   });
-  return { scene, containers };
+  return { scene, containers, images };
 }
 
 function localBattleCatalog(base = loadBattleCatalog()): BattleCatalog {
@@ -77,7 +90,7 @@ function localBattleCatalog(base = loadBattleCatalog()): BattleCatalog {
   };
 }
 
-async function focusWorld(t: test.TestContext) {
+async function focusWorld() {
   const battleCatalog = localBattleCatalog();
   const items = loadItemCatalog();
   const wardrobe = loadWardrobeCatalog();
@@ -106,12 +119,6 @@ async function focusWorld(t: test.TestContext) {
     exits: [],
     enemySpawns: [{ id: 'slot', enemyId: 'slime-scout', x: 80, y: 64 }],
   };
-  const calls: unknown[][] = [];
-  const originalUpdate = TargetFocus.prototype.update;
-  t.mock.method(TargetFocus.prototype, 'update', function (this: InstanceType<typeof TargetFocus>, ...args: Parameters<InstanceType<typeof TargetFocus>['update']>) {
-    calls.push(args);
-    return originalUpdate.apply(this, args);
-  });
   const phaser = completePhaserScene();
   const world = await createTestWorldCombat({
     phaserScene: phaser.scene,
@@ -130,39 +137,80 @@ async function focusWorld(t: test.TestContext) {
     const entry = world.combat.captureState().roster.enemies.find(candidate => candidate.key === 'slot')!;
     return { x: entry.x, y: entry.y };
   };
+  const ring = (key: string) => {
+    const image = phaser.images.find(candidate => candidate.key === key);
+    assert.ok(image, `缺少选中圈贴图：${key}`);
+    return image.node;
+  };
   const enemyContainer = () => {
     const position = enemyPos();
     const container = phaser.containers.find(
       candidate => candidate.x === position.x && candidate.y === position.y,
     );
     assert.ok(container, '敌人容器应已创建');
-    return container as { visible: boolean; setVisible(value: boolean): unknown };
+    return container as unknown as FakeDisplay;
   };
-  return { world, calls, playerPos, enemyPos, enemyContainer };
+  return {
+    world,
+    playerPos,
+    enemyPos,
+    playerRing: () => ring(PLAYER_RING_FILE),
+    targetRing: () => ring(TARGET_RING_FILE),
+    enemyContainer,
+  };
 }
 
-test('a hidden living enemy target clears the focus ring target point until visible again', async t => {
-  const { world, calls, playerPos, enemyPos, enemyContainer } = await focusWorld(t);
+test('a hidden living enemy target clears the focus ring target point until visible again', async () => {
+  const { world, playerPos, enemyPos, playerRing, targetRing, enemyContainer } = await focusWorld();
   world.combat.selectEnemy('slot');
   world.combat.update(16, true);
-  assert.deepEqual(calls.at(-1), [playerPos(), enemyPos(), 'slot', true, 16]);
+  assert.equal(playerRing().visible, true);
+  assert.deepEqual({ x: playerRing().x, y: playerRing().y }, playerPos());
+  assert.equal(targetRing().visible, true);
+  assert.deepEqual({ x: targetRing().x, y: targetRing().y }, enemyPos());
 
   const container = enemyContainer();
   container.setVisible(false);
   world.combat.update(16, true);
-  assert.deepEqual(calls.at(-1), [playerPos(), undefined, undefined, true, 16], '存活但隐藏的敌人不再绘制选中圈');
+  assert.equal(targetRing().visible, false, '存活但隐藏的敌人不再绘制选中圈');
+  assert.equal(playerRing().visible, true);
   container.setVisible(true);
   world.combat.update(16, true);
-  assert.deepEqual(calls.at(-1), [playerPos(), enemyPos(), 'slot', true, 16], '敌人重新可见后恢复选中圈');
+  assert.equal(targetRing().visible, true, '敌人重新可见后恢复选中圈');
+  assert.deepEqual({ x: targetRing().x, y: targetRing().y }, enemyPos());
   world.combat.destroy();
 });
 
-test('a hidden controlled character clears the player focus ring point', async t => {
-  const { world, calls } = await focusWorld(t);
+test('a hidden controlled character clears the player focus ring point', async () => {
+  const { world, playerRing, targetRing } = await focusWorld();
   world.combat.update(16, true);
-  assert.ok(calls.at(-1)?.[0], '可见时绘制玩家圈');
+  assert.equal(playerRing().visible, true, '可见时绘制玩家圈');
   world.playerVisual.container.setVisible(false);
   world.combat.update(16, true);
-  assert.deepEqual(calls.at(-1), [undefined, undefined, undefined, true, 16], '受控角色隐藏后不绘制玩家圈');
+  assert.equal(playerRing().visible, false, '受控角色隐藏后不绘制玩家圈');
+  assert.equal(targetRing().visible, false);
+  world.combat.destroy();
+});
+
+test('an inactive controlled character or enemy target clears its focus ring', async () => {
+  const { world, playerRing, targetRing, enemyContainer } = await focusWorld();
+  world.combat.selectEnemy('slot');
+  world.combat.update(16, true);
+  assert.equal(playerRing().visible, true);
+  assert.equal(targetRing().visible, true);
+
+  world.playerVisual.container.setActive(false);
+  world.combat.update(16, true);
+  assert.equal(playerRing().visible, false, '失活的受控角色容器不绘制玩家圈');
+  assert.equal(targetRing().visible, false, '战斗更新停止时选中圈一并隐藏');
+  world.playerVisual.container.setActive(true);
+  world.combat.update(16, true);
+  assert.equal(playerRing().visible, true);
+  assert.equal(targetRing().visible, true);
+
+  enemyContainer().setActive(false);
+  world.combat.update(16, true);
+  assert.equal(targetRing().visible, false, '失活的敌人容器不绘制选中圈');
+  assert.equal(playerRing().visible, true);
   world.combat.destroy();
 });
