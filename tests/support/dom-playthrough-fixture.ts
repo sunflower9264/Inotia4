@@ -212,8 +212,8 @@ export function createDomUiHost(inputRouter = new InputRouter({ textInputFocused
   const scene = new DomSceneHost();
   const domUi = new DomUi();
   domUi.attach();
-  const onKeyDown = (event: KeyboardEvent): void => {
-    inputRouter.dispatch(event);
+  const onKeyDown = (event: Event): void => {
+    inputRouter.dispatch(event as KeyboardEvent);
   };
   domWindow.addEventListener('keydown', onKeyDown);
   return {
