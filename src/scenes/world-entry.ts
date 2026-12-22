@@ -14,7 +14,6 @@ import { generateMapEntities } from '../domain/scene-visit.ts';
 import type { SceneSnapshot } from '../domain/scene-snapshot.ts';
 import { parseSprings, type SpringCatalog } from '../domain/springs.ts';
 import { WorldEnemyRoster } from '../domain/world-enemies.ts';
-import { isWorldEntityVisible } from '../domain/world-entity-visibility.ts';
 import type { CharacterVisual } from '../rendering/characters.ts';
 import { createEffect } from '../rendering/effects.ts';
 import { GroundLootView } from '../rendering/ground-loot.ts';
@@ -34,7 +33,7 @@ import type { WorldOutfits } from './world-outfits.ts';
 import type { WorldPrefetcher } from './world-prefetch.ts';
 import type { WorldReadiness } from './world-readiness.ts';
 import type { WorldShortcutController } from './world-shortcuts.ts';
-import type { WorldStoryProjectionSync } from './world-story-projection.ts';
+import { filterVisibleWorldEntities, type WorldStoryProjectionSync } from './world-story-projection.ts';
 import type { WorldTriggerCoordinator } from './world-triggers.ts';
 
 export interface SceneOptions {
@@ -237,11 +236,7 @@ async function loadMapCatalogs(host: WorldEntryHost, options: SceneOptions, sign
     resolveMapActors({ base: host.baseEntities, map, campaign, active: entity => host.app.session.visible(entity) }),
     host.app.campaign.placements,
   );
-  host.entities = projected.filter(entity => {
-    const appearanceId = host.app.session.storyWorld.actorAppearance(entity.actor);
-    const actor = host.app.world.actors[appearanceId];
-    return isWorldEntityVisible(host.app.session, { mapId: map.id, entity, actor });
-  });
+  host.entities = filterVisibleWorldEntities(host.app.session, host.app.world.actors, map.id, projected);
   return map;
 }
 

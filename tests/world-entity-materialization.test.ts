@@ -257,6 +257,119 @@ test('refreshState syncs static-replacement drift when a conditional placement f
   assert.equal(placed.length, 2);
 });
 
+test('refreshState moves and refreshes an existing entity when its projected pose changes', () => {
+  const actor = makeActor('npc');
+  const entity: EntityPlacement = { id: 'static-npc', actor: 'npc', authority: 'static', x: 64, y: 64, facing: 'south', flip: false };
+  const campaign = makeCampaign();
+  const map = makeMap('arena', { entities: [entity] });
+  const session = new Session(campaign, undefined, undefined, makeItemCatalog());
+  session.enterMap('arena');
+  const character = makeCharacter(entity, actor);
+  const placed: { visual: unknown; position: { x: number; y: number }; enabled: boolean }[] = [];
+  const clips: string[] = [];
+  let shapeRefreshes = 0;
+  const scene = buildTestWorldScene(WorldScene, {
+    map,
+    characters: [character],
+    entities: [entity],
+    player: { entity: { id: 'player' }, container: { x: 16, y: 16, active: true } },
+    app: {
+      session,
+      campaign,
+      storyInterface: { assets: {} },
+      director: {},
+      world: { actors: { npc: actor } },
+      ui: {},
+    },
+    movement: {
+      setEnabled() {},
+      remove() {},
+      placeAll(entries: { visual: unknown; position: { x: number; y: number }; enabled: boolean }[]) { placed.push(...entries); },
+      register() {},
+      refreshShape() { shapeRefreshes++; },
+    },
+    sceneOverrides: {
+      refreshLoadout() {},
+      noticeQuestChanges() {},
+      syncHud() {},
+      syncControlledCharacter() {},
+      setClip(_character: unknown, name: string) { clips.push(name); },
+    },
+  });
+  scene.baseEntities = [{ ...entity }];
+  scene.refreshState();
+  placed.length = 0;
+  clips.length = 0;
+
+  session.storyWorld.apply({
+    kind: 'place',
+    entity: { id: 'static-npc', map: 'arena', actor: 'npc', authority: 'static', x: 120, y: 120, facing: 'east', flip: true },
+  });
+  scene.refreshState();
+  assert.equal(character.entity.x, 120);
+  assert.equal(character.entity.y, 120);
+  assert.equal(character.entity.facing, 'east');
+  assert.equal(character.entity.flip, true);
+  assert.deepEqual(placed, [{ visual: character, position: { x: 120, y: 120 }, enabled: true }]);
+  assert.equal(clips.includes('idle-east'), true);
+  assert.equal(shapeRefreshes, 1);
+});
+
+test('destroying a materialized chest during fade stops its tween and clears the fade entry', () => {
+  const chestActor = makeActor('chest', { chest: 'ordinary' });
+  const placement: Campaign['placements'][number] = {
+    id: 'chest-cond',
+    map: 'arena',
+    actor: 'chest',
+    authority: 'story',
+    x: 80,
+    y: 48,
+    condition: { type: 'flag', flag: 'chest-visible', value: true },
+  };
+  const campaign = makeCampaign({ placements: [placement] });
+  const map = makeMap('arena');
+  const session = new Session(campaign, undefined, undefined, makeItemCatalog());
+  session.enterMap('arena');
+  session.mark('chest-visible');
+  const created: FakeCharacter[] = [];
+  const scene = buildTestWorldScene(WorldScene, {
+    map,
+    characters: [],
+    entities: [],
+    player: { entity: { id: 'player' }, container: { x: 16, y: 16, active: true } },
+    app: {
+      session,
+      campaign,
+      storyInterface: { assets: {} },
+      director: {},
+      world: { actors: { chest: chestActor } },
+      ui: {},
+    },
+    movement: { setEnabled() {}, remove() {}, placeAll() {}, register() {} },
+    sceneOverrides: {
+      refreshLoadout() {},
+      noticeQuestChanges() {},
+      syncHud() {},
+      syncControlledCharacter() {},
+      createActor(entity: EntityPlacement) {
+        const character = makeCharacter(entity, chestActor);
+        created.push(character);
+        return character;
+      },
+    },
+  });
+  scene.baseEntities = generateMapEntities(map, campaign, makeSprings(), 1, () => 0.99, entity => !placementMayBeInactive(entity));
+  scene.refreshState();
+  const chest = created[0]!;
+  let stopped = 0;
+  scene.chestFades.set('chest-cond', { stop() { stopped++; }, pause() {}, resume() {} } as never);
+  session.storyWorld.apply({ kind: 'flag', id: 'chest-visible', value: false });
+  scene.refreshState();
+  assert.equal(stopped, 1, '回收渐隐宝箱前必须停止 tween');
+  assert.equal(scene.chestFades.has('chest-cond'), false, '回收后渐隐登记必须清空');
+  assert.equal(scene.characters.includes(chest as never), false);
+});
+
 test('on-demand materialization in refreshState handles conditional placements, entityRules, chest fades, pulled swords, and in-party companions', () => {
   const chestActor = makeActor('chest', { chest: 'ordinary' });
   const swordActor = makeActor('sword', { service: 'legendary-sword' });
@@ -558,6 +671,97 @@ test('refreshState loads missing actor assets asynchronously before materializin
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(released, 1, '场景销毁后完成的异步补载租约必须立即释放');
   assert.deepEqual(created, []);
+});
+
+test('resetSignature releases stale actor asset loads and keeps the new generation pending', async () => {
+  const actorWithFiles = makeActor('delayed-npc', {
+    clips: {
+      'idle-south': {
+        frameWidth: 16,
+        frameHeight: 16,
+        frames: 1,
+        originX: 0.5,
+        originY: 1,
+        frameRate: 6,
+        mirrorX: false,
+        layers: [{ key: 'delayed-npc-south', file: 'assets/delayed-npc.png', blend: 'normal' }],
+      },
+    },
+  });
+  const placement: Campaign['placements'][number] = {
+    id: 'delayed-placement',
+    map: 'arena',
+    actor: 'delayed-npc',
+    authority: 'story',
+    x: 96,
+    y: 96,
+    condition: { type: 'flag', flag: 'appear-now', value: true },
+  };
+  const campaign = makeCampaign({ placements: [placement] });
+  const map = makeMap('arena');
+  const session = new Session(campaign, undefined, undefined, makeItemCatalog());
+  const resolvers: ((lease: { release(): void }) => void)[] = [];
+  let loadCalls = 0;
+  let released = 0;
+  const created: string[] = [];
+  const scene = buildTestWorldScene(WorldScene, {
+    map,
+    characters: [],
+    entities: [],
+    player: { entity: { id: 'player' }, container: { x: 16, y: 16, active: true } },
+    app: {
+      session,
+      campaign,
+      storyInterface: { assets: {} },
+      director: {},
+      world: { actors: { 'delayed-npc': actorWithFiles } },
+      ui: {},
+    },
+    movement: { setEnabled() {}, remove() {}, placeAll() {}, register() {} },
+    sceneOverrides: {
+      outfits: { playerTownPose: undefined, adoptSceneTownPose() {} },
+      projectEquipment: async () => {},
+      rebuildTriggerIndex() {},
+      refreshLoadout() {},
+      noticeQuestChanges() {},
+      syncHud() {},
+      syncControlledCharacter() {},
+      loadAssets() {
+        loadCalls++;
+        return new Promise<{ release(): void }>(resolve => { resolvers.push(resolve); });
+      },
+      createActor(entity: EntityPlacement) {
+        created.push(entity.id);
+        return makeCharacter(entity, actorWithFiles);
+      },
+    },
+  });
+  scene.baseEntities = generateMapEntities(map, campaign, makeSprings(), 1, () => 0.99, entity => !placementMayBeInactive(entity));
+
+  session.mark('appear-now');
+  scene.refreshState();
+  assert.equal(loadCalls, 1);
+
+  scene.storyProjection.resetSignature();
+  scene.refreshState();
+  assert.equal(loadCalls, 2, '复位后重新进入本图应重新补载缺失角色');
+  resolvers[0]!({ release() { released++; } });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(released, 1, '旧代次完成的异步补载租约必须立即释放');
+
+  session.mark('after-reset');
+  scene.refreshState();
+  assert.equal(loadCalls, 2, '旧代次加载完成不得清掉新代次的在途记录');
+
+  const projection = scene.projectStoryWorld(undefined, new AbortController().signal);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(loadCalls, 2, '正式投影必须等待正在进行的补载，不能重复请求同一角色资源');
+  resolvers[1]!({ release() {} });
+  await projection;
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(created, ['delayed-placement']);
+  assert.equal(scene.projectedActorIds.has('delayed-npc'), true);
+  assert.equal(scene.storyEntityAssets.length, 1);
 });
 
 test('captureStoryScene emits lightweight hidden records for unmaterialized placements so findSceneActor binds worldEntityId without Phaser objects', () => {
