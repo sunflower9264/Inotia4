@@ -14,7 +14,7 @@
 | 你要做什么 | 先读哪篇 Wiki 概念页 | 必看局部护栏 | 最小验证起点 |
 |---|---|---|---|
 | 理清启动装配、模块依赖方向、`Session` 事务或三套时钟 | [系统架构、分层与会话核心](architecture.md) | [src/AGENTS.md](../src/AGENTS.md)、[domain/AGENTS.md](../src/domain/AGENTS.md) | `npm test -- tests/domain-dag-and-session-collaborators.test.ts tests/session-lifecycle.test.ts` |
-| 写/改剧情脚本、任务条件、演员绑定、交互距离或跳过演出 | [剧情编排、任务状态机与电影舞台](story-and-quests.md)、[剧情对白风格指南与禁用约束](dialogue-style-guide.md) | [domain/AGENTS.md](../src/domain/AGENTS.md)、[scenes/AGENTS.md](../src/scenes/AGENTS.md) | `npm run validate:content`、`npm run audit:story`；浏览全部任务可开任务剧情工作台 `http://localhost:4003/tools/warrior-viewer/quests.html`，对照原版与重制改动可开剧情改动工作台 `http://localhost:4003/tools/warrior-viewer/story-changes.html` |
+| 写/改剧情脚本、任务条件、演员绑定、交互距离、跳过演出或自动通关核验 | [剧情编排、任务状态机与电影舞台](story-and-quests.md)、[剧情对白风格指南与禁用约束](dialogue-style-guide.md) | [domain/AGENTS.md](../src/domain/AGENTS.md)、[scenes/AGENTS.md](../src/scenes/AGENTS.md)、[tests/support/AGENTS.md](../tests/support/AGENTS.md) | `npm run validate:content`、`npm run audit:story:fast`、`npm run test:story-playthrough`、`npm run story:playthrough -- --route main --until-quest quest-453`；浏览全部任务可开任务剧情工作台 `http://localhost:4003/tools/warrior-viewer/quests.html`，对照原版与重制改动可开剧情改动工作台 `http://localhost:4003/tools/warrior-viewer/story-changes.html` |
 | 查某个任务/事件/脚本的归属与关联 | [剧情编排、任务状态机与电影舞台](story-and-quests.md)（“内容归属与关联字段”） | [application/AGENTS.md](../src/application/AGENTS.md)、[tools/AGENTS.md](../tools/AGENTS.md) | `npm run story:map -- --quest quest-301`、`npm run story:audit` |
 | 改普攻/技能范围、伤害反应、刷怪刷新、佣兵跟随/战术或召唤物 | [战斗内核、敌人生命周期与队伍 AI](combat-and-ai.md) | [domain/AGENTS.md](../src/domain/AGENTS.md)、[scenes/AGENTS.md](../src/scenes/AGENTS.md) | `npm test -- tests/combat-kernel.test.ts tests/party-follow.test.ts` |
 | 查/调五维面板、命中闪避减伤、技能/状态/仇恨公式，或查怪物缩放、佣兵掷骰、强化混沌与定价表 | [角色面板与战斗伤害数值](character-and-combat-numbers.md)、[成长、装备强化与经济数值](progression-and-economy-numbers.md) | [domain/AGENTS.md](../src/domain/AGENTS.md) | `npm test -- tests/character-stats.test.ts tests/physical-hit.test.ts tests/enemy-stats.test.ts tests/enhancement.test.ts` |
@@ -36,7 +36,7 @@
 - [architecture.md](architecture.md) — `StoryApp` 运行上下文与 `session-lifecycle`/`session-handover` 协调器、全仓 0-SCC 无环分层与 `tools/lint-code.ts` AST 门禁、`domain-diagnostics` 端口、`Session` 协作者与原子事务、规则/物理双坐标、三套时钟与版本号缓存模式。
 
 ### 核心子系统（`subsystem`）
-- [story-and-quests.md](story-and-quests.md) — `campaign.json` 节点规范、`QuestBook` 状态机与双版本号、`StoryRuntime`/`StoryDirector`、`ActorRef`/`ScenePlan`/`authority`、舞台隔离与跳过补画、交互优先级及 422 任务与 82 条世界事件闭环校验。
+- [story-and-quests.md](story-and-quests.md) — `campaign.json` 节点规范、`QuestBook` 状态机与双版本号、`StoryRuntime`/`StoryDirector`、`ActorRef`/`ScenePlan`/`authority`、舞台隔离与跳过补画、可见实体投影与交互单点（`projectVisibleMapEntities`、`resolveWorldEntityInteraction`）、422 任务与 82 条世界事件闭环校验，以及真实逻辑自动通关宿主、I-01 至 I-13 独立断言器、覆盖台账与 DOM/存档玩家路径测试。
 - [combat-and-ai.md](combat-and-ai.md) — 战斗动作与几何范围、属性聚合与命中反应、敌人名册与死亡单唯一结算、佣兵职责跟随/共享流场/A* 预算与战术 AI、友方召唤物、三套技能成长与调试职业。
 - [character-and-combat-numbers.md](character-and-combat-numbers.md) — 60ms 帧与千分比掷骰口径、7 职业初始属性与五维武器折算、角色面板全套派生公式、物理/魔法分段命中与 5 步减伤暴击乘区、双持、攻速移速冷却蓝耗、1860ms 资源脉冲、6 阶攻击触发/异常帧龄/召唤派生与仇恨账本公式。
 - [lancer-balance.md](lancer-balance.md) — 龙枪武士的五维、成长、长枪 1-105 级武器阶梯与 86.6% 标准档、8 帧三段普攻、6 输出主动/3 自增益/6 被动全表、穿甲枪劲全破防覆盖率、105 级推演与输出定位取舍。
@@ -82,10 +82,10 @@
 - [src/generated/AGENTS.md](../src/generated/AGENTS.md) — 五类图集紧凑生成映射文件（只由脚本生成，严禁手改）。
 
 ### 测试与工程工具（`tests/` & `tools/`）
-- [tests/AGENTS.md](../tests/AGENTS.md) — 平铺 `.test.ts` 规范、可擦除 TS 语法与模块测试前缀索引。
-  - [tests/helpers/AGENTS.md](../tests/helpers/AGENTS.md) — 确定性无头剧情跑图与舞台快照测试驱动。
-  - [tests/support/AGENTS.md](../tests/support/AGENTS.md) — 战斗/场景/DOM 测试替身、官方内容索引与段场景驱动。
-- [tools/AGENTS.md](../tools/AGENTS.md) — 构建、内容编译、五类无损 WebP 图集、静态服务、热更新、APK 与 `lint-wiki` 脚本护栏。
+- [tests/AGENTS.md](../tests/AGENTS.md) — 平铺 `.test.ts` 规范、可擦除 TS 语法、测试目录 AST 门禁与模块测试前缀索引。
+  - [tests/helpers/AGENTS.md](../tests/helpers/AGENTS.md) — 确定性无头剧情跑图与舞台快照测试驱动（复用投影单点，零 debug 捷径）。
+  - [tests/support/AGENTS.md](../tests/support/AGENTS.md) — 战斗/场景/DOM 测试替身、官方内容索引、自动通关宿主/规划器/断言器与 DOM 夹具。
+- [tools/AGENTS.md](../tools/AGENTS.md) — 构建、内容编译、五类无损 WebP 图集、AST 代码门禁与内容读取扫描、自动通关 CLI、受影响测试/生成器门禁、静态服务、热更新、APK 与 `lint-wiki` 脚本护栏。
   - [tools/warrior-viewer/AGENTS.md](../tools/warrior-viewer/AGENTS.md) — 角色、剧情、剧情改动、续篇剧本、天气与地图只读调试工作台（龙枪武士 7 部位/14 把长枪动作工作台；任务剧情工作台 100% 覆盖 422 条正式任务与 9 个世界剧情组；剧情改动工作台双栏对照 271 条改动任务与 5 项世界机制迁移的原版与现版差异；续篇剧情工作台只读校对四章 70 条续篇新增任务、7 处前期插桩选择与 4 条多结局加后日谈；天气效果工作台与地图连接工作台）。
 
 ### 项目内置 Agent 技能（`.agents/skills/`）

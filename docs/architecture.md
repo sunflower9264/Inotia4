@@ -1,12 +1,14 @@
 ---
 type: architecture
 title: 系统架构、分层与会话核心
-updated: 2026-12-21
+updated: 2026-12-23
 sources:
   - tsconfig.json
   - tsconfig.tools.json
   - .editorconfig
   - tools/lint-code.ts
+  - tools/lint-code-ratchet.json
+  - tools/test-affected.ts
   - src/main.ts
   - src/app.ts
   - src/gm-session-bridge.ts
@@ -31,6 +33,9 @@ sources:
   - src/domain/session-transactions.ts
   - src/rendering/phaser-internals.ts
   - tests/code-lint.test.ts
+  - tests/lint-code-test-rules.test.ts
+  - tests/test-affected.test.ts
+  - tests/test-affected-gate.test.ts
   - tests/domain-dag-and-session-collaborators.test.ts
   - tests/session-lifecycle.test.ts
   - tests/composition-services.test.ts
@@ -47,7 +52,7 @@ related:
 
 ## 1. 模块依赖方向与零环路约束
 
-整个 `src/` 目录（基于单一 AST 导入图，覆盖静态 `import`/`export`、`import type` 与动态 `import('...')`）严格保持 **0 个强连通循环（0 SCC 有向无环图）**，由 `tests/domain-dag-and-session-collaborators.test.ts` 静态门禁强制守护；同时由 `npm run lint:code`（`tools/lint-code.ts` 与 `tests/code-lint.test.ts`，已接入 `deploy` 与 `release:story`）对 `src/` 与 `tools/` 执行 AST 检查（禁止显式 `any`、裸空 `catch {}`、`@ts-ignore`/`@ts-expect-error`/`@ts-nocheck`、内联 `import(...)` 类型、绕过 `device-storage.ts` 直访 `localStorage`/`sessionStorage`、陈腐 `work/` 引用、`toast`/`feedbackText`、源码硬编码服务 URL、渲染层绕过 `loadSceneAssets` 直调 `scene.load`、非可擦除 TS 语法、单文件 `> 900` 行、单函数 `> 200` 行及高圈复杂度回退——文件与函数行数棘轮均已清零），并要求 `tests/*.test.ts` 平铺且同样使用可擦除语法，再由 `npm run typecheck:tools`（`tsconfig.tools.json`）独立校对 `tools/` 脚本类型：
+整个 `src/` 目录（基于单一 AST 导入图，覆盖静态 `import`/`export`、`import type` 与动态 `import('...')`）严格保持 **0 个强连通循环（0 SCC 有向无环图）**，由 `tests/domain-dag-and-session-collaborators.test.ts` 静态门禁强制守护；同时由 `npm run lint:code`（`tools/lint-code.ts` 与 `tests/code-lint.test.ts`，已接入 `deploy` 与 `release:story`）对 `src/`、`tools/` 与 `tests/` 执行 AST 检查（禁止显式 `any`、裸空 `catch {}`、`@ts-ignore`/`@ts-expect-error`/`@ts-nocheck`、内联 `import(...)` 类型、绕过 `device-storage.ts` 直访 `localStorage`/`sessionStorage`、陈腐 `work/` 引用、`toast`/`feedbackText`、源码硬编码服务 URL、渲染层绕过 `loadSceneAssets` 直调 `scene.load`、非可擦除 TS 语法、单文件 `> 900` 行、单函数 `> 200` 行及高圈复杂度回退——文件与函数行数棘轮均已清零）。测试目录另有 `no-prototype-tampering`、`no-browser-automation`、`no-imperative-test-speaker-fabrication` 与 `no-quest-debug-override-leak` 规则，后者按 `tools/lint-code-ratchet.json` 冻结每个文件的 `forceAvailable`、`forceProgress`、`installTrustedState` 调用上限，共享测试驱动配额为 0，`pre-commit` 拒绝调高基线。所有 `tests/*.test.ts` 平铺且使用可擦除语法，再由 `npm run typecheck:tools`（`tsconfig.tools.json`）独立校对 `tools/` 脚本类型：
 
 ```text
 domain/        纯 TypeScript 规则层：零 Phaser 依赖，不反向引入任何上层目录（诊断经 domain-diagnostics.ts 端口注入）

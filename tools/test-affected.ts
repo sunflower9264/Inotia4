@@ -49,6 +49,7 @@ export const CONTENT_HELPER_FILES = new Set<string>([
   'tests/support/quest-content.ts',
   'tests/helpers/story-playthrough.ts',
   'tests/support/menu-dom.ts',
+  'tests/support/playthrough-oracle-harness.ts',
 ]);
 
 export const HARNESS_SYMBOL_BUCKETS: Readonly<Record<string, readonly string[]>> = {
@@ -334,6 +335,11 @@ function recordBarrelUsage(
         addMapSet(directContentReaders, bucket, fileRel);
       }
     }
+    return;
+  }
+
+  if (target === 'tests/support/playthrough-oracle-harness.ts') {
+    for (const bucket of ['wardrobe', 'audio']) addMapSet(directContentReaders, bucket, fileRel);
     return;
   }
 

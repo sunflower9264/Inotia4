@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 剧情编排、任务状态机与电影舞台
-updated: 2026-12-22
+updated: 2026-12-23
 sources:
   - public/content/campaign.json
   - src/domain/content.ts
@@ -98,6 +98,19 @@ sources:
   - tests/quest-workbench.test.ts
   - tests/story-changes-workbench.test.ts
   - tests/sequel-workbench.test.ts
+  - tests/support/playthrough-harness.ts
+  - tests/support/playthrough-routes.ts
+  - tests/support/playthrough-oracle.ts
+  - tests/support/campaign-planner.ts
+  - tests/support/campaign-coverage.ts
+  - tests/support/campaign-route-profiles.ts
+  - tests/story-full-playthrough.test.ts
+  - tests/campaign-playthrough.test.ts
+  - tests/story-oracle-calibration.test.ts
+  - tests/playthrough-oracle.test.ts
+  - tests/story-ui-dom-playthrough.test.ts
+  - tests/playthrough-save-persistence.test.ts
+  - tools/run-story-playthrough.ts
   - tests/formal-ui-narration.test.ts
 related:
   - architecture.md
@@ -303,6 +316,7 @@ npm run story:audit                         # 归属校验；结构统计不作�
 
 - **跳过只省表现、不省逻辑**：按下跳过后，`StoryPresenter` 中止在途贴图/走位等待（在 `refreshPendingMemberAppearances` 途中触发跳过时也会先切入逻辑模式再执行当前动作），后续节点只推进逻辑舞台快照（含 `retainPlayerPosition: true` 跨图返回时沿用缓存逻辑舞台、走位终点按真实舞台地形 `storyWalkOrigin` 解析，音乐切换与停音照常执行）；遇到 `choice` 或 `quest-popup` 前，先收起旧对白框、挂起跳过黑底（`setSkipBackdrop`，不遮挡弹窗层），调 `flushStage` 按逻辑快照补齐资源并画出当前帧（渲染异常时仍保持跳过态），撤黑底后再弹出交互框。
 - **世界交互距离与优先级（`domain/interaction.ts`、`domain/chests.ts`、`scenes/world-scene.ts`）**：
+  - 正式世界与测试驱动共用 `resolveWorldEntityInteraction` 统一交互分流（宝箱、泉水、服务面板、商店与剧情优先级；任务槽按 `mapId` 与实体 `characterId` 判定，`objective` 统一走 `session.canInteract`），可见实体过滤共用 `projectVisibleMapEntities`，`quest-e2e-navigation.ts` 的缓存键包含宝箱与古剑修订号；`story-headless-*` 只保留声明式索引。
   - 交互前角色自动转向目标，**朝向不参与能否交互的判定**；
   - 距离门槛（由 `domain/chests.ts` 统一判定）：宝箱与古剑按脚点曼哈顿距离 `<= 24px`；其余人物与泉水先判脚点曼哈顿 `<= 24px`，超出且目标带碰撞盒时再按 16×16 玩家脚盒与目标碰撞盒的轴向间距和（`bodyGap`）判定——商店、旅店与神灯商人（`lamp`）隔柜台 `<= 32px`，普通人物与泉水贴身 `<= 8px`；开宝箱（`openChest`）与喝泉水（`drinkSpring`）还须满足脚盒间距 `canReachChest <= 48px`（直接点击宝箱只检 `<= 48px`，按键交互同时检 `<= 24px` 与 `<= 48px`）；
   - 选人先比距离，同距离比优先级档位：`0`（推进任务目标或待交付）> `1`（头顶有任务图标或存在就绪 `source: 'near'` 近身事件）> `2`（宝箱、泉水、古剑/可调查物件、普通服务/商店/闲聊）；
@@ -325,14 +339,17 @@ npm run story:audit                         # 归属校验；结构统计不作�
 
 行为契约与全量自动化校对分两档执行（全部仓库自包含，不依赖外部目录）：
 - **Tier 1 快速日常门禁（`npm run audit:story:fast`，约 40 秒）**：静态三层校验 + `audit:stage-maps` + 任务阶段地点审计（`tools/derive-quest-places.ts` 与 `tests/quest-places.test.ts`，按地理连通、出口/摆放条件、支配关系与事件舞台确保 422 个任务的 `places.available` / `places.ready` 不混入跨阶段地图）+ 演员台账/cast/舞台动作审计 + 行为契约快照比对（`tools/audit-story-contract.ts` 对照 `tests/fixtures/story-contract-snapshot.json`，只锁任务前置/交付图/后续链/分职业奖励与事件/舞台地图/走位终点/关键命令，纯对白润色零噪音；确认有意变动后用 `npm run audit:story:contract -- --update` 刷新基线）+ 422×7 职业奖励矩阵（`story-quest-matrix.test.ts`）+ 跨图负向门禁/取消重入/缺前置早点交互/近身路障跨图隔离矩阵（`story-negative-matrix.test.ts`）+ 1198 脚本 / 1113 舞台跳过终态等价与跨图落图契约（`story-playback-invariants.test.ts`，与演出器共用 `src/domain/scene-delta.ts` 的 `collectStoryWorldChanges`）。
-- **任务段存档与发版门禁（`npm run audit:story:full` / `npm run release:story`）**：叠加任务定义静态契约、任务段存档回归、机制与存读档回归及生产构建。
+- **任务段存档与发版门禁（`npm run audit:story:full` / `npm run release:story`）**：叠加任务定义静态契约、任务段存档回归、机制与存读档回归及生产构建；`audit:story:fast` 还运行 `story:generators-check`（`integrate-sequel.ts --check`、`apply-quest-dialogues.ts --check`、`generate-story-changes-baseline.ts --check`、`derive-quest-places.ts --check`），防止手改生成物被下次生成覆盖。
+- **自动通关与玩家路径核验**：`tests/support/playthrough-harness.ts` 在真实 `Session`、`StoryDirector`、`GameUI`、剧情演出逻辑、遭遇战与寻路规则上执行玩家动作原语，不调用 `forceAvailable`、`forceProgress`、`installTrustedState` 或 `kind:'place'`。`tests/support/playthrough-oracle.ts` 用独立预期检查 `I-01` 至 `I-13`（路径与出口、交互优先级、投影一致、战斗与 30% 捕获、主线可推进、舞台唯一演员、待入场、说话人与资产、走位、跳过等价、演后清场、安全落点、覆盖台账）；校准见 `tests/story-oracle-calibration.test.ts`。`tests/support/campaign-planner.ts` 自然推进任务与事件，`tests/support/campaign-coverage.ts` 直接由 `campaign.json` 推导期望 ID 集并核对实际执行，`tools/run-story-playthrough.ts` 支持路线、里程碑导出、稳定存档续跑与故障台账 `.diagnostics/playthrough/issues.jsonl`。DOM 点击链与正式存档落盘恢复由 `tests/story-ui-dom-playthrough.test.ts` 与 `tests/playthrough-save-persistence.test.ts` 覆盖；无浏览器环境下不验证 WebGL 像素、CSS 布局精度、音频与真机触屏，这些由人工验收。
 
 ```bash
-npm run audit:story:fast                          # Tier 1：日常改剧情/任务约 40 秒全项校对
+npm run audit:story:fast                          # Tier 1：日常改剧情/任务全项校对（含生成器幂等检查）
 npm run audit:story:contract -- --update          # 审阅行为契约差异确认无误后更新快照基线
 npm run test:quest-contract                       # 任务定义静态契约：全部任务的这一段自己有没有问题
 npm run test:quest-scenarios                      # 任务段存档往返：进行中目标与待交付状态恢复
-npm run audit:story:full                          # 全量审计与任务段存档串行回归
+npm run test:story-playthrough                    # 自动通关校准与真实路线切片
+npm run story:playthrough -- --route main --until-quest quest-453  # 自动玩家自然推进主路线并输出覆盖台账
+npm run audit:story:full                          # 全量审计、任务段存档与主线自动通关串行回归
 npm run release:story                             # 发版门禁：全闭环审计 + 存读档回归 + 生产构建
 ```
 

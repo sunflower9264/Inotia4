@@ -7,8 +7,8 @@
 1. `tests/support/quest-segment.ts` 已删除，`src/debug/story-headless-content.ts`、`src/debug/story-headless-parity.ts` 中不再处理已废弃的命令式摆放、敌怪位置和敌怪可用性分支；`tests/support/quest-e2e-indexes.ts` 中不再索引这些分支。
 2. `src/domain/world-entity-visibility.ts` 导出 `projectVisibleMapEntities`，`src/domain/interaction.ts` 导出 `resolveWorldEntityInteraction` 与 `InteractionAction`。生产场景与测试驱动统一调用这两个函数，测试目录不再复制可见实体过滤或交互分流公式。
 3. `tests/**/*.ts` 对生产类原型的写入和篡改清零，包括原型属性赋值、`t.mock.method(Class.prototype, ...)`、`Object.defineProperty`、`Object.setPrototypeOf`、`Reflect.set`、`Object.assign` 等写法；只读调用保留并登记在白名单中。
-4. `tools/lint-code.ts` 对 `tests/**/*.ts` 启用禁用写法规则，并在规则生效前清掉存量违规：显式 `any` 100 处 / 19 个文件，内联 `import(...)` 类型 13 处 / 9 个文件，原型篡改 18 个文件，空 `catch` 与 `@ts-*` 抑制为 0 处。实际数字以规则上线前 AST 扫描输出为准。
-5. `DEBUG_OVERRIDE_RATCHET` 按“文件 + 方法”冻结现有调用数，`tests/support/**` 与 `tests/helpers/**` 归零。删除 `quest-segment.ts` 后全仓基线由 22 个文件 107 次调用开始只减不增，`tests/support/sequel-test-helpers.ts` 的 3 处必须在阶段 2 重构清零。
+4. `tools/lint-code.ts` 对 `tests/**/*.ts` 启用禁用写法规则，清单里的存量违规已清零：显式 `any` 100 处 / 19 个文件，内联 `import(...)` 类型 13 处 / 9 个文件，原型篡改 18 个文件，空 `catch` 与 `@ts-*` 抑制清零。规则上线后全仓 lint-code 0 处违规。
+5. `DEBUG_OVERRIDE_RATCHET` 按“文件 + 方法”冻结现有调用数，`tests/support/**` 与 `tests/helpers/**` 归零。删除 `quest-segment.ts` 并重构 `tests/support/sequel-test-helpers.ts` 后，最终基线为 20 个测试文件 100 次调用（记录在 `tools/lint-code-ratchet.json`），只减不增。
 6. `package.json` 的 `audit:story:full` 是 `audit:story:fast` 的真超集。`tools/test-affected.ts` 能识别 `contentUrl(...)`、模板字符串、`path.join`、目录扫描等真实内容读取，新增 3 个生成器 `--check` 校验器，并把 `.githooks/**` 与 `package.json` 映射到门禁测试。`tests/test-affected-gate.test.ts` 用独立扫描规则与夹具证明没有漏网。
 7. `.githooks/pre-commit` 用 `git status --porcelain=v1 -z` 拦截所有暂存区与工作区同时有变更的已跟踪文件。`.githooks/pre-push` 读取推送输入与上游、`origin/main`、`main`、分叉根或 `HEAD~1`，无法确定基线时拒绝推送，不静默跳过。
 
