@@ -70,7 +70,7 @@ function companionSession() {
   );
 }
 
-test('stage cast with a party member does not emit permanent remove-character tombstones', () => {
+test('stage cast commit does not emit remove-character world commands or permanent absence flags', () => {
   const stage = stageSnapshot({
     type: 'stage',
     map: 'starter-town',
@@ -94,10 +94,10 @@ test('stage cast with a party member does not emit permanent remove-character to
   assert.equal(
     commands.some(command => command.type === 'world' && command.command.kind === 'remove-character'),
     false,
-    '在队伙伴不再写入永久 remove-character 墓碑',
+    '舞台提交不再写入 remove-character 世界命令',
   );
   for (const command of commands) if (command.type === 'world') state.apply(command.command);
-  assert.equal(state.flagIds.size, 0, 'StoryWorldState.flags 保持零墓碑');
+  assert.equal(state.flagIds.size, 0, 'StoryWorldState.flags 保持为空');
 });
 
 test('in-party story companion hides map NPC copies by characterId and actor, and party leave restores them', () => {
@@ -108,6 +108,7 @@ test('in-party story companion hides map NPC copies by characterId and actor, an
   const staticCopy = { id: 'static-npc-ally', actor: 'npc-copy', characterId: 'npc-ally', authority: 'static' as const };
   const castActorCopy = { id: 'cast-actor-copy', actor: 'cast-ally-actor', authority: 'static' as const };
   const storyDefinitionActorCopy = { id: 'definition-actor-copy', actor: 'ally-scout', authority: 'static' as const };
+  const sameActorOtherCharacter = { id: 'same-actor-other', actor: 'cast-ally-actor', characterId: 'npc-other', authority: 'static' as const };
   const bystander = { id: 'guide', actor: 'npc-guide', characterId: 'npc-guide', authority: 'static' as const };
 
   assert.equal(session.isActorVisible(map, characterCopy), true, '入队前 characterId 副本可见');
@@ -115,6 +116,7 @@ test('in-party story companion hides map NPC copies by characterId and actor, an
   assert.equal(session.isActorVisible(map, staticCopy), true);
   assert.equal(session.isActorVisible(map, castActorCopy), true, '入队前 cast actor 副本可见');
   assert.equal(session.isActorVisible(map, storyDefinitionActorCopy), true, '入队前剧情伙伴定义 actor 副本可见');
+  assert.equal(session.isActorVisible(map, sameActorOtherCharacter), true);
   assert.equal(session.isActorVisible(map, bystander), true);
 
   session.applyStoryCommands([{ type: 'party-join', companion: 'ally-scout' }]);
@@ -124,11 +126,12 @@ test('in-party story companion hides map NPC copies by characterId and actor, an
   assert.equal(session.isActorVisible(map, staticCopy), false, '在队期间隐藏同 characterId 的静态副本');
   assert.equal(session.isActorVisible(map, castActorCopy), false, '在队期间隐藏 cast 中同 actor 的副本');
   assert.equal(session.isActorVisible(map, storyDefinitionActorCopy), false, '在队期间隐藏剧情伙伴定义同 actor 的副本');
+  assert.equal(session.isActorVisible(map, sameActorOtherCharacter), true, '同 actor 但不同 characterId 的无关 NPC 保持可见');
   assert.equal(session.isActorVisible(map, bystander), true, '不影响无关 NPC');
   assert.equal(
     [...session.storyWorld.flagIds].some(flag => flag.includes('absent-actor') || flag.includes('permanently-cleared')),
     false,
-    '声明式隐藏不得向 StoryWorldState.flags 写入任何墓碑',
+    '声明式隐藏不得向 StoryWorldState.flags 写入任何缺席标记',
   );
 
   session.applyStoryCommands([{ type: 'party-leave', companion: 'ally-scout' }]);
@@ -141,6 +144,6 @@ test('in-party story companion hides map NPC copies by characterId and actor, an
   assert.equal(
     [...session.storyWorld.flagIds].some(flag => flag.includes('absent-actor') || flag.includes('permanently-cleared')),
     false,
-    '离队后 StoryWorldState.flags 依然零墓碑',
+    '离队后 StoryWorldState.flags 仍为空',
   );
 });

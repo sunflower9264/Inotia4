@@ -1,6 +1,8 @@
 import type { Campaign, CampaignPlacement, EnemyAvailabilityRule, EntityVisibilityRule } from './campaign.ts';
 import type { PlacementAuthority } from './content.ts';
 import type { CompanionCatalog } from './party.ts';
+import type { StoryCastMember } from './story-performance.ts';
+import { flattenStoryActions } from './story-script.ts';
 import type { StoryCondition } from './story-condition.ts';
 import type { StoryWorldState } from './story-world.ts';
 
@@ -16,8 +18,8 @@ export class SessionWorldRules {
   private readonly enemyRulesByKey: ReadonlyMap<string, readonly EnemyAvailabilityRule[]>;
   private readonly entityRulesByCharacter: ReadonlyMap<string, readonly EntityVisibilityRule[]>;
   private readonly entityRulesByActor: ReadonlyMap<string, readonly EntityVisibilityRule[]>;
-  private readonly companionMemberIdsByCharacter: ReadonlyMap<string, readonly string[]>;
-  private readonly companionMemberIdsByActor: ReadonlyMap<string, readonly string[]>;
+  private readonly companionMemberIdsByCharacter: ReadonlyMap<string, ReadonlySet<string>>;
+  private readonly companionCharactersByActor: ReadonlyMap<string, ReadonlyMap<string, string | undefined>>;
   private readonly storyPlacementIds: ReadonlySet<string>;
   private readonly registeredPlacementsById: ReadonlyMap<string, readonly CampaignPlacement[]>;
 
@@ -39,29 +41,34 @@ export class SessionWorldRules {
       else target.set(key, [rule]);
     }
     const companionByCharacter = new Map<string, Set<string>>();
-    const companionByActor = new Map<string, Set<string>>();
-    const linkCompanion = (table: Map<string, Set<string>>, key: string, memberId: string): void => {
-      const set = table.get(key);
+    const companionByActor = new Map<string, Map<string, string | undefined>>();
+    const linkCharacterCompanion = (characterId: string, memberId: string): void => {
+      const set = companionByCharacter.get(characterId);
       if (set) set.add(memberId);
-      else table.set(key, new Set([memberId]));
+      else companionByCharacter.set(characterId, new Set([memberId]));
     };
-    const recordCast = (cast: readonly { memberId?: string; characterId?: string; actor?: string }[]): void => {
+    const linkActorCompanion = (actor: string, memberId: string, characterId: string | undefined): void => {
+      const members = companionByActor.get(actor) ?? new Map<string, string | undefined>();
+      if (!companionByActor.has(actor)) companionByActor.set(actor, members);
+      if (characterId !== undefined || !members.has(memberId)) members.set(memberId, characterId);
+    };
+    const recordCast = (cast: readonly StoryCastMember[]): void => {
       for (const member of cast) {
         if (!member.memberId) continue;
-        if (member.characterId) linkCompanion(companionByCharacter, member.characterId, member.memberId);
-        if (member.actor) linkCompanion(companionByActor, member.actor, member.memberId);
+        if (member.characterId) linkCharacterCompanion(member.characterId, member.memberId);
+        if (member.actor) linkActorCompanion(member.actor, member.memberId, member.characterId);
       }
     };
-    for (const script of Object.values(campaign.scripts ?? {})) {
+    for (const script of Object.values(campaign.scripts)) {
       for (const node of script.nodes) {
         if (node.stage) recordCast(node.stage.cast);
-        for (const action of node.presentation) {
+        for (const action of flattenStoryActions(node.presentation)) {
           if (action.type === 'stage') recordCast(action.cast);
         }
       }
     }
     for (const def of Object.values(companions?.definitions ?? {})) {
-      if (def.source === 'story') linkCompanion(companionByActor, def.actor, `story-${def.id}`);
+      if (def.source === 'story') linkActorCompanion(def.actor, `story-${def.id}`, undefined);
     }
     const storyPlacements = new Set<string>();
     const registeredById = new Map<string, CampaignPlacement[]>();
@@ -76,8 +83,8 @@ export class SessionWorldRules {
     this.enemyRulesByKey = enemyRules;
     this.entityRulesByCharacter = byCharacter;
     this.entityRulesByActor = byActor;
-    this.companionMemberIdsByCharacter = new Map([...companionByCharacter].map(([key, members]) => [key, [...members]]));
-    this.companionMemberIdsByActor = new Map([...companionByActor].map(([key, members]) => [key, [...members]]));
+    this.companionMemberIdsByCharacter = companionByCharacter;
+    this.companionCharactersByActor = companionByActor;
     this.storyPlacementIds = storyPlacements;
     this.registeredPlacementsById = registeredById;
   }
@@ -96,15 +103,21 @@ export class SessionWorldRules {
   }
 
   private isCompanionInParty(entity: ActorVisibilityTarget, hasPartyMember: (memberId: string) => boolean): boolean {
+    const actorMembers = this.companionCharactersByActor.get(entity.actor);
     if (entity.characterId !== undefined) {
-      const members = this.companionMemberIdsByCharacter.get(entity.characterId);
-      if (members) {
-        for (const memberId of members) if (hasPartyMember(memberId)) return true;
+      const characterMembers = this.companionMemberIdsByCharacter.get(entity.characterId);
+      if (characterMembers) {
+        for (const memberId of characterMembers) if (hasPartyMember(memberId)) return true;
       }
+      if (actorMembers) {
+        for (const [memberId, characterId] of actorMembers) {
+          if (characterId === undefined && hasPartyMember(memberId)) return true;
+        }
+      }
+      return false;
     }
-    const actorMembers = this.companionMemberIdsByActor.get(entity.actor);
     if (actorMembers) {
-      for (const memberId of actorMembers) if (hasPartyMember(memberId)) return true;
+      for (const memberId of actorMembers.keys()) if (hasPartyMember(memberId)) return true;
     }
     return false;
   }
