@@ -31,7 +31,7 @@ function worldCopy(stage:StoryStage,alias:string,x:number,y:number):SceneActorSt
     actor:member.actor,characterId:member.characterId,enemyId:member.enemyId,x,y,facing:'south',visible:true};
 }
 
-function assertHiddenUntilAppearance(script:string,map:string,alias:string,worldX:number,worldY:number):void{
+function assertHiddenUntilAppearance(script:string,map:string,alias:string,worldX:number,worldY:number,targetX:number,targetY:number):void{
   const {node,index,stage}=firstStage(script,map);
   const snapshot=resolveStoryScene(stage,source(stage,[worldCopy(stage,alias,worldX,worldY)]));
   const pending=pendingEntranceAliases(node.presentation.slice(index+1));
@@ -45,13 +45,13 @@ function assertHiddenUntilAppearance(script:string,map:string,alias:string,world
   const shown=applyStorySceneAction(hidden,appear);
   const appeared=boundSceneActor(shown,alias)!;
   assert.deepEqual([appeared.visible,appeared.stageHidden,appeared.x,appeared.y],
-    [true,undefined,appear.x,appear.y],`${script}：出场后清掉临时隐藏，回到剧本位置`);
+    [true,undefined,targetX,targetY],`${script}：出场后清掉临时隐藏，回到剧本位置`);
 }
 
 test('main-story entrances hide the map copy until their scripted appearance',()=>{
-  assertHiddenUntilAppearance('event-133','delos-highlands-fe5f9057','enemy-redhood-bandits-1',376,184);
-  assertHiddenUntilAppearance('event-165','berkel-church-monastery-4-73f46059','story-heresy-leader-9af7359d',360,584);
-  assertHiddenUntilAppearance('event-549','land-of-exile-6-d87a215d','enemy-experimented-djinn-1',280,136);
+  assertHiddenUntilAppearance('event-133','delos-highlands-fe5f9057','enemy-redhood-bandits-1',376,184,152,120);
+  assertHiddenUntilAppearance('event-165','berkel-church-monastery-4-73f46059','story-heresy-leader-9af7359d',360,584,184,520);
+  assertHiddenUntilAppearance('event-549','land-of-exile-6-d87a215d','enemy-experimented-djinn-1',280,136,280,216);
 });
 
 test('event-4 keeps the saint visible because she has no entrance in this act',()=>{
@@ -66,25 +66,13 @@ test('event-4 keeps the saint visible because she has no entrance in this act',(
 });
 
 test('event-8 hides Janus until his scripted appearance in the same act',()=>{
-  assertHiddenUntilAppearance('event-8','cardinal-study','janus',408,168);
+  assertHiddenUntilAppearance('event-8','cardinal-study','janus',408,168,200,216);
 });
 
 test('event-45 scene-1 keeps Lehman hidden until action 31 despite his earlier leave',()=>{
-  const {node,index,stage}=firstStage('event-45','leap-gate-district-1da2f793');
+  const stage=firstStage('event-45','leap-gate-district-1da2f793').stage;
   const alias='story-lehman-7f389159';
   const member=stage.cast.find(candidate=>candidate.id===alias)!;
   assert.deepEqual([member.x,member.y,member.visible,member.unpositioned],[2048,2048,false,true]);
-  const snapshot=resolveStoryScene(stage,source(stage,[worldCopy(stage,alias,184,248)]));
-  const pending=pendingEntranceAliases(node.presentation.slice(index+1));
-  assert.ok(pending.includes(alias),'event-45 本幕稍后应有莱曼的 appear，前面的 leave 不能抵消');
-  const hidden=hidePendingEntrances(snapshot,stage,pending);
-  const actor=boundSceneActor(hidden,alias)!;
-  assert.deepEqual([actor.visible,actor.stageHidden,actor.x,actor.y],[false,true,184,248]);
-  const appearIndex=node.presentation.findIndex((action,at)=>at>index&&action.type==='appear'&&action.target===alias);
-  const appear=node.presentation[appearIndex] as Extract<PerformanceAction,{type:'appear'}>;
-  assert.deepEqual([appear.x,appear.y],[184,248]);
-  const shown=applyStorySceneAction(hidden,appear);
-  const appeared=boundSceneActor(shown,alias)!;
-  assert.deepEqual([appeared.visible,appeared.stageHidden,appeared.x,appeared.y],
-    [true,undefined,appear.x,appear.y]);
+  assertHiddenUntilAppearance('event-45','leap-gate-district-1da2f793',alias,184,248,184,248);
 });

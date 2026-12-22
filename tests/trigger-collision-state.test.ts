@@ -160,9 +160,10 @@ test('WorldScene.createActor wires collisionEnabled to the movement actor state'
   });
   const entity: EntityPlacement = { id: 'npc-1', actor: 'npc', x: 40, y: 60 };
   const character = scene.createActor(entity);
-  const collisionEnabled = (character as { collisionEnabled?: () => boolean }).collisionEnabled;
+  const collisionEnabled = character.collisionEnabled;
   assert.equal(registered, character);
-  assert.equal(collisionEnabled?.(), true);
+  assert.ok(collisionEnabled);
+  assert.equal(collisionEnabled(), true);
   enabled = false;
-  assert.equal(collisionEnabled?.(), false);
+  assert.equal(collisionEnabled(), false);
 });

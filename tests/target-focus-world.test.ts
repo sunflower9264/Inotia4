@@ -3,6 +3,7 @@ import test from 'node:test';
 import type { BattleCatalog } from '../src/domain/battle.ts';
 import { BattleCharacter } from '../src/domain/character-stats.ts';
 import type { ActorDefinition, AnimationClip, WorldMap } from '../src/domain/content.ts';
+import { NavigationWorld } from '../src/domain/navigation-world.ts';
 import { Session } from '../src/domain/session.ts';
 import {
   loadBattleCatalog,
@@ -11,7 +12,7 @@ import {
   loadCompanionCatalog,
   loadItemCatalog,
 } from './support/combat-test-harness.ts';
-import { createFakePhaserScene, createTestWorldCombat, installPhaserStubHooks } from './support/world-combat-fixture.ts';
+import { createFakeMovementWorld, createFakePhaserScene, createTestWorldCombat, installPhaserStubHooks } from './support/world-combat-fixture.ts';
 
 const phaserHook = installPhaserStubHooks();
 const { TargetFocus } = await import('../src/rendering/target-focus.ts');
@@ -96,6 +97,7 @@ async function focusWorld(t: test.TestContext, options: { withCompanion?: boolea
     exits: [],
     enemySpawns: [{ id: 'slot', enemyId: 'enemy-snake-1', x: 80, y: 64 }],
   };
+  const movement = createFakeMovementWorld(new NavigationWorld(map));
   const calls: unknown[][] = [];
   const originalUpdate = TargetFocus.prototype.update;
   t.mock.method(TargetFocus.prototype, 'update', function (this: InstanceType<typeof TargetFocus>, ...args: Parameters<InstanceType<typeof TargetFocus>['update']>) {
@@ -107,6 +109,7 @@ async function focusWorld(t: test.TestContext, options: { withCompanion?: boolea
     hero,
     session,
     map,
+    movement,
     battleCatalog,
     items,
     characterStats: statsCatalog,
@@ -118,7 +121,7 @@ async function focusWorld(t: test.TestContext, options: { withCompanion?: boolea
     const enemy = world.combat.captureState().roster.enemies.find(entry => entry.key === 'slot')!;
     return { x: enemy.x, y: enemy.y };
   };
-  return { world, calls, playerPos, enemyPos };
+  return { world, movement, calls, playerPos, enemyPos };
 }
 
 test('operator target keeps the ring', async t => {
@@ -162,18 +165,15 @@ test('focus target is the last fallback', async t => {
   world.combat.destroy();
 });
 
-function worldVisual(world: Awaited<ReturnType<typeof focusWorld>>['world'], entityId: string) {
-  const movement = world.combat.movement as unknown as {
-    positions: Map<{ entity: { id: string }; container: { setVisible(value: boolean): unknown } }, unknown>;
-  };
+function worldVisual(movement: ReturnType<typeof createFakeMovementWorld>, entityId: string) {
   const visual = [...movement.positions.keys()].find(entry => entry.entity.id === entityId);
   assert.ok(visual, `未找到 ${entityId} 的视觉`);
   return visual;
 }
 
 test('hidden living target and hidden controlled player hide their focus rings', async t => {
-  const { world, calls, playerPos, enemyPos } = await focusWorld(t);
-  const enemyVisual = worldVisual(world, 'slot');
+  const { world, movement, calls, playerPos, enemyPos } = await focusWorld(t);
+  const enemyVisual = worldVisual(movement, 'slot');
   world.combat.selectEnemy('slot');
   world.combat.update(16, true);
   assert.deepEqual(calls.at(-1), [playerPos(), enemyPos(), 'slot', true, 16]);
