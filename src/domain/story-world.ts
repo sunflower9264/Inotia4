@@ -205,17 +205,6 @@ export class StoryWorldState {
   actorVisible(map: string, actor: string, characterId?: string): boolean {
     return !this.flags.has(this.absentKey(map, actor, characterId));
   }
-  /**
-   * 地图静态摆放不在 `entities` 表里。`remove-character` 对应原版按 ID 永久清场（0x25），
-   * 只要本图这个角色已经没有任何可见的剧情实例，就记永久的「本图缺少该角色」。
-   */
-  private recordCharacterAbsence(command: Extract<StoryWorldCommand, { kind: 'remove-character' }>): void {
-    if (!command.characterId) return;
-    const remaining = [...this.entities.values()].some(entity => entity.characterId === command.characterId
-      && entity.map === command.map && !entity.removed);
-    if (remaining) return;
-    this.flags.add(this.absentKey(command.map, command.characterId, command.characterId));
-  }
   /** 进行中遭遇的阻挡实体不进入持久 entities 表，随遭遇结束自动撤下。 */
   isEncounterBarrier(entityId: string, map?: string): boolean {
     for (const id of this.activeEncounterIds) {
@@ -348,8 +337,11 @@ export class StoryWorldState {
           this.rememberPermanentRemoval(entity);
           entity.removed = true;
         }
-        if (command.characterId) this.flags.add(clearedActorKey(command.map, command.characterId));
-        this.recordCharacterAbsence(command);
+        if (command.characterId) {
+          this.flags.add(clearedActorKey(command.map, command.characterId));
+          // 地图静态摆放不在 entities 表里，单独记下本图永久缺少该角色。
+          this.flags.add(this.absentKey(command.map, command.characterId, command.characterId));
+        }
         return;
       }
       case 'show': case 'hide': case 'remove': {

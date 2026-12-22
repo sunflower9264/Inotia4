@@ -9,7 +9,6 @@ import {
   type StoryNodeRef,
   type StoryScript,
 } from '../domain/story-graph.ts';
-import type { StoryWorldCommand } from '../domain/story-world.ts';
 
 export type QuestJumpMode = 'available' | 'active' | 'ready';
 
@@ -452,22 +451,6 @@ export function conditionReferencesFlag(condition: StoryCondition | undefined, f
   return storyConditionReferences(condition).flags.has(flag);
 }
 
-export function persistentWorldCommand(command: StoryWorldCommand, map: string): StoryWorldCommand | undefined {
-  switch (command.kind) {
-    case 'place':
-      if (command.scope === 'visit') return undefined;
-      return command.mapFromStage ? { ...command, entity: { ...command.entity, map } } : command;
-    case 'remove-character':
-      return command.mapFromStage ? { ...command, map } : command;
-    case 'enemy-location':
-      if (command.scope === 'visit') return undefined;
-      return command.mapFromStage && command.location ? { ...command, location: { ...command.location, map } } : command;
-    case 'remove-enemy': return { ...command, map: command.map ?? map };
-    case 'actor-visibility': case 'enemy-availability': case 'actor-appearance':
-    case 'exit': case 'flag': case 'choice': case 'remove': case 'show': case 'hide': return command;
-    default: return undefined;
-  }
-}
 
 export function cloneState(state: HistoryState): HistoryState {
   return {
