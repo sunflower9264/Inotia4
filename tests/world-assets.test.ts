@@ -132,6 +132,16 @@ test('enemy ids are a conservative superset across spawns, chests, springs, enco
     'enemy-bush-1', 'enemy-jar-1', 'enemy-box-1', 'jar-enemy']) assert.ok(ids.has(id), `missing ${id}`);
 });
 
+test('enemy ids include chest spawn enemies from conditional campaign placements', () => {
+  const input = inputs() as unknown as { campaign: { placements: unknown[] } };
+  input.campaign.placements.push({
+    id: 'cond-chest', map: 'map-a', actor: 'chest-actor', x: 0, y: 0,
+    condition: { type: 'flag', flag: 'open', value: true },
+  });
+  const ids = new Set(potentialMapEnemyIds({ ...map, entities: [] } as never, input as never, { entities: [] }));
+  assert.ok(ids.has('chest-enemy'), '条件宝箱摆放的生成敌人必须纳入保守预载');
+});
+
 test('shared entry assets include story effects and HUD art', () => {
   const keys = sharedEntryAssets(inputs()).map(asset => asset.key);
   assert.ok(keys.includes('hud.png'));

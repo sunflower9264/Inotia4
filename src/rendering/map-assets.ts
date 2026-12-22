@@ -189,6 +189,8 @@ export function potentialMapEnemyIds(map: WorldMap, input: WorldAssetInputs, opt
     if (spawn) ids.add(spawn.enemyId);
   };
   for (const entity of [...map.entities, ...(options.entities ?? [])]) addChest(entity.actor);
+  for (const placement of input.campaign.placements) if (placement.map === map.id) addChest(placement.actor);
+  for (const placement of input.campaign.mapEntryPlacements ?? []) if (placement.map === map.id) addChest(placement.actor);
   const hasSpring = map.entities.some(entity => entity.spring)
     || input.campaign.placements.some(placement => placement.map === map.id && placement.spring);
   if (hasSpring) for (const effect of input.springs.effects) if (effect.enemy) ids.add(effect.enemy);
