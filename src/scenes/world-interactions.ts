@@ -478,7 +478,6 @@ export class WorldInteractionCoordinator {
     } catch (error) {
       if (addedProjectedActor) host.projectedActorIds.delete(actor.id);
       lease.release();
-      host.refreshState();
       throw error;
     }
     host.storyEntityAssets.push(lease);
