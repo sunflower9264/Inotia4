@@ -1,0 +1,185 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { lintCode } from '../tools/lint-code.ts';
+
+interface FixtureOptions {
+  ratchet?: unknown;
+  files?: Record<string, string>;
+}
+
+function createFixture(t: test.TestContext, options: FixtureOptions = {}): string {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-lint-rules-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'tests', 'support'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'tests', 'helpers'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'tools'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'src'), { recursive: true });
+  if (options.ratchet !== undefined) {
+    fs.writeFileSync(path.join(root, 'tools', 'lint-code-ratchet.json'), JSON.stringify(options.ratchet), 'utf8');
+  }
+  for (const [relative, content] of Object.entries(options.files ?? {})) {
+    const full = path.join(root, relative);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, content, 'utf8');
+  }
+  return root;
+}
+
+function ruleSet(root: string, onlyFiles?: string[]): Set<string> {
+  return new Set(lintCode(root, onlyFiles).map(violation => violation.rule));
+}
+
+test('测试目录允许只读原型调用与 Object.hasOwn', t => {
+  const root = createFixture(t, {
+    files: {
+      'tests/read-only.test.ts': [
+        'export const hasComplete = (value: object) => Object.hasOwn(value, "completeText");',
+        'export const callMethod = (type: { prototype: { run: (self: unknown) => void } }, instance: unknown) => {',
+        '  type.prototype.run.call(instance);',
+        '  return Object.create(type.prototype);',
+        '};',
+        '',
+      ].join('\n'),
+    },
+  });
+  assert.deepEqual(lintCode(root), []);
+});
+
+test('测试目录拦截原型赋值、mock、defineProperty、assign、Reflect 与 setPrototypeOf', t => {
+  const root = createFixture(t, {
+    files: {
+      'tests/prototype-writes.test.ts': [
+        'class Service { run(): number { return 1; } }',
+        'export function tamper(mock: { method: (...args: unknown[]) => void; getter: (...args: unknown[]) => void }) {',
+        '  Service.prototype.run = () => 2;',
+        '  delete Service.prototype.run;',
+        '  mock.method(Service.prototype, "run", () => 3);',
+        '  mock.getter(Service.prototype, "run");',
+        '  Object.defineProperty(Service.prototype, "run", { value: () => 4 });',
+        '  Object.assign(Service.prototype, { run: () => 5 });',
+        '  Reflect.set(Service.prototype, "run", () => 6);',
+        '  Object.setPrototypeOf({}, Service.prototype);',
+        '}',
+        '',
+      ].join('\n'),
+    },
+  });
+  const rules = lintCode(root);
+  const prototypeHits = rules.filter(violation => violation.rule === 'no-prototype-tampering');
+  assert.equal(prototypeHits.length, 8);
+});
+
+test('测试目录拦截显式 any、内联导入类型、空 catch 与 @ts 抑制', t => {
+  const root = createFixture(t, {
+    files: {
+      'tests/legacy.test.ts': [
+        '// @ts-ignore legacy bypass',
+        'export const leak = (value: any): unknown => value;',
+        'export type InlineRef = import("./other.ts").Thing;',
+        'export function silent() {',
+        '  try { return 1; } catch {}',
+        '}',
+        '',
+      ].join('\n'),
+    },
+  });
+  const rules = ruleSet(root);
+  assert.ok(rules.has('no-explicit-any'));
+  assert.ok(rules.has('no-inline-import-type'));
+  assert.ok(rules.has('no-empty-catch'));
+  assert.ok(rules.has('no-ts-suppression'));
+});
+
+test('拦截浏览器自动化模块与浏览器二进制启动', t => {
+  const root = createFixture(t, {
+    files: {
+      'tests/browser.test.ts': [
+        'import { chromium } from "playwright";',
+        'import { browser } from "puppeteer";',
+        'export const launch = async (spawn: (command: string, args: string[]) => unknown) => {',
+        '  await import("playwright");',
+        '  spawn("chromium", ["--headless"]);',
+        '  return browser;',
+        '};',
+        '',
+      ].join('\n'),
+      'tests/browser-smoke.mjs': [
+        'import { launch } from "playwright";',
+        'export const run = () => launch();',
+        '',
+      ].join('\n'),
+      'tools/launch-browser.ts': [
+        'import { spawnSync } from "node:child_process";',
+        'export const run = () => spawnSync("google-chrome", ["--headless"]);',
+        '',
+      ].join('\n'),
+    },
+  });
+  const hits = lintCode(root).filter(violation => violation.rule === 'no-browser-automation');
+  assert.ok(hits.some(violation => violation.file === 'tests/browser.test.ts'));
+  assert.ok(hits.some(violation => violation.file === 'tests/browser-smoke.mjs'));
+  assert.ok(hits.some(violation => violation.file === 'tools/launch-browser.ts'));
+  const testHits = hits.filter(violation => violation.file === 'tests/browser.test.ts');
+  assert.equal(testHits.length, 4);
+});
+
+test('共享剧情测试驱动不得伪造 place 说话人，普通单测不受影响', t => {
+  const root = createFixture(t, {
+    files: {
+      'tests/support/fake-speaker.ts': 'export const command = { world: { kind: "place", entity: { id: "x" } } };\n',
+      'tests/helpers/fake-stage.ts': 'export const action = { kind: "place" };\n',
+      'tests/domain-story.test.ts': 'export const fixture = { kind: "place" };\n',
+    },
+  });
+  const hits = lintCode(root).filter(violation => violation.rule === 'no-imperative-test-speaker-fabrication');
+  assert.deepEqual(hits.map(violation => violation.file).sort(), [
+    'tests/helpers/fake-stage.ts',
+    'tests/support/fake-speaker.ts',
+  ]);
+});
+
+test('debug override 只允许基线文件的上限，共享驱动配额为零', t => {
+  const root = createFixture(t, {
+    ratchet: {
+      files: {
+        'tests/legacy-story.test.ts': { forceAvailable: 1, forceProgress: 2 },
+      },
+    },
+    files: {
+      'tests/legacy-story.test.ts': [
+        'export function legacy(book: { forceAvailable: (...args: unknown[]) => void; forceProgress: (...args: unknown[]) => void }) {',
+        '  book.forceAvailable("q", true);',
+        '  book.forceProgress("q", { status: "ready" });',
+        '  book.forceProgress("q", { status: "active" });',
+        '}',
+        '',
+      ].join('\n'),
+      'tests/new-story.test.ts': 'export const call = (book: { forceAvailable: (...args: unknown[]) => void }) => book.forceAvailable("q", true);\n',
+      'tests/support/helper.ts': 'export const call = (book: { installTrustedState: (state: unknown) => void }) => book.installTrustedState({});\n',
+    },
+  });
+  const violations = lintCode(root);
+  const leaks = violations.filter(violation => violation.rule === 'no-quest-debug-override-leak');
+  assert.deepEqual(leaks.map(violation => violation.file).sort(), ['tests/new-story.test.ts', 'tests/support/helper.ts']);
+});
+
+test('超过基线上限或基线文件缺失时报错', t => {
+  const root = createFixture(t, {
+    ratchet: { files: { 'tests/legacy-story.test.ts': { forceProgress: 1 } } },
+    files: {
+      'tests/legacy-story.test.ts': [
+        'export const call = (book: { forceProgress: (...args: unknown[]) => void }) => {',
+        '  book.forceProgress("q", {});',
+        '  book.forceProgress("q", {});',
+        '};',
+        '',
+      ].join('\n'),
+    },
+  });
+  const leaks = lintCode(root).filter(violation => violation.rule === 'no-quest-debug-override-leak');
+  assert.equal(leaks.length, 1);
+  assert.match(leaks[0]!.message, /forceProgress calls 2 exceed frozen allowance 1/);
+});

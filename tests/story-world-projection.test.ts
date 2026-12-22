@@ -187,14 +187,25 @@ test('story takeover settles confirmed deaths after stopping actions and invalid
   const calls:string[]=[];
   const origSuspend=world.combat.suspendPartyActions.bind(world.combat);
   t.mock.method(world.combat,'suspendPartyActions',()=>{calls.push('party');return origSuspend();});
-  const origCancel=CombatController.prototype.cancel;
-  t.mock.method(CombatController.prototype,'cancel',function(this:CombatController,...args:Parameters<CombatController['cancel']>){
-    const casterId=(this as unknown as {casterId?:string}).casterId;
-    if(casterId&&casterId!=='player'){
-      calls.push('enemy');
-    }
-    return origCancel.apply(this,args);
-  });
+  const combatInternals=world.combat as unknown as {
+    combat?:CombatController;
+    enemyManager:{arena:{controller?:{combatController?:CombatController}}[]};
+    partyCoordinator:{partyControllers:Map<string,CombatController>};
+  };
+  const controllers=new Set<CombatController>();
+  if(combatInternals.combat)controllers.add(combatInternals.combat);
+  for(const entry of combatInternals.enemyManager.arena)if(entry.controller?.combatController)controllers.add(entry.controller.combatController);
+  for(const controller of combatInternals.partyCoordinator.partyControllers.values())controllers.add(controller);
+  for(const controller of controllers){
+    const origCancel=controller.cancel.bind(controller);
+    const casterId=(controller as unknown as {casterId?:string}).casterId;
+    t.mock.method(controller,'cancel',(...args:Parameters<CombatController['cancel']>)=>{
+      if(casterId&&casterId!=='player'){
+        calls.push('enemy');
+      }
+      return origCancel(...args);
+    });
+  }
   const movement=world.scene.movement!;
   const origStop=movement.stop.bind(movement);
   t.mock.method(movement,'stop',(visual:Parameters<typeof movement.stop>[0])=>{

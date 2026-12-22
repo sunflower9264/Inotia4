@@ -1,0 +1,78 @@
+{
+  "description": "冻结的剧情测试 debug override 调用上限，只允许随重构递减。",
+  "total": 100,
+  "files": {
+    "tests/declarative-placement-phases.test.ts": {
+      "forceProgress": 1
+    },
+    "tests/main-quest-overhaul-endgame.test.ts": {
+      "forceAvailable": 2,
+      "forceProgress": 4
+    },
+    "tests/main-quest-overhaul-memory.test.ts": {
+      "forceAvailable": 2
+    },
+    "tests/main-quest-overhaul-phase1.test.ts": {
+      "forceAvailable": 14
+    },
+    "tests/main-quest-overhaul-phase2.test.ts": {
+      "forceAvailable": 10,
+      "forceProgress": 5
+    },
+    "tests/main-quest-overhaul-phase3.test.ts": {
+      "forceAvailable": 2,
+      "forceProgress": 2
+    },
+    "tests/main-quest-overhaul-phase4.test.ts": {
+      "forceAvailable": 2
+    },
+    "tests/main-quest-overhaul-side.test.ts": {
+      "forceAvailable": 2,
+      "forceProgress": 2
+    },
+    "tests/main-story-presentation-batch1.test.ts": {
+      "forceAvailable": 4,
+      "forceProgress": 1
+    },
+    "tests/main-story-presentation-batch2.test.ts": {
+      "forceAvailable": 4,
+      "forceProgress": 1
+    },
+    "tests/off-journal-runtime-e2e.test.ts": {
+      "forceAvailable": 4,
+      "forceProgress": 1
+    },
+    "tests/quest-book-forced-available.test.ts": {
+      "forceAvailable": 3,
+      "forceProgress": 1,
+      "installTrustedState": 1
+    },
+    "tests/quest-book.test.ts": {
+      "forceProgress": 6,
+      "installTrustedState": 4
+    },
+    "tests/quest-enemy-story-removals.test.ts": {
+      "forceProgress": 2
+    },
+    "tests/quest-ready-map-gate.test.ts": {
+      "forceAvailable": 8
+    },
+    "tests/quest-redesign-batch5.test.ts": {
+      "forceAvailable": 4
+    },
+    "tests/session-quest-core.test.ts": {
+      "forceProgress": 1,
+      "installTrustedState": 1
+    },
+    "tests/story-negative-matrix.test.ts": {
+      "forceAvailable": 2,
+      "forceProgress": 2
+    },
+    "tests/story-quest-matrix.test.ts": {
+      "forceAvailable": 1
+    },
+    "tests/world-enemies.test.ts": {
+      "forceProgress": 1
+    }
+  }
+}

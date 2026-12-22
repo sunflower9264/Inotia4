@@ -43,9 +43,8 @@ test('正式资源里的每一层都能画',()=>{
 
 /**
  * `world.json` 的剧情特效也来自同一个导出器。运算名与绘制方式是导出器
- * （`work/tools/game_content/blend.py` 的 `OPERATIONS`）与运行时之间的契约，
- * 这里逐层过一遍，就把它锁在出厂数据上：导出器改了名字而运行时没跟上，
- * 会在这里报「未核实的颜色运算」，而不是等到某个特效画错。
+ * 的 `OPERATIONS` 表与运行时之间的契约，这里逐层过一遍，就把它锁在出厂数据上：
+ * 导出器改了名字而运行时没跟上，会在这里报「未核实的颜色运算」，而不是等到某个特效画错。
  */
 test('剧情特效的每一层也都能画',()=>{
   const world=JSON.parse(fs.readFileSync(path.join(root,'../public/content/world.json'),'utf8'));

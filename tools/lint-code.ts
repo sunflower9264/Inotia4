@@ -57,6 +57,184 @@ const ALLOWED_URL_LITERALS = new Set<string>(['http://www.w3.org/2000/svg']);
 const STALE_WORK_REF = new RegExp('\\bwork/(?:findings|tools)/');
 const TS_SUPPRESSION_REF = /@ts-(?:ignore|expect-error|nocheck)\b/;
 
+const PROTOTYPE_MOCK_METHODS = new Set<string>(['method', 'getter', 'setter', 'property']);
+const PROTOTYPE_MUTATING_CALLS = new Set<string>([
+  'Object.defineProperty',
+  'Object.assign',
+  'Reflect.set',
+  'Reflect.deleteProperty',
+  'Reflect.defineProperty',
+]);
+const PROTOTYPE_SET_CALLS = new Set<string>(['Object.setPrototypeOf', 'Reflect.setPrototypeOf']);
+const BROWSER_MODULE_PATTERN = /^(?:playwright|@playwright\/test|puppeteer|puppeteer-core|selenium-webdriver|webdriverio)(?:\/|$)/;
+const BROWSER_BINARY_PATTERN = /\b(?:chromium|google-chrome|chrome|firefox|playwright|puppeteer)\b/i;
+const SPAWN_CALLS = new Set<string>(['spawn', 'spawnSync', 'exec', 'execSync', 'execFile', 'execFileSync']);
+const DEBUG_OVERRIDE_METHODS = new Set<string>(['forceAvailable', 'forceProgress', 'installTrustedState']);
+
+interface LintRatchet {
+  files?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+}
+
+function loadRatchet(rootDir: string): LintRatchet {
+  const file = path.join(rootDir, 'tools', 'lint-code-ratchet.json');
+  if (!fs.existsSync(file)) return { files: {} };
+  const raw: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { files: {} };
+  const source = (raw as { files?: unknown }).files;
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return { files: {} };
+  const files: Record<string, Record<string, number>> = {};
+  for (const [fileKey, value] of Object.entries(source as Record<string, unknown>)) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const counts: Record<string, number> = {};
+    for (const [method, count] of Object.entries(value as Record<string, unknown>)) {
+      if (typeof count === 'number' && Number.isInteger(count) && count >= 0) counts[method] = count;
+    }
+    files[fileKey] = counts;
+  }
+  return { files };
+}
+
+function isPrototypeAccess(node: ts.Node): boolean {
+  if (ts.isPropertyAccessExpression(node) && node.name.text === 'prototype') return true;
+  return (
+    ts.isElementAccessExpression(node) &&
+    !!node.argumentExpression &&
+    ts.isStringLiteralLike(node.argumentExpression) &&
+    node.argumentExpression.text === 'prototype'
+  );
+}
+
+function containsPrototypeAccess(node: ts.Node, aliases?: ReadonlySet<string>): boolean {
+  let found = false;
+  const walk = (current: ts.Node): void => {
+    if (found) return;
+    if (isPrototypeAccess(current)) {
+      found = true;
+      return;
+    }
+    if (aliases && ts.isIdentifier(current) && aliases.has(current.text) && !isPropertyOrDeclName(current)) {
+      found = true;
+      return;
+    }
+    ts.forEachChild(current, walk);
+  };
+  walk(node);
+  return found;
+}
+
+function collectPrototypeAliases(sourceFile: ts.SourceFile): Set<string> {
+  const aliases = new Set<string>();
+  const walk = (node: ts.Node): void => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer &&
+      isPrototypeAccess(node.initializer)
+    ) {
+      aliases.add(node.name.text);
+    }
+    ts.forEachChild(node, walk);
+  };
+  walk(sourceFile);
+  return aliases;
+}
+
+function isPrototypeWriteTarget(node: ts.Expression, aliases?: ReadonlySet<string>): boolean {
+  if (isPrototypeAccess(node)) return true;
+  if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+    return isPrototypeAccess(node.expression) || (!!aliases && ts.isIdentifier(node.expression) && aliases.has(node.expression.text));
+  }
+  return !!aliases && ts.isIdentifier(node) && aliases.has(node.text);
+}
+
+function calleeText(node: ts.Expression, sourceFile: ts.SourceFile): string {
+  if (ts.isPropertyAccessExpression(node)) {
+    return `${node.expression.getText(sourceFile)}.${node.name.text}`;
+  }
+  if (ts.isIdentifier(node)) return node.text;
+  return node.getText(sourceFile);
+}
+
+function importSpecifierName(node: ts.Node): string | undefined {
+  if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+    return node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier) ? node.moduleSpecifier.text : undefined;
+  }
+  if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) {
+    const expression = node.moduleReference.expression;
+    return ts.isStringLiteralLike(expression) ? expression.text : undefined;
+  }
+  if (ts.isLiteralTypeNode(node) && ts.isStringLiteralLike(node.literal)) return node.literal.text;
+  return undefined;
+}
+
+function debugOverrideMethod(call: ts.CallExpression): string | undefined {
+  const expression = call.expression;
+  if (ts.isPropertyAccessExpression(expression) && DEBUG_OVERRIDE_METHODS.has(expression.name.text)) {
+    return expression.name.text;
+  }
+  if (
+    ts.isElementAccessExpression(expression) &&
+    expression.argumentExpression &&
+    ts.isStringLiteralLike(expression.argumentExpression) &&
+    DEBUG_OVERRIDE_METHODS.has(expression.argumentExpression.text)
+  ) {
+    return expression.argumentExpression.text;
+  }
+  return undefined;
+}
+
+function literalTexts(node: ts.Node): string[] {
+  const texts: string[] = [];
+  const walk = (current: ts.Node): void => {
+    if (ts.isStringLiteral(current) || ts.isNoSubstitutionTemplateLiteral(current)) texts.push(current.text);
+    ts.forEachChild(current, walk);
+  };
+  walk(node);
+  return texts;
+}
+
+function browserAutomationViolations(
+  fullPath: string,
+  rel: string,
+  content: string,
+  violations: LintViolation[],
+  scriptKind: ts.ScriptKind = ts.ScriptKind.TS,
+): void {
+  const sourceFile = ts.createSourceFile(fullPath, content, ts.ScriptTarget.Latest, true, scriptKind);
+  const lineOf = (node: ts.Node): number => sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
+  const visit = (node: ts.Node): void => {
+    const line = lineOf(node);
+    const specifier = importSpecifierName(node);
+    if (specifier && BROWSER_MODULE_PATTERN.test(specifier)) {
+      violations.push({ file: rel, line, rule: 'no-browser-automation', message: `Browser automation module "${specifier}" is forbidden` });
+    }
+    if (ts.isCallExpression(node)) {
+      const expression = node.expression;
+      const isDynamicImport = expression.kind === ts.SyntaxKind.ImportKeyword;
+      const isRequire = ts.isIdentifier(expression) && expression.text === 'require';
+      if ((isDynamicImport || isRequire) && node.arguments.length > 0) {
+        for (const text of literalTexts(node.arguments[0]!)) {
+          if (BROWSER_MODULE_PATTERN.test(text)) {
+            violations.push({ file: rel, line, rule: 'no-browser-automation', message: `Browser automation module "${text}" is forbidden` });
+          }
+        }
+      }
+      const name = calleeText(expression, sourceFile).split('.').at(-1);
+      if (name && SPAWN_CALLS.has(name)) {
+        for (const argument of node.arguments) {
+          for (const text of literalTexts(argument)) {
+            if (BROWSER_BINARY_PATTERN.test(text)) {
+              violations.push({ file: rel, line, rule: 'no-browser-automation', message: `Launching browser binary in "${text}" is forbidden` });
+            }
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+}
+
 function isPropertyOrDeclName(id: ts.Identifier): boolean {
   const parent = id.parent;
   if (ts.isPropertyAccessExpression(parent) && parent.name === id) return true;
@@ -192,11 +370,24 @@ function normalizeSelectedFiles(rootDir: string, onlyFiles: readonly string[]): 
 
 export function lintCode(rootDir: string, onlyFiles?: readonly string[]): LintViolation[] {
   const violations: LintViolation[] = [];
+  const ratchet = loadRatchet(rootDir);
   const files = onlyFiles !== undefined
     ? normalizeSelectedFiles(rootDir, onlyFiles)
     : [path.join(rootDir, 'src'), path.join(rootDir, 'tools')]
         .flatMap(dir => collectTsFiles(dir))
         .concat(collectTsFiles(path.join(rootDir, 'tests')));
+
+  if (onlyFiles === undefined) {
+    const testsDir = path.join(rootDir, 'tests');
+    if (fs.existsSync(testsDir)) {
+      for (const entry of fs.readdirSync(testsDir, { withFileTypes: true })) {
+        if (!entry.isFile() || !entry.name.endsWith('.mjs')) continue;
+        const fullPath = path.join(testsDir, entry.name);
+        const rel = toPosix(path.relative(rootDir, fullPath));
+        browserAutomationViolations(fullPath, rel, fs.readFileSync(fullPath, 'utf8'), violations, ts.ScriptKind.JS);
+      }
+    }
+  }
 
   for (const fullPath of files) {
     const rel = toPosix(path.relative(rootDir, fullPath));
@@ -207,6 +398,10 @@ export function lintCode(rootDir: string, onlyFiles?: readonly string[]): LintVi
     const isSrcNonGenerated = rel.startsWith('src/') && !rel.startsWith('src/generated/');
     const isRendering = rel.startsWith('src/rendering/') && !DIRECT_SCENE_LOAD_ALLOWLIST.has(rel);
     const isInSrc = rel.startsWith('src/');
+    const isTestSupport = rel.startsWith('tests/support/') || rel.startsWith('tests/helpers/');
+    const overrideCounts = new Map<string, number>();
+    const ratchetEntry = ratchet.files?.[rel] ?? {};
+    const prototypeAliases = isTests ? collectPrototypeAliases(sourceFile) : new Set<string>();
 
     if (isTests && rel.endsWith('.test.ts') && path.posix.dirname(rel) !== 'tests') {
       violations.push({
@@ -225,16 +420,17 @@ export function lintCode(rootDir: string, onlyFiles?: readonly string[]): LintVi
       }
     }
 
-    if (isSrcOrTools) collectCommentViolations(rel, content, violations);
+    if (isSrcOrTools || isTests) collectCommentViolations(rel, content, violations);
+    browserAutomationViolations(fullPath, rel, content, violations);
 
     const visit = (node: ts.Node): void => {
       const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
 
-      if (isSrcOrTools && node.kind === ts.SyntaxKind.AnyKeyword) {
+      if (node.kind === ts.SyntaxKind.AnyKeyword) {
         violations.push({ file: rel, line, rule: 'no-explicit-any', message: 'Explicit `any` is forbidden' });
       }
 
-      if (isSrcOrTools && ts.isImportTypeNode(node)) {
+      if (ts.isImportTypeNode(node)) {
         violations.push({ file: rel, line, rule: 'no-inline-import-type', message: 'Use top-level `import type` instead of inline `import(...)` type expressions' });
       }
 
@@ -298,11 +494,68 @@ export function lintCode(rootDir: string, onlyFiles?: readonly string[]): LintVi
         });
       }
 
-      if (isSrcOrTools && ts.isCatchClause(node) && node.block.statements.length === 0 && !EMPTY_CATCH_ALLOWLIST.has(rel)) {
+      if ((isSrcOrTools || isTests) && ts.isCatchClause(node) && node.block.statements.length === 0 && !EMPTY_CATCH_ALLOWLIST.has(rel)) {
         const inner = content.slice(node.block.getStart(sourceFile) + 1, node.block.getEnd() - 1).trim();
         if (!inner) {
           violations.push({ file: rel, line, rule: 'no-empty-catch', message: 'Empty catch block without explanatory comment' });
         }
+      }
+
+      if (isTests) {
+        if (
+          ts.isBinaryExpression(node) &&
+          node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+          node.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
+          isPrototypeWriteTarget(node.left, prototypeAliases)
+        ) {
+          violations.push({ file: rel, line, rule: 'no-prototype-tampering', message: 'Tests must not assign to a production prototype' });
+        }
+        if (ts.isDeleteExpression(node) && isPrototypeWriteTarget(node.expression, prototypeAliases)) {
+          violations.push({ file: rel, line, rule: 'no-prototype-tampering', message: 'Tests must not delete production prototype members' });
+        }
+        if (ts.isCallExpression(node)) {
+          const name = calleeText(node.expression, sourceFile);
+          const lastPart = name.split('.').at(-1) ?? '';
+          const firstArgument = node.arguments[0];
+          if (firstArgument && PROTOTYPE_MOCK_METHODS.has(lastPart) && containsPrototypeAccess(firstArgument, prototypeAliases)) {
+            violations.push({ file: rel, line, rule: 'no-prototype-tampering', message: `Tests must not mock production prototype via ${lastPart}(...)` });
+          }
+          const objectMethod = name.startsWith('Object.') || name.startsWith('Reflect.');
+          if (objectMethod && PROTOTYPE_SET_CALLS.has(name)) {
+            violations.push({ file: rel, line, rule: 'no-prototype-tampering', message: `Tests must not call ${name}` });
+          }
+          if (objectMethod && PROTOTYPE_MUTATING_CALLS.has(name) && firstArgument && containsPrototypeAccess(firstArgument, prototypeAliases)) {
+            violations.push({ file: rel, line, rule: 'no-prototype-tampering', message: `Tests must not modify a production prototype via ${name}` });
+          }
+          const secondArgument = node.arguments[1];
+          if (
+            objectMethod &&
+            lastPart === 'defineProperty' &&
+            secondArgument &&
+            ts.isStringLiteralLike(secondArgument) &&
+            secondArgument.text === 'prototype'
+          ) {
+            violations.push({ file: rel, line, rule: 'no-prototype-tampering', message: 'Tests must not redefine a prototype property' });
+          }
+          const overrideMethod = debugOverrideMethod(node);
+          if (overrideMethod) overrideCounts.set(overrideMethod, (overrideCounts.get(overrideMethod) ?? 0) + 1);
+        }
+      }
+
+      if (
+        isTestSupport &&
+        ts.isPropertyAssignment(node) &&
+        ((ts.isIdentifier(node.name) && node.name.text === 'kind') ||
+          (ts.isStringLiteralLike(node.name) && node.name.text === 'kind')) &&
+        ts.isStringLiteralLike(node.initializer) &&
+        node.initializer.text === 'place'
+      ) {
+        violations.push({
+          file: rel,
+          line,
+          rule: 'no-imperative-test-speaker-fabrication',
+          message: 'Shared story test drivers must not fabricate speakers with kind: place',
+        });
       }
 
       if (
@@ -345,6 +598,18 @@ export function lintCode(rootDir: string, onlyFiles?: readonly string[]): LintVi
     };
 
     visit(sourceFile);
+
+    for (const [method, count] of overrideCounts) {
+      const allowed = isTestSupport ? 0 : (ratchetEntry[method] ?? 0);
+      if (count > allowed) {
+        violations.push({
+          file: rel,
+          line: 1,
+          rule: 'no-quest-debug-override-leak',
+          message: `${method} calls ${count} exceed frozen allowance ${allowed}; zero in tests/support and tests/helpers`,
+        });
+      }
+    }
   }
 
   return violations;
@@ -365,7 +630,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   } else {
     const fileCount = onlyFiles !== undefined
       ? normalizeSelectedFiles(root, onlyFiles).length
-      : collectTsFiles(path.join(root, 'src')).length + collectTsFiles(path.join(root, 'tools')).length;
+      : collectTsFiles(path.join(root, 'src')).length +
+        collectTsFiles(path.join(root, 'tools')).length +
+        collectTsFiles(path.join(root, 'tests')).length;
     console.log(`lint-code 通过：已检查 ${fileCount} 个 TypeScript 文件，0 处违规。`);
   }
 }
