@@ -5,7 +5,7 @@ import { faceTarget } from '../domain/basic-attack.ts';
 import { canReachChest, CHEST_OPEN_MS } from '../domain/chests.ts';
 import type { ActorDefinition, ActorMarker, ClipName, EntityPlacement, Facing, WorldMap } from '../domain/content.ts';
 import type { DropCatalog } from '../domain/drops.ts';
-import { pickNearestInteractionTarget, resolveInteraction } from '../domain/interaction.ts';
+import { pickNearestInteractionTarget, resolveWorldEntityInteraction } from '../domain/interaction.ts';
 import { innRestQuote, payForInnRest } from '../domain/inns.ts';
 import { summonLampMerchant as registerLampMerchant } from '../domain/lamp-merchant.ts';
 import { pullLegendaryWeapon } from '../domain/legendary-weapon.ts';
@@ -225,28 +225,16 @@ export class WorldInteractionCoordinator {
     else this.host.facing = facing;
   }
 
-  private takesQuestSlot(entity: EntityPlacement): boolean {
-    const session = this.host.app.session;
-    if (session.canInteract(entity.objective ?? entity.actor, entity.id, entity.characterId)) return true;
-    const quest = session.npcQuestSlot(entity.actor, entity.characterId, entity.id);
-    return !!quest && ['available', 'ready'].includes(session.status(quest.id));
-  }
-
   interact(): boolean {
     const host = this.host;
     if (!host.canControl) return false;
     this.updateInteractionTarget();
     if (!host.near) return false;
     const target = host.near;
-    const chest = !!target.actor.chest;
-    const spring = !!target.entity.spring;
-    const service = target.actor.service;
-    const shop = !chest && !spring && !service ? !!host.app.shops.shops[target.entity.actor] : false;
-    const questSlot = Boolean(
-      !chest && !spring && (service || (shop && !target.entity.objective))
-      && (this.takesQuestSlot(target.entity) || host.app.session.hasNearEvent?.(target.entity, host.map?.id)),
-    );
-    const action = resolveInteraction({ chest, spring, service, objective: !!target.entity.objective, questSlot, shop });
+    const action = resolveWorldEntityInteraction(host.app.session, target.entity, target.actor, {
+      mapId: host.map?.id,
+      hasShop: !!host.app.shops?.shops[target.entity.actor],
+    });
     globalThis.storyDiagnostics?.record('interact', {
       action: action.kind, target: target.entity.id, actor: target.entity.actor ?? null, map: host.map?.id ?? null,
     }, false);

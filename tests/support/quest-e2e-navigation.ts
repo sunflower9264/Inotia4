@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import type { ActorDefinition, EntityPlacement, WorldMap } from '../../src/domain/content.ts';
 import { withinInteractionRange } from '../../src/domain/interaction.ts';
-import { authoredPlacements } from '../../src/domain/map-placement.ts';
 import { overlapsFootRect, type GameRectangle, type Point } from '../../src/domain/navigation.ts';
 import { mirroredCollision, NavigationWorld } from '../../src/domain/navigation-world.ts';
 import type { Session } from '../../src/domain/session.ts';
 import type { StoryEvent } from '../../src/domain/story-graph.ts';
 import { storyExitId } from '../../src/domain/story-world.ts';
+import { projectVisibleMapEntities } from '../../src/domain/world-entity-visibility.ts';
 import type { ContentSourceIndexes, QuestHarnessContent } from './quest-e2e-indexes.ts';
 
 export type ObstacleTarget =
@@ -33,24 +33,39 @@ export function createQuestNavigation(
 
   const visibleEntities = (mapId?: string): EntityPlacement[] => {
     const map = mapId ? content.maps.get(mapId)! : currentMapObj();
-    const ver = `${session.storyWorld.revision}\0${session.questBook.version}\0${session.runtimeRevision}\0${session.hero?.level ?? 1}\0${session.party?.activeRevision ?? 0}`;
+    const ver = [
+      session.storyWorld.revision,
+      session.questBook.version,
+      session.runtimeRevision,
+      session.hero?.level ?? 1,
+      session.party?.activeRevision ?? 0,
+      session.chests.revision,
+      session.legendaryWeapons.revision,
+      session.bag?.revision ?? 0,
+      session.money ?? 0,
+      session.restorationVersion ?? 0,
+    ].join('\0');
     if (ver !== visCacheVer) {
       visCacheVer = ver;
       visCacheByMap.clear();
     }
     const hit = visCacheByMap.get(map.id);
     if (hit) return hit;
-    const authored = sources.placementsByMap.get(map.id) ?? authoredPlacements(map, content.campaign);
-    const activeAuthored = authored.filter(entity => session.visible(entity));
-    const base = map.entities
-      .filter(
-        entity =>
-          !activeAuthored.some(a => (a.characterId && entity.characterId ? a.characterId === entity.characterId : a.actor === entity.actor)),
-      )
-      .map(entity => ({ ...entity, authority: 'static' as const }));
-    const projected = session.storyWorld
-      .projectEntities(map.id, [...base, ...authored], authored)
-      .filter(entity => session.visible(entity) && session.isActorVisible(map.id, entity));
+    const authored = sources.placementsByMap.get(map.id);
+    const projected = projectVisibleMapEntities({
+      session,
+      map,
+      campaign: content.campaign,
+      actors: content.world.actors,
+      ...(authored ? { authoredEntities: authored } : {}),
+      actorAppearance: actor => session.storyWorld.actorAppearance(actor),
+    })
+      .filter(entity => entity.visible)
+      .map(entity => {
+        const placement: EntityPlacement & { visible?: boolean } = { ...entity };
+        delete placement.visible;
+        return placement;
+      });
     visCacheByMap.set(map.id, projected);
     return projected;
   };

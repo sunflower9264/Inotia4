@@ -4,7 +4,7 @@ import type { Session } from './session.ts';
 
 type InteractionService = NonNullable<ActorDefinition['service']>;
 
-type InteractionAction =
+export type InteractionAction =
   | { kind: 'chest' }
   | { kind: 'spring' }
   | { kind: 'crafting' }
@@ -33,6 +33,42 @@ export function resolveInteraction(target: InteractionTarget): InteractionAction
   if (target.service === 'innkeeper') return { kind: 'innkeeper' };
   if (target.shop && !target.objective && !target.questSlot) return { kind: 'shop' };
   return { kind: 'story' };
+}
+
+export interface ResolveWorldEntityInteractionOptions {
+  readonly mapId?: string;
+  readonly hasShop: boolean;
+  readonly canInteractObjective?: boolean;
+}
+
+/** 正式世界与测试驱动共用的交互真值表：统一按实体、角色与地图判定任务槽、目标与近身事件。 */
+export function resolveWorldEntityInteraction(
+  session: Pick<Session, 'canInteract' | 'npcQuestSlot' | 'status' | 'hasNearEvent'>,
+  entity: EntityPlacement,
+  actor: ActorDefinition,
+  options: ResolveWorldEntityInteractionOptions,
+): InteractionAction {
+  const { mapId, hasShop } = options;
+  const chest = !!actor.chest;
+  const spring = !!entity.spring;
+  const service = actor.service;
+  const shop = !chest && !spring && !service && hasShop;
+  const objective = options.canInteractObjective
+    ?? session.canInteract(entity.objective ?? entity.actor, entity.id, entity.characterId);
+  const slot = session.npcQuestSlot(entity.actor, entity.characterId, entity.id, mapId);
+  const takesQuestSlot =
+    objective ||
+    (!!slot && (session.status(slot.id) === 'available' || session.status(slot.id) === 'ready')) ||
+    session.hasNearEvent(entity, mapId);
+  const questSlot = !chest && !spring && (!!service || (shop && !objective)) && takesQuestSlot;
+  return resolveInteraction({
+    chest,
+    spring,
+    service,
+    objective,
+    questSlot,
+    shop,
+  });
 }
 
 export type InteractionSessionReader = Pick<Session, 'npcQuestSlot' | 'canInteract' | 'status' | 'markerActor'> & {

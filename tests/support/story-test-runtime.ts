@@ -15,7 +15,7 @@ import { groundLootFor } from '../../src/domain/ground-loot.ts';
 import {
   interactionCandidateRank,
   pickNearestInteractionTarget,
-  resolveInteraction,
+  resolveWorldEntityInteraction,
   withinInteractionRange,
 } from '../../src/domain/interaction.ts';
 import { overlapsFootRect, type Point } from '../../src/domain/navigation.ts';
@@ -642,25 +642,8 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
   };
 
   const resolveEntityAction = (curEntity: EntityPlacement, actor: ActorDefinition, targetMap: string) => {
-    const chest = !!actor.chest;
-    const spring = !!curEntity.spring;
-    const service = actor.service;
     const hasShop = content.shopActors?.has(curEntity.actor) ?? false;
-    const shop = !chest && !spring && !service ? hasShop : false;
-    const questInSlot = session.npcQuestSlot(curEntity.actor, curEntity.characterId, curEntity.id);
-    const takesQuestSlot =
-      session.canInteract(curEntity.objective ?? curEntity.actor, curEntity.id, curEntity.characterId) ||
-      (!!questInSlot && ['available', 'ready'].includes(session.status(questInSlot.id))) ||
-      !!session.hasNearEvent?.(curEntity, targetMap);
-    const questSlot = Boolean(!chest && !spring && (service || (shop && !curEntity.objective)) && takesQuestSlot);
-    return resolveInteraction({
-      chest,
-      spring,
-      service,
-      objective: !!curEntity.objective && session.canInteract(curEntity.objective, curEntity.id),
-      questSlot,
-      shop,
-    });
+    return resolveWorldEntityInteraction(session, curEntity, actor, { mapId: targetMap, hasShop });
   };
 
   const interactWithEntity = async (

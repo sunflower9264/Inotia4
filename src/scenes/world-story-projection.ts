@@ -4,9 +4,12 @@ import type { StoryContext } from '../application/ports.ts';
 import type { SaveWorldResult, StoryWorldViewSnapshot } from '../application/world-snapshot.ts';
 import type { ActorDefinition, ClipName, EntityPlacement, ExitFacing, Facing, TravelDestination, WorldMap } from '../domain/content.ts';
 import { freezeSnapshot, storyDevMode } from '../domain/dev-mode.ts';
-import { resolveMapActors } from '../domain/map-placement.ts';
 import { storyConditionReferences } from '../domain/story-condition.ts';
-import { isWorldEntityVisible } from '../domain/world-entity-visibility.ts';
+import {
+  isWorldEntityVisible,
+  projectVisibleMapEntities,
+  type ProjectedMapEntity,
+} from '../domain/world-entity-visibility.ts';
 import { actorWorldPlacement, type SceneActorState, type SceneSnapshot } from '../domain/scene-snapshot.ts';
 import type { SpringCatalog } from '../domain/springs.ts';
 import type { StoryStageSnapshot } from '../domain/story-performance.ts';
@@ -156,32 +159,27 @@ export class WorldStoryProjectionSync {
     return this.appearanceIdOf(entity);
   }
 
-  private projectedWorldEntities(): EntityPlacement[] {
+  private projectedWorldEntities(includeFading = false): ProjectedMapEntity[] {
     const host = this.host;
-    const map = host.map!;
-    const campaign = host.app.campaign;
     const session = host.app.session;
-    const resolved = resolveMapActors({
-      base: host.baseEntities,
-      map,
-      campaign,
-      active: entity => session.visible(entity),
+    return projectVisibleMapEntities({
+      session,
+      map: host.map!,
+      campaign: host.app.campaign,
+      actors: host.app.world?.actors ?? {},
+      baseEntities: host.baseEntities,
+      actorAppearance: actor => this.appearanceIdOf({ actor }),
+      ...(includeFading && host.chestFades.size > 0
+        ? { fadingEntityIds: new Set(host.chestFades.keys()) }
+        : {}),
     });
-    return session.storyWorld.projectEntities(map.id, resolved, campaign.placements ?? []);
   }
 
-  private filterVisibleEntities(mapId: string, entities: readonly EntityPlacement[]): EntityPlacement[] {
-    const host = this.host;
-    const session = host.app.session;
-    return entities.filter(entity => {
-      const appearanceId = this.appearanceIdOf(entity);
-      const actor = host.app.world?.actors?.[appearanceId];
-      return isWorldEntityVisible(session, {
-        mapId,
-        entity,
-        actor,
-        isFadingOut: host.chestFades.has(entity.id),
-      });
+  private filterVisibleEntities(entities: readonly ProjectedMapEntity[]): EntityPlacement[] {
+    return entities.filter(entity => entity.visible).map(entity => {
+      const placement: EntityPlacement & { visible?: boolean } = { ...entity };
+      delete placement.visible;
+      return placement;
     });
   }
 
@@ -318,7 +316,7 @@ export class WorldStoryProjectionSync {
     if (!this.hasManagedWorldEntities()) return false;
     const host = this.host;
     const map = host.map!;
-    const desiredVisible = this.filterVisibleEntities(map.id, this.projectedWorldEntities());
+    const desiredVisible = this.filterVisibleEntities(this.projectedWorldEntities(true));
     const desiredById = new Map(desiredVisible.map(entity => [entity.id, entity]));
     const missingActorIds = new Set<string>();
     const existingById = new Map<string, WorldCharacter>();
@@ -513,11 +511,7 @@ export class WorldStoryProjectionSync {
           entity.spring && session.springs?.isEmpty?.(map.id, entity.id)
             ? host.app.world?.actors?.[host.springCatalog?.empty ?? ''] ?? original
             : original;
-        const visible = isWorldEntityVisible(session, {
-          mapId: map.id,
-          entity,
-          actor: original,
-        });
+        const visible = entity.visible;
         const facing =
           session.storyWorld?.entity?.(entity.id)?.facing ??
           entity.facing ??
@@ -687,7 +681,7 @@ export class WorldStoryProjectionSync {
     if (location && !host.worldReady()) await host.recoverWorld(signal);
     if (!host.worldReady()) throw new Error('正式地图尚未就绪');
     host.app.director.onSkipProgress?.('assets-start');
-    const projected = this.filterVisibleEntities(host.map!.id, this.projectedWorldEntities());
+    const projected = this.filterVisibleEntities(this.projectedWorldEntities(true));
     const projectedActors = projected.map(entity => host.app.session.storyWorld.actorAppearance(entity.actor));
     if (projected.some(entity => entity.spring) && host.springCatalog) projectedActors.push(host.springCatalog.empty);
     const needed = [...new Set(projectedActors)].filter(id => !host.projectedActorIds.has(id));

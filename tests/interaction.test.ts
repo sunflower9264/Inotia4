@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import type { ActorDefinition, EntityPlacement } from '../src/domain/content.ts';
 import {
   interactionCandidateRank,
   pickNearestInteractionTarget,
   resolveInteraction,
+  resolveWorldEntityInteraction,
   withinInteractionRange,
+  type InteractionAction,
   type InteractionSessionReader,
   type InteractionTarget,
 } from '../src/domain/interaction.ts';
+import type { Session } from '../src/domain/session.ts';
 import { runEntityInteraction, type StoryNpcInteractionHost } from '../src/domain/story-npc-interactions.ts';
 
 const base: InteractionTarget = {
@@ -135,4 +139,191 @@ test('runEntityInteraction skips checkpoint and questNotice when accept or compl
     assert.equal(checkpoints, 0, `${status} 失败不记检查点`);
     assert.deepEqual(notices, [], `${status} 失败不弹任务提示`);
   }
+});
+
+type WorldInteractionSession = Pick<Session, 'canInteract' | 'npcQuestSlot' | 'status' | 'hasNearEvent'>;
+
+interface WorldInteractionSessionOptions {
+  canInteract?: boolean;
+  canInteractCalls?: { target: string; instance: string; characterId?: string }[];
+  slot?: { id: string };
+  slotCalls?: { actor: string; characterId?: string; entityId?: string; mapId?: string }[];
+  status?: ReturnType<Session['status']>;
+  nearEvent?: boolean;
+  nearCalls?: { entityId: string; mapId?: string }[];
+}
+
+function interactionEntity(patch: Partial<EntityPlacement> = {}): EntityPlacement {
+  return { id: 'npc-1', actor: 'npc', characterId: 'npc-char', authority: 'story', x: 32, y: 48, ...patch };
+}
+
+function interactionActor(patch: Partial<ActorDefinition> = {}): ActorDefinition {
+  return { id: 'npc', name: 'npc', description: '', portrait: null, clips: {}, ...patch };
+}
+
+function worldInteractionSession(options: WorldInteractionSessionOptions = {}): WorldInteractionSession {
+  return {
+    canInteract(target, instance, characterId) {
+      options.canInteractCalls?.push({ target, instance, characterId });
+      return options.canInteract ?? false;
+    },
+    npcQuestSlot(actor, characterId, entityId, mapId) {
+      options.slotCalls?.push({ actor, characterId, entityId, mapId });
+      return options.slot
+        ? ({ id: options.slot.id } as ReturnType<Session['npcQuestSlot']>)
+        : undefined;
+    },
+    status() {
+      return options.status ?? 'locked';
+    },
+    hasNearEvent(entity, mapId) {
+      options.nearCalls?.push({ entityId: entity.id, mapId });
+      return options.nearEvent ?? false;
+    },
+  };
+}
+
+test('resolveWorldEntityInteraction keeps chest, spring, service, shop, and story precedence', () => {
+  const expected = (action: InteractionAction, kind: InteractionAction['kind']) => {
+    assert.deepEqual(action, { kind });
+  };
+  const session = worldInteractionSession();
+
+  expected(resolveWorldEntityInteraction(
+    session,
+    interactionEntity({ spring: true }),
+    interactionActor({ chest: 'ordinary', service: 'innkeeper' }),
+    { hasShop: true },
+  ), 'chest');
+  expected(resolveWorldEntityInteraction(
+    session,
+    interactionEntity({ spring: true }),
+    interactionActor({ service: 'innkeeper' }),
+    { hasShop: true },
+  ), 'spring');
+  expected(resolveWorldEntityInteraction(session, interactionEntity(), interactionActor({ service: 'fusion-machine' }), { hasShop: false }), 'crafting');
+  expected(resolveWorldEntityInteraction(session, interactionEntity(), interactionActor({ service: 'soul-healer' }), { hasShop: false }), 'soul-healer');
+  expected(resolveWorldEntityInteraction(session, interactionEntity(), interactionActor({ service: 'legendary-sword' }), { hasShop: false }), 'legendary-sword');
+  expected(resolveWorldEntityInteraction(session, interactionEntity(), interactionActor({ service: 'innkeeper' }), { hasShop: false }), 'innkeeper');
+  expected(resolveWorldEntityInteraction(session, interactionEntity(), interactionActor(), { hasShop: true }), 'shop');
+  expected(resolveWorldEntityInteraction(session, interactionEntity(), interactionActor(), { hasShop: false }), 'story');
+});
+
+test('resolveWorldEntityInteraction unifies objective entry with canInteract and omits characterId leaks', () => {
+  const entity = interactionEntity({ objective: 'seal-goal' });
+  const canInteractCalls: { target: string; instance: string; characterId?: string }[] = [];
+  const blocked = worldInteractionSession({ canInteract: false, canInteractCalls });
+  assert.deepEqual(
+    resolveWorldEntityInteraction(blocked, entity, interactionActor(), { mapId: 'arena', hasShop: true }),
+    { kind: 'shop' },
+    '带 objective 但当前不可交互的对象不阻断商店',
+  );
+  assert.deepEqual(canInteractCalls, [{ target: 'seal-goal', instance: 'npc-1', characterId: 'npc-char' }]);
+
+  const allowed = worldInteractionSession({
+    canInteract: true,
+    canInteractCalls: [],
+  });
+  assert.deepEqual(
+    resolveWorldEntityInteraction(allowed, entity, interactionActor(), { mapId: 'arena', hasShop: true }),
+    { kind: 'story' },
+    '可交互的 objective 走剧情并压过商店',
+  );
+  assert.deepEqual(
+    resolveWorldEntityInteraction(
+      worldInteractionSession({ canInteract: true }),
+      entity,
+      interactionActor(),
+      { mapId: 'arena', hasShop: true, canInteractObjective: false },
+    ),
+    { kind: 'shop' },
+    '显式 canInteractObjective 覆盖可复用会话查询',
+  );
+
+  const talkCalls: { target: string; instance: string; characterId?: string }[] = [];
+  assert.deepEqual(
+    resolveWorldEntityInteraction(
+      worldInteractionSession({ canInteract: false, canInteractCalls: talkCalls }),
+      interactionEntity(),
+      interactionActor(),
+      { hasShop: true },
+    ),
+    { kind: 'shop' },
+  );
+  assert.deepEqual(talkCalls, [{ target: 'npc', instance: 'npc-1', characterId: 'npc-char' }]);
+});
+
+test('resolveWorldEntityInteraction forwards mapId and characterId to quest slots and near events', () => {
+  const slotCalls: { actor: string; characterId?: string; entityId?: string; mapId?: string }[] = [];
+  const nearCalls: { entityId: string; mapId?: string }[] = [];
+
+  const availableService = worldInteractionSession({
+    slot: { id: 'q-available' },
+    slotCalls,
+    status: 'available',
+    nearCalls,
+  });
+  assert.deepEqual(
+    resolveWorldEntityInteraction(
+      availableService,
+      interactionEntity({ id: 'machine-1' }),
+      interactionActor({ service: 'fusion-machine' }),
+      { mapId: 'shadow-hall', hasShop: false },
+    ),
+    { kind: 'story' },
+    'available 任务槽压过功能面板',
+  );
+  assert.deepEqual(slotCalls, [{ actor: 'npc', characterId: 'npc-char', entityId: 'machine-1', mapId: 'shadow-hall' }]);
+
+  const readyShop = worldInteractionSession({
+    slot: { id: 'q-ready' },
+    status: 'ready',
+    nearCalls,
+  });
+  assert.deepEqual(
+    resolveWorldEntityInteraction(readyShop, interactionEntity(), interactionActor(), { mapId: 'town', hasShop: true }),
+    { kind: 'story' },
+    'ready 任务槽压过商店',
+  );
+
+  const activeShop = worldInteractionSession({
+    slot: { id: 'q-active' },
+    status: 'active',
+    nearCalls,
+  });
+  assert.deepEqual(
+    resolveWorldEntityInteraction(activeShop, interactionEntity(), interactionActor(), { mapId: 'town', hasShop: true }),
+    { kind: 'shop' },
+    'active 任务槽不阻断商店',
+  );
+
+  const activeService = worldInteractionSession({
+    slot: { id: 'q-active' },
+    status: 'active',
+    nearCalls,
+  });
+  assert.deepEqual(
+    resolveWorldEntityInteraction(
+      activeService,
+      interactionEntity(),
+      interactionActor({ service: 'fusion-machine' }),
+      { mapId: 'shadow-hall', hasShop: false },
+    ),
+    { kind: 'crafting' },
+    'active 任务槽不阻断功能面板',
+  );
+
+  const nearShopCalls: { entityId: string; mapId?: string }[] = [];
+  const nearShop = worldInteractionSession({ nearEvent: true, nearCalls: nearShopCalls });
+  assert.deepEqual(
+    resolveWorldEntityInteraction(
+      nearShop,
+      interactionEntity({ id: 'tout-1' }),
+      interactionActor(),
+      { mapId: 'border-gateway', hasShop: true },
+    ),
+    { kind: 'story' },
+    '近身事件压过商店',
+  );
+  assert.deepEqual(nearShopCalls, [{ entityId: 'tout-1', mapId: 'border-gateway' }]);
 });

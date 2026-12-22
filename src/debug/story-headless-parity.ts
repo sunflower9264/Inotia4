@@ -12,7 +12,6 @@ export function placementMapsOfEvent(campaign: Campaign, event: StoryEvent): str
     for (const command of node.commands) {
       if (command.type === 'travel') maps.add(command.destination.map);
       else if (command.type === 'world' && command.command.kind === 'travel') maps.add(command.command.destination.map);
-      else if (command.type === 'world' && command.command.kind === 'place') maps.add(command.command.entity.map);
     }
   }
   for (const placement of campaign.placements) {

@@ -14,8 +14,8 @@ import { resolveStoryScene, applyStorySceneAction, hidePendingEntrances } from '
 import { assertUniqueActorInstances } from '../../src/domain/actor-census.ts';
 import { assertScenePlan, planScene } from '../../src/domain/scene-plan.ts';
 import { prepareSceneVisit } from '../../src/domain/scene-visit.ts';
-import { authoredPlacements, baseMapEntities } from '../../src/domain/map-placement.ts';
 import { parseSprings } from '../../src/domain/springs.ts';
+import { projectVisibleMapEntities } from '../../src/domain/world-entity-visibility.ts';
 import { collectStoryWorldChanges } from '../../src/domain/scene-delta.ts';
 import type { SceneSnapshot } from '../../src/domain/scene-snapshot.ts';
 import { WorldEnemyRoster } from '../../src/domain/world-enemies.ts';
@@ -46,10 +46,19 @@ export function playthrough(saved?:SessionState){
   const lines:string[]=[],popups:string[]=[],actions:PerformanceAction[]=[],errors:unknown[]=[];
   const entities=():EntityPlacement[]=>{
     const map=maps.get(session.storyWorld.currentLocation!.map)!;
-    const authored=authoredPlacements(map,campaign);
-    const base=baseMapEntities(map,campaign,entity=>session.visible(entity));
-    return session.storyWorld.projectEntities(map.id,[...base,...authored],campaign.placements)
-      .filter(entity=>session.visible(entity)&&session.isActorVisible(map.id,entity));
+    return projectVisibleMapEntities({
+      session,
+      map,
+      campaign,
+      actors: world.actors,
+      actorAppearance: actor => session.storyWorld.actorAppearance(actor),
+    })
+      .filter(entity => entity.visible)
+      .map(entity => {
+        const placement: EntityPlacement & { visible?: boolean } = { ...entity };
+        delete placement.visible;
+        return placement;
+      });
   };
   const capture=(declaration?:StoryStage):SceneSnapshot=>{
     const location=session.storyWorld.currentLocation!;

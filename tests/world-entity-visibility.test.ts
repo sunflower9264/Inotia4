@@ -13,7 +13,7 @@ import { generateMapEntities, prepareSceneVisit } from '../src/domain/scene-visi
 import { Session } from '../src/domain/session.ts';
 import { parseSprings, type SpringCatalog } from '../src/domain/springs.ts';
 import { findSceneActor } from '../src/domain/story-scene.ts';
-import { isWorldEntityVisible } from '../src/domain/world-entity-visibility.ts';
+import { isWorldEntityVisible, projectVisibleMapEntities } from '../src/domain/world-entity-visibility.ts';
 import { parseCharacterStats } from '../src/application/content-validation.ts';
 import { createFakePhaserScene, installPhaserStubHooks } from './support/world-combat-fixture.ts';
 import { buildTestWorldScene, loadWorldSceneClass } from './support/world-scene-fixture.ts';
@@ -242,6 +242,99 @@ test('isWorldEntityVisible enforces actor rules, entity condition, chest fade/op
   session.legendaryWeapons.markPulled('arena', 'ancient-sword-1');
   assert.equal(isWorldEntityVisible(session, { mapId: 'arena', entity: swordEntity, actor: swordActor }), false);
   assert.equal(isWorldEntityVisible(session, { mapId: 'other', entity: swordEntity, actor: swordActor }), true);
+});
+
+test('projectVisibleMapEntities projects base and authored entities, keeps invisible records, and applies appearance, chest, sword, and fade rules', () => {
+  const chestActor = makeActor('chest', { chest: 'ordinary' });
+  const swordActor = makeActor('sword', { service: 'legendary-sword' });
+  const npcActor = makeActor('npc');
+  const campaign = makeCampaign({
+    placements: [{
+      id: 'story-npc-2',
+      map: 'arena',
+      actor: 'npc',
+      characterId: 'npc-2',
+      authority: 'registered',
+      x: 160,
+      y: 64,
+      facing: 'east',
+      condition: { type: 'money', atLeast: 50 },
+    }],
+    entityRules: [
+      { id: 'rule-npc', map: 'arena', actor: 'npc', characterId: 'npc-1', condition: { type: 'flag', flag: 'show-npc', value: true } },
+    ],
+  });
+  const map = makeMap('arena', {
+    entities: [
+      { id: 'static-npc', actor: 'npc', characterId: 'npc-1', authority: 'static', x: 32, y: 32 },
+      { id: 'chest-1', actor: 'chest', authority: 'static', x: 96, y: 32 },
+      { id: 'sword-1', actor: 'sword', authority: 'static', x: 128, y: 32 },
+      { id: 'base-sword', actor: 'base-sword', authority: 'static', x: 192, y: 32 },
+    ],
+  });
+  const items = realItems();
+  const stats = makeStats();
+  const hero = new BattleCharacter('dark-knight', stats, items);
+  const session = new Session(campaign, undefined, { classId: 'dark-knight', appearance: makeActor('hero') }, items, hero, undefined, stats);
+  session.enterMap('arena');
+
+  const actors = {
+    npc: npcActor,
+    chest: chestActor,
+    sword: swordActor,
+    'base-sword': makeActor('base-sword'),
+  };
+  const project = (fadingEntityIds?: ReadonlySet<string>) => projectVisibleMapEntities({
+    session,
+    map,
+    campaign,
+    actors,
+    actorAppearance: actor => actor === 'base-sword' ? 'sword' : actor,
+    ...(fadingEntityIds ? { fadingEntityIds } : {}),
+  });
+  const byId = (entities: ReturnType<typeof project>) => new Map(entities.map(entity => [entity.id, entity]));
+
+  const initial = byId(project());
+  assert.equal(initial.get('static-npc')?.visible, false, '未满足实体规则的静态人物仍保留不可见记录');
+  assert.equal(initial.get('story-npc-2')?.visible, false, '未满足条件的剧情摆放仍保留不可见记录');
+  assert.equal(initial.get('chest-1')?.visible, true);
+  assert.equal(initial.get('sword-1')?.visible, true);
+  assert.equal(initial.get('base-sword')?.visible, true, '更换外观后的古剑仍是可见的');
+
+  session.mark('show-npc');
+  session.gainMoney(50);
+  const revealed = byId(project());
+  assert.equal(revealed.get('static-npc')?.visible, true);
+  assert.equal(revealed.get('story-npc-2')?.visible, true);
+
+  assert.equal(session.openChest({
+    map,
+    entity: 'chest-1',
+    kind: 'ordinary',
+    position: { x: 96, y: 32 },
+    catalog: makeDrops(),
+    stats,
+    landing: () => ({ x: 96, y: 32 }),
+  }), true);
+  assert.equal(byId(project()).get('chest-1')?.visible, false, '已开启宝箱不可见');
+  assert.equal(byId(project(new Set(['chest-1']))).get('chest-1')?.visible, true, '淡出中的宝箱仍可见');
+
+  session.legendaryWeapons.markPulled('arena', 'sword-1');
+  session.legendaryWeapons.markPulled('arena', 'base-sword');
+  const consumed = byId(project());
+  assert.equal(consumed.get('sword-1')?.visible, false, '已拔古剑不可见');
+  assert.equal(consumed.get('base-sword')?.visible, false, '按外观角色判定已拔古剑不可见');
+
+  const authored = campaign.placements.filter(placement => placement.map === 'arena');
+  const subset = projectVisibleMapEntities({
+    session,
+    map,
+    campaign,
+    actors,
+    authoredEntities: authored,
+    actorAppearance: actor => actor === 'base-sword' ? 'sword' : actor,
+  });
+  assert.deepEqual(new Set(subset.map(entity => entity.id)), new Set(consumed.keys()));
 });
 
 test('prepareSceneVisit keeps a pulled legendary sword hidden on cross-map or resetActors preparation', () => {

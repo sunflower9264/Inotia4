@@ -1,7 +1,6 @@
 import type { Campaign, CampaignQuest } from '../../src/domain/campaign.ts';
 import type { MapExit, QuestItemSpawn } from '../../src/domain/content.ts';
 import type { Point } from '../../src/domain/navigation.ts';
-import { positiveEventRefs } from '../../src/debug/story-headless-content.ts';
 import type { StoryCondition } from '../../src/domain/story-condition.ts';
 import type { StoryCommand, StoryEvent } from '../../src/domain/story-graph.ts';
 import type { QuestHarnessContent } from './quest-content.ts';
@@ -211,7 +210,6 @@ export interface ContentSourceIndexes {
   eventsSettingFlag: Map<string, StoryEvent[]>;
   choiceParentEvents: Map<string, StoryEvent[]>;
   eventsSpawningEnemy: Map<string, StoryEvent[]>;
-  eventsPlacingChar: Map<string, StoryEvent[]>;
   eventsHidingActorOnMap: Map<string, StoryEvent[]>;
   placementsByMap: Map<string, Campaign['placements']>;
   regionEventsByMap: Map<string, { event: StoryEvent; isPushbackGuard: boolean; pushbackTarget?: Point }[]>;
@@ -437,7 +435,6 @@ export function buildContentSourceIndexes(content: QuestHarnessContent): Content
   const eventsSettingFlag = new Map<string, StoryEvent[]>();
   const choiceParentEvents = new Map<string, StoryEvent[]>();
   const eventsSpawningEnemy = new Map<string, StoryEvent[]>();
-  const eventsPlacingChar = new Map<string, StoryEvent[]>();
   const eventsHidingActorOnMap = new Map<string, StoryEvent[]>();
   for (const ev of content.campaign.events) {
     const script = content.campaign.scripts[ev.script];
@@ -450,31 +447,12 @@ export function buildContentSourceIndexes(content: QuestHarnessContent): Content
         if (cmd.type === 'item-give' || cmd.type === 'item-drop') pushUnique(eventsGivingItem, cmd.item, ev);
         if (cmd.type === 'flag') {
           pushUnique(eventsSettingFlag, `${cmd.flag}=${cmd.value ?? true}`, ev);
-          const locMatch = /^quest-npc-located-(npc-\d+)$/.exec(cmd.flag);
-          if (locMatch && (cmd.value ?? true)) pushUnique(eventsPlacingChar, locMatch[1]!, ev);
         }
         if (cmd.type === 'world' && cmd.command.kind === 'flag') {
           pushUnique(eventsSettingFlag, `${cmd.command.id}=${cmd.command.value}`, ev);
-          const locMatch = /^quest-npc-located-(npc-\d+)$/.exec(cmd.command.id);
-          if (locMatch && cmd.command.value) pushUnique(eventsPlacingChar, locMatch[1]!, ev);
         }
         if (cmd.type === 'encounter') {
           for (const sp of cmd.encounter.spawns) pushUnique(eventsSpawningEnemy, sp.enemyId, ev);
-        }
-        if (cmd.type === 'world' && cmd.command.kind === 'place') {
-          const ent = cmd.command.entity;
-          if (ent.characterId) {
-            pushUnique(mapsByChar, ent.characterId, ent.map);
-            if (cmd.command.scope !== 'visit') pushUnique(eventsPlacingChar, ent.characterId, ev);
-          }
-          if (ent.actor) pushUnique(mapsByActor, ent.actor, ent.map);
-        }
-        if (cmd.type === 'world' && cmd.command.kind === 'enemy-location' && cmd.command.location) {
-          pushUnique(mapsByEnemy, cmd.command.enemyId, cmd.command.location.map);
-          pushUnique(eventsSpawningEnemy, cmd.command.enemyId, ev);
-        }
-        if (cmd.type === 'world' && cmd.command.kind === 'enemy-availability' && cmd.command.available) {
-          pushUnique(eventsSpawningEnemy, cmd.command.enemyId, ev);
         }
         if (cmd.type === 'world' && cmd.command.kind === 'actor-visibility' && !cmd.command.visible) {
           pushUnique(eventsHidingActorOnMap, `${cmd.command.map}\0${cmd.command.characterId ?? cmd.command.actor}`, ev);
@@ -487,15 +465,6 @@ export function buildContentSourceIndexes(content: QuestHarnessContent): Content
                 ev.map;
           const remMap = cmd.command.mapFromStage ? stageMap ?? cmd.command.map : cmd.command.map;
           if (remMap) pushUnique(eventsHidingActorOnMap, `${remMap}\0${cmd.command.characterId}`, ev);
-        }
-        if (cmd.type === 'world' && cmd.command.kind === 'remove') {
-          const remMatch = /^quest-npc-located-(npc-\d+)$/.exec(cmd.command.id);
-          if (remMatch) {
-            const cid = remMatch[1]!;
-            for (const m of mapsByChar.get(cid) ?? []) {
-              pushUnique(eventsHidingActorOnMap, `${m}\0${cid}`, ev);
-            }
-          }
         }
       }
     }
@@ -544,12 +513,6 @@ export function buildContentSourceIndexes(content: QuestHarnessContent): Content
     return out;
   };
   for (const p of content.campaign.placements) {
-    if (p.characterId) {
-      for (const evId of positiveEventRefs(p.condition)) {
-        const ev = eventById.get(evId);
-        if (ev) pushUnique(eventsPlacingChar, p.characterId, ev);
-      }
-    }
     for (const ev of collectConditionEvents(p.condition, true)) {
       pushUnique(eventsHidingActorOnMap, `${p.map}\0${p.characterId ?? p.actor}`, ev);
     }
@@ -630,7 +593,6 @@ export function buildContentSourceIndexes(content: QuestHarnessContent): Content
     eventsSettingFlag,
     choiceParentEvents,
     eventsSpawningEnemy,
-    eventsPlacingChar,
     eventsHidingActorOnMap,
     placementsByMap,
     regionEventsByMap,

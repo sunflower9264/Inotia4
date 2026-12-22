@@ -90,31 +90,6 @@ function pushUnique<T>(map: Map<string, T[]>, key: string, value: T): void {
   map.set(key, list);
 }
 
-function collectEventPlacements(campaign: Campaign, eventsByScript: Map<string, StoryEvent[]>): EntitySource[] {
-  const result: EntitySource[] = [];
-  for (const [scriptName, script] of Object.entries(campaign.scripts)) {
-    const events = eventsByScript.get(scriptName) ?? [];
-    for (const node of script.nodes) {
-      for (const command of node.commands) {
-        if (command.type !== 'world' || command.command.kind !== 'place' || command.command.scope === 'visit') continue;
-        const entity = command.command.entity;
-        result.push({
-          map: entity.map,
-          x: entity.x,
-          y: entity.y,
-          actor: entity.actor,
-          characterId: entity.characterId,
-          id: entity.id,
-          source: 'event-place',
-          condition: events.length === 1 ? events[0]!.condition : undefined,
-          eventId: events.length === 1 ? events[0]!.id : undefined,
-        });
-      }
-    }
-  }
-  return result;
-}
-
 function collectEventEnemySources(campaign: Campaign, eventsByScript: Map<string, StoryEvent[]>): EnemySource[] {
   const result: EnemySource[] = [];
   for (const [scriptName, script] of Object.entries(campaign.scripts)) {
@@ -126,29 +101,6 @@ function collectEventEnemySources(campaign: Campaign, eventsByScript: Map<string
         for (const event of events) {
           const map = event.map ?? placesToMaps(event.place)[0];
           result.push({ map, enemyId: spawn.enemyId, source: 'event-spawn', eventId: event.id });
-        }
-      }
-      for (const command of node.commands) {
-        if (command.type !== 'world') continue;
-        if (command.command.kind === 'enemy-location' && command.command.location) {
-          for (const event of events) {
-            result.push({
-              map: command.command.location.map,
-              enemyId: command.command.enemyId,
-              source: 'event-spawn',
-              eventId: event.id,
-            });
-          }
-        }
-        if (command.command.kind === 'enemy-availability' && command.command.available) {
-          for (const event of events) {
-            result.push({
-              map: command.command.map,
-              enemyId: command.command.enemyId,
-              source: 'event-spawn',
-              eventId: event.id,
-            });
-          }
         }
       }
     }
@@ -268,8 +220,6 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
       condition: placement.condition,
     });
   }
-  entities.push(...collectEventPlacements(campaign, eventsByScript));
-
   const enemySources: EnemySource[] = [];
   for (const map of maps.values()) {
     for (const spawn of map.enemySpawns ?? []) {
@@ -348,20 +298,6 @@ export function buildQuestDefinitionIndex(content: OfficialQuestContent): QuestD
       authority: placement.authority,
       source: 'map-entry',
       condition: placement.condition,
-    });
-  }
-  for (const entity of collectEventPlacements(campaign, eventsByScript)) {
-    if (entity.source !== 'event-place') continue;
-    speakers.push({
-      id: entity.id,
-      map: entity.map,
-      x: entity.x,
-      y: entity.y,
-      actor: entity.actor,
-      characterId: entity.characterId,
-      source: 'event-place',
-      condition: entity.condition,
-      eventId: entity.eventId,
     });
   }
 

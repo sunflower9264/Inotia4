@@ -7,14 +7,14 @@ import type { StoryContext } from '../application/ports.ts';
 import type { StoryWorldViewSnapshot } from '../application/world-snapshot.ts';
 import type { ClipName, EntityPlacement, ExitFacing, Facing, WorldMap } from '../domain/content.ts';
 import { cachedDropCatalog, type DropCatalog } from '../domain/drops.ts';
-import { placementMayBeInactive, resolveMapActors } from '../domain/map-placement.ts';
+import { placementMayBeInactive } from '../domain/map-placement.ts';
 import { collisionAt, NavigationWorld } from '../domain/navigation-world.ts';
 import { QuestEnemyWatch } from '../domain/quest-enemies.ts';
 import { generateMapEntities } from '../domain/scene-visit.ts';
 import type { SceneSnapshot } from '../domain/scene-snapshot.ts';
 import { parseSprings, type SpringCatalog } from '../domain/springs.ts';
 import { WorldEnemyRoster } from '../domain/world-enemies.ts';
-import { isWorldEntityVisible } from '../domain/world-entity-visibility.ts';
+import { projectVisibleMapEntities } from '../domain/world-entity-visibility.ts';
 import type { CharacterVisual } from '../rendering/characters.ts';
 import { createEffect } from '../rendering/effects.ts';
 import { GroundLootView } from '../rendering/ground-loot.ts';
@@ -232,15 +232,18 @@ async function loadMapCatalogs(host: WorldEntryHost, options: SceneOptions, sign
   host.baseEntities = generated
     ? structuredClone(generated)
     : generateMapEntities(map, campaign, host.springCatalog, host.app.session.hero?.level ?? 1, Math.random, entity => !placementMayBeInactive(entity));
-  const projected = host.app.session.storyWorld.projectEntities(
-    map.id,
-    resolveMapActors({ base: host.baseEntities, map, campaign, active: entity => host.app.session.visible(entity) }),
-    host.app.campaign.placements,
-  );
-  host.entities = projected.filter(entity => {
-    const appearanceId = host.app.session.storyWorld.actorAppearance(entity.actor);
-    const actor = host.app.world.actors[appearanceId];
-    return isWorldEntityVisible(host.app.session, { mapId: map.id, entity, actor });
+  const projected = projectVisibleMapEntities({
+    session: host.app.session,
+    map,
+    campaign,
+    actors: host.app.world.actors,
+    baseEntities: host.baseEntities,
+    actorAppearance: actor => host.app.session.storyWorld.actorAppearance(actor),
+  });
+  host.entities = projected.filter(entity => entity.visible).map(entity => {
+    const placement: EntityPlacement & { visible?: boolean } = { ...entity };
+    delete placement.visible;
+    return placement;
   });
   return map;
 }

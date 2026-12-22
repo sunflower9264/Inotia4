@@ -3,7 +3,7 @@ import type { Campaign } from './campaign.ts';
 import { rollPlacement } from './chests.ts';
 import type { EntityPlacement, WorldIndex, WorldMap } from './content.ts';
 import type { DropCatalog } from './drops.ts';
-import { authoredPlacements, baseMapEntities, placementMayBeInactive, resolveMapActors } from './map-placement.ts';
+import { authoredPlacements, baseMapEntities, placementMayBeInactive } from './map-placement.ts';
 import { NavigationWorld, mirroredCollision } from './navigation-world.ts';
 import { choosePartyLanding } from './party-placement.ts';
 import { QuestEnemyWatch } from './quest-enemies.ts';
@@ -11,7 +11,7 @@ import type { SceneActorState, SceneSnapshot } from './scene-snapshot.ts';
 import type { Session } from './session.ts';
 import { rollSpring, type SpringCatalog } from './springs.ts';
 import { WorldEnemyRoster } from './world-enemies.ts';
-import { isWorldEntityVisible } from './world-entity-visibility.ts';
+import { projectVisibleMapEntities } from './world-entity-visibility.ts';
 
 interface SceneVisitInputs {
   session: Session;
@@ -44,26 +44,26 @@ export function prepareSceneVisit(inputs: SceneVisitInputs, map: WorldMap, playe
   const level = session.hero?.level ?? 1;
   const generatedEntities = generateMapEntities(map, campaign, springs, level, random,
     entity => !placementMayBeInactive(entity));
-  const entities = session.storyWorld.projectEntities(map.id,
-    resolveMapActors({ base: generatedEntities, map, campaign, active: entity => session.visible(entity) }),
-    campaign.placements);
+  const entities = projectVisibleMapEntities({
+    session,
+    map,
+    campaign,
+    actors: world.actors,
+    baseEntities: generatedEntities,
+    actorAppearance: actor => session.storyWorld.actorAppearance(actor),
+  });
   const navigation = new NavigationWorld(map);
   const actors: SceneActorState[] = entities.map(entity => {
     const original = world.actors[session.storyWorld.actorAppearance(entity.actor)];
     if (!original) throw new Error(`剧情地图角色缺失：${entity.actor}`);
     const appearance = entity.spring && session.springs.isEmpty(map.id, entity.id) ? world.actors[springs.empty] : original;
     if (!appearance) throw new Error('剧情地图泉水缺少喝空外观');
-    const visible = isWorldEntityVisible(session, {
-      mapId: map.id,
-      entity,
-      actor: original,
-    });
     return {
       id: `entity:${entity.id}`, ref: { source: 'world', map: map.id, entityId: entity.id },
       actor: entity.actor, characterId: entity.characterId, authority: entity.authority ?? 'story',
       x: entity.x, y: entity.y,
       facing: session.storyWorld.entity(entity.id)?.facing ?? entity.facing ?? (entity.flip && appearance.clips['idle-east'] ? 'east' : 'south'),
-      visible, flip: entity.flip,
+      visible: entity.visible, flip: entity.flip,
       appearance: structuredClone(appearance)
     };
   });

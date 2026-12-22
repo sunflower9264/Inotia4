@@ -1,4 +1,6 @@
-import type { ActorDefinition, EntityPlacement } from './content.ts';
+import type { Campaign } from './campaign.ts';
+import type { ActorDefinition, EntityPlacement, WorldMap } from './content.ts';
+import { authoredPlacements, baseMapEntities, resolveMapActors } from './map-placement.ts';
 import type { ActorVisibilityTarget } from './session-world-rules.ts';
 
 export interface WorldEntityVisibilityPort {
@@ -44,4 +46,50 @@ export function isWorldEntityVisible(
     return false;
   }
   return true;
+}
+
+export type ProjectedMapEntity = EntityPlacement & { visible: boolean };
+
+export interface ProjectVisibleMapEntitiesInput {
+  readonly session: WorldEntityVisibilityPort & {
+    visible(entity: EntityPlacement): boolean;
+    isActorVisible(mapId: string, entity: EntityPlacement): boolean;
+    readonly storyWorld: {
+      projectEntities(
+        mapId: string,
+        base: readonly EntityPlacement[],
+        authored: readonly EntityPlacement[],
+      ): EntityPlacement[];
+    };
+  };
+  readonly map: WorldMap;
+  readonly campaign: Campaign;
+  readonly actors: Readonly<Record<string, ActorDefinition>>;
+  readonly authoredEntities?: readonly EntityPlacement[];
+  readonly baseEntities?: readonly EntityPlacement[];
+  readonly fadingEntityIds?: ReadonlySet<string>;
+  readonly actorAppearance?: (actorId: string) => string;
+}
+
+/** 投影地图实体并标注正式可见性；调用方按 `visible` 过滤，快照捕获保留不可见记录。 */
+export function projectVisibleMapEntities(input: ProjectVisibleMapEntitiesInput): ProjectedMapEntity[] {
+  const { session, map, campaign, actors, fadingEntityIds, actorAppearance } = input;
+  const active = (entity: EntityPlacement) => session.visible(entity);
+  const authored = input.authoredEntities ?? authoredPlacements(map, campaign);
+  const definitions = input.authoredEntities ?? campaign.placements;
+  const base = input.baseEntities
+    ? resolveMapActors({ base: input.baseEntities, map, campaign, active })
+    : [...baseMapEntities(map, campaign, active), ...authored];
+  return session.storyWorld.projectEntities(map.id, base, definitions).map(entity => {
+    const appearanceId = actorAppearance ? actorAppearance(entity.actor) : entity.actor;
+    return {
+      ...entity,
+      visible: isWorldEntityVisible(session, {
+        mapId: map.id,
+        entity,
+        actor: actors[appearanceId],
+        isFadingOut: fadingEntityIds?.has(entity.id) ?? false,
+      }),
+    };
+  });
 }
