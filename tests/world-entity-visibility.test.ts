@@ -228,7 +228,7 @@ test('isWorldEntityVisible enforces actor rules, entity condition, chest fade/op
   assert.equal(isWorldEntityVisible(session, { mapId: 'other', entity: swordEntity, actor: swordActor }), true);
 });
 
-test('prepareSceneVisit keeps a pulled legendary sword hidden on cross-map or resetActors preparation', () => {
+test('prepareSceneVisit keeps a pulled legendary sword hidden when preparing a scene', () => {
   const swordActor = makeActor('ancient-sword', { service: 'legendary-sword' });
   const campaign = makeCampaign();
   const session = new Session(campaign, undefined, undefined, makeItemCatalog());
@@ -332,7 +332,8 @@ test('refreshStateSignature and refreshState react to bag item and money changes
   scene.refreshState();
   assert.equal(itemChar.container.visible, false);
 });
-test('adoptStoryPositions keeps living allies and living enemies visible and colliding even when stage actor had visible: false', () => {
+
+test('adoptStoryPositions keeps living allies and living enemies placed with movement enabled even when stage actor had visible: false', () => {
   const allyVisual = makeCharacter({ id: 'member:ally-1', actor: 'ally', x: 10, y: 10 });
   const deadAllyVisual = makeCharacter({ id: 'member:ally-dead', actor: 'ally', x: 12, y: 12 });
   const hiddenAllyVisual = makeCharacter({ id: 'member:ally-hidden', actor: 'ally', x: 14, y: 14 });

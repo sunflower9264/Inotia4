@@ -22,6 +22,7 @@ import { WorldEnemyRoster } from '../../src/domain/world-enemies.ts';
 import { QuestEnemyWatch } from '../../src/domain/quest-enemies.ts';
 import { parseDrops, rollQuestDrops } from '../../src/domain/drops.ts';
 import { groundLootFor } from '../../src/domain/ground-loot.ts';
+import { isWorldEntityVisible } from '../../src/domain/world-entity-visibility.ts';
 import type { SessionState } from '../../src/domain/session.ts';
 import { calculateEnemy } from '../../src/domain/enemy-stats.ts';
 
@@ -49,7 +50,11 @@ export function playthrough(saved?:SessionState){
     const authored=authoredPlacements(map,campaign);
     const base=baseMapEntities(map,campaign,entity=>session.visible(entity));
     return session.storyWorld.projectEntities(map.id,[...base,...authored],campaign.placements)
-      .filter(entity=>session.visible(entity)&&session.isActorVisible(map.id,entity));
+      .filter(entity=>isWorldEntityVisible(session,{
+        mapId:map.id,
+        entity,
+        actor:world.actors[session.storyWorld.actorAppearance(entity.actor)],
+      }));
   };
   const capture=(declaration?:StoryStage):SceneSnapshot=>{
     const location=session.storyWorld.currentLocation!;

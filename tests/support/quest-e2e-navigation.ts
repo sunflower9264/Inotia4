@@ -7,6 +7,7 @@ import { mirroredCollision, NavigationWorld } from '../../src/domain/navigation-
 import type { Session } from '../../src/domain/session.ts';
 import type { StoryEvent } from '../../src/domain/story-graph.ts';
 import { storyExitId } from '../../src/domain/story-world.ts';
+import { isWorldEntityVisible } from '../../src/domain/world-entity-visibility.ts';
 import type { ContentSourceIndexes, QuestHarnessContent } from './quest-e2e-indexes.ts';
 
 export type ObstacleTarget =
@@ -33,7 +34,17 @@ export function createQuestNavigation(
 
   const visibleEntities = (mapId?: string): EntityPlacement[] => {
     const map = mapId ? content.maps.get(mapId)! : currentMapObj();
-    const ver = `${session.storyWorld.revision}\0${session.questBook.version}\0${session.runtimeRevision}\0${session.hero?.level ?? 1}`;
+    const ver = [
+      session.storyWorld.revision,
+      session.questBook.version,
+      session.runtimeRevision,
+      session.hero?.level ?? 1,
+      session.party?.activeRevision ?? 0,
+      session.chests.revision,
+      session.legendaryWeapons.revision,
+      session.bag?.revision ?? 0,
+      session.money,
+    ].join('\0');
     if (ver !== visCacheVer) {
       visCacheVer = ver;
       visCacheByMap.clear();
@@ -50,7 +61,11 @@ export function createQuestNavigation(
       .map(entity => ({ ...entity, authority: 'static' as const }));
     const projected = session.storyWorld
       .projectEntities(map.id, [...base, ...authored], authored)
-      .filter(entity => session.visible(entity) && session.isActorVisible(map.id, entity));
+      .filter(entity => isWorldEntityVisible(session, {
+        mapId: map.id,
+        entity,
+        actor: content.world.actors[session.storyWorld.actorAppearance(entity.actor)],
+      }));
     visCacheByMap.set(map.id, projected);
     return projected;
   };

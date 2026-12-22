@@ -544,9 +544,9 @@ test('parseMap rejects condition on static map entities and accepts plain static
 test('event.entity may reference a static map entity and missing entities are rejected by reference validation', () => {
   const staticEvent = fixture();
   staticEvent.campaign.events[0]!.entity = 'static-a';
-  assert.doesNotThrow(() => parseCampaign(staticEvent.campaign));
+  const staticParsed = parseCampaign(staticEvent.campaign);
   assert.doesNotThrow(() => validateStoryReferences(
-    parseCampaign(staticEvent.campaign),
+    staticParsed,
     staticEvent.world,
     staticEvent.battle,
     staticEvent.maps,
