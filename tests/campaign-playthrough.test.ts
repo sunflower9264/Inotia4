@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { groundLootFor } from '../src/domain/ground-loot.ts';
 import { createPlaythroughHarness } from './support/playthrough-harness.ts';
+import { createMiniQuestWorld } from './support/quest-mini-world.ts';
 import {
   CampaignCoverageLedger,
   expectedCampaignCoverage,
@@ -75,5 +77,20 @@ test('覆盖台账记录真实玩家动作的 quest/event/class 并给出未覆�
     assert.ok(partial.counts.quests.executed >= 1);
   } finally {
     harness.dispose();
+  }
+});
+
+
+test('地面可堆叠任务物品拾取会真正进入背包（回归 bag.add 返回 void 却按布尔判断）', async () => {
+  const content = createMiniQuestWorld();
+  const h = createPlaythroughHarness({ content });
+  try {
+    await h.travel('wilds');
+    groundLootFor(h.session).add('wilds', 24, 80, [{ kind: 'item', item: 'ectoplasm', quantity: 1 }]);
+    await h.pickup('ectoplasm', 1, { maxRounds: 1 });
+    assert.equal(h.session.itemCount('ectoplasm'), 1);
+    assert.equal(groundLootFor(h.session).forMap('wilds').length, 0);
+  } finally {
+    h.dispose();
   }
 });

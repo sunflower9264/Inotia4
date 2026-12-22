@@ -9,6 +9,7 @@ import type {
   TravelDestination,
 } from '../../src/domain/content.ts';
 import type { EquipmentSlot } from '../../src/domain/items.ts';
+import type { DropReward } from '../../src/domain/drops.ts';
 import { groundLootFor } from '../../src/domain/ground-loot.ts';
 import type { SaveGame } from '../../src/domain/save-game.ts';
 import type { StoryEvent } from '../../src/domain/story-graph.ts';
@@ -533,9 +534,11 @@ export class PlaythroughHarness {
         assert.equal(gate.isOpen(), true, '任务弹窗暂停门尚未打开');
         this.pauseGate = undefined;
         await gate.confirm();
+        await this.runtime.settle();
         if (!this.pendingPopup()) {
           await this.drainDeferredActions();
-          this.assertStable();
+          await this.runtime.settle();
+          if (!this.pendingPopup()) this.assertStable();
         }
         return pending;
       },
@@ -619,6 +622,12 @@ export class PlaythroughHarness {
     assert.ok(
       event.repeat || !this.session.runtimeState.completedEvents.includes(event.id),
       `剧情事件已完成：${eventId}`,
+    );
+    assert.equal(
+      this.session.runtimeState.runs.some(run =>
+        run.eventId === event.id && (run.status === 'running' || run.status === 'waiting')),
+      false,
+      `剧情事件正在播放或等待结算：${eventId}`,
     );
     assert.ok(
       event.condition === undefined || this.session.evaluateCondition(event.condition),
@@ -1004,15 +1013,7 @@ export class PlaythroughHarness {
           );
           const stand = candidates[0]!;
           this.session.movePlayer({ ...current, x: stand.x, y: stand.y });
-          const picked = store.collectNearby(map.id, stand.x, stand.y, reward => {
-            if (reward.kind === 'money') {
-              this.session.gainMoney(reward.amount);
-              return true;
-            }
-            return reward.instance
-              ? Boolean(this.session.bag.receiveDrop(reward.instance))
-              : Boolean(this.session.bag.add(reward.item, reward.quantity));
-          });
+          const picked = store.collectNearby(map.id, stand.x, stand.y, reward => this.acceptGroundReward(reward));
           assert.ok(picked.length > 0, `到达拾取格 (${stand.x},${stand.y}) 后没有收到地面物品 ${item}`);
           this.session.questItemGenerators.collected(picked.map(entry => entry.id), this.session.combatTick);
           const gained = picked.reduce(
@@ -1197,15 +1198,7 @@ export class PlaythroughHarness {
       });
       assert.ok(result, `遭遇战敌人无法结算（已死亡或落点无效）：${key}`);
       result.notify();
-      const picked = groundLootFor(this.session).collectNearby(map.id, spawn.x, spawn.y, reward => {
-        if (reward.kind === 'money') {
-          this.session.gainMoney(reward.amount);
-          return true;
-        }
-        return reward.instance
-          ? Boolean(this.session.bag.receiveDrop(reward.instance))
-          : Boolean(this.session.bag.add(reward.item, reward.quantity));
-      });
+      const picked = groundLootFor(this.session).collectNearby(map.id, spawn.x, spawn.y, reward => this.acceptGroundReward(reward));
       if (picked.length > 0) {
         this.session.questItemGenerators.collected(picked.map(drop => drop.id), this.session.combatTick);
       }
@@ -1288,6 +1281,16 @@ export class PlaythroughHarness {
     return picked;
   }
 
+  private acceptGroundReward(reward: DropReward): boolean {
+    if (reward.kind === 'money') {
+      this.session.gainMoney(reward.amount);
+      return true;
+    }
+    if (reward.instance) this.session.bag.receiveDrop(reward.instance);
+    else this.session.bag.add(reward.item, reward.quantity);
+    return true;
+  }
+
   private activeChoiceNode(
     context: { choiceKey?: string },
   ): { script: string; node: string } | undefined {
@@ -1348,15 +1351,7 @@ export class PlaythroughHarness {
     );
     const stand = nearby[0]!;
     this.session.movePlayer({ ...current, x: stand.x, y: stand.y });
-    const picked = groundLootFor(this.session).collectNearby(mapId, stand.x, stand.y, reward => {
-      if (reward.kind === 'money') {
-        this.session.gainMoney(reward.amount);
-        return true;
-      }
-      return reward.instance
-        ? Boolean(this.session.bag.receiveDrop(reward.instance))
-        : Boolean(this.session.bag.add(reward.item, reward.quantity));
-    });
+    const picked = groundLootFor(this.session).collectNearby(mapId, stand.x, stand.y, reward => this.acceptGroundReward(reward));
     if (picked.length > 0) {
       this.session.questItemGenerators.collected(picked.map(drop => drop.id), this.session.combatTick);
     }
