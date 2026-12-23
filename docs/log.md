@@ -10,6 +10,7 @@
 - **自动规划器/宿主/覆盖台账（`tests/support/campaign-planner.ts`、`playthrough-harness.ts`、`campaign-coverage.ts`，`a1ce5c37`）**：修复 weaken 未触发死循环、coverNeededPlan 400 项截断、`saveLoadRoundtrip` random draws 未恢复、`replayActions` 不支持 `lose-encounter`、覆盖计数与成功前记账、分叉失败未进入 issues、分叉台账未按 baseline 取 delta；`repeatQuests` 只记 `quest.repeat` 任务，清理死代码与 `flagCountThreshold`。
 - **独立断言器（`tests/support/playthrough-oracle*.ts`，`389a1ad8`）**：修复 I-05 合法等待恒真、I-02 头顶图标自证循环、遭遇 definitionId 观测丢失、脚本等待门禁、回血误报、无出口地图落点、requireCoverage 空观测；校准种子更新为 26 个；真实 planner 全检查点接入仍为后续项。
 - **门禁与扫描（`tools/playthrough-simulation.ts`、`lint-code.ts`、`content-read-scan.ts`、`test-affected.ts`、`.githooks/`，`a35d6c29`）**：`@playthrough-sim` 完整前导注释/BOM/fail-closed 扫描，拒绝删除 lint ratchet，别名/命名空间导入与 for...of 内容扫描，生成器/地点审计传递依赖，pre-push 逐 ref 与 origin/main 优先，`.mjs/.js` 纳入 lint，debug override/prototype/browser 规则绕过修复，`test:story-playthrough` 自动发现标记测试。
+- **分叉跟进与续篇测试去假状态（`tests/support/campaign-planner.ts`、`tests/playthrough-planner-unit.test.ts`、`tests/sequel-*.test.ts`、`tests/support/sequel-test-helpers.ts`、`tools/lint-code.ts`，`1c5b7ac3`、`291fab7e`、`9e2d940f`）**：分叉覆盖跟进失败汇总进入 `FORK_REPLAY_FAILED` 并使路线失败；续篇测试改用真实任务交互、战斗、事件与选择生成进度和结局，删除 `script-complete`/`setFlags`/`item-give`/`money-give`/`recordQuestFact`/`director.notify`，新增续篇范围 lint 门禁（`accept`/`complete` 仅留共享驱动最少例外）。
 - **CLI、契约与文档**：`run-story-playthrough` 按 `success` 退出、选项组合与参数预检返回 2、移除死别名 `--side-quests-during-route`、新增 `--merge-report` 合并报告（`47e65ee6`）；事件 `priority` 纳入剧情行为契约快照（`59913a9c`）；清理过期设计文档、重复日志与叙述性注释（`9532aac4`）。
 
 ---

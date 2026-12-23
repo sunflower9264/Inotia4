@@ -71,6 +71,8 @@
 - **独立断言器（`389a1ad8`）**：修复 I-05 任意任务完成周期遮蔽主线断链、I-02 从 `probe.marker` 反推期望的自证循环、遭遇 `definitionId` 观测丢失、真值表缺 `questScriptWaiting`、回血误报、无出口地图落点跳过、`requireCoverage` 空观测通过等问题；校准种子增至 26 个。真实 planner 仍未在每个检查点注入全部舞台/路径/战斗观测字段，这是后续接入项。
 - **门禁与扫描（`a35d6c29`）**：`@playthrough-sim` 标记扫描支持完整前导注释/BOM/块注释并 fail-closed；拒绝删除 ratchet 基线；内容扫描支持别名/命名空间导入和字面量 `for...of`；生成器/地点审计触发覆盖传递依赖；pre-push 逐 ref 校验并优先 `origin/main`；增量与全量 lint 纳入 `.mjs/.js`；补齐 debug override/prototype/browser 规则绕过，`test:story-playthrough` 自动发现标记测试。
 - **CLI 与文档**：`run-story-playthrough` 战役模式按 `success` 判定退出码；`--export-milestones`/`--matrix-classes`/`--cover-all-events` 等选项组合做显式校验，未知任务/职业/存档返回参数错误码 2；移除死别名 `--side-quests-during-route`；新增 `--merge-report` 复跑多报告并集；内容契约快照纳入事件 `priority`；清理过期/矛盾文档与底部重复日志条目。
+- **分叉跟进失败入账（`1c5b7ac3`）**：`driveForkCoverFollowup` 汇总触发失败与消息并在结束时抛出，弹窗/结算异常向上传播；`executeForks` 外层捕获后记入 `FORK_REPLAY_FAILED` 并计入 `failed`，不再出现跟进失败但总报告 `issues = 0`。
+- **续篇测试去假状态（`291fab7e`、`9e2d940f`）**：`tests/sequel-*.test.ts` 与 `tests/support/sequel-test-helpers.ts` 删除 `script-complete`、`setFlags`、`item-give`/`money-give`、`recordQuestFact` 与 `director.notify`；进度存档从新局自然战斗起步，按真实摆放交互、遭遇战与选择推进续篇主线；早期抉择改由真实事件/战斗/选择产生标记，交付改到真实 NPC/摆放；四结局拆为纯条件规则测试与自然通关 E2E。唯一保留例外是 `completeQuest453` 的最终 `Session.complete('quest-453')`（快捷路线未推进记忆层 4，交付摆放被隐藏），并在 lint 中冻结配额；`session.accept` 仅允许共享驱动中 8 个无快捷接取 NPC 的原版任务。
 
 ## 5. 未覆盖项与人工验收边界
 
