@@ -42,6 +42,13 @@ import {
   type PlaythroughHarnessOptions,
   type StableSave,
 } from './playthrough-harness.ts';
+import {
+  PlaythroughOracleRuntime,
+  type CampaignOracleSummary,
+  type OracleDecisionToken,
+  type OracleObservationSource,
+  type OracleRuntimeProblem,
+} from './playthrough-oracle-runtime.ts';
 import { loadOfficialQuestContent } from './story-test-runtime.ts';
 
 /** 覆盖模式：已完成的 source=choice 事件不能再作为重复近身事件的“可通往目标地图”理由。 */
@@ -76,6 +83,8 @@ export interface PlaythroughIssue {
   actionIndex: number | null;
   lastCheckpoint?: string;
   lastCheckpointSha256?: string;
+  oracleCode?: string;
+  oracleStep?: string;
   actionLog: { index: number; kind: string; name: string; params: Record<string, unknown>; result?: Record<string, unknown>; error?: string }[];
   reproduceCommand: string;
 }
@@ -121,6 +130,10 @@ export interface CampaignPlannerOptions {
   replayActionsFrom?: readonly { kind: string; params?: Record<string, unknown> }[];
   milestones?: readonly PlaythroughMilestone[];
   milestoneDir?: string;
+  /** 声明覆盖门禁：只在路线结束时运行 I-13 覆盖核对。 */
+  oracleCoverageGate?: boolean;
+  /** 仅用于测试/替代宿主注入观察来源；默认读取真实 PlaythroughHarness。 */
+  oracleObservationSource?: OracleObservationSource;
 }
 
 type PlaythroughHarnessOptionsSaved = NonNullable<Parameters<typeof createPlaythroughHarness>[0]>['saved'];
@@ -191,6 +204,7 @@ export interface CampaignPlaythroughResult {
     receiptMoney?: number;
   }[];
   durationMs: number;
+  oracle: CampaignOracleSummary;
   harness: PlaythroughHarness;
 }
 
@@ -416,6 +430,7 @@ export class CampaignPlaythroughPlanner {
   readonly harness: PlaythroughHarness;
   readonly ledger: CampaignCoverageLedger;
   readonly issues: PlaythroughIssue[] = [];
+  private readonly oracleRuntime: PlaythroughOracleRuntime;
 
   private readonly indexes: CampaignIndexes;
   private readonly sources: ContentSourceIndexes;
@@ -597,6 +612,13 @@ export class CampaignPlaythroughPlanner {
     this.ledger = new CampaignCoverageLedger(this.content, {
       route: this.route,
       ...(this.classId ? { classId: this.classId } : {}),
+    });
+    this.oracleRuntime = new PlaythroughOracleRuntime({
+      harness: this.harness,
+      content: this.content,
+      coverageGate: options.oracleCoverageGate ?? false,
+      ...(options.oracleObservationSource ? { observationSource: options.oracleObservationSource } : {}),
+      onIssue: problem => this.recordOracleProblem(problem),
     });
     this.replayInitialActions = options.replayActionsFrom ? [...options.replayActionsFrom] : undefined;
     this.milestones = options.milestones ?? [];
@@ -1177,6 +1199,40 @@ export class CampaignPlaythroughPlanner {
     }
   }
 
+  private actionLogTail(): PlaythroughIssue['actionLog'] {
+    return this.harness.actions
+      .slice(Math.max(0, this.lastStableActionCount - 5))
+      .slice(-80)
+      .map(action => ({
+        index: action.index,
+        kind: action.kind,
+        name: action.name,
+        params: action.params,
+        ...(action.result !== undefined ? { result: action.result } : {}),
+        ...(action.error !== undefined ? { error: action.error } : {}),
+      }));
+  }
+
+  private reproduceCommandText(): string {
+    return [
+      'node tools/run-story-playthrough.ts',
+      `--route ${this.route}`,
+      `--until-quest ${this.untilQuest}`,
+      `--seed ${this.seed}`,
+      ...(this.lastStablePath ? [`--from-save ${this.lastStablePath}`] : []),
+    ].join(' ');
+  }
+
+  private appendIssue(issue: PlaythroughIssue): PlaythroughIssue {
+    this.issues.push(issue);
+    if (this.issuesPath) {
+      const full = path.resolve(process.cwd(), this.issuesPath);
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.appendFileSync(full, `${JSON.stringify(issue)}\n`, 'utf8');
+    }
+    return issue;
+  }
+
   private recordIssue(
     error: unknown,
     context: {
@@ -1190,17 +1246,6 @@ export class CampaignPlaythroughPlanner {
     const location = session.storyWorld.currentLocation;
     const decision = context.decision;
     const actionIndex = this.harness.actions.at(-1)?.index ?? null;
-    const actionLog = this.harness.actions
-      .slice(Math.max(0, this.lastStableActionCount - 5))
-      .slice(-80)
-      .map(action => ({
-      index: action.index,
-      kind: action.kind,
-      name: action.name,
-      params: action.params,
-      ...(action.result !== undefined ? { result: action.result } : {}),
-      ...(action.error !== undefined ? { error: action.error } : {}),
-    }));
     const issue: PlaythroughIssue = {
       code: context.code ?? 'PLAYER_ACTION_FAILED',
       assertionCode: assertionCodeFor(message),
@@ -1215,22 +1260,35 @@ export class CampaignPlaythroughPlanner {
       actionIndex,
       ...(this.lastStablePath ? { lastCheckpoint: this.lastStablePath } : {}),
       ...(this.lastStableSha ? { lastCheckpointSha256: this.lastStableSha } : {}),
-      actionLog,
-      reproduceCommand: [
-        'node tools/run-story-playthrough.ts',
-        `--route ${this.route}`,
-        `--until-quest ${this.untilQuest}`,
-        `--seed ${this.seed}`,
-        ...(this.lastStablePath ? [`--from-save ${this.lastStablePath}`] : []),
-      ].join(' '),
+      actionLog: this.actionLogTail(),
+      reproduceCommand: this.reproduceCommandText(),
     };
-    this.issues.push(issue);
-    if (this.issuesPath) {
-      const full = path.resolve(process.cwd(), this.issuesPath);
-      fs.mkdirSync(path.dirname(full), { recursive: true });
-      fs.appendFileSync(full, `${JSON.stringify(issue)}\n`, 'utf8');
-    }
-    return issue;
+    return this.appendIssue(issue);
+  }
+
+  private recordOracleProblem(problem: OracleRuntimeProblem): PlaythroughIssue {
+    const issue: PlaythroughIssue = {
+      code: problem.kind === 'missing-observation' ? 'ORACLE_OBSERVATION_MISSING' : `ORACLE_${problem.oracleCode}`,
+      assertionCode: problem.assertionCode,
+      oracleCode: problem.oracleCode,
+      ...(problem.stepName !== undefined ? { oracleStep: problem.stepName } : {}),
+      message: problem.message,
+      route: this.route,
+      step: problem.step,
+      ...(problem.questId !== undefined ? { questId: problem.questId } : {}),
+      ...(problem.eventId !== undefined ? { eventId: problem.eventId } : {}),
+      ...(problem.mapId !== undefined ? { mapId: problem.mapId } : {}),
+      ...(problem.x !== undefined ? { x: problem.x } : {}),
+      ...(problem.y !== undefined ? { y: problem.y } : {}),
+      seed: this.seed,
+      draws: this.harness.randomDraws,
+      actionIndex: problem.actionIndex ?? this.harness.actions.at(-1)?.index ?? null,
+      ...(this.lastStablePath ? { lastCheckpoint: this.lastStablePath } : {}),
+      ...(this.lastStableSha ? { lastCheckpointSha256: this.lastStableSha } : {}),
+      actionLog: this.actionLogTail(),
+      reproduceCommand: this.reproduceCommandText(),
+    };
+    return this.appendIssue(issue);
   }
 
   private observe(): void {
@@ -3228,9 +3286,11 @@ export class CampaignPlaythroughPlanner {
         if (decision.cover) this.markCoverEventAdvanced(decision.eventId);
         return true;
       }
-      case 'interact':
-        await h.interact(decision.selector);
+      case 'interact': {
+        const outcome = await h.interact(decision.selector);
+        this.oracleRuntime.noteInteractOutcome(outcome);
         return true;
+      }
       case 'fight-enemy':
         await h.fightEnemy(decision.enemyId, { maxRespawnRounds: 2 });
         return true;
@@ -3239,7 +3299,7 @@ export class CampaignPlaythroughPlanner {
         await h.pickup(decision.item, decision.quantity, { maxRounds: decision.maxRounds });
         return true;
       case 'weaken-enemy': {
-        const outcome = await h.weakenEnemy(decision.enemyId, decision.source, 25);
+        const outcome = await h.weakenEnemy(decision.enemyId, decision.source);
         return !(outcome && !outcome.triggered);
       }
       case 'recruit-item':
@@ -3688,7 +3748,10 @@ export class CampaignPlaythroughPlanner {
       this.recordIssue(error, { step: 0, code: 'NEW_GAME_FAILED' });
       this.observe();
     }
-    if (this.started) this.writeStableCheckpoint('start');
+    if (this.started) {
+      this.oracleRuntime.afterBoundary(0);
+      this.writeStableCheckpoint('start');
+    }
     let stopReason = '';
     let steps = 0;
     let status: CampaignPlaythroughResult['status'] = 'failed';
@@ -3700,11 +3763,13 @@ export class CampaignPlaythroughPlanner {
           await h.confirmPopup();
         } catch (error) {
           this.collectForkRecords();
+          this.oracleRuntime.afterBoundary(steps);
           this.recordIssue(error, { step: steps, code: 'POPUP_CONFIRM_FAILED' });
           stopReason = `确认任务弹窗失败：${errorMessage(error)}`;
           break;
         }
         this.collectForkRecords();
+        this.oracleRuntime.afterBoundary(steps);
         steps += 1;
         this.afterStep(steps);
         continue;
@@ -3743,8 +3808,10 @@ export class CampaignPlaythroughPlanner {
         || decision.kind === 'weaken-enemy'
         || repeatEvent?.repeat === true;
       const progressBefore = trackProgress ? this.semanticStateSignature() : undefined;
+      const oracleToken: OracleDecisionToken = this.oracleRuntime.beginDecision(decision, steps);
       try {
         const progressed = await this.executeDecision(decision);
+        this.oracleRuntime.finishDecision(oracleToken);
         const noSemanticProgress = progressBefore !== undefined && progressBefore === this.semanticStateSignature();
         if (!progressed || noSemanticProgress) {
           const bump = decision.kind === 'interact' ? 1 : this.maxFailuresFor(decision);
@@ -3753,6 +3820,7 @@ export class CampaignPlaythroughPlanner {
           this.clearFailure(decision.key);
         }
       } catch (error) {
+        this.oracleRuntime.finishDecision(oracleToken, { error });
         this.recordFailure(decision.key, 1);
         this.recordIssue(error, { step: steps, decision });
         try {
@@ -3807,6 +3875,17 @@ export class CampaignPlaythroughPlanner {
     }
     if (this.coverAllEvents) reasonOverrides.events = this.buildEventMissingReasons(stopReason);
     const coverage = this.ledger.report(stopReason, reasonOverrides);
+    const oracleResult = this.oracleRuntime.finishRun({
+      step: steps,
+      coverage,
+      stopReason,
+    });
+    if (oracleResult.hasProblems) {
+      if (status !== 'failed') {
+        status = 'failed';
+        stopReason = `${stopReason}；独立断言器问题 ${oracleResult.summary.issues} 条`;
+      }
+    }
     const main = this.mainQuestOrder();
     const completedQuests = this.content.campaign.quests
       .filter(quest => this.questCompleted(quest.id))
@@ -3852,6 +3931,7 @@ export class CampaignPlaythroughPlanner {
       ...(this.coverAllEvents ? { coverEventsExecuted: this.coverEventsExecuted } : {}),
       ...(repeatQuests ? { repeatQuests } : {}),
       durationMs: performance.now() - startedAt,
+      oracle: oracleResult.summary,
       harness: h,
     };
   }

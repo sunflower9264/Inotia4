@@ -213,6 +213,12 @@ export class PlaythroughOracle {
     return [...this.checks.keys()].sort();
   }
 
+  /** 按调度器选定的单个检查码求值；不依赖 disabledCodes 关闭其他检查。 */
+  evaluateCode(code: OracleCode, context: OracleCheckContext): OracleIssue[] {
+    const check = this.checks.get(code);
+    return check ? [...check(context)] : [];
+  }
+
   evaluate(context: OracleCheckContext, options: OracleEvaluateOptions = {}): OracleIssue[] {
     const observation = context.observation
       ?? (context.harness ? observePlaythroughHarness(context.harness, context.content) : undefined);

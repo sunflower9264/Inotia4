@@ -835,16 +835,35 @@ export class PlaythroughHarness {
     );
   }
 
-  /** 把目标敌人打到 30% 血线以下，走真实 director.healthChanged 与任务投影。 */
+  /** 把目标敌人打到 30% 血线以下，走真实 director.healthChanged 与任务投影；血线取敌人目录真实上限与当前血量。 */
   async weakenEnemy(
     enemyId: string,
     source: { id: string; map: string; x: number; y: number },
-    healthAfter = 25,
-  ): Promise<{ triggered: boolean }> {
+    healthAfter?: number,
+  ): Promise<{
+    triggered: boolean;
+    enemyId?: string;
+    source?: { id: string; map: string; x: number; y: number };
+    maxHealth?: number;
+    beforeHealth?: number;
+    afterHealth?: number;
+  }> {
+    const enemy = this.content.battle.enemies.find(entry => entry.id === enemyId);
+    assert.ok(enemy, `敌人定义不存在：${enemyId}`);
+    const maxHealth = enemy.maxHealth;
+    assert.ok(Number.isFinite(maxHealth) && maxHealth > 0, `敌人 ${enemyId} 最大生命值无效：${maxHealth}`);
+    const currentHealth = this.session.enemyVitals(source.id).health;
+    const beforeHealth = typeof currentHealth === 'number' && Number.isFinite(currentHealth) && currentHealth > 0
+      ? currentHealth
+      : maxHealth;
+    const resolvedAfter = healthAfter !== undefined
+      ? healthAfter
+      : Math.trunc((maxHealth * 25) / 100);
+    const afterHealth = Math.max(0, Math.min(beforeHealth, resolvedAfter));
     return this.runAction(
       'weaken-enemy',
       `weakenEnemy:${enemyId}`,
-      { enemyId, source: { ...source }, healthAfter },
+      { enemyId, source: { ...source }, maxHealth, beforeHealth, healthAfter: afterHealth },
       async () => {
         assert.ok(this.content.maps.has(source.map), `削弱目标地图不存在：${source.map}`);
         if (this.currentLocation?.map !== source.map) {
@@ -856,11 +875,27 @@ export class PlaythroughHarness {
           this.runtime.travelToMapEntrance(source.map);
           await this.runtime.settle();
         }
-        const triggered = this.director.healthChanged(enemyId, 100, healthAfter, 100, source);
+        const triggered = this.director.healthChanged(enemyId, beforeHealth, afterHealth, maxHealth, source);
         await this.runtime.settle();
-        return { triggered };
+        return {
+          triggered,
+          enemyId,
+          source: { ...source },
+          maxHealth,
+          beforeHealth,
+          afterHealth,
+        };
       },
-      { raceAtPopup: true, summarize: result => ({ triggered: result.triggered }) },
+      {
+        raceAtPopup: true,
+        summarize: result => ({
+          triggered: result.triggered,
+          enemyId: result.enemyId,
+          maxHealth: result.maxHealth,
+          beforeHealth: result.beforeHealth,
+          afterHealth: result.afterHealth,
+        }),
+      },
     );
   }
 

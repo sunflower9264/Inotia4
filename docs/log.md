@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-23] feat | 自动通关规划器内联接入独立断言器
+
+- **内联断言器运行时（`tests/support/playthrough-oracle-runtime.ts`、`tests/support/campaign-planner.ts`、`tests/support/playthrough-oracle-harness.ts`、`tests/playthrough-oracle-runtime.test.ts`）**：规划器在真实动作边界采集观测并调度 `I-01`/`I-02`/`I-03`/`I-04`/`I-05`，显式 `oracleCoverageGate` 时在路线结束核对 `I-13`；`CampaignPlaythroughResult.oracle` 汇总评估/缺失次数与未观测代码，必需观察缺失生成 `ORACLE_OBSERVATION_MISSING`，oracle 问题写入 `PlaythroughIssue` 与 `issues.jsonl` 并使路线失败；`observePlaythroughHarness` 不再硬编码开场角色与空 `fadingEntityIds`；`weaken-enemy` 使用敌人目录真实最大/当前血量。`I-06` 至 `I-12` 的无头宿主缺口继续由场景/走位/跳过/校准专项探针覆盖并列入 `oracle.unobserved`。
+
+---
+
 ## [2026-12-23] fix | 昨夜至今改动评审修复：败退重试契约、规划器/断言器缺陷、门禁与 CLI
 
 - **生产败退与检查点（`src/domain/story-defeat-settlement.ts`、`src/scenes/world-scene.ts`、`src/domain/session-checkpoint.ts`、`src/session-handover.ts`，`dab14bc1`）**：团灭只对存在明确败退重试契约的遭遇上报 `lost`，普通非重试遭遇恢复检查点回到战前重新挑战（修复 `event-4` 被完成导致软锁）；团灭面板读旧档不再合并当前局古剑/败退进度；合并只在事件确实完成时生效，结算失败不写入半成品。

@@ -12,6 +12,7 @@ import type {
 import type { PlaythroughHarness } from './playthrough-harness.ts';
 
 let extraCatalogs: { wardrobe?: OracleWardrobeCatalog; audio?: OracleAudioCatalog } | undefined;
+const contentCache = new WeakMap<object, OracleContent>();
 
 function loadExtraCatalogs(): { wardrobe?: OracleWardrobeCatalog; audio?: OracleAudioCatalog } {
   if (extraCatalogs) return extraCatalogs;
@@ -25,8 +26,10 @@ function loadExtraCatalogs(): { wardrobe?: OracleWardrobeCatalog; audio?: Oracle
 
 function buildContent(harness: PlaythroughHarness, override?: OracleContent): OracleContent {
   if (override) return override;
+  const cached = contentCache.get(harness.content);
+  if (cached) return cached;
   const extras = loadExtraCatalogs();
-  return {
+  const content: OracleContent = {
     campaign: harness.content.campaign,
     maps: harness.content.maps,
     world: harness.content.world,
@@ -36,6 +39,38 @@ function buildContent(harness: PlaythroughHarness, override?: OracleContent): Or
     ...(extras.wardrobe ? { wardrobe: extras.wardrobe } : {}),
     ...(extras.audio ? { audio: extras.audio } : {}),
   };
+  contentCache.set(harness.content, content);
+  return content;
+}
+
+function controlledPlayerActor(harness: PlaythroughHarness, content: OracleContent): string {
+  const session = harness.session;
+  const controlledId = session.party?.controlledId ?? 'player';
+  if (controlledId === 'player') {
+    return session.character?.appearance?.id ?? content.campaign.start.actor;
+  }
+  return session.party?.get(controlledId)?.definition.actor
+    ?? session.character?.appearance?.id
+    ?? content.campaign.start.actor;
+}
+
+/** 读取指定地图当前真实可见实体，并转换成断言器中性实体结构。 */
+export function observeRuntimeEntities(harness: PlaythroughHarness, mapId: string): OracleEntity[] {
+  return (harness.visibleEntities(mapId) ?? []).map(entity => ({
+    id: entity.id,
+    actor: entity.actor,
+    ...(entity.characterId !== undefined ? { characterId: entity.characterId } : {}),
+    ...(entity.authority !== undefined ? { authority: entity.authority } : {}),
+    x: entity.x,
+    y: entity.y,
+    ...(entity.facing !== undefined ? { facing: entity.facing } : {}),
+    ...(entity.flip !== undefined ? { flip: entity.flip } : {}),
+    visible: true,
+    ...(entity.objective !== undefined ? { objective: entity.objective } : {}),
+    ...(entity.hint !== undefined ? { hint: entity.hint } : {}),
+    ...(entity.spring ? { spring: true } : {}),
+    ...(entity.condition !== undefined ? { condition: entity.condition } : {}),
+  }));
 }
 
 /** 从真实自动通关宿主公开成员读取中性状态快照；不调用投影/交互函数生成预期。 */
@@ -105,7 +140,6 @@ export function observePlaythroughHarness(
     appearanceOverrides: Object.fromEntries(worldSnapshot.appearances ?? []),
     chests: { opened: [...chestState.opened], consumed: [...chestState.consumed] },
     pulledSwords: [...session.legendaryWeapons.captureState().used],
-    fadingEntityIds: [],
     storyEntities: worldSnapshot.entities,
     mapVisit: worldSnapshot.mapVisit,
     activeEncounters: session.storyWorld.activeEncounters.map(encounter => ({
@@ -119,28 +153,15 @@ export function observePlaythroughHarness(
     exits: worldSnapshot.exits,
     ...(location ? { location: { ...location } } : {}),
   };
-  const runtimeEntities: OracleEntity[] = (harness.visibleEntities(mapId) ?? []).map(entity => ({
-    id: entity.id,
-    actor: entity.actor,
-    ...(entity.characterId !== undefined ? { characterId: entity.characterId } : {}),
-    ...(entity.authority !== undefined ? { authority: entity.authority } : {}),
-    x: entity.x,
-    y: entity.y,
-    ...(entity.facing !== undefined ? { facing: entity.facing } : {}),
-    ...(entity.flip !== undefined ? { flip: entity.flip } : {}),
-    visible: true,
-    ...(entity.objective !== undefined ? { objective: entity.objective } : {}),
-    ...(entity.hint !== undefined ? { hint: entity.hint } : {}),
-    ...(entity.spring ? { spring: true } : {}),
-    ...(entity.condition !== undefined ? { condition: entity.condition } : {}),
-  }));
+  const runtimeEntities = observeRuntimeEntities(harness, mapId);
   const base: OracleObservation = {
     content,
     mapId,
     state,
     ...(location ? { player: { x: location.x, y: location.y } } : {}),
-    playerActor: content.campaign.start.actor,
+    playerActor: controlledPlayerActor(harness, content),
     runtimeEntities,
+    unobserved: ['state.fadingEntityIds'],
   };
   return { ...base, ...extras };
 }

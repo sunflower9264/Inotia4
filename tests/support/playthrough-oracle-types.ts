@@ -437,6 +437,8 @@ export interface OracleObservation {
   postStage?: OraclePostStageObservation;
   landing?: OracleLandingObservation;
   coverage?: OracleCoverageLedger;
+  /** 宿主无法观测、本快照中明确缺失的字段，不伪造为空集合/默认值。 */
+  unobserved?: readonly string[];
 }
 
 export interface OracleCheckContext {

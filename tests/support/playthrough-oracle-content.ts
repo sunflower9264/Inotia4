@@ -118,7 +118,11 @@ function eventMaps(event: StoryEvent | undefined): string[] {
   return [...maps];
 }
 
+const interactionEventMapsCache = new WeakMap<Campaign, Map<string, string>>();
+
 function oracleInteractionEventMaps(campaign: Campaign): Map<string, string> {
+  const cached = interactionEventMapsCache.get(campaign);
+  if (cached) return cached;
   const result = new Map<string, string>();
   for (const event of campaign.events) {
     if (event.source !== 'event' && event.source !== 'quest' && event.source !== 'interaction') continue;
@@ -131,6 +135,7 @@ function oracleInteractionEventMaps(campaign: Campaign): Map<string, string> {
     const maps = eventMaps(event);
     if (maps.length === 1) result.set(event.id, maps[0]!);
   }
+  interactionEventMapsCache.set(campaign, result);
   return result;
 }
 
@@ -656,33 +661,52 @@ export function oraclePendingEntranceAliases(actions: readonly PerformanceAction
   return aliases;
 }
 
-export function oracleEventExpectedMaps(content: OracleContent, eventId: string): string[] {
+const eventExpectedMapsCache = new WeakMap<OracleContent, Map<string, string[]>>();
+
+export function oracleEventExpectedMaps(content: OracleContent, eventId: string): readonly string[] {
+  let cache = eventExpectedMapsCache.get(content);
+  if (!cache) {
+    cache = new Map();
+    eventExpectedMapsCache.set(content, cache);
+  }
+  const cached = cache.get(eventId);
+  if (cached) return cached;
   const event = content.campaign.events.find(candidate => candidate.id === eventId);
-  if (!event) return [];
+  if (!event) {
+    cache.set(eventId, []);
+    return [];
+  }
   const maps = new Set(eventMaps(event));
   const script = content.campaign.scripts[event.script];
-  if (!script) return [...maps];
-  for (const node of script.nodes) {
-    const presentation = node.presentation;
-    for (const action of presentation) {
-      if (action.type === 'stage') {
-        maps.add(action.map);
-        break;
+  if (script) {
+    for (const node of script.nodes) {
+      for (const action of node.presentation) {
+        if (action.type === 'stage') {
+          maps.add(action.map);
+          break;
+        }
+      }
+      for (const command of node.commands) {
+        if (command.type === 'travel') maps.add(command.destination.map);
+        if (command.type === 'world' && command.command.kind === 'travel') maps.add(command.command.destination.map);
       }
     }
-    for (const command of node.commands) {
-      if (command.type === 'travel') maps.add(command.destination.map);
-      if (command.type === 'world' && command.command.kind === 'travel') maps.add(command.command.destination.map);
-    }
   }
-  return [...maps];
+  const result = [...maps];
+  cache.set(eventId, result);
+  return result;
 }
 
-export function oracleMainQuestIds(content: OracleContent): Set<string> {
+const mainQuestIdsCache = new WeakMap<OracleContent, ReadonlySet<string>>();
+
+export function oracleMainQuestIds(content: OracleContent): ReadonlySet<string> {
+  const cached = mainQuestIdsCache.get(content);
+  if (cached) return cached;
   const result = new Set<string>();
   for (const group of content.campaign.questGroups) {
     if (group.kind === 'main') for (const id of group.questIds) result.add(id);
   }
+  mainQuestIdsCache.set(content, result);
   return result;
 }
 
