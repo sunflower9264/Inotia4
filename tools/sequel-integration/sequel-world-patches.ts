@@ -129,13 +129,20 @@ export function applyPostGameWorldUnlocks(campaign: Campaign): void {
   });
   for (const rule of campaign.entityRules ?? []) {
     if (!FINAL_MEMORY_LAYER_2_DOOR_RULE_IDS.has(rule.id)) continue;
-    rule.condition = {
-      type: 'all',
-      conditions: [
-        { type: 'not', condition: { type: 'quest', quest: 'quest-453', status: 'accepted' } },
-        { type: 'not', condition: { type: 'event', event: 'event-548', status: 'completed' } },
-      ],
-    };
+    const baseHide = { type: 'not' as const, condition: { type: 'quest' as const, quest: 'quest-453', status: 'accepted' as const } };
+    const hideAfterClear = { type: 'not' as const, condition: { type: 'event' as const, event: 'event-548', status: 'completed' as const } };
+    rule.condition = rule.id === 'entity-vis:kiyan-s-final-memory-layer-2-ecc3d1ca:npc-320'
+      ? {
+          type: 'all',
+          conditions: [
+            baseHide,
+            {
+              type: 'any',
+              conditions: [hideAfterClear, { type: 'quest', quest: 'quest-482', status: 'ready' }],
+            },
+          ],
+        }
+      : { type: 'all', conditions: [baseHide, hideAfterClear] };
   }
 }
 

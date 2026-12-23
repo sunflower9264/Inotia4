@@ -81489,7 +81489,7 @@
     "entity-vis:kamuran-wilderness-d37060c8:npc-208": "boulder-obstacle-60de77cf(npc-208)@kamuran-wilderness-d37060c8:(event:event-43:idle|event:event-84:completed)",
     "entity-vis:kiyan-s-final-memory-layer-1-3f5f502a:npc-306": "steel-door-185c9338(npc-306)@kiyan-s-final-memory-layer-1-3f5f502a:!(quest:quest-482:accepted)",
     "entity-vis:kiyan-s-final-memory-layer-2-ecc3d1ca:npc-306": "steel-door-185c9338(npc-306)@kiyan-s-final-memory-layer-2-ecc3d1ca:(!(quest:quest-453:accepted)&!(event:event-548:completed))",
-    "entity-vis:kiyan-s-final-memory-layer-2-ecc3d1ca:npc-320": "steel-door-430a2b1b(npc-320)@kiyan-s-final-memory-layer-2-ecc3d1ca:(!(quest:quest-453:accepted)&!(event:event-548:completed))",
+    "entity-vis:kiyan-s-final-memory-layer-2-ecc3d1ca:npc-320": "steel-door-430a2b1b(npc-320)@kiyan-s-final-memory-layer-2-ecc3d1ca:(!(quest:quest-453:accepted)&(!(event:event-548:completed)|quest:quest-482:ready))",
     "entity-vis:land-of-exile-4-dffe6d0c:npc-306": "steel-door-185c9338(npc-306)@land-of-exile-4-dffe6d0c:!(event:event-150:completed)",
     "entity-vis:land-of-exile-6-d87a215d:npc-602": "closed-door-f859a8ad(npc-602)@land-of-exile-6-d87a215d:!(event:event-550:completed)",
     "entity-vis:land-of-exile-6-d87a215d:npc-613": "closed-door-1ce9564b(npc-613)@land-of-exile-6-d87a215d:!(event:event-551:completed)",

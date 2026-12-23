@@ -315876,6 +315876,7 @@
     },
     {
       "id": "event-453",
+      "priority": 1,
       "source": "near",
       "script": "event-453",
       "condition": {
@@ -315905,6 +315906,7 @@
     },
     {
       "id": "event-454",
+      "priority": 1,
       "source": "near",
       "script": "event-454",
       "condition": {
@@ -315934,6 +315936,7 @@
     },
     {
       "id": "event-455",
+      "priority": 1,
       "source": "near",
       "script": "event-455",
       "condition": {
@@ -316332,6 +316335,7 @@
     },
     {
       "id": "event-469",
+      "priority": 1,
       "source": "near",
       "script": "event-469",
       "condition": {
@@ -316360,6 +316364,7 @@
     },
     {
       "id": "event-470",
+      "priority": 1,
       "source": "near",
       "script": "event-470",
       "condition": {
@@ -316388,6 +316393,7 @@
     },
     {
       "id": "event-471",
+      "priority": 1,
       "source": "near",
       "script": "event-471",
       "condition": {
@@ -317006,6 +317012,7 @@
     },
     {
       "id": "event-494",
+      "priority": 1,
       "source": "near",
       "script": "event-494",
       "condition": {
@@ -317034,6 +317041,7 @@
     },
     {
       "id": "event-495",
+      "priority": 1,
       "source": "near",
       "script": "event-495",
       "condition": {
@@ -317062,6 +317070,7 @@
     },
     {
       "id": "event-496",
+      "priority": 1,
       "source": "near",
       "script": "event-496",
       "condition": {
@@ -317533,6 +317542,7 @@
     },
     {
       "id": "event-513",
+      "priority": 1,
       "source": "near",
       "script": "event-513",
       "condition": {
@@ -317561,6 +317571,7 @@
     },
     {
       "id": "event-514",
+      "priority": 1,
       "source": "near",
       "script": "event-514",
       "condition": {
@@ -317589,6 +317600,7 @@
     },
     {
       "id": "event-515",
+      "priority": 1,
       "source": "near",
       "script": "event-515",
       "condition": {
@@ -384782,12 +384794,22 @@
             }
           },
           {
-            "type": "not",
-            "condition": {
-              "type": "event",
-              "event": "event-548",
-              "status": "completed"
-            }
+            "type": "any",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "event",
+                  "event": "event-548",
+                  "status": "completed"
+                }
+              },
+              {
+                "type": "quest",
+                "quest": "quest-482",
+                "status": "ready"
+              }
+            ]
           }
         ]
       }
