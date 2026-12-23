@@ -22,6 +22,7 @@ import {
   type PlaythroughMilestone,
 } from '../tests/support/campaign-route-profiles.ts';
 import {
+  formatCoverageSummary,
   runCampaignClassMatrix,
   runCampaignPlaythrough,
   type CampaignClassMatrixResult,
@@ -29,6 +30,10 @@ import {
   type ExportedMilestone,
   type PlaythroughIssue,
 } from '../tests/support/campaign-planner.ts';
+import {
+  mergeCampaignCoverageReports,
+  type CampaignCoverageReport,
+} from '../tests/support/campaign-coverage.ts';
 
 interface CliOptions {
   route: string;
@@ -44,6 +49,8 @@ interface CliOptions {
   completeSideQuests: boolean;
   sideQuestsDuringRoute: boolean;
   forks: boolean;
+  coverAllEvents: boolean;
+  coverEventLimit?: number;
   help: boolean;
 }
 
@@ -137,6 +144,7 @@ interface CampaignRouteReport {
   exportedMilestones: ExportedMilestone[];
   sideQuests?: CampaignPlaythroughResult['sideQuests'];
   forks?: CampaignPlaythroughResult['forks'];
+  coverEventsExecuted?: CampaignPlaythroughResult['coverEventsExecuted'];
   repeatQuests?: CampaignPlaythroughResult['repeatQuests'];
   actions: PlaythroughAction[];
   checkpointSummary: { label: string; bytes: number; format: number; sha256: string; actionIndex: number }[];
@@ -148,6 +156,8 @@ interface CampaignReport {
   issues: PlaythroughIssue[];
   exportedMilestones: ExportedMilestone[];
   missingMilestones: PlaythroughMilestone[];
+  unionCoverage?: CampaignCoverageReport;
+  unionCoverageSummary?: string;
   durationMs: number;
 }
 
@@ -164,6 +174,8 @@ const USAGE = [
   '  --complete-side-quests  自然接取并完成支线任务（默认推进途中一可接就做，目标后继续收尾）',
   '  --side-quests-during-route  在主线/结局路线推进途中接取并完成可接支线（含在 --complete-side-quests 中）',
   '  --forks                 记录选择前稳定检查点并重放其余选择分支',
+  '  --cover-all-events      在主线/结局推进中优先触发条件满足且可达的未执行事件（含可选支线事件与选择后果）',
+  '  --max-cover-events <正整数>  覆盖模式单次运行最多主动触发的可选事件数（默认 300）',
   '  --out <路径>            写出完整 JSON 报告',
   '  --export-milestones     按 20 个显式里程碑配置导出稳定存档到 .diagnostics/playthrough/milestones/',
 ].join('\n');
@@ -192,6 +204,7 @@ function parseArgs(argv: string[]): CliOptions {
     completeSideQuests: false,
     sideQuestsDuringRoute: false,
     forks: false,
+    coverAllEvents: false,
     help: false,
   };
   for (let index = 0; index < argv.length; index++) {
@@ -222,6 +235,8 @@ function parseArgs(argv: string[]): CliOptions {
       continue;
     }
     if (flag === '--forks') { options.forks = true; continue; }
+    if (flag === '--cover-all-events') { options.coverAllEvents = true; continue; }
+    if (flag === '--max-cover-events') { options.coverEventLimit = parsePositiveInteger(takeValue(), flag); continue; }
     if (flag === '--export-milestones') { options.exportMilestones = true; continue; }
     throw new Error(`未知参数：${raw}`);
   }
@@ -230,7 +245,8 @@ function parseArgs(argv: string[]): CliOptions {
     throw new Error(`未知路线：${options.route}（支持：${PLAYTHROUGH_ROUTE_NAMES.join(', ')}）`);
   }
   if (!options.routeProvided
-    && (options.matrixClasses || options.classId !== undefined || options.completeSideQuests || options.forks)) {
+    && (options.matrixClasses || options.classId !== undefined || options.completeSideQuests || options.forks
+      || options.coverAllEvents || options.coverEventLimit !== undefined)) {
     options.route = 'main';
   }
   return options;
@@ -318,6 +334,7 @@ function toCampaignRouteReport(result: CampaignPlaythroughResult): CampaignRoute
     exportedMilestones: result.exportedMilestones,
     ...(result.sideQuests ? { sideQuests: result.sideQuests } : {}),
     ...(result.forks ? { forks: result.forks } : {}),
+    ...(result.coverEventsExecuted !== undefined ? { coverEventsExecuted: result.coverEventsExecuted } : {}),
     ...(result.repeatQuests ? { repeatQuests: result.repeatQuests } : {}),
     actions: result.actions,
     checkpointSummary: result.checkpoints.map(checkpoint => ({
@@ -353,6 +370,13 @@ function printCampaignReport(report: CampaignReport, outPath: string | undefined
     if (route.repeatQuests) {
       const done = route.repeatQuests.filter(entry => entry.completedCycles >= 2).length;
       lines.push(`  重复任务二周期：${done}/${route.repeatQuests.length}`);
+    }
+  }
+  if (report.unionCoverage && report.routes.length > 1) {
+    lines.push(`多路线合并覆盖：${report.unionCoverageSummary ?? ''}`);
+    for (const [category, diff] of Object.entries(report.unionCoverage.diffs)) {
+      if (diff.missing.length === 0 && diff.unexpected.length === 0) continue;
+      lines.push(`  缺口 ${category}：缺 ${diff.missing.length}，多出 ${diff.unexpected.length}${diff.missing.length > 0 ? `（${diff.missing.slice(0, 12).join(', ')}${diff.missing.length > 12 ? ' …' : ''}）` : ''}`);
     }
   }
   if (report.exportedMilestones.length > 0 || report.missingMilestones.length > 0) {
@@ -594,6 +618,8 @@ async function runCampaign(options: CliOptions, routes: CampaignRouteName[]): Pr
       ...(options.completeSideQuests ? { completeSideQuests: true } : {}),
       ...(options.sideQuestsDuringRoute || options.completeSideQuests ? { sideQuestsDuringRoute: true } : {}),
       ...(options.forks ? { forks: true } : {}),
+      ...(options.coverAllEvents ? { coverAllEvents: true } : {}),
+      ...(options.coverEventLimit !== undefined ? { coverEventLimit: options.coverEventLimit } : {}),
       ...(options.fromSave !== undefined ? { fromSavePath: options.fromSave } : {}),
     });
     try {
@@ -603,12 +629,19 @@ async function runCampaign(options: CliOptions, routes: CampaignRouteName[]): Pr
       result.harness.dispose();
     }
   }
+  const unionCoverage = reports.length > 1
+    ? mergeCampaignCoverageReports(reports.map(route => route.coverage), 'all', `合并 ${reports.length} 条路线`)
+    : undefined;
   const report: CampaignReport = {
     mode: 'campaign',
     routes: reports,
     issues: allIssues,
     exportedMilestones: [],
     missingMilestones: [],
+    ...(unionCoverage ? {
+      unionCoverage,
+      unionCoverageSummary: formatCoverageSummary(unionCoverage),
+    } : {}),
     durationMs: performance.now() - startedAt,
   };
   const outPath = writeReport(options.out, report);

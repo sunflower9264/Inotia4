@@ -599,6 +599,60 @@ export class PlaythroughHarness {
     return this.winEncounter(undefined);
   }
 
+  /** 以正式规则结果 lost 结算当前遭遇战（走 StoryDirector.encounterResult 与剧情 lost 出口）。 */
+  async loseEncounter(target?: string): Promise<EncounterOutcome> {
+    return this.runAction(
+      'lose-encounter',
+      `loseEncounter:${target ?? 'all'}`,
+      { target: target ?? null },
+      async () => {
+        const active = [...this.session.storyWorld.activeEncounters].filter(
+          encounter =>
+            target === undefined ||
+            encounter.definitionId === target ||
+            encounter.id === target ||
+            encounter.id.endsWith(`:${target}`),
+        );
+        assert.ok(
+          active.length > 0,
+          `当前没有匹配的进行中遭遇战：${target ?? '任意'}（在场：${this.session.storyWorld.activeEncounters
+            .map(encounter => encounter.definitionId ?? encounter.id)
+            .join(', ') || '无'}）`,
+        );
+        const encounters: EncounterOutcome['encounters'] = [];
+        for (const encounter of active) {
+          const resolved = await this.director.encounterResult(encounter.id, 'lost', `playthrough:${encounter.id}:lost`);
+          if (!resolved) {
+            const current = this.session.storyWorld.encounter(encounter.id);
+            assert.equal(
+              current?.status,
+              'lost',
+              `导演未接受遭遇战失败结果：${encounter.id}（当前状态=${current?.status ?? '不存在'}）`,
+            );
+          }
+          await this.runtime.settle();
+          encounters.push({
+            id: encounter.id,
+            ...(encounter.definitionId !== undefined ? { definitionId: encounter.definitionId } : {}),
+            map: encounter.map,
+            spawns: [],
+          });
+        }
+        return { encounters };
+      },
+      {
+        raceAtPopup: true,
+        summarize: result => ({
+          encounters: result.encounters.map(entry => ({
+            id: entry.id,
+            definitionId: entry.definitionId ?? null,
+            map: entry.map,
+          })),
+        }),
+      },
+    );
+  }
+
   /** 设置规划器使用的选择策略；只在没有排队选项时生效，不绕过真实选项列表。 */
   setChoicePolicy(policy: ChoicePolicy | undefined): void {
     this.choicePolicy = policy;

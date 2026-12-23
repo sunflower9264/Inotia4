@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { prepareSavedGame } from '../src/application/saved-game.ts';
 import { evaluateStoryCondition } from '../src/domain/story-condition.ts';
+import { resolveNearStoryEvent } from '../src/domain/session-story-commands.ts';
+import type { StoryRuntimeSnapshot } from '../src/domain/story-runtime.ts';
 import { groundLootFor } from '../src/domain/ground-loot.ts';
 import { createPlaythroughHarness } from './support/playthrough-harness.ts';
 import type { CampaignCoverageObservationSource } from './support/campaign-coverage.ts';
@@ -252,6 +255,24 @@ test('覆盖台账规则单测：reset/遭遇/skipHandover 只记录真正执行
 });
 
 
+test('内容回归：最终记忆2层钢门在 event-548 完成后仍可重开 event-563', () => {
+  const content = loadOfficialQuestContent();
+  const rule = content.campaign.entityRules?.find(entry =>
+    entry.id === 'entity-vis:kiyan-s-final-memory-layer-2-ecc3d1ca:npc-320',
+  );
+  assert.ok(rule, '缺少 npc-320 可见性规则');
+  const context = (quest453: 'available' | 'active', quest482: 'ready' | 'completed') => ({
+    questStatus: (id: string) => id === 'quest-453' ? quest453 : id === 'quest-482' ? quest482 : 'locked' as const,
+    eventStatus: (id: string) => id === 'event-548' ? 'completed' as const : 'idle' as const,
+    choice: () => undefined,
+    flag: () => false,
+    world: () => undefined,
+  });
+  assert.equal(evaluateStoryCondition(rule.condition, context('available', 'ready')), true, 'event-548 后 quest-482 重新 ready 时，钢门应可见以重开 event-563');
+  assert.equal(evaluateStoryCondition(rule.condition, context('available', 'completed')), false, '通关后默认仍隐藏钢门，避免续篇流程误开');
+  assert.equal(evaluateStoryCondition(rule.condition, context('active', 'ready')), false, 'quest-453 进行中时钢门隐藏');
+});
+
 test('内容回归：event-197 在 quest-107 对话完成后的 ready 状态可触发', () => {
   const content = loadOfficialQuestContent();
   const event = content.campaign.events.find(entry => entry.id === 'event-197');
@@ -265,4 +286,84 @@ test('内容回归：event-197 在 quest-107 对话完成后的 ready 状态可�
   });
   assert.equal(evaluateStoryCondition(event.condition, conditionContext('ready')), true, 'quest-107 completion=talk，ready 是玩家可见的交付前状态');
   assert.equal(evaluateStoryCondition(event.condition, conditionContext('active')), false, 'quest-107 不会停在 active，不能依赖 active 条件');
+});
+
+
+test('覆盖模式优先触发可达可选事件并通过真实失败结果走通重试遭遇', async () => {
+  const content = loadOfficialQuestContent();
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-cover-'));
+  try {
+    const result = await runCampaignPlaythrough({
+      route: 'main',
+      untilQuest: 'quest-44',
+      content,
+      coverAllEvents: true,
+      maxSteps: 220,
+      issuesPath: false,
+      checkpointPath: path.join(tempDir, 'route.json'),
+    });
+    try {
+      assert.equal(result.status, 'completed', result.stopReason);
+      assert.equal(result.issues.length, 0);
+      assert.ok((result.coverEventsExecuted ?? 0) > 0, '覆盖模式应记录主动触发的可选事件数');
+      assert.ok(result.coverage.executedIds.events.includes('event-204'), '应触发可选区域事件 event-204');
+      assert.ok(result.coverage.executedIds.events.includes('event-205'), '应触发可选区域事件 event-205');
+      assert.ok(result.coverage.executedIds.events.includes('event-quest-11-ambush-retry'), '输掉伏击后应真实触发 Grumman 重试事件');
+      assert.ok(result.coverage.executedIds.encounters.includes('event-quest-11-ambush-retry-battle'));
+      assert.ok(result.actions.some(action => action.kind === 'lose-encounter'), '重试遭遇应通过真实 lost 结算触发');
+      const retryReason = result.coverage.diffs.events.reasons['event-197'] ?? '';
+      assert.ok(retryReason.includes('quest-107') && retryReason.includes('条件未满足'), `未触发事件原因应给出具体条件：${retryReason}`);
+    } finally {
+      result.harness.dispose();
+    }
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('CLI --help 列出覆盖全部事件参数', () => {
+  const output = execFileSync(process.execPath, ['tools/run-story-playthrough.ts', '--help'], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+  });
+  assert.ok(output.includes('--cover-all-events'));
+  assert.ok(output.includes('--max-cover-events'));
+});
+
+
+test('内容回归：记忆层 Elinia 报告旗标为 true 时正式近身解析优先菜单事件而非清理事件', () => {
+  const content = loadOfficialQuestContent();
+  const snapshot: StoryRuntimeSnapshot = {
+    version: 2,
+    sequence: 0,
+    runs: [],
+    completedEvents: [],
+    handledOccurrences: [],
+    encounterResults: [],
+    pendingOccurrences: [],
+    occurrenceSequences: [],
+  };
+  const flags = new Set([
+    'story:mem1:report-3',
+    'story:mem1:boss-1:done',
+    'story:mem1:boss-2:done',
+    'story:mem1:boss-3:done',
+    'story:mem1:active',
+  ]);
+  const picked = resolveNearStoryEvent(
+    content.campaign,
+    snapshot,
+    () => new Set(),
+    { id: 'story-elinia-8ac11fea-001', actor: 'story-elinia-8ac11fea', characterId: 'npc-598' },
+    'kiyan-s-memory-layer-1-631d46d8',
+    () => {},
+    condition => evaluateStoryCondition(condition, {
+      questStatus: () => 'locked',
+      eventStatus: () => 'idle',
+      choice: () => undefined,
+      flag: id => flags.has(id),
+      world: () => undefined,
+    }),
+  );
+  assert.equal(picked?.id, 'event-455', '正式近身解析应让 report-3 菜单（priority 1）先于清理事件 event-452');
 });
