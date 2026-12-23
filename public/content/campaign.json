@@ -308806,7 +308806,7 @@
           {
             "type": "quest",
             "quest": "quest-107",
-            "status": "active"
+            "status": "ready"
           }
         ]
       },

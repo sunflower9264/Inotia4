@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { prepareSavedGame } from '../src/application/saved-game.ts';
+import { evaluateStoryCondition } from '../src/domain/story-condition.ts';
 import { groundLootFor } from '../src/domain/ground-loot.ts';
 import { createPlaythroughHarness } from './support/playthrough-harness.ts';
 import type { CampaignCoverageObservationSource } from './support/campaign-coverage.ts';
@@ -248,4 +249,20 @@ test('覆盖台账规则单测：reset/遭遇/skipHandover 只记录真正执行
   assert.deepEqual(skip.executedSetsSnapshot().skipHandover, [
     'event-quest-29-negotiation#threaten-won:skipHandover:quest-29',
   ], '只记录实际命中的 skipHandover 分支');
+});
+
+
+test('内容回归：event-197 在 quest-107 对话完成后的 ready 状态可触发', () => {
+  const content = loadOfficialQuestContent();
+  const event = content.campaign.events.find(entry => entry.id === 'event-197');
+  assert.ok(event, '缺少 event-197');
+  const conditionContext = (status: 'ready' | 'active') => ({
+    questStatus: () => status,
+    eventStatus: () => 'idle' as const,
+    choice: () => undefined,
+    flag: () => false,
+    world: () => undefined,
+  });
+  assert.equal(evaluateStoryCondition(event.condition, conditionContext('ready')), true, 'quest-107 completion=talk，ready 是玩家可见的交付前状态');
+  assert.equal(evaluateStoryCondition(event.condition, conditionContext('active')), false, 'quest-107 不会停在 active，不能依赖 active 条件');
 });

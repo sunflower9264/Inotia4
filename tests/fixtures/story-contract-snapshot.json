@@ -31571,7 +31571,7 @@
       "entity": null,
       "region": "672,688,64x32",
       "repeat": false,
-      "condition": "(quest:quest-107:active)",
+      "condition": "(quest:quest-107:ready)",
       "script": "event-197"
     },
     "event-198": {
