@@ -25,8 +25,12 @@ import {
 } from './support/campaign-route-profiles.ts';
 import { loadOfficialQuestContent } from './support/story-test-runtime.ts';
 import {
+  STATE_BOUND_FAILURE_TOTAL_LIMIT,
+  StateBoundFailureTracker,
   choiceEventStillOpensDestination,
   coverEventCanBeRevisited,
+  isPurePresentationScript,
+  placementConditionClosesWhenEventCompletes,
   runCampaignClassMatrix,
   runCampaignPlaythrough,
 } from './support/campaign-planner.ts';
@@ -421,4 +425,44 @@ test('分叉强制选择后覆盖跟进触发由选择解锁的近身事件', as
   } finally {
     fs.rmSync(forkDir, { recursive: true, force: true });
   }
+});
+
+
+test('失败记录绑定语义状态：同状态屏蔽，状态变化后允许重试，总次数上限兜底', () => {
+  const tracker = new StateBoundFailureTracker();
+  tracker.record('event:event-527', 1, 'state-a');
+  assert.equal(tracker.count('event:event-527', 'state-a'), 1, '同一语义状态不得重复触发无进展 repeat 事件');
+  assert.equal(tracker.count('event:event-527', 'state-b'), 0, '其它动作改变语义状态后应允许重试');
+  assert.ok(tracker.has('event:event-527'));
+  for (let index = 0; index < STATE_BOUND_FAILURE_TOTAL_LIMIT; index++) {
+    tracker.record('event:event-x', 1, `state-${index}`);
+  }
+  assert.ok(tracker.count('event:event-x', 'state-final') >= STATE_BOUND_FAILURE_TOTAL_LIMIT,
+    '总失败次数达到上限后即使状态变化也应屏蔽，防止 catch 自改状态无限重试');
+  tracker.clear('event:event-527');
+  assert.equal(tracker.has('event:event-527'), false);
+});
+
+test('纯演出事件与易失 placement 窗口判定', () => {
+  const content = loadOfficialQuestContent();
+  const pureOf = (id: string): boolean => {
+    const event = content.campaign.events.find(entry => entry.id === id);
+    assert.ok(event, `缺少事件 ${id}`);
+    const nodes = content.campaign.scripts[event.script]?.nodes ?? [];
+    const hasChoice = nodes.some(node =>
+      node.exit.type === 'choice' || node.presentation.some(action => action.type === 'choice'));
+    return isPurePresentationScript(event, nodes, hasChoice);
+  };
+  assert.equal(pureOf('event-197'), true, 'event-197 纯演出应获得覆盖加分');
+  assert.equal(pureOf('event-162'), false, '带 waitEncounter 的事件不算纯演出');
+  assert.equal(pureOf('event-246'), true, 'event-246 纯演出应获得覆盖加分');
+
+  const placement = [
+    ...(content.campaign.placements ?? []),
+    ...(content.campaign.entityRules ?? []),
+  ].find(entry => 'condition' in entry && JSON.stringify(entry.condition).includes('event-245'));
+  assert.ok(placement && 'condition' in placement, '缺少 event-266 对应 placement 条件');
+  assert.equal(placementConditionClosesWhenEventCompletes(placement.condition, new Set()), true,
+    'event-245 未完成时 placement 窗口应被识别为即将关闭');
+  assert.equal(placementConditionClosesWhenEventCompletes(placement.condition, new Set(['event-245'])), false);
 });

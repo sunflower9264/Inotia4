@@ -208,6 +208,7 @@ interface EventMeta {
 
 interface CoverNeededPlan {
   neededEvents: Set<string>;
+  goalEvents: Set<string>;
   neededQuests: Set<string>;
   choiceWants: Map<string, Set<string>>;
 }
@@ -340,6 +341,73 @@ function conditionTokens(condition: StoryCondition | undefined): {
  * 通用战役自动玩家：只通过 PlaythroughHarness 的玩家原语推进，
  * 从真实新局自然接取/完成/交付任务事件，不写 Session、不强制进度、不瞬移。
  */
+export function isPurePresentationScript(
+  event: StoryEvent,
+  nodes: readonly StoryNode[],
+  hasChoice: boolean,
+): boolean {
+  if (event.source === 'battle' || hasChoice) return false;
+  for (const node of nodes) {
+    if (node.exit.type === 'waitEncounter') return false;
+    for (const command of node.commands) {
+      if (command.type === 'quest') return false;
+    }
+  }
+  return true;
+}
+
+export function placementConditionClosesWhenEventCompletes(
+  condition: StoryCondition,
+  completedEvents: ReadonlySet<string>,
+): boolean {
+  let closes = false;
+  walkStoryCondition(condition, (node, negated) => {
+    if (closes) return;
+    if (node.type === 'event' && node.status === 'completed' && negated
+      && !completedEvents.has(node.event)) closes = true;
+  });
+  return closes;
+}
+
+export const STATE_BOUND_FAILURE_TOTAL_LIMIT = 5;
+
+/** 失败记录绑定触发失败时的语义状态：状态变化后允许重试，同一状态仍保持失败屏蔽，总尝试次数兜底。 */
+export class StateBoundFailureTracker {
+  private readonly counts = new Map<string, number>();
+  private readonly signatures = new Map<string, string>();
+  private readonly totals = new Map<string, number>();
+
+  has(key: string): boolean {
+    return this.totals.has(key);
+  }
+
+  keys(): string[] {
+    return [...this.totals.keys()];
+  }
+
+  clear(key: string): void {
+    this.counts.delete(key);
+    this.signatures.delete(key);
+    this.totals.delete(key);
+  }
+
+  count(key: string, currentSignature: string): number {
+    const total = this.totals.get(key) ?? 0;
+    if (total >= STATE_BOUND_FAILURE_TOTAL_LIMIT) return Math.max(total, this.counts.get(key) ?? 0);
+    const signature = this.signatures.get(key);
+    if (signature !== undefined && signature !== currentSignature) return 0;
+    return this.counts.get(key) ?? 0;
+  }
+
+  record(key: string, amount: number, currentSignature: string): void {
+    const previousSignature = this.signatures.get(key);
+    const previousCount = previousSignature === currentSignature ? (this.counts.get(key) ?? 0) : 0;
+    this.counts.set(key, previousCount + amount);
+    this.signatures.set(key, currentSignature);
+    this.totals.set(key, (this.totals.get(key) ?? 0) + 1);
+  }
+}
+
 export class CampaignPlaythroughPlanner {
   readonly content: QuestHarnessContent;
   readonly route: CampaignRouteName;
@@ -365,7 +433,8 @@ export class CampaignPlaythroughPlanner {
   private readonly groupKindByQuest: Map<string, 'main' | 'side'>;
   private readonly issuesPath: string | false;
   private readonly checkpointPath: string;
-  private readonly failedCounts = new Map<string, number>();
+  private readonly failures = new StateBoundFailureTracker();
+  private stateSignatureCache?: { key: string; value: string };
   private readonly scriptCache = new Map<string, StoryNode[]>();
   private lastStablePath: string | undefined;
   private lastStableSha: string | undefined;
@@ -880,7 +949,13 @@ export class CampaignPlaythroughPlanner {
             if (!neededEvent) continue;
             if (this.targetMapsForEvent(neededEvent).includes(mapId)) neededOnMap += 1;
           }
-          questScore += Math.min(neededOnMap, 5) * 1000;
+          let goalOnMap = 0;
+          for (const goalId of plan.goalEvents) {
+            const goalEvent = this.eventById.get(goalId);
+            if (!goalEvent) continue;
+            if (this.targetMapsForEvent(goalEvent).includes(mapId)) goalOnMap += 1;
+          }
+          questScore += Math.min(neededOnMap, 5) * 1000 + Math.min(goalOnMap, 5) * 2000;
         }
       }
       const currentEventId = this.currentChoiceEventId(context.choiceKey);
@@ -992,7 +1067,7 @@ export class CampaignPlaythroughPlanner {
     if (flags.has('story:mem4:active')) maps.add('kiyan-s-memory-layer-4-d2d5bba8');
     if (flags.has('story:mem5:active')) maps.add('kiyan-s-final-memory-layer-1-3f5f502a');
     const plan = this.coverNeededPlan();
-    for (const eventId of plan.neededEvents) {
+    for (const eventId of new Set([...plan.neededEvents, ...plan.goalEvents])) {
       const event = this.eventById.get(eventId);
       if (!event) continue;
       for (const mapId of this.targetMapsForEvent(event)) maps.add(mapId);
@@ -1462,7 +1537,7 @@ export class CampaignPlaythroughPlanner {
       const enemyId = event.key.slice('defeat:'.length);
       if (!this.hasFightTarget(enemyId)) return undefined;
       const key = `fight-event:${event.id}:${enemyId}`;
-      if ((this.failedCounts.get(key) ?? 0) > 0) return undefined;
+      if (this.failureCount(key) > 0) return undefined;
       return {
         kind: 'fight-enemy',
         key,
@@ -1477,7 +1552,7 @@ export class CampaignPlaythroughPlanner {
       const source = this.findWeakenSource(enemyId);
       if (!source) return undefined;
       const key = `weaken-event:${event.id}:${enemyId}`;
-      if ((this.failedCounts.get(key) ?? 0) > 0) return undefined;
+      if (this.failureCount(key) > 0) return undefined;
       return {
         kind: 'weaken-enemy',
         key,
@@ -1502,6 +1577,8 @@ export class CampaignPlaythroughPlanner {
         ? (this.eventHasChoice(event) && !this.eventHasQuestCommands(event) ? 60 : 0)
           + (this.conditionFlagMayBeCleared(event.condition) ? 120 : 0)
           + (this.conditionHasTransientQuest(event.condition) ? 150 : 0)
+          + (this.eventIsPurePresentation(event) ? 500 : 0)
+          + (this.eventPlacementWindowClosingSoon(event) ? 800 : 0)
         : 0;
       const priority = priorityBase - Math.min(index, 20) + coverBonus;
       const battleDecision = this.battleEventDecision(event, priority, quest.id, `推进任务 ${quest.id}`);
@@ -1510,7 +1587,7 @@ export class CampaignPlaythroughPlanner {
         return;
       }
       const key = `event:${event.id}`;
-      if ((this.failedCounts.get(key) ?? 0) > 0) return;
+      if (this.failureCount(key) > 0) return;
       const eligibility = this.eventEligibility(event);
       if (!eligibility.ok) return;
       result.push({
@@ -1536,7 +1613,7 @@ export class CampaignPlaythroughPlanner {
       .sort((left, right) => (this.eventOrder.get(left.id) ?? 0) - (this.eventOrder.get(right.id) ?? 0));
     for (const event of ordered) {
       const key = `event:${event.id}`;
-      if ((this.failedCounts.get(key) ?? 0) > 0) continue;
+      if (this.failureCount(key) > 0) continue;
       if (!this.eventEligibility(event).ok) continue;
       result.push({
         kind: 'advance-event',
@@ -1643,7 +1720,7 @@ export class CampaignPlaythroughPlanner {
     }
     for (const event of this.sources.eventsGivingItem.get(item) ?? []) {
       const key = `event:${event.id}`;
-      if ((this.failedCounts.get(key) ?? 0) > 0) continue;
+      if (this.failureCount(key) > 0) continue;
       if (!this.eventEligibility(event).ok) continue;
       result.push({
         kind: 'advance-event',
@@ -1666,7 +1743,7 @@ export class CampaignPlaythroughPlanner {
       if (seenMaps.has(source.mapId)) continue;
       seenMaps.add(source.mapId);
       const key = `pickup:${item}:${source.mapId}`;
-      if ((this.failedCounts.get(key) ?? 0) > 0) continue;
+      if (this.failureCount(key) > 0) continue;
       result.push({
         kind: 'pickup-item',
         key,
@@ -1691,7 +1768,7 @@ export class CampaignPlaythroughPlanner {
     for (const enemyId of droppers) {
       if (!this.hasFightTarget(enemyId)) continue;
       const key = `acquire:${item}:drop:${enemyId}`;
-      if ((this.failedCounts.get(key) ?? 0) >= 20) continue;
+      if (this.failureCount(key) >= 20) continue;
       result.push({
         kind: 'fight-enemy',
         key,
@@ -1707,7 +1784,7 @@ export class CampaignPlaythroughPlanner {
       const enemyId = this.anyReachableEnemy();
       if (!enemyId) continue;
       const key = `acquire:${item}:rule:${rule.id}`;
-      if ((this.failedCounts.get(key) ?? 0) >= 20) continue;
+      if (this.failureCount(key) >= 20) continue;
       result.push({
         kind: 'fight-enemy',
         key,
@@ -1801,7 +1878,7 @@ export class CampaignPlaythroughPlanner {
       const enemyId = droppers.find(candidate => this.hasFightTarget(candidate));
       if (!enemyId) continue;
       const key = `acquire:${rule.item}:rule-item:${enemyId}`;
-      if ((this.failedCounts.get(key) ?? 0) >= 20) continue;
+      if (this.failureCount(key) >= 20) continue;
       result.push({
         kind: 'fight-enemy',
         key,
@@ -1876,7 +1953,7 @@ export class CampaignPlaythroughPlanner {
       }
       if (event.condition && !session.evaluateCondition(event.condition)) continue;
       const key = `event:${event.id}`;
-      if ((this.failedCounts.get(key) ?? 0) > 0) continue;
+      if (this.failureCount(key) > 0) continue;
       const meta = this.eventMeta.get(event.id);
       let score = 0;
       if (this.frontierDependencyEventIds.has(event.id)) score += 520;
@@ -1918,6 +1995,38 @@ export class CampaignPlaythroughPlanner {
     }
     scored.sort((left, right) => right.score - left.score || left.order - right.order);
     return scored.slice(0, 8).map(entry => entry.decision);
+  }
+
+  private currentSemanticStateSignature(): string {
+    const session = this.harness.session;
+    const location = session.storyWorld.currentLocation;
+    const completed = session.runtimeState.completedEvents;
+    const key = [
+      location?.map ?? '',
+      completed.length,
+      completed.at(-1) ?? '',
+      session.storyWorld.revision,
+      session.questBook.version,
+      session.bag.revision,
+      session.storyWorld.activeEncounters.length,
+    ].join('|');
+    if (this.stateSignatureCache?.key === key) return this.stateSignatureCache.value;
+    const value = this.semanticStateSignature();
+    this.stateSignatureCache = { key, value };
+    return value;
+  }
+
+  private failureCount(key: string): number {
+    if (!this.failures.has(key)) return 0;
+    return this.failures.count(key, this.currentSemanticStateSignature());
+  }
+
+  private recordFailure(key: string, amount: number): void {
+    this.failures.record(key, amount, this.currentSemanticStateSignature());
+  }
+
+  private clearFailure(key: string): void {
+    this.failures.clear(key);
   }
 
   private semanticStateSignature(): string {
@@ -2131,6 +2240,25 @@ export class CampaignPlaythroughPlanner {
     return undefined;
   }
 
+  private eventIsPurePresentation(event: StoryEvent): boolean {
+    return isPurePresentationScript(event, this.scriptNodes(event.script), this.eventHasChoice(event));
+  }
+
+  private eventPlacementWindowClosingSoon(event: StoryEvent): boolean {
+    if (event.source !== 'near' || !event.near) return false;
+    const completed = new Set(this.harness.session.runtimeState.completedEvents);
+    for (const placement of [
+      ...(this.content.campaign.placements ?? []),
+      ...(this.content.campaign.entityRules ?? []),
+    ]) {
+      if (placement.actor !== event.near || !('condition' in placement)) continue;
+      if (event.nearCharacterId && placement.characterId !== undefined
+        && placement.characterId !== event.nearCharacterId) continue;
+      if (placementConditionClosesWhenEventCompletes(placement.condition, completed)) return true;
+    }
+    return false;
+  }
+
   private eventHasChoice(event: StoryEvent): boolean {
     const cached = this.eventChoiceCache.get(event.id);
     if (cached !== undefined) return cached;
@@ -2186,6 +2314,7 @@ export class CampaignPlaythroughPlanner {
     const questStatus = (id: string): string => session.status(id);
     const plan: CoverNeededPlan = {
       neededEvents: new Set(),
+      goalEvents: new Set(),
       neededQuests: new Set(),
       choiceWants: new Map(),
     };
@@ -2284,7 +2413,10 @@ export class CampaignPlaythroughPlanner {
       if (this.conditionContradictsRoute(event.condition)) continue;
       roots.push(event);
     }
-    for (const root of roots) enqueueProducer(root, { processOnly: true });
+    for (const root of roots) {
+      if (!root.condition || session.evaluateCondition(root.condition)) plan.goalEvents.add(root.id);
+      enqueueProducer(root, { processOnly: true });
+    }
     for (let index = 0; index < queue.length && index < 400; index++) {
       const event = queue[index]!;
       processCondition(event.condition);
@@ -2397,7 +2529,7 @@ export class CampaignPlaythroughPlanner {
       if (isCompleted && isAutoSource) continue;
       if (!needed && this.eventAcceptsSettledQuest(event)) continue;
       const key = `event:${event.id}`;
-      if ((this.failedCounts.get(key) ?? 0) > 0) continue;
+      if (this.failureCount(key) > 0) continue;
       if (!this.eventEligibility(event).ok) continue;
       let score = 0;
       if (needed) score += 1500;
@@ -2406,8 +2538,13 @@ export class CampaignPlaythroughPlanner {
       if (this.conditionHasTransientQuest(event.condition)) score += 300;
       if (event.source === 'choice') score += 200;
       if (event.map && event.map === session.storyWorld.currentLocation?.map) score += 20;
+      const purePresentation = this.eventIsPurePresentation(event);
+      const closingWindow = this.eventPlacementWindowClosingSoon(event);
+      if (purePresentation) score += 500;
+      if (closingWindow) score += 800;
       const order = this.eventOrder.get(event.id) ?? 0;
-      const highPriority = !this.eventHasStateEffects(event) || this.eventIsFlagWindow(event);
+      const highPriority = !this.eventHasStateEffects(event) || this.eventIsFlagWindow(event)
+        || purePresentation || closingWindow;
       const base = highPriority ? 9000 : priorityBase;
       result.push({
         kind: 'advance-event',
@@ -2495,8 +2632,8 @@ export class CampaignPlaythroughPlanner {
         reasons[id] = `战斗事件未在流程中触发（${event.key ?? event.id}）`;
         continue;
       }
-      if ((this.failedCounts.get(`event:${id}`) ?? 0) > 0) {
-        reasons[id] = `尝试触发后失败 ${this.failedCounts.get(`event:${id}`)} 次`;
+      if (this.failureCount(`event:${id}`) > 0) {
+        reasons[id] = `尝试触发后失败 ${this.failureCount(`event:${id}`)} 次`;
         continue;
       }
       const eligibility = this.eventEligibility(event);
@@ -2626,7 +2763,7 @@ export class CampaignPlaythroughPlanner {
           const battleDecision = this.battleEventDecision(event, base + 18, quest.id, `交互交付事件 ${event.id}`);
           if (battleDecision) {
             candidates.push(battleDecision);
-          } else if ((this.failedCounts.get(key) ?? 0) === 0 && this.eventEligibility(event).ok) {
+          } else if (this.failureCount(key) === 0 && this.eventEligibility(event).ok) {
             candidates.push({
               kind: 'advance-event',
               key,
@@ -2702,7 +2839,7 @@ export class CampaignPlaythroughPlanner {
                 continue;
               }
               const key = `event:${event.id}`;
-              if ((this.failedCounts.get(key) ?? 0) > 0) continue;
+              if (this.failureCount(key) > 0) continue;
               if (!this.eventEligibility(event).ok) continue;
               candidates.push({
                 kind: 'advance-event',
@@ -2714,7 +2851,7 @@ export class CampaignPlaythroughPlanner {
               });
             }
             if (spawnCandidates.length === 0 || spawnCandidates.every(event =>
-              (this.failedCounts.get(`event:${event.id}`) ?? 0) > 0 || !this.eventEligibility(event).ok)) {
+              this.failureCount(`event:${event.id}`) > 0 || !this.eventEligibility(event).ok)) {
               candidates.push(...this.eventCandidatesForQuest(quest, base - 20));
             }
           }
@@ -2834,7 +2971,7 @@ export class CampaignPlaythroughPlanner {
     candidates.push(...this.coverEventCandidates(coverPriorityBase));
 
     const primaryAvailable = candidates.filter(
-      candidate => (this.failedCounts.get(candidate.key) ?? 0) < this.maxFailuresFor(candidate),
+      candidate => this.failureCount(candidate.key) < this.maxFailuresFor(candidate),
     );
     const bestPrimaryPriority = primaryAvailable.reduce((best, candidate) => Math.max(best, candidate.priority), 0);
     if (bestPrimaryPriority < 500) {
@@ -2843,7 +2980,7 @@ export class CampaignPlaythroughPlanner {
     }
 
     const available = candidates
-      .filter(candidate => (this.failedCounts.get(candidate.key) ?? 0) < this.maxFailuresFor(candidate))
+      .filter(candidate => this.failureCount(candidate.key) < this.maxFailuresFor(candidate))
       .sort((left, right) => right.priority - left.priority || left.key.localeCompare(right.key));
     return available[0];
   }
@@ -2922,7 +3059,7 @@ export class CampaignPlaythroughPlanner {
       for (const event of this.content.campaign.events) {
         if (event.source === 'start' || event.source === 'battle') continue;
         if (completed.has(event.id) || attempted.has(event.id)) continue;
-        if ((this.failedCounts.get(`event:${event.id}`) ?? 0) > 0) continue;
+        if (this.failureCount(`event:${event.id}`) > 0) continue;
         const refs = conditionTokens(event.condition);
         let linked = refs.events.some(id => tokens.events.has(id))
           || refs.flags.some(id => tokens.flags.has(id))
@@ -3030,7 +3167,7 @@ export class CampaignPlaythroughPlanner {
         if (event.source !== 'near' && event.source !== 'region' && event.source !== 'event') continue;
         if (baseline.completedEvents.has(event.id) || completed.has(event.id) || attempted.has(event.id)) continue;
         if (this.eventHasQuestCommands(event) || this.isMainSequentialEvent(event)) continue;
-        if ((this.failedCounts.get(`event:${event.id}`) ?? 0) > 0) continue;
+        if (this.failureCount(`event:${event.id}`) > 0) continue;
         if (!this.eventReferencesConsequenceTokens(event, tokens)) continue;
         if (!this.eventEligibility(event).ok) continue;
         const refs = conditionTokens(event.condition);
@@ -3056,7 +3193,7 @@ export class CampaignPlaythroughPlanner {
         });
         driven.push(chosen.id);
       } catch {
-        this.failedCounts.set(`event:${chosen.id}`, 1);
+        this.recordFailure(`event:${chosen.id}`, 1);
       }
       await settlePending();
     }
@@ -3171,7 +3308,11 @@ export class CampaignPlaythroughPlanner {
     const availableMain = main.filter(quest => session.status(quest.id) === 'available').map(quest => quest.id);
     const next = this.nextMainQuest();
     const nextCondition = next ? conditionTokens(next.availableWhen) : undefined;
-    const failures = [...this.failedCounts.entries()].filter(([, count]) => count > 0).slice(-8).map(([key, count]) => `${key}x${count}`);
+    const failures = this.failures.keys()
+      .map(key => [key, this.failureCount(key)] as const)
+      .filter(([, count]) => count > 0)
+      .slice(-8)
+      .map(([key, count]) => `${key}x${count}`);
     const location = session.storyWorld.currentLocation;
     return [
       `目标 ${this.untilQuest} 尚未完成（状态=${session.status(this.untilQuest)}）`,
@@ -3592,10 +3733,12 @@ export class CampaignPlaythroughPlanner {
         await this.executeDecision(decision);
         if (progressBefore !== undefined && progressBefore === this.semanticStateSignature()) {
           const bump = decision.kind === 'interact' ? 1 : this.maxFailuresFor(decision);
-          this.failedCounts.set(decision.key, (this.failedCounts.get(decision.key) ?? 0) + bump);
+          this.recordFailure(decision.key, bump);
+        } else {
+          this.clearFailure(decision.key);
         }
       } catch (error) {
-        this.failedCounts.set(decision.key, (this.failedCounts.get(decision.key) ?? 0) + 1);
+        this.recordFailure(decision.key, 1);
         this.recordIssue(error, { step: steps, decision });
         try {
           h.assertStable();
