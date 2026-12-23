@@ -4,6 +4,10 @@ import ts from 'typescript';
 export interface ScannedImport {
   target: string | null;
   runtimeNames: readonly string[];
+  /** 本地标识符到导出名的映射，用于识别 `import { foo as bar }`。 */
+  localNames?: Readonly<Record<string, string>>;
+  /** 命名空间导入的本地标识符，用于识别 `ns.foo(...)`。 */
+  namespaces?: readonly string[];
 }
 
 export interface ContentScanContext {
@@ -53,6 +57,7 @@ const PATH_MEMBER_NAMES = new Set<string>(['join', 'resolve', 'dirname', 'basena
 interface EvalValue {
   pattern: string | null;
   mapFile?: boolean;
+  items?: readonly EvalValue[];
 }
 
 const UNKNOWN: EvalValue = { pattern: null };
@@ -170,7 +175,8 @@ class FileContentScanner {
   private readonly fileRel: string;
   private readonly knownBuckets: ReadonlySet<string>;
   private readonly buckets = new Set<string>();
-  private readonly importsByLocal = new Map<string, string>();
+  private readonly importsByLocal = new Map<string, { target: string; importedName: string }>();
+  private readonly importNamespaces = new Map<string, string>();
   private readonly pathFunctions = new Set<string>();
   private readonly pathNamespaces = new Set<string>(['path']);
   private readonly urlFunctions = new Set<string>(['fileURLToPath']);
@@ -182,11 +188,53 @@ class FileContentScanner {
     this.sourceFile = ts.createSourceFile(fileRel, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     this.fileRel = fileRel;
     this.knownBuckets = knownBuckets;
+    const sourceNamedAliases = new Map<string, string[]>();
+    const sourceNamespaces: string[] = [];
+    for (const statement of this.sourceFile.statements) {
+      if (!ts.isImportDeclaration(statement) || !ts.isStringLiteralLike(statement.moduleSpecifier)) continue;
+      const clause = statement.importClause;
+      if (!clause || clause.isTypeOnly) continue;
+      if (clause.namedBindings && ts.isNamespaceImport(clause.namedBindings)) {
+        sourceNamespaces.push(clause.namedBindings.name.text);
+      }
+      if (clause.namedBindings && ts.isNamedImports(clause.namedBindings)) {
+        for (const element of clause.namedBindings.elements) {
+          if (element.isTypeOnly) continue;
+          const imported = (element.propertyName ?? element.name).text;
+          const local = element.name.text;
+          let locals = sourceNamedAliases.get(imported);
+          if (!locals) {
+            locals = [];
+            sourceNamedAliases.set(imported, locals);
+          }
+          if (!locals.includes(local)) locals.push(local);
+        }
+      }
+    }
     for (const imp of context.imports ?? []) {
       if (!imp.target) continue;
-      for (const name of imp.runtimeNames) {
-        if (name === '*' || name === 'default') continue;
-        this.importsByLocal.set(name, imp.target);
+      if (imp.localNames) {
+        for (const [local, imported] of Object.entries(imp.localNames)) {
+          this.importsByLocal.set(local, { target: imp.target, importedName: imported });
+        }
+      } else {
+        for (const name of imp.runtimeNames) {
+          if (name === '*' || name === 'default') continue;
+          const aliases = sourceNamedAliases.get(name);
+          const locals = aliases && aliases.length > 0 ? aliases : [name];
+          for (const local of locals) {
+            this.importsByLocal.set(local, { target: imp.target, importedName: name });
+          }
+        }
+      }
+      if (imp.namespaces) {
+        for (const namespace of imp.namespaces) {
+          this.importNamespaces.set(namespace, imp.target);
+        }
+      } else if (imp.runtimeNames.includes('*')) {
+        for (const namespace of sourceNamespaces) {
+          this.importNamespaces.set(namespace, imp.target);
+        }
       }
     }
     this.collectPathImports();
@@ -336,7 +384,23 @@ class FileContentScanner {
       this.walkStatement(statement.statement, scope);
       return;
     }
-    if (ts.isForOfStatement(statement) || ts.isForInStatement(statement)) {
+    if (ts.isForOfStatement(statement)) {
+      const iterable = this.evalExpr(statement.expression, scope);
+      const binding = ts.isVariableDeclarationList(statement.initializer) ? statement.initializer.declarations[0] : undefined;
+      if (iterable.items && iterable.items.length > 0 && binding && ts.isIdentifier(binding.name)) {
+        for (const item of iterable.items) {
+          const inner: Scope = { parent: scope, bindings: new Map(), env: new Map(), fn: scope.fn };
+          inner.env.set(binding.name.text, item);
+          this.walkStatement(statement.statement, inner);
+        }
+        return;
+      }
+      const inner: Scope = { parent: scope, bindings: new Map(), env: new Map(), fn: scope.fn };
+      if (binding && ts.isIdentifier(binding.name)) inner.env.set(binding.name.text, UNKNOWN);
+      this.walkStatement(statement.statement, inner);
+      return;
+    }
+    if (ts.isForInStatement(statement)) {
       this.evalExpr(statement.expression, scope);
       const inner: Scope = { parent: scope, bindings: new Map(), env: new Map(), fn: scope.fn };
       if (ts.isVariableDeclarationList(statement.initializer)) {
@@ -521,8 +585,19 @@ class FileContentScanner {
       return UNKNOWN;
     }
     if (ts.isArrayLiteralExpression(target)) {
-      for (const element of target.elements) this.evalExpr(element, scope);
-      return UNKNOWN;
+      const items: EvalValue[] = [];
+      let allKnown = true;
+      for (const element of target.elements) {
+        if (ts.isSpreadElement(element)) {
+          allKnown = false;
+          this.evalExpr(element.expression, scope);
+          continue;
+        }
+        const value = this.evalExpr(element, scope);
+        if (value.pattern === null) allKnown = false;
+        items.push(value);
+      }
+      return allKnown ? { pattern: null, items } : UNKNOWN;
     }
     if (ts.isObjectLiteralExpression(target)) {
       for (const property of target.properties) {
@@ -607,9 +682,6 @@ class FileContentScanner {
     if (name === 'basename') {
       return { pattern: patterns[0] ? path.posix.basename(patterns[0]) : null };
     }
-    if (name === 'resolve') {
-      return { pattern: joinPatterns(patterns), mapFile: values.some(v => v.mapFile) };
-    }
     return { pattern: joinPatterns(patterns), mapFile: values.some(v => v.mapFile) };
   }
 
@@ -654,8 +726,8 @@ class FileContentScanner {
       for (const arg of node.arguments.slice(1)) this.evalExpr(arg, scope);
       return value;
     }
-    if (name === 'JSON.parse' || (ts.isPropertyAccessExpression(rawCallee) &&
-      ts.isIdentifier(rawCallee.expression) && rawCallee.expression.text === 'JSON' && rawCallee.name.text === 'parse')) {
+    if (ts.isPropertyAccessExpression(rawCallee) &&
+      ts.isIdentifier(rawCallee.expression) && rawCallee.expression.text === 'JSON' && rawCallee.name.text === 'parse') {
       return node.arguments[0] ? this.evalExpr(node.arguments[0], scope) : UNKNOWN;
     }
     if (ts.isPropertyAccessExpression(rawCallee) && rawCallee.name.text === 'replace') {
@@ -664,10 +736,13 @@ class FileContentScanner {
     if (ts.isIdentifier(rawCallee)) {
       const fn = this.lookupFunction(rawCallee.text, scope);
       if (fn) return this.evalLocalFunctionCall(fn, node, scope);
-      const imported = this.evalImportedScanner(rawCallee.text, node, scope);
-      if (imported) return imported;
-      if (rawCallee.text === 'loadContentCatalog'
-        && this.importsByLocal.get(rawCallee.text) === 'tests/support/combat-test-harness.ts') {
+      const imported = this.importsByLocal.get(rawCallee.text);
+      if (imported) {
+        const scanned = this.evalImportedScanner(imported.target, imported.importedName, node, scope);
+        if (scanned) return scanned;
+      }
+      if (imported?.importedName === 'loadContentCatalog'
+        && imported.target === 'tests/support/combat-test-harness.ts') {
         const value = node.arguments[0] ? this.evalExpr(node.arguments[0], scope) : UNKNOWN;
         const name = value.pattern?.replace(/\.json$/, '');
         if (name && this.knownBuckets.has(name)) this.addBucket(name);
@@ -675,6 +750,14 @@ class FileContentScanner {
       }
     }
     if (ts.isPropertyAccessExpression(rawCallee)) {
+      const object = unwrap(rawCallee.expression);
+      if (ts.isIdentifier(object)) {
+        const namespaceTarget = this.importNamespaces.get(object.text);
+        if (namespaceTarget) {
+          const scanned = this.evalImportedScanner(namespaceTarget, rawCallee.name.text, node, scope);
+          if (scanned) return scanned;
+        }
+      }
       const objectName = propertyObjectName(rawCallee);
       if (objectName === 'JSON' && rawCallee.name.text === 'stringify') {
         for (const arg of node.arguments) this.evalExpr(arg, scope);
@@ -731,10 +814,13 @@ class FileContentScanner {
     return UNKNOWN;
   }
 
-  private evalImportedScanner(localName: string, node: ts.CallExpression, scope: Scope): EvalValue | null {
-    const target = this.importsByLocal.get(localName);
-    if (!target) return null;
-    const spec = CONTENT_DIRECTORY_SCANNERS[target]?.[localName];
+  private evalImportedScanner(
+    target: string,
+    importedName: string,
+    node: ts.CallExpression,
+    scope: Scope,
+  ): EvalValue | null {
+    const spec = CONTENT_DIRECTORY_SCANNERS[target]?.[importedName];
     if (!spec) return null;
     const args = node.arguments;
     for (let index = 0; index < args.length; index++) {

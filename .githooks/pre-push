@@ -4,78 +4,109 @@ set -eu
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 cd "$ROOT"
 
-PUSH_INPUT=""
-if [ ! -t 0 ]; then
-  PUSH_INPUT=$(cat)
-fi
+resolve_commit() {
+  [ -n "${1:-}" ] || return 1
+  git rev-parse --verify --quiet "${1}^{commit}" 2>/dev/null || return 1
+}
 
-HEAD_OID=$(git rev-parse --verify --quiet HEAD 2>/dev/null || true)
+is_zero_oid() {
+  case "${1:-}" in
+    ""|*[!0]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
+EMPTY_TREE=$(git hash-object -t tree /dev/null)
+
+# 新分支优先与 origin/main 找分叉点，没有时再看本地 main；若目标就是 main 本身，
+# 说明整段历史都是新的，用空树基线和全量检查，绝不退回 HEAD~1 猜一个基线。
+preferred_main_base() {
+  target=$1
+  for ref in refs/remotes/origin/main refs/heads/main; do
+    ref_oid=$(resolve_commit "$ref" || true)
+    [ -n "$ref_oid" ] || continue
+    base_oid=$(git merge-base "$ref" "$target" 2>/dev/null || true)
+    if [ -n "$base_oid" ]; then
+      base_oid=$(resolve_commit "$base_oid" || true)
+    fi
+    [ -n "$base_oid" ] || continue
+    if [ "$base_oid" = "$target" ]; then
+      printf '%s\n' "$EMPTY_TREE"
+    else
+      printf '%s\n' "$base_oid"
+    fi
+    return 0
+  done
+  return 1
+}
+
+HEAD_OID=$(resolve_commit HEAD || true)
 if [ -z "$HEAD_OID" ]; then
   echo "[pre-push] 无法解析 HEAD，拒绝推送。" >&2
   exit 1
 fi
 
-valid_commit_base() {
-  [ -n "$1" ] || return 1
-  BASE_OID=$(git rev-parse --verify --quiet "${1}^{commit}" 2>/dev/null || true)
-  [ -n "$BASE_OID" ] || return 1
-  [ "$BASE_OID" != "$HEAD_OID" ] || return 1
-  return 0
-}
+PUSH_INPUT=""
+if [ ! -t 0 ]; then
+  PUSH_INPUT=$(cat)
+fi
 
-BASE=""
-
-# 推送已存在的远端分支时，远端旧 oid 就是本次待检查改动的基线。
+PAIRS=""
 if [ -n "$PUSH_INPUT" ]; then
-  while read -r local_ref local_oid remote_ref remote_oid rest; do
-    [ -n "${remote_oid:-}" ] || continue
-    case "$remote_oid" in
-      *[!0]*)
-        if git rev-parse --verify --quiet "${remote_oid}^{commit}" >/dev/null 2>&1; then
-          BASE="$remote_oid"
-          break
-        fi
-        ;;
-    esac
+  while IFS=' ' read -r local_ref local_oid remote_ref remote_oid rest || [ -n "${local_ref:-}" ]; do
+    [ -n "${local_ref:-}" ] || continue
+    if is_zero_oid "$local_oid"; then
+      continue
+    fi
+    local_commit=$(resolve_commit "$local_oid" || true)
+    if [ -z "$local_commit" ]; then
+      echo "[pre-push] 无法解析待推送提交 $local_oid（$local_ref），拒绝推送。" >&2
+      exit 1
+    fi
+    base=""
+    if [ -n "${remote_oid:-}" ] && ! is_zero_oid "$remote_oid"; then
+      base=$(resolve_commit "$remote_oid" || true)
+      if [ -z "$base" ]; then
+        echo "[pre-push] 无法解析远端旧提交 $remote_oid（$remote_ref），拒绝推送。" >&2
+        exit 1
+      fi
+    fi
+    if [ -z "$base" ]; then
+      base=$(preferred_main_base "$local_commit" || true)
+    fi
+    if [ -z "$base" ]; then
+      echo "[pre-push] 无法确定 $local_ref 的推送基线（缺少远端旧提交、origin/main 或 main），拒绝推送。" >&2
+      exit 1
+    fi
+    PAIRS="${PAIRS}${base} ${local_commit}
+"
   done <<EOF
 $PUSH_INPUT
 EOF
-fi
-
-# 新分支先找与 main 的分叉点；当前不在 main 时再退回本地 main。
-if [ -z "$BASE" ] && git rev-parse --verify --quiet refs/heads/main >/dev/null 2>&1; then
-  MERGE_BASE=$(git merge-base main HEAD 2>/dev/null || true)
-  if valid_commit_base "$MERGE_BASE"; then
-    BASE="$MERGE_BASE"
-  fi
-fi
-
-if [ -z "$BASE" ]; then
-  CURRENT_BRANCH=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
-  if [ "$CURRENT_BRANCH" != "main" ] && git rev-parse --verify --quiet refs/heads/main >/dev/null 2>&1; then
-    MAIN_OID=$(git rev-parse --verify --quiet refs/heads/main^{commit} 2>/dev/null || true)
-    if valid_commit_base "$MAIN_OID"; then
-      BASE="$MAIN_OID"
+else
+  BASE=$(preferred_main_base "$HEAD_OID" || true)
+  if [ -z "$BASE" ]; then
+    COMMIT_COUNT=$(git rev-list --count HEAD 2>/dev/null || echo 0)
+    if [ "$COMMIT_COUNT" = "1" ]; then
+      BASE=$EMPTY_TREE
+    else
+      echo "[pre-push] 无法确定推送基线（缺少推送 ref、origin/main 或 main），拒绝推送。" >&2
+      exit 1
     fi
   fi
+  PAIRS="${BASE} ${HEAD_OID}
+"
 fi
 
-# 仓库只有一个提交时用空树对比；否则与 HEAD~1 对比，避免空 diff 静默通过。
-if [ -z "$BASE" ]; then
-  COMMIT_COUNT=$(git rev-list --count HEAD 2>/dev/null || echo 0)
-  if [ "$COMMIT_COUNT" = "1" ]; then
-    BASE=$(git hash-object -t tree /dev/null)
+LAST_PAIR=""
+printf '%s' "$PAIRS" | while IFS=' ' read -r pair_base pair_head; do
+  [ -n "${pair_base:-}" ] || continue
+  pair_key="${pair_base}:${pair_head}"
+  [ "$pair_key" != "$LAST_PAIR" ] || continue
+  LAST_PAIR=$pair_key
+  if [ "$pair_head" = "$HEAD_OID" ]; then
+    node tools/test-affected.ts --base "$pair_base" --mode=full || exit $?
   else
-    PARENT=$(git rev-parse --verify --quiet HEAD~1^{commit} 2>/dev/null || true)
-    if valid_commit_base "$PARENT"; then
-      BASE="$PARENT"
-    fi
+    node tools/test-affected.ts --base "$pair_base" --head "$pair_head" --mode=full || exit $?
   fi
-fi
-
-if [ -z "$BASE" ]; then
-  echo "[pre-push] 无法确定推送基线（缺少远端 oid、main、父提交或空树），拒绝推送。" >&2
-  exit 1
-fi
-
-exec node tools/test-affected.ts --base "$BASE" --mode=full
+done

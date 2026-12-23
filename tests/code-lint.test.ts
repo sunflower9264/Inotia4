@@ -7,7 +7,7 @@ import { lintCode, DEFAULT_MAX_FILE_LINES, DEFAULT_MAX_COMPLEXITY } from '../too
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 
-test('lintCode passes with zero violations across src/ and tools/', () => {
+test('lintCode passes with zero violations across src/, tools/ and tests/', () => {
   const violations = lintCode(REPO_ROOT);
   assert.deepEqual(violations, []);
 });

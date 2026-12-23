@@ -6,6 +6,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { runTests } from '../tools/test.ts';
+import {
+  filterPlaythroughSimulationTests,
+  hasPlaythroughSimulationMarker,
+  isPlaythroughSimulationTest,
+} from '../tools/playthrough-simulation.ts';
 
 function harness(t: TestContext, statuses = [0, 0]) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'story-test-runner-'));
@@ -128,9 +133,53 @@ test('simulated playthrough tests are marked and skipped by default in all mode'
   const h = harness(t);
   fs.writeFileSync(path.join(h.root, 'tests', 'simulation.test.ts'),
     '// @playthrough-sim 模拟真实游玩测试\n');
+  fs.writeFileSync(path.join(h.root, 'tests', 'late-marker.test.ts'),
+    ['// 说明 1', '// 说明 2', '// 说明 3', '// 说明 4', '// 说明 5', '// 说明 6',
+      '// @playthrough-sim 第 7 行标记'].join('\n') + '\n');
+  fs.writeFileSync(path.join(h.root, 'tests', 'block-marker.test.ts'),
+    '/*\n * @playthrough-sim 块注释标记\n */\nexport const ok = true;\n');
   assert.equal(h.run(['--all']), 0);
   assert.deepEqual(h.calls[1]!.args, ['--test', 'tests/first.test.ts', 'tests/second.test.ts']);
-  assert.ok(h.messages.some(message => message.includes('跳过 1 个模拟真实游玩测试') && message.includes('tests/simulation.test.ts')));
+  assert.ok(h.messages.some(message => message.includes('跳过 3 个模拟真实游玩测试') && message.includes('tests/simulation.test.ts')));
+});
+
+test('playthrough marker scans full leading comments, block comments and BOM, but fails closed on read errors', t => {
+  assert.equal(hasPlaythroughSimulationMarker(['// 1', '// 2', '// 3', '// 4', '// 5', '// 6', '// @playthrough-sim 标记'].join('\n')), true);
+  assert.equal(hasPlaythroughSimulationMarker('/*\n * @playthrough-sim 模拟真实游玩测试\n */\nexport const x = 1;\n'), true);
+  assert.equal(hasPlaythroughSimulationMarker('\uFEFF// @playthrough-sim 模拟真实游玩测试\n'), true);
+  assert.equal(hasPlaythroughSimulationMarker('export const x = 1;\n// @playthrough-sim 代码之后的注释不算\n'), false);
+
+  const h = harness(t);
+  assert.equal(isPlaythroughSimulationTest(h.root, 'tests/missing.test.ts'), true);
+  const filtered = filterPlaythroughSimulationTests(h.root, ['tests/missing.test.ts', 'tests/first.test.ts'], false);
+  assert.deepEqual(filtered, { kept: ['tests/first.test.ts'], skipped: ['tests/missing.test.ts'] });
+});
+
+test('only playthrough simulation mode auto-discovers all marked tests', t => {
+  const h = harness(t);
+  fs.writeFileSync(path.join(h.root, 'tests', 'simulation.test.ts'), '// @playthrough-sim 模拟真实游玩测试\n');
+  fs.writeFileSync(path.join(h.root, 'tests', 'block-sim.test.ts'), '/* @playthrough-sim 块注释 */\n');
+  assert.equal(h.run(['--only-playthrough-sim']), 0);
+  assert.deepEqual(h.calls[1]!.args, ['--test', 'tests/block-sim.test.ts', 'tests/simulation.test.ts']);
+  assert.ok(h.messages.some(message => message.includes('自动发现 2 个模拟真实游玩测试')));
+});
+
+test('only playthrough simulation mode rejects mixing with other arguments and fails when no test is marked', t => {
+  const h = harness(t);
+  assert.equal(h.run(['--only-playthrough-sim', '--all']), 1);
+  assert.deepEqual(h.calls, []);
+
+  const none = harness(t);
+  assert.equal(none.run(['--only-playthrough-sim']), 1);
+  assert.deepEqual(none.calls, []);
+  assert.match(none.messages[0] ?? '', /没有带 @playthrough-sim 标记的测试/);
+});
+
+test('test:story-playthrough auto-discovers marked tests instead of hardcoding a list', () => {
+  const packageJson = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+    scripts: Record<string, string>;
+  };
+  assert.equal(packageJson.scripts['test:story-playthrough'], 'node tools/test.ts --only-playthrough-sim');
 });
 
 test('simulated playthrough tests require an explicit flag when named directly', t => {

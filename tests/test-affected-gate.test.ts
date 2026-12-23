@@ -381,6 +381,104 @@ test('helper, template, path.join and directory-scan probes map to content bucke
   }
 });
 
+test('aliased and namespace scanner imports and literal-array loops map exact buckets', t => {
+  const aliasSource = [
+    "import path from 'node:path';",
+    "import { collectAssetKeep as scan } from '../tools/asset-keep.ts';",
+    "const contentDir = path.join('public', 'content');",
+    "await scan(contentDir, 'assets');",
+    '',
+  ].join('\n');
+  const aliasBuckets = extractDirectContentBuckets(aliasSource, KNOWN_BUCKETS, 'tests/probe.test.ts', {
+    fileRel: 'tests/probe.test.ts',
+    imports: [{ target: 'tools/asset-keep.ts', runtimeNames: ['collectAssetKeep'] }],
+  });
+  for (const bucket of KNOWN_BUCKETS) assert.ok(aliasBuckets.has(bucket), `别名导入应覆盖 ${bucket}`);
+
+  const namespaceSource = [
+    "import path from 'node:path';",
+    "import * as ak from '../tools/asset-keep.ts';",
+    "const contentDir = path.join('public', 'content');",
+    "await ak.collectAssetKeep(contentDir, 'assets');",
+    '',
+  ].join('\n');
+  const namespaceBuckets = extractDirectContentBuckets(namespaceSource, KNOWN_BUCKETS, 'tests/probe.test.ts', {
+    fileRel: 'tests/probe.test.ts',
+    imports: [{ target: 'tools/asset-keep.ts', runtimeNames: ['*'] }],
+  });
+  for (const bucket of KNOWN_BUCKETS) assert.ok(namespaceBuckets.has(bucket), `命名空间导入应覆盖 ${bucket}`);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-content-alias-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'public', 'content'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'public', 'content', 'campaign.json'), '{}');
+  fs.writeFileSync(path.join(dir, 'public', 'content', 'drops.json'), '{}');
+  fs.mkdirSync(path.join(dir, 'tools'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'tests'), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, 'tools', 'asset-keep.ts'),
+    'export async function collectAssetKeep(_contentDir: string, _assetsDir: string): Promise<void> {}\n',
+  );
+  fs.writeFileSync(
+    path.join(dir, 'tests', 'alias.test.ts'),
+    [
+      "import path from 'node:path';",
+      "import { collectAssetKeep as scan } from '../tools/asset-keep.ts';",
+      "const contentDir = path.join('public', 'content');",
+      "await scan(contentDir, 'assets');",
+      '',
+    ].join('\n'),
+  );
+  fs.writeFileSync(
+    path.join(dir, 'tests', 'namespace.test.ts'),
+    [
+      "import path from 'node:path';",
+      "import * as ak from '../tools/asset-keep.ts';",
+      "const contentDir = path.join('public', 'content');",
+      "await ak.collectAssetKeep(contentDir, 'assets');",
+      '',
+    ].join('\n'),
+  );
+  fs.writeFileSync(
+    path.join(dir, 'tools', 'array-reader.ts'),
+    [
+      "import fs from 'node:fs';",
+      "import path from 'node:path';",
+      "const CONTENT = path.join('public', 'content');",
+      "for (const name of ['campaign.json', 'drops.json']) fs.readFileSync(path.join(CONTENT, name), 'utf8');",
+      '',
+    ].join('\n'),
+  );
+  fs.writeFileSync(path.join(dir, 'tests', 'array.test.ts'), "import '../tools/array-reader.ts';\n");
+
+  const graph = buildRepoGraph(dir);
+  const dropsPlan = analyzeAffected(dir, ['public/content/drops.json'], { mode: 'full', graph });
+  for (const testFile of ['tests/alias.test.ts', 'tests/namespace.test.ts', 'tests/array.test.ts']) {
+    assert.ok(dropsPlan.testsToRun.includes(testFile), `drops.json 变更应选中 ${testFile}`);
+  }
+  assert.ok(graph.directContentReaders.get('drops')?.has('tools/array-reader.ts'));
+  assert.ok(!graph.directContentReaders.get('maps')?.has('tools/array-reader.ts'), '字面量数组循环不应降级为所有桶');
+  const mapsPlan = analyzeAffected(dir, ['public/content/maps/probe.json'], { mode: 'full', graph });
+  assert.ok(!mapsPlan.testsToRun.includes('tests/array.test.ts'));
+
+  const characterAtlasSource = fs.readFileSync(path.join(REPO_ROOT, 'tools', 'build-character-atlas.ts'), 'utf8');
+  const characterAtlasBuckets = extractDirectContentBuckets(
+    characterAtlasSource,
+    KNOWN_BUCKETS,
+    'tools/build-character-atlas.ts',
+    { fileRel: 'tools/build-character-atlas.ts' },
+  );
+  assert.deepEqual([...characterAtlasBuckets].sort(), ['battle', 'story-classes', 'world']);
+  for (const bucket of ['battle', 'story-classes', 'world']) {
+    assert.ok(REPO_GRAPH.directContentReaders.get(bucket)?.has('tools/build-character-atlas.ts'), `角色图集应读取 ${bucket}`);
+  }
+  for (const bucket of ['items', 'campaign', 'maps']) {
+    assert.ok(!REPO_GRAPH.directContentReaders.get(bucket)?.has('tools/build-character-atlas.ts'), `角色图集不应读取 ${bucket}`);
+  }
+  const itemsPlan = analyzeAffected(REPO_ROOT, ['public/content/items.json'], { mode: 'full', graph: REPO_GRAPH });
+  assert.ok(!itemsPlan.testsToRun.includes('tests/character-atlas.test.ts'));
+});
+
 test('the four previously missed real-content tests and the maps dependency table are wired', () => {
   const readBuckets = (file: string): Set<string> => {
     const result = new Set<string>();
@@ -442,6 +540,7 @@ test('story gate scripts expand recursively and audit:story:full covers audit:st
   }
   assert.match(scripts['audit:story:fast']!, /npm run audit:stage-maps\b/);
   assert.match(scripts['audit:story:fast']!, /npm run story:generators-check\b/);
+  assert.equal(scripts['test:story-playthrough'], 'node tools/test.ts --only-playthrough-sim');
   const generatorCommands = STORY_GENERATOR_CHECKS.map(entry => `node ${entry.args.join(' ')}`);
   for (const command of generatorCommands) assert.ok(fastCommands.includes(command), `story:generators-check 缺少 ${command}`);
   for (const testFile of [
@@ -551,14 +650,20 @@ test('pre-commit rejects partially staged files and ratchet increases', t => {
   runGit(dir, ['add', 'tools/lint-code-ratchet.json']);
   const decreased = spawnSync('sh', ['.githooks/pre-commit'], { cwd: dir, encoding: 'utf8', env: cleanGitEnv() });
   assert.equal(decreased.status, 0, decreased.stderr);
+
+  runGit(dir, ['rm', '--cached', 'tools/lint-code-ratchet.json']);
+  const deleted = spawnSync('sh', ['.githooks/pre-commit'], { cwd: dir, encoding: 'utf8', env: cleanGitEnv() });
+  assert.equal(deleted.status, 1);
+  assert.match(deleted.stderr, /不得删除/);
 });
 
-test('pre-push chooses a non-empty baseline from push input, main, empty tree or HEAD~1', t => {
+test('pre-push chooses baselines from push input, origin/main or main, empty tree, and rejects undeterminable pushes', t => {
   const dir = createTempRepo(t);
   fs.writeFileSync(path.join(dir, 'a.txt'), 'a\n');
   const first = commitAll(dir, 'first');
   fs.writeFileSync(path.join(dir, 'a.txt'), 'b\n');
   const second = commitAll(dir, 'second');
+  const emptyTree = runGit(dir, ['hash-object', '-t', 'tree', '/dev/null']).trim();
 
   const readArgs = (): string[] => JSON.parse(fs.readFileSync(path.join(dir, 'hook-args.json'), 'utf8')) as string[];
   const runPush = (input = '') =>
@@ -566,7 +671,7 @@ test('pre-push chooses a non-empty baseline from push input, main, empty tree or
 
   const mainFallback = runPush();
   assert.equal(mainFallback.status, 0, String(mainFallback.stderr));
-  assert.deepEqual(readArgs(), ['--base', first, '--mode=full']);
+  assert.deepEqual(readArgs(), ['--base', emptyTree, '--mode=full']);
 
   runGit(dir, ['checkout', '-b', 'feature']);
   fs.writeFileSync(path.join(dir, 'a.txt'), 'c\n');
@@ -580,10 +685,22 @@ test('pre-push chooses a non-empty baseline from push input, main, empty tree or
   assert.equal(existing.status, 0, String(existing.stderr));
   assert.deepEqual(readArgs(), ['--base', first, '--mode=full']);
 
+  runGit(dir, ['branch', '-D', 'main']);
+  runGit(dir, ['update-ref', 'refs/remotes/origin/main', first]);
+  const originMain = runPush(`refs/heads/feature ${third} refs/heads/feature ${zero}\n`);
+  assert.equal(originMain.status, 0, String(originMain.stderr));
+  assert.deepEqual(readArgs(), ['--base', first, '--mode=full']);
+
+  runGit(dir, ['update-ref', '-d', 'refs/remotes/origin/main']);
+  fs.unlinkSync(path.join(dir, 'hook-args.json'));
+  const undetermined = runPush(`refs/heads/feature ${third} refs/heads/feature ${zero}\n`);
+  assert.notEqual(undetermined.status, 0);
+  assert.match(undetermined.stderr, /无法确定/);
+  assert.equal(fs.existsSync(path.join(dir, 'hook-args.json')), false);
+
   const single = createTempRepo(t);
   fs.writeFileSync(path.join(single, 'a.txt'), 'only\n');
   commitAll(single, 'only');
-  const emptyTree = runGit(single, ['hash-object', '-t', 'tree', '/dev/null']).trim();
   const singlePush = spawnSync('sh', ['.githooks/pre-push'], { cwd: single, encoding: 'utf8', input: '', env: cleanGitEnv() });
   assert.equal(singlePush.status, 0, singlePush.stderr);
   const singleArgs = JSON.parse(fs.readFileSync(path.join(single, 'hook-args.json'), 'utf8')) as string[];
@@ -593,6 +710,34 @@ test('pre-push chooses a non-empty baseline from push input, main, empty tree or
   const noHead = spawnSync('sh', ['.githooks/pre-push'], { cwd: empty, encoding: 'utf8', input: '', env: cleanGitEnv() });
   assert.notEqual(noHead.status, 0);
   assert.match(noHead.stderr, /无法/);
+});
+
+test('pre-push validates every pushed ref instead of only the first one', t => {
+  const dir = createTempRepo(t);
+  fs.writeFileSync(
+    path.join(dir, 'tools', 'test-affected.ts'),
+    'import fs from "node:fs";\n'
+      + 'fs.appendFileSync("hook-args.json", JSON.stringify(process.argv.slice(2)) + "\\n");\n',
+  );
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'a\n');
+  const base = commitAll(dir, 'base');
+  runGit(dir, ['checkout', '-b', 'one']);
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'one\n');
+  const one = commitAll(dir, 'one');
+  runGit(dir, ['checkout', '-b', 'two', 'main']);
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'two\n');
+  const two = commitAll(dir, 'two');
+  const input = `refs/heads/one ${one} refs/heads/one ${base}\nrefs/heads/two ${two} refs/heads/two ${base}\n`;
+  const result = spawnSync('sh', ['.githooks/pre-push'], { cwd: dir, encoding: 'utf8', input, env: cleanGitEnv() });
+  assert.equal(result.status, 0, String(result.stderr));
+  const calls = fs.readFileSync(path.join(dir, 'hook-args.json'), 'utf8')
+    .trim()
+    .split('\n')
+    .map(line => JSON.parse(line) as string[]);
+  assert.deepEqual(calls, [
+    ['--base', base, '--head', one, '--mode=full'],
+    ['--base', base, '--mode=full'],
+  ]);
 });
 
 test('empty-tree baseline diffs every file in a root commit', t => {

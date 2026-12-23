@@ -8,10 +8,37 @@ export const PLAYTHROUGH_SIMULATION_HINT =
   '这些是模拟真实游玩的测试，默认不运行。只有用户明确要求时才用 npm run test:story-playthrough，'
   + '或给 tools/test.ts / tools/test-affected.ts 加 --allow-playthrough-sim。';
 
-const MARKER_PATTERN = new RegExp(`^\\s*//\\s*${PLAYTHROUGH_SIMULATION_MARKER.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+const MARKER_PATTERN = new RegExp(
+  `(?:^|[^A-Za-z0-9_-])${PLAYTHROUGH_SIMULATION_MARKER.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9_-])`,
+);
 
+/** 只扫描文件开头的连续注释（跳过 BOM 与空白），遇到第一段代码即停止。 */
 export function hasPlaythroughSimulationMarker(source: string): boolean {
-  return source.split(/\r?\n/).slice(0, 6).some(line => MARKER_PATTERN.test(line));
+  const text = source.startsWith('\uFEFF') ? source.slice(1) : source;
+  let index = 0;
+  while (index < text.length) {
+    const char = text[index]!;
+    if (/\s/.test(char)) {
+      index++;
+      continue;
+    }
+    if (char === '/' && text[index + 1] === '/') {
+      const newline = text.indexOf('\n', index + 2);
+      const end = newline === -1 ? text.length : newline;
+      if (MARKER_PATTERN.test(text.slice(index + 2, end))) return true;
+      index = end;
+      continue;
+    }
+    if (char === '/' && text[index + 1] === '*') {
+      const closing = text.indexOf('*/', index + 2);
+      const end = closing === -1 ? text.length : closing;
+      if (MARKER_PATTERN.test(text.slice(index + 2, end))) return true;
+      index = closing === -1 ? text.length : closing + 2;
+      continue;
+    }
+    break;
+  }
+  return false;
 }
 
 export function isPlaythroughSimulationTest(root: string, relativePath: string): boolean {
@@ -20,7 +47,8 @@ export function isPlaythroughSimulationTest(root: string, relativePath: string):
     const source = fs.readFileSync(fullPath, 'utf8');
     return hasPlaythroughSimulationMarker(source);
   } catch {
-    return false;
+    // 读不到文件时按已标记处理，避免无法确认的文件被默认执行。
+    return true;
   }
 }
 

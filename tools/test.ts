@@ -50,20 +50,39 @@ function selectTests(args: string[], root: string): string[] {
   return [...new Set(files)];
 }
 
+function selectPlaythroughSimulationTests(root: string): string[] {
+  const directory = path.join(root, 'tests');
+  const candidates = fs.readdirSync(directory, { withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith('.test.ts'))
+    .map(entry => path.join('tests', entry.name))
+    .sort();
+  const marked = candidates.filter(file => isPlaythroughSimulationTest(root, file));
+  if (!marked.length) throw new Error(`tests/ 中没有带 @playthrough-sim 标记的测试。${PLAYTHROUGH_SIMULATION_HINT}`);
+  return marked;
+}
+
 export function runTests(args: string[], root: string, execute: Execute = runCommand,
   report: (message: string) => void = console.error): number {
   try {
     const { allow, rest } = stripPlaythroughSimulationFlag(args);
-    if (rest[0] === '--affected') {
-      const forwarded = allow ? ['--allow-playthrough-sim', ...rest.slice(1)] : rest.slice(1);
+    const onlySimulation = rest.includes('--only-playthrough-sim');
+    const restArgs = rest.filter(arg => arg !== '--only-playthrough-sim');
+    if (onlySimulation && restArgs.length > 0) {
+      throw new Error(`--only-playthrough-sim 会自动发现全部标记测试，不能与其他参数混用。${usage}`);
+    }
+    if (restArgs[0] === '--affected') {
+      const forwarded = allow ? ['--allow-playthrough-sim', ...restArgs.slice(1)] : restArgs.slice(1);
       const result = execute(process.execPath, ['tools/test-affected.ts', ...forwarded], { cwd: root, stdio: 'inherit' });
       if (result.error) throw result.error;
       if (result.signal) throw new Error(`${process.execPath} 被信号 ${result.signal} 中断`);
       return result.status ?? 1;
     }
-    const allMode = rest.length === 1 && rest[0] === '--all';
-    let files = selectTests(rest, root);
-    if (!allow) {
+    const allMode = restArgs.length === 1 && restArgs[0] === '--all';
+    let files = onlySimulation ? selectPlaythroughSimulationTests(root) : selectTests(restArgs, root);
+    if (onlySimulation) {
+      report(`[test] 自动发现 ${files.length} 个模拟真实游玩测试：${files.join(', ')}`);
+    }
+    if (!allow && !onlySimulation) {
       if (allMode) {
         const filtered = filterPlaythroughSimulationTests(root, files, false);
         files = filtered.kept;

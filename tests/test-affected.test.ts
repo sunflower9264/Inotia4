@@ -162,6 +162,40 @@ test('tool, fixture, config, and wiki changes route to exact validators and test
     assert.ok(gatePlan.directTests.includes('tests/test-affected-gate.test.ts'), `${gateFile} must run test-affected-gate.test.ts`);
   }
 
+  const ratchetPlan = analyzeAffected(REPO_ROOT, ['tools/lint-code-ratchet.json'], { mode: 'commit', graph: REPO_GRAPH });
+  assert.ok(ratchetPlan.validators.includes('lint:code'), 'ratchet change must trigger lint:code');
+  assert.ok(ratchetPlan.validators.includes('lint:wiki'), 'ratchet change must trigger lint:wiki');
+  assert.ok(ratchetPlan.directTests.includes('tests/test-affected.test.ts'), 'ratchet change must run test-affected.test.ts');
+  assert.ok(ratchetPlan.directTests.includes('tests/test-affected-gate.test.ts'), 'ratchet change must run test-affected-gate.test.ts');
+  assert.ok(ratchetPlan.directTests.includes('tests/lint-code-test-rules.test.ts'), 'ratchet change must run lint-code-test-rules.test.ts');
+  assert.ok(ratchetPlan.directTests.includes('tests/code-lint.test.ts'), 'ratchet change must run code-lint.test.ts');
+
+  for (const scriptFile of ['tests/standalone.mjs', 'tools/diagnostic-collector.mjs', 'tests/helpers/nested-probe.js']) {
+    const scriptPlan = analyzeAffected(REPO_ROOT, [scriptFile], { mode: 'commit', graph: REPO_GRAPH });
+    assert.ok(scriptPlan.validators.includes('lint:code'), `${scriptFile} must trigger lint:code`);
+    assert.ok(scriptPlan.lintFiles.includes(scriptFile), `${scriptFile} must be passed to incremental lint`);
+  }
+
+  for (const dependency of [
+    'tools/complete-text-wiring.ts',
+    'src/domain/story-graph.ts',
+    'src/application/content-validation.ts',
+    'src/domain/story-condition.ts',
+    'src/domain/text-markup.ts',
+  ]) {
+    const dependencyPlan = analyzeAffected(REPO_ROOT, [dependency], { mode: 'commit', graph: REPO_GRAPH });
+    assert.ok(dependencyPlan.validators.includes('story:generators-check'), `${dependency} must trigger story:generators-check`);
+  }
+  for (const dependency of [
+    'src/domain/story-graph.ts',
+    'src/application/content-validation.ts',
+    'src/domain/navigation-world.ts',
+    'src/application/battle-validation.ts',
+  ]) {
+    const dependencyPlan = analyzeAffected(REPO_ROOT, [dependency], { mode: 'commit', graph: REPO_GRAPH });
+    assert.ok(dependencyPlan.validators.includes('audit:stage-maps'), `${dependency} must trigger audit:stage-maps`);
+  }
+
   const generatorPlan = analyzeAffected(REPO_ROOT, ['tools/derive-quest-places.ts'], { mode: 'commit', graph: REPO_GRAPH });
   assert.ok(generatorPlan.validators.includes('story:generators-check'));
   assert.ok(!generatorPlan.validators.includes('audit:stage-maps'));

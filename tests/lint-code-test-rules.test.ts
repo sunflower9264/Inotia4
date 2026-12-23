@@ -48,7 +48,7 @@ test('测试目录允许只读原型调用与 Object.hasOwn', t => {
   assert.deepEqual(lintCode(root), []);
 });
 
-test('测试目录拦截原型赋值、mock、defineProperty、assign、Reflect 与 setPrototypeOf', t => {
+test('测试目录拦截原型赋值、mock、defineProperty/defineProperties、assign、Reflect、传递别名与 setPrototypeOf', t => {
   const root = createFixture(t, {
     files: {
       'tests/prototype-writes.test.ts': [
@@ -62,6 +62,11 @@ test('测试目录拦截原型赋值、mock、defineProperty、assign、Reflect 
         '  Object.assign(Service.prototype, { run: () => 5 });',
         '  Reflect.set(Service.prototype, "run", () => 6);',
         '  Object.setPrototypeOf({}, Service.prototype);',
+        '  const proto = Service.prototype;',
+        '  const alias = proto;',
+        '  alias.run = () => 7;',
+        '  Object.defineProperties(alias, { run: { value: () => 8 } });',
+        '  Object.defineProperties(Service.prototype, { run: { value: () => 9 } });',
         '}',
         '',
       ].join('\n'),
@@ -69,7 +74,7 @@ test('测试目录拦截原型赋值、mock、defineProperty、assign、Reflect 
   });
   const rules = lintCode(root);
   const prototypeHits = rules.filter(violation => violation.rule === 'no-prototype-tampering');
-  assert.equal(prototypeHits.length, 8);
+  assert.equal(prototypeHits.length, 11);
 });
 
 test('测试目录拦截显式 any、内联导入类型、空 catch 与 @ts 抑制', t => {
@@ -111,6 +116,26 @@ test('拦截浏览器自动化模块与浏览器二进制启动', t => {
         'export const run = () => launch();',
         '',
       ].join('\n'),
+      'tests/browser-aliases.test.ts': [
+        'import { exec as run, spawn as launch } from "node:child_process";',
+        'import * as cp from "node:child_process";',
+        'export const regexp = /x/;',
+        'export const noFalsePositive = () => regexp.exec("chrome");',
+        'export const aliased = async () => {',
+        '  run("chrome", []);',
+        '  launch("chromium", []);',
+        '  cp.spawnSync("google-chrome", []);',
+        '  const { execFile: launchFile } = await import("node:child_process");',
+        '  launchFile("firefox", []);',
+        '};',
+        '',
+      ].join('\n'),
+      'tests/nested/browser.js': [
+        'const cp = require("node:child_process");',
+        'cp.spawn("chromium");',
+        '',
+      ].join('\n'),
+      'tests/nested/deep/leak.mjs': '// work/findings/old-note.md\n',
       'tools/launch-browser.ts': [
         'import { spawnSync } from "node:child_process";',
         'export const run = () => spawnSync("google-chrome", ["--headless"]);',
@@ -118,12 +143,25 @@ test('拦截浏览器自动化模块与浏览器二进制启动', t => {
       ].join('\n'),
     },
   });
-  const hits = lintCode(root).filter(violation => violation.rule === 'no-browser-automation');
+  const violations = lintCode(root);
+  const hits = violations.filter(violation => violation.rule === 'no-browser-automation');
   assert.ok(hits.some(violation => violation.file === 'tests/browser.test.ts'));
   assert.ok(hits.some(violation => violation.file === 'tests/browser-smoke.mjs'));
   assert.ok(hits.some(violation => violation.file === 'tools/launch-browser.ts'));
   const testHits = hits.filter(violation => violation.file === 'tests/browser.test.ts');
   assert.equal(testHits.length, 4);
+  const aliasHits = hits.filter(violation => violation.file === 'tests/browser-aliases.test.ts');
+  assert.equal(aliasHits.length, 4);
+  assert.ok(!aliasHits.some(violation => violation.message.includes("exec")), 'regexp.exec("chrome") 不应误报');
+  assert.ok(hits.some(violation => violation.file === 'tests/nested/browser.js'), '全量 lint 应递归扫描嵌套 .js');
+
+  const fullLeak = violations.filter(
+    violation => violation.file === 'tests/nested/deep/leak.mjs' && violation.rule === 'no-stale-work-ref',
+  );
+  assert.equal(fullLeak.length, 1, '全量 lint 应递归扫描嵌套 .mjs');
+  const incremental = lintCode(root, ['tests/nested/deep/leak.mjs', 'tests/nested/browser.js']);
+  assert.ok(incremental.some(violation => violation.file === 'tests/nested/deep/leak.mjs' && violation.rule === 'no-stale-work-ref'));
+  assert.ok(incremental.some(violation => violation.file === 'tests/nested/browser.js' && violation.rule === 'no-browser-automation'));
 });
 
 test('共享剧情测试驱动不得伪造 place 说话人，普通单测不受影响', t => {
@@ -164,6 +202,41 @@ test('debug override 只允许基线文件的上限，共享驱动配额为零',
   const violations = lintCode(root);
   const leaks = violations.filter(violation => violation.rule === 'no-quest-debug-override-leak');
   assert.deepEqual(leaks.map(violation => violation.file).sort(), ['tests/new-story.test.ts', 'tests/support/helper.ts']);
+});
+
+test('debug override 拦截解构、别名、call/apply、Reflect.apply 与传递别名', t => {
+  const root = createFixture(t, {
+    files: {
+      'tests/bypass.test.ts': [
+        'export function bypass(a: { forceAvailable: (...args: unknown[]) => void }, b: { forceProgress: (...args: unknown[]) => void }) {',
+        '  const { forceAvailable: unlock } = a;',
+        '  unlock("q", true);',
+        '  const progress = b.forceProgress;',
+        '  progress("q", {});',
+        '  progress.call(b, "q", {});',
+        '  b.forceProgress.apply(b, ["q", {}]);',
+        '  Reflect.apply(b.forceProgress, b, ["q", {}]);',
+        '  const bound = b.forceProgress.bind(b);',
+        '  bound("q", {});',
+        '  const read = Reflect.get(b, "forceProgress");',
+        '  read("q", {});',
+        '  Reflect.get(b, "forceProgress").call(b, "q", {});',
+        '}',
+        '',
+      ].join('\n'),
+      'tests/param-bypass.test.ts': [
+        'export function param({ installTrustedState }: { installTrustedState: (state: unknown) => void }) {',
+        '  installTrustedState({});',
+        '}',
+        '',
+      ].join('\n'),
+    },
+  });
+  const leaks = lintCode(root).filter(violation => violation.rule === 'no-quest-debug-override-leak');
+  const messages = leaks.map(violation => violation.message);
+  assert.ok(messages.some(message => /forceAvailable calls 1 exceed frozen allowance 0/.test(message)), messages.join('\n'));
+  assert.ok(messages.some(message => /forceProgress calls 7 exceed frozen allowance 0/.test(message)), messages.join('\n'));
+  assert.ok(messages.some(message => /installTrustedState calls 1 exceed frozen allowance 0/.test(message)), messages.join('\n'));
 });
 
 test('超过基线上限或基线文件缺失时报错', t => {

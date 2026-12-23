@@ -116,6 +116,8 @@ const STORY_GENERATOR_SOURCE_FILES = new Set<string>([
   'tools/derive-quest-places.ts',
 ]);
 
+const STAGE_MAP_ENTRY_FILES = new Set<string>(['tools/audit-stage-maps.ts']);
+
 const STAGE_MAP_SOURCE_FILES = new Set<string>([
   'public/content/campaign.json',
   'public/content/world.json',
@@ -214,17 +216,26 @@ interface ParsedImport {
   specifier: string;
   runtime: boolean;
   runtimeNames: string[];
+  localNames?: Record<string, string>;
+  namespaces?: string[];
 }
 
-function parseNamedRuntimeSpecifiers(clause: string): string[] {
+interface NamedSpecifier {
+  imported: string;
+  local: string;
+}
+
+function parseNamedRuntimeSpecifiers(clause: string): NamedSpecifier[] {
   const braceMatch = /\{([^}]*)\}/.exec(clause);
   if (!braceMatch) return [];
-  const names: string[] = [];
+  const names: NamedSpecifier[] = [];
   for (const part of braceMatch[1]!.split(',')) {
     const trimmed = part.trim();
     if (!trimmed || /^type\s+/.test(trimmed)) continue;
-    const orig = trimmed.split(/\s+as\s+/)[0]!.trim();
-    if (orig) names.push(orig);
+    const [rawImported, rawLocal] = trimmed.split(/\s+as\s+/);
+    const imported = rawImported!.trim();
+    const local = (rawLocal ?? rawImported).trim();
+    if (imported && local) names.push({ imported, local });
   }
   return names;
 }
@@ -233,29 +244,57 @@ function parseRuntimeImports(source: string): ParsedImport[] {
   const clean = stripComments(source);
   const imports: ParsedImport[] = [];
 
-  const staticRe = /\b(?:import|export)\s+(type\b)?([\s\S]*?)\s+from\s+['"]([^'"]+)['"]/g;
+  const staticRe = /\b(import|export)\s+(type\b)?([\s\S]*?)\s+from\s+['"]([^'"]+)['"]/g;
   let match: RegExpExecArray | null;
   while ((match = staticRe.exec(clean)) !== null) {
-    const isTypeKeyword = Boolean(match[1]);
-    const clause = match[2]!.trim();
-    const specifier = match[3]!;
+    const keyword = match[1]!;
+    const isTypeKeyword = Boolean(match[2]);
+    const clause = match[3]!.trim();
+    const specifier = match[4]!;
     if (isTypeKeyword) {
       imports.push({ specifier, runtime: false, runtimeNames: [] });
       continue;
     }
+    const isImport = keyword === 'import';
     if (clause.startsWith('*')) {
-      imports.push({ specifier, runtime: true, runtimeNames: ['*'] });
+      const namespace = /^\*\s+as\s+([A-Za-z_$][\w$]*)/.exec(clause)?.[1];
+      imports.push({
+        specifier,
+        runtime: true,
+        runtimeNames: ['*'],
+        ...(isImport && namespace ? { namespaces: [namespace], localNames: {} } : {}),
+      });
       continue;
     }
     if (clause.startsWith('{') && clause.endsWith('}')) {
-      const names = parseNamedRuntimeSpecifiers(clause);
-      imports.push({ specifier, runtime: names.length > 0, runtimeNames: names });
+      const entries = parseNamedRuntimeSpecifiers(clause);
+      const localNames: Record<string, string> = {};
+      if (isImport) {
+        for (const entry of entries) localNames[entry.local] = entry.imported;
+      }
+      imports.push({
+        specifier,
+        runtime: entries.length > 0,
+        runtimeNames: entries.map(entry => entry.imported),
+        ...(isImport ? { localNames } : {}),
+      });
       continue;
     }
     const named = parseNamedRuntimeSpecifiers(clause);
     const defaultPart = clause.split('{')[0]!.replace(/,$/, '').trim();
-    const runtimeNames = defaultPart && !/^type\b/.test(defaultPart) ? ['default', ...named] : named;
-    imports.push({ specifier, runtime: true, runtimeNames });
+    const hasDefault = Boolean(defaultPart) && !/^type\b/.test(defaultPart);
+    const runtimeNames = hasDefault ? ['default', ...named.map(entry => entry.imported)] : named.map(entry => entry.imported);
+    const localNames: Record<string, string> = {};
+    if (isImport) {
+      if (hasDefault) localNames[defaultPart] = 'default';
+      for (const entry of named) localNames[entry.local] = entry.imported;
+    }
+    imports.push({
+      specifier,
+      runtime: true,
+      runtimeNames,
+      ...(isImport ? { localNames } : {}),
+    });
   }
 
   const sideEffectRe = /\bimport\s+['"]([^'"]+)['"]/g;
@@ -391,7 +430,12 @@ export function buildRepoGraph(root: string): RepoGraph {
       const target = resolveImportPath(fileRel, imp.specifier, knownFiles);
       if (!target) continue;
       addMapSet(reverseImports, target, fileRel);
-      resolvedImports.push({ target, runtimeNames: imp.runtimeNames });
+      resolvedImports.push({
+        target,
+        runtimeNames: imp.runtimeNames,
+        ...(imp.localNames ? { localNames: imp.localNames } : {}),
+        ...(imp.namespaces ? { namespaces: imp.namespaces } : {}),
+      });
       recordBarrelUsage(fileRel, target, imp.runtimeNames, directContentReaders, indirectContentReaders);
     }
 
@@ -458,6 +502,29 @@ function collectTestImporters(
   return { direct, transitive };
 }
 
+/** 从被改文件沿反向导入图向上，判断它是否被任一校验入口直接或传递依赖。 */
+function dependsOnEntry(
+  changed: string,
+  entries: ReadonlySet<string>,
+  reverseImports: ReadonlyMap<string, Set<string>>,
+): boolean {
+  if (entries.has(changed)) return true;
+  if (!changed.startsWith('src/') && !changed.startsWith('tools/')) return false;
+  const visited = new Set<string>([changed]);
+  const queue = [changed];
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    for (const parent of reverseImports.get(current) ?? []) {
+      if (visited.has(parent)) continue;
+      if (entries.has(parent)) return true;
+      if (!parent.startsWith('src/') && !parent.startsWith('tools/')) continue;
+      visited.add(parent);
+      queue.push(parent);
+    }
+  }
+  return false;
+}
+
 function contentBucketForFile(rel: string): string | null {
   if (!rel.startsWith('public/content/')) return null;
   const sub = rel.slice('public/content/'.length);
@@ -492,14 +559,16 @@ export function analyzeAffected(
   };
 
   for (const changed of changedFiles) {
-    if (changed.endsWith('.ts') && !changed.endsWith('.d.ts')) {
+    const isTypeScript = changed.endsWith('.ts') && !changed.endsWith('.d.ts');
+    const isLintableScript = isTypeScript || changed.endsWith('.mjs') || changed.endsWith('.js');
+    if (isLintableScript) {
       if (changed.startsWith('src/') || changed.startsWith('tests/')) {
-        validators.add('typecheck');
+        if (isTypeScript) validators.add('typecheck');
         validators.add('lint:code');
         lintFiles.add(changed);
       }
       if (changed.startsWith('tools/')) {
-        validators.add('typecheck:tools');
+        if (isTypeScript) validators.add('typecheck:tools');
         validators.add('lint:code');
         lintFiles.add(changed);
       }
@@ -526,17 +595,33 @@ export function analyzeAffected(
       }
     }
 
-    if (STAGE_MAP_SOURCE_FILES.has(changed) || changed.startsWith('public/content/maps/')) {
+    if (
+      STAGE_MAP_SOURCE_FILES.has(changed)
+      || changed.startsWith('public/content/maps/')
+      || dependsOnEntry(changed, STAGE_MAP_ENTRY_FILES, graph.reverseImports)
+    ) {
       validators.add('audit:stage-maps');
     }
 
-    if (changed.startsWith('tools/sequel-integration/') || changed.startsWith('tools/quest-dialogue-packs/')
-      || STORY_GENERATOR_SOURCE_FILES.has(changed)) {
+    if (
+      changed.startsWith('tools/sequel-integration/')
+      || changed.startsWith('tools/quest-dialogue-packs/')
+      || STORY_GENERATOR_SOURCE_FILES.has(changed)
+      || dependsOnEntry(changed, STORY_GENERATOR_SOURCE_FILES, graph.reverseImports)
+    ) {
       validators.add('story:generators-check');
     }
 
-    if (changed === 'package.json' || changed.startsWith('.githooks/')) {
+    if (changed === 'package.json' || changed.startsWith('.githooks/') || changed === 'tools/lint-code-ratchet.json') {
       validators.add('lint:wiki');
+      if (changed === 'tools/lint-code-ratchet.json') {
+        validators.add('lint:code');
+        for (const ratchetTest of ['tests/lint-code-test-rules.test.ts', 'tests/code-lint.test.ts']) {
+          if (!allTestsSet.has(ratchetTest)) continue;
+          directTests.add(ratchetTest);
+          recordReason(ratchetTest, `ratchet-config:${changed}`);
+        }
+      }
       for (const gateTest of GATE_CONFIG_TEST_FILES) {
         if (!allTestsSet.has(gateTest)) continue;
         directTests.add(gateTest);
@@ -677,7 +762,7 @@ function splitLines(text: string): string[] {
 
 export function detectChangedFiles(
   root: string,
-  selector: { staged?: boolean; base?: string; commit?: string; includeWorking?: boolean },
+  selector: { staged?: boolean; base?: string; head?: string; commit?: string; includeWorking?: boolean },
 ): string[] {
   const files = new Set<string>();
   if (selector.commit) {
@@ -693,13 +778,14 @@ export function detectChangedFiles(
     return [...files].sort();
   }
   if (selector.base) {
+    const head = selector.head ?? 'HEAD';
     let baseOutput: string;
     try {
-      baseOutput = runGit(root, ['diff', '--name-only', '--diff-filter=ACMRD', `${selector.base}...HEAD`]);
+      baseOutput = runGit(root, ['diff', '--name-only', '--diff-filter=ACMRD', `${selector.base}...${head}`]);
     } catch (error) {
       const type = spawnSync('git', ['cat-file', '-t', selector.base], { cwd: root, encoding: 'utf8' });
       if (type.status === 0 && type.stdout.trim() === 'tree') {
-        baseOutput = runGit(root, ['diff', '--name-only', '--diff-filter=ACMRD', selector.base, 'HEAD']);
+        baseOutput = runGit(root, ['diff', '--name-only', '--diff-filter=ACMRD', selector.base, head]);
       } else {
         throw error;
       }
@@ -741,12 +827,14 @@ export function executePlan(root: string, plan: AffectedPlan, run: PlanStepRunne
     let status = 0;
     switch (validator) {
       case 'lint:code':
-        status = run(
-          root,
-          `lint:code (${plan.lintFiles.length} 个变更 TS 文件)`,
-          process.execPath,
-          ['tools/lint-code.ts', '--files', ...plan.lintFiles],
-        );
+        status = plan.lintFiles.length > 0
+          ? run(
+            root,
+            `lint:code (${plan.lintFiles.length} 个变更代码文件)`,
+            process.execPath,
+            ['tools/lint-code.ts', '--files', ...plan.lintFiles],
+          )
+          : run(root, 'lint:code (全量)', process.execPath, ['tools/lint-code.ts']);
         break;
       case 'lint:wiki':
         status = run(root, 'lint:wiki', process.execPath, ['tools/lint-wiki.ts']);
@@ -796,6 +884,7 @@ export function executePlan(root: string, plan: AffectedPlan, run: PlanStepRunne
 interface CliArgs {
   staged: boolean;
   base?: string;
+  head?: string;
   commit?: string;
   includeWorking: boolean;
   mode?: AffectedMode;
@@ -826,6 +915,8 @@ function parseCliArgs(argv: readonly string[]): CliArgs {
     else if (token === '--allow-playthrough-sim') args.allowPlaythroughSimulation = true;
     else if (token === '--base') args.base = argv[++i];
     else if (token.startsWith('--base=')) args.base = token.slice('--base='.length);
+    else if (token === '--head') args.head = argv[++i];
+    else if (token.startsWith('--head=')) args.head = token.slice('--head='.length);
     else if (token === '--commit') args.commit = argv[++i];
     else if (token.startsWith('--commit=')) args.commit = token.slice('--commit='.length);
     else if (token === '--mode') {
@@ -856,6 +947,7 @@ function main(): number {
     : detectChangedFiles(root, {
         staged: cli.staged,
         base: cli.base,
+        head: cli.head,
         commit: cli.commit,
         includeWorking: cli.includeWorking,
       });

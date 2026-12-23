@@ -29,7 +29,7 @@ if (bad.length > 0) {
   exit 1
 fi
 
-# tools/lint-code-ratchet.json 的调试覆盖上限只降不升；文件暂不存在时放行。
+# tools/lint-code-ratchet.json 的调试覆盖上限只降不升；已有基线禁止直接删除。
 node -e '
 const { execFileSync } = require("node:child_process");
 function show(ref) {
@@ -40,14 +40,19 @@ function show(ref) {
   }
 }
 const currentText = show(":tools/lint-code-ratchet.json");
-if (currentText === null) process.exit(0);
 const previousText = show("HEAD:tools/lint-code-ratchet.json");
-if (previousText === null) process.exit(0);
+if (currentText === null) {
+  if (previousText !== null) {
+    console.error("不得删除 tools/lint-code-ratchet.json：调试覆盖基线只能下降。");
+    process.exit(1);
+  }
+  process.exit(0);
+}
 let current;
 let previous;
 try {
   current = JSON.parse(currentText);
-  previous = JSON.parse(previousText);
+  previous = previousText === null ? {} : JSON.parse(previousText);
 } catch (error) {
   console.error(`tools/lint-code-ratchet.json 不是合法 JSON：${error.message}`);
   process.exit(1);

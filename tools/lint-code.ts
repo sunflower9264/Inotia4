@@ -60,6 +60,7 @@ const TS_SUPPRESSION_REF = /@ts-(?:ignore|expect-error|nocheck)\b/;
 const PROTOTYPE_MOCK_METHODS = new Set<string>(['method', 'getter', 'setter', 'property']);
 const PROTOTYPE_MUTATING_CALLS = new Set<string>([
   'Object.defineProperty',
+  'Object.defineProperties',
   'Object.assign',
   'Reflect.set',
   'Reflect.deleteProperty',
@@ -94,6 +95,25 @@ function loadRatchet(rootDir: string): LintRatchet {
   return { files };
 }
 
+function unwrapExpression(node: ts.Expression): ts.Expression {
+  let current = node;
+  while (
+    ts.isParenthesizedExpression(current) ||
+    ts.isAsExpression(current) ||
+    ts.isSatisfiesExpression(current) ||
+    ts.isNonNullExpression(current) ||
+    ts.isTypeAssertionExpression(current)
+  ) {
+    current = current.expression;
+  }
+  return current;
+}
+
+function propertyNameText(node: ts.PropertyName | ts.BindingName): string | null {
+  if (ts.isIdentifier(node) || ts.isStringLiteralLike(node)) return node.text;
+  return null;
+}
+
 function isPrototypeAccess(node: ts.Node): boolean {
   if (ts.isPropertyAccessExpression(node) && node.name.text === 'prototype') return true;
   return (
@@ -124,18 +144,35 @@ function containsPrototypeAccess(node: ts.Node, aliases?: ReadonlySet<string>): 
 
 function collectPrototypeAliases(sourceFile: ts.SourceFile): Set<string> {
   const aliases = new Set<string>();
+  const candidates: { local: string; init: ts.Expression }[] = [];
   const walk = (node: ts.Node): void => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      const init = unwrapExpression(node.initializer);
+      if (isPrototypeAccess(init)) aliases.add(node.name.text);
+      else if (ts.isIdentifier(init)) candidates.push({ local: node.name.text, init });
+    }
     if (
-      ts.isVariableDeclaration(node) &&
-      ts.isIdentifier(node.name) &&
-      node.initializer &&
-      isPrototypeAccess(node.initializer)
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+      ts.isIdentifier(node.left)
     ) {
-      aliases.add(node.name.text);
+      candidates.push({ local: node.left.text, init: node.right });
     }
     ts.forEachChild(node, walk);
   };
   walk(sourceFile);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const candidate of candidates) {
+      if (aliases.has(candidate.local)) continue;
+      const init = unwrapExpression(candidate.init);
+      if (isPrototypeAccess(init) || (ts.isIdentifier(init) && aliases.has(init.text))) {
+        aliases.add(candidate.local);
+        changed = true;
+      }
+    }
+  }
   return aliases;
 }
 
@@ -167,19 +204,123 @@ function importSpecifierName(node: ts.Node): string | undefined {
   return undefined;
 }
 
-function debugOverrideMethod(call: ts.CallExpression): string | undefined {
-  const expression = call.expression;
-  if (ts.isPropertyAccessExpression(expression) && DEBUG_OVERRIDE_METHODS.has(expression.name.text)) {
-    return expression.name.text;
+function overrideMemberName(node: ts.Expression): string | undefined {
+  const target = unwrapExpression(node);
+  if (ts.isPropertyAccessExpression(target) && DEBUG_OVERRIDE_METHODS.has(target.name.text)) {
+    return target.name.text;
   }
   if (
-    ts.isElementAccessExpression(expression) &&
-    expression.argumentExpression &&
-    ts.isStringLiteralLike(expression.argumentExpression) &&
-    DEBUG_OVERRIDE_METHODS.has(expression.argumentExpression.text)
+    ts.isElementAccessExpression(target) &&
+    target.argumentExpression &&
+    ts.isStringLiteralLike(target.argumentExpression) &&
+    DEBUG_OVERRIDE_METHODS.has(target.argumentExpression.text)
   ) {
-    return expression.argumentExpression.text;
+    return target.argumentExpression.text;
   }
+  if (ts.isCallExpression(target)) {
+    const callee = unwrapExpression(target.expression);
+    if (ts.isPropertyAccessExpression(callee) && callee.name.text === 'get') {
+      const object = unwrapExpression(callee.expression);
+      if (ts.isIdentifier(object) && object.text === 'Reflect') {
+        const nameNode = target.arguments[1];
+        if (nameNode && ts.isStringLiteralLike(nameNode) && DEBUG_OVERRIDE_METHODS.has(nameNode.text)) {
+          return nameNode.text;
+        }
+      }
+    }
+  }
+  return undefined;
+}
+
+function collectDebugOverrideAliases(sourceFile: ts.SourceFile): Map<string, string> {
+  const aliases = new Map<string, string>();
+  const candidates: { local: string; init: ts.Expression }[] = [];
+  const methodFromExpression = (expression: ts.Expression): string | undefined => {
+    const init = unwrapExpression(expression);
+    const direct = overrideMemberName(init);
+    if (direct) return direct;
+    if (ts.isIdentifier(init)) return aliases.get(init.text);
+    if (ts.isCallExpression(init)) {
+      const callee = unwrapExpression(init.expression);
+      if (ts.isPropertyAccessExpression(callee) && callee.name.text === 'bind') {
+        const target = unwrapExpression(callee.expression);
+        return overrideMemberName(target) ?? (ts.isIdentifier(target) ? aliases.get(target.text) : undefined);
+      }
+    }
+    return undefined;
+  };
+  const addPattern = (pattern: ts.BindingName): void => {
+    if (!ts.isObjectBindingPattern(pattern)) return;
+    for (const element of pattern.elements) {
+      if (element.dotDotDotToken || !ts.isIdentifier(element.name)) continue;
+      const method = propertyNameText(element.propertyName ?? element.name);
+      if (method && DEBUG_OVERRIDE_METHODS.has(method)) aliases.set(element.name.text, method);
+    }
+  };
+  const walk = (node: ts.Node): void => {
+    if (ts.isVariableDeclaration(node)) {
+      if (ts.isObjectBindingPattern(node.name)) addPattern(node.name);
+      else if (ts.isIdentifier(node.name) && node.initializer) {
+        candidates.push({ local: node.name.text, init: node.initializer });
+      }
+    }
+    if (ts.isParameter(node) && ts.isObjectBindingPattern(node.name)) addPattern(node.name);
+    if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.EqualsToken
+    ) {
+      if (ts.isIdentifier(node.left)) {
+        candidates.push({ local: node.left.text, init: node.right });
+      } else if (ts.isObjectLiteralExpression(node.left)) {
+        for (const property of node.left.properties) {
+          if (ts.isShorthandPropertyAssignment(property) && DEBUG_OVERRIDE_METHODS.has(property.name.text)) {
+            aliases.set(property.name.text, property.name.text);
+          } else if (ts.isPropertyAssignment(property) && ts.isIdentifier(property.initializer)) {
+            const method = propertyNameText(property.name);
+            if (method && DEBUG_OVERRIDE_METHODS.has(method)) aliases.set(property.initializer.text, method);
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, walk);
+  };
+  walk(sourceFile);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const candidate of candidates) {
+      if (aliases.has(candidate.local)) continue;
+      const method = methodFromExpression(candidate.init);
+      if (method) {
+        aliases.set(candidate.local, method);
+        changed = true;
+      }
+    }
+  }
+  return aliases;
+}
+
+function debugOverrideMethod(
+  call: ts.CallExpression,
+  aliases: ReadonlyMap<string, string>,
+): string | undefined {
+  const expression = unwrapExpression(call.expression);
+  const direct = overrideMemberName(expression);
+  if (direct) return direct;
+  if (ts.isPropertyAccessExpression(expression)) {
+    const object = unwrapExpression(expression.expression);
+    if (ts.isIdentifier(object) && object.text === 'Reflect' && expression.name.text === 'apply') {
+      const first = call.arguments[0];
+      if (!first) return undefined;
+      const target = unwrapExpression(first);
+      return overrideMemberName(target) ?? (ts.isIdentifier(target) ? aliases.get(target.text) : undefined);
+    }
+    if (expression.name.text === 'call' || expression.name.text === 'apply') {
+      const target = unwrapExpression(expression.expression);
+      return overrideMemberName(target) ?? (ts.isIdentifier(target) ? aliases.get(target.text) : undefined);
+    }
+  }
+  if (ts.isIdentifier(expression)) return aliases.get(expression.text);
   return undefined;
 }
 
@@ -193,15 +334,97 @@ function literalTexts(node: ts.Node): string[] {
   return texts;
 }
 
+const CHILD_PROCESS_SPECIFIERS = new Set<string>(['node:child_process', 'child_process']);
+
+function isChildProcessModuleExpression(node: ts.Expression): boolean {
+  const expression = unwrapExpression(node);
+  const call = ts.isAwaitExpression(expression) ? unwrapExpression(expression.expression) : expression;
+  if (!ts.isCallExpression(call)) return false;
+  const argument = call.arguments[0];
+  if (!argument || !ts.isStringLiteralLike(argument) || !CHILD_PROCESS_SPECIFIERS.has(argument.text)) return false;
+  const callee = unwrapExpression(call.expression);
+  if (callee.kind === ts.SyntaxKind.ImportKeyword) return true;
+  return ts.isIdentifier(callee) && callee.text === 'require';
+}
+
+interface ChildProcessAliases {
+  spawnAliases: Set<string>;
+  namespaces: Set<string>;
+}
+
+function collectChildProcessAliases(sourceFile: ts.SourceFile): ChildProcessAliases {
+  const spawnAliases = new Set<string>();
+  const namespaces = new Set<string>();
+  const walk = (node: ts.Node): void => {
+    if (
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteralLike(node.moduleSpecifier) &&
+      CHILD_PROCESS_SPECIFIERS.has(node.moduleSpecifier.text)
+    ) {
+      const clause = node.importClause;
+      if (clause && !clause.isTypeOnly) {
+        if (clause.name) namespaces.add(clause.name.text);
+        if (clause.namedBindings) {
+          if (ts.isNamespaceImport(clause.namedBindings)) {
+            namespaces.add(clause.namedBindings.name.text);
+          } else if (ts.isNamedImports(clause.namedBindings)) {
+            for (const element of clause.namedBindings.elements) {
+              if (element.isTypeOnly) continue;
+              const imported = (element.propertyName ?? element.name).text;
+              if (SPAWN_CALLS.has(imported)) spawnAliases.add(element.name.text);
+            }
+          }
+        }
+      }
+    } else if (ts.isVariableDeclaration(node) && node.initializer && isChildProcessModuleExpression(node.initializer)) {
+      if (ts.isIdentifier(node.name)) {
+        namespaces.add(node.name.text);
+      } else if (ts.isObjectBindingPattern(node.name)) {
+        for (const element of node.name.elements) {
+          if (element.dotDotDotToken || !ts.isIdentifier(element.name)) continue;
+          const imported = propertyNameText(element.propertyName ?? element.name);
+          if (imported && SPAWN_CALLS.has(imported)) spawnAliases.add(element.name.text);
+        }
+      }
+    } else if (ts.isVariableDeclaration(node) && node.initializer && ts.isIdentifier(node.name)) {
+      const init = unwrapExpression(node.initializer);
+      if (ts.isPropertyAccessExpression(init) && SPAWN_CALLS.has(init.name.text)) {
+        const object = unwrapExpression(init.expression);
+        if ((ts.isIdentifier(object) && namespaces.has(object.text)) || isChildProcessModuleExpression(object)) {
+          spawnAliases.add(node.name.text);
+        }
+      } else if (ts.isIdentifier(init) && spawnAliases.has(init.text)) {
+        spawnAliases.add(node.name.text);
+      }
+    }
+    ts.forEachChild(node, walk);
+  };
+  walk(sourceFile);
+  return { spawnAliases, namespaces };
+}
+
+function isSpawnCall(expression: ts.Expression, aliases: ChildProcessAliases): boolean {
+  const callee = unwrapExpression(expression);
+  if (ts.isIdentifier(callee)) {
+    return SPAWN_CALLS.has(callee.text) || aliases.spawnAliases.has(callee.text);
+  }
+  if (ts.isPropertyAccessExpression(callee)) {
+    const member = callee.name.text;
+    if (!SPAWN_CALLS.has(member)) return false;
+    const object = unwrapExpression(callee.expression);
+    if (ts.isIdentifier(object) && aliases.namespaces.has(object.text)) return true;
+    return isChildProcessModuleExpression(object);
+  }
+  return false;
+}
+
 function browserAutomationViolations(
-  fullPath: string,
   rel: string,
-  content: string,
+  sourceFile: ts.SourceFile,
   violations: LintViolation[],
-  scriptKind: ts.ScriptKind = ts.ScriptKind.TS,
 ): void {
-  const sourceFile = ts.createSourceFile(fullPath, content, ts.ScriptTarget.Latest, true, scriptKind);
   const lineOf = (node: ts.Node): number => sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
+  const aliases = collectChildProcessAliases(sourceFile);
   const visit = (node: ts.Node): void => {
     const line = lineOf(node);
     const specifier = importSpecifierName(node);
@@ -219,8 +442,7 @@ function browserAutomationViolations(
           }
         }
       }
-      const name = calleeText(expression, sourceFile).split('.').at(-1);
-      if (name && SPAWN_CALLS.has(name)) {
+      if (isSpawnCall(expression, aliases)) {
         for (const argument of node.arguments) {
           for (const text of literalTexts(argument)) {
             if (BROWSER_BINARY_PATTERN.test(text)) {
@@ -262,15 +484,28 @@ function toPosix(filePath: string): string {
   return filePath.split(path.sep).join('/');
 }
 
-function collectTsFiles(dir: string): string[] {
+function isLintableFile(fileName: string): boolean {
+  if (fileName.endsWith('.d.ts')) return false;
+  return fileName.endsWith('.ts') || fileName.endsWith('.mjs') || fileName.endsWith('.js');
+}
+
+function collectLintFiles(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
   const results: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) results.push(...collectTsFiles(full));
-    else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts')) results.push(full);
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === 'dist') continue;
+      results.push(...collectLintFiles(full));
+    } else if (isLintableFile(entry.name)) {
+      results.push(full);
+    }
   }
   return results.sort();
+}
+
+function scriptKindFor(rel: string): ts.ScriptKind {
+  return rel.endsWith('.mjs') || rel.endsWith('.js') ? ts.ScriptKind.JS : ts.ScriptKind.TS;
 }
 
 type FunctionWithBody =
@@ -359,7 +594,7 @@ function normalizeSelectedFiles(rootDir: string, onlyFiles: readonly string[]): 
     const full = path.resolve(rootDir, raw);
     const rel = toPosix(path.relative(rootDir, full));
     if (seen.has(rel)) continue;
-    if (!rel.endsWith('.ts') || rel.endsWith('.d.ts')) continue;
+    if (!isLintableFile(path.posix.basename(rel))) continue;
     if (!rel.startsWith('src/') && !rel.startsWith('tools/') && !rel.startsWith('tests/')) continue;
     if (!fs.existsSync(full) || !fs.statSync(full).isFile()) continue;
     seen.add(rel);
@@ -368,31 +603,37 @@ function normalizeSelectedFiles(rootDir: string, onlyFiles: readonly string[]): 
   return results.sort();
 }
 
+function resolveLintFiles(rootDir: string, onlyFiles?: readonly string[]): string[] {
+  if (onlyFiles !== undefined) return normalizeSelectedFiles(rootDir, onlyFiles);
+  return [
+    path.join(rootDir, 'src'),
+    path.join(rootDir, 'tools'),
+    path.join(rootDir, 'tests'),
+  ].flatMap(dir => collectLintFiles(dir));
+}
+
+export interface LintReport {
+  violations: LintViolation[];
+  fileCount: number;
+}
+
+export function lintCodeReport(rootDir: string, onlyFiles?: readonly string[]): LintReport {
+  const files = resolveLintFiles(rootDir, onlyFiles);
+  return { violations: lintResolvedCode(rootDir, files), fileCount: files.length };
+}
+
 export function lintCode(rootDir: string, onlyFiles?: readonly string[]): LintViolation[] {
+  return lintCodeReport(rootDir, onlyFiles).violations;
+}
+
+function lintResolvedCode(rootDir: string, files: readonly string[]): LintViolation[] {
   const violations: LintViolation[] = [];
   const ratchet = loadRatchet(rootDir);
-  const files = onlyFiles !== undefined
-    ? normalizeSelectedFiles(rootDir, onlyFiles)
-    : [path.join(rootDir, 'src'), path.join(rootDir, 'tools')]
-        .flatMap(dir => collectTsFiles(dir))
-        .concat(collectTsFiles(path.join(rootDir, 'tests')));
-
-  if (onlyFiles === undefined) {
-    const testsDir = path.join(rootDir, 'tests');
-    if (fs.existsSync(testsDir)) {
-      for (const entry of fs.readdirSync(testsDir, { withFileTypes: true })) {
-        if (!entry.isFile() || !entry.name.endsWith('.mjs')) continue;
-        const fullPath = path.join(testsDir, entry.name);
-        const rel = toPosix(path.relative(rootDir, fullPath));
-        browserAutomationViolations(fullPath, rel, fs.readFileSync(fullPath, 'utf8'), violations, ts.ScriptKind.JS);
-      }
-    }
-  }
 
   for (const fullPath of files) {
     const rel = toPosix(path.relative(rootDir, fullPath));
     const content = fs.readFileSync(fullPath, 'utf8');
-    const sourceFile = ts.createSourceFile(fullPath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sourceFile = ts.createSourceFile(fullPath, content, ts.ScriptTarget.Latest, true, scriptKindFor(rel));
     const isTests = rel.startsWith('tests/');
     const isSrcOrTools = rel.startsWith('src/') || rel.startsWith('tools/');
     const isSrcNonGenerated = rel.startsWith('src/') && !rel.startsWith('src/generated/');
@@ -402,6 +643,7 @@ export function lintCode(rootDir: string, onlyFiles?: readonly string[]): LintVi
     const overrideCounts = new Map<string, number>();
     const ratchetEntry = ratchet.files?.[rel] ?? {};
     const prototypeAliases = isTests ? collectPrototypeAliases(sourceFile) : new Set<string>();
+    const overrideAliases = isTests ? collectDebugOverrideAliases(sourceFile) : new Map<string, string>();
 
     if (isTests && rel.endsWith('.test.ts') && path.posix.dirname(rel) !== 'tests') {
       violations.push({
@@ -421,7 +663,7 @@ export function lintCode(rootDir: string, onlyFiles?: readonly string[]): LintVi
     }
 
     if (isSrcOrTools || isTests) collectCommentViolations(rel, content, violations);
-    browserAutomationViolations(fullPath, rel, content, violations);
+    browserAutomationViolations(rel, sourceFile, violations);
 
     const visit = (node: ts.Node): void => {
       const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
@@ -537,7 +779,7 @@ export function lintCode(rootDir: string, onlyFiles?: readonly string[]): LintVi
           ) {
             violations.push({ file: rel, line, rule: 'no-prototype-tampering', message: 'Tests must not redefine a prototype property' });
           }
-          const overrideMethod = debugOverrideMethod(node);
+          const overrideMethod = debugOverrideMethod(node, overrideAliases);
           if (overrideMethod) overrideCounts.set(overrideMethod, (overrideCounts.get(overrideMethod) ?? 0) + 1);
         }
       }
@@ -620,19 +862,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const argv = process.argv.slice(2);
   const filesFlag = argv.indexOf('--files');
   const onlyFiles = filesFlag >= 0 ? argv.slice(filesFlag + 1) : undefined;
-  const violations = lintCode(root, onlyFiles);
-  if (violations.length > 0) {
-    console.error(`lint-code 失败（共 ${violations.length} 处违规）：`);
-    for (const v of violations) {
+  const report = lintCodeReport(root, onlyFiles);
+  if (report.violations.length > 0) {
+    console.error(`lint-code 失败（共 ${report.violations.length} 处违规）：`);
+    for (const v of report.violations) {
       console.error(`  - ${v.file}:${v.line} [${v.rule}] ${v.message}`);
     }
     process.exitCode = 1;
   } else {
-    const fileCount = onlyFiles !== undefined
-      ? normalizeSelectedFiles(root, onlyFiles).length
-      : collectTsFiles(path.join(root, 'src')).length +
-        collectTsFiles(path.join(root, 'tools')).length +
-        collectTsFiles(path.join(root, 'tests')).length;
-    console.log(`lint-code 通过：已检查 ${fileCount} 个 TypeScript 文件，0 处违规。`);
+    console.log(`lint-code 通过：已检查 ${report.fileCount} 个代码文件，0 处违规。`);
   }
 }
