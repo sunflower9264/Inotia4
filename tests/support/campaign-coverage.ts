@@ -133,10 +133,6 @@ export interface CampaignCoverageLedgerOptions {
   classId?: string;
 }
 
-/**
- * 运行期覆盖台账：每一步从真实 Session / 运行时日志读取实际执行记录，
- * 与 expectedCampaignCoverage 从内容推导的期望 ID 集做精确差集。
- */
 export function mergeCampaignCoverageReports(
   reports: readonly CampaignCoverageReport[],
   route: string,

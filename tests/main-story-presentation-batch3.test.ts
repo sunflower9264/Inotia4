@@ -25,7 +25,6 @@ function completePopup(h: ReturnType<typeof createStoryTestRuntime>, questId: st
 test('主线演出 / meet-portia 费罗赛普妮初次见面：有来有回，完成与奖励链不变', async () => {
   const h = createStoryTestRuntime(content, { targetQuestId: 'grafton-mission' });
   try {
-    // 自然走完序章与教主差事，再去找费罗赛普妮。
     assert.equal(await h.fireStoryEvent(eventOf('event-0')), true);
     assert.equal(await h.fireStoryEvent(eventOf('event-1')), true);
     assert.equal(await h.fireStoryEvent(eventOf('event-11')), true);

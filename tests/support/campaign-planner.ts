@@ -337,10 +337,6 @@ function conditionTokens(condition: StoryCondition | undefined): {
   };
 }
 
-/**
- * 通用战役自动玩家：只通过 PlaythroughHarness 的玩家原语推进，
- * 从真实新局自然接取/完成/交付任务事件，不写 Session、不强制进度、不瞬移。
- */
 export function isPurePresentationScript(
   event: StoryEvent,
   nodes: readonly StoryNode[],

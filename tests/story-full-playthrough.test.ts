@@ -34,7 +34,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     assert.equal(result.plannedSteps, PROLOGUE_ROUTE.length);
     assert.equal(result.executedSteps, PROLOGUE_ROUTE.length);
 
-    // 开场：从新局自然地开始，不靠强制接取/推进。
     const opening = observation(result, 'new-game');
     assert.equal(opening.summary.location?.map, 'shadow-camp');
     assert.ok(opening.summary.completedEvents.includes('event-0'), '新局应完成开场事件 event-0');
@@ -42,7 +41,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     assert.deepEqual(opening.popups, []);
     assert.equal(opening.pendingPopup, undefined);
 
-    // event-1 区域触发接取《刺杀格里普顿伯爵》，弹窗真实挂起直到玩家确认。
     const ambush = observation(result, 'camp-ambush-region');
     assert.equal(ambush.summary.quests['grafton-mission'], 'active', '区域事件接取后任务应为进行中');
     assert.deepEqual(ambush.pendingPopup, { kind: 'start', questId: 'grafton-mission' });
@@ -58,7 +56,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     assert.ok(accepted.summary.completedEvents.includes('event-1'), '确认弹窗后 event-1 才收尾完成');
     assert.equal(accepted.popups.length, 1);
 
-    // 稳定检查点：真实 captureSessionSave 序列化并经 prepareSavedGame 读回一致。
     const acceptedStep = observation(result, 'checkpoint-grafton-accepted');
     assert.ok(acceptedStep.summary);
     const acceptedCheckpoint = result.checkpoints.find(checkpoint => checkpoint.label === 'prologue:accepted');
@@ -68,7 +65,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     assert.deepEqual(acceptedCheckpoint.preparedSummary, acceptedCheckpoint.summary);
     assert.equal(JSON.parse(acceptedCheckpoint.serialized).format, SAVE_FORMAT);
 
-    // 巡逻遭遇战：真实 trigger -> 真实 settleEnemyDefeat -> 导演判胜完成事件。
     const patrolStart = observation(result, 'patrol-encounter-region');
     assert.deepEqual(
       patrolStart.summary.activeEncounters.map(encounter => encounter.definitionId),
@@ -79,7 +75,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     assert.ok(patrolWon.summary.completedEvents.includes('event-11'));
     assert.deepEqual(patrolWon.summary.activeEncounters, []);
 
-    // 追踪与影子丛林2 路障：原生 near 事件不弹日志外任务面板。
     const tracks = observation(result, 'follow-tracks-region');
     assert.ok(tracks.summary.completedEvents.includes('event-2'));
     const barricade = observation(result, 'interact-barricade');
@@ -93,7 +88,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     assert.ok(barricadeWon.summary.completedEvents.includes('event-14'));
     assert.deepEqual(barricadeWon.summary.activeEncounters, []);
 
-    // 偷听后进入寂静洞穴深处，map-entry 自动开启伯爵遭遇战。
     const eavesdrop = observation(result, 'eavesdrop-region');
     assert.ok(eavesdrop.summary.completedEvents.includes('event-3'));
     const caveStart = observation(result, 'enter-silent-cave-depths');
@@ -106,7 +100,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     assert.ok(caveCheckpoint, '缺少伯爵战前稳定检查点');
     assert.ok(caveCheckpoint.bytes > acceptedCheckpoint.bytes);
 
-    // 击败格里普顿伯爵：任务进入待交付，无额外任务弹窗。
     const earlWon = observation(result, 'win-earl-encounter');
     assert.ok(earlWon.summary.completedEvents.includes('event-4'));
     assert.ok(earlWon.summary.completedEvents.includes('event-5'));
@@ -117,7 +110,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     assert.ok(readyCheckpoint);
     assert.ok(readyCheckpoint.bytes > caveCheckpoint.bytes);
 
-    // 返回黑暗骑士团营地交付给达里乌斯：完成弹窗挂起，后续剧情等待确认。
     const returnedCamp = observation(result, 'return-shadow-camp');
     assert.equal(returnedCamp.summary.location?.map, 'shadow-camp');
     assert.equal(returnedCamp.summary.quests['grafton-mission'], 'ready');
@@ -134,7 +126,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
       ['start:grafton-mission', 'complete:grafton-mission'],
     );
 
-    // 玩家选择“现在没事了”：弹窗确认后才推进 event-6 的 choice-10 并连接下一章。
     const chosen = observation(result, 'choose-training-done');
     assert.deepEqual(chosen.pendingChoices, ['option-3']);
     assert.equal(chosen.pendingPopup?.questId, 'grafton-mission');
@@ -144,7 +135,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     assert.equal(confirmedComplete.summary.completedEvents.includes('event-411'), false, '下一章衔接事件等待自己的接取弹窗确认');
     assert.equal(confirmedComplete.summary.quests['cardinal-summons'], 'ready');
     assert.deepEqual(confirmedComplete.pendingPopup, { kind: 'start', questId: 'cardinal-summons' });
-    // 选择队列在弹窗确认后的自动剧情里被精确匹配消费。
     assert.deepEqual(
       confirmedComplete.popups.map(popup => `${popup.kind}:${popup.questId}`),
       ['start:grafton-mission', 'complete:grafton-mission', 'start:cardinal-summons'],
@@ -166,7 +156,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     assert.ok(completeCheckpoint.bytes > readyCheckpoint.bytes);
     assert.deepEqual(completeCheckpoint.preparedSummary, completeCheckpoint.summary);
 
-    // 最终玩家可观察状态与动作日志。
     assert.equal(h.session.status('grafton-mission'), 'completed');
     for (const eventId of ['event-0', 'event-1', 'event-11', 'event-2', 'event-13', 'event-14', 'event-3', 'event-4', 'event-5', 'event-6', 'event-411']) {
       assert.ok(h.session.runtimeState.completedEvents.includes(eventId), `缺少已完成事件：${eventId}`);
@@ -219,7 +208,6 @@ test('序章自动通关：新局自然推进到《刺杀格里普顿伯爵》�
     assert.equal(dariusAction?.result?.actionKind, 'story', '交付对话应按真实剧情交互完成');
     assert.equal(dariusAction?.result?.map, 'shadow-camp');
 
-    // 完整存读档往返：只保留持久状态，读回后仍处于同一完成态。
     const { save, restored, restoredSummary } = await h.saveLoadRoundtrip('prologue-complete-roundtrip');
     try {
       assert.ok(save.bytes > 0, '存读档检查点应写出真实存档大小');
@@ -275,7 +263,6 @@ test('主路线自动通关切片：规划器从真实新局自然推进到《�
       assert.equal(h.session.status('quest-29'), 'completed');
       assert.ok(result.mainCompleted >= 20, `应完成多章主线，当前 ${result.mainCompleted}`);
 
-      // 动作日志全部来自公开玩家原语，未出现强制接取/推进/瞬移。
       const allowedKinds = new Set([
         'new-game', 'advance-event', 'confirm-popup', 'win-encounter', 'travel', 'interact',
         'fight-enemy', 'pickup', 'weaken-enemy', 'use-recruit', 'equip', 'unequip', 'wait', 'checkpoint', 'load',
@@ -289,7 +276,6 @@ test('主路线自动通关切片：规划器从真实新局自然推进到《�
       assert.ok(result.actions.some(action => action.kind === 'advance-event'));
       assert.ok(result.actions.some(action => action.kind === 'interact'));
 
-      // 选择分支与跳过交付机制按路线配置真实执行。
       const choices = h.recordedChoices.map(choice => `${choice.choiceKey}:${choice.value}`);
       assert.ok(choices.includes('choice-10:option-3'));
       assert.ok(choices.includes('choice-11:option-3'));
@@ -301,7 +287,6 @@ test('主路线自动通关切片：规划器从真实新局自然推进到《�
       assert.ok(result.coverage.executedIds.choiceCases.includes('event-6#choice-3:choice-10:option-3'));
       assert.ok(result.coverage.executedIds.resetSideQuests.length >= 1, 'choice-3 的 reset-side-quests 应记录到台账');
 
-      // 覆盖台账期望集合与 campaign.json 推导一致，缺失项必须带原因。
       const expected = expectedCampaignCoverage(h.content);
       assert.deepEqual(result.coverage.expectedIds, expected);
       assert.ok(result.coverage.executedIds.quests.includes('quest-44'));
@@ -311,7 +296,6 @@ test('主路线自动通关切片：规划器从真实新局自然推进到《�
       assert.equal(result.coverage.diffs.quests.unexpected.length, 0);
       assert.ok(result.coverage.missingWithReasons.quests.every(entry => entry.reason.length > 0));
 
-      // 稳定性与真实存读档可读性。
       assert.deepEqual(h.log.errors, []);
       h.assertNoDirectorErrors();
       h.assertStable();
@@ -320,7 +304,6 @@ test('主路线自动通关切片：规划器从真实新局自然推进到《�
       const finalRecord = JSON.parse(fs.readFileSync(result.lastCheckpointPath, 'utf8')) as { format: number };
       assert.equal(finalRecord.format, SAVE_FORMAT);
 
-      // 里程碑导出写入文件并用 prepareSavedGame 验证可读。
       assert.equal(result.exportedMilestones.length, 1);
       const milestone = result.exportedMilestones[0]!;
       assert.equal(milestone.id, 'slice-main-grafton');
@@ -341,7 +324,6 @@ test('主路线自动通关切片：规划器从真实新局自然推进到《�
       h.dispose();
     }
 
-    // 从稳定存档读回并继续真实推进（不重新开新局）。
     const continued = await runCampaignPlaythrough({
       route: 'main',
       untilQuest: 'quest-45',
