@@ -100,14 +100,32 @@ const QUEST_476_GUARDS = [
   ['empire-capital-alley-5-30743650', 'enemy-berkel-wizard-guards-1'],
 ] as const;
 
-test('quest-493 完成后恢复 quest-476 需要的贝勒塞警卫', () => {
-  const session = new Session(campaign);
-  session.questBook.forceProgress('quest-493', { status: 'active', cycle: 1, completedCycles: 0, goals: {} });
+test('规则夹具：quest-493 通过生产接取与剧情结算，进行期关闭、完成后恢复 quest-476 需要的贝勒塞警卫', () => {
+  // 规则测试夹具：正式内容里 quest-493 要等 quest-316 且收集 3 把武器；
+  // 这里只把它改成开局可接、无目标、由剧情结算，enemyRules 与地图数据保持正式内容不变。
+  const fixture: Campaign = {
+    ...campaign,
+    quests: campaign.quests.map(quest => quest.id === 'quest-493'
+      ? {
+          ...quest,
+          availableWhen: { type: 'always' as const, value: true },
+          goals: [],
+          completion: 'story' as const,
+          itemCompletion: 'all' as const,
+          handoverItems: [],
+          onAcceptItems: [],
+        }
+      : quest),
+  };
+  const session = new Session(fixture);
+  assert.equal(session.accept('quest-493'), true);
+  assert.equal(session.status('quest-493'), 'active');
   for (const [map, enemyId] of QUEST_476_GUARDS) {
     assert.equal(session.isEnemyAvailable(map, enemyId), false, `${enemyId} 在 ${map} 应先在 quest-493 进行期关闭`);
   }
 
-  session.questBook.forceProgress('quest-493', { status: 'completed', cycle: 1, completedCycles: 1, goals: {} });
+  session.applyStoryCommands([{ type: 'quest', command: { type: 'script-complete', quest: 'quest-493' } }]);
+  assert.equal(session.status('quest-493'), 'completed');
   for (const [map, enemyId] of QUEST_476_GUARDS) {
     assert.equal(session.isEnemyAvailable(map, enemyId), true, `${enemyId} 在 ${map} 应在 quest-493 完成后恢复`);
   }

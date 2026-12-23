@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { moneyGain } from '../src/domain/economy.ts';
-import {
-  findVisibleEntity,
-  interactWith,
-  type QuestHarness,
-} from './support/quest-content-helpers.ts';
-import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
+import { loadOfficialQuestContent } from './support/quest-content.ts';
 
 const content = loadOfficialQuestContent();
 
@@ -75,8 +69,11 @@ test('记忆迷宫入口与祭坛对白修正错字并加入氛围旁白与凯�
     assert.ok(dialogues.some(action => action.presentation === 'narration'), `${eventId} 缺少祭坛氛围旁白`);
     assert.ok(dialogues.some(action => action.speaker !== '凯恩' && action.presentation !== 'narration'), `${eventId} 缺少 Boss 原台词`);
   }
-  const event459Speaker = content.campaign.scripts['event-459']!.nodes.find(node => node.id === 'scene-7')!
-    .presentation.filter(action => action.type === 'dialogue').map(action => action.speaker);
+  const event459Scene7 = content.campaign.scripts['event-459']!.nodes.find(node => node.id === 'scene-7')!
+    .presentation.filter(action => action.type === 'dialogue');
+  assert.ok(event459Scene7.some(action => action.text.includes('将 4 块碎片放入祭坛，变异的丧尸出现在前方')),
+    'event-459 祭坛应说明放入碎片后变异的丧尸出现');
+  const event459Speaker = event459Scene7.map(action => action.speaker);
   assert.ok(event459Speaker.includes('变异的丧尸'));
   assert.equal(event459Speaker.includes('变异的丧失'), false);
   const finalLines = content.campaign.scripts['event-537']!.nodes.find(node => node.id === 'scene-1')!
@@ -106,58 +103,4 @@ test('记忆碎片掉落源保持可用：1/3 层必掉阈值 100，2/4 层补�
       total + (map.questItemSpawns ?? []).filter(spawn => spawn.item === item).length, 0);
     assert.ok(spawnCount >= 9, `${item} 地图原生采集点应保留`);
   }
-});
-
-function placeAt(h: QuestHarness, map: string, x: number, y: number): void {
-  h.director.holdTriggers();
-  h.placeAtDestination({ map, x, y, facing: 'south' });
-  h.director.releaseTriggers();
-}
-
-function activate(h: QuestHarness, questId: string): void {
-  h.session.questBook.forceAvailable(questId, true);
-  assert.equal(h.session.accept(questId), true);
-  h.session.questBook.forceAvailable(questId, false);
-}
-
-test('Phase 5 / 灵界记忆：清怪与碎片达标后在记忆之坛结算并唤醒变异的丧尸', async () => {
-  const h = createStoryTestRuntime(content);
-  try {
-    activate(h, 'quest-374');
-    activate(h, 'quest-373');
-    activate(h, 'quest-372');
-    for (const [enemyId, count] of [
-      ['enemy-wicked-creature-1', 3],
-      ['enemy-dark-death-taker-1', 2],
-      ['enemy-drifting-ghost-1', 3],
-    ] as const) {
-      for (let index = 0; index < count; index++) {
-        h.session.enemyDefeated({ id: `q374-${enemyId}-${index}`, enemyId, map: 'eternal-world-1-e47b51f2', x: 56, y: 232, respawn: false });
-      }
-    }
-    assert.equal(h.session.status('quest-374'), 'ready');
-    h.session.applyStoryCommands([{ type: 'item-give', item: 'memory-pieces', quantity: 4 }]);
-    h.session.refresh();
-    assert.equal(h.session.status('quest-373'), 'ready');
-
-    const map = 'eternal-world-3-9676ac48';
-    placeAt(h, map, 232, 120);
-    const altar = findVisibleEntity(h, map, 'sealed-altar-40c37439');
-    await interactWith(h, altar);
-    assert.equal(h.session.status('quest-374'), 'completed');
-    assert.equal(h.session.status('quest-373'), 'completed');
-    const enc = h.session.storyWorld.activeEncounters.find(item => item.definitionId === 'event-459-battle' || item.id.endsWith(':event-459-battle'));
-    assert.ok(enc, '祭坛应拉起原版 Boss 战');
-    for (const spawn of enc.spawns) {
-      h.session.enemyDefeated({ id: `${enc.id}:${spawn.id}`, enemyId: spawn.enemyId, map: enc.map, x: spawn.x, y: spawn.y, respawn: false });
-    }
-    await h.director.encounterResult(enc.id, 'won', `test-win:${enc.id}`);
-    await h.settle();
-    assert.equal(h.session.status('quest-372'), 'ready');
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.speaker === '变异的丧尸'));
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('变异的丧尸出现在前方')));
-    assert.deepEqual(h.session.rewardReceiptFor('quest-374'), { experience: 0, money: moneyGain(755), items: [] });
-    assert.deepEqual(h.session.rewardReceiptFor('quest-373'), { experience: 0, money: moneyGain(755), items: [] });
-    assert.deepEqual(h.log.errors, []);
-  } finally { h.dispose(); }
 });

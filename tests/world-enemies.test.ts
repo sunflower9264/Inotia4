@@ -50,10 +50,25 @@ const completeEvents=(session:Session,...eventIds:string[])=>{
   session.runtimeState={...prev,completedEvents};
 };
 
-test('reused dungeons follow declarative enemyRules across chapters regardless of hero level',()=>{
+test('reused dungeons follow declarative enemyRules across chapters regardless of hero level (rule fixture for quest-495)',()=>{
   const hero=new BattleCharacter('lancer',statsCatalog,itemsCatalog);
   hero.restoreState({...hero.captureState(),level:40});
-  const session=new Session(campaign,undefined,undefined,itemsCatalog,hero,undefined,statsCatalog);
+  // 规则测试夹具：正式内容里 quest-495 要等 quest-316 完成；这里只把它改成开局可接、无目标、
+  // 由生产 accept 命令进入 active，enemyRules 与地图刷怪数据保持正式内容不变。
+  const ruleFixtureCampaign:Campaign={
+    ...campaign,
+    quests:campaign.quests.map(quest=>quest.id==='quest-495'
+      ?{
+          ...quest,
+          availableWhen:{type:'always' as const,value:true},
+          goals:[],
+          completion:'story' as const,
+          itemCompletion:'all' as const,
+          handoverItems:[],
+        }
+      :quest),
+  };
+  const session=new Session(ruleFixtureCampaign,undefined,undefined,itemsCatalog,hero,undefined,statsCatalog);
   const dungeon1=content('maps/shadow-training-dungeon1-5e8c19b4.json') as WorldMap;
   const dungeon2=content('maps/shadow-training-dungeon-2-a6b8293b.json') as WorldMap;
   const enemyIds=(map:WorldMap)=>{
@@ -81,7 +96,8 @@ test('reused dungeons follow declarative enemyRules across chapters regardless o
     assert.equal(records.filter(record=>record.kind==='map-enemies-empty').length,0);
   }finally{globalThis.storyDiagnostics=previous;}
 
-  session.questBook.forceProgress('quest-495',{status:'active',cycle:1,completedCycles:0,goals:{}});
+  assert.equal(session.accept('quest-495'),true,'规则夹具任务应能通过生产接取命令进入进行中');
+  assert.equal(session.status('quest-495'),'active');
   assert.deepEqual(enemyIds(dungeon1),['enemy-evil-bat-1','enemy-remains-of-a-forgotten-soldier-1']);
   assert.deepEqual(enemyIds(dungeon2),['enemy-evil-bat-1','enemy-remains-of-a-forgotten-soldier-1']);
 });

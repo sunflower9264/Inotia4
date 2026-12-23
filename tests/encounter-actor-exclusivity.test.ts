@@ -5,6 +5,7 @@ import type { Campaign } from '../src/domain/campaign.ts';
 import type { EntityPlacement, WorldMap } from '../src/domain/content.ts';
 import { placementMayBeInactive, resolveMapActors } from '../src/domain/map-placement.ts';
 import { generateMapEntities } from '../src/domain/scene-visit.ts';
+import { projectVisibleMapEntities } from '../src/domain/world-entity-visibility.ts';
 import { WorldEnemyRoster } from '../src/domain/world-enemies.ts';
 import { parseCampaign } from '../src/application/content-validation.ts';
 import { validateDeclarativeWorldContract } from '../src/application/story-reference-validation.ts';
@@ -23,17 +24,14 @@ function visibleMapActors(
     () => 0.5,
     entity => !placementMayBeInactive(entity),
   );
-  const projected = h.session.storyWorld.projectEntities(
-    mapId,
-    resolveMapActors({
-      base,
-      map,
-      campaign: headlessContent.campaign,
-      active: entity => h.session.visible(entity),
-    }),
-    headlessContent.campaign.placements,
-  );
-  return projected.filter(entity => h.session.isActorVisible(mapId, entity) && h.session.visible(entity));
+  return projectVisibleMapEntities({
+    session: h.session,
+    map,
+    campaign: headlessContent.campaign,
+    actors: headlessContent.world.actors,
+    baseEntities: base,
+    actorAppearance: actor => h.session.storyWorld.actorAppearance(actor),
+  }).filter(entity => entity.visible);
 }
 
 function activeCombatRoster(h: ReturnType<typeof playthrough>, mapId: string): WorldEnemyRoster {
@@ -44,10 +42,32 @@ function activeCombatRoster(h: ReturnType<typeof playthrough>, mapId: string): W
   return roster;
 }
 
-function seededPlaythrough(seed: (h: ReturnType<typeof playthrough>) => void) {
+interface MechanismSeed {
+  /** 机制夹具：需要已完成事件才能成立的摆放条件；这些事件在真实新局里离起点很远。 */
+  completedEvents?: readonly string[];
+  /** 机制夹具：事件区域/遭遇的前置任务状态；任务本身不是本文件的被测对象。 */
+  activeQuests?: readonly string[];
+  travel: { map: string; x: number; y: number; facing: 'north' | 'south' | 'east' | 'west' };
+}
+
+/**
+ * 机制夹具：先写入前置事件、进行中任务并切到事件地图，再经正式 captureState/restoreState
+ * 交给一个没有旧变化的 playthrough，避免夹具写入本身触发自动剧情。
+ * 所有断言都在之后经真实 region、defeat、updateWorld 与正式可见实体投影独立得出。
+ */
+function mechanismPlaythrough(seed: MechanismSeed) {
   const bootstrap = playthrough();
   try {
-    seed(bootstrap);
+    if (seed.completedEvents?.length) {
+      bootstrap.session.adoptRuntime({
+        ...bootstrap.session.runtimeState,
+        completedEvents: [...new Set([...bootstrap.session.runtimeState.completedEvents, ...seed.completedEvents])],
+      });
+    }
+    for (const quest of seed.activeQuests ?? []) {
+      assert.equal(bootstrap.session.accept(quest), true, `夹具前置：${quest} 应可接取`);
+    }
+    bootstrap.session.applyStoryCommands([{ type: 'travel', destination: seed.travel }]);
     const snapshot = bootstrap.session.captureState();
     return playthrough(snapshot);
   } finally {
@@ -74,13 +94,10 @@ async function defeatEncounterSpawns(
 
 test('event-60 (werewolf-lair): hides story-npc-197 while waiting and restores after win or loss', async () => {
   const mapId = 'werewolf-lair-43f5b4c5';
-  const h = seededPlaythrough(seed => {
-    seed.session.adoptRuntime({
-      ...seed.session.runtimeState,
-      completedEvents: [...seed.session.runtimeState.completedEvents, 'event-59'],
-    });
-    assert.equal(seed.session.accept('quest-46'), true);
-    seed.session.applyStoryCommands([{ type: 'travel', destination: { map: mapId, x: 312, y: 152, facing: 'west' } }]);
+  const h = mechanismPlaythrough({
+    completedEvents: ['event-59'],
+    activeQuests: ['quest-46'],
+    travel: { map: mapId, x: 312, y: 152, facing: 'west' },
   });
   try {
     assert.equal(
@@ -114,13 +131,10 @@ test('event-60 (werewolf-lair): hides story-npc-197 while waiting and restores a
     h.director.dispose();
   }
 
-  const hLost = seededPlaythrough(seed => {
-    seed.session.adoptRuntime({
-      ...seed.session.runtimeState,
-      completedEvents: [...seed.session.runtimeState.completedEvents, 'event-59'],
-    });
-    assert.equal(seed.session.accept('quest-46'), true);
-    seed.session.applyStoryCommands([{ type: 'travel', destination: { map: mapId, x: 312, y: 152, facing: 'west' } }]);
+  const hLost = mechanismPlaythrough({
+    completedEvents: ['event-59'],
+    activeQuests: ['quest-46'],
+    travel: { map: mapId, x: 312, y: 152, facing: 'west' },
   });
   try {
     await hLost.region('event-60');
@@ -141,9 +155,9 @@ test('event-60 (werewolf-lair): hides story-npc-197 while waiting and restores a
 test('event-134 (redhoods-boss-room): hides static npc-261 while waiting, stays hidden after win, restores after loss', async () => {
   const mapId = 'redhoods-boss-room-c9f73fd1';
   const staticId = 'redhood-bandits-boss-5083cde5-004';
-  const h = seededPlaythrough(seed => {
-    assert.equal(seed.session.accept('quest-78'), true);
-    seed.session.applyStoryCommands([{ type: 'travel', destination: { map: mapId, x: 152, y: 200, facing: 'north' } }]);
+  const h = mechanismPlaythrough({
+    activeQuests: ['quest-78'],
+    travel: { map: mapId, x: 152, y: 200, facing: 'north' },
   });
   try {
     assert.equal(visibleMapActors(h, mapId).some(entity => entity.id === staticId), true);
@@ -169,9 +183,9 @@ test('event-134 (redhoods-boss-room): hides static npc-261 while waiting, stays 
     h.director.dispose();
   }
 
-  const hLost = seededPlaythrough(seed => {
-    assert.equal(seed.session.accept('quest-78'), true);
-    seed.session.applyStoryCommands([{ type: 'travel', destination: { map: mapId, x: 152, y: 200, facing: 'north' } }]);
+  const hLost = mechanismPlaythrough({
+    activeQuests: ['quest-78'],
+    travel: { map: mapId, x: 152, y: 200, facing: 'north' },
   });
   try {
     await hLost.region('event-134');
@@ -187,9 +201,9 @@ test('event-134 (redhoods-boss-room): hides static npc-261 while waiting, stays 
 test('event-140 (guardpost-floor-3): hides static npc-205 while waiting, restores on loss, stays hidden after event-141', async () => {
   const mapId = 'guardpost-floor-3-de2fa89d';
   const staticId = 'captain-of-arnen-chasers-c9df1bc7-004';
-  const h = seededPlaythrough(seed => {
-    assert.equal(seed.session.accept('quest-80'), true);
-    seed.session.applyStoryCommands([{ type: 'travel', destination: { map: mapId, x: 152, y: 200, facing: 'north' } }]);
+  const h = mechanismPlaythrough({
+    activeQuests: ['quest-80'],
+    travel: { map: mapId, x: 152, y: 200, facing: 'north' },
   });
   try {
     assert.equal(visibleMapActors(h, mapId).some(entity => entity.id === staticId), true);
@@ -210,9 +224,9 @@ test('event-140 (guardpost-floor-3): hides static npc-205 while waiting, restore
     h.director.dispose();
   }
 
-  const hLost = seededPlaythrough(seed => {
-    assert.equal(seed.session.accept('quest-80'), true);
-    seed.session.applyStoryCommands([{ type: 'travel', destination: { map: mapId, x: 152, y: 200, facing: 'north' } }]);
+  const hLost = mechanismPlaythrough({
+    activeQuests: ['quest-80'],
+    travel: { map: mapId, x: 152, y: 200, facing: 'north' },
   });
   try {
     await hLost.region('event-140');
@@ -225,15 +239,12 @@ test('event-140 (guardpost-floor-3): hides static npc-205 while waiting, restore
   }
 });
 
-test('event-242 & event-264 (eldorn-forest-3): hide story-npc-56 and q224-chasers-adjutant during respective encounters', async () => {
+test('event-242 & event-264 (eldorn-forest-3): hides story-npc-56 during both encounters and keeps it hidden after event-264 victory', async () => {
   const mapId = 'eldorn-forest-3-6672bfd8';
-  const h = seededPlaythrough(seed => {
-    seed.session.adoptRuntime({
-      ...seed.session.runtimeState,
-      completedEvents: [...seed.session.runtimeState.completedEvents, 'event-241'],
-    });
-    assert.equal(seed.session.accept('quest-209'), true);
-    seed.session.applyStoryCommands([{ type: 'travel', destination: { map: mapId, x: 136, y: 264, facing: 'east' } }]);
+  const h = mechanismPlaythrough({
+    completedEvents: ['event-241'],
+    activeQuests: ['quest-209'],
+    travel: { map: mapId, x: 136, y: 264, facing: 'east' },
   });
   try {
     assert.equal(visibleMapActors(h, mapId).some(entity => entity.id === 'story-npc-56'), true);
@@ -249,6 +260,10 @@ test('event-242 & event-264 (eldorn-forest-3): hide story-npc-56 and q224-chaser
     await h.defeat('enemy-shin-3');
     assert.equal(h.session.conditionContext().eventStatus('event-264'), 'waiting');
     assert.equal(h.session.status('quest-224'), 'active');
+    assert.ok(
+      activeCombatRoster(h, mapId).enemies.some(enemy => enemy.enemyId === 'enemy-chasers-adjutant-1'),
+      'event-264 等待期间应刷出追击副官',
+    );
     assert.equal(
       visibleMapActors(h, mapId).some(entity => entity.id === 'story-npc-56'),
       false,
@@ -258,17 +273,19 @@ test('event-242 & event-264 (eldorn-forest-3): hide story-npc-56 and q224-chaser
     await defeatEncounterSpawns(h, mapId);
     assert.equal(h.session.conditionContext().eventStatus('event-264'), 'completed');
     assert.equal(h.session.status('quest-224'), 'completed');
+    assert.equal(
+      visibleMapActors(h, mapId).some(entity => entity.id === 'story-npc-56'),
+      false,
+      'event-264 胜利结算后 story-npc-56 应保持隐藏',
+    );
   } finally {
     h.director.dispose();
   }
 
-  const hLost = seededPlaythrough(seed => {
-    seed.session.adoptRuntime({
-      ...seed.session.runtimeState,
-      completedEvents: [...seed.session.runtimeState.completedEvents, 'event-241'],
-    });
-    assert.equal(seed.session.accept('quest-209'), true);
-    seed.session.applyStoryCommands([{ type: 'travel', destination: { map: mapId, x: 136, y: 264, facing: 'east' } }]);
+  const hLost = mechanismPlaythrough({
+    completedEvents: ['event-241'],
+    activeQuests: ['quest-209'],
+    travel: { map: mapId, x: 136, y: 264, facing: 'east' },
   });
   try {
     await hLost.region('event-242');
@@ -283,8 +300,8 @@ test('event-242 & event-264 (eldorn-forest-3): hide story-npc-56 and q224-chaser
 
 test('event-11 (shadow-forest-west): does not spawn duplicate enemy-berkel-soldier-3 while waiting', async () => {
   const mapId = 'shadow-forest-west';
-  const h = seededPlaythrough(seed => {
-    seed.session.applyStoryCommands([{ type: 'travel', destination: { map: mapId, x: 520, y: 216, facing: 'south' } }]);
+  const h = mechanismPlaythrough({
+    travel: { map: mapId, x: 520, y: 216, facing: 'south' },
   });
   try {
     await h.region('event-11');
@@ -315,13 +332,10 @@ test('event-11 (shadow-forest-west): does not spawn duplicate enemy-berkel-soldi
 test('resolveMapActors reconciles stale serialized placement conditions from live campaign while keeping spring rolls', async () => {
   const mapId = 'werewolf-lair-43f5b4c5';
   const map = headlessContent.maps.get(mapId)!;
-  const h = seededPlaythrough(seed => {
-    seed.session.adoptRuntime({
-      ...seed.session.runtimeState,
-      completedEvents: [...seed.session.runtimeState.completedEvents, 'event-59'],
-    });
-    assert.equal(seed.session.accept('quest-46'), true);
-    seed.session.applyStoryCommands([{ type: 'travel', destination: { map: mapId, x: 312, y: 152, facing: 'west' } }]);
+  const h = mechanismPlaythrough({
+    completedEvents: ['event-59'],
+    activeQuests: ['quest-46'],
+    travel: { map: mapId, x: 312, y: 152, facing: 'west' },
   });
   try {
     const livePlacement = headlessContent.campaign.placements.find(entry => entry.id === 'story-npc-197')!;

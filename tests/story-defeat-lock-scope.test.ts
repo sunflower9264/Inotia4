@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { setImmediate as tick } from 'node:timers/promises';
 import test from 'node:test';
 import type { Campaign } from '../src/domain/campaign.ts';
@@ -10,14 +9,74 @@ import { GameUI } from '../src/ui/game-ui.ts';
 import { buildTestWorldScene, loadWorldSceneClass } from './support/world-scene-fixture.ts';
 
 const WorldScene = await loadWorldSceneClass();
-
-const campaign = JSON.parse(readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')) as Campaign;
+const BATTLE_MAP = 'battle-map';
 const presentation = { begin() {}, async execute() {}, async finish() {}, async release() {} };
 const spawn = (enemyId: string) => ({ id: 'killed:' + enemyId, enemyId, x: 0, y: 0 });
 async function idle(director: StoryDirector): Promise<void> {
   for (let i = 0; i < 50; i++) { await tick(); if (!director.busy) return; }
   assert.fail('导演没有在有限调度次数内空闲');
 }
+
+/** 合成最小战役：只声明两条战斗事件脚本，用来验证击败触发、输入锁与出口等待的通用规则。 */
+function syntheticCampaign(): Campaign {
+  const stage = {
+    type: 'stage' as const,
+    map: BATTLE_MAP,
+    x: 32,
+    y: 32,
+    facing: 'south' as const,
+    playerVisible: true,
+    cast: [],
+  };
+  const eventScript = (flag: string) => ({
+    entry: 'scene',
+    nodes: [
+      {
+        id: 'scene',
+        presentation: [stage],
+        commands: [{ type: 'flag' as const, flag, value: true }],
+        exit: { type: 'end' as const },
+      },
+    ],
+  });
+  return {
+    version: 2,
+    contentVersion: 1,
+    start: { map: BATTLE_MAP, x: 0, y: 0, actor: 'hero', facing: 'south', script: 'intro' },
+    scripts: {
+      intro: { entry: 'done', nodes: [{ id: 'done', presentation: [], commands: [], exit: { type: 'end' } }] },
+      'event-werewolf': eventScript('werewolf-story-played'),
+      'event-zahad': eventScript('zahad-story-played'),
+    },
+    questGroups: [],
+    quests: [],
+    placements: [],
+    events: [
+      {
+        id: 'event-werewolf',
+        source: 'battle',
+        key: 'defeat:enemy-head-werewolf-1',
+        script: 'event-werewolf',
+        condition: { type: 'all', conditions: [] },
+        place: { type: 'current' },
+        questIds: [],
+        storyQuestIds: [],
+      },
+      {
+        id: 'event-zahad',
+        source: 'battle',
+        key: 'defeat:enemy-zahad-kuruhatt-1',
+        script: 'event-zahad',
+        condition: { type: 'all', conditions: [] },
+        place: { type: 'current' },
+        questIds: [],
+        storyQuestIds: [],
+      },
+    ],
+  };
+}
+
+const campaign = syntheticCampaign();
 
 function harness(
   content: Campaign = campaign,
@@ -99,24 +158,28 @@ test('a defeat with no matching battle event leaves the input, the pose and the 
   h.director.dispose();
 });
 
-for (const [enemy, event, previous] of [
-  ['enemy-head-werewolf-1', 'event-61', 'quest-46'],
-  ['enemy-zahad-kuruhatt-1', 'event-112', 'quest-123'],
-]) test(`${event} still takes the lock exactly once and plays exactly once`, async () => {
-  const trigger = campaign.events.find(candidate => candidate.id === event)!;
-  assert.equal(trigger.key, 'defeat:' + enemy);
-  const h = harness({ ...campaign, events: [trigger] });
-  const battleMap = campaign.scripts[event].nodes.flatMap(node => node.presentation).find(action => action.type === 'stage')!.map;
-  h.session.storyWorld.apply({ kind: 'travel', destination: { map: battleMap, x: 0, y: 0, facing: 'south' } });
-  h.session.applyStoryCommands([{ type: 'quest', command: { type: 'accept', quest: previous } }]);
+for (const [enemy, eventId, flag] of [
+  ['enemy-head-werewolf-1', 'event-werewolf', 'werewolf-story-played'],
+  ['enemy-zahad-kuruhatt-1', 'event-zahad', 'zahad-story-played'],
+] as const) test(`${eventId} still takes the lock exactly once and plays exactly once`, async () => {
+  let stages = 0;
+  const countingPresentation: StoryPresentationPort = {
+    ...presentation,
+    async execute(action) { if (action.type === 'stage') stages++; },
+  };
+  const h = harness(campaign, countingPresentation);
+  h.session.applyStoryCommands([{ type: 'travel', destination: { map: BATTLE_MAP, x: 0, y: 0, facing: 'south' } }]);
 
   h.session.enemyDefeated(spawn(enemy)); await idle(h.director);
   assert.deepEqual(h.locks, [true, false]);
-  assert.equal(h.director.runtime.eventStatus(event), 'completed');
+  assert.equal(h.director.runtime.eventStatus(eventId), 'completed');
+  assert.equal(h.session.storyWorld.hasFlag(flag), true, '战斗剧情命令应已提交');
+  assert.equal(stages, 1, '战斗剧情舞台应播放一次');
   assert.equal(h.director.busy, false); assert.equal(h.ui.locked, false);
 
   h.session.enemyDefeated(spawn(enemy)); await idle(h.director);
   assert.deepEqual(h.locks, [true, false]);
+  assert.equal(stages, 1, '同一战斗事件完成后不得重播');
   h.director.dispose();
 });
 
@@ -131,9 +194,7 @@ test('an exit waits for the battle story triggered by the last settled kill and 
   };
   const h = harness(campaign, presentationPort, { level: 1, health: 10, maxHealth: 10, mana: 0, maxMana: 0, experience: 0, nextLevelExperience: 1 });
   session = h.session;
-  const battleMap = campaign.scripts['event-61'].nodes.flatMap(node => node.presentation ?? []).find(action => action.type === 'stage')!.map!;
-  h.session.storyWorld.apply({ kind: 'travel', destination: { map: battleMap, x: 0, y: 0, facing: 'south' } });
-  h.session.applyStoryCommands([{ type: 'quest', command: { type: 'accept', quest: 'quest-46' } }]);
+  h.session.applyStoryCommands([{ type: 'travel', destination: { map: BATTLE_MAP, x: 0, y: 0, facing: 'south' } }]);
 
   const restarts: unknown[] = [];
   const scene = h.host as unknown as {
@@ -153,21 +214,21 @@ test('an exit waits for the battle story triggered by the last settled kill and 
   scene.scene = { restart(options: unknown) { restarts.push(options); } };
 
   h.host.changeMap({ destination: 'next', x: 0, y: 0, width: 16, height: 16, spawn: { x: 1, y: 2 }, facing: 'south', exitFacing: 'any' });
-  assert.equal(h.session.storyWorld.currentLocation?.map, battleMap, '剧情演完前不得切换会话位置');
+  assert.equal(h.session.storyWorld.currentLocation?.map, BATTLE_MAP, '剧情演完前不得切换会话位置');
   for (let i = 0; i < 200 && restarts.length === 0; i++) await tick();
 
   assert.ok(stageLocations.length > 0, '触发的战斗剧情应当演出');
-  assert.ok(stageLocations.every(map => map === battleMap), `舞台必须解析到旧地图：${stageLocations.join(',')}`);
+  assert.ok(stageLocations.every(map => map === BATTLE_MAP), `舞台必须解析到旧地图：${stageLocations.join(',')}`);
   assert.equal(h.session.storyWorld.currentLocation?.map, 'next', '剧情结束后才执行出口换图');
   assert.equal(restarts.length, 1);
-  assert.equal(h.director.runtime.eventStatus('event-61'), 'completed');
+  assert.equal(h.director.runtime.eventStatus('event-werewolf'), 'completed');
+  assert.equal(h.session.storyWorld.hasFlag('werewolf-story-played'), true);
   h.director.dispose();
 });
 
 test('a wipeout holds story triggers and keeps the load page openable', async () => {
   const h = harness();
-  h.session.storyWorld.apply({ kind: 'travel', destination: { map: 'battle-map', x: 0, y: 0, facing: 'south' } });
-  h.session.applyStoryCommands([{ type: 'quest', command: { type: 'accept', quest: 'quest-46' } }]);
+  h.session.applyStoryCommands([{ type: 'travel', destination: { map: BATTLE_MAP, x: 0, y: 0, facing: 'south' } }]);
   let loadLocked: boolean | undefined;
   (h.host.app as { openDefeatLoad?: () => boolean }).openDefeatLoad = () => { loadLocked = h.ui.locked; return true; };
 
@@ -178,7 +239,7 @@ test('a wipeout holds story triggers and keeps the load page openable', async ()
 
   h.session.enemyDefeated(spawn('enemy-head-werewolf-1'));
   await idle(h.director);
-  assert.equal(h.director.runtime.eventStatus('event-61'), 'idle', '团灭界面出现后战斗剧情不得起演');
+  assert.equal(h.director.runtime.eventStatus('event-werewolf'), 'idle', '团灭界面出现后战斗剧情不得起演');
   assert.deepEqual(h.director.runtime.snapshot().runs, []);
 
   h.ui.selectDefeatAction('load');

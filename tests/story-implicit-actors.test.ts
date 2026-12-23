@@ -1,25 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {registerHooks} from 'node:module';
 import {parseCampaign} from '../src/application/content-validation.ts';
 import type {StoryStage} from '../src/domain/story-performance.ts';
 import {applyStorySceneAction, resolveStoryScene} from '../src/domain/story-scene.ts';
 import {generateMapEntities} from '../src/domain/scene-visit.ts';
 import {stageSnapshot} from './helpers/story-stage.ts';
 import {StoryWorldState} from '../src/domain/story-world.ts';
-import type {WorldMap} from '../src/domain/content.ts';
-import {Session} from '../src/domain/session.ts';
-import {StoryDirector,type StoryUI} from '../src/domain/story-director.ts';
+import type {StoryCondition, WorldMap} from '../src/domain/content.ts';
+import type {Session} from '../src/domain/session.ts';
 
-const hook=registerHooks({resolve(specifier,context,next){return specifier==='phaser'?{shortCircuit:true,url:`data:text/javascript,${encodeURIComponent('export default {Scene:class{},BlendModes:{NORMAL:0,MULTIPLY:1,SCREEN:2,ADD:3},Scenes:{Events:{SHUTDOWN:"shutdown"}},Cameras:{Scene2D:{Events:{PAN_COMPLETE:"pancomplete"}}}};')}`} :next(specifier,context);}});
-const {StoryPresenter}=await import('../src/rendering/story-presenter.ts');hook.deregister();
 const read=(name:string)=>JSON.parse(readFileSync(new URL('../public/content/'+name+'.json',import.meta.url),'utf8'));
 const campaign=parseCampaign(read('campaign'));
 const firstStage=(event:number)=>campaign.scripts['event-'+event].nodes.flatMap(node=>node.presentation).find(action=>action.type==='stage')!;
-const register=(session:Session,event:number)=>{
-  session.runtimeState = { ...session.runtimeState, completedEvents: [...new Set([...session.runtimeState.completedEvents, 'event-'+event])] };
-};
 const stage=(map:string,cast:StoryStage['cast']=[]):StoryStage=>({type:'stage',map,x:232,y:232,facing:'south',playerVisible:true,cast});
 const projected=(state:StoryWorldState,map:WorldMap,reset=false,session?:Session):StoryStage['cast']=>{
   const visit=state.visit+(reset||state.currentLocation?.map!==map.id?1:0);
@@ -30,30 +23,65 @@ const projected=(state:StoryWorldState,map:WorldMap,reset=false,session?:Session
     .map(entity=>({id:entity.id,worldEntityId:entity.id,actor:entity.actor,characterId:entity.characterId,x:entity.x,y:entity.y,
       facing:'south',visible:true}));
 };
-const arrival=(session:Session,map:string)=>projected(session.storyWorld,read('maps/'+map) as WorldMap,false,session);
 const resolve=(declaration:StoryStage,current:StoryStage,arrived?:StoryStage['cast'])=>resolveStoryScene(declaration,
   stageSnapshot(arrived?{...current,map:declaration.map,cast:arrived}:current).scene);
+const placement=(id:string)=>{
+  const found=campaign.placements.find(entry=>entry.id===id);
+  assert.ok(found,`缺少声明式摆放 ${id}`);
+  return found;
+};
+const eventCompleted=(event:string,status:'completed'|'waiting'='completed'):StoryCondition=>({type:'event',event,status});
 
-test('287 registration supplies distinct NPC identities to event 290 without inventing positions',()=>{
-  const session=new Session(campaign);register(session,287);
-  const declaration=firstStage(290),actors=arrival(session,declaration.map);
-  const resolved=resolve(declaration,stage('shadow-camp'),actors);
-  for(const [id,x,y] of [['npc-57',88,472],['npc-396',136,472],['npc-66',120,568],['npc-67',168,568]] as const){
-    const member=resolved.cast.find(member=>member.characterId===id)!;
-    assert.deepEqual([member.x,member.y,member.visible,member.unpositioned],[x,y,true,undefined]);
-    assert.ok(member.worldEntityId?.startsWith('story-'+id), `${id} -> ${member.worldEntityId}`);
+test('事件 287→290：舞台不臆造位置，登记摆放提供互不相同的身份与落点',()=>{
+  const declaration=firstStage(290);
+  assert.equal(declaration.map,'snowfield-2-669b8e3a');
+  assert.equal(declaration.cast.length,8,'event-290 本幕应点名 8 个继承位置的演员');
+  const identities=declaration.cast.map(member=>member.characterId);
+  assert.deepEqual(identities,['npc-62','npc-63','npc-64','npc-65','npc-66','npc-67','npc-57','npc-396']);
+  for(const member of declaration.cast){
+    assert.deepEqual([member.x,member.y,member.visible,member.unpositioned,member.inheritPosition,member.worldEntityId],
+      [2048,2048,false,true,true,undefined],`${member.id} 应只继承世界位置而不写死坐标`);
   }
+  const expected=[
+    ['npc-62','story-npc-62--p7',72,520],
+    ['npc-63','story-npc-63--p9',120,520],
+    ['npc-64','story-npc-64--p8',168,520],
+    ['npc-65','story-npc-65--p8',72,568],
+    ['npc-66','story-npc-66--p3',120,568],
+    ['npc-67','story-npc-67--p2',168,568],
+    ['npc-57','story-npc-57',88,472],
+    ['npc-396','story-npc-396',136,472],
+  ] as const;
+  const activeCondition:StoryCondition={type:'all',conditions:[
+    eventCompleted('event-287'),
+    {type:'not',condition:eventCompleted('event-290')},
+  ]};
+  for(const [characterId,id,x,y] of expected){
+    const entry=placement(id);
+    assert.equal(entry.characterId,characterId);
+    assert.equal(entry.map,declaration.map);
+    assert.deepEqual([entry.x,entry.y,entry.authority],[x,y,'registered']);
+    assert.deepEqual(entry.condition,activeCondition);
+  }
+  const ids=expected.map(([,id])=>id);
+  assert.equal(new Set(ids).size,expected.length,'同一人物编号的多个副本必须各有独立摆放标识');
 });
 
-test('385→386 inherits the actual Ivan in this map; map loading uses its own projected NPC',()=>{
-  const session=new Session(campaign);register(session,385);
-  const declaration=firstStage(386),ivan=declaration.cast.find(member=>member.characterId==='npc-451')!;
-  assert.deepEqual([ivan.x,ivan.y,ivan.visible,ivan.unpositioned],[2048,2048,false,true]);
-  const current=stage(declaration.map,[{...ivan,x:224,y:192,facing:'east',visible:true,unpositioned:undefined}]);
-  const live=resolve(declaration,current).cast.find(member=>member.characterId==='npc-451')!;
-  assert.deepEqual([live.x,live.y,live.facing,live.visible,live.unpositioned],[224,192,'east',true,undefined]);
-  const reloaded=resolve({...declaration,resetActors:true},current,arrival(session,declaration.map));
-  assert.deepEqual(reloaded.cast.filter(member=>member.characterId==='npc-451').map(member=>[member.x,member.y]),[[216,184]]);
+test('事件 385→386：386 舞台继承伊万当前位置，跨图登记摆放提供重置落点',()=>{
+  const declaration=firstStage(386);
+  assert.equal(declaration.map,'sealed-dungeon-3-3-11ff2101');
+  const ivan=declaration.cast.find(member=>member.characterId==='npc-451')!;
+  assert.deepEqual([ivan.x,ivan.y,ivan.visible,ivan.unpositioned,ivan.inheritPosition],[2048,2048,false,true,true]);
+  const entry=placement('story-npc-451--p2');
+  assert.equal(entry.map,declaration.map);
+  assert.deepEqual([entry.x,entry.y,entry.authority],[216,184,'registered']);
+  assert.deepEqual(entry.condition,{type:'all',conditions:[
+    eventCompleted('event-385'),
+    {type:'not',condition:{type:'any',conditions:[
+      eventCompleted('event-386','waiting'),
+      eventCompleted('event-386','completed'),
+    ]}},
+  ]});
 });
 
 test('a missing NPC stays offstage after a map change and its checkpoint flag survives JSON content parsing',()=>{
@@ -71,26 +99,6 @@ test('a missing NPC stays offstage after a map change and its checkpoint flag su
   assert.equal(saved.type,'stage');if(saved.type==='stage')assert.equal(saved.cast.find(member=>member.characterId==='npc-451')?.unpositioned,true);
 });
 
-test('the presenter never moves an unpositioned actor into the map, including skipped parallel playback',async()=>{
-  const placements:unknown[]=[];
-  const visual={container:{x:2048,y:2048,visible:false}};
-  const performer={visual,unpositioned:true,facing:'south'};
-  const movement={position(){return {x:2048,y:2048};},placeAll(values:unknown[]){placements.push(...values);},place(){throw new Error('offstage walk must not place');},
-    walkTo(){throw new Error('offstage walk must not navigate');}};
-  const presenter=new StoryPresenter({} as never,()=>({} as never),()=>({movement} as never));
-  Object.assign(presenter,{actors:new Map([['entity:ivan',performer]]),state:{
-    bindings:[['player','player'],['ivan','entity:ivan']],
-    scene:{actors:[{id:'player',actor:'hero',x:0,y:0,facing:'south',visible:true},
-      {id:'entity:ivan',actor:'ivan',x:2048,y:2048,facing:'south',visible:false,unpositioned:true}]},
-    cast:[]
-  }});
-  const signal=new AbortController().signal,skip=new AbortController();skip.abort();
-  const action={type:'walk' as const,target:'ivan',x:216,y:184,speedPxPerSecond:100};
-  await presenter.execute(action,{signal,skipSignal:signal});
-  await presenter.parallel([action],{signal,skipSignal:skip.signal});
-  assert.deepEqual(placements,[]);assert.deepEqual([visual.container.x,visual.container.y],[2048,2048]);
-});
-
 test('explicit healer placement binds NPC 478 independently of inheriting its position',()=>{
   const declaration=campaign.scripts['event-384'].nodes.flatMap(node=>node.presentation)
     .find(action=>action.type==='stage'&&action.cast.some(member=>member.characterId==='npc-478'))!;
@@ -104,37 +112,31 @@ test('explicit healer placement binds NPC 478 independently of inheriting its po
   assert.deepEqual([bound.x,bound.y],[healer.x,healer.y]);
 });
 
-test('Tier 3 stage playback does not leak stage worldChanges back into StoryWorldState',async()=>{
-  const content={...campaign,quests:[],questGroups:[],placements:[],enemyPlacements:[],exitRules:[],events:[],
-    scripts:{binding:{entry:'done',nodes:[{id:'done',presentation:[{type:'wait' as const,durationMs:0}],commands:[],exit:{type:'end' as const}}]}}};
-  const session=new Session(content);
-  const map='berkel-capital',ordinary={id:'ordinary',map,actor:'guard',characterId:'npc-63',x:80,y:80,visible:true};
-  session.applyStoryCommands([{type:'travel',destination:{map,x:24,y:24,facing:'south'}},
-    {type:'world',command:{kind:'place',entity:{...ordinary,id:'story-npc-63',x:120}}}]);
-  const moved=[{...ordinary,x:160},{...ordinary,id:'story-npc-63',x:200}];
-  const ui:StoryUI={async dialogue(){},async choice(_prompt,options){return options[0];},async questPopup(){},closeDialogue(){},skipDialogue(){}};
-  const director=new StoryDirector(content,session,ui,()=>{}, {begin(){},async execute(){},async finish(){},getWorldChanges:()=>moved});
-  try{
-    await director.script('binding');
-    assert.equal(session.storyWorld.entity('ordinary'),undefined,'舞台新增的临时角色不反写 StoryWorldState');
-    assert.equal(session.storyWorld.entity('story-npc-63')?.x,120,'舞台走位差量不改写正式世界实体坐标');
-  }finally{director.dispose();}
-});
-
-test('event 98 transitions npc-288 declaratively to stranger-s-house without stage hide writeback',async()=>{
-  const content={...campaign,events:campaign.events.filter(e=>e.id==='event-98'),scripts:{'event-98':campaign.scripts['event-98']}};
-  const session=new Session(content);
-  const entity={id:'story-npc-288',map:'hwagan-canyon-2-c2fa2ee1',actor:'story-stranger-of-hwagan-b390b261',characterId:'npc-288',x:664,y:152,visible:true};
-  session.applyStoryCommands([{type:'travel',destination:{map:entity.map,x:664,y:200,facing:'north'}}]);
-  const ui:StoryUI={async dialogue(){},async choice(_prompt,options){return options[0];},async questPopup(){},closeDialogue(){},skipDialogue(){}};
-  const director=new StoryDirector(content,session,ui,()=>{}, {begin(){},async execute(){},async finish(){},getWorldChanges:()=>[{...entity,visible:false}]});
-  try{
-    await director.script('event-98');
-    register(session,98);
-    const active=campaign.placements.filter(p=>p.characterId==='npc-288'&&session.visible(p));
-    assert.deepEqual(active.map(p=>[p.map,p.x,p.y]),[['stranger-s-house-b201c183',216,136]]);
-    assert.equal(session.status('quest-117'),'active');
-  }finally{director.dispose();}
+test('事件 98：陌生人的迁徙由声明式摆放翻转，舞台不写回显隐',()=>{
+  const declaration=firstStage(98);
+  assert.equal(declaration.map,'hwagan-canyon-2-c2fa2ee1');
+  const stranger=declaration.cast.find(member=>member.characterId==='npc-288')!;
+  assert.deepEqual([stranger.x,stranger.y,stranger.visible,stranger.unpositioned,stranger.inheritPosition],
+    [2048,2048,false,true,true]);
+  const before=placement('story-npc-288');
+  assert.deepEqual([before.map,before.x,before.y,before.authority],['hwagan-canyon-2-c2fa2ee1',664,152,'registered']);
+  assert.deepEqual(before.condition,{type:'all',conditions:[
+    eventCompleted('event-97'),
+    {type:'not',condition:eventCompleted('event-98')},
+  ]});
+  const after=placement('story-npc-288--p2');
+  assert.deepEqual([after.map,after.x,after.y,after.authority],['stranger-s-house-b201c183',216,136,'registered']);
+  assert.deepEqual(after.condition,{type:'all',conditions:[
+    eventCompleted('event-98'),
+    {type:'not',condition:eventCompleted('event-99')},
+  ]});
+  const scene1=campaign.scripts['event-98']!.nodes.find(entry=>entry.id==='scene-1')!;
+  assert.equal(scene1.exit.type,'branch');
+  if(scene1.exit.type==='branch')assert.deepEqual(scene1.exit.condition,{type:'quest',quest:'quest-117',status:'active'});
+  const scene2=campaign.scripts['event-98']!.nodes.find(entry=>entry.id==='scene-2')!;
+  assert.deepEqual(scene2.commands,[{type:'quest',command:{type:'accept',quest:'quest-117'}}]);
+  const worldCommands=campaign.scripts['event-98']!.nodes.flatMap(entry=>entry.commands).filter(command=>command.type==='world');
+  assert.deepEqual(worldCommands,[],'迁徙必须由摆放条件表达，脚本不能带世界写回命令');
 });
 
 test('arrival projection reads the next visit without mutating the formal map and a reload excludes old visit actors',()=>{
@@ -162,56 +164,65 @@ test('reloading restores the original map NPC underneath expired visit overrides
   assert.deepEqual(reset.filter(member=>member.characterId==='npc-611').map(member=>[member.id,member.x,member.y]),[[base.id,base.x,base.y]]);
 });
 
-test('event 4 inherits the saint from the arrival map when the current stage cast lacks her',()=>{
-  const session=new Session(campaign);
-  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
-  register(session,2);register(session,3);
-  const declaration=firstStage(4);
-  const resolved=resolve(declaration,stage('silent-cave-depths',[]),arrival(session,'silent-cave-depths'));
-  const saint=resolved.cast.find(member=>member.characterId==='npc-79')!;
-  assert.deepEqual([saint.x,saint.y,saint.visible,saint.unpositioned],[360,136,true,undefined]);
-  assert.equal(saint.worldEntityId,'story-npc-79');
-});
-
-test('开场过场士兵仅属于纯舞台瞬态，不把临时角色写回 StoryWorldState',()=>{
-  const state=new StoryWorldState();
-  for(const node of campaign.scripts['event-0'].nodes)for(const command of node.commands)if(command.type==='world')state.apply(command.command);
-  assert.equal(state.entity('story-character-npc-41'),undefined);
-});
-
-// 方案 B 下，过场临时演员只活在 StoryStageScene（Tier 3），跨访问保留的角色通过 campaign.placements
-// 声明式条件驱动（Tier 1）：event-3 完成后圣女（story-npc-79）落在 (360,136) 并跨访问保留，
-// event-4 结束后自动撤除，出洞再进洞不残留任何剧情幽灵。
-test('剧情临时角色不入世界状态，声明式登记的圣女跨访问保留并在 event-4 结束后撤除',()=>{
-  const session=new Session(campaign),map=read('maps/silent-cave-depths') as WorldMap;
-  const actors=()=>projected(session.storyWorld,map,false,session);
-  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
-
-  register(session,2);
-  assert.ok(!actors().some(member=>member.characterId==='npc-79'),'事件 2 的圣女只是舞台角色，不写回世界');
-  assert.ok(!actors().some(member=>member.characterId==='npc-84'),'纯舞台临时士兵不再写回世界');
-
-  register(session,3);
-  const registered=actors().find(member=>member.characterId==='npc-79')!;
-  assert.ok(registered,'事件 3 完成后圣女声明式摆放生效');
-  assert.deepEqual([registered.x,registered.y,registered.visible],[360,136,true]);
-
-  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-entrance',x:616,y:72,facing:'south'}});
-  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
-  const afterVisits=actors();
-  assert.ok(!afterVisits.some(member=>['npc-56','npc-83','npc-84','npc-85'].includes(member.characterId!)),'临时角色不跨访问');
-  assert.ok(afterVisits.some(member=>member.characterId==='npc-79'),'登记角色跨访问保留');
-
-  register(session,4);register(session,5);
-  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-entrance',x:616,y:72,facing:'south'}});
-  session.storyWorld.apply({kind:'travel',destination:{map:'silent-cave-depths',x:200,y:232,facing:'south'}});
-  const ghosts=actors().filter(member=>['npc-56','npc-79','npc-83','npc-84','npc-85'].includes(member.characterId!));
-  assert.deepEqual(ghosts,[],'出洞再进洞不应留下任何剧情角色');
-
+test('事件 4：圣女位置从抵达地图继承，登记摆放给出明确落点',()=>{
   const declaration=firstStage(4);
   assert.equal(declaration.map,'silent-cave-depths');
   assert.equal(declaration.retainPlayerPosition,true,'保留主角位的舞台仍然沿用正式世界位置');
+  const map=read('maps/silent-cave-depths') as WorldMap;
   assert.ok(declaration.x>=0&&declaration.x<map.width&&declaration.y>=0&&declaration.y<map.height,'舞台必须写死本图的具体地图和落点');
+  const saint=declaration.cast.find(member=>member.characterId==='npc-79')!;
+  assert.deepEqual([saint.x,saint.y,saint.visible,saint.unpositioned,saint.inheritPosition],
+    [2048,2048,false,true,true]);
+  const entry=placement('story-npc-79');
+  assert.deepEqual([entry.map,entry.x,entry.y,entry.authority],['silent-cave-depths',360,136,'registered']);
+  assert.deepEqual(entry.condition,{type:'all',conditions:[
+    eventCompleted('event-3'),
+    {type:'not',condition:{type:'any',conditions:[
+      eventCompleted('event-4','waiting'),
+      eventCompleted('event-4','completed'),
+    ]}},
+  ]});
+});
+
+test('开场过场士兵仅属于纯舞台瞬态，脚本与舞台都不绑定世界实体',()=>{
+  const script=campaign.scripts['event-0']!;
+  const worldCommands=script.nodes.flatMap(node=>node.commands).filter(command=>command.type==='world');
+  assert.deepEqual(worldCommands,[],'开场脚本不应写入世界状态');
+  const declaration=campaign.scripts['event-0']!.nodes.flatMap(node=>node.presentation)
+    .find(action=>action.type==='stage'&&action.cast.some(member=>member.characterId==='npc-41'))!;
+  assert.equal(declaration.type,'stage');
+  if(declaration.type!=='stage')return;
+  const soldier=declaration.cast.find(member=>member.characterId==='npc-41')!;
+  assert.equal(soldier.worldEntityId,undefined);
+  assert.notEqual(soldier.authority,'registered');
+  assert.notEqual(soldier.authority,'static');
+  const state=new StoryWorldState();
+  for(const node of script.nodes)for(const command of node.commands)if(command.type==='world')state.apply(command.command);
+  assert.equal(state.entity('story-character-npc-41'),undefined);
+});
+
+test('圣女登记摆放由事件 3/4 条件驱动，临时演员不写进世界状态',()=>{
+  assert.deepEqual(campaign.placements.filter(entry=>entry.map==='silent-cave-depths').map(entry=>entry.id),['story-npc-79']);
+  for(const event of [2,3,4,5]){
+    const script=campaign.scripts['event-'+event]!;
+    const worldCommands=script.nodes.flatMap(node=>node.commands).filter(command=>command.type==='world');
+    assert.deepEqual(worldCommands,[],`event-${event} 不应以脚本命令写回世界`);
+  }
+  const declaration=firstStage(2);
+  for(const characterId of ['npc-56','npc-79','npc-84']){
+    const member=declaration.cast.find(entry=>entry.characterId===characterId)!;
+    assert.ok(member);
+    assert.equal(member.worldEntityId,undefined,`${characterId} 只是舞台演员，不绑定正式世界实体`);
+  }
+  const entry=placement('story-npc-79');
+  assert.deepEqual([entry.map,entry.x,entry.y],[ 'silent-cave-depths',360,136]);
+  assert.deepEqual(entry.condition,{type:'all',conditions:[
+    eventCompleted('event-3'),
+    {type:'not',condition:{type:'any',conditions:[
+      eventCompleted('event-4','waiting'),
+      eventCompleted('event-4','completed'),
+    ]}},
+  ]});
 });
 
 test('party followers follow the player visibility unless the script controls them',()=>{

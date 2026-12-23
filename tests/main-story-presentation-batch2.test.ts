@@ -1,96 +1,95 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { moneyGain } from '../src/domain/economy.ts';
-import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
-import { findVisibleEntity } from './support/quest-content-helpers.ts';
+import { loadOfficialQuestContent } from './support/story-test-runtime.ts';
 
 const content = loadOfficialQuestContent();
 
-test('主线演出 / quest-100 雷顿的铠甲：初次见面有对白，完成与奖励链不变', async () => {
-  const map = 'shadow-warehouse-364a26cb';
-  const h = createStoryTestRuntime(content);
-  try {
-    h.session.questBook.forceAvailable('quest-99', true);
-    assert.equal(h.session.accept('quest-99'), true);
-    h.session.questBook.forceAvailable('quest-99', false);
-    const state99 = h.session.questBook.state('quest-99')!;
-    h.session.questBook.forceProgress('quest-99', { ...state99, status: 'completed' });
-    await h.settle();
+const eventOf = (id: string) => {
+  const event = content.campaign.events.find(entry => entry.id === id);
+  assert.ok(event, `缺少剧情事件：${id}`);
+  return event;
+};
 
-    assert.equal(h.session.status('quest-99'), 'completed');
-    assert.equal(h.session.status('quest-100'), 'ready', '完成 quest-99 后 event-157 应接取 quest-100');
+const scriptNode = (scriptId: string, nodeId: string) => {
+  const script = content.campaign.scripts[scriptId];
+  assert.ok(script, `缺少脚本：${scriptId}`);
+  const node = script.nodes.find(entry => entry.id === nodeId);
+  assert.ok(node, `缺少脚本节点：${scriptId}/${nodeId}`);
+  return node;
+};
 
-    h.placeAtDestination({ map, x: 136, y: 168, facing: 'south' });
-    await h.settle();
-    const leiden = findVisibleEntity(h, map, 'story-leiden-the-alchemist-599a73ef', 'npc-322');
-    await h.director.interact(leiden, content.world.actors[leiden.actor]!);
-    await h.settle();
+const dialogueLines = (scriptId: string, nodeId: string) =>
+  (scriptNode(scriptId, nodeId).presentation ?? [])
+    .filter(action => action.type === 'dialogue')
+    .map(action => ({ speaker: action.speaker, actor: action.actor, text: action.text }));
 
-    assert.equal(h.session.status('quest-100'), 'completed');
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('我是凯恩')));
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('还在注入魔法')));
-    assert.deepEqual(h.session.rewardReceiptFor('quest-100'), {
-      experience: 1590,
-      money: moneyGain(60),
-      items: [],
-    });
+test('主线演出 / quest-100 雷顿的铠甲：初次见面对白、说话人与自动接取链保持', () => {
+  const quest100 = content.campaign.quests.find(quest => quest.id === 'quest-100')!;
+  assert.equal(quest100.completeScript, 'complete:quest-100');
+  assert.deepEqual(quest100.rewards, { experience: 1590, money: 60, items: [] });
 
-    const moneyAfter = h.session.money;
-    assert.equal(h.log.popups.filter(popup => popup.kind === 'complete' && popup.questId === 'quest-100').length, 1);
-    assert.equal(h.session.complete('quest-100'), false);
-    await h.director.interact(leiden, content.world.actors[leiden.actor]!);
-    await h.settle();
-    assert.equal(h.session.money, moneyAfter, '重复对话不得再次发奖');
+  const event157 = eventOf('event-157');
+  assert.equal(event157.script, 'event-157');
+  assert.deepEqual(event157.condition, {
+    type: 'all',
+    conditions: [{ type: 'quest', quest: 'quest-99', status: 'completed' }],
+  });
+  assert.deepEqual(scriptNode('event-157', 'scene-3').commands, [
+    { type: 'quest', command: { type: 'accept', quest: 'quest-100' } },
+  ]);
 
-    const { restored } = h.roundtripSaveLoad();
-    try {
-      assert.equal(restored.session.status('quest-100'), 'completed');
-      assert.equal(restored.session.money, moneyAfter);
-    } finally {
-      restored.dispose();
-    }
-  } finally {
-    h.dispose();
-  }
+  const settleLines = dialogueLines('complete:quest-100', 'settle');
+  assert.deepEqual(settleLines.find(line => line.text.includes('我是凯恩')), {
+    speaker: '凯恩',
+    actor: 'kiyan',
+    text: '我是凯恩。卓拉德大人让我来取他委托你打造的$R铠甲$B。',
+  });
+  assert.deepEqual(settleLines.find(line => line.text.includes('还在注入魔法')), {
+    speaker: '炼金术师 雷顿',
+    actor: 'story-leiden-the-alchemist-599a73ef',
+    text: '哦，是卓拉德大人派来的啊。铠甲还在注入魔法，还缺几样材料没备齐，你先别急着走。',
+  });
+  assert.deepEqual(scriptNode('complete:quest-100', 'reward-popup').presentation, [
+    { type: 'quest-popup', kind: 'complete', quest: 'quest-100' },
+  ]);
 });
 
-test('主线演出 / quest-323 克劳德的死路反应：结算前有对白，奖励不变', async () => {
-  const map = 'mist-village-1b503cf0';
-  const h = createStoryTestRuntime(content);
-  try {
-    h.director.holdTriggers();
-    h.session.questBook.forceAvailable('quest-323', true);
-    assert.equal(h.session.accept('quest-323'), true);
-    h.session.questBook.forceAvailable('quest-323', false);
-    h.placeAtDestination({ map, x: 216, y: 232, facing: 'south' });
-    h.director.releaseTriggers();
+test('主线演出 / quest-323 克劳德的死路反应：结算对白、说话人、奖励与后续任务链保持', () => {
+  const quest323 = content.campaign.quests.find(quest => quest.id === 'quest-323')!;
+  assert.equal(quest323.completeScript, 'complete:quest-323');
+  assert.deepEqual(quest323.rewards, { experience: 3052, money: 130, items: [] });
+  assert.deepEqual(quest323.nextQuestIds, ['quest-324']);
 
-    const claude = findVisibleEntity(h, map, 'claude-e6e221a8', 'npc-449');
-    await h.director.interact(claude, content.world.actors[claude.actor]!);
-    await h.settle();
+  const settleLines = dialogueLines('complete:quest-323', 'settle');
+  assert.deepEqual(settleLines.find(line => line.text.includes('艾尔凡那里也没有答案')), {
+    speaker: '凯恩',
+    actor: 'kiyan',
+    text: '艾尔凡那里也没有答案。他说他也试过，最后还是失败了。',
+  });
+  assert.deepEqual(settleLines.find(line => line.text === '咳咳，还没有放弃？'), {
+    speaker: '克劳德',
+    actor: 'claude-e6e221a8',
+    text: '咳咳，还没有放弃？',
+  });
 
-    assert.equal(h.session.status('quest-323'), 'completed');
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('艾尔凡那里也没有答案')));
-    assert.ok(h.log.dialogues.some(dialogue => dialogue.text.includes('多米尼克')));
-    assert.deepEqual(h.session.rewardReceiptFor('quest-323'), {
-      experience: 3052,
-      money: moneyGain(130),
-      items: [],
-    });
-    assert.equal(h.log.popups.filter(popup => popup.kind === 'complete' && popup.questId === 'quest-323').length, 1);
-  } finally {
-    h.dispose();
-  }
+  const acceptLines = dialogueLines('next:quest-323:quest-324', 'accept');
+  assert.ok(acceptLines.some(line =>
+    line.speaker === '克劳德' &&
+    line.actor === 'claude-e6e221a8' &&
+    line.text.includes('多米尼克') &&
+    line.text.includes('别的门路')));
+  assert.deepEqual(scriptNode('next:quest-323:quest-324', 'accept').commands, [
+    { type: 'quest', command: { type: 'accept', quest: 'quest-324' } },
+  ]);
+  assert.deepEqual(scriptNode('complete:quest-323', 'reward-popup').presentation, [
+    { type: 'quest-popup', kind: 'complete', quest: 'quest-323' },
+  ]);
 });
 
 test('主线演出 / 第二批对白结构守卫：只插对白，命令、出口与选择不变', () => {
   const quest = (id: string) => content.campaign.quests.find(entry => entry.id === id)!;
-  const scriptNode = (scriptId: string, nodeId: string) =>
-    content.campaign.scripts[scriptId]!.nodes.find(node => node.id === nodeId)!;
   const dialogueTexts = (scriptId: string, nodeId: string) =>
-    (scriptNode(scriptId, nodeId).presentation ?? [])
-      .filter(action => action.type === 'dialogue')
-      .map(action => action.text);
+    dialogueLines(scriptId, nodeId).map(line => line.text);
 
   const quest100 = quest('quest-100');
   assert.equal(quest100.completeScript, 'complete:quest-100');

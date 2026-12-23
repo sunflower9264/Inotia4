@@ -37,8 +37,27 @@ function buildStaticEntitiesByMap(): Map<string, EntityPlacement[]> {
   return byMap;
 }
 
+/**
+ * 规则夹具：只把每个任务改成开局可接、无目标、接取即待交付（由生产 accept 命令进入 ready），
+ * places.ready / delivery / interactionEvent 等被测门禁字段与地图实体保持正式内容不变。
+ */
+function readyFixtureCampaign(source: Campaign): Campaign {
+  return {
+    ...source,
+    quests: source.quests.map(quest => ({
+      ...quest,
+      availableWhen: { type: 'always' as const, value: true },
+      goals: [],
+      completion: 'talk' as const,
+      itemCompletion: 'all' as const,
+      handoverItems: [],
+    })),
+  };
+}
+
 function auditWrongMapDeliveryLeaks(campaign: Campaign, staticByMap: Map<string, EntityPlacement[]>): string[] {
   const { world, items, stats, battle, storyClasses, companions } = headlessContent;
+  const fixture = readyFixtureCampaign(campaign);
   const leaks: string[] = [];
 
   for (const quest of campaign.quests) {
@@ -62,15 +81,9 @@ function auditWrongMapDeliveryLeaks(campaign: Campaign, staticByMap: Map<string,
     }
     if (!wrongMapMatches.length) continue;
 
-    const session = newStorySession(campaign, world.actors[campaign.start.actor], storyClasses.classes[0], items, stats, battle, companions);
-    session.questBook.forceAvailable(quest.id, true);
-    session.accept(quest.id);
-    const current = session.questBook.state(quest.id)!;
-    session.questBook.forceProgress(quest.id, {
-      ...current,
-      status: 'ready',
-      goals: Object.fromEntries(quest.goals.map(goal => [goal.id, goal.quantity])),
-    });
+    const session = newStorySession(fixture, world.actors[fixture.start.actor], storyClasses.classes[0], items, stats, battle, companions);
+    assert.equal(session.accept(quest.id), true, `规则夹具任务 ${quest.id} 应能通过生产 accept 接取`);
+    assert.equal(session.status(quest.id), 'ready', `规则夹具任务 ${quest.id} 接取后应处于 ready`);
 
     for (const { mapId, entity } of wrongMapMatches) {
       const slot = session.npcQuestSlot(entity.actor, entity.characterId, entity.id, mapId);
@@ -107,10 +120,8 @@ test('负向矩阵 1 反作弊自证：把 quest-12 的 places.ready 放宽到�
     headlessContent.battle,
     headlessContent.companions,
   );
-  session.questBook.forceAvailable(q12.id, true);
-  session.accept(q12.id);
-  const st = session.questBook.state(q12.id)!;
-  session.questBook.forceProgress(q12.id, { ...st, status: 'ready', goals: Object.fromEntries(q12.goals.map(g => [g.id, g.quantity])) });
+  assert.equal(session.accept(q12.id), true);
+  assert.equal(session.status(q12.id), 'ready');
   const wrongEntity = staticByMap.get(otherMapWithSameNpc)!.find(e => e.characterId === q12.deliveryCharacterId)!;
   assert.equal(session.npcQuestSlot(wrongEntity.actor, wrongEntity.characterId, wrongEntity.id, otherMapWithSameNpc)?.id, q12.id);
 });
