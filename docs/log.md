@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-23] feat | 独立断言器分层接入自动通关与 CLI 账目
+
+- **专家评审与钢人论证结论**：采用“真实动作边界内联 + 稳定状态去重 + 必需观察缺失显式失败 + 场景/走位/跳过专项探针”分层方案，而不是在无头宿主伪造 13 项全量观测。规划器内联 `I-01`/`I-02`/`I-03`/`I-04`/`I-05`，显式 `oracleCoverageGate` 时路线结束核对 `I-13`；`I-06` 至 `I-12` 的舞台/走位/跳过/物理体/救援缺口列入 `oracle.unobserved`，部分观测缺口列入 `oracle.gaps`，必需观察缺失生成 `ORACLE_OBSERVATION_MISSING` 并使路线失败，详情见执行报告 4.3。
+- **CLI 与报告（`tools/run-story-playthrough.ts`，`991d800a`）**：新增 `--oracle-coverage-gate`，战役报告新增 `oracle` 汇总并打印评估/缺失/未内联代码计数与问题数；`tests/story-playthrough-cli-contract.test.ts` 覆盖帮助与非法组合。
+- 验证：`node tools/test.ts tests/playthrough-oracle-runtime.test.ts tests/playthrough-planner-unit.test.ts tests/story-playthrough-cli-contract.test.ts`；`npm run typecheck`；`npm run typecheck:tools`；`npm run lint:code`；`npm run lint:wiki`。
+
+---
+
 ## [2026-12-23] test | 续篇进度默认走完兽人支线，结局边界用合法分支存档实跑
 
 - **续篇进度与兽人支线（`tests/support/sequel-test-helpers.ts`、`tests/support/sequel-story-saves.ts`、`tools/generate-sequel-story-saves.ts`）**：`runSequelMainline` 默认在 #S32 后以真实接取、目标交互、遭遇战与 #S38 选择走完 #S33–#S38，再继续 #S39–#S69；新增 `orcBranch: 'skipped'` 显式变体，两套进度存档都由生成器产出（默认完成兽人支线并写入 `story:sequel:orc-alliance-secured`，跳过档保留 #S33 可接取且无该标记），`manifest.json` 记录变体与 sha256。

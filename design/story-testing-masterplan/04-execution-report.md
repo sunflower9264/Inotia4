@@ -68,7 +68,7 @@
 
 - **生产败退收紧（`dab14bc1`）**：只对带败退重试契约的遭遇上报 `lost`；普通非重试遭遇恢复检查点回到战前，不再把 `event-4` 这类事件永久标记完成；团灭面板读旧档不再混入当前局古剑/败退进度。
 - **规划器/宿主/台账（`a1ce5c37`）**：修复 `weaken-enemy` 未触发死循环、覆盖依赖 400 项截断、`saveLoadRoundtrip` 随机抽取丢失、`replayActions` 不支持 `lose-encounter`、覆盖计数口径与成功前记账、分叉失败未进入 issues、分叉台账未按 baseline 取 delta；另清理死代码与过期注释。
-- **独立断言器（`389a1ad8`）**：修复 I-05 任意任务完成周期遮蔽主线断链、I-02 从 `probe.marker` 反推期望的自证循环、遭遇 `definitionId` 观测丢失、真值表缺 `questScriptWaiting`、回血误报、无出口地图落点跳过、`requireCoverage` 空观测通过等问题；校准种子增至 26 个。真实 planner 仍未在每个检查点注入全部舞台/路径/战斗观测字段，这是后续接入项。
+- **独立断言器（`389a1ad8`）**：修复 I-05 任意任务完成周期遮蔽主线断链、I-02 从 `probe.marker` 反推期望的自证循环、遭遇 `definitionId` 观测丢失、真值表缺 `questScriptWaiting`、回血误报、无出口地图落点跳过、`requireCoverage` 空观测通过等问题；校准种子增至 26 个。后续接入项已由 `playthrough-oracle-runtime.ts` 按下述专家评审结论落地。
 - **门禁与扫描（`a35d6c29`）**：`@playthrough-sim` 标记扫描支持完整前导注释/BOM/块注释并 fail-closed；拒绝删除 ratchet 基线；内容扫描支持别名/命名空间导入和字面量 `for...of`；生成器/地点审计触发覆盖传递依赖；pre-push 逐 ref 校验并优先 `origin/main`；增量与全量 lint 纳入 `.mjs/.js`；补齐 debug override/prototype/browser 规则绕过，`test:story-playthrough` 自动发现标记测试。
 - **CLI 与文档**：`run-story-playthrough` 战役模式按 `success` 判定退出码；`--export-milestones`/`--matrix-classes`/`--cover-all-events` 等选项组合做显式校验，未知任务/职业/存档返回参数错误码 2；移除死别名 `--side-quests-during-route`；新增 `--merge-report` 复跑多报告并集；内容契约快照纳入事件 `priority`；清理过期/矛盾文档与底部重复日志条目。
 - **分叉跟进失败入账（`1c5b7ac3`）**：`driveForkCoverFollowup` 汇总触发失败与消息并在结束时抛出，弹窗/结算异常向上传播；`executeForks` 外层捕获后记入 `FORK_REPLAY_FAILED` 并计入 `failed`，不再出现跟进失败但总报告 `issues = 0`。
@@ -81,11 +81,18 @@
 - **不可达组合的内容证据**：字面空标记 `[]` 在真实内容里不存在（7 个早中期钩子与续篇强制选择必写标记）；`event-seq-67-complete` 的 n-5 暗蚀门槛为 `atLeast: 3`，`opt-2` 写入权重 3 的 `ch4-side-with-kesar`，因此站边必然使暗蚀至少为 6，纯规则中的“站边但暗蚀 5”不可达；`event-seq-50-accept` 的 `opt-0`/`opt-1` 两个分支都写 `story:sequel:sword-reforged`，且 `quest-seq-51..70` 逐级要求前一任务完成，因此不能带着缺失 `sword-reforged` 到达 #S70。这三条保留带内容结构断言与原因说明的纯规则用例，不冒充真实游玩覆盖。
 - **夹具契约与校验**：`tests/sequel-story-saves.test.ts` 校验 25 份场景存档、46 份进度存档的 `SAVE_FORMAT`、任务/标记契约，并执行 `tools/generate-sequel-story-saves.ts --check` 核对 `manifest.json` 中全部哈希。
 
+### 4.3 独立断言器接入的专家评审与钢人论证
+
+- **互补专家会诊**：测试真实性专家强调“可选字段缺失直接返回空数组等于假绿”，主张把已承诺检查的缺观测作为失败并区分已验证/失败/不适用/未观测；性能专家用读码成本指出每步全量观察加 BFS/全事件扫描会在数千步和分叉重放上失控，主张动作定向采集 + 稳定状态签名去重 + 内容级缓存；可观测性架构专家指出无头宿主根本没有真实 ExitTrigger 行走、逐帧走位诊断、Phaser 物理体与场景 `rescuePlayer`，并建议把记录器、调度器与纯断言器分离，禁止拿规划意图或被测实现补观测。
+- **双向钢人论证**：支持“逐检查点全量 13 项”的最强理由是单命令即可获得全部证据、避免专项探针漂移；其代价是无头宿主无法诚实观测 I-09/I-10/I-11 物理体/I-12 救援/I-01 真实出口，要么补假值要么大改宿主，且成本与中间态误报高。支持“分层接入 + 未观测记账 + 专项探针”的最强理由是每项检查放在真实可观测边界、缺证据显式失败、运行成本可控；其风险是专项探针可能被遗忘或与主流程脱节，因此用 `CampaignPlaythroughResult.oracle` 的 evaluated/missing/notApplicable/unobserved/gaps 账目、必需观察表和负向测试把它结构化为不可静默跳过。
+- **最终判断**：采用分层方案。规划器在真实动作边界内联 `I-01`/`I-02`/`I-03`/`I-04`/`I-05`，仅在显式 `oracleCoverageGate` 时运行 `I-13`；`I-06` 至 `I-12` 的无头宿主不可诚实观测部分明确列入 `oracle.unobserved` 并由场景/舞台/走位/跳过/资源专项探针覆盖，不补假值。任何必需观察缺失生成 `ORACLE_OBSERVATION_MISSING` 并使路线失败，oracle 问题以 `ORACLE_<code>` 写入 `issues`/`issues.jsonl` 并保留动作日志、检查点与复现命令。适用条件是无头逻辑通关；若以后宿主能直接提供真实 ExitTrigger/舞台走位/物理体/救援观测，可把这些 code 迁回内联。最大风险是无头宿主与真实场景语义差异导致误报或专项探针被绕过，退出/复核条件是出现系统性误报或必需观察长期缺失。第一步行动已完成：`tests/playthrough-oracle-runtime.test.ts` 覆盖干净小世界零误报、真实内容缺陷负向（I-05 断链、I-04 目标错配）、断开观察来源必报缺失、I-13 覆盖门禁和覆盖命名全等。
+
 ## 5. 未覆盖项与人工验收边界
 
 - **自动化未能证明的部分**：不启动浏览器，不验证真实 WebGL 像素观感、CSS 布局精度、音频听感和真机触屏手势；这些由用户在浏览器或真机验收，使用导出的里程碑存档可快速到达现场。
 - **覆盖口径**：单次完整覆盖新局（默认上限 300 可选事件）覆盖 `850/859` 事件与 `251/254` choiceCases，被上限截断的 `event-197/246/266/406/35/547/p2-q197-well-ready` 与结局分支通过本轮定向切片、第二周期终局跑、其他结局路线补齐；合并报告后 10 类预期 ID 全部 100% 覆盖且 `issues = 0`。没有通过强制状态或跳过断言补数。
 - **移动与战斗边界**：自动通关的移动验证的是地图出口连通、可达站立格、交互范围与优先级、剧情区域覆盖；交互时运行时直接把玩家放到可达交互格，不验证连续行走、Arcade 碰撞物理、朝向路径与每帧速度。遭遇战使用真实 `settleEnemyDefeat`、掉落、任务事实和导演判胜，但战利品在敌人落点调用 `collectNearby`，不要求玩家逐件走到掉落旁；`weakenEnemy` 通过调用 `director.healthChanged` 把敌人降到 30% 阈值来触发对应事件，不模拟逐帧战斗伤害。真实 `WorldCombat` 表现与物理移动由现有场景/战斗单测与人工验收覆盖。
+- **独立断言器边界**：无头自动通关内联评估 `I-01` 至 `I-05`（显式覆盖门禁时含 `I-13`），但 `I-01` 跨图只核对目标地图内路径、`I-02` 不含实际选中格/头顶图标、`I-04` 跨图战斗前缀等缺口写入 `oracle.gaps`；`I-06` 至 `I-12` 的舞台快照/走位诊断/跳过等价/物理体/救援由场景或专项探针覆盖并列入 `oracle.unobserved`，报告不会把未观测项显示为通过。
 - **随机性**：遭遇与掉落使用注入的固定种子 PRNG；正式存档的 `savedAt` 时间戳仍使序列化字节哈希每次不同，状态比较不受影响。
 
 ## 6. 复现命令
