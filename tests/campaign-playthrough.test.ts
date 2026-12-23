@@ -330,6 +330,33 @@ test('覆盖模式优先触发可达可选事件并通过真实失败结果走�
   }
 });
 
+test('覆盖模式在 quest-107 ready 窗口先触发纯演出事件 event-197 再进入战斗', async () => {
+  const content = loadOfficialQuestContent();
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-cover-ready-'));
+  try {
+    const result = await runCampaignPlaythrough({
+      route: 'main',
+      untilQuest: 'quest-107',
+      content,
+      coverAllEvents: true,
+      coverEventLimit: 1000,
+      maxSteps: 600,
+      issuesPath: false,
+      checkpointPath: path.join(tempDir, 'route.json'),
+    });
+    try {
+      assert.equal(result.status, 'completed', result.stopReason);
+      assert.equal(result.issues.length, 0);
+      assert.ok(result.coverage.executedIds.events.includes('event-197'),
+        'quest-107 ready 时应先触发伯克勒首都区域事件 event-197，而不是直接进入 leiden-s-house 战斗完成 quest-107');
+    } finally {
+      result.harness.dispose();
+    }
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
 test('CLI --help 列出覆盖全部事件参数', () => {
   const output = execFileSync(process.execPath, ['tools/run-story-playthrough.ts', '--help'], {
     cwd: process.cwd(),
@@ -465,4 +492,9 @@ test('纯演出事件与易失 placement 窗口判定', () => {
   assert.equal(placementConditionClosesWhenEventCompletes(placement.condition, new Set()), true,
     'event-245 未完成时 placement 窗口应被识别为即将关闭');
   assert.equal(placementConditionClosesWhenEventCompletes(placement.condition, new Set(['event-245'])), false);
+  const switchRule = (content.campaign.entityRules ?? []).find(entry =>
+    entry.id === 'entity-vis:blackhoods-stronghold-2-4dc049d1:npc-241');
+  assert.ok(switchRule && 'condition' in switchRule, '缺少 event-243 开关 placement 条件');
+  assert.equal(placementConditionClosesWhenEventCompletes(switchRule.condition, new Set(), 'event-243'), false,
+    '事件只会隐藏自己（not self completed）不算即将被其它事件关闭的窗口');
 });

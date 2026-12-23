@@ -359,12 +359,13 @@ export function isPurePresentationScript(
 export function placementConditionClosesWhenEventCompletes(
   condition: StoryCondition,
   completedEvents: ReadonlySet<string>,
+  selfEventId?: string,
 ): boolean {
   let closes = false;
   walkStoryCondition(condition, (node, negated) => {
     if (closes) return;
     if (node.type === 'event' && node.status === 'completed' && negated
-      && !completedEvents.has(node.event)) closes = true;
+      && node.event !== selfEventId && !completedEvents.has(node.event)) closes = true;
   });
   return closes;
 }
@@ -2254,7 +2255,7 @@ export class CampaignPlaythroughPlanner {
       if (placement.actor !== event.near || !('condition' in placement)) continue;
       if (event.nearCharacterId && placement.characterId !== undefined
         && placement.characterId !== event.nearCharacterId) continue;
-      if (placementConditionClosesWhenEventCompletes(placement.condition, completed)) return true;
+      if (placementConditionClosesWhenEventCompletes(placement.condition, completed, event.id)) return true;
     }
     return false;
   }
@@ -2493,14 +2494,7 @@ export class CampaignPlaythroughPlanner {
     return false;
   }
 
-  private eventHasStateEffects(event: StoryEvent): boolean {
-    for (const node of this.scriptNodes(event.script)) {
-      if (node.commands.length > 0 || node.exit.type === 'choice') return true;
-      if (node.presentation.some(action => action.type === 'choice')) return true;
-    }
-    return false;
-  }
-
+  
   private eventIsFlagWindow(event: StoryEvent): boolean {
     if (!event.condition) return false;
     const refs = conditionTokens(event.condition);
@@ -2543,13 +2537,13 @@ export class CampaignPlaythroughPlanner {
       if (purePresentation) score += 500;
       if (closingWindow) score += 800;
       const order = this.eventOrder.get(event.id) ?? 0;
-      const highPriority = !this.eventHasStateEffects(event) || this.eventIsFlagWindow(event)
-        || purePresentation || closingWindow;
-      const base = highPriority ? 9000 : priorityBase;
+      const highPriority = purePresentation || this.eventIsFlagWindow(event) || closingWindow;
+      const base = highPriority ? (closingWindow ? 12000 : 9000) : priorityBase;
+      const onCurrentMap = event.map !== undefined && event.map === session.storyWorld.currentLocation?.map;
       result.push({
         kind: 'advance-event',
         key,
-        priority: base + Math.min(score, 2000) / 200 - order / 1_000_000,
+        priority: base + (onCurrentMap ? 500 : 0) + Math.min(score, 2000) / 200 - order / 1_000_000,
         reason: `覆盖模式：${needed ? '解锁未执行事件链' : '触发可选事件'} ${event.id}`,
         eventId: event.id,
         cover: true,
