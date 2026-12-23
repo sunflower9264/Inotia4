@@ -1,6 +1,6 @@
 import type { Session, SessionState } from './session.ts';
 import { ENCOUNTER_RESULT_HISTORY_LIMIT, type StoryRuntimeSnapshot } from './story-runtime.ts';
-import type { StoryWorldSnapshot } from './story-world.ts';
+import type { StoryEncounter, StoryWorldSnapshot } from './story-world.ts';
 
 /** 检查点摘要：用于阵亡界面展示回退位置与记录时刻，不必深拷贝整份快照。 */
 export interface CheckpointSummary {
@@ -29,42 +29,51 @@ function occurrenceEventId(key: string): string | undefined {
   }
 }
 
+/** 检查点里仍在等待、且对应给定遭遇的运行。 */
+function findWaitingRun(target: SessionState, encounterId: string) {
+  return target.runtime.runs.find(run => run.status === 'waiting' && run.waiting?.encounter === encounterId);
+}
+
 /**
  * 把当前会话里已结算为 `lost`、但检查点里还没有的遭遇战结果并入检查点状态：
- * 检查点保留存活队伍与战前场景，同时写入败退遭遇本身、对应脚本完成记账与等待运行清退。
+ * 只有检查点里对应的等待运行所属事件已经在当前会话完成时才合并，
+ * 避免把未完成或只结算了一半的遭遇写进检查点。
  */
 function mergePreservedDefeatProgress(
   target: SessionState,
   currentWorld: StoryWorldSnapshot,
   currentRuntime: StoryRuntimeSnapshot,
 ): SessionState {
-  const alreadyLost = new Set(target.storyWorld.encounters.filter(encounter => encounter.status === 'lost').map(encounter => encounter.id));
-  const settled = currentWorld.encounters.filter(encounter =>
-    encounter.status === 'lost'
-    && !alreadyLost.has(encounter.id)
-    && !target.storyWorld.encounters.some(existing => existing.id === encounter.id && existing.status === 'won'));
+  const targetById = new Map(target.storyWorld.encounters.map(encounter => [encounter.id, encounter]));
+  const completed = new Set(currentRuntime.completedEvents);
+  const activeEvents = new Set(currentRuntime.runs
+    .filter(run => run.eventId && (run.status === 'running' || run.status === 'waiting'))
+    .map(run => run.eventId));
+  const settled: { encounter: StoryEncounter; waitingRunId: string; eventId: string }[] = [];
+  for (const encounter of currentWorld.encounters) {
+    if (encounter.status !== 'lost') continue;
+    const existing = targetById.get(encounter.id);
+    if (existing && (existing.status === 'lost' || existing.status === 'won')) continue;
+    const waitingRun = findWaitingRun(target, encounter.id);
+    if (!waitingRun?.eventId || !completed.has(waitingRun.eventId) || activeEvents.has(waitingRun.eventId)) continue;
+    settled.push({ encounter, waitingRunId: waitingRun.id, eventId: waitingRun.eventId });
+  }
   if (!settled.length) return target;
 
-  const settledIds = new Set(settled.map(encounter => encounter.id));
-  const resolvedEventIds = new Set<string>();
-  const removedRunIds = new Set<string>();
-  for (const encounter of settled) {
-    const run = currentRuntime.runs.find(candidate => encounter.id.startsWith(`${candidate.id}:`));
-    if (!run) continue;
-    removedRunIds.add(run.id);
-    if (run.eventId && currentRuntime.completedEvents.includes(run.eventId)) resolvedEventIds.add(run.eventId);
-  }
+  const settledIds = new Set(settled.map(({ encounter }) => encounter.id));
+  const resolvedEventIds = new Set(settled.map(({ eventId }) => eventId));
+  const removedRunIds = new Set(settled.map(({ waitingRunId }) => waitingRunId));
 
-  const lostById = new Map(settled.map(encounter => [encounter.id, structuredClone(encounter)]));
+  // currentWorld 已经是当前会话的深拷贝快照，直接复用其中的遭遇对象即可。
+  const lostById = new Map(settled.map(({ encounter }) => [encounter.id, encounter]));
   const encounters = target.storyWorld.encounters.map(encounter => lostById.get(encounter.id) ?? encounter);
-  for (const encounter of lostById.values()) {
-    if (!target.storyWorld.encounters.some(existing => existing.id === encounter.id)) encounters.push(encounter);
+  for (const { encounter } of settled) {
+    if (!targetById.has(encounter.id)) encounters.push(encounter);
   }
 
   const runs = target.runtime.runs.filter(run =>
     !removedRunIds.has(run.id)
-    && !(run.waiting && settledIds.has(run.waiting.encounter))
-    && !(run.eventId && resolvedEventIds.has(run.eventId) && run.status !== 'completed'));
+    && !(run.waiting && settledIds.has(run.waiting.encounter)));
 
   const completedEvents = [...target.runtime.completedEvents];
   for (const eventId of resolvedEventIds) {
@@ -72,10 +81,8 @@ function mergePreservedDefeatProgress(
   }
 
   const handledOccurrences = target.runtime.handledOccurrences.filter(([eventId]) => !resolvedEventIds.has(eventId));
-  for (const eventId of resolvedEventIds) {
-    for (const entry of currentRuntime.handledOccurrences) {
-      if (entry[0] === eventId) handledOccurrences.push(entry);
-    }
+  for (const entry of currentRuntime.handledOccurrences) {
+    if (resolvedEventIds.has(entry[0])) handledOccurrences.push(entry);
   }
 
   const occurrenceSequences = target.runtime.occurrenceSequences.filter(([key]) => {
@@ -87,10 +94,13 @@ function mergePreservedDefeatProgress(
     if (eventId && resolvedEventIds.has(eventId)) occurrenceSequences.push(entry);
   }
 
+  const expectedResults = new Set(settled.map(({ encounter }) => `result:${encounter.id}:lost`));
   const encounterResults = [...target.runtime.encounterResults];
+  const knownResults = new Set(encounterResults);
   for (const resultId of currentRuntime.encounterResults) {
-    if (!encounterResults.includes(resultId) && settled.some(encounter => resultId.includes(encounter.id))) {
+    if (expectedResults.has(resultId) && !knownResults.has(resultId)) {
       encounterResults.push(resultId);
+      knownResults.add(resultId);
     }
   }
 

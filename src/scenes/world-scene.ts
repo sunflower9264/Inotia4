@@ -8,7 +8,6 @@ import type { BattleStatKey } from '../domain/battle-semantics.ts';
 import type { Cooldown } from '../domain/combat.ts';
 import { applyAttributeModifiers } from '../domain/combat-operation.ts';
 import type { ActorDefinition, ClipName, EntityPlacement, Facing, MapExit, TravelDestination, WorldMap } from '../domain/content.ts';
-import { emitDomainDiagnostic, reportDomainError } from '../domain/domain-diagnostics.ts';
 import type { DropCatalog, DropReward } from '../domain/drops.ts';
 import type { EquipmentSlot, ItemResult } from '../domain/items.ts';
 import type { PassiveModifier } from '../domain/passive-skills.ts';
@@ -16,6 +15,7 @@ import type { RecoveryResult } from '../domain/recovery-items.ts';
 import type { SceneSnapshot } from '../domain/scene-snapshot.ts';
 import type { SpringCatalog } from '../domain/springs.ts';
 import type { StoryStageSnapshot } from '../domain/story-performance.ts';
+import { settleDefeatRetryEncounters } from '../domain/story-defeat-settlement.ts';
 import { StoryExecutionBudgetError } from '../domain/story-runtime.ts';
 import { isBodyWalking } from '../rendering/arcade-movement.ts';
 import { createCharacter, PLAYER_MOVE_SPEED, setCharacterClip, type CharacterVisual } from '../rendering/characters.ts';
@@ -719,32 +719,17 @@ export class WorldScene extends Phaser.Scene implements CombatWorldHost {
   }
 
   /**
-   * 团灭时把当前地图仍在进行的剧情遭遇按正式 `lost` 分支结算，
-   * 并把败退结果并入内存检查点，玩家回到检查点后能继续走重试事件而不是回到战前。
+   * 团灭时只把配置了明确败退重试契约的剧情遭遇按正式 `lost` 分支结算，
+   * 并把败退结果并入内存检查点；其它遭遇保持战前状态，恢复检查点后可以重新触发。
    */
-  private settleDefeatEncountersAsLost(): Promise<void> {
+  private async settleDefeatEncountersAsLost(): Promise<void> {
     const director = this.app.director;
     const session = this.app.session;
-    const storyWorld = session?.storyWorld;
-    if (!director || !storyWorld) return Promise.resolve();
-    const mapId = this.map?.id ?? storyWorld.currentLocation?.map;
-    const encounters = (storyWorld.activeEncounters ?? []).filter(encounter => !mapId || encounter.map === mapId);
-    if (!encounters.length) return Promise.resolve();
-    const settlements = encounters.map(encounter =>
-      Promise.resolve(director.encounterResult(encounter.id, 'lost', `result:${encounter.id}:lost`)));
-    return Promise.allSettled(settlements).then(results => {
-      for (const [index, result] of results.entries()) {
-        if (result.status !== 'rejected') continue;
-        const encounter = encounters[index]!;
-        emitDomainDiagnostic('defeat-encounter-result-error', {
-          encounter: encounter.id,
-          map: encounter.map,
-          message: result.reason instanceof Error ? result.reason.message : String(result.reason),
-        }, false);
-        reportDomainError('defeat encounter result', result.reason);
-      }
+    if (!director || !session?.storyWorld) return;
+    const mapId = this.map?.id ?? session.storyWorld.currentLocation?.map;
+    if (await settleDefeatRetryEncounters(director, session, mapId)) {
       this.app.checkpoint?.mergePreservedProgress?.(session);
-    });
+    }
   }
 
   syncHud(): void {

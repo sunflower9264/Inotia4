@@ -8,7 +8,7 @@ import type { StoryWorldViewSnapshot } from './application/world-snapshot.ts';
 import { applyAttributeModifiers } from './domain/combat-operation.ts';
 import { AUTO_SAVE_SLOT, type SaveGame, type SaveSlotRef } from './domain/save-game.ts';
 import type { Session } from './domain/session.ts';
-import { hasLivingParty, mergePreservedCheckpointProgress } from './domain/session-checkpoint.ts';
+import { hasLivingParty } from './domain/session-checkpoint.ts';
 import { StoryDirector } from './domain/story-director.ts';
 import { nextStoryMap } from './domain/story-preparation.ts';
 import { StoryExecutionBudgetError } from './domain/story-runtime.ts';
@@ -300,10 +300,6 @@ export async function resumeSavedSlot(
         }
         app.ui.loading('正在读取存档…');
         const candidate = await prepareSavedCandidate(app, hooks, reading.game, request, selectedSlot);
-        // 团灭面板里读旧档时保留刚才已经结算的遭遇败退，避免读完档又回到战前未失败的状态。
-        if (sourceMode === 'game' && sourceSession && app.ui.defeated) {
-          candidate.session.restoreState(mergePreservedCheckpointProgress(candidate.session.capturePersistentState(), sourceSession));
-        }
         app.ui.loading('正在准备游戏菜单…', 0.15);
         await hooks.prepareMenuCore(request, value => app.ui.loading('正在准备游戏菜单…', 0.15 + 0.35 * value));
         hooks.refreshMenuWhenReady(request);

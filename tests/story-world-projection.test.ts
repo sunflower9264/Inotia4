@@ -371,11 +371,14 @@ test('a party wipe settles the waiting story encounter as lost through the direc
   const outcomes:string[]=[];
   const resultIds:string[]=[];
   let shown=0;
-  const encounter={id:'enc-1',map:'home',status:'active' as 'active'|'lost',spawns:[]};
+  const encounter={id:'enc-1',definitionId:'enc-1',map:'home',status:'active' as 'active'|'lost',spawns:[]};
+  const waitingRun={id:'story:1',status:'waiting',eventId:'event-retry',waiting:{outcomes:{lost:true},encounter:'enc-1'}};
   const scene=buildTestWorldScene(WorldScene,{
     map:{id:'home'},destroyed:false,
-    app:{session:{storyWorld:{activeEncounters:[encounter],currentLocation:{map:'home'},encounter:()=>encounter},party:{livingIds:[]},bag:{entries:[]}},
-      director:{runtime:{snapshot:()=>({runs:[{status:'waiting',waiting:{outcomes:{lost:true},encounter:'enc-1'}}]})},
+    app:{session:{campaign:{events:[{id:'event-retry',repeat:true,condition:{type:'encounter',encounter:'enc-1',status:'lost'}}]},
+        runtimeState:{runs:[waitingRun]},
+        storyWorld:{activeEncounters:[encounter],currentLocation:{map:'home'},encounter:()=>encounter},party:{livingIds:[]},bag:{entries:[]}},
+      director:{runtime:{snapshot:()=>({runs:[waitingRun]})},
         async encounterResult(_encounterId:string,outcome:string,resultId:string){
           outcomes.push(outcome);resultIds.push(resultId);encounter.status='lost';return true;
         }},
@@ -388,6 +391,55 @@ test('a party wipe settles the waiting story encounter as lost through the direc
   assert.deepEqual(resultIds,['result:enc-1:lost']);
   assert.equal(encounter.status,'lost');
   assert.equal(scene.triggers.encounterResults.size,0,'战败不占用胜利结算的去重记录');
+});
+
+test('a failed encounter settlement returns false without merging checkpoint progress',async()=>{
+  let merges=0;
+  const encounters=[
+    {id:'enc-1',definitionId:'enc-1',map:'home',status:'active' as 'active'|'lost',spawns:[]},
+    {id:'enc-2',definitionId:'enc-2',map:'home',status:'active' as 'active'|'lost',spawns:[]},
+  ];
+  const waitingRuns=[
+    {id:'story:1',status:'waiting',eventId:'event-1',waiting:{outcomes:{lost:true},encounter:'enc-1'}},
+    {id:'story:2',status:'waiting',eventId:'event-2',waiting:{outcomes:{lost:true},encounter:'enc-2'}},
+  ];
+  const scene=buildTestWorldScene(WorldScene,{
+    map:{id:'home'},destroyed:false,
+    app:{session:{campaign:{events:[
+        {id:'event-retry-1',repeat:true,condition:{type:'encounter',encounter:'enc-1',status:'lost'}},
+        {id:'event-retry-2',repeat:true,condition:{type:'encounter',encounter:'enc-2',status:'lost'}},
+      ]},
+      runtimeState:{runs:waitingRuns},
+      storyWorld:{activeEncounters:encounters,currentLocation:{map:'home'},encounter:(id:string)=>encounters.find(entry=>entry.id===id)}},
+      checkpoint:{mergePreservedProgress(){merges++;}},
+      director:{async encounterResult(encounterId:string,_outcome:string){
+        const encounter=encounters.find(entry=>entry.id===encounterId);
+        if(encounterId==='enc-1'&&encounter){encounter.status='lost';return true;}
+        return false;
+      }},
+      ui:{showDefeat(){},closeDefeat(){}}},
+  });
+  scene.handleCombatDefeat();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(merges,0,'有遭遇结算返回 false 时不得把已结算的半成品并入检查点');
+});
+
+test('a rejected encounter settlement does not merge checkpoint progress',async()=>{
+  let merges=0;
+  const encounter={id:'enc-1',definitionId:'enc-1',map:'home',status:'active' as 'active'|'lost',spawns:[]};
+  const waitingRun={id:'story:1',status:'waiting',eventId:'event-1',waiting:{outcomes:{lost:true},encounter:'enc-1'}};
+  const scene=buildTestWorldScene(WorldScene,{
+    map:{id:'home'},destroyed:false,
+    app:{session:{campaign:{events:[{id:'event-retry',repeat:true,condition:{type:'encounter',encounter:'enc-1',status:'lost'}}]},
+      runtimeState:{runs:[waitingRun]},
+      storyWorld:{activeEncounters:[encounter],currentLocation:{map:'home'},encounter:()=>encounter}},
+      checkpoint:{mergePreservedProgress(){merges++;}},
+      director:{async encounterResult(){throw new Error('结算中断');}},
+      ui:{showDefeat(){},closeDefeat(){}}},
+  });
+  scene.handleCombatDefeat();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(merges,0,'遭遇结算 reject 时不得把半成品并入检查点');
 });
 
 test('a story checkpoint keeps the existing snapshot while a story encounter is waiting',()=>{
