@@ -62,6 +62,20 @@ export interface PlaythroughIssue {
   reproduceCommand: string;
 }
 
+export interface PlannerConsequenceBaseline {
+  completedEvents: ReadonlySet<string>;
+  flags: ReadonlySet<string>;
+  choices: ReadonlyMap<string, string>;
+  questStatuses: ReadonlyMap<string, string>;
+}
+
+interface ConsequenceTokens {
+  events: Set<string>;
+  flags: Set<string>;
+  choices: Set<string>;
+  quests: Set<string>;
+}
+
 export interface CampaignPlannerOptions {
   route: CampaignRouteName;
   untilQuest?: string;
@@ -113,6 +127,7 @@ export interface ForkChoiceCase {
   committed: boolean;
   branchQuests: string[];
   executedChoiceCases: string[];
+  executedEvents: string[];
   error?: string;
 }
 
@@ -1132,7 +1147,9 @@ export class CampaignPlaythroughPlanner {
     if (event.source === 'region') {
       if (!event.map || !event.region) return { ok: false, reason: '区域事件缺少地图/区域' };
       if (event.map !== currentMap && !reachable.has(event.map)) return { ok: false, reason: `地图不可达 ${event.map}` };
-      const { cells } = this.harness.runtime.reachableCellsWithDynamicObstacles(event.map);
+      const { cells } = this.harness.runtime.reachableCellsWithDynamicObstacles(event.map, {
+        ignoreGuardEventIds: new Set([event.id]),
+      });
       if (!cells.some(pt => overlapsFootRect(pt, event.region!))) {
         return { ok: false, reason: '区域触发框当前被障碍或锁区阻挡' };
       }
@@ -2209,6 +2226,101 @@ export class CampaignPlaythroughPlanner {
     return 2;
   }
 
+  /** 分叉重放前记录基线，之后只驱动由本次选择改变的条件所解锁的事件。 */
+  captureConsequenceBaseline(): PlannerConsequenceBaseline {
+    const session = this.harness.session;
+    const world = session.storyWorld.captureState();
+    return {
+      completedEvents: new Set(session.runtimeState.completedEvents),
+      flags: new Set(world.flags),
+      choices: new Map(world.choices),
+      questStatuses: new Map([...session.quests].map(([id, state]) => [id, state.status])),
+    };
+  }
+
+  private consequenceTokensSince(baseline: PlannerConsequenceBaseline): ConsequenceTokens {
+    const session = this.harness.session;
+    const world = session.storyWorld.captureState();
+    const tokens: ConsequenceTokens = {
+      events: new Set(session.runtimeState.completedEvents.filter(id => !baseline.completedEvents.has(id))),
+      flags: new Set(),
+      choices: new Set(),
+      quests: new Set(),
+    };
+    const currentFlags = new Set(world.flags);
+    for (const flag of currentFlags) if (!baseline.flags.has(flag)) tokens.flags.add(flag);
+    for (const flag of baseline.flags) if (!currentFlags.has(flag)) tokens.flags.add(flag);
+    const currentChoices = new Map(world.choices);
+    for (const [key, value] of currentChoices) {
+      if (baseline.choices.get(key) !== value) tokens.choices.add(key);
+    }
+    for (const [id, state] of session.quests) {
+      if (baseline.questStatuses.get(id) !== state.status) tokens.quests.add(id);
+    }
+    return tokens;
+  }
+
+  /** 强制选择提交后继续稳定执行由该选择解锁的事件（source=choice 及其级联），直到没有新事件。 */
+  async driveChoiceConsequences(
+    baseline: PlannerConsequenceBaseline,
+    options: { maxEvents?: number; maxRounds?: number } = {},
+  ): Promise<string[]> {
+    const h = this.harness;
+    const maxEvents = options.maxEvents ?? 80;
+    const maxRounds = options.maxRounds ?? 400;
+    const driven: string[] = [];
+    const attempted = new Set<string>();
+    let rounds = 0;
+    const settlePending = async (): Promise<void> => {
+      for (let index = 0; index < 20; index++) {
+        const popup = h.pendingPopup();
+        if (popup) {
+          await h.confirmPopup();
+          continue;
+        }
+        await h.wait(0);
+        if (!h.pendingPopup()) break;
+      }
+    };
+    while (rounds < maxRounds && driven.length < maxEvents) {
+      rounds += 1;
+      await settlePending();
+      const tokens = this.consequenceTokensSince(baseline);
+      const completed = new Set(h.session.runtimeState.completedEvents);
+      const candidates: { event: StoryEvent; score: number; order: number }[] = [];
+      for (const event of this.content.campaign.events) {
+        if (event.source === 'start' || event.source === 'battle') continue;
+        if (completed.has(event.id) || attempted.has(event.id)) continue;
+        if (!event.condition) continue;
+        if ((this.failedCounts.get(`event:${event.id}`) ?? 0) > 0) continue;
+        const refs = conditionTokens(event.condition);
+        const linked = refs.events.some(id => tokens.events.has(id))
+          || refs.flags.some(id => tokens.flags.has(id))
+          || refs.choices.some(id => tokens.choices.has(id))
+          || refs.quests.some(id => tokens.quests.has(id));
+        if (!linked) continue;
+        if (!this.eventEligibility(event).ok) continue;
+        let score = event.source === 'choice' ? 400 : 0;
+        if (refs.choices.length > 0) score += 200;
+        if (refs.events.length > 0) score += 100;
+        if (refs.flags.length > 0) score += 80;
+        candidates.push({ event, score, order: this.eventOrder.get(event.id) ?? 0 });
+      }
+      if (candidates.length === 0) break;
+      candidates.sort((left, right) => right.score - left.score || left.order - right.order);
+      const chosen = candidates[0]!.event;
+      attempted.add(chosen.id);
+      try {
+        await h.advanceEvent(chosen.id);
+        driven.push(chosen.id);
+      } catch {
+        // 单个级联事件不可触发不阻断其他级联；真实失败会在主路线/覆盖模式单独暴露。
+      }
+      await settlePending();
+    }
+    return driven;
+  }
+
   private async executeDecision(decision: PlannerDecision): Promise<void> {
     const h = this.harness;
     switch (decision.kind) {
@@ -2505,6 +2617,7 @@ export class CampaignPlaythroughPlanner {
       let committed = false;
       let branchQuests: string[] = [];
       let forkChoiceCases: string[] = [];
+      let forkExecutedEvents: string[] = [];
       let error: string | undefined;
       let recordedEntries: readonly { script?: string; node?: string; choiceKey?: string; value: string }[] = [];
       try {
@@ -2525,10 +2638,12 @@ export class CampaignPlaythroughPlanner {
           entry.script === task.script && entry.node === task.node
           && entry.choiceKey === task.choiceKey && entry.value === task.targetValue,
         );
+        const baseline = fork.captureConsequenceBaseline();
         for (const action of task.replayActions) {
           await fork.harness.replayActions([action]);
           if (targetRecorded()) break;
         }
+        await fork.driveChoiceConsequences(baseline);
         for (let round = 0; round < 30; round++) {
           const popup = fork.harness.pendingPopup();
           if (popup) {
@@ -2538,6 +2653,7 @@ export class CampaignPlaythroughPlanner {
           await fork.harness.wait(0);
           if (!fork.harness.pendingPopup() && fork.harness.pendingChoiceValues.length === 0) break;
         }
+        await fork.driveChoiceConsequences(baseline);
         fork.harness.assertStable();
         recordedEntries = fork.harness.recordedChoices;
         executed = recordedEntries.some(entry =>
@@ -2555,6 +2671,8 @@ export class CampaignPlaythroughPlanner {
         forkChoiceCases = recordedEntries
           .filter(entry => entry.choiceKey)
           .map(entry => `${entry.script ?? ''}#${entry.node ?? ''}:${entry.choiceKey}:${entry.value}`);
+        forkExecutedEvents = fork.harness.session.runtimeState.completedEvents
+          .filter(id => !baseline.completedEvents.has(id));
         for (const id of forkChoiceCases) {
           executedChoiceCases.add(id);
           executedChoiceIds.add(id);
@@ -2609,6 +2727,7 @@ export class CampaignPlaythroughPlanner {
         committed,
         branchQuests,
         executedChoiceCases: forkChoiceCases,
+        executedEvents: forkExecutedEvents,
         ...(error ? { error } : {}),
       });
     }

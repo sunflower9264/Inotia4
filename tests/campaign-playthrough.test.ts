@@ -166,6 +166,15 @@ test('选择分叉从选择前稳定检查点强制其余 option 并真实计入
       assert.ok(result.forks.executedChoiceCases.every(id => result.coverage.executedIds.choiceCases.includes(id)));
       assert.ok(result.forks.executedChoiceCases.includes('event-408#choice-2:choice-10:option-0'), '循环菜单第二轮选项应被真实执行');
       assert.ok(result.forks.executedChoiceCases.includes('event-415#choice-2:choice-11:option-0'), '循环菜单第二轮选项应被真实执行');
+      const forcedOptionOne = result.forks.cases.find(entry => entry.choiceId === 'event-408#choice-2:choice-10:option-1');
+      assert.ok(forcedOptionOne, '应重放 event-408 的 option-1 分支');
+      assert.ok(forcedOptionOne.executedEvents.includes('event-409'), '强制选择后应执行并记录由它解锁的 source=choice 事件 event-409');
+      assert.ok(result.coverage.executedIds.events.includes('event-409'), '分叉台账的 source=choice 事件应合并进主台账');
+      assert.ok(forcedOptionOne.executedChoiceCases.includes('event-408#choice-2:choice-10:option-1'));
+      assert.ok(result.coverage.executedIds.choiceCases.includes('event-408#choice-2:choice-10:option-1'));
+      const forcedOptionZero = result.forks.cases.find(entry => entry.choiceId === 'event-408#choice-2:choice-10:option-0');
+      assert.ok(forcedOptionZero);
+      assert.equal(forcedOptionZero.executedEvents.includes('event-409'), false, '未选择的兄弟分支事件不得计入该分叉 case');
     } finally {
       result.harness.dispose();
     }
