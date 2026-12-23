@@ -1,6 +1,6 @@
 # 方案一：测试底座收口、存量清理与门禁加固（评审修订版）
 
-状态：待执行。本版已按 6 个只读评审会话修正事实、接口、规则范围与阶段顺序。
+状态：已执行（历史施工图，最终落地与验证以 [04-execution-report.md](04-execution-report.md) 和当前脚本为准）。本版已按 6 个只读评审会话修正事实、接口、规则范围与阶段顺序。
 
 ## 1. 目标与可证伪验收
 
@@ -9,8 +9,8 @@
 3. `tests/**/*.ts` 对生产类原型的写入和篡改清零，包括原型属性赋值、`t.mock.method(Class.prototype, ...)`、`Object.defineProperty`、`Object.setPrototypeOf`、`Reflect.set`、`Object.assign` 等写法；只读调用保留并登记在白名单中。
 4. `tools/lint-code.ts` 对 `tests/**/*.ts` 启用禁用写法规则，清单里的存量违规已清零：显式 `any` 100 处 / 19 个文件，内联 `import(...)` 类型 13 处 / 9 个文件，原型篡改 18 个文件，空 `catch` 与 `@ts-*` 抑制清零。规则上线后全仓 lint-code 0 处违规。
 5. `DEBUG_OVERRIDE_RATCHET` 按“文件 + 方法”冻结现有调用数，`tests/support/**` 与 `tests/helpers/**` 归零。删除 `quest-segment.ts` 并重构 `tests/support/sequel-test-helpers.ts` 后，最终基线为 20 个测试文件 100 次调用（记录在 `tools/lint-code-ratchet.json`），只减不增。
-6. `package.json` 的 `audit:story:full` 是 `audit:story:fast` 的真超集。`tools/test-affected.ts` 能识别 `contentUrl(...)`、模板字符串、`path.join`、目录扫描等真实内容读取，新增 3 个生成器 `--check` 校验器，并把 `.githooks/**` 与 `package.json` 映射到门禁测试。`tests/test-affected-gate.test.ts` 用独立扫描规则与夹具证明没有漏网。
-7. `.githooks/pre-commit` 用 `git status --porcelain=v1 -z` 拦截所有暂存区与工作区同时有变更的已跟踪文件。`.githooks/pre-push` 读取推送输入与上游、`origin/main`、`main`、分叉根或 `HEAD~1`，无法确定基线时拒绝推送，不静默跳过。
+6. `package.json` 的 `audit:story:full` 是 `audit:story:fast` 的真超集。`tools/test-affected.ts` 能识别 `contentUrl(...)`、模板字符串、`path.join`、目录扫描等真实内容读取，接入生成器 `--check` 校验器（`story:generators-check` 共 4 个），并把 `.githooks/**` 与 `package.json` 映射到门禁测试。`tests/test-affected-gate.test.ts` 用独立扫描规则与夹具证明没有漏网。
+7. `.githooks/pre-commit` 用 `git status --porcelain=v1 -z` 拦截所有暂存区与工作区同时有变更的已跟踪文件。`.githooks/pre-push` 逐个读取推送 ref，优先使用上游、`origin/main` 或本地 `main` 计算基线，无法确定时拒绝推送，不静默退回 `HEAD~1`。
 
 ## 2. 锁定的实现决策
 

@@ -1,6 +1,6 @@
 # 方案二：可复现自动通关与玩家路径核验（评审修订版）
 
-状态：待执行，前置依赖方案一。本版按 6 个只读评审会话修正了宿主能力、战败流程、存档链、断言语义、随机性与覆盖口径。
+状态：已执行（历史施工图，最终实现与验证以 [04-execution-report.md](04-execution-report.md) 和当前代码为准）。本版按 6 个只读评审会话修正了宿主能力、战败流程、存档链、断言语义、随机性与覆盖口径。
 
 ## 1. 目标与验收定义
 
@@ -33,21 +33,21 @@
 
 1. `tests/support/playthrough-harness.ts`：注入固定时钟、确定性随机源和动作日志，提供 `walkToEntity`、`interact`、`fightEncounter`、`pickup`、`advanceDialogue`、`choose`、`confirmPopup`、`waitForRespawn`、`captureStableSave`、`restoreSave`、`replayActions` 等玩家原语。随机源覆盖掉落、商店、合成、招募与战斗结算，种子写入检查点和故障包。默认种子为固定常量，不在测试里读 `Math.random`。
 2. `tests/support/campaign-route-planner.ts`：读取内容图与当前状态，按章节和任务闭包选择下一步动作。支持 `talk`、`all`、`story` 三种完成方式，`defeat`、`item`、`interact`、`recruit` 四种目标，`equipped-item-shortcut` 的穿戴与交付顺序，`itemCompletion` 动态回退，`repeat` 与 `reset` 周期，`interactionEvent` 取消重入，`skipHandover` 分支，`money`、`item`、`flag-count`、`world` 条件，以及循环选择菜单与答错重试谜题。规划器不持有 Session 写引用，只返回纯玩家动作意图。
-3. `tests/support/campaign-route-profiles.ts`：4 条结局路线和分叉配置。每条路线写死 7 个早中期钩子、`#S67` 选项、`flag-count` 阈值与结局目标事件。分支任务必须完成该选项接取的任务组。里程碑配置显式列出 20 个 `{ id, route, untilQuest, label }`，导出前逐个验证任务存在与存档可读。
-4. `tools/run-story-playthrough.ts`：命令行入口，支持 `--route main|dark|winter|bitter|all`、`--fork choice`、`--classes`、`--from-save`、`--until-quest`、`--export-milestones`、`--max-steps`、`--out`。输出包含覆盖台账、断言失败和 `issues.jsonl`，stdout 摘要控制在 40 行内。
+3. `tests/support/campaign-route-profiles.ts`：5 条路线配置（主路线 + 4 条结局路线）和分叉配置。每条路线写死 7 个早中期钩子、`#S67` 选项、`flag-count` 阈值与结局目标事件。分支任务必须完成该选项接取的任务组。里程碑配置显式列出 20 个 `{ id, route, untilQuest, label }`，导出前逐个验证任务存在与存档可读。
+4. `tools/run-story-playthrough.ts`：命令行入口，支持 `--route main|true|dark|winter|bittersweet|all`、`--forks`、`--class`/`--matrix-classes`、`--cover-all-events`/`--max-cover-events`、`--complete-side-quests`、`--from-save`、`--until-quest`、`--export-milestones`、`--merge-report`、`--max-steps`、`--out`。输出包含覆盖台账、断言失败和 `issues.jsonl`，并在 stdout 打印摘要。
 
 ### 2.3 随机性、战斗与战败
 
 - 所有掉落、商店、招募、合成和战斗随机通过注入源产生。概率掉落任务支持离屏和推进游戏时钟触发重生，带最大重试轮次与库存预留，避免消耗品被其他任务吃光。
 - 普通战斗通过真实领域结算路径推进：选可接近且在场的目标，先用真实攻击与技能结算打到 30% 阈值测试 `health-below-30` 与 `targetChanges`，再走死亡单、掉落与步行拾取。代表性遭遇使用真实 `WorldCombat` 驱动的单测或集成测试补强，不在全量巡航里逐帧模拟所有战斗。
-- 战败按生产真实路径验证：全灭触发败北结果，恢复到战前检查点，事件回到可重触发状态，任务保持 `active`，重新触发遭遇并获胜。`lost` 脚本出口只做静态契约审计，不作为公开玩家路径。
+- 战败按内容契约验证：存在败退重试链的遭遇（`event-quest-11-ambush-retry`、`event-seq-11-retry`）团灭时通过正式 `encounterResult('lost')` 结算并在检查点恢复后保留败退进度；普通非重试遭遇仍恢复到战前检查点重新挑战，事件不被永久完成。
 - `health-below-30` 阈值为 `Math.trunc(maxHealth * 3 / 10)`。`targetChanges` 交互目标在投影完成后检查 `quest-target:*` 实体，不写死“立即同步”。
 
 ### 2.4 检查点、故障包与复现
 
 - 稳定检查点在任务接取、目标推进、交付、事件完成、进入遭遇战前、跨图完成和不可逆命令（`item-take`、`money-take`、`unequip-destroy`、开箱、`reset-side-quests`）前捕获。`choice` 检查点记录“节点前存档 + 待选值”，回放时重新进入选择节点。
 - 正式存档链固定为 `captureSessionSave -> 序列化为 JSON -> prepareSavedGame -> 安装会话 -> restoreStoryWorld(snapshot.world, signal)`。读取保存的 `SAVE_FORMAT` 常量，不写死数字。若计划期内递增格式，重建全部检查点与里程碑。
-- 故障包不承诺一份正式存档能回到演出中段。它包含最后一个稳定存档、之后的动作与时钟日志、随机种子、失败断言与栈、地图坐标和复现命令。`--from-save` 读取稳定存档并重放动作，直到同一断言再次失败。
+- 故障包不承诺一份正式存档能回到演出中段。它包含最后一个稳定存档、之后的动作与时钟日志、随机种子、失败断言与栈、地图坐标和复现命令。`--from-save` 读取稳定存档与 `.meta.json` 的随机 draws 继续自然推进，不重放旧动作日志。
 
 ### 2.5 断言规格
 
@@ -73,7 +73,7 @@
 - **抉择分叉**：除主干外逐一执行 88 个节点的每个 `cases` 分支。涉及 `choice-17/19/21/23` 的任务组必须完成分支接取的任务；`choice-10/11` 循环菜单先走返回项再退出；答错重试谜题先答错再答对；分支的预期终态按结局或任务组分别断言，不要求全部汇合。
 - **机制分叉**：11 个 `repeat` 任务的第二周期、7 条 `reset` 驱动的第二周期任务、13 条 `reset-side-quests` 命令、`quest-29` 两条 `skipHandover` 分支、确认门先取消再重入、锁区遭遇战战败重打。
 - **职业分叉**：7 个职业各跑主线关键章节与全部 `classIds` 职业分支奖励任务，再覆盖 `wardrobe.storyPoses` 换装姿态。
-- **里程碑导出**：4 条路线共 20 个稳定检查点，经 `prepareSavedGame` 校验可读后写入 `.diagnostics/playthrough/milestones/`。
+- **里程碑导出**：5 条路线共 20 个稳定检查点，经 `prepareSavedGame` 校验可读后写入 `.diagnostics/playthrough/milestones/`。
 
 ## 4. 校准与故障修复流程
 
@@ -87,10 +87,10 @@
 2. **阶段 2：断言器与校准**
    实现 `I-01` 至 `I-13`，通过历史缺陷校准测试。验证：`npm test -- tests/story-oracle-calibration.test.ts tests/story-full-playthrough.test.ts`。单独提交。
 3. **阶段 3：规划器、主路线与 DOM 玩家操作链**
-   实现规划器、4 条路线配置与 CLI，跑通原篇主线并记录真实故障；补 DOM 对白/选择/弹窗/菜单/存档点击链与存档往返测试。验证：`npm run test:story-playthrough && npm run audit:story:matrix`。单独提交工具代码。
+   实现规划器、5 条路线配置与 CLI，跑通原篇主线并记录真实故障；补 DOM 对白/选择/弹窗/菜单/存档点击链与存档往返测试。验证（仅用户明确要求时）：`npm run test:story-playthrough && npm run audit:story:matrix`。单独提交工具代码。
 4. **阶段 4：续篇、全分支、机制与职业矩阵**
    打通续篇 70 任务、4 结局、254 分支、遭遇战、跨章重置、重复周期与 7 职业矩阵，输出覆盖台账。单独提交工具代码。
 5. **阶段 5：按根因修复检出的问题**
    逐项修复并补回归测试，每个独立问题单独提交；每批运行 `--from-save` 重放与 `npm run test:affected`。
 6. **阶段 6：门禁挂载、里程碑与文档**
-   接入 `npm run test:story-playthrough` 到 `audit:story:full`，导出 20 份里程碑存档，更新 `docs/story-and-quests.md`、`docs/log.md`、`tests/AGENTS.md`、`tests/support/AGENTS.md`、`tools/AGENTS.md`。验证：`npm run test:story-playthrough && npm run audit:story:matrix && npm run audit:story:full && npm run lint:wiki`。单独提交。
+   带 `// @playthrough-sim` 标记的模拟真实游玩测试默认不进入 `npm test`、`test:all`、`test:affected`、`audit:story:full` 与 `release:story`，只在用户明确要求时用 `npm run test:story-playthrough` 运行；导出 20 份里程碑存档，更新 `docs/story-and-quests.md`、`docs/log.md`、`tests/AGENTS.md`、`tests/support/AGENTS.md`、`tools/AGENTS.md`。验证：`npm run audit:story:full && npm run lint:wiki`；用户明确要求时再跑 `npm run test:story-playthrough && npm run audit:story:matrix`。单独提交。

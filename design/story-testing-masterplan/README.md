@@ -17,7 +17,7 @@
 
 - 自动化测试覆盖可以证明的部分：任务能否自然接取、推进和交付，事件与遭遇战能否触发，地图连通与交互优先级，舞台演员显隐与走位，跳过等价性，存读档恢复，DOM 面板点击链，资源目录完整性。
 - 自动化测试不启动浏览器，不验证真实 WebGL 像素观感、CSS 布局精度、音频听感和真机触屏手势。这些项目由用户在浏览器或真机验收。里程碑存档用于 10 秒进入现场。
-- 战败重打在当前生产代码中的真实路径是：队伍全灭，出现败北界面，恢复到战前检查点，重新触发事件并获胜。静态的 `lost` 脚本出口不是公开玩家路径，只做内容契约审计。
+- 团灭按内容契约区分：存在败退重试链的遭遇（例如 `event-quest-11-ambush-retry`、`event-seq-11-retry`）走正式 `lost` 结算并保留败退进度；普通非重试遭遇仍回到战前检查点重新挑战，不把战前事件永久标记完成。详见 [04-execution-report.md](04-execution-report.md) 与当前 `WorldScene.handleCombatDefeat`。
 
 ## 执行顺序
 
@@ -32,8 +32,9 @@ npm run typecheck
 npm run typecheck:tools
 npm run audit:story:fast
 npm run audit:story:full
-npm run test:story-playthrough
 npm run lint:wiki
 ```
 
-自动通关命令见 `node tools/run-story-playthrough.ts --help`：`main`、`true`、`dark`、`winter`、`bittersweet` 路线、`--matrix-classes`、`--complete-side-quests`、`--forks`、`--from-save`、`--until-quest` 与 `--export-milestones`。`npm run audit:story:matrix` 是全职业、全路线、支线收尾与选择分叉的夜间/发布前总验，耗时较长，不进 pre-commit；故障台账与复现命令写入 `.diagnostics/playthrough/`。
+带 `// @playthrough-sim` 标记的模拟真实游玩测试（`campaign-playthrough`、`story-full-playthrough`、`playthrough-oracle`、`story-oracle-calibration`、`story-ui-dom-playthrough`、`playthrough-save-persistence`）默认不运行；只有用户明确要求时才执行 `npm run test:story-playthrough`、`npm run story:playthrough` 或 `npm run audit:story:matrix`。
+
+自动通关命令见 `node tools/run-story-playthrough.ts --help`：`main`、`true`、`dark`、`winter`、`bittersweet` 路线、`--matrix-classes`、`--complete-side-quests`、`--forks`、`--cover-all-events`/`--max-cover-events`、`--from-save`、`--until-quest`、`--export-milestones` 与 `--merge-report`（合并多份报告 `executedIds`）。`npm run audit:story:matrix` 是全职业、全路线、支线收尾与选择分叉的夜间/发布前总验，耗时较长，不进 pre-commit；故障台账与复现命令写入 `.diagnostics/playthrough/`。

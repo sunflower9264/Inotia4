@@ -7,7 +7,7 @@
 - 战斗与场景替身：`combat-driver.ts`、`combat-test-harness.ts`（纯领域战斗支撑，禁引 Phaser/`world-combat.ts`）、`world-combat-fixture.ts`、`world-scene-fixture.ts`、`fake-sprite.ts`。
 - 界面与图集辅助：`menu-dom.ts`（模拟 DOM 视口/指针并在文件结束恢复全局对象）、`atlas-image.ts`（校验 `VP8L` 无损 WebP 尺寸）、`story-fixtures.ts`。
 - 剧情与任务测试运行时：`quest-content.ts`（官方内容加载）、`quest-definition-index.ts`（静态定义索引）、`quest-e2e-indexes.ts`、`quest-e2e-navigation.ts`（复用 `projectVisibleMapEntities` 的几何可达与跨图动态路障连通性）、`quest-e2e-stage.ts`、`story-test-runtime.ts`（复用 `resolveWorldEntityInteraction` 的聚焦演出与机制运行时）、`quest-mini-world.ts`（合成小世界）。
-- 自动通关与玩家路径：`playthrough-harness.ts`（真实玩家原语、稳定检查点与随机源）、`playthrough-routes.ts`、`playthrough-oracle.ts` 与 `playthrough-oracle-*.ts`（I-01 至 I-13 独立检查器）、`campaign-planner.ts`（自然任务与事件推进）、`campaign-coverage.ts`（从 `campaign.json` 推导期望覆盖）、`campaign-route-profiles.ts`（4 结局路线与 20 个里程碑）、`dom-playthrough-fixture.ts`（DOM 点击链夹具）。
+- 自动通关与玩家路径：`playthrough-harness.ts`（真实玩家原语、稳定检查点与随机源）、`playthrough-routes.ts`、`playthrough-oracle.ts` 与 `playthrough-oracle-*.ts`（I-01 至 I-13 独立检查器）、`campaign-planner.ts`（自然任务与事件推进）、`campaign-coverage.ts`（从 `campaign.json` 推导期望覆盖）、`campaign-route-profiles.ts`（5 条路线配置与 20 个里程碑）、`dom-playthrough-fixture.ts`（DOM 点击链夹具）。
 
 ## 红线与不变量
 
@@ -18,4 +18,4 @@
 ## 关联 Wiki 与验证
 
 - 关联概念页：[剧情与任务](../../docs/story-and-quests.md)、[战斗与 AI](../../docs/combat-and-ai.md)。
-- 验证：`npm test -- tests/combat-runtime.test.ts tests/quest-mechanisms.test.ts tests/quest-segment-save.test.ts tests/story-full-playthrough.test.ts tests/playthrough-oracle.test.ts tests/story-oracle-calibration.test.ts tests/story-ui-dom-playthrough.test.ts tests/playthrough-save-persistence.test.ts`；`npm run lint:code`。
+- 验证：`npm test -- tests/combat-runtime.test.ts tests/quest-mechanisms.test.ts tests/quest-segment-save.test.ts`；`npm run lint:code`。模拟真实游玩测试（`story-full-playthrough`、`playthrough-oracle`、`story-oracle-calibration`、`story-ui-dom-playthrough`、`playthrough-save-persistence` 及 `campaign-playthrough`）带 `// @playthrough-sim` 标记，默认不运行，仅用户明确要求时用 `npm run test:story-playthrough`。

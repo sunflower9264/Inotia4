@@ -80,7 +80,7 @@ description: >-
 ## 改动后的验证清单
 
 - 改测试或测试驱动：`npm run lint:code`、`npm run typecheck`、目标测试、`npm run test:affected`。
-- 改断言器或校准：`node tools/test.ts tests/story-oracle-calibration.test.ts tests/playthrough-oracle.test.ts`。
+- 改断言器或校准：`node tools/test.ts --allow-playthrough-sim tests/story-oracle-calibration.test.ts tests/playthrough-oracle.test.ts`（仅用户明确要求时运行标记测试）。
 - 改规划器或路线：带 `// @playthrough-sim` 标记的模拟真实游玩测试默认不运行（`npm test`、`test:all`、`test:affected`、`audit:story:full` 都会跳过）；只有用户明确要求时才用 `npm run test:story-playthrough`、`node tools/run-story-playthrough.ts --route <路线>` 或 `npm run audit:story:matrix` 跑，并记录覆盖与缺口。
 - 改门禁或工具：`npm run typecheck:tools`、`node --test tests/test-affected.test.ts tests/test-affected-gate.test.ts tests/lint-code-test-rules.test.ts tests/code-lint.test.ts`。
 - 改文档、`AGENTS.md` 或参考路径：`npm run lint:wiki`。

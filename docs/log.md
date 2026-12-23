@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-23] fix | 昨夜至今改动评审修复：败退重试契约、规划器/断言器缺陷、门禁与 CLI
+
+- **生产败退与检查点（`src/domain/story-defeat-settlement.ts`、`src/scenes/world-scene.ts`、`src/domain/session-checkpoint.ts`、`src/session-handover.ts`，`dab14bc1`）**：团灭只对存在明确败退重试契约的遭遇上报 `lost`，普通非重试遭遇恢复检查点回到战前重新挑战（修复 `event-4` 被完成导致软锁）；团灭面板读旧档不再合并当前局古剑/败退进度；合并只在事件确实完成时生效，结算失败不写入半成品。
+- **自动规划器/宿主/覆盖台账（`tests/support/campaign-planner.ts`、`playthrough-harness.ts`、`campaign-coverage.ts`，`a1ce5c37`）**：修复 weaken 未触发死循环、coverNeededPlan 400 项截断、`saveLoadRoundtrip` random draws 未恢复、`replayActions` 不支持 `lose-encounter`、覆盖计数与成功前记账、分叉失败未进入 issues、分叉台账未按 baseline 取 delta；`repeatQuests` 只记 `quest.repeat` 任务，清理死代码与 `flagCountThreshold`。
+- **独立断言器（`tests/support/playthrough-oracle*.ts`，`389a1ad8`）**：修复 I-05 合法等待恒真、I-02 头顶图标自证循环、遭遇 definitionId 观测丢失、脚本等待门禁、回血误报、无出口地图落点、requireCoverage 空观测；校准种子更新为 26 个；真实 planner 全检查点接入仍为后续项。
+- **门禁与扫描（`tools/playthrough-simulation.ts`、`lint-code.ts`、`content-read-scan.ts`、`test-affected.ts`、`.githooks/`，`a35d6c29`）**：`@playthrough-sim` 完整前导注释/BOM/fail-closed 扫描，拒绝删除 lint ratchet，别名/命名空间导入与 for...of 内容扫描，生成器/地点审计传递依赖，pre-push 逐 ref 与 origin/main 优先，`.mjs/.js` 纳入 lint，debug override/prototype/browser 规则绕过修复，`test:story-playthrough` 自动发现标记测试。
+- **CLI、契约与文档**：`run-story-playthrough` 按 `success` 退出、选项组合与参数预检返回 2、移除死别名 `--side-quests-during-route`、新增 `--merge-report` 合并报告（`47e65ee6`）；事件 `priority` 纳入剧情行为契约快照（`59913a9c`）；清理过期设计文档、重复日志与叙述性注释（`9532aac4`）。
+
+---
+
 ## [2026-12-23] update | 模拟真实游玩测试加 `@playthrough-sim` 标记，默认不自动运行
 
 - **测试标记与默认跳过（`tools/playthrough-simulation.ts`、`tools/test.ts`、`tools/test-affected.ts`、六个体感游玩测试文件）**：`campaign-playthrough`、`story-full-playthrough`、`playthrough-oracle`、`story-oracle-calibration`、`story-ui-dom-playthrough`、`playthrough-save-persistence` 首行统一加 `// @playthrough-sim` 标记；`npm test` / `test:all` / `test:affected` / `audit:story:full` / `release:story` 默认跳过，只有用户明确要求时通过 `npm run test:story-playthrough` 或显式 `--allow-playthrough-sim` 运行；补 `tests/test-runner.test.ts` 与 `tests/test-affected.test.ts` 回归。同步 `AGENTS.md`、`tests/AGENTS.md`、`tools/AGENTS.md`、[story-and-quests.md](story-and-quests.md) 与防造假技能说明。
@@ -1126,13 +1136,3 @@
 - **运行时贴图与出口（`src/rendering/challenge-overlays.ts`、`src/rendering/map-assets.ts`、`src/scenes/world-prefetch.ts`、`tools/asset-keep.ts`、`tools/build-web-packs.ts`）**：43 张覆盖地图在主游戏运行时改用 `public/assets/challenge/maps/<id>/{ground,canopy}.webp`，原图保留给工作台与离线校验；49 扇新出口写入各地图 `exits`，成对出口落到对端落点，单向补门通过 `arrival` 声明目标落点与朝向，并在 `campaign.exitRules` 以 `quest-453` 完成条件门控，主线未完成时出口不触发，覆盖贴图与地形碰撞始终生效。
 - **地形碰撞与清理（43 张覆盖地图 JSON、`public/content/`、`public/assets/maps/`）**：按 `tools/challenge-regions/*-paint.ts` 同步 29 张地图的 243 个 `blocked` 格，打通新画通道并封住新画崖壁、台地边缘与墙体，基线登记于 `tests/fixtures/challenge-terrain-collision.json`；删除 29 张无剧情、事件、出口或运行时引用的地图，保留 5 张仍被剧情事件与舞台引用的地图，当前共 387 张地图。
 - **测试与验证**：`npm run typecheck`、`typecheck:tools`、`lint:code`、`lint:wiki`、`validate:content`、`convert-maps-webp --check`、`test:content-build`、`npm run build`、`audit:assets` 与相关单测通过。
-
----
-
-## [2026-12-23] feat | 测试底座收口与真实剧情自动通关体系
-
-- **方案评审与修订（`design/story-testing-masterplan/`）**：6 个只读评审核对两份原方案的仓库事实、接口、架构、测试可信度、执行顺序与内容覆盖，修订记录写入 `03-review-findings.md`；修正了 192 个遭遇与 191 个唯一遭遇/145 个带 barriers、战败走检查点回滚、30% 捕获阈值、存档只在稳定边界生成、Node 无法直接运行真实 Phaser 等事实。
-- **测试底座（`src/domain/world-entity-visibility.ts`、`src/domain/interaction.ts`、`src/scenes/`、`tests/support/`）**：新增 `projectVisibleMapEntities` 与 `resolveWorldEntityInteraction` 作为可见实体与交互分流的唯一实现，修复导航可见性缓存键；迁移 `quest-segment-save` 与 `main-story-presentation-batch3` 到自然前置运行并删除造假驱动 `tests/support/quest-segment.ts`，清理 `story-headless-*` 命令式分支；`sequel-test-helpers.ts` 的 debug override 归零。
-- **门禁与存量清理（`tools/lint-code.ts`、`tools/test-affected.ts`、`tools/content-read-scan.ts`、`.githooks/`、`package.json`）**：清理测试目录 100 处显式 `any`、13 处内联 `import(...)` 类型与 18 个文件的原型篡改；新增 `no-prototype-tampering`、`no-browser-automation`、`no-imperative-test-speaker-fabrication`、`no-quest-debug-override-leak` 规则与 `tools/lint-code-ratchet.json` 基线（20 个测试文件 100 次，只降不升）；内容桶分析改为 AST + 常量折叠并补齐生成器 `--check` 校验器；`pre-commit` 拦截半暂存与调高基线，`pre-push` 不再静默跳过；`audit:story:fast` 纳入 `story:generators-check`，`audit:story:full` 成为真超集。
-- **自动通关与玩家路径（`tests/support/playthrough-harness.ts`、`campaign-planner.ts`、`playthrough-oracle*.ts`、`tests/story-*.test.ts`、`tools/run-story-playthrough.ts`）**：基于真实 Session/Director/GameUI/演出逻辑/遭遇与寻路规则建立确定性自动玩家；实现 I-01 至 I-13 独立断言器与 23 个历史缺陷校准种子；规划器自然推进到中篇任务并输出覆盖台账与 `issues.jsonl`，支持路线、`--from-save` 与 20 个里程碑导出配置；新增真实 DOM 点击链与正式存档落盘恢复测试。
-- 验证：`npm run lint:code`（1206 文件 0 违规）、`npm run typecheck`、`npm run typecheck:tools`、`npm run audit:story:fast`、`npm run audit:story:full`、门禁与自动通关测试、`npm run lint:wiki` 通过；无浏览器环境下的 WebGL 像素、CSS 布局、音频与真机触屏仍由人工验收。
