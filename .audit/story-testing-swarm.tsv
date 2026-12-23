@@ -1,0 +1,16 @@
+ts	phase	decision	why	evidence	result
+2026-12-23T04:30:00+09:00	review	6 个只读评审核对两份方案	design 需要基于仓库事实修订，不能按猜测施工	design/story-testing-masterplan/03-review-findings.md	revised plans written
+2026-12-23T04:40:00+09:00	plan1	修订两份方案并拆出并行任务	review 发现宿主和断言不可按原稿执行	03-review-findings.md	commit 3fccebc3
+2026-12-23T05:33:00+09:00	plan1	收敛可见实体与交互单点，删除 quest-segment 并迁移用例	清理测试造假入口并统一玩家规则	commit 56913bcd	663 项受影响测试通过
+2026-12-23T05:35:00+09:00	plan1	清理测试原型篡改、any 与内联导入类型，sequel-test-helpers 归零	测试目录必须真实构造禁用捷径	commits 27991c89 c7c44822, lint-code 9b5f0f05	lint-code 1202 文件零违规
+2026-12-23T05:36:00+09:00	plan1	加固 test-affected、生成器校验与 Git 钩子	门禁漏跑会让假绿通过	commit 27cda20f	门禁测试 42 项通过
+2026-12-23T05:40:00+09:00	plan2	自动通关宿主跑通序章并定义断言骨架	先用真实逻辑垂直切片测基准	commit aa57875c	25 步 3 遭遇通过
+2026-12-23T05:42:00+09:00	plan2	实现 I-01 至 I-13 独立断言器与 23 个校准种子	断言不能自证循环，缺陷必须可定位	commit 8c2c7717	19 项 oracle 测试通过
+2026-12-23T05:43:00+09:00	plan2	新增 DOM 点击链与正式存档持久化往返测试	补上玩家屏幕操作与落盘恢复路径	commit cd7a984b + b1098e41	6 项测试通过
+2026-12-23T08:12:00+09:00	plan2	主路线从真实新局自然推进到 quest-453	show real playthrough reaches original ending without debug overrides	commit 0c497e3c, /tmp/main-cli-final.log	completed 253/253 main, 1256 steps, 0 issues
+2026-12-23T08:14:00+09:00	plan2	四条结局路线并行从真实新局跑到各自结局事件	each ending must be reachable by real player actions	true/dark/winter/bittersweet reports	317/317 main each, ending event completed, 0 issues, ~703-732s parallel
+2026-12-23T08:27:00+09:00	plan2	主路线追加完成支线模式	side quests are part of real playthrough	commit 6fa89635 + side-main report	quests 380/422, side 96/105, 0 issues
+2026-12-23T08:22:00+09:00	plan2	七职业矩阵跑到 quest-44	class-specific reward and wardrobe paths need real runs	/tmp/matrix-final.json	classes 7/7, 131.7s
+2026-12-23T09:13:00+09:00	plan2	true 路线途中接支线 + 重复任务二周期跑通	single save can naturally cover all 422 quests and repeat cycles	commit 0611b5be, /tmp/full-true-side-result.json	422/422 quests, 105/105 side, 11/11 repeat, 189/191 encounters, 0 issues
+2026-12-23T09:15:00+09:00	plan2	选择分叉循环与多路线检查点合并覆盖	replay all menu rounds and route-specific choices from stable saves	commit 0611b5be	choiceCases 207/254, skipHandover 2/2, 47 listed gaps
+2026-12-23T09:17:00+09:00	report	写执行报告并复制 20 个里程碑存档	human needs verifiable summary and quick scene access	design/story-testing-masterplan/04-execution-report.md, .diagnostics/playthrough/milestones/	20/20 milestones readable

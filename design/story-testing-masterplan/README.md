@@ -1,6 +1,6 @@
 # 剧情与任务自动化测试总控说明书（评审修订版）
 
-本目录保存两份施工图和一轮多视角评审的结论。计划在落地前经过 6 个只读评审会话核对仓库事实，修订记录见 [03-review-findings.md](03-review-findings.md)。
+本目录保存两份施工图、多视角评审结论、评审修订记录与执行报告。计划在落地前经过 6 个只读评审会话核对仓库事实，修订记录见 [03-review-findings.md](03-review-findings.md)，实际落地内容、实测数据与问题台账见 [04-execution-report.md](04-execution-report.md)。
 
 ## 两份方案解决的问题
 
@@ -32,7 +32,8 @@ npm run typecheck
 npm run typecheck:tools
 npm run audit:story:fast
 npm run audit:story:full
+npm run test:story-playthrough
 npm run lint:wiki
 ```
 
-全战役自动通关矩阵在方案二落地后使用 `npm run audit:story:matrix`，支持 `--route`、`--from-save`、`--until-quest` 与 `--export-milestones`，故障台账与复现命令写入 `.diagnostics/playthrough/`。
+自动通关命令见 `node tools/run-story-playthrough.ts --help`：`main`、`true`、`dark`、`winter`、`bittersweet` 路线、`--matrix-classes`、`--complete-side-quests`、`--forks`、`--from-save`、`--until-quest` 与 `--export-milestones`。`npm run audit:story:matrix` 是全职业、全路线、支线收尾与选择分叉的夜间/发布前总验，耗时较长，不进 pre-commit；故障台账与复现命令写入 `.diagnostics/playthrough/`。
