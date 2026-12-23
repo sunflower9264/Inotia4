@@ -2,15 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { StoryNode } from '../src/domain/story-graph.ts';
 import type { PerformanceAction } from '../src/domain/story-performance.ts';
-import { findVisibleEntity, type QuestHarness } from './support/quest-content-helpers.ts';
+import type { QuestHarness } from './support/quest-content-helpers.ts';
 import {
   acceptAvailableQuest,
+  acceptSequelQuestAtGiver,
   activeEncounterByPrefix,
   driveBaneHook,
   driveCindyHook,
   driveConfessionHook,
   driveMirrorHook,
   drivePrisonEscapeToQuest83,
+  drivePurgeHook,
   driveRedHatHook,
   driveRofiHook,
   eventOf,
@@ -227,31 +229,14 @@ test('Hook 2 后续事件（event-142 / event-147）红帽头领死后不复活�
 
 test('早中期抉择 Hook 3（event-145）：打晕贝恩写入 bane-spared，灭口写入 bane-killed', async () => {
   const cases = [
-    { choice: 'opt-0' as const, expected: 'story:sequel:bane-spared', opposite: 'story:sequel:bane-killed' },
-    { choice: 'opt-1' as const, expected: 'story:sequel:bane-killed', opposite: 'story:sequel:bane-spared' },
+    { choice: 'spared' as const, expected: 'story:sequel:bane-spared', opposite: 'story:sequel:bane-killed' },
+    { choice: 'killed' as const, expected: 'story:sequel:bane-killed', opposite: 'story:sequel:bane-spared' },
   ];
 
   for (const spec of cases) {
     await withRuntime(async h => {
-      acceptAvailableQuest(h, 'quest-83');
-      assert.equal(h.session.complete('quest-83'), true, 'quest-83 应可完成并触发 event-143');
-      await h.settle();
+      await driveBaneHook(h, spec.choice);
       assert.ok(h.session.runtimeState.completedEvents.includes('event-143'));
-      assert.equal(h.session.status('quest-84'), 'active', 'event-143 应接取 quest-84');
-
-      h.director.holdTriggers();
-      h.placeAtDestination({ map: 'south-pendrik-6312caf9', x: 376, y: 376, facing: 'north' });
-      h.director.releaseTriggers();
-
-      await h.director.enterRegion('event-144', 'south-pendrik-6312caf9');
-      await h.settle();
-      await winActiveEncounter(h, 'event-144-battle');
-
-      const ben = findVisibleEntity(h, 'south-pendrik-6312caf9', 'ben-a380d77f', 'npc-239');
-      h.queueChoices(spec.choice);
-      await h.director.interact(ben, content.world.actors[ben.actor]!);
-      await h.settle();
-
       assert.ok(h.session.runtimeState.completedEvents.includes('event-145'));
       assert.equal(h.session.flags.has(spec.expected), true);
       assert.equal(h.session.flags.has(spec.opposite), false);
@@ -262,21 +247,13 @@ test('早中期抉择 Hook 3（event-145）：打晕贝恩写入 bane-spared，�
 
 test('早中期抉择 Hook 4（event-174）：如实上报写入 purge-warned，隐瞒不报写入 purge-hidden', async () => {
   const cases = [
-    { choice: 'opt-0' as const, expected: 'story:sequel:purge-warned', opposite: 'story:sequel:purge-hidden' },
-    { choice: 'opt-1' as const, expected: 'story:sequel:purge-hidden', opposite: 'story:sequel:purge-warned' },
+    { choice: 'warned' as const, expected: 'story:sequel:purge-warned', opposite: 'story:sequel:purge-hidden' },
+    { choice: 'hidden' as const, expected: 'story:sequel:purge-hidden', opposite: 'story:sequel:purge-warned' },
   ];
 
   for (const spec of cases) {
     await withRuntime(async h => {
-      h.director.holdTriggers();
-      acceptAvailableQuest(h, 'quest-142');
-      h.placeAtDestination({ map: 'shadow-hall', x: 216, y: 264, facing: 'south' });
-      h.director.releaseTriggers();
-
-      h.queueChoices(spec.choice);
-      assert.equal(h.session.complete('quest-142'), true);
-      await h.settle();
-
+      await drivePurgeHook(h, spec.choice);
       assert.ok(h.session.runtimeState.completedEvents.includes('event-174'));
       assert.equal(h.session.flags.has(spec.expected), true);
       assert.equal(h.session.flags.has(spec.opposite), false);
@@ -412,7 +389,9 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
       withRuntime(async h => {
         if (withFlag) await spec.produceFlag(h);
         const dialogueStart = h.log.dialogues.length;
-        if (spec.phase === 'complete') acceptAvailableQuest(h, spec.questId);
+        if (spec.phase === 'complete') {
+          await acceptSequelQuestAtGiver(h, Number(spec.questId.slice('quest-seq-'.length)));
+        }
         if (spec.choice) h.queueChoices(spec.choice);
         await interactPlacement(h, spec.placementId);
         assert.deepEqual(h.log.errors, [], `${spec.label} 不应产生运行错误`);

@@ -265,6 +265,8 @@ test('续篇剧情测试与共享驱动禁止 script-complete 伪完成与直接
         '    applyStoryCommands: (commands: unknown[]) => void;',
         '    recordQuestFact: (...args: unknown[]) => void;',
         '    mark: (flag: string) => void;',
+        '    accept: (questId: string) => boolean;',
+        '    complete: (questId: string) => boolean;',
         '  },',
         '  director: { notify: (...args: unknown[]) => void },',
         ') {',
@@ -274,16 +276,25 @@ test('续篇剧情测试与共享驱动禁止 script-complete 伪完成与直接
         '  session.applyStoryCommands([{ type: "money-give", amount: 100 }]);',
         '  session.recordQuestFact("defeat", "enemy-1");',
         '  session.mark("story:test");',
+        '  session.accept("quest-seq-01");',
+        '  session.complete("quest-seq-01");',
         '  director.notify("event", "event-548", "map");',
         '}',
         '',
       ].join('\n'),
-      'tests/support/sequel-test-helpers.ts': 'export const fake = "script-complete";\n',
+      'tests/support/sequel-test-helpers.ts': [
+        'export const fake = "script-complete";',
+        'export const twice = (h: { session: { accept: (questId: string) => void } }) => {',
+        '  h.session.accept("a");',
+        '  h.session.accept("b");',
+        '};',
+        '',
+      ].join('\n'),
       'tests/other-story.test.ts': 'export const allowed = "script-complete";\n',
     },
   });
   const hits = lintCode(root).filter(violation => violation.rule === 'no-sequel-fake-story-state');
-  assert.equal(hits.filter(violation => violation.file === 'tests/sequel-fake.test.ts').length, 10);
-  assert.equal(hits.filter(violation => violation.file === 'tests/support/sequel-test-helpers.ts').length, 1);
+  assert.equal(hits.filter(violation => violation.file === 'tests/sequel-fake.test.ts').length, 12);
+  assert.equal(hits.filter(violation => violation.file === 'tests/support/sequel-test-helpers.ts').length, 2);
   assert.equal(hits.some(violation => violation.file === 'tests/other-story.test.ts'), false);
 });

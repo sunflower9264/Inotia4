@@ -73,6 +73,12 @@ const SPAWN_CALLS = new Set<string>(['spawn', 'spawnSync', 'exec', 'execSync', '
 const DEBUG_OVERRIDE_METHODS = new Set<string>(['forceAvailable', 'forceProgress', 'installTrustedState']);
 const SEQUEL_STORY_FORBIDDEN_LITERALS = new Set<string>(['script-complete', 'item-give', 'money-give']);
 const SEQUEL_STORY_DIRECT_STATE_CALLS = new Set<string>(['applyStoryCommands', 'recordQuestFact']);
+const SEQUEL_SESSION_ACCEPT_ALLOWANCE: Readonly<Record<string, number>> = {
+  'tests/support/sequel-test-helpers.ts': 1,
+};
+const SEQUEL_SESSION_COMPLETE_ALLOWANCE: Readonly<Record<string, number>> = {
+  'tests/support/sequel-test-helpers.ts': 1,
+};
 
 function isSequelStoryTestFile(rel: string): boolean {
   if (rel === 'tests/support/sequel-test-helpers.ts') return true;
@@ -657,6 +663,8 @@ function lintResolvedCode(rootDir: string, files: readonly string[]): LintViolat
     const isInSrc = rel.startsWith('src/');
     const isTestSupport = rel.startsWith('tests/support/') || rel.startsWith('tests/helpers/');
     const isSequelStoryFile = isSequelStoryTestFile(rel);
+    let sequelSessionAcceptCalls = 0;
+    let sequelSessionCompleteCalls = 0;
     const overrideCounts = new Map<string, number>();
     const ratchetEntry = ratchet.files?.[rel] ?? {};
     const prototypeAliases = isTests ? collectPrototypeAliases(sourceFile) : new Set<string>();
@@ -772,13 +780,38 @@ function lintResolvedCode(rootDir: string, files: readonly string[]): LintViolat
             message: `Sequel story tests must use real player actions instead of ${node.text}`,
           });
         }
-        if (ts.isCallExpression(node) && isSequelDirectStoryStateCall(calleeText(node.expression, sourceFile))) {
-          violations.push({
-            file: rel,
-            line,
-            rule: 'no-sequel-fake-story-state',
-            message: 'Sequel story tests must use real player actions instead of direct story state commands',
-          });
+        if (ts.isCallExpression(node)) {
+          const callee = calleeText(node.expression, sourceFile);
+          if (/(?:^|\.)session\.accept$/.test(callee)) {
+            sequelSessionAcceptCalls++;
+            if (sequelSessionAcceptCalls > (SEQUEL_SESSION_ACCEPT_ALLOWANCE[rel] ?? 0)) {
+              violations.push({
+                file: rel,
+                line,
+                rule: 'no-sequel-fake-story-state',
+                message: 'Sequel story tests must accept quests through real NPC or story events instead of Session.accept',
+              });
+            }
+          } else if (/(?:^|\.)session\.complete$/.test(callee)) {
+            sequelSessionCompleteCalls++;
+            const firstArgument = node.arguments[0];
+            const exceptionQuest = ts.isStringLiteralLike(firstArgument) && firstArgument.text === 'quest-453';
+            if (!exceptionQuest || sequelSessionCompleteCalls > (SEQUEL_SESSION_COMPLETE_ALLOWANCE[rel] ?? 0)) {
+              violations.push({
+                file: rel,
+                line,
+                rule: 'no-sequel-fake-story-state',
+                message: 'Sequel story tests must complete quests through real ready placement or NPC interaction instead of Session.complete',
+              });
+            }
+          } else if (isSequelDirectStoryStateCall(callee)) {
+            violations.push({
+              file: rel,
+              line,
+              rule: 'no-sequel-fake-story-state',
+              message: 'Sequel story tests must use real player actions instead of direct story state commands',
+            });
+          }
         }
       }
 

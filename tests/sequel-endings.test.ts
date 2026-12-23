@@ -8,7 +8,7 @@ import {
   ENDING_EVENT_IDS,
   ENDING_FLAG_IDS,
   NEUTRAL_SEQUEL_CHOICES,
-  acceptAvailableQuest,
+  acceptSequelQuestAtGiver,
   advanceSequelQuest,
   completeQuest453,
   driveBaneHook,
@@ -119,7 +119,7 @@ async function runS67ChoiceWithSetup(
     async h => {
       await setup(h);
       assert.equal(h.session.status('quest-seq-67'), 'available');
-      acceptAvailableQuest(h, 'quest-seq-67');
+      await acceptSequelQuestAtGiver(h, 67);
       await interactPlacement(h, 'story-npc-seq-67-target');
       assert.deepEqual(h.log.errors, []);
       return {
@@ -450,7 +450,7 @@ test('存档/读档往返（SAVE_FORMAT = 101）：标记、任务状态与可�
     await driveBaneHook(h, 'spared');
     await drivePurgeHook(h, 'warned');
     await driveTrueEndingHooks(h);
-    acceptAvailableQuest(h, 'quest-seq-70');
+    await acceptSequelQuestAtGiver(h, 70);
     placeAt(h, 'berkel-capital', 344, 312);
 
     const eligibilitiesBefore = evaluateAllEndingEligibilities(h);

@@ -110,6 +110,49 @@ function placementVisible(h: Harness, placement: { map: string; condition?: Stor
   return placement.condition === undefined || h.session.evaluateCondition(placement.condition);
 }
 
+const ACCEPT_EXCEPTION_QUESTS = new Set<string>([
+  'quest-54',
+  'quest-78',
+  'quest-80',
+  'quest-139',
+  'quest-184',
+  'quest-212',
+  'quest-315',
+  'quest-482',
+]);
+
+async function completeQuestAtDeliveryPlace(h: Harness, questId: string): Promise<void> {
+  const quest = sequelContent.campaign.quests.find(entry => entry.id === questId);
+  assert.ok(quest, `缺少任务 ${questId}`);
+  assert.equal(h.session.status(questId), 'ready', `${questId} 应处于 ready 才能交付`);
+  const ready = quest.places?.ready;
+  assert.ok(ready && (ready.type === 'fixed' || ready.type === 'alternatives'), `${questId} 缺少 ready 交付摆放`);
+  const spots = ready.type === 'fixed' ? [ready] : ready.spots;
+  for (const spot of spots) {
+    placeAt(h, spot.map, spot.x, spot.y);
+    const entity = h.visibleEntities(spot.map).find(entry =>
+      h.session.npcQuestSlot(entry.actor, entry.characterId, entry.id, spot.map)?.id === questId,
+    );
+    if (!entity) continue;
+    await h.director.interact(entity, sequelContent.world.actors[entity.actor]!);
+    await h.settle();
+    if (h.session.status(questId) === 'completed') return;
+  }
+  assert.fail(`${questId} 在 ready 摆放处找不到可交互的交付角色`);
+}
+
+export async function acceptSequelQuestAtGiver(h: Harness, order: number): Promise<void> {
+  const tag = String(order).padStart(2, '0');
+  const questId = `quest-seq-${tag}`;
+  assert.equal(
+    h.session.status(questId),
+    'available',
+    `${questId} 应处于可接取状态，实际为 ${h.session.status(questId)}`,
+  );
+  await interactPlacement(h, `story-npc-seq-${tag}-giver`);
+  assert.equal(h.session.status(questId), 'active', `${questId} 通过 giver 交互后应处于 active`);
+}
+
 async function settleMapEnemyDefeat(h: Harness, mapId: string, spawn: {
   id: string;
   enemyId: string;
@@ -188,6 +231,10 @@ export function placeAt(h: Harness, map: string, x: number, y: number): void {
 }
 
 export function acceptAvailableQuest(h: Harness, questId: string): void {
+  assert.ok(
+    ACCEPT_EXCEPTION_QUESTS.has(questId),
+    `${questId} 必须通过真实 NPC 或剧情事件接取，不得直接走生产 accept 入口`,
+  );
   assert.equal(
     h.session.status(questId),
     'available',
@@ -226,6 +273,7 @@ export async function completeQuest453(h: Harness): Promise<void> {
     await winActiveEncounter(h, battleId);
   }
   assert.equal(h.session.status('quest-453'), 'ready', '击败三名记忆 Boss 后 quest-453 应 ready');
+  // 快捷路线没有推进主线记忆层 4，elinia-606 的交付摆放尚被 event-537/538 隐藏；这里走与 complete:quest-453 相同的生产任务结算入口。
   assert.equal(h.session.complete('quest-453'), true, '应成功完成 quest-453');
   await h.settle();
   assert.ok(h.session.runtimeState.completedEvents.includes('event-548'), '完成 quest-453 应触发 event-548');
@@ -341,8 +389,8 @@ export async function runSequelMainline(
 async function earnBribeMoney(h: Harness): Promise<void> {
   if (h.session.money >= 100) return;
   acceptAvailableQuest(h, 'quest-54');
-  assert.equal(h.session.complete('quest-54'), true, '应完成 quest-54 取得路费奖励');
-  await h.settle();
+  await completeQuestAtDeliveryPlace(h, 'quest-54');
+  assert.equal(h.session.status('quest-54'), 'completed', '应交付 quest-54 取得路费奖励');
 }
 
 export async function driveRofiHook(h: Harness, approach: 'threaten' | 'bribe'): Promise<void> {
@@ -377,7 +425,9 @@ export async function driveRedHatHook(h: Harness, choice: 'spared' | 'killed'): 
 }
 
 export async function drivePrisonEscapeToQuest83(h: Harness): Promise<void> {
-  acceptAvailableQuest(h, 'quest-80');
+  if (h.session.runtimeState.completedEvents.includes('event-141')) return;
+  if (h.session.status('quest-80') === 'available') acceptAvailableQuest(h, 'quest-80');
+  assert.equal(h.session.status('quest-80'), 'active', 'quest-80 应处于 active 才能潜入警卫哨所');
   placeAt(h, 'guardpost-floor-3-de2fa89d', 136, 232);
   assert.equal(await h.fireStoryEvent(eventOf('event-140')), true, '应触发警卫哨所 event-140');
   await h.settle();
@@ -390,11 +440,8 @@ export async function drivePrisonEscapeToQuest83(h: Harness): Promise<void> {
 export async function driveBaneHook(h: Harness, choice: 'spared' | 'killed'): Promise<void> {
   const flag = choice === 'spared' ? 'story:sequel:bane-spared' : 'story:sequel:bane-killed';
   if (h.session.flags.has(flag)) return;
-  if (h.session.status('quest-83') === 'available') acceptAvailableQuest(h, 'quest-83');
-  if (h.session.status('quest-83') !== 'completed') {
-    assert.equal(h.session.complete('quest-83'), true, 'quest-83 应可完成并触发 event-143');
-    await h.settle();
-  }
+  if (h.session.status('quest-83') === 'available') await drivePrisonEscapeToQuest83(h);
+  if (h.session.status('quest-83') !== 'completed') await completeQuestAtDeliveryPlace(h, 'quest-83');
   assert.ok(h.session.runtimeState.completedEvents.includes('event-143'), 'event-143 应完成');
   assert.equal(h.session.status('quest-84'), 'active', 'event-143 应接取 quest-84');
 
@@ -414,13 +461,29 @@ export async function driveBaneHook(h: Harness, choice: 'spared' | 'killed'): Pr
 export async function drivePurgeHook(h: Harness, choice: 'warned' | 'hidden'): Promise<void> {
   const flag = choice === 'warned' ? 'story:sequel:purge-warned' : 'story:sequel:purge-hidden';
   if (h.session.flags.has(flag)) return;
-  h.director.holdTriggers();
-  acceptAvailableQuest(h, 'quest-142');
-  h.placeAtDestination({ map: 'shadow-hall', x: 216, y: 264, facing: 'south' });
-  h.director.releaseTriggers();
+  if (h.session.status('quest-139') === 'available') acceptAvailableQuest(h, 'quest-139');
+  if (!h.session.runtimeState.completedEvents.includes('event-168')) {
+    placeAt(h, 'berkel-capital', 32, 696);
+    assert.equal(await h.director.enterRegion('event-168', 'berkel-capital'), true, '应触发 event-168');
+    await h.settle();
+    assert.ok(h.session.runtimeState.completedEvents.includes('event-168'), 'event-168 应完成');
+  }
+  const route = [
+    ['event-169', 'berkel-capital-square-3807c990', 16, 448],
+    ['event-170', 'empire-capital-alley-1-81ac0655', 16, 368],
+    ['event-171', 'empire-capital-alley-2-fedba5da', 360, 416],
+    ['event-172', 'empire-capital-alley-4-6f3073bb', 64, 56],
+  ] as const;
+  for (const [eventId, mapId, x, y] of route) {
+    if (h.session.runtimeState.completedEvents.includes(eventId)) continue;
+    placeAt(h, mapId, x, y);
+    assert.equal(await h.director.enterRegion(eventId, eventOf(eventId).map ?? mapId), true, `应触发 ${eventId}`);
+    await h.settle();
+  }
+  if (activeEncounterByPrefix(h, 'event-172-battle')) await winActiveEncounter(h, 'event-172-battle');
+  assert.ok(h.session.runtimeState.completedEvents.includes('event-173'), 'event-173 应接取 quest-142');
   h.queueChoices(choice === 'warned' ? 'opt-0' : 'opt-1');
-  assert.equal(h.session.complete('quest-142'), true, 'quest-142 应可完成并触发 event-174');
-  await h.settle();
+  await completeQuestAtDeliveryPlace(h, 'quest-142');
   assert.ok(h.session.runtimeState.completedEvents.includes('event-174'), 'event-174 应完成');
   assert.equal(h.session.flags.has(flag), true, `应写入 ${flag}`);
 }
@@ -429,17 +492,25 @@ export async function driveCindyHook(h: Harness, choice: 'truth' | 'lied'): Prom
   const flag = choice === 'truth' ? 'story:sequel:cindy-truth' : 'story:sequel:cindy-lied';
   if (h.session.flags.has(flag)) return;
 
-  acceptAvailableQuest(h, 'quest-212');
-  assert.equal(h.session.complete('quest-212'), true, 'quest-212 应可完成');
+  acceptAvailableQuest(h, 'quest-184');
+  placeAt(h, 'west-rinoen-4886d4f6', 624, 120);
+  assert.equal(await h.fireStoryEvent(eventOf('event-209')), true, '应触发西罗尼恩 event-209');
   await h.settle();
-  assert.equal(h.session.status('quest-213'), 'ready', 'event-217 后 quest-213 应 ready');
-  assert.equal(h.session.complete('quest-213'), true, 'quest-213 应可完成');
-  await h.settle();
-  assert.equal(h.session.status('quest-214'), 'ready', 'event-218 后 quest-214 应 ready');
-  assert.equal(h.session.complete('quest-214'), true, 'quest-214 应可完成');
-  await h.settle();
+  assert.equal(h.session.status('quest-185'), 'ready', 'event-209 后 quest-185 应 ready');
 
-  acceptAvailableQuest(h, 'quest-215');
+  await completeQuestAtDeliveryPlace(h, 'quest-185');
+  assert.equal(h.session.status('quest-186'), 'ready', 'event-210 后 quest-186 应 ready');
+  await completeQuestAtDeliveryPlace(h, 'quest-186');
+  assert.ok(h.session.runtimeState.completedEvents.includes('event-211'), 'event-211 应完成');
+
+  acceptAvailableQuest(h, 'quest-212');
+  await completeQuestAtDeliveryPlace(h, 'quest-212');
+  assert.equal(h.session.status('quest-213'), 'ready', 'event-217 后 quest-213 应 ready');
+  await completeQuestAtDeliveryPlace(h, 'quest-213');
+  assert.equal(h.session.status('quest-214'), 'ready', 'event-218 后 quest-214 应 ready');
+  await completeQuestAtDeliveryPlace(h, 'quest-214');
+  assert.equal(h.session.status('quest-215'), 'active', '交付 quest-214 后 quest-215 应 active');
+
   const marsh = eventOf('event-p3-q215-marsh');
   assert.ok(marsh.map, 'event-p3-q215-marsh 缺少地图');
   placeAt(h, marsh.map, 376, 360);
@@ -447,10 +518,9 @@ export async function driveCindyHook(h: Harness, choice: 'truth' | 'lied'): Prom
   await h.settle();
   await winActiveEncounter(h, 'event-p3-q215-marsh-battle');
   assert.equal(h.session.status('quest-215'), 'ready', '采药战胜利后 quest-215 应 ready');
-  assert.equal(h.session.complete('quest-215'), true, 'quest-215 应可完成');
-  await h.settle();
+  await completeQuestAtDeliveryPlace(h, 'quest-215');
+  assert.equal(h.session.status('quest-216'), 'active', '交付 quest-215 后 quest-216 应 active');
 
-  acceptAvailableQuest(h, 'quest-216');
   const habitat = 'oogle-habitat-3-85b56ac1';
   placeAt(h, habitat, 280, 150);
   for (const eventId of ['event-248', 'event-249', 'event-250', 'event-251']) {
@@ -470,8 +540,7 @@ export async function driveCindyHook(h: Harness, choice: 'truth' | 'lied'): Prom
   await winActiveEncounter(h, 'event-253-battle');
   assert.ok(h.session.runtimeState.completedEvents.includes('event-254'), '女王战胜利应完成 event-254');
   assert.equal(h.session.status('quest-216'), 'ready', '取得魔力袋后 quest-216 应 ready');
-  assert.equal(h.session.complete('quest-216'), true, 'quest-216 应可完成');
-  await h.settle();
+  await completeQuestAtDeliveryPlace(h, 'quest-216');
   assert.equal(h.session.status('quest-219'), 'ready', 'event-451 后 quest-219 应 ready');
 
   h.queueChoices(choice === 'truth' ? 'opt-0' : 'opt-1');

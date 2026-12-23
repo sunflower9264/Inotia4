@@ -6,7 +6,7 @@ import { createWorldBindings } from '../tools/sequel-integration/world-bindings.
 import { SEQUEL_QUESTS } from '../tools/warrior-viewer/sequel/index.ts';
 import { findVisibleEntity } from './support/quest-content-helpers.ts';
 import {
-  acceptAvailableQuest,
+  acceptSequelQuestAtGiver,
   activeEncounterByPrefix,
   advanceSequelQuest,
   bfsReachableMaps,
@@ -211,9 +211,7 @@ test('原版 Boss 战斗事件地图限定与 event-546 防劫持：在 #S66 圣
   }
 
   await withRuntime(async h => {
-    h.director.holdTriggers();
-    acceptAvailableQuest(h, 'quest-seq-66');
-    h.director.releaseTriggers();
+    await acceptSequelQuestAtGiver(h, 66);
 
     await interactPlacement(h, 'story-npc-seq-66-target');
     const enc66 = activeEncounterByPrefix(h, 'event-seq-66-battle');
@@ -228,9 +226,7 @@ test('原版 Boss 战斗事件地图限定与 event-546 防劫持：在 #S66 圣
   }, { progressThrough: 65 });
 
   await withRuntime(async h => {
-    h.director.holdTriggers();
-    acceptAvailableQuest(h, 'quest-seq-70');
-    h.director.releaseTriggers();
+    await acceptSequelQuestAtGiver(h, 70);
 
     await interactPlacement(h, 'story-npc-seq-70-target');
     const enc70 = activeEncounterByPrefix(h, 'event-seq-70-battle');
@@ -247,7 +243,7 @@ test('原版 Boss 战斗事件地图限定与 event-546 防劫持：在 #S66 圣
 test('终局连贯实机 E2E（#S67 -> #S68 -> #S69 -> #S70 -> 真结局）：自动传送入黑暗空间并最终落脚 berkel-capital@(344,312)', async () => {
   await withRuntime(async h => {
     await driveTrueEndingHooks(h);
-    acceptAvailableQuest(h, 'quest-seq-67');
+    await acceptSequelQuestAtGiver(h, 67);
 
     h.queueChoices('opt-0');
     await interactPlacement(h, 'story-npc-seq-67-target');
@@ -342,9 +338,7 @@ test('反派幕间剧不传送玩家（event-seq-14 / 32 / 58-complete）：反�
     assert.equal(landingStage.playerVisible, true);
 
     await withRuntime(async h => {
-      h.director.holdTriggers();
-      acceptAvailableQuest(h, spec.questId);
-      h.director.releaseTriggers();
+      await acceptSequelQuestAtGiver(h, Number(spec.questId.slice('quest-seq-'.length)));
 
       await interactPlacement(h, spec.targetPlacementId);
       assert.equal(h.session.status(spec.questId), 'completed');
@@ -390,9 +384,7 @@ test('无伪造替身说话人：#S07 由踏入罗尼恩村自动接取无多余
   assert.notEqual(target70.actor, 'story-berkel-soldier-1b19f909');
 
   await withRuntime(async h => {
-    h.director.holdTriggers();
-    acceptAvailableQuest(h, 'quest-seq-70');
-    h.director.releaseTriggers();
+    await acceptSequelQuestAtGiver(h, 70);
     placeAt(h, 'dark-space-b5a13a13', target70.x, target70.y);
     const visibleTarget70 = findVisibleEntity(h, 'dark-space-b5a13a13', 'enemy-dark-forces-of-evil-1', 'story-npc-seq-70-target');
     assert.equal(visibleTarget70.actor, 'enemy-dark-forces-of-evil-1');
