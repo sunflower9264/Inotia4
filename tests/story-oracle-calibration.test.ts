@@ -1,4 +1,3 @@
-// @playthrough-sim 模拟真实游玩测试：除非用户明确要求，不要运行
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
@@ -11,8 +10,6 @@ import {
   buildCalibrationScenarios,
   independentOfficialLedger,
 } from './support/playthrough-oracle-fixtures.ts';
-import { createPlaythroughHarness } from './support/playthrough-harness.ts';
-import { observePlaythroughHarness } from './support/playthrough-oracle-harness.ts';
 import { loadOfficialQuestContent } from './support/quest-content.ts';
 
 function issueCodes(issues: readonly OracleIssue[]): string[] {
@@ -82,28 +79,5 @@ test('历史缺陷种子校准：干净基线通过、植入缺陷精确触发�
     const otherCodes = ORACLE_CODES.map(entry => entry.code).filter(code => code !== seed.expectedCode);
     const onlyTarget = oracle.evaluate(scenario.defect, { disabledCodes: otherCodes });
     assert.deepEqual(issueCodes(onlyTarget), [seed.expectedCode], `${seed.id} 只启用目标断言时仍应捕获缺陷`);
-  }
-});
-
-test('真实序章宿主适配器干净基线：新局与接取任务后全部断言零误报', async () => {
-  const harness = createPlaythroughHarness({ targetQuestId: 'grafton-mission' });
-  const oracle = createPlaythroughOracle();
-  try {
-    await harness.startNewGame();
-    const opening = observePlaythroughHarness(harness);
-    assert.equal(opening.mapId, 'shadow-camp');
-    assert.equal(opening.state.completedEvents.includes('event-0'), true);
-    const openingIssues = oracle.evaluate({ harness, observation: opening, stepName: 'opening' });
-    assert.deepEqual(openingIssues, [], `新局观察应零误报：${issueText(openingIssues)}`);
-
-    await harness.triggerEvent('event-1');
-    await harness.confirmPopup();
-    const accepted = observePlaythroughHarness(harness);
-    assert.equal(accepted.state.quests['grafton-mission'], 'active');
-    assert.equal(accepted.state.completedEvents.includes('event-1'), true);
-    const acceptedIssues = oracle.evaluate({ harness, stepName: 'accepted' });
-    assert.deepEqual(acceptedIssues, [], `自动从宿主读取观察时也应零误报：${issueText(acceptedIssues)}`);
-  } finally {
-    harness.dispose();
   }
 });

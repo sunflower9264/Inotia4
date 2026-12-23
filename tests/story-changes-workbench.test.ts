@@ -158,7 +158,20 @@ function detailByQuestId(questId: string): StoryChangeQuestDetail {
 }
 
 test('统计口径与基线元数据精确一致，并支持自定义编辑摘要覆写', () => {
-  assert.equal(workbench.meta, STORY_CHANGES_BASELINE_META);
+  assert.equal(STORY_CHANGES_BASELINE.length, 271);
+  assert.equal(WORLD_STORY_MIGRATIONS.length, 5);
+  assert.equal(STORY_CHANGES_BASELINE_META.rawOriginalSha, '7f5578b6');
+  assert.equal(STORY_CHANGES_BASELINE_META.preOverhaulSha, '5e356d69');
+  assert.equal(STORY_CHANGES_BASELINE_META.totalQuestChanges, 271);
+  assert.equal(STORY_CHANGES_BASELINE_META.postOverhaulCount, 129);
+  assert.equal(STORY_CHANGES_BASELINE_META.preOverhaulOnlyCount, 142);
+  assert.equal(STORY_CHANGES_BASELINE_META.completeTextOnlyCount, 54);
+  assert.equal(STORY_CHANGES_BASELINE_META.worldMigrationCount, 5);
+  assert.equal(workbench.meta.rawOriginalSha, '7f5578b6');
+  assert.equal(workbench.meta.preOverhaulSha, '5e356d69');
+  assert.equal(workbench.meta.totalQuestChanges, 271);
+  assert.equal(workbench.meta.completeTextOnlyCount, 54);
+  assert.equal(workbench.meta.worldMigrationCount, 5);
   assert.equal(workbench.counts.totalQuests, 271);
   assert.equal(workbench.counts.totalQuests, STORY_CHANGES_BASELINE_META.totalQuestChanges);
   assert.equal(workbench.counts.completeTextOnlyQuests, 54);

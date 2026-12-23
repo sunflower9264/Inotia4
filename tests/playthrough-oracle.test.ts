@@ -5,6 +5,7 @@ import {
   ORACLE_CODES,
   createPlaythroughOracle,
   type OracleCheckContext,
+  type OracleIssue,
   type OracleObservation,
 } from './support/playthrough-oracle.ts';
 import type { CampaignQuest } from '../src/domain/campaign.ts';
@@ -17,6 +18,8 @@ import {
   makeState,
   minimalContent,
 } from './support/playthrough-oracle-fixtures.ts';
+import { createPlaythroughHarness } from './support/playthrough-harness.ts';
+import { observePlaythroughHarness } from './support/playthrough-oracle-harness.ts';
 import { loadOfficialQuestContent } from './support/quest-content.ts';
 
 function issuesOf(context: OracleCheckContext, codes?: readonly string[]) {
@@ -33,6 +36,10 @@ function onlyCode(context: OracleCheckContext, code: string) {
 
 function codeSet(issues: ReturnType<typeof issuesOf>) {
   return [...new Set(issues.map(issue => issue.code))].sort();
+}
+
+function issueText(issues: readonly OracleIssue[]): string {
+  return issues.map(issue => `[${issue.code}] ${issue.message}`).join('；');
 }
 
 function scenario() {
@@ -508,4 +515,27 @@ test('I-13：missing ID 需要明确不适用原因，未知 ID 必须失败', (
     coverage: { ...ledger, events: [...ledger.events, 'event-does-not-exist'] },
   };
   assert.deepEqual(onlyCode({ observation: extra }, 'I-13').map(issue => issue.code), ['I-13']);
+});
+
+test('真实序章宿主适配器干净基线：新局与接取任务后全部断言零误报', async () => {
+  const harness = createPlaythroughHarness({ targetQuestId: 'grafton-mission' });
+  const oracle = createPlaythroughOracle();
+  try {
+    await harness.startNewGame();
+    const opening = observePlaythroughHarness(harness);
+    assert.equal(opening.mapId, 'shadow-camp');
+    assert.equal(opening.state.completedEvents.includes('event-0'), true);
+    const openingIssues = oracle.evaluate({ harness, observation: opening, stepName: 'opening' });
+    assert.deepEqual(openingIssues, [], `新局观察应零误报：${issueText(openingIssues)}`);
+
+    await harness.triggerEvent('event-1');
+    await harness.confirmPopup();
+    const accepted = observePlaythroughHarness(harness);
+    assert.equal(accepted.state.quests['grafton-mission'], 'active');
+    assert.equal(accepted.state.completedEvents.includes('event-1'), true);
+    const acceptedIssues = oracle.evaluate({ harness, stepName: 'accepted' });
+    assert.deepEqual(acceptedIssues, [], `自动从宿主读取观察时也应零误报：${issueText(acceptedIssues)}`);
+  } finally {
+    harness.dispose();
+  }
 });

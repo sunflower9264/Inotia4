@@ -214,7 +214,6 @@ test('模拟真实游玩测试默认从受影响测试中剔除，只有显式�
     'tests/campaign-playthrough.test.ts',
     'tests/story-full-playthrough.test.ts',
     'tests/playthrough-oracle.test.ts',
-    'tests/story-oracle-calibration.test.ts',
     'tests/story-ui-dom-playthrough.test.ts',
     'tests/playthrough-save-persistence.test.ts',
   ]) {

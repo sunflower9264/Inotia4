@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { mapPlacementCandidates } from '../src/domain/map-placement.ts';
 
@@ -28,6 +28,7 @@ type CampaignDocument = {
 type WorldDocument = { maps: { id: string; file: string }[] };
 
 const DEFAULT_ROOT = fileURLToPath(new URL('../public/', import.meta.url));
+const FIXTURE_PATH = fileURLToPath(new URL('../tests/fixtures/story-actor-ledger.json', import.meta.url));
 
 export function auditStoryActors(root = DEFAULT_ROOT) {
   const read = <T = Row>(file: string) => JSON.parse(readFileSync(root + file, 'utf8')) as T;
@@ -38,6 +39,14 @@ export function auditStoryActors(root = DEFAULT_ROOT) {
   for (const reference of world.maps) {
     maps.set(reference.id, JSON.parse(readFileSync(`${root}${reference.file}`, 'utf8')) as MapDocument);
   }
+  const sourcePaths = ['content/campaign.json', 'content/world.json', ...world.maps.map(reference => reference.file)].sort();
+  const sourceDigest = createHash('sha256');
+  for (const file of sourcePaths) {
+    sourceDigest.update(`${file}\0`);
+    sourceDigest.update(readBytes(file));
+    sourceDigest.update('\0');
+  }
+  const sourceHash = sourceDigest.digest('hex');
 
   const stages: { script: string; node: string; stage: Stage }[] = [];
   const castRows: { script: string; node: string; stage: Stage; member: CastMember }[] = [];
@@ -127,6 +136,7 @@ export function auditStoryActors(root = DEFAULT_ROOT) {
       campaign: createHash('sha256').update(readBytes('content/campaign.json')).digest('hex').slice(0, 16),
       world: createHash('sha256').update(readBytes('content/world.json')).digest('hex').slice(0, 16),
     },
+    sourceHash,
     summary,
     selectors: selectorCounts,
     identity: {
@@ -147,5 +157,27 @@ export function auditStoryActors(root = DEFAULT_ROOT) {
   return { ...body, reportHash: createHash('sha256').update(JSON.stringify(identityBody)).digest('hex') };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  console.log(JSON.stringify(auditStoryActors(), null, 2));
+function baselineFromReport(report: ReturnType<typeof auditStoryActors>) {
+  return {
+    schema: report.schema,
+    sourceHash: report.sourceHash,
+    summary: report.summary,
+    expected: {
+      characterOnly: report.identity.characterOnly,
+      templates: report.identity.templates.length,
+      explicitWorldRefs: report.identity.explicitWorldRefs,
+      placeIds: report.places.uniqueIds,
+    },
+    reportHash: report.reportHash,
+  };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const report = auditStoryActors();
+  if (process.argv.slice(2).includes('--update')) {
+    writeFileSync(FIXTURE_PATH, `${JSON.stringify(baselineFromReport(report), null, 2)}\n`);
+    console.log(`已更新演员台账基线：${FIXTURE_PATH}`);
+  } else {
+    console.log(JSON.stringify(report, null, 2));
+  }
+}

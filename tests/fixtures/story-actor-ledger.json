@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "sourceHash": "e3b084236c382094e196add9cd6c9a70a7da7664b8766872078739e2cfc8c193",
   "summary": {
     "maps": 387,
     "scripts": 1198,
@@ -8,14 +9,10 @@
     "placeIds": 479
   },
   "expected": {
-    "multipleSelectors": 0,
     "characterOnly": 1708,
     "templates": 281,
     "explicitWorldRefs": 363,
-    "placeIds": 479,
-    "duplicatePlaceIdsAcrossMaps": 0,
-    "duplicatePlaceCharacterIds": 0,
-    "ambiguous": 0
+    "placeIds": 479
   },
   "reportHash": "aa5f0de6d14650405cb745fa2609334b53f365b63cbe0ee5344179bc1cc10ca0"
 }

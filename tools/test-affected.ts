@@ -536,6 +536,18 @@ function contentBucketForFile(rel: string): string | null {
   return null;
 }
 
+/** 夹具文件及其各级目录都可能被测试/支持代码以目录形式引用（如 fixtures/story-saves）。 */
+function fixtureLookupKeys(rel: string): string[] {
+  if (!rel.startsWith('tests/fixtures/')) return [rel];
+  const keys = [rel];
+  let dir = path.posix.dirname(rel);
+  while (dir.startsWith('tests/fixtures/') && dir !== 'tests/fixtures') {
+    keys.push(dir);
+    dir = path.posix.dirname(dir);
+  }
+  return keys;
+}
+
 export function analyzeAffected(
   root: string,
   rawChangedFiles: readonly string[],
@@ -636,8 +648,10 @@ export function analyzeAffected(
     // 1. 直接或传递导入依赖图（src / tools / tests）
     if (changed.startsWith('src/') || changed.startsWith('tools/') || changed.startsWith('tests/')) {
       const seeds = [changed];
-      const refReaders = graph.fixtureAndToolReaders.get(changed);
-      if (refReaders) seeds.push(...refReaders);
+      for (const key of fixtureLookupKeys(changed)) {
+        const refReaders = graph.fixtureAndToolReaders.get(key);
+        if (refReaders) seeds.push(...refReaders);
+      }
       const { direct, transitive } = collectTestImporters(seeds, graph.reverseImports, allTestsSet);
       for (const testFile of direct) {
         directTests.add(testFile);
