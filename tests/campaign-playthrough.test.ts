@@ -163,6 +163,8 @@ test('选择分叉从选择前稳定检查点强制其余 option 并真实计入
       }
       assert.ok(result.coverage.counts.choiceCases.executed > 2, '分叉后应覆盖多个 choiceCases');
       assert.ok(result.forks.executedChoiceCases.every(id => result.coverage.executedIds.choiceCases.includes(id)));
+      assert.ok(result.forks.executedChoiceCases.includes('event-408#choice-2:choice-10:option-0'), '循环菜单第二轮选项应被真实执行');
+      assert.ok(result.forks.executedChoiceCases.includes('event-415#choice-2:choice-11:option-0'), '循环菜单第二轮选项应被真实执行');
     } finally {
       result.harness.dispose();
     }

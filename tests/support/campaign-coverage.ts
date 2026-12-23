@@ -347,6 +347,14 @@ export class CampaignCoverageLedger {
     for (const id of ids) this.executedSets.choiceCases.add(id);
   }
 
+  /** 合并另一个真实运行台账的实际执行集合（检查点分叉观察到的 flags/choices/events/quests 等）。 */
+  mergeExecuted(other: CampaignCoverageLedger): void {
+    const sets = other.executedSetsSnapshot();
+    for (const category of CAMPAIGN_COVERAGE_CATEGORIES) {
+      for (const id of sets[category]) this.executedSets[category].add(id);
+    }
+  }
+
   executedSetsSnapshot(): CampaignCoverageSets {
     const result = emptySets();
     for (const category of CAMPAIGN_COVERAGE_CATEGORIES) {

@@ -3,7 +3,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { prepareSavedGame } from '../../src/application/saved-game.ts';
 import { nearInteractive } from '../../src/domain/chests.ts';
-import { withinInteractionRange } from '../../src/domain/interaction.ts';
+import { interactionCandidateRank, withinInteractionRange } from '../../src/domain/interaction.ts';
 import { overlapsFootRect } from '../../src/domain/navigation.ts';
 import type { CampaignQuest } from '../../src/domain/campaign.ts';
 import type { ChoiceOption } from '../../src/domain/content.ts';
@@ -75,6 +75,7 @@ export interface CampaignPlannerOptions {
   skipRandomDraws?: number;
   autoEquipClassReward?: boolean;
   completeSideQuests?: boolean;
+  sideQuestsDuringRoute?: boolean;
   forks?: boolean;
   forkDir?: string;
   forcedChoiceQueues?: Readonly<Record<string, readonly string[]>>;
@@ -143,6 +144,15 @@ export interface CampaignPlaythroughResult {
     blocked: { questId: string; status: string; reason: string }[];
   };
   forks?: ForkChoiceSummary;
+  repeatQuests?: {
+    questId: string;
+    status: string;
+    cycle: number;
+    completedCycles: number;
+    receiptCycle?: number;
+    receiptExperience?: number;
+    receiptMoney?: number;
+  }[];
   durationMs: number;
   harness: PlaythroughHarness;
 }
@@ -341,6 +351,7 @@ export class CampaignPlaythroughPlanner {
     }
     this.autoEquipClassReward = options.autoEquipClassReward ?? false;
     this.completeSideQuests = options.completeSideQuests ?? false;
+    this.sideQuestsDuringRoute = options.sideQuestsDuringRoute ?? this.completeSideQuests;
     this.forks = options.forks ?? false;
     this.forkDir = options.forkDir ?? '.diagnostics/playthrough/forks';
     for (const [choiceKey, values] of Object.entries(options.forcedChoiceQueues ?? {})) {
@@ -470,6 +481,7 @@ export class CampaignPlaythroughPlanner {
 
   private readonly autoEquipClassReward: boolean;
   private readonly completeSideQuests: boolean;
+  private readonly sideQuestsDuringRoute: boolean;
   private readonly forks: boolean;
   private readonly forkDir: string;
   private readonly forcedChoiceQueues = new Map<string, string[]>();
@@ -805,7 +817,15 @@ export class CampaignPlaythroughPlanner {
   }
 
   private sideQuestsEnabled(): boolean {
-    return this.completeSideQuests && this.targetReached();
+    return this.completeSideQuests && (this.sideQuestsDuringRoute || this.targetReached());
+  }
+
+  private questPlanningComplete(questId: string): boolean {
+    if (this.completeSideQuests) {
+      const quest = this.content.campaign.quests.find(entry => entry.id === questId);
+      if (quest?.repeat) return this.harness.session.questBook.completedCycles(questId) >= 2;
+    }
+    return this.questCompleted(questId);
   }
 
   private isRelevantQuest(quest: CampaignQuest): boolean {
@@ -1064,6 +1084,16 @@ export class CampaignPlaythroughPlanner {
       }
     }
     return undefined;
+  }
+
+  private entityInteractionAvailable(mapId: string, entity: ReturnType<PlaythroughHarness['visibleEntities']>[number]): boolean {
+    const actor = this.content.world.actors[entity.actor];
+    if (!actor) return false;
+    const session = this.harness.session;
+    const hasShop = this.content.shopActors?.has(entity.actor) ?? false;
+    if (interactionCandidateRank(entity, actor, session, hasShop, mapId) === null) return false;
+    const { cells } = this.harness.runtime.reachableCellsWithDynamicObstacles(mapId);
+    return cells.some(pt => withinInteractionRange(pt, entity, actor, !!entity.flip, hasShop));
   }
 
   private targetMapsForQuest(quest: CampaignQuest): string[] {
@@ -1758,7 +1788,7 @@ export class CampaignPlaythroughPlanner {
     const quests = new Map(this.content.campaign.quests.map(quest => [quest.id, quest]));
     const blocked: { questId: string; status: string; reason: string }[] = [];
     for (const questId of this.sideQuestIds()) {
-      if (this.questCompleted(questId)) continue;
+      if (this.questPlanningComplete(questId)) continue;
       const quest = quests.get(questId);
       const status = session.status(questId);
       const details: string[] = [];
@@ -1801,7 +1831,9 @@ export class CampaignPlaythroughPlanner {
             preferredMaps: this.targetMapsForQuest(quest),
           });
           if (!found) details.push(`接取 NPC ${giverId} 不在当前可达地图`);
-          else details.push(`接取 NPC ${giverId} 位于 ${found.mapId}，但未生成可接取动作${quest.offerScript ? `（offerScript ${quest.offerScript}）` : ''}`);
+          else if (!this.entityInteractionAvailable(found.mapId, found.entity)) {
+            details.push(`接取 NPC ${giverId} 位于 ${found.mapId}，但当前无正式交互资格或交互格不可达`);
+          } else details.push(`接取 NPC ${giverId} 位于 ${found.mapId}，但未生成可接取动作${quest.offerScript ? `（offerScript ${quest.offerScript}）` : ''}`);
         } else if (quest.offerScript) {
           details.push(`offerScript ${quest.offerScript} 未触发`);
         } else if ((quest.eventIds ?? []).length > 0) {
@@ -1901,10 +1933,10 @@ export class CampaignPlaythroughPlanner {
 
     const readyQuests = campaign.quests
       .filter(quest => session.status(quest.id) === 'ready' && this.isRelevantQuest(quest)
-        && !this.questCompleted(quest.id))
+        && !this.questPlanningComplete(quest.id))
       .sort((left, right) => (mainRank.get(left.id) ?? 999) - (mainRank.get(right.id) ?? 999));
     for (const quest of readyQuests) {
-      const rank = mainRank.get(quest.id) ?? 999;
+      const rank = mainRank.get(quest.id) ?? (this.groupKindByQuest.get(quest.id) === 'side' ? -100 : 999);
       const base = questPriority(rank, 30);
       let missingHandover = false;
       for (const item of quest.handoverItems ?? []) {
@@ -1975,7 +2007,7 @@ export class CampaignPlaythroughPlanner {
               preferredMaps: this.targetMapsForQuest(quest),
             })
           : undefined);
-        if (found) {
+        if (found && this.entityInteractionAvailable(found.mapId, found.entity)) {
           candidates.push({
             kind: 'interact',
             key: `interact:${found.mapId}:${found.entity.id}:ready:${quest.id}`,
@@ -1994,10 +2026,10 @@ export class CampaignPlaythroughPlanner {
 
     const activeQuests = campaign.quests
       .filter(quest => session.status(quest.id) === 'active' && this.isRelevantQuest(quest)
-        && !this.questCompleted(quest.id))
+        && !this.questPlanningComplete(quest.id))
       .sort((left, right) => (mainRank.get(left.id) ?? 999) - (mainRank.get(right.id) ?? 999));
     for (const quest of activeQuests) {
-      const rank = mainRank.get(quest.id) ?? 999;
+      const rank = mainRank.get(quest.id) ?? (this.groupKindByQuest.get(quest.id) === 'side' ? -100 : 999);
       const base = questPriority(rank, 20);
       const progress = session.quests.get(quest.id)?.goals ?? {};
       for (const goal of quest.goals) {
@@ -2052,7 +2084,7 @@ export class CampaignPlaythroughPlanner {
             ...(change?.actor ? { actor: change.actor } : {}),
             preferredMaps: this.targetMapsForQuest(quest),
           });
-          if (found) {
+          if (found && this.entityInteractionAvailable(found.mapId, found.entity)) {
             candidates.push({
               kind: 'interact',
               key: `interact:${found.mapId}:${found.entity.id}:goal:${quest.id}:${goal.id}`,
@@ -2117,13 +2149,13 @@ export class CampaignPlaythroughPlanner {
     const dependencyQuests = this.frontierDependencyQuests();
     const availableMain = campaign.quests
       .filter(quest => session.status(quest.id) === 'available' && this.isRelevantQuest(quest)
-        && !this.questCompleted(quest.id)
+        && !this.questPlanningComplete(quest.id)
         && (this.groupKindByQuest.get(quest.id) === 'side'
           || (mainRank.get(quest.id) ?? Number.POSITIVE_INFINITY) <= availableRankLimit
           || dependencyQuests.has(quest.id)))
       .sort((left, right) => (mainRank.get(left.id) ?? 999) - (mainRank.get(right.id) ?? 999));
     for (const quest of availableMain) {
-      const rank = mainRank.get(quest.id) ?? (this.groupKindByQuest.get(quest.id) === 'side' ? 300 : 999);
+      const rank = mainRank.get(quest.id) ?? (this.groupKindByQuest.get(quest.id) === 'side' ? -100 : 999);
       const base = questPriority(rank, 10) - (dependencyQuests.has(quest.id) ? 0 : 5);
       let accepted = false;
       if (quest.giver || quest.giverCharacterId) {
@@ -2132,7 +2164,7 @@ export class CampaignPlaythroughPlanner {
           ...(quest.giver ? { actor: quest.giver } : {}),
           preferredMaps: this.targetMapsForQuest(quest),
         });
-        if (found) {
+        if (found && this.entityInteractionAvailable(found.mapId, found.entity)) {
           accepted = true;
           candidates.push({
             kind: 'interact',
@@ -2346,23 +2378,64 @@ export class CampaignPlaythroughPlanner {
     this.forkProcessedChoiceCount = recorded.length;
   }
 
+  private choiceNodeValues(scriptId: string, nodeId: string): string[] {
+    const script = this.content.campaign.scripts[scriptId];
+    const node = script?.nodes.find(entry => entry.id === nodeId);
+    if (!node) return [];
+    const values = new Set<string>();
+    if (node.exit.type === 'choice') for (const value of Object.keys(node.exit.cases)) values.add(value);
+    for (const action of node.presentation) {
+      if (action.type === 'choice') for (const option of action.options) values.add(option.value);
+    }
+    return [...values];
+  }
+
+  private choiceMenuExitValue(scriptId: string, nodeId: string): string | undefined {
+    const script = this.content.campaign.scripts[scriptId];
+    const node = script?.nodes.find(entry => entry.id === nodeId);
+    if (!node || node.exit.type !== 'choice') return undefined;
+    const choiceKey = node.exit.choice;
+    const values = Object.keys(node.exit.cases);
+    for (const value of values) {
+      const events = this.indexes.choiceEvents.get(`${choiceKey}=${value}`) ?? [];
+      const loops = events.some(event => this.scriptNodes(event.script).some(entry =>
+        entry.exit.type === 'choice' && entry.exit.choice === choiceKey,
+      ));
+      if (!loops) return value;
+    }
+    return values.at(-1);
+  }
+
   private async executeForks(): Promise<ForkChoiceSummary> {
     const cases: ForkChoiceCase[] = [];
     const executedChoiceCases = new Set<string>();
-    const seenTargets = new Set<string>();
+    const executedChoiceIds = new Set<string>();
+    const queuedTargets = new Set<string>();
+    for (const entry of this.harness.recordedChoices) {
+      if (!entry.choiceKey) continue;
+      executedChoiceIds.add(`${entry.script ?? ''}#${entry.node ?? ''}:${entry.choiceKey}:${entry.value}`);
+    }
+    interface ForkTask {
+      script: string;
+      node: string;
+      choiceKey: string;
+      originalValue: string;
+      targetValue: string;
+      exitValue?: string;
+      choicesBefore: readonly { script?: string; node?: string; choiceKey?: string; value: string }[];
+      checkpointPath: string;
+      serialized: string;
+      draws: number;
+      replayActions: { kind: string; params?: Record<string, unknown> }[];
+      preStatuses: Map<string, string>;
+    }
+    const tasks: ForkTask[] = [];
     let checkpointCounter = 0;
     for (const record of this.forkRecords) {
       const choice = record.choice;
       if (!choice.choiceKey || !choice.script || !choice.node) continue;
-      const script = this.content.campaign.scripts[choice.script];
-      const node = script?.nodes.find(entry => entry.id === choice.node);
-      if (!node) continue;
-      const values = new Set<string>();
-      if (node.exit.type === 'choice') for (const value of Object.keys(node.exit.cases)) values.add(value);
-      for (const action of node.presentation) {
-        if (action.type === 'choice') for (const option of action.options) values.add(option.value);
-      }
-      if (values.size === 0) continue;
+      const values = this.choiceNodeValues(choice.script, choice.node);
+      if (values.length === 0) continue;
       checkpointCounter += 1;
       const safe = `${this.route}-${String(checkpointCounter).padStart(3, '0')}-${choice.script}-${choice.node}`.replace(/[^a-zA-Z0-9._-]/g, '_');
       const checkpointPath = path.resolve(process.cwd(), this.forkDir, `${safe}.json`);
@@ -2393,91 +2466,151 @@ export class CampaignPlaythroughPlanner {
       } catch {
         // 检查点格式由 harness 生成；解析失败时分支任务比较退化为空集合。
       }
+      const exitValue = this.choiceMenuExitValue(choice.script, choice.node);
       for (const targetValue of values) {
         if (targetValue === choice.value) continue;
         const choiceId = `${choice.script}#${choice.node}:${choice.choiceKey}:${targetValue}`;
-        if (seenTargets.has(choiceId)) continue;
-        seenTargets.add(choiceId);
-        const queues: Record<string, string[]> = {};
-        for (const earlier of record.actionChoices.slice(0, record.choiceIndex)) {
-          if (!earlier.choiceKey) continue;
-          (queues[earlier.choiceKey] ??= []).push(earlier.value);
-        }
-        (queues[choice.choiceKey] ??= []).push(targetValue);
-        let fork: CampaignPlaythroughPlanner | undefined;
-        let executed = false;
-        let committed = false;
-        let branchQuests: string[] = [];
-        let forkChoiceCases: string[] = [];
-        let error: string | undefined;
-        try {
-          const saved = JSON.parse(record.serialized) as NonNullable<PlaythroughHarnessOptionsSaved>;
-          fork = new CampaignPlaythroughPlanner({
-            route: this.route,
-            untilQuest: this.untilQuest,
-            content: this.content,
-            seed: this.seed,
-            saved,
-            skipRandomDraws: record.draws,
-            ...(this.classId ? { classId: this.classId } : {}),
-            forcedChoiceQueues: queues,
-            issuesPath: false,
-            checkpointPath: path.join(this.forkDir, '.fork-runtime.json'),
-          });
-          const targetRecorded = (): boolean => fork!.harness.recordedChoices.some(entry =>
-            entry.script === choice.script && entry.node === choice.node
-            && entry.choiceKey === choice.choiceKey && entry.value === targetValue,
-          );
-          for (const action of record.replayActions) {
-            await fork.harness.replayActions([action]);
-            if (targetRecorded()) break;
-          }
-          for (let round = 0; round < 30; round++) {
-            const popup = fork.harness.pendingPopup();
-            if (popup) {
-              await fork.harness.confirmPopup();
-              continue;
-            }
-            await fork.harness.wait(0);
-            if (!fork.harness.pendingPopup() && fork.harness.pendingChoiceValues.length === 0) break;
-          }
-          fork.harness.assertStable();
-          const recorded = fork.harness.recordedChoices;
-          executed = recorded.some(entry =>
-            entry.script === choice.script && entry.node === choice.node
-            && entry.choiceKey === choice.choiceKey && entry.value === targetValue,
-          );
-          const finalChoice = fork.harness.session.storyWorld.captureState().choices
-            .find(([key]) => key === choice.choiceKey)?.[1];
-          branchQuests = [...fork.harness.session.quests]
-            .filter(([id, state]) => ['active', 'ready', 'completed'].includes(state.status)
-              && !['active', 'ready', 'completed'].includes(preStatuses.get(id) ?? 'locked'))
-            .map(([id]) => id);
-          committed = executed && (finalChoice === targetValue || branchQuests.length > 0);
-          forkChoiceCases = recorded
-            .filter(entry => entry.choiceKey)
-            .map(entry => `${entry.script ?? ''}#${entry.node ?? ''}:${entry.choiceKey}:${entry.value}`);
-          for (const id of forkChoiceCases) executedChoiceCases.add(id);
-        } catch (caught) {
-          error = errorMessage(caught);
-        } finally {
-          fork?.harness.dispose();
-        }
-        cases.push({
-          choiceId,
+        if (executedChoiceIds.has(choiceId) || queuedTargets.has(choiceId)) continue;
+        queuedTargets.add(choiceId);
+        tasks.push({
           script: choice.script,
           node: choice.node,
           choiceKey: choice.choiceKey,
-          value: choice.value,
-          forcedValue: targetValue,
+          originalValue: choice.value,
+          targetValue,
+          ...(exitValue ? { exitValue } : {}),
+          choicesBefore: record.actionChoices.slice(0, record.choiceIndex),
           checkpointPath,
-          executed,
-          committed,
-          branchQuests,
-          executedChoiceCases: forkChoiceCases,
-          ...(error ? { error } : {}),
+          serialized: record.serialized,
+          draws: record.draws,
+          replayActions: record.replayActions,
+          preStatuses,
         });
       }
+    }
+    for (let taskIndex = 0; taskIndex < tasks.length; taskIndex++) {
+      const task = tasks[taskIndex]!;
+      const choiceId = `${task.script}#${task.node}:${task.choiceKey}:${task.targetValue}`;
+      if (executedChoiceIds.has(choiceId)) continue;
+      queuedTargets.add(choiceId);
+      const queues: Record<string, string[]> = {};
+      for (const earlier of task.choicesBefore) {
+        if (!earlier.choiceKey) continue;
+        (queues[earlier.choiceKey] ??= []).push(earlier.value);
+      }
+      (queues[task.choiceKey] ??= []).push(task.targetValue);
+      if (task.exitValue && task.exitValue !== task.targetValue) queues[task.choiceKey]!.push(task.exitValue);
+      let fork: CampaignPlaythroughPlanner | undefined;
+      let executed = false;
+      let committed = false;
+      let branchQuests: string[] = [];
+      let forkChoiceCases: string[] = [];
+      let error: string | undefined;
+      let recordedEntries: readonly { script?: string; node?: string; choiceKey?: string; value: string }[] = [];
+      try {
+        const saved = JSON.parse(task.serialized) as NonNullable<PlaythroughHarnessOptionsSaved>;
+        fork = new CampaignPlaythroughPlanner({
+          route: this.route,
+          untilQuest: this.untilQuest,
+          content: this.content,
+          seed: this.seed,
+          saved,
+          skipRandomDraws: task.draws,
+          ...(this.classId ? { classId: this.classId } : {}),
+          forcedChoiceQueues: queues,
+          issuesPath: false,
+          checkpointPath: path.join(this.forkDir, '.fork-runtime.json'),
+        });
+        const targetRecorded = (): boolean => fork!.harness.recordedChoices.some(entry =>
+          entry.script === task.script && entry.node === task.node
+          && entry.choiceKey === task.choiceKey && entry.value === task.targetValue,
+        );
+        for (const action of task.replayActions) {
+          await fork.harness.replayActions([action]);
+          if (targetRecorded()) break;
+        }
+        for (let round = 0; round < 30; round++) {
+          const popup = fork.harness.pendingPopup();
+          if (popup) {
+            await fork.harness.confirmPopup();
+            continue;
+          }
+          await fork.harness.wait(0);
+          if (!fork.harness.pendingPopup() && fork.harness.pendingChoiceValues.length === 0) break;
+        }
+        fork.harness.assertStable();
+        recordedEntries = fork.harness.recordedChoices;
+        executed = recordedEntries.some(entry =>
+          entry.script === task.script && entry.node === task.node
+          && entry.choiceKey === task.choiceKey && entry.value === task.targetValue,
+        );
+        const finalChoice = fork.harness.session.storyWorld.captureState().choices
+          .find(([key]) => key === task.choiceKey)?.[1];
+        branchQuests = [...fork.harness.session.quests]
+          .filter(([id, state]) => ['active', 'ready', 'completed'].includes(state.status)
+            && !['active', 'ready', 'completed'].includes(task.preStatuses.get(id) ?? 'locked'))
+          .map(([id]) => id);
+        committed = executed && (finalChoice === task.targetValue || branchQuests.length > 0
+          || recordedEntries.some(entry => entry.value !== task.targetValue));
+        forkChoiceCases = recordedEntries
+          .filter(entry => entry.choiceKey)
+          .map(entry => `${entry.script ?? ''}#${entry.node ?? ''}:${entry.choiceKey}:${entry.value}`);
+        for (const id of forkChoiceCases) {
+          executedChoiceCases.add(id);
+          executedChoiceIds.add(id);
+        }
+        const forkLedger = new CampaignCoverageLedger(this.content, {
+          route: this.route,
+          ...(this.classId ? { classId: this.classId } : {}),
+        });
+        forkLedger.observe(fork.harness);
+        this.ledger.mergeExecuted(forkLedger);
+        for (let index = 0; index < recordedEntries.length; index++) {
+          const entry = recordedEntries[index]!;
+          if (!entry.choiceKey || !entry.script || !entry.node) continue;
+          const values = this.choiceNodeValues(entry.script, entry.node);
+          if (values.length === 0) continue;
+          const exitValue = this.choiceMenuExitValue(entry.script, entry.node);
+          for (const sibling of values) {
+            if (sibling === entry.value) continue;
+            const siblingId = `${entry.script}#${entry.node}:${entry.choiceKey}:${sibling}`;
+            if (executedChoiceIds.has(siblingId) || queuedTargets.has(siblingId)) continue;
+            queuedTargets.add(siblingId);
+            tasks.push({
+              script: entry.script,
+              node: entry.node,
+              choiceKey: entry.choiceKey,
+              originalValue: entry.value,
+              targetValue: sibling,
+              ...(exitValue ? { exitValue } : {}),
+              choicesBefore: recordedEntries.slice(0, index),
+              checkpointPath: task.checkpointPath,
+              serialized: task.serialized,
+              draws: task.draws,
+              replayActions: task.replayActions,
+              preStatuses: task.preStatuses,
+            });
+          }
+        }
+      } catch (caught) {
+        error = errorMessage(caught);
+      } finally {
+        fork?.harness.dispose();
+      }
+      cases.push({
+        choiceId,
+        script: task.script,
+        node: task.node,
+        choiceKey: task.choiceKey,
+        value: task.originalValue,
+        forcedValue: task.targetValue,
+        checkpointPath: task.checkpointPath,
+        executed,
+        committed,
+        branchQuests,
+        executedChoiceCases: forkChoiceCases,
+        ...(error ? { error } : {}),
+      });
     }
     return {
       checkpointsRecorded: checkpointCounter,
@@ -2548,7 +2681,7 @@ export class CampaignPlaythroughPlanner {
         if (this.completeSideQuests && this.targetReached()) {
           const blockers = this.sideQuestBlockers();
           const sideIds = this.sideQuestIds();
-          const completed = sideIds.filter(id => this.questCompleted(id)).length;
+          const completed = sideIds.filter(id => this.questPlanningComplete(id)).length;
           stopReason = `到达目标：${this.untilQuest} 已完成${this.profile.endingEvent ? `，结局事件 ${this.profile.endingEvent} 已完成` : ''}；支线收尾 ${completed}/${sideIds.length}`
             + (blockers.length > 0 ? `；未完成：${blockers.map(entry => `${entry.questId}(${entry.reason})`).join('，')}` : '');
           status = 'completed';
@@ -2560,7 +2693,6 @@ export class CampaignPlaythroughPlanner {
       const repeatEvent = decision.kind === 'advance-event' ? this.eventById.get(decision.eventId) : undefined;
       const trackProgress = decision.kind === 'interact' || repeatEvent?.repeat === true;
       const progressBefore = trackProgress ? this.semanticStateSignature() : undefined;
-      this.refreshForkAnchor();
       try {
         await this.executeDecision(decision);
         if (progressBefore !== undefined && progressBefore === this.semanticStateSignature()) {
@@ -2590,6 +2722,26 @@ export class CampaignPlaythroughPlanner {
     if (forkSummary) this.ledger.recordChoiceCases(forkSummary.executedChoiceCases);
     const sideBlockers = this.completeSideQuests ? this.sideQuestBlockers() : [];
     const sideIds = this.sideQuestIds();
+    const repeatQuests = this.completeSideQuests
+      ? (() => {
+          const receipts = this.harness.session.captureState().receipts;
+          return this.content.campaign.quests.filter(quest => quest.repeat).map(quest => {
+            const state = this.harness.session.quests.get(quest.id);
+            const receipt = receipts.find(entry => entry.quest === quest.id);
+            return {
+              questId: quest.id,
+              status: state?.status ?? 'locked',
+              cycle: state?.cycle ?? 0,
+              completedCycles: state?.completedCycles ?? 0,
+              ...(receipt ? {
+                receiptCycle: receipt.cycle,
+                receiptExperience: receipt.reward.experience,
+                receiptMoney: receipt.reward.money,
+              } : {}),
+            };
+          });
+        })()
+      : undefined;
     const reasonOverrides: Partial<Record<'quests', Record<string, string>>> = {};
     if (sideBlockers.length > 0) {
       reasonOverrides.quests = Object.fromEntries(sideBlockers.map(entry => [entry.questId, entry.reason]));
@@ -2631,12 +2783,13 @@ export class CampaignPlaythroughPlanner {
         ? {
             sideQuests: {
               expected: sideIds.length,
-              completed: sideIds.filter(id => this.questCompleted(id)).length,
+              completed: sideIds.filter(id => this.questPlanningComplete(id)).length,
               blocked: sideBlockers,
             },
           }
         : {}),
       ...(forkSummary ? { forks: forkSummary } : {}),
+      ...(repeatQuests ? { repeatQuests } : {}),
       durationMs: performance.now() - startedAt,
       harness: h,
     };

@@ -42,6 +42,7 @@ interface CliOptions {
   classId?: string;
   matrixClasses: boolean;
   completeSideQuests: boolean;
+  sideQuestsDuringRoute: boolean;
   forks: boolean;
   help: boolean;
 }
@@ -136,6 +137,7 @@ interface CampaignRouteReport {
   exportedMilestones: ExportedMilestone[];
   sideQuests?: CampaignPlaythroughResult['sideQuests'];
   forks?: CampaignPlaythroughResult['forks'];
+  repeatQuests?: CampaignPlaythroughResult['repeatQuests'];
   actions: PlaythroughAction[];
   checkpointSummary: { label: string; bytes: number; format: number; sha256: string; actionIndex: number }[];
 }
@@ -159,7 +161,8 @@ const USAGE = [
   '  --seed <整数>           固定随机种子',
   '  --class <classId>       指定职业（默认随路线）',
   '  --matrix-classes        在 7 个正式职业上各跑一段真实切片（默认直到 quest-44，可用 --until-quest 覆盖）',
-  '  --complete-side-quests  到达目标后继续自然接取并完成可接到的支线任务',
+  '  --complete-side-quests  自然接取并完成支线任务（默认推进途中一可接就做，目标后继续收尾）',
+  '  --side-quests-during-route  在主线/结局路线推进途中接取并完成可接支线（含在 --complete-side-quests 中）',
   '  --forks                 记录选择前稳定检查点并重放其余选择分支',
   '  --out <路径>            写出完整 JSON 报告',
   '  --export-milestones     按 20 个显式里程碑配置导出稳定存档到 .diagnostics/playthrough/milestones/',
@@ -187,6 +190,7 @@ function parseArgs(argv: string[]): CliOptions {
     exportMilestones: false,
     matrixClasses: false,
     completeSideQuests: false,
+    sideQuestsDuringRoute: false,
     forks: false,
     help: false,
   };
@@ -212,6 +216,11 @@ function parseArgs(argv: string[]): CliOptions {
     if (flag === '--class') { options.classId = takeValue(); continue; }
     if (flag === '--matrix-classes') { options.matrixClasses = true; continue; }
     if (flag === '--complete-side-quests') { options.completeSideQuests = true; continue; }
+    if (flag === '--side-quests-during-route') {
+      options.sideQuestsDuringRoute = true;
+      options.completeSideQuests = true;
+      continue;
+    }
     if (flag === '--forks') { options.forks = true; continue; }
     if (flag === '--export-milestones') { options.exportMilestones = true; continue; }
     throw new Error(`未知参数：${raw}`);
@@ -309,6 +318,7 @@ function toCampaignRouteReport(result: CampaignPlaythroughResult): CampaignRoute
     exportedMilestones: result.exportedMilestones,
     ...(result.sideQuests ? { sideQuests: result.sideQuests } : {}),
     ...(result.forks ? { forks: result.forks } : {}),
+    ...(result.repeatQuests ? { repeatQuests: result.repeatQuests } : {}),
     actions: result.actions,
     checkpointSummary: result.checkpoints.map(checkpoint => ({
       label: checkpoint.label,
@@ -339,6 +349,10 @@ function printCampaignReport(report: CampaignReport, outPath: string | undefined
     if (route.forks) {
       const executedCases = route.forks.cases.filter(entry => entry.executed).length;
       lines.push(`  选择分叉：检查点 ${route.forks.checkpointsRecorded} 个，重放 case ${route.forks.cases.length} 个，实际执行 ${executedCases} 个，台账 choiceCases ${route.forks.executedChoiceCases.length} 个`);
+    }
+    if (route.repeatQuests) {
+      const done = route.repeatQuests.filter(entry => entry.completedCycles >= 2).length;
+      lines.push(`  重复任务二周期：${done}/${route.repeatQuests.length}`);
     }
   }
   if (report.exportedMilestones.length > 0 || report.missingMilestones.length > 0) {
@@ -578,6 +592,7 @@ async function runCampaign(options: CliOptions, routes: CampaignRouteName[]): Pr
       ...(options.seed !== undefined ? { seed: options.seed } : {}),
       ...(options.classId !== undefined ? { classId: options.classId } : {}),
       ...(options.completeSideQuests ? { completeSideQuests: true } : {}),
+      ...(options.sideQuestsDuringRoute || options.completeSideQuests ? { sideQuestsDuringRoute: true } : {}),
       ...(options.forks ? { forks: true } : {}),
       ...(options.fromSave !== undefined ? { fromSavePath: options.fromSave } : {}),
     });
