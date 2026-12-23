@@ -3136,6 +3136,7 @@ export class CampaignPlaythroughPlanner {
     const maxRounds = options.maxRounds ?? 40;
     const driven: string[] = [];
     const attempted = new Set<string>();
+    const failures: string[] = [];
     const settlePending = async (): Promise<void> => {
       for (let index = 0; index < 20; index++) {
         const popup = h.pendingPopup();
@@ -3181,10 +3182,14 @@ export class CampaignPlaythroughPlanner {
           eventId: chosen.id,
         });
         driven.push(chosen.id);
-      } catch {
+      } catch (error) {
         this.recordFailure(`event:${chosen.id}`, 1);
+        failures.push(`${chosen.id}: ${errorMessage(error)}`);
       }
       await settlePending();
+    }
+    if (failures.length > 0) {
+      throw new Error(`分叉覆盖跟进事件执行失败：${failures.join('；')}`);
     }
     return driven;
   }

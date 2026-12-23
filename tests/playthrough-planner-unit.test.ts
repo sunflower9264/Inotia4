@@ -17,6 +17,72 @@ import { loadOfficialQuestContent } from './support/story-test-runtime.ts';
 
 type Content = ReturnType<typeof loadOfficialQuestContent>;
 
+function createForkFollowupWorld(options: { followupFails?: boolean; decoyChoiceEvents?: number } = {}): ReturnType<typeof createMiniQuestWorld> {
+  const content = createMiniQuestWorld();
+  const prompt = structuredClone(content.campaign.scripts['event-seal-prompt']!);
+  const ask = prompt.nodes.find(node => node.id === 'ask')!;
+  if (ask.exit.type === 'choice') {
+    ask.exit = {
+      type: 'choice',
+      choice: 'ch-fork',
+      cases: {
+        'option-0': { script: 'event-fork-choice', node: 'done' },
+        'option-1': { script: 'event-fork-choice', node: 'done' },
+      },
+    };
+  }
+  content.campaign.scripts['event-fork-choice'] = prompt;
+  content.campaign.events.push({
+    id: 'ev-fork-choice',
+    source: 'near',
+    near: 'captain',
+    nearCharacterId: 'npc-captain',
+    map: 'camp',
+    script: 'event-fork-choice',
+    condition: { type: 'event', event: 'ev-start', status: 'completed' },
+    place: { type: 'fixed', map: 'camp', x: 64, y: 64, source: 'native-placement' },
+    questIds: [],
+    storyQuestIds: [],
+  });
+  if (options.followupFails) {
+    const failScript = structuredClone(content.campaign.scripts['event-seal-cancel']!);
+    failScript.owner = { kind: 'event', event: 'ev-fork-followup' };
+    failScript.nodes[0]!.commands = [{ type: 'item-take', item: 'nonexistent-item-xyz', quantity: 1 }];
+    content.campaign.scripts['event-fork-fail'] = failScript;
+  }
+  content.campaign.events.push({
+    id: 'ev-fork-followup',
+    source: 'near',
+    near: 'quartermaster',
+    nearCharacterId: 'npc-qm',
+    map: 'camp',
+    script: options.followupFails ? 'event-fork-fail' : 'event-seal-cancel',
+    condition: { type: 'choice', choice: 'ch-fork', value: 'option-0' },
+    place: { type: 'fixed', map: 'camp', x: 96, y: 64, source: 'native-placement' },
+    questIds: [],
+    storyQuestIds: [],
+  });
+  if ((options.decoyChoiceEvents ?? 0) > 0) {
+    const decoyScript = structuredClone(content.campaign.scripts['event-seal-cancel']!);
+    decoyScript.owner = { kind: 'event', event: 'ev-fork-decoy-0' };
+    decoyScript.nodes[0]!.presentation = [];
+    content.campaign.scripts['event-fork-decoy'] = decoyScript;
+    for (let index = 0; index < options.decoyChoiceEvents!; index++) {
+      content.campaign.events.push({
+        id: `ev-fork-decoy-${index}`,
+        source: 'choice',
+        key: 'ch-fork',
+        script: 'event-fork-decoy',
+        condition: { type: 'choice', choice: 'ch-fork', value: 'option-0' },
+        place: { type: 'current' },
+        questIds: [],
+        storyQuestIds: [],
+      });
+    }
+  }
+  return content;
+}
+
 interface ObservationState {
   completedEvents: string[];
   flags?: string[];
@@ -341,6 +407,116 @@ test('executeForks 未执行目标选项时记录 PlaythroughIssue 并汇总 fai
     assert.equal(summary.cases[0]?.executed, false);
     assert.ok(summary.cases[0]?.error);
     assert.ok(planner.issues.some(issue => issue.code === 'FORK_CASE_NOT_EXECUTED'));
+  } finally {
+    planner.dispose();
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('driveForkCoverFollowup 正常跟进记录覆盖事件且不产生问题', async () => {
+  const content = createForkFollowupWorld();
+  const planner = new CampaignPlaythroughPlanner({
+    route: 'main',
+    untilQuest: 'q-main-hunt',
+    content,
+    issuesPath: false,
+    choiceOverrides: { 'ch-fork': 'option-0' },
+  });
+  try {
+    await planner.harness.startNewGame();
+    const baseline = planner.captureConsequenceBaseline();
+    await planner.harness.triggerEvent('ev-fork-choice');
+    const driven = await planner.driveForkCoverFollowup(baseline);
+    assert.deepEqual(driven, ['ev-fork-followup']);
+    assert.equal(planner.issues.length, 0);
+  } finally {
+    planner.dispose();
+  }
+});
+
+test('driveForkCoverFollowup 将触发事件失败与弹窗结算失败向上抛出', async () => {
+  const content = createForkFollowupWorld({ followupFails: true });
+  const planner = new CampaignPlaythroughPlanner({
+    route: 'main',
+    untilQuest: 'q-main-hunt',
+    content,
+    issuesPath: false,
+    choiceOverrides: { 'ch-fork': 'option-0' },
+  });
+  const popupPlanner = new CampaignPlaythroughPlanner({
+    route: 'main',
+    untilQuest: 'q-main-hunt',
+    content: createMiniQuestWorld(),
+    issuesPath: false,
+  });
+  try {
+    await planner.harness.startNewGame();
+    const baseline = planner.captureConsequenceBaseline();
+    await planner.harness.triggerEvent('ev-fork-choice');
+    await assert.rejects(
+      () => planner.driveForkCoverFollowup(baseline),
+      /分叉覆盖跟进事件执行失败：ev-fork-followup/,
+    );
+
+    await popupPlanner.harness.startNewGame();
+    const popupBaseline = popupPlanner.captureConsequenceBaseline();
+    popupPlanner.harness.pendingPopup = () => ({ kind: 'start', questId: 'q-main-hunt' });
+    popupPlanner.harness.confirmPopup = async () => {
+      throw new Error('模拟分叉弹窗结算失败');
+    };
+    await assert.rejects(
+      () => popupPlanner.driveForkCoverFollowup(popupBaseline),
+      /模拟分叉弹窗结算失败/,
+    );
+  } finally {
+    planner.dispose();
+    popupPlanner.dispose();
+  }
+});
+
+test('executeForks 将分叉覆盖跟进失败记入 issues 并汇总 failed', async () => {
+  // driveChoiceConsequences 每轮上限 80 条，留出三次调用后的剩余候选进入跟进阶段。
+  const content = createForkFollowupWorld({ followupFails: true, decoyChoiceEvents: 245 });
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-fork-followup-failure-'));
+  const planner = new CampaignPlaythroughPlanner({
+    route: 'main',
+    untilQuest: 'q-main-hunt',
+    content,
+    forks: true,
+    forkDir: tempDir,
+    issuesPath: false,
+    checkpointPath: path.join(tempDir, 'route.json'),
+  });
+  try {
+    await planner.harness.startNewGame();
+    planner.harness.assertStable();
+    const save = planner.harness.captureStableSave('fork-followup-failure');
+    const internals = planner as unknown as {
+      forkRecords: unknown[];
+      executeForks(step: number): Promise<ForkChoiceSummary>;
+    };
+    internals.forkRecords.push({
+      choice: {
+        script: 'event-fork-choice',
+        node: 'ask',
+        choiceKey: 'ch-fork',
+        value: 'option-1',
+        options: ['option-0', 'option-1'],
+      },
+      actionChoices: [],
+      choiceIndex: 0,
+      serialized: save.serialized,
+      draws: save.draws,
+      replayActions: [{ kind: 'trigger-event', params: { eventId: 'ev-fork-choice' } }],
+      actionIndex: 0,
+    });
+    const summary = await internals.executeForks(0);
+    assert.equal(summary.failed, 1);
+    assert.equal(summary.cases[0]?.executed, false);
+    assert.match(summary.cases[0]?.error ?? '', /分叉覆盖跟进事件执行失败：ev-fork-followup/);
+    const issue = planner.issues.find(entry => entry.code === 'FORK_REPLAY_FAILED');
+    assert.ok(issue, '分叉跟进失败应进入规划器问题清单');
+    assert.match(issue.message, /分叉覆盖跟进事件执行失败：ev-fork-followup/);
   } finally {
     planner.dispose();
     fs.rmSync(tempDir, { recursive: true, force: true });
