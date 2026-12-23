@@ -4,15 +4,12 @@ import type { StoryPlace } from '../../src/domain/story-graph.ts';
 import type { StoryEvent } from '../../src/domain/story-graph.ts';
 import type { PerformanceAction } from '../../src/domain/story-performance.ts';
 import type {
-  OracleActiveEncounter,
   OracleContent,
   OracleCoverageSets,
   OracleEntity,
   OracleSessionState,
   OracleStoryEntity,
 } from './playthrough-oracle-types.ts';
-
-export const ORACLE_ACTOR_VISIBLE_PREFIX = '["absent-actor"';
 
 export function oracleStatus(state: OracleSessionState, questId: string): QuestStatus {
   return state.quests[questId] ?? 'locked';
@@ -222,15 +219,14 @@ function oracleInteractionAllowed(
   return true;
 }
 
-export function oracleNpcQuestSlot(
+function npcQuestSlotFor(
   content: OracleContent,
   state: OracleSessionState,
   actor: string,
   characterId: string | undefined,
-  entityId: string | undefined,
   mapId: string | undefined,
+  storyPlaced: boolean,
 ): CampaignQuest | undefined {
-  const storyPlaced = oracleStoryPlaced(content, state, entityId, mapId);
   const running = oracleRunningQuestIds(content, state);
   for (const id of running) {
     if (oracleStatus(state, id) !== 'ready') continue;
@@ -254,6 +250,28 @@ export function oracleNpcQuestSlot(
       && matchesQuestActor(quest, actor, characterId, true)) return quest;
   }
   return undefined;
+}
+
+function oracleQuestScriptWaiting(content: OracleContent, state: OracleSessionState, quest: CampaignQuest): boolean {
+  const interactionScript = quest.interactionEvent
+    ? content.campaign.events.find(event => event.id === quest.interactionEvent)?.script
+    : undefined;
+  const script = quest.completeScript ?? interactionScript;
+  if (script === undefined) return false;
+  return (state.waitingRuns ?? []).some(run => run.script === script);
+}
+
+export function oracleNpcQuestSlot(
+  content: OracleContent,
+  state: OracleSessionState,
+  actor: string,
+  characterId: string | undefined,
+  entityId: string | undefined,
+  mapId: string | undefined,
+): CampaignQuest | undefined {
+  const storyPlaced = oracleStoryPlaced(content, state, entityId, mapId);
+  const slot = npcQuestSlotFor(content, state, actor, characterId, mapId, storyPlaced);
+  return slot && !oracleQuestScriptWaiting(content, state, slot) ? slot : undefined;
 }
 
 function activeGoalMarker(
@@ -288,7 +306,8 @@ export function oracleMarker(
   mapId: string | undefined,
 ): ActorMarker | null {
   const storyPlaced = oracleStoryPlaced(content, state, entityId, mapId);
-  const slot = oracleNpcQuestSlot(content, state, actor, characterId, entityId, mapId);
+  const slot = npcQuestSlotFor(content, state, actor, characterId, mapId, storyPlaced);
+  if (slot && oracleQuestScriptWaiting(content, state, slot)) return null;
   const slotStatus = slot ? oracleStatus(state, slot.id) : null;
   if (slotStatus === 'ready' || slotStatus === 'available') return slotStatus;
   if (activeGoalMarker(content, state, actor, characterId, mapId, storyPlaced)) return 'talk';
@@ -342,16 +361,16 @@ export function oracleInteractionFacts(
   const shop = !chest && !spring && !service ? hasShop : false;
   const slot = oracleNpcQuestSlot(content, state, entity.actor, entity.characterId, entity.id, mapId);
   const slotStatus = slot ? oracleStatus(state, slot.id) : undefined;
-  const canInteract = oracleCanInteract(content, state, entity.objective ?? entity.actor, entity.characterId);
-  const takesQuestSlot = canInteract
+  const objectiveActive = oracleCanInteract(content, state, entity.objective ?? entity.actor, entity.characterId);
+  const takesQuestSlot = objectiveActive
     || (!!slot && (slotStatus === 'available' || slotStatus === 'ready'))
     || oracleHasNearEvent(content, state, entity, mapId);
-  const questSlot = Boolean(!chest && !spring && (service || (shop && !entity.objective)) && takesQuestSlot);
+  const questSlot = Boolean(!chest && !spring && (service || (shop && !objectiveActive)) && takesQuestSlot);
   return {
     chest,
     spring,
     ...(service !== undefined ? { service } : {}),
-    objectiveActive: !!entity.objective && canInteract,
+    objectiveActive,
     questSlot,
     shop,
     hasShop,
@@ -396,7 +415,7 @@ export function oracleInteractionRank(
   return null;
 }
 
-export function oracleCompanionLinks(content: OracleContent): {
+function oracleCompanionLinks(content: OracleContent): {
   byCharacter: ReadonlyMap<string, ReadonlySet<string>>;
   byActor: ReadonlyMap<string, ReadonlySet<string>>;
 } {
@@ -495,7 +514,7 @@ function oracleActorVisible(
   return true;
 }
 
-export function oracleOneTimeChest(content: OracleContent, state: OracleSessionState, mapId: string, entityId: string): boolean {
+function oracleOneTimeChest(content: OracleContent, state: OracleSessionState, mapId: string, entityId: string): boolean {
   if (oracleStoryEntityIsPlaced(content, state, entityId, mapId)) return true;
   return content.campaign.placements.some(placement =>
     placement.map === mapId && placement.id === entityId && placement.authority === 'story');
@@ -513,7 +532,7 @@ function effectiveAppearanceActor(content: OracleContent, state: OracleSessionSt
   return content.world.actors[appearanceId] ?? content.world.actors[entity.actor];
 }
 
-export function oracleWorldEntityVisible(
+function oracleWorldEntityVisible(
   content: OracleContent,
   state: OracleSessionState,
   mapId: string,
@@ -743,5 +762,3 @@ export function oracleEncounterBarriersForMap(
   }
   return barriers;
 }
-
-export type OracleActiveEncounterInput = OracleActiveEncounter;

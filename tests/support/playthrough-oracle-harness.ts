@@ -6,6 +6,7 @@ import type {
   OracleEntity,
   OracleObservation,
   OracleSessionState,
+  OracleWaitingRun,
   OracleWardrobeCatalog,
 } from './playthrough-oracle-types.ts';
 import type { PlaythroughHarness } from './playthrough-harness.ts';
@@ -51,33 +52,50 @@ export function observePlaythroughHarness(
   const quests: Record<string, ReturnType<typeof session.status>> = {};
   const progress: Record<string, Record<string, number>> = {};
   const completedCycles: Record<string, number> = {};
+  const repeatCycles: Record<string, number> = {};
   for (const quest of content.campaign.quests) {
     quests[quest.id] = session.status(quest.id);
     const state = session.quests.get(quest.id);
     if (state) progress[quest.id] = { ...state.goals };
     completedCycles[quest.id] = session.questBook.completedCycles(quest.id);
+    if (quest.repeat) repeatCycles[quest.id] = completedCycles[quest.id]!;
   }
   const eventStatuses: Record<string, StoryEventConditionStatus> = {};
   const runningEventIds: string[] = [];
+  const waitingEventIds: string[] = [];
+  const waitingRuns: OracleWaitingRun[] = [];
   for (const id of session.runtimeState.completedEvents) eventStatuses[id] = 'completed';
   for (const run of session.runtimeState.runs) {
-    if (!run.eventId) continue;
-    if (run.status === 'running' || run.status === 'waiting') {
+    if (run.eventId && (run.status === 'running' || run.status === 'waiting')) {
       eventStatuses[run.eventId] = run.status;
       runningEventIds.push(run.eventId);
     }
+    if (run.status !== 'waiting') continue;
+    if (run.eventId) waitingEventIds.push(run.eventId);
+    waitingRuns.push({
+      id: run.id,
+      ...(run.eventId !== undefined ? { eventId: run.eventId } : {}),
+      script: run.script ?? run.cursor.script,
+      ...(run.waiting?.encounter !== undefined ? { encounterId: run.waiting.encounter } : {}),
+    });
   }
   const encounterStatuses: Record<string, string> = {};
-  for (const [id, status] of session.storyWorld.encounterStatuses()) encounterStatuses[id] = status.status;
+  for (const [id, status] of session.storyWorld.encounterStatuses()) {
+    encounterStatuses[id] = status.status;
+    if (status.definitionId) encounterStatuses[status.definitionId] = status.status;
+  }
   const chestState = session.chests.captureState();
   const state: OracleSessionState = {
     quests,
     questProgress: progress,
     runningQuestIds: [...session.questBook.runningQuestIds],
     questCompletedCycles: completedCycles,
+    repeatCycles,
     completedEvents: [...session.runtimeState.completedEvents],
     eventStatuses,
     runningEventIds,
+    waitingEventIds,
+    waitingRuns,
     encounterStatuses,
     choices: Object.fromEntries(worldSnapshot.choices),
     flags: [...worldSnapshot.flags],

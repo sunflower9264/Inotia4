@@ -1,5 +1,5 @@
-import type { ActorDefinition, CollisionBox, EntityPlacement, WorldMap, WorldMap as MapType } from '../../src/domain/content.ts';
-import type { GameRectangle, Point } from '../../src/domain/navigation.ts';
+import type { ActorDefinition, CollisionBox, WorldMap, WorldMap as MapType } from '../../src/domain/content.ts';
+import type { GameRectangle } from '../../src/domain/navigation.ts';
 import type { OracleContent, OracleEntity, OraclePoint, OracleSessionState } from './playthrough-oracle-types.ts';
 import {
   oracleEncounterBarriersForMap,
@@ -443,21 +443,35 @@ export function oracleCheckSafeLanding(
   }
   const mainComponent = (() => {
     const firstExit = map.exits[0];
-    if (!firstExit) return undefined;
-    const anchor = { x: firstExit.x + firstExit.width / 2, y: firstExit.y + firstExit.height / 2 };
-    const labels = graph.labelsAt(anchor);
-    if (labels.length) return labels[0]!;
-    let bestLabel: number | undefined;
-    let bestDistance = Number.POSITIVE_INFINITY;
-    for (let row = 0; row < graph.rows; row++) {
-      for (let col = 0; col < graph.columns; col++) {
-        const label = graph.labels[row * graph.columns + col]!;
-        if (label < 0) continue;
-        const distance = Math.hypot(col * ORACLE_PATH_GRID_SIZE - anchor.x, row * ORACLE_PATH_GRID_SIZE - anchor.y);
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          bestLabel = label;
+    if (firstExit) {
+      const anchor = { x: firstExit.x + firstExit.width / 2, y: firstExit.y + firstExit.height / 2 };
+      const labels = graph.labelsAt(anchor);
+      if (labels.length) return labels[0]!;
+      let bestLabel: number | undefined;
+      let bestDistance = Number.POSITIVE_INFINITY;
+      for (let row = 0; row < graph.rows; row++) {
+        for (let col = 0; col < graph.columns; col++) {
+          const label = graph.labels[row * graph.columns + col]!;
+          if (label < 0) continue;
+          const distance = Math.hypot(col * ORACLE_PATH_GRID_SIZE - anchor.x, row * ORACLE_PATH_GRID_SIZE - anchor.y);
+          if (distance < bestDistance) {
+            bestDistance = distance;
+            bestLabel = label;
+          }
         }
+      }
+      return bestLabel;
+    }
+    let bestLabel: number | undefined;
+    let bestCount = 0;
+    const counts = new Map<number, number>();
+    for (const label of graph.labels) {
+      if (label < 0) continue;
+      const count = (counts.get(label) ?? 0) + 1;
+      counts.set(label, count);
+      if (count > bestCount) {
+        bestCount = count;
+        bestLabel = label;
       }
     }
     return bestLabel;
@@ -484,19 +498,12 @@ export function oracleCheckSafeLanding(
         queue.push(next);
       }
     }
-    const playerLabels = graph.labelsAt(player);
-    if (playerLabels.length && !playerLabels.some(label => allowed.has(label))) {
-      reasons.push(`脚点不在主区域或经自指向出口连通的副区域（组件 ${playerLabels.join(',')}）`);
-    } else if (!playerLabels.length && !reasons.length) {
-      reasons.push('脚点不落在任何可站立地形组件');
-    }
+  }
+  const playerLabels = graph.labelsAt(player);
+  if (playerLabels.length && mainComponent !== undefined && !playerLabels.some(label => allowed.has(label))) {
+    reasons.push(`脚点不在主区域或经自指向出口连通的副区域（组件 ${playerLabels.join(',')}）`);
+  } else if (!playerLabels.length && !reasons.length) {
+    reasons.push('脚点不落在任何可站立地形组件');
   }
   return { ok: reasons.length === 0, reasons, allowedComponents: [...allowed] };
 }
-
-export function oracleMapById(content: OracleContent, mapId: string): WorldMap | undefined {
-  return content.maps.get(mapId);
-}
-
-export type OracleEntityPlacement = EntityPlacement;
-export type OraclePointAlias = Point;

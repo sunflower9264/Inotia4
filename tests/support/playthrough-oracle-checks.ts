@@ -8,6 +8,7 @@ import {
   oracleInteractionActionKind,
   oracleInteractionFacts,
   oracleMainQuestIds,
+  oracleMarker,
   oraclePendingEntranceAliases,
   oracleStatus,
   oracleWaitingGoalEntries,
@@ -195,19 +196,23 @@ function checkInteraction(observation: OracleObservation, context: OracleCheckCo
   if (interaction.marker) {
     const probe = interaction.marker;
     const markerEntity = entities.find(entity => entity.id === probe.entityId) ?? target;
-    const markerActor = content.world.actors[markerEntity.actor];
-    const visible = markerEntity.visible !== false;
-    const hasNear = oracleHasNearEvent(content, state, markerEntity, mapId);
-    let expectedIcon: string | null = null;
-    if (visible) {
-      if (probe.marker === 'available' || probe.marker === 'active' || probe.marker === 'ready') expectedIcon = probe.marker;
-      else if (probe.marker === 'talk' || (hasNear && !!markerActor)) expectedIcon = 'talk';
-    }
-    if (probe.marker !== null && probe.marker !== 'available' && probe.marker !== 'active' && probe.marker !== 'ready' && probe.marker !== 'talk') {
-      issues.push(issue(context, observation, 'I-02', `session.marker 返回未知状态：${String(probe.marker)}`));
+    const visible = markerEntity.visible !== false && !markerEntity.removed;
+    const expectedMarker = visible
+      ? oracleMarker(content, state, markerEntity.actor, markerEntity.characterId, markerEntity.id, mapId)
+      : null;
+    const expectedIcon = visible
+      ? expectedMarker === 'available' || expectedMarker === 'active' || expectedMarker === 'ready'
+        ? expectedMarker
+        : expectedMarker === 'talk'
+          || (markerEntity.id !== 'player' && oracleHasNearEvent(content, state, markerEntity, mapId))
+          ? 'talk'
+          : null
+      : null;
+    if (probe.marker !== expectedMarker) {
+      issues.push(issue(context, observation, 'I-02', `session.marker=${probe.marker ?? '无'} 与独立预期=${expectedMarker ?? '无'} 不一致（可见=${visible}）`));
     }
     if ((probe.iconMarker ?? null) !== expectedIcon) {
-      issues.push(issue(context, observation, 'I-02', `头顶图标 ${probe.iconMarker ?? '无'} 与 session.marker=${probe.marker ?? '无'}、可见=${visible}、near=${hasNear} 不一致，期望 ${expectedIcon ?? '无'}`));
+      issues.push(issue(context, observation, 'I-02', `头顶图标 ${probe.iconMarker ?? '无'} 与独立预期 ${expectedIcon ?? '无'} 不一致（marker=${expectedMarker ?? '无'}、可见=${visible}）`));
     }
     if (probe.iconVisible === true && !visible) {
       issues.push(issue(context, observation, 'I-02', `不可见实体 ${probe.entityId} 仍显示头顶图标`));
@@ -245,27 +250,24 @@ function checkCombat(observation: OracleObservation, context: OracleCheckContext
   if (!combat) return [];
   const { content, state, mapId } = observation;
   const issues: OracleIssue[] = [];
-  if (combat.defeat) {
+  if (combat.defeat && oracleStatus(state, combat.defeat.questId) === 'active') {
     const defeat = combat.defeat;
-    if (oracleStatus(state, defeat.questId) !== 'active') {
-      // 非进行中的战斗任务不需要可击杀目标；避免已交付后误报。
-    } else {
-      const start = observation.player ?? (state.location?.map === mapId ? state.location : undefined);
-      const { cells } = oracleReachableCells(content, state, mapId, {
-        ...(start ? { start } : {}),
-        playerActor: observation.playerActor,
-        runtimeEntities: observation.runtimeEntities,
-        includeBarriers: true,
-      });
-      const alive = defeat.enemies.filter(enemy => enemy.enemyId === defeat.enemyId && enemy.alive);
-      if (alive.length === 0) {
-        issues.push(issue(context, observation, 'I-04', `战斗任务 ${defeat.questId} 缺少存活目标怪 ${defeat.enemyId}`));
-      } else if (!alive.some(enemy => cells.some(cell => Math.hypot(cell.x - enemy.x, cell.y - enemy.y) <= 48))) {
-        issues.push(issue(context, observation, 'I-04', `战斗任务 ${defeat.questId} 的目标怪 ${defeat.enemyId} 存活但不可达`));
-      }
+    const start = observation.player ?? (state.location?.map === mapId ? state.location : undefined);
+    const { cells } = oracleReachableCells(content, state, mapId, {
+      ...(start ? { start } : {}),
+      playerActor: observation.playerActor,
+      runtimeEntities: observation.runtimeEntities,
+      includeBarriers: true,
+    });
+    const alive = defeat.enemies.filter(enemy => enemy.enemyId === defeat.enemyId && enemy.alive);
+    if (alive.length === 0) {
+      issues.push(issue(context, observation, 'I-04', `战斗任务 ${defeat.questId} 缺少存活目标怪 ${defeat.enemyId}`));
+    } else if (!alive.some(enemy => cells.some(cell => Math.hypot(cell.x - enemy.x, cell.y - enemy.y) <= 48))) {
+      issues.push(issue(context, observation, 'I-04', `战斗任务 ${defeat.questId} 的目标怪 ${defeat.enemyId} 存活但不可达`));
     }
   }
   for (const probe of combat.targetChanges ?? []) {
+    if (probe.afterHealth >= probe.beforeHealth) continue;
     const threshold = Math.trunc((probe.maxHealth * 3) / 10);
     const captured = probe.afterHealth <= 0 || (probe.beforeHealth > threshold && probe.afterHealth <= threshold);
     if (!probe.projectionCompleted) continue;
@@ -340,6 +342,30 @@ function eventAdvancesMain(
   return false;
 }
 
+function mainChainReferences(
+  content: OracleObservation['content'],
+  mainIds: ReadonlySet<string>,
+): { eventIds: Set<string>; scripts: Set<string> } {
+  const eventIds = new Set<string>();
+  const scripts = new Set<string>();
+  for (const event of content.campaign.events) {
+    if (![...(event.questIds ?? []), ...(event.storyQuestIds ?? [])].some(id => mainIds.has(id))) continue;
+    eventIds.add(event.id);
+    scripts.add(event.script);
+  }
+  for (const quest of content.campaign.quests) {
+    if (!mainIds.has(quest.id)) continue;
+    if (quest.completeScript) scripts.add(quest.completeScript);
+    if (quest.offerScript) scripts.add(quest.offerScript);
+    if (!quest.interactionEvent) continue;
+    const event = content.campaign.events.find(candidate => candidate.id === quest.interactionEvent);
+    if (!event) continue;
+    eventIds.add(event.id);
+    scripts.add(event.script);
+  }
+  return { eventIds, scripts };
+}
+
 function checkChainLiveness(observation: OracleObservation, context: OracleCheckContext): OracleIssue[] {
   const chain = observation.chain;
   if (!chain) return [];
@@ -353,24 +379,31 @@ function checkChainLiveness(observation: OracleObservation, context: OracleCheck
   }
   const mainIds = oracleMainQuestIds(content);
   const openMain = [...mainIds].filter(id => ['available', 'active', 'ready'].includes(oracleStatus(state, id)));
-  const waitingEvents = new Set([
+  const mainRefs = mainChainReferences(content, mainIds);
+  const isMainEvent = (eventId: string) => mainRefs.eventIds.has(eventId)
+    || eventAdvancesMain(eventId, content, state, mainIds);
+  const rawWaitingEvents = new Set([
     ...(state.runningEventIds ?? []),
+    ...(state.waitingEventIds ?? []),
     ...(chain.waiting?.runtimeWaitingEventIds ?? []),
   ]);
   for (const [eventId, status] of Object.entries(state.eventStatuses ?? {})) {
-    if (status === 'running' || status === 'waiting') waitingEvents.add(eventId);
+    if (status === 'running' || status === 'waiting') rawWaitingEvents.add(eventId);
   }
-  const legalWaiting = state.activeEncounters.some(encounter => encounter.status === 'active')
-    || waitingEvents.size > 0
+  const waitingEvents = new Set([...rawWaitingEvents].filter(isMainEvent));
+  const waitingRuns = (state.waitingRuns ?? []).filter(run =>
+    run.eventId !== undefined ? isMainEvent(run.eventId) : mainRefs.scripts.has(run.script));
+  const mainRepeatWaiting = Object.entries(state.repeatCycles ?? {}).some(([questId, cycle]) => cycle > 0 && mainIds.has(questId));
+  const legalWaiting = waitingEvents.size > 0
+    || waitingRuns.length > 0
     || chain.waiting?.crossChapterReset === true
     || chain.waiting?.endingReached === true
-    || Object.values(state.repeatCycles ?? {}).some(cycle => cycle > 0)
-    || Object.values(state.questCompletedCycles ?? {}).some(cycle => cycle > 0)
-    || [...mainIds].every(id => oracleStatus(state, id) === 'completed' && mainIds.size > 0);
+    || mainRepeatWaiting
+    || (mainIds.size > 0 && [...mainIds].every(id => oracleStatus(state, id) === 'completed'));
   if (openMain.length > 0 || legalWaiting) return issues;
   const hasMainAction = content.campaign.events.some(event => {
     if (oracleStatus(state, event.id) === 'completed' && !event.repeat) return false;
-    if (waitingEvents.has(event.id)) return false;
+    if (rawWaitingEvents.has(event.id)) return false;
     if (event.condition && !evaluateOracleCondition(event.condition, content, state)) return false;
     const maps = new Set<string>();
     if (event.map) maps.add(event.map);
@@ -574,25 +607,23 @@ function checkStageWalk(observation: OracleObservation, context: OracleCheckCont
       issues.push(issue(context, observation, 'I-09', `真实走位静默返回无落点：${record.target} → (${record.requested.x},${record.requested.y})`));
       continue;
     }
+    const fallbackKey = `${walk.mapId}:${record.target}:story-walk-fallback`;
+    const hasFallbackDiagnostic = diagnostics.some(diag =>
+      diag.kind === 'story-walk-fallback' && diag.map === walk.mapId && diag.target === record.target);
     if (record.resolved.x !== record.requested.x || record.resolved.y !== record.requested.y) {
-      const key = `${walk.mapId}:${record.target}:story-walk-fallback`;
-      if (!baseline.has(key)) {
-        const covered = diagnostics.some(diag => diag.kind === 'story-walk-fallback' && diag.map === walk.mapId && diag.target === record.target);
-        if (!covered) {
-          issues.push(issue(context, observation, 'I-09', `走位兜底 ${record.target} 想走 (${record.requested.x},${record.requested.y})，实际落到 (${record.resolved.x},${record.resolved.y})，且无基线诊断`));
-        }
+      if (!baseline.has(fallbackKey) && !hasFallbackDiagnostic) {
+        issues.push(issue(context, observation, 'I-09', `走位兜底 ${record.target} 想走 (${record.requested.x},${record.requested.y})，实际落到 (${record.resolved.x},${record.resolved.y})，且无基线诊断`));
       }
     }
     if (record.from && record.resolved.x === record.from.x && record.resolved.y === record.from.y
       && (record.requested.x !== record.from.x || record.requested.y !== record.from.y)) {
-      const key = `${walk.mapId}:${record.target}:story-walk-foot-overlap`;
-      if (!baseline.has(key) && !baseline.has(`${walk.mapId}:${record.target}:overlap`)) {
+      if (!baseline.has(fallbackKey) && !hasFallbackDiagnostic) {
         issues.push(issue(context, observation, 'I-09', `走位脚点完全重合：${record.target} 想离开 (${record.from.x},${record.from.y}) 却停在原地，且无基线诊断`));
       }
     }
   }
   for (const diag of diagnostics) {
-    if (diag.kind !== 'story-walk-fallback' && !diag.kind.includes('overlap')) continue;
+    if (diag.kind !== 'story-walk-fallback') continue;
     const key = `${diag.map}:${diag.target}:${diag.kind}`;
     if (!baseline.has(key)) {
       issues.push(issue(context, observation, 'I-09', `出现新的走位诊断 ${key}`));
@@ -834,5 +865,10 @@ export const ORACLE_CHECKS: Readonly<Record<OracleCode, OracleCheck>> = {
   'I-10': context => context.observation ? checkSkipEquivalence(context.observation, context) : [],
   'I-11': context => context.observation ? checkPostStageClean(context.observation, context) : [],
   'I-12': context => context.observation ? checkSafeLanding(context.observation, context) : [],
-  'I-13': context => context.observation ? checkCoverage(context.observation, context) : [],
+  'I-13': context => {
+    if (context.observation) return checkCoverage(context.observation, context);
+    return context.requireCoverage
+      ? [issue(context, undefined, 'I-13', '最终覆盖检查缺少 observation 与 coverage 台账，禁止静默跳过')]
+      : [];
+  },
 };

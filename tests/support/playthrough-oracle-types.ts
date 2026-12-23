@@ -1,6 +1,6 @@
 import type { Campaign } from '../../src/domain/campaign.ts';
 import type { CompanionCatalog } from '../../src/domain/party.ts';
-import type { ActorDefinition, ChoiceOption, EntityPlacement, Facing, MapExit, PlacementAuthority, QuestRewardReceipt, QuestStatus, StoryCondition, StoryEventConditionStatus, StoryWorldValue, WorldIndex, WorldMap, ActorMarker } from '../../src/domain/content.ts';
+import type { Facing, MapExit, PlacementAuthority, QuestStatus, StoryCondition, StoryEventConditionStatus, StoryWorldValue, WorldIndex, WorldMap, ActorMarker } from '../../src/domain/content.ts';
 import type { PerformanceAction, StoryCastMember } from '../../src/domain/story-performance.ts';
 import type { ActorRef } from '../../src/domain/actor-ref.ts';
 import type { StoryEncounterBarrier, StoryEntityState } from '../../src/domain/story-world.ts';
@@ -69,6 +69,13 @@ export interface OracleActiveEncounter {
   barriers?: readonly StoryEncounterBarrier[];
 }
 
+export interface OracleWaitingRun {
+  id: string;
+  eventId?: string;
+  script: string;
+  encounterId?: string;
+}
+
 export interface OracleChestState {
   opened: readonly string[];
   consumed: readonly string[];
@@ -99,6 +106,8 @@ export interface OracleSessionState {
   activeEncounters: readonly OracleActiveEncounter[];
   exits?: readonly (readonly [string, boolean])[];
   repeatCycles?: Readonly<Record<string, number>>;
+  waitingEventIds?: readonly string[];
+  waitingRuns?: readonly OracleWaitingRun[];
   location?: OracleLocation;
 }
 
@@ -310,7 +319,7 @@ export interface OracleWalkObservation {
   mapId: string;
   records: readonly OracleWalkRecord[];
   diagnostics?: readonly OracleWalkDiagnostic[];
-  /** 允许存在的已有诊断键（例如 `map:target:kind`）。出现新项失败。 */
+  /** 允许存在的已有诊断键（例如 `map:target:story-walk-fallback`）。出现新项失败。 */
   baseline?: readonly string[];
 }
 
@@ -441,10 +450,6 @@ export interface OracleCheckContext {
   requireCoverage?: boolean;
 }
 
-export type OracleActorDefinition = ActorDefinition;
-export type OracleChoiceOption = ChoiceOption;
-export type OracleEntityPlacement = EntityPlacement;
-export type OracleRewardReceipt = QuestRewardReceipt;
 export interface OracleIssue {
   code: OracleCode;
   message: string;

@@ -7,9 +7,12 @@ import {
   type OracleCheckContext,
   type OracleObservation,
 } from './support/playthrough-oracle.ts';
+import type { CampaignQuest } from '../src/domain/campaign.ts';
 import {
   buildCalibrationScenarios,
   independentOfficialLedger,
+  makeActor,
+  makeCampaign,
   makeMap,
   makeState,
   minimalContent,
@@ -26,6 +29,10 @@ function issuesOf(context: OracleCheckContext, codes?: readonly string[]) {
 
 function onlyCode(context: OracleCheckContext, code: string) {
   return issuesOf(context, [code]);
+}
+
+function codeSet(issues: ReturnType<typeof issuesOf>) {
+  return [...new Set(issues.map(issue => issue.code))].sort();
 }
 
 function scenario() {
@@ -84,7 +91,7 @@ test('I-01：跨图移动必须真实经过 ExitTrigger 且目的地一致', () 
   assert.deepEqual(onlyCode({ observation: triggered }, 'I-01'), []);
 });
 
-test('I-02：头顶图标状态必须与 session.marker 一致', () => {
+test('I-02：session.marker 与头顶图标必须符合独立预期，不可见时为空', () => {
   const base = scenario()['interaction-action-truth-table'].clean.observation!;
   const consistent: OracleObservation = {
     ...base,
@@ -102,6 +109,73 @@ test('I-02：头顶图标状态必须与 session.marker 一致', () => {
     },
   };
   assert.deepEqual(onlyCode({ observation: stale }, 'I-02').map(issue => issue.code), ['I-02']);
+  const wrongMarker: OracleObservation = {
+    ...base,
+    interaction: {
+      ...base.interaction!,
+      marker: { entityId: 'innkeeper-1', marker: 'ready', iconMarker: 'ready', iconVisible: true },
+    },
+  };
+  assert.deepEqual(codeSet(onlyCode({ observation: wrongMarker }, 'I-02')), ['I-02']);
+  const hiddenEntity = { id: 'hidden-npc', actor: 'innkeeper', authority: 'static' as const, x: 120, y: 88, visible: false };
+  const hidden = (
+    marker: 'available' | null,
+    iconMarker: 'available' | null,
+    iconVisible: boolean,
+  ): OracleObservation => ({
+    ...base,
+    runtimeEntities: [...(base.runtimeEntities ?? []), hiddenEntity],
+    interaction: {
+      ...base.interaction!,
+      marker: { entityId: 'hidden-npc', marker, iconMarker, iconVisible },
+    },
+  });
+  assert.deepEqual(onlyCode({ observation: hidden(null, null, false) }, 'I-02'), []);
+  assert.deepEqual(codeSet(onlyCode({ observation: hidden('available', 'available', true) }, 'I-02')), ['I-02']);
+});
+
+test('I-02：交付脚本等待遭遇战时任务槽隐去，动作退回服务类型', () => {
+  const calibrated = scenario()['interaction-quest-script-waiting'];
+  assert.deepEqual(onlyCode(calibrated.clean, 'I-02'), []);
+  assert.deepEqual(onlyCode(calibrated.defect, 'I-02').map(issue => issue.code), ['I-02']);
+});
+
+test('I-02：带 objective 的商店 NPC 有任务槽时仍走剧情动作', () => {
+  const map = makeMap('field', {
+    entities: [{ id: 'shop-1', actor: 'shopkeeper', authority: 'static', x: 88, y: 88, objective: 'other-npc' }],
+  });
+  const campaign = makeCampaign({
+    quests: [{
+      id: 'side-talk',
+      title: 'side-talk',
+      description: '',
+      giver: 'shopkeeper',
+      completion: 'talk',
+      goals: [],
+      guidance: { available: '', active: '' },
+      progressText: '',
+    }] as CampaignQuest[],
+  });
+  const content = minimalContent({
+    map,
+    actors: [makeActor('hero'), makeActor('shopkeeper')],
+    campaign,
+    shopActors: ['shopkeeper'],
+  });
+  const observation = (actionKind: string): OracleObservation => ({
+    content,
+    mapId: 'field',
+    state: makeState({ quests: { 'side-talk': 'available' } }),
+    player: { x: 24, y: 88 },
+    runtimeEntities: [{ id: 'shop-1', actor: 'shopkeeper', authority: 'static', x: 88, y: 88, visible: true, objective: 'other-npc' }],
+    interaction: {
+      targetEntityId: 'shop-1',
+      actualActionKind: actionKind,
+      probedCells: [{ x: 72, y: 88, actualSelectedEntityId: 'shop-1' }],
+    },
+  });
+  assert.deepEqual(onlyCode({ observation: observation('story') }, 'I-02'), []);
+  assert.deepEqual(onlyCode({ observation: observation('shop') }, 'I-02').map(issue => issue.code), ['I-02']);
 });
 
 test('I-04：战斗任务没有存活目标怪时失败', () => {
@@ -134,17 +208,49 @@ test('I-04：targetChanges 使用 Math.trunc(maxHealth * 3 / 10) 阈值', () => 
   assert.deepEqual(onlyCode({ observation: aboveTruncThreshold }, 'I-04').map(issue => issue.code), ['I-04']);
 });
 
-test('I-05：合法等待状态遮蔽主线未断链；没有等待状态时失败', () => {
+test('I-05：主线断链不被已完成周期、支线等待和残留遭遇遮蔽；主线等待状态合法', () => {
   const base = scenario()['mainline-chain-masked-by-side'].defect.observation!;
-  const waiting: OracleObservation = {
+  assert.deepEqual(onlyCode({ observation: base }, 'I-05').map(issue => issue.code), ['I-05']);
+  const mainEventWaiting: OracleObservation = {
     ...base,
     state: {
       ...base.state,
-      activeEncounters: [{ id: 'waiting-1', map: 'field', status: 'active' }],
+      eventStatuses: { ...base.state.eventStatuses, 'main-wait-event': 'waiting' },
+      runningEventIds: ['main-wait-event'],
+      waitingEventIds: ['main-wait-event'],
+      waitingRuns: [{ id: 'main-event-run', eventId: 'main-wait-event', script: 'intro' }],
     },
   };
-  assert.deepEqual(onlyCode({ observation: waiting }, 'I-05'), []);
-  assert.deepEqual(onlyCode({ observation: base }, 'I-05').map(issue => issue.code), ['I-05']);
+  assert.deepEqual(onlyCode({ observation: mainEventWaiting }, 'I-05'), []);
+  const mainScriptWaiting: OracleObservation = {
+    ...base,
+    state: {
+      ...base.state,
+      waitingRuns: [{ id: 'main-script-run', script: 'complete:main-2' }],
+    },
+  };
+  assert.deepEqual(onlyCode({ observation: mainScriptWaiting }, 'I-05'), []);
+  const mainQuestOpen: OracleObservation = {
+    ...base,
+    state: {
+      ...base.state,
+      quests: { 'main-1': 'completed', 'main-2': 'active', 'side-1': 'available' },
+    },
+  };
+  assert.deepEqual(onlyCode({ observation: mainQuestOpen }, 'I-05'), []);
+});
+
+test('I-04：回血或血量未下降时 targetChanges 不误报', () => {
+  const base = scenario()['target-change-threshold-30'].clean.observation!;
+  const target = base.combat!.targetChanges![0]!.projectedEntities[0]!;
+  const withHealth = (beforeHealth: number, afterHealth: number): OracleObservation => ({
+    ...base,
+    combat: {
+      targetChanges: [{ ...base.combat!.targetChanges![0]!, maxHealth: 35, beforeHealth, afterHealth, projectedEntities: [target] }],
+    },
+  });
+  assert.deepEqual(onlyCode({ observation: withHealth(10, 20) }, 'I-04'), []);
+  assert.deepEqual(onlyCode({ observation: withHealth(20, 20) }, 'I-04'), []);
 });
 
 test('I-07：登场后必须清除 stageHidden 且可见；普通 cast 隐藏无需 stageHidden', () => {
@@ -224,6 +330,25 @@ test('I-09：基线内走位兜底诊断不失败，新诊断失败', () => {
     },
   };
   assert.deepEqual(onlyCode({ observation: unknown }, 'I-09').map(issue => issue.code), ['I-09']);
+  const overlap: OracleObservation = {
+    ...base,
+    walk: {
+      ...base.walk!,
+      baseline: ['field:player:story-walk-fallback'],
+      records: [{ ...base.walk!.records[0]!, resolved: { x: 16, y: 16 } }],
+      diagnostics: [{ kind: 'story-walk-fallback', map: 'field', target: 'player' }],
+    },
+  };
+  assert.deepEqual(onlyCode({ observation: overlap }, 'I-09'), []);
+  const wrongKind: OracleObservation = {
+    ...overlap,
+    walk: {
+      ...overlap.walk!,
+      baseline: [],
+      diagnostics: [{ kind: 'story-walk-foot-overlap', map: 'field', target: 'player' }],
+    },
+  };
+  assert.deepEqual(codeSet(onlyCode({ observation: wrongKind }, 'I-09')), ['I-09']);
 });
 
 test('I-10：舞台视觉与音频差异不影响等价判定，持久差异才失败', () => {
@@ -318,12 +443,39 @@ test('I-12：允许经自指向出口连通的主区域与副区域，rescuePlay
   assert.deepEqual(onlyCode({ observation: rescued }, 'I-12').map(issue => issue.code), ['I-12']);
 });
 
+test('I-12：无出口地图仍检查可站立连通分量', () => {
+  const columns = 10;
+  const rows = 3;
+  const blocked = new Array(columns * rows).fill(true);
+  for (let col = 0; col < columns; col++) {
+    if (col !== 5) blocked[columns + col] = false;
+  }
+  const map = makeMap('field', {
+    columns,
+    rows,
+    width: columns * 16,
+    height: rows * 16,
+    blocked,
+    exits: [],
+  });
+  const content = minimalContent({ map });
+  const at = (x: number): OracleObservation => ({
+    content,
+    mapId: 'field',
+    state: makeState({ location: { map: 'field', x, y: 24, facing: 'south' } }),
+    landing: { mapId: 'field', player: { x, y: 24 }, rescue: { ok: true, moved: false } },
+  });
+  assert.deepEqual(onlyCode({ observation: at(40) }, 'I-12'), []);
+  assert.deepEqual(onlyCode({ observation: at(120) }, 'I-12').map(issue => issue.code), ['I-12']);
+});
+
 test('I-13：最终覆盖检查缺失台账时禁止静默通过', () => {
   const base = scenario()['coverage-missing-choice-case'].clean.observation!;
   const missing: OracleObservation = { ...base, coverage: undefined };
   assert.deepEqual(onlyCode({ observation: missing }, 'I-13'), []);
   const required = issuesOf({ observation: missing, requireCoverage: true });
   assert.deepEqual(required.map(issue => issue.code), ['I-13']);
+  assert.deepEqual(onlyCode({ requireCoverage: true }, 'I-13').map(issue => issue.code), ['I-13']);
 });
 
 test('I-13：missing ID 需要明确不适用原因，未知 ID 必须失败', () => {

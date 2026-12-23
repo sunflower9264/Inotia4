@@ -76,6 +76,24 @@ export const CALIBRATION_SEEDS: readonly OracleCalibrationSeed[] = [
     defect: '带可接任务的旅店老板被解析成 innkeeper，真值表要求有任务槽时返回 story。',
   },
   {
+    id: 'interaction-marker-wrong-state',
+    description: 'session.marker 自身状态写错',
+    expectedCode: 'I-02',
+    defect: 'NPC 实际应显示可接任务 available，却返回 ready，头顶图标也跟随错误状态。',
+  },
+  {
+    id: 'interaction-quest-script-waiting',
+    description: '交付脚本等待遭遇战时任务槽未临时隐去',
+    expectedCode: 'I-02',
+    defect: 'NPC 的 ready 任务交付脚本正在等待遭遇战，交互槽和图标却仍按 ready 任务处理。',
+  },
+  {
+    id: 'encounter-definition-status-projection',
+    description: '遭遇状态映射丢失 definitionId',
+    expectedCode: 'I-03',
+    defect: '已获胜遭遇只保留实例 id，引用 definitionId 的可见性条件被误判，投影集合不一致。',
+  },
+  {
     id: 'interaction-priority-shadowed',
     description: '目标交互格被更近的低优先级对象抢占',
     expectedCode: 'I-02',
@@ -161,9 +179,9 @@ export const CALIBRATION_SEEDS: readonly OracleCalibrationSeed[] = [
   },
   {
     id: 'mainline-chain-masked-by-side',
-    description: '可接支线掩盖主线断链',
+    description: '可接支线与残留等待掩盖主线断链',
     expectedCode: 'I-05',
-    defect: '主线下一任务被锁死且没有可推进主线动作，只有支线可接。',
+    defect: '主线下一任务被锁死且没有可推进主线动作，只有支线可接；已完成周期、支线等待与残留遭遇都不能洗白断链。',
   },
   {
     id: 'post-stage-living-body-disabled',

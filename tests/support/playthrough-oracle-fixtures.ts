@@ -11,7 +11,6 @@ import type {
   OracleStageObservation,
   OracleWorldCharacterObservation,
 } from './playthrough-oracle-types.ts';
-import type { OracleCode } from './playthrough-oracle.ts';
 import { loadOfficialQuestContent, type OfficialQuestContent } from './quest-content.ts';
 
 export interface CalibrationScenario {
@@ -165,20 +164,6 @@ function corridorMap(blockedColumn?: number): WorldMap {
 
 function context(observation: OracleObservation, stepName: string): OracleCheckContext {
   return { observation, stepName };
-}
-
-function sceneActor(entity: EntityPlacement, id?: string): OracleSceneActor {
-  return {
-    id: id ?? `entity:${entity.id}`,
-    ref: { source: 'world', map: 'field', entityId: entity.id },
-    actor: entity.actor,
-    ...(entity.characterId !== undefined ? { characterId: entity.characterId } : {}),
-    authority: entity.authority ?? 'static',
-    x: entity.x,
-    y: entity.y,
-    facing: entity.facing ?? 'south',
-    visible: true,
-  };
 }
 
 function officialContent(): OracleContent {
@@ -466,9 +451,7 @@ function buildEvent141Scenario(): CalibrationScenario {
   const base = (mapId: string): OracleObservation => ({
     content,
     mapId,
-    state: makeState({
-      activeEncounters: [{ id: 'event-141-wait', map: mapId, status: 'active' }],
-    }),
+    state: makeState({ quests: { 'quest-80': 'completed', 'quest-83': 'active' } }),
     chain: {
       lastCompletion: { kind: 'event', id: 'event-141', mapId },
     },
@@ -483,25 +466,42 @@ function buildChainSideMaskedScenario(): CalibrationScenario {
   const campaign = makeCampaign({
     quests: [
       { id: 'main-1', title: 'main-1', description: '', completion: 'story', goals: [], guidance: { available: '', active: '' }, progressText: '' },
-      { id: 'main-2', title: 'main-2', description: '', completion: 'story', goals: [], guidance: { available: '', active: '' }, progressText: '' },
-      { id: 'side-1', title: 'side-1', description: '', completion: 'story', goals: [], guidance: { available: '', active: '' }, progressText: '' },
+      { id: 'main-2', title: 'main-2', description: '', completion: 'story', goals: [], completeScript: 'complete:main-2', guidance: { available: '', active: '' }, progressText: '' },
+      { id: 'side-1', title: 'side-1', description: '', completion: 'story', goals: [], repeat: true, guidance: { available: '', active: '' }, progressText: '' },
     ] as CampaignQuest[],
     questGroups: [
       { id: 'main-group', title: 'main', kind: 'main', questIds: ['main-1', 'main-2'] },
       { id: 'side-group', title: 'side', kind: 'side', questIds: ['side-1'] },
+    ],
+    events: [
+      { id: 'main-wait-event', source: 'region', script: 'intro', questIds: ['main-1'] },
+      { id: 'side-wait-event', source: 'region', script: 'intro', questIds: ['side-1'] },
     ],
   });
   const content = minimalContent({ map: makeMap('field'), campaign });
   const clean: OracleObservation = {
     content,
     mapId: 'field',
-    state: makeState({ quests: { 'main-1': 'completed', 'main-2': 'available', 'side-1': 'available' } }),
+    state: makeState({
+      quests: { 'main-1': 'completed', 'main-2': 'available', 'side-1': 'available' },
+      questCompletedCycles: { 'main-1': 1 },
+      repeatCycles: { 'side-1': 1 },
+    }),
     chain: {},
   };
   const defect: OracleObservation = {
     content,
     mapId: 'field',
-    state: makeState({ quests: { 'main-1': 'completed', 'main-2': 'locked', 'side-1': 'available' } }),
+    state: makeState({
+      quests: { 'main-1': 'completed', 'main-2': 'locked', 'side-1': 'available' },
+      questCompletedCycles: { 'main-1': 1 },
+      repeatCycles: { 'side-1': 1 },
+      activeEncounters: [{ id: 'residual-encounter', map: 'field', status: 'active' }],
+      eventStatuses: { 'side-wait-event': 'waiting' },
+      runningEventIds: ['side-wait-event'],
+      waitingEventIds: ['side-wait-event'],
+      waitingRuns: [{ id: 'side-run', eventId: 'side-wait-event', script: 'intro' }],
+    }),
     chain: {},
   };
   return { clean: context(clean, 'chain-clean'), defect: context(defect, 'chain-side-masked') };
@@ -579,6 +579,100 @@ function buildPostStageLivingScenario(): CalibrationScenario {
   return {
     clean: context(base(true), 'post-stage-living-clean'),
     defect: context(base(false), 'post-stage-body-disabled'),
+  };
+}
+
+function buildInteractionMarkerScenario(): CalibrationScenario {
+  const truth = buildInteractionTruthTableScenario();
+  const base = truth.clean.observation!;
+  const withMarker = (marker: 'available' | 'ready'): OracleObservation => ({
+    ...base,
+    interaction: {
+      ...base.interaction!,
+      marker: { entityId: 'innkeeper-1', marker, iconMarker: marker, iconVisible: true },
+    },
+  });
+  return {
+    clean: context(withMarker('available'), 'interaction-marker-clean'),
+    defect: context(withMarker('ready'), 'interaction-marker-wrong'),
+  };
+}
+
+function buildInteractionQuestScriptWaitingScenario(): CalibrationScenario {
+  const map = makeMap('field', {
+    entities: [{ id: 'innkeeper-1', actor: 'innkeeper', authority: 'static', x: 88, y: 88 }],
+  });
+  const campaign = makeCampaign({
+    quests: [{
+      id: 'q-ready',
+      title: 'q-ready',
+      description: '',
+      giver: 'innkeeper',
+      delivery: 'innkeeper',
+      completion: 'talk',
+      completeScript: 'complete:q-ready',
+      goals: [],
+      guidance: { available: '', active: '' },
+      progressText: '',
+    }] as CampaignQuest[],
+  });
+  const content = minimalContent({
+    map,
+    actors: [makeActor('hero'), makeActor('innkeeper', { service: 'innkeeper', description: 'innkeeper' })],
+    campaign,
+  });
+  const base = (actionKind: string): OracleObservation => ({
+    content,
+    mapId: 'field',
+    state: makeState({
+      quests: { 'q-ready': 'ready' },
+      waitingRuns: [{ id: 'run-1', script: 'complete:q-ready', encounterId: 'enc-1' }],
+      activeEncounters: [{ id: 'enc-1', map: 'field', status: 'active' }],
+    }),
+    player: { x: 24, y: 88 },
+    runtimeEntities: mapRuntimeEntities(map.entities),
+    interaction: {
+      targetEntityId: 'innkeeper-1',
+      actualActionKind: actionKind,
+      probedCells: [{ x: 72, y: 88, actualSelectedEntityId: 'innkeeper-1' }],
+    },
+  });
+  return {
+    clean: context(base('innkeeper'), 'interaction-wait-clean'),
+    defect: context(base('story'), 'interaction-wait-defect'),
+  };
+}
+
+function buildEncounterDefinitionProjectionScenario(): CalibrationScenario {
+  const map = makeMap('field', {
+    entities: [{ id: 'npc-1', actor: 'npc', characterId: 'npc-hidden', authority: 'static', x: 40, y: 40 }],
+  });
+  const content = minimalContent({
+    map,
+    actors: [makeActor('hero'), makeActor('npc')],
+    campaign: {
+      entityRules: [{
+        id: 'show-after-encounter-win',
+        map: 'field',
+        actor: 'npc',
+        characterId: 'npc-hidden',
+        condition: { type: 'encounter', encounter: 'enc-def', status: 'won' },
+      }],
+    },
+  });
+  const base = (withDefinitionId: boolean): OracleObservation => ({
+    content,
+    mapId: 'field',
+    state: makeState({
+      encounterStatuses: withDefinitionId
+        ? { 'run-1': 'won', 'enc-def': 'won' }
+        : { 'run-1': 'won' },
+    }),
+    runtimeEntities: mapRuntimeEntities(map.entities),
+  });
+  return {
+    clean: context(base(true), 'encounter-definition-clean'),
+    defect: context(base(false), 'encounter-definition-missing'),
   };
 }
 
@@ -1103,7 +1197,10 @@ export function buildCalibrationScenarios(): Readonly<Record<string, Calibration
     'event-141-map-hijack': buildEvent141Scenario(),
     'lamp-merchant-duplicate-summon': buildLampMerchantDuplicateScenario(),
     'interaction-action-truth-table': buildInteractionTruthTableScenario(),
+    'interaction-marker-wrong-state': buildInteractionMarkerScenario(),
+    'interaction-quest-script-waiting': buildInteractionQuestScriptWaitingScenario(),
     'interaction-priority-shadowed': buildInteractionShadowedScenario(),
+    'encounter-definition-status-projection': buildEncounterDefinitionProjectionScenario(),
     'party-world-duplicate': buildPartyWorldDuplicateScenario(),
     'target-change-threshold-30': targetChangesScenario('threshold'),
     'target-change-above-threshold': targetChangesScenario('above'),
@@ -1121,7 +1218,3 @@ export function buildCalibrationScenarios(): Readonly<Record<string, Calibration
     'post-stage-living-body-disabled': buildPostStageLivingScenario(),
   };
 }
-
-export type CalibrationSeedId = string;
-export type CalibrationExpectedCodes = Readonly<Record<CalibrationSeedId, OracleCode>>;
-export { sceneActor };
