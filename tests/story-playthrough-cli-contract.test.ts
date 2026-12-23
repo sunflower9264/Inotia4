@@ -51,6 +51,7 @@ test('CLI 帮助列出合并与覆盖参数，不再暴露死别名', () => {
   assert.equal(result.status, 0);
   assert.match(result.stdout, /--merge-report/);
   assert.match(result.stdout, /--cover-all-events/);
+  assert.match(result.stdout, /--oracle-coverage-gate/);
   assert.doesNotMatch(result.stdout, /--side-quests-during-route/);
 });
 
@@ -62,6 +63,8 @@ test('CLI 参数组合错误在启动模拟前返回参数错误码 2', () => {
     ['--matrix-classes', '--cover-all-events'],
     ['--route', 'main', '--until-quest', 'does-not-exist'],
     ['--from-save', '/nonexistent-save.json'],
+    ['--export-milestones', '--oracle-coverage-gate'],
+    ['--matrix-classes', '--oracle-coverage-gate'],
   ]) {
     const result = runCli(args);
     assert.equal(result.status, 2, `${args.join(' ')} 应返回 2，实际 ${result.status}：${result.stderr}`);

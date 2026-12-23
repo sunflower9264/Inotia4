@@ -50,6 +50,7 @@ interface CliOptions {
   forks: boolean;
   coverAllEvents: boolean;
   coverEventLimit?: number;
+  oracleCoverageGate: boolean;
   mergeReports: string[];
   help: boolean;
 }
@@ -146,6 +147,7 @@ interface CampaignRouteReport {
   forks?: CampaignPlaythroughResult['forks'];
   coverEventsExecuted?: CampaignPlaythroughResult['coverEventsExecuted'];
   repeatQuests?: CampaignPlaythroughResult['repeatQuests'];
+  oracle?: CampaignPlaythroughResult['oracle'];
   actions: PlaythroughAction[];
   checkpointSummary: { label: string; bytes: number; format: number; sha256: string; actionIndex: number }[];
 }
@@ -175,6 +177,7 @@ const USAGE = [
   '  --forks                 记录选择前稳定检查点并重放其余选择分支',
   '  --cover-all-events      在主线/结局推进中优先触发条件满足且可达的未执行事件（含可选支线事件与选择后果）',
   '  --max-cover-events <正整数>  覆盖模式单次运行最多主动触发的可选事件数（默认 300，需配合 --cover-all-events）',
+  '  --oracle-coverage-gate  路线结束时用独立断言器核对全量覆盖台账（I-13；只用于声明 100% 覆盖门禁的运行）',
   '  --merge-report <路径>   合并一份已生成报告中的覆盖 executedIds（可重复指定）',
   '  --out <路径>            写出完整 JSON 报告',
   '  --export-milestones     按 20 个显式里程碑配置导出稳定存档到 .diagnostics/playthrough/milestones/',
@@ -204,6 +207,7 @@ function parseArgs(argv: string[]): CliOptions {
     completeSideQuests: false,
     forks: false,
     coverAllEvents: false,
+    oracleCoverageGate: false,
     mergeReports: [],
     help: false,
   };
@@ -232,6 +236,7 @@ function parseArgs(argv: string[]): CliOptions {
     if (flag === '--forks') { options.forks = true; continue; }
     if (flag === '--cover-all-events') { options.coverAllEvents = true; continue; }
     if (flag === '--max-cover-events') { options.coverEventLimit = parsePositiveInteger(takeValue(), flag); continue; }
+    if (flag === '--oracle-coverage-gate') { options.oracleCoverageGate = true; continue; }
     if (flag === '--merge-report') { options.mergeReports.push(takeValue()); continue; }
     if (flag === '--export-milestones') { options.exportMilestones = true; continue; }
     throw new Error(`未知参数：${raw}`);
@@ -243,7 +248,7 @@ function parseArgs(argv: string[]): CliOptions {
   const hasRunOptions = options.maxSteps !== undefined || options.untilQuest !== undefined
     || options.fromSave !== undefined || options.seed !== undefined || options.classId !== undefined
     || options.matrixClasses || options.completeSideQuests || options.forks
-    || options.coverAllEvents || options.coverEventLimit !== undefined;
+    || options.coverAllEvents || options.coverEventLimit !== undefined || options.oracleCoverageGate;
   if (options.mergeReports.length > 0) {
     if (options.routeProvided || hasRunOptions || options.exportMilestones) {
       throw new Error('--merge-report 只能单独使用（可配 --out），不能与路线/运行/导出选项同时使用');
@@ -253,7 +258,7 @@ function parseArgs(argv: string[]): CliOptions {
   if (options.exportMilestones) {
     if (options.matrixClasses || options.fromSave !== undefined || options.untilQuest !== undefined
       || options.classId !== undefined || options.completeSideQuests || options.forks
-      || options.coverAllEvents || options.coverEventLimit !== undefined) {
+      || options.coverAllEvents || options.coverEventLimit !== undefined || options.oracleCoverageGate) {
       throw new Error('--export-milestones 仅支持 --route <战役路线|all>、--max-steps、--seed 与 --out');
     }
     if (options.routeProvided && options.route !== 'all' && !isCampaignRouteName(options.route)) {
@@ -263,7 +268,8 @@ function parseArgs(argv: string[]): CliOptions {
   }
   if (!options.routeProvided
     && (options.matrixClasses || options.classId !== undefined || options.completeSideQuests || options.forks
-      || options.coverAllEvents || options.coverEventLimit !== undefined || options.fromSave !== undefined)) {
+      || options.coverAllEvents || options.coverEventLimit !== undefined || options.fromSave !== undefined
+      || options.oracleCoverageGate)) {
     options.route = 'main';
   }
   if (options.coverEventLimit !== undefined && !options.coverAllEvents) {
@@ -274,7 +280,7 @@ function parseArgs(argv: string[]): CliOptions {
   }
   if (options.matrixClasses) {
     if (options.fromSave !== undefined || options.completeSideQuests || options.forks
-      || options.coverAllEvents || options.coverEventLimit !== undefined) {
+      || options.coverAllEvents || options.coverEventLimit !== undefined || options.oracleCoverageGate) {
       throw new Error('--matrix-classes 仅支持 --route <战役路线>、--until-quest、--max-steps、--seed、--class 与 --out');
     }
     if (!isCampaignRouteName(options.route)) {
@@ -285,7 +291,7 @@ function parseArgs(argv: string[]): CliOptions {
   if (isStaticPlaythroughRouteName(options.route) && (options.untilQuest !== undefined
     || options.fromSave !== undefined || options.classId !== undefined || options.matrixClasses
     || options.completeSideQuests || options.forks || options.coverAllEvents
-    || options.coverEventLimit !== undefined)) {
+    || options.coverEventLimit !== undefined || options.oracleCoverageGate)) {
     throw new Error('prologue 路线仅支持 --max-steps、--seed 与 --out');
   }
   return options;
@@ -375,6 +381,7 @@ function toCampaignRouteReport(result: CampaignPlaythroughResult): CampaignRoute
     ...(result.forks ? { forks: result.forks } : {}),
     ...(result.coverEventsExecuted !== undefined ? { coverEventsExecuted: result.coverEventsExecuted } : {}),
     ...(result.repeatQuests ? { repeatQuests: result.repeatQuests } : {}),
+    oracle: result.oracle,
     actions: result.actions,
     checkpointSummary: result.checkpoints.map(checkpoint => ({
       label: checkpoint.label,
@@ -409,6 +416,12 @@ function printCampaignReport(report: CampaignReport, outPath: string | undefined
     if (route.repeatQuests) {
       const done = route.repeatQuests.filter(entry => entry.completedCycles >= 2).length;
       lines.push(`  重复任务二周期：${done}/${route.repeatQuests.length}`);
+    }
+    if (route.oracle) {
+      const evaluatedCodes = Object.entries(route.oracle.evaluated).filter(([, count]) => (count ?? 0) > 0).map(([code, count]) => `${code}×${count}`);
+      const missingCodes = Object.entries(route.oracle.missing).filter(([, count]) => (count ?? 0) > 0).map(([code, count]) => `${code}×${count}`);
+      lines.push(`  独立断言器：评估 [${evaluatedCodes.join(', ') || '无'}]，缺失 [${missingCodes.join(', ') || '无'}]，未内联 [${route.oracle.unobserved.map(entry => entry.code).join(', ') || '无'}]，问题 ${route.oracle.issues}`);
+      if (route.oracle.gaps.length > 0) lines.push(`  断言器观测缺口：${route.oracle.gaps.length} 项（详见报告 oracle.gaps）`);
     }
   }
   if (report.unionCoverage && report.routes.length > 1) {
@@ -689,6 +702,7 @@ async function runCampaign(options: CliOptions, routes: CampaignRouteName[]): Pr
       ...(options.forks ? { forks: true } : {}),
       ...(options.coverAllEvents ? { coverAllEvents: true } : {}),
       ...(options.coverEventLimit !== undefined ? { coverEventLimit: options.coverEventLimit } : {}),
+      ...(options.oracleCoverageGate ? { oracleCoverageGate: true } : {}),
       ...(options.fromSave !== undefined ? { fromSavePath: options.fromSave } : {}),
     });
     try {
