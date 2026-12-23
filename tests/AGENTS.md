@@ -7,7 +7,7 @@
 - `tests/*.test.ts`：全部测试入口平铺在根目录，按子系统前缀检索：
   - 架构与文档：`domain-dag-and-session-collaborators`、`composition-services`、`session-*`、`wiki-lint`。
   - 剧情与任务：`quest-definition-contract`、`quest-segment-save`（任务定义契约与任务段存档回归）、`quest-mechanisms`、`story-*`、`campaign-playthrough`、`playthrough-oracle`、`playthrough-save-persistence`、`quest-*`、`interaction`、`world-interaction`。
-  - 自动通关与玩家路径：`story-full-playthrough`、`campaign-playthrough`、`story-oracle-calibration`、`story-ui-dom-playthrough`、`playthrough-save-persistence`、`playthrough-oracle`。
+  - 自动通关与玩家路径（均带 `// @playthrough-sim` 标记，默认不运行，只在用户明确要求时跑）：`story-full-playthrough`、`campaign-playthrough`、`story-oracle-calibration`、`story-ui-dom-playthrough`、`playthrough-save-persistence`、`playthrough-oracle`。
   - 战斗、AI 与职业：`combat-*`、`skill-*`、`action-*`、`buff-*`、`enemy-*`、`party-*`、`mercenary-*`、`spear-class-integration`。
   - 物品与经济：`bag*`、`inventory`、`drops*`、`loot-*`、`reserved-*`、`story-equipment`、`shop*`、`crafting`、`material-gifts`、`lamp-merchant`。
   - 界面、渲染与图集：`dom-*`、`story-menu-interactions`、`world-hud`、`wardrobe`、`texture-lifecycle`、`*-atlas`、`phaser-framebuffer`、`warrior-viewer`。
@@ -23,9 +23,9 @@
 - **自然推进与棘轮**：共享剧情测试驱动不得用 `kind:'place'` 造假说话人；`forceAvailable`、`forceProgress`、`installTrustedState` 按 `tools/lint-code-ratchet.json` 冻结，`tests/support/**` 与 `tests/helpers/**` 配额为 0，只降不升。自动通关只调用玩家可观察动作原语，不写 Session 或跳过真实规则。
 - **验收纪律**：全量 `npm run test:all` 仅在用户明确要求时执行；自动化测试严禁自行启动浏览器或 headless Chrome。
 - **防造假工作流**：写或改剧情、任务、任务存档或自动通关测试前，先读 [剧情测试防造假技能](../.agents/skills/story-testing-integrity/SKILL.md)；新增失败类型时把约束落到 `tools/lint-code.ts`、oracle 校准或门禁测试。
-- **任务段存档与自动通关**：任务定义静态契约进入 `audit:story:fast`，`audit:story:full` 依次跑静态契约、`npm run test:quest-scenarios` 与 `npm run test:story-playthrough`。
+- **任务段存档与自动通关**：任务定义静态契约进入 `audit:story:fast`；`audit:story:full` 依次跑静态契约、`npm run test:quest-scenarios` 与其余非模拟回归。带 `// @playthrough-sim` 标记的模拟真实游玩测试由 `npm test`、`test:all`、`test:affected`、`audit:story:full` 与 `release:story` 自动跳过；只有用户明确要求时才用 `npm run test:story-playthrough`（或显式传 `--allow-playthrough-sim`）运行。
 
 ## 关联 Wiki 与验证
 
 - 关联概念页：[知识库总目录](../docs/index.md)、[剧情与任务](../docs/story-and-quests.md)、[战斗与 AI](../docs/combat-and-ai.md)。
-- 验证：`npm test -- tests/combat.test.ts`；`npm run audit:story`；`npm run test:quest-contract` / `npm run test:quest-scenarios`（任务定义契约与任务段存档）；`npm run test:story-playthrough`；`npm run story:playthrough -- --route main --until-quest quest-453`；`npm run test:content-build`；`npm run lint:wiki`。
+- 验证：`npm test -- tests/combat.test.ts`；`npm run audit:story`；`npm run test:quest-contract` / `npm run test:quest-scenarios`（任务定义契约与任务段存档）；`npm run test:story-playthrough`（仅用户明确要求时）；`npm run story:playthrough -- --route main --until-quest quest-453`（仅用户明确要求时）；`npm run test:content-build`；`npm run lint:wiki`。

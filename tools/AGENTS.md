@@ -20,4 +20,4 @@
 ## 关联 Wiki 与验证
 
 - 关联概念页：[音频与资产管线](../docs/audio-and-assets.md)、[端口与部署](../docs/deployment-and-endpoints.md)、[Android 与热更新](../docs/android-and-update.md)、[补丁管理](../docs/patches.md)。
-- 验证：`npm run lint:wiki`；`npm run lint:code`；`npm run typecheck:tools`；`npm run validate:content`；`npm run story:generators-check`；`npm run audit:assets`；`npm run test:content-build`；`npm run test:story-playthrough`；`npm test -- tests/cloud-save-service.test.ts tests/serve-built.test.ts tests/update-manifest.test.ts tests/build-web-packs.test.ts tests/deploy.test.ts tests/test-affected.test.ts tests/test-affected-gate.test.ts`。
+- 验证：`npm run lint:wiki`；`npm run lint:code`；`npm run typecheck:tools`；`npm run validate:content`；`npm run story:generators-check`；`npm run audit:assets`；`npm run test:content-build`；`npm run test:story-playthrough`（仅用户明确要求时）；`npm test -- tests/cloud-save-service.test.ts tests/serve-built.test.ts tests/update-manifest.test.ts tests/build-web-packs.test.ts tests/deploy.test.ts tests/test-affected.test.ts tests/test-affected-gate.test.ts`。

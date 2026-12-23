@@ -17,6 +17,7 @@ import {
   type PlanStepRunner,
   type ValidatorId,
 } from '../tools/test-affected.ts';
+import { hasPlaythroughSimulationMarker } from '../tools/playthrough-simulation.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 const REPO_GRAPH = buildRepoGraph(REPO_ROOT);
@@ -188,6 +189,7 @@ function independentTestReaders(): Map<string, Set<string>> {
     if (!entry.isFile() || !entry.name.endsWith('.test.ts')) continue;
     const rel = `tests/${entry.name}`;
     const source = fs.readFileSync(path.join(directory, entry.name), 'utf8');
+    if (hasPlaythroughSimulationMarker(source)) continue;
     for (const bucket of independentContentBuckets(rel, source)) {
       let set = readers.get(bucket);
       if (!set) {

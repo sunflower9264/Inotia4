@@ -54,7 +54,7 @@ npm test -- tests/combat.test.ts
 | 分层依赖、代码风格与禁用 API | `tests/domain-dag-and-session-collaborators.test.ts` 与 `tools/lint-code.ts` |
 | 内容、素材与 Wiki 契约 | `tools/validate-content.ts`、`tools/prune-assets.ts --check`、`tools/lint-wiki.ts` |
 
-全量单测 `npm run test:all` 只在用户明确要求时运行；任务定义静态契约用 `npm run test:quest-contract`，任务段存档回归用 `npm run test:quest-scenarios` 单独运行。
+全量单测 `npm run test:all` 只在用户明确要求时运行；任务定义静态契约用 `npm run test:quest-contract`，任务段存档回归用 `npm run test:quest-scenarios` 单独运行。带 `// @playthrough-sim` 标记的模拟真实游玩测试默认不运行（`npm test`、`test:all`、`test:affected`、`audit:story:full` 与 `release:story` 都会跳过），只有用户明确要求时才用 `npm run test:story-playthrough`、`npm run story:playthrough` 或 `npm run audit:story:matrix`。
 
 **验证不主动调用浏览器。** Playwright、headless Chrome 及等价手段都不自行启动；界面与真机效果交给用户验收，只有用户明确要求时才用浏览器。
 

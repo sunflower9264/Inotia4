@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-23] update | 模拟真实游玩测试加 `@playthrough-sim` 标记，默认不自动运行
+
+- **测试标记与默认跳过（`tools/playthrough-simulation.ts`、`tools/test.ts`、`tools/test-affected.ts`、六个体感游玩测试文件）**：`campaign-playthrough`、`story-full-playthrough`、`playthrough-oracle`、`story-oracle-calibration`、`story-ui-dom-playthrough`、`playthrough-save-persistence` 首行统一加 `// @playthrough-sim` 标记；`npm test` / `test:all` / `test:affected` / `audit:story:full` / `release:story` 默认跳过，只有用户明确要求时通过 `npm run test:story-playthrough` 或显式 `--allow-playthrough-sim` 运行；补 `tests/test-runner.test.ts` 与 `tests/test-affected.test.ts` 回归。同步 `AGENTS.md`、`tests/AGENTS.md`、`tools/AGENTS.md`、[story-and-quests.md](story-and-quests.md) 与防造假技能说明。
+
+---
+
 ## [2026-12-23] feat | 剧情测试覆盖补齐：内容缺陷修复、覆盖模式与全事件选择覆盖
 
 - **内容与规则根因修复（`public/content/campaign.json`、`tools/sequel-integration/sequel-world-patches.ts`、`tests/support/quest-e2e-navigation.ts`、`tests/support/story-test-runtime.ts`）**：`event-197` 条件从 `quest-107=active` 改为 `ready`；记忆层菜单 `event-453/454/455/469/470/471/494/495/496/513/514/515` 设 `priority:1` 避免被 `event-452/468/493/512` 清理事件抢跑；终末记忆 2 层钢门条件允许 `quest-482 ready` 重开，生成器与契约快照同步；区域事件可达性忽略自身推回守卫区域。同步刷新内容回归测试与 `tests/fixtures/story-contract-snapshot.json`。

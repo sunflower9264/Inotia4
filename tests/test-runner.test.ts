@@ -123,3 +123,36 @@ test('an interrupted child process returns failure', t => {
   assert.equal(result, 1);
   assert.match(h.messages[0], /SIGTERM/);
 });
+
+test('simulated playthrough tests are marked and skipped by default in all mode', t => {
+  const h = harness(t);
+  fs.writeFileSync(path.join(h.root, 'tests', 'simulation.test.ts'),
+    '// @playthrough-sim 模拟真实游玩测试\n');
+  assert.equal(h.run(['--all']), 0);
+  assert.deepEqual(h.calls[1]!.args, ['--test', 'tests/first.test.ts', 'tests/second.test.ts']);
+  assert.ok(h.messages.some(message => message.includes('跳过 1 个模拟真实游玩测试') && message.includes('tests/simulation.test.ts')));
+});
+
+test('simulated playthrough tests require an explicit flag when named directly', t => {
+  const h = harness(t);
+  fs.writeFileSync(path.join(h.root, 'tests', 'simulation.test.ts'),
+    '// @playthrough-sim 模拟真实游玩测试\n');
+  assert.equal(h.run(['tests/simulation.test.ts']), 1);
+  assert.deepEqual(h.calls, []);
+  assert.match(h.messages[0] ?? '', /模拟真实游玩的测试.*默认不运行/);
+  assert.match(h.messages[0] ?? '', /--allow-playthrough-sim/);
+
+  const explicit = harness(t);
+  fs.writeFileSync(path.join(explicit.root, 'tests', 'simulation.test.ts'),
+    '// @playthrough-sim 模拟真实游玩测试\n');
+  assert.equal(explicit.run(['--allow-playthrough-sim', 'tests/simulation.test.ts']), 0);
+  assert.deepEqual(explicit.calls[1]!.args, ['--test', 'tests/simulation.test.ts']);
+});
+
+test('affected mode forwards the explicit playthrough flag', t => {
+  const h = harness(t, [0]);
+  assert.equal(h.run(['--affected', '--allow-playthrough-sim', '--dry-run']), 0);
+  assert.deepEqual(h.calls, [
+    { command: process.execPath, args: ['tools/test-affected.ts', '--allow-playthrough-sim', '--dry-run'], cwd: h.root, stdio: 'inherit' },
+  ]);
+});

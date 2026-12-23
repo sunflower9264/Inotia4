@@ -2,6 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import {
+  PLAYTHROUGH_SIMULATION_HINT,
+  filterPlaythroughSimulationTests,
+  isPlaythroughSimulationTest,
+  stripPlaythroughSimulationFlag,
+} from './playthrough-simulation.ts';
 
 type Execute = (command: string, args: string[], options: { cwd: string; stdio: 'inherit' }) => {
   status: number | null;
@@ -47,13 +53,29 @@ function selectTests(args: string[], root: string): string[] {
 export function runTests(args: string[], root: string, execute: Execute = runCommand,
   report: (message: string) => void = console.error): number {
   try {
-    if (args[0] === '--affected') {
-      const result = execute(process.execPath, ['tools/test-affected.ts', ...args.slice(1)], { cwd: root, stdio: 'inherit' });
+    const { allow, rest } = stripPlaythroughSimulationFlag(args);
+    if (rest[0] === '--affected') {
+      const forwarded = allow ? ['--allow-playthrough-sim', ...rest.slice(1)] : rest.slice(1);
+      const result = execute(process.execPath, ['tools/test-affected.ts', ...forwarded], { cwd: root, stdio: 'inherit' });
       if (result.error) throw result.error;
       if (result.signal) throw new Error(`${process.execPath} 被信号 ${result.signal} 中断`);
       return result.status ?? 1;
     }
-    const files = selectTests(args, root);
+    const allMode = rest.length === 1 && rest[0] === '--all';
+    let files = selectTests(rest, root);
+    if (!allow) {
+      if (allMode) {
+        const filtered = filterPlaythroughSimulationTests(root, files, false);
+        files = filtered.kept;
+        if (filtered.skipped.length > 0) {
+          report(`[test] 已跳过 ${filtered.skipped.length} 个模拟真实游玩测试：${filtered.skipped.join(', ')}。${PLAYTHROUGH_SIMULATION_HINT}`);
+        }
+      } else {
+        const marked = files.filter(file => isPlaythroughSimulationTest(root, file));
+        if (marked.length > 0) throw new Error(`${PLAYTHROUGH_SIMULATION_HINT}（${marked.join(', ')}）`);
+      }
+    }
+    if (!files.length) throw new Error(`没有可运行的测试文件。${PLAYTHROUGH_SIMULATION_HINT}`);
     const steps: [string, string[]][] = [
       ['npm', ['run', 'typecheck']],
       [process.execPath, ['--test', ...files]]
