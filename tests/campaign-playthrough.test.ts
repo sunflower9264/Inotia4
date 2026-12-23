@@ -24,7 +24,12 @@ import {
   validateMilestones,
 } from './support/campaign-route-profiles.ts';
 import { loadOfficialQuestContent } from './support/story-test-runtime.ts';
-import { runCampaignClassMatrix, runCampaignPlaythrough } from './support/campaign-planner.ts';
+import {
+  choiceEventStillOpensDestination,
+  coverEventCanBeRevisited,
+  runCampaignClassMatrix,
+  runCampaignPlaythrough,
+} from './support/campaign-planner.ts';
 
 test('覆盖台账期望集合直接从 campaign.json 推导且 20 个里程碑配置校验通过', () => {
   const content = loadOfficialQuestContent();
@@ -366,4 +371,21 @@ test('内容回归：记忆层 Elinia 报告旗标为 true 时正式近身解析
     }),
   );
   assert.equal(picked?.id, 'event-455', '正式近身解析应让 report-3 菜单（priority 1）先于清理事件 event-452');
+});
+
+
+test('覆盖模式回归：已完成 choice 事件不再驱动重复近身事件，repeat 事件可在状态变化后再次回访', () => {
+  const content = loadOfficialQuestContent();
+  const choiceEvent = content.campaign.events.find(entry => entry.id === 'event-596');
+  assert.ok(choiceEvent && choiceEvent.source === 'choice', 'event-596 应为 choice 事件');
+  assert.equal(choiceEventStillOpensDestination('event-596', new Set(['event-596'])), false,
+    'event-596 已完成时不得再把 event-595 视作通往目标地图的必经重复事件');
+  assert.equal(choiceEventStillOpensDestination('event-596', new Set()), true);
+
+  const repeatEvent = content.campaign.events.find(entry => entry.id === 'event-527');
+  assert.ok(repeatEvent && repeatEvent.repeat === true, 'event-527 应为 repeat 记忆门事件');
+  assert.equal(coverEventCanBeRevisited(repeatEvent, new Set(['event-527'])), true,
+    'repeat 事件在主线需要回记忆层时应允许再次触发');
+  assert.equal(coverEventCanBeRevisited({ id: 'event-512' }, new Set(['event-512'])), false,
+    '普通一次性事件完成后不应再次进入覆盖候选');
 });

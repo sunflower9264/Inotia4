@@ -44,6 +44,22 @@ import {
 } from './playthrough-harness.ts';
 import { loadOfficialQuestContent } from './story-test-runtime.ts';
 
+/** 覆盖模式：已完成的 source=choice 事件不能再作为重复近身事件的“可通往目标地图”理由。 */
+export function choiceEventStillOpensDestination(
+  choiceEventId: string,
+  completedEvents: ReadonlySet<string>,
+): boolean {
+  return !completedEvents.has(choiceEventId);
+}
+
+/** 覆盖模式：普通事件只主动推进一次；repeat 事件可在状态变化后再次回访。 */
+export function coverEventCanBeRevisited(
+  event: { id: string; repeat?: boolean },
+  advancedEvents: ReadonlySet<string>,
+): boolean {
+  return !advancedEvents.has(event.id) || event.repeat === true;
+}
+
 export interface PlaythroughIssue {
   code: string;
   assertionCode: string;
@@ -821,6 +837,9 @@ export class CampaignPlaythroughPlanner {
     if (this.coverAllEvents && context.choiceKey) {
       const plan = this.coverNeededPlan();
       if (plan.choiceWants.get(context.choiceKey)?.has(value)) questScore += 4000;
+      const alreadyRecorded = this.harness.recordedChoices.some(entry =>
+        entry.choiceKey === context.choiceKey && entry.value === value);
+      questScore += alreadyRecorded ? -60 : 600;
       for (const event of this.indexes.choiceEvents.get(`${context.choiceKey}=${value}`) ?? []) {
         if (!session.runtimeState.completedEvents.includes(event.id)) questScore += 800;
       }
@@ -853,7 +872,16 @@ export class CampaignPlaythroughPlanner {
             if (action.type === 'stage' && preferredMaps.has(action.map)) staged.add(action.map);
           }
         }
-        for (const mapId of staged) questScore += mapId === currentMap ? 300 : 900;
+        for (const mapId of staged) {
+          questScore += mapId === currentMap ? 300 : 900;
+          let neededOnMap = 0;
+          for (const neededId of plan.neededEvents) {
+            const neededEvent = this.eventById.get(neededId);
+            if (!neededEvent) continue;
+            if (this.targetMapsForEvent(neededEvent).includes(mapId)) neededOnMap += 1;
+          }
+          questScore += Math.min(neededOnMap, 5) * 1000;
+        }
       }
       const currentEventId = this.currentChoiceEventId(context.choiceKey);
       for (const command of commands) {
@@ -964,6 +992,11 @@ export class CampaignPlaythroughPlanner {
     if (flags.has('story:mem4:active')) maps.add('kiyan-s-memory-layer-4-d2d5bba8');
     if (flags.has('story:mem5:active')) maps.add('kiyan-s-final-memory-layer-1-3f5f502a');
     const plan = this.coverNeededPlan();
+    for (const eventId of plan.neededEvents) {
+      const event = this.eventById.get(eventId);
+      if (!event) continue;
+      for (const mapId of this.targetMapsForEvent(event)) maps.add(mapId);
+    }
     for (const questId of plan.neededQuests) {
       const quest = this.content.campaign.quests.find(entry => entry.id === questId);
       if (!quest) continue;
@@ -1785,6 +1818,7 @@ export class CampaignPlaythroughPlanner {
     if (!script) return false;
     const preferred = this.preferredChoiceMaps();
     if (preferred.size === 0) return false;
+    const completed = new Set(this.harness.session.runtimeState.completedEvents);
     const nodeMaps = (nodes: readonly StoryNode[]): string[] => {
       const maps: string[] = [];
       for (const node of nodes) {
@@ -1807,6 +1841,7 @@ export class CampaignPlaythroughPlanner {
       if (node.exit.type !== 'choice') continue;
       for (const option of Object.keys(node.exit.cases)) {
         for (const choiceEvent of this.indexes.choiceEvents.get(`${node.exit.choice}=${option}`) ?? []) {
+          if (!choiceEventStillOpensDestination(choiceEvent.id, completed)) continue;
           for (const mapId of nodeMaps(this.scriptNodes(choiceEvent.script))) {
             if (preferred.has(mapId)) return true;
             const reachable = this.mapsReachableWithoutLockedExits(mapId);
@@ -2353,7 +2388,7 @@ export class CampaignPlaythroughPlanner {
       if (event.source === 'start' || event.source === 'battle') continue;
       if (this.eventHasQuestCommands(event)) continue;
       if (this.isMainSequentialEvent(event)) continue;
-      if (this.coverAdvancedEvents.has(event.id)) continue;
+      if (!coverEventCanBeRevisited(event, this.coverAdvancedEvents)) continue;
       const isCompleted = completed.has(event.id);
       if (isCompleted && !event.repeat) continue;
       const needed = plan.neededEvents.has(event.id);
