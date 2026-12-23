@@ -18,3 +18,9 @@ ts	phase	decision	why	evidence	result
 2026-12-23T09:23:00+09:00	cleanup	移除 8 个临时 agent worktree 与对应分支	worktree 目录与 node_modules 软链不应留在主仓库	git worktree list	仅保留主仓库与既有 framework worktree
 2026-12-23T09:24:00+09:00	verify	最终校验日志	最终交付需要完整证据	/tmp/final-verify.log	lint-code 1206 files 0 violations, typecheck/typecheck:tools/gate 24/DOM 6 pass; audit:story:full running
 2026-12-23T09:40:00+09:00	meta	沉淀剧情测试防造假技能	把本次踩坑与门禁写进项目技能，供后续 agent 冷启动读取	design/story-testing-masterplan/04-execution-report.md -> .agents/skills/story-testing-integrity/SKILL.md	AGENTS/tests/AGENTS/docs 索引已链接，lint:wiki 通过
+2026-12-23T11:10:00+09:00	fix	台账精确记账、分叉 source=choice 跟进、event-197 条件修复	旧台账粗记 reset、分叉只停在选择、quest-107 talk 跳过 active	commits 5f9c8a63 58a77ca8 adf3ae52	unit + campaign 回归通过
+2026-12-23T11:55:00+09:00	fix	记忆层菜单近身优先级、终末钢门重开条件与生成器同步、守卫区域可达	报告菜单被清理事件抢跑、event-548 后钢门永久隐藏、导航把守卫自身当墙	commit 679d4c2d 3dfc91c7	内容回归 + generator check 通过
+2026-12-23T12:18:00+09:00	feat	覆盖模式触发可选事件/瞬态窗口/真实战败重试，分叉后跟进非自动事件	未触发事件需要真实玩家路径补齐，分叉只驱动自动事件	commits 7d01cce5 b6fcc38e ee92a768 679a9594	cover slice + fork 回归通过
+2026-12-23T12:55:00+09:00	fix	生产团灭按 lost 结算并保留败退进度	event-quest-11-ambush-retry/event-seq-11-retry 在真实生产流程不可达	commit ac9c4cd0	63 项回归 + story-encounter-defeat-lost 通过
+2026-12-23T14:45:00+09:00	fix	收尾 event-266/406：自身隐藏不算易失窗口、当前地图事件优先	probe 显示 event-243/244 自隐藏占 closing、离开地图后区域不可达	main working tree + new regression test	cover-transient5 + cover-197 覆盖四个瞬态事件
+2026-12-23T14:52:00+09:00	verify	完整覆盖新局、瞬态切片、第二周期、结局路线与职业矩阵并集	需要覆盖所有事件/选择/分支/遭遇的真实证据	final-true-cover + cover-197 + cover-transient5 + second-cycle + final-matrix	10 类覆盖 100%，issues=0

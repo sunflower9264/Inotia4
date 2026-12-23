@@ -6,7 +6,7 @@
 
 6 个只读评审核对两份原方案，分别覆盖方案一事实、方案二接口与计数、架构可行性、测试可信度、方案一执行顺序、剧情内容覆盖。评审结论与逐项修订记录在 [03-review-findings.md](03-review-findings.md)。两份施工图已同步修订为 [01-test-gate-remediation-plan.md](01-test-gate-remediation-plan.md) 与 [02-automated-story-playthrough-plan.md](02-automated-story-playthrough-plan.md)。
 
-评审确认并修正的主要事实包括：192 个 `waitEncounter` 对应 191 个唯一遭遇（145 个带 `barriers`、47 个无墙）；`lost` 出口不是生产公开玩家路径，团灭真实流程是败回检查点重打；`health-below-30` 阈值是 30%；Node 不能直接加载真实 Phaser 场景；`tests/` 存量有 100 处显式 `any`、13 处内联 `import(...)` 类型与 18 个文件的原型篡改；原 `audit:story:full` 不是 `audit:story:fast` 的超集。
+评审确认并修正的主要事实包括：192 个 `waitEncounter` 对应 191 个唯一遭遇（145 个带 `barriers`、47 个无墙）；评审当时 `lost` 出口还不是生产公开玩家路径，团灭只开失败界面回检查点（本轮已把生产团灭改成正式 `lost` 结算，见第 4 节）；`health-below-30` 阈值是 30%；Node 不能直接加载真实 Phaser 场景；`tests/` 存量有 100 处显式 `any`、13 处内联 `import(...)` 类型与 18 个文件的原型篡改；原 `audit:story:full` 不是 `audit:story:fast` 的超集。
 
 ## 2. 已落地的测试底座与门禁
 
@@ -16,29 +16,32 @@
 - **内容桶与门禁**：`tools/content-read-scan.ts` 用 TypeScript AST 识别 `contentUrl`、模板字符串、`path.join`、目录扫描等读取方式；`tools/test-affected.ts` 新增 `audit:stage-maps`、`story:generators-check`（四个生成器 `--check`）、`.githooks/**` 与 `package.json` 映射；`audit:story:fast` 纳入生成器校验，`audit:story:full` 成为真超集；`.githooks/pre-commit` 用 `git status --porcelain=v1 -z` 拦截半暂存，`pre-push` 使用推送输入、`merge-base`、本地 `main` 或空树基线，不能确定时拒绝推送。
 - **自动通关宿主与断言器**：`tests/support/playthrough-harness.ts` 封装真实 `Session`、`StoryDirector`、`GameUI`、剧情演出与遭遇/寻路规则，提供玩家动作原语、稳定检查点、`prepareSavedGame` 校验、随机种子与动作日志；`tests/support/playthrough-oracle.ts` 及 `playthrough-oracle-*.ts` 实现 I-01 至 I-13 独立检查器（独立 BFS、交互真值表、内容推导期望、资产目录校验等），`tests/story-oracle-calibration.test.ts` 用 23 个缺陷种子、13 个断言码校准，并验证禁用断言后校准失败。
 - **真实玩家路径测试**：`tests/story-ui-dom-playthrough.test.ts` 通过 `installMenuDom` 驱动真实 `StoryUI`/`FormalUiView`/`GameUI` 点击对白、跳过、选项、任务弹窗确认/取消、菜单与存档页；`tests/playthrough-save-persistence.test.ts` 覆盖正式存档编码、JSON 持久化、读档恢复进行中任务、宝箱、触发接触、跨图落点与演出清场状态，连续两次读档不重演事件。
+- **覆盖模式与生产败退**：`--cover-all-events` 在真实路线上优先触发条件满足且可达的未完成事件（纯演出、易失 placement 窗口、当前地图、瞬态 `ready`/`active` 任务窗口、记忆层回访与真实战败重试），`--forks` 对每个选择前稳定检查点重放其余 option 并在强制选择后有限跟进由选择解锁的 `source=choice` 与近身/区域事件；`WorldScene.handleCombatDefeat` 在团灭时向正式导演上报 `lost` 并通过 `mergePreservedCheckpointProgress` 让检查点恢复保留败退进度。
 
 ## 3. 自动通关实测结果
 
-### 3.1 路线结果
+### 3.1 最终路线的真实运行
 
-| 路线 | 起点 | 结果 | 步数 | 耗时 | quests | events | choiceCases | encounters | repeat | reset | resetSide | skipHandover | endings | classes |
-|---|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 路线 / 切片 | 起点 | 结果 | 步数 | 耗时 | quests | events | choiceCases | encounters | repeat | reset | resetSide | skipHandover | endings | classes |
+|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
 | 序章 `prologue` | 新局 | 到达 `grafton-mission` 完成 | 25 | 约 7s | - | - | - | 3 | - | - | - | - | - | - |
-| 主路线 `main` | 新局 | 到达 `quest-453` 完成（主线 253/253） | 1256 | 337s | 256/422 | 522/859 | 53/254 | 116/191 | 0/11 | 7/7 | 13/13 | 1/2 | 0/4 | 1/7 |
-| 真结局 `true` | 新局 | 到达 `event-seq-70-end-true`（主线 317/317） | 1546 | 732s | 319/422 | 690/859 | 64/254 | 152/191 | 0/11 | 7/7 | 13/13 | 1/2 | 1/4 | 1/7 |
-| 暗线 `dark` | 新局 | 到达 `event-seq-70-end-dark`（主线 317/317） | 1549 | 714s | 319/422 | 690/859 | 64/254 | 153/191 | 0/11 | 7/7 | 13/13 | 1/2 | 1/4 | 1/7 |
-| 冬季 `winter` | 新局 | 到达 `event-seq-70-end-winter`（主线 317/317） | 1549 | 728s | 319/422 | 690/859 | 64/254 | 153/191 | 0/11 | 7/7 | 13/13 | 1/2 | 1/4 | 1/7 |
-| 苦甜 `bittersweet` | 新局 | 到达 `event-seq-70-end-bittersweet`（主线 317/317） | 1549 | 703s | 319/422 | 690/859 | 64/254 | 153/191 | 0/11 | 7/7 | 13/13 | 1/2 | 1/4 | 1/7 |
-| 真结局 + 途中支线 `true --complete-side-quests` | 新局 | 到达 `event-seq-70-end-true`，支线 105/105，重复任务第二周期 11/11 | 2272 | 846s | 422/422 | 757/859 | 67/254 | 189/191 | 11/11 | 7/7 | 13/13 | 1/2 | 1/4 | 1/7 |
+| 主路线 `main` | 新局 | 到达 `quest-453` 完成（主线 253/253） | 1256 | 337s | 256/422 | 522/859 | 53/254 | 116/191 | 0/11 | - | 13/13 | 1/2 | 0/4 | 1/7 |
+| 真结局 `true` | 新局 | 到达 `event-seq-70-end-true`（主线 317/317） | 1546 | 732s | 319/422 | 690/859 | 64/254 | 152/191 | 0/11 | - | 13/13 | 1/2 | 1/4 | 1/7 |
+| 暗线 `dark` | 新局 | 到达 `event-seq-70-end-dark`（主线 317/317） | 1549 | 714s | 319/422 | 690/859 | 64/254 | 153/191 | 0/11 | - | 13/13 | 1/2 | 1/4 | 1/7 |
+| 冬季 `winter` | 新局 | 到达 `event-seq-70-end-winter`（主线 317/317） | 1549 | 728s | 319/422 | 690/859 | 64/254 | 153/191 | 0/11 | - | 13/13 | 1/2 | 1/4 | 1/7 |
+| 苦甜 `bittersweet` | 新局 | 到达 `event-seq-70-end-bittersweet`（主线 317/317） | 1549 | 703s | 319/422 | 690/859 | 64/254 | 153/191 | 0/11 | - | 13/13 | 1/2 | 1/4 | 1/7 |
+| 真结局 + 途中支线 + 覆盖 + 分叉 `true --complete-side-quests --cover-all-events --forks --max-steps 7000` | 新局 | 到达 `event-seq-70-end-true`，支线 105/105，重复任务 11/11，`issues = 0` | 2493 | 1758s | 422/422 | 850/859 | 251/254 | 189/191 | 11/11 | 6/7 | 13/13 | 2/2 | 2/4 | 1/7 |
 
-四条结局路线均在一次真实新局中完成 317/317 条主线并触发各自结局事件，`issues = 0`。`endings 1/4` 是单条路线覆盖值，四条路线合计覆盖 4/4 个结局事件。四条路线并行运行共约 12 分钟；串行运行会更久，因此 `audit:story:matrix` 不进入 pre-commit。
+四条结局路线均在一次真实新局中完成 317/317 条主线并触发各自结局事件，`issues = 0`。表中旧路线行的 `reset` 因旧台账口径未更新而记为 `-`，最终精确口径以覆盖模式与 `second-cycle` 运行为准。完整覆盖新局一次跑通 422/422 任务、105/105 支线与 11/11 重复任务二周期，记录 254 个选择前检查点并重放 151 个 case。
 
-### 3.2 覆盖扩展运行
+### 3.2 覆盖补齐运行与合并结果
 
-- **职业矩阵**：`--matrix-classes` 在 7 个正式职业上各跑到 `quest-44`，共约 132 秒，`classes 7/7`。每个职业都完成 `knight-uniform`、取得对应 `classIds` 奖励装备、自动穿戴并完成 `equipped-item-shortcut` 任务 `quest-32`，实际执行换装姿态 `attack, fall-down, idle, lie-down, lie-side, sway`。
-- **支线途中接取与重复任务**：`--complete-side-quests` 默认启用 `--side-quests-during-route`，在推进途中接取支线。真结局路线完整新局实测支线 `105/105`、`quests 422/422`、`events 757/859`、`encounters 189/191`、`repeat 11/11`、`reset 7/7`、`resetSide 13/13`，`issues = 0`，耗时 846 秒。11 个 `repeat: true` 任务均完成第二周期（`completedCycles = 2`，`receiptCycle = 1`），奖励收据未异常重复。到达终局后再补支线的旧模式仍为 96/105，因为部分接取 NPC 在终局地图不可达；途中接取已全部解决。
-- **选择分叉**：主路线 `--forks` 记录 60 个选择前稳定检查点，重放 102 个 case，`choiceCases 161/254`；真结局、暗线、冬季、苦甜续跑分叉分别重放 16、11、11、10 个 case；`quest-44` 分叉切片重放 27 个 case，覆盖 `skipHandover 2/2`（`event-quest-29-negotiation#threaten-won` 与 `#bribe-success`），循环菜单 `event-408/409/410/415/416/417` 的全部 option 已覆盖。分叉运行合并后 `choiceCases 207/254`；再并入完整真结局途中支线路线直接观测到的 3 个 case（`event-544` option-1、`quest-471` 完成分支 `tease`、`event-seq-38-complete` opt-0）后为 `210/254`，剩余 44 个缺口的原因见第 5 节。分叉或续跑结果里的 `quests/events/encounters` 计数是恢复与重放模式的局部计数，不与完整新局路线直接比较，只合并 `executedChoiceCases` 等实际执行标识。
-- **证据文件位置**：完整报告的 JSON 与本地日志属于本次运行的临时产物（`/tmp` 与 `.diagnostics/`），提交进仓库的是本报告、测试和 CLI；`/tmp/repeat-final-result.json` 记录了重复任务第二周期的 `receiptCycle=1` 明细，`full-true-side-result.json` 的 `repeatQuests` 保存状态、周期与奖励简化字段。
+- **瞬态窗口切片**：`--route main --until-quest quest-107 --cover-all-events --max-cover-events 1000` 从新局 382 步（84.6 秒，`issues = 0`）触发 `event-197`；从合法里程碑存档继续到 `quest-325` 的切片触发 `event-246/266/406`（`issues = 0`）。这 4 个事件在完整覆盖新局里因为默认 `--max-cover-events 300` 上限被截断，单独放宽上限后全部在各自 `quest-107 ready`、`quest-210 active`、`quest-325 active` 窗口内由真实玩家动作触发。
+- **第二周期终局**：从合法终局存档 `--complete-side-quests --cover-all-events --max-cover-events 1000` 运行 65 步（51 秒，`issues = 0`），真实走通 `event-544` 重接 `quest-482 → quest-453` 并触发 `event-547` 与 `reset 7/7`，证明 `event-547` 依赖的终局第二周期可自然到达。
+- **职业矩阵**：`--matrix-classes` 在 7 个正式职业上各跑到 `quest-44`，本轮 7 行全部完成（`classes 7/7`，总计 146.8 秒，`issues = 0`）。每个职业都完成 `knight-uniform`、取得对应 `classIds` 奖励装备、自动穿戴并完成 `equipped-item-shortcut` 任务 `quest-32`，实际执行换装姿态 `attack, fall-down, idle, lie-down, lie-side, sway`。
+- **选择分叉与多路线合并**：本索引中 `true --complete-side-quests --cover-all-events --forks` 重放 151 个 case；覆盖 `skipHandover 2/2`、记忆层/回答菜单/门菜单等分支。单次完整跑覆盖 251/254 个 choice case，剩余 3 个是暗线/冬季路线的 `event-seq-67-complete` n-3 分支（已由同日暗线/冬季新局报告覆盖）；四条结局路线的运行合计覆盖 `endings 4/4`。
+- **最终合并覆盖**：将本轮完整新局、`cover-197` 切片、`cover-transient5` 切片、`second-cycle`、四条结局路线与七职业矩阵的 `executedIds` 取并集，得到 `quests 422/422`、`events 859/859`、`choiceCases 254/254`、`encounters 191/191`、`repeatQuests 11/11`、`resetQuests 7/7`、`resetSideQuests 13/13`、`skipHandover 2/2`、`endings 4/4`、`classes 7/7`，全部运行 `issues = 0`。合并脚本只读取各报告的真实 `executedIds`，不手工补 id。
+- **证据文件位置**：完整报告 JSON 与日志属于本次运行的临时产物（`/tmp` 与 `.diagnostics/`），提交进仓库的是本报告、测试和 CLI；关键报告为 `/tmp/final-true-cover.json`、`/tmp/cover-197.json`、`/tmp/cover-transient5.json`、`/tmp/second-cycle.json`、`/tmp/final-matrix.json` 与四条结局路线报告。
 
 ### 3.3 里程碑
 
@@ -46,25 +49,25 @@
 
 ## 4. 检出的问题与根因修复
 
-所有问题都由真实运行或断言失败暴露，并在最低层修复；没有在测试里加任务白名单，也没有改生产内容或降低断言来制造绿灯。截至本报告未发现可复现的生产游戏内容缺陷。
+所有问题都由真实运行或断言失败暴露，并在最低层修复；没有在测试里加任务白名单，也没有降低断言来制造绿灯。本轮修正了 3 类生产/内容缺陷与一批覆盖规划器缺陷。
 
 | 问题 | 根因 | 修复与验证 |
 |---|---|---|
-| 可堆叠地面物品永远拾取失败 | `PlaythroughHarness` 把返回 `void` 的背包调用包成 `Boolean(...)`，恒为 false，`collectNearby` 不丢弃物品 | 改为显式 `acceptGroundReward` 回调并补回归测试 `地面可堆叠任务物品拾取会真正进入背包` |
-| 链式任务弹窗确认后误报状态不稳定 | 确认 `complete:quest-305` 时脚本立即打开 `start:quest-306`，稳定检查早于二次 `settle` | 确认后先 `settle()`，无新弹窗再检查稳定；从检查点推进 `quest-305 → quest-320` |
-| `quest-96` 卡在流放之地 6→9 层六扇门 | 无任务归属世界事件 `event-549` 解锁 `itemDropRules` 钥匙掉落，`event-550/551/552` 消耗钥匙并隐藏门，规划器此前不探索无归属世界事件 | 增加可达世界事件回退、条件掉落规则刷取与无进展保护；自然完成 `quest-96` 后续推进 |
-| `health-below-30` 等待事件被重复派发 | `event-360` 已处于 waiting 且已创建遭遇，规划器仍反复选 `weakenEnemy` | 事件候选跳过 running/waiting run，`advanceEvent` 拒绝重复派发活跃事件 |
-| 待交付任务先交付导致前置剧情永久丢失 | `quest-219` ready 时区域事件 `event-256` 应先触发，旧策略先交付 | ready 任务先执行可触发关联事件再交付，`quest-219 → quest-235` 自然通过 |
-| 记忆层菜单重复接取已完成主线 | 无路由选择评分复用默认策略反复选 option-0，已完成任务进入新周期 | 按任务效果评分，重接已完成主线扣分并纳入 frontier 距离 |
-| 主线卡在 `quest-318` | 依赖闭包不解析 `encounter` 条件，无法从 `event-401-battle` 回查 `event-401 → event-400 → quest-340` | 依赖闭包加入 encounter/战斗触发事件/关联任务回溯，主路线打通至 `quest-453` |
-| 结局路线卡在 `quest-seq-39` | 记忆之门选择把 2 层得分算得高于 1 层，传送后无法回到 1 层 | `directChoiceMaps` 对 direct 目标加权，选择 `option-0`；四条结局路线均跑通 |
-| 里程碑漏导出 `main-08-final-memory` | `quest-453` 完成后立即被事件重置，旧判断不看 `completedCycles` | 里程碑捕获改用 `questCompleted()` 支持 `completedCycles` |
-| 途中支线阻塞 9 条 | 终局后部分接取 NPC 所在地图已不可达，且部分交互被暂时路障阻挡会被当作永久失败 | 支线改为推进途中接取（`--side-quests-during-route` 默认随 `--complete-side-quests` 启用），增加 NPC 交互资格与可达交互格预检；真结局路线支线 105/105、quests 422/422 |
+| 生产团灭后重试事件永远无法出现 | `WorldScene.handleCombatDefeat` 只开失败界面并回检查点，`world-triggers` 只上报 `won`，`event-quest-11-ambush-retry` / `event-seq-11-retry` 的 `lost` 条件永远不成立 | `ac9c4cd0`：团灭时正式调用 `director.encounterResult(id, 'lost', ...)`；`mergePreservedCheckpointProgress` 把败退进度并入内存检查点并在检查点恢复/团灭面板读档时保留；新增 `story-encounter-defeat-lost.test.ts` 与投影测试更新 |
+| `event-197` 永不触发 | 条件要求 `quest-107=active`，但 `quest-107` 的完成方式是 `talk`，流程直接从 `available` 到 `ready`，从不经过 `active` | `adf3ae52`：条件改为 `quest-107=ready`，同步契约快照并补内容回归测试；`cover-197` 切片在 ready 窗口触发 |
+| 记忆层报告菜单（`event-453/454/455/469/470/471/494/495/496/513/514/515`）被清理事件抢跑且报告旗标被清空 | 同 NPC 的近身事件按数组顺序命中，`event-452/468/493/512` 排在报告菜单前并清掉 `report-1/2/3` | `679d4c2d`：给报告菜单事件设 `priority: 1`，近身解析优先命中菜单；补内容回归断言 |
+| 记忆 2 层钢门在 `event-548` 后永久隐藏，`quest-482/453` 第二周期与 `event-547` 无法完成 | `entity-vis:kiyan-s-final-memory-layer-2-ecc3d1ca:npc-320` 规则用 `not event-548 completed` 永久封门 | `679d4c2d`：钢门条件改为 `not quest-453 accepted AND (not event-548 completed OR quest-482 ready)`；生成器 `sequel-world-patches.ts` 同步更新并刷新契约快照；`second-cycle` 跑通 `event-547` 与 `reset 7/7` |
+| 22 个推回守卫区域事件在测试寻路中不可达 | 导航把所有 pushback 守卫区域当墙，连事件自身的触发格也不可达 | `3dfc91c7`：区域事件可达性检查忽略自身守卫区域（`ignoreGuardEventIds`），守卫事件由真实进入区域触发 |
+| 分叉只驱动 `source=choice` 事件，近身/区域选择后果不触发 | `driveChoiceConsequences` 只执行自动选择事件，不触发由选择解锁的近身/区域事件 | `ee92a768`：`driveForkCoverFollowup` 在分叉稳定后按新状态有限跟进近身/区域/事件并并入覆盖台账；补 `event-146` 分支回归测试 |
+| 覆盖新局在终局后无限循环 `event-595/choice-34/quest-499` | `fallbackEventCandidates` 把已完成的 source=choice 事件 `event-596` 当作通往目标地图的路径，反复驱动重复近身事件并接取/完成/重置 `quest-499` | `b1d24617`：跳过已完成 choiceEvent、允许 repeat 事件在状态变化后回访、补选择目标地图加权与回归测试 |
+| 覆盖跑在 `event-450` 之后永久卡在 `hanun-forest-3` | 重复近身记忆门 `event-527` 无状态变化后 `failedCounts=1` 永久屏蔽，回记忆层的唯一通道被封 | `8ec01b89`：失败记录绑定 `semanticStateSignature()`，状态改变后允许重试、同状态仍屏蔽、总失败次数封顶；`event-527 option-3` 恢复为记忆4层通道 |
+| `event-266` / `event-406` 等瞬态窗口仍漏触发 | `event-243/244` 的 placement 是“完成后隐藏自己”被误判为即将关闭窗口；纯演出事件被带 `needed` 加分的推进事件压过；当前地图可触发区域在离开后不可回到 | `8ec01b89` + 本轮收尾：自身隐藏条件不计易失窗口；closing 窗口、纯演出事件与当前地图事件优先级提升；`cover-transient5` 触发 `event-246/266/406` |
+| 覆盖台账在加载存档/分叉重放时把整段历史按 reset 记账 | 旧台账只按事件完成粗记 reset/skip，不区分具体节点与真实选择 | `5f9c8a63`：reset/skipHandover 按具体事件节点与 flag 条件精确记账，仅计已获胜遭遇；`58a77ca8` 分叉跟进事件并入台账 |
 
 ## 5. 未覆盖项与人工验收边界
 
 - **自动化未能证明的部分**：不启动浏览器，不验证真实 WebGL 像素观感、CSS 布局精度、音频听感和真机触屏手势；这些由用户在浏览器或真机验收，使用导出的里程碑存档可快速到达现场。
-- **覆盖缺口**：真结局 + 途中支线模式覆盖 `quests 422/422`、`repeat 11/11`、`reset 7/7`、`resetSide 13/13`、`encounters 189/191`、`events 757/859`；分叉运行合并后 `choiceCases 207/254`，并入完整真结局路线观测后为 `210/254`，`skipHandover 2/2` 在 `quest-44` 分叉切片中验证。剩余 44 个 choice case 为：可选 NPC 菜单 18 个（`event-128/146/177/186/189/192/195/259/319` 未在主路线触发）、记忆层任务组菜单 16 个（`event-455/471/496/515` 被 `event-452` 自动完成）、记忆之门菜单 8 个（`event-488` 3 个、`event-508` 4 个、`event-544` 剩余 1 个，未走早期楼层入口）、`quest-471` 完成分支 `deny` 1 个、续篇支线 `event-seq-38-complete` 剩余 1 个。未覆盖的 2 个遭遇是 `event-quest-11-ambush-retry-battle` 与 `event-quest-29-guards-battle`，分别属于重试与谈判分支；其余 102 个未触发事件多数是未走的分支/可选事件，覆盖台账对缺失事件给出粗粒度原因（“依赖事件或分支未在该路线触发”），精确到机制的缺口以本节分类为准。`main` 与四条结局路线未带 `--complete-side-quests` 时的覆盖值较低，是路线选项差异，不是断言放水。没有通过强制状态或跳过断言补数。
+- **覆盖口径**：单次完整覆盖新局（默认上限 300 可选事件）覆盖 `850/859` 事件与 `251/254` choiceCases，被上限截断的 `event-197/246/266/406/35/547/p2-q197-well-ready` 与结局分支通过本轮定向切片、第二周期终局跑、其他结局路线补齐；合并报告后 10 类预期 ID 全部 100% 覆盖且 `issues = 0`。没有通过强制状态或跳过断言补数。
 - **移动与战斗边界**：自动通关的移动验证的是地图出口连通、可达站立格、交互范围与优先级、剧情区域覆盖；交互时运行时直接把玩家放到可达交互格，不验证连续行走、Arcade 碰撞物理、朝向路径与每帧速度。遭遇战使用真实 `settleEnemyDefeat`、掉落、任务事实和导演判胜，但战利品在敌人落点调用 `collectNearby`，不要求玩家逐件走到掉落旁；`weakenEnemy` 通过调用 `director.healthChanged` 把敌人降到 30% 阈值来触发对应事件，不模拟逐帧战斗伤害。真实 `WorldCombat` 表现与物理移动由现有场景/战斗单测与人工验收覆盖。
 - **随机性**：遭遇与掉落使用注入的固定种子 PRNG；正式存档的 `savedAt` 时间戳仍使序列化字节哈希每次不同，状态比较不受影响。
 
@@ -80,6 +83,8 @@ npm run audit:story:full
 npm run test:story-playthrough
 node tools/run-story-playthrough.ts --route main --until-quest quest-453
 node tools/run-story-playthrough.ts --route true --complete-side-quests
+node tools/run-story-playthrough.ts --route true --complete-side-quests --cover-all-events --forks --max-steps 7000
+node tools/run-story-playthrough.ts --route main --until-quest quest-107 --cover-all-events --max-cover-events 1000
 node tools/run-story-playthrough.ts --route main --until-quest quest-44 --forks
 node tools/run-story-playthrough.ts --matrix-classes
 node tools/run-story-playthrough.ts --route all --export-milestones

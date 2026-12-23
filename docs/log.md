@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-23] feat | 剧情测试覆盖补齐：内容缺陷修复、覆盖模式与全事件选择覆盖
+
+- **内容与规则根因修复（`public/content/campaign.json`、`tools/sequel-integration/sequel-world-patches.ts`、`tests/support/quest-e2e-navigation.ts`、`tests/support/story-test-runtime.ts`）**：`event-197` 条件从 `quest-107=active` 改为 `ready`；记忆层菜单 `event-453/454/455/469/470/471/494/495/496/513/514/515` 设 `priority:1` 避免被 `event-452/468/493/512` 清理事件抢跑；终末记忆 2 层钢门条件允许 `quest-482 ready` 重开，生成器与契约快照同步；区域事件可达性忽略自身推回守卫区域。同步刷新内容回归测试与 `tests/fixtures/story-contract-snapshot.json`。
+- **覆盖模式与分叉补全（`tests/support/campaign-planner.ts`、`tests/support/campaign-coverage.ts`、`tools/run-story-playthrough.ts`、`tests/campaign-playthrough.test.ts`）**：`--cover-all-events`/`--max-cover-events` 优先触发纯演出、易失 placement 窗口、当前地图与瞬态 `ready`/`active` 窗口事件；`--forks` 在强制选择后有限跟进由选择解锁的 `source=choice` 与近身/区域事件；reset/skipHandover 按真实事件节点记账；`StateBoundFailureTracker` 把失败记录绑定语义状态并封顶总次数；跳过已完成 choiceEvent 与优先目标地图，消除 `event-596 → event-595 → quest-499` 循环与 `event-527` 永久堵塞。新增 `second-cycle` 覆盖 `event-547` 与第二周期终局。
+- **执行报告与证据（[04-execution-report.md](../design/story-testing-masterplan/04-execution-report.md)、`.agents/skills/story-testing-integrity/SKILL.md`）**：完整 `true --complete-side-quests --cover-all-events --forks` 新局一次完成 422/422 任务、105/105 支线、11/11 重复任务二周期、`issues = 0`；合并定向切片、第二周期、四条结局路线与七职业矩阵后，`events 859/859`、`choiceCases 254/254`、`encounters 191/191`、`reset 7/7`、`endings 4/4`、`classes 7/7`。把团灭败退、菜单优先级、覆盖循环与瞬态窗口等真实坑补进防造假技能。
+
+---
+
 ## [2026-12-23] fix | 团灭按正式 lost 分支结算剧情遭遇并保留败退进度
 
 - **战败结算与恢复（`src/scenes/world-scene.ts`、`src/domain/session-checkpoint.ts`、`src/application/saved-game.ts`、`src/session-handover.ts`）**：团灭时 `WorldScene.handleCombatDefeat` 对当前地图进行中剧情遭遇调用正式 `director.encounterResult(id, 'lost', 'result:<id>:lost')`，写入遭遇 `lost` 状态与 `battle-lost` 事件完成记账；`mergePreservedCheckpointProgress` 把战后败退结果合入内存检查点并在检查点恢复、团灭面板读档时保留，确保重试事件恢复后仍可见；补充 `tests/story-encounter-defeat-lost.test.ts` 并更新 `tests/story-world-projection.test.ts` 败退断言，同步 [save-and-cloud.md](save-and-cloud.md) 与 [story-and-quests.md](story-and-quests.md)。
