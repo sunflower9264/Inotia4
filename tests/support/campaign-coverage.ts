@@ -1,5 +1,5 @@
+import type { StoryNode } from '../../src/domain/story-graph.ts';
 import type { QuestHarnessContent } from './quest-content.ts';
-import type { PlaythroughHarness } from './playthrough-harness.ts';
 
 export const CAMPAIGN_COVERAGE_CATEGORIES = [
   'quests',
@@ -110,6 +110,24 @@ function emptySets(): CampaignCoverageSets {
   };
 }
 
+/** 台账观察只需要读取的最小状态面；真实 PlaythroughHarness 与规则单测替身都满足。 */
+export interface CampaignCoverageObservationSource {
+  session: {
+    character?: { classId?: string } | null;
+    hero?: { classId?: string } | null;
+    campaign: QuestHarnessContent['campaign'];
+    runtimeState: { completedEvents: readonly string[] };
+    quests: ReadonlyMap<string, { status: string; cycle: number; completedCycles: number }>;
+    storyWorld: {
+      revision: number;
+      captureState(): { flags: Iterable<string> };
+      encounterStatuses(): ReadonlyMap<string, { status: string; definitionId?: string }>;
+    };
+    status(questId: string): string;
+  };
+  recordedChoices: readonly { script?: string; node?: string; choiceKey?: string; value: string }[];
+}
+
 export interface CampaignCoverageLedgerOptions {
   route: string;
   classId?: string;
@@ -166,21 +184,52 @@ export function mergeCampaignCoverageReports(
   return { route, stopReason, expectedIds, executedIds, counts, diffs, missingWithReasons, complete };
 }
 
+function scriptExitTargets(node: StoryNode): string[] {
+  const exit = node.exit;
+  if (exit.type === 'next') return [exit.target.node];
+  if (exit.type === 'branch') return [exit.then.node, exit.otherwise.node];
+  if (exit.type === 'choice') return Object.values(exit.cases).map(target => target.node);
+  if (exit.type === 'call') return [exit.target.node, exit.then.node];
+  if (exit.type === 'waitEncounter') return Object.values(exit.outcomes).map(target => target.node);
+  return [];
+}
+
+/** 事件从 entry 到所有 end 出口的每条路径是否都必经该节点；必经节点的命令随事件完成必定执行。 */
+function nodeUnavoidable(script: { entry: string; nodes: readonly StoryNode[] }, nodeId: string): boolean {
+  if (!script.nodes.some(node => node.id === nodeId)) return false;
+  const nodes = new Map(script.nodes.map(node => [node.id, node]));
+  const ends = new Set(script.nodes.filter(node => node.exit.type === 'end').map(node => node.id));
+  const seen = new Set<string>([script.entry]);
+  const queue = [script.entry];
+  while (queue.length > 0) {
+    const id = queue.shift()!;
+    if (id === nodeId) continue;
+    if (ends.has(id)) return false;
+    const node = nodes.get(id);
+    if (!node) continue;
+    for (const next of scriptExitTargets(node)) {
+      if (seen.has(next)) continue;
+      seen.add(next);
+      queue.push(next);
+    }
+  }
+  return true;
+}
+
 export class CampaignCoverageLedger {
   readonly expected: CampaignCoverageSets;
   readonly route: string;
   readonly ledgerClassId?: string;
   private readonly executedSets: Record<CampaignCoverageCategory, Set<string>>;
-  private readonly questStates = new Map<string, { status: string; cycle: number; completedCycles: number }>();
-  private readonly sideQuestIds: Set<string>;
-  private readonly resetCommandsByQuest = new Map<string, string[]>();
-  private readonly skipHandoverIdsByFlag = new Map<string, string[]>();
+  private readonly resetCommandsByScript = new Map<string, string[]>();
+  private readonly resetSideCommandsByScript = new Map<string, string[]>();
+  private readonly skipHandoverByScript = new Map<string, { id: string; flags: string[]; questId: string }[]>();
   private readonly recordedChoiceIds = new Set<string>();
   private completedEvents = new Set<string>();
   private classId?: string;
   private worldSnapshotCache?: {
     revision: number;
-    world: ReturnType<PlaythroughHarness['session']['storyWorld']['captureState']>;
+    world: { flags: Iterable<string> };
   };
 
   constructor(content: QuestHarnessContent, options: CampaignCoverageLedgerOptions) {
@@ -199,44 +248,64 @@ export class CampaignCoverageLedger {
       endings: new Set(),
       classes: new Set(),
     };
-    this.sideQuestIds = new Set(
-      content.campaign.questGroups.filter(group => group.kind === 'side').flatMap(group => group.questIds),
-    );
-    for (const id of this.expected.resetQuests) {
-      const quest = id.slice(id.indexOf(RESET_COMMAND_SUFFIX) + RESET_COMMAND_SUFFIX.length + 1);
-      const list = this.resetCommandsByQuest.get(quest) ?? [];
-      list.push(id);
-      this.resetCommandsByQuest.set(quest, list);
-    }
+    this.indexCommandExecution(content);
     if (options.classId) this.recordClass(options.classId);
-    this.indexSkipHandover(content);
   }
 
-  private indexSkipHandover(content: QuestHarnessContent): void {
-    const eventForScript = new Map<string, string[]>();
-    for (const event of content.campaign.events) {
-      const list = eventForScript.get(event.script) ?? [];
-      list.push(event.id);
-      eventForScript.set(event.script, list);
+  /** 按脚本节点索引 reset / reset-side / skipHandover；只有事件真正完成且节点必经时才记账。 */
+  private indexCommandExecution(content: QuestHarnessContent): void {
+    const push = (map: Map<string, string[]>, scriptId: string, id: string): void => {
+      const list = map.get(scriptId) ?? [];
+      if (!list.includes(id)) list.push(id);
+      map.set(scriptId, list);
+    };
+    for (const id of this.expected.resetQuests) {
+      const suffixAt = id.indexOf(RESET_COMMAND_SUFFIX);
+      if (suffixAt < 0) continue;
+      const ref = id.slice(0, suffixAt);
+      const hashAt = ref.indexOf('#');
+      if (hashAt < 0) continue;
+      const scriptId = ref.slice(0, hashAt);
+      const nodeId = ref.slice(hashAt + 1);
+      const script = content.campaign.scripts[scriptId];
+      if (!script || !nodeUnavoidable(script, nodeId)) continue;
+      push(this.resetCommandsByScript, scriptId, id);
+    }
+    for (const id of this.expected.resetSideQuests) {
+      const suffixAt = id.lastIndexOf(':reset-side-quests');
+      if (suffixAt < 0) continue;
+      const ref = id.slice(0, suffixAt);
+      const hashAt = ref.indexOf('#');
+      if (hashAt < 0) continue;
+      const scriptId = ref.slice(0, hashAt);
+      const nodeId = ref.slice(hashAt + 1);
+      const script = content.campaign.scripts[scriptId];
+      if (!script || !nodeUnavoidable(script, nodeId)) continue;
+      push(this.resetSideCommandsByScript, scriptId, id);
     }
     for (const id of this.expected.skipHandover) {
-      const scriptId = id.slice(0, id.indexOf('#'));
-      const nodeId = id.slice(id.indexOf('#') + 1, id.indexOf(SKIP_HANDOVER_SUFFIX));
+      const suffixAt = id.indexOf(SKIP_HANDOVER_SUFFIX);
+      if (suffixAt < 0) continue;
+      const ref = id.slice(0, suffixAt);
+      const hashAt = ref.indexOf('#');
+      if (hashAt < 0) continue;
+      const scriptId = ref.slice(0, hashAt);
+      const nodeId = ref.slice(hashAt + 1);
       const script = content.campaign.scripts[scriptId];
       const node = script?.nodes.find(entry => entry.id === nodeId);
+      if (!script || !node) continue;
       const flags = new Set<string>();
-      for (const command of node?.commands ?? []) {
+      let questId: string | undefined;
+      for (const command of node.commands) {
         if (command.type === 'flag') flags.add(command.flag);
         if (command.type === 'world' && command.command.kind === 'flag') flags.add(command.command.id);
+        if (command.type === 'quest' && command.command.type === 'script-complete') questId = command.command.quest;
       }
-      if (flags.size === 0) {
-        for (const eventId of eventForScript.get(scriptId) ?? []) flags.add(`\0event:${eventId}`);
-      }
-      for (const flag of flags) {
-        const list = this.skipHandoverIdsByFlag.get(flag) ?? [];
-        list.push(id);
-        this.skipHandoverIdsByFlag.set(flag, list);
-      }
+      if (!questId) continue;
+      if (flags.size === 0 && !nodeUnavoidable(script, nodeId)) continue;
+      const list = this.skipHandoverByScript.get(scriptId) ?? [];
+      list.push({ id, flags: [...flags], questId });
+      this.skipHandoverByScript.set(scriptId, list);
     }
   }
 
@@ -246,71 +315,50 @@ export class CampaignCoverageLedger {
     this.executedSets.classes.add(id);
   }
 
-  observe(harness: PlaythroughHarness, observation: CampaignCoverageObservation = {}): void {
+  observe(harness: CampaignCoverageObservationSource, observation: CampaignCoverageObservation = {}): void {
     void observation;
     const session = harness.session;
     this.recordClass(
       session.character?.classId ?? session.hero?.classId ?? this.classId ?? this.ledgerClassId,
     );
+    const worldRevision = session.storyWorld.revision;
+    let world = this.worldSnapshotCache?.revision === worldRevision ? this.worldSnapshotCache.world : undefined;
+    if (!world) {
+      world = session.storyWorld.captureState();
+      this.worldSnapshotCache = { revision: worldRevision, world };
+    }
+    const worldFlags = new Set(world.flags);
     const completedEvents = new Set(session.runtimeState.completedEvents);
     const newlyCompleted = [...completedEvents].filter(id => !this.completedEvents.has(id));
     for (const id of completedEvents) this.executedSets.events.add(id);
     for (const eventId of newlyCompleted) {
       const event = session.campaign.events.find(candidate => candidate.id === eventId);
-      const script = event ? session.campaign.scripts[event.script] : undefined;
-      for (const node of script?.nodes ?? []) {
-        for (const command of node.commands) {
-          if (command.type === 'quest' && command.command.type === 'reset-side-quests') {
-            this.executedSets.resetSideQuests.add(`${event!.script}#${node.id}:reset-side-quests`);
-          }
+      if (!event) continue;
+      for (const id of this.resetCommandsByScript.get(event.script) ?? []) {
+        this.executedSets.resetQuests.add(id);
+      }
+      for (const id of this.resetSideCommandsByScript.get(event.script) ?? []) {
+        this.executedSets.resetSideQuests.add(id);
+      }
+      for (const skip of this.skipHandoverByScript.get(event.script) ?? []) {
+        if (skip.flags.length > 0) {
+          if (skip.flags.every(flag => worldFlags.has(flag))) this.executedSets.skipHandover.add(skip.id);
+        } else if (session.status(skip.questId) === 'completed') {
+          this.executedSets.skipHandover.add(skip.id);
         }
       }
     }
     this.completedEvents = completedEvents;
 
     for (const [id, progress] of session.quests) {
-      const previous = this.questStates.get(id);
-      this.questStates.set(id, {
-        status: progress.status,
-        cycle: progress.cycle,
-        completedCycles: progress.completedCycles,
-      });
       if (['active', 'ready', 'completed'].includes(progress.status) || progress.completedCycles > 0) {
         this.executedSets.quests.add(id);
       }
       if (progress.completedCycles >= 2) this.executedSets.repeatQuests.add(id);
-      if (previous && progress.cycle > previous.cycle) {
-        for (const resetId of this.resetCommandsByQuest.get(id) ?? []) {
-          this.executedSets.resetQuests.add(resetId);
-        }
-      }
-      if (
-        previous
-        && ['active', 'ready'].includes(previous.status)
-        && !['active', 'ready'].includes(progress.status)
-        && this.sideQuestIds.has(id)
-        && progress.completedCycles === previous.completedCycles
-      ) {
-        const resetIds = newlyCompleted
-          .flatMap(eventId => {
-            const event = session.campaign.events.find(candidate => candidate.id === eventId);
-            const script = event ? session.campaign.scripts[event.script] : undefined;
-            const found: string[] = [];
-            for (const node of script?.nodes ?? []) {
-              for (const command of node.commands) {
-                if (command.type === 'quest' && command.command.type === 'reset-side-quests') {
-                  found.push(`${event!.script}#${node.id}:reset-side-quests`);
-                }
-              }
-            }
-            return found;
-          });
-        for (const resetId of resetIds) this.executedSets.resetSideQuests.add(resetId);
-      }
     }
 
     for (const encounter of session.storyWorld.encounterStatuses().values()) {
-      if (encounter.definitionId) this.executedSets.encounters.add(encounter.definitionId);
+      if (encounter.definitionId && encounter.status === 'won') this.executedSets.encounters.add(encounter.definitionId);
     }
     for (const choice of harness.recordedChoices) {
       if (!choice.choiceKey) continue;
@@ -322,20 +370,7 @@ export class CampaignCoverageLedger {
       this.executedSets.choiceCases.add(id);
     }
 
-    const worldRevision = session.storyWorld.revision;
-    if (!this.worldSnapshotCache || this.worldSnapshotCache.revision !== worldRevision) {
-      this.worldSnapshotCache = { revision: worldRevision, world: session.storyWorld.captureState() };
-    }
-    const world = this.worldSnapshotCache.world;
-    const flags = new Set(world.flags);
-    for (const flag of flags) {
-      for (const id of this.skipHandoverIdsByFlag.get(flag) ?? []) this.executedSets.skipHandover.add(id);
-    }
     for (const id of completedEvents) {
-      for (const skipId of this.skipHandoverIdsByFlag.get(`\0event:${id}`) ?? []) {
-        const questId = skipId.slice(skipId.lastIndexOf(':') + 1);
-        if (session.status(questId) === 'completed') this.executedSets.skipHandover.add(skipId);
-      }
       if (this.expected.endings.includes(id)) {
         this.executedSets.endings.add(id);
       }

@@ -6,6 +6,7 @@ import test from 'node:test';
 import { prepareSavedGame } from '../src/application/saved-game.ts';
 import { groundLootFor } from '../src/domain/ground-loot.ts';
 import { createPlaythroughHarness } from './support/playthrough-harness.ts';
+import type { CampaignCoverageObservationSource } from './support/campaign-coverage.ts';
 import { createMiniQuestWorld } from './support/quest-mini-world.ts';
 import {
   CampaignCoverageLedger,
@@ -171,4 +172,71 @@ test('选择分叉从选择前稳定检查点强制其余 option 并真实计入
   } finally {
     fs.rmSync(forkDir, { recursive: true, force: true });
   }
+});
+
+
+test('覆盖台账规则单测：reset/遭遇/skipHandover 只记录真正执行的事件节点', () => {
+  const content = loadOfficialQuestContent();
+  const makeSource = (state: {
+    completedEvents: string[];
+    flags?: string[];
+    encounters?: [string, { status: string; definitionId?: string }][];
+    questStatus?: Record<string, string>;
+  }): CampaignCoverageObservationSource => ({
+    session: {
+      campaign: content.campaign,
+      runtimeState: { completedEvents: state.completedEvents },
+      quests: new Map(Object.entries(state.questStatus ?? {}).map(([id, status]) => [id, {
+        status,
+        cycle: 0,
+        completedCycles: status === 'completed' ? 1 : 0,
+      }])),
+      storyWorld: {
+        revision: 1,
+        captureState: () => ({ flags: state.flags ?? [] }),
+        encounterStatuses: () => new Map(state.encounters ?? []),
+      },
+      status: questId => state.questStatus?.[questId] ?? 'locked',
+    },
+    recordedChoices: [],
+  });
+
+  const only548 = new CampaignCoverageLedger(content, { route: 'main' });
+  only548.observe(makeSource({
+    completedEvents: ['event-548'],
+    questStatus: { 'quest-453': 'available' },
+  }));
+  const reset = only548.executedSetsSnapshot().resetQuests;
+  assert.ok(reset.includes('event-548#scene-4:reset:quest-453'), '完成 event-548 应记录它自己的 reset');
+  assert.ok(!reset.includes('event-547#scene-3:reset:quest-453'), 'event-548 完成不得误标未执行的 event-547');
+
+  const both = new CampaignCoverageLedger(content, { route: 'main' });
+  both.observe(makeSource({
+    completedEvents: ['event-548', 'event-547'],
+    questStatus: { 'quest-453': 'available' },
+  }));
+  const bothReset = both.executedSetsSnapshot().resetQuests;
+  assert.ok(bothReset.includes('event-548#scene-4:reset:quest-453'));
+  assert.ok(bothReset.includes('event-547#scene-3:reset:quest-453'));
+
+  const encounters = new CampaignCoverageLedger(content, { route: 'main' });
+  const battleId = 'event-quest-11-ambush-battle';
+  encounters.observe(makeSource({
+    completedEvents: [],
+    encounters: [
+      ['active-enc', { status: 'active', definitionId: battleId }],
+      ['won-enc', { status: 'won', definitionId: 'event-quest-29-guards-battle' }],
+    ],
+  }));
+  assert.deepEqual(encounters.executedSetsSnapshot().encounters, ['event-quest-29-guards-battle'], '仅进行中的遭遇不得算作已覆盖');
+
+  const skip = new CampaignCoverageLedger(content, { route: 'main' });
+  skip.observe(makeSource({
+    completedEvents: ['event-quest-29-negotiation'],
+    flags: ['story:sequel:rofi-threatened'],
+    questStatus: { 'quest-29': 'completed' },
+  }));
+  assert.deepEqual(skip.executedSetsSnapshot().skipHandover, [
+    'event-quest-29-negotiation#threaten-won:skipHandover:quest-29',
+  ], '只记录实际命中的 skipHandover 分支');
 });
