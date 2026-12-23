@@ -14,3 +14,6 @@ ts	phase	decision	why	evidence	result
 2026-12-23T09:13:00+09:00	plan2	true 路线途中接支线 + 重复任务二周期跑通	single save can naturally cover all 422 quests and repeat cycles	commit 0611b5be, /tmp/full-true-side-result.json	422/422 quests, 105/105 side, 11/11 repeat, 189/191 encounters, 0 issues
 2026-12-23T09:15:00+09:00	plan2	选择分叉循环与多路线检查点合并覆盖	replay all menu rounds and route-specific choices from stable saves	commit 0611b5be	choiceCases 207/254, skipHandover 2/2, 47 listed gaps
 2026-12-23T09:17:00+09:00	report	写执行报告并复制 20 个里程碑存档	human needs verifiable summary and quick scene access	design/story-testing-masterplan/04-execution-report.md, .diagnostics/playthrough/milestones/	20/20 milestones readable
+2026-12-23T09:22:00+09:00	report	按独立审阅意见修订证据口径	review 指出工作树 SHA、choice 并集、边界披露与台账表述需要澄清	04-execution-report.md, .audit/story-testing-swarm.tsv	SHAs mapped to main; 210/254 + 44 gaps; movement/combat limits documented
+2026-12-23T09:23:00+09:00	cleanup	移除 8 个临时 agent worktree 与对应分支	worktree 目录与 node_modules 软链不应留在主仓库	git worktree list	仅保留主仓库与既有 framework worktree
+2026-12-23T09:24:00+09:00	verify	最终校验日志	最终交付需要完整证据	/tmp/final-verify.log	lint-code 1206 files 0 violations, typecheck/typecheck:tools/gate 24/DOM 6 pass; audit:story:full running

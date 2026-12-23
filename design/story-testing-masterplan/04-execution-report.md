@@ -37,7 +37,8 @@
 
 - **职业矩阵**：`--matrix-classes` 在 7 个正式职业上各跑到 `quest-44`，共约 132 秒，`classes 7/7`。每个职业都完成 `knight-uniform`、取得对应 `classIds` 奖励装备、自动穿戴并完成 `equipped-item-shortcut` 任务 `quest-32`，实际执行换装姿态 `attack, fall-down, idle, lie-down, lie-side, sway`。
 - **支线途中接取与重复任务**：`--complete-side-quests` 默认启用 `--side-quests-during-route`，在推进途中接取支线。真结局路线完整新局实测支线 `105/105`、`quests 422/422`、`events 757/859`、`encounters 189/191`、`repeat 11/11`、`reset 7/7`、`resetSide 13/13`，`issues = 0`，耗时 846 秒。11 个 `repeat: true` 任务均完成第二周期（`completedCycles = 2`，`receiptCycle = 1`），奖励收据未异常重复。到达终局后再补支线的旧模式仍为 96/105，因为部分接取 NPC 在终局地图不可达；途中接取已全部解决。
-- **选择分叉**：主路线 `--forks` 记录 60 个选择前稳定检查点，重放 102 个 case，`choiceCases 161/254`；真结局、暗线、冬季、苦甜续跑分叉分别重放 16、11、11、10 个 case；`quest-44` 分叉切片重放 27 个 case，覆盖 `skipHandover 2/2`（`event-quest-29-negotiation#threaten-won` 与 `#bribe-success`），循环菜单 `event-408/409/410/415/416/417` 的全部 option 已覆盖。合并所有分叉运行后 `choiceCases 207/254`，剩余 47 个缺口的精确 ID 与原因见第 5 节。
+- **选择分叉**：主路线 `--forks` 记录 60 个选择前稳定检查点，重放 102 个 case，`choiceCases 161/254`；真结局、暗线、冬季、苦甜续跑分叉分别重放 16、11、11、10 个 case；`quest-44` 分叉切片重放 27 个 case，覆盖 `skipHandover 2/2`（`event-quest-29-negotiation#threaten-won` 与 `#bribe-success`），循环菜单 `event-408/409/410/415/416/417` 的全部 option 已覆盖。分叉运行合并后 `choiceCases 207/254`；再并入完整真结局途中支线路线直接观测到的 3 个 case（`event-544` option-1、`quest-471` 完成分支 `tease`、`event-seq-38-complete` opt-0）后为 `210/254`，剩余 44 个缺口的原因见第 5 节。分叉或续跑结果里的 `quests/events/encounters` 计数是恢复与重放模式的局部计数，不与完整新局路线直接比较，只合并 `executedChoiceCases` 等实际执行标识。
+- **证据文件位置**：完整报告的 JSON 与本地日志属于本次运行的临时产物（`/tmp` 与 `.diagnostics/`），提交进仓库的是本报告、测试和 CLI；`/tmp/repeat-final-result.json` 记录了重复任务第二周期的 `receiptCycle=1` 明细，`full-true-side-result.json` 的 `repeatQuests` 保存状态、周期与奖励简化字段。
 
 ### 3.3 里程碑
 
@@ -58,12 +59,13 @@
 | 主线卡在 `quest-318` | 依赖闭包不解析 `encounter` 条件，无法从 `event-401-battle` 回查 `event-401 → event-400 → quest-340` | 依赖闭包加入 encounter/战斗触发事件/关联任务回溯，主路线打通至 `quest-453` |
 | 结局路线卡在 `quest-seq-39` | 记忆之门选择把 2 层得分算得高于 1 层，传送后无法回到 1 层 | `directChoiceMaps` 对 direct 目标加权，选择 `option-0`；四条结局路线均跑通 |
 | 里程碑漏导出 `main-08-final-memory` | `quest-453` 完成后立即被事件重置，旧判断不看 `completedCycles` | 里程碑捕获改用 `questCompleted()` 支持 `completedCycles` |
+| 途中支线阻塞 9 条 | 终局后部分接取 NPC 所在地图已不可达，且部分交互被暂时路障阻挡会被当作永久失败 | 支线改为推进途中接取（`--side-quests-during-route` 默认随 `--complete-side-quests` 启用），增加 NPC 交互资格与可达交互格预检；真结局路线支线 105/105、quests 422/422 |
 
 ## 5. 未覆盖项与人工验收边界
 
 - **自动化未能证明的部分**：不启动浏览器，不验证真实 WebGL 像素观感、CSS 布局精度、音频听感和真机触屏手势；这些由用户在浏览器或真机验收，使用导出的里程碑存档可快速到达现场。
-- **覆盖缺口**：真结局 + 途中支线模式覆盖 `quests 422/422`、`repeat 11/11`、`reset 7/7`、`resetSide 13/13`、`encounters 189/191`、`events 757/859`；分叉运行合并后 `choiceCases 207/254`，`skipHandover 2/2` 在 `quest-44` 分叉切片中验证。剩余 47 个 choice case 为：可选 NPC 菜单 18 个（`event-128/146/177/186/189/192/195/259/319` 未在主路线触发）、记忆层任务组菜单 16 个（`event-455/471/496/515` 被 `event-452` 自动完成）、记忆之门菜单 9 个（`event-488/508/544` 未走早期楼层入口）、`quest-471` 完成分支 2 个、续篇支线 `event-seq-38-complete` 2 个。`main` 与四条结局路线未带 `--complete-side-quests` 时的覆盖值较低，是路线选项差异，不是断言放水。所有缺口都在覆盖台账中列出原因，没有通过强制状态或跳过断言补数。
-- **战斗范围**：自动通关使用真实遭遇结算、掉落、任务事实与导演判胜流程，不是逐帧 Phaser `WorldCombat` 战斗；真实战斗表现由现有战斗单测与人工验收覆盖。
+- **覆盖缺口**：真结局 + 途中支线模式覆盖 `quests 422/422`、`repeat 11/11`、`reset 7/7`、`resetSide 13/13`、`encounters 189/191`、`events 757/859`；分叉运行合并后 `choiceCases 207/254`，并入完整真结局路线观测后为 `210/254`，`skipHandover 2/2` 在 `quest-44` 分叉切片中验证。剩余 44 个 choice case 为：可选 NPC 菜单 18 个（`event-128/146/177/186/189/192/195/259/319` 未在主路线触发）、记忆层任务组菜单 16 个（`event-455/471/496/515` 被 `event-452` 自动完成）、记忆之门菜单 8 个（`event-488` 3 个、`event-508` 4 个、`event-544` 剩余 1 个，未走早期楼层入口）、`quest-471` 完成分支 `deny` 1 个、续篇支线 `event-seq-38-complete` 剩余 1 个。未覆盖的 2 个遭遇是 `event-quest-11-ambush-retry-battle` 与 `event-quest-29-guards-battle`，分别属于重试与谈判分支；其余 102 个未触发事件多数是未走的分支/可选事件，覆盖台账对缺失事件给出粗粒度原因（“依赖事件或分支未在该路线触发”），精确到机制的缺口以本节分类为准。`main` 与四条结局路线未带 `--complete-side-quests` 时的覆盖值较低，是路线选项差异，不是断言放水。没有通过强制状态或跳过断言补数。
+- **移动与战斗边界**：自动通关的移动验证的是地图出口连通、可达站立格、交互范围与优先级、剧情区域覆盖；交互时运行时直接把玩家放到可达交互格，不验证连续行走、Arcade 碰撞物理、朝向路径与每帧速度。遭遇战使用真实 `settleEnemyDefeat`、掉落、任务事实和导演判胜，但战利品在敌人落点调用 `collectNearby`，不要求玩家逐件走到掉落旁；`weakenEnemy` 通过调用 `director.healthChanged` 把敌人降到 30% 阈值来触发对应事件，不模拟逐帧战斗伤害。真实 `WorldCombat` 表现与物理移动由现有场景/战斗单测与人工验收覆盖。
 - **随机性**：遭遇与掉落使用注入的固定种子 PRNG；正式存档的 `savedAt` 时间戳仍使序列化字节哈希每次不同，状态比较不受影响。
 
 ## 6. 复现命令
