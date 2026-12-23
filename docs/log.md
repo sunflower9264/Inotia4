@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-23] test | 续篇进度默认走完兽人支线，结局边界用合法分支存档实跑
+
+- **续篇进度与兽人支线（`tests/support/sequel-test-helpers.ts`、`tests/support/sequel-story-saves.ts`、`tools/generate-sequel-story-saves.ts`）**：`runSequelMainline` 默认在 #S32 后以真实接取、目标交互、遭遇战与 #S38 选择走完 #S33–#S38，再继续 #S39–#S69；新增 `orcBranch: 'skipped'` 显式变体，两套进度存档都由生成器产出（默认完成兽人支线并写入 `story:sequel:orc-alliance-secured`，跳过档保留 #S33 可接取且无该标记），`manifest.json` 记录变体与 sha256。
+- **结局分支真实运行（`tests/sequel-endings.test.ts`、新增 `ending-*.json.gz` 结局前置档）**：用合法分支存档在真实 runtime 触发暗线低情义优先、冬季情义 2 压过真结局硬条件、自然低情义冬季、暗蚀 6 未站边无名守望、人心 4 边界无名守望、#S67 缺伸手与 #S68 分支台词；真/苦甜尾声断言兽人同盟文本，并覆盖红帽与贝思金尾声分支。纯规则矩阵只保留内容规则上不可达的空标记、站边低暗蚀（门槛暗蚀 >=3 且站边自身权重 3）与缺 `sword-reforged`（两选项都写且 #S50 必经）断言，并在测试名/注释写明内容证据。
+- **夹具契约（`tests/sequel-story-saves.test.ts`）**：校验 25 份场景存档与 46 份续篇进度存档（23 个进度节点 × 完成/跳过两套）的 `SAVE_FORMAT`、兽人任务与标记状态，并运行生成器 `--check` 校验清单哈希。
+- 验证：`node tools/generate-sequel-story-saves.ts --check`；`node tools/test.ts tests/sequel-story-saves.test.ts tests/sequel-endings.test.ts tests/sequel-early-hooks.test.ts tests/sequel-integration-e2e.test.ts tests/sequel-workbench.test.ts tests/lint-code-test-rules.test.ts tests/code-lint.test.ts`；`npm run typecheck`；`npm run typecheck:tools`；`npm run lint:code`；`npm run lint:wiki`。
+
+---
+
 ## [2026-12-23] test | 续篇测试改用合法存档夹具并清零 Session.accept/complete 例外
 
 - **合法存档夹具（`tests/fixtures/story-saves/`、`tests/support/sequel-story-saves.ts`、`tools/generate-sequel-story-saves.ts`）**：用真实 `CampaignPlaythroughPlanner` 从新局自然跑到 `quest-453`，在“哥布林厨师”“狼人的恢复”“刺杀盗贼团首领”“救出圣女”“前往雷顿之家”“前往罗尼恩/重返罗尼恩”“寻找被忘却的某物”“最后的记忆1/2”等节点捕获合法存档；再从合法中段存档以不同选择续跑出 8 份通关分支与 23 份续篇进度快照，gzip 存入 `tests/fixtures/story-saves/`，`manifest.json` 记录来源与 sha256，`--check` 校验 `SAVE_FORMAT` 与场景前置。

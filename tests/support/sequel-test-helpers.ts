@@ -8,10 +8,12 @@ import type { PerformanceAction } from '../../src/domain/story-performance.ts';
 import { storyExitId } from '../../src/domain/story-world.ts';
 import { findVisibleEntity, type QuestHarness as Harness } from './quest-content-helpers.ts';
 import {
+  DEFAULT_SEQUEL_ORC_BRANCH,
   readSequelProgressSaveFile,
   readSequelStorySave,
   SEQUEL_MAINLINE_SAVE_IDS,
   type SequelMainlineSaveId,
+  type SequelOrcBranch,
   type SequelStorySaveId,
 } from './sequel-story-saves.ts';
 import {
@@ -26,10 +28,12 @@ export {
   readSequelProgressSaveFile,
   readSequelStorySave,
   SEQUEL_MAINLINE_SAVE_IDS,
+  SEQUEL_ORC_BRANCH_VARIANTS,
   SEQUEL_STORY_SAVE_SPECS,
   sequelProgressSavePath,
   sequelStorySavePath,
   type SequelMainlineSaveId,
+  type SequelOrcBranch,
   type SequelStorySaveId,
 } from './sequel-story-saves.ts';
 
@@ -79,9 +83,17 @@ export function eventOf(id: string): StoryEvent {
 const PROGRESS_CHECKPOINTS = [0, 5, 6, 11, 13, 14, 16, 31, 32, 57, 59, 65, 66, 69] as const;
 export type SequelProgressThrough = (typeof PROGRESS_CHECKPOINTS)[number];
 
-const SEQUEL_MAINLINE_ORDERS: readonly number[] = [
+const SEQUEL_CURRENT_MAINLINE_ORDERS: readonly number[] = [
   ...Array.from({ length: 32 }, (_, index) => index + 1),
   ...Array.from({ length: 31 }, (_, index) => index + 39),
+];
+
+const SEQUEL_ORC_BRANCH_ORDERS: readonly number[] = Array.from({ length: 6 }, (_, index) => index + 33);
+
+const SEQUEL_MAINLINE_ORDERS: readonly number[] = [
+  ...SEQUEL_CURRENT_MAINLINE_ORDERS.slice(0, 32),
+  ...SEQUEL_ORC_BRANCH_ORDERS,
+  ...SEQUEL_CURRENT_MAINLINE_ORDERS.slice(32),
 ];
 
 export type SequelChoicePlan = Readonly<Partial<Record<number, string>>>;
@@ -92,6 +104,7 @@ export const NEUTRAL_SEQUEL_CHOICES: SequelChoicePlan = {
   9: 'opt-1',
   11: 'opt-0',
   17: 'opt-0',
+  38: 'opt-0',
   39: 'opt-1',
   46: 'opt-0',
   50: 'opt-0',
@@ -123,10 +136,12 @@ export interface SequelRuntimeOptions extends Omit<QuestHarnessOptions, 'saved'>
   progressThrough?: SequelProgressThrough;
   /** 续篇进度存档对应的合法通关底层存档，默认使用默认抉择线。 */
   mainlineSave?: SequelMainlineSaveId;
+  /** 续篇进度是否走完第二章兽人支线 #S33–#S38；默认完成。 */
+  orcBranch?: SequelOrcBranch;
 }
 
 const progressSavesPromises = new Map<
-  SequelMainlineSaveId,
+  string,
   Promise<ReadonlyMap<number, SaveGame<StoryWorldViewSnapshot>>>
 >();
 
@@ -201,8 +216,13 @@ async function settleMapEnemyDefeat(h: Harness, mapId: string, spawn: {
   await h.settle();
 }
 
+function sequelOrdersFor(orcBranch: SequelOrcBranch): readonly number[] {
+  return orcBranch === 'skipped' ? SEQUEL_CURRENT_MAINLINE_ORDERS : SEQUEL_MAINLINE_ORDERS;
+}
+
 async function buildProgressSaves(
   mainlineSave: SequelMainlineSaveId,
+  orcBranch: SequelOrcBranch,
 ): Promise<ReadonlyMap<number, SaveGame<StoryWorldViewSnapshot>>> {
   const h = createStoryTestRuntime(sequelContent, {
     validateStages: false,
@@ -217,7 +237,7 @@ async function buildProgressSaves(
     const saves = new Map<number, SaveGame<StoryWorldViewSnapshot>>();
     saves.set(0, h.saveGame());
     const checkpoints = new Set<number>(PROGRESS_CHECKPOINTS);
-    for (const order of SEQUEL_MAINLINE_ORDERS) {
+    for (const order of sequelOrdersFor(orcBranch)) {
       await advanceSequelQuest(h, order, NEUTRAL_SEQUEL_CHOICES);
       if (checkpoints.has(order)) saves.set(order, h.saveGame());
     }
@@ -230,20 +250,22 @@ async function buildProgressSaves(
 async function progressSave(
   through: SequelProgressThrough,
   mainlineSave: SequelMainlineSaveId = DEFAULT_MAINLINE_SAVE,
+  orcBranch: SequelOrcBranch = DEFAULT_SEQUEL_ORC_BRANCH,
 ): Promise<SaveGame<StoryWorldViewSnapshot>> {
   assert.ok(
     (SEQUEL_MAINLINE_SAVE_IDS as readonly string[]).includes(mainlineSave),
     `未知续篇通关存档：${mainlineSave}`,
   );
-  const persisted = readSequelProgressSaveFile(mainlineSave, through);
+  const persisted = readSequelProgressSaveFile(mainlineSave, through, orcBranch);
   if (persisted) return persisted;
-  let pending = progressSavesPromises.get(mainlineSave);
+  const key = `${mainlineSave}:${orcBranch}`;
+  let pending = progressSavesPromises.get(key);
   if (!pending) {
-    pending = buildProgressSaves(mainlineSave);
-    progressSavesPromises.set(mainlineSave, pending);
+    pending = buildProgressSaves(mainlineSave, orcBranch);
+    progressSavesPromises.set(key, pending);
   }
   const saved = (await pending).get(through);
-  assert.ok(saved, `缺少续篇进度存档：${mainlineSave} / ${through}`);
+  assert.ok(saved, `缺少续篇进度存档：${mainlineSave} / ${orcBranch} / ${through}`);
   return structuredClone(saved);
 }
 
@@ -256,6 +278,7 @@ export async function withRuntime<T>(
     saved: explicitSaved,
     storySave,
     mainlineSave,
+    orcBranch,
     ...runtimeOptions
   } = options;
   const selected =
@@ -264,9 +287,10 @@ export async function withRuntime<T>(
     Number(progressThrough !== undefined);
   assert.ok(selected <= 1, 'saved、storySave 与 progressThrough 不能同时指定');
   assert.ok(mainlineSave === undefined || progressThrough !== undefined, 'mainlineSave 只能与 progressThrough 一起使用');
+  assert.ok(orcBranch === undefined || progressThrough !== undefined, 'orcBranch 只能与 progressThrough 一起使用');
   let saved: SaveGame<StoryWorldViewSnapshot> | undefined = explicitSaved;
   if (storySave !== undefined) saved = readSequelStorySave(storySave);
-  else if (progressThrough !== undefined) saved = await progressSave(progressThrough, mainlineSave);
+  else if (progressThrough !== undefined) saved = await progressSave(progressThrough, mainlineSave, orcBranch);
   else if (saved === undefined) saved = readSequelStorySave(DEFAULT_SEQUEL_STORY_SAVE);
   const h = createStoryTestRuntime(sequelContent, saved ? { ...runtimeOptions, saved } : runtimeOptions);
   try {
@@ -442,11 +466,13 @@ export async function runSequelMainline(
   options: {
     readonly until: number;
     readonly choices?: SequelChoicePlan;
+    readonly orcBranch?: SequelOrcBranch;
     readonly onOrderCompleted?: (order: number, h: Harness) => void;
   },
 ): Promise<void> {
   const choices = options.choices ?? NEUTRAL_SEQUEL_CHOICES;
-  for (const order of SEQUEL_MAINLINE_ORDERS) {
+  const orcBranch = options.orcBranch ?? DEFAULT_SEQUEL_ORC_BRANCH;
+  for (const order of sequelOrdersFor(orcBranch)) {
     if (order > options.until) break;
     await advanceSequelQuest(h, order, choices);
     options.onOrderCompleted?.(order, h);

@@ -135,6 +135,36 @@ export const SEQUEL_STORY_SAVE_SPECS = [
     originQuestTitle: '最后的记忆2',
     description: '真实主线通关，仅“刺杀盗贼团首领”击杀红帽头领且“走私用秘密洞穴”灭口贝恩；其余早期抉择同默认线。',
   },
+  {
+    id: 'ending-dark-priority-low-bond',
+    originQuestId: 'quest-seq-69',
+    originQuestTitle: '光与暗的尽头',
+    description: '从“仅向体内黑暗屈服”的合法通关存档自然推进 #S01–#S69，跳过兽人支线并选择低情义续篇分支：暗蚀 8、站边凯萨尔、情义 2，等待真实触发暗线结局。',
+  },
+  {
+    id: 'ending-winter-priority-true-hard',
+    originQuestId: 'quest-seq-69',
+    originQuestTitle: '光与暗的尽头',
+    description: '从“调查博鲁扎男爵”隐瞒不报的合法通关存档推进，跳过兽人支线并走冬季选项：非暗线、情义 2，同时满足全部真结局硬条件，等待真实触发滞停之冬。',
+  },
+  {
+    id: 'ending-winter-natural-low-bond',
+    originQuestId: 'quest-seq-69',
+    originQuestTitle: '光与暗的尽头',
+    description: '从击杀红帽头领的合法通关存档推进，跳过兽人支线并选择不增加情义的续篇分支：暗蚀 5、情义 1、缺 ch4-reach-for-kesar，等待真实触发滞停之冬。',
+  },
+  {
+    id: 'ending-bittersweet-dark-six-no-side',
+    originQuestId: 'quest-seq-69',
+    originQuestTitle: '光与暗的尽头',
+    description: '从击杀红帽头领的合法通关存档推进，跳过兽人支线并选择“任他坠落”等分支：暗蚀 6 但未站边凯萨尔、情义 3，等待真实触发无名守望。',
+  },
+  {
+    id: 'ending-bittersweet-humanity-four',
+    originQuestId: 'quest-seq-69',
+    originQuestTitle: '光与暗的尽头',
+    description: '从击杀红帽头领的合法通关存档推进并完成兽人支线，选择 sword-reforged-bond 与贝伦多击杀分支：三项硬条件齐备但人心 4 < 5，等待真实触发无名守望。',
+  },
 ] as const satisfies readonly SequelStorySaveSpec[];
 
 export type SequelStorySaveId = (typeof SEQUEL_STORY_SAVE_SPECS)[number]['id'];
@@ -153,7 +183,11 @@ export const SEQUEL_MAINLINE_SAVE_IDS = [
 
 export type SequelMainlineSaveId = (typeof SEQUEL_MAINLINE_SAVE_IDS)[number];
 
-/** 需要持久化的续篇主线里程碑：默认线覆盖全部进度点，分歧线覆盖对应早期抉择回调。 */
+export const SEQUEL_ORC_BRANCH_VARIANTS = ['completed', 'skipped'] as const;
+export type SequelOrcBranch = (typeof SEQUEL_ORC_BRANCH_VARIANTS)[number];
+export const DEFAULT_SEQUEL_ORC_BRANCH: SequelOrcBranch = 'completed';
+
+/** 需要持久化的续篇主线里程碑：默认线覆盖全部进度点，分歧线覆盖对应早期抉择回调；每组同时生成完成/跳过兽人支线两套合法存档。 */
 export const SEQUEL_PROGRESS_SAVE_PLAN: Readonly<Partial<Record<SequelMainlineSaveId, readonly number[]>>> = {
   'mainline-complete-default': [0, 5, 6, 11, 13, 14, 16, 31, 32, 57, 59, 65, 66, 69],
   'mainline-complete-rofi-bribed': [69],
@@ -174,24 +208,30 @@ export function sequelStorySavePath(id: SequelStorySaveId): string {
   return path.join(SAVE_DIR, `${id}.json.gz`);
 }
 
-export function sequelProgressSavePath(mainlineSave: SequelMainlineSaveId, through: number): string {
-  return path.join(SAVE_DIR, `${mainlineSave}--through-${through}.json.gz`);
+export function sequelProgressSavePath(
+  mainlineSave: SequelMainlineSaveId,
+  through: number,
+  orcBranch: SequelOrcBranch = DEFAULT_SEQUEL_ORC_BRANCH,
+): string {
+  const variant = orcBranch === 'completed' ? '' : '--orc-skipped';
+  return path.join(SAVE_DIR, `${mainlineSave}${variant}--through-${through}.json.gz`);
 }
 
 export function readSequelProgressSaveFile(
   mainlineSave: SequelMainlineSaveId,
   through: number,
+  orcBranch: SequelOrcBranch = DEFAULT_SEQUEL_ORC_BRANCH,
 ): SaveGame<StoryWorldViewSnapshot> | undefined {
-  const key = `${mainlineSave}:${through}`;
+  const key = `${mainlineSave}:${orcBranch}:${through}`;
   const cached = progressSaveCache.get(key);
   if (cached) return structuredClone(cached);
-  const file = sequelProgressSavePath(mainlineSave, through);
+  const file = sequelProgressSavePath(mainlineSave, through, orcBranch);
   if (!fs.existsSync(file)) return undefined;
   const save = JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8')) as SaveGame<StoryWorldViewSnapshot>;
   assert.equal(
     save.format,
     SAVE_FORMAT,
-    `续篇进度存档 ${mainlineSave} through ${through} 的 SAVE_FORMAT=${save.format} 与当前 ${SAVE_FORMAT} 不一致，请重新生成夹具`,
+    `续篇进度存档 ${mainlineSave}（${orcBranch}）through ${through} 的 SAVE_FORMAT=${save.format} 与当前 ${SAVE_FORMAT} 不一致，请重新生成夹具`,
   );
   progressSaveCache.set(key, save);
   return structuredClone(save);
@@ -201,15 +241,49 @@ export function assertSequelProgressSaveContract(
   mainlineSave: SequelMainlineSaveId,
   through: number,
   save: SaveGame<StoryWorldViewSnapshot>,
+  orcBranch: SequelOrcBranch = DEFAULT_SEQUEL_ORC_BRANCH,
 ): void {
-  assert.equal(save.format, SAVE_FORMAT, `续篇进度存档 ${mainlineSave} through ${through} 版本不匹配`);
-  assert.equal(hasFlag(save, 'event-548'), true, '续篇进度存档应来自已完成原版终局交接的合法通关存档');
+  const label = `${mainlineSave}（兽人支线 ${orcBranch}）through ${through}`;
+  assert.equal(save.format, SAVE_FORMAT, `续篇进度存档 ${label} 版本不匹配`);
+  assert.equal(hasFlag(save, 'event-548'), true, `续篇进度存档 ${label} 应来自已完成原版终局交接的合法通关存档`);
   if (through === 0) {
-    assert.equal(questStatus(save, 'quest-seq-01'), 'active', '续篇进度 0 应已自动接取 #S01');
+    assert.equal(questStatus(save, 'quest-seq-01'), 'active', `续篇进度 ${label} 应已自动接取 #S01`);
+    assert.equal(hasFlag(save, 'story:sequel:orc-alliance-secured'), false, `续篇进度 ${label} 不应提前写入兽人同盟`);
     return;
   }
   const questId = `quest-seq-${String(through).padStart(2, '0')}`;
-  assert.equal(questCompleted(save, questId), true, `续篇进度 ${through} 应已完成 ${questId}`);
+  assert.equal(questCompleted(save, questId), true, `续篇进度 ${label} 应已完成 ${questId}`);
+  if (through >= 39) {
+    for (let order = 33; order <= 38; order++) {
+      const orcQuestId = `quest-seq-${order}`;
+      assert.equal(
+        questCompleted(save, orcQuestId),
+        orcBranch === 'completed',
+        `${label} 的 ${orcQuestId} 完成状态与兽人支线变体 ${orcBranch} 不一致`,
+      );
+    }
+    assert.equal(
+      hasFlag(save, 'story:sequel:orc-alliance-secured'),
+      orcBranch === 'completed',
+      `${label} 的 orc-alliance-secured 与兽人支线变体 ${orcBranch} 不一致`,
+    );
+    if (orcBranch === 'skipped') {
+      assert.equal(questStatus(save, 'quest-seq-33'), 'available', `${label} 应保留 #S33 可接取`);
+      for (let order = 34; order <= 38; order++) {
+        assert.equal(
+          questStatus(save, `quest-seq-${order}`),
+          'locked',
+          `${label} 未走兽人支线时 quest-seq-${order} 应保持锁定`,
+        );
+      }
+    }
+    return;
+  }
+  assert.equal(hasFlag(save, 'story:sequel:orc-alliance-secured'), false, `${label} 不应提前写入兽人同盟`);
+  if (through === 32) {
+    assert.equal(questStatus(save, 'quest-seq-33'), 'available', `${label} 应开放 #S33`);
+    assert.equal(questStatus(save, 'quest-seq-34'), 'locked', `${label} 不应提前开放 #S34`);
+  }
 }
 
 export function sequelStorySaveId(id: string): SequelStorySaveId {
@@ -261,6 +335,169 @@ function assertFlagState(
 ): void {
   for (const flag of expected) assert.equal(hasFlag(save, flag), true, `存档应包含标记 ${flag}`);
   for (const flag of absent) assert.equal(hasFlag(save, flag), false, `存档不应包含标记 ${flag}`);
+}
+
+export const SEQUEL_DARKNESS_FLAG_WEIGHTS = [
+  ['story:sequel:rofi-threatened', 1],
+  ['story:sequel:red-hat-killed', 1],
+  ['story:sequel:bane-killed', 1],
+  ['story:sequel:purge-hidden', 1],
+  ['story:sequel:mirror-submitted', 2],
+  ['story:sequel:baskin-left', 1],
+  ['story:sequel:distrust-ferozepne', 1],
+  ['story:sequel:belondo-killed-by-kiyan', 1],
+  ['story:sequel:belondo-killed-by-kaisal', 1],
+  ['story:sequel:ch4-let-kesar-fall', 1],
+  ['story:sequel:ch4-side-with-kesar', 3],
+] as const satisfies readonly (readonly [string, number])[];
+
+export const SEQUEL_BOND_FLAG_WEIGHTS = [
+  ['story:sequel:red-hat-spared', 1],
+  ['story:sequel:purge-warned', 1],
+  ['story:sequel:all-prisoners-saved', 2],
+  ['story:sequel:baskin-returned', 1],
+  ['story:sequel:orc-alliance-secured', 2],
+  ['story:sequel:trust-ferozepne', 1],
+  ['story:sequel:sword-reforged-bond', 1],
+  ['story:sequel:ch4-reach-for-kesar', 1],
+] as const satisfies readonly (readonly [string, number])[];
+
+export const SEQUEL_HUMANITY_FLAG_WEIGHTS = [
+  ['story:sequel:cindy-truth', 1],
+  ['story:sequel:confession-accepted', 1],
+  ['story:sequel:mirror-accepted', 1],
+  ['story:sequel:confessed-to-snow-elves', 1],
+  ['story:sequel:acknowledged-sandstorm', 1],
+  ['story:sequel:yushia-promise-ch3', 1],
+  ['story:sequel:sword-reforged-humanity', 1],
+  ['story:sequel:belondo-trial', 1],
+  ['story:sequel:ch4-reach-for-kesar', 1],
+] as const satisfies readonly (readonly [string, number])[];
+
+export type SequelFlagWeightList = readonly (readonly [string, number])[];
+
+export function sequelFlagWeight(save: SaveGame<StoryWorldViewSnapshot>, weights: SequelFlagWeightList): number {
+  let total = 0;
+  for (const [flag, weight] of weights) {
+    if (hasFlag(save, flag)) total += weight;
+  }
+  return total;
+}
+
+const SEQUEL_ENDING_FLAGS = [
+  'story:sequel:ending-dark',
+  'story:sequel:ending-winter',
+  'story:sequel:ending-true',
+  'story:sequel:ending-bittersweet',
+] as const;
+
+interface EndingSaveExpectation {
+  readonly orcCompleted: boolean;
+  readonly darkness: number;
+  readonly bond: number;
+  readonly humanity: number;
+  readonly sideWithKesar: boolean;
+  readonly reachForKesar: boolean;
+  readonly mirrorAccepted: boolean;
+  readonly swordReforged: boolean;
+}
+
+const ENDING_SAVE_EXPECTATIONS: Readonly<Record<string, EndingSaveExpectation>> = {
+  'ending-dark-priority-low-bond': {
+    orcCompleted: false,
+    darkness: 8,
+    bond: 2,
+    humanity: 4,
+    sideWithKesar: true,
+    reachForKesar: false,
+    mirrorAccepted: false,
+    swordReforged: true,
+  },
+  'ending-winter-priority-true-hard': {
+    orcCompleted: false,
+    darkness: 4,
+    bond: 2,
+    humanity: 9,
+    sideWithKesar: false,
+    reachForKesar: true,
+    mirrorAccepted: true,
+    swordReforged: true,
+  },
+  'ending-winter-natural-low-bond': {
+    orcCompleted: false,
+    darkness: 5,
+    bond: 1,
+    humanity: 5,
+    sideWithKesar: false,
+    reachForKesar: false,
+    mirrorAccepted: true,
+    swordReforged: true,
+  },
+  'ending-bittersweet-dark-six-no-side': {
+    orcCompleted: false,
+    darkness: 6,
+    bond: 3,
+    humanity: 4,
+    sideWithKesar: false,
+    reachForKesar: false,
+    mirrorAccepted: true,
+    swordReforged: true,
+  },
+  'ending-bittersweet-humanity-four': {
+    orcCompleted: true,
+    darkness: 3,
+    bond: 9,
+    humanity: 4,
+    sideWithKesar: false,
+    reachForKesar: true,
+    mirrorAccepted: true,
+    swordReforged: true,
+  },
+};
+
+function assertEndingSaveContract(id: string, save: SaveGame<StoryWorldViewSnapshot>): void {
+  const expected = ENDING_SAVE_EXPECTATIONS[id];
+  assert.ok(expected, `未知结局前置存档契约：${id}`);
+  assert.equal(hasFlag(save, 'event-548'), true, `${id} 应来自已完成原版终局交接的合法通关存档`);
+  assert.equal(questCompleted(save, 'quest-seq-69'), true, `${id} 应已完成 #S69`);
+  assert.equal(questStatus(save, 'quest-seq-70'), 'available', `${id} 应停在 #S70 可接取，尚未触发终章`);
+  assert.equal(questCompleted(save, 'quest-seq-70'), false, `${id} 不应提前完成 #S70`);
+  assertFlagState(save, [], SEQUEL_ENDING_FLAGS);
+  assert.equal(
+    hasFlag(save, 'story:sequel:orc-alliance-secured'),
+    expected.orcCompleted,
+    `${id} 的兽人同盟标记与预期不一致`,
+  );
+  for (let order = 33; order <= 38; order++) {
+    assert.equal(
+      questCompleted(save, `quest-seq-${order}`),
+      expected.orcCompleted,
+      `${id} 的 quest-seq-${order} 完成状态与兽人支线预期不一致`,
+    );
+  }
+  assert.equal(sequelFlagWeight(save, SEQUEL_DARKNESS_FLAG_WEIGHTS), expected.darkness, `${id} 暗蚀计数不符`);
+  assert.equal(sequelFlagWeight(save, SEQUEL_BOND_FLAG_WEIGHTS), expected.bond, `${id} 情义计数不符`);
+  assert.equal(sequelFlagWeight(save, SEQUEL_HUMANITY_FLAG_WEIGHTS), expected.humanity, `${id} 人心计数不符`);
+  assert.equal(
+    hasFlag(save, 'story:sequel:ch4-side-with-kesar'),
+    expected.sideWithKesar,
+    `${id} 的站边标记不符`,
+  );
+  assert.equal(
+    hasFlag(save, 'story:sequel:ch4-reach-for-kesar'),
+    expected.reachForKesar,
+    `${id} 的伸手标记不符`,
+  );
+  assert.equal(
+    hasFlag(save, 'story:sequel:mirror-accepted'),
+    expected.mirrorAccepted,
+    `${id} 的 mirror-accepted 不符`,
+  );
+  assert.equal(
+    hasFlag(save, 'story:sequel:sword-reforged'),
+    expected.swordReforged,
+    `${id} 的 sword-reforged 不符`,
+  );
 }
 
 const DEFAULT_FLAGS = [
@@ -431,6 +668,13 @@ export function assertSequelStorySaveContract(id: string, save: SaveGame<StoryWo
         DEFAULT_FLAGS.filter(flag => !flag.includes('red-hat') && !flag.includes('bane')),
         OPPOSITE_DEFAULT_FLAGS.filter(flag => !flag.includes('red-hat') && !flag.includes('bane')),
       );
+      break;
+    case 'ending-dark-priority-low-bond':
+    case 'ending-winter-priority-true-hard':
+    case 'ending-winter-natural-low-bond':
+    case 'ending-bittersweet-dark-six-no-side':
+    case 'ending-bittersweet-humanity-four':
+      assertEndingSaveContract(id, save);
       break;
   }
 }

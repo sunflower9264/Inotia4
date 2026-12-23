@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { ChoiceOption } from '../src/domain/content.ts';
+import type { ChoiceOption, StoryCondition } from '../src/domain/content.ts';
 import { SAVE_FORMAT } from '../src/domain/save-format.ts';
 import { evaluateStoryCondition, type StoryConditionContext } from '../src/domain/story-condition.ts';
 import type { QuestHarness } from './support/quest-content-helpers.ts';
+import {
+  SEQUEL_BOND_FLAG_WEIGHTS,
+  SEQUEL_DARKNESS_FLAG_WEIGHTS,
+  SEQUEL_HUMANITY_FLAG_WEIGHTS,
+  type SequelFlagWeightList,
+} from './support/sequel-story-saves.ts';
 import {
   ENDING_EVENT_IDS,
   ENDING_FLAG_IDS,
@@ -22,12 +28,10 @@ import {
   FORBIDDEN_META_TEXT_RE,
   interactPlacement,
   placeAt,
-  runSequelMainline,
   sequelContent as content,
   withRuntime,
   type EndingEventId,
   type EndingFlagId,
-  type SequelChoicePlan,
   type SequelMainlineSaveId,
 } from './support/sequel-test-helpers.ts';
 
@@ -48,18 +52,6 @@ const ENDING_FLAG_BY_EVENT: Readonly<Record<EndingEventId, EndingFlagId>> = {
   'event-seq-70-end-bittersweet': 'story:sequel:ending-bittersweet',
 };
 
-const WINTER_ROUTE_CHOICES: SequelChoicePlan = {
-  2: 'opt-0',
-  9: 'opt-0',
-  11: 'opt-1',
-  17: 'opt-1',
-  39: 'opt-0',
-  46: 'opt-1',
-  50: 'opt-0',
-  57: 'opt-2',
-  67: 'opt-0',
-};
-
 function conditionContextForFlags(flags: readonly string[]): StoryConditionContext {
   const flagSet = new Set(flags);
   return {
@@ -76,6 +68,35 @@ function endingEligibilitiesForFlags(
 ): readonly (readonly [EndingEventId, boolean])[] {
   const context = conditionContextForFlags(flags);
   return ENDING_EVENT_IDS.map(id => [id, evaluateStoryCondition(eventOf(id).condition, context)] as const);
+}
+
+function assertSingleEndingForFlags(
+  label: string,
+  flags: readonly string[],
+  expected: EndingEventId,
+): void {
+  const eligible = endingEligibilitiesForFlags(flags)
+    .filter(([, value]) => value)
+    .map(([eventId]) => eventId);
+  assert.deepEqual(eligible, [expected], `${label}：期望仅 ${expected} 满足条件`);
+}
+
+function sessionFlagWeight(h: QuestHarness, weights: SequelFlagWeightList): number {
+  let total = 0;
+  for (const [flag, weight] of weights) {
+    if (h.session.flags.has(flag)) total += weight;
+  }
+  return total;
+}
+
+function assertFlagWeights(
+  h: QuestHarness,
+  expected: { readonly darkness: number; readonly bond: number; readonly humanity: number },
+  label: string,
+): void {
+  assert.equal(sessionFlagWeight(h, SEQUEL_DARKNESS_FLAG_WEIGHTS), expected.darkness, `${label}：暗蚀计数不符`);
+  assert.equal(sessionFlagWeight(h, SEQUEL_BOND_FLAG_WEIGHTS), expected.bond, `${label}：情义计数不符`);
+  assert.equal(sessionFlagWeight(h, SEQUEL_HUMANITY_FLAG_WEIGHTS), expected.humanity, `${label}：人心计数不符`);
 }
 
 async function finishNaturalEnding(
@@ -121,10 +142,12 @@ async function runS67ChoiceWithSetup(
       await setup(h);
       assert.equal(h.session.status('quest-seq-67'), 'available');
       await acceptSequelQuestAtGiver(h, 67);
+      const darknessBeforeChoice = sessionFlagWeight(h, SEQUEL_DARKNESS_FLAG_WEIGHTS);
       await interactPlacement(h, 'story-npc-seq-67-target');
       assert.deepEqual(h.log.errors, []);
       return {
         seenOptions,
+        darknessBeforeChoice,
         sidedWithKesar: h.session.flags.has('story:sequel:ch4-side-with-kesar'),
         endingEligibilities: evaluateAllEndingEligibilities(h),
       };
@@ -167,181 +190,255 @@ function collectTrueEndingDialogueTexts(flags: readonly string[]): string[] {
   return lines;
 }
 
-test('续篇四结局条件优先级矩阵（纯规则）：暗线 > 滞停之冬 > 真结局 > 无名守望', () => {
-  const profiles: readonly { label: string; flags: readonly string[]; expected: EndingEventId }[] = [
-    {
-      label: '档位 1 暗线优先于滞停之冬（暗蚀 6 + 站边凯萨尔，情义 0）',
-      flags: [
-        'story:sequel:ch4-side-with-kesar',
-        'story:sequel:mirror-submitted',
-        'story:sequel:rofi-threatened',
-      ],
-      expected: 'event-seq-70-end-dark',
-    },
-    {
-      label: '档位 2 滞停之冬优先于真结局（非暗线、情义 2 <= 2，即使满足全部真结局硬条件）',
-      flags: [
-        'story:sequel:cindy-truth',
-        'story:sequel:confession-accepted',
-        'story:sequel:mirror-accepted',
-        'story:sequel:confessed-to-snow-elves',
-        'story:sequel:ch4-reach-for-kesar',
-        'story:sequel:red-hat-spared',
-        'story:sequel:sword-reforged',
-      ],
-      expected: 'event-seq-70-end-winter',
-    },
-    {
-      label: '档位 3 真结局「海滩之约」（情义 3、人心 5、全真结局硬条件）',
-      flags: TRUE_ENDING_BASE_FLAGS,
-      expected: 'event-seq-70-end-true',
-    },
-    {
-      label: '档位 4 苦甜结局「无名守望」（情义 3、缺少 mirror-accepted）',
-      flags: [
-        'story:sequel:all-prisoners-saved',
-        'story:sequel:ch4-reach-for-kesar',
-        'story:sequel:cindy-truth',
-        'story:sequel:confession-accepted',
-        'story:sequel:confessed-to-snow-elves',
-        'story:sequel:acknowledged-sandstorm',
-        'story:sequel:sword-reforged',
-      ],
-      expected: 'event-seq-70-end-bittersweet',
-    },
-  ];
-  for (const profile of profiles) {
-    const eligible = endingEligibilitiesForFlags(profile.flags)
-      .filter(([, value]) => value)
-      .map(([eventId]) => eventId);
-    assert.deepEqual(eligible, [profile.expected], `${profile.label}：期望仅 ${profile.expected} 满足条件`);
+function scriptNode(scriptId: string, nodeId: string) {
+  const script = content.campaign.scripts[scriptId];
+  assert.ok(script, `缺少脚本 ${scriptId}`);
+  const node = script.nodes.find(entry => entry.id === nodeId);
+  assert.ok(node, `${scriptId} 缺少节点 ${nodeId}`);
+  return node;
+}
+
+function flagCommandsIn(node: ReturnType<typeof scriptNode>): string[] {
+  return node.commands
+    .filter((command): command is Extract<typeof command, { type: 'flag' }> => command.type === 'flag')
+    .map(command => command.flag);
+}
+
+function collectFlagCounts(condition: StoryCondition): Extract<StoryCondition, { type: 'flag-count' }>[] {
+  if (condition.type === 'flag-count') return [condition];
+  if (condition.type === 'all' || condition.type === 'any') return condition.conditions.flatMap(collectFlagCounts);
+  if (condition.type === 'not') return collectFlagCounts(condition.condition);
+  return [];
+}
+
+function requiredCompletedQuests(condition: StoryCondition): string[] {
+  if (condition.type === 'quest') return condition.status === 'completed' ? [condition.quest] : [];
+  if (condition.type === 'all' || condition.type === 'any') return condition.conditions.flatMap(requiredCompletedQuests);
+  if (condition.type === 'not') return requiredCompletedQuests(condition.condition);
+  return [];
+}
+
+test('不可达结局边界（纯规则 + 内容证据）：空标记、站边低暗蚀、缺 sword-reforged 在真实流程中不存在', () => {
+  // 真实内容里 7 个早中期钩子与续篇强制选择必写标记，字面空标记 [] 只是条件函数的抽象输入。
+  assertSingleEndingForFlags('空标记默认周目 []（真实流程不可达）', [], 'event-seq-70-end-winter');
+
+  // event-seq-67-complete 的 n-5 分支要求暗蚀 >= 3 才出现站边选项，opt-2 本身再写权重 3 的站边标记。
+  const branchNode = scriptNode('event-seq-67-complete', 'n-5');
+  assert.equal(branchNode.exit.type, 'branch', 'event-seq-67-complete/n-5 应为暗蚀门槛分支');
+  if (branchNode.exit.type !== 'branch') assert.fail('event-seq-67-complete/n-5 应为暗蚀门槛分支');
+  const gate = collectFlagCounts(branchNode.exit.condition).find(entry => entry.label === '暗蚀');
+  assert.ok(gate, 'event-seq-67-complete/n-5 应包含暗蚀 flag-count 门槛');
+  assert.equal(gate.atLeast, 3, '站边选项要求选择前暗蚀 >= 3');
+  const choiceNode = scriptNode('event-seq-67-complete', 'n-3');
+  assert.equal(choiceNode.exit.type, 'choice', 'event-seq-67-complete/n-3 应为三选项选择节点');
+  if (choiceNode.exit.type !== 'choice') assert.fail('event-seq-67-complete/n-3 应为三选项选择节点');
+  const sideTarget = scriptNode('event-seq-67-complete', choiceNode.exit.cases['opt-2']?.node ?? '');
+  assert.ok(flagCommandsIn(sideTarget).includes('story:sequel:ch4-side-with-kesar'));
+  const sideWeight = SEQUEL_DARKNESS_FLAG_WEIGHTS.find(([flag]) => flag === 'story:sequel:ch4-side-with-kesar')?.[1];
+  assert.equal(sideWeight, 3, '站边标记暗蚀权重应为 3');
+  assertSingleEndingForFlags(
+    '站边凯萨尔但暗蚀仅 5（真实流程不可达：站边前暗蚀 >= 3，站边自身 +3）',
+    [
+      'story:sequel:ch4-side-with-kesar',
+      'story:sequel:mirror-submitted',
+      'story:sequel:all-prisoners-saved',
+      'story:sequel:baskin-returned',
+    ],
+    'event-seq-70-end-bittersweet',
+  );
+
+  // event-seq-50-accept 的 opt-0 / opt-1 两个分支都写 sword-reforged，而 quest-seq-50 是通往 #S70 的必经主线。
+  const swordChoice = scriptNode('event-seq-50-accept', 'n-2');
+  assert.equal(swordChoice.exit.type, 'choice', 'event-seq-50-accept/n-2 应为铸剑选择节点');
+  if (swordChoice.exit.type !== 'choice') assert.fail('event-seq-50-accept/n-2 应为铸剑选择节点');
+  for (const option of ['opt-0', 'opt-1']) {
+    const target = scriptNode('event-seq-50-accept', swordChoice.exit.cases[option]?.node ?? '');
+    assert.ok(
+      flagCommandsIn(target).includes('story:sequel:sword-reforged'),
+      `event-seq-50-accept ${option} 必须写入 sword-reforged`,
+    );
   }
+  for (let order = 51; order <= 70; order++) {
+    const quest = content.campaign.quests.find(entry => entry.id === `quest-seq-${order}`);
+    assert.ok(quest, `缺少任务 quest-seq-${order}`);
+    assert.ok(quest.availableWhen, `quest-seq-${order} 缺少可用条件`);
+    assert.ok(
+      requiredCompletedQuests(quest.availableWhen).includes(`quest-seq-${order - 1}`),
+      `quest-seq-${order} 应要求前置 quest-seq-${order - 1} 完成`,
+    );
+  }
+  assertSingleEndingForFlags(
+    '缺 sword-reforged（真实流程不可达：铸剑两选项都写且 #S50 必经）',
+    TRUE_ENDING_BASE_FLAGS.filter(flag => flag !== 'story:sequel:sword-reforged'),
+    'event-seq-70-end-bittersweet',
+  );
 });
 
-test('续篇四结局条件边界矩阵（纯规则）：暗蚀/站边缺一不可、零标记默认落入滞停之冬、真结局任一硬条件或人心不足回退无名守望', () => {
-  const profiles: readonly { label: string; flags: readonly string[]; expected: EndingEventId }[] = [
-    {
-      label: '零标记默认周目（[]）：暗蚀 0、情义 0 -> 滞停之冬',
-      flags: [],
-      expected: 'event-seq-70-end-winter',
-    },
-    {
-      label: '暗蚀 >= 6 但未站边凯萨尔（情义 3）：不触发暗线 -> 无名守望',
-      flags: [
-        'story:sequel:rofi-threatened',
-        'story:sequel:red-hat-killed',
-        'story:sequel:bane-killed',
-        'story:sequel:purge-hidden',
-        'story:sequel:mirror-submitted',
-        'story:sequel:all-prisoners-saved',
-        'story:sequel:baskin-returned',
-      ],
-      expected: 'event-seq-70-end-bittersweet',
-    },
-    {
-      label: '站边凯萨尔但暗蚀仅 5（< 6，情义 3）：不触发暗线 -> 无名守望',
-      flags: [
-        'story:sequel:ch4-side-with-kesar',
-        'story:sequel:mirror-submitted',
-        'story:sequel:all-prisoners-saved',
-        'story:sequel:baskin-returned',
-      ],
-      expected: 'event-seq-70-end-bittersweet',
-    },
-    {
-      label: '缺少 ch4-reach-for-kesar（即使人心 5、情义 3、有 mirror-accepted 与 sword-reforged）-> 无名守望',
-      flags: [
-        'story:sequel:all-prisoners-saved',
-        'story:sequel:baskin-returned',
-        'story:sequel:cindy-truth',
-        'story:sequel:confession-accepted',
-        'story:sequel:mirror-accepted',
-        'story:sequel:confessed-to-snow-elves',
-        'story:sequel:acknowledged-sandstorm',
-        'story:sequel:sword-reforged',
-      ],
-      expected: 'event-seq-70-end-bittersweet',
-    },
-    {
-      label: '缺少 sword-reforged（即使人心 5、情义 3、有 mirror-accepted 与 ch4-reach-for-kesar）-> 无名守望',
-      flags: TRUE_ENDING_BASE_FLAGS.filter(flag => flag !== 'story:sequel:sword-reforged'),
-      expected: 'event-seq-70-end-bittersweet',
-    },
-    {
-      label: '人心 = 4 < 5 边界（满足三项硬条件且情义 3）-> 无名守望',
-      flags: TRUE_ENDING_BASE_FLAGS.filter(flag => flag !== 'story:sequel:confessed-to-snow-elves'),
-      expected: 'event-seq-70-end-bittersweet',
-    },
-  ];
-  for (const profile of profiles) {
-    const eligible = endingEligibilitiesForFlags(profile.flags)
-      .filter(([, value]) => value)
-      .map(([eventId]) => eventId);
-    assert.deepEqual(eligible, [profile.expected], `${profile.label}：期望仅 ${profile.expected} 满足条件`);
-  }
-});
-
-test('续篇自然通关：真实抉择与战斗触发真结局「海滩之约」', async () => {
-  const epilogueLines = await withRuntime(async h => {
+test('续篇自然通关：真实抉择与战斗触发真结局「海滩之约」，兽人支线完成时尾声含同盟卡', async () => {
+  const { epilogueLines, s68Lines } = await withRuntime(async h => {
+    assert.equal(h.session.flags.has('story:sequel:orc-alliance-secured'), true, '默认续篇进度应完成兽人支线');
     await driveTrueEndingHooks(h);
+    const dialogueStart = h.log.dialogues.length;
     await advanceSequelQuest(h, 67, NEUTRAL_SEQUEL_CHOICES);
+    const s68Lines = h.log.dialogues.slice(dialogueStart).map(line => line.text);
     await advanceSequelQuest(h, 68, NEUTRAL_SEQUEL_CHOICES);
     await advanceSequelQuest(h, 69, NEUTRAL_SEQUEL_CHOICES);
-    return finishNaturalEnding(h, '真结局', 'event-seq-70-end-true');
+    const epilogueLines = await finishNaturalEnding(h, '真结局', 'event-seq-70-end-true');
+    return { epilogueLines, s68Lines };
   }, { progressThrough: 66, mainlineSave: 'mainline-complete-red-hat-killed' });
 
+  assert.ok(
+    s68Lines.some(text => text.includes('真讽刺。我从没想过有一天会和光之圣女一起走这条路。')),
+    '#S67 选择伸手后 #S68 应播放伸手分支台词',
+  );
+  assert.equal(s68Lines.some(text => text.includes('这地方本来就只属于我们俩')), false);
   assert.ok(epilogueLines.some(text => text.includes('贝思金再也没当过逃兵')));
+  assert.ok(epilogueLines.some(text => text.includes('停战互市协定')), '兽人支线完成时真结局尾声应含兽人同盟卡');
+  assert.equal(epilogueLines.some(text => text.includes('独自击退了骨之兽人卷土重来的入侵')), false);
+  assert.equal(epilogueLines.some(text => text.includes('接管了潘德利的商路护卫行当')), false, '红帽已被击杀时不应出现放走红帽尾声');
   assert.equal(epilogueLines.some(text => text.includes('拉宾斯独自守着首都的首饰护具铺')), false);
-  assert.equal(epilogueLines.some(text => text.includes('停战互市协定')), false);
-  assert.equal(epilogueLines.some(text => text.includes('接管了潘德利的商路护卫行当')), false);
 });
 
 test('续篇自然通关：站边凯萨尔且暗蚀达 6 触发暗线结局，并走 #S68 站边演出', async () => {
-  const { epilogueLines, sideLineSeen } = await withRuntime(async h => {
+  const { epilogueLines, sideLineSeen, darkness, bond } = await withRuntime(async h => {
     await driveRofiHook(h, 'threaten');
     await driveMirrorHook(h, 'submitted');
     await advanceSequelQuest(h, 67, { 67: 'opt-2' });
     const sideLineSeen = h.log.dialogues.some(line => line.text.includes('这地方本来就只属于我们俩'));
+    const darkness = sessionFlagWeight(h, SEQUEL_DARKNESS_FLAG_WEIGHTS);
+    const bond = sessionFlagWeight(h, SEQUEL_BOND_FLAG_WEIGHTS);
     await advanceSequelQuest(h, 68, NEUTRAL_SEQUEL_CHOICES);
     await advanceSequelQuest(h, 69, NEUTRAL_SEQUEL_CHOICES);
     const lines = await finishNaturalEnding(h, '暗线结局', 'event-seq-70-end-dark');
-    return { epilogueLines: lines, sideLineSeen };
+    return { epilogueLines: lines, sideLineSeen, darkness, bond };
   }, { progressThrough: 66, mainlineSave: 'mainline-complete-mirror-submitted' });
 
   assert.equal(sideLineSeen, true);
+  assert.ok(darkness >= 6, `暗线结局要求暗蚀 >= 6，实际 ${darkness}`);
+  assert.ok(bond >= 3);
   assert.ok(epilogueLines.length >= 10);
+  assert.ok(epilogueLines.some(text => text.includes('沃尔达克始终无法相信昔日并肩作战的朋友')));
+  assert.equal(epilogueLines.some(text => text.includes('战火波及边境后，钢之兽人部落退回深谷')), false);
+});
+
+test('续篇自然通关：暗蚀 8 但情义仅 2 时暗线仍优先于滞停之冬', async () => {
+  const epilogueLines = await withRuntime(async h => {
+    assertFlagWeights(h, { darkness: 8, bond: 2, humanity: 4 }, '暗线低情义档');
+    assert.equal(h.session.flags.has('story:sequel:ch4-side-with-kesar'), true);
+    assert.equal(h.session.flags.has('story:sequel:orc-alliance-secured'), false);
+    return finishNaturalEnding(h, '暗线优先于冬季', 'event-seq-70-end-dark');
+  }, { storySave: 'ending-dark-priority-low-bond' });
+
+  assert.ok(epilogueLines.some(text => text.includes('战火波及边境后，钢之兽人部落退回深谷')));
+  assert.equal(epilogueLines.some(text => text.includes('沃尔达克始终无法相信昔日并肩作战的朋友')), false);
+  assert.ok(epilogueLines.some(text => text.includes('拉宾斯独自带着铺子家当消失在南逃人流里')));
 });
 
 test('续篇自然通关：情义 2 且满足全部真结局硬条件时优先落入滞停之冬', async () => {
-  const winterSave = await withRuntime(async h => {
-    assert.equal(h.session.status('quest-seq-01'), 'active');
-    await driveRedHatHook(h, 'spared');
-    await driveTrueEndingHooks(h);
-    await runSequelMainline(h, { until: 69, choices: WINTER_ROUTE_CHOICES });
-    return h.saveGame();
-  }, { storySave: 'mainline-complete-purge-hidden', validateStages: false });
+  const epilogueLines = await withRuntime(async h => {
+    assertFlagWeights(h, { darkness: 4, bond: 2, humanity: 9 }, '冬季优先于真结局档');
+    assert.equal(h.session.flags.has('story:sequel:mirror-accepted'), true);
+    assert.equal(h.session.flags.has('story:sequel:ch4-reach-for-kesar'), true);
+    assert.equal(h.session.flags.has('story:sequel:sword-reforged'), true);
+    assert.equal(h.session.flags.has('story:sequel:orc-alliance-secured'), false);
+    return finishNaturalEnding(h, '滞停之冬', 'event-seq-70-end-winter');
+  }, { storySave: 'ending-winter-priority-true-hard' });
 
-  await withRuntime(async h => {
-    await finishNaturalEnding(h, '滞停之冬', 'event-seq-70-end-winter');
-  }, { saved: JSON.parse(JSON.stringify(winterSave)) as typeof winterSave });
+  assert.ok(epilogueLines.some(text => text.includes('未能等到援助的钢之兽人与骨之兽人')));
+  assert.equal(epilogueLines.some(text => text.includes('沃尔达克率钢之兽人精锐星夜驰援王城')), false);
 });
 
-test('续篇自然通关：未满足真结局硬条件且情义充足时触发无名守望', async () => {
-  await withRuntime(async h => {
-    await finishNaturalEnding(h, '无名守望', 'event-seq-70-end-bittersweet');
+test('续篇自然通关：零情义增项的自然周目（暗蚀 5、情义 1）落入滞停之冬', async () => {
+  const epilogueLines = await withRuntime(async h => {
+    assertFlagWeights(h, { darkness: 5, bond: 1, humanity: 5 }, '自然低情义档');
+    assert.equal(h.session.flags.has('story:sequel:orc-alliance-secured'), false);
+    assert.equal(h.session.flags.has('story:sequel:ch4-reach-for-kesar'), false);
+    return finishNaturalEnding(h, '自然冬季', 'event-seq-70-end-winter');
+  }, { storySave: 'ending-winter-natural-low-bond' });
+
+  assert.ok(epilogueLines.some(text => text.includes('未能等到援助的钢之兽人与骨之兽人')));
+  assert.equal(epilogueLines.some(text => text.includes('沃尔达克率钢之兽人精锐星夜驰援王城')), false);
+});
+
+test('续篇自然通关：暗蚀 6 但未站边凯萨尔且情义 3 触发无名守望', async () => {
+  const epilogueLines = await withRuntime(async h => {
+    assertFlagWeights(h, { darkness: 6, bond: 3, humanity: 4 }, '暗蚀 6 未站边档');
+    assert.equal(h.session.flags.has('story:sequel:ch4-side-with-kesar'), false);
+    assert.equal(h.session.flags.has('story:sequel:ch4-reach-for-kesar'), false);
+    assert.equal(h.session.flags.has('story:sequel:orc-alliance-secured'), false);
+    return finishNaturalEnding(h, '暗蚀 6 未站边', 'event-seq-70-end-bittersweet');
+  }, { storySave: 'ending-bittersweet-dark-six-no-side' });
+
+  assert.ok(epilogueLines.some(text => text.includes('拉宾斯独自守着首都的首饰护具铺')));
+  assert.ok(epilogueLines.some(text => text.includes('独自击退了骨之兽人卷土重来的入侵')));
+  assert.equal(epilogueLines.some(text => text.includes('战后他把劫来的帝国官银悄悄分给了难民')), false);
+});
+
+test('续篇自然通关：真结局三项硬条件齐备但人心 4 < 5 时触发无名守望，兽人支线完成仍带同盟尾声', async () => {
+  const epilogueLines = await withRuntime(async h => {
+    assertFlagWeights(h, { darkness: 3, bond: 9, humanity: 4 }, '人心 4 边界档');
+    assert.equal(h.session.flags.has('story:sequel:mirror-accepted'), true);
+    assert.equal(h.session.flags.has('story:sequel:ch4-reach-for-kesar'), true);
+    assert.equal(h.session.flags.has('story:sequel:sword-reforged'), true);
+    assert.equal(h.session.flags.has('story:sequel:orc-alliance-secured'), true);
+    return finishNaturalEnding(h, '人心 4 无名守望', 'event-seq-70-end-bittersweet');
+  }, { storySave: 'ending-bittersweet-humanity-four' });
+
+  assert.ok(epilogueLines.some(text => text.includes('首都动乱平息后，沃尔达克率族人撤回部落')));
+  assert.ok(epilogueLines.some(text => text.includes('常替路过的旅人免费修补护具')));
+  assert.equal(epilogueLines.some(text => text.includes('独自击退了骨之兽人卷土重来的入侵')), false);
+  assert.equal(epilogueLines.some(text => text.includes('战后他把劫来的帝国官银悄悄分给了难民')), false);
+  assert.equal(epilogueLines.some(text => text.includes('接管了潘德利的商路护卫行当')), false);
+});
+
+test('续篇自然通关：未满足真结局硬条件且情义充足时触发无名守望，兽人支线完成时尾声含同盟卡', async () => {
+  const epilogueLines = await withRuntime(async h => {
+    assert.equal(h.session.flags.has('story:sequel:mirror-accepted'), false);
+    assert.equal(h.session.flags.has('story:sequel:orc-alliance-secured'), true);
+    return finishNaturalEnding(h, '无名守望', 'event-seq-70-end-bittersweet');
   }, { progressThrough: 69, mainlineSave: 'mainline-complete-mirror-submitted' });
+
+  assert.ok(epilogueLines.some(text => text.includes('首都动乱平息后，沃尔达克率族人撤回部落')));
+  assert.ok(epilogueLines.some(text => text.includes('常替路过的旅人免费修补护具')));
+  assert.ok(epilogueLines.some(text => text.includes('战后他把劫来的帝国官银悄悄分给了难民')));
+  assert.equal(epilogueLines.some(text => text.includes('独自击退了骨之兽人卷土重来的入侵')), false);
 });
 
-test('「坠落的兄长」（#S67）暗线选项门槛精确为 darkness >= 3：0 与 2 仅显 2 项，3 显 3 项无剧透且选后暗蚀达 6', async () => {
-  const atZero = await runS67ChoiceWithSetup(async () => {});
-  assert.equal(atZero.seenOptions.length, 2, 'darkness = 0 时仅呈现 2 个选项');
-  assert.equal(atZero.seenOptions.some(opt => opt.label.includes('站到哥哥一边')), false);
+test('续篇自然通关：#S67 选择“任他坠落”缺 ch4-reach-for-kesar 时触发无名守望，并走 #S68 未伸手分支', async () => {
+  const { fallLines, epilogueLines } = await withRuntime(async h => {
+    assert.equal(h.session.flags.has('story:sequel:orc-alliance-secured'), true);
+    const dialogueStart = h.log.dialogues.length;
+    await advanceSequelQuest(h, 67, { 67: 'opt-1' });
+    const fallLines = h.log.dialogues.slice(dialogueStart).map(line => line.text);
+    assert.equal(h.session.flags.has('story:sequel:ch4-let-kesar-fall'), true);
+    assert.equal(h.session.flags.has('story:sequel:ch4-reach-for-kesar'), false);
+    assertFlagWeights(h, { darkness: 2, bond: 8, humanity: 5 }, '缺伸手档');
+    await advanceSequelQuest(h, 68, NEUTRAL_SEQUEL_CHOICES);
+    await advanceSequelQuest(h, 69, NEUTRAL_SEQUEL_CHOICES);
+    const epilogueLines = await finishNaturalEnding(h, '缺伸手无名守望', 'event-seq-70-end-bittersweet');
+    return { fallLines, epilogueLines };
+  }, { progressThrough: 66 });
+
+  assert.ok(fallLines.some(text => text.includes('我的光在这里变弱了，但不会熄灭。')));
+  assert.equal(
+    fallLines.some(text => text.includes('真讽刺。我从没想过有一天会和光之圣女一起走这条路。')),
+    false,
+  );
+  assert.ok(epilogueLines.some(text => text.includes('首都动乱平息后，沃尔达克率族人撤回部落')));
+});
+
+test('「坠落的兄长」（#S67）暗线选项门槛精确为暗蚀 >= 3：1 与 2 仅显 2 项，3 显 3 项无剧透且选后暗蚀达 6', async () => {
+  const atOne = await runS67ChoiceWithSetup(async () => {});
+  assert.equal(atOne.darknessBeforeChoice, 1, '默认续篇进度在 #S67 前暗蚀应为 1');
+  assert.equal(atOne.seenOptions.length, 2, '暗蚀 1 时仅呈现 2 个选项');
+  assert.equal(atOne.seenOptions.some(opt => opt.label.includes('站到哥哥一边')), false);
 
   const atTwo = await runS67ChoiceWithSetup(async h => {
     await driveRofiHook(h, 'threaten');
     await driveRedHatHook(h, 'killed');
   }, undefined, 'mainline-complete-red-hat-killed');
-  assert.equal(atTwo.seenOptions.length, 2, 'darkness = 2 边界仍不得暴露站边选项');
+  assert.equal(atTwo.darknessBeforeChoice, 2, '击杀红帽并逼供后暗蚀应为 2');
+  assert.equal(atTwo.seenOptions.length, 2, '暗蚀 2 边界仍不得暴露站边选项');
   assert.equal(atTwo.seenOptions.some(opt => opt.label.includes('站到哥哥一边')), false);
 
   const atThree = await runS67ChoiceWithSetup(async h => {
@@ -349,7 +446,8 @@ test('「坠落的兄长」（#S67）暗线选项门槛精确为 darkness >= 3�
     await driveRedHatHook(h, 'killed');
     await driveBaneHook(h, 'killed');
   }, 'opt-2', 'mainline-complete-red-hat-and-bane-killed');
-  assert.equal(atThree.seenOptions.length, 3, 'darkness = 3 时应呈现全部 3 个选项');
+  assert.equal(atThree.darknessBeforeChoice, 3, '击杀红帽与贝恩并逼供后暗蚀应为 3');
+  assert.equal(atThree.seenOptions.length, 3, '暗蚀 3 时应呈现全部 3 个选项');
   assert.ok(atThree.seenOptions[2]!.label.includes('站到哥哥一边'));
   for (const option of atThree.seenOptions) {
     assert.equal(option.label.includes('暗轴'), false, `选项文案不得泄露元文本「暗轴」：${option.label}`);
@@ -367,11 +465,12 @@ test('「坠落的兄长」（#S67）暗线选项门槛精确为 darkness >= 3�
   );
 });
 
-test('「黑暗空间」（#S68）站边分支与暗蚀门槛解耦：仅持 ch4-side-with-kesar（暗蚀 3 < 6）仍走站边分支', () => {
+test('「黑暗空间」（#S68）站边分支与暗蚀门槛解耦（低暗蚀站边不可达，保留条件规则；真实台词分支由暗线/真结局/缺伸手 E2E 验证）', () => {
   const script = content.campaign.scripts['event-seq-68-accept'];
   assert.ok(script, '缺少脚本 event-seq-68-accept');
   const entry = script.nodes.find(node => node.id === script.entry);
   assert.ok(entry && entry.exit.type === 'branch', 'event-seq-68-accept 入口应为分支节点');
+  if (!entry || entry.exit.type !== 'branch') assert.fail('event-seq-68-accept 入口应为分支节点');
   const nodes = new Map(script.nodes.map(node => [node.id, node]));
   const sideFlag = ['story:sequel:ch4-side-with-kesar'];
   const sideContext = conditionContextForFlags(sideFlag);
@@ -441,6 +540,7 @@ test('存档/读档往返（SAVE_FORMAT = 101）：标记、任务状态与可�
     'story:sequel:all-prisoners-saved',
     'story:sequel:baskin-returned',
     'story:sequel:trust-ferozepne',
+    'story:sequel:orc-alliance-secured',
     'story:sequel:sword-reforged',
     'story:sequel:sword-reforged-humanity',
     'story:sequel:ch4-reach-for-kesar',
@@ -470,6 +570,7 @@ test('存档/读档往返（SAVE_FORMAT = 101）：标记、任务状态与可�
         assert.equal(restored.session.flags.has(flag), true, `读档后应保留标记 ${flag}`);
       }
       assert.equal(restored.session.status('quest-seq-01'), 'completed');
+      assert.equal(restored.session.status('quest-seq-38'), 'completed');
       assert.equal(restored.session.status('quest-seq-69'), 'completed');
       assert.equal(restored.session.status('quest-seq-70'), 'active', '读档后应保留进行中的终章任务');
 

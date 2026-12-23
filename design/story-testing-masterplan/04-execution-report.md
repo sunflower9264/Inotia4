@@ -74,6 +74,13 @@
 - **分叉跟进失败入账（`1c5b7ac3`）**：`driveForkCoverFollowup` 汇总触发失败与消息并在结束时抛出，弹窗/结算异常向上传播；`executeForks` 外层捕获后记入 `FORK_REPLAY_FAILED` 并计入 `failed`，不再出现跟进失败但总报告 `issues = 0`。
 - **续篇测试去假状态（`291fab7e`、`9e2d940f` 与本轮合法存档夹具）**：`tests/sequel-*.test.ts` 与 `tests/support/sequel-test-helpers.ts` 删除 `script-complete`、`setFlags`、`item-give`/`money-give`、`recordQuestFact` 与 `director.notify`；进度存档从新局自然战斗起步，按真实摆放交互、遭遇战与选择推进续篇主线；早期抉择改由真实事件/战斗/选择产生标记，交付改到真实 NPC/摆放；四结局拆为纯条件规则测试与自然通关 E2E。原版前置改由 `tools/generate-sequel-story-saves.ts` 生成并校验的 `tests/fixtures/story-saves/` 合法存档继续真实交互，`Session.accept`/`Session.complete` 在续篇测试与共享驱动中的配额归零。
 
+### 4.2 续篇兽人支线与结局边界合法存档覆盖
+
+- **默认进度走完第二章兽人支线**：`tests/support/sequel-test-helpers.ts` 的 `runSequelMainline` 默认在 #S32 之后通过真实 giver/target 交互、五场遭遇战与 #S38 选择完成 #S33–#S38，再继续 #S39–#S69；需要没有兽人标记的旧路径时显式传 `orcBranch: 'skipped'`。`tools/generate-sequel-story-saves.ts` 为 23 个进度节点分别生成完成/跳过两套合法存档（共 46 份进度档），默认档在 #S39 之后同时满足 #S33–#S38 均完成且写入 `story:sequel:orc-alliance-secured`，跳过档保留 #S33 available、#S34–#S38 locked 且无该标记。
+- **结局边界用真实分支存档实跑**：新增 5 份从合法通关存档真实推进到 #S69 的 `ending-*.json.gz` 前置档，覆盖暗蚀 8/情义 2 仍优先暗线、非暗线情义 2 且真结局硬条件齐备优先滞停之冬、自然低情义（暗蚀 5/情义 1）滞停之冬、暗蚀 6 但未站边凯萨尔（情义 3）无名守望、三项真结局硬条件齐备但人心 4 的无名守望。`tests/sequel-endings.test.ts` 在真实 runtime 触发对应结局事件，断言结局标记、落脚点与尾声文本；真/苦甜结局在兽人支线完成时断言兽人同盟卡，暗线/真结局/缺伸手三条路径分别验证 #S68 站边、伸手与未伸手真实台词。
+- **不可达组合的内容证据**：字面空标记 `[]` 在真实内容里不存在（7 个早中期钩子与续篇强制选择必写标记）；`event-seq-67-complete` 的 n-5 暗蚀门槛为 `atLeast: 3`，`opt-2` 写入权重 3 的 `ch4-side-with-kesar`，因此站边必然使暗蚀至少为 6，纯规则中的“站边但暗蚀 5”不可达；`event-seq-50-accept` 的 `opt-0`/`opt-1` 两个分支都写 `story:sequel:sword-reforged`，且 `quest-seq-51..70` 逐级要求前一任务完成，因此不能带着缺失 `sword-reforged` 到达 #S70。这三条保留带内容结构断言与原因说明的纯规则用例，不冒充真实游玩覆盖。
+- **夹具契约与校验**：`tests/sequel-story-saves.test.ts` 校验 25 份场景存档、46 份进度存档的 `SAVE_FORMAT`、任务/标记契约，并执行 `tools/generate-sequel-story-saves.ts --check` 核对 `manifest.json` 中全部哈希。
+
 ## 5. 未覆盖项与人工验收边界
 
 - **自动化未能证明的部分**：不启动浏览器，不验证真实 WebGL 像素观感、CSS 布局精度、音频听感和真机触屏手势；这些由用户在浏览器或真机验收，使用导出的里程碑存档可快速到达现场。

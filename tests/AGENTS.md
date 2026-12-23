@@ -14,7 +14,7 @@
   - 存档、云端、更新与调试：`save-game`、`saved-game*`、`save-storage-idb`、`cloud-save*`、`endpoints`、`serve-built`、`update-manifest`、`gm-*`。
 - `standalone.mjs`（`npm run test:standalone` 独立安装与生产构建验收）与 `content-build-smoke.mjs`（`npm run test:content-build` 编译产物战斗/剧情烟雾测试）。
 - `helpers/`、`support/`：共用测试驱动、替身、内容索引、自动通关宿主/规划器/断言器与 DOM 夹具（非测试入口）。
-- `fixtures/`：`map-prop-baseline.json`、`story-actor-ledger.json` 与 `challenge-terrain-collision.json` 台账基线（变更时须显式更新并说明原因）。`fixtures/story-saves/` 是续篇测试读取的合法存档夹具与 `manifest.json`，由 `node tools/generate-sequel-story-saves.ts` 用真实自动通关和分支续跑生成；`SAVE_FORMAT` 递增或主线/早中期抉择变化后运行 `node tools/generate-sequel-story-saves.ts --check` 与重新生成，测试不得用 `Session.accept`/`Session.complete` 伪造接取或交付。
+- `fixtures/`：`map-prop-baseline.json`、`story-actor-ledger.json` 与 `challenge-terrain-collision.json` 台账基线（变更时须显式更新并说明原因）。`fixtures/story-saves/` 是续篇测试读取的合法存档夹具与 `manifest.json`，由 `node tools/generate-sequel-story-saves.ts` 用真实自动通关和分支续跑生成；默认续篇进度存档走完第二章兽人支线 #S33–#S38，同时保留显式跳过该支线的 `orcBranch: 'skipped'` 两套进度档，并保存真实分支跑到 #S69 的结局前置存档；`SAVE_FORMAT` 递增或主线/早中期抉择变化后运行 `node tools/generate-sequel-story-saves.ts --check` 与重新生成，测试不得用 `Session.accept`/`Session.complete` 伪造接取或交付。
 
 ## 红线与不变量
 

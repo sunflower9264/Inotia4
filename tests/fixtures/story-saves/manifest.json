@@ -202,192 +202,472 @@
       "format": 101,
       "bytes": 387045,
       "sha256": "5e981d348191f37b1cd00eec91a0c6ff3396321f4fc0e2b7cb77057af97212c9"
+    },
+    {
+      "id": "ending-dark-priority-low-bond",
+      "originQuestId": "quest-seq-69",
+      "originQuestTitle": "光与暗的尽头",
+      "description": "从“仅向体内黑暗屈服”的合法通关存档自然推进 #S01–#S69，跳过兽人支线并选择低情义续篇分支：暗蚀 8、站边凯萨尔、情义 2，等待真实触发暗线结局。",
+      "file": "ending-dark-priority-low-bond.json.gz",
+      "format": 101,
+      "bytes": 412300,
+      "sha256": "67b37de5325d8097ec08cb5bb91873f6cd037a58def2ed652a3192d63c0301ed"
+    },
+    {
+      "id": "ending-winter-priority-true-hard",
+      "originQuestId": "quest-seq-69",
+      "originQuestTitle": "光与暗的尽头",
+      "description": "从“调查博鲁扎男爵”隐瞒不报的合法通关存档推进，跳过兽人支线并走冬季选项：非暗线、情义 2，同时满足全部真结局硬条件，等待真实触发滞停之冬。",
+      "file": "ending-winter-priority-true-hard.json.gz",
+      "format": 101,
+      "bytes": 413287,
+      "sha256": "2ccf5ca4c0878ffca7e692d71217eb5f5996ea46a06d50e4701e4cf8f5c19db7"
+    },
+    {
+      "id": "ending-winter-natural-low-bond",
+      "originQuestId": "quest-seq-69",
+      "originQuestTitle": "光与暗的尽头",
+      "description": "从击杀红帽头领的合法通关存档推进，跳过兽人支线并选择不增加情义的续篇分支：暗蚀 5、情义 1、缺 ch4-reach-for-kesar，等待真实触发滞停之冬。",
+      "file": "ending-winter-natural-low-bond.json.gz",
+      "format": 101,
+      "bytes": 415433,
+      "sha256": "1918f574b065fad0e88801cfd090cb59aa3efc62c2c8d5c4b9215322dd5d480b"
+    },
+    {
+      "id": "ending-bittersweet-dark-six-no-side",
+      "originQuestId": "quest-seq-69",
+      "originQuestTitle": "光与暗的尽头",
+      "description": "从击杀红帽头领的合法通关存档推进，跳过兽人支线并选择“任他坠落”等分支：暗蚀 6 但未站边凯萨尔、情义 3，等待真实触发无名守望。",
+      "file": "ending-bittersweet-dark-six-no-side.json.gz",
+      "format": 101,
+      "bytes": 415452,
+      "sha256": "239957e8b274eb0076388d2edb2c46730a8237d1359f2f8d0dce03ad3506f867"
+    },
+    {
+      "id": "ending-bittersweet-humanity-four",
+      "originQuestId": "quest-seq-69",
+      "originQuestTitle": "光与暗的尽头",
+      "description": "从击杀红帽头领的合法通关存档推进并完成兽人支线，选择 sword-reforged-bond 与贝伦多击杀分支：三项硬条件齐备但人心 4 < 5，等待真实触发无名守望。",
+      "file": "ending-bittersweet-humanity-four.json.gz",
+      "format": 101,
+      "bytes": 415110,
+      "sha256": "7704ce91ca6f29c8f31d9774a7efa2c1e12c6137f09e177b13b395b56b886933"
     }
   ],
   "progressSaves": [
     {
       "mainlineSave": "mainline-complete-default",
       "through": 0,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-0.json.gz",
       "format": 101,
       "bytes": 383673,
-      "sha256": "6b0ca51f9024a5e6c0fa46961f2430343caf94da24ee12cd04125b366380c033"
+      "sha256": "9cf042dd54c76f38168658728138f033c4fc7f70e6bc3e0469baefc4146570fe"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 5,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-5.json.gz",
       "format": 101,
       "bytes": 385340,
-      "sha256": "2cc120f995fcab08c0642fdb48afe7e5bf207102b836f242551889ba38132fd5"
+      "sha256": "ffa6c716e2cbe4069f3a4159be32e4621ed6882fe199bceeab0665213c72b42b"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 6,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-6.json.gz",
       "format": 101,
       "bytes": 384099,
-      "sha256": "73d2d659aceebfa893f0d488df762fae0a8f704b557e76873245fcb04674f8c1"
+      "sha256": "51c8f30d8b2b683e28604f54c65df52c116fcd2702088af919d9fc4bac978cb2"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 11,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-11.json.gz",
       "format": 101,
       "bytes": 385226,
-      "sha256": "5867f0af86eac92ea5de8e66dcf95df585ed1722255cf9b65a306ca2f40a5c6b"
+      "sha256": "2a46d9019657cc2ca1cc58a9074cc90d2bfda15737554321511bc1e2d4ddf650"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 13,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-13.json.gz",
       "format": 101,
       "bytes": 386843,
-      "sha256": "fc78c721519c7c7aa4747af823fe73c0fb4d3bbb5b2d7e568a4dec2c82ab970a"
+      "sha256": "120cb83390a7175b66c73549add199f3da5a7c7a8e17c911d6fe6abf1728f5db"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 14,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-14.json.gz",
       "format": 101,
       "bytes": 388129,
-      "sha256": "931af1169e8d07d5087c8ff3013e645bc590d2b224554028b797d54efac71f39"
+      "sha256": "7434dcf1fd55fa6112a031a283f646172f34a6788148b424e40fda545dbacf26"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 16,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-16.json.gz",
       "format": 101,
       "bytes": 390339,
-      "sha256": "31fb5240ebf5e3635cce14a24e32d386333ebdcd809f69d87c4a2592215ab476"
+      "sha256": "0752527f221a7c21f39c1a3ad224c5fc95de9a1fd951756f85379de87a5d7f08"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 31,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-31.json.gz",
       "format": 101,
       "bytes": 396366,
-      "sha256": "1c308d5d6fe0ea4781ed4bffe56b7b4b775b34df686dfa892b4059a3aa056766"
+      "sha256": "82624558b0cfbcccc766e431620dec8b5119e35ac5d8f09bc047db8f1ab9f6c5"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 32,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-32.json.gz",
       "format": 101,
       "bytes": 397579,
-      "sha256": "47051d8167be2750aa69741589c76a108889a969aaae8cec690429794264859c"
+      "sha256": "ce27451541c32e5d90f6faff3fdd969d9d4123832dd3c9818f788196f50527e2"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 57,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-57.json.gz",
       "format": 101,
-      "bytes": 406887,
-      "sha256": "8ab0d5e9125b00a02b5de49538133856e7e1b441154397a8a15fc04b5c8e2943"
+      "bytes": 408326,
+      "sha256": "db886f80974c0640230a3f79d4f09d2bb09afe94b52323c2e78eda20d6b1984c"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 59,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-59.json.gz",
       "format": 101,
-      "bytes": 407932,
-      "sha256": "3d6c1c0137e81a458c9f8e2fff4d604096bc9b2dc6556e13c5414e3bd3750220"
+      "bytes": 410047,
+      "sha256": "55cf24c538e30fc1c47a29a7a13a1f8fdae5662db5887a20ee7ecb329b228600"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 65,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-65.json.gz",
       "format": 101,
-      "bytes": 409376,
-      "sha256": "c1e2e8d09c5892892348d70714cd9e768ae23fe391057014c8e2f173284f65f0"
+      "bytes": 411734,
+      "sha256": "56ebbb75d738b6327e92abf67b9e16dbb0cda5d5a3545bb00e12ad38781c60fe"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 66,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-66.json.gz",
       "format": 101,
-      "bytes": 410510,
-      "sha256": "73b665447bff6f17134c4f49211c506e2ecf4787bd0efc3936def979dca4735c"
+      "bytes": 410752,
+      "sha256": "d6989091b55d7613652b31b59480e1f44d1606b37269974c237dfb05d04c3c78"
     },
     {
       "mainlineSave": "mainline-complete-default",
       "through": 69,
+      "orcBranch": "completed",
       "file": "mainline-complete-default--through-69.json.gz",
       "format": 101,
-      "bytes": 411836,
-      "sha256": "d502c69d7fbe9e101be38605e89c730252788b3d7ad1612aa2d2f07841d6af19"
+      "bytes": 411496,
+      "sha256": "c468f3a3f8dd17bb0c76dc90d56b848331cebc56da0f927ec7f2dad7fd908f57"
     },
     {
       "mainlineSave": "mainline-complete-rofi-bribed",
       "through": 69,
+      "orcBranch": "completed",
       "file": "mainline-complete-rofi-bribed--through-69.json.gz",
       "format": 101,
-      "bytes": 412907,
-      "sha256": "5b4d5a9312a65b7f71e0da1e81f7caa749d6b2d13cd412838d4aae09968a11ef"
+      "bytes": 412568,
+      "sha256": "5296d1d4f576f012c467df2bbc6257241aa5be2cac526fa387c0f8d24f4af805"
     },
     {
       "mainlineSave": "mainline-complete-red-hat-killed",
       "through": 59,
+      "orcBranch": "completed",
       "file": "mainline-complete-red-hat-killed--through-59.json.gz",
       "format": 101,
-      "bytes": 411545,
-      "sha256": "ac9bd368dc658ada3e8f0adf99fba112149e7cffc2671345d91890ab9601563a"
+      "bytes": 413660,
+      "sha256": "af5b1711f537ab543a6be1efedd1d22fe1c7168953f5749f41e98887afd9cb2f"
     },
     {
       "mainlineSave": "mainline-complete-red-hat-killed",
       "through": 66,
+      "orcBranch": "completed",
       "file": "mainline-complete-red-hat-killed--through-66.json.gz",
       "format": 101,
-      "bytes": 414123,
-      "sha256": "64da8d25035d93f2178862521904ccb78cec1a6b56bde67bb85e963bc2cc10bf"
+      "bytes": 414365,
+      "sha256": "cf2b6b17862fe1f96698df92fdf63529695b40672adace86cd238c7b2a450813"
     },
     {
       "mainlineSave": "mainline-complete-bane-killed",
       "through": 14,
+      "orcBranch": "completed",
       "file": "mainline-complete-bane-killed--through-14.json.gz",
       "format": 101,
       "bytes": 388203,
-      "sha256": "ab37e9b207f35604f88a7e363c542884c14b45e29008c4802ff4714128bab851"
+      "sha256": "046e6770dc22d9b8692b7d231c9b6b8d3b98cc8aebb604a5bbdfc69ea3afe0d9"
     },
     {
       "mainlineSave": "mainline-complete-cindy-lied",
       "through": 11,
+      "orcBranch": "completed",
       "file": "mainline-complete-cindy-lied--through-11.json.gz",
       "format": 101,
       "bytes": 383050,
-      "sha256": "4eeccbd685f1a9c0e97b022ca148380cf94492493fd32205680f2bc80d2ca442"
+      "sha256": "9b3a58cfef20afc13d96422f78a2d9dc117d76720a4f3beff24bae3d82da2cd6"
     },
     {
       "mainlineSave": "mainline-complete-confession-declined",
       "through": 32,
+      "orcBranch": "completed",
       "file": "mainline-complete-confession-declined--through-32.json.gz",
       "format": 101,
       "bytes": 398057,
-      "sha256": "1d7fb3d6e7e614337fcd2ce4b3c0750d148494f6b22a97041f260438aa755f52"
+      "sha256": "60060954b31b8b5253a7beff7cd7da6a3339205382b9fe4e2249ff57ed6dc690"
     },
     {
       "mainlineSave": "mainline-complete-mirror-submitted",
       "through": 66,
+      "orcBranch": "completed",
       "file": "mainline-complete-mirror-submitted--through-66.json.gz",
       "format": 101,
-      "bytes": 410989,
-      "sha256": "893799c8f0ce3d232042f656c884c49c8bb0183af0ca908c959b582279d124a3"
+      "bytes": 411232,
+      "sha256": "497c222d0edf8853741e7e9e70a50161596f82c3f328d92d5b9ee9f227e6acf4"
     },
     {
       "mainlineSave": "mainline-complete-mirror-submitted",
       "through": 69,
+      "orcBranch": "completed",
       "file": "mainline-complete-mirror-submitted--through-69.json.gz",
       "format": 101,
-      "bytes": 412310,
-      "sha256": "b0b0fb9f3d0d8ccb7936df98a409e4bf3d2300f96fed20053ebc8cf9863cb657"
+      "bytes": 411971,
+      "sha256": "518af422f118ae4fb134e4e8b296902b794fd2a3130becc9e32496373a995d62"
     },
     {
       "mainlineSave": "mainline-complete-red-hat-and-bane-killed",
       "through": 66,
+      "orcBranch": "completed",
       "file": "mainline-complete-red-hat-and-bane-killed--through-66.json.gz",
       "format": 101,
+      "bytes": 414365,
+      "sha256": "d536fa5d2abf9007fdb361cbccac243aff4eec30794fc7fdad89c2d2903156ef"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 0,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-0.json.gz",
+      "format": 101,
+      "bytes": 383673,
+      "sha256": "3a06a21e6c41e30a69851d32ba0e84b3addd15661b5e538189b824fc9c960ecd"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 5,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-5.json.gz",
+      "format": 101,
+      "bytes": 385340,
+      "sha256": "31c3b15f3d41fdbfb3363ed775a99c509b3a0835ccf74ac5d85204d09e3e315b"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 6,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-6.json.gz",
+      "format": 101,
+      "bytes": 384099,
+      "sha256": "ac3a69ba9c585256393910aab9413b5c45a4e7b3a65f051abb30e7aa4e168fd8"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 11,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-11.json.gz",
+      "format": 101,
+      "bytes": 385226,
+      "sha256": "4f463c9d18752a050b718e378ee21510bf100f1a57bd6a022daa41812ee4b1a8"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 13,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-13.json.gz",
+      "format": 101,
+      "bytes": 386843,
+      "sha256": "8622ba2b821496624b6ba813f7b5d9c22ad7c870efd1643bb4a00ba6b301d7d7"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 14,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-14.json.gz",
+      "format": 101,
+      "bytes": 388129,
+      "sha256": "de0f4e3f6599462b738ced77fee0035c03cbeba9c05afa71608826f5f376c296"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 16,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-16.json.gz",
+      "format": 101,
+      "bytes": 390339,
+      "sha256": "0f34ba097084ecab770b91d0900535c8b6249caa924028a31fab7e000b2efcb3"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 31,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-31.json.gz",
+      "format": 101,
+      "bytes": 396366,
+      "sha256": "f39417a393077569012e2ab024c0862b14b2db70c69b4c11cf1e9162d17db8cc"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 32,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-32.json.gz",
+      "format": 101,
+      "bytes": 397579,
+      "sha256": "e201be413c1344a3d33ae0bd6dca60584aea6db4f034bc6e1342e9ae7b1b4189"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 57,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-57.json.gz",
+      "format": 101,
+      "bytes": 406887,
+      "sha256": "36cf06140dab40a8310d245df0e8a8361a565e16f6aa505a76734a96705c4125"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 59,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-59.json.gz",
+      "format": 101,
+      "bytes": 407932,
+      "sha256": "dc194a3820a84171794ec2ae58f5a28dcfb9064d0119599b27646af846e494b8"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 65,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-65.json.gz",
+      "format": 101,
+      "bytes": 409376,
+      "sha256": "05c768e440a949ab8f145721408b7e325b81233447016604a23387b4a0ebed3e"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 66,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-66.json.gz",
+      "format": 101,
+      "bytes": 410510,
+      "sha256": "229da353958b79d5ef5fa544b7e36fe065e341ac413cb8f67275f9f653195dd4"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 69,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-default--orc-skipped--through-69.json.gz",
+      "format": 101,
+      "bytes": 411836,
+      "sha256": "ad950db5b6b58b79651649f05b67557172da9dc2857a2c178dab7aee597ede86"
+    },
+    {
+      "mainlineSave": "mainline-complete-rofi-bribed",
+      "through": 69,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-rofi-bribed--orc-skipped--through-69.json.gz",
+      "format": 101,
+      "bytes": 412907,
+      "sha256": "bf52fa6589d0095dcead33e7824dc5e928c8ca71f34142c269a0bf8bb24726cb"
+    },
+    {
+      "mainlineSave": "mainline-complete-red-hat-killed",
+      "through": 59,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-red-hat-killed--orc-skipped--through-59.json.gz",
+      "format": 101,
+      "bytes": 411545,
+      "sha256": "f697e6c2506d5889d6f8639b59ad9f953e6440ac4044f726bbffbdb6d85d4428"
+    },
+    {
+      "mainlineSave": "mainline-complete-red-hat-killed",
+      "through": 66,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-red-hat-killed--orc-skipped--through-66.json.gz",
+      "format": 101,
       "bytes": 414123,
-      "sha256": "cb151aa2391e3d49c975c305531ba428c012ec8921cc6c68f347f2914b6ae53c"
+      "sha256": "44863dbdb0d3a69f52e8d91fab6834d75ab37435cb16ae6e3d5faaa35bddd60c"
+    },
+    {
+      "mainlineSave": "mainline-complete-bane-killed",
+      "through": 14,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-bane-killed--orc-skipped--through-14.json.gz",
+      "format": 101,
+      "bytes": 388203,
+      "sha256": "9042e6e3613588038da3d64ee9061019fcc0b31bfa3bca591ce71cdde3a1f54e"
+    },
+    {
+      "mainlineSave": "mainline-complete-cindy-lied",
+      "through": 11,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-cindy-lied--orc-skipped--through-11.json.gz",
+      "format": 101,
+      "bytes": 383050,
+      "sha256": "044bd77e7a30e01976c1ca23b5511ab70d7d6d31a6610d637a4d2c1e4024174a"
+    },
+    {
+      "mainlineSave": "mainline-complete-confession-declined",
+      "through": 32,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-confession-declined--orc-skipped--through-32.json.gz",
+      "format": 101,
+      "bytes": 398057,
+      "sha256": "d989bfb0e51ba9387246ab2b6c8c6665872b36dd412f9124c23f0956fba73ccd"
+    },
+    {
+      "mainlineSave": "mainline-complete-mirror-submitted",
+      "through": 66,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-mirror-submitted--orc-skipped--through-66.json.gz",
+      "format": 101,
+      "bytes": 410989,
+      "sha256": "8b5c47a474dbf6e3e4c56d4f30b4dd32aac6cbec35b020f32b58ee628d8f1add"
+    },
+    {
+      "mainlineSave": "mainline-complete-mirror-submitted",
+      "through": 69,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-mirror-submitted--orc-skipped--through-69.json.gz",
+      "format": 101,
+      "bytes": 412310,
+      "sha256": "a48c767f04ca900f6a6c8e294351de0990359036634186b1e6316564858479aa"
+    },
+    {
+      "mainlineSave": "mainline-complete-red-hat-and-bane-killed",
+      "through": 66,
+      "orcBranch": "skipped",
+      "file": "mainline-complete-red-hat-and-bane-killed--orc-skipped--through-66.json.gz",
+      "format": 101,
+      "bytes": 414123,
+      "sha256": "5eb17a963846ff583bef21068fa74ce5e57753e4458d4ab84c490b14dbdecbda"
     }
   ]
 }

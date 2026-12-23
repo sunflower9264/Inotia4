@@ -8,7 +8,7 @@
 - 界面与图集辅助：`menu-dom.ts`（模拟 DOM 视口/指针并在文件结束恢复全局对象）、`atlas-image.ts`（校验 `VP8L` 无损 WebP 尺寸）、`story-fixtures.ts`。
 - 剧情与任务测试运行时：`quest-content.ts`（官方内容加载）、`quest-definition-index.ts`（静态定义索引）、`quest-e2e-indexes.ts`、`quest-e2e-navigation.ts`（复用 `projectVisibleMapEntities` 的几何可达与跨图动态路障连通性）、`quest-e2e-stage.ts`、`story-test-runtime.ts`（复用 `resolveWorldEntityInteraction` 的聚焦演出与机制运行时）、`quest-mini-world.ts`（合成小世界）。
 - 自动通关与玩家路径：`playthrough-harness.ts`（真实玩家原语、稳定检查点与随机源）、`playthrough-routes.ts`、`playthrough-oracle.ts` 与 `playthrough-oracle-*.ts`（I-01 至 I-13 独立检查器）、`playthrough-oracle-runtime.ts`（规划器内联观测采集、调度、必需观察表与未观测账目）、`campaign-planner.ts`（自然任务与事件推进）、`campaign-coverage.ts`（从 `campaign.json` 推导期望覆盖）、`campaign-route-profiles.ts`（5 条路线配置与 20 个里程碑）、`dom-playthrough-fixture.ts`（DOM 点击链夹具）。
-- 续篇剧情测试驱动：`sequel-test-helpers.ts`（从合法存档继续真实交互推进早期抉择与续篇主线，禁止直接 `Session.accept`/`Session.complete`）、`sequel-story-saves.ts`（读取并校验 `tests/fixtures/story-saves/` 合法存档及进度夹具）。
+- 续篇剧情测试驱动：`sequel-test-helpers.ts`（从合法存档继续真实交互推进早期抉择与续篇主线，禁止直接 `Session.accept`/`Session.complete`）、`sequel-story-saves.ts`（读取并校验 `tests/fixtures/story-saves/` 合法存档、完成/跳过兽人支线的两套续篇进度夹具与结局前置夹具）。
 
 ## 红线与不变量
 
