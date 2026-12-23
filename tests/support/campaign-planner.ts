@@ -154,6 +154,7 @@ export interface ForkChoiceCase {
 export interface ForkChoiceSummary {
   checkpointsRecorded: number;
   cases: ForkChoiceCase[];
+  failed: number;
   executedChoiceCases: string[];
 }
 
@@ -206,7 +207,7 @@ interface EventMeta {
   resetSideQuests: boolean;
 }
 
-interface CoverNeededPlan {
+export interface CoverNeededPlan {
   neededEvents: Set<string>;
   goalEvents: Set<string>;
   neededQuests: Set<string>;
@@ -681,15 +682,6 @@ export class CampaignPlaythroughPlanner {
 
   private optionDestinationMaps(value: string, context: ChoicePolicyContext): string[] {
     const maps = new Set<string>();
-    const collectFromScript = (scriptId: string, nodes: readonly StoryNode[]): void => {
-      void scriptId;
-      for (const node of nodes) {
-        for (const action of node.presentation) {
-          if (action.type === 'stage' && this.content.maps.has(action.map)) maps.add(action.map);
-        }
-      }
-    };
-    void collectFromScript;
     const target = context.casesMap?.[value];
     if (target) {
       const nodes = this.scriptNodesFromNode(target.script, target.node);
@@ -1694,7 +1686,6 @@ export class CampaignPlaythroughPlanner {
     item: string,
     quantity: number,
     priorityBase: number,
-    goalId?: string,
   ): PlannerDecision[] {
     const session = this.harness.session;
     const remaining = quantity - session.itemCount(item);
@@ -1791,7 +1782,6 @@ export class CampaignPlaythroughPlanner {
         questId: quest.id,
       });
     }
-    void goalId;
     return result;
   }
 
@@ -2295,7 +2285,7 @@ export class CampaignPlaythroughPlanner {
   }
 
   /** 从所有未完成事件反向推导需要重放/接取的事件与任务，以及需要优先选择的选项值。 */
-  private coverNeededPlan(): CoverNeededPlan {
+  coverNeededPlan(): CoverNeededPlan {
     const session = this.harness.session;
     const key = [
       this.route,
@@ -2317,6 +2307,7 @@ export class CampaignPlaythroughPlanner {
     };
     const processed = new Set<string>();
     const queue: StoryEvent[] = [];
+    const maxQueuedEvents = 2000;
     const addChoiceWant = (choice: string, value: string): void => {
       const set = plan.choiceWants.get(choice) ?? new Set<string>();
       set.add(value);
@@ -2327,17 +2318,19 @@ export class CampaignPlaythroughPlanner {
       if (completed.has(event.id) && !event.repeat) return;
       plan.neededEvents.add(event.id);
       if (processed.has(event.id)) return;
+      if (queue.length >= maxQueuedEvents) return;
       processed.add(event.id);
       queue.push(event);
     };
     const isAutoSource = (event: StoryEvent): boolean =>
       event.source === 'choice' || event.source === 'quest' || event.source === 'event' || event.source === 'battle';
-    const enqueueProducer = (event: StoryEvent, options: { processOnly?: boolean } = {}): void => {
+    const enqueueProducer = (event: StoryEvent): void => {
       if (event.source === 'start') return;
       const done = completed.has(event.id);
       if (done && !event.repeat) return;
-      if (!options.processOnly && (!done || !isAutoSource(event))) plan.neededEvents.add(event.id);
+      if (!done || !isAutoSource(event)) plan.neededEvents.add(event.id);
       if (processed.has(event.id)) return;
+      if (queue.length >= maxQueuedEvents) return;
       processed.add(event.id);
       queue.push(event);
     };
@@ -2412,9 +2405,11 @@ export class CampaignPlaythroughPlanner {
     }
     for (const root of roots) {
       if (!root.condition || session.evaluateCondition(root.condition)) plan.goalEvents.add(root.id);
-      enqueueProducer(root, { processOnly: true });
+      if (processed.has(root.id)) continue;
+      processed.add(root.id);
+      processCondition(root.condition);
     }
-    for (let index = 0; index < queue.length && index < 400; index++) {
+    for (let index = 0; index < queue.length; index++) {
       const event = queue[index]!;
       processCondition(event.condition);
     }
@@ -2490,7 +2485,6 @@ export class CampaignPlaythroughPlanner {
     return false;
   }
 
-  
   private eventIsFlagWindow(event: StoryEvent): boolean {
     if (!event.condition) return false;
     const refs = conditionTokens(event.condition);
@@ -2606,29 +2600,27 @@ export class CampaignPlaythroughPlanner {
     const executed = new Set(this.ledger.executedSetsSnapshot().events);
     const session = this.harness.session;
     const reasons: Record<string, string> = {};
+    const limitReached = this.coverAllEvents && this.coverEventsExecuted >= this.coverEventLimit;
+    const limitSuffix = limitReached ? `；覆盖模式事件上限 ${this.coverEventLimit} 已达到` : '';
     for (const id of this.ledger.expected.events) {
       if (executed.has(id)) continue;
       const event = this.eventById.get(id);
-      if (!event) { reasons[id] = '事件定义缺失'; continue; }
-      if (this.coverAllEvents && this.coverEventsExecuted >= this.coverEventLimit) {
-        reasons[id] = `覆盖模式事件上限 ${this.coverEventLimit} 已达到`;
-        continue;
-      }
+      if (!event) { reasons[id] = `事件定义缺失${limitSuffix}`; continue; }
       if (event.condition && !session.evaluateCondition(event.condition)) {
-        reasons[id] = `条件未满足（${this.describeConditionFailure(event.condition)}）`;
+        reasons[id] = `条件未满足（${this.describeConditionFailure(event.condition)}）${limitSuffix}`;
         continue;
       }
       if (event.source === 'battle') {
-        reasons[id] = `战斗事件未在流程中触发（${event.key ?? event.id}）`;
+        reasons[id] = `战斗事件未在流程中触发（${event.key ?? event.id}）${limitSuffix}`;
         continue;
       }
       if (this.failureCount(`event:${id}`) > 0) {
-        reasons[id] = `尝试触发后失败 ${this.failureCount(`event:${id}`)} 次`;
+        reasons[id] = `尝试触发后失败 ${this.failureCount(`event:${id}`)} 次${limitSuffix}`;
         continue;
       }
       const eligibility = this.eventEligibility(event);
-      if (!eligibility.ok) { reasons[id] = eligibility.reason; continue; }
-      reasons[id] = `条件满足但停止前未被选中（${stopReason}）`;
+      if (!eligibility.ok) { reasons[id] = `${eligibility.reason}${limitSuffix}`; continue; }
+      reasons[id] = `条件满足但停止前未被选中（${stopReason}）${limitSuffix}`;
     }
     return reasons;
   }
@@ -2665,6 +2657,8 @@ export class CampaignPlaythroughPlanner {
         });
       }
       for (const spawn of encounter.spawns) {
+        const thresholdKey = `threshold:${encounter.id}:${spawn.enemyId}`;
+        if (this.failureCount(thresholdKey) > 0) continue;
         const thresholdEvents = (this.eventsByBattleKey.get(`health-below-30:${spawn.enemyId}`) ?? [])
           .filter(event => (event.repeat || !session.runtimeState.completedEvents.includes(event.id))
             && !session.runtimeState.runs.some(run =>
@@ -2680,7 +2674,7 @@ export class CampaignPlaythroughPlanner {
         };
         candidates.push({
           kind: 'weaken-enemy',
-          key: `threshold:${encounter.id}:${spawn.enemyId}`,
+          key: thresholdKey,
           priority: 105000,
           reason: `遭遇战 ${target} 先将 ${spawn.enemyId} 打到 30% 血线触发 ${thresholdEvents[0]!.id}`,
           enemyId: spawn.enemyId,
@@ -2806,7 +2800,7 @@ export class CampaignPlaythroughPlanner {
       for (const goal of quest.goals) {
         if ((progress[goal.id] ?? 0) >= goal.quantity) continue;
         if (goal.kind === 'item') {
-          candidates.push(...this.itemCandidates(quest, goal.target, goal.quantity, base, goal.id));
+          candidates.push(...this.itemCandidates(quest, goal.target, goal.quantity, base));
           continue;
         }
         if (goal.kind === 'defeat') {
@@ -2899,7 +2893,7 @@ export class CampaignPlaythroughPlanner {
               questId: quest.id,
             });
           } else {
-            candidates.push(...this.itemCandidates(quest, goal.target, goal.quantity, base, goal.id));
+            candidates.push(...this.itemCandidates(quest, goal.target, goal.quantity, base));
           }
         }
       }
@@ -3028,6 +3022,7 @@ export class CampaignPlaythroughPlanner {
     const maxRounds = options.maxRounds ?? 400;
     const driven: string[] = [];
     const attempted = new Set<string>();
+    const failures: string[] = [];
     let rounds = 0;
     const settlePending = async (): Promise<void> => {
       for (let index = 0; index < 20; index++) {
@@ -3090,10 +3085,14 @@ export class CampaignPlaythroughPlanner {
       try {
         await h.advanceEvent(chosen.id);
         driven.push(chosen.id);
-      } catch {
-        // 单个级联事件不可触发不阻断其他级联；真实失败会在主路线/覆盖模式单独暴露。
+      } catch (error) {
+        this.recordFailure(`event:${chosen.id}`, 1);
+        failures.push(`${chosen.id}: ${errorMessage(error)}`);
       }
       await settlePending();
+    }
+    if (failures.length > 0) {
+      throw new Error(`分叉级联事件执行失败：${failures.join('；')}`);
     }
     return driven;
   }
@@ -3190,22 +3189,23 @@ export class CampaignPlaythroughPlanner {
     return driven;
   }
 
-  private async executeDecision(decision: PlannerDecision): Promise<void> {
+  private markCoverEventAdvanced(eventId: string): void {
+    this.coverEventsExecuted += 1;
+    this.coverAdvancedEvents.add(eventId);
+  }
+
+  private async executeDecision(decision: PlannerDecision): Promise<boolean> {
     const h = this.harness;
     switch (decision.kind) {
       case 'win-encounter':
         await h.winEncounter(decision.target);
-        return;
+        return true;
       case 'lose-encounter':
         this.coverLostOnce.add(`lose:${decision.target}`);
         await h.loseEncounter(decision.target);
-        return;
+        return true;
       case 'advance-event': {
         const event = this.eventById.get(decision.eventId);
-        if (decision.cover) {
-          this.coverEventsExecuted += 1;
-          this.coverAdvancedEvents.add(decision.eventId);
-        }
         if (event?.source === 'map-entry') {
           const targetMap = event.map ?? event.key;
           if (targetMap && h.currentLocation?.map !== targetMap) {
@@ -3213,39 +3213,39 @@ export class CampaignPlaythroughPlanner {
             const activeRun = h.session.runtimeState.runs.some(run =>
               run.eventId === decision.eventId && (run.status === 'running' || run.status === 'waiting'),
             );
-            if (h.session.runtimeState.completedEvents.includes(decision.eventId) || activeRun) return;
+            if (h.session.runtimeState.completedEvents.includes(decision.eventId) || activeRun) {
+              if (decision.cover) this.markCoverEventAdvanced(decision.eventId);
+              return true;
+            }
           }
         }
         await h.advanceEvent(decision.eventId);
-        return;
+        if (decision.cover) this.markCoverEventAdvanced(decision.eventId);
+        return true;
       }
       case 'interact':
         await h.interact(decision.selector);
-        return;
+        return true;
       case 'fight-enemy':
         await h.fightEnemy(decision.enemyId, { maxRespawnRounds: 2 });
-        return;
+        return true;
       case 'pickup-item':
         if (h.currentLocation?.map !== decision.mapId) await h.travel(decision.mapId);
         await h.pickup(decision.item, decision.quantity, { maxRounds: decision.maxRounds });
-        return;
+        return true;
       case 'weaken-enemy': {
         const outcome = await h.weakenEnemy(decision.enemyId, decision.source, 25);
-        if (outcome && !outcome.triggered) {
-          // 目标可能已进入可交互态；仍由下一轮投影检查确认，不伪造进度。
-          await h.wait(0);
-        }
-        return;
+        return !(outcome && !outcome.triggered);
       }
       case 'recruit-item':
         await h.useRecruitItem(decision.item);
-        return;
+        return true;
       case 'equip-item':
         await h.equipItem(decision.item);
-        return;
+        return true;
       case 'unequip-item':
         await h.unequipItem(decision.slot);
-        return;
+        return true;
     }
   }
 
@@ -3399,8 +3399,9 @@ export class CampaignPlaythroughPlanner {
     return values.at(-1);
   }
 
-  private async executeForks(): Promise<ForkChoiceSummary> {
+  private async executeForks(step: number): Promise<ForkChoiceSummary> {
     const cases: ForkChoiceCase[] = [];
+    let failedCases = 0;
     const executedChoiceCases = new Set<string>();
     const executedChoiceIds = new Set<string>();
     const queuedTargets = new Set<string>();
@@ -3500,6 +3501,7 @@ export class CampaignPlaythroughPlanner {
       let forkChoiceCases: string[] = [];
       let forkExecutedEvents: string[] = [];
       let error: string | undefined;
+      let caughtError = false;
       let recordedEntries: readonly { script?: string; node?: string; choiceKey?: string; value: string }[] = [];
       try {
         const saved = JSON.parse(task.serialized) as NonNullable<PlaythroughHarnessOptionsSaved>;
@@ -3520,6 +3522,11 @@ export class CampaignPlaythroughPlanner {
           && entry.choiceKey === task.choiceKey && entry.value === task.targetValue,
         );
         const baseline = fork.captureConsequenceBaseline();
+        const forkBaselineLedger = new CampaignCoverageLedger(this.content, {
+          route: this.route,
+          ...(this.classId ? { classId: this.classId } : {}),
+        });
+        forkBaselineLedger.observe(fork.harness);
         for (const action of task.replayActions) {
           await fork.harness.replayActions([action]);
           if (targetRecorded()) break;
@@ -3589,7 +3596,7 @@ export class CampaignPlaythroughPlanner {
           ...(this.classId ? { classId: this.classId } : {}),
         });
         forkLedger.observe(fork.harness);
-        this.ledger.mergeExecuted(forkLedger);
+        this.ledger.mergeExecuted(forkLedger, forkBaselineLedger);
         for (let index = 0; index < recordedEntries.length; index++) {
           const entry = recordedEntries[index]!;
           if (!entry.choiceKey || !entry.script || !entry.node) continue;
@@ -3618,9 +3625,18 @@ export class CampaignPlaythroughPlanner {
           }
         }
       } catch (caught) {
+        caughtError = true;
         error = errorMessage(caught);
       } finally {
         fork?.harness.dispose();
+      }
+      if (!error && !executed) error = `目标选项 ${task.targetValue} 未被真实记录`;
+      if (error !== undefined || !executed) {
+        failedCases += 1;
+        this.recordIssue(
+          new Error(`分叉 ${choiceId} 失败：${error ?? '目标选项未执行'}`),
+          { step, code: caughtError ? 'FORK_REPLAY_FAILED' : 'FORK_CASE_NOT_EXECUTED' },
+        );
       }
       cases.push({
         choiceId,
@@ -3641,6 +3657,7 @@ export class CampaignPlaythroughPlanner {
     return {
       checkpointsRecorded: checkpointCounter,
       cases,
+      failed: failedCases,
       executedChoiceCases: [...executedChoiceCases].sort(),
     };
   }
@@ -3717,11 +3734,14 @@ export class CampaignPlaythroughPlanner {
         break;
       }
       const repeatEvent = decision.kind === 'advance-event' ? this.eventById.get(decision.eventId) : undefined;
-      const trackProgress = decision.kind === 'interact' || repeatEvent?.repeat === true;
+      const trackProgress = decision.kind === 'interact'
+        || decision.kind === 'weaken-enemy'
+        || repeatEvent?.repeat === true;
       const progressBefore = trackProgress ? this.semanticStateSignature() : undefined;
       try {
-        await this.executeDecision(decision);
-        if (progressBefore !== undefined && progressBefore === this.semanticStateSignature()) {
+        const progressed = await this.executeDecision(decision);
+        const noSemanticProgress = progressBefore !== undefined && progressBefore === this.semanticStateSignature();
+        if (!progressed || noSemanticProgress) {
           const bump = decision.kind === 'interact' ? 1 : this.maxFailuresFor(decision);
           this.recordFailure(decision.key, bump);
         } else {
@@ -3746,8 +3766,14 @@ export class CampaignPlaythroughPlanner {
     this.observe();
     this.captureMilestones(steps);
     this.writeStableCheckpoint('final');
-    const forkSummary = this.forks ? await this.executeForks() : undefined;
-    if (forkSummary) this.ledger.recordChoiceCases(forkSummary.executedChoiceCases);
+    const forkSummary = this.forks ? await this.executeForks(steps) : undefined;
+    if (forkSummary) {
+      this.ledger.recordChoiceCases(forkSummary.executedChoiceCases);
+      if (forkSummary.failed > 0) {
+        status = 'failed';
+        stopReason = `${stopReason}；分叉重放失败 ${forkSummary.failed} 个`;
+      }
+    }
     const sideBlockers = this.completeSideQuests ? this.sideQuestBlockers() : [];
     const sideIds = this.sideQuestIds();
     const repeatQuests = this.completeSideQuests

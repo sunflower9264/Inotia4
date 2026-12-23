@@ -8,8 +8,6 @@ export interface CampaignRouteProfile {
   /** 路线目标：完成该任务即达到暂定终点；续篇路线还需要结局事件收束。 */
   readonly untilQuest: string;
   readonly endingEvent?: string;
-  /** 达到该 flag-count 阈值才算满足对应结局的轴条件（由 campaign.json 校验/说明用）。 */
-  readonly flagCountThreshold?: { readonly axis: string; readonly atLeast?: number; readonly atMost?: number };
   readonly choices: Readonly<Record<string, string>>;
   /** 7 个早中期钩子在此路线上的明确选项值（choiceKey -> value）。 */
   readonly hooks: Readonly<Record<string, string>>;
@@ -91,7 +89,6 @@ export const CAMPAIGN_ROUTE_PROFILES: Readonly<Record<CampaignRouteName, Campaig
     label: '真结局「海滩之约」',
     untilQuest: 'quest-seq-70',
     endingEvent: 'event-seq-70-end-true',
-    flagCountThreshold: { axis: 'humanity', atLeast: 5 },
     choices: {
       ...BASE_MAIN_CHOICES,
       ...SEQUEL_TRUE_CHOICES,
@@ -120,7 +117,6 @@ export const CAMPAIGN_ROUTE_PROFILES: Readonly<Record<CampaignRouteName, Campaig
     label: '暗线结局「最后的王」',
     untilQuest: 'quest-seq-70',
     endingEvent: 'event-seq-70-end-dark',
-    flagCountThreshold: { axis: 'darkness', atLeast: 6 },
     choices: {
       ...BASE_MAIN_CHOICES,
       ...SEQUEL_DARK_CHOICES,
@@ -148,7 +144,6 @@ export const CAMPAIGN_ROUTE_PROFILES: Readonly<Record<CampaignRouteName, Campaig
     label: '遗憾结局「滞停之冬」',
     untilQuest: 'quest-seq-70',
     endingEvent: 'event-seq-70-end-winter',
-    flagCountThreshold: { axis: 'bond', atMost: 2 },
     choices: {
       ...BASE_MAIN_CHOICES,
       ...SEQUEL_WINTER_CHOICES,
@@ -176,7 +171,6 @@ export const CAMPAIGN_ROUTE_PROFILES: Readonly<Record<CampaignRouteName, Campaig
     label: '苦涩结局「未竟的约定」',
     untilQuest: 'quest-seq-70',
     endingEvent: 'event-seq-70-end-bittersweet',
-    flagCountThreshold: { axis: 'humanity', atMost: 4 },
     choices: {
       ...BASE_MAIN_CHOICES,
       ...SEQUEL_TRUE_CHOICES,
@@ -216,7 +210,7 @@ export interface PlaythroughMilestone {
   readonly label: string;
 }
 
-/** 4 条路线共 20 个显式稳定里程碑；导出前逐项验证任务存在与存档可读。 */
+/** 5 条路线共 20 个显式稳定里程碑；导出前逐项验证任务存在与存档可读。 */
 export const PLAYTHROUGH_MILESTONES: readonly PlaythroughMilestone[] = [
   { id: 'main-01-grafton', route: 'main', untilQuest: 'grafton-mission', label: '序章·刺杀格里普顿伯爵' },
   { id: 'main-02-cardinal', route: 'main', untilQuest: 'cardinal-summons', label: '序章·黑暗教团教主的差事' },

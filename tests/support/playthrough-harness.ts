@@ -964,6 +964,9 @@ export class PlaythroughHarness {
         case 'win-encounter':
           await this.winEncounter(typeof params.target === 'string' ? params.target : undefined);
           break;
+        case 'lose-encounter':
+          await this.loseEncounter(typeof params.target === 'string' ? params.target : undefined);
+          break;
         case 'wait':
           await this.wait(Number(params.milliseconds));
           break;
@@ -1174,6 +1177,7 @@ export class PlaythroughHarness {
       classId: this.classId,
       targetQuestId: this.targetQuestId,
       seed: save.seed,
+      skipRandomDraws: save.draws,
       validateStages: this.validateStages,
       allowRecursiveConditionSolve: this.allowRecursiveConditionSolve,
       saved: save.record,
@@ -1207,7 +1211,7 @@ export class PlaythroughHarness {
       result: {
         map: this.currentLocation?.map ?? null,
         seed: save.seed,
-        draws: save.draws,
+        draws: this.randomDraws,
       },
     });
   }

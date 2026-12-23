@@ -378,11 +378,16 @@ export class CampaignCoverageLedger {
     for (const id of ids) this.executedSets.choiceCases.add(id);
   }
 
-  /** 合并另一个真实运行台账的实际执行集合（检查点分叉观察到的 flags/choices/events/quests 等）。 */
-  mergeExecuted(other: CampaignCoverageLedger): void {
+  /** 合并另一个真实运行台账的实际执行集合；传 baseline 时只合并相对 baseline 新增的 delta。 */
+  mergeExecuted(other: CampaignCoverageLedger, baseline?: CampaignCoverageLedger): void {
     const sets = other.executedSetsSnapshot();
+    const baselineSets = baseline?.executedSetsSnapshot();
     for (const category of CAMPAIGN_COVERAGE_CATEGORIES) {
-      for (const id of sets[category]) this.executedSets[category].add(id);
+      const baselineCategory = baselineSets ? new Set(baselineSets[category]) : undefined;
+      for (const id of sets[category]) {
+        if (baselineCategory?.has(id)) continue;
+        this.executedSets[category].add(id);
+      }
     }
   }
 
@@ -413,7 +418,7 @@ export class CampaignCoverageLedger {
       for (const id of missing) {
         reasons[id] = reasonOverrides[category]?.[id] ?? this.defaultMissingReason(category, id, stopReason);
       }
-      counts[category] = { expected: expected.length, executed: expected.length - missing.length, missing: missing.length };
+      counts[category] = { expected: expected.length, executed: executedIds[category].length, missing: missing.length };
       diffs[category] = { expected: expected.length, executed: executedIds[category].length, missing, unexpected, reasons };
       missingWithReasons[category] = missing.map(id => ({ id, reason: reasons[id]! }));
       if (missing.length > 0 || unexpected.length > 0) complete = false;
