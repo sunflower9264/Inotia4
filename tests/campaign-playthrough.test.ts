@@ -389,3 +389,36 @@ test('覆盖模式回归：已完成 choice 事件不再驱动重复近身事件
   assert.equal(coverEventCanBeRevisited({ id: 'event-512' }, new Set(['event-512'])), false,
     '普通一次性事件完成后不应再次进入覆盖候选');
 });
+
+
+test('分叉强制选择后覆盖跟进触发由选择解锁的近身事件', async () => {
+  const content = loadOfficialQuestContent();
+  const forkDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inoita-fork-follow-'));
+  try {
+    const result = await runCampaignPlaythrough({
+      route: 'main',
+      untilQuest: 'quest-79',
+      content,
+      forks: true,
+      forkDir,
+      issuesPath: false,
+      checkpointPath: path.join(forkDir, 'route.json'),
+    });
+    try {
+      assert.equal(result.status, 'completed', result.stopReason);
+      assert.equal(result.issues.length, 0);
+      const forcedOptionOne = result.forks?.cases.find(entry =>
+        entry.choiceId === 'event-137#choice-4:choice-1:option-1');
+      assert.ok(forcedOptionOne, '应重放 event-137 的 option-1 分支');
+      assert.equal(forcedOptionOne.executed, true, forcedOptionOne.error ?? '');
+      assert.ok(forcedOptionOne.executedEvents.includes('event-146'),
+        `强制不付钱后应通过覆盖跟进触发近身事件 event-146（实际 ${forcedOptionOne.executedEvents.join(',')}）`);
+      assert.ok(result.coverage.executedIds.events.includes('event-146'),
+        '分叉跟进触发的事件应合并进主台账');
+    } finally {
+      result.harness.dispose();
+    }
+  } finally {
+    fs.rmSync(forkDir, { recursive: true, force: true });
+  }
+});

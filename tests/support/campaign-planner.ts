@@ -2971,6 +2971,98 @@ export class CampaignPlaythroughPlanner {
     return driven;
   }
 
+  /** 分叉状态是否引用了本次重放相对 baseline 变化的事件/旗标/选择/任务。 */
+  private eventReferencesConsequenceTokens(
+    event: StoryEvent,
+    tokens: ConsequenceTokens,
+  ): boolean {
+    const refs = conditionTokens(event.condition);
+    if (refs.events.some(id => tokens.events.has(id))
+      || refs.flags.some(id => tokens.flags.has(id))
+      || refs.choices.some(id => tokens.choices.has(id))
+      || refs.quests.some(id => tokens.quests.has(id))) return true;
+    if (event.source !== 'near' || !event.near) return false;
+    for (const placement of [
+      ...(this.content.campaign.placements ?? []),
+      ...(this.content.campaign.entityRules ?? []),
+    ]) {
+      if (placement.actor !== event.near || !('condition' in placement)) continue;
+      if (event.nearCharacterId && placement.characterId !== event.nearCharacterId) continue;
+      const local = conditionTokens(placement.condition);
+      if (local.events.some(id => tokens.events.has(id))
+        || local.flags.some(id => tokens.flags.has(id))
+        || local.choices.some(id => tokens.choices.has(id))
+        || local.quests.some(id => tokens.quests.has(id))) return true;
+    }
+    return false;
+  }
+
+  /**
+   * 分叉强制选择并稳定后，按有上限的玩家动作跟进由该选择解锁的近身/区域/事件事件。
+   * 只处理相对 baseline 新解锁、当前条件满足且可达、尚未完成的事件；跳过带任务命令与主线顺序事件，避免把分叉主线永久推进。
+   */
+  async driveForkCoverFollowup(
+    baseline: PlannerConsequenceBaseline,
+    options: { maxEvents?: number; maxRounds?: number } = {},
+  ): Promise<string[]> {
+    const h = this.harness;
+    const maxEvents = options.maxEvents ?? 20;
+    const maxRounds = options.maxRounds ?? 40;
+    const driven: string[] = [];
+    const attempted = new Set<string>();
+    const settlePending = async (): Promise<void> => {
+      for (let index = 0; index < 20; index++) {
+        const popup = h.pendingPopup();
+        if (popup) {
+          await h.confirmPopup();
+          continue;
+        }
+        await h.wait(0);
+        if (!h.pendingPopup()) break;
+      }
+    };
+    for (let round = 0; round < maxRounds && driven.length < maxEvents; round++) {
+      await settlePending();
+      const tokens = this.consequenceTokensSince(baseline);
+      const completed = new Set(h.session.runtimeState.completedEvents);
+      const candidates: { event: StoryEvent; score: number; order: number }[] = [];
+      for (const event of this.content.campaign.events) {
+        if (event.source !== 'near' && event.source !== 'region' && event.source !== 'event') continue;
+        if (baseline.completedEvents.has(event.id) || completed.has(event.id) || attempted.has(event.id)) continue;
+        if (this.eventHasQuestCommands(event) || this.isMainSequentialEvent(event)) continue;
+        if ((this.failedCounts.get(`event:${event.id}`) ?? 0) > 0) continue;
+        if (!this.eventReferencesConsequenceTokens(event, tokens)) continue;
+        if (!this.eventEligibility(event).ok) continue;
+        const refs = conditionTokens(event.condition);
+        let score = 0;
+        if (this.eventHasChoice(event)) score += 400;
+        if (refs.choices.length > 0) score += 200;
+        if (refs.events.length > 0) score += 100;
+        if (refs.flags.length > 0) score += 80;
+        if (event.source === 'region') score += 40;
+        candidates.push({ event, score, order: this.eventOrder.get(event.id) ?? 0 });
+      }
+      if (candidates.length === 0) break;
+      candidates.sort((left, right) => right.score - left.score || left.order - right.order);
+      const chosen = candidates[0]!.event;
+      attempted.add(chosen.id);
+      try {
+        await this.executeDecision({
+          kind: 'advance-event',
+          key: `fork-follow:${chosen.id}`,
+          priority: 0,
+          reason: `分叉覆盖跟进：触发由选择解锁的可选事件 ${chosen.id}`,
+          eventId: chosen.id,
+        });
+        driven.push(chosen.id);
+      } catch {
+        this.failedCounts.set(`event:${chosen.id}`, 1);
+      }
+      await settlePending();
+    }
+    return driven;
+  }
+
   private async executeDecision(decision: PlannerDecision): Promise<void> {
     const h = this.harness;
     switch (decision.kind) {
@@ -3325,6 +3417,17 @@ export class CampaignPlaythroughPlanner {
             continue;
           }
           break;
+        }
+        await fork.driveChoiceConsequences(baseline);
+        await fork.driveForkCoverFollowup(baseline, { maxEvents: 20 });
+        for (let round = 0; round < 10; round++) {
+          const popup = fork.harness.pendingPopup();
+          if (popup) {
+            await fork.harness.confirmPopup();
+            continue;
+          }
+          await fork.harness.wait(0);
+          if (!fork.harness.pendingPopup() && fork.harness.pendingChoiceValues.length === 0) break;
         }
         await fork.driveChoiceConsequences(baseline);
         fork.harness.assertStable();
