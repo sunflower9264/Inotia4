@@ -81,6 +81,7 @@ export function createQuestNavigation(
     mapId: string,
     starts: readonly Point[],
     ignoreEntityIds?: ReadonlySet<string>,
+    ignoreGuardEventIds?: ReadonlySet<string>,
   ): { cells: Point[]; entities: EntityPlacement[] } => {
     const map = content.maps.get(mapId);
     assert.ok(map, `导航校验目标地图不存在：${mapId}`);
@@ -105,7 +106,9 @@ export function createQuestNavigation(
       const ev = entry.event;
       if (!ev.region) continue;
       if (entry.isPushbackGuard) {
-        if (!ev.condition || session.evaluateCondition(ev.condition)) {
+        if (ignoreGuardEventIds?.has(ev.id)) {
+          regionParts.push(`I:${ev.id}`);
+        } else if (!ev.condition || session.evaluateCondition(ev.condition)) {
           activeGuards.push({ region: ev.region, pushbackTarget: entry.pushbackTarget });
           regionParts.push(`G:${ev.id}`);
         }
@@ -121,7 +124,10 @@ export function createQuestNavigation(
     const selfExits = map.exits.filter(ex => ex.destination === mapId && isExitOpen(mapId, ex));
     const selfSig = selfExits.map(ex => `${ex.x},${ex.y},${ex.width},${ex.height}->${ex.spawn.x},${ex.spawn.y}`).join(';');
     const startsSig = starts.map(s => `${Math.round(s.x)},${Math.round(s.y)}`).join(';');
-    const cacheKey = `${mapId}\0${obstacleSig}\0${regionSig}\0${selfSig}\0${startsSig}`;
+    const ignoreGuardSig = ignoreGuardEventIds && ignoreGuardEventIds.size > 0
+      ? [...ignoreGuardEventIds].sort().join(',')
+      : '';
+    const cacheKey = `${mapId}\0${obstacleSig}\0${regionSig}\0${selfSig}\0${startsSig}\0${ignoreGuardSig}`;
     const cached = sources.bfsCache.get(cacheKey);
     if (cached) return { cells: cached, entities };
 
@@ -346,7 +352,11 @@ export function createQuestNavigation(
 
   const reachableCellsWithDynamicObstacles = (
     mapId: string,
-    options?: { extraStarts?: readonly Point[]; ignoreEntityIds?: ReadonlySet<string> },
+    options?: {
+      extraStarts?: readonly Point[];
+      ignoreEntityIds?: ReadonlySet<string>;
+      ignoreGuardEventIds?: ReadonlySet<string>;
+    },
   ): { cells: Point[]; entities: EntityPlacement[] } => {
     const graphEntrances = reachableEntrancesFor(mapId);
     const completedEvents = new Set(session.runtimeState.completedEvents);
@@ -355,7 +365,7 @@ export function createQuestNavigation(
     for (const extra of options?.extraStarts ?? []) {
       pushUniquePoint(baseStarts, extra);
     }
-    return computeMapCellsFromStarts(mapId, baseStarts, options?.ignoreEntityIds);
+    return computeMapCellsFromStarts(mapId, baseStarts, options?.ignoreEntityIds, options?.ignoreGuardEventIds);
   };
 
   const isEnemySpawnReachable = (mapId: string, enemyActorId: string | undefined, spawnPos: Point): boolean => {
@@ -368,8 +378,13 @@ export function createQuestNavigation(
     return cells.some(pt => Math.hypot(pt.x - snapped.x, pt.y - snapped.y) <= 48);
   };
 
-  const assertRegionReachable = (mapId: string, region: GameRectangle, label: string): Point => {
-    const { cells, entities } = reachableCellsWithDynamicObstacles(mapId);
+  const assertRegionReachable = (
+    mapId: string,
+    region: GameRectangle,
+    label: string,
+    ignoreGuardEventIds?: ReadonlySet<string>,
+  ): Point => {
+    const { cells, entities } = reachableCellsWithDynamicObstacles(mapId, { ignoreGuardEventIds });
     const hit = cells.find(pt => overlapsFootRect(pt, region));
     if (!hit) {
       const blockers = entities

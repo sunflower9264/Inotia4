@@ -897,7 +897,8 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
           fired = true;
           break;
         }
-        assertRegionReachable(event.map, event.region, `event:${event.id}`);
+        const ignoreGuardEventIds = new Set([event.id]);
+        assertRegionReachable(event.map, event.region, `event:${event.id}`, ignoreGuardEventIds);
 
         for (let attempt = 0; attempt < 6; attempt++) {
           if (session.storyWorld.currentLocation?.map !== event.map) {
@@ -908,7 +909,7 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
             fired = true;
             break;
           }
-          const { cells } = reachableCellsWithDynamicObstacles(event.map);
+          const { cells } = reachableCellsWithDynamicObstacles(event.map, { ignoreGuardEventIds });
           const { triggerIndex, availability } = buildMapTriggerContext(event.map);
           const inTargetCells = cells.filter(pt => overlapsFootRect(pt, event.region!));
           assert.ok(inTargetCells.length > 0, `区域事件 ${event.id} 在地图 ${event.map} 无可达触发格`);
