@@ -71,21 +71,47 @@ const BROWSER_MODULE_PATTERN = /^(?:playwright|@playwright\/test|puppeteer|puppe
 const BROWSER_BINARY_PATTERN = /\b(?:chromium|google-chrome|chrome|firefox|playwright|puppeteer)\b/i;
 const SPAWN_CALLS = new Set<string>(['spawn', 'spawnSync', 'exec', 'execSync', 'execFile', 'execFileSync']);
 const DEBUG_OVERRIDE_METHODS = new Set<string>(['forceAvailable', 'forceProgress', 'installTrustedState']);
-const SEQUEL_STORY_FORBIDDEN_LITERALS = new Set<string>(['script-complete', 'item-give', 'money-give']);
-const SEQUEL_STORY_DIRECT_STATE_CALLS = new Set<string>(['applyStoryCommands', 'recordQuestFact']);
+const STORY_STATE_FORBIDDEN_LITERALS = new Set<string>(['script-complete', 'item-give', 'money-give']);
+const STORY_STATE_DIRECT_METHODS = new Set<string>(['applyStoryCommands', 'recordQuestFact', 'adoptRuntime']);
+const STORY_STATE_BAG_METHODS = new Set<string>(['add', 'remove', 'restoreState']);
+const STORY_SCENARIO_DRIVER_CALL = /\b(?:createStoryTestRuntime|createPlaythroughHarness|runCampaignPlaythrough|runPlaythroughRoute)\s*\(/;
+const STORY_PLAYTHROUGH_HELPER_IMPORT = /helpers\/story-playthrough/;
+const STORY_PLAYTHROUGH_HELPER_CALL = /\bplaythrough\s*\(/;
 
-function isSequelStoryTestFile(rel: string): boolean {
+/**
+ * 真实剧情场景测试默认禁止直接剧情状态接口；只有明确登记、且被测对象就是该接口或纯规则语义的
+ * API/规则单测可以放行。每一条都必须写明理由，不按前缀或路径批量放过。
+ */
+const STORY_RULE_TEST_ALLOWLIST: Readonly<Record<string, string>> = {
+  'tests/quest-book.test.ts': 'API 契约单测：被测对象是 QuestBook.forceProgress 与 installTrustedState 本身',
+  'tests/quest-book-forced-available.test.ts': 'API 契约单测：被测对象是 QuestBook 的强制接口本身',
+  'tests/session-quest-core.test.ts': 'Session 任务核心规则单测：直接构造任务状态验证核心语义',
+  'tests/quest-mechanisms.test.ts': '合成小世界规则测试：直接构造任务状态验证机制，不冒充真实主线',
+  'tests/combat-defeat-ticket.test.ts': '团灭战败票据与检查点规则测试：直接构造战斗事件与任务状态作为规则输入',
+  'tests/encounter-actor-exclusivity.test.ts': '遭遇等待期实体互斥机制集成测试：状态种子只用于构造中段前置，断言经真实触发/胜负路径',
+  'tests/near-event-interaction.test.ts': '近身事件交互优先级与目标规则测试：直接推进任务状态作为机制输入',
+  'tests/npc-quest-dialogue.test.ts': 'NPC 任务对话互斥规则测试：直接推进任务状态作为机制输入',
+  'tests/story-enemy-handoff.test.ts': 'event-373/374 与声明式 enemyPlacement 规则集成测试：accept/travel 仅把玩家放到封印地下城前置',
+  'tests/waiting-encounter-settlement.test.ts': '等待遭遇结算与事件推进规则测试：直接构造等待事件与任务状态作为规则输入',
+  'tests/world-enemies.test.ts': '世界敌方名册与刷怪规则测试：用夹具接取任务与写事件完成状态构造规则输入',
+};
+
+function isStoryScenarioTestFile(rel: string, content: string): boolean {
   if (rel === 'tests/support/sequel-test-helpers.ts') return true;
-  const base = path.posix.basename(rel);
-  return path.posix.dirname(rel) === 'tests' && base.startsWith('sequel-') && base.endsWith('.test.ts');
+  if (!rel.endsWith('.test.ts') || path.posix.dirname(rel) !== 'tests') return false;
+  if (STORY_SCENARIO_DRIVER_CALL.test(content)) return true;
+  if (STORY_PLAYTHROUGH_HELPER_IMPORT.test(content) && STORY_PLAYTHROUGH_HELPER_CALL.test(content)) return true;
+  return false;
 }
 
-function isSequelDirectStoryStateCall(callee: string): boolean {
+function isStoryDirectStateCall(callee: string): string | undefined {
+  if (/(?:^|\.)session\.accept$/.test(callee)) return 'Session.accept';
+  if (/(?:^|\.)session\.complete$/.test(callee)) return 'Session.complete';
   const method = callee.split('.').at(-1) ?? '';
-  if (SEQUEL_STORY_DIRECT_STATE_CALLS.has(method)) return true;
-  if (/(?:^|\.)director\.notify$/.test(callee)) return true;
-  if (/(?:^|\.)session\.mark$/.test(callee)) return true;
-  return false;
+  if (STORY_STATE_DIRECT_METHODS.has(method)) return method;
+  if (/(?:^|\.)director\.notify$/.test(callee)) return 'director.notify';
+  if (/(?:^|\.)session\.mark$/.test(callee)) return 'Session.mark';
+  return undefined;
 }
 
 interface LintRatchet {
@@ -656,7 +682,9 @@ function lintResolvedCode(rootDir: string, files: readonly string[]): LintViolat
     const isRendering = rel.startsWith('src/rendering/') && !DIRECT_SCENE_LOAD_ALLOWLIST.has(rel);
     const isInSrc = rel.startsWith('src/');
     const isTestSupport = rel.startsWith('tests/support/') || rel.startsWith('tests/helpers/');
-    const isSequelStoryFile = isSequelStoryTestFile(rel);
+    const isStoryScenarioFile = isTests && isStoryScenarioTestFile(rel, content);
+    const storyRuleAllowed = Object.prototype.hasOwnProperty.call(STORY_RULE_TEST_ALLOWLIST, rel);
+    const enforceStoryState = isStoryScenarioFile && !storyRuleAllowed;
     const overrideCounts = new Map<string, number>();
     const ratchetEntry = ratchet.files?.[rel] ?? {};
     const prototypeAliases = isTests ? collectPrototypeAliases(sourceFile) : new Set<string>();
@@ -760,41 +788,88 @@ function lintResolvedCode(rootDir: string, files: readonly string[]): LintViolat
         }
       }
 
-      if (isSequelStoryFile) {
+      if (enforceStoryState) {
         if (
+          rel === 'tests/support/sequel-test-helpers.ts' &&
           (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
-          SEQUEL_STORY_FORBIDDEN_LITERALS.has(node.text)
+          STORY_STATE_FORBIDDEN_LITERALS.has(node.text)
         ) {
           violations.push({
             file: rel,
             line,
-            rule: 'no-sequel-fake-story-state',
-            message: `Sequel story tests must use real player actions instead of ${node.text}`,
+            rule: 'no-fake-story-state',
+            message: `Story tests must use real player actions instead of ${node.text}`,
           });
         }
         if (ts.isCallExpression(node)) {
           const callee = calleeText(node.expression, sourceFile);
-          if (/(?:^|\.)session\.accept$/.test(callee)) {
+          const directStateCall = isStoryDirectStateCall(callee);
+          if (directStateCall) {
             violations.push({
               file: rel,
               line,
-              rule: 'no-sequel-fake-story-state',
-              message: 'Sequel story tests must accept quests through real NPC or story events instead of Session.accept',
+              rule: 'no-fake-story-state',
+              message: `Story tests must use real player actions instead of ${directStateCall}`,
             });
-          } else if (/(?:^|\.)session\.complete$/.test(callee)) {
-            violations.push({
-              file: rel,
-              line,
-              rule: 'no-sequel-fake-story-state',
-              message: 'Sequel story tests must complete quests through real ready placement or NPC interaction instead of Session.complete',
-            });
-          } else if (isSequelDirectStoryStateCall(callee)) {
-            violations.push({
-              file: rel,
-              line,
-              rule: 'no-sequel-fake-story-state',
-              message: 'Sequel story tests must use real player actions instead of direct story state commands',
-            });
+          } else if (isStoryScenarioFile) {
+            const method = callee.split('.').at(-1) ?? '';
+            if (
+              STORY_STATE_BAG_METHODS.has(method) &&
+              /(?:^|\.)bag\.(?:add|remove|restoreState)$/.test(callee)
+            ) {
+              violations.push({
+                file: rel,
+                line,
+                rule: 'no-fake-story-state',
+                message: `Story scenario tests must not mutate bag directly via ${method}`,
+              });
+            }
+          }
+        }
+        if (
+          ts.isBinaryExpression(node) &&
+          node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+          node.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
+          /\bruntimeState\b/.test(unwrapExpression(node.left).getText(sourceFile))
+        ) {
+          violations.push({
+            file: rel,
+            line,
+            rule: 'no-fake-story-state',
+            message: 'Story tests must not assign runtimeState directly; use real player actions',
+          });
+        }
+      }
+
+      if (
+        isTests &&
+        ts.isCallExpression(node)
+      ) {
+        const callee = calleeText(node.expression, sourceFile);
+        if (/^(?:test|it|describe)\.(?:skip|only|todo)$/.test(callee)) {
+          violations.push({
+            file: rel,
+            line,
+            rule: 'no-focused-or-skipped-test',
+            message: `Tests must not be skipped or focused via ${callee}`,
+          });
+        } else if (/^(?:test|it)$/.test(callee)) {
+          const options = node.arguments[1];
+          if (options && ts.isObjectLiteralExpression(options)) {
+            for (const property of options.properties) {
+              const name = ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property)
+                ? propertyNameText(property.name) : null;
+              if (name !== 'skip' && name !== 'only') continue;
+              const value = ts.isPropertyAssignment(property) ? unwrapExpression(property.initializer) : undefined;
+              if (ts.isShorthandPropertyAssignment(property) || value?.kind === ts.SyntaxKind.TrueKeyword) {
+                violations.push({
+                  file: rel,
+                  line,
+                  rule: 'no-focused-or-skipped-test',
+                  message: `Tests must not set ${name}: true on a test`,
+                });
+              }
+            }
           }
         }
       }
@@ -841,7 +916,7 @@ function lintResolvedCode(rootDir: string, files: readonly string[]): LintViolat
       }
 
       if (
-        isTestSupport &&
+        (isTestSupport || (isStoryScenarioFile && !storyRuleAllowed)) &&
         ts.isPropertyAssignment(node) &&
         ((ts.isIdentifier(node.name) && node.name.text === 'kind') ||
           (ts.isStringLiteralLike(node.name) && node.name.text === 'kind')) &&

@@ -28,9 +28,11 @@ description: >-
 ## 硬约束
 
 1. **剧情测试不用调试强开**
-   - 不用 `forceAvailable`、`forceProgress`、`installTrustedState`。它们只允许留在 `tools/lint-code-ratchet.json` 冻结的旧集成测试里，且总额只降不升；`tests/support/**` 与 `tests/helpers/**` 配额为 0。
+   - 不用 `forceAvailable`、`forceProgress`、`installTrustedState`。它们只允许留在 `tools/lint-code-ratchet.json` 冻结的 QuestBook API 契约单测里（当前 3 个文件、17 次），且总额只降不升；`tests/support/**`、`tests/helpers/**` 与所有剧情场景测试配额为 0。
    - 需要任务进度时，先触发真实前置事件并和真实 NPC 交互。需要中段进度时，用生产 `QuestBook` 与剧情命令生成存档，再通过 `prepareSavedGame` 读入。
    - 不直接改 `completedEvents`、任务状态、旗标、物品或玩家位置来伪装前置；涉及这些的写法先改成玩家动作或合法存档。
+   - 使用 `createStoryTestRuntime`、`PlaythroughHarness`、`playthrough` 助手等场景驱动器的测试受 `tools/lint-code.ts` 的 `no-fake-story-state` 门禁约束：禁止 `Session.accept`/`Session.complete`、`adoptRuntime`、`applyStoryCommands`、`recordQuestFact`、`director.notify`、`Session.mark` 与直接改背包/`runtimeState`。使用场景驱动器的纯 API/规则测试若必须直接构造状态，必须在 `STORY_RULE_TEST_ALLOWLIST` 逐条登记理由；未使用场景驱动器的规则/界面单测必须在测试名和断言上明确是规则或界面测试，不冒充剧情自然推进。测试不得使用 `test.skip`/`only`/`todo` 或 `{ skip: true }` 隐藏用例。
+   - 旧主线、演出、支线与任务段集成测试的做法是：静态内容断言保留为纯静态测试，独特机制用合成小世界的规则测试覆盖（明确标为规则测试），真实内容流程交给合法存档、自动通关与独立断言器。不要为了让旧 E2E 变绿而恢复直接状态注入。
 
 2. **不造假世界与说话人**
    - 共享剧情驱动不用 `kind: 'place'` 凭空造 NPC 或说话人，也不手抄地图实体合并或交互分流公式。

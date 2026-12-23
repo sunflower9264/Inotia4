@@ -13,10 +13,10 @@
 ## 红线与不变量
 
 - **真实构造禁反射**：场景级测试统一经 `world-combat-fixture` / `world-scene-fixture` 真实构造并注入端口替身，严禁 `Object.setPrototypeOf` 或 `.prototype` 反射调用私有方法。
-- **最小替身与环境清理**：共用替身只实现重合方法面，单测特殊计数在本地覆写；安装了浏览器全局替身的用例必须在结束时调用恢复函数；场景测试准备完因果前置后立即调 `clearDebugOverrides()` 强制走真实游戏规则核验。
+- **最小替身与环境清理**：共用替身只实现重合方法面，单测特殊计数在本地覆写；安装了浏览器全局替身的用例必须在结束时调用恢复函数；剧情场景测试通过真实交互、真实触发、真实遭遇结算或合法存档推进，不用调试强开或直接状态写入准备前置。
 - **真实规则与零作弊**：本目录 `forceAvailable`、`forceProgress`、`installTrustedState` 配额为 0，禁止 `kind:'place'` 造假说话人；自动通关宿主与规划器只返回或执行玩家可观察动作，不直接写 Session，不把规划器特判当白名单。`menu-dom.ts` 与 DOM 夹具不启动浏览器。
 
 ## 关联 Wiki 与验证
 
 - 关联概念页：[剧情与任务](../../docs/story-and-quests.md)、[战斗与 AI](../../docs/combat-and-ai.md)。
-- 验证：`npm test -- tests/combat-runtime.test.ts tests/quest-mechanisms.test.ts tests/quest-segment-save.test.ts`；`npm run lint:code`。模拟真实游玩测试（`story-full-playthrough`、`playthrough-oracle`、`story-oracle-calibration`、`story-ui-dom-playthrough`、`playthrough-save-persistence` 及 `campaign-playthrough`）带 `// @playthrough-sim` 标记，默认不运行，仅用户明确要求时用 `npm run test:story-playthrough`。
+- 验证：`npm test -- tests/combat-runtime.test.ts tests/quest-mechanisms.test.ts tests/quest-segment-save.test.ts`；`npm run lint:code`。模拟真实游玩测试（`story-full-playthrough`、`playthrough-oracle`、`story-ui-dom-playthrough`、`playthrough-save-persistence` 及 `campaign-playthrough`）带 `// @playthrough-sim` 标记，默认不运行，仅用户明确要求时用 `npm run test:story-playthrough`；`story-oracle-calibration.test.ts` 的纯校准与台账测试默认执行。

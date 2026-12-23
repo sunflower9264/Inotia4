@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-24] test | 清理旧剧情测试取巧前置，场景测试改为真实推进 + 规则/静态契约
+
+- **测试拆分（`tests/main-quest-overhaul-*.test.ts`、`tests/main-story-presentation-batch*.test.ts`、`tests/quest-redesign-batch5.test.ts`、`tests/main-quest-overhaul-side.test.ts`）**：旧主线、演出、支线与任务段 E2E 中靠 `forceAvailable`/`forceProgress`、直接 `Session.accept`/`complete`、`adoptRuntime`、`item-give`、直改背包或瞬移准备前置的运行时用例，改为“对白/目标/奖励/脚本结构”的纯静态内容断言；唯一机制改由合成小世界规则测试覆盖（`quest-overhaul-phase12-rules.test.ts`、`quest-overhaul-phase34-rules.test.ts`、`quest-side-mechanics.test.ts`、`quest-environment-rules.test.ts`、`story-implicit-actors-rules.test.ts`、`story-payment-gates.test.ts`、`story-defeat-lock-scope.test.ts` 等），每条规则测试明确标注为规则测试并带反例。quest-184 演出场景从合法存档 `hook-5-rinoen-arrival` 继续真实触发。
+- **规则与门禁（`tools/lint-code.ts`、`tests/lint-code-test-rules.test.ts`、`tools/lint-code-ratchet.json`）**：新增 `no-fake-story-state`，对使用 `createStoryTestRuntime`、`PlaythroughHarness`、`playthrough` 助手等场景驱动器的测试禁止 `Session.accept`/`complete`、`adoptRuntime`、`applyStoryCommands`、`recordQuestFact`、`director.notify`、`Session.mark` 与直接改背包/`runtimeState`；纯 API/规则/UI 测试必须在 `STORY_RULE_TEST_ALLOWLIST` 逐条登记理由。新增 `no-focused-or-skipped-test` 禁止 `test.skip`/`only`/`todo` 与 `{ skip: true }`。`force*` 棘轮从 20 个文件/100 次缩到 3 个 QuestBook API 契约单测文件/17 次，剧情场景测试与 support/helpers 配额为 0。
+- **自证与门禁补强**：`story-quest-matrix.test.ts` 去掉与生产同源的 `moneyGain`，改用独立倍率常量并补齐金币/经验/奖励物品/职业分支坏种子；`quest-redesign-batch5.test.ts` 的旁白 completion 结构改用测试内独立 fade 遍历与 presentation 真值并加负例；`story-changes-workbench.test.ts` 删除对象引用恒等断言；`tools/audit-story-actors.ts` 与 fixture 新增全地图源文件 `sourceHash`，台账把 `ambiguous`/`multipleSelectors`/重复摆放改为硬断言并提供 `--update`；`story-oracle-calibration.test.ts` 去掉 `@playthrough-sim` 标记使纯校准与独立台账默认执行，真实宿主适配器用例移入 `playthrough-oracle.test.ts`；`tools/test-affected.ts` 支持 `tests/fixtures/story-saves/**` 逐级目录反向映射。
+- **验证**：`npm run typecheck`；`npm run typecheck:tools`；`npm run lint:code`；`node tools/lint-code.ts`（0 违规）；改动与新增的 34 个非模拟测试文件 182 项通过；`tests/code-lint.test.ts`、`tests/test-affected.test.ts`、`tests/test-affected-gate.test.ts`、`tests/story-contract.test.ts`、`tests/quest-definition-contract.test.ts`、`tests/quest-places.test.ts`、`tests/story-ownership.test.ts` 51 项通过。`tests/main-quest-overhaul-*.test.ts` 等不再出现在已删旧 E2E 中，全部由静态断言、合成规则测试、快照或自动通关覆盖。
+
+---
+
 ## [2026-12-23] feat | 独立断言器分层接入自动通关与 CLI 账目
 
 - **专家评审与钢人论证结论**：采用“真实动作边界内联 + 稳定状态去重 + 必需观察缺失显式失败 + 场景/走位/跳过专项探针”分层方案，而不是在无头宿主伪造 13 项全量观测。规划器内联 `I-01`/`I-02`/`I-03`/`I-04`/`I-05`，显式 `oracleCoverageGate` 时路线结束核对 `I-13`；`I-06` 至 `I-12` 的舞台/走位/跳过/物理体/救援缺口列入 `oracle.unobserved`，部分观测缺口列入 `oracle.gaps`，必需观察缺失生成 `ORACLE_OBSERVATION_MISSING` 并使路线失败。

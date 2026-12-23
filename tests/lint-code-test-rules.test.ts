@@ -256,10 +256,11 @@ test('超过基线上限或基线文件缺失时报错', t => {
   assert.equal(leaks.length, 1);
   assert.match(leaks[0]!.message, /forceProgress calls 2 exceed frozen allowance 1/);
 });
-test('续篇剧情测试与共享驱动禁止 script-complete 伪完成与直接剧情状态命令', t => {
+test('真实剧情测试默认禁止 script-complete 伪完成、直接状态命令与背包直改，API/规则测试白名单放行', t => {
   const root = createFixture(t, {
     files: {
-      'tests/sequel-fake.test.ts': [
+      'tests/story-fake.test.ts': [
+        'import { createStoryTestRuntime } from "./support/story-test-runtime.ts";',
         'export function fake(',
         '  session: {',
         '    applyStoryCommands: (commands: unknown[]) => void;',
@@ -267,6 +268,7 @@ test('续篇剧情测试与共享驱动禁止 script-complete 伪完成与直接
         '    mark: (flag: string) => void;',
         '    accept: (questId: string) => boolean;',
         '    complete: (questId: string) => boolean;',
+        '    bag: { add: (item: string, quantity: number) => void };',
         '  },',
         '  director: { notify: (...args: unknown[]) => void },',
         ') {',
@@ -279,6 +281,9 @@ test('续篇剧情测试与共享驱动禁止 script-complete 伪完成与直接
         '  session.accept("quest-seq-01");',
         '  session.complete("quest-seq-01");',
         '  director.notify("event", "event-548", "map");',
+        '  session.bag.add("x", 1);',
+        '  const runtime = createStoryTestRuntime();',
+        '  return runtime;',
         '}',
         '',
       ].join('\n'),
@@ -290,11 +295,38 @@ test('续篇剧情测试与共享驱动禁止 script-complete 伪完成与直接
         '};',
         '',
       ].join('\n'),
+      'tests/quest-book.test.ts': [
+        'import { createStoryTestRuntime, loadOfficialQuestContent } from "./support/story-test-runtime.ts";',
+        'export const allowed = (session: { accept: (questId: string) => boolean }) => {',
+        '  const runtime = createStoryTestRuntime();',
+        '  return [loadOfficialQuestContent, runtime, "script-complete", session.accept("q")];',
+        '};',
+        '',
+      ].join('\n'),
       'tests/other-story.test.ts': 'export const allowed = "script-complete";\n',
     },
   });
-  const hits = lintCode(root).filter(violation => violation.rule === 'no-sequel-fake-story-state');
-  assert.equal(hits.filter(violation => violation.file === 'tests/sequel-fake.test.ts').length, 12);
+  const hits = lintCode(root).filter(violation => violation.rule === 'no-fake-story-state');
+  assert.equal(hits.filter(violation => violation.file === 'tests/story-fake.test.ts').length, 10);
   assert.equal(hits.filter(violation => violation.file === 'tests/support/sequel-test-helpers.ts').length, 3);
   assert.equal(hits.some(violation => violation.file === 'tests/other-story.test.ts'), false);
+  assert.equal(hits.some(violation => violation.file === 'tests/quest-book.test.ts'), false, 'API 规则测试白名单必须放行');
+});
+
+test('测试目录禁止 skip/only 与 skip: true 选项', t => {
+  const root = createFixture(t, {
+    files: {
+      'tests/skip.test.ts': [
+        'import test from "node:test";',
+        'test.skip("skipped", () => {});',
+        'test.only("focused", () => {});',
+        'test("options", { skip: true }, () => {});',
+        'test("ok", () => {});',
+        '',
+      ].join('\n'),
+    },
+  });
+  const hits = lintCode(root).filter(violation => violation.rule === 'no-focused-or-skipped-test');
+  assert.equal(hits.length, 3);
+  assert.equal(hits.every(violation => violation.file === 'tests/skip.test.ts'), true);
 });
