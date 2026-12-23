@@ -6,7 +6,7 @@
 
 ## [2026-12-23] feat | 独立断言器分层接入自动通关与 CLI 账目
 
-- **专家评审与钢人论证结论**：采用“真实动作边界内联 + 稳定状态去重 + 必需观察缺失显式失败 + 场景/走位/跳过专项探针”分层方案，而不是在无头宿主伪造 13 项全量观测。规划器内联 `I-01`/`I-02`/`I-03`/`I-04`/`I-05`，显式 `oracleCoverageGate` 时路线结束核对 `I-13`；`I-06` 至 `I-12` 的舞台/走位/跳过/物理体/救援缺口列入 `oracle.unobserved`，部分观测缺口列入 `oracle.gaps`，必需观察缺失生成 `ORACLE_OBSERVATION_MISSING` 并使路线失败，详情见执行报告 4.3。
+- **专家评审与钢人论证结论**：采用“真实动作边界内联 + 稳定状态去重 + 必需观察缺失显式失败 + 场景/走位/跳过专项探针”分层方案，而不是在无头宿主伪造 13 项全量观测。规划器内联 `I-01`/`I-02`/`I-03`/`I-04`/`I-05`，显式 `oracleCoverageGate` 时路线结束核对 `I-13`；`I-06` 至 `I-12` 的舞台/走位/跳过/物理体/救援缺口列入 `oracle.unobserved`，部分观测缺口列入 `oracle.gaps`，必需观察缺失生成 `ORACLE_OBSERVATION_MISSING` 并使路线失败。
 - **CLI 与报告（`tools/run-story-playthrough.ts`，`991d800a`）**：新增 `--oracle-coverage-gate`，战役报告新增 `oracle` 汇总并打印评估/缺失/未内联代码计数与问题数；`tests/story-playthrough-cli-contract.test.ts` 覆盖帮助与非法组合。
 - 验证：`node tools/test.ts tests/playthrough-oracle-runtime.test.ts tests/playthrough-planner-unit.test.ts tests/story-playthrough-cli-contract.test.ts`；`npm run typecheck`；`npm run typecheck:tools`；`npm run lint:code`；`npm run lint:wiki`。
 
@@ -56,7 +56,7 @@
 
 - **内容与规则根因修复（`public/content/campaign.json`、`tools/sequel-integration/sequel-world-patches.ts`、`tests/support/quest-e2e-navigation.ts`、`tests/support/story-test-runtime.ts`）**：`event-197` 条件从 `quest-107=active` 改为 `ready`；记忆层菜单 `event-453/454/455/469/470/471/494/495/496/513/514/515` 设 `priority:1` 避免被 `event-452/468/493/512` 清理事件抢跑；终末记忆 2 层钢门条件允许 `quest-482 ready` 重开，生成器与契约快照同步；区域事件可达性忽略自身推回守卫区域。同步刷新内容回归测试与 `tests/fixtures/story-contract-snapshot.json`。
 - **覆盖模式与分叉补全（`tests/support/campaign-planner.ts`、`tests/support/campaign-coverage.ts`、`tools/run-story-playthrough.ts`、`tests/campaign-playthrough.test.ts`）**：`--cover-all-events`/`--max-cover-events` 优先触发纯演出、易失 placement 窗口、当前地图与瞬态 `ready`/`active` 窗口事件；`--forks` 在强制选择后有限跟进由选择解锁的 `source=choice` 与近身/区域事件；reset/skipHandover 按真实事件节点记账；`StateBoundFailureTracker` 把失败记录绑定语义状态并封顶总次数；跳过已完成 choiceEvent 与优先目标地图，消除 `event-596 → event-595 → quest-499` 循环与 `event-527` 永久堵塞。新增 `second-cycle` 覆盖 `event-547` 与第二周期终局。
-- **执行报告与证据（[04-execution-report.md](../design/story-testing-masterplan/04-execution-report.md)、`.agents/skills/story-testing-integrity/SKILL.md`）**：完整 `true --complete-side-quests --cover-all-events --forks` 新局一次完成 422/422 任务、105/105 支线、11/11 重复任务二周期、`issues = 0`；合并定向切片、第二周期、四条结局路线与七职业矩阵后，`events 859/859`、`choiceCases 254/254`、`encounters 191/191`、`reset 7/7`、`endings 4/4`、`classes 7/7`。把团灭败退、菜单优先级、覆盖循环与瞬态窗口等真实坑补进防造假技能。
+- **全事件覆盖与防造假技能（`.agents/skills/story-testing-integrity/SKILL.md`）**：完整 `true --complete-side-quests --cover-all-events --forks` 新局一次完成 422/422 任务、105/105 支线、11/11 重复任务二周期、`issues = 0`；合并定向切片、第二周期、四条结局路线与七职业矩阵后，`events 859/859`、`choiceCases 254/254`、`encounters 191/191`、`reset 7/7`、`endings 4/4`、`classes 7/7`。把团灭败退、菜单优先级、覆盖循环与瞬态窗口等真实坑补进防造假技能。
 
 ---
 

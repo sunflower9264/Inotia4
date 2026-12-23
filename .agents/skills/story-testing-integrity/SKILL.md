@@ -12,7 +12,6 @@ description: >-
 ## 先读什么
 
 - [tests/AGENTS.md](../../../tests/AGENTS.md)：测试目录结构、文件前缀与硬规则。
-- [执行报告](../../../design/story-testing-masterplan/04-execution-report.md)：已落地能力、真实运行结果、已修问题与剩余缺口。
 - 被测行为的源码与 [剧情与任务](../../../docs/story-and-quests.md)。
 - 要改自动玩家时再读 `tests/support/playthrough-harness.ts`、`campaign-planner.ts`、`playthrough-oracle.ts` 与 `tools/run-story-playthrough.ts`。
 
