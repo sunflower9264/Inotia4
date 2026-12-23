@@ -10,7 +10,6 @@ import {
   NEUTRAL_SEQUEL_CHOICES,
   acceptSequelQuestAtGiver,
   advanceSequelQuest,
-  completeQuest453,
   driveBaneHook,
   driveMirrorHook,
   drivePurgeHook,
@@ -29,6 +28,7 @@ import {
   type EndingEventId,
   type EndingFlagId,
   type SequelChoicePlan,
+  type SequelMainlineSaveId,
 } from './support/sequel-test-helpers.ts';
 
 const TRUE_ENDING_BASE_FLAGS = [
@@ -113,6 +113,7 @@ async function finishNaturalEnding(
 async function runS67ChoiceWithSetup(
   setup: (h: QuestHarness) => Promise<void>,
   pickValue?: string,
+  mainlineSave: SequelMainlineSaveId = 'mainline-complete-default',
 ) {
   let seenOptions: ChoiceOption[] = [];
   return withRuntime(
@@ -130,6 +131,7 @@ async function runS67ChoiceWithSetup(
     },
     {
       progressThrough: 66,
+      mainlineSave,
       chooseOption: options => {
         seenOptions = [...options];
         if (pickValue) return options.find(opt => opt.value === pickValue) ?? options[0];
@@ -286,7 +288,7 @@ test('续篇自然通关：真实抉择与战斗触发真结局「海滩之约�
     await advanceSequelQuest(h, 68, NEUTRAL_SEQUEL_CHOICES);
     await advanceSequelQuest(h, 69, NEUTRAL_SEQUEL_CHOICES);
     return finishNaturalEnding(h, '真结局', 'event-seq-70-end-true');
-  }, { progressThrough: 66 });
+  }, { progressThrough: 66, mainlineSave: 'mainline-complete-red-hat-killed' });
 
   assert.ok(epilogueLines.some(text => text.includes('贝思金再也没当过逃兵')));
   assert.equal(epilogueLines.some(text => text.includes('拉宾斯独自守着首都的首饰护具铺')), false);
@@ -304,7 +306,7 @@ test('续篇自然通关：站边凯萨尔且暗蚀达 6 触发暗线结局，�
     await advanceSequelQuest(h, 69, NEUTRAL_SEQUEL_CHOICES);
     const lines = await finishNaturalEnding(h, '暗线结局', 'event-seq-70-end-dark');
     return { epilogueLines: lines, sideLineSeen };
-  }, { progressThrough: 66 });
+  }, { progressThrough: 66, mainlineSave: 'mainline-complete-mirror-submitted' });
 
   assert.equal(sideLineSeen, true);
   assert.ok(epilogueLines.length >= 10);
@@ -312,12 +314,12 @@ test('续篇自然通关：站边凯萨尔且暗蚀达 6 触发暗线结局，�
 
 test('续篇自然通关：情义 2 且满足全部真结局硬条件时优先落入滞停之冬', async () => {
   const winterSave = await withRuntime(async h => {
-    await completeQuest453(h);
+    assert.equal(h.session.status('quest-seq-01'), 'active');
     await driveRedHatHook(h, 'spared');
     await driveTrueEndingHooks(h);
     await runSequelMainline(h, { until: 69, choices: WINTER_ROUTE_CHOICES });
     return h.saveGame();
-  }, { validateStages: false });
+  }, { storySave: 'mainline-complete-purge-hidden', validateStages: false });
 
   await withRuntime(async h => {
     await finishNaturalEnding(h, '滞停之冬', 'event-seq-70-end-winter');
@@ -327,7 +329,7 @@ test('续篇自然通关：情义 2 且满足全部真结局硬条件时优先�
 test('续篇自然通关：未满足真结局硬条件且情义充足时触发无名守望', async () => {
   await withRuntime(async h => {
     await finishNaturalEnding(h, '无名守望', 'event-seq-70-end-bittersweet');
-  }, { progressThrough: 69 });
+  }, { progressThrough: 69, mainlineSave: 'mainline-complete-mirror-submitted' });
 });
 
 test('「坠落的兄长」（#S67）暗线选项门槛精确为 darkness >= 3：0 与 2 仅显 2 项，3 显 3 项无剧透且选后暗蚀达 6', async () => {
@@ -338,7 +340,7 @@ test('「坠落的兄长」（#S67）暗线选项门槛精确为 darkness >= 3�
   const atTwo = await runS67ChoiceWithSetup(async h => {
     await driveRofiHook(h, 'threaten');
     await driveRedHatHook(h, 'killed');
-  });
+  }, undefined, 'mainline-complete-red-hat-killed');
   assert.equal(atTwo.seenOptions.length, 2, 'darkness = 2 边界仍不得暴露站边选项');
   assert.equal(atTwo.seenOptions.some(opt => opt.label.includes('站到哥哥一边')), false);
 
@@ -346,7 +348,7 @@ test('「坠落的兄长」（#S67）暗线选项门槛精确为 darkness >= 3�
     await driveRofiHook(h, 'threaten');
     await driveRedHatHook(h, 'killed');
     await driveBaneHook(h, 'killed');
-  }, 'opt-2');
+  }, 'opt-2', 'mainline-complete-red-hat-and-bane-killed');
   assert.equal(atThree.seenOptions.length, 3, 'darkness = 3 时应呈现全部 3 个选项');
   assert.ok(atThree.seenOptions[2]!.label.includes('站到哥哥一边'));
   for (const option of atThree.seenOptions) {
@@ -460,7 +462,7 @@ test('存档/读档往返（SAVE_FORMAT = 101）：标记、任务状态与可�
       roundtripped: JSON.parse(JSON.stringify(saved)) as typeof saved,
       eligibilitiesBefore,
     };
-  }, { progressThrough: 69 });
+  }, { progressThrough: 69, mainlineSave: 'mainline-complete-rofi-bribed' });
 
   await withRuntime(
     async restored => {

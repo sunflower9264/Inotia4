@@ -1,0 +1,393 @@
+{
+  "format": 101,
+  "generator": "tools/generate-sequel-story-saves.ts",
+  "seed": 1592594996,
+  "saves": [
+    {
+      "id": "hook-1-before-goblin-chef",
+      "originQuestId": "quest-24",
+      "originQuestTitle": "消失的圣女1",
+      "description": "“消失的圣女1”交付后、尚未触发“哥布林厨师”的讨价还价抉择；quest-29 仍为 available，持有足够路费。",
+      "file": "hook-1-before-goblin-chef.json.gz",
+      "format": 101,
+      "bytes": 65476,
+      "sha256": "0ca7d707ebf602e7fd82c51791a3b5f6262093c3933d0eb3f082039b5bf06b08"
+    },
+    {
+      "id": "after-wolf-recovery",
+      "originQuestId": "quest-53",
+      "originQuestTitle": "狼人的恢复",
+      "description": "“狼人的恢复”完成后由真实任务事件接取“离开的狼人”，用于验证 quest-54 无需直接 accept。",
+      "file": "after-wolf-recovery.json.gz",
+      "format": 101,
+      "bytes": 85925,
+      "sha256": "a721a146b2c4f336ef523135908ea97ede64e8220f539bb74e53297073c9f723"
+    },
+    {
+      "id": "hook-2-before-red-hat",
+      "originQuestId": "quest-77",
+      "originQuestTitle": "击退黛罗斯沼泽蛇",
+      "description": "“击退黛罗斯沼泽蛇”交付后由 event-132 接取“刺杀盗贼团首领”，尚未进入盗贼团首领房。",
+      "file": "hook-2-before-red-hat.json.gz",
+      "format": 101,
+      "bytes": 125617,
+      "sha256": "8a3d9d5e4bb2ce5c3ab3f7f12ac11fedafd2f159ed2b2e5a34b576bb5bd66111"
+    },
+    {
+      "id": "hook-3-before-bane",
+      "originQuestId": "quest-83",
+      "originQuestTitle": "救出圣女",
+      "description": "“救出圣女”交付后由 event-143 接取“走私用秘密洞穴”，尚未触发贝恩战与抉择。",
+      "file": "hook-3-before-bane.json.gz",
+      "format": 101,
+      "bytes": 134169,
+      "sha256": "13c6c92470e4a80e4747a91a04f8628f183b52e8b50af5fe4b28415d9c2f7e10"
+    },
+    {
+      "id": "hook-4-before-purge",
+      "originQuestId": "quest-138",
+      "originQuestTitle": "前往雷顿之家",
+      "description": "“前往雷顿之家”交付后由 event-167 接取“调查博鲁扎男爵”，尚未开始首都跟踪。",
+      "file": "hook-4-before-purge.json.gz",
+      "format": 101,
+      "bytes": 157643,
+      "sha256": "6a89f6b167d392fbf6ee1d10fdbe97bd27e9a1bafdac095be30294df4d4c05a2"
+    },
+    {
+      "id": "hook-5-rinoen-arrival",
+      "originQuestId": "quest-183",
+      "originQuestTitle": "野草莓",
+      "description": "“野草莓”交付后由 event-208 接取“前往罗尼恩”，用于自然推进 184→185→186。",
+      "file": "hook-5-rinoen-arrival.json.gz",
+      "format": 101,
+      "bytes": 209209,
+      "sha256": "2f1cb923992296659f6e2ee00cd69fc66c7385866edd699508c5c08c03ba5ea7"
+    },
+    {
+      "id": "hook-5-reunion",
+      "originQuestId": "quest-210",
+      "originQuestTitle": "盗贼团仓库的钥匙",
+      "description": "“盗贼团仓库的钥匙”完成后，“重返罗尼恩”仍 available，等待真实触发 event-247 与 event-216。",
+      "file": "hook-5-reunion.json.gz",
+      "format": 101,
+      "bytes": 217271,
+      "sha256": "dac2f4ce220c4d4a1bcf780e0d3b6ee0a9302b050d6c6a5a7c2c12646bc9b22d"
+    },
+    {
+      "id": "hook-5-before-cindy",
+      "originQuestId": "quest-216",
+      "originQuestTitle": "治疗药的材料2",
+      "description": "“治疗药的材料2”交付后 event-451 已接取“完成的治疗药”，尚未触发辛迪坦白抉择。",
+      "file": "hook-5-before-cindy.json.gz",
+      "format": 101,
+      "bytes": 227667,
+      "sha256": "2ada5d1d815b34d5888621d28a57fada9000360f61077879dfad072e57827a59"
+    },
+    {
+      "id": "hook-6-before-confession",
+      "originQuestId": "quest-314",
+      "originQuestTitle": "难得的平稳",
+      "description": "“难得的平稳”交付后由 event-363 接取“寻找被忘却的某物”，持有辛迪坦白标记，尚未触发镜像与告白。",
+      "file": "hook-6-before-confession.json.gz",
+      "format": 101,
+      "bytes": 342980,
+      "sha256": "f743d6ef97a42a0d5ff90d245daaccd0b84bbbfc7d8e2e9a543e481db574dc9b"
+    },
+    {
+      "id": "hook-6-before-confession-cindy-lied",
+      "originQuestId": "quest-314",
+      "originQuestTitle": "难得的平稳",
+      "description": "与上一份相同进度，但辛迪线选择继续隐瞒；用于验证告白事件同时读取辛迪标记与镜像/告白分支。",
+      "file": "hook-6-before-confession-cindy-lied.json.gz",
+      "format": 101,
+      "bytes": 343898,
+      "sha256": "5e63cadc646ce75814bd116ee3520c1b46e42df3e003d5612b7ea9a2dbf3ab85"
+    },
+    {
+      "id": "final-memory-before-last-memory",
+      "originQuestId": "quest-439",
+      "originQuestTitle": "被遗忘的遗迹3",
+      "description": "记忆层 4 三名守卫均已结算，event-512/518/516 尚未触发；“最后的记忆1”与“最后的记忆2”可从真实事件链接取并交付。",
+      "file": "final-memory-before-last-memory.json.gz",
+      "format": 101,
+      "bytes": 370267,
+      "sha256": "cc07018187ca3e873c5f722ed2654e375dbd3143594dd6a8f324d81de4eca25d"
+    },
+    {
+      "id": "mainline-complete-default",
+      "originQuestId": "quest-453",
+      "originQuestTitle": "最后的记忆2",
+      "description": "真实主线通关并完成原版终局交接，quest-seq-01 active；早期抉择为默认线：逼供、放走红帽、打晕贝恩、如实上报、坦白、接受告白、直面黑暗。",
+      "file": "mainline-complete-default.json.gz",
+      "format": 101,
+      "bytes": 383389,
+      "sha256": "0b60810240f1ea8404b5e54cbdc1ef7c26235bd2424745c2b8cbc44f51fc9076"
+    },
+    {
+      "id": "mainline-complete-rofi-bribed",
+      "originQuestId": "quest-453",
+      "originQuestTitle": "最后的记忆2",
+      "description": "真实主线通关，仅“哥布林厨师”选择买路（rofi-bribed）；其余早期抉择同默认线。",
+      "file": "mainline-complete-rofi-bribed.json.gz",
+      "format": 101,
+      "bytes": 384522,
+      "sha256": "a9db3b1803cb51375db03272a5153658a2589def51d9972fe54a8e33dcb80e7f"
+    },
+    {
+      "id": "mainline-complete-red-hat-killed",
+      "originQuestId": "quest-453",
+      "originQuestTitle": "最后的记忆2",
+      "description": "真实主线通关，仅“刺杀盗贼团首领”击杀红帽头领；其余早期抉择同默认线。",
+      "file": "mainline-complete-red-hat-killed.json.gz",
+      "format": 101,
+      "bytes": 387045,
+      "sha256": "f86f434274ae28e057c11be3a69a9e9bf2bf6634874b3312d88672bb66c2a12f"
+    },
+    {
+      "id": "mainline-complete-bane-killed",
+      "originQuestId": "quest-453",
+      "originQuestTitle": "最后的记忆2",
+      "description": "真实主线通关，仅“走私用秘密洞穴”灭口贝恩；其余早期抉择同默认线。",
+      "file": "mainline-complete-bane-killed.json.gz",
+      "format": 101,
+      "bytes": 383505,
+      "sha256": "57b1f26c476db4e689d3cf03c660fe99e178713317b25bffa49f65654ed8da02"
+    },
+    {
+      "id": "mainline-complete-cindy-lied",
+      "originQuestId": "quest-453",
+      "originQuestTitle": "最后的记忆2",
+      "description": "真实主线通关，仅“完成的治疗药”继续隐瞒辛迪；其余早期抉择同默认线。",
+      "file": "mainline-complete-cindy-lied.json.gz",
+      "format": 101,
+      "bytes": 381302,
+      "sha256": "48ce7e6fddd470d6b3a666265a689f2afdf044a039871d2c3abff4572c6c1256"
+    },
+    {
+      "id": "mainline-complete-confession-declined",
+      "originQuestId": "quest-453",
+      "originQuestTitle": "最后的记忆2",
+      "description": "真实主线通关，仅“寻找被忘却的某物”拒绝告白；其余早期抉择同默认线。",
+      "file": "mainline-complete-confession-declined.json.gz",
+      "format": 101,
+      "bytes": 383889,
+      "sha256": "0fa44878d87225948ced4f338642e601d8a4fea308a525be9a03f32e51a81daa"
+    },
+    {
+      "id": "mainline-complete-mirror-submitted",
+      "originQuestId": "quest-453",
+      "originQuestTitle": "最后的记忆2",
+      "description": "真实主线通关，仅“寻找被忘却的某物”向体内黑暗屈服；其余早期抉择同默认线。",
+      "file": "mainline-complete-mirror-submitted.json.gz",
+      "format": 101,
+      "bytes": 383890,
+      "sha256": "46951138de175ad03e373e1c97200830ad9619ca60f1ecd4e646a35e771ab12f"
+    },
+    {
+      "id": "mainline-complete-purge-hidden",
+      "originQuestId": "quest-453",
+      "originQuestTitle": "最后的记忆2",
+      "description": "真实主线通关，仅“调查博鲁扎男爵”选择隐瞒不报；其余早期抉择同默认线。",
+      "file": "mainline-complete-purge-hidden.json.gz",
+      "format": 101,
+      "bytes": 384876,
+      "sha256": "271c01886a246c83c9b8e7364a0f1fcf4376d7084fb6a38941401876fd47159f"
+    },
+    {
+      "id": "mainline-complete-red-hat-and-bane-killed",
+      "originQuestId": "quest-453",
+      "originQuestTitle": "最后的记忆2",
+      "description": "真实主线通关，仅“刺杀盗贼团首领”击杀红帽头领且“走私用秘密洞穴”灭口贝恩；其余早期抉择同默认线。",
+      "file": "mainline-complete-red-hat-and-bane-killed.json.gz",
+      "format": 101,
+      "bytes": 387045,
+      "sha256": "5e981d348191f37b1cd00eec91a0c6ff3396321f4fc0e2b7cb77057af97212c9"
+    }
+  ],
+  "progressSaves": [
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 0,
+      "file": "mainline-complete-default--through-0.json.gz",
+      "format": 101,
+      "bytes": 383673,
+      "sha256": "6b0ca51f9024a5e6c0fa46961f2430343caf94da24ee12cd04125b366380c033"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 5,
+      "file": "mainline-complete-default--through-5.json.gz",
+      "format": 101,
+      "bytes": 385340,
+      "sha256": "2cc120f995fcab08c0642fdb48afe7e5bf207102b836f242551889ba38132fd5"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 6,
+      "file": "mainline-complete-default--through-6.json.gz",
+      "format": 101,
+      "bytes": 384099,
+      "sha256": "73d2d659aceebfa893f0d488df762fae0a8f704b557e76873245fcb04674f8c1"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 11,
+      "file": "mainline-complete-default--through-11.json.gz",
+      "format": 101,
+      "bytes": 385226,
+      "sha256": "5867f0af86eac92ea5de8e66dcf95df585ed1722255cf9b65a306ca2f40a5c6b"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 13,
+      "file": "mainline-complete-default--through-13.json.gz",
+      "format": 101,
+      "bytes": 386843,
+      "sha256": "fc78c721519c7c7aa4747af823fe73c0fb4d3bbb5b2d7e568a4dec2c82ab970a"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 14,
+      "file": "mainline-complete-default--through-14.json.gz",
+      "format": 101,
+      "bytes": 388129,
+      "sha256": "931af1169e8d07d5087c8ff3013e645bc590d2b224554028b797d54efac71f39"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 16,
+      "file": "mainline-complete-default--through-16.json.gz",
+      "format": 101,
+      "bytes": 390339,
+      "sha256": "31fb5240ebf5e3635cce14a24e32d386333ebdcd809f69d87c4a2592215ab476"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 31,
+      "file": "mainline-complete-default--through-31.json.gz",
+      "format": 101,
+      "bytes": 396366,
+      "sha256": "1c308d5d6fe0ea4781ed4bffe56b7b4b775b34df686dfa892b4059a3aa056766"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 32,
+      "file": "mainline-complete-default--through-32.json.gz",
+      "format": 101,
+      "bytes": 397579,
+      "sha256": "47051d8167be2750aa69741589c76a108889a969aaae8cec690429794264859c"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 57,
+      "file": "mainline-complete-default--through-57.json.gz",
+      "format": 101,
+      "bytes": 406887,
+      "sha256": "8ab0d5e9125b00a02b5de49538133856e7e1b441154397a8a15fc04b5c8e2943"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 59,
+      "file": "mainline-complete-default--through-59.json.gz",
+      "format": 101,
+      "bytes": 407932,
+      "sha256": "3d6c1c0137e81a458c9f8e2fff4d604096bc9b2dc6556e13c5414e3bd3750220"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 65,
+      "file": "mainline-complete-default--through-65.json.gz",
+      "format": 101,
+      "bytes": 409376,
+      "sha256": "c1e2e8d09c5892892348d70714cd9e768ae23fe391057014c8e2f173284f65f0"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 66,
+      "file": "mainline-complete-default--through-66.json.gz",
+      "format": 101,
+      "bytes": 410510,
+      "sha256": "73b665447bff6f17134c4f49211c506e2ecf4787bd0efc3936def979dca4735c"
+    },
+    {
+      "mainlineSave": "mainline-complete-default",
+      "through": 69,
+      "file": "mainline-complete-default--through-69.json.gz",
+      "format": 101,
+      "bytes": 411836,
+      "sha256": "d502c69d7fbe9e101be38605e89c730252788b3d7ad1612aa2d2f07841d6af19"
+    },
+    {
+      "mainlineSave": "mainline-complete-rofi-bribed",
+      "through": 69,
+      "file": "mainline-complete-rofi-bribed--through-69.json.gz",
+      "format": 101,
+      "bytes": 412907,
+      "sha256": "5b4d5a9312a65b7f71e0da1e81f7caa749d6b2d13cd412838d4aae09968a11ef"
+    },
+    {
+      "mainlineSave": "mainline-complete-red-hat-killed",
+      "through": 59,
+      "file": "mainline-complete-red-hat-killed--through-59.json.gz",
+      "format": 101,
+      "bytes": 411545,
+      "sha256": "ac9bd368dc658ada3e8f0adf99fba112149e7cffc2671345d91890ab9601563a"
+    },
+    {
+      "mainlineSave": "mainline-complete-red-hat-killed",
+      "through": 66,
+      "file": "mainline-complete-red-hat-killed--through-66.json.gz",
+      "format": 101,
+      "bytes": 414123,
+      "sha256": "64da8d25035d93f2178862521904ccb78cec1a6b56bde67bb85e963bc2cc10bf"
+    },
+    {
+      "mainlineSave": "mainline-complete-bane-killed",
+      "through": 14,
+      "file": "mainline-complete-bane-killed--through-14.json.gz",
+      "format": 101,
+      "bytes": 388203,
+      "sha256": "ab37e9b207f35604f88a7e363c542884c14b45e29008c4802ff4714128bab851"
+    },
+    {
+      "mainlineSave": "mainline-complete-cindy-lied",
+      "through": 11,
+      "file": "mainline-complete-cindy-lied--through-11.json.gz",
+      "format": 101,
+      "bytes": 383050,
+      "sha256": "4eeccbd685f1a9c0e97b022ca148380cf94492493fd32205680f2bc80d2ca442"
+    },
+    {
+      "mainlineSave": "mainline-complete-confession-declined",
+      "through": 32,
+      "file": "mainline-complete-confession-declined--through-32.json.gz",
+      "format": 101,
+      "bytes": 398057,
+      "sha256": "1d7fb3d6e7e614337fcd2ce4b3c0750d148494f6b22a97041f260438aa755f52"
+    },
+    {
+      "mainlineSave": "mainline-complete-mirror-submitted",
+      "through": 66,
+      "file": "mainline-complete-mirror-submitted--through-66.json.gz",
+      "format": 101,
+      "bytes": 410989,
+      "sha256": "893799c8f0ce3d232042f656c884c49c8bb0183af0ca908c959b582279d124a3"
+    },
+    {
+      "mainlineSave": "mainline-complete-mirror-submitted",
+      "through": 69,
+      "file": "mainline-complete-mirror-submitted--through-69.json.gz",
+      "format": 101,
+      "bytes": 412310,
+      "sha256": "b0b0fb9f3d0d8ccb7936df98a409e4bf3d2300f96fed20053ebc8cf9863cb657"
+    },
+    {
+      "mainlineSave": "mainline-complete-red-hat-and-bane-killed",
+      "through": 66,
+      "file": "mainline-complete-red-hat-and-bane-killed--through-66.json.gz",
+      "format": 101,
+      "bytes": 414123,
+      "sha256": "cb151aa2391e3d49c975c305531ba428c012ec8921cc6c68f347f2914b6ae53c"
+    }
+  ]
+}

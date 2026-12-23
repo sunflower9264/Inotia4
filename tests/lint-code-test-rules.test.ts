@@ -295,6 +295,6 @@ test('续篇剧情测试与共享驱动禁止 script-complete 伪完成与直接
   });
   const hits = lintCode(root).filter(violation => violation.rule === 'no-sequel-fake-story-state');
   assert.equal(hits.filter(violation => violation.file === 'tests/sequel-fake.test.ts').length, 12);
-  assert.equal(hits.filter(violation => violation.file === 'tests/support/sequel-test-helpers.ts').length, 2);
+  assert.equal(hits.filter(violation => violation.file === 'tests/support/sequel-test-helpers.ts').length, 3);
   assert.equal(hits.some(violation => violation.file === 'tests/other-story.test.ts'), false);
 });

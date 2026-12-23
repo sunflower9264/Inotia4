@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-23] test | 续篇测试改用合法存档夹具并清零 Session.accept/complete 例外
+
+- **合法存档夹具（`tests/fixtures/story-saves/`、`tests/support/sequel-story-saves.ts`、`tools/generate-sequel-story-saves.ts`）**：用真实 `CampaignPlaythroughPlanner` 从新局自然跑到 `quest-453`，在“哥布林厨师”“狼人的恢复”“刺杀盗贼团首领”“救出圣女”“前往雷顿之家”“前往罗尼恩/重返罗尼恩”“寻找被忘却的某物”“最后的记忆1/2”等节点捕获合法存档；再从合法中段存档以不同选择续跑出 8 份通关分支与 23 份续篇进度快照，gzip 存入 `tests/fixtures/story-saves/`，`manifest.json` 记录来源与 sha256，`--check` 校验 `SAVE_FORMAT` 与场景前置。
+- **真实接取与交付（`tests/support/sequel-test-helpers.ts`、`tests/sequel-early-hooks.test.ts`、`tests/sequel-integration-e2e.test.ts`、`tests/sequel-endings.test.ts`）**：删除 8 个原版任务直连 `Session.accept` 与 `completeQuest453` 的 `Session.complete('quest-453')`；“最后的记忆1/2”从记忆层 4 真实事件链推进，击败 Boss 后与艾丽妮娅（npc-606）交互交付；“离开的狼人”由“狼人的恢复”完成事件自然接取；早期 Hook、续篇回调与自然结局测试从合法存档继续真实交互。
+- **门禁（`tools/lint-code.ts`、`tests/lint-code-test-rules.test.ts`）**：续篇 `tests/sequel-*.test.ts` 与 `tests/support/sequel-test-helpers.ts` 的 `Session.accept`、`Session.complete` 配额归零，直接拦截；校准用例同步更新。
+
+---
+
 ## [2026-12-23] feat | 自动通关规划器内联接入独立断言器
 
 - **内联断言器运行时（`tests/support/playthrough-oracle-runtime.ts`、`tests/support/campaign-planner.ts`、`tests/support/playthrough-oracle-harness.ts`、`tests/playthrough-oracle-runtime.test.ts`）**：规划器在真实动作边界采集观测并调度 `I-01`/`I-02`/`I-03`/`I-04`/`I-05`，显式 `oracleCoverageGate` 时在路线结束核对 `I-13`；`CampaignPlaythroughResult.oracle` 汇总评估/缺失次数与未观测代码，必需观察缺失生成 `ORACLE_OBSERVATION_MISSING`，oracle 问题写入 `PlaythroughIssue` 与 `issues.jsonl` 并使路线失败；`observePlaythroughHarness` 不再硬编码开场角色与空 `fadingEntityIds`；`weaken-enemy` 使用敌人目录真实最大/当前血量。`I-06` 至 `I-12` 的无头宿主缺口继续由场景/走位/跳过/校准专项探针覆盖并列入 `oracle.unobserved`。

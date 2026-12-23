@@ -2,11 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { StoryNode } from '../src/domain/story-graph.ts';
 import type { PerformanceAction } from '../src/domain/story-performance.ts';
-import type { QuestHarness } from './support/quest-content-helpers.ts';
 import {
-  acceptAvailableQuest,
   acceptSequelQuestAtGiver,
   activeEncounterByPrefix,
+  completeQuestAtDeliveryPlace,
   driveBaneHook,
   driveCindyHook,
   driveConfessionHook,
@@ -14,7 +13,9 @@ import {
   drivePrisonEscapeToQuest83,
   drivePurgeHook,
   driveRedHatHook,
+  driveRinoenArrivalChain,
   driveRofiHook,
+  ensureQuest80Active,
   eventOf,
   FORBIDDEN_META_TEXT_RE,
   interactPlacement,
@@ -24,6 +25,7 @@ import {
   sequelContent as content,
   winActiveEncounter,
   withRuntime,
+  type SequelMainlineSaveId,
   type SequelProgressThrough,
 } from './support/sequel-test-helpers.ts';
 
@@ -40,8 +42,9 @@ async function runRedHatHookAndPrisonEscape(choice: 'opt-0' | 'opt-1') {
       const sparedFlag = h.session.flags.has('story:sequel:red-hat-spared');
       const killedFlag = h.session.flags.has('story:sequel:red-hat-killed');
 
+      await ensureQuest80Active(h);
+      assert.equal(h.session.status('quest-80'), 'active', '“潜入警卫哨所”应已自然接取');
       h.director.holdTriggers();
-      acceptAvailableQuest(h, 'quest-80');
       h.placeAtDestination({ map: 'guardpost-floor-3-de2fa89d', x: 136, y: 232, facing: 'south' });
       h.director.releaseTriggers();
 
@@ -69,6 +72,7 @@ async function runRedHatHookAndPrisonEscape(choice: 'opt-0' | 'opt-1') {
       };
     },
     {
+      storySave: 'hook-2-before-red-hat',
       onStageAction: action => {
         if (recordingEvent141) stageActions.push(action);
       },
@@ -97,7 +101,10 @@ async function runEvent142WithRedHatFlag(flag: 'story:sequel:red-hat-spared' | '
         bossSpoke: h.log.dialogues.slice(dialogueStart).some(line => line.speaker.includes('头领')),
       };
     },
-    { onStageAction: action => { if (recording) stageActions.push(action); } },
+    {
+      storySave: 'hook-2-before-red-hat',
+      onStageAction: action => { if (recording) stageActions.push(action); },
+    },
   );
 }
 
@@ -123,23 +130,35 @@ async function runEvent147WithRedHatFlag(flag: 'story:sequel:red-hat-spared' | '
         bossSpoke: h.log.dialogues.slice(dialogueStart).some(line => line.speaker.includes('头领')),
       };
     },
-    { onStageAction: action => { if (recording) stageActions.push(action); } },
+    {
+      storySave: 'hook-2-before-red-hat',
+      onStageAction: action => { if (recording) stageActions.push(action); },
+    },
   );
 }
 
 async function runConfessionBranch(cindyFlag: 'truth' | 'lied', choice: 'opt-0' | 'opt-1') {
-  return withRuntime(async h => {
-    await driveCindyHook(h, cindyFlag);
-    await driveConfessionHook(h, choice === 'opt-0' ? 'accepted' : 'declined');
-    assert.deepEqual(h.log.errors, []);
+  return withRuntime(
+    async h => {
+      assert.equal(
+        h.session.flags.has(cindyFlag === 'truth' ? 'story:sequel:cindy-truth' : 'story:sequel:cindy-lied'),
+        true,
+        `合法告白前存档应已写入辛迪 ${cindyFlag} 标记`,
+      );
+      await driveConfessionHook(h, choice === 'opt-0' ? 'accepted' : 'declined');
+      assert.deepEqual(h.log.errors, []);
 
-    return {
-      acceptedFlag: h.session.flags.has('story:sequel:confession-accepted'),
-      declinedFlag: h.session.flags.has('story:sequel:confession-declined'),
-      shockedLineSpoken: h.log.dialogues.some(line => line.text.includes('黑暗教团？你知道我是黑暗教团的人了')),
-      eventCompleted: h.session.runtimeState.completedEvents.includes('event-372'),
-    };
-  });
+      return {
+        acceptedFlag: h.session.flags.has('story:sequel:confession-accepted'),
+        declinedFlag: h.session.flags.has('story:sequel:confession-declined'),
+        shockedLineSpoken: h.log.dialogues.some(line => line.text.includes('黑暗教团？你知道我是黑暗教团的人了')),
+        eventCompleted: h.session.runtimeState.completedEvents.includes('event-372'),
+      };
+    },
+    {
+      storySave: cindyFlag === 'truth' ? 'hook-6-before-confession' : 'hook-6-before-confession-cindy-lied',
+    },
+  );
 }
 
 function scanPresentationAction(
@@ -176,15 +195,28 @@ test('早中期抉择 Hook 1（event-quest-29-negotiation）：逼供写入 rofi
     assert.equal(h.session.flags.has('story:sequel:rofi-threatened'), true);
     assert.equal(h.session.flags.has('story:sequel:rofi-bribed'), false);
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { storySave: 'hook-1-before-goblin-chef' });
 
   await withRuntime(async h => {
     assert.equal(h.session.status('quest-29'), 'available');
+    assert.ok(h.session.money >= 100, '“哥布林厨师”前的合法存档应已持有买路路费');
     await driveRofiHook(h, 'bribe');
     assert.equal(h.session.flags.has('story:sequel:rofi-bribed'), true);
     assert.equal(h.session.flags.has('story:sequel:rofi-threatened'), false);
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { storySave: 'hook-1-before-goblin-chef' });
+});
+
+test('合法存档衔接：“狼人的恢复”完成后已自然接取“离开的狼人”，交付后取得路费', async () => {
+  await withRuntime(async h => {
+    assert.equal(h.session.status('quest-53'), 'completed');
+    assert.equal(h.session.status('quest-54'), 'ready', 'event-67 应已自然接取“离开的狼人”并进入待交付');
+    const moneyBefore = h.session.money;
+    await completeQuestAtDeliveryPlace(h, 'quest-54');
+    assert.equal(h.session.status('quest-54'), 'completed');
+    assert.ok(h.session.money > moneyBefore, '交付“离开的狼人”应获得金钱奖励');
+    assert.deepEqual(h.log.errors, []);
+  }, { storySave: 'after-wolf-recovery' });
 });
 
 test('早中期抉择 Hook 2（event-135）与越狱（event-141）：放走由头领劫狱，击杀改走单人越狱且两侧均开启 quest-83', async () => {
@@ -241,7 +273,7 @@ test('早中期抉择 Hook 3（event-145）：打晕贝恩写入 bane-spared，�
       assert.equal(h.session.flags.has(spec.expected), true);
       assert.equal(h.session.flags.has(spec.opposite), false);
       assert.deepEqual(h.log.errors, []);
-    });
+    }, { storySave: 'hook-3-before-bane' });
   }
 });
 
@@ -258,11 +290,22 @@ test('早中期抉择 Hook 4（event-174）：如实上报写入 purge-warned，
       assert.equal(h.session.flags.has(spec.expected), true);
       assert.equal(h.session.flags.has(spec.opposite), false);
       assert.deepEqual(h.log.errors, []);
-    });
+    }, { storySave: 'hook-4-before-purge' });
   }
 });
 
 test('早中期抉择 Hook 5（event-256）：坦白身份写入 cindy-truth，继续隐瞒写入 cindy-lied', async () => {
+  await withRuntime(async h => {
+    assert.equal(h.session.status('quest-184'), 'active', '“野草莓”完成后应已自然接取“前往罗尼恩”');
+    await driveRinoenArrivalChain(h);
+    assert.equal(h.session.status('quest-185'), 'completed');
+    assert.equal(h.session.status('quest-186'), 'completed');
+    assert.ok(h.session.runtimeState.completedEvents.includes('event-209'));
+    assert.ok(h.session.runtimeState.completedEvents.includes('event-210'));
+    assert.ok(h.session.runtimeState.completedEvents.includes('event-211'));
+    assert.deepEqual(h.log.errors, []);
+  }, { storySave: 'hook-5-rinoen-arrival' });
+
   const cases = [
     { choice: 'truth' as const, expected: 'story:sequel:cindy-truth', opposite: 'story:sequel:cindy-lied' },
     { choice: 'lied' as const, expected: 'story:sequel:cindy-lied', opposite: 'story:sequel:cindy-truth' },
@@ -275,7 +318,7 @@ test('早中期抉择 Hook 5（event-256）：坦白身份写入 cindy-truth，�
       assert.equal(h.session.flags.has(spec.expected), true);
       assert.equal(h.session.flags.has(spec.opposite), false);
       assert.deepEqual(h.log.errors, []);
-    });
+    }, { storySave: 'hook-5-reunion' });
   }
 });
 
@@ -320,7 +363,7 @@ test('早中期抉择 Hook 7（event-370）：直面体内黑暗三选项分别�
         [spec.expected],
       );
       assert.deepEqual(h.log.errors, []);
-    });
+    }, { storySave: 'hook-6-before-confession' });
   }
 });
 
@@ -332,7 +375,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
     readonly phase: 'accept' | 'complete';
     readonly placementId: string;
     readonly flag: string;
-    readonly produceFlag: (h: QuestHarness) => Promise<void>;
+    readonly falseMainlineSave: SequelMainlineSaveId;
     readonly choice?: string;
     readonly expectedWhenSet: string;
     readonly expectedWhenUnset?: string;
@@ -344,7 +387,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
       phase: 'complete',
       placementId: 'story-npc-seq-12-target',
       flag: 'story:sequel:cindy-truth',
-      produceFlag: h => driveCindyHook(h, 'truth'),
+      falseMainlineSave: 'mainline-complete-cindy-lied',
       expectedWhenSet: '我早该知道你不是贝勒塞的人了。不过……你那时候没有骗我，这就够了。',
     },
     {
@@ -354,7 +397,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
       phase: 'accept',
       placementId: 'story-npc-seq-15-giver',
       flag: 'story:sequel:bane-spared',
-      produceFlag: h => driveBaneHook(h, 'spared'),
+      falseMainlineSave: 'mainline-complete-bane-killed',
       expectedWhenSet: '先前囤粮盘剥村子的贝恩，前阵子被人打晕',
     },
     {
@@ -364,10 +407,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
       phase: 'complete',
       placementId: 'story-npc-seq-39-target',
       flag: 'story:sequel:confession-accepted',
-      produceFlag: async h => {
-        await driveCindyHook(h, 'truth');
-        await driveConfessionHook(h, 'accepted');
-      },
+      falseMainlineSave: 'mainline-complete-confession-declined',
       choice: 'opt-0',
       expectedWhenSet: '那时候你说不会离开。现在换我留在这里等你出来，凯恩。',
       expectedWhenUnset: '我知道你从不轻易答应谁，也不是要你替我背什么责任。',
@@ -379,7 +419,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
       phase: 'accept',
       placementId: 'story-npc-seq-60-giver',
       flag: 'story:sequel:red-hat-spared',
-      produceFlag: h => driveRedHatHook(h, 'spared'),
+      falseMainlineSave: 'mainline-complete-red-hat-killed',
       expectedWhenSet: '别紧张，不是来抢劫的。',
     },
   ];
@@ -387,7 +427,11 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
   for (const spec of scenarios) {
     const run = (withFlag: boolean) =>
       withRuntime(async h => {
-        if (withFlag) await spec.produceFlag(h);
+        assert.equal(
+          h.session.flags.has(spec.flag),
+          withFlag,
+          `${spec.label} 应使用${withFlag ? '含该标记' : '不含该标记'}的合法通关存档`,
+        );
         const dialogueStart = h.log.dialogues.length;
         if (spec.phase === 'complete') {
           await acceptSequelQuestAtGiver(h, Number(spec.questId.slice('quest-seq-'.length)));
@@ -396,7 +440,10 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
         await interactPlacement(h, spec.placementId);
         assert.deepEqual(h.log.errors, [], `${spec.label} 不应产生运行错误`);
         return h.log.dialogues.slice(dialogueStart).map(line => line.text);
-      }, { progressThrough: spec.progressThrough });
+      }, {
+        progressThrough: spec.progressThrough,
+        mainlineSave: withFlag ? 'mainline-complete-default' : spec.falseMainlineSave,
+      });
 
     const linesWithFlag = await run(true);
     const linesWithoutFlag = await run(false);
