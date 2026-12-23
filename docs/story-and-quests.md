@@ -326,6 +326,7 @@ npm run story:audit                         # 归属校验；结构统计不作�
   - `WorldScene.activeStoryRegions` 由 `world-scene.ts` 与 `world-combat.ts` 联合约束非受控队友与友方召唤物的跟随、追击、冲锋/背刺位移、召唤生成与复活落点，**严禁非受控单位提前踩入待触发剧情区或越过阻拦带**；
   - 常规舞台收尾交还控制权时默认归还 `'player'`（主角倒地时前置 10% 生命复苏命令，实现在 `domain/story-commit.ts` 的 `storyCommitCommands`），并由 `story-presenter.ts` 捕获的 `baselineLocation` 交 `WorldScene.projectStoryWorld` 判定阻拦回退点；
   - **首领战挂起结清**：含 `waitEncounter` 的首领战若被后续残血/击败/切图事件（如 `health-below-30:`、`defeat:`）接手收尾，`findSupersededWaitingEncounters`（`domain/story-runtime.ts`，由 `session.ts` 调用）在同一提交内按不动点自动以 `won` 结清挂起运行，防止残留 `waiting` 阻塞后续检查点；
+  - **团灭败退结算**：玩家全队阵亡时，`WorldScene.handleCombatDefeat` 对当前地图进行中的剧情遭遇调用正式 `director.encounterResult(id, 'lost', 'result:<id>:lost')`，走剧本 `battle-lost` 分支并把遭遇 `lost` 状态、事件完成记账与等待运行清退写入会话；结算结果会合入内存检查点，检查点恢复与团灭面板读档都保留这份败退进度，让重试事件在恢复后照常可见；
   - **战斗后的舞台重新声明**：`waitEncounter` 节点结算后，下一段演出节点必须显式声明 `stage` 和本幕所需的 `cast`。`story-performance-validation.ts` 把战斗视为本次舞台结束；运行时在等待期间保留旧舞台只是实现细节，不作为内容复用契约。
 
 ## 5. 三层内容校验与任务定义契约门禁

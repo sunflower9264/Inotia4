@@ -367,23 +367,27 @@ test('restoring a save or checkpoint clears the scene outcome guard',async()=>{
   assert.equal(f.state.triggers.encounterResults.size,0,'回滚后同一场遭遇可以重新结算');
 });
 
-test('a party wipe opens the defeat panel without settling the waiting encounter as lost',async()=>{
+test('a party wipe settles the waiting story encounter as lost through the director',async()=>{
   const outcomes:string[]=[];
+  const resultIds:string[]=[];
   let shown=0;
-  const encounter={id:'enc-1',map:'home',status:'active' as const,spawns:[]};
+  const encounter={id:'enc-1',map:'home',status:'active' as 'active'|'lost',spawns:[]};
   const scene=buildTestWorldScene(WorldScene,{
     map:{id:'home'},destroyed:false,
-    app:{session:{storyWorld:{encounter:()=>encounter},party:{livingIds:[]},bag:{entries:[]}},
+    app:{session:{storyWorld:{activeEncounters:[encounter],currentLocation:{map:'home'},encounter:()=>encounter},party:{livingIds:[]},bag:{entries:[]}},
       director:{runtime:{snapshot:()=>({runs:[{status:'waiting',waiting:{outcomes:{lost:true},encounter:'enc-1'}}]})},
-        async encounterResult(_encounter:string,outcome:string){outcomes.push(outcome);return true;}},
+        async encounterResult(_encounterId:string,outcome:string,resultId:string){
+          outcomes.push(outcome);resultIds.push(resultId);encounter.status='lost';return true;
+        }},
       ui:{showDefeat(){shown++;},closeDefeat(){}}},
   });
   scene.handleCombatDefeat();
-  await new Promise(resolve=>setImmediate(resolve));
   assert.equal(shown,1,'全队阵亡要立刻给玩家阵亡界面');
-  assert.deepEqual(outcomes,[],'阵亡本身不结算剧情遭遇');
-  assert.equal(encounter.status,'active','复活或读档后这场遭遇仍可继续');
-  assert.equal(scene.triggers.encounterResults.size,0,'阵亡不占用胜利结算的去重记录');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(outcomes,['lost'],'团灭应把进行中的剧情遭遇按正式 lost 分支结算');
+  assert.deepEqual(resultIds,['result:enc-1:lost']);
+  assert.equal(encounter.status,'lost');
+  assert.equal(scene.triggers.encounterResults.size,0,'战败不占用胜利结算的去重记录');
 });
 
 test('a story checkpoint keeps the existing snapshot while a story encounter is waiting',()=>{

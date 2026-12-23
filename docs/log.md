@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-23] fix | 团灭按正式 lost 分支结算剧情遭遇并保留败退进度
+
+- **战败结算与恢复（`src/scenes/world-scene.ts`、`src/domain/session-checkpoint.ts`、`src/application/saved-game.ts`、`src/session-handover.ts`）**：团灭时 `WorldScene.handleCombatDefeat` 对当前地图进行中剧情遭遇调用正式 `director.encounterResult(id, 'lost', 'result:<id>:lost')`，写入遭遇 `lost` 状态与 `battle-lost` 事件完成记账；`mergePreservedCheckpointProgress` 把战后败退结果合入内存检查点并在检查点恢复、团灭面板读档时保留，确保重试事件恢复后仍可见；补充 `tests/story-encounter-defeat-lost.test.ts` 并更新 `tests/story-world-projection.test.ts` 败退断言，同步 [save-and-cloud.md](save-and-cloud.md) 与 [story-and-quests.md](story-and-quests.md)。
+
+---
+
 ## [2026-12-21] refactor | 人物显示与隐藏全链路收口、按需物化与舞台动作归一（SAVE_FORMAT 101）
 
 - **唯一可见性真源与缺陷修复（`src/domain/world-entity-visibility.ts`、`src/domain/scene-visit.ts`、`src/scenes/world-story-projection.ts`、`src/scenes/world-combat-snapshot.ts`、`tests/world-entity-visibility.test.ts`）**：抽出纯函数 `isWorldEntityVisible` 收口正式世界 4 处重复手写的实体可见性判断，修复 `prepareSceneVisit` 漏判已拔古剑（`legendaryWeapons.isPulled`）、`refreshStateSignature` 漏追踪带物品/金币/队伍条件的地图变更，以及 `adoptStoryPositions` 将舞台 `leave` 传播给存活战斗单位的 3 处缺陷。

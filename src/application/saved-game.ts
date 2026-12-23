@@ -1,6 +1,6 @@
 import { newStorySession, type StoryClassCatalog } from '../domain/story-class.ts';
 import { captureSaveGame, readSaveRecord, restoreSaveGame, saveSummary, sessionClassId, type SaveGame } from '../domain/save-game.ts';
-import { hasLivingParty, mergePreservedCheckpointProgress, type CheckpointSnapshot } from '../domain/session-checkpoint.ts';
+import { hasLivingParty, mergePreservedCheckpointProgress, type CheckpointProgressSource, type CheckpointSnapshot } from '../domain/session-checkpoint.ts';
 import { prepareCombatRestore } from '../domain/combat-snapshot.ts';
 import type { Campaign } from '../domain/campaign.ts';
 import type { QuestBookState } from '../domain/quest-book.ts';
@@ -133,12 +133,12 @@ export function prepareSavedGame(game: SaveGame<StoryWorldViewSnapshot>, content
 
 /**
  * 为「返回检查点」准备独立的新候选会话与世界快照，与正式读档共享同一套校验和重建不变量。
- * 中途失败不触碰当前正在运行的会话或场景；已拔出的古老武器从当前会话合并保留。
+ * 中途失败不触碰当前正在运行的会话或场景；已拔出的古老武器与战后已结算的遭遇败退从当前会话合并保留。
  */
 export function prepareCheckpointGame(
   checkpoint: CheckpointSnapshot<StoryWorldViewSnapshot>,
   content: SavedGameContent,
-  currentSession?: Pick<Session, 'legendaryWeapons'>,
+  currentSession?: Partial<CheckpointProgressSource>,
 ) {
   if (!hasLivingParty(checkpoint.session)) throw new Error('检查点里没有可战斗的队员');
   const classId = checkpoint.session.classId;

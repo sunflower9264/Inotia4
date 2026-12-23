@@ -8,6 +8,7 @@ import type { BattleStatKey } from '../domain/battle-semantics.ts';
 import type { Cooldown } from '../domain/combat.ts';
 import { applyAttributeModifiers } from '../domain/combat-operation.ts';
 import type { ActorDefinition, ClipName, EntityPlacement, Facing, MapExit, TravelDestination, WorldMap } from '../domain/content.ts';
+import { emitDomainDiagnostic, reportDomainError } from '../domain/domain-diagnostics.ts';
 import type { DropCatalog, DropReward } from '../domain/drops.ts';
 import type { EquipmentSlot, ItemResult } from '../domain/items.ts';
 import type { PassiveModifier } from '../domain/passive-skills.ts';
@@ -704,14 +705,45 @@ export class WorldScene extends Phaser.Scene implements CombatWorldHost {
     if (this.app.director?.busy) this.app.director.cancel();
     // 团灭界面接管输入后，战斗与任务剧情不得再起演；放锁由 showDefeat 统一处理。
     this.app.director?.holdTriggers?.();
+    const settled = this.settleDefeatEncountersAsLost();
     this.app.ui.showDefeat({
       load: () => this.app.openDefeatLoad?.() ?? false,
       restore: async () => {
+        await settled;
         if (!this.app.checkpoint.available) throw new Error('没有可恢复的检查点');
         if (this.app.checkpoint.hasLivingParty === false) throw new Error('检查点里没有可战斗的队员');
         if (!this.app.restoreCheckpoint) throw new Error('当前环境无法返回检查点');
         await this.app.restoreCheckpoint();
       },
+    });
+  }
+
+  /**
+   * 团灭时把当前地图仍在进行的剧情遭遇按正式 `lost` 分支结算，
+   * 并把败退结果并入内存检查点，玩家回到检查点后能继续走重试事件而不是回到战前。
+   */
+  private settleDefeatEncountersAsLost(): Promise<void> {
+    const director = this.app.director;
+    const session = this.app.session;
+    const storyWorld = session?.storyWorld;
+    if (!director || !storyWorld) return Promise.resolve();
+    const mapId = this.map?.id ?? storyWorld.currentLocation?.map;
+    const encounters = (storyWorld.activeEncounters ?? []).filter(encounter => !mapId || encounter.map === mapId);
+    if (!encounters.length) return Promise.resolve();
+    const settlements = encounters.map(encounter =>
+      Promise.resolve(director.encounterResult(encounter.id, 'lost', `result:${encounter.id}:lost`)));
+    return Promise.allSettled(settlements).then(results => {
+      for (const [index, result] of results.entries()) {
+        if (result.status !== 'rejected') continue;
+        const encounter = encounters[index]!;
+        emitDomainDiagnostic('defeat-encounter-result-error', {
+          encounter: encounter.id,
+          map: encounter.map,
+          message: result.reason instanceof Error ? result.reason.message : String(result.reason),
+        }, false);
+        reportDomainError('defeat encounter result', result.reason);
+      }
+      this.app.checkpoint?.mergePreservedProgress?.(session);
     });
   }
 
