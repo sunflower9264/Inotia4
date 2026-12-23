@@ -17,3 +17,4 @@ ts	phase	decision	why	evidence	result
 2026-12-23T09:22:00+09:00	report	按独立审阅意见修订证据口径	review 指出工作树 SHA、choice 并集、边界披露与台账表述需要澄清	04-execution-report.md, .audit/story-testing-swarm.tsv	SHAs mapped to main; 210/254 + 44 gaps; movement/combat limits documented
 2026-12-23T09:23:00+09:00	cleanup	移除 8 个临时 agent worktree 与对应分支	worktree 目录与 node_modules 软链不应留在主仓库	git worktree list	仅保留主仓库与既有 framework worktree
 2026-12-23T09:24:00+09:00	verify	最终校验日志	最终交付需要完整证据	/tmp/final-verify.log	lint-code 1206 files 0 violations, typecheck/typecheck:tools/gate 24/DOM 6 pass; audit:story:full running
+2026-12-23T09:40:00+09:00	meta	沉淀剧情测试防造假技能	把本次踩坑与门禁写进项目技能，供后续 agent 冷启动读取	design/story-testing-masterplan/04-execution-report.md -> .agents/skills/story-testing-integrity/SKILL.md	AGENTS/tests/AGENTS/docs 索引已链接，lint:wiki 通过

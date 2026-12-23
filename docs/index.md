@@ -90,4 +90,5 @@
 
 ### 项目内置 Agent 技能（`.agents/skills/`）
 - [角色动画与特效工坊（character-animation-craft）](../.agents/skills/character-animation-craft/SKILL.md) — 2.5D 像素角色纸娃娃握把、遮挡层序、刀光/枪芒特效制作与 `inspect-animation-quality.ts` 自动化几何验收（改角色动作或新做武器样板前必读）。
+- [剧情测试防造假（story-testing-integrity）](../.agents/skills/story-testing-integrity/SKILL.md) — 写、改、审剧情/任务/自动通关测试前必读：真实玩家动作推进、独立预期、覆盖缺口诚实记录、根因修复与结构化门禁。
 - **Phaser 4.2.1 专项开发技能集**：位于 `.agents/skills/`（覆盖 `scenes`、`sprites-and-images`、`animations`、`physics-arcade`、`cameras`、`filters-and-postfx`、`render-textures`、`v3-to-v4-migration` 等，通过 `.claude/skills` 软链同步暴露）。

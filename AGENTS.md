@@ -60,6 +60,8 @@ npm test -- tests/combat.test.ts
 
 每修复一个独立问题，完成代码/内容修正和必要验证后单独提交，提交说明写清修复行为和验证结果。
 
+写或改剧情、任务、任务存档或自动通关测试前，先读 [剧情测试防造假技能](.agents/skills/story-testing-integrity/SKILL.md)。
+
 ## 4. 本地服务
 
 - 443：HTTPS 生产入口，nginx 终止 TLS 后转发 4014。
@@ -71,7 +73,7 @@ npm test -- tests/combat.test.ts
 
 ## 5. 目录
 
-`src/` 游戏源码，分层护栏见 [src/AGENTS.md](src/AGENTS.md)。`public/` 运行时静态资源与 `content/*.json`。`asset-source/` 图集源图（进 Git，不进发布包）。`asset-archive/` 构建裁出的未引用旧图（不进 Git）。`config/` 环境地址。`docs/` 工程 Wiki。`tests/` 平铺单测、任务定义契约与段场景。`tools/` 构建、校验、服务与打包脚本。`deploy/` nginx 配置。`android/` Cefrium Android 壳。`.agents/skills/` Phaser 4 与角色动画技能，`.claude/skills` 是它的软链。
+`src/` 游戏源码，分层护栏见 [src/AGENTS.md](src/AGENTS.md)。`public/` 运行时静态资源与 `content/*.json`。`asset-source/` 图集源图（进 Git，不进发布包）。`asset-archive/` 构建裁出的未引用旧图（不进 Git）。`config/` 环境地址。`docs/` 工程 Wiki。`tests/` 平铺单测、任务定义契约与段场景。`tools/` 构建、校验、服务与打包脚本。`deploy/` nginx 配置。`android/` Cefrium Android 壳。`.agents/skills/` Phaser 4、角色动画与剧情测试防造假技能，`.claude/skills` 是它的软链。
 
 ## 6. 性能优化九类总纲
 

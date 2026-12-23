@@ -22,6 +22,7 @@
 - **行为契约与替身同步**：断言面向外部可观察行为与状态边界，不绑死私有实现；生产共享接口新增/修改方法时同步补齐测试替身；`tools/lint-code.ts` 禁止 `tests/**` 对生产原型的赋值、删除、mock 与 `Reflect`/`Object` 写入，也禁止显式 `any`、空 `catch`、`@ts-*` 抑制、内联 `import(...)` 类型和浏览器自动化。
 - **自然推进与棘轮**：共享剧情测试驱动不得用 `kind:'place'` 造假说话人；`forceAvailable`、`forceProgress`、`installTrustedState` 按 `tools/lint-code-ratchet.json` 冻结，`tests/support/**` 与 `tests/helpers/**` 配额为 0，只降不升。自动通关只调用玩家可观察动作原语，不写 Session 或跳过真实规则。
 - **验收纪律**：全量 `npm run test:all` 仅在用户明确要求时执行；自动化测试严禁自行启动浏览器或 headless Chrome。
+- **防造假工作流**：写或改剧情、任务、任务存档或自动通关测试前，先读 [剧情测试防造假技能](../.agents/skills/story-testing-integrity/SKILL.md)；新增失败类型时把约束落到 `tools/lint-code.ts`、oracle 校准或门禁测试。
 - **任务段存档与自动通关**：任务定义静态契约进入 `audit:story:fast`，`audit:story:full` 依次跑静态契约、`npm run test:quest-scenarios` 与 `npm run test:story-playthrough`。
 
 ## 关联 Wiki 与验证
