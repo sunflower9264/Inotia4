@@ -47,10 +47,10 @@ interface CliOptions {
   classId?: string;
   matrixClasses: boolean;
   completeSideQuests: boolean;
-  sideQuestsDuringRoute: boolean;
   forks: boolean;
   coverAllEvents: boolean;
   coverEventLimit?: number;
+  mergeReports: string[];
   help: boolean;
 }
 
@@ -172,10 +172,10 @@ const USAGE = [
   '  --class <classId>       指定职业（默认随路线）',
   '  --matrix-classes        在 7 个正式职业上各跑一段真实切片（默认直到 quest-44，可用 --until-quest 覆盖）',
   '  --complete-side-quests  自然接取并完成支线任务（默认推进途中一可接就做，目标后继续收尾）',
-  '  --side-quests-during-route  在主线/结局路线推进途中接取并完成可接支线（含在 --complete-side-quests 中）',
   '  --forks                 记录选择前稳定检查点并重放其余选择分支',
   '  --cover-all-events      在主线/结局推进中优先触发条件满足且可达的未执行事件（含可选支线事件与选择后果）',
-  '  --max-cover-events <正整数>  覆盖模式单次运行最多主动触发的可选事件数（默认 300）',
+  '  --max-cover-events <正整数>  覆盖模式单次运行最多主动触发的可选事件数（默认 300，需配合 --cover-all-events）',
+  '  --merge-report <路径>   合并一份已生成报告中的覆盖 executedIds（可重复指定）',
   '  --out <路径>            写出完整 JSON 报告',
   '  --export-milestones     按 20 个显式里程碑配置导出稳定存档到 .diagnostics/playthrough/milestones/',
 ].join('\n');
@@ -202,9 +202,9 @@ function parseArgs(argv: string[]): CliOptions {
     exportMilestones: false,
     matrixClasses: false,
     completeSideQuests: false,
-    sideQuestsDuringRoute: false,
     forks: false,
     coverAllEvents: false,
+    mergeReports: [],
     help: false,
   };
   for (let index = 0; index < argv.length; index++) {
@@ -229,25 +229,64 @@ function parseArgs(argv: string[]): CliOptions {
     if (flag === '--class') { options.classId = takeValue(); continue; }
     if (flag === '--matrix-classes') { options.matrixClasses = true; continue; }
     if (flag === '--complete-side-quests') { options.completeSideQuests = true; continue; }
-    if (flag === '--side-quests-during-route') {
-      options.sideQuestsDuringRoute = true;
-      options.completeSideQuests = true;
-      continue;
-    }
     if (flag === '--forks') { options.forks = true; continue; }
     if (flag === '--cover-all-events') { options.coverAllEvents = true; continue; }
     if (flag === '--max-cover-events') { options.coverEventLimit = parsePositiveInteger(takeValue(), flag); continue; }
+    if (flag === '--merge-report') { options.mergeReports.push(takeValue()); continue; }
     if (flag === '--export-milestones') { options.exportMilestones = true; continue; }
     throw new Error(`未知参数：${raw}`);
   }
-  if (options.help) return options;
   if (!PLAYTHROUGH_ROUTE_NAMES.includes(options.route as (typeof PLAYTHROUGH_ROUTE_NAMES)[number])) {
     throw new Error(`未知路线：${options.route}（支持：${PLAYTHROUGH_ROUTE_NAMES.join(', ')}）`);
   }
+  if (options.help) return options;
+  const hasRunOptions = options.maxSteps !== undefined || options.untilQuest !== undefined
+    || options.fromSave !== undefined || options.seed !== undefined || options.classId !== undefined
+    || options.matrixClasses || options.completeSideQuests || options.forks
+    || options.coverAllEvents || options.coverEventLimit !== undefined;
+  if (options.mergeReports.length > 0) {
+    if (options.routeProvided || hasRunOptions || options.exportMilestones) {
+      throw new Error('--merge-report 只能单独使用（可配 --out），不能与路线/运行/导出选项同时使用');
+    }
+    return options;
+  }
+  if (options.exportMilestones) {
+    if (options.matrixClasses || options.fromSave !== undefined || options.untilQuest !== undefined
+      || options.classId !== undefined || options.completeSideQuests || options.forks
+      || options.coverAllEvents || options.coverEventLimit !== undefined) {
+      throw new Error('--export-milestones 仅支持 --route <战役路线|all>、--max-steps、--seed 与 --out');
+    }
+    if (options.routeProvided && options.route !== 'all' && !isCampaignRouteName(options.route)) {
+      throw new Error('--export-milestones 只支持战役路线或 all');
+    }
+    return options;
+  }
   if (!options.routeProvided
     && (options.matrixClasses || options.classId !== undefined || options.completeSideQuests || options.forks
-      || options.coverAllEvents || options.coverEventLimit !== undefined)) {
+      || options.coverAllEvents || options.coverEventLimit !== undefined || options.fromSave !== undefined)) {
     options.route = 'main';
+  }
+  if (options.coverEventLimit !== undefined && !options.coverAllEvents) {
+    throw new Error('--max-cover-events 需要与 --cover-all-events 一起使用');
+  }
+  if (options.fromSave !== undefined && options.route === 'all') {
+    throw new Error('--from-save 只能与单一战役路线一起使用');
+  }
+  if (options.matrixClasses) {
+    if (options.fromSave !== undefined || options.completeSideQuests || options.forks
+      || options.coverAllEvents || options.coverEventLimit !== undefined) {
+      throw new Error('--matrix-classes 仅支持 --route <战役路线>、--until-quest、--max-steps、--seed、--class 与 --out');
+    }
+    if (!isCampaignRouteName(options.route)) {
+      throw new Error('--matrix-classes 只支持战役路线');
+    }
+    return options;
+  }
+  if (isStaticPlaythroughRouteName(options.route) && (options.untilQuest !== undefined
+    || options.fromSave !== undefined || options.classId !== undefined || options.matrixClasses
+    || options.completeSideQuests || options.forks || options.coverAllEvents
+    || options.coverEventLimit !== undefined)) {
+    throw new Error('prologue 路线仅支持 --max-steps、--seed 与 --out');
   }
   return options;
 }
@@ -351,7 +390,7 @@ function printCampaignReport(report: CampaignReport, outPath: string | undefined
   const lines: string[] = [`自动通关模式：${report.mode}，路线 ${report.routes.length} 条，耗时 ${report.durationMs.toFixed(0)} ms`];
   for (const route of report.routes) {
     lines.push(
-      `- ${route.route} → ${route.untilQuest}：${route.status === 'completed' ? '完成' : '失败'}（主线完成 ${route.mainCompleted}，步数 ${route.steps}，动作 ${route.actions.length}，问题 ${route.issues.length}）`,
+      `- ${route.route} → ${route.untilQuest}：${route.success ? '完成' : '失败'}（主线完成 ${route.mainCompleted}，步数 ${route.steps}，动作 ${route.actions.length}，问题 ${route.issues.length}）`,
     );
     lines.push(`  停止原因：${route.stopReason}`);
     lines.push(`  覆盖：${route.coverageSummary}`);
@@ -571,15 +610,39 @@ function printClassMatrixReport(report: ClassMatrixReport, outPath: string | und
   for (const line of lines) console.log(line);
 }
 
+function validateCampaignInput(
+  content: ReturnType<typeof loadOfficialQuestContent>,
+  options: CliOptions,
+  untilQuest: string | undefined,
+): string | undefined {
+  if (options.fromSave !== undefined && !fs.existsSync(path.resolve(options.fromSave))) {
+    return `找不到存档文件：${options.fromSave}`;
+  }
+  if (untilQuest !== undefined && !content.campaign.quests.some(quest => quest.id === untilQuest)) {
+    return `未知任务：${untilQuest}`;
+  }
+  if (options.classId !== undefined && !content.storyClasses.classes.some(entry => entry.id === options.classId)) {
+    return `未知职业：${options.classId}`;
+  }
+  return undefined;
+}
+
 async function runClassMatrix(options: CliOptions): Promise<number> {
   if (!isCampaignRouteName(options.route)) {
     console.error('--matrix-classes 只支持战役路线');
     return 2;
   }
   const untilQuest = options.untilQuest ?? 'quest-44';
+  const content = loadOfficialQuestContent();
+  const invalid = validateCampaignInput(content, options, untilQuest);
+  if (invalid) {
+    console.error(`参数错误：${invalid}`);
+    return 2;
+  }
   const result = await runCampaignClassMatrix({
     route: options.route,
     untilQuest,
+    content,
     ...(options.maxSteps !== undefined ? { maxSteps: options.maxSteps } : {}),
     ...(options.seed !== undefined ? { seed: options.seed } : {}),
     ...(options.classId !== undefined ? { classes: [options.classId] } : {}),
@@ -601,22 +664,28 @@ async function runClassMatrix(options: CliOptions): Promise<number> {
 }
 
 async function runCampaign(options: CliOptions, routes: CampaignRouteName[]): Promise<number> {
+  if (options.fromSave && routes.length > 1) {
+    console.error('--from-save 只能与单一战役路线一起使用');
+    return 2;
+  }
+  const content = loadOfficialQuestContent();
+  const invalid = validateCampaignInput(content, options, options.untilQuest);
+  if (invalid) {
+    console.error(`参数错误：${invalid}`);
+    return 2;
+  }
   const startedAt = performance.now();
   const reports: CampaignRouteReport[] = [];
   const allIssues: PlaythroughIssue[] = [];
   for (const route of routes) {
-    if (options.fromSave && routes.length > 1) {
-      console.error('--from-save 只能与单一战役路线一起使用');
-      return 2;
-    }
     const result = await runCampaignPlaythrough({
       route,
+      content,
       ...(options.untilQuest !== undefined ? { untilQuest: options.untilQuest } : {}),
       ...(options.maxSteps !== undefined ? { maxSteps: options.maxSteps } : {}),
       ...(options.seed !== undefined ? { seed: options.seed } : {}),
       ...(options.classId !== undefined ? { classId: options.classId } : {}),
-      ...(options.completeSideQuests ? { completeSideQuests: true } : {}),
-      ...(options.sideQuestsDuringRoute || options.completeSideQuests ? { sideQuestsDuringRoute: true } : {}),
+      ...(options.completeSideQuests ? { completeSideQuests: true, sideQuestsDuringRoute: true } : {}),
       ...(options.forks ? { forks: true } : {}),
       ...(options.coverAllEvents ? { coverAllEvents: true } : {}),
       ...(options.coverEventLimit !== undefined ? { coverEventLimit: options.coverEventLimit } : {}),
@@ -646,7 +715,7 @@ async function runCampaign(options: CliOptions, routes: CampaignRouteName[]): Pr
   };
   const outPath = writeReport(options.out, report);
   printCampaignReport(report, outPath);
-  const failed = reports.some(route => route.status !== 'completed');
+  const failed = reports.some(route => !route.success) || allIssues.length > 0;
   return failed ? 1 : 0;
 }
 
@@ -674,6 +743,7 @@ async function exportMilestones(options: CliOptions): Promise<number> {
     const result = await runCampaignPlaythrough({
       route,
       untilQuest: profile.untilQuest,
+      content,
       milestones,
       milestoneDir: DEFAULT_MILESTONE_DIR,
       ...(options.maxSteps !== undefined ? { maxSteps: options.maxSteps } : {}),
@@ -702,7 +772,83 @@ async function exportMilestones(options: CliOptions): Promise<number> {
   fs.writeFileSync(manifestPath, `${JSON.stringify({ exported, missingMilestones }, null, 2)}\n`, 'utf8');
   const outPath = writeReport(options.out, report);
   printCampaignReport(report, outPath);
-  return missingMilestones.length === 0 ? 0 : 1;
+  return missingMilestones.length === 0 && allIssues.length === 0 ? 0 : 1;
+}
+
+function collectCoverageReports(value: unknown, source: string, target: CampaignCoverageReport[]): void {
+  if (Array.isArray(value)) {
+    for (const entry of value) collectCoverageReports(entry, source, target);
+    return;
+  }
+  if (!value || typeof value !== 'object') return;
+  const record = value as Record<string, unknown>;
+  if (Array.isArray(record.routes)) {
+    collectCoverageReports(record.routes, source, target);
+    return;
+  }
+  const isCoverage = (value: unknown): value is CampaignCoverageReport => {
+    if (!value || typeof value !== 'object') return false;
+    const candidate = value as Record<string, unknown>;
+    return !!candidate.expectedIds && typeof candidate.expectedIds === 'object'
+      && !Array.isArray(candidate.expectedIds)
+      && !!candidate.executedIds && typeof candidate.executedIds === 'object'
+      && !Array.isArray(candidate.executedIds);
+  };
+  const coverage = record.coverage;
+  if (isCoverage(coverage)) {
+    target.push({ ...coverage, route: coverage.route ?? source });
+    return;
+  }
+  if (isCoverage(record)) {
+    target.push(record);
+  }
+}
+
+function runMergeReports(options: CliOptions): number {
+  const reports: CampaignCoverageReport[] = [];
+  for (const input of options.mergeReports) {
+    const full = path.resolve(process.cwd(), input);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(fs.readFileSync(full, 'utf8')) as unknown;
+    } catch (error) {
+      console.error(`读取报告失败：${input}（${error instanceof Error ? error.message : String(error)}）`);
+      return 2;
+    }
+    const before = reports.length;
+    collectCoverageReports(parsed, input, reports);
+    if (reports.length === before) {
+      console.error(`报告中没有可合并的 coverage：${input}`);
+      return 2;
+    }
+  }
+  const merged = mergeCampaignCoverageReports(
+    reports,
+    'merged',
+    `合并 ${options.mergeReports.length} 份报告（${reports.length} 条覆盖记录）`,
+  );
+  const summary = formatCoverageSummary(merged);
+  const lines = [
+    `覆盖报告合并：${options.mergeReports.length} 份文件，${reports.length} 条记录`,
+    `覆盖：${summary}`,
+  ];
+  for (const [category, diff] of Object.entries(merged.diffs)) {
+    if (diff.missing.length === 0 && diff.unexpected.length === 0) continue;
+    lines.push(`  缺口 ${category}：缺 ${diff.missing.length}，多出 ${diff.unexpected.length}${diff.missing.length > 0 ? `（${diff.missing.slice(0, 12).join(', ')}${diff.missing.length > 12 ? ' …' : ''}）` : ''}`);
+  }
+  if (options.out) {
+    const outPath = path.resolve(process.cwd(), options.out);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, `${JSON.stringify({
+      mode: 'merged-coverage',
+      sources: options.mergeReports,
+      unionCoverage: merged,
+      unionCoverageSummary: summary,
+    }, null, 2)}\n`, 'utf8');
+    lines.push(`报告：${outPath}`);
+  }
+  for (const line of lines) console.log(line);
+  return merged.complete ? 0 : 1;
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -718,19 +864,21 @@ async function main(argv: string[]): Promise<number> {
     console.log(USAGE);
     return 0;
   }
-  if (options.exportMilestones) return exportMilestones(options);
-  if (options.matrixClasses) return runClassMatrix(options);
-  if (isStaticPlaythroughRouteName(options.route)) {
-    if (options.fromSave) {
-      console.error('--from-save 仅适用于战役规划器路线');
-      return 2;
+  if (options.mergeReports.length > 0) return runMergeReports(options);
+  try {
+    if (options.exportMilestones) return await exportMilestones(options);
+    if (options.matrixClasses) return await runClassMatrix(options);
+    if (isStaticPlaythroughRouteName(options.route)) {
+      return await runPrologue(options);
     }
-    return runPrologue(options);
+    const routes: CampaignRouteName[] = options.route === 'all'
+      ? [...CAMPAIGN_ROUTE_NAMES]
+      : [options.route as CampaignRouteName];
+    return await runCampaign(options, routes);
+  } catch (error) {
+    console.error(`执行失败：${error instanceof Error ? error.message : String(error)}`);
+    return 1;
   }
-  const routes: CampaignRouteName[] = options.route === 'all'
-    ? [...CAMPAIGN_ROUTE_NAMES]
-    : [options.route as CampaignRouteName];
-  return runCampaign(options, routes);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

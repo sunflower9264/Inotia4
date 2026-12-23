@@ -350,7 +350,7 @@ export class CampaignCoverageLedger {
       if (['active', 'ready', 'completed'].includes(progress.status) || progress.completedCycles > 0) {
         this.executedSets.quests.add(id);
       }
-      if (progress.completedCycles >= 2) this.executedSets.repeatQuests.add(id);
+      if (progress.completedCycles >= 2 && this.expected.repeatQuests.includes(id)) this.executedSets.repeatQuests.add(id);
     }
 
     for (const encounter of session.storyWorld.encounterStatuses().values()) {
