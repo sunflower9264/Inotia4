@@ -13,6 +13,10 @@
 3. **方案二：建立可复现自动通关测试**
    [02-automated-story-playthrough-plan.md](02-automated-story-playthrough-plan.md) 基于真实 `Session`、`StoryDirector`、`StoryRuntime`、`GameUI`、剧情演出逻辑、遭遇战与寻路规则，构建确定性的无头自动玩家。它使用玩家可达动作推进任务，按 4 条结局路线、抉择分叉、重复任务、跨章重置、7 职业和存档检查点运行，并把检出的问题记入故障台账，按根因修复。
 
+## 旧测试清理与迁移
+
+旧的主线剧情、演出和负面集成测试的后续处理见 [05-legacy-story-test-migration-plan.md](05-legacy-story-test-migration-plan.md)：先删除重复和只锁静态数据的旧断言，再只为保留下来的独特行为生成合法存档并改用真实玩家动作，最后把强制接口调用清到只剩 API 契约测试。
+
 ## 明确的验收边界
 
 - 自动化测试覆盖可以证明的部分：任务能否自然接取、推进和交付，事件与遭遇战能否触发，地图连通与交互优先级，舞台演员显隐与走位，跳过等价性，存读档恢复，DOM 面板点击链，资源目录完整性。
