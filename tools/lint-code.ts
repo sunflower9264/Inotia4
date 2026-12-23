@@ -71,6 +71,22 @@ const BROWSER_MODULE_PATTERN = /^(?:playwright|@playwright\/test|puppeteer|puppe
 const BROWSER_BINARY_PATTERN = /\b(?:chromium|google-chrome|chrome|firefox|playwright|puppeteer)\b/i;
 const SPAWN_CALLS = new Set<string>(['spawn', 'spawnSync', 'exec', 'execSync', 'execFile', 'execFileSync']);
 const DEBUG_OVERRIDE_METHODS = new Set<string>(['forceAvailable', 'forceProgress', 'installTrustedState']);
+const SEQUEL_STORY_FORBIDDEN_LITERALS = new Set<string>(['script-complete', 'item-give', 'money-give']);
+const SEQUEL_STORY_DIRECT_STATE_CALLS = new Set<string>(['applyStoryCommands', 'recordQuestFact']);
+
+function isSequelStoryTestFile(rel: string): boolean {
+  if (rel === 'tests/support/sequel-test-helpers.ts') return true;
+  const base = path.posix.basename(rel);
+  return path.posix.dirname(rel) === 'tests' && base.startsWith('sequel-') && base.endsWith('.test.ts');
+}
+
+function isSequelDirectStoryStateCall(callee: string): boolean {
+  const method = callee.split('.').at(-1) ?? '';
+  if (SEQUEL_STORY_DIRECT_STATE_CALLS.has(method)) return true;
+  if (/(?:^|\.)director\.notify$/.test(callee)) return true;
+  if (/(?:^|\.)session\.mark$/.test(callee)) return true;
+  return false;
+}
 
 interface LintRatchet {
   files?: Readonly<Record<string, Readonly<Record<string, number>>>>;
@@ -640,6 +656,7 @@ function lintResolvedCode(rootDir: string, files: readonly string[]): LintViolat
     const isRendering = rel.startsWith('src/rendering/') && !DIRECT_SCENE_LOAD_ALLOWLIST.has(rel);
     const isInSrc = rel.startsWith('src/');
     const isTestSupport = rel.startsWith('tests/support/') || rel.startsWith('tests/helpers/');
+    const isSequelStoryFile = isSequelStoryTestFile(rel);
     const overrideCounts = new Map<string, number>();
     const ratchetEntry = ratchet.files?.[rel] ?? {};
     const prototypeAliases = isTests ? collectPrototypeAliases(sourceFile) : new Set<string>();
@@ -740,6 +757,28 @@ function lintResolvedCode(rootDir: string, files: readonly string[]): LintViolat
         const inner = content.slice(node.block.getStart(sourceFile) + 1, node.block.getEnd() - 1).trim();
         if (!inner) {
           violations.push({ file: rel, line, rule: 'no-empty-catch', message: 'Empty catch block without explanatory comment' });
+        }
+      }
+
+      if (isSequelStoryFile) {
+        if (
+          (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+          SEQUEL_STORY_FORBIDDEN_LITERALS.has(node.text)
+        ) {
+          violations.push({
+            file: rel,
+            line,
+            rule: 'no-sequel-fake-story-state',
+            message: `Sequel story tests must use real player actions instead of ${node.text}`,
+          });
+        }
+        if (ts.isCallExpression(node) && isSequelDirectStoryStateCall(calleeText(node.expression, sourceFile))) {
+          violations.push({
+            file: rel,
+            line,
+            rule: 'no-sequel-fake-story-state',
+            message: 'Sequel story tests must use real player actions instead of direct story state commands',
+          });
         }
       }
 

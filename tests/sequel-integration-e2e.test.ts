@@ -8,15 +8,17 @@ import { findVisibleEntity } from './support/quest-content-helpers.ts';
 import {
   acceptAvailableQuest,
   activeEncounterByPrefix,
+  advanceSequelQuest,
   bfsReachableMaps,
   completeQuest453,
+  driveTrueEndingHooks,
   eventOf,
   exitAvailableInSession,
   interactPlacement,
   loseActiveEncounter,
+  NEUTRAL_SEQUEL_CHOICES,
   placeAt,
   sequelContent as content,
-  setFlags,
   winActiveEncounter,
   withRuntime,
   type SequelProgressThrough,
@@ -49,21 +51,25 @@ test('原版终局无缝交接续篇（quest-453 -> event-548 -> #S01 门外的�
     },
   );
 
-  await withRuntime(async h => {
+  const savedAfterHandover = await withRuntime(async h => {
     await completeQuest453(h);
     assert.equal(h.session.status('quest-seq-01'), 'active');
-    const startPopups = h.log.popups.filter(popup => popup.kind === 'start' && popup.questId === 'quest-seq-01').length;
-
-    await h.director.notify('event', 'event-548', h.session.storyWorld.currentLocation?.map);
-    await h.settle();
-    assert.equal(h.session.status('quest-seq-01'), 'active', '重复通知已完成事件不得重复接取续篇首任务');
+    return h.saveGame();
+  });
+  await withRuntime(async h => {
+    assert.equal(h.session.status('quest-seq-01'), 'active', '读档后应保留已自动接取的续篇首任务');
     assert.equal(
       h.log.popups.filter(popup => popup.kind === 'start' && popup.questId === 'quest-seq-01').length,
-      startPopups,
-      '重复通知不得重复弹出同一任务的开始提示',
+      0,
+      '读档不得重复弹出同一任务的开始提示',
+    );
+    assert.equal(
+      h.session.runtimeState.completedEvents.filter(id => id === 'event-548').length,
+      1,
+      '读档后 event-548 应保持完成且不重演',
     );
     assert.deepEqual(h.log.errors, []);
-  });
+  }, { saved: JSON.parse(JSON.stringify(savedAfterHandover)) as typeof savedAfterHandover });
 });
 
 test('通关后世界通路与全续篇地图 100% BFS 可达性（含黑暗空间双向裂隙，零豁免）', async () => {
@@ -101,10 +107,7 @@ test('通关后世界通路与全续篇地图 100% BFS 可达性（含黑暗空�
     assert.equal(exitAvailableInSession(h, 'sanctus-church', churchRift), false, '完成 #S67 前黑暗空间裂隙应关闭');
     assert.equal(exitAvailableInSession(h, 'dark-space-b5a13a13', darkReturn), true, '黑暗空间返回出口必须始终开放');
 
-    h.director.holdTriggers();
-    acceptAvailableQuest(h, 'quest-seq-67');
-    h.session.applyStoryCommands([{ type: 'quest', command: { type: 'script-complete', quest: 'quest-seq-67' } }]);
-    h.director.releaseTriggers();
+    await advanceSequelQuest(h, 67, NEUTRAL_SEQUEL_CHOICES);
     assert.equal(h.session.status('quest-seq-67'), 'completed');
     assert.equal(exitAvailableInSession(h, 'sanctus-church', churchRift), true, '结算 #S67 后黑暗空间裂隙应开启');
 
@@ -217,7 +220,7 @@ test('原版 Boss 战斗事件地图限定与 event-546 防劫持：在 #S66 圣
     assert.ok(enc66?.spawns.some(s => s.enemyId === 'enemy-shadow-of-darkness-1'));
 
     await winActiveEncounter(h, 'event-seq-66-battle');
-    assert.equal(h.session.runtimeState.completedEvents.includes('event-546'), false, '#S66 严禁误触发 event-546');
+    assert.equal(h.log.eventsCompleted.includes('event-546'), false, '#S66 严禁误触发 event-546');
     assert.ok(h.session.runtimeState.completedEvents.includes('event-seq-66-complete'));
     assert.equal(h.session.status('quest-seq-66'), 'completed');
     assert.equal(h.session.storyWorld.currentLocation?.map, 'sanctus-church', '#S66 胜利后应留在 sanctus-church');
@@ -234,7 +237,7 @@ test('原版 Boss 战斗事件地图限定与 event-546 防劫持：在 #S66 圣
     assert.ok(enc70?.spawns.some(s => s.enemyId === 'enemy-shadow-of-darkness-1'));
 
     await winActiveEncounter(h, 'event-seq-70-battle');
-    assert.equal(h.session.runtimeState.completedEvents.includes('event-546'), false, '#S70 严禁误触发 event-546');
+    assert.equal(h.log.eventsCompleted.includes('event-546'), false, '#S70 严禁误触发 event-546');
     assert.ok(h.session.runtimeState.completedEvents.includes('event-seq-70-complete'));
     assert.equal(h.session.status('quest-seq-70'), 'completed');
     assert.deepEqual(h.log.errors, []);
@@ -243,17 +246,8 @@ test('原版 Boss 战斗事件地图限定与 event-546 防劫持：在 #S66 圣
 
 test('终局连贯实机 E2E（#S67 -> #S68 -> #S69 -> #S70 -> 真结局）：自动传送入黑暗空间并最终落脚 berkel-capital@(344,312)', async () => {
   await withRuntime(async h => {
-    h.director.holdTriggers();
-    setFlags(h, [
-      'story:sequel:all-prisoners-saved',
-      'story:sequel:cindy-truth',
-      'story:sequel:confession-accepted',
-      'story:sequel:mirror-accepted',
-      'story:sequel:confessed-to-snow-elves',
-      'story:sequel:sword-reforged',
-    ]);
+    await driveTrueEndingHooks(h);
     acceptAvailableQuest(h, 'quest-seq-67');
-    h.director.releaseTriggers();
 
     h.queueChoices('opt-0');
     await interactPlacement(h, 'story-npc-seq-67-target');
@@ -280,7 +274,7 @@ test('终局连贯实机 E2E（#S67 -> #S68 -> #S69 -> #S70 -> 真结局）：�
     await interactPlacement(h, 'story-npc-seq-70-target', { moveToMap: false });
     await winActiveEncounter(h, 'event-seq-70-battle');
 
-    assert.equal(h.session.runtimeState.completedEvents.includes('event-546'), false);
+    assert.equal(h.log.eventsCompleted.includes('event-546'), false);
     assert.equal(h.session.status('quest-seq-70'), 'completed');
     assert.ok(h.session.runtimeState.completedEvents.includes('event-seq-70-end-true'));
     assert.equal(h.session.flags.has('story:sequel:ending-true'), true);

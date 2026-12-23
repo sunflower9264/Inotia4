@@ -6,40 +6,24 @@ import { findVisibleEntity, type QuestHarness } from './support/quest-content-he
 import {
   acceptAvailableQuest,
   activeEncounterByPrefix,
+  driveBaneHook,
+  driveCindyHook,
+  driveConfessionHook,
+  driveMirrorHook,
+  drivePrisonEscapeToQuest83,
+  driveRedHatHook,
+  driveRofiHook,
+  eventOf,
   FORBIDDEN_META_TEXT_RE,
   interactPlacement,
   PATCHED_EARLY_HOOK_SCRIPTS,
   placeAt,
   recordStageActors,
   sequelContent as content,
-  setFlags,
   winActiveEncounter,
   withRuntime,
   type SequelProgressThrough,
 } from './support/sequel-test-helpers.ts';
-
-function prepareQuest219Ready(h: QuestHarness): void {
-  acceptAvailableQuest(h, 'quest-214');
-  if (h.session.status('quest-214') !== 'ready') {
-    h.session.applyStoryCommands([{ type: 'item-give', item: 'prescription', quantity: 1 }]);
-  }
-  assert.equal(h.session.status('quest-214'), 'ready', 'quest-214 交付处方后应 ready');
-  assert.equal(h.session.complete('quest-214'), true, '应完成 quest-214');
-
-  acceptAvailableQuest(h, 'quest-215');
-  h.session.applyStoryCommands([{ type: 'quest', command: { type: 'script-complete', quest: 'quest-215' } }]);
-  assert.equal(h.session.status('quest-215'), 'completed', 'quest-215 应完成');
-
-  acceptAvailableQuest(h, 'quest-216');
-  if (h.session.status('quest-216') !== 'ready') {
-    h.session.applyStoryCommands([{ type: 'item-give', item: 'oogle-queen-s-charm-pouch', quantity: 1 }]);
-  }
-  assert.equal(h.session.status('quest-216'), 'ready', 'quest-216 交付魔力袋后应 ready');
-  assert.equal(h.session.complete('quest-216'), true, '应完成 quest-216');
-
-  acceptAvailableQuest(h, 'quest-219');
-  assert.equal(h.session.status('quest-219'), 'ready', 'quest-219 接取后应 ready');
-}
 
 type PresentationAction = StoryNode['presentation'][number];
 
@@ -48,10 +32,7 @@ async function runRedHatHookAndPrisonEscape(choice: 'opt-0' | 'opt-1') {
   let recordingEvent141 = false;
   return withRuntime(
     async h => {
-      placeAt(h, 'redhoods-boss-room-c9f73fd1', 152, 168);
-      h.queueChoices(choice);
-      await h.director.notify('battle', 'defeat:enemy-redhood-bandits-boss-1', 'redhoods-boss-room-c9f73fd1');
-      await h.settle();
+      await driveRedHatHook(h, choice === 'opt-0' ? 'spared' : 'killed');
       assert.ok(h.session.runtimeState.completedEvents.includes('event-135'), 'event-135 应完成');
 
       const sparedFlag = h.session.flags.has('story:sequel:red-hat-spared');
@@ -95,60 +76,59 @@ async function runRedHatHookAndPrisonEscape(choice: 'opt-0' | 'opt-1') {
 
 async function runEvent142WithRedHatFlag(flag: 'story:sequel:red-hat-spared' | 'story:sequel:red-hat-killed') {
   const stageActions: PerformanceAction[] = [];
+  let recording = false;
   return withRuntime(
     async h => {
-      h.director.holdTriggers();
-      setFlags(h, [flag]);
-      acceptAvailableQuest(h, 'quest-83');
-      h.placeAtDestination({ map: 'pendrik-village-14276a64', x: 88, y: 200, facing: 'south' });
-      h.director.releaseTriggers();
+      await driveRedHatHook(h, flag === 'story:sequel:red-hat-spared' ? 'spared' : 'killed');
+      await drivePrisonEscapeToQuest83(h);
 
-      await h.director.enterRegion('event-142', 'pendrik-village-14276a64');
+      const dialogueStart = h.log.dialogues.length;
+      recording = true;
+      placeAt(h, 'pendrik-village-14276a64', 88, 200);
+      assert.equal(await h.fireStoryEvent(eventOf('event-142')), true, '应触发 event-142');
       await h.settle();
+      recording = false;
       assert.deepEqual(h.log.errors, []);
       return {
         completed: h.session.runtimeState.completedEvents.includes('event-142'),
         bossAppeared: recordStageActors(stageActions).has('redhood-bandits-boss-5083cde5'),
-        bossSpoke: h.log.dialogues.some(line => line.speaker.includes('头领')),
+        bossSpoke: h.log.dialogues.slice(dialogueStart).some(line => line.speaker.includes('头领')),
       };
     },
-    { onStageAction: action => { stageActions.push(action); } },
+    { onStageAction: action => { if (recording) stageActions.push(action); } },
   );
 }
 
 async function runEvent147WithRedHatFlag(flag: 'story:sequel:red-hat-spared' | 'story:sequel:red-hat-killed') {
   const stageActions: PerformanceAction[] = [];
+  let recording = false;
   return withRuntime(
     async h => {
-      h.director.holdTriggers();
-      setFlags(h, [flag]);
-      h.session.applyStoryCommands([{ type: 'choice', choice: 'choice-6', value: 'option-0' }]);
-      h.director.releaseTriggers();
+      await driveRedHatHook(h, flag === 'story:sequel:red-hat-spared' ? 'spared' : 'killed');
+      await driveBaneHook(h, 'spared');
 
-      await h.director.notify('choice', 'choice-6', h.session.storyWorld.currentLocation?.map);
+      const dialogueStart = h.log.dialogues.length;
+      h.queueChoices('option-0');
+      placeAt(h, 'south-pendrik-6312caf9', 488, 90);
+      recording = true;
+      assert.equal(await h.fireStoryEvent(eventOf('event-193')), true, '应触发 event-193');
       await h.settle();
+      recording = false;
       assert.deepEqual(h.log.errors, []);
       return {
         completed: h.session.runtimeState.completedEvents.includes('event-147'),
         bossAppeared: recordStageActors(stageActions).has('redhood-bandits-boss-5083cde5'),
-        bossSpoke: h.log.dialogues.some(line => line.speaker.includes('头领')),
+        bossSpoke: h.log.dialogues.slice(dialogueStart).some(line => line.speaker.includes('头领')),
       };
     },
-    { onStageAction: action => { stageActions.push(action); } },
+    { onStageAction: action => { if (recording) stageActions.push(action); } },
   );
 }
 
-async function runConfessionBranch(priorFlags: readonly string[], choice: 'opt-0' | 'opt-1') {
+async function runConfessionBranch(cindyFlag: 'truth' | 'lied', choice: 'opt-0' | 'opt-1') {
   return withRuntime(async h => {
-    h.director.holdTriggers();
-    setFlags(h, priorFlags);
-    acceptAvailableQuest(h, 'quest-315');
-    h.placeAtDestination({ map: 'road-of-truth-4458f0db', x: 248, y: 184, facing: 'south' });
-    h.director.releaseTriggers();
-
-    h.queueChoices(choice);
-    await h.director.enterRegion('event-372', 'road-of-truth-4458f0db');
-    await h.settle();
+    await driveCindyHook(h, cindyFlag);
+    await driveConfessionHook(h, choice === 'opt-0' ? 'accepted' : 'declined');
     assert.deepEqual(h.log.errors, []);
 
     return {
@@ -190,13 +170,7 @@ function scanPresentationAction(
 test('早中期抉择 Hook 1（event-quest-29-negotiation）：逼供写入 rofi-threatened，买路写入 rofi-bribed', async () => {
   await withRuntime(async h => {
     assert.equal(h.session.status('quest-29'), 'available');
-    placeAt(h, 'goblin-s-lair-2-86774f0b', 152, 104);
-    h.queueChoices('threaten');
-    const robbie = findVisibleEntity(h, 'goblin-s-lair-2-86774f0b', 'chef-robbie-3401d91d', 'npc-164');
-    await h.director.interact(robbie, content.world.actors[robbie.actor]!);
-    await h.settle();
-
-    await winActiveEncounter(h, 'event-quest-29-guards-battle');
+    await driveRofiHook(h, 'threaten');
     assert.equal(h.session.flags.has('story:sequel:rofi-threatened'), true);
     assert.equal(h.session.flags.has('story:sequel:rofi-bribed'), false);
     assert.deepEqual(h.log.errors, []);
@@ -204,13 +178,7 @@ test('早中期抉择 Hook 1（event-quest-29-negotiation）：逼供写入 rofi
 
   await withRuntime(async h => {
     assert.equal(h.session.status('quest-29'), 'available');
-    h.session.applyStoryCommands([{ type: 'money-give', amount: 150 }]);
-    placeAt(h, 'goblin-s-lair-2-86774f0b', 152, 104);
-    h.queueChoices('bribe');
-    const robbie = findVisibleEntity(h, 'goblin-s-lair-2-86774f0b', 'chef-robbie-3401d91d', 'npc-164');
-    await h.director.interact(robbie, content.world.actors[robbie.actor]!);
-    await h.settle();
-
+    await driveRofiHook(h, 'bribe');
     assert.equal(h.session.flags.has('story:sequel:rofi-bribed'), true);
     assert.equal(h.session.flags.has('story:sequel:rofi-threatened'), false);
     assert.deepEqual(h.log.errors, []);
@@ -319,21 +287,13 @@ test('早中期抉择 Hook 4（event-174）：如实上报写入 purge-warned，
 
 test('早中期抉择 Hook 5（event-256）：坦白身份写入 cindy-truth，继续隐瞒写入 cindy-lied', async () => {
   const cases = [
-    { choice: 'opt-0' as const, expected: 'story:sequel:cindy-truth', opposite: 'story:sequel:cindy-lied' },
-    { choice: 'opt-1' as const, expected: 'story:sequel:cindy-lied', opposite: 'story:sequel:cindy-truth' },
+    { choice: 'truth' as const, expected: 'story:sequel:cindy-truth', opposite: 'story:sequel:cindy-lied' },
+    { choice: 'lied' as const, expected: 'story:sequel:cindy-lied', opposite: 'story:sequel:cindy-truth' },
   ];
 
   for (const spec of cases) {
     await withRuntime(async h => {
-      h.director.holdTriggers();
-      prepareQuest219Ready(h);
-      h.placeAtDestination({ map: 'rinoen-village-07e6707c', x: 152, y: 200, facing: 'south' });
-      h.director.releaseTriggers();
-
-      h.queueChoices(spec.choice);
-      await h.director.enterRegion('event-256', 'rinoen-village-07e6707c');
-      await h.settle();
-
+      await driveCindyHook(h, spec.choice);
       assert.ok(h.session.runtimeState.completedEvents.includes('event-256'));
       assert.equal(h.session.flags.has(spec.expected), true);
       assert.equal(h.session.flags.has(spec.opposite), false);
@@ -343,19 +303,19 @@ test('早中期抉择 Hook 5（event-256）：坦白身份写入 cindy-truth，�
 });
 
 test('早中期抉择 Hook 6（event-372）：回应告白双向标记生效，且 cindy-truth 跳过凯恩震惊身份台词', async () => {
-  const liedAccept = await runConfessionBranch(['story:sequel:cindy-lied'], 'opt-0');
+  const liedAccept = await runConfessionBranch('lied', 'opt-0');
   assert.equal(liedAccept.eventCompleted, true);
   assert.equal(liedAccept.shockedLineSpoken, true);
   assert.equal(liedAccept.acceptedFlag, true);
   assert.equal(liedAccept.declinedFlag, false);
 
-  const truthDecline = await runConfessionBranch(['story:sequel:cindy-truth'], 'opt-1');
+  const truthDecline = await runConfessionBranch('truth', 'opt-1');
   assert.equal(truthDecline.eventCompleted, true);
   assert.equal(truthDecline.shockedLineSpoken, false);
   assert.equal(truthDecline.acceptedFlag, false);
   assert.equal(truthDecline.declinedFlag, true);
 
-  const truthAccept = await runConfessionBranch(['story:sequel:cindy-truth'], 'opt-0');
+  const truthAccept = await runConfessionBranch('truth', 'opt-0');
   assert.equal(truthAccept.eventCompleted, true);
   assert.equal(truthAccept.shockedLineSpoken, false);
   assert.equal(truthAccept.acceptedFlag, true);
@@ -369,26 +329,19 @@ test('早中期抉择 Hook 7（event-370）：直面体内黑暗三选项分别�
     'story:sequel:mirror-submitted',
   ] as const;
   const cases = [
-    { choice: 'opt-0' as const, expected: 'story:sequel:mirror-denied' },
-    { choice: 'opt-1' as const, expected: 'story:sequel:mirror-accepted' },
-    { choice: 'opt-2' as const, expected: 'story:sequel:mirror-submitted' },
+    { choice: 'denied' as const, expected: 'story:sequel:mirror-denied' },
+    { choice: 'accepted' as const, expected: 'story:sequel:mirror-accepted' },
+    { choice: 'submitted' as const, expected: 'story:sequel:mirror-submitted' },
   ];
 
   for (const spec of cases) {
     await withRuntime(async h => {
-      placeAt(h, 'room-of-trials-14ea25e4', 200, 200);
-      h.queueChoices(spec.choice);
-      await h.director.notify('battle', 'health-below-30:enemy-doppelganger-1', 'room-of-trials-14ea25e4');
-      await h.settle();
-
-      assert.ok(activeEncounterByPrefix(h, 'event-370-battle'), '抉择后应开启试炼之屋镜像决战');
+      await driveMirrorHook(h, spec.choice);
+      assert.ok(h.session.runtimeState.completedEvents.includes('event-370'));
       assert.deepEqual(
         mirrorFlags.filter(flag => h.session.flags.has(flag)),
         [spec.expected],
       );
-
-      await winActiveEncounter(h, 'event-370-battle');
-      assert.ok(h.session.runtimeState.completedEvents.includes('event-370'));
       assert.deepEqual(h.log.errors, []);
     });
   }
@@ -402,6 +355,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
     readonly phase: 'accept' | 'complete';
     readonly placementId: string;
     readonly flag: string;
+    readonly produceFlag: (h: QuestHarness) => Promise<void>;
     readonly choice?: string;
     readonly expectedWhenSet: string;
     readonly expectedWhenUnset?: string;
@@ -413,6 +367,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
       phase: 'complete',
       placementId: 'story-npc-seq-12-target',
       flag: 'story:sequel:cindy-truth',
+      produceFlag: h => driveCindyHook(h, 'truth'),
       expectedWhenSet: '我早该知道你不是贝勒塞的人了。不过……你那时候没有骗我，这就够了。',
     },
     {
@@ -422,6 +377,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
       phase: 'accept',
       placementId: 'story-npc-seq-15-giver',
       flag: 'story:sequel:bane-spared',
+      produceFlag: h => driveBaneHook(h, 'spared'),
       expectedWhenSet: '先前囤粮盘剥村子的贝恩，前阵子被人打晕',
     },
     {
@@ -431,6 +387,10 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
       phase: 'complete',
       placementId: 'story-npc-seq-39-target',
       flag: 'story:sequel:confession-accepted',
+      produceFlag: async h => {
+        await driveCindyHook(h, 'truth');
+        await driveConfessionHook(h, 'accepted');
+      },
       choice: 'opt-0',
       expectedWhenSet: '那时候你说不会离开。现在换我留在这里等你出来，凯恩。',
       expectedWhenUnset: '我知道你从不轻易答应谁，也不是要你替我背什么责任。',
@@ -442,6 +402,7 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
       phase: 'accept',
       placementId: 'story-npc-seq-60-giver',
       flag: 'story:sequel:red-hat-spared',
+      produceFlag: h => driveRedHatHook(h, 'spared'),
       expectedWhenSet: '别紧张，不是来抢劫的。',
     },
   ];
@@ -449,15 +410,13 @@ test('早中期抉择在续篇第 1–4 章实机回调分支生效（Ch1 鑫迪
   for (const spec of scenarios) {
     const run = (withFlag: boolean) =>
       withRuntime(async h => {
-        h.director.holdTriggers();
-        if (withFlag) setFlags(h, [spec.flag]);
+        if (withFlag) await spec.produceFlag(h);
+        const dialogueStart = h.log.dialogues.length;
         if (spec.phase === 'complete') acceptAvailableQuest(h, spec.questId);
-        h.director.releaseTriggers();
-
         if (spec.choice) h.queueChoices(spec.choice);
         await interactPlacement(h, spec.placementId);
         assert.deepEqual(h.log.errors, [], `${spec.label} 不应产生运行错误`);
-        return h.log.dialogues.map(line => line.text);
+        return h.log.dialogues.slice(dialogueStart).map(line => line.text);
       }, { progressThrough: spec.progressThrough });
 
     const linesWithFlag = await run(true);

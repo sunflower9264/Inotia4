@@ -256,3 +256,34 @@ test('超过基线上限或基线文件缺失时报错', t => {
   assert.equal(leaks.length, 1);
   assert.match(leaks[0]!.message, /forceProgress calls 2 exceed frozen allowance 1/);
 });
+test('续篇剧情测试与共享驱动禁止 script-complete 伪完成与直接剧情状态命令', t => {
+  const root = createFixture(t, {
+    files: {
+      'tests/sequel-fake.test.ts': [
+        'export function fake(',
+        '  session: {',
+        '    applyStoryCommands: (commands: unknown[]) => void;',
+        '    recordQuestFact: (...args: unknown[]) => void;',
+        '    mark: (flag: string) => void;',
+        '  },',
+        '  director: { notify: (...args: unknown[]) => void },',
+        ') {',
+        '  session.applyStoryCommands([{ type: "quest", command: { type: "script-complete", quest: "quest-seq-01" } }]);',
+        '  session.applyStoryCommands([{ type: "flag", flag: "story:test", value: true }]);',
+        '  session.applyStoryCommands([{ type: "item-give", item: "x", quantity: 1 }]);',
+        '  session.applyStoryCommands([{ type: "money-give", amount: 100 }]);',
+        '  session.recordQuestFact("defeat", "enemy-1");',
+        '  session.mark("story:test");',
+        '  director.notify("event", "event-548", "map");',
+        '}',
+        '',
+      ].join('\n'),
+      'tests/support/sequel-test-helpers.ts': 'export const fake = "script-complete";\n',
+      'tests/other-story.test.ts': 'export const allowed = "script-complete";\n',
+    },
+  });
+  const hits = lintCode(root).filter(violation => violation.rule === 'no-sequel-fake-story-state');
+  assert.equal(hits.filter(violation => violation.file === 'tests/sequel-fake.test.ts').length, 10);
+  assert.equal(hits.filter(violation => violation.file === 'tests/support/sequel-test-helpers.ts').length, 1);
+  assert.equal(hits.some(violation => violation.file === 'tests/other-story.test.ts'), false);
+});
