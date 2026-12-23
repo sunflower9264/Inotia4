@@ -36413,6 +36413,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem1:report-1=true)",
       "script": "event-453"
     },
@@ -36430,6 +36431,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem1:report-2=true)",
       "script": "event-454"
     },
@@ -36447,6 +36449,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem1:report-3=true)",
       "script": "event-455"
     },
@@ -36684,6 +36687,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem2:report-1=true)",
       "script": "event-469"
     },
@@ -36719,6 +36723,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem2:report-2=true)",
       "script": "event-470"
     },
@@ -36736,6 +36741,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem2:report-3=true)",
       "script": "event-471"
     },
@@ -37150,6 +37156,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem3:report-1=true)",
       "script": "event-494"
     },
@@ -37167,6 +37174,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem3:report-2=true)",
       "script": "event-495"
     },
@@ -37184,6 +37192,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem3:report-3=true)",
       "script": "event-496"
     },
@@ -37519,6 +37528,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem4:report-1=true)",
       "script": "event-513"
     },
@@ -37536,6 +37546,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem4:report-2=true)",
       "script": "event-514"
     },
@@ -37553,6 +37564,7 @@
       "entity": null,
       "region": null,
       "repeat": true,
+      "priority": 1,
       "condition": "(flag:story:mem4:report-3=true)",
       "script": "event-515"
     },

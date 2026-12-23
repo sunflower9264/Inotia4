@@ -45,6 +45,7 @@ export interface EventContractEntry {
   entity: string | null;
   region: string | null;
   repeat: boolean;
+  priority?: number;
   condition: string;
   script: string;
 }
@@ -481,6 +482,7 @@ export function buildStoryContractSnapshot(campaign: ParsedCampaign): StoryContr
       entity: event.entity ?? null,
       region: event.region ? `${event.region.x},${event.region.y},${event.region.width}x${event.region.height}` : null,
       repeat: !!event.repeat,
+      ...(event.priority !== undefined ? { priority: event.priority } : {}),
       condition: formatCondition(event.condition),
       script: event.script,
     };
