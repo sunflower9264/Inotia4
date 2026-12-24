@@ -126,6 +126,7 @@ async function summonWorld(withOrdinary = false) {
   session.skills.maxAll();
   session.skills.bar().assign(0, 1, { kind: 'skill', id: 'hell-s-pawn' });
   const map: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'summon-test',
     name: 'summon-test',
     width: 320,

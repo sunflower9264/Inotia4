@@ -579,6 +579,7 @@ async function createSummonCombatFixture(){
   session.party!.deployFirstAvailable(ally.id);
   const actor=catalog.classes.find(entry=>entry.id===ally.classId)!.actor;
   const map={
+    climate: 'sheltered' as const,
     id:'summon-state-map',name:'summon-state-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'wolf',enemyId:'enemy-wolf-1',x:220,y:220,respawn:false as const}],

@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import {groundLootFor} from '../src/domain/ground-loot.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,14 +31,14 @@ const makeSession=(content=campaign)=>{
 };
 function clearByStory(session:Session,next:WorldMap,enemyId:string){
   session.applyStoryCommands([{type:'world',command:{kind:'remove-enemy',enemyId,map:next.id,all:true}}]);
-  const previous=new WorldEnemyRoster(session,next,[]);
+  const previous=new WorldEnemyRoster(session,next,[], undefined, undefined, loadDropCatalog().breakables);
   applyStoryEnemyRemovals(session,next.id,previous.enemies,key=>previous.removeEnemy(key));
 }
 function restoredTurtles(){
   const original=makeSession();clearByStory(original,map,turtleId);
   assert.equal(original.accept('quest-357'),true);
   const session=makeSession();session.restoreState(JSON.parse(JSON.stringify(original.captureState())));
-  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,drops.questItems));
+  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,drops.questItems), undefined, loadDropCatalog().breakables);
   return {session,roster};
 }
 function combat(session:Session,roster:WorldEnemyRoster,enemyId=turtleId,next=map,key?:string){
@@ -173,7 +174,7 @@ test('quest completion invalidates same-frame candidates and delayed hits while 
   assert.equal(roster.isPresent(enemy.key),true);
   assert.equal(session.storyWorld.visible(enemy.key),false,'任务没有改写剧情原始状态');
   session.enterMap('other-map');
-  const returning=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,drops.questItems));
+  const returning=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,drops.questItems), undefined, loadDropCatalog().breakables);
   assert.equal(returning.isPresent(enemy.key),true,'换图回来仍按有效任务生成');
 });
 
@@ -217,7 +218,7 @@ test('presence queries use only already chosen breakable identities and do not p
   ]} as unknown as WorldMap;
   session.storyWorld.apply({kind:'hide',id:'later'});
   let rolls=0;
-  const roster=new WorldEnemyRoster(session,next,[],undefined,()=>{rolls++;return 0;});
+  const roster=new WorldEnemyRoster(session,next,[],undefined,()=>{rolls++;return 0;}, loadDropCatalog().breakables);
   const firstIdentity=roster.enemy('first')!.enemyId,baseline=rolls;
   session.storyWorld.apply({kind:'show',id:'later'});
   const before=session.captureState();
@@ -231,7 +232,7 @@ test('presence queries use only already chosen breakable identities and do not p
 test('an explicit story encounter remains removed even when an active quest needs the same enemy',()=>{
   const {session}=restoredTurtles();
   session.storyWorld.apply({kind:'encounter',encounter:{id:'turtles',map:map.id,status:'active',spawns:[{id:'one',enemyId:turtleId,x:32,y:32}]}});
-  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,drops.questItems));
+  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,drops.questItems), undefined, loadDropCatalog().breakables);
   const key=encounterSpawnId('turtles','one');
   assert.equal(roster.isPresent(key),true);
   session.removeStoryEnemy(key);
@@ -242,7 +243,7 @@ test('an explicit story encounter remains removed even when an active quest need
 test('an encounter result immediately excludes its old instance and blocks late damage before projection catches up',()=>{
   const {session}=restoredTurtles();
   session.storyWorld.apply({kind:'encounter',encounter:{id:'finished-turtles',map:map.id,status:'active',spawns:[{id:'one',enemyId:turtleId,x:32,y:32}]}});
-  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,drops.questItems));
+  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,drops.questItems), undefined, loadDropCatalog().breakables);
   const key=encounterSpawnId('finished-turtles','one');
   const definition=battle.enemies.find(enemy=>enemy.id===turtleId)!;
   const {harness}=combat(session,roster);
@@ -263,7 +264,7 @@ test('a quest-restored capture target converts once without rechecking raw story
   const enemyId='enemy-jagged-teeth-rats-1';
   session.applyStoryCommands([{type:'travel',destination:{map:next.id,x:32,y:32,facing:'south'}}]);
   clearByStory(session,next,enemyId);session.accept(captureQuest.id);
-  const roster=new WorldEnemyRoster(session,next,[],new QuestEnemyWatch(session,drops.questItems));
+  const roster=new WorldEnemyRoster(session,next,[],new QuestEnemyWatch(session,drops.questItems), undefined, loadDropCatalog().breakables);
   const {harness,pendingDefeats,director,enemy,strike,skillEvent}=combat(session,roster,enemyId,next);
   director.healthChanged=(id:string,_before:number,_after:number,_max:number,source:{id:string;map:string;x:number;y:number})=>session.weakenQuestTarget(id,source,_before,_after,_max);
   strike(100000);strike(100000);

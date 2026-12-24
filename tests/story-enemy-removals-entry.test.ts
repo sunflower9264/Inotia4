@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BattleCharacter } from '../src/domain/character-stats.ts';
@@ -36,6 +37,7 @@ const campaign = loadCampaignCatalog(), companions = loadCompanionCatalog();
 
 function mapWithCursedCreatures(): WorldMap {
   return {
+    climate: 'sheltered' as const,
     id: 'secret-sanctum-1-86626b1e', name: '秘密圣所', width: 320, height: 320, tileSize: 16,
     columns: 20, rows: 20, blocked: Array<boolean>(400).fill(false), ground: '', canopy: '',
     features: [], entities: [], exits: [],
@@ -49,7 +51,7 @@ test('跨图剧情转场后挂载新图会消费待删敌人并清空记录', as
   const hero = new BattleCharacter('dark-knight', stats, items);
   const session = new Session(campaign, undefined, undefined, items, hero, battle, stats, companions);
   const map = mapWithCursedCreatures();
-  const roster = new WorldEnemyRoster(session, map, []);
+  const roster = new WorldEnemyRoster(session, map, [], undefined, undefined, loadDropCatalog().breakables);
   session.applyStoryCommands([
     { type: 'world', command: { kind: 'remove-enemy', enemyId: 'enemy-cursed-creature-2', map: map.id, all: true } },
   ]);

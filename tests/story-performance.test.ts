@@ -289,11 +289,13 @@ function syntheticPerfFixture() {
   // Wall separating left half (cols 0-4) from right half (cols 6-9) along col 5
   for (let row = 0; row < 10; row++) blocked[row * 10 + 5] = true;
   const mapA = {
+    climate: 'sheltered' as const,
     id: 'perf-a', name: 'A', width: 160, height: 160, tileSize: 16, columns: 10, rows: 10,
     blocked, ground: 'assets/maps/shadow-camp-ground.png', canopy: 'assets/maps/shadow-camp-canopy.png',
     features: [], entities: [{ id: 'ent-soldier', actor: 'shadow-soldier', characterId: 'npc-s', x: 24, y: 24 }], exits: [],
   };
   const mapB = {
+    climate: 'sheltered' as const,
     id: 'perf-b', name: 'B', width: 160, height: 160, tileSize: 16, columns: 10, rows: 10,
     blocked: Array<boolean>(100).fill(false), ground: 'assets/maps/shadow-camp-ground.png', canopy: 'assets/maps/shadow-camp-canopy.png',
     features: [], entities: [], exits: [],

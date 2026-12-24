@@ -77,18 +77,15 @@ function blendModeForStrategy(scene: Phaser.Scene, strategy: WeatherBlendStrateg
 
 export function createMapWeather(
   scene: Phaser.Scene,
-  map: Pick<WorldMap, 'width' | 'height' | 'weather' | 'climate'> & { readonly id?: string },
+  map: Pick<WorldMap, 'width' | 'height' | 'weather' | 'climate'>,
   options: CreateMapWeatherOptions = {},
 ): MapWeatherHandle {
-  const precipitation: PrecipitationKind | null =
-    map.climate !== undefined || options.precipitation !== undefined
-      ? resolveMapPrecipitation(map.climate, {
-          allowRandomRain: options.allowRandomRain,
-          rainChance: options.rainChance,
-          random: options.random,
-          forced: options.precipitation,
-        })
-      : null;
+  const precipitation = resolveMapPrecipitation(map.climate, {
+    allowRandomRain: options.allowRandomRain,
+    rainChance: options.rainChance,
+    random: options.random,
+    forced: options.precipitation,
+  });
 
   const placements = filterWeatherPlacementsForPrecipitation(map.weather ?? [], precipitation);
   const instances = placements.length ? createWeatherInstances(placements, map.width) : [];

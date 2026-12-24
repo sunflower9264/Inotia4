@@ -7,7 +7,6 @@ import { storyReachableMaps } from './story-script.ts';
 
 const MAX_TRAVERSED_NODES = 4000;
 
-
 function conditionQuestIds(condition: StoryCondition | undefined): string[] {
   if (!condition) return [];
   if (condition.type === 'quest') return [condition.quest];
@@ -49,8 +48,6 @@ export function localStoryScripts({ campaign, map, entities = [], completedEvent
   const actorOnMap = (actor: string | undefined, characterId?: string): boolean => local.some(entity =>
     (actor === undefined || entity.actor === actor) &&
     (characterId === undefined || (entity.characterId ?? entity.actor) === characterId));
-  const battleEnemy = (event: StoryEvent): string | undefined =>
-    battleTriggerEnemy(event.battleTrigger);
   const quests = new Map(campaign.quests.map(quest => [quest.id, quest]));
   const placeHere = (place: { type: string; map?: string; spots?: readonly { map: string }[] } | undefined): boolean =>
     place?.type === 'fixed' ? place.map === map.id
@@ -78,7 +75,7 @@ export function localStoryScripts({ campaign, map, entities = [], completedEvent
     } else if (event.source === 'interaction') {
       if (event.key === undefined || local.some(entity => entity.actor === event.key)) scripts.add(event.script);
     } else if (event.source === 'battle') {
-      const enemy = battleEnemy(event);
+      const enemy = battleTriggerEnemy(event.battleTrigger);
       if (enemy !== undefined && enemies.has(enemy)) scripts.add(event.script);
     } else if (event.source === 'quest' && questStatus) {
       const ids = conditionQuestIds(event.condition);

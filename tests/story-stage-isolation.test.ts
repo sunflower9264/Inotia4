@@ -210,7 +210,7 @@ function readGameContent<T>(file: string): T {
 }
 
 function openStageMap(id: string): WorldMap {
-  return { id, name: id, width: 1024, height: 1024, tileSize: 16, columns: 64, rows: 64,
+  return { climate: 'sheltered' as const, id, name: id, width: 1024, height: 1024, tileSize: 16, columns: 64, rows: 64,
     blocked: Array<boolean>(64 * 64).fill(false), ground: '', canopy: '', features: [], entities: [], exits: [] };
 }
 

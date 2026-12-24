@@ -40,6 +40,7 @@ export function createMiniQuestWorld(): QuestHarnessContent {
   });
 
   const makeMap = (id: string, name: string): WorldMap => ({
+    climate: 'sheltered' as const,
     id,
     name,
     width: 160,

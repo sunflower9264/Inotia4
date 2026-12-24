@@ -20,7 +20,7 @@ export interface StoryHealthWatchHost {
 export class StoryEventWatcher {
   private readonly eventsByKey = new Map<string, StoryEvent[]>();
   private readonly keylessEvents = new Map<string, StoryEvent[]>();
-  private readonly healthEventsByEnemy = new Map<string, { event: StoryEvent; enemy: string; percent: number; key: string }[]>();
+  private readonly healthEventsByEnemy = new Map<string, StoryEvent[]>();
   private observedEvents = new Set<string>();
   private observedQuests = new Map<string, string>();
   private observedQuestVersion?: number;
@@ -44,13 +44,11 @@ export class StoryEventWatcher {
         if (sourceList) sourceList.push(event);
         else this.keylessEvents.set(event.source, [event]);
       }
-      const health = event.source === 'battle' && event.battleTrigger?.kind === 'health-below'
-        ? { event, enemy: event.battleTrigger.enemy, percent: event.battleTrigger.percent, key: battleTriggerKey(event.battleTrigger) }
-        : undefined;
-      if (health) {
-        const list = this.healthEventsByEnemy.get(health.enemy);
-        if (list) list.push(health);
-        else this.healthEventsByEnemy.set(health.enemy, [health]);
+      if (event.source === 'battle' && event.battleTrigger?.kind === 'health-below') {
+        const enemy = event.battleTrigger.enemy;
+        const list = this.healthEventsByEnemy.get(enemy);
+        if (list) list.push(event);
+        else this.healthEventsByEnemy.set(enemy, [event]);
       }
     }
   }
@@ -130,16 +128,18 @@ export class StoryEventWatcher {
       return true;
     }
     const currentMap = host.session.storyWorld.currentLocation?.map;
-    for (const candidate of this.healthEventsByEnemy.get(enemy) ?? []) {
-      if (!host.allowsAutomaticEvent(candidate.event)
-        || candidate.event.map && currentMap && candidate.event.map !== currentMap
-        || candidate.event.condition && !host.session.evaluateCondition(candidate.event.condition)
-        || host.runtime.eventStatus(candidate.event.id) === 'completed' && !candidate.event.repeat) continue;
-      const status = host.runtime.eventStatus(candidate.event.id);
+    for (const event of this.healthEventsByEnemy.get(enemy) ?? []) {
+      const trigger = event.battleTrigger;
+      if (trigger?.kind !== 'health-below') continue;
+      if (!host.allowsAutomaticEvent(event)
+        || event.map && currentMap && event.map !== currentMap
+        || event.condition && !host.session.evaluateCondition(event.condition)) continue;
+      const status = host.runtime.eventStatus(event.id);
+      if (status === 'completed' && !event.repeat) continue;
       if (status === 'running') return true;
-      const threshold = Math.trunc((maximum * candidate.percent) / 100);
+      const threshold = Math.trunc((maximum * trigger.percent) / 100);
       if (status === 'waiting' || before <= threshold || after > threshold) continue;
-      host.notifyBattle(candidate.key, currentMap);
+      host.notifyBattle(battleTriggerKey(trigger), currentMap);
       return true;
     }
     return false;

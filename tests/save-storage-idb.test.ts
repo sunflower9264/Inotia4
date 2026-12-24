@@ -507,6 +507,7 @@ test('captureSaveWorld 剥离主角、伙伴、怪物和地图实体的可重建
 
   const dkActor = localBattle.classes.find(entry => entry.id === 'dark-knight')!.actor;
   const map: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'camp',
     name: '营地',
     width: 320,

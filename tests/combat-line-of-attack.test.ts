@@ -398,7 +398,7 @@ test('WorldCombat scene integration on piolren rocky mountain prevents cross-cli
 
   const map: WorldMap = { ...rockyMountain, enemySpawns: [] };
   const movement = createFakeMovementWorld(new NavigationWorld(map));
-  const roster = new WorldEnemyRoster(session, map, []);
+  const roster = new WorldEnemyRoster(session, map, [], undefined, undefined, loadDropCatalog().breakables);
   const rockyEnemyIds = new Set((rockyMountain.enemySpawns ?? []).map(spawn => spawn.enemyId));
   const enemyDef = battleCatalog.enemies.find(
     e => rockyEnemyIds.has(e.id) && e.basicAttack !== null && e.behavior.aggression === 'active',

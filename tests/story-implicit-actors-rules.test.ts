@@ -163,6 +163,7 @@ function createPresenterStage(){
   const hero=actorDefinition('hero');
   const ivan=actorDefinition('ivan');
   const map:WorldMap={
+    climate: 'sheltered' as const,
     id:'camp',name:'营地',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
   };

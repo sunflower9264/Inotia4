@@ -58,6 +58,7 @@ async function summonWorldFixture(options:{
   if(options.walledColumn!==undefined)for(let row=0;row<64;row++)blocked[row*64+options.walledColumn]=true;
   if(options.blockTiles)for(let row=0;row<64;row++)for(let col=0;col<64;col++)if(options.blockTiles(col,row))blocked[row*64+col]=true;
   const map:WorldMap={
+    climate: 'sheltered' as const,
     id:'summon-recall',name:'summon-recall',width:1024,height:1024,tileSize:16,columns:64,rows:64,
     blocked,ground:'',canopy:'',features:[],
     entities:options.entities??[],

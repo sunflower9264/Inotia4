@@ -160,6 +160,7 @@ test('story takeover settles confirmed deaths after stopping actions and invalid
   const session=new Session(campaign,undefined,undefined,items,hero,battleCatalog,statsCatalog);
   session.skills.maxAll();
   const map:WorldMap={
+    climate: 'sheltered' as const,
     id:'normalize-map',name:'normalize-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[
@@ -235,6 +236,7 @@ test('a wipeout during story normalization aborts before settling the remaining 
   const session=new Session(campaign,undefined,undefined,items,hero,battleCatalog,statsCatalog);
   session.skills.maxAll();
   const map:WorldMap={
+    climate: 'sheltered' as const,
     id:'wipeout-normalize-map',name:'wipeout-normalize-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'kill-me',enemyId:'enemy-snake-1',x:80,y:64}],

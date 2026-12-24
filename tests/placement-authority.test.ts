@@ -66,6 +66,7 @@ test('story world no longer guesses authority from an id prefix at runtime', () 
 
 test('base map entities always carry static authority', () => {
   const map = {
+    climate: 'sheltered' as const,
     id: 'authority-map', name: 'authority-map', width: 16, height: 16, tileSize: 16,
     columns: 1, rows: 1, blocked: [false], ground: 'ground', canopy: 'canopy', features: [],
     entities: [{ id: 'rock', actor: 'rock', x: 0, y: 0 }], exits: [],

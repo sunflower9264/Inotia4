@@ -18,7 +18,7 @@ description: >-
 
 | 要验证的东西 | 用哪个入口 | 起点 |
 |---|---|---|
-| 单个事件、任务或短段流程 | `tests/support/story-test-runtime.ts` 的 `createStoryTestRuntime` | 用真实前置事件和真实 NPC 交互推进；需要中段状态时用生产任务命令生成合法 `SAVE_FORMAT = 101` 存档再 `createStoryTestRuntime({ saved })` 载入 |
+| 单个事件、任务或短段流程 | `tests/support/story-test-runtime.ts` 的 `createStoryTestRuntime` | 用真实前置事件和真实 NPC 交互推进；需要中段状态时用生产任务命令生成合法 `SAVE_FORMAT = 102` 存档再 `createStoryTestRuntime({ saved })` 载入 |
 | 屏幕菜单、对白、选项、弹窗或存档页 | `tests/support/menu-dom.ts` 与真实 `StoryUI`、`FormalUiView`、`GameUI`、`InputRouter` | 通过真实 DOM 事件点击或按键，断言 DOM 文本、显隐、状态迁移和存储写入 |
 | 正式存档写入、落盘与读回 | `captureSessionSave`、JSON、`SaveSlots` 或 `IndexedDbSaveStorage` 替身、`prepareSavedGame` | 连续读档两次，检查状态稳定且不重演事件 |
 | 纯领域规则 | 直接构造最小领域对象的单测 | 可以只构造所需领域对象，但测试名和位置要表明这是规则单测，不冒充端到端剧情证明 |

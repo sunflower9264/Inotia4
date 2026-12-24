@@ -422,6 +422,7 @@ export async function createTestWorldCombat(options: TestWorldCombatOptions = {}
   const hero = options.hero ?? new BattleCharacter('dark-knight', characterStats, items);
   const session = options.session ?? new Session(campaign, undefined, undefined, items, hero, battleCatalog, characterStats, companions);
   const map: WorldMap = options.map ?? {
+    climate: 'sheltered' as const,
     id: 'test-map',
     name: 'test-map',
     width: 320,

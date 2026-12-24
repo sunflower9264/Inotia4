@@ -83,6 +83,7 @@ test('a defeated breakable opens one death ticket and reports its settlement', a
   const enemy = battle.enemies.find(value => value.id === catalog.breakables!.jar!.enemyId)!;
   const spawn = { id: 'spawn', enemyId: enemy.id, x: 80, y: 64, breakableEligible: true };
   const map: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'breakable-map', name: 'breakable-map', width: 320, height: 320, tileSize: 16, columns: 20, rows: 20,
     blocked: Array<boolean>(400).fill(false), ground: '', canopy: '', features: [], entities: [], exits: [],
     lootLevel: 0, enemySpawns: [spawn],

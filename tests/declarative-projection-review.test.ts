@@ -87,6 +87,7 @@ function makeCampaign(patch: Partial<Campaign> = {}): Campaign {
 
 function makeMap(id: string, patch: Partial<WorldMap> = {}): WorldMap {
   return {
+    climate: 'sheltered' as const,
     id,
     name: id,
     width: 320,

@@ -3,7 +3,7 @@ import { EnemyRoster } from './enemy-roster.ts';
 import type { CampaignEnemyPlacement, EnemySpawn, QuestItemSpawn, QuestStatus, WorldMap } from './content.ts';
 import type { Point } from './navigation.ts';
 import { encounterSpawnId, type StoryEncounter } from './story-world.ts';
-import type { DropCatalog } from './drops.ts';
+import type { BreakableKind, BreakableDropRule, DropCatalog } from './drops.ts';
 import { emitDomainDiagnostic } from './domain-diagnostics.ts';
 
 export { encounterSpawnId } from './story-world.ts';
@@ -79,7 +79,7 @@ export class WorldEnemyRoster extends EnemyRoster {
   private readonly staticSpawns: readonly WorldSpawn[];
   private readonly questEnemies?: QuestEnemyProvider;
   private readonly breakableSpawn?: 'bush' | 'jar';
-  private readonly breakables?: DropCatalog['breakables'];
+  private readonly breakables: Record<BreakableKind | 'fortunate-box', BreakableDropRule>;
   private readonly random: () => number;
   private readonly breakableRolls = new Map<string, string>();
   private readonly breakableSlots: ReadonlyMap<string, WorldSpawn>;
@@ -110,7 +110,7 @@ export class WorldEnemyRoster extends EnemyRoster {
   }
   private readonly sources = new Map<string, WorldSpawn>();
   constructor(session: WorldEnemySessionPort, map: WorldMap, questSpawns: readonly CampaignEnemyPlacement[],
-    questEnemies?: QuestEnemyProvider, random: () => number = () => 1, breakables?: DropCatalog['breakables']) {
+    questEnemies: QuestEnemyProvider | undefined, random: () => number = () => 1, breakables: DropCatalog['breakables']) {
     super();
     this.session = session;
     this.mapId = map.id;
@@ -317,15 +317,20 @@ export class WorldEnemyRoster extends EnemyRoster {
   }
   private rollBreakableEnemy(original: string): string {
     const roll = Math.floor(this.random() * PERCENT_SCALE);
-    const box = this.breakables?.box?.enemyId;
+    const box = this.breakableEnemyId('box');
     if (this.breakableSpawn === 'bush') {
-      if (roll < BREAKABLE_SPECIAL_ENEMY_PERCENT) return this.breakables?.bush?.enemyId ?? original;
-      if (roll < BREAKABLE_BOX_PERCENT) return box ?? original;
+      if (roll < BREAKABLE_SPECIAL_ENEMY_PERCENT) return this.breakableEnemyId('bush');
+      if (roll < BREAKABLE_BOX_PERCENT) return box;
     } else if (this.breakableSpawn === 'jar') {
-      if (roll < BREAKABLE_SPECIAL_ENEMY_PERCENT) return this.breakables?.jar?.enemyId ?? original;
-      if (roll < BREAKABLE_BOX_PERCENT) return box ?? original;
-    } else if (roll < BREAKABLE_SPECIAL_ENEMY_PERCENT) return box ?? original;
+      if (roll < BREAKABLE_SPECIAL_ENEMY_PERCENT) return this.breakableEnemyId('jar');
+      if (roll < BREAKABLE_BOX_PERCENT) return box;
+    } else if (roll < BREAKABLE_SPECIAL_ENEMY_PERCENT) return box;
     return original;
+  }
+  private breakableEnemyId(kind: BreakableKind): string {
+    const enemyId = this.breakables[kind].enemyId;
+    if (!enemyId) throw new Error(`可破坏物 ${kind} 缺少 enemyId`);
+    return enemyId;
   }
   private collectQuestSpawns(): number {
     const snapshot = this.questEnemies?.snapshot();

@@ -69,6 +69,7 @@ function makeActor(id: string, name: string): ActorDefinition {
 
 function makeWorldAndMap(): { world: WorldIndex; maps: Map<string, WorldMap>; battle: BattleCatalog } {
   const map: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'village',
     name: '村庄',
     width: 160,

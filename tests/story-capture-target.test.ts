@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setImmediate} from 'node:timers/promises';
@@ -40,7 +41,7 @@ function targets(session:Session,targetContent: Campaign = content){
   return projectVisibleMapEntities({session,map,campaign:targetContent,actors:world.actors})
     .filter(entity=>entity.visible&&entity.characterId==='npc-458');
 }
-function roster(session:Session){return new WorldEnemyRoster(session,map,[],undefined,()=>1);}
+function roster(session:Session){return new WorldEnemyRoster(session,map,[],undefined,()=>1, loadDropCatalog().breakables);}
 function ratCount(enemies:WorldEnemyRoster){return enemies.enemies.filter(enemy=>enemy.enemyId===enemyId).length;}
 function progress(session:Session,targetQuest = quest){return session.quests.get(targetQuest.id)!.goals[targetQuest.goals[0].id];}
 async function capture(session:Session,story:StoryDirector,enemies:WorldEnemyRoster,targetContent: Campaign = content){

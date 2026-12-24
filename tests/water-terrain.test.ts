@@ -6,7 +6,7 @@ import type {WorldMap} from '../src/domain/content.ts';
 import {NavigationWorld} from '../src/domain/navigation-world.ts';
 
 const read=(file:string)=>JSON.parse(readFileSync(new URL(`../public/content/${file}`,import.meta.url),'utf8'));
-const map=(water?:number[]):WorldMap=>({id:'water-test',name:'water-test',width:48,height:32,tileSize:16,columns:3,rows:2,
+const map=(water?:number[]):WorldMap=>({ climate: 'sheltered' as const,id:'water-test',name:'water-test',width:48,height:32,tileSize:16,columns:3,rows:2,
   blocked:[false,false,false,false,false,false],water,ground:'',canopy:'',features:[],entities:[],exits:[]});
 
 test('water lookup follows the foot cell and rejects out-of-bounds points',()=>{

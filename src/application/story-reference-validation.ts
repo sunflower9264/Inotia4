@@ -6,7 +6,7 @@ import { storyConditionReferences, type StoryCondition } from '../domain/story-c
 import type { StoryEncounter } from '../domain/story-world.ts';
 import { storyExitId } from '../domain/story-world.ts';
 import { flattenStoryActions, storyActions } from '../domain/story-script.ts';
-import { MAX_STORY_CALL_DEPTH, storyExitTargets, type StoryCommand, type StoryEvent, type StoryNode, type StoryNodeRef } from '../domain/story-graph.ts';
+import { MAX_STORY_CALL_DEPTH, battleTriggerEnemy, storyExitTargets, type StoryCommand, type StoryEvent, type StoryNode, type StoryNodeRef } from '../domain/story-graph.ts';
 import type { StoryCastMember, StoryStage } from '../domain/story-performance.ts';
 
 interface ConditionReference {
@@ -370,8 +370,8 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
   const actors = new Set(Object.keys(world.actors));
   const enemies = new Set(battle.enemies.map(enemy => enemy.id));
   for (const event of campaign.events) {
-    const trigger = event.battleTrigger;
-    if (trigger && trigger.kind !== 'encounter') ensure(enemies.has(trigger.enemy), '战斗事件敌人不存在 ' + trigger.enemy);
+    const enemy = battleTriggerEnemy(event.battleTrigger);
+    if (enemy !== undefined) ensure(enemies.has(enemy), '战斗事件敌人不存在 ' + enemy);
   }
   const exits = new Map([...maps.values()].flatMap(map => map.exits.map(exit => [storyExitId(map.id, exit), map.id] as const)));
   const regionEventIds = new Set(campaign.events.filter(event => event.source === 'region').map(event => event.id));

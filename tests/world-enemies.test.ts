@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,21 +23,21 @@ const turtleSpawnIds=()=>turtleMap().enemySpawns!.filter(spawn=>spawn.enemyId===
 // Unused legacy applyScriptWorld removed after enemyRules migration.
 const removeStoryTurtles=(session:Session,map:WorldMap):void=>{
   session.applyStoryCommands([{type:'world',command:{kind:'remove-enemy',enemyId:'enemy-meadow-turtle-1',map:map.id,all:true}}]);
-  const roster=new WorldEnemyRoster(session,map,[]);
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
   applyStoryEnemyRemovals(session,map.id,roster.enemies,key=>roster.removeEnemy(key));
 };
 
 test('map enemy dies, remains absent across map visits, then respawns after game time',()=>{
   const session=new Session(campaign);
   const map=content('maps/shadow-forest-west.json') as WorldMap;
-  const first=new WorldEnemyRoster(session,map,[]);
+  const first=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
   const spawn=first.spawns[0];
   assert.ok(spawn);
   session.setEnemyVitals(spawn.id,1,0);
   session.enemyDefeated(spawn);
   assert.deepEqual(first.refresh().removed,[spawn.id]);
-  assert.equal(new WorldEnemyRoster(session,map,[]).source(spawn.id)?.id,spawn.id);
-  assert.equal(new WorldEnemyRoster(session,map,[]).enemies.some(enemy=>enemy.key===spawn.id),false);
+  assert.equal(new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables).source(spawn.id)?.id,spawn.id);
+  assert.equal(new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables).enemies.some(enemy=>enemy.key===spawn.id),false);
   session.advanceGameTime(DEFAULT_ENEMY_RESPAWN_MS-1);
   assert.equal(first.refresh().added.length,0);
   session.advanceGameTime(1);
@@ -72,7 +73,7 @@ test('reused dungeons follow declarative enemyRules across chapters regardless o
   const dungeon1=content('maps/shadow-training-dungeon1-5e8c19b4.json') as WorldMap;
   const dungeon2=content('maps/shadow-training-dungeon-2-a6b8293b.json') as WorldMap;
   const enemyIds=(map:WorldMap)=>{
-    const roster=new WorldEnemyRoster(session,map,[]);
+    const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
     const fromSpawns=[...new Set(roster.spawns.map(spawn=>spawn.enemyId))].sort();
     const fromPlaced=[...new Set(roster.enemies.map(enemy=>enemy.enemyId))].sort();
     assert.deepEqual(fromPlaced,fromSpawns,'实际生成的敌怪种类必须与投影名单一致');
@@ -107,7 +108,7 @@ test('beacon-hill-floor-1 spawns all 7 goblins regardless of hero level',()=>{
   hero.restoreState({...hero.captureState(),level:53});
   const session=new Session(campaign,undefined,undefined,itemsCatalog,hero,undefined,statsCatalog);
   const map=content('maps/beacon-hill-floor-1-7f80ae24.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]);
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
   assert.equal(roster.spawns.filter(spawn=>spawn.enemyId==='enemy-white-goblin-warrior-1').length,7);
   assert.equal(roster.spawns.length,8);
   assert.equal(roster.enemies.filter(enemy=>enemy.enemyId==='enemy-white-goblin-warrior-1').length,7);
@@ -117,7 +118,7 @@ test('beacon-hill-floor-1 spawns all 7 goblins regardless of hero level',()=>{
 test('spawn projection is reused until the story world or generated spawns change',()=>{
   const session=new Session(campaign);
   const map=content('maps/shadow-forest-west.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]);
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
   const first=roster.spawns;
   assert.equal(roster.spawns,first,'没有变化时复用同一份投影');
   const spawn=map.enemySpawns![0]!;
@@ -131,7 +132,7 @@ test('spawn projection is reused until the story world or generated spawns chang
 
 test('unchanged enemy spawn eligibility does not rescan the map on every battle tick',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]),spawn=roster.spawns[0]!;
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),spawn=roster.spawns[0]!;
   const canSpawn=session.canRespawnEnemy.bind(session);let checks=0;
   session.canRespawnEnemy=value=>{checks++;return canSpawn(value);};
   const revision=session.enemySpawnRevision;
@@ -151,7 +152,7 @@ test('unchanged enemy spawn eligibility does not rescan the map on every battle 
 
 test('manual roster removals and restored session eligibility invalidate the stable refresh',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]),spawn=roster.spawns[0]!;
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),spawn=roster.spawns[0]!;
   roster.removeEnemy(spawn.id);
   assert.deepEqual(roster.refresh().added.map(value=>value.key),[spawn.id]);
   const saved=session.captureState();session.enemyDefeated(spawn);
@@ -164,7 +165,7 @@ test('manual roster removals and restored session eligibility invalidate the sta
 
 test('same-length direct instance replacement cannot bypass the roster identity check',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]),placed=roster.enemies[0]!,original=placed.key;
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),placed=roster.enemies[0]!,original=placed.key;
   placed.key='local-summon';placed.summonedBy='player';
   assert.deepEqual(roster.refresh().added.map(enemy=>enemy.key),[original]);
   assert.ok(roster.enemies.some(enemy=>enemy.key==='local-summon'),'临时召唤仍保留');
@@ -172,7 +173,7 @@ test('same-length direct instance replacement cannot bypass the roster identity 
 
 test('removing a summon owner also removes its summons from the roster',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]),owner=roster.enemies[0]!;
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),owner=roster.enemies[0]!;
   roster.restoreEnemy({key:'summon',enemyId:owner.enemyId,spawn:{x:owner.spawn.x+8,y:owner.spawn.y},summonedBy:owner.key});
   assert.equal(roster.enemies.some(enemy=>enemy.key==='summon'),true);
   session.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:map.id,enemyId:owner.enemyId,available:false}}]);
@@ -186,7 +187,7 @@ test('a source enemy identity changed in place refreshes its existing slot',()=>
   const session=new Session(campaign),map={id:'identity-map',enemySpawns:[
     {id:'slot',enemyId:'enemy-before',x:16,y:16}
   ]} as unknown as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]);
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
   map.enemySpawns![0]!.enemyId='enemy-after';
   const changes=roster.refresh();
   assert.deepEqual(changes.removed,['slot']);
@@ -196,7 +197,7 @@ test('a source enemy identity changed in place refreshes its existing slot',()=>
 
 test('rolled-back enemy deaths invalidate the spawn eligibility cache',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]),spawn=roster.spawns[0]!;
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),spawn=roster.spawns[0]!;
   assert.throws(()=>session.atomic(()=>{
     session.enemyDefeated(spawn);
     assert.deepEqual(roster.refresh().removed,[spawn.id]);
@@ -215,7 +216,7 @@ test('an all-hidden map records a map-enemies-empty diagnostic without tiers',()
   const previous=globalThis.storyDiagnostics;
   globalThis.storyDiagnostics={record:(kind:string,detail:unknown)=>records.push({kind,detail:detail as Record<string,unknown>})} as unknown as typeof globalThis.storyDiagnostics;
   try{
-    new WorldEnemyRoster(hidden,map,[]);
+    new WorldEnemyRoster(hidden,map,[], undefined, undefined, loadDropCatalog().breakables);
     const empty=records.filter(record=>record.kind==='map-enemies-empty');
     assert.equal(empty.length,1);
     assert.equal('tiers' in empty[0]!.detail,false);
@@ -229,7 +230,7 @@ test('quest enemies added after entry restore story-disabled spawns while active
   session.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:map.id,enemyId:target,available:false}}]);
   let ids:ReadonlySet<string>=new Set();
   const provider={snapshot:()=>({revision:1,ids})};
-  const roster=new WorldEnemyRoster(session,map,[],provider);
+  const roster=new WorldEnemyRoster(session,map,[],provider, undefined, loadDropCatalog().breakables);
   assert.equal(roster.spawns.some(spawn=>spawn.enemyId===target),false);
 
   ids=new Set([target]);
@@ -254,7 +255,7 @@ test('native quest spirits use ordinary map spawns and deaths alone do not grant
   const session=new Session({...campaign,quests:[quest],questGroups:[],events:[]});
   assert.equal(session.accept('knight-uniform'),true);
   const map=content('maps/shadow-training-dungeon-2-a6b8293b.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[],undefined,()=>1);
+  const roster=new WorldEnemyRoster(session,map,[],undefined,()=>1, loadDropCatalog().breakables);
   const spirits=roster.spawns.filter(spawn=>spawn.enemyId==='enemy-reagents-1');
   assert.equal(spirits.length,5);
   for(const spawn of spirits){
@@ -274,7 +275,7 @@ test('native quest spirits use ordinary map spawns and deaths alone do not grant
 test('map resources survive scene rebuilds while summoned instances stay local to the roster',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
   const definitions=content('battle.json').enemies as EnemyDefinition[];
-  const roster=new WorldEnemyRoster(session,map,[]),spawn=roster.enemies[0];
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),spawn=roster.enemies[0];
   const definition=definitions.find(enemy=>enemy.id===spawn.enemyId)!;
   roster.setEnemyHealth(spawn.key,Math.trunc(definition.maxHealth/2),definition);
   roster.setEnemyMana(spawn.key,0,definition);
@@ -283,7 +284,7 @@ test('map resources survive scene rebuilds while summoned instances stay local t
   roster.setEnemyHealth(summon.key,1,definition);
   assert.deepEqual([summon.spawn.x,summon.spawn.y],[32,40]);
   assert.equal(roster.enemySnapshot(spawn.key,definition)!.health,saved.health);
-  const restored=new WorldEnemyRoster(session,map,[]);
+  const restored=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
   assert.deepEqual(restored.enemySnapshot(spawn.key,definition),saved);
   assert.equal(restored.enemies.some(enemy=>enemy.key===summon.key),false);
   roster.removeEnemy(summon.key);
@@ -293,7 +294,7 @@ test('map resources survive scene rebuilds while summoned instances stay local t
 
 test('story encounter instances appear after a node commit, require every settled death and survive restoration',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]),enemyId=roster.spawns[0].enemyId;
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),enemyId=roster.spawns[0].enemyId;
   const encounter={id:'earl-battle:run-1',map:map.id,status:'active' as const,spawns:[
     {id:'earl',enemyId,x:128,y:128},{id:'guard',enemyId,x:160,y:128}
   ]};
@@ -307,7 +308,7 @@ test('story encounter instances appear after a node commit, require every settle
   session.enemyDefeated(guard);
   assert.deepEqual(roster.completedEncounters().map(encounter=>encounter.id),[encounter.id]);
   const state=session.captureState();session.restoreState(state);
-  const restored=new WorldEnemyRoster(session,map,[]);
+  const restored=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
   assert.equal(restored.enemies.some(enemy=>enemy.key===earl.id||enemy.key===guard.id),false);
   assert.equal(restored.completedEncounters()[0].id,encounter.id);
   session.applyStoryCommands([{type:'world',command:{kind:'encounter-result',id:encounter.id,result:'won'}}]);
@@ -318,7 +319,7 @@ test('story encounter instances appear after a node commit, require every settle
 
 test('completed encounter checks reuse their cache until settlement or encounter changes',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]),enemyId=roster.spawns[0].enemyId;
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),enemyId=roster.spawns[0].enemyId;
   const encounter={id:'cache-battle:run-1',map:map.id,status:'active' as const,spawns:[
     {id:'first',enemyId,x:128,y:128},{id:'second',enemyId,x:160,y:128}
   ]};
@@ -338,7 +339,7 @@ test('completed encounter checks reuse their cache until settlement or encounter
   assert.equal(roster.completedEncounters(),completed);
   const saved=session.captureState();
   session.restoreState(saved);
-  const restored=new WorldEnemyRoster(session,map,[]);
+  const restored=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
   assert.deepEqual(restored.completedEncounters().map(value=>value.id),[encounter.id],'恢复状态后重新判定');
   session.applyStoryCommands([{type:'world',command:{kind:'encounter-result',id:encounter.id,result:'won'}}]);
   assert.deepEqual(restored.completedEncounters(),[],'遭遇结算使缓存失效');
@@ -346,7 +347,7 @@ test('completed encounter checks reuse their cache until settlement or encounter
 
 test('loading a save taken during an active encounter restores its boss',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const enemyId=(new WorldEnemyRoster(session,map,[])).spawns[0].enemyId;
+  const enemyId=(new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables)).spawns[0].enemyId;
   const encounter={id:'boss-battle:run-1',map:map.id,status:'active' as const,spawns:[
     {id:'boss',enemyId,x:128,y:128}
   ]};
@@ -354,7 +355,7 @@ test('loading a save taken during an active encounter restores its boss',()=>{
   const state=session.captureState();
 
   const loaded=new Session(campaign);loaded.restoreState(state);
-  const roster=new WorldEnemyRoster(loaded,map,[]);
+  const roster=new WorldEnemyRoster(loaded,map,[], undefined, undefined, loadDropCatalog().breakables);
   const key=encounterSpawnId(encounter.id,'boss');
   assert.equal(loaded.storyWorld.encounter(encounter.id)?.status,'active');
   assert.equal(roster.enemies.some(enemy=>enemy.key===key),true);
@@ -362,7 +363,7 @@ test('loading a save taken during an active encounter restores its boss',()=>{
 
 test('completed story encounters ignore a long settled history',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const enemyId=(new WorldEnemyRoster(session,map,[])).spawns[0].enemyId;
+  const enemyId=(new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables)).spawns[0].enemyId;
   for(let index=0;index<100;index++){
     const id=`settled-battle-${index}`;
     session.applyStoryCommands([{type:'encounter',encounter:{id,map:map.id,status:'active',spawns:[{id:'enemy',enemyId,x:index,y:index}]}}]);
@@ -370,7 +371,7 @@ test('completed story encounters ignore a long settled history',()=>{
   }
   const encounter={id:'current-battle',map:map.id,status:'active' as const,spawns:[{id:'boss',enemyId,x:64,y:64}]};
   session.applyStoryCommands([{type:'encounter',encounter}]);
-  const roster=new WorldEnemyRoster(session,map,[]),key=encounterSpawnId(encounter.id,'boss');
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),key=encounterSpawnId(encounter.id,'boss');
   const spawn=roster.source(key)!;
   session.setEnemyVitals(key,0,0);
   session.enemyDefeated(spawn);
@@ -432,19 +433,19 @@ test('re-entering a different map respawns ordinary enemies but not permanent on
   ]} as unknown as WorldMap;
   const mapB={id:'map-b',enemySpawns:[]} as unknown as WorldMap;
   const session=new Session(campaign);
-  const first=new WorldEnemyRoster(session,mapA,[]);
+  const first=new WorldEnemyRoster(session,mapA,[], undefined, undefined, loadDropCatalog().breakables);
   const normal=first.source('map-a-spawn-1')!,permanent=first.source('map-a-spawn-2')!;
   session.enemyDefeated(normal);session.enemyDefeated(permanent);
   assert.equal(session.canRespawnEnemy(normal),false);
   assert.equal(session.canRespawnEnemy(permanent),false);
 
-  new WorldEnemyRoster(session,mapB,[]);
-  const back=new WorldEnemyRoster(session,mapA,[]);
+  new WorldEnemyRoster(session,mapB,[], undefined, undefined, loadDropCatalog().breakables);
+  const back=new WorldEnemyRoster(session,mapA,[], undefined, undefined, loadDropCatalog().breakables);
   assert.ok(back.source('map-a-spawn-1'),'重新进图后普通怪恢复');
   assert.equal(back.enemies.some(enemy=>enemy.key==='map-a-spawn-2'),false,'一次性敌人不恢复');
 
   session.enemyDefeated(back.source('map-a-spawn-1')!);
-  const rebuilt=new WorldEnemyRoster(session,mapA,[]);
+  const rebuilt=new WorldEnemyRoster(session,mapA,[], undefined, undefined, loadDropCatalog().breakables);
   assert.equal(rebuilt.enemies.some(enemy=>enemy.key==='map-a-spawn-1'),false);
 });
 
@@ -555,12 +556,12 @@ test('pending removals keep commands for maps that were not applied yet',()=>{
     {type:'world',command:{kind:'remove-enemy',enemyId:'enemy-b',map:'map-b',all:true}},
   ]);
 
-  const rosterA=new WorldEnemyRoster(session,mapA,[]);
+  const rosterA=new WorldEnemyRoster(session,mapA,[], undefined, undefined, loadDropCatalog().breakables);
   applyStoryEnemyRemovals(session,'map-a',rosterA.enemies,key=>rosterA.removeEnemy(key));
   assert.deepEqual(rosterA.enemies,[]);
   assert.deepEqual(session.storyWorld.pendingEnemyRemovals,[{enemyId:'enemy-b',map:'map-b',all:true}]);
 
-  const rosterB=new WorldEnemyRoster(session,mapB,[]);
+  const rosterB=new WorldEnemyRoster(session,mapB,[], undefined, undefined, loadDropCatalog().breakables);
   assert.equal(rosterB.enemies.some(enemy=>enemy.key==='map-b-spawn'),true);
   applyStoryEnemyRemovals(session,'map-b',rosterB.enemies,key=>rosterB.removeEnemy(key));
   assert.deepEqual(rosterB.enemies,[]);
@@ -569,7 +570,7 @@ test('pending removals keep commands for maps that were not applied yet',()=>{
 
 test('a second encounter occurrence with the same cast owns fresh enemy resources',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]),enemyId=roster.spawns[0].enemyId;
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),enemyId=roster.spawns[0].enemyId;
   const add=(id:string)=>session.applyStoryCommands([{type:'encounter',encounter:{id,map:map.id,status:'active',spawns:[{id:'earl',enemyId,x:128,y:128}]}}]);
   add('run-1');roster.refresh();session.enemyDefeated(roster.source(encounterSpawnId('run-1','earl'))!);
   session.applyStoryCommands([{type:'world',command:{kind:'encounter-result',id:'run-1',result:'won'}}]);
@@ -579,7 +580,7 @@ test('a second encounter occurrence with the same cast owns fresh enemy resource
 
 test('pruning old completed encounters also clears their one-off enemy death records',()=>{
   const session=new Session(campaign),map=content('maps/shadow-forest-west.json') as WorldMap;
-  const roster=new WorldEnemyRoster(session,map,[]),enemyId=roster.spawns[0].enemyId,keys:string[]=[];
+  const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),enemyId=roster.spawns[0].enemyId,keys:string[]=[];
   for(let index=0;index<65;index++){
     const encounter={id:`repeat-${index}`,map:map.id,status:'active' as const,
       spawns:[{id:'mob',enemyId,x:128+index,y:128}]};
@@ -601,11 +602,11 @@ test('story-removed map enemies return while an active quest targets them',()=>{
     assert.equal(session.storyWorld.visible(id),false,'剧情 remove-enemy 已撤下地图槽');
     assert.equal(session.enemyVitals(id).deadUntil,'permanent');
   }
-  assert.equal(new WorldEnemyRoster(session,map,[]).enemies.some(enemy=>enemy.enemyId==='enemy-meadow-turtle-1'),false,
+  assert.equal(new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables).enemies.some(enemy=>enemy.enemyId==='enemy-meadow-turtle-1'),false,
     '没有进行中任务时不生成');
 
   assert.equal(session.accept('quest-357'),true);
-  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,dropsCatalog.questItems),()=>1);
+  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,dropsCatalog.questItems),()=>1, loadDropCatalog().breakables);
   assert.deepEqual(roster.enemies.filter(enemy=>enemy.enemyId==='enemy-meadow-turtle-1').map(enemy=>enemy.key).sort(),
     [...spawnIds].sort(),'任务目标豁免剧情永久移除');
   for(const id of spawnIds)assert.deepEqual(session.enemyVitals(id),{},'豁免生成前清掉永久死亡与 0 血记录');
@@ -615,7 +616,7 @@ test('kills still count after the story returns a quest-target map enemy',()=>{
   const session=new Session(campaign),map=turtleMap(),spawnIds=turtleSpawnIds();
   removeStoryTurtles(session,map);
   assert.equal(session.accept('quest-357'),true);
-  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,dropsCatalog.questItems),()=>1);
+  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,dropsCatalog.questItems),()=>1, loadDropCatalog().breakables);
   const key=spawnIds[0]!,spawn=roster.source(key)!;
   assert.equal(spawn.enemyId,'enemy-meadow-turtle-1');
   const previousFacts=session.questBook.factSequence('combat');
@@ -630,7 +631,7 @@ test('story-removed quest targets survive unrelated refreshes',()=>{
   const session=new Session(campaign),map=turtleMap(),spawnIds=turtleSpawnIds();
   removeStoryTurtles(session,map);
   assert.equal(session.accept('quest-357'),true);
-  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,dropsCatalog.questItems),()=>1);
+  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,dropsCatalog.questItems),()=>1, loadDropCatalog().breakables);
   assert.equal(roster.enemies.filter(enemy=>enemy.enemyId==='enemy-meadow-turtle-1').length,spawnIds.length);
 
   session.applyStoryCommands([{type:'flag',flag:'unrelated-refresh',value:true}]);
@@ -647,7 +648,7 @@ test('a quest target removed by story keeps its normal death timer',()=>{
   const session=new Session(campaign),map=turtleMap(),spawnIds=turtleSpawnIds();
   removeStoryTurtles(session,map);
   assert.equal(session.accept('quest-357'),true);
-  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,dropsCatalog.questItems),()=>1);
+  const roster=new WorldEnemyRoster(session,map,[],new QuestEnemyWatch(session,dropsCatalog.questItems),()=>1, loadDropCatalog().breakables);
   const key=spawnIds[0]!,spawn=roster.source(key)!;
   session.enemyDefeated(spawn);
   roster.removeEnemy(key);
@@ -662,7 +663,7 @@ test('a finished or unaccepted quest no longer exempts story-removed map enemies
   removeStoryTurtles(session,map);
   assert.equal(session.accept('quest-357'),true);
   const watch=new QuestEnemyWatch(session,dropsCatalog.questItems);
-  const roster=new WorldEnemyRoster(session,map,[],watch,()=>1);
+  const roster=new WorldEnemyRoster(session,map,[],watch,()=>1, loadDropCatalog().breakables);
   assert.equal(roster.enemies.some(enemy=>enemy.enemyId==='enemy-meadow-turtle-1'),true);
 
   session.bag.add('meadow-turtle-s-shell',3);
@@ -675,7 +676,7 @@ test('a finished or unaccepted quest no longer exempts story-removed map enemies
 
   assert.equal(session.complete('quest-357'),true);
   assert.equal(session.status('quest-357'),'available','可重复任务回到可接取');
-  assert.equal(new WorldEnemyRoster(session,map,[],watch,()=>1).enemies.some(enemy=>enemy.enemyId==='enemy-meadow-turtle-1'),false,
+  assert.equal(new WorldEnemyRoster(session,map,[],watch,()=>1, loadDropCatalog().breakables).enemies.some(enemy=>enemy.enemyId==='enemy-meadow-turtle-1'),false,
     '完成并重新进图也不会生成');
 });
 
@@ -684,7 +685,7 @@ test('activeQuest campaign spawn invalidates sourceProjection without questEnemi
   const session=new Session({...campaign,quests:[quest],questGroups:[],events:[]});
   const map={id:'quest-spawn-map',enemySpawns:[]} as unknown as WorldMap;
   const questSpawn={id:'q-placement',enemyId:'enemy-reagents-1',map:'quest-spawn-map',x:32,y:32,activeQuest:'knight-uniform',rewardItem:'ectoplasm',respawn:false as const};
-  const roster=new WorldEnemyRoster(session,map,[questSpawn]);
+  const roster=new WorldEnemyRoster(session,map,[questSpawn], undefined, undefined, loadDropCatalog().breakables);
   assert.equal(roster.enemies.length,0,'接取前 activeQuest 刷怪点不生成');
 
   assert.equal(session.accept('knight-uniform'),true);
@@ -700,7 +701,7 @@ test('breakableEligible quest target without cached roll does not spuriously bum
   ]} as unknown as WorldMap;
   const ids=new Set(['enemy-cave-bat-1']);
   const provider={snapshot:()=>({revision:1,ids})};
-  const roster=new WorldEnemyRoster(session,map,[],provider,()=>0);
+  const roster=new WorldEnemyRoster(session,map,[],provider,()=>0, loadDropCatalog().breakables);
   assert.equal(roster.enemies[0]?.enemyId,'enemy-cave-bat-1');
   const before=roster.presenceRevision;
   session.mark('unrelated-story-flag');
@@ -719,8 +720,8 @@ test('new session StoryDirector automatically chains event-604 after event-0 to 
     assert.equal(h.session.runtimeState.completedEvents.includes('event-604'),true,'开场 event-0 完成后应由真实导演自动串联触发 event-604');
     const dungeon1=content('maps/shadow-training-dungeon1-5e8c19b4.json') as WorldMap;
     const dungeon2=content('maps/shadow-training-dungeon-2-a6b8293b.json') as WorldMap;
-    const roster1=new WorldEnemyRoster(h.session,dungeon1,[]);
-    const roster2=new WorldEnemyRoster(h.session,dungeon2,[]);
+    const roster1=new WorldEnemyRoster(h.session,dungeon1,[], undefined, undefined, loadDropCatalog().breakables);
+    const roster2=new WorldEnemyRoster(h.session,dungeon2,[], undefined, undefined, loadDropCatalog().breakables);
     assert.deepEqual([...new Set(roster1.enemies.map(e=>e.enemyId))].sort(),['enemy-cave-bat-1','enemy-fragile-skeleton-soldier-1']);
     assert.deepEqual([...new Set(roster2.enemies.map(e=>e.enemyId))].sort(),['enemy-knife-needled-mosquitoes-1','enemy-reagents-1']);
   }finally{

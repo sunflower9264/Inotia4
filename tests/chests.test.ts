@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -136,18 +137,18 @@ test('failed reward preparation releases the claim without spawning a monster',(
 });
 
 test('mimic survives scene rebuild with vitals and never joins timed respawns',()=>{
-  const session=new Session(campaign),roster=new WorldEnemyRoster(session,map,[]);
+  const session=new Session(campaign),roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
   session.chests.open(map.id,'box',{x:504,y:104},()=>({rewards:[],enemies:[mimic]}));
   const [spawn]=session.chests.spawns;
   assert.deepEqual(roster.refresh().added.map(enemy=>enemy.key),[spawn.id]);
   assert.equal(roster.source(spawn.id)?.respawn,false);
   session.setEnemyVitals(spawn.id,12,0);
-  assert.equal(new WorldEnemyRoster(session,map,[]).enemies.find(enemy=>enemy.key===spawn.id)?.health,12);
+  assert.equal(new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables).enemies.find(enemy=>enemy.key===spawn.id)?.health,12);
   session.enemyDefeated(spawn);assert.ok(roster.refresh().removed.includes(spawn.id));
   session.advanceGameTime(DEFAULT_ENEMY_RESPAWN_MS*10);
-  assert.equal(new WorldEnemyRoster(session,map,[]).enemies.some(enemy=>enemy.key===spawn.id),false);
+  assert.equal(new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables).enemies.some(enemy=>enemy.key===spawn.id),false);
   session.enterMap('elsewhere');assert.deepEqual(session.enemyVitals(spawn.id),{});
-  new WorldEnemyRoster(session,map,[]);
+  new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
   assert.equal(session.chests.open(map.id,'box',{x:504,y:104},
     ()=>{throw new Error('已开启的宝箱不能再掷奖励')}),undefined);
   session.chests.open(map.id,'box-2',{x:520,y:104},()=>({rewards:[],enemies:[mimic]}));

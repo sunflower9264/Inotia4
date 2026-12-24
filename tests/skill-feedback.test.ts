@@ -131,6 +131,7 @@ test('the party tactics port reads a wounded summon from its combat snapshot',as
   priest.skills.maxAll(catalog,priest.classId);
   const priestActor=catalog.classes.find(entry=>entry.id===priest.classId)!.actor;
   const map={
+    climate: 'sheltered' as const,
     id:'tactics-vitals-map',name:'tactics-vitals-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'foe',enemyId:'enemy-wolf-1',x:220,y:64}],
@@ -173,6 +174,7 @@ test('mercenary basic attacks use their own weapon sound instead of staying sile
   hero.bag.addEquipped('longsword','main-hand',ally.id,ally.classId);
   const actor=catalog.classes.find(entry=>entry.id===ally.classId)!.actor;
   const map={
+    climate: 'sheltered' as const,
     id:'ally-sound-map',name:'ally-sound-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'foe',enemyId:'enemy-wolf-1',x:64,y:64}],
@@ -204,6 +206,7 @@ test('world hit feedback follows the critical decoration preference',async t=>{
   displaySettings.setCriticalDecorations(false);
   t.after(()=>displaySettings.setCriticalDecorations(true));
   const map={
+    climate: 'sheltered' as const,
     id:'crit-pref-map',name:'crit-pref-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'foe',enemyId:'enemy-wolf-1',x:72,y:64}],

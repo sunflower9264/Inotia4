@@ -139,7 +139,7 @@ test('syncHud tolerates the boot state before a session is installed', () => {
 
 test('a defeat with no matching battle event leaves the input, the pose and the HUD untouched', async () => {
   const h = harness();
-  assert.deepEqual(campaign.events.filter(event => event.source === 'battle' && event.key === 'defeat:enemy-wolf-1'), []);
+  assert.deepEqual(campaign.events.filter(event => event.battleTrigger?.kind === 'defeat' && event.battleTrigger.enemy === 'enemy-wolf-1'), []);
   const beforeVisible = { ...h.visible };
   const factBefore = h.session.captureState().factSequences.find(([source]) => source === 'combat')?.[1] ?? 0;
 

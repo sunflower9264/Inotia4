@@ -266,3 +266,18 @@ test('visit 级瞬态目标（如残血捕捉 quest-target）交互移除后，�
   assert.equal(world.isPlaced(capture.entity.id, map), true, 'visit 级实体移除不应写永久墓碑');
   assert.equal(world.projectEntities(map, []).some(e => e.id === capture.entity.id), true);
 });
+
+test('离开地图后已捕捉目标保留显式来源墓碑且不再投影到地图', () => {
+  const world = new StoryWorldState();
+  const map = 'eternal-forest-7-1bc06bd6';
+  const id = 'capture-1';
+  travelTo(world, map);
+  world.apply({ kind: 'place', scope: 'visit', entity: {
+    id, map, actor: 'story-fey-s-body-240d653d', characterId: 'npc-435', authority: 'story',
+    captureSourceId: 'spawn-001', x: 264, y: 136, visible: true,
+  } });
+  travelTo(world, 'eternal-forest-6-ea15883d');
+  assert.equal(world.entity(id)?.captureSourceId, 'spawn-001');
+  assert.equal(world.entity(id)?.removed, true);
+  assert.equal(world.projectEntities(map, []).some(entity => entity.id === id), false);
+});

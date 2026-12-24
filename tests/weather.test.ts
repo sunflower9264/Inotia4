@@ -21,7 +21,6 @@ import {
 } from '../src/domain/weather.ts';
 import {
   DEFAULT_OUTDOOR_RAIN_CHANCE,
-  resolveMapClimate,
   resolveMapPrecipitation,
 } from '../src/domain/weather-climate.ts';
 import { displaySettings } from '../src/application/display-settings.ts';
@@ -577,14 +576,15 @@ test('resolveColorDodgeBlendMode handles Phaser 4.2.1 off-by-one bug, normal ren
 
 test('createMapWeather renders above canopy, clips to map bounds, uses two passes for lantern-glow, toggles live, and cleans up safely', () => {
   const run = createFakeScene({ buggyAddBlendMode: true });
-  const empty = createMapWeather(run.scene, { width: 400, height: 480, weather: undefined });
+  const empty = createMapWeather(run.scene, { width: 400, height: 480, weather: undefined, climate: 'sheltered' });
   empty.update(1000);
   empty.setEnabled(false);
   empty.destroy();
   assert.equal(run.images.length, 0);
   assert.equal(run.createdCanvasCount(), 0, '无天气地图不创建任何程序化纹理');
 
-  const map: Pick<WorldMap, 'width' | 'height' | 'weather'> = {
+  const map: Pick<WorldMap, 'width' | 'height' | 'weather' | 'climate'> = {
+    climate: 'sheltered',
     width: 400,
     height: 480,
     weather: [
@@ -642,6 +642,7 @@ test('createMapWeather keeps out-of-bounds sprites hidden across toggles until t
   const handle = createMapWeather(run.scene, {
     width: 400,
     height: 480,
+    climate: 'sheltered',
     weather: [{ kind: 'fog', x: -120, y: 240 }],
   });
   assert.equal(run.images[0]!.visible, false, '完全越界的天气精灵初始化隐藏');
@@ -657,7 +658,8 @@ test('createMapWeather keeps out-of-bounds sprites hidden across toggles until t
 });
 
 test('createMapWeather defers texture and sprite allocation when created disabled and rolls back on failure', () => {
-  const map: Pick<WorldMap, 'width' | 'height' | 'weather'> = {
+  const map: Pick<WorldMap, 'width' | 'height' | 'weather' | 'climate'> = {
+    climate: 'sheltered',
     width: 400,
     height: 480,
     weather: [{ kind: 'fog', x: 100, y: 100 }, { kind: 'sunbeam', x: 200, y: 150 }],
@@ -905,6 +907,7 @@ test('WorldScene advances weather only while canCombatControl is true and cleans
   const handle = createMapWeather(scene as unknown as Phaser.Scene, {
     width: 400,
     height: 480,
+    climate: 'sheltered',
     weather: [{ kind: 'fog', x: 160, y: 240 }],
   }, { enabled: displaySettings.weather });
   let unsubscribed = 0;
@@ -936,6 +939,7 @@ test('WorldScene advances weather only while canCombatControl is true and cleans
   const secondHandle = createMapWeather(scene as unknown as Phaser.Scene, {
     width: 400,
     height: 480,
+    climate: 'sheltered',
     weather: [{ kind: 'fog', x: 160, y: 240 }],
   });
   let secondUnsubscribed = 0;
@@ -1015,7 +1019,7 @@ test('387-map climate catalog lives in map JSON and classifies snow, outdoor, an
     'mist-village-1b503cf0',
     'northern-winds-forest-9e4c10fe',
     'phantom-forest-1-bbe4caac',
-  ]) assert.equal(resolveMapClimate(climates.get(snowId)), 'snow', `${snowId} 应判定为雪地室外地图`);
+  ]) assert.equal(climates.get(snowId), 'snow', `${snowId} 应判定为雪地室外地图`);
   for (const outdoorId of [
     'shadow-camp',
     'training-dungeon-one',
@@ -1023,7 +1027,7 @@ test('387-map climate catalog lives in map JSON and classifies snow, outdoor, an
     'pendrik-village-14276a64',
     'heket-greenlands-38fa92bf',
     'oogle-habitat-2-92d8a154',
-  ]) assert.equal(resolveMapClimate(climates.get(outdoorId)), 'outdoor', `${outdoorId} 应判定为室外可下雨地图`);
+  ]) assert.equal(climates.get(outdoorId), 'outdoor', `${outdoorId} 应判定为室外可下雨地图`);
   for (const shelteredId of [
     'silent-cave-entrance',
     'shadow-hall',
@@ -1036,7 +1040,7 @@ test('387-map climate catalog lives in map JSON and classifies snow, outdoor, an
     'hakan-desert-1-f08340a0',
     'blazing-desert-1-f2552cd7',
     'sanctus-church',
-  ]) assert.equal(resolveMapClimate(climates.get(shelteredId)), 'sheltered', `${shelteredId} 应判定为室内/洞穴/沙漠避雨地图`);
+  ]) assert.equal(climates.get(shelteredId), 'sheltered', `${shelteredId} 应判定为室内/洞穴/沙漠避雨地图`);
 });
 
 test('resolveMapPrecipitation makes snow permanent, outdoor rain probabilistic and toggleable, and sheltered maps dry', () => {
@@ -1082,7 +1086,6 @@ test('precipitation coexistence suppresses sunbeam/sunspot during rain while kee
 
   const rainyRun = createFakeScene();
   const rainyHandle = createMapWeather(rainyRun.scene, {
-    id: 'shadow-camp',
     climate: worldMapClimate('shadow-camp'),
     width: 400,
     height: 480,
@@ -1102,7 +1105,6 @@ test('precipitation coexistence suppresses sunbeam/sunspot during rain while kee
 
   const dryRun = createFakeScene();
   const dryHandle = createMapWeather(dryRun.scene, {
-    id: 'shadow-camp',
     climate: worldMapClimate('shadow-camp'),
     width: 400,
     height: 480,
@@ -1125,7 +1127,6 @@ test('precipitation coexistence suppresses sunbeam/sunspot during rain while kee
     { kind: 'sunspot', x: 240, y: 220 },
   ];
   const snowHandle = createMapWeather(snowRun.scene, {
-    id: 'white-valley-1-d6c55108',
     climate: worldMapClimate('white-valley-1-d6c55108'),
     width: 400,
     height: 480,
@@ -1146,7 +1147,6 @@ test('createMapWeather handles precipitation-only snow maps, depths, lazy alloca
 
   const snowOnlyRun = createFakeScene();
   const snowOnly = createMapWeather(snowOnlyRun.scene, {
-    id: 'snowfield-5-cd2e1c6a',
     climate: worldMapClimate('snowfield-5-cd2e1c6a'),
     width: 480,
     height: 360,
@@ -1199,7 +1199,6 @@ test('createMapWeather handles precipitation-only snow maps, depths, lazy alloca
 
   const lazyRun = createFakeScene();
   const lazySnow = createMapWeather(lazyRun.scene, {
-    id: 'snowfield-5-cd2e1c6a',
     climate: worldMapClimate('snowfield-5-cd2e1c6a'),
     width: 480,
     height: 360,
@@ -1276,7 +1275,6 @@ test('WorldScene.update pauses mapWeather while locked (!canCombatControl) and r
   });
 
   const handle = createMapWeather(scene as unknown as Phaser.Scene, {
-    id: 'snowfield-5-cd2e1c6a',
     climate: worldMapClimate('snowfield-5-cd2e1c6a'),
     width: 480,
     height: 360,

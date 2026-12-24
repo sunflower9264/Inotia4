@@ -9,6 +9,7 @@ import { validateDeclarativeWorldContract, validateStoryReferences } from '../sr
 
 function makeMap(id: string, entities: WorldMap['entities'] = []): WorldMap {
   return {
+    climate: 'sheltered' as const,
     id,
     name: id,
     width: 160,

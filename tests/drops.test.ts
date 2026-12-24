@@ -16,7 +16,10 @@ const chests=():DropCatalog['chests']=>({
   ordinary:{pool:'ordinary',rolls:1,chances:chances(),fixed:[],uniqueChance:{numerator:0,levelOffset:100}},
   improved:{pool:'ordinary',rolls:3,chances:chances(),fixed:[],uniqueChance:{numerator:0,levelOffset:100}}
 });
-const catalog=(rule:EnemyDropRule):DropCatalog=>({version:2,questItems:{},chests:chests(),enemies:{enemy:rule},equipment:{weapon:[{item:'cloak',dropLevel:20}],armor:[{item:'amulet',dropLevel:25}],special:[{item:'potion',dropLevel:1}],unique:[{item:'amulet',dropLevel:25}],epic:[]},pools:{ordinary:{consumable:[{weight:5000,tiers:[{item:'potion',level:1}]},{weight:1000,item:null}]}}});
+const breakableRule=(enemyId?:string)=>({pool:'ordinary',rolls:1,chances:chances(),fixed:[],uniqueChance:{numerator:0,levelOffset:100},...(enemyId?{enemyId}:{})});
+const breakables=()=>({bush:breakableRule('enemy-bush-1'),jar:breakableRule('enemy-jar-1'),box:breakableRule('enemy-box-1'),'fortunate-box':breakableRule()});
+const catalog=(rule:EnemyDropRule):DropCatalog=>({version:2,questItems:{},chests:chests(),breakables:breakables(),enemies:{enemy:rule},equipment:{weapon:[{item:'cloak',dropLevel:20}],armor:[{item:'amulet',dropLevel:25}],special:[{item:'potion',dropLevel:1}],unique:[{item:'amulet',dropLevel:25}],epic:[]},pools:{ordinary:{consumable:[{weight:5000,tiers:[{item:'potion',level:1}]},{weight:1000,item:null}]}}});
+const enemyIds=['enemy','enemy-bush-1','enemy-jar-1','enemy-box-1'];
 const random=(...values:number[])=>{let index=0;return()=>values[index++]??0;};
 
 test('fixed rewards and coin amount use independent death rolls',()=>{
@@ -33,12 +36,12 @@ test('a successful random slot can select a level tier, an empty slot, or empty 
   assert.deepEqual(enemyDrops(data,'enemy',20,random(0,0)),[{kind:'item',item:'potion',quantity:1}]);
   assert.deepEqual(enemyDrops(data,'enemy',20,random(0,.55)),[]);
   assert.deepEqual(enemyDrops(data,'enemy',20,random(0,.9)),[]);
-  assert.equal(parseDrops(data,items,['enemy']).enemies.enemy.pool,'ordinary');
+  assert.equal(parseDrops(data,items,enemyIds).enemies.enemy.pool,'ordinary');
 });
 
 test('fixed-only enemies settle three independent drop passes',()=>{
   const rule:EnemyDropRule={level:30,pool:'fixed-only',rolls:3,chances:{...chances(),fixed:9999},fixed:[{item:'scale',weight:1000}]};
-  const data:DropCatalog={version:2,questItems:{},chests:chests(),enemies:{enemy:rule},equipment:{weapon:[],armor:[],special:[],unique:[],epic:[]},pools:{'fixed-only':{}}};
+  const data:DropCatalog={version:2,questItems:{},chests:chests(),breakables:breakables(),enemies:{enemy:rule},equipment:{weapon:[],armor:[],special:[],unique:[],epic:[]},pools:{'fixed-only':{}}};
   assert.equal(enemyDrops(data,'enemy',30,random(0,0,0,0,0,0)).length,3);
 });
 
@@ -48,7 +51,7 @@ test('native no-normal-drop flag suppresses ordinary loot without touching quest
   assert.deepEqual(enemyDrops(data,'enemy',30,()=>0),[]);
   assert.deepEqual(rollQuestDrops(data,'enemy',[[{item:'scale',quantity:1,owned:0}]],()=>0),
     [{kind:'item',item:'scale',quantity:1}],'任务掉落仍在 CHARSYSTEM_Die 的闸门之后执行');
-  assert.throws(()=>parseDrops({...data,enemies:{enemy:{...rule,noNormalDrops:1 as unknown as boolean}}},items,['enemy']),/无掉落标志/);
+  assert.throws(()=>parseDrops({...data,enemies:{enemy:{...rule,noNormalDrops:1 as unknown as boolean}}},items,enemyIds),/无掉落标志/);
 });
 
 test('published no-normal-drop enemies match the native MONDATABASE bit4 set',()=>{
@@ -70,7 +73,7 @@ test('published no-normal-drop enemies match the native MONDATABASE bit4 set',()
 test('equipment levels, class proportions and unique armor follow separate draws',()=>{
   const data=catalog({level:30,pool:'ordinary',rolls:1,chances:{...chances(),equipment:9999,unique:9999},fixed:[]});
   data.equipment.unique=[{item:'scale',dropLevel:20}];
-  assert.throws(()=>parseDrops(data,items,['enemy']),/装备掉落池无效/);
+  assert.throws(()=>parseDrops(data,items,enemyIds),/装备掉落池无效/);
   data.equipment.unique=[{item:'amulet',dropLevel:25}];
   assert.deepEqual(enemyDrops(data,'enemy',30,random(0,.5,.5,0,0,0,0)),[
     {kind:'item',item:'amulet',quantity:1},{kind:'item',item:'amulet',quantity:1}
@@ -133,9 +136,9 @@ test('prepared equipment keeps its generated values after pickup',()=>{
 
 test('validated drop catalogs are shared only for the same content inputs', () => {
   const data = catalog({level:20,pool:'ordinary',rolls:1,chances:chances(),fixed:[]});
-  const enemies = [{id:'enemy'}];
+  const enemies = enemyIds.map(id=>({id}));
   const first = cachedDropCatalog(data, items, enemies);
   assert.equal(cachedDropCatalog(data, items, enemies), first);
   assert.notEqual(cachedDropCatalog(structuredClone(data), items, enemies), first);
-  assert.throws(() => cachedDropCatalog(data, items, [{id:'missing'}]), /敌人掉落规则缺失/);
+  assert.throws(() => cachedDropCatalog(data, items, [...enemies.filter(({id}) => id !== 'enemy'), {id:'missing'}]), /敌人掉落规则缺失/);
 });

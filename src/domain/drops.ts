@@ -23,11 +23,12 @@ const RECENT_ITEM_LEVEL_WEIGHT = 3;
 type DropCategory = 'consumable' | 'upgrade' | 'crafting' | 'misc';
 type DropChance = 'money' | 'equipment' | DropCategory | 'unique' | 'fixed';
 export type DropModifiers = Partial<Record<'equipment-drop' | 'scroll-drop' | 'material-drop' | 'chest-quality', number>>;
-export type BreakableKind = 'bush' | 'jar' | 'box';
+export const BREAKABLE_ENEMY_KINDS = ['bush', 'jar', 'box'] as const;
+export type BreakableKind = typeof BREAKABLE_ENEMY_KINDS[number];
 type BreakableSlot = BreakableKind | 'fortunate-box';
-const breakableEnemyKinds: readonly BreakableKind[] = ['bush', 'jar', 'box'];
+const BREAKABLE_SLOTS: readonly BreakableSlot[] = [...BREAKABLE_ENEMY_KINDS, 'fortunate-box'];
 export function breakableKindOf(catalog: Pick<DropCatalog, 'breakables'>, enemyId: string): BreakableKind | undefined {
-  return breakableEnemyKinds.find(kind => catalog.breakables?.[kind]?.enemyId === enemyId);
+  return BREAKABLE_ENEMY_KINDS.find(kind => catalog.breakables?.[kind]?.enemyId === enemyId);
 }
 interface DropChoice { weight: number; item?: string | null; tiers?: { item: string | null; level: number }[] }
 export interface EnemyDropRule {
@@ -78,7 +79,7 @@ export interface DropCatalog {
   version: 2 | 3;
   questItems: Record<string, QuestItemDropRule[]>;
   chests: Record<'ordinary' | 'improved', ChestDropRule> & { boss?: ChestDropRule };
-  breakables?: Record<BreakableSlot, BreakableDropRule>;
+  breakables: Record<BreakableSlot, BreakableDropRule>;
   enemies: Record<string, EnemyDropRule>;
   pools: Record<string, Partial<Record<DropCategory, DropChoice[]>>>;
   equipment: Record<'weapon' | 'armor' | 'special' | 'unique' | 'epic', { item: string; dropLevel: number }[]>;
@@ -178,7 +179,7 @@ function validateEpicDropsConfig(catalog: DropCatalog): void {
 }
 
 function validateEnemyDropRules(catalog: DropCatalog, enemyIds: readonly string[], itemExists: (item: string | null | undefined) => boolean): void {
-  const breakableEnemyIds = new Set(breakableEnemyKinds
+  const breakableEnemyIds = new Set(BREAKABLE_ENEMY_KINDS
     .map(kind => catalog.breakables?.[kind]?.enemyId)
     .filter((enemyId): enemyId is string => typeof enemyId === 'string'));
   for (const enemyId of enemyIds) {
@@ -220,9 +221,9 @@ function validateChestDropRules(catalog: DropCatalog, enemyIds: readonly string[
 
 function validateBreakableDropRules(catalog: DropCatalog, enemyIds: readonly string[]): void {
   const claimed = new Set<string>();
-  for (const [kind, rule] of Object.entries(catalog.breakables ?? {})) {
-    if (!['bush', 'jar', 'box', 'fortunate-box'].includes(kind)
-      || !isValidChestOrBreakableRule(rule, catalog, enemyIds, 1, false)) {
+  for (const kind of BREAKABLE_SLOTS) {
+    const rule: BreakableDropRule | undefined = catalog.breakables[kind];
+    if (!rule || !isValidChestOrBreakableRule(rule, catalog, enemyIds, 1, false)) {
       throw new Error(`景物掉落规则无效：${kind}`);
     }
     if (kind === 'fortunate-box') {
@@ -234,6 +235,9 @@ function validateBreakableDropRules(catalog: DropCatalog, enemyIds: readonly str
       throw new Error(`景物敌人掉落无效：${kind}`);
     }
     claimed.add(enemyId);
+  }
+  for (const kind of Object.keys(catalog.breakables)) {
+    if (!BREAKABLE_SLOTS.includes(kind as BreakableSlot)) throw new Error(`景物掉落规则无效：${kind}`);
   }
 }
 

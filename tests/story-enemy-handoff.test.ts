@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { playthrough, headlessContent } from './helpers/story-playthrough.ts';
@@ -13,7 +14,7 @@ const rosterOn = (h: Playthrough) => new WorldEnemyRoster(
   h.session,
   headlessContent.maps.get(MAP_ID)!,
   (headlessContent.campaign.enemyPlacements ?? []).filter(p => p.map === MAP_ID),
-);
+ undefined, undefined, loadDropCatalog().breakables);
 
 function travelTo(h: Playthrough, map: string, x: number, y: number, facing: 'north' | 'south' | 'east' | 'west'): void {
   h.session.applyStoryCommands([{ type: 'travel', destination: { map, x, y, facing } }]);

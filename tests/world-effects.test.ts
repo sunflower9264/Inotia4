@@ -167,7 +167,7 @@ test('shared world visuals survive real member death and controller clears while
   const ally=session.party!.recruit(session.bag.entries.find(entry=>entry.item==='mercenary-emblem-warrior')!.id,()=>0).member;
   session.party!.deployFirstAvailable(ally.id);
   const warriorActor=battleCatalog.classes.find(entry=>entry.id==='warrior')!.actor;
-  const map:WorldMap={id:'effects-map',name:'effects-map',width:320,height:320,tileSize:16,columns:20,rows:20,
+  const map:WorldMap={ climate: 'sheltered' as const,id:'effects-map',name:'effects-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'target',enemyId:'enemy-scorpion-1',x:80,y:64}]};
   const testWorld=await createTestWorldCombat({

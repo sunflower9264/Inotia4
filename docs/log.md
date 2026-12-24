@@ -6,7 +6,7 @@
 
 ## [2026-12-24] refactor | 内容规则全量字段化并与 TS 解耦（SAVE_FORMAT 102）
 
-- **一次性硬编码迁移**：`quest-489` 礼包奖励改用奖励项 `allowReserved`；召唤物 AI 类型迁入 `battle.json` 的 `friendlySummonRole`；可破坏物敌人 ID 迁入 `drops.json.breakables[].enemyId`；舞台敌人外观改由战斗目录判定；删除 `placement-authority.ts` 的 ID 前缀推断，要求摆放与 `worldEntityId` 舞台绑定显式声明 `authority`。
+- **一次性硬编码迁移**：`quest-489` 礼包奖励改用奖励项 `allowReserved`；召唤物 AI 类型迁入 `battle.json` 的 `friendlySummonRole`；可破坏物敌人 ID 迁入 `drops.json.breakables[].enemyId`；删除舞台演员的 `enemy-` 前缀判断（世界绑定的敌人演员统一显式写 `enemyId`）；删除 `placement-authority.ts` 的 ID 前缀推断，要求摆放与 `worldEntityId` 舞台绑定显式声明 `authority`。
 - **特殊道具与天气**：`supreme-elixir` 改为 `use.kind: "skill-point"`，复活卷轴以 `use.recoveryRate` 决定回复比例；387 张地图 JSON 增加 `climate` 字段，`weather-climate.ts` 删除地图 ID 清单，只保留判定规则。
 - **战斗触发与残血捕捉**：116 条 `source: "battle"` 事件从 `key` 字符串迁为 `battleTrigger`；`targetChanges[].captureBelowPercent` 取代写死的 30%；残血捕捉目标由显式 `captureSourceId` 标识，不再解析 `quest-target:` 实例前缀。同步更新续篇编译器、工作台、地点推导与契约快照。
 - **存档与夹具**：`SAVE_FORMAT` 由 101 升为 102；71 个 `tests/fixtures/story-saves/` 夹具解压改写格式后重新压缩，并刷新 `manifest.json` 的 `bytes` / `sha256`；刷新 `tests/fixtures/story-actor-ledger.json` 与 `tests/fixtures/story-contract-snapshot.json`。

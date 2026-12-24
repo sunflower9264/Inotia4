@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -68,6 +69,7 @@ function fullPhaserScene(){
 
 function ticketMap(id:string,spawns:WorldMap['enemySpawns']):WorldMap{
   return {
+    climate: 'sheltered' as const,
     id,name:id,width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:spawns,
@@ -377,7 +379,7 @@ test('a failed death settlement keeps the one-time encounter winnable after savi
     assert.equal(h.session.accept('quest-46'), true);
     h.session.applyStoryCommands([{type:'travel',destination:{map:map.id,x:300,y:152,facing:'east'}}]);
     await h.region('event-60');
-    const roster = new WorldEnemyRoster(h.session, map, []);
+    const roster = new WorldEnemyRoster(h.session, map, [], undefined, undefined, loadDropCatalog().breakables);
     const spawn = roster.spawns.find(spawn => spawn.enemyId === 'enemy-head-werewolf-1')!;
     const definition = headlessContent.battle.enemies.find(enemy => enemy.id === spawn.enemyId)!;
     assert.equal(spawn.respawn, false);

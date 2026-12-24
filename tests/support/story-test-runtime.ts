@@ -23,7 +23,7 @@ import type { SaveGame } from '../../src/domain/save-game.ts';
 import type { Session } from '../../src/domain/session.ts';
 import { newStorySession } from '../../src/domain/story-class.ts';
 import { StoryDirector, type StoryWorldPort } from '../../src/domain/story-director.ts';
-import type { StoryEvent } from '../../src/domain/story-graph.ts';
+import { battleTriggerKey, type StoryEvent } from '../../src/domain/story-graph.ts';
 import type { PerformanceAction } from '../../src/domain/story-performance.ts';
 import { buildStoryTriggerIndex } from '../../src/domain/story-trigger-index.ts';
 import { claimStoryTrigger } from '../../src/domain/story-trigger-occupancy.ts';
@@ -1063,13 +1063,13 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
         break;
       }
       case 'battle': {
-        const key = event.key ?? '';
+        const trigger = event.battleTrigger;
         assert.ok(
-          !key.startsWith('health-below-30:') && !key.startsWith('defeat:'),
+          trigger?.kind === 'encounter',
           `干净测试运行时要求直接使用 director/session 推进战斗事件：${event.id}`,
         );
         travelToMapEntrance(mapId);
-        fired = await director.notify('battle', key, mapId);
+        fired = await director.notify('battle', battleTriggerKey(trigger), mapId);
         break;
       }
       case 'choice': {

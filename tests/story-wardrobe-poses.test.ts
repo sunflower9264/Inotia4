@@ -254,6 +254,7 @@ test('equipped hero and in-party companions keep worn hats across live poses, he
     clips: { 'idle-south': bareStaticClip },
   };
   const homeMap: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'home',
     name: '营地',
     width: 128,

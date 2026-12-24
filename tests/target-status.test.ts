@@ -71,6 +71,7 @@ async function statusWorld(spawns: { id: string; x: number; y: number }[]) {
   session.party!.deployFirstAvailable(ally.id);
   const dkActor = battleCatalog.classes.find(entry => entry.id === 'dark-knight')!.actor;
   const map: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'target-status-map',
     name: 'target-status-map',
     width: 320,

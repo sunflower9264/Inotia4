@@ -141,6 +141,7 @@ test('live capture includes the physical scene with equipped party, props, enemy
     },
   };
   const map:WorldMap={
+    climate: 'sheltered' as const,
     id:'camp',
     name:'camp',
     width:320,
@@ -160,7 +161,7 @@ test('live capture includes the physical scene with equipped party, props, enemy
       {id:'wolf-2',enemyId:'enemy-snake-1',x:256,y:208},
     ],
   };
-  const roster=new WorldEnemyRoster(session,map,[],undefined,()=>0.99);
+  const roster=new WorldEnemyRoster(session,map,[],undefined,()=>0.99, loadDropCatalog().breakables);
   const phaserScene=completePhaserScene(sprite=>{
     Object.assign(sprite.anims as object,{currentAnim:{},getProgress:()=>1,isPlaying:false});
     Object.assign(sprite,{play(){return sprite;}});
@@ -342,7 +343,7 @@ test('foreign map preparation isolates session state and formal adoption preserv
   assert(snapshot.actors.some(actor=>actorWorldPlacement(actor)?.entityId==='future-visit-npc'),'next-visit registrations appear in the prepared destination');
   assert(snapshot.actors.some(actor=>{const placement=actorWorldPlacement(actor);return !!placement&&snapshot.visit!.generatedEntities.some(entity=>entity.id===placement.entityId&&entity.spring);}),
     'prepared scene materializes the actual rolled spring');
-  const formal=new WorldEnemyRoster(session,map,[],undefined,()=>.99);
+  const formal=new WorldEnemyRoster(session,map,[],undefined,()=>.99, loadDropCatalog().breakables);
   formal.adoptPreparedState(snapshot.visit!);
   assert.deepEqual(formal.captureState(),snapshot.visit!.roster);
   assert.deepEqual(formal.refresh(),{added:[],removed:[]},'normal refresh must preserve the adopted breakable rolls');
@@ -439,6 +440,7 @@ test('combat position handoff only updates living instances still present in the
   dead.setHealth(0);
   const dkActor=battleCatalog.classes.find(entry=>entry.id==='dark-knight')!.actor;
   const map:WorldMap={
+    climate: 'sheltered' as const,
     id:'adopt-map',name:'adopt-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'monster',enemyId:'enemy-snake-1',x:160,y:160}],
@@ -477,6 +479,7 @@ test('a live visit snapshot keeps the actual enemy foot position alongside its o
   const hero=new BattleCharacter('dark-knight',statsCatalog,items);
   const session=new Session(campaign,undefined,undefined,items,hero,battleCatalog,statsCatalog);
   const map:WorldMap={
+    climate: 'sheltered' as const,
     id:'visit-map',name:'visit-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     breakableSpawn:'jar',

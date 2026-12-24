@@ -160,7 +160,7 @@ test('combat candidates reflect stealth applied during the same frame',async()=>
   const session=new Session(campaign,undefined,undefined,items,hero,battle,stats);
   session.skills.maxAll();
   session.skills.bar().assign(0,1,{kind:'skill',id:'whist'});
-  const map:WorldMap={id:'stealth-map',name:'stealth-map',width:320,height:320,tileSize:16,columns:20,rows:20,
+  const map:WorldMap={ climate: 'sheltered' as const,id:'stealth-map',name:'stealth-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'slot',enemyId:'enemy-snake-1',x:80,y:64}]};
   const world=await createTestWorldCombat({phaserScene:completePhaserScene(),map,hero,session,battleCatalog:battle,items,characterStats:stats});
@@ -187,7 +187,7 @@ test('removing an enemy invalidates the same-frame combatant snapshot',async()=>
   const items=loadItemCatalog(),stats=loadCharacterStatsCatalog(),campaign=loadCampaignCatalog();
   const hero=new BattleCharacter('dark-knight',stats,items);
   const session=new Session(campaign,undefined,undefined,items,hero,battle,stats);
-  const map:WorldMap={id:'remove-map',name:'remove-map',width:320,height:320,tileSize:16,columns:20,rows:20,
+  const map:WorldMap={ climate: 'sheltered' as const,id:'remove-map',name:'remove-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'slot',enemyId:'enemy-snake-1',x:80,y:64}]};
   const world=await createTestWorldCombat({map,hero,session,battleCatalog:battle,items,characterStats:stats});
@@ -205,7 +205,7 @@ test('a restored enemy returns to its spawn rather than its saved combat positio
   const session=new Session(campaign,undefined,undefined,items,hero,battle,stats);
   session.skills.maxAll();
   session.skills.bar().assign(0,1,{kind:'skill',id:'whist'});
-  const map:WorldMap={id:'home-map',name:'home-map',width:320,height:320,tileSize:16,columns:20,rows:20,
+  const map:WorldMap={ climate: 'sheltered' as const,id:'home-map',name:'home-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'map-enemy',enemyId:'enemy-snake-1',x:32,y:32}]};
   const world=await createTestWorldCombat({phaserScene:completePhaserScene(),map,hero,session,battleCatalog:battle,items,characterStats:stats});
@@ -239,7 +239,7 @@ test('a restored enemy returns to its spawn rather than its saved combat positio
 test('combat entry creates enemies once when loading a checkpoint',async t=>{
   const items=loadItemCatalog(),stats=loadCharacterStatsCatalog(),campaign=loadCampaignCatalog(),companions=loadCompanionCatalog();
   const dkActor=battle.classes.find(entry=>entry.id==='dark-knight')!.actor;
-  const map:WorldMap={id:'checkpoint-map',name:'checkpoint-map',width:320,height:320,tileSize:16,columns:20,rows:20,
+  const map:WorldMap={ climate: 'sheltered' as const,id:'checkpoint-map',name:'checkpoint-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'one',enemyId:'enemy-snake-1',x:160,y:80},{id:'two',enemyId:'enemy-snake-1',x:208,y:80}]};
   for(const restore of [false,true]){
@@ -316,7 +316,7 @@ test('manual hostile skills continue into basic attack only on completion and fo
   const ally=session.party!.recruit(session.bag.entries.find(entry=>entry.item==='mercenary-emblem-black-knight')!.id,()=>0).member;
   session.party!.deployFirstAvailable(ally.id);
   const dkActor=battle.classes.find(entry=>entry.id==='dark-knight')!.actor;
-  const map:WorldMap={id:'offensive-map',name:'offensive-map',width:320,height:320,tileSize:16,columns:20,rows:20,
+  const map:WorldMap={ climate: 'sheltered' as const,id:'offensive-map',name:'offensive-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'slot',enemyId:'enemy-scorpion-1',x:80,y:64}]};
   const calls:string[]=[];
@@ -377,7 +377,7 @@ async function pauseWorld(t:test.TestContext) {
   session.party!.deployFirstAvailable(ally.id);
   ally.skills.maxAll(battle,ally.classId);
   const dkActor=battle.classes.find(entry=>entry.id==='dark-knight')!.actor;
-  const map:WorldMap={id:'pause-map',name:'pause-map',width:320,height:320,tileSize:16,columns:20,rows:20,
+  const map:WorldMap={ climate: 'sheltered' as const,id:'pause-map',name:'pause-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'slot',enemyId:'enemy-scorpion-1',x:80,y:64}]};
   const paused:boolean[]=[],stopped:string[]=[],temporary:string[]=[],cancelled:string[]=[];

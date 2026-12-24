@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -84,6 +85,7 @@ function makeStats(): CharacterStatsCatalog {
 
 function makeMap(id: string, patch: Partial<WorldMap> = {}): WorldMap {
   return {
+    climate: 'sheltered' as const,
     id,
     name: id,
     width: 320,
@@ -385,7 +387,7 @@ test('campaign.enemyRules gate static enemies by quest/event/flag and invalidate
     ],
   });
   const session = new Session(campaign);
-  const roster = new WorldEnemyRoster(session, map, []);
+  const roster = new WorldEnemyRoster(session, map, [], undefined, undefined, loadDropCatalog().breakables);
 
   assert.deepEqual(roster.enemies.map(e => e.key), [], 'both enemies start disabled by enemyRules');
   assert.equal(session.isEnemyAvailable('arena', 'wolf'), false);
@@ -444,7 +446,7 @@ test('generalized campaign.enemyPlacements support condition-only one-shot/respa
   const campaign = makeCampaign({ enemyPlacements: [oneShot, respawning, legacy] });
   const map = makeMap('arena');
   const session = new Session(campaign, undefined, undefined, makeItemCatalog(['quest-gem']));
-  const roster = new WorldEnemyRoster(session, map, campaign.enemyPlacements!);
+  const roster = new WorldEnemyRoster(session, map, campaign.enemyPlacements!, undefined, undefined, loadDropCatalog().breakables);
 
   assert.deepEqual(roster.enemies.map(e => e.key), []);
   assert.equal(session.enemyDefeated(oneShot), false, 'inactive condition placement cannot be defeated');
@@ -931,7 +933,7 @@ test('enemyRules disabling static enemyId does not suppress campaign.enemyPlacem
     enemySpawns: [{ id: 'static-wolf-1', enemyId: 'wolf', x: 64, y: 64 }],
   });
   const session = new Session(campaign);
-  const roster = new WorldEnemyRoster(session, map, campaign.enemyPlacements!);
+  const roster = new WorldEnemyRoster(session, map, campaign.enemyPlacements!, undefined, undefined, loadDropCatalog().breakables);
 
   assert.deepEqual(roster.enemies.map(e => e.key), ['static-wolf-1'], 'before ev-unlock only static wolf is active');
 
@@ -1073,7 +1075,7 @@ test('official east-kamuran enemyRule disables native enemy-arnen-guard-2 spawns
   const map = JSON.parse(fs.readFileSync(new URL('../public/content/maps/east-kamuran-b52d2b0e.json', import.meta.url), 'utf8')) as WorldMap;
   const mapPlacements = (official.enemyPlacements ?? []).filter(entry => entry.map === map.id);
   const session = new Session(official);
-  const roster = new WorldEnemyRoster(session, map, mapPlacements, undefined, () => 0.99);
+  const roster = new WorldEnemyRoster(session, map, mapPlacements, undefined, () => 0.99, loadDropCatalog().breakables);
   const guard2Keys = () => {
     roster.refresh();
     return roster.enemies.filter(entry => entry.enemyId === 'enemy-arnen-guard-2').map(entry => entry.key).sort();

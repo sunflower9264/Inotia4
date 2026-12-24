@@ -65,6 +65,7 @@ test('roster refresh only syncs the arena projection and keeps the new roster id
   const session = new Session(campaign, undefined, undefined, items, hero, battleCatalog, statsCatalog);
 
   const map = {
+    climate: 'sheltered' as const,
     id: 'breakable-map',
     name: 'breakable-map',
     width: 320,

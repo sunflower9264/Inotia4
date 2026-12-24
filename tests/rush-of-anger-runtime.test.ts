@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import { dispatchFrame } from './support/combat-driver.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -309,6 +310,7 @@ function quietWarriorWorldSetup(weapon: Weapon = 'longsword') {
   session.skills.restoreState({ loadouts: [['warrior', { levels: { [skill.id]: 1 } }]], pages: [] });
   session.skills.bar().assign(0, 1, { kind: 'skill', id: skill.id });
   const map = {
+    climate: 'sheltered' as const,
     id: 'test-map',
     name: 'test-map',
     width: 320,
@@ -324,7 +326,7 @@ function quietWarriorWorldSetup(weapon: Weapon = 'longsword') {
     exits: [],
     enemySpawns: [],
   };
-  const roster = new WorldEnemyRoster(session, map, []);
+  const roster = new WorldEnemyRoster(session, map, [], undefined, undefined, loadDropCatalog().breakables);
   const placed = roster.placeEnemy(quietEnemy.id, 88, 64);
   return { quietCatalog, hero, session, map, roster, placed };
 }

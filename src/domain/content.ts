@@ -208,7 +208,7 @@ export interface QuestItemSpawn {
 
 export interface WorldMap {
   townPose?: boolean;
-  climate?: MapClimate;
+  climate: MapClimate;
   lootLevel?: number;
   chestLevel?: number;
   chestLevelSource?: 'native' | 'neighbor' | 'floor' | 'override';

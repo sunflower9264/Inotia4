@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -37,7 +38,7 @@ function visibleMapActors(
 function activeCombatRoster(h: ReturnType<typeof playthrough>, mapId: string): WorldEnemyRoster {
   const map = headlessContent.maps.get(mapId)!;
   const enemyPlacements = (headlessContent.campaign.enemyPlacements ?? []).filter(entry => entry.map === mapId);
-  const roster = new WorldEnemyRoster(h.session, map, enemyPlacements);
+  const roster = new WorldEnemyRoster(h.session, map, enemyPlacements, undefined, undefined, loadDropCatalog().breakables);
   roster.refresh();
   return roster;
 }

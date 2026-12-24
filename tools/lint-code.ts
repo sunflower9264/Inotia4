@@ -75,7 +75,7 @@ const STORY_STATE_FORBIDDEN_LITERALS = new Set<string>(['script-complete', 'item
 const STORY_STATE_DIRECT_METHODS = new Set<string>(['applyStoryCommands', 'recordQuestFact', 'adoptRuntime']);
 const STORY_STATE_BAG_METHODS = new Set<string>(['add', 'remove', 'restoreState']);
 const STORY_SCENARIO_DRIVER_CALL = /\bcreateStoryTestRuntime\s*\(/;
-const CONTENT_ID_LITERAL = /^(?:(?:quest|event|npc)-\d+|enemy-[a-z0-9]+(?:-[a-z0-9]+)*-\d+)$/;
+const CONTENT_ID_LITERAL = /^(?:(?:quest|event|npc)-[a-z0-9-]*\d+|enemy-[a-z0-9]+(?:-[a-z0-9]+)*-\d+|story-(?:npc|enemy)-[a-z0-9-]+)$/;
 const STORY_PLAYTHROUGH_HELPER_IMPORT = /helpers\/story-playthrough/;
 const STORY_PLAYTHROUGH_HELPER_CALL = /\bplaythrough\s*\(/;
 

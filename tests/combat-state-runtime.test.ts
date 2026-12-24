@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BattleCharacter } from '../src/domain/character-stats.ts';
@@ -87,11 +88,12 @@ test('state entry stops the current actor and stealth immediately clears hostile
   const actor = catalog.classes.find(entry => entry.id === 'dark-knight')!.actor;
   const enemyDef = catalog.enemies.find(entry => !!entry.basicAttack)!;
   const map: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'stealth-map', name: 'stealth-map', width: 320, height: 320, tileSize: 16, columns: 20, rows: 20,
     blocked: Array<boolean>(400).fill(false), ground: '', canopy: '', features: [], entities: [], exits: [],
     enemySpawns: [{ id: 'enemy', enemyId: enemyDef.id, x: 96, y: 64 }],
   };
-  const roster = new WorldEnemyRoster(session, map, []);
+  const roster = new WorldEnemyRoster(session, map, [], undefined, undefined, loadDropCatalog().breakables);
   roster.refresh();
   const layer = { alpha: 1, setAlpha(alpha: number) { this.alpha = alpha; return this; }, anims: { pause() {}, resume() {}, stop() {} } };
   const container = createFakeContainer(64, 64);
@@ -142,11 +144,12 @@ test('scene movement checks distinguish root from disabled actions and failed se
   const session = new Session(campaign, undefined, undefined, items, hero, catalog);
   const enemyDef = catalog.enemies[0];
   const map: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'state-check-map', name: 'state-check-map', width: 320, height: 320, tileSize: 16, columns: 20, rows: 20,
     blocked: Array<boolean>(400).fill(false), ground: '', canopy: '', features: [], entities: [], exits: [],
     enemySpawns: [{ id: 'hidden', enemyId: enemyDef.id, x: 96, y: 64 }],
   };
-  const roster = new WorldEnemyRoster(session, map, []);
+  const roster = new WorldEnemyRoster(session, map, [], undefined, undefined, loadDropCatalog().breakables);
   roster.refresh();
   const world = await createTestWorldCombat({ battleCatalog: catalog, map, hero, session, roster });
   await world.combat.start();

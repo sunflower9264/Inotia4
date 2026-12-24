@@ -82,6 +82,7 @@ async function focusWorld(t: test.TestContext, options: { withCompanion?: boolea
     actors[ally.definition.actor] = dkActor;
   }
   const map: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'focus-map',
     name: 'focus-map',
     width: 320,

@@ -273,6 +273,7 @@ test('validateContentRelations cross-checks encounter conditions across campaign
   if (exit.type === 'waitEncounter') exit.encounter.spawns = [{ id: 's3', enemyId: firstEnemy.id, x: 32, y: 16 }];
 
   const map: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'camp', name: '营地', width: 64, height: 64, tileSize: 16, columns: 4, rows: 4,
     blocked: Array<boolean>(16).fill(false), ground: 'assets/maps/camp.png', canopy: 'assets/maps/camp.png',
     features: [],

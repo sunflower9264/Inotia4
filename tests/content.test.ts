@@ -382,9 +382,9 @@ test('parseMap rejects invalid weather entries, empty arrays, over-cap counts, a
 });
 
 test('battle threshold and death scenes remove their triggering boss, start on the battle map, and retain live player positions when unplaced',()=>{
- for(const event of campaign.events.filter(candidate=>candidate.source==='battle'&&candidate.key?.startsWith('health-below-30:'))){
-  const key=event.key;if(!key||!key.startsWith('health-below-30:'))continue;
-  const enemyId=key.slice('health-below-30:'.length);
+ for(const event of campaign.events.filter(candidate=>candidate.source==='battle'&&candidate.battleTrigger?.kind==='health-below')){
+  if(event.battleTrigger?.kind!=='health-below')continue;
+  const enemyId=event.battleTrigger.enemy;
   const commands=campaign.scripts[event.script].nodes.flatMap(node=>node.commands);
   assert.ok(commands.some(command=>command.type==='world'&&command.command.kind==='remove-enemy'
    &&command.command.enemyId===enemyId),`${event.id} 必须移除 ${enemyId}`);
@@ -405,6 +405,7 @@ function syntheticReferenceFixture() {
  const actorDef = world.actors.kiyan;
  const npcDef = world.actors.darius;
  const makeMap = (id: string, entities: WorldMap['entities'] = []): WorldMap => ({
+  climate: 'sheltered' as const,
   id, name: id, width: 160, height: 160, tileSize: 16, columns: 10, rows: 10,
   blocked: Array(100).fill(false), ground: 'assets/maps/shadow-camp-ground.png', canopy: 'assets/maps/shadow-camp-canopy.png',
   features: [], entities, exits: [],

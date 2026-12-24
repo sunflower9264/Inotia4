@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
@@ -53,6 +54,7 @@ async function clockFixture(){
   session.party!.deployFirstAvailable(ally.id);
   const actor=battleCatalog.classes.find(entry=>entry.id===ally.classId)!.actor;
   const map:WorldMap={
+    climate: 'sheltered' as const,
     id:'clock-test-map',name:'clock-test-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[
@@ -164,6 +166,7 @@ test('world combat advances the clock without painting the shortcut HUD itself',
 
 test('scene respawn uses main-camera map coordinates and stops both deadlines while paused',async()=>{
   const map={
+    climate: 'sheltered' as const,
     id:'respawn-clock-test',name:'respawn-clock-test',width:1400,height:1400,tileSize:16,columns:88,rows:88,
     blocked:Array<boolean>(88*88).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'resident',enemyId:'enemy-bat-1',x:100,y:100}],
@@ -172,7 +175,7 @@ test('scene respawn uses main-camera map coordinates and stops both deadlines wh
   for(const sampling of [1,2,3]){
     const hero=new BattleCharacter('dark-knight',statsCatalog,items);
     const session=new Session(campaign,undefined,undefined,items,hero,battleCatalog);
-    const roster=new WorldEnemyRoster(session,map,[]),spawn=roster.spawns[0]!;
+    const roster=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables),spawn=roster.spawns[0]!;
     const phaserScene=fullPhaserScene({
       scale:{width:200*sampling,height:200*sampling},
       cameras:{main:{width:640,height:360,zoomX:1,zoomY:1,worldView:{x:1000,y:1000,width:200,height:200},followOffset:{x:0,y:0},setFollowOffset(){}}},
@@ -193,6 +196,7 @@ test('scene removal clears enemy cooldowns while checkpoint visual replacement p
   const hero=new BattleCharacter('dark-knight',statsCatalog,items);
   const session=new Session(campaign,undefined,undefined,items,hero,battleCatalog);
   const map:WorldMap={
+    climate: 'sheltered' as const,
     id:'cooldown-preserve-map',name:'cooldown-preserve-map',width:320,height:320,tileSize:16,columns:20,rows:20,
     blocked:Array<boolean>(400).fill(false),ground:'',canopy:'',features:[],entities:[],exits:[],
     enemySpawns:[{id:'enemy',enemyId:'enemy-bat-1',x:100,y:100}],

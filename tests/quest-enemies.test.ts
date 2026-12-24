@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -26,7 +27,7 @@ test('item quest restores a story-disabled drop source while active and keeps na
   const session=sessionFor('quest-32',true);
   const mapData=map('goblin-prison-1-cee53ab6');
   session.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:mapData.id,enemyId:'enemy-goblin-warder-1',available:false}}]);
-  const roster=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems));
+  const roster=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems), undefined, loadDropCatalog().breakables);
   assert.ok(roster.spawns.some(spawn=>spawn.enemyId==='enemy-goblin-warder-1'));
   const definition=battle.enemies.find(enemy=>enemy.id==='enemy-goblin-warder-1')!;
   const placed=roster.enemies.find(enemy=>enemy.enemyId===definition.id)!;
@@ -37,7 +38,7 @@ test('targetChanges enemy is protected when story-disabled',()=>{
   const session=sessionFor('quest-18',true);
   const mapData=map('training-dungeon-two');
   session.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:mapData.id,enemyId:'enemy-shaggy-grayfang-1',available:false}}]);
-  const roster=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems));
+  const roster=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems), undefined, loadDropCatalog().breakables);
   assert.ok(roster.spawns.some(spawn=>spawn.enemyId==='enemy-shaggy-grayfang-1'));
 });
 
@@ -47,11 +48,11 @@ test('a story-hidden enemy stays spawnable while its quest is active',()=>{
   const target='enemy-killer-werewolf-jack-1';
   session.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:mapData.id,enemyId:target,available:false}}]);
 
-  const roster=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems));
+  const roster=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems), undefined, loadDropCatalog().breakables);
   assert.ok(roster.spawns.some(spawn=>spawn.enemyId===target),'任务进行中，剧情禁用不压任务目标');
 
   session.applyStoryCommands([{type:'quest',command:{type:'script-complete',quest:'quest-69'}}]);
-  const completed=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems));
+  const completed=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems), undefined, loadDropCatalog().breakables);
   assert.equal(completed.spawns.some(spawn=>spawn.enemyId===target),false,'任务结束后剧情禁用重新生效');
 });
 
@@ -66,7 +67,7 @@ test('accepting a quest after entry adds its story-disabled enemy on refresh',()
   const mapData=map('mine-undergrounds-b2-9407459c');
   const target='enemy-killer-werewolf-jack-1';
   session.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:mapData.id,enemyId:target,available:false}}]);
-  const roster=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems));
+  const roster=new WorldEnemyRoster(session,mapData,[],new QuestEnemyWatch(session,drops.questItems), undefined, loadDropCatalog().breakables);
   assert.equal(roster.spawns.some(spawn=>spawn.enemyId===target),false);
   assert.equal(session.accept('quest-69'),true);
   assert.ok(roster.refresh().added.some(enemy=>enemy.enemyId===target));

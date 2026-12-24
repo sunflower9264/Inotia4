@@ -167,7 +167,7 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 | `places.available` / `places.ready` | 可接取 / 待交付任务允许出现的地图；任务槽与头顶图标按此门禁，同款 NPC 的复制图不会串任务 |
 
 - **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id`、摆放与敌怪落点 `id`、舞台世界实体绑定以及 `flag`/`choice` 标识均写入存档恢复引用，正式内容只新增不改名；若改写标识或恢复口径（含给已有任务增删目标、改变目标类型/目标/数量），必须递增 `SAVE_FORMAT`，旧版本存档不再读取（见 [本地存档与云存档](save-and-cloud.md)）。
-- **事件触发字段**：`source: "battle"` 的事件用结构化 `battleTrigger`（`encounter` 遭遇定义、`defeat` 敌人击败、`health-below` 敌人血量阈值）声明触发方式，不再用 `key` 字符串编码；残血活捉在任务 `targetChanges[]` 中用 `captureBelowPercent` 声明捕获阈值，捕获目标通过 `captureSourceId` 关联来源敌人。
+- **事件触发字段**：`source: "battle"` 的事件用结构化 `battleTrigger`（`encounter` 遭遇定义、`defeat` 敌人击败、`health-below` 敌人血量阈值）声明触发方式；残血活捉在任务 `targetChanges[]` 中用 `captureBelowPercent` 声明捕获阈值，捕获目标通过 `captureSourceId` 关联来源敌人。
 - **地图气候**：每张地图 JSON 用 `climate`（`snow` / `outdoor` / `sheltered`）声明降水气候，`weather-climate.ts` 只保留判定规则。
 - **角色摆放条件必填**：`campaign.json` 中角色摆放的 `condition` 不得省略，常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问（如 489 号露娜评价任务），离图清理。
 - **三层世界归属模型（方案 B）**：全战役 422 任务与 1198 脚本全部解耦，正式剧本只产出语义剧情事实（任务状态、事件完成、遭遇胜负、标志与选择），不向世界写入命令式摆放、显隐或刷怪状态；正式内容契约由 `validateDeclarativeWorldContract` 在构建与加载双端强制门禁，拒绝在脚本中回流已迁移的 8 类命令式世界命令、拒绝 `authority: "registered"` 使用无条件 `always` 或在 `appear` 动作中绑定 `worldEntityId`（脚本内仅保留 `remove-enemy` 战斗中途撤怪、`actor-appearance` 外观伪装与 `party-buff` 增益三类即时世界命令）：
@@ -293,7 +293,7 @@ npm run story:audit                         # 归属校验；结构统计不作�
 
 非 `world` 身份的演员需要把位置写回正式世界时，额外携带 `placement`（`map` + `entityId`）；身份与写回目标是两个字段，不再用 `worldEntityId` 兼任。`planScene()` / `diffSceneActors()` 直接读 `actor.ref`，不再逐层适配。
 
-每个地图实体与舞台演员携带 `authority`（内容显式声明，`parseCampaign()` 校验并拒绝缺省；运行期只读字段，不按 ID 前缀判断）：
+`campaign.placements`、`mapEntryPlacements` 与带 `worldEntityId` 的舞台绑定必须显式声明 `authority`，由 `parseCampaign()` 校验并拒绝缺省；地图原生实体在运行时归为 `static`，未绑定世界实体的舞台演员按 `story` 处理。运行期只读字段，不按 ID 前缀判断：
 - `registered`：剧情位置登记（角色在本图的正式副本）
 - `npc`：普通任务 NPC
 - `story`：仅属于本次演出的临时演员（不写回正式世界；需永久改变正式实例时在 `stage.cast[]` 同时填 `worldEntityId`）

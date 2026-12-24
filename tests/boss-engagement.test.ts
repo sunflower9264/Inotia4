@@ -1,3 +1,4 @@
+import { loadDropCatalog } from './support/combat-test-harness.ts';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
@@ -272,20 +273,20 @@ test('map-wide Bosses remain subject to story availability and defeated spawn re
   for(const example of cases){
     const map=read(`maps/${example.map}`) as WorldMap;
     if(example.prepare){
-      const gated=new WorldEnemyRoster(new Session(campaign),map,[]);
+      const gated=new WorldEnemyRoster(new Session(campaign),map,[], undefined, undefined, loadDropCatalog().breakables);
       assert.equal(gated.enemies.some(enemy=>enemy.enemyId===example.enemyId),false);
     }
     const disabled=new Session(campaign);
     example.prepare?.(disabled);
     disabled.applyStoryCommands([{type:'world',command:{kind:'enemy-availability',map:map.id,enemyId:example.enemyId,available:false}}]);
-    const inactive=new WorldEnemyRoster(disabled,map,[]);
+    const inactive=new WorldEnemyRoster(disabled,map,[], undefined, undefined, loadDropCatalog().breakables);
     assert.equal(inactive.enemies.some(enemy=>enemy.enemyId===example.enemyId),false);
     const session=new Session(campaign);
     example.prepare?.(session);
-    const active=new WorldEnemyRoster(session,map,[]);
+    const active=new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables);
     const boss=active.enemies.find(enemy=>enemy.enemyId===example.enemyId)!;assert.ok(boss);
     session.enemyDefeated(active.source(boss.key)!);active.refresh();
     assert.equal(active.enemies.some(enemy=>enemy.key===boss.key),false);
-    assert.equal(new WorldEnemyRoster(session,map,[]).enemies.some(enemy=>enemy.key===boss.key),false);
+    assert.equal(new WorldEnemyRoster(session,map,[], undefined, undefined, loadDropCatalog().breakables).enemies.some(enemy=>enemy.key===boss.key),false);
   }
 });

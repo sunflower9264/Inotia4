@@ -93,6 +93,7 @@ async function setupAllyClipWorld(moving: boolean) {
   };
 
   const map: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'ally-clip-map',
     name: 'ally-clip-map',
     width: 320,

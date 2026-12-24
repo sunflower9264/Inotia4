@@ -40,6 +40,7 @@ function createOverhaulRulesWorld(): QuestHarnessContent {
   });
 
   const map: WorldMap = {
+    climate: 'sheltered' as const,
     id: 'camp',
     name: '合成营地',
     width: 160,

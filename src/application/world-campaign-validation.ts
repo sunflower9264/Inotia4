@@ -511,10 +511,14 @@ const presentation: Check = (v, p) => {
   }
 };
 const storySpot = object({ map: text, x: number, y: number, source: text });
+const percent100: Check = (v, p) => {
+  integer(v, p);
+  requireValue(v as number >= 1 && v as number <= 100, p, '百分比需要在 1–100 之间');
+};
 const battleTrigger = variant('kind', {
   encounter: object({ kind: oneOf('encounter'), encounter: text }),
   defeat: object({ kind: oneOf('defeat'), enemy: text }),
-  'health-below': object({ kind: oneOf('health-below'), enemy: text, percent: (v, p) => { integer(v, p); requireValue(v as number >= 1 && v as number <= 100, p, '血量百分比需要在 1–100 之间'); } }),
+  'health-below': object({ kind: oneOf('health-below'), enemy: text, percent: percent100 }),
 });
 const storyPlace = variant('type', {
   fixed: object({ type: oneOf('fixed'), map: text, x: number, y: number, source: text }),
@@ -561,7 +565,7 @@ const campaignSchema = shape<Campaign>({
     deliveryCharacterId: optional(text),
     places: optional(object({ available: optional(storyPlace), active: optional(storyPlace), ready: optional(storyPlace) })),
     guidance: object({ available: text, active: text, counterLabel: optional(text) }),
-    targetChanges: optional(array(object({ goal: text, enemyId: text, actor: text, removeAfterInteraction: boolean, changedText: text, interactText: text, captureBelowPercent: (v, p) => { integer(v, p); requireValue(v as number >= 1 && v as number <= 100, p, '捕获血量百分比需要在 1–100 之间'); } }))),
+    targetChanges: optional(array(object({ goal: text, enemyId: text, actor: text, removeAfterInteraction: boolean, changedText: text, interactText: text, captureBelowPercent: percent100 }))),
     descriptionTargets: optional(array(object({ target: text, characterId: optional(text), label: optional(text) }))),
     goals: array(object({ id: text, kind: oneOf('talk', 'item', 'interact', 'defeat', 'recruit'), target: text, characterId: optional(text), quantity: count, label: optional(text) })),
     availableWhen: optional(storyCondition),
@@ -817,7 +821,7 @@ export function parseCampaign(value: unknown): ParsedCampaign {
   for (const event of result.events) {
     if (event.source === 'battle') {
       requireValue(event.battleTrigger !== undefined, event.id, '战斗事件需要声明 battleTrigger');
-      requireValue(event.key === undefined, event.id, '战斗事件不能再用 key 编码触发条件');
+      requireValue(event.key === undefined, event.id, '战斗事件只通过 battleTrigger 声明触发方式');
     } else {
       requireValue(event.battleTrigger === undefined, event.id, '只有战斗事件可以声明 battleTrigger');
     }

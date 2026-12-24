@@ -371,7 +371,11 @@ export class StoryWorldState {
       case 'travel': {
         if (!command.destination.map || !Number.isFinite(command.destination.x) || !Number.isFinite(command.destination.y)) throw new Error('剧情转场位置无效');
         if (this.location?.map !== command.destination.map) this.mapVisit++;
-        for (const entity of this.entities.values()) if (entity.mapVisit !== undefined && entity.mapVisit !== this.mapVisit) this.entities.delete(entity.id);
+        for (const entity of this.entities.values()) {
+          if (entity.mapVisit === undefined || entity.mapVisit === this.mapVisit) continue;
+          if (entity.captureSourceId === undefined) this.entities.delete(entity.id);
+          else { entity.removed = true; entity.visible = false; }
+        }
         for (const [id, enemy] of this.enemyLocations) if (enemy.mapVisit !== undefined && enemy.mapVisit !== this.mapVisit) this.enemyLocations.delete(id);
         this.location = { ...command.destination };
         this.locationRevisionValue++; return;

@@ -59,6 +59,7 @@ async function regroupFixture(options:{sealed?:boolean;wall?:boolean;enemySpawns
   const blocked=Array<boolean>(40*40).fill(!!options.sealed);
   if(options.wall)for(let row=0;row<40;row++)blocked[row*40+20]=true;
   const map:WorldMap={
+    climate: 'sheltered' as const,
     id:'party-regroup',name:'party-regroup',width:640,height:640,tileSize:16,columns:40,rows:40,
     blocked,ground:'',canopy:'',features:[],entities:[],exits:[],enemySpawns:options.enemySpawns??[],
   };
