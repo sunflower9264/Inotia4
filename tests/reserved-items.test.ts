@@ -34,7 +34,7 @@ test('reserved item list covers 213 paid items, six material gifts and their con
 
 test('random drops respect normal acquisition restrictions', () => {
   const blocked = blockedNormalAcquisitionIds(items);
-  const drops = parseDrops(rawDrops, items, Object.keys(rawDrops.enemies));
+  const drops = parseDrops(rawDrops, items, read<{ enemies: { id: string }[] }>('battle').enemies.map(enemy => enemy.id));
   for (const kind of ['weapon', 'armor', 'special', 'unique', 'epic'] as const)
     assert.ok(drops.equipment[kind].every(choice => !blocked.has(choice.item)), `${kind} pool contains reserved item`);
   for (const pool of Object.values(drops.pools)) for (const choices of Object.values(pool))
@@ -102,6 +102,9 @@ test('quest rewards can grant recipe books but not other blocked items or their 
   const container = structuredClone(campaign);
   container.quests.find(quest => quest.id === 'grafton-mission')!.rewards!.items.push({ item: 'sealed-weapon-chest', quantity: 1 });
   assert.throws(() => validateStoryItems(container, items), /不可正常获取/);
+  const allowed = structuredClone(campaign);
+  allowed.quests.find(quest => quest.id === 'grafton-mission')!.rewards!.items.push({ item: 'sealed-weapon-chest', quantity: 1, allowReserved: true });
+  validateStoryItems(allowed, items);
 });
 
 test('fusion machine quests grant their original recipe books', () => {

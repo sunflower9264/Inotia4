@@ -1,6 +1,6 @@
 import type { Campaign } from './campaign.ts';
 import type { Session } from './session.ts';
-import type { StoryEvent, StoryTriggerSource } from './story-graph.ts';
+import { battleTriggerKey, eventBattleKey, type StoryEvent, type StoryTriggerSource } from './story-graph.ts';
 import type { StoryRuntime } from './story-runtime.ts';
 
 export interface StoryTriggerChange {
@@ -20,6 +20,7 @@ export interface StoryHealthWatchHost {
 export class StoryEventWatcher {
   private readonly eventsByKey = new Map<string, StoryEvent[]>();
   private readonly keylessEvents = new Map<string, StoryEvent[]>();
+  private readonly healthEventsByEnemy = new Map<string, { event: StoryEvent; enemy: string; percent: number; key: string }[]>();
   private observedEvents = new Set<string>();
   private observedQuests = new Map<string, string>();
   private observedQuestVersion?: number;
@@ -33,14 +34,23 @@ export class StoryEventWatcher {
 
   constructor(campaign: Campaign) {
     for (const event of campaign.events) {
-      const key = `${event.source}\0${event.key ?? ''}`;
+      const battleKey = eventBattleKey(event);
+      const key = `${event.source}\0${battleKey ?? ''}`;
       const list = this.eventsByKey.get(key);
       if (list) list.push(event);
       else this.eventsByKey.set(key, [event]);
-      if (event.key === undefined) {
+      if (battleKey === undefined) {
         const sourceList = this.keylessEvents.get(event.source);
         if (sourceList) sourceList.push(event);
         else this.keylessEvents.set(event.source, [event]);
+      }
+      const health = event.source === 'battle' && event.battleTrigger?.kind === 'health-below'
+        ? { event, enemy: event.battleTrigger.enemy, percent: event.battleTrigger.percent, key: battleTriggerKey(event.battleTrigger) }
+        : undefined;
+      if (health) {
+        const list = this.healthEventsByEnemy.get(health.enemy);
+        if (list) list.push(health);
+        else this.healthEventsByEnemy.set(health.enemy, [health]);
       }
     }
   }
@@ -115,25 +125,23 @@ export class StoryEventWatcher {
     host: StoryHealthWatchHost,
   ): boolean {
     if (after >= before || maximum <= 0) return false;
-    const threshold = Math.trunc((maximum * 3) / 10);
-    const capture = after <= 0 || (before > threshold && after <= threshold);
-    if (source && capture && host.session.weakenQuestTarget(enemy, source)) {
+    if (source && host.session.weakenQuestTarget(enemy, source, before, after, maximum)) {
       host.queueProjection();
       return true;
     }
-    const key = 'health-below-30:' + enemy;
     const currentMap = host.session.storyWorld.currentLocation?.map;
-    const event = (this.eventsByKey.get(`battle\0${key}`) ?? []).find(candidate =>
-      host.allowsAutomaticEvent(candidate)
-      && (!candidate.map || !currentMap || candidate.map === currentMap)
-      && (!candidate.condition || host.session.evaluateCondition(candidate.condition))
-      && (host.runtime.eventStatus(candidate.id) !== 'completed' || candidate.repeat),
-    );
-    if (!event) return false;
-    const status = host.runtime.eventStatus(event.id);
-    if (status === 'running') return true;
-    if (status === 'waiting' || before <= threshold || after > threshold) return false;
-    host.notifyBattle(key, host.session.storyWorld.currentLocation?.map);
-    return true;
+    for (const candidate of this.healthEventsByEnemy.get(enemy) ?? []) {
+      if (!host.allowsAutomaticEvent(candidate.event)
+        || candidate.event.map && currentMap && candidate.event.map !== currentMap
+        || candidate.event.condition && !host.session.evaluateCondition(candidate.event.condition)
+        || host.runtime.eventStatus(candidate.event.id) === 'completed' && !candidate.event.repeat) continue;
+      const status = host.runtime.eventStatus(candidate.event.id);
+      if (status === 'running') return true;
+      const threshold = Math.trunc((maximum * candidate.percent) / 100);
+      if (status === 'waiting' || before <= threshold || after > threshold) continue;
+      host.notifyBattle(candidate.key, currentMap);
+      return true;
+    }
+    return false;
   }
 }

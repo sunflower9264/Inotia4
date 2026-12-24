@@ -64,7 +64,7 @@ function inputs() {
       feedback: { digits: {}, normalImpacts: [], skillImpact: 'hit', criticalImpact: 'hit', criticalRing: 'hit', criticalBursts: [], missEffect: 'hit' }
     },
     items: { items: {} }, wardrobe: { textures: [], attacks: {}, dualWieldAttacks: {}, skillStances: {} },
-    drops: { version: 2, questItems: {}, chests: { wooden: { spawn: { enemyId: 'chest-enemy' } } }, breakables: { jar: { spawn: { enemyId: 'jar-enemy' } } }, enemies: {}, pools: {}, equipment: { weapon: [], armor: [], special: [], unique: [] } },
+    drops: { version: 2, questItems: {}, chests: { wooden: { spawn: { enemyId: 'chest-enemy' } } }, breakables: { bush: { enemyId: 'enemy-bush-1' }, jar: { enemyId: 'enemy-jar-1', spawn: { enemyId: 'jar-enemy' } }, box: { enemyId: 'enemy-box-1' } }, enemies: {}, pools: {}, equipment: { weapon: [], armor: [], special: [], unique: [] } },
     springs: {
       version: 1, empty: 'spring-empty',
       springs: [{ id: 'spring-a', name: 'A', unlockLevel: 1 }],

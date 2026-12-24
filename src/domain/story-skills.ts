@@ -2,7 +2,6 @@ import type { BattleCatalog, SkillLoadout } from './battle.ts';
 import type { BattleCharacter } from './character-stats.ts';
 import { SkillConfiguration } from './skill-configuration.ts';
 import { ShortcutBar, defaultShortcutRow, type ShortcutRow } from './shortcut-bar.ts';
-import { SKILL_POINT_ITEM } from './items.ts';
 import { investedSkillPoints, skillLearningRequirements, skillLearningProblem } from './skill-learning.ts';
 
 /** 正式游戏的已学技能与快捷栏，同一份状态供菜单和战斗读取。 */
@@ -120,7 +119,7 @@ export class StorySkillProgression extends SkillConfiguration {
       const rank = this.book(skillId);
       return `${this.skill(skillId).name}提升至 ${rank} 级`;
     }
-    if (itemId === SKILL_POINT_ITEM) {
+    if (item.use?.kind === 'skill-point') {
       this.hero.grantSkillPoint(); return '获得 1 个技能点';
     }
   }

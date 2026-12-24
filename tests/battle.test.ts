@@ -112,6 +112,12 @@ test('专有流程的逐帧生成与全屏填充按原版参数进内容，且�
   assert.throws(() => parseBattle(opaque), /透明度/);
 });
 
+test('enemy friendlySummonRole only accepts known summon roles', () => {
+  const invalidRole = structuredClone(catalog);
+  (invalidRole.enemies.find(enemy => enemy.id === 'enemy-hell-s-pawn-1')! as { friendlySummonRole: string }).friendlySummonRole = 'unknown';
+  assert.throws(() => parseBattle(invalidRole), /friendlySummonRole: 需要 hell-soldier\/beast/);
+});
+
 test('draft and save isolate classes; levels can only change through learning', () => {
   const config = new SkillConfiguration(), [knight,assassin] = catalog.classes;
   const draft = config.draft(catalog, knight.id);

@@ -152,6 +152,7 @@ function encounterExclusivityCampaign(
         id: 'story-npc-guard',
         actor: 'guard',
         map: 'camp',
+        authority: 'static',
         x: 32,
         y: 16,
         condition: placementCondition,
@@ -369,7 +370,7 @@ test('parseCampaign validates flag-count schema, edge cases, isolated branch con
     ['story:sequel:bane-spared', 'story:sequel:cindy-truth'],
   ));
   const snapshot = buildStoryContractSnapshot(parsed);
-  assert.equal(snapshot.saveFormat, 101);
+  assert.equal(snapshot.saveFormat, 102);
   assert.equal(
     snapshot.events['event-check']?.condition,
     'flag-count(story:sequel:bane-spared,story:sequel:cindy-truth*2)>=2&<=3',
@@ -510,20 +511,7 @@ test('parseCampaign validates flag-count schema, edge cases, isolated branch con
   }
 });
 
-test('validateDeclarativeWorldContract rejects legacy located flags and checks flagCountBounds with mixed/negative/duplicate weights', () => {
-  assert.throws(
-    () => validateDeclarativeWorldContract(minimalCampaignWithCondition(
-      {
-        type: 'all',
-        conditions: [
-          { type: 'flag-count', flags: [{ flag: 'quest-npc-located-old' }], atLeast: 1 },
-        ],
-      },
-      ['quest-npc-located-old'],
-    )),
-    /声明式世界契约违规.*quest-npc-located-old/,
-  );
-
+test('validateDeclarativeWorldContract checks flagCountBounds with mixed/negative/duplicate weights', () => {
   // Negative/mixed weights strictly forbid placement while waitSetFlags has 'battle-started' (-2 + 1 = -1 < 0).
   assert.doesNotThrow(() => validateDeclarativeWorldContract(encounterExclusivityCampaign({
     type: 'flag-count',

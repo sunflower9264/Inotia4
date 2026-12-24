@@ -1,5 +1,7 @@
 export type Facing = 'north' | 'south' | 'east' | 'west';
 
+export type MapClimate = 'snow' | 'outdoor' | 'sheltered';
+
 export type PlacementAuthority = 'registered' | 'npc' | 'story' | 'static';
 
 export type ExitFacing = Facing | 'any';
@@ -160,6 +162,8 @@ export interface VisibilityRules {
 export interface EntityPlacement extends VisibilityRules {
   actor: string;
   authority?: PlacementAuthority;
+  /** 残血捕捉生成的可交互角色对应的敌人实例标识。 */
+  captureSourceId?: string;
   characterId?: string;
   x: number;
   y: number;
@@ -204,6 +208,7 @@ export interface QuestItemSpawn {
 
 export interface WorldMap {
   townPose?: boolean;
+  climate?: MapClimate;
   lootLevel?: number;
   chestLevel?: number;
   chestLevelSource?: 'native' | 'neighbor' | 'floor' | 'override';
@@ -283,7 +288,7 @@ export interface TravelDestination {
 export interface QuestReward {
   experience: number;
   money: number;
-  items: { item: string; quantity: number; classIds?: string[] }[];
+  items: { item: string; quantity: number; classIds?: string[]; allowReserved?: boolean }[];
 }
 
 export interface QuestRewardReceipt {

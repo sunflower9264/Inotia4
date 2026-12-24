@@ -12,7 +12,7 @@ import type { WorldMap } from '../src/domain/content.ts';
 import { storyConditionReferences } from '../src/domain/story-condition.ts';
 import type { StoryCondition } from '../src/domain/story-condition.ts';
 import type { Campaign } from '../src/domain/campaign.ts';
-import type { StoryEvent, StoryPlace, StorySpot } from '../src/domain/story-graph.ts';
+import { battleTriggerEnemy, type StoryEvent, type StoryPlace, type StorySpot } from '../src/domain/story-graph.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative: string): unknown =>
@@ -108,7 +108,7 @@ function eventSpots(event: StoryEvent, seen = new Set<string>()): ContextResult 
       return { spots, notes };
     }
     case 'battle': {
-      const enemy = event.key?.replace(/^(defeat:|health-below-30:)/, '');
+      const enemy = battleTriggerEnemy(event.battleTrigger);
       const spots: ContextSpot[] = [];
       for (const map of maps.values()) {
         for (const spawn of map.enemySpawns ?? []) {

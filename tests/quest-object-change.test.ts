@@ -31,7 +31,7 @@ test('Gunther capture preserves the animal, changes its appearance, and counts o
   assert.equal(target.actor,quest.goals[0].target);
   assert.deepEqual([target.x,target.y],[120,88]);
   assert.ok(world.actors[target.actor]);
-  assert.equal(session.weakenQuestTarget(quest.targetChanges![0].enemyId,source),false);
+  assert.equal(session.weakenQuestTarget(quest.targetChanges![0].enemyId,source,100,0,100),false);
   await director.interact(target,world.actors[target.actor]);
   assert.equal(session.status(quest.id),'ready');
   assert.equal(session.storyWorld.visible(target.id),false);
@@ -60,7 +60,7 @@ test('a task with two transformed targets requires both interactions and keeps a
   assert.equal(quest.goals.length,2);
   session.applyStoryCommands([{type:'travel',destination:{map:'field',x:40,y:40,facing:'south'}}]);
   const first=quest.targetChanges![0];
-  session.weakenQuestTarget(first.enemyId,{id:'first',map:'field',x:40,y:40});
+  session.weakenQuestTarget(first.enemyId,{id:'first',map:'field',x:40,y:40},100,20,100);
   const restored=new Session(content);restored.restoreState(session.captureState());
   const target=restored.storyWorld.projectEntities('field',[])[0];
   assert.equal(restored.status(quest.id),'active');
@@ -68,13 +68,13 @@ test('a task with two transformed targets requires both interactions and keeps a
   assert.equal(restored.status(quest.id),'active');
   for(let count=1;count<quest.goals.find(goal=>goal.id===first.goal)!.quantity;count++){
     const id='first-'+count;
-    restored.weakenQuestTarget(first.enemyId,{id,map:'field',x:40,y:40});
+    restored.weakenQuestTarget(first.enemyId,{id,map:'field',x:40,y:40},100,20,100);
     restored.interact(first.actor,'quest-target:'+id);
   }
   const second=quest.targetChanges!.find(change=>change.goal!==first.goal)!;
   for(let count=0;count<quest.goals.find(goal=>goal.id===second.goal)!.quantity;count++){
     const id='second-'+count;
-    restored.weakenQuestTarget(second.enemyId,{id,map:'field',x:80,y:40});
+    restored.weakenQuestTarget(second.enemyId,{id,map:'field',x:80,y:40},100,20,100);
     const other=restored.storyWorld.projectEntities('field',[]).find(entity=>entity.id==='quest-target:'+id)!;
     restored.interact(other.actor,other.id);
   }

@@ -4,7 +4,6 @@ import type { SkillConfigurationState } from './skill-configuration.ts';
 import { CompanionSkillProgression, generateCompanion, MERCENARY_CLASS_ORDER, randomInteger, weightedIndex, type CompanionGenerationRules, type CompanionGroupEffect, type CompanionGroupSkill, type GeneratedCompanion, type MercenarySkillPoints } from './companion-progression.ts';
 export type { CompanionGroupEffect } from './companion-progression.ts';
 const MERCENARY_SLOT_COUNT = 18;
-const REVIVE_RECOVERY_RATE = 0.1;
 import type { EquipmentSlot, ItemCatalog, ItemResult } from './items.ts';
 import type { Bag } from './bag.ts';
 import type { BattleCatalog } from './battle.ts';
@@ -437,14 +436,14 @@ export class PartyRoster {
   }
   revive(id: string, itemInstanceId: string): ItemResult {
     const entry = this.bag.get(itemInstanceId), use = entry && this.items.items[entry.item]?.use;
-    if (!entry || !this.bag.entries.some(value => value.id === itemInstanceId) || use?.kind !== 'revive') throw new Error('复活道具不可用');
+    const recoveryRate = use?.kind === 'revive' ? use.recoveryRate : undefined;
+    if (!entry || !this.bag.entries.some(value => value.id === itemInstanceId) || recoveryRate === undefined || recoveryRate <= 0 || recoveryRate > 1) throw new Error('复活道具不可用');
     if (!this.livingIds.length) throw new Error('全队阵亡时请返回检查点或读取存档');
     if (!this.activeIds.includes(id) || this.alive(id)) throw new Error('请选择已倒下的上阵队员');
     const member = id === 'player' ? this.hero : this.owned.get(id)!;
-    const full = entry.item === 'improved-resurrection-scroll';
     member.clearCombatResourceLimits();
-    member.setHealth(Math.floor(member.player.maxHealth * (full ? 1 : REVIVE_RECOVERY_RATE)));
-    member.setMana(Math.floor(member.player.maxMana * (full ? 1 : REVIVE_RECOVERY_RATE)));
+    member.setHealth(Math.floor(member.player.maxHealth * recoveryRate));
+    member.setMana(Math.floor(member.player.maxMana * recoveryRate));
     this.bag.take(itemInstanceId, 1); this.changed();
     return { kind: 'revive', message: `${id === 'player' ? '主角' : this.owned.get(id)!.definition.name}已复活`, rewards: [] };
   }

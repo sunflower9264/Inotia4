@@ -7,7 +7,7 @@ export const EQUIPMENT_SLOTS = ['head', 'hands', 'back', 'body', 'feet', 'main-h
 export type EquipmentSlot = typeof EQUIPMENT_SLOTS[number];
 export const EQUIPMENT_SLOT_ORDER: readonly EquipmentSlot[] =
   ['head','neck','ring','accessory','body','back','main-hand','off-hand','hands','feet'];
-export const ITEM_USES = ['recover-health', 'consume', 'enchant', 'socket', 'purify', 'pack', 'box', 'unseal', 'learn', 'regenerate',
+export const ITEM_USES = ['recover-health', 'skill-point', 'enchant', 'socket', 'purify', 'pack', 'box', 'unseal', 'learn', 'regenerate',
   'recruit', 'merchant', 'revive', 'recipe', 'dungeon'] as const;
 type ItemUseKind = typeof ITEM_USES[number];
 export interface ItemReward { item: string; quantity: number }
@@ -35,6 +35,7 @@ interface ItemUse {
   target?: 'weapon' | 'armor';
   maxLevel?: number;
   requiresEnhanced?: boolean;
+  recoveryRate?: number;
 }
 export interface ManaPickup {
   kind: 'party-mana';
@@ -163,13 +164,10 @@ export interface ItemResult {
 
 export const USE_LABELS: Record<ItemUseKind, string> = {
   'recover-health': '使用',
-  consume: '使用', enchant: '强化', socket: '镶嵌', purify: '净化', pack: '打开礼盒', box: '打开宝箱', unseal: '解除封印',
+  'skill-point': '使用', enchant: '强化', socket: '镶嵌', purify: '净化', pack: '打开礼盒', box: '打开宝箱', unseal: '解除封印',
   learn: '使用技能书', regenerate: '使用',
   recruit: '使用徽章', merchant: '召唤神灯商人', revive: '复活', recipe: '打开合成套装', dungeon: '使用符文'
 };
-
-export const SKILL_POINT_ITEM = 'supreme-elixir';
-export const IMPLEMENTED_CONSUMABLES: readonly string[] = [SKILL_POINT_ITEM];
 
 export const USE_NOT_IMPLEMENTED = '此物品的用途尚未实现，暂不能使用';
 export const USE_INTERFACE_ONLY = '此物品要在队伍或商店界面中使用';
@@ -179,16 +177,15 @@ export const USE_HANDLING: Record<ItemUseKind, 'bag' | 'ui' | 'pending'> = {
   regenerate: 'ui',
   recruit: 'ui', revive: 'ui',
   merchant: 'bag',
-  consume: 'bag',
+  'skill-point': 'bag',
   dungeon: 'pending',
   enchant: 'bag', socket: 'bag', purify: 'bag', pack: 'bag', box: 'bag', unseal: 'bag',
   recipe: 'bag', learn: 'bag',
 };
 
-export function unimplementedItemUse(itemId: string, definition: ItemDefinition): string | undefined {
+export function unimplementedItemUse(definition: ItemDefinition): string | undefined {
   const use = definition.use;
   if (!use) return undefined;
   if (USE_HANDLING[use.kind] === 'pending') return USE_NOT_IMPLEMENTED;
-  if (use.kind === 'consume' && !IMPLEMENTED_CONSUMABLES.includes(itemId)) return USE_NOT_IMPLEMENTED;
   return undefined;
 }

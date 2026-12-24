@@ -40,6 +40,7 @@ export interface EventContractEntry {
   source: StoryEvent['source'];
   map: string | null;
   key: string | null;
+  battleTrigger?: string;
   near: string | null;
   nearCharacterId: string | null;
   entity: string | null;
@@ -477,6 +478,7 @@ export function buildStoryContractSnapshot(campaign: ParsedCampaign): StoryContr
       source: event.source,
       map: event.map ?? null,
       key: event.key ?? null,
+      ...(event.battleTrigger ? { battleTrigger: JSON.stringify(event.battleTrigger) } : {}),
       near: event.near ?? null,
       nearCharacterId: event.nearCharacterId ?? null,
       entity: event.entity ?? null,

@@ -12,7 +12,6 @@ import type {CompanionGroupEffect} from '../src/domain/companion-progression.ts'
 import {memberCombatModifiers, partyCombatModifiers} from '../src/domain/party-combat.ts';
 import {StorySkillProgression} from '../src/domain/story-skills.ts';
 import {BattleCharacter} from '../src/domain/character-stats.ts';
-import {SKILL_POINT_ITEM} from '../src/domain/items.ts';
 import {parseBattle, parseCharacterStats, parseItemCatalog} from '../src/application/content-validation.ts';
 
 const read = (name: string): unknown =>
@@ -611,13 +610,14 @@ test('elixirs grant points and free reset clears ranks, points and shortcuts', (
   assert.equal(skills.learn('dark-strike'), 2);
   const afterLearning = hero.skillPoints;
 
-  hero.bag.add(SKILL_POINT_ITEM);
-  const elixir = hero.bag.entries.find(entry => entry.item === SKILL_POINT_ITEM);
+  const skillPointItem = Object.keys(items.items).find(id => items.items[id].use?.kind === 'skill-point')!;
+  assert.equal(skillPointItem, 'supreme-elixir');
+  hero.bag.add(skillPointItem);
+  const elixir = hero.bag.entries.find(entry => entry.item === skillPointItem);
   assert.ok(elixir);
-  assert.equal(SKILL_POINT_ITEM, 'supreme-elixir');
   assert.equal(hero.bag.use(elixir.id).message, '获得 1 个技能点');
   assert.equal(hero.skillPoints, afterLearning + 1);
-  assert.equal(hero.bag.count(SKILL_POINT_ITEM), 0);
+  assert.equal(hero.bag.count(skillPointItem), 0);
 
   skills.setShortcutPage(hero.classId, 1);
   skills.bar().assign(1, 0, {kind: 'skill', id: 'improved-defense'});
@@ -657,7 +657,8 @@ test('applyItem routes books and elixirs through the same progression', () => {
   assert.equal(skills.level('improved-defense'), 0);
   assert.equal(hero.skillPoints, (hero.level - 1) * stats.skillPointsPerLevel);
   const beforeElixir = hero.skillPoints;
-  assert.equal(skills.applyItem(SKILL_POINT_ITEM), '获得 1 个技能点');
+  const skillPointItem = Object.keys(items.items).find(id => items.items[id].use?.kind === 'skill-point')!;
+  assert.equal(skills.applyItem(skillPointItem), '获得 1 个技能点');
   assert.equal(hero.skillPoints, beforeElixir + 1);
   skills.reset();
   assert.equal(hero.skillPoints, (hero.level - 1) * stats.skillPointsPerLevel);

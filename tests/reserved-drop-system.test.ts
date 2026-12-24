@@ -10,7 +10,7 @@ import type { Campaign } from '../src/domain/campaign.ts';
 const read = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../public/content/${name}.json`, import.meta.url), 'utf8')) as T;
 const items = parseItemCatalog(read('items'));
 const rawDrops = read<DropCatalog>('drops');
-const drops = parseDrops(rawDrops, items, Object.keys(rawDrops.enemies));
+const drops = parseDrops(rawDrops, items, read<{ enemies: { id: string }[] }>('battle').enemies.map(enemy => enemy.id));
 const campaign = read<Campaign>('campaign');
 const stats = read<CharacterStatsCatalog>('character-stats');
 const itemOf = (rewards: DropReward[]): string | undefined => rewards[0]?.kind === 'item' ? rewards[0].item : undefined;

@@ -337,7 +337,8 @@ export class WorldCombatEnemyManager implements WorldCombatEnemyOwner {
     port: EnemyPort,
   ): FriendlySummonController {
     const host = this.host;
-    const kind = enemy.summonedBySkill === 'beast-companion' || definition.id === 'enemy-beast-companion-1' ? 'beast' : 'hell-soldier';
+    const kind = definition.friendlySummonRole;
+    if (!kind) throw new Error(`友方召唤敌人 ${definition.id} 缺少 friendlySummonRole`);
     return new FriendlySummonController(enemy.key, summonedBy, kind, behavior, attack, {
       ...port,
       tactics: () => this.awareness.tactics(summonedBy, host.activeParty, host.focusTargetId),

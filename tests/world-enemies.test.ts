@@ -387,7 +387,7 @@ test('breakable spawns follow the native replacement branch and reroll after dea
   const values=[0,0.05];
   let index=0;
   const session=new Session(campaign);
-  const roster=new WorldEnemyRoster(session,map,[],undefined,()=>values[index++]??1);
+  const roster=new WorldEnemyRoster(session,map,[],undefined,()=>values[index++]??1,dropsCatalog.breakables);
   assert.equal(roster.source('slot')?.enemyId,'enemy-jar-1');
   const source=roster.source('slot')!;
   session.setEnemyVitals(source.id,0,0);
@@ -402,7 +402,7 @@ test('breakable replacement respects branch, eligibility and quest protection',(
   const spawn={id:'slot',enemyId:'enemy-base',x:0,y:0,breakableEligible:true};
   const make=(branch:'bush'|'jar'|undefined,random:()=>number,eligible=true,ids=new Set<string>())=>
     new WorldEnemyRoster(new Session(campaign),{id:'breakable-map',breakableSpawn:branch,enemySpawns:[{...spawn,breakableEligible:eligible}]} as unknown as WorldMap,
-      [],{snapshot:()=>({revision:1,ids})},random);
+      [],{snapshot:()=>({revision:1,ids})},random,dropsCatalog.breakables);
   assert.equal(make(undefined,()=>0).source('slot')?.enemyId,'enemy-box-1','缺省分支是箱子');
   assert.equal(make('bush',()=>0).source('slot')?.enemyId,'enemy-bush-1');
   assert.equal(make('jar',()=>0).source('slot')?.enemyId,'enemy-jar-1');
@@ -418,7 +418,7 @@ test('a breaking spawn that becomes a quest target restores the original enemy',
   ]} as unknown as WorldMap;
   let ids=new Set<string>();
   const provider={snapshot:()=>({revision:ids.size,ids})};
-  const roster=new WorldEnemyRoster(new Session(campaign),map,[],provider,()=>0);
+  const roster=new WorldEnemyRoster(new Session(campaign),map,[],provider,()=>0,dropsCatalog.breakables);
   assert.equal(roster.source('slot')?.enemyId,'enemy-jar-1');
   ids=new Set(['enemy-base']);
   roster.refresh();
@@ -453,8 +453,8 @@ test('restored breakable identities stay pinned to the saved roster',()=>{
     {id:'slot-a',enemyId:'enemy-base-a',x:0,y:0,breakableEligible:true},
     {id:'slot-b',enemyId:'enemy-base-b',x:16,y:0,breakableEligible:true}
   ]} as unknown as WorldMap;
-  const saved=new WorldEnemyRoster(new Session(campaign),map,[],undefined,()=>0).captureState();
-  const restored=new WorldEnemyRoster(new Session(campaign),map,[],undefined,()=>0.9);
+  const saved=new WorldEnemyRoster(new Session(campaign),map,[],undefined,()=>0,dropsCatalog.breakables).captureState();
+  const restored=new WorldEnemyRoster(new Session(campaign),map,[],undefined,()=>0.9,dropsCatalog.breakables);
   assert.deepEqual(restored.enemies.map(enemy=>enemy.enemyId),['enemy-base-a','enemy-base-b']);
   restored.restoreState(saved);
   assert.deepEqual(restored.spawns.map(spawn=>spawn.enemyId),['enemy-jar-1','enemy-jar-1']);
@@ -466,8 +466,8 @@ test('restored original identities are pinned even when a fresh roll would repla
   const map={id:'breakable-map',breakableSpawn:'jar' as const,enemySpawns:[
     {id:'slot',enemyId:'enemy-base',x:0,y:0,breakableEligible:true}
   ]} as unknown as WorldMap;
-  const saved=new WorldEnemyRoster(new Session(campaign),map,[],undefined,()=>0.9).captureState();
-  const restored=new WorldEnemyRoster(new Session(campaign),map,[],undefined,()=>0);
+  const saved=new WorldEnemyRoster(new Session(campaign),map,[],undefined,()=>0.9,dropsCatalog.breakables).captureState();
+  const restored=new WorldEnemyRoster(new Session(campaign),map,[],undefined,()=>0,dropsCatalog.breakables);
   assert.equal(restored.source('slot')?.enemyId,'enemy-jar-1','构造时本来会掷成罐子');
   restored.restoreState(saved);
   assert.equal(restored.spawns[0]?.enemyId,'enemy-base');
@@ -479,7 +479,7 @@ test('a same-key identity change does not reroll the breakable cache',()=>{
     {id:'slot',enemyId:'enemy-base',x:0,y:0,breakableEligible:true}
   ]} as unknown as WorldMap;
   let rolls=0;
-  const roster=new WorldEnemyRoster(new Session(campaign),map,[],undefined,()=>rolls++===0?0:0.9);
+  const roster=new WorldEnemyRoster(new Session(campaign),map,[],undefined,()=>rolls++===0?0:0.9,dropsCatalog.breakables);
   assert.equal(roster.source('slot')?.enemyId,'enemy-jar-1');
   roster.enemies[0]!.enemyId='enemy-base';
   const first=roster.refresh();
@@ -499,7 +499,7 @@ test('event-115 availability clears and restores all hall ghosts including a bre
   let roll=0;
 
   availability(false);
-  const roster=new WorldEnemyRoster(session,map,[],undefined,()=>rolls[roll++]??0.9);
+  const roster=new WorldEnemyRoster(session,map,[],undefined,()=>rolls[roll++]??0.9,dropsCatalog.breakables);
   assert.equal(roster.spawns.length,0);
   assert.deepEqual(roster.refresh().added,[]);
 
@@ -521,7 +521,7 @@ test('event-115 declarative enemyRule suppresses the hall ghosts while waiting a
   const spawnIds=map.enemySpawns!.map(spawn=>spawn.id).sort();
   for(const result of ['won','lost'] as const){
     const session=new Session(campaign);
-    const roster=new WorldEnemyRoster(session,map,[],undefined,()=>0.9);
+    const roster=new WorldEnemyRoster(session,map,[],undefined,()=>0.9,dropsCatalog.breakables);
     assert.deepEqual(roster.spawns.map(spawn=>spawn.id).sort(),spawnIds);
 
     const encounterId=`run-115:done:${encounter.id}`;

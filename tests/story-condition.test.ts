@@ -191,7 +191,7 @@ function validationCampaign(): Campaign {
     events: [
       { id: 'event-start', source: 'start', script: 'event-start', questIds: [], storyQuestIds: ['q-main'] },
       {
-        id: 'event-after', source: 'battle', key: 'wait-enc', script: 'event-after',
+        id: 'event-after', source: 'battle', battleTrigger: { kind: 'encounter', encounter: 'wait-enc' }, script: 'event-after',
         questIds: [], storyQuestIds: ['q-main'],
         condition: {
           type: 'all',

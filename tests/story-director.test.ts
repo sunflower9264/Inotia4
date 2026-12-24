@@ -311,7 +311,7 @@ test('settling a superseded waiting encounter records both completedEvents and i
   const campaign = makeCampaign({
     events: [
       { id: 'ev-battle', source: 'interaction', script: 'sc-battle' },
-      { id: 'ev-later', source: 'battle', key: 'defeat:boss-1', script: 'sc-later' },
+      { id: 'ev-later', source: 'battle', battleTrigger: { kind: 'defeat', enemy: 'boss-1' }, script: 'sc-later' },
     ],
     scripts: {
       'sc-battle': {

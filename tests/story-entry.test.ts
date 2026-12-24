@@ -24,7 +24,7 @@ function campaign() {
       { id: 'e-entry', source: 'map-entry', key: 'map-a', script: 'entry' },
       { id: 'e-region', source: 'region', map: 'map-a', script: 'region' },
       { id: 'e-near', source: 'near', near: 'npc-actor', nearCharacterId: 'npc-1', script: 'near' },
-      { id: 'e-battle', source: 'battle', key: 'defeat:goblin', script: 'battle' }
+      { id: 'e-battle', source: 'battle', battleTrigger: { kind: 'defeat', enemy: 'goblin' }, script: 'battle' }
     ],
     placements: [
       { id: 'placement-id-1', map: 'map-a', actor: 'npc-actor', characterId: 'npc-1', x: 1, y: 2, condition: { type: 'always', value: true } }

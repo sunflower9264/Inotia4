@@ -595,7 +595,8 @@ test('markerActor and canInteract refresh live state and reject stale quest-targ
 
   session.accept('capture');
   assert.equal(session.canInteract('captured','altar-1'),true);
-  assert.equal(session.canInteract('captured','quest-target:missing'),false,'无效捕获实例不能返回可交互');
+  session.storyWorld.apply({kind:'place',scope:'visit',entity:{id:'stale-capture',map:'camp',actor:'captured',authority:'story',captureSourceId:'missing',x:0,y:0}});
+  assert.equal(session.canInteract('captured','stale-capture'),false,'无效捕获实例不能返回可交互');
 });
 
 test('repairSupersededWaitingEncounters sets the completed event flag alongside completedEvents',()=>{

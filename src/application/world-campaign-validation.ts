@@ -3,17 +3,16 @@ import { BATTLE_BUFF_KEYS } from '../domain/battle-semantics.ts';
 import type { Campaign, CampaignItemDropRule, EnemyAvailabilityRule, EntityVisibilityRule, ParsedCampaign } from '../domain/campaign.ts';
 import { PRIMARY_STATS, type CharacterStatsCatalog } from '../domain/character-stats.ts';
 import type { CompanionGenerationRules } from '../domain/companion-progression.ts';
-import { STORY_POSE_NAMES, type ActorDefinition, type AnimationClip, type DialogueAction, type MapWeatherPlacement, type PlacementAuthority, type WorldIndex, type WorldMap } from '../domain/content.ts';
+import { STORY_POSE_NAMES, type ActorDefinition, type AnimationClip, type DialogueAction, type MapWeatherPlacement, type WorldIndex, type WorldMap } from '../domain/content.ts';
 import { moneyGain } from '../domain/economy.ts';
 import { blockedNormalAcquisitionIds, EQUIPMENT_SLOTS, reservedAcquisitionIds, type ItemCatalog } from '../domain/items.ts';
 import { PARTY_SKILL_USES, type CompanionCatalog, type CompanionDefinition } from '../domain/party.ts';
 import type { QuestFact } from '../domain/quest-book.ts';
 import { storyConditionReferences, type StoryCondition } from '../domain/story-condition.ts';
-import { STORY_TRIGGER_SOURCES, validateStoryGraph, type StoryCommand, type StoryNode, type StoryNodeRef } from '../domain/story-graph.ts';
+import { STORY_TRIGGER_SOURCES, validateStoryGraph, type StoryCommand, type StoryNodeRef } from '../domain/story-graph.ts';
 import { performanceTargets, type PerformanceAction, type StoryCastMember } from '../domain/story-performance.ts';
 import type { StoryEncounter, StoryEncounterBarrier } from '../domain/story-world.ts';
 import { WEATHER_KINDS, WEATHER_MAX_COUNT } from '../domain/weather.ts';
-import { resolvePlacementAuthority } from './placement-authority.ts';
 import { validateStoryOwnership } from './story-ownership-validation.ts';
 import { scriptChoiceAndFlagSources, validateConditionReferences } from './story-reference-validation.ts';
 import {
@@ -153,14 +152,6 @@ export function validateCompanions(
   }
 }
 
-/**
- * 少数任务明确把原版付费礼包作为完成奖励。礼包仍在 `reservedItems` 与
- * `reservedDrops` 里，所以在这里按「任务 + 物品」放行，而不是把它从保留掉落池移走。
- */
-const QUEST_RESERVED_REWARDS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
-  ['quest-489', new Set(['adventurer-set'])],
-]);
-
 export function validateStoryItems(campaign: Campaign, content: ItemCatalog): void {
   const reserved = reservedAcquisitionIds(content);
   const blockedNormal = blockedNormalAcquisitionIds(content);
@@ -173,8 +164,7 @@ export function validateStoryItems(campaign: Campaign, content: ItemCatalog): vo
     for (const reward of quest.rewards?.items ?? []) {
       const definition = content.items[reward.item];
       requireValue(!!definition, quest.id, `奖励物品不存在 ${reward.item}`);
-      const questException = QUEST_RESERVED_REWARDS.get(quest.id)?.has(reward.item) ?? false;
-      requireValue(!blockedNormal.has(reward.item) || definition.use?.kind === 'recipe' || questException, quest.id, `任务奖励不能是不可正常获取的物品 ${reward.item}`);
+      requireValue(!blockedNormal.has(reward.item) || definition.use?.kind === 'recipe' || reward.allowReserved === true, quest.id, `任务奖励不能是不可正常获取的物品 ${reward.item}`);
       if (reward.classIds !== undefined) {
         hasClassBranchedReward = true;
         requireValue(reward.classIds.length > 0, quest.id, `奖励职业列表不能为空 ${reward.item}`);
@@ -301,6 +291,7 @@ const worldSchema = shape<WorldIndex>({
 const weatherPlacement = shape<MapWeatherPlacement>({ kind: oneOf(...WEATHER_KINDS), x: number, y: number });
 const mapSchema = shape<WorldMap>({
   townPose: optional(boolean),
+  climate: oneOf('snow', 'outdoor', 'sheltered'),
   lootLevel: optional(integer),
   chestLevel: optional(integer),
   chestLevelSource: optional(oneOf('native', 'neighbor', 'floor', 'override')),
@@ -346,6 +337,11 @@ const member = shape<StoryCastMember>({
   facing,
   visible: boolean,
 });
+const castMember: Check = (v, p) => {
+  member(v, p);
+  const cast = v as StoryCastMember;
+  if (cast.worldEntityId !== undefined) requireValue(cast.authority !== undefined, p, `舞台世界绑定缺少 authority：${cast.worldEntityId}`);
+};
 const destination = object({ map: text, x: number, y: number, facing });
 const questFact = shape<QuestFact>({ kind: oneOf('talk', 'interact', 'defeat', 'recruit'), target: text, characterId: optional(text), quantity: optional(count), occurrence: object({ source: text, sequence: count }) });
 const questCommand: Check = (v, p) => {
@@ -421,7 +417,7 @@ const performanceChecks: Record<string, Check> = {
     facing,
     playerVisible: boolean,
     retainPlayerPosition: optional(boolean),
-    cast: array(member),
+    cast: array(castMember),
     camera: optional(object({ x: number, y: number })),
     curtain: optional(object({ opacity: (v, p) => { nonnegative(v, p); requireValue((v as number) <= 1, p, '透明度不得大于一'); }, color: integer })),
     audio: optional(object({ music: nullable(text), ambience: nullable(text) })),
@@ -515,6 +511,11 @@ const presentation: Check = (v, p) => {
   }
 };
 const storySpot = object({ map: text, x: number, y: number, source: text });
+const battleTrigger = variant('kind', {
+  encounter: object({ kind: oneOf('encounter'), encounter: text }),
+  defeat: object({ kind: oneOf('defeat'), enemy: text }),
+  'health-below': object({ kind: oneOf('health-below'), enemy: text, percent: (v, p) => { integer(v, p); requireValue(v as number >= 1 && v as number <= 100, p, '血量百分比需要在 1–100 之间'); } }),
+});
 const storyPlace = variant('type', {
   fixed: object({ type: oneOf('fixed'), map: text, x: number, y: number, source: text }),
   alternatives: object({ type: oneOf('alternatives'), spots: array(storySpot) }),
@@ -560,7 +561,7 @@ const campaignSchema = shape<Campaign>({
     deliveryCharacterId: optional(text),
     places: optional(object({ available: optional(storyPlace), active: optional(storyPlace), ready: optional(storyPlace) })),
     guidance: object({ available: text, active: text, counterLabel: optional(text) }),
-    targetChanges: optional(array(object({ goal: text, enemyId: text, actor: text, removeAfterInteraction: boolean, changedText: text, interactText: text }))),
+    targetChanges: optional(array(object({ goal: text, enemyId: text, actor: text, removeAfterInteraction: boolean, changedText: text, interactText: text, captureBelowPercent: (v, p) => { integer(v, p); requireValue(v as number >= 1 && v as number <= 100, p, '捕获血量百分比需要在 1–100 之间'); } }))),
     descriptionTargets: optional(array(object({ target: text, characterId: optional(text), label: optional(text) }))),
     goals: array(object({ id: text, kind: oneOf('talk', 'item', 'interact', 'defeat', 'recruit'), target: text, characterId: optional(text), quantity: count, label: optional(text) })),
     availableWhen: optional(storyCondition),
@@ -571,14 +572,14 @@ const campaignSchema = shape<Campaign>({
     itemCompletion: optional(oneOf('all', 'equipped-item-shortcut')),
     acceptance: optional(oneOf('automatic', 'optional')),
     interactionEvent: optional(nonEmptyText),
-    rewards: optional(object({ experience: rewardAmount, money: moneyRewardAmount, items: array(object({ item: text, quantity: count, classIds: optional(strings) })) })),
+    rewards: optional(object({ experience: rewardAmount, money: moneyRewardAmount, items: array(object({ item: text, quantity: count, classIds: optional(strings), allowReserved: optional(boolean) })) })),
     offerScript: optional(nullable(text)),
     completeScript: optional(nullable(text)),
     progressText: text,
     completeText: optional(text),
   })),
-  placements: array(object({ ...entity, condition: storyCondition, map: text, facing: optional(facing) })),
-  mapEntryPlacements: optional(array(object({ ...entity, condition: storyCondition, map: text, facing: optional(facing) }))),
+  placements: array(object({ ...entity, authority: oneOf('registered', 'npc', 'story', 'static'), condition: storyCondition, map: text, facing: optional(facing) })),
+  mapEntryPlacements: optional(array(object({ ...entity, authority: oneOf('registered', 'npc', 'story', 'static'), condition: storyCondition, map: text, facing: optional(facing) }))),
   enemyPlacements: optional(array(object(campaignEnemy))),
   enemyRules: optional(array(enemyRule)),
   entityRules: optional(array(entityRule)),
@@ -590,6 +591,7 @@ const campaignSchema = shape<Campaign>({
     questIds: strings,
     storyQuestIds: strings,
     storyRole: optional(oneOf('world')),
+    battleTrigger: optional(battleTrigger),
     key: optional(text),
     entity: optional(text),
     map: optional(text),
@@ -746,6 +748,11 @@ function validateCampaignReferences(result: Campaign, questIds: Set<string>, eve
       requireValue(encounters.has(id), owner, `条件遭遇不存在 ${id}`);
     }
   }
+  for (const event of result.events) {
+    if (event.battleTrigger?.kind === 'encounter') {
+      requireValue(encounters.has(event.battleTrigger.encounter), event.id, `战斗遭遇不存在 ${event.battleTrigger.encounter}`);
+    }
+  }
 }
 
 function validateQuestDependencies(result: Campaign, questIds: Set<string>): void {
@@ -771,35 +778,6 @@ function validateQuestDependencies(result: Campaign, questIds: Set<string>): voi
     visited.add(id);
   };
   for (const id of questIds) visit(id);
-}
-
-type PresentationAction = StoryNode['presentation'][number];
-
-function normalizePlacementAuthority(
-  entity: { id: string; authority?: PlacementAuthority },
-  known: Map<string, PlacementAuthority>,
-): void {
-  const authority = entity.authority ?? resolvePlacementAuthority(entity);
-  entity.authority = authority;
-  known.set(entity.id, authority);
-}
-
-function normalizeCastAuthority(member: StoryCastMember, known: Map<string, PlacementAuthority>): void {
-  if (member.worldEntityId === undefined) return;
-  member.authority ??= known.get(member.worldEntityId) ?? resolvePlacementAuthority({ id: member.worldEntityId });
-}
-
-function collectCastAuthorities(
-  actions: readonly PresentationAction[],
-  known: Map<string, PlacementAuthority>,
-): void {
-  for (const action of actions) {
-    if (action.type === 'stage') {
-      for (const member of action.cast) normalizeCastAuthority(member, known);
-    } else if (action.type === 'parallel') {
-      collectCastAuthorities(action.actions, known);
-    }
-  }
 }
 
 /** 对已按 ParsedCampaign 构造的强类型战役夹具执行完整 schema 与归属校验，避免漏填必填字段逃过编译检查。 */
@@ -836,24 +814,20 @@ export function parseCampaign(value: unknown): ParsedCampaign {
   unique((result.entityRules ?? []).map(rule => rule.id), 'campaign.entityRules');
   unique((result.itemDropRules ?? []).map(rule => rule.id), 'campaign.itemDropRules');
   unique((result.exitRules ?? []).map(exit => exit.id), 'campaign.exitRules');
+  for (const event of result.events) {
+    if (event.source === 'battle') {
+      requireValue(event.battleTrigger !== undefined, event.id, '战斗事件需要声明 battleTrigger');
+      requireValue(event.key === undefined, event.id, '战斗事件不能再用 key 编码触发条件');
+    } else {
+      requireValue(event.battleTrigger === undefined, event.id, '只有战斗事件可以声明 battleTrigger');
+    }
+  }
   const eventIds = new Set(result.events.map(event => event.id));
   validateCampaignReferences(result, questIds, eventIds);
   validateQuestDependencies(result, questIds);
   for (const enemy of result.enemyPlacements ?? []) {
     requireValue(enemy.activeQuest || enemy.condition, enemy.id, '任务敌人需要声明 activeQuest 或 condition');
     if (enemy.activeQuest) requireValue(questIds.has(enemy.activeQuest), enemy.id, '任务敌人引用了不存在的任务');
-  }
-  const authorities = new Map<string, PlacementAuthority>();
-  for (const item of allPlacements) normalizePlacementAuthority(item, authorities);
-  const nodes = Object.values(result.scripts).flatMap(script => script.nodes);
-  for (const node of nodes) {
-    for (const command of node.commands) {
-      if (command.type === 'world' && command.command.kind === 'place') normalizePlacementAuthority(command.command.entity, authorities);
-    }
-  }
-  for (const node of nodes) {
-    collectCastAuthorities(node.presentation, authorities);
-    for (const member of node.stage?.cast ?? []) normalizeCastAuthority(member, authorities);
   }
   return result;
 }

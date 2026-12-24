@@ -79,7 +79,7 @@ export interface CombatRewardSettlement {
 
 export function settleCombatRewards(input: CombatRewardInput): CombatRewardSettlement {
   const { enemy, drops, stats, random, pity } = input;
-  const breakable = breakableKindOf(enemy.id);
+  const breakable = breakableKindOf(drops, enemy.id);
   const rule = drops.enemies[enemy.id];
   const settlement: CombatRewardSettlement = {
     experience: breakable || !input.earnsExperience ? 0 : calculateEnemy(enemy, {

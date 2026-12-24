@@ -265,7 +265,7 @@ test('a quest-restored capture target converts once without rechecking raw story
   clearByStory(session,next,enemyId);session.accept(captureQuest.id);
   const roster=new WorldEnemyRoster(session,next,[],new QuestEnemyWatch(session,drops.questItems));
   const {harness,pendingDefeats,director,enemy,strike,skillEvent}=combat(session,roster,enemyId,next);
-  director.healthChanged=(id:string,_before:number,_after:number,_max:number,source:{id:string;map:string;x:number;y:number})=>session.weakenQuestTarget(id,source);
+  director.healthChanged=(id:string,_before:number,_after:number,_max:number,source:{id:string;map:string;x:number;y:number})=>session.weakenQuestTarget(id,source,_before,_after,_max);
   strike(100000);strike(100000);
   assert.ok(session.enemyVitals(enemy.key).capture);
   assert.equal(roster.isPresent(enemy.key),false);

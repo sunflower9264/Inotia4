@@ -46,7 +46,7 @@ test('within one quest only the first matching required item rolls, even when it
 });
 
 test('task drop validation checks enemy and item references, thresholds, and duplicate items',()=>{
-  const enemyIds=Object.keys(catalog.enemies);
+  const enemyIds=read<{enemies:{id:string}[]}>('battle').enemies.map(enemy=>enemy.id);
   const parsed=parseDrops(catalog,items,enemyIds);
   assert.deepEqual(parsed.questItems,catalog.questItems,'任务掉落规则通过校验并原样保留');
   assert.deepEqual(rollQuestDrops(parsed,enemy,[[need('ectoplasm')]],()=>0),[reward],

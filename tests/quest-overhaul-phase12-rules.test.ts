@@ -432,7 +432,7 @@ function createOverhaulRulesWorld(): QuestHarnessContent {
       {
         id: 'ev-flank-complete',
         source: 'battle',
-        key: 'flank-ambush-battle',
+        battleTrigger: { kind: 'encounter', encounter: 'flank-ambush-battle' },
         questIds: ['q-flank'],
         storyQuestIds: [],
         script: 'event-flank-complete',

@@ -12,7 +12,8 @@ const read = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../public/
 const items = read<ItemCatalog>('items');
 const stats = read<CharacterStatsCatalog>('character-stats');
 const raw = read<DropCatalog>('drops');
-const catalog = parseDrops(raw, items, Object.keys(raw.enemies));
+const battle = read<{ enemies: { id: string }[] }>('battle');
+const catalog = parseDrops(raw, items, battle.enemies.map(enemy => enemy.id));
 
 type ReservedSource = 'elite' | 'boss';
 const sourceLevels = [...new Set(Object.values(catalog.enemies).map(rule => rule.level))]

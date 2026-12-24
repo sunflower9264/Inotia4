@@ -75,6 +75,7 @@ const STORY_STATE_FORBIDDEN_LITERALS = new Set<string>(['script-complete', 'item
 const STORY_STATE_DIRECT_METHODS = new Set<string>(['applyStoryCommands', 'recordQuestFact', 'adoptRuntime']);
 const STORY_STATE_BAG_METHODS = new Set<string>(['add', 'remove', 'restoreState']);
 const STORY_SCENARIO_DRIVER_CALL = /\bcreateStoryTestRuntime\s*\(/;
+const CONTENT_ID_LITERAL = /^(?:(?:quest|event|npc)-\d+|enemy-[a-z0-9]+(?:-[a-z0-9]+)*-\d+)$/;
 const STORY_PLAYTHROUGH_HELPER_IMPORT = /helpers\/story-playthrough/;
 const STORY_PLAYTHROUGH_HELPER_CALL = /\bplaythrough\s*\(/;
 
@@ -731,6 +732,15 @@ function lintResolvedCode(rootDir: string, files: readonly string[]): LintViolat
 
       if (isSrcOrTools && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && STALE_WORK_REF.test(node.text)) {
         violations.push({ file: rel, line, rule: 'no-stale-work-ref', message: 'Stale work/findings or work/tools string reference' });
+      }
+
+      if (isSrcNonGenerated && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && CONTENT_ID_LITERAL.test(node.text)) {
+        violations.push({
+          file: rel,
+          line,
+          rule: 'no-content-id-literal',
+          message: `Content identifier "${node.text}" is hardcoded; declare it in public/content or derive it from parsed content`,
+        });
       }
 
       if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && isInSrc) {

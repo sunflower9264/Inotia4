@@ -345,7 +345,7 @@ test('舞台投影失败时保留位置供重试，随后点击任务目标只�
   try{
     await assert.rejects(h.director.start(),/第一次刷新失败/);
     await h.director.retry();
-    await h.director.interact({id:'quest-target:captured',actor:'captured',x:0,y:0},worldBase.actors[base.start.actor]);
+    await h.director.interact({id:'quest-target:captured',actor:'captured',x:0,y:0,captureSourceId:'captured'},worldBase.actors[base.start.actor]);
     assert.deepEqual(projections,[stage.map,stage.map,undefined]);
   }finally{h.director.dispose();}
 });
@@ -487,7 +487,7 @@ test('the latest completed encounter still triggers its battle event after older
   const content:Campaign={...structuredClone(base),
     scripts:{...structuredClone(base.scripts),
       'guards-script':{entry:'done',nodes:[{id:'done',presentation:[],commands:[{type:'flag',flag:'guards-played'}],exit:{type:'end'}}]}},
-    events:[{id:'guards-event',source:'battle',key:'guards',script:'guards-script'}]};
+    events:[{id:'guards-event',source:'battle',battleTrigger:{kind:'encounter',encounter:'guards'},script:'guards-script'}]};
   const session=new Session(content);
   for(let index=0;index<64;index++){
     session.storyWorld.apply({kind:'encounter',encounter:{id:`filler-${index}`,map:base.start.map,status:'active',spawns:[]}});

@@ -246,6 +246,7 @@
   },
   "breakables": {
     "bush": {
+      "enemyId": "enemy-bush-1",
       "pool": "bush",
       "rolls": 1,
       "chances": {
@@ -269,6 +270,7 @@
       }
     },
     "jar": {
+      "enemyId": "enemy-jar-1",
       "pool": "jar",
       "rolls": 1,
       "chances": {
@@ -292,6 +294,7 @@
       }
     },
     "box": {
+      "enemyId": "enemy-box-1",
       "pool": "box",
       "rolls": 1,
       "chances": {

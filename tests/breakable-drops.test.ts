@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { BattleCatalog } from '../src/domain/battle.ts';
 import { BattleCharacter } from '../src/domain/character-stats.ts';
 import type { ActorDefinition, WorldMap } from '../src/domain/content.ts';
-import { BREAKABLE_ENEMY_IDS, breakableKindOf, parseDrops, rollBreakableLoot } from '../src/domain/drops.ts';
+import { breakableKindOf, parseDrops, rollBreakableLoot, type DropCatalog } from '../src/domain/drops.ts';
 import { Session } from '../src/domain/session.ts';
 import { WorldEnemyRoster } from '../src/domain/world-enemies.ts';
 import { CHARACTER_ATLAS_ALIASES } from '../tools/character-atlas-aliases.ts';
@@ -37,14 +37,35 @@ const battle = normalizeBattleCatalog(loadBattleCatalog());
 const stats = loadCharacterStatsCatalog();
 const campaign = loadCampaignCatalog();
 const companions = loadCompanionCatalog();
-const catalog = parseDrops(loadContentCatalog<Record<string, unknown>>('drops'), items, battle.enemies.map(enemy => enemy.id));
+const enemyIds = battle.enemies.map(enemy => enemy.id);
+const rawDrops = loadContentCatalog<DropCatalog>('drops');
+const catalog = parseDrops(rawDrops, items, enemyIds);
 
 test('breakable enemy ids map exactly, without substring matching', () => {
-  assert.equal(breakableKindOf(BREAKABLE_ENEMY_IDS.bush), 'bush');
-  assert.equal(breakableKindOf(BREAKABLE_ENEMY_IDS.jar), 'jar');
-  assert.equal(breakableKindOf(BREAKABLE_ENEMY_IDS.box), 'box');
-  assert.equal(breakableKindOf('enemy-bush-scorpion-1'), undefined);
-  assert.equal(breakableKindOf('enemy-box-mimic-1'), undefined);
+  assert.equal(breakableKindOf(catalog, catalog.breakables!.bush!.enemyId!), 'bush');
+  assert.equal(breakableKindOf(catalog, catalog.breakables!.jar!.enemyId!), 'jar');
+  assert.equal(breakableKindOf(catalog, catalog.breakables!.box!.enemyId!), 'box');
+  assert.equal(breakableKindOf(catalog, 'enemy-bush-scorpion-1'), undefined);
+  assert.equal(breakableKindOf(catalog, 'enemy-box-mimic-1'), undefined);
+  assert.equal(catalog.breakables!['fortunate-box']!.enemyId, undefined, '幸运箱不是可破坏物敌人');
+});
+
+test('breakable catalog rejects missing enemy references, duplicate ids and normal drop rule conflicts', () => {
+  const missing = structuredClone(catalog);
+  missing.breakables!.jar!.enemyId = 'missing-enemy';
+  assert.throws(() => parseDrops(missing, items, enemyIds), /景物敌人掉落无效：jar/);
+
+  const duplicate = structuredClone(catalog);
+  duplicate.breakables!.box!.enemyId = duplicate.breakables!.bush!.enemyId!;
+  assert.throws(() => parseDrops(duplicate, items, enemyIds), /景物敌人掉落无效：box/);
+
+  const conflict = structuredClone(rawDrops);
+  conflict.enemies[conflict.breakables!.bush!.enemyId!] = structuredClone(conflict.enemies['enemy-slime-1']!);
+  assert.throws(() => parseDrops(conflict, items, enemyIds), /景物敌人掉落无效：bush/);
+
+  const excluded = structuredClone(catalog);
+  excluded.breakables!['fortunate-box']!.enemyId = excluded.breakables!.bush!.enemyId!;
+  assert.throws(() => parseDrops(excluded, items, enemyIds), /景物掉落规则无效：fortunate-box/);
 });
 
 test('breakable loot is not suppressed by an overleveled hero', () => {
@@ -59,7 +80,7 @@ test('a defeated breakable opens one death ticket and reports its settlement', a
   t.mock.method(Math, 'random', () => 0.2);
   let syncs = 0;
   const removals: string[] = [], settled: Record<string, unknown>[] = [];
-  const enemy = battle.enemies.find(value => value.id === BREAKABLE_ENEMY_IDS.jar)!;
+  const enemy = battle.enemies.find(value => value.id === catalog.breakables!.jar!.enemyId)!;
   const spawn = { id: 'spawn', enemyId: enemy.id, x: 80, y: 64, breakableEligible: true };
   const map: WorldMap = {
     id: 'breakable-map', name: 'breakable-map', width: 320, height: 320, tileSize: 16, columns: 20, rows: 20,
@@ -68,7 +89,7 @@ test('a defeated breakable opens one death ticket and reports its settlement', a
   };
   const hero = new BattleCharacter('dark-knight', stats, items);
   const session = new Session(campaign, undefined, undefined, items, hero, battle, stats, companions);
-  const roster = new WorldEnemyRoster(session, map, []);
+  const roster = new WorldEnemyRoster(session, map, [], undefined, undefined, catalog.breakables);
   roster.refresh();
   roster.setEnemyHealth(spawn.id, 1, enemy);
   t.mock.method(session, 'settleEnemyDefeat', (input: Record<string, unknown>) => {

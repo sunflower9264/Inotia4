@@ -21,6 +21,7 @@ import {
   loadCampaignCatalog,
   loadCharacterStatsCatalog,
   loadCompanionCatalog,
+  loadDropCatalog,
   loadItemCatalog,
 } from './support/combat-test-harness.ts';
 import {createFakePhaserScene, createTestWorldCombat, installPhaserStubHooks} from './support/world-combat-fixture.ts';
@@ -481,7 +482,7 @@ test('a live visit snapshot keeps the actual enemy foot position alongside its o
     breakableSpawn:'jar',
     enemySpawns:[{id:'wolf-1',enemyId:'enemy-snake-1',x:32,y:32,breakableEligible:true}],
   };
-  const roster=new WorldEnemyRoster(session,map,[],undefined,()=>0);
+  const roster=new WorldEnemyRoster(session,map,[],undefined,()=>0,loadDropCatalog().breakables);
   const world=await createTestWorldCombat({phaserScene:completePhaserScene(),map,hero,session,roster,battleCatalog,items,characterStats:statsCatalog});
   await world.combat.start();
   world.combat.adoptStoryPositions([{id:'enemy:wolf-1',ref:{source:'combat',map:'visit-map',enemyKey:'wolf-1'},actor:'enemy-jar-1',x:96,y:112,facing:'south',visible:true}]);

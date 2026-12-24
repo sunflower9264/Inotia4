@@ -11,7 +11,7 @@ import type { StoryInterface } from '../domain/story-interface.ts';
 import type { CompanionMember } from '../domain/party.ts';
 
 import { inventoryView, INVENTORY_LABELS, INVENTORY_SIDE_FILTERS, type InventoryView } from '../domain/inventory.ts';
-import { EQUIPMENT_SLOTS, SKILL_POINT_ITEM, USE_LABELS, unimplementedItemUse, type EquipmentSlot, type ItemInstance, type ItemResult } from '../domain/items.ts';
+import { EQUIPMENT_SLOTS, USE_LABELS, unimplementedItemUse, type EquipmentSlot, type ItemInstance, type ItemResult } from '../domain/items.ts';
 import type { RecoveryResult } from '../domain/recovery-items.ts';
 
 import { GOLD, UiSurface, type ScrollArea } from './widgets.ts';
@@ -532,7 +532,7 @@ export class BagPage {
         content.push({ kind: 'line', text: name ? `复活目标：${name}` : '当前没有阵亡的出战队员', size: 22 });
       }
     }
-    else if (entry.item === SKILL_POINT_ITEM) content.push({ kind: 'line', text: `确定对${this.world!.actors[this.session!.campaign.start.actor].name}使用${item.name}？`, size: 22 });
+    else if (use?.kind === 'skill-point') content.push({ kind: 'line', text: `确定对${this.world!.actors[this.session!.campaign.start.actor].name}使用${item.name}？`, size: 22 });
     if (op.error) content.push({ kind: 'line', text: op.error, size: 22 });
 
     const rewardText = (part: { item: string; quantity: number }) => `${bag.catalog.items[part.item].name} × ${part.quantity}`;
@@ -623,10 +623,10 @@ export class BagPage {
   }
   private itemUseProblem(entry: ItemInstance): string | undefined {
     const definition = this.session!.bag.catalog.items[entry.item];
-    const unimplemented = unimplementedItemUse(entry.item, definition);
+    const unimplemented = unimplementedItemUse(definition);
     if (unimplemented) return unimplemented;
     const kind = definition.use?.kind;
-    if (this.host.selectedMemberId !== 'player' && (entry.item === SKILL_POINT_ITEM ||
+    if (this.host.selectedMemberId !== 'player' && (kind === 'skill-point' ||
       kind === 'learn' && this.session!.party?.get(this.host.selectedMemberId)?.source !== 'mercenary')) return '该道具仅能用于主角';
   }
   private renderItemResult(): void {

@@ -10,7 +10,7 @@ import type { ItemReward } from '../src/domain/items.ts';
 const read = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../public/content/${name}.json`, import.meta.url), 'utf8')) as T;
 const items = parseItemCatalog(read('items'));
 const rawDrops = read<DropCatalog>('drops');
-const drops = parseDrops(rawDrops, items, Object.keys(rawDrops.enemies));
+const drops = parseDrops(rawDrops, items, read<{ enemies: { id: string }[] }>('battle').enemies.map(enemy => enemy.id));
 const stats = read<CharacterStatsCatalog>('character-stats');
 const gifts: { id: string; minimumLevel: number; bossOnly: boolean; rewards: ItemReward[] }[] = [
   { id: 'chaos-set', minimumLevel: 40, bossOnly: false, rewards: [

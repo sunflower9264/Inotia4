@@ -9,6 +9,7 @@ import {
   loadBattleCatalog,
   loadCampaignCatalog,
   loadCharacterStatsCatalog,
+  loadDropCatalog,
   loadItemCatalog,
 } from './support/combat-test-harness.ts';
 import { createFakePhaserScene, createTestWorldCombat } from './support/world-combat-fixture.ts';
@@ -88,6 +89,7 @@ test('roster refresh only syncs the arena projection and keeps the new roster id
     [],
     { snapshot: () => ({ revision: questIds.size, ids: questIds }) },
     () => 0,
+    loadDropCatalog().breakables,
   );
   assert.equal(roster.source('slot')?.enemyId, 'enemy-jar-1');
 

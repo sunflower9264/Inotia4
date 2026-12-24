@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Bag, verifyBagState } from '../src/domain/bag.ts';
-import { ITEM_USES, SKILL_POINT_ITEM, USE_NOT_IMPLEMENTED, unimplementedItemUse, type EquipmentSlot, type ItemDefinition, type ItemInstance } from '../src/domain/items.ts';
+import { ITEM_USES, USE_NOT_IMPLEMENTED, unimplementedItemUse, type EquipmentSlot, type ItemDefinition, type ItemInstance } from '../src/domain/items.ts';
 import { costumeRecipe } from '../src/domain/wardrobe.ts';
 import { parseItemCatalog, parseWardrobe, validateWardrobe, parseCampaign } from '../src/application/content-validation.ts';
 import { Session } from '../src/domain/session.ts';
@@ -207,10 +207,12 @@ test('items whose effect is not implemented are refused instead of silently cons
     assert.throws(()=>bag.use(entry.id),/尚未实现/,entry.item);
     assert.equal(bag.count(entry.item),before,entry.item);
     assert.ok(bag.get(entry.id),entry.item);
-    assert.equal(unimplementedItemUse(entry.item,definitions[entry.item]),USE_NOT_IMPLEMENTED,entry.item);
+    assert.equal(unimplementedItemUse(definitions[entry.item]),USE_NOT_IMPLEMENTED,entry.item);
   }
-  bag.add(SKILL_POINT_ITEM);const elixir=bag.entries.find(entry=>entry.item===SKILL_POINT_ITEM)!;
-  assert.equal(unimplementedItemUse(SKILL_POINT_ITEM,definitions[SKILL_POINT_ITEM]),undefined);
+  const skillPointItem=Object.keys(definitions).find(id=>definitions[id].use?.kind==='skill-point')!;
+  assert.equal(skillPointItem,'supreme-elixir');
+  bag.add(skillPointItem);const elixir=bag.entries.find(entry=>entry.item===skillPointItem)!;
+  assert.equal(unimplementedItemUse(definitions[skillPointItem]),undefined);
   bag.use(elixir.id);assert.equal(bag.get(elixir.id),undefined);
 });
 

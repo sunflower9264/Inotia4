@@ -115,6 +115,14 @@ test('a summon AI kind, owner and role must match its roster identity and active
     assert.throws(()=>prepareCombatRestore(input,catalog,[]));assert.deepEqual(input,before);
   }
 });
+test('a friendly summon enemy definition without friendlySummonRole is rejected',()=>{
+  const input=summonSnapshot();
+  const missingRole=structuredClone(catalog);
+  delete missingRole.enemies.find(enemy=>enemy.id==='enemy-beast-companion-1')!.friendlySummonRole;
+  const before=structuredClone(input);
+  assert.throws(()=>prepareCombatRestore(input,missingRole,[]),/友方召唤行为身份不一致/);
+  assert.deepEqual(input,before);
+});
 test('an active companion retains ownership of its friendly summon across stationary restore',()=>{
   const input=summonSnapshot();input.roster.partySize=2;
   input.party.push({id:'companion',position:{x:40,y:20},facing:'west',combat:{state:'idle',cooldowns:{}}});

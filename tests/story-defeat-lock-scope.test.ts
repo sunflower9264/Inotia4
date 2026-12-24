@@ -55,7 +55,7 @@ function syntheticCampaign(): Campaign {
       {
         id: 'event-werewolf',
         source: 'battle',
-        key: 'defeat:enemy-head-werewolf-1',
+        battleTrigger: { kind: 'defeat', enemy: 'enemy-head-werewolf-1' },
         script: 'event-werewolf',
         condition: { type: 'all', conditions: [] },
         place: { type: 'current' },
@@ -65,7 +65,7 @@ function syntheticCampaign(): Campaign {
       {
         id: 'event-zahad',
         source: 'battle',
-        key: 'defeat:enemy-zahad-kuruhatt-1',
+        battleTrigger: { kind: 'defeat', enemy: 'enemy-zahad-kuruhatt-1' },
         script: 'event-zahad',
         condition: { type: 'all', conditions: [] },
         place: { type: 'current' },

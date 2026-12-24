@@ -166,6 +166,7 @@ const itemCatalog = shape<ItemCatalog>({
       target: optional(oneOf('weapon', 'armor')),
       maxLevel: optional(integer),
       requiresEnhanced: optional(boolean),
+      recoveryRate: optional(number),
     })),
   })),
   startingEquipment: record(record(text)),
@@ -204,6 +205,10 @@ function validateCatalogItems(result: ItemCatalog, classes: string[]): void {
     const use = item.use;
     requireValue((use?.kind === 'recover-health') === !!use?.recovery, id, '恢复药水需要回复量与冷却定义');
     requireValue((use?.kind === 'regenerate') === !!use?.regenerate, id, '持续回复需要时长与每脉冲回复量定义');
+    requireValue((use?.kind === 'revive') === (use?.recoveryRate !== undefined), id, '复活道具需要恢复比例定义');
+    if (use?.kind === 'revive') requireValue(use.recoveryRate! > 0 && use.recoveryRate! <= 1, id, '复活恢复比例无效');
+    if (use?.kind === 'skill-point') requireValue(!use.recovery && !use.regenerate && !use.rewards && !use.recipes &&
+      !use.classId && !use.target && use.elite === undefined && use.maxLevel === undefined && use.requiresEnhanced === undefined, id, '技能点道具不能声明其它效果');
     if (use?.recovery) {
       requireValue(use.recovery.cooldownMs % LOGIC_FRAME_MS === 0, id, '药水冷却不是逻辑帧的整数倍');
       if (use.recovery.mode === 'amount') requireValue(use.recovery.maxHealth >= use.recovery.minHealth, id, '药水回复范围无效');

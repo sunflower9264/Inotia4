@@ -107,63 +107,6 @@ test('validateDeclarativeWorldContract rejects every banned command in call, bra
   }
 });
 
-test('validateDeclarativeWorldContract rejects legacy quest-npc-located ids in markers, placements, nested parallel cast/appear bindings, and rule conditions', () => {
-  const legacyFlag = { type: 'flag', flag: 'quest-npc-located-npc-9', value: true } as const;
-  const { campaign } = fixture();
-  campaign.scripts.walk = {
-    entry: 'branch',
-    nodes: [
-      {
-        id: 'branch', presentation: [], commands: [],
-        exit: {
-          type: 'branch', condition: { type: 'all', conditions: [{ type: 'not', condition: legacyFlag }] },
-          then: { script: 'walk', node: 'done' }, otherwise: { script: 'walk', node: 'done' },
-        },
-      },
-      { id: 'done', presentation: [], commands: [], exit: { type: 'end' } },
-    ],
-  };
-  assert.throws(() => validateDeclarativeWorldContract(campaign), /旧定位标记/);
-
-  const cast = fixture().campaign;
-  cast.scripts.walk = {
-    entry: 'n1',
-    nodes: [{
-      id: 'n1',
-      presentation: [{
-        type: 'parallel', actions: [{
-          type: 'stage', map: 'map-a', x: 16, y: 16, facing: 'south', playerVisible: true,
-          cast: [{ id: 'g', actor: 'guard', binding: 'world', worldEntityId: 'quest-npc-located-npc-9', x: 16, y: 16, facing: 'south', visible: true }],
-        }],
-      }],
-      commands: [], exit: { type: 'end' },
-    }],
-  };
-  assert.throws(() => validateDeclarativeWorldContract(cast), /旧定位标识前缀/);
-
-  const appearance = fixture().campaign;
-  appearance.scripts['event-intro'].nodes[0]!.presentation = [{
-    type: 'parallel',
-    actions: [{ type: 'appear', target: 'guard', x: 16, y: 16, facing: 'south', worldEntityId: 'quest-npc-located-npc-9' }],
-  }];
-  assert.throws(() => validateDeclarativeWorldContract(appearance), /旧定位标识前缀/);
-
-  for (const mutate of [
-    (value: Campaign) => { value.placements = [{ id: 'p1', map: 'map-a', actor: 'guard', x: 16, y: 16, condition: legacyFlag }]; },
-    (value: Campaign) => { value.mapEntryPlacements = [{ id: 'p1', map: 'map-a', actor: 'guard', x: 16, y: 16, condition: legacyFlag }]; },
-    (value: Campaign) => { value.entityRules = [{ id: 'r1', map: 'map-a', actor: 'guard', condition: legacyFlag }]; },
-    (value: Campaign) => { value.enemyRules = [{ id: 'r1', map: 'map-a', enemyId: 'slime', condition: legacyFlag }]; },
-    (value: Campaign) => { value.enemyPlacements = [{ id: 'e1', map: 'map-a', enemyId: 'slime', x: 16, y: 16, condition: legacyFlag }]; },
-    (value: Campaign) => { value.events = [{ id: 'ev', source: 'event', script: 'event-intro', condition: legacyFlag }]; },
-    (value: Campaign) => { value.quests = [{ id: 'q1', title: 'q', description: 'q', guidance: { available: 'a', active: 'b' }, goals: [], completion: 'talk', progressText: 'a', completeText: 'b', availableWhen: legacyFlag }]; },
-    (value: Campaign) => { value.placements = [{ id: 'quest-npc-located-npc-9', map: 'map-a', actor: 'guard', x: 16, y: 16, condition: { type: 'always', value: true } }]; },
-  ]) {
-    const bad = fixture().campaign;
-    mutate(bad);
-    assert.throws(() => validateDeclarativeWorldContract(bad), /声明式世界契约违规/);
-  }
-});
-
 test('world-campaign validation rejects duplicate rule ids, unknown maps/actors/enemies, missing placement conditions, invalid authority, and malformed conditions', () => {
   const base = fixture();
   const valid = parseCampaign(base.campaign);
@@ -179,10 +122,10 @@ test('world-campaign validation rejects duplicate rule ids, unknown maps/actors/
       { id: 'vr', map: 'map-a', actor: 'guard', condition: { type: 'always', value: true } },
     ]; }, /重复/],
     ['duplicate placement id', value => { value.placements = [
-      { id: 'p', map: 'map-a', actor: 'guard', x: 16, y: 16, condition: { type: 'always', value: true } },
-      { id: 'p', map: 'map-b', actor: 'guard', x: 16, y: 16, condition: { type: 'always', value: true } },
+      { id: 'p', map: 'map-a', actor: 'guard', x: 16, y: 16, authority: 'static', condition: { type: 'always', value: true } },
+      { id: 'p', map: 'map-b', actor: 'guard', x: 16, y: 16, authority: 'static', condition: { type: 'always', value: true } },
     ]; }, /重复/],
-    ['missing placement condition', value => { value.placements = [{ id: 'p', map: 'map-a', actor: 'guard', x: 16, y: 16 } as never]; }, /需要剧情条件/],
+    ['missing placement condition', value => { value.placements = [{ id: 'p', map: 'map-a', actor: 'guard', x: 16, y: 16, authority: 'static' } as never]; }, /需要剧情条件/],
     ['invalid authority', value => { value.placements = [{ id: 'p', map: 'map-a', actor: 'guard', x: 16, y: 16, authority: 'bogus' as never, condition: { type: 'always', value: true } }]; }, /需要/],
     ['malformed condition', value => { value.entityRules = [{ id: 'vr', map: 'map-a', actor: 'guard', condition: { type: 'quest' } as never }]; }, /需要/],
     ['enemy placement without gate', value => { value.enemyPlacements = [{ id: 'e', map: 'map-a', enemyId: 'slime', x: 16, y: 16 }]; }, /activeQuest 或 condition/],
@@ -207,15 +150,15 @@ test('world-campaign validation rejects duplicate rule ids, unknown maps/actors/
   assert.throws(() => validateStoryReferences(badActor, base.world, base.battle, base.maps, base.items), /实体规则人物不存在/);
 
   const badPlacementMap = structuredClone(parsedRule);
-  badPlacementMap.placements = [{ id: 'p', map: 'no-such-map', actor: 'guard', x: 16, y: 16, condition: { type: 'always', value: true } }];
+  badPlacementMap.placements = [{ id: 'p', map: 'no-such-map', actor: 'guard', x: 16, y: 16, authority: 'static', condition: { type: 'always', value: true } }];
   assert.throws(() => validateStoryReferences(badPlacementMap, base.world, base.battle, base.maps, base.items), /地图不存在/);
 
   const badPlacementPoint = structuredClone(parsedRule);
-  badPlacementPoint.placements = [{ id: 'p', map: 'map-a', actor: 'guard', x: 9999, y: 16, condition: { type: 'always', value: true } }];
+  badPlacementPoint.placements = [{ id: 'p', map: 'map-a', actor: 'guard', x: 9999, y: 16, authority: 'static', condition: { type: 'always', value: true } }];
   assert.throws(() => validateStoryReferences(badPlacementPoint, base.world, base.battle, base.maps, base.items), /位置超出地图/);
 
   const badPlacementActor = structuredClone(parsedRule);
-  badPlacementActor.placements = [{ id: 'p', map: 'map-a', actor: 'missing-actor', x: 16, y: 16, condition: { type: 'always', value: true } }];
+  badPlacementActor.placements = [{ id: 'p', map: 'map-a', actor: 'missing-actor', x: 16, y: 16, authority: 'static', condition: { type: 'always', value: true } }];
   assert.throws(() => validateStoryReferences(badPlacementActor, base.world, base.battle, base.maps, base.items), /人物不存在/);
 
   const badEnemy = structuredClone(parsedRule);
@@ -266,7 +209,7 @@ test('world:show must reject a missing story-npc entity instead of matching an a
   );
 
   const existing = structuredClone(base.campaign);
-  existing.placements = [{ id: 'story-npc-real', map: 'map-a', actor: 'guard', x: 16, y: 16, condition: { type: 'always', value: true } }];
+  existing.placements = [{ id: 'story-npc-real', map: 'map-a', actor: 'guard', x: 16, y: 16, authority: 'registered', condition: { type: 'always', value: true } }];
   existing.scripts['event-intro'].nodes[0]!.commands = [{ type: 'world', command: { kind: 'show', id: 'story-npc-real' } }];
   assert.doesNotThrow(() => validateStoryReferences(parseCampaign(existing), base.world, base.battle, base.maps, base.items));
 });

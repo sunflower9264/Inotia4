@@ -408,7 +408,7 @@ test('validation rejects invalid atLeast, empty item, unknown item IDs, and inva
   assert.throws(() => validateStoryReferences(unknownEvent, world, battle, maps, items), /条件物品不存在 ghost-ev-item/);
 
   const unknownPlacement = parseCampaign(makeCampaign({
-    placements: [{ id: 'p-1', map: 'village', actor: 'npc', x: 32, y: 32, condition: { type: 'item', item: 'ghost-place-item', atLeast: 1 } }],
+    placements: [{ id: 'p-1', map: 'village', actor: 'npc', authority: 'static', x: 32, y: 32, condition: { type: 'item', item: 'ghost-place-item', atLeast: 1 } }],
   }));
   assert.throws(() => validateStoryReferences(unknownPlacement, world, battle, maps, items), /条件物品不存在 ghost-place-item/);
 

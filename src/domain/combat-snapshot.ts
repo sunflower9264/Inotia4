@@ -7,7 +7,7 @@ import { friendlySummonStationaryState, type FriendlySummonState } from './frien
 import type { PartyController } from './party-ai.ts';
 import type { Point } from './navigation.ts';
 import type { Facing } from './content.ts';
-import type { BattleCatalog } from './battle.ts';
+import type { BattleCatalog, EnemyDefinition } from './battle.ts';
 import { ThreatLedger } from './combat-threat.ts';
 
 type WorldEnemyAIState =
@@ -99,13 +99,16 @@ function validateRosterAndSummonGraph(
   return placedById;
 }
 
-function normalizeEnemyAiState(ai: WorldEnemyAIState, placed: PlacedEnemyState, friendly: boolean): void {
+function normalizeEnemyAiState(
+  ai: WorldEnemyAIState,
+  placed: PlacedEnemyState,
+  friendly: boolean,
+  friendlySummonRole: EnemyDefinition['friendlySummonRole'],
+): void {
   if (!ai.state || typeof ai.state !== 'object') throw new Error('战斗行为状态无效');
   if (ai.kind === 'friendly-summon') {
     const state = ai.state;
-    const role = placed.enemyId === 'enemy-hell-s-pawn-1'
-      ? 'hell-soldier'
-      : placed.enemyId === 'enemy-beast-companion-1' ? 'beast' : undefined;
+    const role = friendlySummonRole;
     if (!friendly || state.ownerId !== placed.summonedBy || !role || state.role !== role) {
       throw new Error('友方召唤行为身份不一致');
     }
@@ -140,6 +143,7 @@ function normalizeEnemySnapshots(
   placedById: ReadonlyMap<string, PlacedEnemyState>,
   members: ReadonlySet<string>,
   party: ReadonlySet<string>,
+  enemiesById: ReadonlyMap<string, EnemyDefinition>,
 ): void {
   if (new Set(copy.enemies.map(enemy => enemy.id)).size !== copy.enemies.length || copy.enemies.length !== placedById.size) {
     throw new Error('战斗敌人记录重复或缺失');
@@ -156,7 +160,7 @@ function normalizeEnemySnapshots(
       if (friendly) throw new Error('友方召唤缺少行为状态');
       continue;
     }
-    normalizeEnemyAiState(saved.ai, placed, friendly);
+    normalizeEnemyAiState(saved.ai, placed, friendly, enemiesById.get(placed.enemyId)?.friendlySummonRole);
   }
 }
 
@@ -221,12 +225,13 @@ export function prepareCombatRestore(value: WorldCombatState, catalog: BattleCat
   if (!Number.isSafeInteger(copy.roster.sequence) || copy.roster.sequence < 0 || ![1, 2, 3].includes(copy.roster.partySize)) {
     throw new Error('战斗名册快照无效');
   }
-  const definitions = new Set(catalog.enemies.map(enemy => enemy.id));
+  const enemiesById = new Map(catalog.enemies.map(enemy => [enemy.id, enemy]));
+  const definitions = new Set(enemiesById.keys());
   const actors = new Set<string>();
   const members = new Set(['player', ...partyIds]);
   const party = normalizePartySnapshots(copy, members, actors);
   const placedById = validateRosterAndSummonGraph(copy, definitions, actors);
-  normalizeEnemySnapshots(copy, placedById, members, party);
+  normalizeEnemySnapshots(copy, placedById, members, party, enemiesById);
   validateSummonGroups(copy, placedById, actors);
   if (copy.focusTargetId && !actors.has(copy.focusTargetId)) copy.focusTargetId = undefined;
   validateAndResetConditions(copy, actors);

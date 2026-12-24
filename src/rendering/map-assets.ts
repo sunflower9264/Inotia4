@@ -3,7 +3,7 @@ import type { BattleCatalog } from '../domain/battle.ts';
 import type { BattleCharacter } from '../domain/character-stats.ts';
 import type { ActorDefinition, EntityPlacement, WorldIndex, WorldMap } from '../domain/content.ts';
 import type { ControlSkin } from '../domain/control-skin.ts';
-import { BREAKABLE_ENEMY_IDS, type DropCatalog } from '../domain/drops.ts';
+import type { DropCatalog } from '../domain/drops.ts';
 import type { ItemCatalog } from '../domain/items.ts';
 import type { CompanionCatalog, PartyRoster } from '../domain/party.ts';
 import type { SpringCatalog } from '../domain/springs.ts';
@@ -174,7 +174,10 @@ export function potentialMapEnemyIds(map: WorldMap, input: WorldAssetInputs, opt
   const ids = new Set<string>();
   for (const spawn of map.enemySpawns ?? []) ids.add(spawn.enemyId);
   if ((map.enemySpawns ?? []).some(spawn => spawn.breakableEligible)) {
-    for (const enemyId of Object.values(BREAKABLE_ENEMY_IDS)) ids.add(enemyId);
+    for (const kind of ['bush', 'jar', 'box'] as const) {
+      const enemyId = input.drops.breakables?.[kind]?.enemyId;
+      if (enemyId) ids.add(enemyId);
+    }
     for (const kind of ['bush', 'jar', 'box', 'fortunate-box'] as const) {
       const spawn = input.drops.breakables?.[kind]?.spawn;
       if (spawn) ids.add(spawn.enemyId);

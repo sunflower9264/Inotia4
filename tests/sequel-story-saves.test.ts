@@ -22,7 +22,7 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('续篇合法存档夹具满足 SAVE_FORMAT、场景前置与完成/跳过兽人支线两套进度契约', () => {
-  assert.equal(SAVE_FORMAT, 101);
+  assert.equal(SAVE_FORMAT, 102);
   assert.equal(SEQUEL_STORY_SAVE_SPECS.length, 25);
   for (const spec of SEQUEL_STORY_SAVE_SPECS) {
     const save = readSequelStorySave(spec.id);

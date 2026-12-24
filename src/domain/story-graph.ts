@@ -75,6 +75,11 @@ export interface QuestPlaces {
   active?: StoryPlace;
   ready?: StoryPlace;
 }
+export type StoryBattleTrigger =
+  | { kind: 'encounter'; encounter: string }
+  | { kind: 'defeat'; enemy: string }
+  | { kind: 'health-below'; enemy: string; percent: number };
+
 export interface StoryEvent {
   id: string;
   source: StoryTriggerSource;
@@ -85,6 +90,8 @@ export interface StoryEvent {
   storyQuestIds?: string[];
   /** 没有任务归属的世界事件；审计按世界事件处理。 */
   storyRole?: 'world';
+  /** 战斗事件的触发方式；`source: "battle"` 时必填。 */
+  battleTrigger?: StoryBattleTrigger;
   key?: string;
   map?: string;
   /** 事件在哪张图哪个点触发；由导出层按原版证据填。 */
@@ -99,6 +106,23 @@ export interface StoryEvent {
   repeat?: boolean;
 }
 export interface StoryGraph { version: 2; scripts: Record<string, StoryScript>; events: StoryEvent[] }
+
+export function battleTriggerKey(trigger: StoryBattleTrigger): string {
+  switch (trigger.kind) {
+    case 'encounter': return trigger.encounter;
+    case 'defeat': return `defeat:${trigger.enemy}`;
+    case 'health-below': return `health-below-${trigger.percent}:${trigger.enemy}`;
+  }
+}
+
+export function battleTriggerEnemy(trigger: StoryBattleTrigger | undefined): string | undefined {
+  return trigger && trigger.kind !== 'encounter' ? trigger.enemy : undefined;
+}
+
+export function eventBattleKey(event: Pick<StoryEvent, 'source' | 'key' | 'battleTrigger'>): string | undefined {
+  if (event.source !== 'battle') return event.key;
+  return event.battleTrigger ? battleTriggerKey(event.battleTrigger) : undefined;
+}
 
 export function storyExitTargets(exit: StoryNodeExit): StoryNodeRef[] {
   switch (exit.type) {

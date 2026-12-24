@@ -563,7 +563,7 @@ function compileCombatResolutionPhase(
   campaign.events.push({
     id: completeEventId,
     source: 'battle',
-    key: encounterId,
+    battleTrigger: { kind: 'encounter', encounter: encounterId },
     script: completeEventId,
     place: { type: 'current' },
     condition: {

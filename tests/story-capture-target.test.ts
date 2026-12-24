@@ -123,7 +123,7 @@ test('an uncollected capture survives same-visit JSON save once and disappears o
     assert.equal(ratCount(fresh),5);assert.equal(targets(restored).length,1);assert.equal(progress(restored),0);
     restored.advanceGameTime(DEFAULT_ENEMY_RESPAWN_MS*10);fresh.refresh();
     assert.equal(ratCount(fresh),5);assert.equal(targets(restored).length,1);
-    assert.equal(restored.weakenQuestTarget(enemyId,{...source,map:map.id}),false);
+    assert.equal(restored.weakenQuestTarget(enemyId,{...source,map:map.id},100,20,100),false);
     leaveAndReturn(restored);assert.equal(ratCount(roster(restored)),6);assert.equal(targets(restored).length,0);
     assert.equal(progress(restored),0);assert.equal(restored.status(quest.id),'active');
   }finally{story.dispose();}

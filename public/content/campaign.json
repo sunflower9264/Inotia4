@@ -303740,7 +303740,10 @@
         "grafton-mission"
       ],
       "storyQuestIds": [],
-      "key": "event-4-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-4-battle"
+      }
     },
     {
       "id": "event-6",
@@ -303930,7 +303933,10 @@
       "storyQuestIds": [
         "grafton-mission"
       ],
-      "key": "event-13-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-13-battle"
+      }
     },
     {
       "id": "event-15",
@@ -304047,7 +304053,10 @@
         "quest-26"
       ],
       "storyQuestIds": [],
-      "key": "event-21-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-21-battle"
+      }
     },
     {
       "id": "event-23",
@@ -304166,7 +304175,10 @@
         "quest-30"
       ],
       "storyQuestIds": [],
-      "key": "event-27-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-27-battle"
+      }
     },
     {
       "id": "event-29",
@@ -304417,7 +304429,10 @@
         "quest-35"
       ],
       "storyQuestIds": [],
-      "key": "event-40-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-40-battle"
+      }
     },
     {
       "id": "event-43",
@@ -304652,7 +304667,10 @@
         "quest-40"
       ],
       "storyQuestIds": [],
-      "key": "event-quest-39-flank-ambush-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-quest-39-flank-ambush-battle"
+      }
     },
     {
       "id": "event-52",
@@ -304750,7 +304768,6 @@
     {
       "id": "event-55",
       "source": "battle",
-      "key": "health-below-30:enemy-shin-1",
       "script": "event-55",
       "condition": {
         "type": "all",
@@ -304762,7 +304779,12 @@
       "questIds": [],
       "storyQuestIds": [
         "quest-41"
-      ]
+      ],
+      "battleTrigger": {
+        "kind": "health-below",
+        "enemy": "enemy-shin-1",
+        "percent": 30
+      }
     },
     {
       "id": "event-57",
@@ -304876,7 +304898,6 @@
     {
       "id": "event-61",
       "source": "battle",
-      "key": "defeat:enemy-head-werewolf-1",
       "script": "event-61",
       "condition": {
         "type": "all",
@@ -304889,7 +304910,11 @@
         "quest-46",
         "quest-47"
       ],
-      "storyQuestIds": []
+      "storyQuestIds": [],
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-head-werewolf-1"
+      }
     },
     {
       "id": "event-62",
@@ -305641,7 +305666,10 @@
       "storyQuestIds": [
         "quest-60"
       ],
-      "key": "event-86-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-86-battle"
+      }
     },
     {
       "id": "event-88",
@@ -305865,7 +305893,10 @@
         "quest-115"
       ],
       "storyQuestIds": [],
-      "key": "event-94-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-94-battle"
+      }
     },
     {
       "id": "event-96",
@@ -306007,7 +306038,6 @@
     {
       "id": "event-101",
       "source": "battle",
-      "key": "defeat:enemy-golem-2",
       "script": "event-101",
       "condition": {
         "type": "all",
@@ -306019,7 +306049,11 @@
       "questIds": [
         "quest-118"
       ],
-      "storyQuestIds": []
+      "storyQuestIds": [],
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-golem-2"
+      }
     },
     {
       "id": "event-102",
@@ -306323,7 +306357,6 @@
     {
       "id": "event-112",
       "source": "battle",
-      "key": "defeat:enemy-zahad-kuruhatt-1",
       "script": "event-112",
       "condition": {
         "type": "all",
@@ -306336,7 +306369,11 @@
         "quest-123",
         "quest-124"
       ],
-      "storyQuestIds": []
+      "storyQuestIds": [],
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-zahad-kuruhatt-1"
+      }
     },
     {
       "id": "event-113",
@@ -306440,7 +306477,10 @@
         "quest-127"
       ],
       "storyQuestIds": [],
-      "key": "event-115-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-115-battle"
+      }
     },
     {
       "id": "event-117",
@@ -306515,7 +306555,6 @@
     {
       "id": "event-120",
       "source": "battle",
-      "key": "defeat:enemy-mutated-abbot-1",
       "script": "event-120",
       "condition": {
         "type": "all",
@@ -306527,7 +306566,11 @@
       "questIds": [],
       "storyQuestIds": [
         "quest-129"
-      ]
+      ],
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-mutated-abbot-1"
+      }
     },
     {
       "id": "event-121",
@@ -307078,7 +307121,6 @@
     {
       "id": "event-135",
       "source": "battle",
-      "key": "defeat:enemy-redhood-bandits-boss-1",
       "script": "event-135",
       "condition": {
         "type": "all",
@@ -307091,7 +307133,11 @@
         "quest-78",
         "quest-79"
       ],
-      "storyQuestIds": []
+      "storyQuestIds": [],
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-redhood-bandits-boss-1"
+      }
     },
     {
       "id": "event-136",
@@ -307253,7 +307299,10 @@
         "quest-83"
       ],
       "storyQuestIds": [],
-      "key": "event-140-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-140-battle"
+      }
     },
     {
       "id": "event-142",
@@ -307571,7 +307620,6 @@
     {
       "id": "event-153",
       "source": "battle",
-      "key": "health-below-30:enemy-lunatic-djinn-1",
       "script": "event-153",
       "condition": {
         "type": "all",
@@ -307583,7 +307631,12 @@
       "questIds": [],
       "storyQuestIds": [
         "quest-96"
-      ]
+      ],
+      "battleTrigger": {
+        "kind": "health-below",
+        "enemy": "enemy-lunatic-djinn-1",
+        "percent": 30
+      }
     },
     {
       "id": "event-154",
@@ -307827,7 +307880,10 @@
         "quest-109"
       ],
       "storyQuestIds": [],
-      "key": "event-162-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-162-battle"
+      }
     },
     {
       "id": "event-164",
@@ -307908,7 +307964,10 @@
         "quest-138"
       ],
       "storyQuestIds": [],
-      "key": "event-165-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-165-battle"
+      }
     },
     {
       "id": "event-167",
@@ -308138,7 +308197,10 @@
         "quest-142"
       ],
       "storyQuestIds": [],
-      "key": "event-172-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-172-battle"
+      }
     },
     {
       "id": "event-174",
@@ -308987,7 +309049,10 @@
         "quest-179"
       ],
       "storyQuestIds": [],
-      "key": "event-202-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-202-battle"
+      }
     },
     {
       "id": "event-204",
@@ -309117,7 +309182,10 @@
         "quest-183"
       ],
       "storyQuestIds": [],
-      "key": "event-206-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-206-battle"
+      }
     },
     {
       "id": "event-208",
@@ -309336,7 +309404,10 @@
         "quest-210"
       ],
       "storyQuestIds": [],
-      "key": "event-214-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-214-battle"
+      }
     },
     {
       "id": "event-216",
@@ -309611,7 +309682,10 @@
         "quest-195"
       ],
       "storyQuestIds": [],
-      "key": "event-224-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-224-battle"
+      }
     },
     {
       "id": "event-226",
@@ -309685,7 +309759,6 @@
     {
       "id": "event-228",
       "source": "battle",
-      "key": "defeat:enemy-summoned-minotaur-1",
       "script": "event-228",
       "condition": {
         "type": "all",
@@ -309697,7 +309770,11 @@
       "questIds": [],
       "storyQuestIds": [
         "quest-196"
-      ]
+      ],
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-summoned-minotaur-1"
+      }
     },
     {
       "id": "event-229",
@@ -309899,7 +309976,10 @@
       "storyQuestIds": [
         "quest-201"
       ],
-      "key": "event-233-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-233-battle"
+      }
     },
     {
       "id": "event-235",
@@ -310021,7 +310101,10 @@
       "storyQuestIds": [
         "quest-205"
       ],
-      "key": "event-237-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-237-battle"
+      }
     },
     {
       "id": "event-239",
@@ -310422,8 +310505,11 @@
       "storyQuestIds": [
         "quest-216"
       ],
-      "key": "defeat:enemy-oogle-guardsman-1",
-      "map": "oogle-habitat-3-85b56ac1"
+      "map": "oogle-habitat-3-85b56ac1",
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-oogle-guardsman-1"
+      }
     },
     {
       "id": "event-253",
@@ -310479,7 +310565,10 @@
       "storyQuestIds": [
         "quest-216"
       ],
-      "key": "event-253-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-253-battle"
+      }
     },
     {
       "id": "event-255",
@@ -310674,7 +310763,10 @@
       "storyQuestIds": [
         "quest-219"
       ],
-      "key": "event-260-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-260-battle"
+      }
     },
     {
       "id": "event-262",
@@ -310748,7 +310840,6 @@
     {
       "id": "event-264",
       "source": "battle",
-      "key": "defeat:enemy-shin-3",
       "script": "event-264",
       "condition": {
         "type": "all",
@@ -310761,7 +310852,11 @@
         "quest-209",
         "quest-224"
       ],
-      "storyQuestIds": []
+      "storyQuestIds": [],
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-shin-3"
+      }
     },
     {
       "id": "event-265",
@@ -311134,7 +311229,10 @@
         "quest-257"
       ],
       "storyQuestIds": [],
-      "key": "event-277-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-277-battle"
+      }
     },
     {
       "id": "event-279",
@@ -311231,7 +311329,10 @@
         "quest-260"
       ],
       "storyQuestIds": [],
-      "key": "event-281-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-281-battle"
+      }
     },
     {
       "id": "event-283",
@@ -311301,7 +311402,10 @@
         "quest-264"
       ],
       "storyQuestIds": [],
-      "key": "event-284-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-284-battle"
+      }
     },
     {
       "id": "event-286",
@@ -311671,7 +311775,10 @@
       "storyQuestIds": [
         "quest-269"
       ],
-      "key": "event-293-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-293-battle"
+      }
     },
     {
       "id": "event-297",
@@ -311694,7 +311801,10 @@
       "storyQuestIds": [
         "quest-269"
       ],
-      "key": "event-294-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-294-battle"
+      }
     },
     {
       "id": "event-298",
@@ -311717,7 +311827,10 @@
       "storyQuestIds": [
         "quest-269"
       ],
-      "key": "event-295-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-295-battle"
+      }
     },
     {
       "id": "event-299",
@@ -312383,7 +312496,6 @@
     {
       "id": "event-323",
       "source": "battle",
-      "key": "defeat:enemy-mutated-abbot-2",
       "script": "event-323",
       "condition": {
         "type": "all",
@@ -312395,7 +312507,11 @@
       "questIds": [],
       "storyQuestIds": [
         "quest-286"
-      ]
+      ],
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-mutated-abbot-2"
+      }
     },
     {
       "id": "event-324",
@@ -312524,7 +312640,6 @@
     {
       "id": "event-329",
       "source": "battle",
-      "key": "defeat:enemy-lunatic-djinn-2",
       "script": "event-329",
       "condition": {
         "type": "all",
@@ -312536,7 +312651,11 @@
       "questIds": [],
       "storyQuestIds": [
         "quest-290"
-      ]
+      ],
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-lunatic-djinn-2"
+      }
     },
     {
       "id": "event-330",
@@ -312594,7 +312713,10 @@
         "quest-292"
       ],
       "storyQuestIds": [],
-      "key": "event-330-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-330-battle"
+      }
     },
     {
       "id": "event-332",
@@ -312738,12 +312860,14 @@
       "storyQuestIds": [
         "quest-276"
       ],
-      "key": "event-335-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-335-battle"
+      }
     },
     {
       "id": "event-337",
       "source": "battle",
-      "key": "health-below-30:enemy-alexander-2",
       "script": "event-337",
       "condition": {
         "type": "all",
@@ -312756,7 +312880,12 @@
         "quest-265",
         "quest-298"
       ],
-      "storyQuestIds": []
+      "storyQuestIds": [],
+      "battleTrigger": {
+        "kind": "health-below",
+        "enemy": "enemy-alexander-2",
+        "percent": 30
+      }
     },
     {
       "id": "event-338",
@@ -313165,7 +313294,10 @@
       "storyQuestIds": [
         "quest-295"
       ],
-      "key": "event-352-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-352-battle"
+      }
     },
     {
       "id": "event-354",
@@ -313269,7 +313401,10 @@
         "quest-311"
       ],
       "storyQuestIds": [],
-      "key": "event-356-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-356-battle"
+      }
     },
     {
       "id": "event-358",
@@ -313331,7 +313466,6 @@
     {
       "id": "event-360",
       "source": "battle",
-      "key": "health-below-30:enemy-alexander-1",
       "script": "event-360",
       "condition": {
         "type": "all",
@@ -313344,12 +313478,16 @@
       "storyQuestIds": [
         "quest-312"
       ],
-      "map": "room-of-resurrection-394abb48"
+      "map": "room-of-resurrection-394abb48",
+      "battleTrigger": {
+        "kind": "health-below",
+        "enemy": "enemy-alexander-1",
+        "percent": 30
+      }
     },
     {
       "id": "event-361",
       "source": "battle",
-      "key": "defeat:enemy-dragon-alexander-1",
       "script": "event-361",
       "condition": {
         "type": "all",
@@ -313363,7 +313501,11 @@
         "quest-313"
       ],
       "storyQuestIds": [],
-      "map": "room-of-resurrection-394abb48"
+      "map": "room-of-resurrection-394abb48",
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-dragon-alexander-1"
+      }
     },
     {
       "id": "event-362",
@@ -313494,7 +313636,6 @@
     {
       "id": "event-366",
       "source": "battle",
-      "key": "defeat:enemy-darius-1",
       "script": "event-366",
       "condition": {
         "type": "all",
@@ -313506,7 +313647,11 @@
       "questIds": [],
       "storyQuestIds": [
         "quest-315"
-      ]
+      ],
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-darius-1"
+      }
     },
     {
       "id": "event-367",
@@ -313545,7 +313690,6 @@
     {
       "id": "event-368",
       "source": "battle",
-      "key": "defeat:enemy-portia-1",
       "script": "event-368",
       "condition": {
         "type": "all",
@@ -313557,7 +313701,11 @@
       "questIds": [],
       "storyQuestIds": [
         "quest-315"
-      ]
+      ],
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-portia-1"
+      }
     },
     {
       "id": "event-369",
@@ -313597,7 +313745,6 @@
     {
       "id": "event-370",
       "source": "battle",
-      "key": "health-below-30:enemy-doppelganger-1",
       "script": "event-370",
       "condition": {
         "type": "all",
@@ -313610,12 +313757,16 @@
       "storyQuestIds": [
         "quest-316"
       ],
-      "map": "room-of-trials-14ea25e4"
+      "map": "room-of-trials-14ea25e4",
+      "battleTrigger": {
+        "kind": "health-below",
+        "enemy": "enemy-doppelganger-1",
+        "percent": 30
+      }
     },
     {
       "id": "event-371",
       "source": "battle",
-      "key": "defeat:enemy-dark-forces-of-evil-1",
       "script": "event-371",
       "condition": {
         "type": "all",
@@ -313628,7 +313779,11 @@
         "quest-316"
       ],
       "storyQuestIds": [],
-      "map": "room-of-trials-14ea25e4"
+      "map": "room-of-trials-14ea25e4",
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-dark-forces-of-evil-1"
+      }
     },
     {
       "id": "event-372",
@@ -313715,8 +313870,11 @@
         "quest-327"
       ],
       "storyQuestIds": [],
-      "key": "defeat:enemy-elf-seal-protector-1",
-      "map": "sealed-dungeon-1-3-3275afd4"
+      "map": "sealed-dungeon-1-3-3275afd4",
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-elf-seal-protector-1"
+      }
     },
     {
       "id": "event-375",
@@ -313947,7 +314105,10 @@
         "quest-333"
       ],
       "storyQuestIds": [],
-      "key": "event-381-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-381-battle"
+      }
     },
     {
       "id": "event-383",
@@ -314111,7 +314272,10 @@
         "quest-339"
       ],
       "storyQuestIds": [],
-      "key": "event-386-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-386-battle"
+      }
     },
     {
       "id": "event-388",
@@ -314360,7 +314524,10 @@
       "storyQuestIds": [
         "quest-340"
       ],
-      "key": "event-392-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-392-battle"
+      }
     },
     {
       "id": "event-397",
@@ -314383,7 +314550,10 @@
       "storyQuestIds": [
         "quest-340"
       ],
-      "key": "event-393-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-393-battle"
+      }
     },
     {
       "id": "event-398",
@@ -314406,7 +314576,10 @@
       "storyQuestIds": [
         "quest-340"
       ],
-      "key": "event-394-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-394-battle"
+      }
     },
     {
       "id": "event-399",
@@ -314429,7 +314602,10 @@
       "storyQuestIds": [
         "quest-340"
       ],
-      "key": "event-395-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-395-battle"
+      }
     },
     {
       "id": "event-400",
@@ -314515,7 +314691,10 @@
         "quest-340"
       ],
       "storyQuestIds": [],
-      "key": "event-401-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-401-battle"
+      }
     },
     {
       "id": "event-403",
@@ -314822,7 +315001,10 @@
       "storyQuestIds": [
         "quest-315"
       ],
-      "key": "event-364-battle"
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-364-battle"
+      }
     },
     {
       "id": "event-415",
@@ -316165,8 +316347,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-459-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-459-battle"
+      }
     },
     {
       "id": "event-463",
@@ -316188,8 +316373,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-460-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-460-battle"
+      }
     },
     {
       "id": "event-464",
@@ -316211,8 +316399,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-461-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-461-battle"
+      }
     },
     {
       "id": "event-465",
@@ -316788,8 +316979,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-482-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-482-battle"
+      }
     },
     {
       "id": "event-486",
@@ -316811,8 +317005,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-483-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-483-battle"
+      }
     },
     {
       "id": "event-487",
@@ -316834,8 +317031,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-484-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-484-battle"
+      }
     },
     {
       "id": "event-488",
@@ -317295,8 +317495,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-500-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-500-battle"
+      }
     },
     {
       "id": "event-504",
@@ -317318,8 +317521,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-501-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-501-battle"
+      }
     },
     {
       "id": "event-505",
@@ -317341,8 +317547,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-502-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-502-battle"
+      }
     },
     {
       "id": "event-506",
@@ -317825,8 +318034,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-519-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-519-battle"
+      }
     },
     {
       "id": "event-523",
@@ -317848,8 +318060,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-520-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-520-battle"
+      }
     },
     {
       "id": "event-524",
@@ -317871,8 +318086,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-521-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-521-battle"
+      }
     },
     {
       "id": "event-525",
@@ -318258,8 +318476,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-539-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-539-battle"
+      }
     },
     {
       "id": "event-541",
@@ -318314,8 +318535,11 @@
       },
       "questIds": [],
       "storyQuestIds": [],
-      "key": "event-541-battle",
-      "storyRole": "world"
+      "storyRole": "world",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-541-battle"
+      }
     },
     {
       "id": "event-543",
@@ -318407,7 +318631,6 @@
     {
       "id": "event-546",
       "source": "battle",
-      "key": "defeat:enemy-shadow-of-darkness-1",
       "script": "event-546",
       "condition": {
         "type": "all",
@@ -318420,7 +318643,11 @@
       "questIds": [],
       "storyQuestIds": [],
       "storyRole": "world",
-      "map": "kiyan-s-final-memory-layer-5-b43f5857"
+      "map": "kiyan-s-final-memory-layer-5-b43f5857",
+      "battleTrigger": {
+        "kind": "defeat",
+        "enemy": "enemy-shadow-of-darkness-1"
+      }
     },
     {
       "id": "event-547",
@@ -322795,7 +323022,10 @@
     {
       "id": "event-seq-01-complete",
       "source": "battle",
-      "key": "event-seq-01-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-01-battle"
+      },
       "script": "event-seq-01-complete",
       "place": {
         "type": "current"
@@ -322948,7 +323178,10 @@
     {
       "id": "event-seq-03-complete",
       "source": "battle",
-      "key": "event-seq-03-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-03-battle"
+      },
       "script": "event-seq-03-complete",
       "place": {
         "type": "current"
@@ -323101,7 +323334,10 @@
     {
       "id": "event-seq-05-complete",
       "source": "battle",
-      "key": "event-seq-05-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-05-battle"
+      },
       "script": "event-seq-05-complete",
       "place": {
         "type": "current"
@@ -323196,7 +323432,10 @@
     {
       "id": "event-seq-06-complete",
       "source": "battle",
-      "key": "event-seq-06-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-06-battle"
+      },
       "script": "event-seq-06-complete",
       "place": {
         "type": "current"
@@ -323347,7 +323586,10 @@
     {
       "id": "event-seq-08-complete",
       "source": "battle",
-      "key": "event-seq-08-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-08-battle"
+      },
       "script": "event-seq-08-complete",
       "place": {
         "type": "current"
@@ -323500,7 +323742,10 @@
     {
       "id": "event-seq-10-complete",
       "source": "battle",
-      "key": "event-seq-10-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-10-battle"
+      },
       "script": "event-seq-10-complete",
       "place": {
         "type": "current"
@@ -323629,7 +323874,10 @@
     {
       "id": "event-seq-11-complete",
       "source": "battle",
-      "key": "event-seq-11-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-11-battle"
+      },
       "script": "event-seq-11-complete",
       "place": {
         "type": "current"
@@ -323898,7 +324146,10 @@
     {
       "id": "event-seq-15-complete",
       "source": "battle",
-      "key": "event-seq-15-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-15-battle"
+      },
       "script": "event-seq-15-complete",
       "place": {
         "type": "current"
@@ -323993,7 +324244,10 @@
     {
       "id": "event-seq-16-complete",
       "source": "battle",
-      "key": "event-seq-16-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-16-battle"
+      },
       "script": "event-seq-16-complete",
       "place": {
         "type": "current"
@@ -324088,7 +324342,10 @@
     {
       "id": "event-seq-17-complete",
       "source": "battle",
-      "key": "event-seq-17-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-17-battle"
+      },
       "script": "event-seq-17-complete",
       "place": {
         "type": "current"
@@ -324241,7 +324498,10 @@
     {
       "id": "event-seq-19-complete",
       "source": "battle",
-      "key": "event-seq-19-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-19-battle"
+      },
       "script": "event-seq-19-complete",
       "place": {
         "type": "current"
@@ -324336,7 +324596,10 @@
     {
       "id": "event-seq-20-complete",
       "source": "battle",
-      "key": "event-seq-20-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-20-battle"
+      },
       "script": "event-seq-20-complete",
       "place": {
         "type": "current"
@@ -324547,7 +324810,10 @@
     {
       "id": "event-seq-23-complete",
       "source": "battle",
-      "key": "event-seq-23-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-23-battle"
+      },
       "script": "event-seq-23-complete",
       "place": {
         "type": "current"
@@ -324642,7 +324908,10 @@
     {
       "id": "event-seq-24-complete",
       "source": "battle",
-      "key": "event-seq-24-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-24-battle"
+      },
       "script": "event-seq-24-complete",
       "place": {
         "type": "current"
@@ -324853,7 +325122,10 @@
     {
       "id": "event-seq-27-complete",
       "source": "battle",
-      "key": "event-seq-27-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-27-battle"
+      },
       "script": "event-seq-27-complete",
       "place": {
         "type": "current"
@@ -324948,7 +325220,10 @@
     {
       "id": "event-seq-28-complete",
       "source": "battle",
-      "key": "event-seq-28-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-28-battle"
+      },
       "script": "event-seq-28-complete",
       "place": {
         "type": "current"
@@ -325043,7 +325318,10 @@
     {
       "id": "event-seq-29-complete",
       "source": "battle",
-      "key": "event-seq-29-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-29-battle"
+      },
       "script": "event-seq-29-complete",
       "place": {
         "type": "current"
@@ -325138,7 +325416,10 @@
     {
       "id": "event-seq-30-complete",
       "source": "battle",
-      "key": "event-seq-30-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-30-battle"
+      },
       "script": "event-seq-30-complete",
       "place": {
         "type": "current"
@@ -325349,7 +325630,10 @@
     {
       "id": "event-seq-33-complete",
       "source": "battle",
-      "key": "event-seq-33-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-33-battle"
+      },
       "script": "event-seq-33-complete",
       "place": {
         "type": "current"
@@ -325444,7 +325728,10 @@
     {
       "id": "event-seq-34-complete",
       "source": "battle",
-      "key": "event-seq-34-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-34-battle"
+      },
       "script": "event-seq-34-complete",
       "place": {
         "type": "current"
@@ -325539,7 +325826,10 @@
     {
       "id": "event-seq-35-complete",
       "source": "battle",
-      "key": "event-seq-35-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-35-battle"
+      },
       "script": "event-seq-35-complete",
       "place": {
         "type": "current"
@@ -325634,7 +325924,10 @@
     {
       "id": "event-seq-36-complete",
       "source": "battle",
-      "key": "event-seq-36-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-36-battle"
+      },
       "script": "event-seq-36-complete",
       "place": {
         "type": "current"
@@ -325729,7 +326022,10 @@
     {
       "id": "event-seq-37-complete",
       "source": "battle",
-      "key": "event-seq-37-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-37-battle"
+      },
       "script": "event-seq-37-complete",
       "place": {
         "type": "current"
@@ -325998,7 +326294,10 @@
     {
       "id": "event-seq-41-complete",
       "source": "battle",
-      "key": "event-seq-41-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-41-battle"
+      },
       "script": "event-seq-41-complete",
       "place": {
         "type": "current"
@@ -326094,7 +326393,10 @@
     {
       "id": "event-seq-42-complete",
       "source": "battle",
-      "key": "event-seq-42-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-42-battle"
+      },
       "script": "event-seq-42-complete",
       "place": {
         "type": "current"
@@ -326189,7 +326491,10 @@
     {
       "id": "event-seq-43-complete",
       "source": "battle",
-      "key": "event-seq-43-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-43-battle"
+      },
       "script": "event-seq-43-complete",
       "place": {
         "type": "current"
@@ -326342,7 +326647,10 @@
     {
       "id": "event-seq-45-complete",
       "source": "battle",
-      "key": "event-seq-45-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-45-battle"
+      },
       "script": "event-seq-45-complete",
       "place": {
         "type": "current"
@@ -326495,7 +326803,10 @@
     {
       "id": "event-seq-47-complete",
       "source": "battle",
-      "key": "event-seq-47-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-47-battle"
+      },
       "script": "event-seq-47-complete",
       "place": {
         "type": "current"
@@ -326590,7 +326901,10 @@
     {
       "id": "event-seq-48-complete",
       "source": "battle",
-      "key": "event-seq-48-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-48-battle"
+      },
       "script": "event-seq-48-complete",
       "place": {
         "type": "current"
@@ -326685,7 +326999,10 @@
     {
       "id": "event-seq-49-complete",
       "source": "battle",
-      "key": "event-seq-49-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-49-battle"
+      },
       "script": "event-seq-49-complete",
       "place": {
         "type": "current"
@@ -326838,7 +327155,10 @@
     {
       "id": "event-seq-51-complete",
       "source": "battle",
-      "key": "event-seq-51-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-51-battle"
+      },
       "script": "event-seq-51-complete",
       "place": {
         "type": "current"
@@ -326933,7 +327253,10 @@
     {
       "id": "event-seq-52-complete",
       "source": "battle",
-      "key": "event-seq-52-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-52-battle"
+      },
       "script": "event-seq-52-complete",
       "place": {
         "type": "current"
@@ -327028,7 +327351,10 @@
     {
       "id": "event-seq-53-complete",
       "source": "battle",
-      "key": "event-seq-53-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-53-battle"
+      },
       "script": "event-seq-53-complete",
       "place": {
         "type": "current"
@@ -327123,7 +327449,10 @@
     {
       "id": "event-seq-54-complete",
       "source": "battle",
-      "key": "event-seq-54-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-54-battle"
+      },
       "script": "event-seq-54-complete",
       "place": {
         "type": "current"
@@ -327276,7 +327605,10 @@
     {
       "id": "event-seq-56-complete",
       "source": "battle",
-      "key": "event-seq-56-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-56-battle"
+      },
       "script": "event-seq-56-complete",
       "place": {
         "type": "current"
@@ -327487,7 +327819,10 @@
     {
       "id": "event-seq-59-complete",
       "source": "battle",
-      "key": "event-seq-59-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-59-battle"
+      },
       "script": "event-seq-59-complete",
       "place": {
         "type": "current"
@@ -327698,7 +328033,10 @@
     {
       "id": "event-seq-62-complete",
       "source": "battle",
-      "key": "event-seq-62-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-62-battle"
+      },
       "script": "event-seq-62-complete",
       "place": {
         "type": "current"
@@ -327793,7 +328131,10 @@
     {
       "id": "event-seq-63-complete",
       "source": "battle",
-      "key": "event-seq-63-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-63-battle"
+      },
       "script": "event-seq-63-complete",
       "place": {
         "type": "current"
@@ -327946,7 +328287,10 @@
     {
       "id": "event-seq-65-complete",
       "source": "battle",
-      "key": "event-seq-65-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-65-battle"
+      },
       "script": "event-seq-65-complete",
       "place": {
         "type": "current"
@@ -328041,7 +328385,10 @@
     {
       "id": "event-seq-66-complete",
       "source": "battle",
-      "key": "event-seq-66-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-66-battle"
+      },
       "script": "event-seq-66-complete",
       "place": {
         "type": "current"
@@ -328192,7 +328539,10 @@
     {
       "id": "event-seq-68-complete",
       "source": "battle",
-      "key": "event-seq-68-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-68-battle"
+      },
       "script": "event-seq-68-complete",
       "place": {
         "type": "current"
@@ -328345,7 +328695,10 @@
     {
       "id": "event-seq-70-complete",
       "source": "battle",
-      "key": "event-seq-70-battle",
+      "battleTrigger": {
+        "kind": "encounter",
+        "encounter": "event-seq-70-battle"
+      },
       "script": "event-seq-70-complete",
       "place": {
         "type": "current"
@@ -329649,7 +330002,8 @@
           "actor": "story-wolfdog-grayfang-5fe4f208",
           "removeAfterInteraction": true,
           "changedText": "嗷...",
-          "interactText": "把葛莱蓬关进钢铁笼子里。"
+          "interactText": "把葛莱蓬关进钢铁笼子里。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],
@@ -334267,7 +334621,8 @@
           "actor": "story-trained-battle-turtle-ab6187c8",
           "removeAfterInteraction": true,
           "changedText": "",
-          "interactText": "成功捕获战斗乌龟。"
+          "interactText": "成功捕获战斗乌龟。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],
@@ -334478,7 +334833,8 @@
           "actor": "story-black-rattlesnake-ad67c0ea",
           "removeAfterInteraction": true,
           "changedText": "嘘！嘘！",
-          "interactText": "抓到了黑色响尾蛇。"
+          "interactText": "抓到了黑色响尾蛇。",
+          "captureBelowPercent": 30
         },
         {
           "goal": "objective-1",
@@ -334486,7 +334842,8 @@
           "actor": "story-red-flower-cactus-b8b1567d",
           "removeAfterInteraction": true,
           "changedText": "",
-          "interactText": "抓到了红花仙人掌。"
+          "interactText": "抓到了红花仙人掌。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],
@@ -342605,7 +342962,8 @@
           "actor": "story-oogle-a7d26cba",
           "removeAfterInteraction": true,
           "changedText": "叽...",
-          "interactText": "抓到了眼球怪。"
+          "interactText": "抓到了眼球怪。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],
@@ -343858,7 +344216,8 @@
           "actor": "story-jagged-teeth-rats-2a4711e7",
           "removeAfterInteraction": true,
           "changedText": "吱吱...！",
-          "interactText": "捕获了锯齿老鼠。"
+          "interactText": "捕获了锯齿老鼠。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],
@@ -344611,7 +344970,8 @@
           "actor": "story-fey-s-body-240d653d",
           "removeAfterInteraction": true,
           "changedText": "",
-          "interactText": "把精灵的尸体放到坟墓里。"
+          "interactText": "把精灵的尸体放到坟墓里。",
+          "captureBelowPercent": 30
         },
         {
           "goal": "objective",
@@ -344619,7 +344979,8 @@
           "actor": "story-fey-s-body-240d653d",
           "removeAfterInteraction": true,
           "changedText": "",
-          "interactText": "把精灵的尸体放到坟墓里。"
+          "interactText": "把精灵的尸体放到坟墓里。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],
@@ -345441,7 +345802,8 @@
           "actor": "story-etherin-b9570c62",
           "removeAfterInteraction": true,
           "changedText": "咕噜噜...咕噜噜？！",
-          "interactText": "对变成粘液怪的艾塔琳喷洒解毒剂。"
+          "interactText": "对变成粘液怪的艾塔琳喷洒解毒剂。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],
@@ -345827,7 +346189,8 @@
           "actor": "story-white-striped-bat-a76ec306",
           "removeAfterInteraction": true,
           "changedText": "",
-          "interactText": "捕获了白条蝙蝠。"
+          "interactText": "捕获了白条蝙蝠。",
+          "captureBelowPercent": 30
         },
         {
           "goal": "objective-1",
@@ -345835,7 +346198,8 @@
           "actor": "story-dew-eating-maggots-b91c4009",
           "removeAfterInteraction": true,
           "changedText": "",
-          "interactText": "捕获了含露的蛆虫。"
+          "interactText": "捕获了含露的蛆虫。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],
@@ -358759,7 +359123,8 @@
         "items": [
           {
             "item": "adventurer-set",
-            "quantity": 1
+            "quantity": 1,
+            "allowReserved": true
           }
         ]
       },
@@ -359492,7 +359857,8 @@
           "actor": "story-brutal-deserter-eef3302c",
           "removeAfterInteraction": true,
           "changedText": "哼.. 该死的..",
-          "interactText": "抓获凶恶的逃兵。"
+          "interactText": "抓获凶恶的逃兵。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],
@@ -360173,7 +360539,8 @@
           "actor": "story-lost-ghost-bdd769d1",
           "removeAfterInteraction": true,
           "changedText": "...呃呃…",
-          "interactText": "采集黑暗力量。"
+          "interactText": "采集黑暗力量。",
+          "captureBelowPercent": 30
         },
         {
           "goal": "objective-1",
@@ -360181,7 +360548,8 @@
           "actor": "story-book-of-evil-darkness-28ebb8e8",
           "removeAfterInteraction": true,
           "changedText": "…",
-          "interactText": "采集黑暗力量。"
+          "interactText": "采集黑暗力量。",
+          "captureBelowPercent": 30
         },
         {
           "goal": "objective-2",
@@ -360189,7 +360557,8 @@
           "actor": "story-evil-spirit-of-abyss-312b8100",
           "removeAfterInteraction": true,
           "changedText": "像你这样的…",
-          "interactText": "采集黑暗力量。"
+          "interactText": "采集黑暗力量。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],
@@ -360721,7 +361090,8 @@
           "actor": "story-brutal-deserter-eef3302c",
           "removeAfterInteraction": true,
           "changedText": "哼.. 该死的..",
-          "interactText": "抓获凶恶的逃兵。"
+          "interactText": "抓获凶恶的逃兵。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],
@@ -361222,7 +361592,8 @@
           "actor": "story-lost-ghost-bdd769d1",
           "removeAfterInteraction": true,
           "changedText": "...呃呃…",
-          "interactText": "采集黑暗力量。"
+          "interactText": "采集黑暗力量。",
+          "captureBelowPercent": 30
         },
         {
           "goal": "objective-1",
@@ -361230,7 +361601,8 @@
           "actor": "story-book-of-evil-darkness-28ebb8e8",
           "removeAfterInteraction": true,
           "changedText": "…",
-          "interactText": "采集黑暗力量。"
+          "interactText": "采集黑暗力量。",
+          "captureBelowPercent": 30
         },
         {
           "goal": "objective-2",
@@ -361238,7 +361610,8 @@
           "actor": "story-evil-spirit-of-abyss-312b8100",
           "removeAfterInteraction": true,
           "changedText": "像你这样的…",
-          "interactText": "采集黑暗力量。"
+          "interactText": "采集黑暗力量。",
+          "captureBelowPercent": 30
         }
       ],
       "onAcceptItems": [],

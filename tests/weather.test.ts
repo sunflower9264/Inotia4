@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { createRequire, registerHooks } from 'node:module';
 import type Phaser from 'phaser';
 import type { StoryContext } from '../src/application/ports.ts';
-import type { ActorDefinition, MapWeatherPlacement, WeatherKind, WorldMap } from '../src/domain/content.ts';
+import type { ActorDefinition, MapClimate, MapWeatherPlacement, WeatherKind, WorldMap } from '../src/domain/content.ts';
 import {
   advanceWeatherInstances,
   createWeatherInstances,
@@ -21,10 +21,8 @@ import {
 } from '../src/domain/weather.ts';
 import {
   DEFAULT_OUTDOOR_RAIN_CHANCE,
-  OUTDOOR_RAIN_MAP_IDS,
   resolveMapClimate,
   resolveMapPrecipitation,
-  SNOW_MAP_IDS,
 } from '../src/domain/weather-climate.ts';
 import { displaySettings } from '../src/application/display-settings.ts';
 import {
@@ -37,6 +35,16 @@ import { stageSnapshot } from './helpers/story-stage.ts';
 const require = createRequire(import.meta.url);
 const ArcadeWorld = require('../node_modules/phaser/src/physics/arcade/World.js') as typeof Phaser.Physics.Arcade.World;
 const bodyUrl = new URL('../node_modules/phaser/src/physics/arcade/Body.js', import.meta.url).href;
+const worldMapClimate = (id: string): MapClimate => {
+  const world = JSON.parse(fs.readFileSync(new URL('../public/content/world.json', import.meta.url), 'utf8')) as {
+    maps: { id: string; file: string }[];
+  };
+  const entry = world.maps.find(map => map.id === id);
+  assert.ok(entry, `缺少地图 ${id}`);
+  const map = JSON.parse(fs.readFileSync(new URL(`../public/${entry.file}`, import.meta.url), 'utf8')) as WorldMap;
+  assert.ok(map.climate, `地图缺少 climate：${id}`);
+  return map.climate;
+};
 const PHASER_TEST_STUB = `
 import Body from ${JSON.stringify(bodyUrl)};
 export default {
@@ -987,33 +995,27 @@ test('all 387 maps carry exact native weather placements (128 maps, 463 instance
   assert.ok(mistVillage.weather?.every(item => item.kind === 'fog'));
 });
 
-test('387-map climate catalog references valid disjoint maps and classifies snow, outdoor, and sheltered biomes accurately', () => {
+test('387-map climate catalog lives in map JSON and classifies snow, outdoor, and sheltered biomes accurately', () => {
   const world = JSON.parse(fs.readFileSync(new URL('../public/content/world.json', import.meta.url), 'utf8')) as {
     maps: { id: string; file: string }[];
   };
-  const validMapIds = new Set(world.maps.map(entry => entry.id));
-
-  assert.ok(SNOW_MAP_IDS.size > 0);
-  assert.ok(OUTDOOR_RAIN_MAP_IDS.size > 0);
-
-  for (const id of SNOW_MAP_IDS) {
-    assert.ok(validMapIds.has(id), `SNOW_MAP_IDS 包含 world.json 中不存在的地图 ${id}`);
-    assert.equal(OUTDOOR_RAIN_MAP_IDS.has(id), false, `${id} 不得同时属于 SNOW_MAP_IDS 与 OUTDOOR_RAIN_MAP_IDS`);
+  const climates = new Map<string, MapClimate>();
+  for (const entry of world.maps) {
+    const map = JSON.parse(fs.readFileSync(new URL(`../public/${entry.file}`, import.meta.url), 'utf8')) as WorldMap;
+    assert.ok(map.climate, `${entry.id} 应在地图 JSON 中声明 climate`);
+    climates.set(entry.id, map.climate);
   }
-  for (const id of OUTDOOR_RAIN_MAP_IDS) {
-    assert.ok(validMapIds.has(id), `OUTDOOR_RAIN_MAP_IDS 包含 world.json 中不存在的地图 ${id}`);
-  }
-
+  assert.equal(climates.size, 387);
+  assert.equal([...climates.values()].filter(value => value === 'snow').length, 47);
+  assert.equal([...climates.values()].filter(value => value === 'outdoor').length, 105);
+  assert.equal([...climates.values()].filter(value => value === 'sheltered').length, 235);
   for (const snowId of [
     'snow-fey-village-b6acd59c',
     'snowfield-1-2c795118',
     'mist-village-1b503cf0',
     'northern-winds-forest-9e4c10fe',
     'phantom-forest-1-bbe4caac',
-  ]) {
-    assert.equal(resolveMapClimate(snowId), 'snow', `${snowId} 应判定为雪地室外地图`);
-  }
-
+  ]) assert.equal(resolveMapClimate(climates.get(snowId)), 'snow', `${snowId} 应判定为雪地室外地图`);
   for (const outdoorId of [
     'shadow-camp',
     'training-dungeon-one',
@@ -1021,10 +1023,7 @@ test('387-map climate catalog references valid disjoint maps and classifies snow
     'pendrik-village-14276a64',
     'heket-greenlands-38fa92bf',
     'oogle-habitat-2-92d8a154',
-  ]) {
-    assert.equal(resolveMapClimate(outdoorId), 'outdoor', `${outdoorId} 应判定为室外可下雨地图`);
-  }
-
+  ]) assert.equal(resolveMapClimate(climates.get(outdoorId)), 'outdoor', `${outdoorId} 应判定为室外可下雨地图`);
   for (const shelteredId of [
     'silent-cave-entrance',
     'shadow-hall',
@@ -1037,25 +1036,23 @@ test('387-map climate catalog references valid disjoint maps and classifies snow
     'hakan-desert-1-f08340a0',
     'blazing-desert-1-f2552cd7',
     'sanctus-church',
-  ]) {
-    assert.equal(resolveMapClimate(shelteredId), 'sheltered', `${shelteredId} 应判定为室内/洞穴/沙漠避雨地图`);
-  }
+  ]) assert.equal(resolveMapClimate(climates.get(shelteredId)), 'sheltered', `${shelteredId} 应判定为室内/洞穴/沙漠避雨地图`);
 });
 
 test('resolveMapPrecipitation makes snow permanent, outdoor rain probabilistic and toggleable, and sheltered maps dry', () => {
-  assert.equal(resolveMapPrecipitation('snowfield-1-2c795118', { random: () => 0.99 }), 'snow');
-  assert.equal(resolveMapPrecipitation('snowfield-1-2c795118', { allowRandomRain: false, random: () => 0.99 }), 'snow');
+  assert.equal(resolveMapPrecipitation(worldMapClimate('snowfield-1-2c795118'), { random: () => 0.99 }), 'snow');
+  assert.equal(resolveMapPrecipitation(worldMapClimate('snowfield-1-2c795118'), { allowRandomRain: false, random: () => 0.99 }), 'snow');
 
-  assert.equal(resolveMapPrecipitation('shadow-camp', { random: () => 0 }), 'rain');
-  assert.equal(resolveMapPrecipitation('shadow-camp', { random: () => DEFAULT_OUTDOOR_RAIN_CHANCE - 1e-6 }), 'rain');
-  assert.equal(resolveMapPrecipitation('shadow-camp', { random: () => DEFAULT_OUTDOOR_RAIN_CHANCE }), null);
-  assert.equal(resolveMapPrecipitation('shadow-camp', { random: () => 0.99 }), null);
-  assert.equal(resolveMapPrecipitation('shadow-camp', { rainChance: 0.6, random: () => 0.5 }), 'rain');
-  assert.equal(resolveMapPrecipitation('shadow-camp', { rainChance: 0.6, random: () => 0.6 }), null);
-  assert.equal(resolveMapPrecipitation('shadow-camp', { allowRandomRain: false, random: () => 0 }), null);
+  assert.equal(resolveMapPrecipitation(worldMapClimate('shadow-camp'), { random: () => 0 }), 'rain');
+  assert.equal(resolveMapPrecipitation(worldMapClimate('shadow-camp'), { random: () => DEFAULT_OUTDOOR_RAIN_CHANCE - 1e-6 }), 'rain');
+  assert.equal(resolveMapPrecipitation(worldMapClimate('shadow-camp'), { random: () => DEFAULT_OUTDOOR_RAIN_CHANCE }), null);
+  assert.equal(resolveMapPrecipitation(worldMapClimate('shadow-camp'), { random: () => 0.99 }), null);
+  assert.equal(resolveMapPrecipitation(worldMapClimate('shadow-camp'), { rainChance: 0.6, random: () => 0.5 }), 'rain');
+  assert.equal(resolveMapPrecipitation(worldMapClimate('shadow-camp'), { rainChance: 0.6, random: () => 0.6 }), null);
+  assert.equal(resolveMapPrecipitation(worldMapClimate('shadow-camp'), { allowRandomRain: false, random: () => 0 }), null);
 
-  assert.equal(resolveMapPrecipitation('silent-cave-entrance', { random: () => 0 }), null);
-  assert.equal(resolveMapPrecipitation('hakan-desert-1-f08340a0', { random: () => 0, rainChance: 1 }), null);
+  assert.equal(resolveMapPrecipitation(worldMapClimate('silent-cave-entrance'), { random: () => 0 }), null);
+  assert.equal(resolveMapPrecipitation(worldMapClimate('hakan-desert-1-f08340a0'), { random: () => 0, rainChance: 1 }), null);
 });
 
 test('precipitation coexistence suppresses sunbeam/sunspot during rain while keeping fog/shade/lantern/cloud and all placements in snow', () => {
@@ -1086,6 +1083,7 @@ test('precipitation coexistence suppresses sunbeam/sunspot during rain while kee
   const rainyRun = createFakeScene();
   const rainyHandle = createMapWeather(rainyRun.scene, {
     id: 'shadow-camp',
+    climate: worldMapClimate('shadow-camp'),
     width: 400,
     height: 480,
     weather: allPlacements,
@@ -1105,6 +1103,7 @@ test('precipitation coexistence suppresses sunbeam/sunspot during rain while kee
   const dryRun = createFakeScene();
   const dryHandle = createMapWeather(dryRun.scene, {
     id: 'shadow-camp',
+    climate: worldMapClimate('shadow-camp'),
     width: 400,
     height: 480,
     weather: allPlacements,
@@ -1127,6 +1126,7 @@ test('precipitation coexistence suppresses sunbeam/sunspot during rain while kee
   ];
   const snowHandle = createMapWeather(snowRun.scene, {
     id: 'white-valley-1-d6c55108',
+    climate: worldMapClimate('white-valley-1-d6c55108'),
     width: 400,
     height: 480,
     weather: snowPlacements,
@@ -1147,6 +1147,7 @@ test('createMapWeather handles precipitation-only snow maps, depths, lazy alloca
   const snowOnlyRun = createFakeScene();
   const snowOnly = createMapWeather(snowOnlyRun.scene, {
     id: 'snowfield-5-cd2e1c6a',
+    climate: worldMapClimate('snowfield-5-cd2e1c6a'),
     width: 480,
     height: 360,
     weather: undefined,
@@ -1199,6 +1200,7 @@ test('createMapWeather handles precipitation-only snow maps, depths, lazy alloca
   const lazyRun = createFakeScene();
   const lazySnow = createMapWeather(lazyRun.scene, {
     id: 'snowfield-5-cd2e1c6a',
+    climate: worldMapClimate('snowfield-5-cd2e1c6a'),
     width: 480,
     height: 360,
     weather: undefined,
@@ -1275,6 +1277,7 @@ test('WorldScene.update pauses mapWeather while locked (!canCombatControl) and r
 
   const handle = createMapWeather(scene as unknown as Phaser.Scene, {
     id: 'snowfield-5-cd2e1c6a',
+    climate: worldMapClimate('snowfield-5-cd2e1c6a'),
     width: 480,
     height: 360,
     weather: undefined,

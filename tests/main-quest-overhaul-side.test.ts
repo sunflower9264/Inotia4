@@ -185,6 +185,7 @@ const CAPTURE_TARGET_CHANGES: readonly { questId: string; changes: NonNullable<C
       removeAfterInteraction: true,
       changedText: '',
       interactText: '成功捕获战斗乌龟。',
+      captureBelowPercent: 30,
     }],
   },
   {
@@ -197,6 +198,7 @@ const CAPTURE_TARGET_CHANGES: readonly { questId: string; changes: NonNullable<C
         removeAfterInteraction: true,
         changedText: '嘘！嘘！',
         interactText: '抓到了黑色响尾蛇。',
+        captureBelowPercent: 30,
       },
       {
         goal: 'objective-1',
@@ -205,6 +207,7 @@ const CAPTURE_TARGET_CHANGES: readonly { questId: string; changes: NonNullable<C
         removeAfterInteraction: true,
         changedText: '',
         interactText: '抓到了红花仙人掌。',
+        captureBelowPercent: 30,
       },
     ],
   },
@@ -217,6 +220,7 @@ const CAPTURE_TARGET_CHANGES: readonly { questId: string; changes: NonNullable<C
       removeAfterInteraction: true,
       changedText: '叽...',
       interactText: '抓到了眼球怪。',
+      captureBelowPercent: 30,
     }],
   },
   {
@@ -229,6 +233,7 @@ const CAPTURE_TARGET_CHANGES: readonly { questId: string; changes: NonNullable<C
         removeAfterInteraction: true,
         changedText: '',
         interactText: '捕获了白条蝙蝠。',
+        captureBelowPercent: 30,
       },
       {
         goal: 'objective-1',
@@ -237,6 +242,7 @@ const CAPTURE_TARGET_CHANGES: readonly { questId: string; changes: NonNullable<C
         removeAfterInteraction: true,
         changedText: '',
         interactText: '捕获了含露的蛆虫。',
+        captureBelowPercent: 30,
       },
     ],
   },

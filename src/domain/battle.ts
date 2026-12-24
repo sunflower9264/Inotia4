@@ -344,6 +344,7 @@ export interface EnemyDefinition {
   behavior: EnemyBehavior;
   basicAttack: BasicAttackBinding | null;
   displayOnlyReason?: string;
+  friendlySummonRole?: 'hell-soldier' | 'beast';
   id: string;
   name: string;
   specialRank?: 0 | 1 | 2 | 3;

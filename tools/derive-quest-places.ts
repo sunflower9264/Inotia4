@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { Campaign, CampaignQuest } from '../src/domain/campaign.ts';
 import type { WorldIndex, WorldMap } from '../src/domain/content.ts';
 import type { StoryCondition } from '../src/domain/story-condition.ts';
-import { storyExitTargets, type StoryEvent, type StoryNode, type StoryPlace, type StorySpot } from '../src/domain/story-graph.ts';
+import { battleTriggerEnemy, storyExitTargets, type StoryEvent, type StoryNode, type StoryPlace, type StorySpot } from '../src/domain/story-graph.ts';
 import { storyExitId } from '../src/domain/story-world.ts';
 import type { PerformanceAction, StoryStage } from '../src/domain/story-performance.ts';
 
@@ -105,13 +105,6 @@ function sameNpc(
 ): boolean {
   if (aChar && bChar) return aChar === bChar;
   return Boolean(aActor) && aActor === bActor;
-}
-
-function battleEnemyId(key: string | undefined): string | undefined {
-  if (!key) return undefined;
-  if (key.startsWith('defeat:')) return key.slice('defeat:'.length);
-  if (key.startsWith('health-below-30:')) return key.slice('health-below-30:'.length);
-  return undefined;
 }
 
 function flagCountReachBounds(
@@ -654,7 +647,7 @@ class WorldPhaseModel {
     }
     if (event.source === 'interaction') return !event.map || reached.maps.has(event.map);
     if (event.source === 'battle') {
-      const enemyId = battleEnemyId(event.key);
+      const enemyId = battleTriggerEnemy(event.battleTrigger);
       if (!enemyId) return true;
       for (const mapId of this.enemyStaticMaps.get(enemyId) ?? []) if (reached.maps.has(mapId)) return true;
       for (const placement of this.enemyPlacementsByEnemy.get(enemyId) ?? []) {

@@ -369,6 +369,10 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
   };
   const actors = new Set(Object.keys(world.actors));
   const enemies = new Set(battle.enemies.map(enemy => enemy.id));
+  for (const event of campaign.events) {
+    const trigger = event.battleTrigger;
+    if (trigger && trigger.kind !== 'encounter') ensure(enemies.has(trigger.enemy), '战斗事件敌人不存在 ' + trigger.enemy);
+  }
   const exits = new Map([...maps.values()].flatMap(map => map.exits.map(exit => [storyExitId(map.id, exit), map.id] as const)));
   const regionEventIds = new Set(campaign.events.filter(event => event.source === 'region').map(event => event.id));
   const commands: StoryCommand[] = Object.values(campaign.scripts).flatMap(script => script.nodes.flatMap(node => node.commands));
@@ -536,73 +540,41 @@ const BANNED_SCRIPT_WORLD_COMMANDS: Readonly<Record<string, string>> = {
   'enemy-availability': '请改用 campaign.enemyRules 声明静态敌怪可用条件',
 };
 
-function assertNoLocatedFlagCondition(owner: string, condition: StoryCondition | undefined): void {
-  for (const flag of storyConditionReferences(condition).flags) {
-    if (flag.startsWith('quest-npc-located-')) {
-      throw new Error(`声明式世界契约违规：${owner} 禁止引用旧定位标记 ${flag}，请直接写事件或任务条件`);
-    }
-  }
-}
-
-function assertNoLegacyWorldEntityId(owner: string, id: string | undefined): void {
-  if (id?.startsWith('quest-npc-located-')) {
-    throw new Error(`声明式世界契约违规：${owner} 禁止使用旧定位标识前缀 ${id}，请改用语义标识 story-npc-*`);
-  }
-}
-
-function assertNoLegacyPresentationIds(owner: string, actions: readonly StoryNode['presentation'][number][]): void {
+function assertNoPresentationWorldEntityBinding(owner: string, actions: readonly StoryNode['presentation'][number][]): void {
   for (const action of actions) {
-    if (action.type === 'stage') {
-      for (const member of action.cast) assertNoLegacyWorldEntityId(owner, member.worldEntityId);
-    } else if (action.type === 'appear') {
-      assertNoLegacyWorldEntityId(owner, action.worldEntityId);
+    if (action.type === 'appear') {
       if (action.worldEntityId) {
         throw new Error(`声明式世界契约违规：${owner} 禁止在 appear 动作中绑定世界实体 ${action.worldEntityId}，请改由 stage.cast 或纯舞台演员表现`);
       }
     } else if (action.type === 'parallel') {
-      assertNoLegacyPresentationIds(owner, action.actions);
+      assertNoPresentationWorldEntityBinding(owner, action.actions);
     }
   }
 }
 
-/** 正式战役禁止回流已迁移的命令式世界摆放/显隐/刷怪命令与旧 quest-npc-located-* 标记或实体标识。 */
+/** 正式战役禁止回流已迁移的命令式世界摆放/显隐/刷怪命令，并要求世界绑定显式声明 authority。 */
 export function validateDeclarativeWorldContract(campaign: Campaign): void {
   for (const [scriptId, script] of Object.entries(campaign.scripts)) {
     for (const node of script.nodes) {
       const owner = `${scriptId}/${node.id}`;
       for (const command of node.commands) {
-        if (command.type === 'flag' && command.flag.startsWith('quest-npc-located-')) {
-          throw new Error(`声明式世界契约违规：${owner} 禁止写入旧定位标记 ${command.flag}，请直接改用 campaign.placements[].condition`);
-        }
         if (command.type !== 'world') continue;
         const wc = command.command;
-        if (wc.kind === 'flag' && wc.id.startsWith('quest-npc-located-')) {
-          throw new Error(`声明式世界契约违规：${owner} 禁止写入旧定位标记 ${wc.id}，请直接改用 campaign.placements[].condition`);
-        }
         const replacement = BANNED_SCRIPT_WORLD_COMMANDS[wc.kind];
         if (replacement) {
           throw new Error(`声明式世界契约违规：${owner} 禁止使用命令式 world:${wc.kind}（${replacement}）`);
         }
       }
-      for (const member of node.stage?.cast ?? []) assertNoLegacyWorldEntityId(owner, member.worldEntityId);
-      assertNoLegacyPresentationIds(owner, node.presentation);
-      if (node.exit.type === 'branch') assertNoLocatedFlagCondition(owner, node.exit.condition);
+      assertNoPresentationWorldEntityBinding(owner, node.presentation);
     }
   }
   const assertPlacementRule = (owner: string, placement: Campaign['placements'][number]): void => {
-    assertNoLegacyWorldEntityId(owner, placement.id);
-    assertNoLocatedFlagCondition(owner, placement.condition);
     if (placement.authority === 'registered' && placement.condition?.type === 'always') {
       throw new Error(`声明式世界契约违规：${owner} 的 authority 为 registered，禁止使用无条件 always（常驻 NPC 请用 authority: npc，阶段剧情角色请声明事件或任务条件）`);
     }
   };
   for (const placement of campaign.placements) assertPlacementRule(`placement:${placement.id}`, placement);
   for (const placement of campaign.mapEntryPlacements ?? []) assertPlacementRule(`mapEntry:${placement.id}`, placement);
-  for (const rule of campaign.entityRules ?? []) assertNoLocatedFlagCondition(`entityRule:${rule.id}`, rule.condition);
-  for (const rule of campaign.enemyRules ?? []) assertNoLocatedFlagCondition(`enemyRule:${rule.id}`, rule.condition);
-  for (const placement of campaign.enemyPlacements ?? []) assertNoLocatedFlagCondition(`enemyPlacement:${placement.id}`, placement.condition);
-  for (const event of campaign.events) assertNoLocatedFlagCondition(`event:${event.id}`, event.condition);
-  for (const quest of campaign.quests) assertNoLocatedFlagCondition(`quest:${quest.id}`, quest.availableWhen);
   validateEncounterDeclarativeExclusivity(campaign);
 }
 

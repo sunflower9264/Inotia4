@@ -262,6 +262,7 @@ export function createMiniQuestWorld(): QuestHarnessContent {
             removeAfterInteraction: true,
             changedText: '呜咽……',
             interactText: '成功捕获灰狼！',
+            captureBelowPercent: 30,
           },
         ],
         goals: [{ id: 'wolf', kind: 'interact', target: 'wolf_captive', quantity: 1, label: '灰狼' }],
