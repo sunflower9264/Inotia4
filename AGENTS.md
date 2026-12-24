@@ -54,13 +54,13 @@ npm test -- tests/combat.test.ts
 | 分层依赖、代码风格与禁用 API | `tests/domain-dag-and-session-collaborators.test.ts` 与 `tools/lint-code.ts` |
 | 内容、素材与 Wiki 契约 | `tools/validate-content.ts`、`tools/prune-assets.ts --check`、`tools/lint-wiki.ts` |
 
-全量单测 `npm run test:all` 只在用户明确要求时运行；任务定义静态契约用 `npm run test:quest-contract`，任务段存档回归用 `npm run test:quest-scenarios` 单独运行。带 `// @playthrough-sim` 标记的模拟真实游玩测试默认不运行：`test:all` 与 `test:affected` 会自动过滤跳过，显式点名带标记文件会被拒绝并提示加 `--allow-playthrough-sim`；`audit:story:full` 与 `release:story` 不包含它们。只有用户明确要求时才用 `npm run test:story-playthrough`、`npm run story:playthrough` 或 `npm run audit:story:matrix`。
+全量单测 `npm run test:all` 只在用户明确要求时运行；任务定义静态契约用 `npm run test:quest-contract`，任务段存档回归用 `npm run test:quest-scenarios` 单独运行。
 
 **验证不主动调用浏览器。** Playwright、headless Chrome 及等价手段都不自行启动；界面与真机效果交给用户验收，只有用户明确要求时才用浏览器。
 
 每修复一个独立问题，完成代码/内容修正和必要验证后单独提交，提交说明写清修复行为和验证结果。
 
-写或改剧情、任务、任务存档或自动通关测试前，先读 [剧情测试防造假技能](.agents/skills/story-testing-integrity/SKILL.md)。
+写或改剧情、任务、任务存档或剧情场景测试前，先读 [剧情测试防造假技能](.agents/skills/story-testing-integrity/SKILL.md)。
 
 ## 4. 本地服务
 

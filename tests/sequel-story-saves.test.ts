@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
 import { SAVE_FORMAT } from '../src/domain/save-format.ts';
 import {
   assertSequelProgressSaveContract,
@@ -13,6 +15,8 @@ import {
   SEQUEL_ORC_BRANCH_VARIANTS,
   SEQUEL_PROGRESS_SAVE_PLAN,
   SEQUEL_STORY_SAVE_SPECS,
+  sequelProgressSavePath,
+  sequelStorySavePath,
 } from './support/sequel-story-saves.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -72,12 +76,47 @@ test('续篇合法存档夹具满足 SAVE_FORMAT、场景前置与完成/跳过�
   );
 });
 
-test('续篇存档生成器 --check 校验全部夹具、清单哈希与 SAVE_FORMAT', () => {
-  const result = spawnSync(process.execPath, ['tools/generate-sequel-story-saves.ts', '--check'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-  });
-  assert.equal(result.error, undefined);
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /25 份场景存档、46 份续篇进度存档/);
+test('续篇存档夹具清单记录当前 SAVE_FORMAT 且与文件 sha256 一致', () => {
+  const manifestPath = path.join(ROOT, 'tests', 'fixtures', 'story-saves', 'manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+    format?: unknown;
+    saves?: { id?: unknown; format?: unknown; sha256?: unknown }[];
+    progressSaves?: { mainlineSave?: unknown; orcBranch?: unknown; through?: unknown; format?: unknown; sha256?: unknown }[];
+  };
+  assert.equal(manifest.format, SAVE_FORMAT, '夹具清单的 format 应为当前 SAVE_FORMAT');
+  const savedEntries = new Map((manifest.saves ?? []).map(entry => [String(entry.id), entry]));
+  for (const spec of SEQUEL_STORY_SAVE_SPECS) {
+    const entry = savedEntries.get(spec.id);
+    assert.ok(entry, `夹具清单缺少 ${spec.id}`);
+    assert.equal(entry.format, SAVE_FORMAT, `夹具清单 ${spec.id} 的格式记录不是当前版本`);
+    const raw = zlib.gunzipSync(fs.readFileSync(sequelStorySavePath(spec.id)));
+    assert.equal(
+      createHash('sha256').update(raw).digest('hex'),
+      entry.sha256,
+      `夹具 ${spec.id} 的 sha256 与清单不一致`,
+    );
+  }
+  const progressEntries = new Map(
+    (manifest.progressSaves ?? []).map(entry => [
+      `${String(entry.mainlineSave)}:${String(entry.orcBranch)}:${String(entry.through)}`,
+      entry,
+    ]),
+  );
+  for (const orcBranch of SEQUEL_ORC_BRANCH_VARIANTS) {
+    for (const mainlineSave of SEQUEL_MAINLINE_SAVE_IDS) {
+      for (const through of SEQUEL_PROGRESS_SAVE_PLAN[mainlineSave] ?? []) {
+        const key = `${mainlineSave}:${orcBranch}:${through}`;
+        const entry = progressEntries.get(key);
+        assert.ok(entry, `夹具清单缺少续篇进度 ${key}`);
+        assert.equal(entry.format, SAVE_FORMAT, `续篇进度清单 ${key} 的格式记录不是当前版本`);
+        const file = sequelProgressSavePath(mainlineSave, through, orcBranch);
+        const raw = zlib.gunzipSync(fs.readFileSync(file));
+        assert.equal(
+          createHash('sha256').update(raw).digest('hex'),
+          entry.sha256,
+          `续篇进度夹具 ${key} 的 sha256 与清单不一致`,
+        );
+      }
+    }
+  }
 });

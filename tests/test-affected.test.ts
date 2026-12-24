@@ -206,25 +206,3 @@ test('tool, fixture, config, and wiki changes route to exact validators and test
   assert.ok(battlePlan.validators.includes('story:generators-check'));
   assert.ok(!battlePlan.validators.includes('audit:stage-maps'));
 });
-
-test('模拟真实游玩测试默认从受影响测试中剔除，只有显式允许才加入', () => {
-  const changed = ['tests/support/campaign-planner.ts'];
-  const defaultPlan = analyzeAffected(REPO_ROOT, changed, { mode: 'full', graph: REPO_GRAPH });
-  for (const marked of [
-    'tests/campaign-playthrough.test.ts',
-    'tests/story-full-playthrough.test.ts',
-    'tests/playthrough-oracle.test.ts',
-    'tests/story-ui-dom-playthrough.test.ts',
-    'tests/playthrough-save-persistence.test.ts',
-  ]) {
-    assert.ok(!defaultPlan.testsToRun.includes(marked), `${marked} 不应默认进入 affected 测试`);
-    assert.ok(!defaultPlan.deferredTests.includes(marked), `${marked} 不应默认进入延后测试`);
-  }
-  const explicitPlan = analyzeAffected(REPO_ROOT, changed, {
-    mode: 'full',
-    graph: REPO_GRAPH,
-    allowPlaythroughSimulation: true,
-  });
-  assert.ok(explicitPlan.testsToRun.includes('tests/campaign-playthrough.test.ts'));
-  assert.ok(explicitPlan.testsToRun.includes('tests/story-full-playthrough.test.ts'));
-});

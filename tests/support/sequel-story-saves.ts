@@ -308,7 +308,7 @@ export function readSequelStorySave(id: string): SaveGame<StoryWorldViewSnapshot
     assert.equal(
       save.format,
       SAVE_FORMAT,
-      `续篇剧情存档夹具 ${resolvedId} 的 SAVE_FORMAT=${save.format} 与当前 ${SAVE_FORMAT} 不一致，请用 tools/generate-sequel-story-saves.ts 重新生成`,
+      `续篇剧情存档夹具 ${resolvedId} 的 SAVE_FORMAT=${save.format} 与当前 ${SAVE_FORMAT} 不一致，需要更新 tests/fixtures/story-saves/ 下的夹具`,
     );
     saveCache.set(resolvedId, save);
   }

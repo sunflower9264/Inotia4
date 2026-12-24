@@ -8,7 +8,6 @@ import {
   extractDirectContentBuckets,
   type ScannedImport,
 } from './content-read-scan.ts';
-import { isPlaythroughSimulationTest } from './playthrough-simulation.ts';
 
 export { CONTENT_DIRECTORY_SCANNERS, extractDirectContentBuckets };
 
@@ -41,8 +40,6 @@ export interface AnalyzeOptions {
   mode?: AffectedMode;
   skipStatic?: boolean;
   graph?: RepoGraph;
-  /** 只有用户明确要求时才把 @playthrough-sim 标记的模拟游玩测试加入受影响集合。 */
-  allowPlaythroughSimulation?: boolean;
 }
 
 export const IGNORED_CONTENT_FILES = new Set<string>(['changelog.json']);
@@ -52,7 +49,6 @@ export const CONTENT_HELPER_FILES = new Set<string>([
   'tests/support/quest-content.ts',
   'tests/helpers/story-playthrough.ts',
   'tests/support/menu-dom.ts',
-  'tests/support/playthrough-oracle-harness.ts',
 ]);
 
 export const HARNESS_SYMBOL_BUCKETS: Readonly<Record<string, readonly string[]>> = {
@@ -377,11 +373,6 @@ function recordBarrelUsage(
         addMapSet(directContentReaders, bucket, fileRel);
       }
     }
-    return;
-  }
-
-  if (target === 'tests/support/playthrough-oracle-harness.ts') {
-    for (const bucket of ['wardrobe', 'audio']) addMapSet(directContentReaders, bucket, fileRel);
     return;
   }
 
@@ -715,16 +706,6 @@ export function analyzeAffected(
 
   for (const testFile of directTests) deferredTests.delete(testFile);
 
-  if (!options.allowPlaythroughSimulation) {
-    for (const set of [directTests, transitiveTests, deferredTests]) {
-      for (const testFile of [...set]) {
-        if (!isPlaythroughSimulationTest(root, testFile)) continue;
-        set.delete(testFile);
-        reasons.delete(testFile);
-      }
-    }
-  }
-
   const validatorOrder: ValidatorId[] = [
     'lint:code',
     'lint:wiki',
@@ -905,7 +886,6 @@ interface CliArgs {
   dryRun: boolean;
   json: boolean;
   skipStatic: boolean;
-  allowPlaythroughSimulation: boolean;
   explicitFiles: string[];
 }
 
@@ -916,7 +896,6 @@ function parseCliArgs(argv: readonly string[]): CliArgs {
     dryRun: false,
     json: false,
     skipStatic: false,
-    allowPlaythroughSimulation: false,
     explicitFiles: [],
   };
   for (let i = 0; i < argv.length; i++) {
@@ -926,7 +905,6 @@ function parseCliArgs(argv: readonly string[]): CliArgs {
     else if (token === '--dry-run') args.dryRun = true;
     else if (token === '--json') args.json = true;
     else if (token === '--skip-static') args.skipStatic = true;
-    else if (token === '--allow-playthrough-sim') args.allowPlaythroughSimulation = true;
     else if (token === '--base') args.base = argv[++i];
     else if (token.startsWith('--base=')) args.base = token.slice('--base='.length);
     else if (token === '--head') args.head = argv[++i];
@@ -978,7 +956,6 @@ function main(): number {
   const plan = analyzeAffected(root, changedFiles, {
     mode,
     skipStatic: cli.skipStatic,
-    allowPlaythroughSimulation: cli.allowPlaythroughSimulation,
   });
 
   if (cli.json) {

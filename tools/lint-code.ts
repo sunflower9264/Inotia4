@@ -74,7 +74,7 @@ const DEBUG_OVERRIDE_METHODS = new Set<string>(['forceAvailable', 'forceProgress
 const STORY_STATE_FORBIDDEN_LITERALS = new Set<string>(['script-complete', 'item-give', 'money-give']);
 const STORY_STATE_DIRECT_METHODS = new Set<string>(['applyStoryCommands', 'recordQuestFact', 'adoptRuntime']);
 const STORY_STATE_BAG_METHODS = new Set<string>(['add', 'remove', 'restoreState']);
-const STORY_SCENARIO_DRIVER_CALL = /\b(?:createStoryTestRuntime|createPlaythroughHarness|runCampaignPlaythrough|runPlaythroughRoute)\s*\(/;
+const STORY_SCENARIO_DRIVER_CALL = /\bcreateStoryTestRuntime\s*\(/;
 const STORY_PLAYTHROUGH_HELPER_IMPORT = /helpers\/story-playthrough/;
 const STORY_PLAYTHROUGH_HELPER_CALL = /\bplaythrough\s*\(/;
 

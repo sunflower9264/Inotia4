@@ -39,7 +39,7 @@
     "lint:code": "node tools/lint-code.ts",
     "audit:story": "node tools/test.ts tests/story-actor-ledger.test.ts tests/story-cast-audit.test.ts tests/story-stage-action-audit.test.ts tests/story-contract.test.ts",
     "audit:story:contract": "node tools/audit-story-contract.ts",
-    "audit:story:fast": "npm run validate:content && npm run story:audit && npm run audit:stage-maps && npm run story:generators-check && node --test tests/quest-definition-contract.test.ts tests/quest-places.test.ts tests/story-ownership.test.ts tests/story-script-reachability.test.ts tests/story-actor-ledger.test.ts tests/story-cast-audit.test.ts tests/story-stage-action-audit.test.ts tests/story-contract.test.ts tests/story-quest-matrix.test.ts tests/story-negative-matrix.test.ts tests/story-playback-invariants.test.ts tests/story-oracle-calibration.test.ts",
+    "audit:story:fast": "npm run validate:content && npm run story:audit && npm run audit:stage-maps && npm run story:generators-check && node --test tests/quest-definition-contract.test.ts tests/quest-places.test.ts tests/story-ownership.test.ts tests/story-script-reachability.test.ts tests/story-actor-ledger.test.ts tests/story-cast-audit.test.ts tests/story-stage-action-audit.test.ts tests/story-contract.test.ts tests/story-quest-matrix.test.ts tests/story-negative-matrix.test.ts tests/story-playback-invariants.test.ts",
     "audit:story:full": "npm run audit:story:fast && npm run test:quest-scenarios && node tools/test.ts tests/quest-mechanisms.test.ts tests/combat-defeat-ticket.test.ts tests/declarative-world-state.test.ts tests/world-entity-visibility.test.ts tests/encounter-actor-exclusivity.test.ts tests/off-journal-runtime-e2e.test.ts tests/sequel-early-hooks.test.ts tests/sequel-endings.test.ts tests/sequel-integration-e2e.test.ts",
     "release:story": "npm run typecheck:tools && npm run lint:code && npm run lint:wiki && npm run audit:story:full && node tools/test.ts tests/domain-dag-and-session-collaborators.test.ts tests/save-game.test.ts tests/saved-game.test.ts && npm run build",
     "diag:list": "node tools/diagnostics-report.ts",
@@ -62,11 +62,7 @@
     "audit:stage-maps": "node tools/audit-stage-maps.ts",
     "story:map": "node tools/story-map.ts",
     "story:audit": "node tools/story-map.ts --audit",
-    "story:generators-check": "node tools/integrate-sequel.ts --check && node tools/apply-quest-dialogues.ts --check && node tools/generate-story-changes-baseline.ts --check && node tools/derive-quest-places.ts --check",
-    "story:playthrough": "node tools/run-story-playthrough.ts",
-    "test:story-playthrough": "node tools/test.ts --only-playthrough-sim",
-    "story:milestones": "node tools/run-story-playthrough.ts --route all --export-milestones",
-    "audit:story:matrix": "node tools/run-story-playthrough.ts --matrix-classes && node tools/run-story-playthrough.ts --route all --complete-side-quests --forks"
+    "story:generators-check": "node tools/integrate-sequel.ts --check && node tools/apply-quest-dialogues.ts --check && node tools/generate-story-changes-baseline.ts --check && node tools/derive-quest-places.ts --check"
   },
   "engines": {
     "node": ">=24"

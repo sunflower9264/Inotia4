@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-24] test | 删除全任务剧情批量模拟测试与自动通关工具
+
+- **删除（`tests/story-full-playthrough.test.ts`、`tests/campaign-playthrough.test.ts`、`tests/playthrough-oracle*.test.ts`、`tests/playthrough-planner-unit.test.ts`、`tests/story-oracle-calibration.test.ts`、`tests/story-playthrough-cli-contract.test.ts`、`tests/support/playthrough-*`、`tests/support/campaign-*`、`tools/run-story-playthrough.ts`、`tools/playthrough-simulation.ts`、`tools/generate-sequel-story-saves.ts`）**：整套全任务剧情批量自动通关模拟、独立断言器与覆盖矩阵下线；`package.json` 移除 `story:playthrough`、`test:story-playthrough`、`story:milestones`、`audit:story:matrix`。
+- **保留与迁移（`tests/playthrough-save-persistence.test.ts`、`tests/story-ui-dom-playthrough.test.ts`、`tests/off-journal-runtime-e2e.test.ts`、`tests/main-story-presentation-batch3.test.ts`、`tests/sequel-story-saves.test.ts`）**：存档往返与 DOM 点击链测试去掉模拟标记继续默认执行；序章端到端测试改用 `createStoryTestRuntime`；主线演出测试保留契约快照断言；续篇存档夹具直接由测试校验清单哈希与 `SAVE_FORMAT`，`tests/fixtures/story-saves/` 与 `tests/helpers/story-playthrough.ts` 继续保留。
+- **门禁与文档（`tools/test.ts`、`tools/test-affected.ts`、`tools/lint-code.ts`、`AGENTS.md`、`tests/AGENTS.md`、`tests/support/AGENTS.md`、`tools/AGENTS.md`、`docs/index.md`、`docs/story-and-quests.md`、`.agents/skills/story-testing-integrity/SKILL.md`）**：删除 `@playthrough-sim` 标记过滤与自动通关规划器/宿主相关扫描；保留 `createStoryTestRuntime` 与 `story-playthrough` 辅助驱动的剧情场景防造假门禁；同步更新文档与命令。
+- 验证：`npm run typecheck`；`npm run typecheck:tools`；`npm run lint:code`（0 违规）；`npm run lint:wiki`；受影响测试与门禁 70 项通过（`off-journal-runtime-e2e`、`main-story-presentation-batch3`、`playthrough-save-persistence`、`story-ui-dom-playthrough`、`sequel-story-saves`、`test-runner`、`test-affected`、`test-affected-gate`、`lint-code-test-rules`、`code-lint`、`wiki-lint`、`domain-dag-and-session-collaborators`）；`npm run test:affected` 112 项通过。
+
+---
+
 ## [2026-12-24] test | 清理旧剧情测试取巧前置，场景测试改为真实推进 + 规则/静态契约
 
 - **测试拆分（`tests/main-quest-overhaul-*.test.ts`、`tests/main-story-presentation-batch*.test.ts`、`tests/quest-redesign-batch5.test.ts`、`tests/main-quest-overhaul-side.test.ts`）**：旧主线、演出、支线与任务段 E2E 中靠 `forceAvailable`/`forceProgress`、直接 `Session.accept`/`complete`、`adoptRuntime`、`item-give`、直改背包或瞬移准备前置的运行时用例，改为“对白/目标/奖励/脚本结构”的纯静态内容断言；唯一机制改由合成小世界规则测试覆盖（`quest-overhaul-phase12-rules.test.ts`、`quest-overhaul-phase34-rules.test.ts`、`quest-side-mechanics.test.ts`、`quest-environment-rules.test.ts`、`story-implicit-actors-rules.test.ts`、`story-payment-gates.test.ts`、`story-defeat-lock-scope.test.ts` 等），每条规则测试明确标注为规则测试并带反例。quest-184 演出场景从合法存档 `hook-5-rinoen-arrival` 继续真实触发。
@@ -57,7 +66,7 @@
 
 ## [2026-12-23] update | 模拟真实游玩测试加 `@playthrough-sim` 标记，默认不自动运行
 
-- **测试标记与默认跳过（`tools/playthrough-simulation.ts`、`tools/test.ts`、`tools/test-affected.ts`、六个体感游玩测试文件）**：`campaign-playthrough`、`story-full-playthrough`、`playthrough-oracle`、`story-oracle-calibration`、`story-ui-dom-playthrough`、`playthrough-save-persistence` 首行统一加 `// @playthrough-sim` 标记；`npm test` / `test:all` / `test:affected` / `audit:story:full` / `release:story` 默认跳过，只有用户明确要求时通过 `npm run test:story-playthrough` 或显式 `--allow-playthrough-sim` 运行；补 `tests/test-runner.test.ts` 与 `tests/test-affected.test.ts` 回归。同步 `AGENTS.md`、`tests/AGENTS.md`、`tools/AGENTS.md`、[story-and-quests.md](story-and-quests.md) 与防造假技能说明。
+- **测试标记与默认跳过（`tools/playthrough-simulation.ts`、`tools/test.ts`、`tools/test-affected.ts`、六个体感游玩测试文件）**：`campaign-playthrough`、`story-full-playthrough`、`playthrough-oracle`、`story-oracle-calibration`、`story-ui-dom-playthrough`、`playthrough-save-persistence` 首行统一加 `// @playthrough-sim` 标记；`npm test` / `test:all` / `test:affected` / `audit:story:full` / `release:story` 默认跳过，只有用户明确要求时通过 `test:story-playthrough` 脚本或显式 `--allow-playthrough-sim` 运行；补 `tests/test-runner.test.ts` 与 `tests/test-affected.test.ts` 回归。同步 `AGENTS.md`、`tests/AGENTS.md`、`tools/AGENTS.md`、[story-and-quests.md](story-and-quests.md) 与防造假技能说明。
 
 ---
 

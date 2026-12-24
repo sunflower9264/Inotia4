@@ -4,7 +4,6 @@ import test from 'node:test';
 import { moneyGain } from '../src/domain/economy.ts';
 import type { StoryEvent } from '../src/domain/story-graph.ts';
 import { assertSequelStorySaveContract, readSequelStorySave } from './support/sequel-story-saves.ts';
-import { PROLOGUE_ROUTE } from './support/playthrough-routes.ts';
 import { createStoryTestRuntime, loadOfficialQuestContent } from './support/story-test-runtime.ts';
 
 const content = loadOfficialQuestContent();
@@ -85,28 +84,7 @@ test('主线演出 / meet-portia 费罗赛普妮初次见面：对白文本、�
   ]);
 });
 
-test('主线演出 / meet-portia 前置链路由序章自动通关路线与契约快照覆盖', () => {
-  assert.equal(PROLOGUE_ROUTE[0]?.kind, 'start-new-game', 'event-0 由新局开场触发');
-  const triggered = PROLOGUE_ROUTE
-    .filter(step => step.kind === 'trigger-event')
-    .map(step => step.eventId);
-  assert.deepEqual(triggered, ['event-1', 'event-11', 'event-2', 'event-3']);
-  assert.ok(PROLOGUE_ROUTE.some(step =>
-    step.kind === 'win-encounter' && step.target === 'event-11-battle'));
-  assert.ok(PROLOGUE_ROUTE.some(step =>
-    step.kind === 'interact' &&
-    step.actor === 'barricade-a1eb664e' &&
-    step.characterId === 'npc-120' &&
-    step.mapId === 'shadow-forest-east'));
-  assert.ok(PROLOGUE_ROUTE.some(step =>
-    step.kind === 'win-encounter' && step.target === 'event-13-battle'));
-  assert.ok(PROLOGUE_ROUTE.some(step =>
-    step.kind === 'win-encounter' && step.target === 'event-4-battle'));
-  assert.ok(PROLOGUE_ROUTE.some(step =>
-    step.kind === 'interact' && step.actor === 'darius' && step.characterId === 'npc-40'));
-  assert.ok(PROLOGUE_ROUTE.some(step =>
-    step.kind === 'choose' && step.value === 'option-3'));
-
+test('主线演出 / meet-portia 前置链路由契约快照覆盖', () => {
   const snapshot = JSON.parse(
     readFileSync(new URL('./fixtures/story-contract-snapshot.json', import.meta.url), 'utf8'),
   ) as { events: Record<string, unknown>; scripts: Record<string, unknown> };

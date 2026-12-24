@@ -1,6 +1,5 @@
 {
   "format": 101,
-  "generator": "tools/generate-sequel-story-saves.ts",
   "seed": 1592594996,
   "saves": [
     {

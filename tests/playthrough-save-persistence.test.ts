@@ -1,4 +1,3 @@
-// @playthrough-sim 模拟真实游玩测试：除非用户明确要求，不要运行
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createStoryTestRuntime, type QuestHarnessContent } from './support/story-test-runtime.ts';
