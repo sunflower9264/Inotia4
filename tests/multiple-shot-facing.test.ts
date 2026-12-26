@@ -38,7 +38,7 @@ function setup(){
     const clip=actor.clips[`skill-multiple-shot-${direction}`]!;
     clip.layers.push({...clip.layers[0],key:`weapon-${direction}`});
   }
-  const manager=Object.assign(new EventEmitter(),{getMix:()=>0,globalTimeScale:1,
+  const manager=Object.assign(new EventEmitter(),{getMix:()=>0,globalTimeScale:1,_animationStates:new Set(),
     textureManager:{getFrame:(key:string,name:number)=>({texture:{key},name})}});
   const timers:{callback:()=>void;removed:boolean;remove:()=>void}[]=[];
   const scene={sys:{anims:manager},events:new EventEmitter(),add:{sprite:()=>new Sprite(scene)},

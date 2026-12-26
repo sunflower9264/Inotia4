@@ -3,7 +3,7 @@ import type Phaser from 'phaser';
 /**
  * Phaser 4 内部未导出字段适配器（Adapter Pattern）。
  *
- * 将 Phaser 4.2.1 类型声明缺失或未公开的运行时字段访问统一收口于此模块，
+ * 将 Phaser 4.3.0 类型声明缺失或未公开的运行时字段访问统一收口于此模块，
  * 避免业务渲染层四处散落 `as unknown as` 双重强转。
  * 仅使用 `import type Phaser`，保证 Node 无浏览器单测可直接加载。
  */

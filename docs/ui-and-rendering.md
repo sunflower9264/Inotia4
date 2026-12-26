@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: DOM/Phaser 双层界面、衣柜合成与渲染生命周期
-updated: 2026-12-15
+updated: 2026-12-25
 sources:
   - src/main.ts
   - src/application/browser-lifecycle.ts
@@ -116,7 +116,7 @@ related:
   - 通过微任务补推 `load.update()` 解除后台隐藏对 `rAF` 的依赖，停摆超时仅在页面前台可见时累计。
 - **零租约安全回收与动画清理（`texture-lifecycle.ts`）**：Phaser 的 `textures` 与 `anims` 全局共享。最后一个素材租约释放时，先按全局 `AnimationManager` 删除引用该贴图帧的全部角色/特效动画，再走 `releaseTextureWhenUnused` 扫描可见场景与容器——仍有画面对象引用（如未关闭的菜单预览）时推迟到帧后回收并记 `texture-retained`，彻底杜绝黑块与悬空帧。
 - **战斗高频绘制复用**：
-  - **对象池与屏外裁剪**：命中特效走 `EffectPool` 隐藏重播，伤害数字按容器增减精灵并全局缓存数字动画，进图先 `warm()` 预建避免首击 GC 尖峰；目标超出镜头外扩 520px 直接跳过特效与数字，同帧暴击光环/爆闪按出手者去重并以 8 个封顶；飞行弹道方向未变时不重建图层、纵坐标未变不写 `depth`；持续增益由 `BuffLoopRenderer` 复用容器，支持按 `loopEffects[].placement`（`'ground'` / 默认 `'above-characters'`）将地层光环置于角色容器前段、顶层循环置于末尾，切动作与附着特效统一按 `groundBuffLoopCount` / `characterTopLayerIndex`（`src/rendering/characters.ts`）对齐角色图层区间，避免地层光环被动作切换或附着打击挤乱层序；容器移除子对象时依赖 [P-004](patches.md) 补丁解绑 Phaser 的销毁监听，避免池化特效长期持有敌人容器。
+  - **对象池与屏外裁剪**：命中特效走 `EffectPool` 隐藏重播，伤害数字按容器增减精灵并全局缓存数字动画，进图先 `warm()` 预建避免首击 GC 尖峰；目标超出镜头外扩 520px 直接跳过特效与数字，同帧暴击光环/爆闪按出手者去重并以 8 个封顶；飞行弹道方向未变时不重建图层、纵坐标未变不写 `depth`；持续增益由 `BuffLoopRenderer` 复用容器，支持按 `loopEffects[].placement`（`'ground'` / 默认 `'above-characters'`）将地层光环置于角色容器前段、顶层循环置于末尾，切动作与附着特效统一按 `groundBuffLoopCount` / `characterTopLayerIndex`（`src/rendering/characters.ts`）对齐角色图层区间，避免地层光环被动作切换或附着打击挤乱层序。
   - **脚下选中圈与头顶高深度标记**：脚下绿/红圈（`TargetFocus`，24×18 独立常驻小图，深度 `y - 0.5`）换目标按真实时间做 567ms 脉冲；NPC 任务与近身气泡图标（`QuestMarker`）画在高于树冠 `10000` 的独立深度 `10001`，仅随有标记角色的移动或任务版本变化更新，不挂人物容器、不逐帧扫全图。
   - **环境雾、光影与雨雪降水（天气层，`domain/weather.ts`、`domain/weather-climate.ts`、`domain/weather-precipitation.ts`、`rendering/weather-textures.ts`、`rendering/weather-precipitation.ts`、`rendering/map-weather.ts`）**：
     - 原版 128 张地图的 463 处环境摆放（`fog`、`cloud-shadow`、`sunbeam`、`sunspot`、`lantern-glow`、`shade`）画在树冠之上、任务图标之下的 `MAP_WEATHER_DEPTH = 10000.5`，并经 Phaser 原生 `setCrop` 裁切到 `[0, map.width] × [0, map.height]` 防止宽屏黑边溢光；6 种纹理在天气开启时按需程序化合成并缓存为 `CanvasTexture`（`color-dodge` 光斑走 WebGL 自定义混合 `[DST_COLOR, ONE]`），`fog` 与 `cloud-shadow` 按 `1000 / 120 px/s` 水平漂移并在 `[-50, mapWidth + 50]` 绕回。

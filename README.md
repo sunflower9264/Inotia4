@@ -2,7 +2,7 @@
 
 # Inotia 4 Remake
 
-A fan-made remake of Inotia 4, built with Phaser 4.2.1 and TypeScript. It runs in desktop and mobile browsers and as a standalone Android app. The repository contains the game source, story and quest content, assets, tests, and build tools.
+A fan-made remake of Inotia 4, built with Phaser 4.3.0 and TypeScript. It runs in desktop and mobile browsers and as a standalone Android app. The repository contains the game source, story and quest content, assets, tests, and build tools.
 
 This is a non-commercial fan project, not an official game. Assets from the original game and text derived from its story remain the property of their original rights holders. See [License](#license).
 
@@ -127,7 +127,7 @@ When implementing a feature, look for a solution in this order:
 
 1. Built-in Phaser APIs.
 2. The matching skill in this repository.
-3. The official Phaser 4.2.1 documentation.
+3. The official Phaser 4.3.0 documentation.
 
 The engine version is pinned in `package.json`.
 

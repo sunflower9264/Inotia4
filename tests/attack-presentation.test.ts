@@ -40,7 +40,7 @@ class State {
   stop():void{this.isPlaying=false;this.stops++;}
 }
 /**
- * Phaser `Sprite` 的替身。销毁行为与 4.2.1 的 `Sprite.preDestroy` 一致：`anims` 一并消失，
+ * Phaser `Sprite` 的替身。销毁行为与 4.3.0 的 `Sprite.preDestroy` 一致：`anims` 一并消失，
  * 旧的收尾实现直接调用起手时抓到的 Sprite，销毁之后就是在这里抛 `undefined is not an object`。
  */
 class Display extends EventEmitter {

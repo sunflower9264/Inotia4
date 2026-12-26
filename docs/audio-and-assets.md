@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 音频管理、五类无损 WebP 图集与内容构建管线
-updated: 2026-12-15
+updated: 2026-12-25
 sources:
   - public/content/audio.json
   - src/application/game-audio.ts
@@ -71,7 +71,7 @@ related:
   - 变更或新增地图图片后运行 `node tools/convert-maps-webp.ts --check` 校验 RIFF `VP8L` 无损容器、路径引用与零残留旧 PNG。
 - **43 张自在探索地图的覆盖贴图（`src/rendering/challenge-overlays.ts`）**：这 43 张地图在游戏运行时改用 `public/assets/challenge/maps/<mapId>/{ground,canopy}.webp`，原 `public/assets/maps/` 贴图保留给工作台与离线校验；地图素材清单、预取、`asset-keep.ts` 保留集与 `build-web-packs.ts` 地图包分组均同时登记两套路径。
 - **五类无损 WebP 图集与紧凑生成代码（`npm run atlas:all`）**：
-  - 依次执行 `atlas:icons` → `atlas:props` → `atlas:ui` → `atlas:effects` → `atlas:characters`（`npm run build` 的 `prebuild` 自动运行，并连带执行 `patch:phaser` 应用 Phaser 4.2.1 动态缓冲补丁 P-001，详见 [补丁管理](patches.md)）。
+  - 依次执行 `atlas:icons` → `atlas:props` → `atlas:ui` → `atlas:effects` → `atlas:characters`（`npm run build` 的 `prebuild` 自动运行，并连带执行 `patch:phaser` 应用 Phaser 4.3.0 运行时补丁 P-001 / P-003，详见 [补丁管理](patches.md)）。
   - 五个脚本经 `tools/atlas-image.ts` 使用 `sharp` 内置固定版 `libwebp` 编码为保留透明像素 RGB 的**无损 WebP**（确定性字节输出）：角色图集按 `1024` 页装箱（其余四类为 `2048`），角色与特效多页大图集经 `AtlasImageQueue` 按 CPU 核数限流编码，其余三类直调 `encodeAtlasImage`。
   - 映射表经 `tools/atlas-codegen.ts` 输出紧凑模板/游程编码到 `src/generated/*.ts`（模块加载时内联解码还原完整对象，主包体积减少约 570 KB），消费方统一读导出常量，严禁手改 `src/generated/*` 或硬编码 `.png` 扩展名。
 - **构建期保留集计算与自动裁剪（`asset-keep.ts`、`prune-assets.ts`）**：

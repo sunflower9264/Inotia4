@@ -1,6 +1,6 @@
 # 艾诺迪亚4重制版 开发规则
 
-Phaser 4.2.1 + TypeScript 的艾诺迪亚4重制版。游戏行为以 `src/`、`public/content/` 和 `tests/` 为准。
+Phaser 4.3.0 + TypeScript 的艾诺迪亚4重制版。游戏行为以 `src/`、`public/content/` 和 `tests/` 为准。
 
 本文件是全局宪法。目录级 `AGENTS.md` 只写该目录的文件职责、依赖/状态红线与验证命令；冲突时以离被改文件最近的 `AGENTS.md` 为准，聊天里的明确指令优先。默认在 `main` 分支开发。
 
@@ -24,7 +24,7 @@ Phaser 4.2.1 + TypeScript 的艾诺迪亚4重制版。游戏行为以 `src/`、`
 
 游戏代码只出现有语义的名字，不出现解析过程的中间产物：动画叫 `walk-east` / `idle-south`，地图属性叫 `blocked` / `exits` / `entities`，剧情行为叫 `dialogue` / `choice`。
 
-引擎版本以 `package.json` 为准。升级 Phaser 时先核对 [补丁管理](docs/patches.md) 的 P-001 锚点，再同步 README 与本规则。
+引擎版本以 `package.json` 为准。升级 Phaser 时先核对 [补丁管理](docs/patches.md) 的补丁锚点，再同步 README 与本规则。
 
 ## 2. 内容、素材与存档契约
 
@@ -91,4 +91,4 @@ npm test -- tests/combat.test.ts
 
 ## 7. 补丁管理
 
-长期运行时补丁（含 Phaser PR #7420 动态缓冲补丁 P-001）、内容待核项与上线存档修补统一登记在 [docs/patches.md](docs/patches.md)，按该文件的准入标准、Done 清单与退役删除条件执行。
+长期运行时补丁（含 Phaser 运行时补丁 P-001 / P-003）、内容待核项与上线存档修补统一登记在 [docs/patches.md](docs/patches.md)，按该文件的准入标准、Done 清单与退役删除条件执行。

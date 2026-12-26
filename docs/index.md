@@ -26,7 +26,7 @@
 | 查 443/4014/4004/4003 端口、服务地址注入、静态缓存或线上部署 | [本地端口、服务地址注入、静态服务与部署缓存](deployment-and-endpoints.md) | [config/AGENTS.md](../config/AGENTS.md)、[tools/AGENTS.md](../tools/AGENTS.md) | `npm test -- tests/endpoints.test.ts tests/serve-built.test.ts` |
 | 改 Android Cefrium 壳、刷新率同步、热更新签名清单或看门狗回退 | [Android Cefrium 宿主壳与增量热更新](android-and-update.md) | [android/AGENTS.md](../android/AGENTS.md) | `npm test -- tests/update-manifest.test.ts`、`npm run verify:apk` |
 | 用 GM 调现场或查手机端 `.diagnostics` 报错 | [GM 调试与手机诊断日志](debugging-and-diagnostics.md) | [debug/AGENTS.md](../src/debug/AGENTS.md)、[application/AGENTS.md](../src/application/AGENTS.md) | `npm test -- tests/gm-actions.test.ts`、`npm run diag:list` |
-| 查 Phaser 4.2.1 补丁与引擎坑、存档修补标准，或核对 Bug 收尾要求 | [长期补丁、引擎坑与 Bug Done 清单](patches.md) | [AGENTS.md](../AGENTS.md) | `npm test -- tests/phaser-framebuffer.test.ts` |
+| 查 Phaser 4.3.0 补丁与引擎坑、存档修补标准，或核对 Bug 收尾要求 | [长期补丁、引擎坑与 Bug Done 清单](patches.md) | [AGENTS.md](../AGENTS.md) | `npm test -- tests/phaser-framebuffer.test.ts` |
 
 ---
 
@@ -53,7 +53,7 @@
 
 ### 治理与演进日志（`governance` & `log`）
 - [dialogue-style-guide.md](dialogue-style-guide.md) — 严格锚定原版 `7f5578b6` 的剧情对白风格指南：2012 韩式奇幻 RPG 译文腔正向写法、全主要人物原版语感与互称总表、九大硬性禁止项（含反 AI / 网文腔约束）、自动化门禁词表、多文件同步清单与四项可证伪自检。
-- [patches.md](patches.md) — Active 长期补丁台账（P-001 / P-002 / C-001 / S-001 / S-002）、Phaser 4.2.1 已知引擎坑速查、上线存档修补 7 条标准与普通 Bug Done 清单。
+- [patches.md](patches.md) — Active 长期补丁台账（P-001 / P-003 / C-001 / S-001 / S-002）、Phaser 4.3.0 已知引擎坑速查、上线存档修补 7 条标准与普通 Bug Done 清单。
 - [log.md](log.md) — 追加式 LLM Wiki 知识编译、重构与巡检审计日志。
 
 ---
@@ -91,4 +91,4 @@
 ### 项目内置 Agent 技能（`.agents/skills/`）
 - [角色动画与特效工坊（character-animation-craft）](../.agents/skills/character-animation-craft/SKILL.md) — 2.5D 像素角色纸娃娃握把、遮挡层序、刀光/枪芒特效制作与 `inspect-animation-quality.ts` 自动化几何验收（改角色动作或新做武器样板前必读）。
 - [剧情测试防造假（story-testing-integrity）](../.agents/skills/story-testing-integrity/SKILL.md) — 写、改、审剧情/任务/剧情场景测试前必读：真实玩家动作推进、独立预期、覆盖缺口诚实记录、根因修复与结构化门禁。
-- **Phaser 4.2.1 专项开发技能集**：位于 `.agents/skills/`（覆盖 `scenes`、`sprites-and-images`、`animations`、`physics-arcade`、`cameras`、`filters-and-postfx`、`render-textures`、`v3-to-v4-migration` 等，通过 `.claude/skills` 软链同步暴露）。
+- **Phaser 4.3.0 专项开发技能集**：位于 `.agents/skills/`（覆盖 `scenes`、`sprites-and-images`、`animations`、`physics-arcade`、`cameras`、`filters-and-postfx`、`render-textures`、`v3-to-v4-migration` 等，通过 `.claude/skills` 软链同步暴露）。

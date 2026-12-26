@@ -325,7 +325,6 @@ interface FakeParticleEmitter {
 
 function createFakeScene(options: {
   failOnAdd?: number;
-  buggyAddBlendMode?: boolean;
   noWebGL?: boolean;
   badEquation?: boolean;
   ignorePush?: boolean;
@@ -356,9 +355,7 @@ function createFakeScene(options: {
         addBlendMode(func: number[], equation: number): number {
           if (options.ignorePush) return 0;
           const storedEquation = options.badEquation ? 0x800a : equation;
-          const index = blendModes.push({ func, equation: storedEquation }) - 1;
-          // 模拟 Phaser 4.2.1 源码里 `return index - 1` 的 off-by-one 缺陷。
-          return options.buggyAddBlendMode ? index - 1 : index;
+          return blendModes.push({ func, equation: storedEquation }) - 1;
         },
       };
 
@@ -552,21 +549,16 @@ function createFakeScene(options: {
   };
 }
 
-test('resolveColorDodgeBlendMode handles Phaser 4.2.1 off-by-one bug, normal renderers, fallbacks, and cache verification', () => {
-  const buggy = createFakeScene({ buggyAddBlendMode: true });
-  assert.equal(resolveColorDodgeBlendMode(buggy.scene), 28, '必须拿到新压入的槽位 28，而非 Phaser 4.2.1 错误返回的 27');
-  assert.equal(resolveColorDodgeBlendMode(buggy.scene), 28, '同一渲染器二次调用必须命中缓存，不重复追加混合模式');
-  assert.equal(buggy.blendModes.length, 29);
-  assert.deepEqual(buggy.blendModes[28]!.func, [0x0306, 0x0001]);
-
-  buggy.blendModes[28] = {};
-  assert.equal(resolveColorDodgeBlendMode(buggy.scene), 29);
-  assert.equal(buggy.blendModes.length, 30);
-
-  const clean = createFakeScene({ buggyAddBlendMode: false });
+test('resolveColorDodgeBlendMode registers custom blend mode, verifies cache, and falls back safely', () => {
+  const clean = createFakeScene();
   assert.equal(resolveColorDodgeBlendMode(clean.scene), 28);
-  assert.equal(resolveColorDodgeBlendMode(clean.scene), 28);
+  assert.equal(resolveColorDodgeBlendMode(clean.scene), 28, '同一渲染器二次调用必须命中缓存，不重复追加混合模式');
   assert.equal(clean.blendModes.length, 29);
+  assert.deepEqual(clean.blendModes[28]!.func, [0x0306, 0x0001]);
+
+  clean.blendModes[28] = {};
+  assert.equal(resolveColorDodgeBlendMode(clean.scene), 29);
+  assert.equal(clean.blendModes.length, 30);
 
   // 非 WebGL 渲染器、空槽位、或 equation 不匹配均安全回退 ADD（1）。
   assert.equal(resolveColorDodgeBlendMode(createFakeScene({ noWebGL: true }).scene), 1);
@@ -575,7 +567,7 @@ test('resolveColorDodgeBlendMode handles Phaser 4.2.1 off-by-one bug, normal ren
 });
 
 test('createMapWeather renders above canopy, clips to map bounds, uses two passes for lantern-glow, toggles live, and cleans up safely', () => {
-  const run = createFakeScene({ buggyAddBlendMode: true });
+  const run = createFakeScene();
   const empty = createMapWeather(run.scene, { width: 400, height: 480, weather: undefined, climate: 'sheltered' });
   empty.update(1000);
   empty.setEnabled(false);

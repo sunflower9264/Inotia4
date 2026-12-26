@@ -4,6 +4,18 @@
 
 ---
 
+## [2026-12-25] chore | 升级 Phaser 至 4.3.0 并退役上游已合入补丁
+
+- **引擎升级与类型适配（`package.json`、`package-lock.json`、`src/application/game-timing.ts`、`tests/character-animation-reuse.test.ts`、`tests/multiple-shot-facing.test.ts`）**：Phaser 由 `4.2.1` 升级为 `4.3.0`；适配 4.3.0 `TimeStep#start` 返回值类型变为 `TimeStep | undefined`（去掉 `installFrameLimitClock` 对 `loop.start` 的显式 `: void` 注解），并为直接实例化 `AnimationState` 的两处测试替身补齐 4.3.0 新增的 `AnimationManager._animationStates` 集合。
+- **逐项核验并退役已合入补丁**：
+  - **P-001（部分退役）**：上游 `WebGLBufferWrapper` 已在 4.3.0 合入 PR #7420（`_gpuByteLength` / `_updateView` / 动态缓冲偏移 0 走 `bufferData`），删除 `tools/patch-phaser.ts` 对应 4 处锚点；`WebGLFramebufferWrapper` 构造期 `createResource()` 抛错仍未释放显存，保留该清理补丁作为 P-001。
+  - **P-002（退役）**：上游 `WebGLRenderer.addBlendMode` 已在 4.3.0 直接返回新压入索引 `index`，简化 `src/rendering/weather-textures.ts` 的 `resolveColorDodgeBlendMode` 并更新 `tests/weather.test.ts`。
+  - **P-003（保留）**：上游 `ImageFile.onProcess` 仍未在 `revokeObjectURL` / `onProcessComplete` 前调用 `img.decode()`，按 `4.3.0` 重新锚定保留。
+  - **P-004（退役）**：上游 `Container.removeHandler` 已在 4.3.0 改为 `off(Events.DESTROY, this.onChildDestroyed, this)`，删除 `tools/patch-phaser.ts` 补丁块与专项测试 `tests/phaser-container.test.ts`。
+- **文档与陷阱复核（`AGENTS.md`、`README.md`、`README.zh-CN.md`、`docs/patches.md`、`docs/architecture.md`、`docs/index.md`、`docs/ui-and-rendering.md`、`docs/audio-and-assets.md`、`tools/AGENTS.md`）**：同步引擎版本至 `4.3.0`，按 `node_modules/phaser/src/` 复核第 3 节 5 条引擎行为陷阱（含 4.3.0 `TimeStep.stepLimitFPS` 改用 `_limitDelta %= _limitRate` 的相位行为说明）并清理退役补丁引用。
+
+---
+
 ## [2026-12-24] refactor | 内容规则全量字段化并与 TS 解耦（SAVE_FORMAT 102）
 
 - **一次性硬编码迁移**：`quest-489` 礼包奖励改用奖励项 `allowReserved`；召唤物 AI 类型迁入 `battle.json` 的 `friendlySummonRole`；可破坏物敌人 ID 迁入 `drops.json.breakables[].enemyId`；删除舞台演员的 `enemy-` 前缀判断（世界绑定的敌人演员统一显式写 `enemyId`）；删除 `placement-authority.ts` 的 ID 前缀推断，要求摆放与 `worldEntityId` 舞台绑定显式声明 `authority`。

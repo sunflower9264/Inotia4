@@ -1,7 +1,7 @@
 ---
 type: architecture
 title: 系统架构、分层与会话核心
-updated: 2026-12-23
+updated: 2026-12-25
 sources:
   - tsconfig.json
   - tsconfig.tools.json
@@ -48,7 +48,7 @@ related:
 
 # 系统架构、分层与会话核心
 
-本工程是自包含的 Phaser 4.2.1 + TypeScript 游戏重制版。运行、测试和构建只使用仓库内的源码（`src/`）、内容（`public/content/`）和资源（`public/assets/`、`asset-source/`）。全仓入口与任务路由见 [知识库总目录](index.md)，全局开发规范见 [AGENTS.md](../AGENTS.md)。
+本工程是自包含的 Phaser 4.3.0 + TypeScript 游戏重制版。运行、测试和构建只使用仓库内的源码（`src/`）、内容（`public/content/`）和资源（`public/assets/`、`asset-source/`）。全仓入口与任务路由见 [知识库总目录](index.md)，全局开发规范见 [AGENTS.md](../AGENTS.md)。
 
 ## 1. 模块依赖方向与零环路约束
 

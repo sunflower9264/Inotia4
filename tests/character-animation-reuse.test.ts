@@ -55,7 +55,7 @@ function setup(actor:ActorDefinition=structuredClone(goblin)){
   const textures=Object.assign(new EventEmitter(),{exists:(key:string)=>textureMap.has(key),get:(key:string)=>textureMap.get(key),
     remove:(key:string)=>{removed.push(key);textureMap.delete(key);}});
   const definitions=new Map<string,Phaser.Animations.Animation>();
-  const manager=Object.assign(new EventEmitter(),{globalTimeScale:1,getMix:()=>0,
+  const manager=Object.assign(new EventEmitter(),{globalTimeScale:1,getMix:()=>0,_animationStates:new Set(),
     textureManager:{getFrame:(key:string,name:number)=>({texture:textureMap.get(key),name})},
     get:(key:string)=>definitions.get(key),exists:(key:string)=>definitions.has(key),
     remove:(key:string)=>{const animation=definitions.get(key);if(animation){manager.emit('removeanimation',key,animation);definitions.delete(key);}return animation;},

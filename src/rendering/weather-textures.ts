@@ -289,9 +289,7 @@ export function ensureWeatherTexture(scene: Phaser.Scene, kind: WeatherKind): st
 
 /**
  * 解析硬件颜色减淡混合模式（`gl.blendFunc(gl.DST_COLOR, gl.ONE)`，`out = dst * (1 + src)`）。
- *
- * 注意：Phaser 4.2.1 的 `WebGLRenderer.addBlendMode` 存在返回值多减 1 的缺陷，
- * 这里直接取新压入的 `blendModes.length - 1` 并严格核验 `func` 与 `equation`，避免误用前一个或空槽位。
+ * 注册后核验目标槽位的 `func` 与 `equation`，非 WebGL 渲染器或校验不匹配时安全回退 `ADD`。
  */
 export function resolveColorDodgeBlendMode(scene: Phaser.Scene): Phaser.BlendModes | number {
   const renderer = phaserRendererInternals(scene);
@@ -314,14 +312,9 @@ export function resolveColorDodgeBlendMode(scene: Phaser.Scene): Phaser.BlendMod
   const cached = colorDodgeBlendModes.get(renderer);
   if (cached !== undefined && matches(cached)) return cached;
 
-  const beforeLength = renderer.blendModes.length;
-  const returned = renderer.addBlendMode([dstColor, one], funcAdd);
-  const pushedIndex = renderer.blendModes.length - 1;
-  let resolved: number | undefined;
-  if (pushedIndex >= beforeLength && matches(pushedIndex)) resolved = pushedIndex;
-  else if (returned >= 0 && matches(returned)) resolved = returned;
-  if (resolved === undefined) return Phaser.BlendModes.ADD;
+  const index = renderer.addBlendMode([dstColor, one], funcAdd);
+  if (index < 0 || !matches(index)) return Phaser.BlendModes.ADD;
 
-  colorDodgeBlendModes.set(renderer, resolved);
-  return resolved;
+  colorDodgeBlendModes.set(renderer, index);
+  return index;
 }

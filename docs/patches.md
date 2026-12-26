@@ -1,22 +1,20 @@
 ---
 type: governance
-title: 长期补丁管理、Phaser 4.2.1 引擎坑与 Bug Done 清单
-updated: 2026-12-09
+title: 长期补丁管理、Phaser 4.3.0 引擎坑与 Bug Done 清单
+updated: 2026-12-25
 sources:
   - tools/patch-phaser.ts
-  - tests/phaser-container.test.ts
   - tools/validate-content.ts
   - src/domain/save-game.ts
   - src/domain/session.ts
   - src/application/save-storage.ts
+  - src/application/frame-pacing.ts
   - src/application/game-timing.ts
   - src/application/game-audio.ts
   - src/application/browser-lifecycle.ts
-  - src/rendering/weather-textures.ts
   - src/ui/dom/dom-ui.ts
   - public/content/campaign.json
   - tests/phaser-framebuffer.test.ts
-  - tests/weather.test.ts
   - tests/waiting-encounter-settlement.test.ts
   - tests/save-storage-idb.test.ts
   - tests/movement-world.test.ts
@@ -28,9 +26,9 @@ related:
   - android-and-update.md
 ---
 
-# 长期补丁管理、Phaser 4.2.1 引擎坑与 Bug Done 清单
+# 长期补丁管理、Phaser 4.3.0 引擎坑与 Bug Done 清单
 
-本文件记录 **Active / 待处理长期补丁**、**Phaser 4.2.1 已知引擎坑速查** 与日常缺陷处置规矩。补丁达到退役条件时，在同一提交内一并删除修补代码、专项测试与本表对应条目；Git 提交历史即为归档记录，仓库内不保留“已废弃”墓碑。
+本文件记录 **Active / 待处理长期补丁**、**Phaser 4.3.0 已知引擎坑速查** 与日常缺陷处置规矩。补丁达到退役条件时，在同一提交内一并删除修补代码、专项测试与本表对应条目；Git 提交历史即为归档记录，仓库内不保留“已废弃”墓碑。
 
 ## 1. 补丁分类与准入规矩
 
@@ -45,25 +43,23 @@ related:
 
 | ID | 类型 | 作用范围 | 落地位置 | 根因 / 上游参考 | 应用与自动化验证 | 退役条件 | 状态 | 最近复核 |
 |---|---|---|---|---|---|---|---|---|
-| **P-001** | 运行时/上游 | Phaser 4.2.1 动态缓冲区重分配 + 帧缓冲构造失败显存清理 | `tools/patch-phaser.ts` | 安卓战斗掉帧采用上游 [Phaser PR #7420](https://github.com/phaserjs/phaser/pull/7420)（偏移 0 上传改 `bufferData` 弃旧缓冲，局部更新仍走 `bufferSubData`）；同脚本补 `WebGLFramebufferWrapper` 抛错前释放颜色纹理与缓冲 | `postinstall` / `predev` / `prebuild` 自动幂等执行；`tests/phaser-framebuffer.test.ts`；升级 Phaser 时先核对锚点 | 升级至已合入修复的 Phaser 版本后 | active | 2026-12-02 |
-| **P-002** | 运行时/绕过 | Phaser 4.2.1 `WebGLRenderer.addBlendMode` 返回值 off-by-one 绕过 | `src/rendering/weather-textures.ts` | `WebGLRenderer.addBlendMode` 压入新混合模式后返回 `index - 1`，直接采用返回值会误命中前一个混合模式 | `resolveColorDodgeBlendMode` 取 `blendModes.length - 1` 并严格核验 `func` 与 `equation`（缓存命中时复核）；`tests/weather.test.ts` | 升级至修复 `addBlendMode` 返回值的 Phaser 版本后简化回退分支 | active | 2026-11-30 |
-| **P-003** | 运行时/上游 | Phaser 4.2.1 `ImageFile.onProcess` 上传 WebGL 前调用 `HTMLImageElement.decode()` 后台异步解码 | `tools/patch-phaser.ts` | iOS WebKit 在 `img.onload` 时仅解析头部未解压像素，`addToCache` 调 `gl.texImage2D` 迫使主线程同步解压 PNG / `2048×2048` 无损 WebP 图集导致跑图与预载掉帧 | `postinstall` / `predev` / `prebuild` 自动幂等执行（`decode()` 落定后再 `revokeObjectURL` 与 `onProcessComplete`）；`tests/phaser-framebuffer.test.ts` | 升级至原生支持 `img.decode()` 或 `createImageBitmap` 预解码的 Phaser 版本后 | active | 2026-12-02 |
-| **P-004** | 运行时/上游 | Phaser 4.2.1 `Container.removeHandler` 解绑错误的销毁监听 | `tools/patch-phaser.ts` | `addHandler` 用 `once(Events.DESTROY, this.onChildDestroyed, this)` 注册，`removeHandler` 却解绑 `Container` 自己的 `remove` 方法，与注册的 `onChildDestroyed` 不匹配；对象池回收挂在敌人身上的命中特效时，死怪容器引用会永久留在监听列表里 | `postinstall` / `predev` / `prebuild` 自动幂等执行（改用 `off(Events.DESTROY, this.onChildDestroyed, this)`）；`tests/phaser-container.test.ts` 断言移除后 `listenerCount` 为 0，且重复执行脚本 bundle 不变 | 升级至修复 `Container.removeHandler` 的 Phaser 版本后 | active | 2026-12-04 |
+| **P-001** | 运行时/上游 | Phaser 4.3.0 帧缓冲构造失败显存清理 | `tools/patch-phaser.ts` | `WebGLFramebufferWrapper` 构造函数在 `createResource()` 检查 `FRAMEBUFFER_COMPLETE` 失败抛错时未调用 `this.destroy()`，导致已创建的颜色纹理与帧缓冲绑定泄漏 | `postinstall` / `predev` / `prebuild` 自动幂等执行（`try/catch` 调 `this.destroy()` 后重抛）；`tests/phaser-framebuffer.test.ts`；升级 Phaser 时先核对锚点 | 升级至修复 `WebGLFramebufferWrapper` 构造失败清理的 Phaser 版本后 | active | 2026-12-25 |
+| **P-003** | 运行时/上游 | Phaser 4.3.0 `ImageFile.onProcess` 上传 WebGL 前调用 `HTMLImageElement.decode()` 后台异步解码 | `tools/patch-phaser.ts` | iOS WebKit 在 `img.onload` 时仅解析头部未解压像素，`addToCache` 调 `gl.texImage2D` 迫使主线程同步解压 PNG / `2048×2048` 无损 WebP 图集导致跑图与预载掉帧 | `postinstall` / `predev` / `prebuild` 自动幂等执行（`decode()` 落定后再 `revokeObjectURL` 与 `onProcessComplete`）；`tests/phaser-framebuffer.test.ts` | 升级至原生支持 `img.decode()` 或 `createImageBitmap` 预解码的 Phaser 版本后 | active | 2026-12-25 |
 | **C-001** | 内容/数据 | `event-145` / `event-341` / `event-342` 固定走位落点待核 | `public/content/campaign.json` | 目标格受阻时演出已按实际地图就近可站点落位，但剧本原始预期站位仍待人工核对 | `npm run validate:content`、`tests/movement-world.test.ts` 及剧情测试 | 三处剧本坐标核对修正后 | active | 2026-11-17 |
 | **S-001** | 存档修补 | 读档结清已被后续战斗剧情接管的残留 `waiting` 遭遇 | `src/domain/save-game.ts`、`src/domain/session.ts` | 旧版 `waitEncounter` 在血量阈值/击败战斗事件或击杀切图后未结清，导致 `hasWaitingStoryRun` 常真 | `restoreSaveGame` 幂等调 `repairSupersededWaitingEncounters` 并记 `save-repaired-waiting-encounters`；`tests/waiting-encounter-settlement.test.ts` | 兼容窗口结束、线上不再出现该诊断后删除读档修补入口（保留运行时实时结清） | active | 2026-11-28 |
 | **S-002** | 存档修补 | 启动时将 `localStorage` 旧键 `inotia4.story.v1.*` 搬迁至 `IndexedDB` 并清理 | `src/application/save-storage.ts` | 旧版将 11 个存档槽存于 `localStorage` 触顶浏览器 5 MiB 配额 | `saves.ready()` 比较 `savedAt` 搬入 IndexedDB 后删旧键并记 `save-storage-migrated`；`tests/save-storage-idb.test.ts` | 兼容窗口结束、线上不再出现 `save-storage-migrated` 后删除搬迁分支 | active | 2026-11-28 |
 
-## 3. Phaser 4.2.1 已知行为陷阱速查（开发避坑与升级复核）
+## 3. Phaser 4.3.0 已知行为陷阱速查（开发避坑与升级复核）
 
-以下并非需要改动引擎源码的缺陷，而是开发新渲染/音频/输入特性时极易踩中的 Phaser 4.2.1 行为边界；升级 Phaser 时一并复核：
+以下并非需要改动引擎源码的缺陷，而是开发新渲染/音频/输入特性时极易踩中的 Phaser 4.3.0 行为边界；升级 Phaser 时一并复核：
 
 | 现象 / 陷阱 | 规避方式 | 权威源码锚点 |
 |---|---|---|
 | 图集帧名缺失时不抛错，**静默退回该页第一帧**显示成错图 | 内容构建与校验逐帧核对图集帧存在性，禁止跳过校验自拼帧名 | `tools/validate-content.ts` |
-| 60 Hz 屏设置 `fps.limit = 60` 踩入步进临界区，帧率掉至 ~34 FPS | 60 档仅在 `refreshHz >= 72 Hz` 高刷屏上传 `60`，其余传 `90`；30 档在 `refreshHz - chosen <= 2 Hz` 时交由 vsync（`0`） | `src/application/frame-pacing.ts`、`src/application/game-timing.ts` |
-| 移动端弹出系统软键盘触发窗口 `blur` 误停声音；iOS 上 Phaser 默认 `VISIBLE` 监听会异步拒绝 | 关闭 WebAudio `sound.pauseOnBlur`、聚焦输入框时拦截 `onblur`，统一由 `visibilitychange` + 带 `catch` 的 `resetAudioContext` 恢复 | `src/application/browser-lifecycle.ts`、`src/application/game-audio.ts` |
+| 屏幕刷新率与 `fps.limit` 相等时，单帧 rAF 抖动略小于 `1000 / limit` 仍会跳过该次回调并出现节奏跳帧（即使 4.3.0 已用 `_limitDelta %= _limitRate` 保留相位） | 60 档仅在 `refreshHz >= 72 Hz` 高刷屏上传 `60`，其余传 `90`；30 档在 `refreshHz - chosen <= 2 Hz` 时交由 vsync（`0`），并由 `installFrameLimitClock` 限幅失焦/卡顿帧差 | `src/application/frame-pacing.ts`、`src/application/game-timing.ts` |
+| 移动端弹出系统软键盘触发窗口 `blur` 误停声音；iOS 上 Phaser 默认 `VISIBLE` 监听（`onGameVisible`）未捕获 `suspend`/`resume` 异步拒绝 | 关闭 WebAudio `sound.pauseOnBlur`、聚焦输入框时拦截 `onblur`，统一由 `visibilitychange` + 带 `catch` 的 `resetAudioContext` 恢复 | `src/application/browser-lifecycle.ts`、`src/application/game-audio.ts` |
 | Phaser 在 `window` 捕获画布外 `mousedown`/`touchstart`，点击 DOM HUD 间隙会穿透到背后地图 | `#ui-hud` 与技能轮盘透明挡板拦截冒泡，禁止裸放无拦截控件区 | `src/ui/dom/dom-ui.ts` |
-| Phaser 声音 `stop` 回调中再次调用 `destroy()` 会重入异常 | 声音实例仅在自然播完路径调用 `destroy()`，禁止在 `stop` 监听中销毁 | `src/application/game-audio.ts` |
+| Phaser 声音 `stop` 回调中再次调用 `destroy()` 会重入异常（`BaseSound.destroy` 先发 `stop` 后置 `pendingRemove`） | 声音实例仅在自然播完路径调用 `destroy()`，禁止在 `stop` 监听中销毁 | `src/application/game-audio.ts` |
 
 ## 4. 上线后存档修补 7 条标准
 
