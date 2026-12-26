@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 物品、掉落保底、保留道具与经济系统
-updated: 2026-12-16
+updated: 2026-12-25
 sources:
   - public/content
   - src/application/world-campaign-validation.ts
@@ -63,7 +63,7 @@ related:
 
 - **普通渠道隔离**：普通怪物掉落（`parseDrops`）和常规商店新货架（`Storefront`）自动剔除保留道具。
 - **精英/Boss 独立掉落通道**：仅精英、Boss 及显式标记 `paidDropEligible` 的特殊头目每次击杀全队结算一次；带装备奖励的礼盒与封印盒按怪物等级筛穿戴等级（封印盒保存来源等级，开盒时按该等级窗抽装备），其余道具按主角等级筛选；一次性道具在拾取或发放时记入存档 `reservedDrops.claimed`。
-- **可控放行机制**：融合器常驻药水配方可标 `allowReservedResult` 放行合成；配方书可作为任务奖励解锁对应保留装备合成；被封印技能书开封后可全局永久解锁对应职业一门未解锁技能，供当前及未来同职业佣兵加点学习。
+- **可控放行机制**：融合器常驻药水配方可标 `allowReservedResult` 放行合成；配方书或显式声明 `allowReserved: true` 的任务奖励项可放行保留物品发放；被封印技能书开封后可全局永久解锁对应职业一门未解锁技能，供当前及未来同职业佣兵加点学习；技能点消耗品通过 `use.kind: "skill-point"` 声明，复活卷轴通过 `use.recoveryRate` 声明恢复比例；可破坏景物通过 `drops.json` 的 `breakables[kind].enemyId` 声明对应敌人标识。
 - **纯单机规则边界**：能力点与技能点重置、混沌合成、佣兵名册槽位均为游戏内规则直接可用，内容目录禁止出现 `InApp` / `in-app` 字段。
 
 ## 4. 剧情人物专属装备（`storyEquipment`）与离队退役表

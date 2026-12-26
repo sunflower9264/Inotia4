@@ -79,7 +79,7 @@ export async function runEntityInteraction(
   }
   await talkToNpc(host, entity, actor);
   host.session.interact(entity.actor, entity.id, entity.characterId);
-  if (entity.id.startsWith('quest-target:')) {
+  if (entity.captureSourceId !== undefined) {
     await host.projectTargetInteraction(host.signal);
     host.markManualCheckpoint();
   }

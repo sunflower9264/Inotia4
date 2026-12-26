@@ -412,6 +412,7 @@ async function mountWorldRuntime(
     (campaign.enemyPlacements ?? []).filter(enemy => enemy.map === map.id),
     new QuestEnemyWatch(host.app.session, drops.questItems),
     Math.random,
+    drops.breakables,
   );
   if (options.preparedScene?.visit) {
     const prepared = structuredClone(options.preparedScene.visit);

@@ -525,8 +525,8 @@ export class Session {
   }
 
   /** 类型 3 任务把低血量的怪物变成同格可交互角色，交互之后才记目标次数。 */
-  weakenQuestTarget(enemyId: string, source: { id: string; map: string; x: number; y: number }): boolean {
-    const match = this.questCoordinator.findWeakenTarget(this.questBook, enemyId);
+  weakenQuestTarget(enemyId: string, source: { id: string; map: string; x: number; y: number }, before: number, after: number, maximum: number): boolean {
+    const match = this.questCoordinator.findWeakenTarget(this.questBook, enemyId, before, after, maximum);
     const state = this.enemyStore.raw(source.id);
     if (!match || state?.capture || state?.deadUntil !== undefined) return false;
     this.batchNotifications(() => {
@@ -702,10 +702,10 @@ export class Session {
   }
 
   private validQuestTargetInstance(instance: string): boolean {
-    if (!instance.startsWith('quest-target:')) return true;
-    const source = this.enemyStore.raw(instance.slice('quest-target:'.length))?.capture;
     const entity = this.storyWorld.entity(instance);
-    return Boolean(source && source.visit === this.storyWorld.visit && entity && this.storyWorld.visible(instance));
+    if (entity?.captureSourceId === undefined) return true;
+    const source = this.enemyStore.raw(entity.captureSourceId)?.capture;
+    return Boolean(source && source.visit === this.storyWorld.visit && this.storyWorld.visible(instance));
   }
 
   canInteract(target: string, instance: string, characterId?: string): boolean {
@@ -721,7 +721,7 @@ export class Session {
     const progressKey = (quest: CampaignQuest, goal: { id: string }) => quest.id + '\0' + goal.id;
     const before = new Map(entries.map(entry => [progressKey(entry.quest, entry.goal), this.questBook.state(entry.quest.id)?.goals[entry.goal.id] ?? 0]));
     const kinds = [...new Set(entries.map(entry => entry.kind))];
-    const remove = instance.startsWith('quest-target:') && this.questCoordinator.shouldRemoveCapturedAfterInteract(this.questBook, target);
+    const remove = this.storyWorld.entity(instance)?.captureSourceId !== undefined && this.questCoordinator.shouldRemoveCapturedAfterInteract(this.questBook, target);
     const commands: StoryCommand[] = kinds.map(kind => ({
       type: 'quest' as const,
       command: { type: 'fact' as const, fact: { ...this.nextQuestFact(kind, target, kind === 'interact' ? 'interaction' : 'talk'), ...(characterId ? { characterId } : {}) } },

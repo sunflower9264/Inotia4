@@ -10,7 +10,7 @@ import type { StoryEncounter } from '../domain/story-world.ts';
 import { AUDIO_CATALOG_VERSION, type AudioCatalog } from './game-audio.ts';
 import { questItemOverflows } from './quest-item-grants.ts';
 import { validateStoryPerformance } from './story-performance-validation.ts';
-import { validateDeclarativeWorldContract, validateStoryReferences } from './story-reference-validation.ts';
+import { storyReferenceMaps, validateDeclarativeWorldContract, validateStoryReferences } from './story-reference-validation.ts';
 
 interface ContentRelations {
   world: WorldIndex;
@@ -194,7 +194,13 @@ export function validateContentRelations(input: ContentRelations): void {
   for (const overflow of questItemOverflows(campaign))
     ensure(false, `任务 ${overflow.quest} 的 ${overflow.item} 发了 ${overflow.granted} 件，交付只需要 ${overflow.required} 件`);
 
-  validateStoryPerformance(world, campaign, maps, audio);
+  const storyMaps = new Map(
+    [...storyReferenceMaps(campaign)].flatMap(id => {
+      const map = maps.get(id);
+      return map ? [[id, map] as const] : [];
+    }),
+  );
+  validateStoryPerformance(world, campaign, storyMaps, audio);
   validateStoryReferences(campaign, world, battle, maps, items);
   validateDeclarativeWorldContract(campaign);
 }

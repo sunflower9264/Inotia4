@@ -264,6 +264,7 @@ function applyActionPosition(ctx: ScriptValidationContext, action: Exclude<Perfo
       visible: action.type === 'appear' || target.visible,
       unpositioned: action.type === 'appear' ? false : target.unpositioned,
       candidatePositions: undefined,
+      ...(action.type === 'appear' ? { scenery: action.scenery } : {}),
     });
   }
   if (action.type === 'appear' && ctx.cameraFocus) {

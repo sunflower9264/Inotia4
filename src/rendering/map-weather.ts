@@ -77,10 +77,10 @@ function blendModeForStrategy(scene: Phaser.Scene, strategy: WeatherBlendStrateg
 
 export function createMapWeather(
   scene: Phaser.Scene,
-  map: Pick<WorldMap, 'width' | 'height' | 'weather' | 'climate'> & { readonly id?: string },
+  map: Pick<WorldMap, 'width' | 'height' | 'weather' | 'climate'>,
   options: CreateMapWeatherOptions = {},
 ): MapWeatherHandle {
-  const precipitation: PrecipitationKind | null = resolveMapPrecipitation(map, {
+  const precipitation = resolveMapPrecipitation(map.climate, {
     allowRandomRain: options.allowRandomRain,
     rainChance: options.rainChance,
     random: options.random,

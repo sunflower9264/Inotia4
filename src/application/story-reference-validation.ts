@@ -6,7 +6,7 @@ import { storyConditionReferences, type StoryCondition } from '../domain/story-c
 import type { StoryEncounter } from '../domain/story-world.ts';
 import { storyExitId } from '../domain/story-world.ts';
 import { flattenStoryActions, storyActions } from '../domain/story-script.ts';
-import { MAX_STORY_CALL_DEPTH, storyExitTargets, type StoryCommand, type StoryEvent, type StoryNode, type StoryNodeRef } from '../domain/story-graph.ts';
+import { MAX_STORY_CALL_DEPTH, battleTriggerEnemy, storyExitTargets, type StoryCommand, type StoryEvent, type StoryNode, type StoryNodeRef, type StoryPlace } from '../domain/story-graph.ts';
 import type { StoryCastMember, StoryStage } from '../domain/story-performance.ts';
 
 interface ConditionReference {
@@ -117,6 +117,13 @@ function computeNodeStageMaps(campaign: Campaign): {
   return { entry, end };
 }
 
+function addStoryPlaceMaps(ids: Set<string>, place: StoryPlace | undefined): void {
+  if (place?.type === 'fixed') ids.add(place.map);
+  else if (place?.type === 'alternatives') {
+    for (const spot of place.spots) ids.add(spot.map);
+  }
+}
+
 /** Only maps mentioned by authored story content need to be loaded at startup. */
 export function storyReferenceMaps(campaign: Campaign): Set<string> {
   const ids = new Set([
@@ -128,6 +135,12 @@ export function storyReferenceMaps(campaign: Campaign): Set<string> {
     ...(campaign.enemyRules ?? []).map(rule => rule.map),
     ...(campaign.entityRules ?? []).map(rule => rule.map),
   ]);
+  for (const event of campaign.events) addStoryPlaceMaps(ids, event.place);
+  for (const quest of campaign.quests) {
+    addStoryPlaceMaps(ids, quest.places?.available);
+    addStoryPlaceMaps(ids, quest.places?.active);
+    addStoryPlaceMaps(ids, quest.places?.ready);
+  }
   for (const action of storyActions(campaign)) {
     if (action.type === 'stage') ids.add(action.map);
     if (action.type === 'world-object') {
@@ -376,23 +389,58 @@ function validateInteractiveFacilityBoundaries(
   }
 }
 
+function sliceReferenceMaps(
+  campaign: Campaign,
+  worldMapIds: ReadonlySet<string>,
+  maps: ReadonlyMap<string, WorldMap>,
+  ensure: (value: unknown, message: string) => void,
+): Map<string, WorldMap> {
+  const referenceMaps = new Map<string, WorldMap>();
+  for (const id of storyReferenceMaps(campaign)) {
+    const map = maps.get(id);
+    ensure(worldMapIds.has(id) && map, '地图不存在 ' + id);
+    referenceMaps.set(id, map!);
+  }
+  return referenceMaps;
+}
+
+function collectAllNearEntities(
+  maps: ReadonlyMap<string, WorldMap>,
+  referenceMaps: ReadonlyMap<string, WorldMap>,
+  referenceNearEntities: readonly PlacedReferenceEntity[],
+): PlacedReferenceEntity[] {
+  const result = [...referenceNearEntities];
+  for (const map of maps.values()) {
+    if (referenceMaps.has(map.id)) continue;
+    for (const entity of map.entities) {
+      result.push({ map: map.id, id: entity.id, actor: entity.actor, characterId: entity.characterId });
+    }
+  }
+  return result;
+}
+
 /** Runtime preparation and the build use the same references, including command-only events. */
 export function validateStoryReferences(campaign: Campaign, world: WorldIndex, battle: BattleCatalog, maps: ReadonlyMap<string, WorldMap>, items: ItemCatalog): void {
   const ensure = (value: unknown, message: string): void => { if (!value) throw new Error('剧情引用无效：' + message); };
   const worldMapIds = new Set(world.maps.map(map => map.id));
-  for (const id of storyReferenceMaps(campaign)) ensure(worldMapIds.has(id) && maps.has(id), '地图不存在 ' + id);
+  const referenceMaps = sliceReferenceMaps(campaign, worldMapIds, maps, ensure);
   const allPlacements = allCampaignPlacements(campaign);
   const actions = storyActions(campaign);
   const nodeStageMaps = computeNodeStageMaps(campaign);
   const { entities, entityMaps, explicitEntityMaps, nearEntities, characters } =
-    collectReferenceEntities(campaign, maps, allPlacements, actions, nodeStageMaps);
+    collectReferenceEntities(campaign, referenceMaps, allPlacements, actions, nodeStageMaps);
+  const allNearEntities = collectAllNearEntities(maps, referenceMaps, nearEntities);
   const checkEntityMap = (homesById: ReadonlyMap<string, ReadonlySet<string>>, id: string, map: string, message: string): void => {
     const homes = homesById.get(id);
     ensure(homes === undefined || homes.has(map), `${message}：${id} 在 ${[...homes ?? []].join('/')}，舞台在 ${map}`);
   };
   const actors = new Set(Object.keys(world.actors));
   const enemies = new Set(battle.enemies.map(enemy => enemy.id));
-  const exits = new Map([...maps.values()].flatMap(map => map.exits.map(exit => [storyExitId(map.id, exit), map.id] as const)));
+  for (const event of campaign.events) {
+    const enemy = battleTriggerEnemy(event.battleTrigger);
+    if (enemy !== undefined) ensure(enemies.has(enemy), '战斗事件敌人不存在 ' + enemy);
+  }
+  const exits = new Map([...referenceMaps.values()].flatMap(map => map.exits.map(exit => [storyExitId(map.id, exit), map.id] as const)));
   const regionEventIds = new Set(campaign.events.filter(event => event.source === 'region').map(event => event.id));
   const commands: StoryCommand[] = [
     ...Object.values(campaign.scripts).flatMap(script => script.nodes.flatMap(node => node.commands)),
@@ -478,14 +526,14 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
       ensure(map && event.region.x < map.width && event.region.y < map.height && event.region.x + event.region.width > 0 && event.region.y + event.region.height > 0, '区域没有覆盖地图 ' + event.id);
     }
     if (event.source === 'near' && !event.map) {
-      const nearMaps = new Set(nearEntities.filter(entity => entity.actor === event.near
+      const nearMaps = new Set(allNearEntities.filter(entity => entity.actor === event.near
         && (!event.nearCharacterId || entity.characterId === event.nearCharacterId)
         && (!event.entity || entity.id === event.entity)).map(entity => entity.map));
       ensure(nearMaps.size <= 1, `多图共用目标的近身事件缺少地图限定 ${event.id}（${[...nearMaps].sort().join('/')}）`);
     }
   }
   for (const rule of campaign.exitRules ?? []) { ensure(exits.get(rule.id) === rule.map, '出口不存在 ' + rule.id); addCondition(rule.id, rule.condition); }
-  validateDeclarativeWorldRules(campaign, { worldMapIds, maps, actors, enemies, quests, items, point, addCondition, ensure });
+  validateDeclarativeWorldRules(campaign, { worldMapIds, maps: referenceMaps, actors, enemies, quests, items, point, addCondition, ensure });
   validateInteractiveFacilityBoundaries(campaign, world, maps, allPlacements, ensure);
   const validateStage = (stage: StoryStage, nodeId: string): void => {
     for (const member of stage.cast) if (member.enemyId) ensure(enemies.has(member.enemyId), '舞台敌人不存在 ' + member.enemyId);
@@ -570,77 +618,64 @@ const BANNED_SCRIPT_WORLD_COMMANDS: Readonly<Record<string, string>> = {
   'enemy-availability': '请改用 campaign.enemyRules 声明静态敌怪可用条件',
 };
 
-function assertNoLocatedFlagCondition(owner: string, condition: StoryCondition | undefined): void {
-  if (!condition) return;
-  if (condition.type === 'all' || condition.type === 'any') {
-    for (const child of condition.conditions) assertNoLocatedFlagCondition(owner, child);
-  } else if (condition.type === 'not') {
-    assertNoLocatedFlagCondition(owner, condition.condition);
-  } else if (condition.type === 'flag' && condition.flag.startsWith('quest-npc-located-')) {
-    throw new Error(`声明式世界契约违规：${owner} 禁止引用旧定位标记 ${condition.flag}，请直接写事件或任务条件`);
-  }
-}
-
-function assertNoLegacyWorldEntityId(owner: string, id: string | undefined): void {
-  if (id?.startsWith('quest-npc-located-')) {
-    throw new Error(`声明式世界契约违规：${owner} 禁止使用旧定位标识前缀 ${id}，请改用语义标识 story-npc-*`);
-  }
-}
-
-function assertNoLegacyPresentationIds(owner: string, actions: readonly StoryNode['presentation'][number][]): void {
+function assertNoPresentationWorldEntityBinding(owner: string, actions: readonly StoryNode['presentation'][number][]): void {
   for (const action of actions) {
-    if (action.type === 'stage') {
-      for (const member of action.cast) assertNoLegacyWorldEntityId(owner, member.worldEntityId);
-    } else if (action.type === 'appear') {
-      assertNoLegacyWorldEntityId(owner, action.worldEntityId);
+    if (action.type === 'appear') {
       if (action.worldEntityId) {
         throw new Error(`声明式世界契约违规：${owner} 禁止在 appear 动作中绑定世界实体 ${action.worldEntityId}，请改由 stage.cast 或纯舞台演员表现`);
       }
     } else if (action.type === 'parallel') {
-      assertNoLegacyPresentationIds(owner, action.actions);
+      assertNoPresentationWorldEntityBinding(owner, action.actions);
     }
   }
 }
 
-/** 正式战役禁止回流已迁移的命令式世界摆放/显隐/刷怪命令与旧 quest-npc-located-* 标记或实体标识。 */
+/** 正式战役禁止回流已迁移的命令式世界摆放/显隐/刷怪命令，并要求世界绑定显式声明 authority。 */
 export function validateDeclarativeWorldContract(campaign: Campaign): void {
   for (const [scriptId, script] of Object.entries(campaign.scripts)) {
     for (const node of script.nodes) {
       const owner = `${scriptId}/${node.id}`;
       for (const command of node.commands) {
-        if (command.type === 'flag' && command.flag.startsWith('quest-npc-located-')) {
-          throw new Error(`声明式世界契约违规：${owner} 禁止写入旧定位标记 ${command.flag}，请直接改用 campaign.placements[].condition`);
-        }
         if (command.type !== 'world') continue;
         const wc = command.command;
-        if (wc.kind === 'flag' && wc.id.startsWith('quest-npc-located-')) {
-          throw new Error(`声明式世界契约违规：${owner} 禁止写入旧定位标记 ${wc.id}，请直接改用 campaign.placements[].condition`);
-        }
         const replacement = BANNED_SCRIPT_WORLD_COMMANDS[wc.kind];
         if (replacement) {
           throw new Error(`声明式世界契约违规：${owner} 禁止使用命令式 world:${wc.kind}（${replacement}）`);
         }
       }
-      for (const member of node.stage?.cast ?? []) assertNoLegacyWorldEntityId(owner, member.worldEntityId);
-      assertNoLegacyPresentationIds(owner, node.presentation);
-      if (node.exit.type === 'branch') assertNoLocatedFlagCondition(owner, node.exit.condition);
+      assertNoPresentationWorldEntityBinding(owner, node.presentation);
     }
   }
   const assertPlacementRule = (owner: string, placement: Campaign['placements'][number]): void => {
-    assertNoLegacyWorldEntityId(owner, placement.id);
-    assertNoLocatedFlagCondition(owner, placement.condition);
     if (placement.authority === 'registered' && placement.condition?.type === 'always') {
       throw new Error(`声明式世界契约违规：${owner} 的 authority 为 registered，禁止使用无条件 always（常驻 NPC 请用 authority: npc，阶段剧情角色请声明事件或任务条件）`);
     }
   };
   for (const placement of campaign.placements) assertPlacementRule(`placement:${placement.id}`, placement);
   for (const placement of campaign.mapEntryPlacements ?? []) assertPlacementRule(`mapEntry:${placement.id}`, placement);
-  for (const rule of campaign.entityRules ?? []) assertNoLocatedFlagCondition(`entityRule:${rule.id}`, rule.condition);
-  for (const rule of campaign.enemyRules ?? []) assertNoLocatedFlagCondition(`enemyRule:${rule.id}`, rule.condition);
-  for (const placement of campaign.enemyPlacements ?? []) assertNoLocatedFlagCondition(`enemyPlacement:${placement.id}`, placement.condition);
-  for (const event of campaign.events) assertNoLocatedFlagCondition(`event:${event.id}`, event.condition);
-  for (const quest of campaign.quests) assertNoLocatedFlagCondition(`quest:${quest.id}`, quest.availableWhen);
   validateEncounterDeclarativeExclusivity(campaign);
+}
+
+function flagCountBounds(
+  condition: Extract<StoryCondition, { type: 'flag-count' }>,
+  setFlags: ReadonlySet<string>,
+): { minTotal: number; maxTotal: number } {
+  const weightsByFlag = new Map<string, number>();
+  for (const entry of condition.flags) {
+    weightsByFlag.set(entry.flag, (weightsByFlag.get(entry.flag) ?? 0) + (entry.weight ?? 1));
+  }
+  let minTotal = 0;
+  let maxTotal = 0;
+  for (const [flag, weight] of weightsByFlag) {
+    if (setFlags.has(flag)) {
+      minTotal += weight;
+      maxTotal += weight;
+    } else {
+      minTotal += Math.min(0, weight);
+      maxTotal += Math.max(0, weight);
+    }
+  }
+  return { minTotal, maxTotal };
 }
 
 function conditionGuaranteedTrueWhileWaiting(
@@ -653,6 +688,11 @@ function conditionGuaranteedTrueWhileWaiting(
     case 'always': return condition.value;
     case 'event': return condition.event === eventId && condition.status === 'waiting';
     case 'flag': return setFlags.has(condition.flag) && (condition.value ?? true);
+    case 'flag-count': {
+      const { minTotal, maxTotal } = flagCountBounds(condition, setFlags);
+      return (condition.atLeast === undefined || minTotal >= condition.atLeast)
+        && (condition.atMost === undefined || maxTotal <= condition.atMost);
+    }
     case 'not': return conditionForbidsWhileWaiting(condition.condition, eventId, setFlags);
     case 'all': return condition.conditions.every(child => conditionGuaranteedTrueWhileWaiting(child, eventId, setFlags));
     case 'any': return condition.conditions.some(child => conditionGuaranteedTrueWhileWaiting(child, eventId, setFlags));
@@ -670,6 +710,14 @@ function conditionForbidsWhileWaiting(
     case 'always': return !condition.value;
     case 'event': return condition.event === eventId && condition.status !== 'waiting';
     case 'flag': return setFlags.has(condition.flag) && condition.value === false;
+    case 'flag-count': {
+      if (condition.atLeast !== undefined && condition.atMost !== undefined && condition.atLeast > condition.atMost) {
+        return true;
+      }
+      const { minTotal, maxTotal } = flagCountBounds(condition, setFlags);
+      return (condition.atLeast !== undefined && maxTotal < condition.atLeast)
+        || (condition.atMost !== undefined && minTotal > condition.atMost);
+    }
     case 'not': return conditionGuaranteedTrueWhileWaiting(condition.condition, eventId, setFlags);
     case 'all': return condition.conditions.some(child => conditionForbidsWhileWaiting(child, eventId, setFlags));
     case 'any': return condition.conditions.length > 0 && condition.conditions.every(child => conditionForbidsWhileWaiting(child, eventId, setFlags));

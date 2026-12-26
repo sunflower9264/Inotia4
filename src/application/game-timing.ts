@@ -16,7 +16,7 @@ export function installFrameLimitClock(loop: Phaser.Core.TimeStep): () => void {
     resetDelta.call(this);
     lastDeliveredTime = this.lastTime;
   };
-  loop.start = function (callback): void {
+  loop.start = function (callback) {
     originalCallback = callback;
     return start.call(this, time => {
       const elapsedMs = Math.max(0, time - lastDeliveredTime);

@@ -324,7 +324,11 @@ export function applyStorySceneAction(previous: StoryStageSnapshot, action: Perf
       bind(state, action.target, actor);
     }
     if (action.worldEntityId) setWorldPlacement(actor, state.map, action.worldEntityId);
-    Object.assign(actor, { x: action.x, y: action.y, facing: action.facing, visible: true, unpositioned: false, removed: false });
+    Object.assign(actor, {
+      x: action.x, y: action.y, facing: action.facing,
+      ...(action.flip !== undefined ? { flip: action.flip } : {}),
+      visible: true, unpositioned: false, removed: false,
+    });
     delete actor.alpha;
     delete actor.storyPoseHold; actor.clip = `idle-${actor.facing}`; actor.animationProgress = 0; actor.animationPlaying = true;
     controlIndependently(actor);

@@ -142,15 +142,16 @@ function singleChoiceConditionLabel(
   return found.length === 1 ? found[0] : undefined;
 }
 
-function battleKeyLabel(key: string | undefined, enemies: Readonly<Record<string, string>>): string {
-  if (!key) return '战斗触发剧情';
-  const separator = key.indexOf(':');
-  const kind = separator >= 0 ? key.slice(0, separator) : key;
-  const target = separator >= 0 ? key.slice(separator + 1) : '';
-  const enemy = target ? (enemies[target] ?? '敌人') : '敌人';
-  if (kind === 'defeat') return `战斗中击败「${enemy}」`;
-  if (kind === 'health-below-30') return `「${enemy}」生命低于 30% 时`;
-  return '战斗触发剧情';
+function battleEncounterId(event: StoryEvent): string | undefined {
+  return event.source === 'battle' && event.battleTrigger?.kind === 'encounter' ? event.battleTrigger.encounter : undefined;
+}
+
+function battleTriggerLabel(event: StoryEvent, enemies: Readonly<Record<string, string>>): string {
+  const trigger = event.battleTrigger;
+  if (!trigger) return '战斗触发剧情';
+  if (trigger.kind === 'encounter') return '战斗触发剧情';
+  const enemy = enemies[trigger.enemy] ?? '敌人';
+  return trigger.kind === 'defeat' ? `战斗中击败「${enemy}」` : `「${enemy}」生命低于 ${trigger.percent}% 时`;
 }
 
 function eventLabel(
@@ -165,9 +166,10 @@ function eventLabel(
   choices: Readonly<Record<string, string>>,
 ): string {
   if (event.source === 'battle') {
-    const enc = event.key ? encounters[event.key] : undefined;
+    const encounterId = battleEncounterId(event);
+    const enc = encounterId ? encounters[encounterId] : undefined;
     if (enc) return enc.map ? `「${enc.map}」「${enc.enemies}」战后剧情` : `「${enc.enemies}」战后剧情`;
-    return battleKeyLabel(event.key, enemies);
+    return battleTriggerLabel(event, enemies);
   }
   const map = eventPlaceMap(event);
   if (map) return `「${maps[map] ?? '某张地图'}」的剧情`;
@@ -326,13 +328,14 @@ function battleFlagLabel(
   for (const writer of writers) {
     for (const event of eventsByScript.get(writer.scriptName) ?? []) {
       const eventMap = eventPlaceMap(event);
-      if (event.key && encounters[event.key]) {
-        const enc = encounters[event.key];
+      const encounterId = battleEncounterId(event);
+      if (encounterId && encounters[encounterId]) {
+        const enc = encounters[encounterId];
         const map = enc.map ?? (eventMap ? maps[eventMap] : undefined);
         return map ? `击败「${map}」的「${enc.enemies}」` : `击败「${enc.enemies}」`;
       }
-      if (event.key?.startsWith('defeat:')) {
-        const enemy = enemies[event.key.slice('defeat:'.length)];
+      if (event.battleTrigger?.kind === 'defeat') {
+        const enemy = enemies[event.battleTrigger.enemy];
         const map = eventMap ? maps[eventMap] : undefined;
         if (enemy) return map ? `击败「${map}」的「${enemy}」` : `击败「${enemy}」`;
       }
@@ -689,6 +692,28 @@ export function conditionText(condition: StoryCondition | undefined, names: Name
       const label = flagLabel(names, condition.flag);
       return condition.value === false ? `尚未达成「${label}」` : `已达成「${label}」`;
     }
+    case 'flag-count': {
+      const trimmedLabel = condition.label?.trim();
+      const subject = trimmedLabel
+        ? `「${trimmedLabel}」`
+        : condition.flags.length === 0
+          ? '累计项'
+          : `累计（${condition.flags.map(entry => {
+              const name = flagLabel(names, entry.flag);
+              const weight = entry.weight ?? 1;
+              if (weight === 1) return `「${name}」`;
+              return weight < 0 ? `「${name}」×（${weight}）` : `「${name}」×${weight}`;
+            }).join('、')}）`;
+      if (condition.atLeast !== undefined && condition.atMost !== undefined) {
+        if (condition.atLeast === condition.atMost) {
+          return `${subject}恰好为 ${condition.atLeast}`;
+        }
+        return `${subject}在 ${condition.atLeast}～${condition.atMost} 之间`;
+      }
+      if (condition.atLeast !== undefined) return `${subject}达到 ${condition.atLeast}`;
+      if (condition.atMost !== undefined) return `${subject}不超过 ${condition.atMost}`;
+      return `${subject}满足计数条件`;
+    }
     case 'world':
       if (condition.key === 'map' && typeof condition.value === 'string') {
         return `身处「${mapLabel(names, condition.value)}」`;
@@ -729,14 +754,15 @@ export function eventTriggerText(event: StoryEvent, names: NameBook): TriggerDes
     case 'choice':
       return { type: '选择触发', label: '做出选择后' };
     case 'battle': {
-      const enc = event.key ? encounterMeta(names, event.key) : undefined;
+      const encounterId = battleEncounterId(event);
+      const enc = encounterId ? encounterMeta(names, encounterId) : undefined;
       if (enc) {
         return {
           type: '战斗触发',
           label: enc.map ? `「${enc.map}」与「${enc.enemies}」的剧情战斗结束后` : `与「${enc.enemies}」的剧情战斗结束后`,
         };
       }
-      return { type: '战斗触发', label: battleKeyLabel(event.key, names.enemies) };
+      return { type: '战斗触发', label: battleTriggerLabel(event, names.enemies) };
     }
     case 'event':
       return { type: '前置剧情触发', label: '前置剧情结束后' };

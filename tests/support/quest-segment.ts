@@ -399,14 +399,15 @@ export function createQuestSegment(questId: string, options: QuestSegmentOptions
         await h.idle();
         await spawnEnemyForSegment(h, change.enemyId);
         await h.idle();
+        const captureRatio = Math.max(0.01, (change.captureBelowPercent - 1) / 100);
         try {
-          await h.damage(change.enemyId, 0.25);
+          await h.damage(change.enemyId, captureRatio);
         } catch (error) {
-          if (!damageEncounterEnemy(h, change.enemyId, 0.25)) throw error;
+          if (!damageEncounterEnemy(h, change.enemyId, captureRatio)) throw error;
           await h.idle();
         }
         await h.idle();
-        const captured = h.entities().find(entity => entity.id.startsWith('quest-target:')
+        const captured = h.entities().find(entity => entity.captureSourceId !== undefined
           && (goal.characterId ? entity.characterId === goal.characterId : entity.actor === goal.target));
         assert.ok(captured, `任务 ${quest.id} 的目标 ${goal.id} 残血后没有生成捕捉实体`);
         await interactWith(h, captured);

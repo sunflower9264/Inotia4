@@ -5,7 +5,7 @@ import type { InnRestQuote } from './inns.ts';
 import type { Session, StoryCommitReceipt } from './session.ts';
 import { storyCommitCommands } from './story-commit.ts';
 import { StoryEventWatcher } from './story-event-watcher.ts';
-import type { StoryCommand, StoryEvent, StoryNode, StoryTriggerSource } from './story-graph.ts';
+import { battleTriggerKey, type StoryCommand, type StoryEvent, type StoryNode, type StoryTriggerSource } from './story-graph.ts';
 import { runEntityInteraction, runHealerVisit, runInnkeeperVisit, type StoryNpcInteractionHost } from './story-npc-interactions.ts';
 import type { StoryPresentationPort, StoryStage, StoryStageSnapshot } from './story-performance.ts';
 import type { StoryPreparationCursor } from './story-preparation.ts';
@@ -117,7 +117,7 @@ export class StoryDirector {
     this.observedVisitorReleaseRevision = session.visitorReleaseRevision;
     this.runtime = this.createRuntime(campaign);
     this.unsubscribeDefeats = session.subscribeDefeats(enemy => {
-      void this.notify('battle', 'defeat:' + enemy, session.storyWorld.currentLocation?.map).catch(error => {
+      void this.notify('battle', battleTriggerKey({ kind: 'defeat', enemy }), session.storyWorld.currentLocation?.map).catch(error => {
         this.notifyError(error);
       });
     });

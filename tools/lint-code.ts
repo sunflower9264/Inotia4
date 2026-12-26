@@ -56,6 +56,7 @@ const ALLOWED_URL_LITERALS = new Set<string>(['http://www.w3.org/2000/svg']);
 
 const STALE_WORK_REF = new RegExp('\\bwork/(?:findings|tools)/');
 const TS_SUPPRESSION_REF = /@ts-(?:ignore|expect-error|nocheck)\b/;
+const CONTENT_ID_LITERAL = /^(?:(?:quest|event|npc)-[a-z0-9-]*\d+|enemy-[a-z0-9]+(?:-[a-z0-9]+)*-\d+|story-(?:npc|enemy)-[a-z0-9-]+)$/;
 
 function isPropertyOrDeclName(id: ts.Identifier): boolean {
   const parent = id.parent;
@@ -248,6 +249,15 @@ export function lintCode(rootDir: string, onlyFiles?: readonly string[]): LintVi
 
       if (isSrcOrTools && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && STALE_WORK_REF.test(node.text)) {
         violations.push({ file: rel, line, rule: 'no-stale-work-ref', message: 'Stale work/findings or work/tools string reference' });
+      }
+
+      if (isSrcNonGenerated && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && CONTENT_ID_LITERAL.test(node.text)) {
+        violations.push({
+          file: rel,
+          line,
+          rule: 'no-content-id-literal',
+          message: `Content identifier "${node.text}" is hardcoded; declare it in public/content or derive it from parsed content`,
+        });
       }
 
       if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && isInSrc) {

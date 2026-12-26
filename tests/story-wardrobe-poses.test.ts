@@ -256,6 +256,7 @@ test('equipped hero and in-party companions keep worn hats across live poses, he
   const homeMap: WorldMap = {
     id: 'home',
     name: '营地',
+    climate: 'sheltered',
     width: 128,
     height: 128,
     tileSize: 16,

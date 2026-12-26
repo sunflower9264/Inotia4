@@ -339,7 +339,7 @@ export class SessionQuestCoordinator {
     return this.waitingGoalEntries(questBook, target, characterId).length > 0;
   }
 
-  findWeakenTarget(questBook: QuestBook, enemyId: string): { quest: CampaignQuest; change: NonNullable<CampaignQuest['targetChanges']>[number] } | undefined {
+  findWeakenTarget(questBook: QuestBook, enemyId: string, before: number, after: number, maximum: number): { quest: CampaignQuest; change: NonNullable<CampaignQuest['targetChanges']>[number] } | undefined {
     for (const id of questBook.runningQuestIds) {
       if (this.status(questBook, id) !== 'active') continue;
       const quest = this.definition(id);
@@ -347,6 +347,8 @@ export class SessionQuestCoordinator {
       const progress = questBook.state(id)?.goals;
       for (const change of quest.targetChanges) {
         if (change.enemyId !== enemyId) continue;
+        const threshold = Math.trunc((maximum * change.captureBelowPercent) / 100);
+        if (!(after <= 0 || (before > threshold && after <= threshold))) continue;
         const required = quest.goals.find(goal => goal.id === change.goal)?.quantity ?? 0;
         if ((progress?.[change.goal] ?? 0) < required) return { quest, change };
       }

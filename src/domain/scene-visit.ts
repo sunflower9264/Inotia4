@@ -92,7 +92,7 @@ export function prepareSceneVisit(inputs: SceneVisitInputs, map: WorldMap, playe
     actors.push(actor); register(actor, 'party');
   }
   const roster = new WorldEnemyRoster(session, map, (campaign.enemyPlacements ?? []).filter(enemy => enemy.map === map.id),
-    new QuestEnemyWatch(session, drops.questItems), random);
+    new QuestEnemyWatch(session, drops.questItems), random, drops.breakables);
   const enemyPositions = new Map<string, { x: number; y: number }>();
   for (const placed of roster.enemies) {
     const definition = battleCatalog.enemies.find(enemy => enemy.id === placed.enemyId);

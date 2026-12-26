@@ -80,6 +80,7 @@ export function makeTestMap(id: string, patch: Partial<WorldMap> = {}): WorldMap
   return {
     id,
     name: id,
+    climate: 'sheltered',
     width: 320,
     height: 320,
     tileSize: 16,

@@ -450,13 +450,9 @@ export function buildContentSourceIndexes(content: QuestHarnessContent): Content
         if (cmd.type === 'item-give' || cmd.type === 'item-drop') pushUnique(eventsGivingItem, cmd.item, ev);
         if (cmd.type === 'flag') {
           pushUnique(eventsSettingFlag, `${cmd.flag}=${cmd.value ?? true}`, ev);
-          const locMatch = /^quest-npc-located-(npc-\d+)$/.exec(cmd.flag);
-          if (locMatch && (cmd.value ?? true)) pushUnique(eventsPlacingChar, locMatch[1]!, ev);
         }
         if (cmd.type === 'world' && cmd.command.kind === 'flag') {
           pushUnique(eventsSettingFlag, `${cmd.command.id}=${cmd.command.value}`, ev);
-          const locMatch = /^quest-npc-located-(npc-\d+)$/.exec(cmd.command.id);
-          if (locMatch && cmd.command.value) pushUnique(eventsPlacingChar, locMatch[1]!, ev);
         }
         if (cmd.type === 'encounter') {
           for (const sp of cmd.encounter.spawns) pushUnique(eventsSpawningEnemy, sp.enemyId, ev);
@@ -487,15 +483,6 @@ export function buildContentSourceIndexes(content: QuestHarnessContent): Content
                 ev.map;
           const remMap = cmd.command.mapFromStage ? stageMap ?? cmd.command.map : cmd.command.map;
           if (remMap) pushUnique(eventsHidingActorOnMap, `${remMap}\0${cmd.command.characterId}`, ev);
-        }
-        if (cmd.type === 'world' && cmd.command.kind === 'remove') {
-          const remMatch = /^quest-npc-located-(npc-\d+)$/.exec(cmd.command.id);
-          if (remMatch) {
-            const cid = remMatch[1]!;
-            for (const m of mapsByChar.get(cid) ?? []) {
-              pushUnique(eventsHidingActorOnMap, `${m}\0${cid}`, ev);
-            }
-          }
         }
       }
     }

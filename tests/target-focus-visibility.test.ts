@@ -48,6 +48,7 @@ async function focusWorld() {
   const map: WorldMap = {
     id: 'focus-map',
     name: 'focus-map',
+    climate: 'sheltered',
     width: 320,
     height: 320,
     tileSize: 16,

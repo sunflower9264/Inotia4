@@ -583,6 +583,7 @@ export const battle = shape<BattleCatalog>({
     behavior,
     basicAttack: nullable(binding),
     displayOnlyReason: optional(text),
+    friendlySummonRole: optional(oneOf('hell-soldier', 'beast')),
     defeatPresentation: optional(oneOf('vanish')),
   })),
   attackEffects: record(object({

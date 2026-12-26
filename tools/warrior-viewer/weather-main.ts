@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { resolveMapClimate, type MapClimate } from '../../src/domain/weather-climate.ts';
+import type { MapClimate } from '../../src/domain/content.ts';
 import {
   WEATHER_EFFECTS,
   WEATHER_TUNING_DEFAULTS,
@@ -27,7 +27,7 @@ interface MapDocument {
   height: number;
   ground: string;
   canopy?: string;
-  climate?: MapClimate;
+  climate: MapClimate;
 }
 
 interface MapAsset {
@@ -356,6 +356,9 @@ async function loadMapAsset(reference: MapReference): Promise<MapAsset> {
   const cached = loadedMapCache.get(reference.id);
   if (cached) return cached;
   const document = await readJson<MapDocument>(`/${reference.file}`);
+  if (document.climate !== 'snow' && document.climate !== 'outdoor' && document.climate !== 'sheltered') {
+    throw new Error(`地图 ${reference.id} 缺少有效的 climate 字段`);
+  }
   const groundImage = await loadImage(`/${document.ground}`);
   const canopyImage = document.canopy ? await loadImage(`/${document.canopy}`) : undefined;
   const asset: MapAsset = {
@@ -363,7 +366,7 @@ async function loadMapAsset(reference: MapReference): Promise<MapAsset> {
     label: reference.name,
     width: document.width,
     height: document.height,
-    climate: resolveMapClimate({ id: reference.id, climate: document.climate }),
+    climate: document.climate,
     groundImage,
     canopyImage,
     groundKey: `weather-map-${reference.id}-ground`,

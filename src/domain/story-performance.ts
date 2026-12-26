@@ -52,7 +52,7 @@ type StoryObjectCommand = Extract<StoryWorldCommand, { kind: 'place' | 'remove-c
 
 export type PerformanceAction =
   | StoryStage
-  | { type: 'appear'; target: string; x: number; y: number; facing: Facing; mode?: 'reuse' | 'create'; worldEntityId?:string }
+  | { type: 'appear'; target: string; x: number; y: number; facing: Facing; mode?: 'reuse' | 'create'; worldEntityId?: string; flip?: boolean; scenery?: boolean }
   | { type: 'world-object'; command: StoryObjectCommand; target?: string; mode?: 'reuse' | 'create' }
   /** 原地显形：不改变位置，只让已经站在台上但不可见的角色出现。 */
   | { type: 'show'; target: string }

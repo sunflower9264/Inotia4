@@ -130,8 +130,7 @@ export class StoryStageScene extends Phaser.Scene {
   private isWorldEnemy(actor: SceneActorState, stage: StoryStageSnapshot): boolean {
     if (actor.enemyId || actor.ref.source === 'combat') return true;
     const aliases = new Set(stage.bindings.filter(([, id]) => id === actor.id).map(([alias]) => alias));
-    return stage.cast.some(member => member.binding === 'world' && aliases.has(member.id)
-      && (!!member.enemyId || member.actor.startsWith('enemy-')));
+    return stage.cast.some(member => member.binding === 'world' && aliases.has(member.id) && !!member.enemyId);
   }
   private createMemberWardrobe(): Wardrobe {
     return new Wardrobe(

@@ -1079,13 +1079,12 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
         break;
       }
       case 'battle': {
-        const key = event.key ?? '';
         assert.ok(
-          !key.startsWith('health-below-30:') && !key.startsWith('defeat:'),
+          event.battleTrigger?.kind === 'encounter',
           `干净测试运行时要求直接使用 director/session 推进战斗事件：${event.id}`,
         );
         travelToMapEntrance(mapId);
-        fired = await director.notify('battle', key, mapId);
+        fired = await director.notify('battle', event.battleTrigger.encounter, mapId);
         break;
       }
       case 'choice': {

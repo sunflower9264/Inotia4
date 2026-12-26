@@ -550,7 +550,7 @@ export class Bag {
     const definition = this.catalog.items[source.item], use = definition.use;
     if (!use) throw new Error('此物品不能直接使用');
     if (USE_HANDLING[use.kind] === 'ui') throw new Error(USE_INTERFACE_ONLY);
-    const unimplemented = unimplementedItemUse(source.item, definition);
+    const unimplemented = unimplementedItemUse(definition);
     if (unimplemented) throw new Error(unimplemented);
     if (use.kind === 'unseal') return this.unsealSkill(source, random);
     if (['enchant', 'socket', 'purify'].includes(use.kind)) {
@@ -570,7 +570,7 @@ export class Bag {
     const useMessage = this.rules?.applyUse(source, target ? this.instances.get(target) : undefined, learnedSkill, memberId);
     if (useMessage) result.message = useMessage;
     switch (use.kind) {
-      case 'consume': case 'merchant': break;
+      case 'skill-point': case 'merchant': break;
       case 'enchant': {
         const entry = this.instances.get(target!)!, outcome = enchantOutcome;
         if (outcome) { entry.enhancement = outcome.level; result.message = outcome.message; }

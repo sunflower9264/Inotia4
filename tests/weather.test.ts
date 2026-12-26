@@ -20,7 +20,6 @@ import {
 } from '../src/domain/weather.ts';
 import {
   DEFAULT_OUTDOOR_RAIN_CHANCE,
-  resolveMapClimate,
   resolveMapPrecipitation,
 } from '../src/domain/weather-climate.ts';
 import { displaySettings } from '../src/application/display-settings.ts';
@@ -563,16 +562,17 @@ test('resolveColorDodgeBlendMode handles Phaser 4.2.1 off-by-one bug, normal ren
 
 test('createMapWeather renders above canopy, clips to map bounds, uses two passes for lantern-glow, toggles live, and cleans up safely', () => {
   const run = createFakeScene({ buggyAddBlendMode: true });
-  const empty = createMapWeather(run.scene, { width: 400, height: 480, weather: undefined });
+  const empty = createMapWeather(run.scene, { width: 400, height: 480, climate: 'sheltered', weather: undefined });
   empty.update(1000);
   empty.setEnabled(false);
   empty.destroy();
   assert.equal(run.images.length, 0);
   assert.equal(run.createdCanvasCount(), 0, '无天气地图不创建任何程序化纹理');
 
-  const map: Pick<WorldMap, 'width' | 'height' | 'weather'> = {
+  const map: Pick<WorldMap, 'width' | 'height' | 'climate' | 'weather'> = {
     width: 400,
     height: 480,
+    climate: 'sheltered',
     weather: [
       { kind: 'lantern-glow', x: 176, y: 144 },
       { kind: 'fog', x: 160, y: 336 },
@@ -628,6 +628,7 @@ test('createMapWeather keeps out-of-bounds sprites hidden across toggles until t
   const handle = createMapWeather(run.scene, {
     width: 400,
     height: 480,
+    climate: 'sheltered',
     weather: [{ kind: 'fog', x: -120, y: 240 }],
   });
   assert.equal(run.images[0]!.visible, false, '完全越界的天气精灵初始化隐藏');
@@ -643,9 +644,10 @@ test('createMapWeather keeps out-of-bounds sprites hidden across toggles until t
 });
 
 test('createMapWeather defers texture and sprite allocation when created disabled and rolls back on failure', () => {
-  const map: Pick<WorldMap, 'width' | 'height' | 'weather'> = {
+  const map: Pick<WorldMap, 'width' | 'height' | 'climate' | 'weather'> = {
     width: 400,
     height: 480,
+    climate: 'sheltered',
     weather: [{ kind: 'fog', x: 100, y: 100 }, { kind: 'sunbeam', x: 200, y: 150 }],
   };
 
@@ -905,6 +907,7 @@ test('WorldScene advances weather only while canCombatControl is true and cleans
   const handle = createMapWeather(scene as unknown as Phaser.Scene, {
     width: 400,
     height: 480,
+    climate: 'sheltered',
     weather: [{ kind: 'fog', x: 160, y: 240 }],
   }, { enabled: displaySettings.weather });
   let unsubscribed = 0;
@@ -936,6 +939,7 @@ test('WorldScene advances weather only while canCombatControl is true and cleans
   const secondHandle = createMapWeather(scene as unknown as Phaser.Scene, {
     width: 400,
     height: 480,
+    climate: 'sheltered',
     weather: [{ kind: 'fog', x: 160, y: 240 }],
   });
   let secondUnsubscribed = 0;
@@ -953,35 +957,22 @@ test('WorldScene advances weather only while canCombatControl is true and cleans
   assert.equal(fake.images[1]!.destroyed, true);
 });
 
-test('resolveMapClimate reads declarative map.climate and defaults to sheltered', () => {
-  assert.equal(resolveMapClimate({ id: 'snow-valley', climate: 'snow' }), 'snow');
-  assert.equal(resolveMapClimate({ id: 'starter-field', climate: 'outdoor' }), 'outdoor');
-  assert.equal(resolveMapClimate({ id: 'starter-town', climate: 'sheltered' }), 'sheltered');
-  assert.equal(resolveMapClimate({ id: 'unnamed-room' }), 'sheltered');
-  assert.equal(resolveMapClimate('raw-map-id'), 'sheltered');
-  assert.equal(resolveMapClimate(undefined), 'sheltered');
-});
-
 test('resolveMapPrecipitation makes snow permanent, outdoor rain probabilistic and toggleable, and sheltered maps dry', () => {
-  const snowMap = { id: 'snow-valley', climate: 'snow' as const };
-  const outdoorMap = { id: 'starter-field', climate: 'outdoor' as const };
-  const shelteredMap = { id: 'starter-town', climate: 'sheltered' as const };
+  assert.equal(resolveMapPrecipitation('snow', { random: () => 0.99 }), 'snow');
+  assert.equal(resolveMapPrecipitation('snow', { allowRandomRain: false, random: () => 0.99 }), 'snow');
 
-  assert.equal(resolveMapPrecipitation(snowMap, { random: () => 0.99 }), 'snow');
-  assert.equal(resolveMapPrecipitation(snowMap, { allowRandomRain: false, random: () => 0.99 }), 'snow');
+  assert.equal(resolveMapPrecipitation('outdoor', { random: () => 0 }), 'rain');
+  assert.equal(resolveMapPrecipitation('outdoor', { random: () => DEFAULT_OUTDOOR_RAIN_CHANCE - 1e-6 }), 'rain');
+  assert.equal(resolveMapPrecipitation('outdoor', { random: () => DEFAULT_OUTDOOR_RAIN_CHANCE }), null);
+  assert.equal(resolveMapPrecipitation('outdoor', { random: () => 0.99 }), null);
+  assert.equal(resolveMapPrecipitation('outdoor', { rainChance: 0.6, random: () => 0.5 }), 'rain');
+  assert.equal(resolveMapPrecipitation('outdoor', { rainChance: 0.6, random: () => 0.6 }), null);
+  assert.equal(resolveMapPrecipitation('outdoor', { allowRandomRain: false, random: () => 0 }), null);
 
-  assert.equal(resolveMapPrecipitation(outdoorMap, { random: () => 0 }), 'rain');
-  assert.equal(resolveMapPrecipitation(outdoorMap, { random: () => DEFAULT_OUTDOOR_RAIN_CHANCE - 1e-6 }), 'rain');
-  assert.equal(resolveMapPrecipitation(outdoorMap, { random: () => DEFAULT_OUTDOOR_RAIN_CHANCE }), null);
-  assert.equal(resolveMapPrecipitation(outdoorMap, { random: () => 0.99 }), null);
-  assert.equal(resolveMapPrecipitation(outdoorMap, { rainChance: 0.6, random: () => 0.5 }), 'rain');
-  assert.equal(resolveMapPrecipitation(outdoorMap, { rainChance: 0.6, random: () => 0.6 }), null);
-  assert.equal(resolveMapPrecipitation(outdoorMap, { allowRandomRain: false, random: () => 0 }), null);
-
-  assert.equal(resolveMapPrecipitation(shelteredMap, { random: () => 0 }), null);
-  assert.equal(resolveMapPrecipitation({ id: 'default-room' }, { random: () => 0, rainChance: 1 }), null);
-  assert.equal(resolveMapPrecipitation(shelteredMap, { forced: 'rain' }), 'rain');
-  assert.equal(resolveMapPrecipitation(snowMap, { forced: null }), null);
+  assert.equal(resolveMapPrecipitation('sheltered', { random: () => 0 }), null);
+  assert.equal(resolveMapPrecipitation('sheltered', { random: () => 0, rainChance: 1 }), null);
+  assert.equal(resolveMapPrecipitation('sheltered', { forced: 'rain' }), 'rain');
+  assert.equal(resolveMapPrecipitation('snow', { forced: null }), null);
 });
 
 test('precipitation coexistence suppresses sunbeam/sunspot during rain while keeping fog/shade/lantern/cloud and all placements in snow', () => {
@@ -1011,7 +1002,6 @@ test('precipitation coexistence suppresses sunbeam/sunspot during rain while kee
 
   const rainyRun = createFakeScene();
   const rainyHandle = createMapWeather(rainyRun.scene, {
-    id: 'starter-field',
     climate: 'outdoor',
     width: 400,
     height: 480,
@@ -1031,7 +1021,6 @@ test('precipitation coexistence suppresses sunbeam/sunspot during rain while kee
 
   const dryRun = createFakeScene();
   const dryHandle = createMapWeather(dryRun.scene, {
-    id: 'starter-field',
     climate: 'outdoor',
     width: 400,
     height: 480,
@@ -1054,7 +1043,6 @@ test('precipitation coexistence suppresses sunbeam/sunspot during rain while kee
     { kind: 'sunspot', x: 240, y: 220 },
   ];
   const snowHandle = createMapWeather(snowRun.scene, {
-    id: 'snow-valley',
     climate: 'snow',
     width: 400,
     height: 480,
@@ -1075,7 +1063,6 @@ test('createMapWeather handles precipitation-only snow maps, depths, lazy alloca
 
   const snowOnlyRun = createFakeScene();
   const snowOnly = createMapWeather(snowOnlyRun.scene, {
-    id: 'snow-peak',
     climate: 'snow',
     width: 480,
     height: 360,
@@ -1128,7 +1115,6 @@ test('createMapWeather handles precipitation-only snow maps, depths, lazy alloca
 
   const lazyRun = createFakeScene();
   const lazySnow = createMapWeather(lazyRun.scene, {
-    id: 'snow-peak',
     climate: 'snow',
     width: 480,
     height: 360,
@@ -1205,7 +1191,6 @@ test('WorldScene.update pauses mapWeather while locked (!canCombatControl) and r
   });
 
   const handle = createMapWeather(scene as unknown as Phaser.Scene, {
-    id: 'snow-peak',
     climate: 'snow',
     width: 480,
     height: 360,

@@ -1,7 +1,7 @@
 import type { Campaign } from './campaign.ts';
 import type { EntityPlacement, WorldMap } from './content.ts';
 import type { StoryEvent } from './story-graph.ts';
-import { storyExitTargets } from './story-graph.ts';
+import { battleTriggerEnemy, storyExitTargets } from './story-graph.ts';
 import type { StoryCondition } from './story-condition.ts';
 import { storyReachableMaps } from './story-script.ts';
 
@@ -48,12 +48,6 @@ export function localStoryScripts({ campaign, map, entities = [], completedEvent
   const actorOnMap = (actor: string | undefined, characterId?: string): boolean => local.some(entity =>
     (actor === undefined || entity.actor === actor) &&
     (characterId === undefined || (entity.characterId ?? entity.actor) === characterId));
-  const battleEnemy = (key: string | undefined): string | undefined => {
-    if (!key) return undefined;
-    if (key.startsWith('defeat:')) return key.slice('defeat:'.length);
-    if (key.startsWith('health-below-30:')) return key.slice('health-below-30:'.length);
-    return undefined;
-  };
   const quests = new Map(campaign.quests.map(quest => [quest.id, quest]));
   const placeHere = (place: { type: string; map?: string; spots?: readonly { map: string }[] } | undefined): boolean =>
     place?.type === 'fixed' ? place.map === map.id
@@ -81,7 +75,7 @@ export function localStoryScripts({ campaign, map, entities = [], completedEvent
     } else if (event.source === 'interaction') {
       if (event.key === undefined || local.some(entity => entity.actor === event.key)) scripts.add(event.script);
     } else if (event.source === 'battle') {
-      const enemy = battleEnemy(event.key);
+      const enemy = battleTriggerEnemy(event.battleTrigger);
       if (enemy !== undefined && enemies.has(enemy)) scripts.add(event.script);
     } else if (event.source === 'quest' && questStatus) {
       const ids = conditionQuestIds(event.condition);

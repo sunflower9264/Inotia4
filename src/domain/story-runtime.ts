@@ -1,4 +1,4 @@
-import { MAX_STORY_CALL_DEPTH, STORY_TRIGGER_SOURCES, validateStoryGraph } from './story-graph.ts';
+import { MAX_STORY_CALL_DEPTH, STORY_TRIGGER_SOURCES, battleTriggerEnemy, eventBattleKey, validateStoryGraph } from './story-graph.ts';
 import type { StoryCommand, StoryEvent, StoryGraph, StoryNode, StoryNodeRef, StoryTriggerSource } from './story-graph.ts';
 import type { StoryCondition } from './story-condition.ts';
 import { validateStoryStageSnapshot, type StoryStage, type StoryStageSnapshot } from './story-performance.ts';
@@ -138,14 +138,12 @@ export interface SupersededWaitingEncounter {
 }
 
 function battleEventTargetEnemy(event: StoryEvent | undefined): string | undefined {
-  if (!event || event.source !== 'battle' || !event.key) return undefined;
-  if (event.key.startsWith('defeat:')) return event.key.slice('defeat:'.length);
-  if (event.key.startsWith('health-below-30:')) return event.key.slice('health-below-30:'.length);
-  return undefined;
+  if (!event || event.source !== 'battle') return undefined;
+  return battleTriggerEnemy(event.battleTrigger);
 }
 
 /**
- * 找出已被后续剧情（`defeat:` / `health-below-30:` 战斗事件，或全部遭遇怪已确认击杀后紧接着的任务切图事件）
+ * 找出已被后续剧情（击败 / 血量阈值战斗事件，或全部遭遇怪已确认击杀后紧接着的任务切图事件）
  * 接管收尾、却仍停在 `waiting` 的遭遇运行。在对应事件完成或读档恢复时同步按 `won` 结清，避免永久挂起阻塞检查点。
  */
 export function findSupersededWaitingEncounters(
@@ -408,7 +406,7 @@ export class StoryRuntime {
       });
       if (this.port.validOccurrence?.(occurrence, event) === false) continue;
       if (this.port.eventAllowed?.(event) === false) continue;
-      const expectedKey = event.source === 'near' && occurrence.entity !== undefined ? event.id : event.key ?? (event.source === 'near' ? event.nearCharacterId ?? event.near : event.source === 'region' ? event.id : undefined);
+      const expectedKey = event.source === 'near' && occurrence.entity !== undefined ? event.id : eventBattleKey(event) ?? (event.source === 'near' ? event.nearCharacterId ?? event.near : event.source === 'region' ? event.id : undefined);
       if ((expectedKey !== undefined && expectedKey !== occurrence.key) || (event.map !== undefined && event.map !== occurrence.map)
         || (event.entity !== undefined && event.entity !== occurrence.entity) || this.handled(event, occurrence)
         || (event.condition && !this.port.evaluate(event.condition))) continue;

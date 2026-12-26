@@ -1,6 +1,6 @@
 import type { Campaign, CampaignQuest } from '../domain/campaign.ts';
 import type { Facing, QuestStatus, TravelDestination } from '../domain/content.ts';
-import { evaluateStoryCondition, type StoryCondition } from '../domain/story-condition.ts';
+import { evaluateStoryCondition, storyConditionReferences, type StoryCondition } from '../domain/story-condition.ts';
 import {
   storyExitTargets,
   type StoryCommand,
@@ -449,11 +449,7 @@ export function entryChoices(condition: StoryCondition | undefined): Extract<Sto
 }
 
 export function conditionReferencesFlag(condition: StoryCondition | undefined, flag: string): boolean {
-  let found = false;
-  visitCondition(condition, value => {
-    if (value.type === 'flag' && value.flag === flag) found = true;
-  });
-  return found;
+  return storyConditionReferences(condition).flags.has(flag);
 }
 
 export function persistentWorldCommand(command: StoryWorldCommand, map: string): StoryWorldCommand | undefined {

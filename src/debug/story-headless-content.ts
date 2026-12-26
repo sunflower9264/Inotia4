@@ -3,7 +3,7 @@ import type { QuestItemSpawn, WorldMap } from '../domain/content.ts';
 import type { DropCatalog } from '../domain/drops.ts';
 import type { QuestCommand } from '../domain/quest-book.ts';
 import type { StoryCondition } from '../domain/story-condition.ts';
-import type { StoryCommand, StoryEvent } from '../domain/story-graph.ts';
+import type { StoryEvent } from '../domain/story-graph.ts';
 
 export interface HeadlessIndexes {
   questById: Map<string, CampaignQuest>;
@@ -59,23 +59,6 @@ export function positiveEventRefs(condition: StoryCondition | undefined, negated
   return out;
 }
 
-/** 剧情事件用 flag 或 world place 摆放角色；两处索引共用同一套判定。 */
-function collectCharacterPlacement(target: Map<string, StoryEvent[]>, command: StoryCommand, event: StoryEvent): void {
-  const locatedFlag = (id: string, value: boolean | undefined): void => {
-    const located = /^quest-npc-located-(npc-\d+)$/.exec(id);
-    if (located && (value ?? true)) pushUnique(target, located[1]!, event);
-  };
-  if (command.type === 'flag') {
-    locatedFlag(command.flag, command.value);
-    return;
-  }
-  if (command.type !== 'world') return;
-  if (command.command.kind === 'flag') locatedFlag(command.command.id, command.command.value);
-  else if (command.command.kind === 'place' && command.command.scope !== 'visit' && command.command.entity.characterId) {
-    pushUnique(target, command.command.entity.characterId, event);
-  }
-}
-
 function indexDeclarativeCharacterPlacements(
   campaign: Campaign,
   eventById: ReadonlyMap<string, StoryEvent>,
@@ -125,7 +108,6 @@ export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessInd
         if (command.type === 'world' && command.command.kind === 'flag') {
           pushUnique(eventsSettingFlag, `${command.command.id}=${command.command.value}`, event);
         }
-        collectCharacterPlacement(eventsPlacingCharacter, command, event);
         if (command.type === 'world' && command.command.kind === 'enemy-location') pushUnique(eventsSpawningEnemy, command.command.enemyId, event);
         if (command.type === 'world' && command.command.kind === 'enemy-availability' && command.command.available) pushUnique(eventsSpawningEnemy, command.command.enemyId, event);
       }

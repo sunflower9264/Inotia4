@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: DOM/Phaser 双层界面、衣柜合成与渲染生命周期
-updated: 2026-12-16
+updated: 2026-12-25
 sources:
   - src/main.ts
   - src/application/browser-lifecycle.ts
@@ -119,5 +119,5 @@ related:
   - **脚下选中圈与头顶高深度标记**：脚下绿/红圈（`TargetFocus`，24×18 独立常驻小图，深度 `y - 0.5`）换目标按真实时间做 567ms 脉冲；NPC 任务与近身气泡图标（`QuestMarker`）画在高于树冠 `10000` 的独立深度 `10001`，仅随有标记角色的移动或任务版本变化更新，不挂人物容器、不逐帧扫全图。
   - **环境雾、光影与内容驱动雨雪降水（天气层，`domain/weather*.ts`、`rendering/weather-*.ts`、`rendering/map-weather.ts`）**：
     - 地图 `weather` 摆放（`fog`、`cloud-shadow`、`sunbeam`、`sunspot`、`lantern-glow`、`shade`）画在树冠之上、任务图标之下的 `MAP_WEATHER_DEPTH = 10000.5`，并经 Phaser 原生 `setCrop` 裁切到 `[0, map.width] × [0, map.height]` 防止宽屏黑边溢光；6 种纹理在天气开启时按需程序化合成并缓存为 `CanvasTexture`（`color-dodge` 光斑走 WebGL 自定义混合 `[DST_COLOR, ONE]`），`fog` 与 `cloud-shadow` 按 `1000 / 120 px/s` 水平漂移并在 `[-50, mapWidth + 50]` 绕回。
-    - 降水气候完全由地图 JSON 的 `climate` 字段声明（`resolveMapClimate` 识别 `'snow'` 常驻下雪、`'outdoor'` 探索进图按 `DEFAULT_OUTDOOR_RAIN_CHANCE = 0.35` 随机下雨、缺省 `'sheltered'` 室内/洞穴不下雨雪；剧情舞台关闭随机下雨保持确定性）。下雨时通过 `filterWeatherPlacementsForPrecipitation` 抑制同图的 `sunbeam` 与 `sunspot`，同时保留 `fog`、`shade`、`lantern-glow`、`cloud-shadow` 共存；下雪保留原有摆放。
+    - 降水气候完全由地图 JSON 的必填 `climate` 字段声明（`'snow'` 常驻下雪、`'outdoor'` 探索进图按 `DEFAULT_OUTDOOR_RAIN_CHANCE = 0.35` 随机下雨、`'sheltered'` 室内/洞穴不下雨雪；`src/domain/weather-climate.ts` 只保留判定规则，剧情舞台关闭随机下雨保持确定性）。下雨时通过 `filterWeatherPlacementsForPrecipitation` 抑制同图的 `sunbeam` 与 `sunspot`，同时保留 `fog`、`shade`、`lantern-glow`、`cloud-shadow` 共存；下雪保留原有摆放。
     - 雨雪下落粒子画在 `MAP_WEATHER_PRECIPITATION_DEPTH = 10000.6`（雪花经 `MapBoundsClipProcessor`、雨丝经 `alpha` 回调严格裁切至 `[0, map.width] × [0, map.height]` 防黑边溢出），雨滴地面溅射水花与雪花落地轻融画在 `MAP_WEATHER_GROUND_DEPTH = -9999`；`WorldScene` 在失控或剧情舞台遮挡时调用 `mapWeather.setPaused` 冻结漂移与粒子，`displaySettings.weather` 关闭时延迟物化并实时显隐暂停。

@@ -27,7 +27,7 @@ export interface CampaignQuest extends QuestRules {
   storyEventIds?:string[];
   /** 后续任务；由 next:quest-A:quest-B 链式脚本生成。加载时由校验器强制必填。 */
   nextQuestIds?:string[];
-  targetChanges?:{goal:string;enemyId:string;actor:string;removeAfterInteraction:boolean;changedText:string;interactText:string}[];
+  targetChanges?:{goal:string;enemyId:string;actor:string;removeAfterInteraction:boolean;changedText:string;interactText:string;captureBelowPercent:number}[];
   guidance:QuestGuidance;
   acceptance?:QuestAcceptance;
   offerScript?:string|null;

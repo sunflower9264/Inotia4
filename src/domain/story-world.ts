@@ -7,6 +7,7 @@ export interface StoryEntityState {
   actor?: string;
   characterId?: string;
   authority?: PlacementAuthority;
+  captureSourceId?: string;
   mapVisit?: number;
   x?: number;
   y?: number;
@@ -385,7 +386,7 @@ export class StoryWorldState {
       case 'show': case 'hide': case 'remove': {
         if (command.kind === 'show' && this.isPermanentlyRemoved(command.id)) return;
         const previous = this.entities.get(command.id);
-        // 仅持久摆放记永久墓碑；visit 级瞬态（如残血捕捉目标 quest-target:*）同格再次生成必须照常生效。
+        // 仅持久摆放记永久墓碑；visit 级瞬态（如残血捕捉目标）同格再次生成必须照常生效。
         if (command.kind === 'remove' && previous && previous.mapVisit === undefined) this.rememberPermanentRemoval(previous);
         this.entities.set(command.id, {
           ...previous, id: command.id,
@@ -410,7 +411,11 @@ export class StoryWorldState {
       case 'travel': {
         if (!command.destination.map || !Number.isFinite(command.destination.x) || !Number.isFinite(command.destination.y)) throw new Error('剧情转场位置无效');
         if (this.location?.map !== command.destination.map) this.mapVisit++;
-        for (const entity of this.entities.values()) if (entity.mapVisit !== undefined && entity.mapVisit !== this.mapVisit) this.entities.delete(entity.id);
+        for (const entity of this.entities.values()) {
+          if (entity.mapVisit === undefined || entity.mapVisit === this.mapVisit) continue;
+          if (entity.captureSourceId === undefined) this.entities.delete(entity.id);
+          else { entity.removed = true; entity.visible = false; }
+        }
         for (const [id, enemy] of this.enemyLocations) if (enemy.mapVisit !== undefined && enemy.mapVisit !== this.mapVisit) this.enemyLocations.delete(id);
         for (const flag of [...this.flags]) if (flag.startsWith('["absent-actor-visit"')) {
           const value = JSON.parse(flag) as unknown[];
@@ -460,6 +465,7 @@ export class StoryWorldState {
       if (ids.some(id => !id) || new Set(ids).size !== ids.length) throw new Error('剧情' + name + '标识重复或无效');
     for (const entity of result.entities) {
       if (entity.characterId !== undefined && (typeof entity.characterId !== 'string' || !entity.characterId)) throw new Error('剧情人物身份无效');
+      if (entity.captureSourceId !== undefined && (typeof entity.captureSourceId !== 'string' || !entity.captureSourceId)) throw new Error('剧情捕捉来源无效');
       if (entity.authority !== undefined && !['registered', 'npc', 'story', 'static'].includes(entity.authority)) throw new Error('剧情角色来源无效');
       if (entity.mapVisit !== undefined && (!Number.isSafeInteger(entity.mapVisit) || entity.mapVisit < 0)) throw new Error('剧情临时物件访问版本无效');
       if ((entity.x !== undefined && !Number.isFinite(entity.x)) || (entity.y !== undefined && !Number.isFinite(entity.y))) throw new Error('剧情角色快照位置无效');

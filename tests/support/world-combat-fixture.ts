@@ -479,6 +479,7 @@ export async function createTestWorldCombat(options: TestWorldCombatOptions = {}
   const map: WorldMap = options.map ?? {
     id: 'test-map',
     name: 'test-map',
+    climate: 'sheltered',
     width: 320,
     height: 320,
     tileSize: 16,

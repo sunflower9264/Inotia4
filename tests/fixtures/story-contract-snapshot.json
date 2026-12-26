@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saveFormat": 2,
+  "saveFormat": 3,
   "saveIdentity": [
     "event:event-intro",
     "quest-goal:quest-starter-01/collect-core",

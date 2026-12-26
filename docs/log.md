@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-25] update | 同步内容规则全量字段化、结构化战斗触发器与 SAVE_FORMAT 3
+
+- **内容规则显式字段化**：任务奖励支持 `allowReserved`；`battle.json` 敌人支持 `friendlySummonRole` 取代硬编码召唤身份推断；`drops.json` 可破坏景物通过 `breakables[kind].enemyId` 声明对应敌人（可选 `breakables` 以便最小 Starter Pack 省略）；舞台世界敌人绑定改为显式 `enemyId`；移除 `src/application/placement-authority.ts` 前缀推断，要求 `placements`、`mapEntryPlacements` 与舞台 `worldEntityId` 绑定显式声明 `authority`；特殊消耗品改为 `use.kind: "skill-point"`，复活卷轴显式声明 `use.recoveryRate`；地图 `climate` 改为必填，收敛 `src/domain/weather-climate.ts` 仅保留降水判定规则。
+- **剧情与任务结构化升级**：`source: "battle"` 事件改用结构化 `battleTrigger`（`encounter` / `defeat` / `health-below`）取代 `key` 前缀；`targetChanges` 新增必填 `captureBelowPercent`，残血捕捉实体显式携带 `captureSourceId` 并在切图时以墓碑态收尾；`StoryCondition` 新增 `flag-count` 计数条件，`appear` 支持 `flip` / `scenery`；`tools/lint-code.ts` 新增 `no-content-id-literal` 规则禁止在 `src/` 硬编码内容标识；同步更新 `tools/audit-stage-context.ts`、`tools/audit-story-contract.ts`、`tools/derive-quest-places.ts` 与 `tools/warrior-viewer/`。
+- **存档版本与基线**：因 `captureSourceId` 存档字段与召唤/摆放恢复校验变更，递增 `SAVE_FORMAT` 至 `3`，并刷新 `tests/fixtures/story-contract-snapshot.json` 与相关 Wiki/护栏页。
+
 ## [2026-12-22] update | 同步人物显隐修复、按需物化与内容边界契约
 
 - **显隐单一真源与投影修复**：新增 `src/domain/world-entity-visibility.ts`，收口正式世界实体显隐判断（含宝箱渐隐与已拔古剑）；刷新签名按需纳入物品、金币与队伍修订号；舞台回接正式世界时存活单位保持落位与移动碰撞启用；在队剧情伙伴改为声明式隐藏同图 NPC 副本（移除舞台提交的永久 `remove-character` 写入，存档恢复口径变化，`SAVE_FORMAT` 升至 `2`）。

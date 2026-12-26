@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 剧情编排、任务状态机与电影舞台
-updated: 2026-12-22
+updated: 2026-12-25
 sources:
   - public/content
   - src/domain/content.ts
@@ -124,18 +124,20 @@ StoryDirector.project → WorldScene.projectStoryWorld()（委托 world-story-pr
 
 | 关键字段 | 语义与规则 |
 |---|---|
-| `availableWhen` | 开放条件（`StoryCondition`，定义在 `src/domain/story-condition.ts`）；支持 `quest`（`accepted` / `completed` / `settled`）、`event`、`encounter`（`active` / `won` / `lost`）、`choice`、`flag`、`world`、`money`（原始铜币下限 `atLeast`）与 `item`（指定物品背包持有数下限 `atLeast`） |
+| `availableWhen` | 开放条件（`StoryCondition`，定义在 `src/domain/story-condition.ts`）；支持 `quest`（`accepted` / `completed` / `settled`）、`event`、`encounter`（`active` / `won` / `lost`）、`choice`、`flag`、`flag-count`（按权累加标记计数并校验 `atLeast`/`atMost`）、`world`、`money`（原始铜币下限 `atLeast`）与 `item`（指定物品背包持有数下限 `atLeast`） |
 | `completion` | `talk`（接取即待交付）、`all`（全部目标达成后交付）、`story`（由 `script-ready` 推进后交付）；脚本结算命令 `script-complete` 支持可选 `skipHandover: true`（仅用于非重复任务的替代方案捷径交付）；经验直发使用 `{ type: "exp-give", amount }` |
 | `completeText` | 作者写好的任务完成台词（可选）；亮地图上的系统提示与环境旁白用 `presentation: "narration"`（复用经典底部对话框，隐藏立绘与说话人），黑幕独白/转场用 `presentation: "screen"`（无框居中黑幕旁白），两种旁白均强制 `actor: null`、`!portrait` 且 `speaker: ""` |
 | `repeat` | 可重复任务每次接取开启新周期，奖励收据每个任务只保留最新周期的一张防重 |
 | `interactionEvent` | 确认门任务显式指定承接点击/靠近的近身事件；由 `script-complete` 结算，取消确认后保留再次进入资格 |
 | `itemCompletion: "equipped-item-shortcut"` | 有序目标的穿戴快捷满足例外；常规物品目标随背包真实数量动态升降（数量减少可从 `ready` 退回 `active`） |
 | `handoverItems` / `onAcceptItems` | 交付扣除（固定 `quantity` 或 `all-matching`）与接取发放；奖励按主角职业分支选择 |
-| `rewards.items[].classIds` | 职业分支奖励必须覆盖该装备 `equipment.classes` 里的所有可玩职业 |
+| `rewards.items[].classIds` | 职业分支奖励必须覆盖该装备 `equipment.classes` 里的所有可玩职业；需放行保留物品时显式声明 `allowReserved: true` |
+| `targetChanges[].captureBelowPercent` | 残血捕捉任务的触发血量阈值（1–100 整数）；生成的临时交互实体显式携带 `captureSourceId` 关联敌人实例 |
+| `events[].battleTrigger` | `source: "battle"` 事件的必填结构化触发器（`encounter` / `defeat` / `health-below`），禁止再用 `key` 拼前缀 |
 | `places.available` / `places.ready` | 可接取 / 待交付任务允许出现的地图；任务槽与头顶图标按此门禁，避免多图同款 NPC 串任务 |
 
-- **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id`、摆放与敌怪落点 `id`、舞台世界实体绑定以及 `flag`/`choice` 标识均写入存档恢复引用；若改写标识或修改已有任务的目标定义，必须递增 `SAVE_FORMAT`（当前为 `2`），旧版本存档不再读取（见 [本地存档与云存档](save-and-cloud.md)）。
-- **角色摆放条件必填**：`campaign.json` 中角色摆放的 `condition` 不得省略，常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问，离图清理。静态地图 JSON 的 `entities` 禁止声明 `condition`，静态实体显隐统一写入 `campaign.entityRules`；`campaign.entityRules` 只作用于地图静态实体，不能指向 `campaign.placements` 或 `campaign.mapEntryPlacements` 中的角色，条件摆放的显隐直接写各自的 `condition`；事件的 `entity` 可引用地图静态实体、`campaign.placements` 或 `campaign.mapEntryPlacements`，存在性由引用校验按全部实体统一检查。
+- **标识稳定性**：任务 `id`、目标 `goals[].id`、事件 `id`、脚本名与节点 `id`、摆放与敌怪落点 `id`、舞台世界实体绑定以及 `flag`/`choice` 标识均写入存档恢复引用；若改写标识或修改已有任务的目标定义，必须递增 `SAVE_FORMAT`（当前为 `3`），旧版本存档不再读取（见 [本地存档与云存档](save-and-cloud.md)）。
+- **角色摆放条件与来源必填**：`campaign.json` 中 `placements` 与 `mapEntryPlacements` 必须显式声明 `authority`（`registered` / `npc` / `story` / `static`）与 `condition`，舞台 `cast` 绑定 `worldEntityId` 时同样必填 `authority`（不再按 ID 前缀推断），常驻显示显式写 `{"type":"always","value":true}`；`mapEntryPlacements` 在每次进图时采样，满足条件的实体以 `scope: "visit"` 加入本次访问，离图清理。静态地图 JSON 的 `entities` 禁止声明 `condition`，静态实体显隐统一写入 `campaign.entityRules`；`campaign.entityRules` 只作用于地图静态实体，不能指向 `campaign.placements` 或 `campaign.mapEntryPlacements` 中的角色，条件摆放的显隐直接写各自的 `condition`；事件的 `entity` 可引用地图静态实体、`campaign.placements` 或 `campaign.mapEntryPlacements`，存在性由引用校验按全部实体统一检查。
 - **正式世界实体按需物化**：进图与 `refreshState` 依据 `isWorldEntityVisible`（`src/domain/world-entity-visibility.ts`，综合地图缺席、实体规则、条件可见性、宝箱开启/渐隐与已拔古剑）只创建当前可见的 `WorldCharacter`，完整摆放仍保存在 `baseEntities` 与存档 `generatedEntities`；未物化实体在舞台快照中输出轻量记录（不含 Phaser 容器，可见性仍按同一判定入口计算）。`planMapVisuals` 传入显式可见实体列表时，实体部分只预载列表中的角色，存在泉水时补载喝空外观；主角起点外观与玩家基础外观始终预载。宝箱渐隐结束后由按需投影立即回收容器、移动与触发索引。
 - **三层声明式世界归属模型**：正式剧本只产出语义剧情事实（任务状态、事件完成、遭遇胜负、标志与选择），不向世界写入命令式摆放、显隐或刷怪状态；`validateDeclarativeWorldContract` 在构建与加载双端拒绝已废弃的 8 类命令式世界命令（脚本内仅保留 `remove-enemy` 战斗中途撤怪、`actor-appearance` 外观伪装与 `party-buff` 增益三类即时世界命令）：
   1. **第一层（进度驱动声明式状态）**：跨访问持久化世界变化（路障、开关、祭坛、BOSS 宝箱、常驻/迁徙 NPC、`campaign.entityRules`、`campaign.enemyPlacements`、`campaign.enemyRules`、`campaign.itemDropRules`）全部声明在 `campaign.json` 中，由 `SessionWorldRules`（`src/domain/session-world-rules.ts`）建 O(1) 静态索引并在运行时直接由 `(Quests, CompletedEvents, Encounters, Flags, Choices)` 投影；在队剧情伙伴按同一索引声明式隐藏同 `characterId` / `actor` 的地图 NPC 副本，离队自动恢复。
@@ -184,7 +186,7 @@ npm run story:audit                         # 归属断链审计
 - 剧情临时演员：`story` + `runId` + `instanceId`
 
 每个地图实体与舞台演员携带 `authority`（`registered` / `npc` / `story` / `static`）；`planScene()` / `assertScenePlan()`（`src/domain/scene-plan.ts`）与 `actor-census.ts` 在舞台、检查点与读档边界强制拒绝重复可见实例：
-- **舞台点名机制**：舞台只绘制主角与本幕 `cast` 显式点名的演员；正式世界的召唤物不进舞台，未被点名的伙伴留在正式世界。
+- **舞台点名机制**：舞台只绘制主角与本幕 `cast` 显式点名的演员（世界敌人绑定显式声明 `enemyId`，不按演员名前缀推断）；正式世界的召唤物不进舞台，未被点名的伙伴留在正式世界。`appear` 支持可选 `flip` 与 `scenery`。
 - **临时隐藏（`stageHidden`）**：`cast` 声明 `visible: false` 且稍后有 `appear` / `show` 的角色在舞台快照中临时隐藏，绝不写回正式世界。
 - **收放武器（`town-pose`）与左右镜像（`flip`）**：`town-pose` 只局部刷新主角外观；`flip` 表示摆放点水平镜像，四向共享单图演员显式声明 `sharedFacingArt: true`。
 - **换装演员剧情姿态（`wardrobe.storyPoses`）**：主角与已入队伙伴在舞台执行剧情姿态时按实时装备单条按需合成纸娃娃贴图，全程保留头盔、盔甲与披风装扮。

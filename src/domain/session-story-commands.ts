@@ -633,6 +633,7 @@ export function buildWeakenQuestTargetCommand(
         actor: match.change.actor,
         characterId: match.quest.goals.find(goal => goal.id === match.change.goal)?.characterId,
         authority: 'story',
+        captureSourceId: source.id,
         x: source.x,
         y: source.y,
         visible: true,

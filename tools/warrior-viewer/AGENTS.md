@@ -18,7 +18,7 @@
 - `weather.html`、`weather.css`：天气效果工作台的页面骨架与两栏预览布局。
 - `weather-model.ts`：纯数据层，定义工作台效果清单与确定性摆放，并复用 `src/domain/weather-precipitation.ts` 的参数与粒子计划，不依赖 DOM 或 Phaser。
 - `weather-preview.ts`：Phaser 预览层，直接复用 `src/rendering/weather-textures.ts` 与 `src/rendering/weather-precipitation.ts` 渲染六种环境贴图效果与雨雪降水。
-- `weather-main.ts`：DOM 控件、基于 `world.json` 与 `resolveMapClimate` 的地图背景按需加载及 Phaser 场景装配。
+- `weather-main.ts`：DOM 控件、基于 `world.json` 与地图 `climate` 字段的地图背景按需加载及 Phaser 场景装配。
 
 ## 红线与不变量
 

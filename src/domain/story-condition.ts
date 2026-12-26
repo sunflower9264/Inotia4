@@ -31,6 +31,15 @@ export function evaluateStoryCondition(condition: StoryCondition | undefined, co
     case 'encounter': return context.encounterStatus?.(condition.encounter) === condition.status;
     case 'choice': return context.choice(condition.choice) === condition.value;
     case 'flag': return context.flag(condition.flag) === (condition.value ?? true);
+    case 'flag-count': {
+      let total = 0;
+      for (const entry of condition.flags) {
+        if (context.flag(entry.flag)) total += entry.weight ?? 1;
+      }
+      if (condition.atLeast !== undefined && total < condition.atLeast) return false;
+      if (condition.atMost !== undefined && total > condition.atMost) return false;
+      return true;
+    }
     case 'world': return context.world(condition.key) === condition.value;
     case 'money': return (context.money?.() ?? 0) >= condition.atLeast;
     case 'item': return (context.itemCount?.(condition.item) ?? 0) >= condition.atLeast;
@@ -63,6 +72,9 @@ export function storyConditionReferences(condition: StoryCondition | undefined):
       case 'encounter': result.encounters.add(value.encounter); break;
       case 'choice': result.choices.add(value.choice); break;
       case 'flag': result.flags.add(value.flag); break;
+      case 'flag-count':
+        for (const entry of value.flags) result.flags.add(entry.flag);
+        break;
       case 'world': result.world.add(value.key); break;
       case 'item': result.items.add(value.item); break;
       case 'money': result.money = true; break;

@@ -31,6 +31,7 @@ test('lintCode detects explicit any, empty catch, stale work refs, non-erasable 
       'export const notify = (ui: { toast: (m: string) => void }) => ui.toast("x");',
       'export const goal = { feedbackText: "x" };',
       'export const endpoint = "https://evil.example/__cloud";',
+      'export const hardcodedContentId = "quest-01";',
       'export function silent() {',
       '  try { return 1; } catch {}',
       '}',
@@ -70,6 +71,7 @@ test('lintCode detects explicit any, empty catch, stale work refs, non-erasable 
   assert.ok(rules.has('no-blocking-toast'), 'detects blocking toast calls');
   assert.ok(rules.has('no-feedback-text'), 'detects removed QuestGoal.feedbackText');
   assert.ok(rules.has('no-hardcoded-service-url'), 'detects hardcoded service URLs in src');
+  assert.ok(rules.has('no-content-id-literal'), 'detects hardcoded content identifiers in src');
   assert.ok(rules.has('no-direct-scene-load'), 'detects rendering code bypassing loadSceneAssets');
   assert.ok(rules.has('no-nested-test-file'), 'detects test entrypoints outside tests/ root');
   assert.ok(rules.has('max-file-lines'), 'detects file exceeding max line threshold');

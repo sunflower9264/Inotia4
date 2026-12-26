@@ -19,7 +19,6 @@ import type { StoryWorldViewSnapshot } from '../src/application/world-snapshot.t
 import { SAVE_FORMAT, SaveSlots } from '../src/domain/save-game.ts';
 import { newStorySession } from '../src/domain/story-class.ts';
 import { costumeRecipe } from '../src/domain/wardrobe.ts';
-import { resolveMapClimate } from '../src/domain/weather-climate.ts';
 import type { WorldMap } from '../src/domain/content.ts';
 import { validateContent } from '../tools/validate-content.ts';
 
@@ -64,9 +63,9 @@ test('validateContent("public") passes cleanly on the starter kit', () => {
   assert.ok(summary.assets > 0);
 
   const kit = loadStarterKit();
-  assert.equal(resolveMapClimate(kit.maps.get('starter-town')), 'sheltered');
+  assert.equal(kit.maps.get('starter-town')?.climate, 'sheltered');
   assert.equal(kit.maps.get('starter-town')?.townPose, true);
-  assert.equal(resolveMapClimate(kit.maps.get('starter-field')), 'outdoor');
+  assert.equal(kit.maps.get('starter-field')?.climate, 'outdoor');
 });
 
 test('both starter classes (vanguard, arcanist) create valid sessions via newStorySession', () => {
@@ -170,8 +169,8 @@ test('quest-starter-01 accepts, progresses on slime-scout defeats and slime-core
   assert.equal(session.bag.count('iron-sword'), ironSwordBefore + 1, 'quest completion should grant iron-sword');
 });
 
-test('save & restore roundtrip succeeds with SAVE_FORMAT === 2 and neutral portrait resolution', () => {
-  assert.equal(SAVE_FORMAT, 2);
+test('save & restore roundtrip succeeds with SAVE_FORMAT === 3 and neutral portrait resolution', () => {
+  assert.equal(SAVE_FORMAT, 3);
   const kit = loadStarterKit();
   const heroActor = kit.world.actors[kit.campaign.start.actor]!;
   const vanguard = kit.storyClasses.classes.find(entry => entry.id === 'vanguard')!;
@@ -215,7 +214,7 @@ test('save & restore roundtrip succeeds with SAVE_FORMAT === 2 and neutral portr
   assert.equal(captured.ok, true);
   if (!captured.ok) return;
 
-  assert.equal(captured.record.format, 2);
+  assert.equal(captured.record.format, 3);
   assert.equal(captured.record.summary.classId, 'vanguard');
   assert.equal(captured.record.summary.mapId, 'starter-town');
   assert.equal(captured.record.summary.portrait, kit.menuPanels.character.portraits.hero!.image);
