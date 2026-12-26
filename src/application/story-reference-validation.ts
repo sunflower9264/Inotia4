@@ -6,7 +6,7 @@ import { storyConditionReferences, type StoryCondition } from '../domain/story-c
 import type { StoryEncounter } from '../domain/story-world.ts';
 import { storyExitId } from '../domain/story-world.ts';
 import { flattenStoryActions, storyActions } from '../domain/story-script.ts';
-import { MAX_STORY_CALL_DEPTH, battleTriggerEnemy, storyExitTargets, type StoryCommand, type StoryEvent, type StoryNode, type StoryNodeRef } from '../domain/story-graph.ts';
+import { MAX_STORY_CALL_DEPTH, battleTriggerEnemy, storyExitTargets, type StoryCommand, type StoryEvent, type StoryNode, type StoryNodeRef, type StoryPlace } from '../domain/story-graph.ts';
 import type { StoryCastMember, StoryStage } from '../domain/story-performance.ts';
 
 interface ConditionReference {
@@ -117,6 +117,13 @@ function computeNodeStageMaps(campaign: Campaign): {
   return { entry, end };
 }
 
+function addStoryPlaceMaps(ids: Set<string>, place: StoryPlace | undefined): void {
+  if (place?.type === 'fixed') ids.add(place.map);
+  else if (place?.type === 'alternatives') {
+    for (const spot of place.spots) ids.add(spot.map);
+  }
+}
+
 /** Only maps mentioned by authored story content need to be loaded at startup. */
 export function storyReferenceMaps(campaign: Campaign): Set<string> {
   const ids = new Set([
@@ -128,6 +135,12 @@ export function storyReferenceMaps(campaign: Campaign): Set<string> {
     ...(campaign.enemyRules ?? []).map(rule => rule.map),
     ...(campaign.entityRules ?? []).map(rule => rule.map),
   ]);
+  for (const event of campaign.events) addStoryPlaceMaps(ids, event.place);
+  for (const quest of campaign.quests) {
+    addStoryPlaceMaps(ids, quest.places?.available);
+    addStoryPlaceMaps(ids, quest.places?.active);
+    addStoryPlaceMaps(ids, quest.places?.ready);
+  }
   for (const action of storyActions(campaign)) {
     if (action.type === 'stage') ids.add(action.map);
   }
@@ -351,16 +364,48 @@ function validateInteractiveFacilityBoundaries(
   }
 }
 
+function sliceReferenceMaps(
+  maps: ReadonlyMap<string, WorldMap>,
+  referenceIds: ReadonlySet<string>,
+): ReadonlyMap<string, WorldMap> {
+  if (maps.size <= referenceIds.size) return maps;
+  const subset = new Map<string, WorldMap>();
+  for (const id of referenceIds) {
+    const map = maps.get(id);
+    if (map) subset.set(id, map);
+  }
+  return subset;
+}
+
+function collectAllNearEntities(
+  maps: ReadonlyMap<string, WorldMap>,
+  referenceIds: ReadonlySet<string>,
+  referenceNearEntities: readonly PlacedReferenceEntity[],
+): readonly PlacedReferenceEntity[] {
+  if (maps.size <= referenceIds.size) return referenceNearEntities;
+  const all = [...referenceNearEntities];
+  for (const map of maps.values()) {
+    if (referenceIds.has(map.id)) continue;
+    for (const entity of map.entities) {
+      all.push({ map: map.id, id: entity.id, actor: entity.actor, characterId: entity.characterId });
+    }
+  }
+  return all;
+}
+
 /** Runtime preparation and the build use the same references, including command-only events. */
 export function validateStoryReferences(campaign: Campaign, world: WorldIndex, battle: BattleCatalog, maps: ReadonlyMap<string, WorldMap>, items: ItemCatalog): void {
   const ensure = (value: unknown, message: string): void => { if (!value) throw new Error('剧情引用无效：' + message); };
   const worldMapIds = new Set(world.maps.map(map => map.id));
-  for (const id of storyReferenceMaps(campaign)) ensure(worldMapIds.has(id) && maps.has(id), '地图不存在 ' + id);
+  const referenceIds = storyReferenceMaps(campaign);
+  for (const id of referenceIds) ensure(worldMapIds.has(id) && maps.has(id), '地图不存在 ' + id);
+  const referenceMaps = sliceReferenceMaps(maps, referenceIds);
   const allPlacements = allCampaignPlacements(campaign);
   const actions = storyActions(campaign);
   const nodeStageMaps = computeNodeStageMaps(campaign);
   const { entities, entityMaps, nearEntities, characters } =
-    collectReferenceEntities(campaign, maps, allPlacements, actions, nodeStageMaps);
+    collectReferenceEntities(campaign, referenceMaps, allPlacements, actions, nodeStageMaps);
+  const allNearEntities = collectAllNearEntities(maps, referenceIds, nearEntities);
   const mapCharacters = new Map<string, Set<string>>();
   for (const entity of nearEntities) if (entity.characterId) addMapEntry(mapCharacters, entity.map, entity.characterId);
   const checkEntityMap = (homesById: ReadonlyMap<string, ReadonlySet<string>>, id: string, map: string, message: string): void => {
@@ -373,7 +418,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
     const enemy = battleTriggerEnemy(event.battleTrigger);
     if (enemy !== undefined) ensure(enemies.has(enemy), '战斗事件敌人不存在 ' + enemy);
   }
-  const exits = new Map([...maps.values()].flatMap(map => map.exits.map(exit => [storyExitId(map.id, exit), map.id] as const)));
+  const exits = new Map([...referenceMaps.values()].flatMap(map => map.exits.map(exit => [storyExitId(map.id, exit), map.id] as const)));
   const regionEventIds = new Set(campaign.events.filter(event => event.source === 'region').map(event => event.id));
   const commands: StoryCommand[] = Object.values(campaign.scripts).flatMap(script => script.nodes.flatMap(node => node.commands));
   for (const action of actions) {
@@ -456,7 +501,7 @@ export function validateStoryReferences(campaign: Campaign, world: WorldIndex, b
       ensure(map && event.region.x < map.width && event.region.y < map.height && event.region.x + event.region.width > 0 && event.region.y + event.region.height > 0, '区域没有覆盖地图 ' + event.id);
     }
     if (event.source === 'near' && !event.map) {
-      const nearMaps = new Set(nearEntities.filter(entity => entity.actor === event.near
+      const nearMaps = new Set(allNearEntities.filter(entity => entity.actor === event.near
         && (!event.nearCharacterId || entity.characterId === event.nearCharacterId)
         && (!event.entity || entity.id === event.entity)).map(entity => entity.map));
       ensure(nearMaps.size <= 1, `多图共用目标的近身事件缺少地图限定 ${event.id}（${[...nearMaps].sort().join('/')}）`);
