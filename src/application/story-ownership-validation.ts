@@ -7,13 +7,13 @@ import { requireValue } from './validation-primitives.ts';
 
 export type ScriptOwnerEntry = Exclude<ScriptOwner, { kind: 'shared' }>;
 
-export interface QuestOwnershipFields {
+interface QuestOwnershipFields {
   groupId: string;
   eventIds: string[];
   nextQuestIds: string[];
 }
 
-export interface StoryOwnershipDiagnostics {
+interface StoryOwnershipDiagnostics {
   sharedScripts: string[];
   unknownScripts: string[];
   eventScriptErrors: string[];

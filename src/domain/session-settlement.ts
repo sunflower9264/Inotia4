@@ -118,7 +118,7 @@ export function openSessionChest(
   }, ['chests', 'lootPity', 'bag']);
 }
 
-export interface EnemyDefeatSettlementHost {
+interface EnemyDefeatSettlementHost {
   enemies: SessionEnemyStore;
   chests: ChestVisits;
   bag: Bag;

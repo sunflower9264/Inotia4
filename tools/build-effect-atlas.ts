@@ -106,10 +106,10 @@ function world(): WorldCatalog {
   return read('world.json') as WorldCatalog;
 }
 
-export const EFFECT_ATLAS_TARGETS: readonly string[] =
+const EFFECT_ATLAS_TARGETS: readonly string[] =
   Object.keys(battle().attackEffects).sort(compareText);
 
-export const STORY_EFFECT_TARGETS: readonly string[] =
+const STORY_EFFECT_TARGETS: readonly string[] =
   Object.keys(world().storyEffects ?? {}).sort(compareText);
 
 function effectTargets(): EffectTarget[] {
@@ -289,7 +289,7 @@ export function effectAtlasSourceDigest(): string {
   return hash.digest('hex');
 }
 
-export async function packEffectAtlas(): Promise<AtlasResult> {
+async function packEffectAtlas(): Promise<AtlasResult> {
   const uses = effectUses();
   const { unique, hashes } = collectUniqueFiles(uses);
   const files = [...unique.values()].sort((a, b) => compareText(a.file, b.file));
@@ -333,7 +333,7 @@ export async function packEffectAtlas(): Promise<AtlasResult> {
   return { pages, byFile, digest: effectAtlasSourceDigest(), sourceBytes, pageBytes };
 }
 
-export async function writeEffectAtlas(): Promise<{ pages: number; files: number; frames: number; source: number; packed: number; bytes: number }> {
+async function writeEffectAtlas(): Promise<{ pages: number; files: number; frames: number; source: number; packed: number; bytes: number }> {
   const atlas = await packEffectAtlas();
   fs.mkdirSync(path.join(PUBLIC, ATLAS_DIR), { recursive: true });
   for (const file of fs.readdirSync(path.join(PUBLIC, ATLAS_DIR)))

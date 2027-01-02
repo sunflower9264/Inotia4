@@ -7,7 +7,7 @@ import type { UiSceneHost } from '../dom/node.ts';
 import { DomActionControls } from '../dom/action-controls.ts';
 import type { ActionControlsHandlers, ShortcutSlot } from '../shortcut-view.ts';
 import type { SceneActivity } from './scene-activity.ts';
-export { SLOT_ICON_SIZE, ITEM_ICON_SIZE, type ActionControlsHandlers, type ShortcutSlot } from '../shortcut-view.ts';
+export { SLOT_ICON_SIZE, ITEM_ICON_SIZE, type ShortcutSlot } from '../shortcut-view.ts';
 export { QUANTITY_BADGE } from '../dom/action-controls.ts';
 
 type ActionControlsOwner = UiSceneHost & { readonly sys?: { isActive(): boolean } };

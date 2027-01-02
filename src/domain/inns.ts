@@ -16,7 +16,7 @@ export function payForInnRest(session: Session, quote: InnRestQuote): void {
   }, ['coins', 'hero', 'party']);
 }
 
-export function restAtInn(session: Session, quote: InnRestQuote): void {
+function restAtInn(session: Session, quote: InnRestQuote): void {
   for (const id of quote.members) {
     if (id === 'player') {
       const hero = session.hero;

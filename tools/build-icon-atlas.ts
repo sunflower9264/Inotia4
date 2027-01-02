@@ -43,7 +43,7 @@ interface AtlasBuild {
   canonical: Map<string, string>;
 }
 
-export function packIcons(): AtlasBuild {
+function packIcons(): AtlasBuild {
   const files = iconFiles();
   const hashes = new Map<string, string>();
   const unique = new Map<string, { file: string; png: PNG }>();
@@ -108,7 +108,7 @@ export function iconSourceDigest(): string {
   return hash.digest('hex');
 }
 
-export async function writeIconAtlas(): Promise<{ width: number; height: number; icons: number; unique: number; bytes: number }> {
+async function writeIconAtlas(): Promise<{ width: number; height: number; icons: number; unique: number; bytes: number }> {
   const packed = packIcons();
   fs.mkdirSync(path.dirname(path.join(PUBLIC, ATLAS_IMAGE)), { recursive: true });
   const bytes = await encodeAtlasImage(packed.pixels, packed.width, packed.height);

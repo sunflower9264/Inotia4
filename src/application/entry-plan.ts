@@ -80,7 +80,7 @@ function residentClassIds(input: WorldAssetInputs): string[] | undefined {
   return [...ids];
 }
 
-export type CommonAssetInput = Pick<WorldAssetInputs,
+type CommonAssetInput = Pick<WorldAssetInputs,
   'battle' | 'items' | 'wardrobe' | 'world' | 'companions' | 'statusHud' | 'controlSkin' | 'storyInterface'>;
 
 const COMMON_COMPANION_BATCH = 4;

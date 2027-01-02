@@ -31,7 +31,12 @@ for(const character of catalog.classes)test(`${character.id}: real starter skill
   const before={outputs,units};runtime.setPaused('menu',true);assert.equal(runtime.request(request).kind,'rejected');runtime.step(1);
   assert.deepEqual({outputs,units},before);runtime.setPaused('menu',false);
   for(let count=0;count<300&&!runtime.idle;count++)runtime.step(++frame);
-  assert.equal(runtime.idle,true);assert.equal(controller.snapshot().state,'idle');assert.ok(outputs+units+summons>0);
+  assert.equal(runtime.idle,true);assert.equal(controller.snapshot().state,'idle');
+  const expectsUnits=(skill.action.combatUnits?.length??0)>0;
+  const expectsSummons=skill.action.events.some(event=>event.kind==='summon');
+  if(expectsUnits)assert.ok(units>0,`${skill.id} 应触发战斗结算单元`);
+  if(expectsSummons)assert.ok(summons>0,`${skill.id} 应触发召唤事件`);
+  if(!expectsUnits&&!expectsSummons)assert.ok(outputs>0,`${skill.id} 应产生战斗表现输出`);
   runtime.dispose();assert.equal(runtime.request(request).kind,'rejected');
 });
 

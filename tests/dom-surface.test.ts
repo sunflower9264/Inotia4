@@ -8,7 +8,7 @@ import { QuestPopup } from '../src/ui/panels/quest-popup.ts';
 import type { GameUI } from '../src/ui/game-ui.ts';
 import { UiSurface } from '../src/ui/dom/surface.ts';
 import { LiveCharacterPreview } from '../src/ui/phaser/live-character-preview.ts';
-import { characterAtlasPageKeys } from '../src/rendering/character-atlas.ts';
+import { characterFrameList } from '../src/rendering/character-atlas.ts';
 import { domAssets } from '../src/ui/dom/assets.ts';
 import { SceneUiAssets } from '../src/ui/ui-asset-host.ts';
 import type { ActorDefinition } from '../src/domain/content.ts';
@@ -158,8 +158,9 @@ test('live character previews follow character atlas pages instead of stale spri
     classes:{actor:{clips:Record<string,{frames:number;layers:{key:string;file?:string}[]}>}}[]
   };
   const actor=battle.classes[0]!.actor;
-  const layer=actor.clips['idle-south']!.layers[0]!;
-  const pages=characterAtlasPageKeys(layer.file);
+  const clip=actor.clips['idle-south']!;
+  const layer=clip.layers[0]!;
+  const pages=[...new Set(characterFrameList(layer.file,clip.frames).map(frame=>frame.key))];
   assert.ok(pages.length>0);
   const available=(exists:(key:string)=>boolean)=>LiveCharacterPreview.available(
     {add:{},textures:{exists}} as unknown as Phaser.Scene,actor as never);

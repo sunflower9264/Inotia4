@@ -36,13 +36,13 @@ interface LegacyStorageLike {
   removeItem(key: string): void;
 }
 
-export interface SaveSyncChannel {
+interface SaveSyncChannel {
   subscribe(listener: (data: unknown) => void): void;
   postMessage(message: unknown): void;
   close(): void;
 }
 
-export interface IndexedDbSaveStorageOptions {
+interface IndexedDbSaveStorageOptions {
   indexedDB?: IDBFactory;
   legacyStorage?: LegacyStorageLike;
   prefix?: string;
@@ -164,7 +164,7 @@ function collectLegacyEntries(storage: LegacyStorageLike | undefined, prefix: st
  * 启动预热时一次性把旧版留在 localStorage 里的 `<prefix>.*` 存档搬入 IndexedDB 并删除旧键腾空配额；
  * 若当前环境禁用或不支持 IndexedDB，则自动退回 localStorage。
  */
-export class IndexedDbSaveStorage implements SaveStorage {
+class IndexedDbSaveStorage implements SaveStorage {
   private readonly idbFactory?: IDBFactory;
   private readonly legacy?: LegacyStorageLike;
   private readonly prefix: string;

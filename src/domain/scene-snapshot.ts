@@ -4,7 +4,7 @@ import {actorRefKey, type ActorRef} from './actor-ref.ts';
 import {assertUniqueActorInstances} from './actor-census.ts';
 
 /** 演员所代表的世界摆放；非 world 来源的队伍/演出实例用它写回正式世界。 */
-export interface SceneActorPlacement { map: string; entityId: string }
+interface SceneActorPlacement { map: string; entityId: string }
 
 /** 一次地图访问里实际存在的对象；演员名只是脚本对这些对象的引用。 */
 export interface SceneActorState {

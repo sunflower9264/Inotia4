@@ -61,10 +61,6 @@ export class CombatResourceRecovery {
 
   get currentTick(): number { return Math.floor(this.elapsedMs / LOGIC_FRAME_MS); }
 
-  get millisecondsUntilNextPulse(): number {
-    return (this.deadlineTick + 1) * LOGIC_FRAME_MS - this.elapsedMs;
-  }
-
   captureState(): CombatResourceRecoveryState {
     return { elapsedMs: this.elapsedMs, deadlineTick: this.deadlineTick };
   }

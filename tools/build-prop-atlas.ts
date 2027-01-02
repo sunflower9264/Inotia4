@@ -53,7 +53,7 @@ interface MapFeatureJson {
 
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(path.join(CONTENT, file), 'utf8')) as T;
 
-export function propFiles(): PropDefinition[] {
+function propFiles(): PropDefinition[] {
   const world = read<WorldJson>('world.json');
   return (world.props ?? []).map(prop => ({ key: prop.key, file: prop.file }));
 }
@@ -73,7 +73,7 @@ export function propSourceDigest(): string {
   return hash.digest('hex');
 }
 
-export function validatePropReferences(): void {
+function validatePropReferences(): void {
   const props = propFiles();
   const keys = new Set(props.map(prop => prop.key));
   if (keys.size !== props.length) throw new Error('world.props 存在重复 key');
@@ -95,7 +95,7 @@ interface Entry {
 interface Shelf { x: number; y: number; height: number }
 
 /** 所有 frame 保持原尺寸，不 trim、不旋转；2 px 透明间距避免相机缩放时采样到相邻 frame。 */
-export function packPropAtlas(): PropAtlas {
+function packPropAtlas(): PropAtlas {
   validatePropReferences();
   const props = propFiles();
   const unique = new Map<string, Entry>();
@@ -197,7 +197,7 @@ function propRows(atlas: { pages: readonly { key: string }[]; byKey: Record<stri
   }).join('|');
 }
 
-export async function writePropAtlas(): Promise<{ pages: number; props: number; unique: number; width: number; height: number; bytes: number }> {
+async function writePropAtlas(): Promise<{ pages: number; props: number; unique: number; width: number; height: number; bytes: number }> {
   const atlas = packPropAtlas();
   const dir = path.join(PUBLIC, ATLAS_DIR);
   fs.mkdirSync(dir, { recursive: true });

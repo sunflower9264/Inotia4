@@ -29,7 +29,7 @@ type WorldDocument = { maps: { id: string; file: string }[] };
 
 const DEFAULT_ROOT = fileURLToPath(new URL('../public/', import.meta.url));
 
-export function auditStoryActors(root = DEFAULT_ROOT) {
+function auditStoryActors(root = DEFAULT_ROOT) {
   const read = <T = Row>(file: string) => JSON.parse(readFileSync(root + file, 'utf8')) as T;
   const readBytes = (file: string) => readFileSync(root + file);
   const campaign = read<CampaignDocument>('content/campaign.json');

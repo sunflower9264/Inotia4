@@ -65,9 +65,6 @@ import type { StateApplicationRequest } from './state-application.ts';
 export {
   createCombatConditions,
   summonCommandAction,
-  type CombatActionPlaybackContext,
-  type CombatArenaEnemy,
-  type CombatSettlementPort,
   type SummonUnitSpawnRequest,
 } from './combat-settlement-types.ts';
 

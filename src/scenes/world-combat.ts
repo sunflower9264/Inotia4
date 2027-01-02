@@ -38,7 +38,7 @@ import type { CombatEffects } from '../rendering/combat-effects.ts';
 import type { CombatFeedback } from '../rendering/combat-feedback.ts';
 import type { CombatOutcomes } from '../rendering/combat-outcomes.ts';
 import { CombatPresenter } from '../rendering/combat-presenter.ts';
-import { CombatStatusVisuals, enemyTapRect } from '../rendering/combat-status-visuals.ts';
+import { CombatStatusVisuals } from '../rendering/combat-status-visuals.ts';
 import { bindEnemyTapHitbox } from '../rendering/enemy-tap-hitbox.ts';
 import { loadSceneAssets } from '../rendering/scene-assets.ts';
 import type { CombatSkillAssetManager } from './combat-skill-assets.ts';
@@ -62,7 +62,6 @@ import {
 } from './world-combat-types.ts';
 
 export type { WorldCombatState } from '../domain/combat-snapshot.ts';
-export { enemyTapRect };
 
 /** 正式地图的战斗装配、AI/物理/渲染协调与战斗会话门面。 */
 export class WorldCombat {
@@ -412,7 +411,6 @@ export class WorldCombat {
     return false;
   }
 
-  skillSlotAvailable(skillId: string): boolean { return this.stats.skillSlotAvailable(this.controlledId, skillId); }
   skillShortcutState(skillId: string, level: number | undefined): { cost: number; enabled: boolean } {
     return this.stats.skillShortcutState(this.controlledId, skillId, level);
   }

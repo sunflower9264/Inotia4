@@ -5,7 +5,7 @@ import type { GroundLootSessionHost } from './ground-loot.ts';
 import type { EquipmentGradeSeed } from './item-stats.ts';
 import type { ItemInstance } from './items.ts';
 
-export interface LegendaryWeaponSessionHost extends GroundLootSessionHost {
+interface LegendaryWeaponSessionHost extends GroundLootSessionHost {
   readonly legendaryWeapons: LegendaryWeapons;
   readonly hero?: { readonly panel: { readonly attributes: PrimaryAttributes } };
   readonly bag: GroundLootSessionHost['bag'] & {
@@ -42,7 +42,7 @@ function draw(random: () => number, max: number): number {
  * `threshold = 100 * sdiv(stat, 2*level)`，1..99 的掷点只在 threshold >=100 时成功。
  * 等价于 `mapLevel > 0 && stat >= 2*mapLevel`；地图等级 0 时原版除以 0，判失败。
  */
-export function legendaryStatGate(attributes: PrimaryAttributes, mapLevel: number, random: () => number): { stat: PrimaryStat; value: number; success: boolean } {
+function legendaryStatGate(attributes: PrimaryAttributes, mapLevel: number, random: () => number): { stat: PrimaryStat; value: number; success: boolean } {
   const stat: PrimaryStat = LEGENDARY_STATS[draw(random, LEGENDARY_STATS.length)]!;
   const value = attributes[stat] ?? 0;
   return { stat, value, success: mapLevel > 0 && value >= 2 * mapLevel };

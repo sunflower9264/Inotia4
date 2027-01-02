@@ -57,18 +57,18 @@ export interface CloudPageActions {
   logout(): void;
 }
 
-export function cloudStatusColor(kind: CloudPageStatusKind): string {
+function cloudStatusColor(kind: CloudPageStatusKind): string {
   if (kind === 'success') return TEXT_COLORS.success;
   if (kind === 'error') return TEXT_COLORS.dangerSoft;
   return TEXT_COLORS.primary;
 }
 
-export function cloudStatusText(state: CloudPageState): string | undefined {
+function cloudStatusText(state: CloudPageState): string | undefined {
   if (state.busy) return state.status?.text ?? '正在连接云端…';
   return state.status?.text;
 }
 
-export function cloudStatusKind(state: CloudPageState): CloudPageStatusKind {
+function cloudStatusKind(state: CloudPageState): CloudPageStatusKind {
   return state.busy ? 'info' : state.status?.kind ?? 'info';
 }
 

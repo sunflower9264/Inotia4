@@ -1,7 +1,7 @@
 import type { Session, SessionState } from './session.ts';
 
 /** 检查点摘要：用于阵亡界面展示回退位置与记录时刻，不必深拷贝整份快照。 */
-export interface CheckpointSummary {
+interface CheckpointSummary {
   mapId: string;
   mapName: string;
   savedAt: number;

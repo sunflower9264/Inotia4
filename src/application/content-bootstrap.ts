@@ -40,12 +40,12 @@ interface MenuPreparation {
   all: Promise<void>;
 }
 
-export interface BootstrapUiAssetHost {
+interface BootstrapUiAssetHost {
   preloadResident(files: string[], signal: AbortSignal, progress: (value: number) => void): Promise<void>;
   releaseContent(): void;
 }
 
-export interface StoryContentBootstrapApp {
+interface StoryContentBootstrapApp {
   readonly content: ContentLoader;
   world?: WorldIndex;
   campaign?: Campaign;
@@ -66,7 +66,7 @@ export interface StoryContentBootstrapApp {
   releaseCommonAssets(): void;
 }
 
-export interface StoryContentBootstrapHost {
+interface StoryContentBootstrapHost {
   readonly app: StoryContentBootstrapApp;
   readonly gmOn: () => boolean;
   readonly audioCatalog?: () => { music: Record<string, string>; effects: Record<string, string> } | undefined;
@@ -130,10 +130,6 @@ export class StoryContentBootstrap {
 
   constructor(host: StoryContentBootstrapHost) {
     this.host = host;
-  }
-
-  get contentSignal(): AbortSignal {
-    return this.contentRequest.signal;
   }
 
   readonly prepareStory = (_signal: AbortSignal): Promise<void> => {

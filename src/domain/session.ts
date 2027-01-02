@@ -28,7 +28,7 @@ import { BattleCharacter, type CharacterStatsCatalog } from './character-stats.t
 import { PartyRoster, type CompanionCatalog } from './party.ts';
 import { LootPity } from './loot-pity.ts';
 import { emitDomainDiagnostic } from './domain-diagnostics.ts';
-import { DEFAULT_ENEMY_RESPAWN_MS, OFFSCREEN_ENEMY_RESPAWN_MS, SessionEnemyStore, type EnemyState } from './session-enemies.ts';
+import { DEFAULT_ENEMY_RESPAWN_MS, SessionEnemyStore, type EnemyState } from './session-enemies.ts';
 import { SessionQuestCoordinator } from './session-quests.ts';
 import { validateSessionStoryLinks } from './session-state-validation.ts';
 import { SessionStateSnapshotter, type SessionState } from './session-state-snapshot.ts';
@@ -37,8 +37,7 @@ import { SessionTransactionCoordinator, type SessionCorePort } from './session-t
 import { openSessionChest, placeSessionGroundRewards, reviseOutOfBoundsLocation, settleSessionEnemyDefeat, type EnemyDefeatInput, type EnemyDefeatResult, type MapBoundary } from './session-settlement.ts';
 import { SessionWorldRules, type ActorVisibilityTarget } from './session-world-rules.ts';
 
-export { DEFAULT_ENEMY_RESPAWN_MS, OFFSCREEN_ENEMY_RESPAWN_MS };
-export type { EnemyDefeatInput, EnemyDefeatResult, MapBoundary, SessionState, StoryCommitReceipt };
+export type { SessionState, StoryCommitReceipt };
 
 type SessionListener = (session: Session) => void;
 
@@ -133,9 +132,6 @@ export class Session {
     return this.questCoordinator.quests(this.questBook);
   }
   get nowMs(): number { return this.gameTimeMs; }
-  get resourceRecoveryDelayMs(): number {
-    return this.resourceRecovery.millisecondsUntilNextPulse - this.combatClock.fractionalMs;
-  }
   /** 当前战斗帧是否会触发资源恢复脉冲。 */
   get recoveryPulseDue(): boolean { return this.resourceRecovery.pulseDueAtFrame(this.combatTick); }
   get combatTick(): number { return this.combatClock.currentFrame; }
@@ -512,7 +508,6 @@ export class Session {
   enemyVitals(id: string): Readonly<EnemyState> { return this.enemyStore.vitals(id); }
   /** 召唤物离场时丢弃它的战斗状态；召唤实例的 key 不会被地图生成点复用。 */
   forgetEnemyVitals(id: string): void { this.enemyStore.forget(id); }
-  forgetEnemyVitalsByPrefix(prefix: string): number { return this.enemyStore.forgetByPrefix(prefix); }
   removeStoryEnemy(id: string): void {
     this.storyWorld.apply({ kind: 'remove', id });
     this.enemyStore.markStoryRemoved(id);
@@ -692,7 +687,6 @@ export class Session {
   definition(id: string): CampaignQuest | undefined { return this.questCoordinator.definition(id); }
   status(id: string): QuestStatus { return this.questCoordinator.status(this.questBook, id); }
   rewardReceiptFor(id: string): QuestRewardReceipt | undefined { return this.questCoordinator.rewardReceiptFor(id); }
-  retainQuestSettlements(delivered: ReadonlySet<string>): void { this.questCoordinator.retainSettlements(delivered); }
 
   accept(id: string): boolean {
     this.refresh();

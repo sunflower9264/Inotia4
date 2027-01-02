@@ -4,7 +4,8 @@ import test from 'node:test';
 import {prepareActionDamage,resolvePreparedActionDamage} from '../src/domain/action-damage.ts';
 import type {NumericCombatUnit,SkillAction,SkillEffectCue} from '../src/domain/battle.ts';
 import {CombatController} from '../src/domain/combat.ts';
-import type {ActionPlayback,Combatant,CombatPort,SkillUnitHit,SkillUnitStart,SkillUnitsArrival,SkillUnitsReady} from '../src/domain/combat.ts';
+import type {SkillUnitStart} from '../src/domain/combatant.ts';
+import type {ActionPlayback,Combatant,CombatPort,SkillUnitHit,SkillUnitsArrival,SkillUnitsReady} from '../src/domain/combat.ts';
 
 const cue=(target:SkillEffectCue['target'],selection:SkillEffectCue['targetSelection']='search'):SkillEffectCue=>({
   target,targetSelection:selection,targetRangePx:40,targetRangeMetric:'octagonal-grid',effects:[],

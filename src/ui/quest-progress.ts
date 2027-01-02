@@ -6,13 +6,13 @@ export interface QuestNoticeState {
   goals?: Readonly<Record<string, number>>;
 }
 
-export interface QuestNotices {
+interface QuestNotices {
   snapshot: Map<string, QuestNoticeState>;
   completions: string[];
   progress?: string;
 }
 
-export interface QuestView {
+interface QuestView {
   readonly status: QuestStatus;
   readonly goals: Readonly<Record<string, number>>;
 }

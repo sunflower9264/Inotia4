@@ -33,7 +33,7 @@ import type { StoryWorldSnapshot } from './story-world.ts';
 type SnapshotSlot = 'questBook' | 'storyWorld' | 'bag' | 'enemies' | 'receipts' | 'chests' | 'groundLoot';
 
 /** 会话恢复闭包：调用方只能应用已校验或已捕获的状态。 */
-export type SessionRestore = () => void;
+type SessionRestore = () => void;
 
 /** 会话拥有的游戏状态；渲染对象与订阅由运行现场持有。 */
 export interface SessionState {
@@ -72,7 +72,7 @@ export interface SessionState {
 }
 
 /** 会话全量快照捕获、恢复校验与版本化缓存所需的最小访问端口。 */
-export interface SessionSnapshotHost extends SessionCorePort {
+interface SessionSnapshotHost extends SessionCorePort {
   readonly campaign: Campaign;
   readonly battle?: BattleCatalog;
   readonly stats?: CharacterStatsCatalog;

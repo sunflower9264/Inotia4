@@ -108,7 +108,7 @@ export class DomImage extends DomComponent {
   }
 }
 
-export interface DomPressOptions {
+interface DomPressOptions {
   enabled(): boolean;
   circleRadius?: number;
   hitTest?(event: PointerEvent): boolean;

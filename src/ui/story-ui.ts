@@ -45,7 +45,7 @@ import {
   type StoryUiInputHost,
 } from './story-ui-input.ts';
 
-export interface StoryUiSceneHost extends UiSceneHost {
+interface StoryUiSceneHost extends UiSceneHost {
   readonly events: NonNullable<UiSceneHost['events']>;
   readonly scale: NonNullable<UiSceneHost['scale']> & {
     on(event: string, fn: () => void, context?: unknown): unknown;
@@ -371,28 +371,6 @@ export class StoryUI {
   private async ensureShopEquipment(): Promise<void> {
     if (Object.keys(this.app.shops.equipment).length) return;
     this.app.shops.equipment = await this.app.content.shopEquipment();
-  }
-
-  debugDescribe(entry: string, side: 'left' | 'right' = 'left'): void {
-    if (!this.session?.bag.get(entry)) return;
-    this.pages.bagPage?.clearSelection();
-    this.pages.forge = undefined;
-    this.show('bag');
-    this.pages.bagPage?.selectItem(entry, side);
-  }
-
-  debugUse(entry: string, kind: 'use' | 'discard' = 'use'): void {
-    if (!this.session?.bag.get(entry)) return;
-    this.pages.forge = undefined;
-    this.show('bag');
-    this.pages.bagPage?.beginOperation(entry, kind);
-  }
-
-  debugShop(shopId: string, step: 'browse' | 'description' | 'quantity' = 'browse', kind: 'buy' | 'sell' = 'buy', mapId = ''): void | Promise<void> {
-    const opened = this.openShop(shopId, mapId);
-    const apply = () => { if (step !== 'browse') this.pages.shopPanel?.debugTrade(step, kind); };
-    if (opened) return opened.then(apply);
-    apply();
   }
 
   close(): void {

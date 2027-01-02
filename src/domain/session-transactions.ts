@@ -47,7 +47,7 @@ export interface SessionCorePort {
 }
 
 /** 会话事务协调器访问各子系统与标量字段的最小端口（零反向依赖 Session）。 */
-export interface SessionTransactionHost extends SessionCorePort {
+interface SessionTransactionHost extends SessionCorePort {
   getPendingNotification(): boolean;
   setPendingNotification(value: boolean): void;
   batchNotifications<T>(operation: () => T): T;

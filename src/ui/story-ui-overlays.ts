@@ -6,7 +6,6 @@ import { ACTIVE_PARTY_SLOT_COUNT } from '../domain/party-slots.ts';
 import type { Session } from '../domain/session.ts';
 import type { StoryInterface } from '../domain/story-interface.ts';
 import type { PreviewRect } from './character-preview-port.ts';
-import type { DomLabel } from './dom/dom-ui.ts';
 import { MenuTextLayer, type MenuTextOcclude, type MenuTextSpec, type MenuTextWriter } from './dom/menu-text.ts';
 import { UiNode } from './dom/node.ts';
 import {
@@ -465,10 +464,6 @@ export class StoryUiOverlayController {
     boxes.forEach(([x, y, w, h], index) => this.backdropPieces[index]!.setPosition(x, y).setSize(w, h).setVisible(true));
   }
 
-  layoutBackdropPieces(hasPreview: boolean): void {
-    for (const piece of this.backdropPieces) piece.setVisible(hasPreview && piece.visible);
-  }
-
   destroyBackdropPieces(): void {
     for (const piece of this.backdropPieces) piece.destroy();
     this.backdropPieces = [];
@@ -507,5 +502,3 @@ export class StoryUiOverlayController {
 export function placeModalSurface(surface: UiSurface | undefined, modal: UiSurface | undefined, width: number, height: number): void {
   if (surface && modal) centerModal(modal, surface, width, height);
 }
-
-export type { DomLabel };

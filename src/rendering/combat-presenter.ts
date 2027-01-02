@@ -15,7 +15,6 @@ import { currentAnimationFrame } from './effect-animations.ts';
 import { effectLayerTextureKeys } from './combat-asset-descriptors.ts';
 import { CombatEffects } from './combat-effects.ts';
 import { retainLoadedSceneAssets } from './scene-assets.ts';
-export type { ActionDispatchRunner } from '../domain/combat-action-dispatcher.ts';
 
 /** Phaser 动作表现适配器。实体身份由场景解析，规则不保存 Sprite 或 DOM。 */
 export class CombatPresenter {

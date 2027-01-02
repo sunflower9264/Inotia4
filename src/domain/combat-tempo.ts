@@ -7,7 +7,7 @@ export function attackCycleFrames(baseFrames: number, attackSpeedRate: number, s
   return Math.max(adjusted, strikeFrame + 1);
 }
 
-export function basicAttackFrames(attack: ResolvedBasicAttack, attackSpeedRate: number): number {
+function basicAttackFrames(attack: ResolvedBasicAttack, attackSpeedRate: number): number {
   return attack.timing === 'fixed-animation'
     ? attack.effectiveCycleFrames
     : attackCycleFrames(attack.cycleFrames, attackSpeedRate, attack.strikeFrame);

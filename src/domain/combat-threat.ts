@@ -19,7 +19,7 @@ const SHIELD_THREAT_BONUS = 500;
 const PLATE_THREAT_BONUS = 200;
 const TANK_STANCE_THREAT_BONUS = 400;
 
-export interface MemberThreatProfileInput {
+interface MemberThreatProfileInput {
   classId: string;
   baseThreatRate?: number;
   offhandShield: boolean;

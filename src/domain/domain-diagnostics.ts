@@ -1,4 +1,4 @@
-export interface DomainDiagnosticSink {
+interface DomainDiagnosticSink {
   record(kind: string, details: unknown, withState?: boolean): void;
   reportError?(context: unknown, error?: unknown): void;
 }

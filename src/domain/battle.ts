@@ -26,7 +26,6 @@ export type {
   BuffLoopEffect,
   BuffLoopPlacement,
   CombatOperation,
-  LearnedReactionSkillId,
   SkillGrowthProfile,
   SkillLoadout,
   StateDurationProfile,
@@ -38,7 +37,7 @@ export type AreaShape =
   | { kind: 'front-circle'; forwardOffsetPx: number; radiusPx: number }
   | { kind: 'cross'; lengthPx: number; verticalLengthPx?: number; halfWidthPx: number };
 
-export interface BasicAttackTargeting {
+interface BasicAttackTargeting {
   target: 'area';
   targetRangePx: number;
   targetRangeMetric?: 'octagonal-grid';

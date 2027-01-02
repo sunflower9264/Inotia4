@@ -8,7 +8,8 @@ import type { Campaign } from '../src/domain/campaign.ts';
 import type { ActorDefinition } from '../src/domain/content.ts';
 import type { ItemCatalog } from '../src/domain/items.ts';
 import type { CompanionCatalog } from '../src/domain/party.ts';
-import { Session, DEFAULT_ENEMY_RESPAWN_MS } from '../src/domain/session.ts';
+import { Session } from '../src/domain/session.ts';
+import { DEFAULT_ENEMY_RESPAWN_MS } from '../src/domain/session-enemies.ts';
 import { AUTO_SAVE_SLOT, MANUAL_SAVE_SLOT_COUNT, SAVE_FORMAT, SaveSlots, captureSaveGame, restoreSaveGame, sanitizeSaveName, saveSummary, type SaveStorage } from '../src/domain/save-game.ts';
 
 const read=<T>(name:string):T=>JSON.parse(readFileSync(new URL(`../public/content/${name}.json`,import.meta.url),'utf8')) as T;
@@ -36,7 +37,7 @@ function record(session:Session, world:World = { location:{ map:campaign.start.m
 test('a save slot round-trips the whole session and the world view into a fresh session',()=>{
   const slots=new SaveSlots<World>(memory()),session=createSession(),hero=session.hero!;
   session.enterMap(campaign.start.map);session.accept(firstQuestId);session.trackQuest(firstQuestId);
-  hero.addExperience(stats.experience[0]!);hero.allocate('strength',1);hero.setHealth(7);hero.setMana(3);
+  hero.addExperience(stats.experience[0]!);hero.commitAllocation({ strength:1, dexterity:0, vitality:0, intelligence:0, mentality:0 });hero.setHealth(7);hero.setMana(3);
   session.gainMoney(321);session.mark('saved-flag');session.advanceGameTime(4200);
   session.bag.add(items.startingShortcut,2);
   const before=session.captureState();

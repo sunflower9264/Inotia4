@@ -355,13 +355,18 @@ test('the reported change flag always equals a full state comparison', () => {
   ];
   const prefixes: QuestCommand[][] = [[], [{ type: 'accept', quest: 'talk-one' }], [{ type: 'accept', quest: 'item-two' }],
     [{ type: 'accept', quest: 'repeat-one' }, defeatFact], [{ type: 'accept', quest: 'side-one' }], [{ type: 'accept', quest: 'item-two' }, { type: 'complete', quest: 'item-two', cycle: 0 }]];
+  let checked = 0;
   for (const prefix of prefixes) {
     const { book, inventory } = fixture(definitions, ['side-one']);
     inventory.set('herb', 2); inventory.set('ore', 1);
     for (const command of prefix) book.commit(book.plan(command));
     for (const command of commands) {
       let plan;
-      try { plan = book.plan(command); } catch { continue; }
+      try { plan = book.plan(command); } catch (error) {
+        if (error instanceof Error && error.constructor === Error && /任务|周期|交付物品/.test(error.message)) continue;
+        throw error;
+      }
+      checked++;
       const expected = JSON.stringify(plan.nextState) !== JSON.stringify(book.captureState());
       assert.equal(plan.changed, expected, `${JSON.stringify(prefix)} → ${JSON.stringify(command)}`);
       const repeated = book.plan(command);
@@ -369,18 +374,7 @@ test('the reported change flag always equals a full state comparison', () => {
       book.commit(plan);
     }
   }
-});
-
-test('trusted install accepts only same-definition states and fills missing quests', () => {
-  const { book } = fixture([rules('one'), rules('two')]);
-  book.installTrustedState({ version: 5, quests: [['one', { status: 'active', cycle: 0, completedCycles: 0, goals: {} }]],
-    runningQuestIds: ['one'], factSequences: [['combat', 4]] });
-  assert.equal(book.status('one'), 'active'); assert.equal(book.status('two'), 'locked');
-  assert.equal(book.factSequence('combat'), 4); assert.equal(book.factSequence('talk'), 0);
-  assert.throws(() => book.installTrustedState({ version: 5, quests: [['ghost', { status: 'active', cycle: 0, completedCycles: 0, goals: {} }]],
-    runningQuestIds: [], factSequences: [] }), /未知任务/);
-  assert.throws(() => book.installTrustedState({ version: 2 as unknown as 5, quests: [], runningQuestIds: [], factSequences: [] }), /版本/);
-  assert.equal(book.status('one'), 'active');
+  assert.ok(checked > 0, '至少执行了若干有效任务计划断言');
 });
 
 test('quest definitions are prepared once per content array and stay independent', () => {
@@ -401,10 +395,10 @@ test('a no-op plan reports no change after every state-changing path', () => {
     assert.equal(plan.changed, false, label); book.commit(plan);
   };
   settled('构造之后');
-  book.installTrustedState({ version: 5, quests: [['one', { status: 'completed', cycle: 1, completedCycles: 1, goals: {} }]],
+  book.restoreState({ version: 5, quests: [['one', { status: 'completed', cycle: 1, completedCycles: 1, goals: {} }]],
     runningQuestIds: [], factSequences: [['talk', 2]] });
   assert.equal(book.status('one'), 'completed');
-  settled('信任安装之后');
+  settled('首次恢复之后');
   const installed = book.captureState();
   const change = book.plan({ type: 'reset', quest: 'one' });
   assert.equal(change.changed, true); book.commit(change);
@@ -412,7 +406,7 @@ test('a no-op plan reports no change after every state-changing path', () => {
   settled('真实改动之后');
   book.commitRestore(book.prepareRestore(installed));
   assert.equal(book.state('one')!.cycle, 1);
-  settled('恢复之后');
+  settled('再次恢复之后');
 });
 
 test('a plan never touches the live state or the identity of shared entries', () => {
@@ -572,60 +566,6 @@ test('resetting side quests refreshes other running item goals after taking item
   assert.equal(h.inventory.get('ore'), 1);
   assert.equal(h.book.state('other')!.goals.ore, 1, '扣回交付物后其他进行中任务的目标要跟着重算');
   assert.equal(h.book.status('other'), 'active');
-});
-
-test('forceProgress preserves cycle fields, syncs runningQuestIds, and clearForcedProgress unpins one quest', () => {
-  const { book, inventory } = fixture([
-    rules('q1', {
-      completion: 'all',
-      availableWhen: { type: 'flag', flag: 'never' },
-      goals: [{ id: 'g', kind: 'item', target: 'gem', quantity: 1 }],
-    }),
-    rules('q2', { completion: 'story', availableWhen: { type: 'flag', flag: 'never' } }),
-  ]);
-  assert.equal(book.status('q1'), 'locked');
-
-  book.forceProgress('q1', { status: 'ready', cycle: 2, completedCycles: 1, goals: { g: 1 } });
-  book.forceProgress('q2', { status: 'ready', cycle: 0, completedCycles: 0, goals: {} });
-  assert.deepEqual(book.state('q1'), { status: 'ready', cycle: 2, completedCycles: 1, goals: { g: 1 } });
-  assert.deepEqual(book.runningQuestIds, ['q1', 'q2']);
-  assert.doesNotThrow(() => book.prepareRestore(book.captureState()));
-
-  book.forceProgress('q1', { status: 'completed', cycle: 2, completedCycles: 2, goals: { g: 1 } });
-  assert.deepEqual(book.runningQuestIds, ['q2']);
-  assert.doesNotThrow(() => book.prepareRestore(book.captureState()));
-
-  book.forceProgress('q1', { status: 'ready', cycle: 2, completedCycles: 1, goals: { g: 1 } });
-  assert.equal(book.clearForcedProgress('q1'), true);
-  assert.equal(book.clearForcedProgress('q1'), false);
-  assert.equal(book.status('q1'), 'active', '取消钉住后按真实背包数量回到进行中');
-  assert.equal(book.status('q2'), 'ready', '只取消指定任务的钉住，不影响其他任务');
-  inventory.set('gem', 1);
-  book.commit(book.plan({ type: 'refresh' }));
-  assert.equal(book.status('q1'), 'ready');
-});
-
-test('no-op explicit commands release forcedProgress pins on commit', () => {
-  const { book, commit, inventory } = fixture([
-    rules('gather', { completion: 'all', goals: [{ id: 'g', kind: 'item', target: 'gem', quantity: 1 }] }),
-    rules('story', { completion: 'story' }),
-  ]);
-  commit({ type: 'accept', quest: 'gather' });
-  book.forceProgress('gather', { status: 'active', cycle: 0, completedCycles: 0, goals: { g: 0 } });
-  const noopAccept = book.plan({ type: 'accept', quest: 'gather' });
-  assert.equal(noopAccept.changed, false);
-  book.commit(noopAccept);
-  inventory.set('gem', 1);
-  commit({ type: 'refresh' });
-  assert.equal(book.status('gather'), 'ready', '空操作 accept 提交后应解除 forcedProgress 钉住');
-
-  commit({ type: 'accept', quest: 'story' });
-  book.forceProgress('story', { status: 'ready', cycle: 0, completedCycles: 0, goals: {} });
-  const noopReady = book.plan({ type: 'script-ready', quest: 'story' });
-  assert.equal(noopReady.changed, false);
-  book.commit(noopReady);
-  commit({ type: 'accept', quest: 'story' });
-  assert.equal(book.status('story'), 'active', '空操作 script-ready 提交后应解除 forcedProgress 钉住');
 });
 
 test('plan refreshAll unlocks dependents ordered before a prerequisite turning active to ready', () => {

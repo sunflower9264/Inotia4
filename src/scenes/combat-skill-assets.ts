@@ -13,11 +13,11 @@ import { loadSceneAssets } from '../rendering/scene-assets.ts';
 import { isAbortError, isStaleAppearanceError } from './world-outfits.ts';
 
 /** 技能素材补载失败后的指数退避：1 秒起，最多 30 秒，最多 5 次。 */
-export const SKILL_ASSET_MAX_ATTEMPTS = 5;
+const SKILL_ASSET_MAX_ATTEMPTS = 5;
 const SKILL_ASSET_RETRY_BASE_MS = 1000;
 const SKILL_ASSET_RETRY_MAX_MS = 30_000;
 
-export interface SkillAssetHost {
+interface SkillAssetHost {
   readonly phaserScene: Phaser.Scene;
   readonly now: number;
   readonly battleCatalog: BattleCatalog;
@@ -37,7 +37,7 @@ export interface SkillAssetHost {
   scheduleDelayed(delayMs: number, callback: () => void): { remove(dispatch?: boolean): void };
 }
 
-export interface AllyRefreshTarget {
+interface AllyRefreshTarget {
   id: string;
   member: CompanionMember;
   signature: string;

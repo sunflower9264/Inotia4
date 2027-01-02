@@ -47,7 +47,7 @@ interface HudSources {
   player(): Readonly<StoryPlayerState> | undefined;
   conditions(id: string): readonly ActiveCondition[];
 }
-export interface WorldHudState {
+interface WorldHudState {
   enabled: boolean;
   backgroundVisible: boolean;
   targetName: string | null;

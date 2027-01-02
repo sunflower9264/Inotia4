@@ -231,6 +231,7 @@ export class ControlLayoutEditor {
     this.canvas.root.addAt(background, 0);
     for (const id of CONTROL_IDS) {
       const object = this.canvas.container().setData('uiAction', true).setData('controlId', id);
+      object.element.dataset.controlId = id;
       this.canvas.root.add(object); this.controls.set(id, object);
       let width: number = CONTROL_SIZES.slot.width, height: number = CONTROL_SIZES.slot.height;
       const image = (file: string, w: number, h: number = w, x = -w / 2, y = -h / 2) => this.canvas.image(file, x, y, w, h, object);

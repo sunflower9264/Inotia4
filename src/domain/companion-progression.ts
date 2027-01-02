@@ -84,7 +84,7 @@ export interface MercenarySkillPoints {
   spentPoints: number;
   legacyBonusPoints: number;
 }
-export interface MercenarySkillContext {
+interface MercenarySkillContext {
   classId: string;
   catalog?: BattleCatalog;
   pointsPerLevel: number;
@@ -248,7 +248,6 @@ export class CompanionSkillProgression extends SkillConfiguration {
     this.markChanged(); return { learned, maxed };
   }
   override draft(catalog: BattleCatalog, classId: string): SkillLoadout {
-    this.draftCallCount++;
     const character = catalog.classes.find(entry => entry.id === classId); if (!character) throw new Error('职业不存在');
     const levels = this.skillLevels(); return { levels: Object.fromEntries(character.skills.map(id => [id, levels[id] ?? 0])) };
   }

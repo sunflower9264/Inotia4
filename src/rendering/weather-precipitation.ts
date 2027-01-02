@@ -18,7 +18,7 @@ import {
   type SnowDepthTier,
 } from '../domain/weather-precipitation.ts';
 
-export const RAIN_TEXTURE_KEY = 'weather-proc:rain';
+const RAIN_TEXTURE_KEY = 'weather-proc:rain';
 export const RAIN_SPLASH_TEXTURE_KEY = 'weather-proc:rain-splash';
 export const SNOW_TEXTURE_KEY = 'weather-proc:snow';
 export const SNOW_MELT_TEXTURE_KEY = 'weather-proc:snow-melt';
@@ -229,7 +229,7 @@ function registerStripFrames(
   }
 }
 
-export function ensureRainTexture(scene: Phaser.Scene): string {
+function ensureRainTexture(scene: Phaser.Scene): string {
   if (scene.textures.exists(RAIN_TEXTURE_KEY)) return RAIN_TEXTURE_KEY;
   const texture = scene.textures.createCanvas(RAIN_TEXTURE_KEY, 4, 24);
   if (!texture) throw new Error('无法创建雨滴纹理');
@@ -250,7 +250,7 @@ export function ensureRainTexture(scene: Phaser.Scene): string {
   }
 }
 
-export function ensureRainSplashTexture(scene: Phaser.Scene): { key: string; frames: Phaser.Textures.Frame[] } {
+function ensureRainSplashTexture(scene: Phaser.Scene): { key: string; frames: Phaser.Textures.Frame[] } {
   if (scene.textures.exists(RAIN_SPLASH_TEXTURE_KEY)) {
     const existing = scene.textures.get(RAIN_SPLASH_TEXTURE_KEY);
     return { key: RAIN_SPLASH_TEXTURE_KEY, frames: collectTextureFrames(existing, RAIN_SPLASH_FRAME_COUNT) };
@@ -321,7 +321,7 @@ export function ensureRainSplashTexture(scene: Phaser.Scene): { key: string; fra
   }
 }
 
-export function ensureSnowTexture(scene: Phaser.Scene): { key: string; frames: Phaser.Textures.Frame[] } {
+function ensureSnowTexture(scene: Phaser.Scene): { key: string; frames: Phaser.Textures.Frame[] } {
   if (scene.textures.exists(SNOW_TEXTURE_KEY)) {
     const existing = scene.textures.get(SNOW_TEXTURE_KEY);
     return { key: SNOW_TEXTURE_KEY, frames: collectTextureFrames(existing, SNOW_FLAKE_FRAME_COUNT) };
@@ -400,7 +400,7 @@ export function ensureSnowTexture(scene: Phaser.Scene): { key: string; frames: P
   }
 }
 
-export function ensureSnowMeltTexture(scene: Phaser.Scene): { key: string; frames: Phaser.Textures.Frame[] } {
+function ensureSnowMeltTexture(scene: Phaser.Scene): { key: string; frames: Phaser.Textures.Frame[] } {
   if (scene.textures.exists(SNOW_MELT_TEXTURE_KEY)) {
     const existing = scene.textures.get(SNOW_MELT_TEXTURE_KEY);
     return { key: SNOW_MELT_TEXTURE_KEY, frames: collectTextureFrames(existing, SNOW_MELT_FRAME_COUNT) };
@@ -629,7 +629,7 @@ function syncAliveParticles(
   }, undefined);
 }
 
-export interface PrecipitationLayerOptions {
+interface PrecipitationLayerOptions {
   readonly kind: PrecipitationKind;
   readonly width: number;
   readonly height: number;

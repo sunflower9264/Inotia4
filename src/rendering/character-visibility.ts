@@ -1,5 +1,5 @@
 /** 支持潜行透明度调节的角色视觉最小接口，避免与 `characters.ts` 互相引用。 */
-export interface StealthVisualTarget {
+interface StealthVisualTarget {
   readonly layers: readonly { alpha: number; setAlpha(value: number): unknown }[];
 }
 

@@ -103,7 +103,7 @@ export function encounterSpawnId(encounter: string, spawn: string): string {
 }
 
 /** Encounter-scoped barrier identity belongs to the active encounter occurrence. */
-export function encounterBarrierId(encounterId: string, barrierId: string): string {
+function encounterBarrierId(encounterId: string, barrierId: string): string {
   return `${encounterId}:barrier:${barrierId}`;
 }
 
@@ -310,14 +310,6 @@ export class StoryWorldState {
       && (map === undefined || entity.map === map)
       && (entity.mapVisit === undefined || entity.mapVisit === this.mapVisit),
     );
-  }
-  /** 同一坐标的剧情物件重新生成时，清掉上一次摆放留下的永久移除标记。 */
-  clearRemovedPlacement(entity: { id: string; map: string; actor: string; characterId?: string; x: number; y: number }): void {
-    const key = placementKey(entity);
-    let changed = false;
-    if (key && this.flags.delete(key)) changed = true;
-    if (this.flags.delete(removedEntityKey(entity.id))) changed = true;
-    if (changed) this.revisionValue++;
   }
 
   /** 永久移除一条摆放后，记下它的指纹和标识，重播旧的 place / show 都不再生效。 */

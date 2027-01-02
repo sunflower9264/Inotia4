@@ -172,28 +172,6 @@ export class ShopPanel {
     this.changed();
   }
 
-  debugTrade(step: 'description' | 'quantity', kind: 'buy' | 'sell' = 'buy'): void {
-    if (kind === 'buy') {
-      const offers = this.store.offers.filter(offer => !offer.sold);
-      const stackable = offers.find(offer => {
-        const item = this.session.bag.catalog.items[offer.instance.item];
-        return item && !offer.limited && item.stackable;
-      });
-      const offer = step === 'quantity' ? (stackable ?? offers[0]) : offers[0];
-      if (!offer) return;
-      this.select('buy', offer.id);
-    } else {
-      const entry = this.session.bag.entries.find(value => this.store.sellPrice(value) > 0);
-      if (!entry) return;
-      this.select('sell', entry.id);
-    }
-    if (this.selection && step === 'quantity') {
-      this.selection.step = step;
-      this.selection.quantity = Math.min(2, Math.max(1, this.maximum(this.selection.kind)));
-    }
-    this.changed();
-  }
-
   private select(kind: 'buy' | 'sell', id: string): void {
     this.selection = { kind, id, step: 'description', quantity: 1 };
     const entry = kind === 'sell' ? this.session.bag.get(id) : undefined;

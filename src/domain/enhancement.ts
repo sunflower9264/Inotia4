@@ -9,7 +9,7 @@ export interface EnhancementOdds {
   losesLevel: boolean;
 }
 
-export function enhancementChance(threshold: number): number {
+function enhancementChance(threshold: number): number {
   if (!Number.isFinite(threshold)) return 0;
   const value = Math.trunc(threshold);
   return Math.min(ENHANCEMENT_ROLL_MAX, Math.max(0, value - 1)) / ENHANCEMENT_ROLL_MAX;

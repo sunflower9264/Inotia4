@@ -1,7 +1,7 @@
 import type { PlacedRect } from './rect-distance.ts';
 import { withinRectRange } from './rect-distance.ts';
 
-export interface HealCandidate extends PlacedRect { id: string; team: string }
+interface HealCandidate extends PlacedRect { id: string; team: string }
 
 export interface HealSlot<T extends HealCandidate> {
   actor: T;

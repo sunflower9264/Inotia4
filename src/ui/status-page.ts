@@ -37,8 +37,8 @@ const ATTRIBUTE_HEADER_HEIGHT = 53;
 const ATTRIBUTE_ADJUST_BUTTON_SIZE = 44;
 const ATTRIBUTE_ADJUST_BUTTON_RIGHT_PADDING = 6;
 
-export type StatusMember = NonNullable<Session['hero']> | CompanionMember;
-export interface StatusPageHost {
+type StatusMember = NonNullable<Session['hero']> | CompanionMember;
+interface StatusPageHost {
   readonly app: Pick<StoryUIContext, 'menuPanels' | 'storyClasses' | 'battleCatalog' | 'combatStealthed' | 'combatAttribute'>;
   readonly session: Session; readonly world: WorldIndex; readonly selectedMemberId: string; readonly page: string;
   readonly body: UiSurface | undefined; readonly modal: UiSurface | undefined; readonly surface: UiSurface | undefined; readonly menuText: MenuTextLayer | undefined;

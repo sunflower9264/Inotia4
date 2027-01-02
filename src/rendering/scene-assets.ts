@@ -26,7 +26,7 @@ export function installTextureLoader(host: Phaser.Scene): () => void {
   };
 }
 
-export interface SceneAssetOptions {
+interface SceneAssetOptions {
   progress?: (value: number) => void;
   signal?: AbortSignal;
   lifetime?: 'scene' | 'manual';

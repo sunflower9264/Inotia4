@@ -127,8 +127,7 @@ async function fixture(gmMode?:MenuContext['gmMode'],cloud?:CloudSavePort,option
   };
   const click=(label:string)=>clickIn(view,label);
   const key=(value:string)=>view.key({key:value,preventDefault:()=>{}} as KeyboardEvent);
-  const route=(value:string)=>(controller as unknown as {routeKey(event:KeyboardEvent):boolean})
-    .routeKey({key:value,preventDefault:()=>{}} as KeyboardEvent);
+  const route=(value:string)=>app.inputRouter.dispatch({key:value,preventDefault:()=>{}} as KeyboardEvent);
   const domTexts=()=>domLabels.filter(label=>label.visible&&!label.removed).map(label=>label.text);
   const setCredentials=(account:string,password:string)=>{credCallbacks?.onAccount(account);credCallbacks?.onPassword(password);};
   return {controller,app,entries,events,signals,view,modal,popupMask,click,clickModal:(label:string)=>clickIn(modal,label),key,route,saves,domLabels,domTexts,setCredentials};
@@ -353,11 +352,13 @@ test('title ignores Escape while a save is loading',async()=>{
   const ui=f.app.ui as unknown as {ready:boolean};
   ui.ready=false;
   assert.equal(f.route('Escape'),true,'读档中 Esc 被吞掉');
-  assert.equal((f.controller as unknown as {page:string}).page,'slots','读档中 Esc 不返回主菜单');
+  assert.equal(f.view.buttons.some(button=>button.getData('label')==='返回主菜单'),true,'读档中 Esc 仍停留在存档页');
+  assert.equal(f.view.buttons.some(button=>button.getData('label')==='开始游戏'),false,'读档中 Esc 不返回主菜单');
   assert.equal(f.signals.at(-1)?.aborted,false,'读档信号没有被中断');
   ui.ready=true;
   assert.equal(f.route('Escape'),true);
-  assert.equal((f.controller as unknown as {page:string}).page,'home','读档结束后 Esc 恢复正常返回');
+  assert.equal(f.view.buttons.some(button=>button.getData('label')==='开始游戏'),true,'读档结束后 Esc 返回主菜单');
+  assert.equal(f.view.buttons.some(button=>button.getData('label')==='返回主菜单'),false,'读档结束后已离开存档页');
 });
 
 test('title shows a visible notice when deleting a save cannot be persisted',async t=>{
@@ -742,8 +743,10 @@ test('cloud download rejects an older cloud save without requesting it',async()=
   const cloud=cloudStub({loggedIn:true,entries:[cloudEntry(0,SAVE_FORMAT-1)],download:async()=>({ok:true as const,value:JSON.parse(saved(undefined,SAVE_FORMAT-1))})});
   const f=await fixture(undefined,cloud.port);
   f.click('开始游戏');f.click('云存档');await settle();
+  f.click('下载云存档');await settle();
   assert.deepEqual(cloud.downloads,[]);
   assert.equal(f.saves.inspect(0).kind,'empty');
+  assert.ok(f.domTexts().some(text=>text.includes('云端存档版本过旧')),'可见状态必须提示过旧云存档被拒绝');
 });
 
 test('cloud download restores every slot written in the current development format',async()=>{

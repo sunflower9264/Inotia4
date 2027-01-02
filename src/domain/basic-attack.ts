@@ -1,12 +1,12 @@
 import type { ActorDefinition, ClipName, CollisionBox, Facing } from './content.ts';
 import type { BasicAttackBinding, BattleCatalog, ResolvedBasicAttack } from './battle.ts';
 
-export interface Point { x: number; y: number; }
+interface Point { x: number; y: number; }
 export type BasicAttackHand = NonNullable<ResolvedBasicAttack['strikes']>[number]['hand'];
 
 export const BASIC_COMBO_WINDOW_FRAMES = 2;
 
-export const FACINGS: readonly Facing[] = ['north', 'south', 'east', 'west'];
+const FACINGS: readonly Facing[] = ['north', 'south', 'east', 'west'];
 
 /** 矩形距离一格是 8 px；原版 `UTIL_GetRectDistance` 把两轴间隙之和右移 3 位。 */
 export const PIXELS_PER_DISTANCE_UNIT = 8;

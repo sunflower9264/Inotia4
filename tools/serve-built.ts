@@ -146,7 +146,7 @@ function notModifiedSince(header: string | undefined, mtimeMs: number): boolean 
 
 interface CompressionEntry { buffer: Buffer }
 
-export interface CompressionCache {
+interface CompressionCache {
   gzipped(key: string, body: Buffer): Promise<Buffer>;
   readonly bytes: number;
   readonly size: number;

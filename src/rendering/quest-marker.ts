@@ -6,7 +6,7 @@ import type { PendingAsset } from './scene-assets.ts';
 const MARKER_STATUSES: readonly ActorMarker[] = ['available', 'active', 'ready', 'talk'];
 
 /** 地图树冠的深度是 10000；任务图标必须画在它上面。 */
-export const QUEST_MARKER_DEPTH = 10001;
+const QUEST_MARKER_DEPTH = 10001;
 const MARKER_LIFT_PX = 50;
 
 /**

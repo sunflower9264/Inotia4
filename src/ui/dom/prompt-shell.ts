@@ -5,7 +5,7 @@ import { domAssets, type DomImageSource } from './assets.ts';
 import { paintCommonButtonFace } from './common-button-face.ts';
 
 const PROMPT_DIALOG_WIDTH = 450, PROMPT_BUTTON_HEIGHT = 55;
-export type PromptScale = () => number;
+type PromptScale = () => number;
 const promptScales = new WeakMap<HTMLFormElement, PromptScale>();
 
 export function skinPrompt(form: HTMLFormElement, title: HTMLElement, actions: HTMLElement, scale: PromptScale = () => 1): () => void {

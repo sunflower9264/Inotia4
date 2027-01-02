@@ -2,7 +2,7 @@
  * 文本控制码解析：识别 `$A`..`$Y` 色表、`$B`（复位基础色）、`&N`（换行）、`&C`（色段锁）。
  * 物品/技能说明已在内容构建期分段，剧情对白在运行期解释以配合逐字与跳过流。
  */
-export const TEXT_COLOR_CODES: Readonly<Record<string, string>> = {
+const TEXT_COLOR_CODES: Readonly<Record<string, string>> = {
   A: '#bf0000', C: '#00ff00', D: '#000000', E: '#000000', F: '#000000', G: '#808080',
   H: '#000000', I: '#000000', J: '#000000', K: '#000000', L: '#0012c8', M: '#4eff00',
   N: '#000000', O: '#ff6c00', P: '#ff00c0', Q: '#bd9e6b', R: '#ff0000', S: '#00b4ff',

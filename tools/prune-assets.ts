@@ -5,7 +5,7 @@ import { collectAssetKeep, type AssetAtlasKind } from './asset-keep.ts';
 
 const MAX_REPORTED_MISSING = 50;
 
-export interface PruneOptions {
+interface PruneOptions {
   contentDir: string;
   assetsDir: string;
   archiveDir: string;
@@ -25,7 +25,7 @@ function filesUnder(directory: string, relative = ''): { relative: string; absol
   return result;
 }
 
-export interface ArchiveOptions {
+interface ArchiveOptions {
   assetsDir: string;
   archiveDir: string;
   keep: ReadonlySet<string>;
@@ -35,7 +35,7 @@ export interface ArchiveOptions {
   phaserFiles?: number;
 }
 
-export interface ArchiveResult {
+interface ArchiveResult {
   keptFiles: number;
   keptBytes: number;
   archivedFiles: number;

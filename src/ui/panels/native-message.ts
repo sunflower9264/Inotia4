@@ -13,7 +13,7 @@ const EDGE_WIDTH = 240;
 const EDGE_HEIGHT = 38;
 export const NATIVE_MESSAGE_EDGE = 30;
 
-export interface NativeMessageScroll {
+interface NativeMessageScroll {
   scroll(name: string, x: number, y: number, width: number, height: number): ScrollArea;
 }
 

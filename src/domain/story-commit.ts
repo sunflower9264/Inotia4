@@ -4,7 +4,7 @@ import type { StoryNodeCommit } from './story-runtime.ts';
 import type { StoryWorldState, StoryEntityState } from './story-world.ts';
 import { actorWorldPlacement } from './scene-snapshot.ts';
 
-export interface StoryCommitOptions {
+interface StoryCommitOptions {
   /** 演出接管正式世界时的真实主角坐标；优先于可能滞后的 `world.currentLocation`。 */
   baselineLocation?: TravelDestination;
   /** 当前队伍操控者 ID；常规舞台演出交还控制权时按原版切回主角。 */

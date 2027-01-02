@@ -21,7 +21,7 @@ const GM_ITEM_DETAIL_HEIGHT = GM_MONEY_BAR_Y;
 
 type DescriptionMember = Parameters<typeof itemDescriptionBody>[0]['member'];
 
-export interface DebugPageHost {
+interface DebugPageHost {
   readonly app: Pick<StoryUIContext, 'gm' | 'menuPanels' | 'characterStats' | 'shops'>;
   readonly open: boolean;
   readonly page: StoryMenuPage;

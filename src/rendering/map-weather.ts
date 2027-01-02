@@ -39,7 +39,7 @@ export interface MapWeatherHandle {
   destroy(): void;
 }
 
-export interface CreateMapWeatherOptions {
+interface CreateMapWeatherOptions {
   readonly enabled?: boolean;
   readonly paused?: boolean;
   readonly allowRandomRain?: boolean;

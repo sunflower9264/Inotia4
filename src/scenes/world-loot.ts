@@ -5,13 +5,13 @@ import { groundLootFor, type GroundDrop } from '../domain/ground-loot.ts';
 import type { ItemCatalog } from '../domain/items.ts';
 import type { NavigationWorld } from '../domain/navigation-world.ts';
 
-export interface LootRecipientVisual {
+interface LootRecipientVisual {
   readonly container: { readonly active: boolean; readonly x: number; readonly y: number };
 }
 
-export type LootNavigationPort = Pick<NavigationWorld, 'terrainFree' | 'nearest'>;
+type LootNavigationPort = Pick<NavigationWorld, 'terrainFree' | 'nearest'>;
 
-export interface WorldLootHost<TVisual extends LootRecipientVisual = LootRecipientVisual> {
+interface WorldLootHost<TVisual extends LootRecipientVisual = LootRecipientVisual> {
   readonly app: Pick<StoryContext, 'session' | 'items' | 'ui' | 'audio'>;
   readonly destroyed: boolean;
   readonly loadingWorld: boolean;
@@ -29,7 +29,7 @@ export interface WorldLootHost<TVisual extends LootRecipientVisual = LootRecipie
 }
 
 /** 掉落物只落在能走过去、且不压住地图进出口的位置（按 8×8 贴图盒计算）。 */
-export function resolveLootLanding(
+function resolveLootLanding(
   navigation: LootNavigationPort | undefined,
   exits: readonly Pick<MapExit, 'x' | 'y' | 'width' | 'height'>[],
   x: number,

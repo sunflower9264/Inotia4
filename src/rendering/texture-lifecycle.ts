@@ -75,12 +75,6 @@ function drawnIndex(game: Phaser.Game | undefined, textures: Phaser.Textures.Tex
   return index;
 }
 
-/** 返回仍会渲染这张纹理的某个画面对象；没有则返回 undefined。 */
-export function drawnHolder(game: Phaser.Game | undefined, key: string,
-  textures: Phaser.Textures.TextureManager): DrawnHolder | undefined {
-  return drawnIndex(game, textures).holders.get(key);
-}
-
 function removeNow(anims: Phaser.Animations.AnimationManager, textures: Phaser.Textures.TextureManager, key: string): void {
   releaseEffectAnimations(anims, key);
   if (anims.exists(key)) anims.remove(key);

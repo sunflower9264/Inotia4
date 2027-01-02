@@ -9,7 +9,7 @@ import { domAssets, type DomAssets } from './assets.ts';
 import { DomButton, DomComponent, DomImage, type DomRect } from './components.ts';
 
 export type MemberValues = Pick<StoryPlayerState, 'level' | 'health' | 'maxHealth' | 'mana' | 'maxMana' | 'experience' | 'nextLevelExperience'>;
-export interface StatusHudSources {
+interface StatusHudSources {
   readPlayer(): Readonly<StoryPlayerState> | undefined;
   subscribe(listener: () => void): () => void;
   readParty?(): PartyActiveSnapshot | undefined;

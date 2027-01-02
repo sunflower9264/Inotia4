@@ -11,7 +11,6 @@ import {
 import { deviceStorage, readJsonStorage, writeJsonStorage, type StorageLike } from './device-storage.ts';
 import { KEY_BINDINGS_STORAGE_KEY } from './game-config.ts';
 
-export type { StorageLike };
 export { KEY_BINDINGS_STORAGE_KEY };
 const FORMAT = 1;
 

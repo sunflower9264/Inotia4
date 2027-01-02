@@ -1,4 +1,4 @@
-import { AUTO_SAVE_SLOT, MANUAL_SAVE_SLOT_COUNT, saveSlotLabel, type SaveSlotRef } from './save-game.ts';
+import { AUTO_SAVE_SLOT, MANUAL_SAVE_SLOT_COUNT, type SaveSlotRef } from './save-game.ts';
 
 /**
  * 云存档账号规则：大小写不敏感，NFKC 归一化后按码点计算长度。
@@ -65,10 +65,6 @@ export function parseCloudSaveSlotId(value: string): SaveSlotRef | undefined {
   if (!/^(?:0|[1-9][0-9]?)$/.test(value)) return undefined;
   const slot = Number(value);
   return Number.isSafeInteger(slot) && slot >= 0 && slot < MANUAL_SAVE_SLOT_COUNT ? slot : undefined;
-}
-
-export function cloudSlotLabel(ref: SaveSlotRef): string {
-  return saveSlotLabel(ref);
 }
 
 export function cloudLockedMessage(retryAfterSeconds: number): string {

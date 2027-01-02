@@ -10,12 +10,12 @@ import type {
 export type { SkillReaction, SkillReactionBuff } from './battle-buff-types.ts';
 
 /** 已学反应查表所需的最小技能与目录结构；由 `SkillDefinition`/`BattleCatalog` 结构兼容，保持零环依赖。 */
-export interface LearnedSkillReactionEntry {
+interface LearnedSkillReactionEntry {
   readonly id: string;
   readonly reactionsByRank?: readonly (readonly SkillReaction[])[];
   readonly companion?: { readonly reactionsByRank?: readonly (readonly SkillReaction[])[] };
 }
-export interface LearnedSkillReactionCatalog {
+interface LearnedSkillReactionCatalog {
   readonly classes: readonly { readonly id: string; readonly skills: readonly string[] }[];
   readonly skills: Readonly<Record<string, LearnedSkillReactionEntry>>;
 }

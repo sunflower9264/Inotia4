@@ -31,8 +31,8 @@ const DEFAULT_RETRY_DELAYS_MS = [500, 1_500] as const;
 const DEFAULT_PROGRESS_THROTTLE_MS = 100;
 const QUOTA_HEADROOM_FACTOR = 1.25;
 
-export type WebPackWaitMode = 'all' | 'core';
-export type WebPackDegradeReason = 'unsupported' | 'sw-timeout' | 'version-mismatch' | 'quota' | 'idb-error';
+type WebPackWaitMode = 'all' | 'core';
+type WebPackDegradeReason = 'unsupported' | 'sw-timeout' | 'version-mismatch' | 'quota' | 'idb-error';
 
 export interface WebPackSyncProgress {
   phase: 'registering' | 'checking' | 'downloading' | 'committing';
@@ -42,7 +42,7 @@ export interface WebPackSyncProgress {
   totalPacks: number;
   ratio: number;
 }
-export interface WebPackSyncResult {
+interface WebPackSyncResult {
   status: 'synced' | 'up-to-date' | 'unsupported' | 'degraded';
   reason?: WebPackDegradeReason;
   buildId?: string;
@@ -64,7 +64,7 @@ export interface SwWorkerLike {
   addEventListener?(type: string, listener: () => void, options?: { once?: boolean }): void;
   removeEventListener?(type: string, listener: () => void): void;
 }
-export interface SwRegistrationLike {
+interface SwRegistrationLike {
   readonly active?: SwWorkerLike | null;
   readonly waiting?: SwWorkerLike | null;
   readonly installing?: SwWorkerLike | null;
@@ -78,7 +78,7 @@ export interface SwContainerLike {
   addEventListener?(type: string, listener: () => void, options?: { once?: boolean }): void;
   removeEventListener?(type: string, listener: () => void): void;
 }
-export interface StorageManagerLike {
+interface StorageManagerLike {
   persist?(): Promise<boolean>;
   estimate?(): Promise<{ quota?: number; usage?: number }>;
 }
@@ -123,7 +123,7 @@ export interface WebPackCacheEnv {
   readonly progressThrottleMs?: number;
 }
 
-export interface WebPackSyncOptions {
+interface WebPackSyncOptions {
   mode?: WebPackWaitMode;
   signal?: AbortSignal;
   onProgress?: (progress: WebPackSyncProgress) => void;

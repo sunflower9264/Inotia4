@@ -15,7 +15,7 @@ export function plainText(value: string): string {
 }
 
 /** 剧情遭遇战的可读摘要：去重敌人中文名与所在地图中文名。 */
-export interface EncounterMeta {
+interface EncounterMeta {
   enemies: string;
   map?: string;
 }
@@ -37,7 +37,7 @@ export interface NameBook {
   flags: Readonly<Record<string, string>>;
 }
 
-export function choiceLabelKey(choice: string, value: string): string {
+function choiceLabelKey(choice: string, value: string): string {
   return `${choice}\u0000${value}`;
 }
 
@@ -601,7 +601,7 @@ export function enemyLabel(names: NameBook, id: string | undefined): string {
   return names.enemies[id] ?? '未知敌人';
 }
 
-export function classLabel(names: NameBook, id: string | undefined): string {
+function classLabel(names: NameBook, id: string | undefined): string {
   if (!id) return '未知职业';
   return names.classes[id] ?? '未知职业';
 }
@@ -611,7 +611,7 @@ export function eventLabelFor(names: NameBook, id: string | undefined): string {
   return names.events[id] ?? '相关前置剧情';
 }
 
-export function choiceLabel(names: NameBook, choice: string, value: string): string {
+function choiceLabel(names: NameBook, choice: string, value: string): string {
   return names.choices[choiceLabelKey(choice, value)] ?? '某个选择';
 }
 
@@ -806,7 +806,7 @@ export function completionLabel(completion: string): string {
   }
 }
 
-export interface RewardView {
+interface RewardView {
   experience: number;
   money: number;
   moneyText: string;

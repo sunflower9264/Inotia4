@@ -17,7 +17,7 @@ export { effectAssets } from './combat-asset-descriptors.ts';
  * 图集特效动画的身份：文件、页和帧参数都参与，避免同一个 layer key 在不同内容里
  * 指向不同文件或帧数时静默复用旧动画。
  */
-export function effectAtlasAnimationKey(layer: EffectLayer, clip: EffectClip, pages: readonly string[]): string {
+function effectAtlasAnimationKey(layer: EffectLayer, clip: EffectClip, pages: readonly string[]): string {
   return `${layer.file}#${pages.join('+')}#clip:${clip.frames}:${clip.frameRate}`;
 }
 

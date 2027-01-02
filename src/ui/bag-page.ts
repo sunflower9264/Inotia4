@@ -58,9 +58,9 @@ type BagDataSlot =
   | { kind: 'cell'; view: InventoryView; cell: number }
   | { kind: 'item'; entry: ItemInstance; view: InventoryView; cell: number };
 
-export type BagPageContext = Pick<StoryUIContext, 'menuPanels' | 'storyClasses' | 'characterStats' | 'shops' | 'battleCatalog' | 'changeEquipment' | 'previewAppearance' | 'equipmentAppearance' | 'useRecoveryItem' | 'preparePartyMember' | 'revivePartyMember' | 'summonLampMerchant' | 'audio'>;
-export type BagDropTarget = { object: UiNode | UiImage; entry?: string; slot?: EquipmentSlot; view?: InventoryView; cell?: number; craft?: boolean };
-export interface BagPageHost {
+type BagPageContext = Pick<StoryUIContext, 'menuPanels' | 'storyClasses' | 'characterStats' | 'shops' | 'battleCatalog' | 'changeEquipment' | 'previewAppearance' | 'equipmentAppearance' | 'useRecoveryItem' | 'preparePartyMember' | 'revivePartyMember' | 'summonLampMerchant' | 'audio'>;
+type BagDropTarget = { object: UiNode | UiImage; entry?: string; slot?: EquipmentSlot; view?: InventoryView; cell?: number; craft?: boolean };
+interface BagPageHost {
   readonly selectedMemberId: string;
   active(): boolean;
   readonly page: string;

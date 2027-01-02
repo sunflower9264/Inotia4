@@ -33,16 +33,8 @@ export interface SpringPartyResources {
 }
 
 /** 正面、按全队生效的泉水状态：回血、回蓝、回蓝加速、攻魔提升。 */
-export const SPRING_PARTY_WIDE_BUFFS = [
+const SPRING_PARTY_WIDE_BUFFS = [
   'spring-mana-recovery', 'spring-health-recovery', 'spring-mana-cost', 'spring-power-up',
-] as const satisfies readonly BattleBuffKey[];
-
-/**
- * 负面或攻防混合的泉水状态，只给喝下泉水的人：药水病、药效减半、技能封印，
- * 以及攻击上升但防御下降的疯癫。
- */
-export const SPRING_SINGLE_TARGET_BUFFS = [
-  'spring-potion-sickness', 'spring-potion-weakened', 'spring-skill-seal', 'spring-frenzy',
 ] as const satisfies readonly BattleBuffKey[];
 
 export type SpringBuffScope = 'party' | 'single';

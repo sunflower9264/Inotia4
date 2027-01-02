@@ -1,5 +1,5 @@
-export interface PortraitSize { width: number; height: number }
-export interface PortraitFit {
+interface PortraitSize { width: number; height: number }
+interface PortraitFit {
   scale: number;
   cropX: number;
   cropY: number;

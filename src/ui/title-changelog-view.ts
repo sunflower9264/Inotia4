@@ -13,7 +13,7 @@ const SLOT_FRAME = '/assets/ui/title-menu/slot.png';
 const CLOSE_IMAGE = '/assets/ui/menus/close.png';
 const CLOSE_PRESSED = '/assets/ui/menus/close-pressed.png';
 
-export interface TitleChangelogHost {
+interface TitleChangelogHost {
   readonly app: MenuContext;
   readonly page: string;
   readonly surface?: UiSurface;
@@ -48,13 +48,6 @@ export class TitleChangelogView {
 
   constructor(host: TitleChangelogHost) {
     this.host = host;
-  }
-
-  get scrollTopFor(): Record<'versions' | 'entries', number | undefined> {
-    return {
-      versions: this.versionsScroll?.scrollTop,
-      entries: this.scroll?.scrollTop,
-    };
   }
 
   scrollTopByName(scroll: string): number | undefined {

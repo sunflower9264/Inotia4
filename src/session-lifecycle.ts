@@ -19,10 +19,7 @@ import {
   type SessionInstallOptions,
   type SessionLifecycleHooks,
   type SessionRuntimeContext,
-  type SessionSceneHandle,
 } from './session-lifecycle-types.ts';
-
-export type { LifecycleWorldScene, SessionLifecycleHooks, SessionSceneHandle };
 
 /** 本局的装配、入口切换、读档交接和退出顺序共用同一入口。 */
 export function createSessionLifecycle(app: StoryApp, hooks: SessionLifecycleHooks) {

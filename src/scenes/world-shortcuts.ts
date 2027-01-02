@@ -7,7 +7,7 @@ import { ShortcutBar, type ShortcutEntry } from '../domain/shortcut-bar.ts';
 import { type SkillConfiguration } from '../domain/skill-configuration.ts';
 import type { ShortcutSlot } from '../ui/hud/action-controls.ts';
 
-export interface WorldShortcutCombatPort {
+interface WorldShortcutCombatPort {
   readonly controlledId: string;
   readonly controlledMember?: {
     readonly classId: string;
@@ -20,7 +20,7 @@ export interface WorldShortcutCombatPort {
   useRecoveryItem(entryId: string, memberId?: string): RecoveryResult;
 }
 
-export interface WorldShortcutHost {
+interface WorldShortcutHost {
   readonly app: Pick<StoryContext, 'session' | 'battleCatalog' | 'items' | 'ui'>;
   readonly canControl: boolean;
   readonly hudReady: boolean;

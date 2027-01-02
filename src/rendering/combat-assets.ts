@@ -67,7 +67,7 @@ export function classSummonEnemyIds(catalog: BattleCatalog, classId: string, lea
 }
 
 /** 装配后的普攻；装备只通过 hero.bag 读取，不依赖场景。 */
-export function equipmentAttackFor(wardrobe: WardrobeCatalog, items: ItemCatalog, hero: BattleCharacter, actor: ActorDefinition, memberId = 'player', step = 0): ResolvedBasicAttack {
+function equipmentAttackFor(wardrobe: WardrobeCatalog, items: ItemCatalog, hero: BattleCharacter, actor: ActorDefinition, memberId = 'player', step = 0): ResolvedBasicAttack {
   return domainEquipmentAttackFor(wardrobe, items, hero.bag, actor, memberId, step);
 }
 

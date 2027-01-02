@@ -1,6 +1,6 @@
 import type { EffectBlend, EffectClip, EffectLayer, EffectOperation } from '../domain/content.ts';
 
-export const EFFECT_FORMAT_VERSION = 1;
+const EFFECT_FORMAT_VERSION = 1;
 
 /** 原版滤镜运算名，按 `SNASYS_ApplyFrameFilter` 的位序排列。 */
 export const EFFECT_OPERATIONS: readonly EffectOperation[] =
@@ -27,7 +27,7 @@ export function layerDraw(layer: EffectLayer): LayerDraw {
   return { kind: 'backdrop', operations: layer.operations };
 }
 
-export function effectLayerProblem(clip: EffectClip, layer: EffectLayer): string | null {
+function effectLayerProblem(clip: EffectClip, layer: EffectLayer): string | null {
   if (clip.version !== EFFECT_FORMAT_VERSION) {
     return `特效契约版本不匹配：${layer.key} 是 ${clip.version}，运行时支持 ${EFFECT_FORMAT_VERSION}`;
   }

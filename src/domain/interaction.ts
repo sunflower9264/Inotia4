@@ -39,7 +39,7 @@ export type InteractionSessionReader = Pick<Session, 'npcQuestSlot' | 'canIntera
   hasNearEvent?(entity: Pick<EntityPlacement, 'id' | 'actor' | 'characterId'>, mapId?: string): boolean;
 };
 
-export interface InteractionSceneCandidate {
+interface InteractionSceneCandidate {
   entity: Pick<EntityPlacement, 'id' | 'actor' | 'characterId' | 'spring' | 'hint' | 'objective' | 'flip'>;
   actor: Pick<ActorDefinition, 'service' | 'chest' | 'description' | 'collision'>;
   container: { x: number; y: number; visible: boolean };

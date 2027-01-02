@@ -8,7 +8,7 @@ import type Phaser from 'phaser';
  * 仅使用 `import type Phaser`，保证 Node 无浏览器单测可直接加载。
  */
 
-export interface PhaserRendererInternals {
+interface PhaserRendererInternals {
   on?(event: string, listener: () => void): unknown;
   off?(event: string, listener: () => void): unknown;
   contextLost?: boolean;
@@ -24,7 +24,7 @@ export interface PhaserRendererInternals {
   addBlendMode?(func: number[], equation: number): number;
 }
 
-export interface PhaserLoaderMultiFile {
+interface PhaserLoaderMultiFile {
   readonly state?: number;
   readonly files?: Phaser.Loader.File[];
 }

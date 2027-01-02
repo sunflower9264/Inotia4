@@ -46,12 +46,12 @@ interface MapCheckOutcome {
   issues: string[];
 }
 
-export interface ConvertMapsOptions {
+interface ConvertMapsOptions {
   publicDir?: string;
   concurrency?: number;
 }
 
-export interface ConvertMapsReport {
+interface ConvertMapsReport {
   maps: number;
   images: number;
   converted: number;
@@ -62,7 +62,7 @@ export interface ConvertMapsReport {
   savedBytes: number;
 }
 
-export interface CheckMapsReport {
+interface CheckMapsReport {
   maps: number;
   images: number;
   totalBytes: number;
@@ -93,7 +93,7 @@ async function runWithConcurrency<T, R>(
 }
 
 /** 解析 RIFF WebP 容器块，确认文件为包含 `VP8L` 且不含 `VP8 ` 的无损 WebP。 */
-export function isLosslessWebp(buffer: Buffer): boolean {
+function isLosslessWebp(buffer: Buffer): boolean {
   if (buffer.length < 16) return false;
   if (buffer.subarray(0, 4).toString('ascii') !== 'RIFF') return false;
   if (buffer.subarray(8, 12).toString('ascii') !== 'WEBP') return false;
@@ -260,7 +260,7 @@ async function convertSingleMap(mapJsonPath: string, publicDir: string): Promise
   return { images, converted, skipped, updatedJson, beforeBytes, afterBytes };
 }
 
-export async function convertMapsToWebp(options: ConvertMapsOptions = {}): Promise<ConvertMapsReport> {
+async function convertMapsToWebp(options: ConvertMapsOptions = {}): Promise<ConvertMapsReport> {
   const publicDir = path.resolve(options.publicDir ?? DEFAULT_PUBLIC_DIR);
   const mapsContentDir = path.join(publicDir, 'content', 'maps');
   const mapsAssetsDir = path.join(publicDir, 'assets', 'maps');
@@ -351,7 +351,7 @@ async function checkSingleMap(mapJsonPath: string, publicDir: string): Promise<M
   return { images, totalBytes, issues };
 }
 
-export async function checkMapsWebp(options: ConvertMapsOptions = {}): Promise<CheckMapsReport> {
+async function checkMapsWebp(options: ConvertMapsOptions = {}): Promise<CheckMapsReport> {
   const publicDir = path.resolve(options.publicDir ?? DEFAULT_PUBLIC_DIR);
   const mapsContentDir = path.join(publicDir, 'content', 'maps');
   const mapsAssetsDir = path.join(publicDir, 'assets', 'maps');

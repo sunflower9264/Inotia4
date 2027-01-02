@@ -7,7 +7,7 @@ import type { CostumePart, CostumePiece, CostumePose, WardrobeCatalog } from '..
 
 export const CORE_PARTS = ['body', 'head-front', 'head-back', 'coat-front', 'coat-back', 'cloak'] as const;
 
-export const NO_VISUAL_SLOTS: readonly { slot: EquipmentSlot; label: string; note: string }[] = [
+const NO_VISUAL_SLOTS: readonly { slot: EquipmentSlot; label: string; note: string }[] = [
   { slot: 'hands', label: '护手', note: '手臂与手套画在「上衣 / 双臂」切片中，护手槽位不切换外观' },
   { slot: 'feet', label: '鞋子', note: '腿脚与靴子画在「下装 / 腿脚」切片中，鞋子槽位不切换外观' },
   { slot: 'ring', label: '戒指', note: '仅提供属性与背包图标，无人物切片' },
@@ -96,7 +96,7 @@ export interface ClassChoice {
   name: string;
 }
 
-export interface WeaponChoice {
+interface WeaponChoice {
   id: string;
   label: string;
   kind: string;
@@ -105,13 +105,13 @@ export interface WeaponChoice {
   styleId?: string;
 }
 
-export interface AfterimageSpec {
+interface AfterimageSpec {
   frames: number[];
   opacity: number;
   distancesPx: number[];
 }
 
-export interface ArmorChoice {
+interface ArmorChoice {
   id: string;
   label: string;
   slot: 'body' | 'head' | 'back';
@@ -146,13 +146,13 @@ export interface PoseBounds {
   bottom: number;
 }
 
-export interface VariantOption {
+interface VariantOption {
   id: string;
   label: string;
   classUsable: boolean;
 }
 
-export interface EffectCueSpec {
+interface EffectCueSpec {
   effect: string;
   variant: string;
   startFrame: number;
@@ -164,7 +164,7 @@ export interface EffectCueSpec {
   source: string;
 }
 
-export interface KeyframeMarker {
+interface KeyframeMarker {
   frame: number;
   kind: 'swing' | 'strike' | 'effect' | 'charge' | 'buff';
   label: string;
@@ -186,7 +186,7 @@ export interface ActiveEffectLayer {
   effectFrame: number;
 }
 
-export interface ClassWeaponSpec {
+interface ClassWeaponSpec {
   id: string;
   name: string;
   kind: string;
@@ -198,7 +198,7 @@ export interface ClassWeaponSpec {
   storeListed: boolean;
 }
 
-export interface ClassPoseTemplate {
+interface ClassPoseTemplate {
   id: string;
   category: string;
   labels: string[];
@@ -211,7 +211,7 @@ export interface ClassPoseTemplate {
   sampleActionKey: string;
 }
 
-export interface PartSliceSpec {
+interface PartSliceSpec {
   index: number;
   defaultKey: string | null;
   width: number;
@@ -222,7 +222,7 @@ export interface PartSliceSpec {
   dieUsed: boolean;
 }
 
-export interface ClassPartSpec {
+interface ClassPartSpec {
   part: string;
   label: string;
   slotLabel: string;
@@ -267,7 +267,7 @@ export interface AudioCatalogLite {
   skills?: Record<string, string>;
 }
 
-export interface SupplementalAssetInventory {
+interface SupplementalAssetInventory {
   identity: { label: string; file: string; usage: string }[];
   skills: {
     id: string; name: string; kind: 'active' | 'passive'; icon: string;
@@ -1143,7 +1143,7 @@ export function classPartSpecs(catalog: WardrobeCatalog, items: ItemCatalog, cla
   });
 }
 
-export function classSupplementalAssets(
+function classSupplementalAssets(
   catalog: WardrobeCatalog,
   battle: BattleCatalog,
   items: ItemCatalog,

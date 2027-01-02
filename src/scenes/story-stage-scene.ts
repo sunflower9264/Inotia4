@@ -24,8 +24,8 @@ import type { Outfit } from '../rendering/outfit-pool.ts';
 import { Wardrobe } from '../rendering/wardrobe.ts';
 
 /** 舞台画出地图后用来盖住下方正式世界的底色；与 WorldScene 相机底色一致（world-scene.ts:171）。 */
-export const STAGE_BACKDROP_COLOR = '#000000';
-export const STAGE_TRANSPARENT_COLOR = 'rgba(0,0,0,0)';
+const STAGE_BACKDROP_COLOR = '#000000';
+const STAGE_TRANSPARENT_COLOR = 'rgba(0,0,0,0)';
 
 function memberIdOf(actor: Pick<SceneActorState, 'id' | 'ref'>): string | undefined {
   return actor.id === 'player' ? 'player' : actor.ref.source === 'party' ? actor.ref.memberId : undefined;

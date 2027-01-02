@@ -4,12 +4,12 @@ import type { PlacedEnemy, EnemyDefinition } from './battle.ts';
 import type { Point } from './navigation.ts';
 
 /** 存档里的名册条目：位置是保存瞬间的场上坐标，恢复时成为新的落位点。 */
-export interface SavedPlacedEnemy extends Omit<PlacedEnemy, 'spawn'> {
+interface SavedPlacedEnemy extends Omit<PlacedEnemy, 'spawn'> {
   x: number;
   y: number;
 }
 
-export interface EnemyRosterState {
+interface EnemyRosterState {
   enemies: SavedPlacedEnemy[];
   sequence: number;
   partySize: number;
@@ -54,7 +54,6 @@ export class EnemyRoster {
   private readonly snapshotCache = new Map<string, EnemySnapshotEntry>();
   private enemySeq = 0;
   private currentPartySize = 1;
-  private enemyListeners = new Set<() => void>();
   get partySize(): number { return this.currentPartySize; }
   /** 捕获名册；位置解析器返回实时坐标，缺省时用落位点。 */
   captureState(positionOf: (key: string) => Point | undefined = () => undefined): EnemyRosterState {
@@ -74,10 +73,7 @@ export class EnemyRoster {
     this.rebuildIndex(); this.clearCaches();
     this.zeroHealth.clear();
     for (const enemy of this.enemies) if (enemy.health === 0) this.zeroHealth.add(enemy.key);
-    this.notifyEnemies();
   }
-  subscribeEnemies(listener: () => void): () => void { this.enemyListeners.add(listener); return () => { this.enemyListeners.delete(listener); }; }
-  private notifyEnemies(): void { for (const listener of this.enemyListeners) listener(); }
   private rebuildIndex(): void {
     this.byKey.clear();
     for (const enemy of this.enemies) this.byKey.set(enemy.key, enemy);
@@ -95,7 +91,7 @@ export class EnemyRoster {
   placeEnemy(enemyId: string, x: number, y: number): PlacedEnemy {
     const placed: PlacedEnemy = { key: `enemy-${++this.enemySeq}`, enemyId, spawn: { x, y } };
     this.forgetCaches(placed.key);
-    this.enemies.push(placed); this.byKey.set(placed.key, placed); this.notifyEnemies(); return placed;
+    this.enemies.push(placed); this.byKey.set(placed.key, placed); return placed;
   }
   restoreEnemy(placed: PlacedEnemy): void {
     if (this.byKey.has(placed.key)) return;
@@ -103,13 +99,12 @@ export class EnemyRoster {
     this.forgetCaches(stored.key);
     this.enemies.push(stored); this.byKey.set(stored.key, stored);
     this.trackZeroHealth(stored.key, stored.health);
-    this.notifyEnemies();
   }
   removeEnemy(key: string): void {
     this.zeroHealth.delete(key);
     if (!this.byKey.has(key)) return;
     this.byKey.delete(key); this.forgetCaches(key);
-    this.enemies = this.enemies.filter(enemy => enemy.key !== key); this.notifyEnemies();
+    this.enemies = this.enemies.filter(enemy => enemy.key !== key);
   }
   private stableStats(key: string, definition: EnemyDefinition, placed: PlacedEnemy, playerLevel: number, sceneLevel: number): EnemyStatsEntry {
     const cached = this.statsCache.get(key);
@@ -162,7 +157,7 @@ export class EnemyRoster {
     const limits = this.healthLimits(key, definition, placed);
     const health = boundedHealth(value, limits.maxHealth);
     if (health === boundedHealth(placed.health ?? limits.maxHealth, limits.maxHealth)) { this.trackZeroHealth(key, health); return; }
-    placed.health = health; this.trackZeroHealth(key, health); this.notifyEnemies();
+    placed.health = health; this.trackZeroHealth(key, health);
   }
   setEnemyMana(key: string, value: number, definition: EnemyDefinition): void {
     const placed = this.byKey.get(key);
@@ -170,7 +165,7 @@ export class EnemyRoster {
     const limits = this.healthLimits(key, definition, placed);
     const mana = boundedHealth(value, limits.maxMana);
     if (mana === boundedHealth(placed.mana ?? limits.maxMana, limits.maxMana)) return;
-    placed.mana = mana; this.notifyEnemies();
+    placed.mana = mana;
   }
   setPartySize(size: number, definitions: readonly EnemyDefinition[]): void {
     enemyPartySize(size); if (size === this.partySize) return;
@@ -188,6 +183,5 @@ export class EnemyRoster {
     });
     this.currentPartySize = size; this.clearCaches();
     for (const { placed, health } of changes) { placed.health = health; this.trackZeroHealth(placed.key, health); }
-    this.notifyEnemies();
   }
 }

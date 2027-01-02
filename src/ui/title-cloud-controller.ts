@@ -43,7 +43,7 @@ export type CloudCredentialsView = {
   destroy(): void;
 };
 
-export interface TitleCloudHost {
+interface TitleCloudHost {
   readonly app: MenuContext;
   readonly surface?: UiSurface;
   readonly menuText?: MenuTextLayer;

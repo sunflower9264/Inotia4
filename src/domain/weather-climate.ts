@@ -4,7 +4,7 @@ export type PrecipitationKind = 'rain' | 'snow';
 
 export const DEFAULT_OUTDOOR_RAIN_CHANCE = 0.35;
 
-export interface ResolvePrecipitationOptions {
+interface ResolvePrecipitationOptions {
   readonly allowRandomRain?: boolean;
   readonly rainChance?: number;
   readonly random?: () => number;

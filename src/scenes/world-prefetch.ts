@@ -9,7 +9,7 @@ import { potentialMapEnemyIds, storyPresentationAssets, type WorldAssetInputs } 
 import type { PendingAsset } from '../rendering/scene-assets.ts';
 import { domAssets } from '../ui/dom/assets.ts';
 
-export interface WorldPrefetchHost {
+interface WorldPrefetchHost {
   readonly app: StoryContext;
   readonly destroyed: boolean;
   readonly loadingWorld: boolean;

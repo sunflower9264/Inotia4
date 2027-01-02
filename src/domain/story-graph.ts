@@ -75,7 +75,7 @@ export interface QuestPlaces {
   active?: StoryPlace;
   ready?: StoryPlace;
 }
-export type StoryBattleTrigger =
+type StoryBattleTrigger =
   | { kind: 'encounter'; encounter: string }
   | { kind: 'defeat'; enemy: string }
   | { kind: 'health-below'; enemy: string; percent: number };

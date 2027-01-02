@@ -26,7 +26,7 @@ export async function loadWorldSceneClass(): Promise<typeof WorldScene> {
   }
 }
 
-export interface TestWorldSceneOptions {
+interface TestWorldSceneOptions {
   app?: Partial<StoryContext> | object;
   map?: WorldMap | object;
   player?: WorldScene['player'] | object;
@@ -83,9 +83,4 @@ export function buildTestWorldScene(WorldSceneCtor: typeof WorldScene, options: 
     Object.defineProperties(scene, Object.getOwnPropertyDescriptors(options.sceneOverrides));
   }
   return scene;
-}
-
-/** 异步加载 `WorldScene` 并返回实例化测试宿主。 */
-export async function createTestWorldScene(options: TestWorldSceneOptions = {}): Promise<WorldScene> {
-  return buildTestWorldScene(await loadWorldSceneClass(), options);
 }

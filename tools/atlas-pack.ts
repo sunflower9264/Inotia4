@@ -18,7 +18,7 @@ export interface AtlasPackBlock<T extends AtlasPackingItem> {
   items: readonly T[];
 }
 
-export interface AtlasPackedItem {
+interface AtlasPackedItem {
   x: number;
   y: number;
 }
@@ -29,7 +29,7 @@ export interface AtlasPackedPage<T extends AtlasPackingItem> {
   height: number;
 }
 
-export interface AtlasPackOptions {
+interface AtlasPackOptions {
   maxSize?: number;
   padding?: number;
 }

@@ -13,7 +13,6 @@ const map = () => {
 
 test('cached terrain components agree with an exact path search', () => {
   const navigation = new NavigationWorld(map());
-  const components = navigation as unknown as { terrainRoute(from: Point, to: Point): boolean };
   const free = (point: Point) => navigation.terrainFree(point);
   const exact = (from: Point, to: Point): boolean => {
     if (!free(from) || !free(to)) return false;
@@ -31,12 +30,15 @@ test('cached terrain components agree with an exact path search', () => {
     if (free(point)) points.push(point);
   }
   assert.ok(points.length > 100);
+  const pointShape = {};
   for (let index = 0; index < 240; index++) {
-    const from = points[(index * 97) % points.length], to = points[(index * 193 + 11) % points.length];
-    assert.equal(components.terrainRoute(from, to), exact(from, to), `${JSON.stringify(from)} → ${JSON.stringify(to)}`);
+    const from = points[(index * 97) % points.length]!, to = points[(index * 193 + 11) % points.length]!;
+    const expected = exact(from, to);
+    assert.equal(navigation.sameTerrainRegion(from, to), expected, `${JSON.stringify(from)} → ${JSON.stringify(to)}`);
+    assert.equal(navigation.reachableForPlacement(pointShape, from, to), expected, `placement ${JSON.stringify(from)} → ${JSON.stringify(to)}`);
   }
   navigation.prepareTerrainRouting();
-  assert.equal(components.terrainRoute(points[0]!, points[1]!), exact(points[0]!, points[1]!), '预先建表不改变结果');
+  assert.equal(navigation.sameTerrainRegion(points[0]!, points[1]!), exact(points[0]!, points[1]!), '预先建表不改变结果');
 });
 
 test('same-region and placement reachability stop at the wall', () => {

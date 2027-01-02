@@ -8,14 +8,14 @@ const MAGIC_CURSE_MENTALITY_PERCENT = 120;
 const PERCENT = 100;
 const LIGHT_COMMAND_MENTALITY_HEAL_DIVISOR = 10;
 
-export interface PeriodicSource {
+interface PeriodicSource {
   classId: string | null;
   attributes: CombatActorAttributes;
   lifeFeastRate: number;
   attributeValue: (attribute: BattleStatKey) => number;
 }
 
-export interface PeriodicContext {
+interface PeriodicContext {
   buffId: BattleBuffKey;
   stackCount: number;
   source: PeriodicSource | null;

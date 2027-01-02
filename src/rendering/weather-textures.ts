@@ -13,7 +13,7 @@ const GL_FUNC_ADD = 0x8006;
 /** 每个 WebGL 渲染器只注册一次硬件颜色减淡混合模式（`dst * (1 + src)`）。 */
 const colorDodgeBlendModes = new WeakMap<object, number>();
 
-export interface ProceduralWeatherPixels {
+interface ProceduralWeatherPixels {
   readonly width: number;
   readonly height: number;
   readonly data: Uint8ClampedArray;

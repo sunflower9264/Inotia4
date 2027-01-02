@@ -50,7 +50,7 @@ export function partyBodyOverlaps(point: Point, other: Point, shape: NavigationS
  * - 地图连整盒空间都没有时退回脚点口径（与旧行为一致）；完全没有可行走区域时返回
  *   `undefined`，由调用方决定报错还是保持原位。
  */
-export interface PartyLandingOptions {
+interface PartyLandingOptions {
   /** 期望的编队侧位；连通性与安全边界仍从真实锚点 `origin` 出发校验，避免偏到薄墙或触发带彼岸。 */
   preferred?: Point;
   /** 额外通行边界（如未触发的区域剧情矩形）：候选落点与沿途步进都必须满足。 */

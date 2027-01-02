@@ -1,7 +1,7 @@
 import type { PlacedRect } from './rect-distance.ts';
 import { withinRectRange } from './rect-distance.ts';
 
-export interface DisturbanceActor extends PlacedRect {
+interface DisturbanceActor extends PlacedRect {
   id: string;
   sameCamp: boolean;
   ownSummon: boolean;

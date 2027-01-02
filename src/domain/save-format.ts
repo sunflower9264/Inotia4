@@ -1,5 +1,5 @@
 export const SAVE_FORMAT = 3;
-export type SaveFormatStatus = 'ok' | 'future' | 'obsolete' | 'unknown';
+type SaveFormatStatus = 'ok' | 'future' | 'obsolete' | 'unknown';
 
 export function saveFormatStatus(format: unknown): SaveFormatStatus {
   if (typeof format !== 'number' || !Number.isSafeInteger(format)) return 'unknown';

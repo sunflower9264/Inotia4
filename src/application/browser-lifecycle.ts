@@ -45,7 +45,7 @@ export function installViewportLayoutScheduler(
   };
 }
 
-export interface DisplayFramePacingHost {
+interface DisplayFramePacingHost {
   setFpsLimit(limit: number): void;
   applyRenderScale(): void;
 }
@@ -142,7 +142,7 @@ export function installDisplayFramePacing(host: DisplayFramePacingHost): {
   };
 }
 
-export interface WebAudioRecoverySoundHost {
+interface WebAudioRecoverySoundHost {
   pauseOnBlur: boolean;
   readonly locked: boolean;
   readonly context?: {
@@ -153,7 +153,7 @@ export interface WebAudioRecoverySoundHost {
   readonly onGameVisible?: (...args: unknown[]) => void;
 }
 
-export interface WebAudioRecoveryHost {
+interface WebAudioRecoveryHost {
   readonly isIOS: boolean;
   readonly sound: WebAudioRecoverySoundHost;
   emitBlur(): void;
@@ -228,14 +228,14 @@ export function installWebAudioRecovery(host: WebAudioRecoveryHost): () => void 
   };
 }
 
-export interface SuspendableScenePort {
+interface SuspendableScenePort {
   isActive(): boolean;
   isPaused(): boolean;
   pause(): void;
   resume(): void;
 }
 
-export interface PauseCoordinatableScene {
+interface PauseCoordinatableScene {
   readonly sys?: {
     isActive(): boolean;
     isPaused(): boolean;
@@ -253,7 +253,7 @@ export interface PauseCoordinatableScene {
 
 const SCENE_PAUSE_SETTLE_EVENTS = ['pause', 'resume', 'shutdown', 'sleep', 'wake', 'destroy'] as const;
 
-export interface ScenePauseCoordinator {
+interface ScenePauseCoordinator {
   /** 按当前提交态与本帧已排队状态决定是否入队 pause/resume，消除重复暂停警告并保留同帧恢复。 */
   setPaused(scene: PauseCoordinatableScene | undefined, paused: boolean): void;
   port(scene: PauseCoordinatableScene | undefined): SuspendableScenePort | undefined;
@@ -348,7 +348,7 @@ export function createScenePauseCoordinator(): ScenePauseCoordinator {
   return { setPaused, port };
 }
 
-export interface PageSuspensionHost {
+interface PageSuspensionHost {
   isAlreadySuspended(): boolean;
   flushForBackground(): void;
   onSuspend?: () => void;
@@ -450,7 +450,7 @@ export function installPageSuspensionLifecycle(host: PageSuspensionHost): {
   };
 }
 
-export interface ResumeMenuEligibility {
+interface ResumeMenuEligibility {
   readonly mode: string;
   readonly hasActiveSession: boolean;
   readonly ready: boolean;
@@ -491,13 +491,13 @@ export function canOpenResumeMenu(state: ResumeMenuEligibility): boolean {
     && !state.loadingWorld;
 }
 
-export type DisplayResumeProbe = Record<string, unknown> & {
+type DisplayResumeProbe = Record<string, unknown> & {
   readonly healthy: boolean;
   readonly rendererContextLost: boolean;
   readonly glContextLost: boolean;
 };
 
-export interface DisplayResumeRecoveryHost {
+interface DisplayResumeRecoveryHost {
   isVisibleAndActive(): boolean;
   probe(): DisplayResumeProbe;
   markSilentContextLost(): void;

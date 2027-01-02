@@ -44,7 +44,7 @@ import { CLOUD_PAGE } from './cloud-save-layout.ts';
 import { TitleChangelogView } from './title-changelog-view.ts';
 import { TitleCloudController, type CloudCredentialsView } from './title-cloud-controller.ts';
 
-export interface TitleMenuSceneHost extends UiSceneHost {
+interface TitleMenuSceneHost extends UiSceneHost {
   readonly sys: { isActive(): boolean };
 }
 

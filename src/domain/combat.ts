@@ -20,14 +20,11 @@ import {
 } from './combatant.ts';
 import { resolveCueTargets } from './combat-targeting.ts';
 export type { Cooldown } from './combat-cooldowns.ts';
-export type { BasicAttackSelection } from './battle.ts';
 export {
   canTargetCombatant,
   type AttackContact,
-  type BasicAreaContact,
   type Combatant,
   type SkillUnitHit,
-  type SkillUnitStart,
 } from './combatant.ts';
 export { areaShapeMaxReachPx, resolveCueTargets } from './combat-targeting.ts';
 export interface SkillUnitsArrival {
@@ -108,7 +105,7 @@ export function rearLanding(caster: Combatant, target: Combatant, port: SkillMov
   );
 }
 
-export function lungeLanding(start: Point, facing: Facing, distance: number, port: SkillMovementPort): Point | undefined {
+function lungeLanding(start: Point, facing: Facing, distance: number, port: SkillMovementPort): Point | undefined {
   const dx = facing === 'east' ? 1 : facing === 'west' ? -1 : 0;
   const dy = facing === 'south' ? 1 : facing === 'north' ? -1 : 0;
   for (let step = Math.round(distance); step >= 1; step--) {

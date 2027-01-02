@@ -41,7 +41,7 @@ interface InteractionScanCache {
   owner: string;
 }
 
-export interface WorldInteractionHost {
+interface WorldInteractionHost {
   readonly app: StoryContext;
   readonly map?: WorldMap;
   readonly player?: WorldCharacter;

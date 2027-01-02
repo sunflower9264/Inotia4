@@ -31,7 +31,7 @@ export function mapPlacementCandidates(map: WorldMap, campaign: Campaign): Entit
   return [...baseMapEntities(map, campaign), ...authoredPlacements(map, campaign)];
 }
 
-export function withoutReplacedStatic(
+function withoutReplacedStatic(
   base: readonly EntityPlacement[],
   map: WorldMap,
   campaign: Campaign,

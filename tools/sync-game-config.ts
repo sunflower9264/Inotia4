@@ -35,7 +35,7 @@ function writeIfChanged(filePath: string, content: string): boolean {
   return true;
 }
 
-export function syncGameConfig(rootDir: string): { changed: string[] } {
+function syncGameConfig(rootDir: string): { changed: string[] } {
   const configPath = path.join(rootDir, 'config', 'game.config.json');
   const config = JSON.parse(fs.readFileSync(configPath, 'utf8')) as GameConfigFile;
   const changed: string[] = [];

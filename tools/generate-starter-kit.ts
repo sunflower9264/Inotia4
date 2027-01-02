@@ -5,7 +5,7 @@ import { generateWorldAssets } from './starter-kit/assets-world.ts';
 import { generateUiAndEconomyContent } from './starter-kit/content-ui-and-economy.ts';
 import { generateWorldAndBattleContent } from './starter-kit/content-world-and-battle.ts';
 
-export async function generateStarterKit(rootDir: string): Promise<void> {
+async function generateStarterKit(rootDir: string): Promise<void> {
   await generateUiAssets(rootDir);
   await generateWorldAssets(rootDir);
   generateUiAndEconomyContent(rootDir);

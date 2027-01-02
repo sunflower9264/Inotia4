@@ -38,7 +38,7 @@ interface ReachState {
   readonly flags: Set<string>;
 }
 
-export interface QuestPlaceChange {
+interface QuestPlaceChange {
   readonly questId: string;
   readonly title: string;
   readonly phase: 'available' | 'ready';
@@ -48,7 +48,7 @@ export interface QuestPlaceChange {
   readonly reason: string;
 }
 
-export interface QuestPlaceAuditResult {
+interface QuestPlaceAuditResult {
   readonly changes: QuestPlaceChange[];
   readonly errors: string[];
 }
@@ -1013,7 +1013,7 @@ function deriveAvailablePlace(
  * 推导并审计全部任务的 `places.available` 与 `places.ready`。
  * 仅在现有记录包含跨阶段/冗余地图或缺失唯一真实地图时报告变更，避免无意义的坐标抖动。
  */
-export function auditQuestPlaces(
+function auditQuestPlaces(
   campaign: Campaign,
   mapsData: ReadonlyMap<string, WorldMap>,
 ): QuestPlaceAuditResult {
@@ -1068,7 +1068,7 @@ export function auditQuestPlaces(
   return { changes, errors };
 }
 
-export function loadOfficialWorldAndMaps(): { campaign: Campaign; world: WorldIndex; mapsData: Map<string, WorldMap> } {
+function loadOfficialWorldAndMaps(): { campaign: Campaign; world: WorldIndex; mapsData: Map<string, WorldMap> } {
   const campaign = JSON.parse(readFileSync(CAMPAIGN_PATH, 'utf8')) as Campaign;
   const world = JSON.parse(readFileSync(new URL('content/world.json', PUBLIC_ROOT), 'utf8')) as WorldIndex;
   const mapsData = new Map<string, WorldMap>();

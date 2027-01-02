@@ -1,6 +1,6 @@
 import { actorRefKey, type ActorRef } from './actor-ref.ts';
 
-export interface CensusActor {
+interface CensusActor {
   readonly id: string;
   readonly visible: boolean;
   readonly ref: ActorRef;

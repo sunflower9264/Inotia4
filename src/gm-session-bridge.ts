@@ -22,7 +22,7 @@ export interface GmWorldScenePort {
   reviveMember(id: string): GmResult;
 }
 
-export interface GmSessionBridgeApp {
+interface GmSessionBridgeApp {
   readonly session: Session;
   readonly director: StoryDirector;
   readonly storyUI?: {
@@ -34,7 +34,7 @@ export interface GmSessionBridgeApp {
   gmSpeedMultiplier: number;
 }
 
-export interface GmSessionBridgeInput {
+interface GmSessionBridgeInput {
   readonly app: GmSessionBridgeApp;
   readonly session: Session;
   readonly campaign: Campaign;

@@ -14,7 +14,7 @@ interface ConditionReference {
   value: StoryCondition | undefined;
 }
 
-export interface ConditionReferenceVocabulary {
+interface ConditionReferenceVocabulary {
   quests: ReadonlySet<string>;
   events: ReadonlySet<string>;
   choices: ReadonlySet<string>;

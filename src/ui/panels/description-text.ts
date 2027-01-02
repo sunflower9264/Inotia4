@@ -13,7 +13,7 @@ export interface DescriptionTextLayout {
   height: number;
 }
 
-export interface SurfaceHeightMeasurer {
+interface SurfaceHeightMeasurer {
   measureText?(text: string, size: number): number;
   text(value: string, x: number, y: number, width: number, size: number, color?: string): {
     readonly height: number;
@@ -99,7 +99,7 @@ export function writeDescriptionText(writer: MenuTextWriter, keyPrefix: string, 
   }));
 }
 
-export interface AppendDescriptionTextOptions {
+interface AppendDescriptionTextOptions {
   readonly keyPrefix: string;
   readonly layout: Pick<DescriptionTextLayout, 'lines' | 'lineHeight'>;
   readonly x: number;

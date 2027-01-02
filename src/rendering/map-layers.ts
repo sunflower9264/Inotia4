@@ -18,7 +18,7 @@ export interface MapLayerHandles {
 }
 
 /** 颜色减淡的单通道结果；背景为零保留零，前景满值饱和。 */
-export function dodgePixel(background: number, foreground: number): number {
+function dodgePixel(background: number, foreground: number): number {
   return background === 0 ? 0 : foreground === COLOR_CHANNEL_MAX ? COLOR_CHANNEL_MAX
     : Math.min(COLOR_CHANNEL_MAX, Math.floor(background * COLOR_CHANNEL_MAX / (COLOR_CHANNEL_MAX - foreground)));
 }

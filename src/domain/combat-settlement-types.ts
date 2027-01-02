@@ -40,7 +40,6 @@ import type { PreparedActionDamage } from './action-damage.ts';
 export const TAUNT_FRAMES = 60;
 export const TAUNT_SHORTENED_FRAMES = 35;
 export const PENDULUM_STUN_FRAMES = 30;
-export const HEALING_ENERGY_MAX_HEALTH_DIVISOR = 50;
 export const CERTAIN_CHANCE_THRESHOLD = 1000;
 
 export interface CombatArenaEnemy {

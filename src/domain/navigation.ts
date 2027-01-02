@@ -39,10 +39,6 @@ export function canStandOnTerrain(map: CollisionMap, x: number, y: number, terra
   return canStandInRect(map, { x: x - terrainRadius, y: y - terrainRadius, width: terrainRadius * 2, height: terrainRadius * 2 });
 }
 
-export function within(point: Point, rectangle: GameRectangle): boolean {
-  return point.x >= rectangle.x && point.x < rectangle.x + rectangle.width && point.y >= rectangle.y && point.y < rectangle.y + rectangle.height;
-}
-
 /**
  * 脚底矩形与矩形相交。原版按角色的碰撞盒判定（findings 49：`0x176bf4` 取 `(x-8, y-8, 16, 16)`），
  * 所以「站在格子旁边、身体探进格子」就算碰到——出口格落在不可站立的边缘时只能这样触发
@@ -134,7 +130,7 @@ export function segmentBlockedByBox(
   return tMax - tMin > TILE_EDGE_EPSILON;
 }
 
-export function actorBlocksLineOfAttack(actor: { lineOfAttackBarrier?: boolean }): boolean {
+function actorBlocksLineOfAttack(actor: { lineOfAttackBarrier?: boolean }): boolean {
   return actor.lineOfAttackBarrier === true;
 }
 

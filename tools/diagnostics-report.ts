@@ -17,14 +17,14 @@ import { isErrorEntry } from './diagnostic-collector.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_DIR = path.join(path.dirname(HERE), '.diagnostics');
-export const NO_SESSION = '(无会话)';
+const NO_SESSION = '(无会话)';
 
-export interface DiagnosticBuildInfo {
+interface DiagnosticBuildInfo {
   game?: string;
   contentVersion?: string;
 }
 
-export interface DiagnosticEntry {
+interface DiagnosticEntry {
   id: string;
   kind: string;
   time?: string;
@@ -41,7 +41,7 @@ export interface DiagnosticEntry {
   details?: Record<string, unknown>;
 }
 
-export interface DiagnosticSessionSummary {
+interface DiagnosticSessionSummary {
   session: string;
   start: string | null;
   end: string | null;
@@ -85,7 +85,7 @@ async function readStream(directory: string, base: string): Promise<DiagnosticEn
   return entries;
 }
 
-export async function loadEntries(directory = DEFAULT_DIR): Promise<DiagnosticEntry[]> {
+async function loadEntries(directory = DEFAULT_DIR): Promise<DiagnosticEntry[]> {
   const [errors, session] = await Promise.all([
     readStream(directory, 'client-errors.jsonl'),
     readStream(directory, 'client-session.jsonl'),
@@ -161,7 +161,7 @@ function summarize(session: string, entries: DiagnosticEntry[]): DiagnosticSessi
   };
 }
 
-export function groupSessions(entries: DiagnosticEntry[]): (Omit<DiagnosticSessionSummary, 'entries'> & { entries: DiagnosticEntry[] })[] {
+function groupSessions(entries: DiagnosticEntry[]): (Omit<DiagnosticSessionSummary, 'entries'> & { entries: DiagnosticEntry[] })[] {
   const groups = new Map<string, DiagnosticEntry[]>();
   for (const entry of entries) {
     const key = sessionOf(entry);

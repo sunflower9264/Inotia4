@@ -3,7 +3,7 @@ import { UI_ICON_ATLAS_FILE, UI_ICON_ATLAS_DATA, UI_ICON_FRAMES } from '../../ge
 import { UI_ATLAS_FRAMES, UI_ATLAS_PAGES } from '../../generated/ui-atlas.ts';
 import type { AssetLease } from '../../application/assets.ts';
 
-export interface ImageRect { x: number; y: number; width: number; height: number }
+interface ImageRect { x: number; y: number; width: number; height: number }
 export interface DomImageSource {
   url: string;
   width: number;
@@ -13,7 +13,7 @@ export interface DomImageSource {
   image?: HTMLImageElement;
 }
 interface AtlasData { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> }
-export interface LoadedDomImage { width: number; height: number; image?: HTMLImageElement }
+interface LoadedDomImage { width: number; height: number; image?: HTMLImageElement }
 export interface DomImageLoader {
   image(url: string, signal: AbortSignal): Promise<LoadedDomImage>;
   atlas(url: string, signal: AbortSignal): Promise<AtlasData>;

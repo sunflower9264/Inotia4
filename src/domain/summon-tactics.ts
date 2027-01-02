@@ -9,7 +9,7 @@ export interface SummonCombatObservation {
 }
 
 /** 无需目标的范围攻击也是敌对动作；施放条件不能用来判断动作性质。 */
-export function isHostileAction(action: Pick<ActiveCombatAction, 'skill'>): boolean {
+function isHostileAction(action: Pick<ActiveCombatAction, 'skill'>): boolean {
   return !action.skill || actionCues(action.skill.action).some(cue =>
     cue.target === 'current' || cue.target === 'enemy' || cue.target === 'area' || cue.target === 'target-area');
 }

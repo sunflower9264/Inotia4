@@ -7,7 +7,7 @@ export interface SavedGameLoadPort<T> {
   install(candidate: T, lifetime: AbortController): void;
 }
 
-export interface SessionRestorePort<T> {
+interface SessionRestorePort<T> {
   prepare(signal: AbortSignal): Promise<T>;
   isCurrent(): boolean;
   stopCurrent(): Promise<void>;

@@ -40,7 +40,7 @@ const MAX_SIZE = 1024;
 const PADDING = 2;
 const PACKER_VERSION = 2;
 
-export interface CharacterAtlasPage {
+interface CharacterAtlasPage {
   key: string;
   file: string;
   data: string;
@@ -49,7 +49,7 @@ export interface CharacterAtlasPage {
   height: number;
 }
 
-export interface CharacterAtlasEntry {
+interface CharacterAtlasEntry {
   pages: readonly number[];
   prefix: string;
 }
@@ -82,20 +82,20 @@ interface GroupSource {
   owners: string[];
 }
 
-export interface CharacterAtlasActorSource {
+interface CharacterAtlasActorSource {
   id: string;
   groups: string[];
   groupFrames: Readonly<Record<string, number>>;
 }
 
-export interface CharacterAtlasSource {
+interface CharacterAtlasSource {
   groups: GroupSource[];
   actors: CharacterAtlasActorSource[];
   byFile: Readonly<Record<string, string>>;
   aliases: Readonly<Record<string, string>>;
 }
 
-export interface CharacterAtlasWriteResult {
+interface CharacterAtlasWriteResult {
   pages: number;
   files: number;
   frames: number;
@@ -206,7 +206,7 @@ function sourceActors(world: WorldLike, battle: BattleLike, storyClasses: StoryC
   return [...actors.values()].sort((a, b) => compareText(a.id, b.id));
 }
 
-export function collectCharacterAtlasSource(): CharacterAtlasSource {
+function collectCharacterAtlasSource(): CharacterAtlasSource {
   const hashFile = createHashFile();
   const { world, battle, storyClasses, aliases } = canonicalDocuments(hashFile);
   const actors = sourceActors(world, battle, storyClasses);
@@ -399,7 +399,7 @@ export function characterAtlasSourceDigest(source: CharacterAtlasSource = collec
   return digestSource(source);
 }
 
-export async function writeCharacterAtlas(): Promise<CharacterAtlasWriteResult> {
+async function writeCharacterAtlas(): Promise<CharacterAtlasWriteResult> {
   const source = collectCharacterAtlasSource();
   const pages = packSource(source);
   const written = await writePages(source, pages);

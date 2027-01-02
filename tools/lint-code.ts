@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-export interface LintViolation {
+interface LintViolation {
   file: string;
   line: number;
   rule: string;
@@ -11,14 +11,13 @@ export interface LintViolation {
 }
 
 export const DEFAULT_MAX_FILE_LINES = 900;
-export const DEFAULT_MAX_FUNCTION_LINES = 200;
+const DEFAULT_MAX_FUNCTION_LINES = 200;
 export const DEFAULT_MAX_COMPLEXITY = 65;
 
-export const COMPLEXITY_RATCHET: Readonly<Record<string, number>> = {
+const COMPLEXITY_RATCHET: Readonly<Record<string, number>> = {
   'src/application/story-reference-validation.ts:validateStoryReferences': 94,
   'src/domain/party-tactics.ts:choosePartyAction': 77,
   'src/domain/story-world.ts:apply': 73,
-  'src/debug/quest-jump-index.ts:buildIndex': 68,
   'src/domain/bag.ts:verifyBagState': 67,
 };
 

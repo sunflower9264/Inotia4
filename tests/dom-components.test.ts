@@ -131,10 +131,11 @@ test('DOM wheel dispatches skills and items, respects cooldowns and cancels held
     const skin = Object.fromEntries(CONTROL_PARTS.map(part => [part, `${part}.png`])) as ControlSkin;
     const calls: string[] = [], errors: unknown[] = [];
     const wheel = new DomActionControls(h.parent, skin, { attack: () => calls.push('attack'), skill: id => calls.push(id), item: id => calls.push(id), swap: () => calls.push('swap') }, error => errors.push(error), assets);
-    wheel.setShortcutPage([
-      { entry: { kind: 'skill', id: 'skill' }, icon: 'skill.png', quantity: 0, enabled: true },
-      { entry: { kind: 'item', id: 'potion' }, icon: 'potion.png', quantity: 2, enabled: true }
-    ]);
+    const basePage = [
+      { entry: { kind: 'skill' as const, id: 'skill' }, icon: 'skill.png', quantity: 0, enabled: true },
+      { entry: { kind: 'item' as const, id: 'potion' }, icon: 'potion.png', quantity: 2, enabled: true }
+    ];
+    wheel.setShortcutPage(basePage);
     wheel.visible(true);
     const buttons = (wheel.element as unknown as Element).children;
     pointer(buttons[2] as unknown as HTMLElement, 'pointerdown', 1);
@@ -144,14 +145,14 @@ test('DOM wheel dispatches skills and items, respects cooldowns and cancels held
     pointer(buttons[3] as unknown as HTMLElement, 'pointerdown', 2);
     assert.deepEqual(calls, ['skill', 'potion']);
     pointer(buttons[3] as unknown as HTMLElement, 'pointerup', 2);
-    wheel.setCooldowns({ skill: { durationMs: 1000, remainingMs: 500 } });
+    wheel.setShortcutPage([{ ...basePage[0], cooldown: { durationMs: 1000, remainingMs: 500 } }, basePage[1]]);
     pointer(buttons[2] as unknown as HTMLElement, 'pointerdown', 3);
     assert.equal(calls.length, 2);
     assert.equal(wheel.snapshot()[0].cooldown?.remainingMs, 500);
-    wheel.setCooldowns({});
+    wheel.setShortcutPage(basePage);
     pointer(buttons[2] as unknown as HTMLElement, 'pointerdown', 4);
     assert.equal(calls.length, 3);
-    wheel.setCooldowns({ skill: { durationMs: 1000, remainingMs: 900 } });
+    wheel.setShortcutPage([{ ...basePage[0], cooldown: { durationMs: 1000, remainingMs: 900 } }, basePage[1]]);
     pointer(buttons[3] as unknown as HTMLElement, 'pointerdown', 5);
     assert.equal(calls.length, 3, '技能进入冷却后，按住它的手指仍拥有动作互斥');
     wheel.destroy();
@@ -202,8 +203,7 @@ test('wheel cooldown stays aligned with the current shortcut icon when its size 
     const cooldown = { remainingMs: 500, durationMs: 1000 };
     wheel.setShortcutPage([{ entry: { kind: 'item', id: 'potion' }, icon: 'potion.png', quantity: 2, enabled: true, cooldown }]);
     aligned('64px');
-    wheel.setCooldowns({ skill: cooldown });
-    wheel.setShortcutPage([{ entry: { kind: 'skill', id: 'skill' }, icon: 'skill.png', quantity: 0, enabled: true }]);
+    wheel.setShortcutPage([{ entry: { kind: 'skill', id: 'skill' }, icon: 'skill.png', quantity: 0, enabled: true, cooldown }]);
     aligned('75px');
     wheel.setShortcutPage([{ entry: { kind: 'item', id: 'potion' }, icon: 'potion.png', quantity: 2, enabled: true, cooldown }]);
     aligned('64px');

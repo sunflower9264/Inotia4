@@ -54,7 +54,7 @@ interface GmMoneyResult extends GmResult { money?: number }
  * 战斗侧能力。headless 没有场景时不注入，相关动作如实返回失败，
  * 不假装成功——agent 与面板看到的是同一份结论。
  */
-export interface GmCombatPort {
+interface GmCombatPort {
   setInvincible(actorId: string, enabled: boolean): GmResult;
   isInvincible(actorId: string): boolean;
   setInfiniteMana(actorId: string, enabled: boolean): GmResult;
@@ -98,7 +98,7 @@ const MAX_GM_ITEM_QUANTITY = 999;
 const MAX_GM_MONEY_GAIN = 100_000_000;
 const GM_LEVEL_UP_SKILL_POINTS = 10;
 
-export interface GmStatusDigest extends Record<string, unknown> {
+interface GmStatusDigest extends Record<string, unknown> {
   at: string;
   runtime: Record<string, unknown>;
   location: (TravelDestination & { visit: number }) | null;
@@ -364,8 +364,6 @@ export function createGmActions(ports: GmPorts): GmActions {
     ...createInventoryGmActions(ctx),
     ...createWorldGmActions(ctx),
     dispose: () => {
-      session.questBook.clearDebugOverrides();
-      director?.setAutomaticEventFilter(undefined);
       log.length = 0;
     },
   };

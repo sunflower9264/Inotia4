@@ -7,7 +7,6 @@ export class CombatClock {
   private remainderMs = 0;
 
   get currentFrame(): number { return this.frame; }
-  get fractionalMs(): number { return this.remainderMs; }
 
   advance(deltaMs: number, step: (frame: number) => unknown): void {
     if (!Number.isFinite(deltaMs) || deltaMs <= 0) return;

@@ -10,7 +10,7 @@ import { phaserGameRendererInternals, phaserRendererInternals } from './phaser-i
 const LOSE_WEBGL_EVENT = 'losewebgl';
 const RESTORE_WEBGL_EVENT = 'restorewebgl';
 
-export interface WebGLDisplayHealth {
+interface WebGLDisplayHealth {
   readonly rendererContextLost: boolean;
   readonly glContextLost: boolean;
   readonly drawingBufferWidth: number | null;

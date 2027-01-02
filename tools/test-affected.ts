@@ -4,9 +4,9 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export type AffectedMode = 'commit' | 'full';
+type AffectedMode = 'commit' | 'full';
 
-export type ValidatorId =
+type ValidatorId =
   | 'lint:code'
   | 'lint:wiki'
   | 'story:audit'
@@ -15,7 +15,7 @@ export type ValidatorId =
   | 'validate:content'
   | 'audit:assets';
 
-export interface AffectedPlan {
+interface AffectedPlan {
   mode: AffectedMode;
   changedFiles: string[];
   lintFiles: string[];
@@ -27,7 +27,7 @@ export interface AffectedPlan {
   reasons: Record<string, string[]>;
 }
 
-export interface AnalyzeOptions {
+interface AnalyzeOptions {
   mode?: AffectedMode;
   skipStatic?: boolean;
   graph?: RepoGraph;
@@ -35,12 +35,11 @@ export interface AnalyzeOptions {
 
 export const CONTENT_HELPER_FILES = new Set<string>([
   'tests/support/combat-test-harness.ts',
-  'tests/support/quest-content.ts',
   'tests/support/world-entity-fixtures.ts',
   'tests/helpers/story-playthrough.ts',
 ]);
 
-export const HARNESS_SYMBOL_BUCKETS: Readonly<Record<string, readonly string[]>> = {
+const HARNESS_SYMBOL_BUCKETS: Readonly<Record<string, readonly string[]>> = {
   loadBattleCatalog: ['battle'],
   loadItemCatalog: ['items'],
   loadWardrobeCatalog: ['wardrobe'],
@@ -55,20 +54,6 @@ const WORLD_ENTITY_FIXTURE_BUCKETS: Readonly<Record<string, readonly string[]>> 
   makeTestStats: ['character-stats'],
   loadRealItems: ['items'],
 };
-
-const OFFICIAL_CONTENT_BUCKETS = [
-  'campaign',
-  'world',
-  'maps',
-  'items',
-  'character-stats',
-  'battle',
-  'story-classes',
-  'companions',
-  'drops',
-  'springs',
-  'shops',
-] as const;
 
 const PLAYTHROUGH_CONTENT_BUCKETS = [
   'campaign',
@@ -223,7 +208,7 @@ function addMapSet(map: Map<string, Set<string>>, key: string, value: string): v
   set.add(value);
 }
 
-export interface RepoGraph {
+interface RepoGraph {
   allTests: string[];
   reverseImports: Map<string, Set<string>>;
   directContentReaders: Map<string, Set<string>>;
@@ -297,19 +282,6 @@ function recordBarrelUsage(
         if (list) {
           for (const bucket of list) addMapSet(directContentReaders, bucket, fileRel);
         }
-      }
-    }
-    return;
-  }
-
-  if (target === 'tests/support/quest-content.ts') {
-    const loadsContent = runtimeNames.includes('*') || runtimeNames.includes('loadOfficialQuestContent');
-    if (!loadsContent) return;
-    for (const bucket of OFFICIAL_CONTENT_BUCKETS) {
-      if (bucket === 'campaign' && !isCampaignDirectTest(fileRel)) {
-        addMapSet(indirectContentReaders, bucket, fileRel);
-      } else {
-        addMapSet(directContentReaders, bucket, fileRel);
       }
     }
     return;
@@ -610,7 +582,7 @@ function splitLines(text: string): string[] {
   return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
 }
 
-export function detectChangedFiles(
+function detectChangedFiles(
   root: string,
   selector: { staged?: boolean; base?: string; commit?: string; includeWorking?: boolean },
 ): string[] {

@@ -39,10 +39,14 @@ function fixture() {
   const oldSession={player:oldPlayer,combatTick:7,subscribe:()=>()=>{},party:{activeSnapshot:()=>({old:true}),get:()=>undefined}};
   const context={session:oldSession,statusHud:{assets:{}},world:{actors:{}},menuPanels:{},controlSkin:{},controlLayout:{},keyBindings:{},inputRouter:{},storyInterface:{}};
   const domUi={setLayerVisible(){},label(){return {setStyle(){return this;},setVisible(){},setPosition(){},remove(){}};}};
-  const hud=new WorldHud(owner as never,domUi as never);
-  hud.mount(context as never,{name:'map'} as never,{active:()=>active,player:()=>undefined,conditions:()=>[]},
-    {attack:()=>called++,skill(){},item(){},cycle(){},slot(){},member(){},select(){},focus(){}});
-  return {hud,context,newPlayer,oldPlayer,get called(){return called;},deactivate(){active=false;}};
+  const mountNew=()=>{
+    const next=new WorldHud(owner as never,domUi as never);
+    next.mount(context as never,{name:'map'} as never,{active:()=>active,player:()=>undefined,conditions:()=>[]},
+      {attack:()=>called++,skill(){},item(){},cycle(){},slot(){},member(){},select(){},focus(){}});
+    return next;
+  };
+  const hud=mountNew();
+  return {hud,mountNew,context,newPlayer,oldPlayer,get called(){return called;},deactivate(){active=false;}};
 }
 
 test('world HUD binds status subscriptions and values to the session that mounted it',()=>{
@@ -70,10 +74,40 @@ test('map controls ignore old actions and release each component exactly once',(
 test('mode changes update touch and keyboard visibility without rebuilding controls',()=>{
   const f=fixture();
   f.hud.sync({enabled:true,backgroundVisible:true,targetName:null,hasTarget:false,hostile:false});
-  const controls=latest('ActionControls'),keyboard=latest('ComputerSkillHud');
+  const stick=latest('MoveStick'),controls=latest('ActionControls'),keyboard=latest('ComputerSkillHud');
   controlSettings.setMode('keyboard');
+  assert.deepEqual(stick.calls.filter(c=>c[0]==='setVisible').at(-1),['setVisible',[true]],'摇杆输入仍启用，外观由 MoveStick 自己按模式隐藏');
   assert.deepEqual(controls.calls.filter(c=>c[0]==='setVisible').at(-1),['setVisible',[false]]);
   assert.deepEqual(keyboard.calls.filter(c=>c[0]==='setVisible').at(-1),['setVisible',[true]]);
   assert.equal(instances.get('ActionControls')!.length,1);
-  f.hud.destroy();controlSettings.setMode('stick');
+  controlSettings.setMode('stick');
+  assert.deepEqual(controls.calls.filter(c=>c[0]==='setVisible').at(-1),['setVisible',[true]]);
+  assert.deepEqual(keyboard.calls.filter(c=>c[0]==='setVisible').at(-1),['setVisible',[false]]);
+  f.hud.destroy();
+});
+
+test('a rebuilt HUD hides all controls and background views on its first sync even when state did not change',()=>{
+  const f=fixture();
+  const hiddenState={enabled:false,backgroundVisible:false,targetName:null,hasTarget:false,hostile:false};
+  f.hud.mountMinimap({name:'map'} as never,{} as never);
+  f.hud.sync(hiddenState);
+  f.hud.destroy();
+
+  const rebuilt=f.mountNew();
+  rebuilt.mountMinimap({name:'map'} as never,{} as never);
+  const stick=latest('MoveStick');
+  const controls=latest('ActionControls');
+  const keyboard=latest('ComputerSkillHud');
+  const status=latest('StatusHud');
+  const minimap=latest('StoryMinimap');
+  const banner=latest('NameBanner');
+
+  rebuilt.sync(hiddenState);
+  assert.deepEqual(stick.calls.filter(c=>c[0]==='setVisible').at(-1),['setVisible',[false]],'新摇杆首次同步按隐藏态收起');
+  assert.deepEqual(controls.calls.filter(c=>c[0]==='setVisible').at(-1),['setVisible',[false]],'新动作按钮首次同步按隐藏态收起');
+  assert.deepEqual(keyboard.calls.filter(c=>c[0]==='setVisible').at(-1),['setVisible',[false]]);
+  assert.deepEqual(status.calls.filter(c=>c[0]==='setVisible').at(-1),['setVisible',[false]]);
+  assert.deepEqual(minimap.calls.filter(c=>c[0]==='setVisible').at(-1),['setVisible',[false]]);
+  assert.deepEqual(banner.calls.filter(c=>c[0]==='sync').at(-1),['sync',[false,null]]);
+  rebuilt.destroy();
 });

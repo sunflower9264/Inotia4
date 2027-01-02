@@ -14,7 +14,7 @@ export type CheckpointCaptureReason =
   | 'legendary-sword'
   | 'periodic';
 
-export interface WorldCheckpointHost {
+interface WorldCheckpointHost {
   readonly app: StoryContext;
   readonly map?: WorldMap;
   readonly combat?: WorldCombat;

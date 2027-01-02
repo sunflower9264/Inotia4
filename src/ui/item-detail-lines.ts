@@ -14,19 +14,19 @@ const DESCRIPTION_COLOR = '#00b4ff';
 const COMPARISON_INCREASE_COLOR = '#00ff00';
 const COMPARISON_DECREASE_COLOR = '#ff0000';
 
-export interface EquipmentComparison {
+interface EquipmentComparison {
   numbers: { label: string; delta: number }[];
   attributes: { label: string; change: 'changed' | 'added' | 'missing'; delta?: number; percent: boolean }[];
   traits: { text: string; change: 'added' | 'missing' }[];
 }
 
-export interface EquipmentComparisonSide {
+interface EquipmentComparisonSide {
   item: ItemDefinition;
   entry: ItemInstance;
   numbers?: EquipmentNumbers;
 }
 
-export interface EquipmentComparisonOption {
+interface EquipmentComparisonOption {
   current?: EquipmentComparisonSide;
 }
 
@@ -87,7 +87,7 @@ function traitLines(item: ItemDefinition | undefined): string[] {
     .filter(line => line.trim().length > 0);
 }
 
-export function compareEquipment(catalog: CharacterStatsCatalog, viewed: EquipmentComparisonSide,
+function compareEquipment(catalog: CharacterStatsCatalog, viewed: EquipmentComparisonSide,
   current?: EquipmentComparisonSide): EquipmentComparison {
   const powerOf = (side: EquipmentComparisonSide | undefined) => {
     if (!side) return { attack: 0, magicAttack: 0, defense: 0 };

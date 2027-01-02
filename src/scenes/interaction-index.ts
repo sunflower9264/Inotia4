@@ -2,7 +2,7 @@ import { FOOT_BOX_SIZE, NEAR_OBJECT_DISTANCE, SHOP_COUNTER_GAP } from '../domain
 import type { CollisionBox } from '../domain/content.ts';
 
 /** 参与交互检索的角色所需的最小结构；场景里的人物体也满足它。 */
-export interface InteractionIndexTarget {
+interface InteractionIndexTarget {
   readonly container: { readonly x: number; readonly y: number };
   readonly actor: { readonly collision?: CollisionBox };
   readonly entity: { readonly flip?: boolean };

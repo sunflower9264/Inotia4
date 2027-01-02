@@ -5,7 +5,7 @@ const CORNER_RADIUS = 15;
 const BAND_COLOR = 0x6f6f6f;
 const FULL_STRENGTH = 100;
 
-export interface RoundBandHole {
+interface RoundBandHole {
   x: number;
   y: number;
   width: number;

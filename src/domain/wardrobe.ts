@@ -36,9 +36,6 @@ export interface WardrobeCatalog {
 export function sharedWardrobePoses(catalog: WardrobeCatalog): Partial<Record<ClipName, string>> {
   return catalog.sharedPoses ? { ...catalog.sharedPoses } : {};
 }
-export function storyWardrobePoses(catalog: WardrobeCatalog): Partial<Record<ClipName, string>> {
-  return catalog.storyPoses ? { ...catalog.storyPoses } : {};
-}
 export function wardrobePoseRelativeFile(id: string): string {
   return `wardrobe/poses/${encodeURIComponent(id)}.json`;
 }

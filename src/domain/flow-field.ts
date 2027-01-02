@@ -13,7 +13,7 @@ export interface FlowRoute {
   distanceAt(from: Point): number;
 }
 
-export interface FlowSearch extends FlowRoute {
+interface FlowSearch extends FlowRoute {
   step(maxExpanded: number): { status: 'pending' | 'complete'; expanded: number };
 }
 

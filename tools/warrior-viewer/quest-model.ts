@@ -15,7 +15,7 @@ import {
   type ScriptView,
 } from './quest-script.ts';
 
-export interface QuestLink {
+interface QuestLink {
   order: number;
   title: string;
 }
@@ -40,13 +40,13 @@ export interface QuestSummary {
   searchText: string;
 }
 
-export interface OrderIssue {
+interface OrderIssue {
   order: number;
   title: string;
   text: string;
 }
 
-export interface WorkbenchTotal {
+interface WorkbenchTotal {
   quests: number;
   main: number;
   side: number;
@@ -67,7 +67,7 @@ export interface TriggerCard {
   script?: ScriptView;
 }
 
-export type EventRelation = 'quest-progress' | 'story-scene' | 'world';
+type EventRelation = 'quest-progress' | 'story-scene' | 'world';
 
 export interface ProgressEventView {
   eventLabel: string;
@@ -108,7 +108,7 @@ export interface WorldStoryGroupDetail {
   dropRules: ItemDropRuleView[];
 }
 
-export type CompleteTextStatus =
+type CompleteTextStatus =
   | 'npc-dialogue'
   | 'narration'
   | 'screen-narration'
@@ -125,7 +125,7 @@ const COMPLETE_TEXT_STATUS_LABELS: Record<CompleteTextStatus, string> = {
   'not-wired': '尚未接入',
 };
 
-export interface QuestTextViews {
+interface QuestTextViews {
   description: QuestTextPart[];
   guidance: { available: string; active: string; ready?: string; completed?: string };
   progress: QuestTextPart[];
@@ -135,7 +135,7 @@ export interface QuestTextViews {
   completeTextNote: string;
 }
 
-export interface QuestRelations {
+interface QuestRelations {
   previous: QuestLink[];
   next: QuestLink[];
   group: QuestLink[];
@@ -175,7 +175,7 @@ export interface QuestDetail {
   gaps: string[];
 }
 
-export interface QuestWorkbenchIndex {
+interface QuestWorkbenchIndex {
   campaign: Campaign;
   names: NameBook;
   encounterLabels: ReadonlyMap<string, string>;

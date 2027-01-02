@@ -1,8 +1,6 @@
 import { deviceStorage, readJsonStorage, writeJsonStorage, type StorageLike } from './device-storage.ts';
 import { CONTROL_SETTINGS_STORAGE_KEY } from './game-config.ts';
 
-export type { StorageLike };
-
 const STORAGE_KEY = CONTROL_SETTINGS_STORAGE_KEY;
 
 export type MoveControlStyle = 'stick' | 'dpad';
@@ -46,8 +44,6 @@ export class ControlSettings {
       for (const listener of this.styleListeners) listener(this.moveStyleValue);
     for (const listener of this.modeListeners) listener(mode);
   }
-
-  setMoveStyle(style: MoveControlStyle): void { this.setMode(style); }
 
   /** 只关心触屏样式的订阅者（移动摇杆等）；电脑模式不触发它。 */
   subscribe(listener: (style: MoveControlStyle) => void): () => void {

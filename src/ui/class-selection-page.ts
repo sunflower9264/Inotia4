@@ -9,9 +9,9 @@ import type { ScrollArea } from './widgets.ts';
 import type { DomLabel, DomUi } from './dom/dom-ui.ts';
 import { screenRectToCanvas, type CanvasSceneViewport } from './viewport.ts';
 
-export type ClassSelectionSceneHost = UiSceneHost & CanvasSceneViewport;
+type ClassSelectionSceneHost = UiSceneHost & CanvasSceneViewport;
 
-export interface ClassSelectionBackdropHandle {
+interface ClassSelectionBackdropHandle {
   setPosition(x: number, y: number): this;
   setDisplaySize(width: number, height: number): this;
   destroy(): void;

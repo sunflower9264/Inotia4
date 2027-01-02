@@ -1,10 +1,10 @@
 # tests/helpers
 
-无头剧情测试共用驱动：自动推进剧情路线并生成舞台快照，避免各用例重复搭建导演与舞台接线。
+无头剧情测试共用辅助：提供预解析的官方内容快照与舞台状态快照，避免各用例重复加载与拼装。
 
 ## 文件
 
-- `story-playthrough.ts`：导出 `headlessContent` 与 `playthrough`，通过 `StoryDirector` 与 `WorldEnemyRoster.isPresent` 沿路线确定性推进。
+- `story-playthrough.ts`：导出 `headlessContent`（预解析的 `campaign`、`world`、`maps`、`items`、`battle`、`stats`、`storyClasses`、`companions`、`drops`、`springs`）。
 - `story-stage.ts`：导出 `stageSnapshot`，将舞台状态整理为可断言快照。
 
 ## 红线与不变量

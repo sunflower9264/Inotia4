@@ -3,14 +3,14 @@ import type { Session } from '../domain/session.ts';
 import type { StoryDirector } from '../domain/story-director.ts';
 import { DIAGNOSTICS_REPORT_PATH, diagnosticsReportUrl } from './endpoints.ts';
 
-export type StatusReportKind = 'player-state' | 'gm-state';
+type StatusReportKind = 'player-state' | 'gm-state';
 
 export interface StatusReportResult {
   ok: boolean;
   reason?: string;
 }
 
-export interface StatusDigestInput {
+interface StatusDigestInput {
   readonly session: Session;
   readonly campaign: Campaign;
   readonly director?: StoryDirector;
@@ -19,14 +19,14 @@ export interface StatusDigestInput {
   readonly gmActions?: readonly unknown[];
 }
 
-export interface SendStatusReportOptions {
+interface SendStatusReportOptions {
   readonly kind: StatusReportKind;
   readonly digest: Record<string, unknown>;
   readonly send?: (payload: unknown) => Promise<boolean>;
 }
 
-export const STATUS_DIGEST_ENTRY_BUDGET = 11000;
-export const STATUS_REPORT_TIMEOUT_MS = 8000;
+const STATUS_DIGEST_ENTRY_BUDGET = 11000;
+const STATUS_REPORT_TIMEOUT_MS = 8000;
 const DIAGNOSTIC_PAYLOAD_VERSION = 1;
 
 const memberOf = (session: Session, id: string) => (id === 'player' ? session.hero : session.party?.get(id));
@@ -113,7 +113,7 @@ export function buildStatusDigest(input: StatusDigestInput): Record<string, unkn
   };
 }
 
-export function fitStatusDigest(entry: Record<string, unknown>): { entry: Record<string, unknown>; trimmed: boolean } {
+function fitStatusDigest(entry: Record<string, unknown>): { entry: Record<string, unknown>; trimmed: boolean } {
   const size = (value: unknown) => JSON.stringify(value).length;
   if (size(entry) <= STATUS_DIGEST_ENTRY_BUDGET) return { entry, trimmed: false };
   const candidates: Record<string, unknown>[] = [];
@@ -152,7 +152,7 @@ function isUnconfiguredOfflineShellEndpoint(endpoint: string): boolean {
     && endpoint === DIAGNOSTICS_REPORT_PATH;
 }
 
-export async function defaultStatusReportSend(payload: unknown, timeoutMs = STATUS_REPORT_TIMEOUT_MS): Promise<boolean> {
+async function defaultStatusReportSend(payload: unknown, timeoutMs = STATUS_REPORT_TIMEOUT_MS): Promise<boolean> {
   if (typeof fetch !== 'function') return false;
   const endpoint = diagnosticsReportUrl();
   if (isUnconfiguredOfflineShellEndpoint(endpoint)) return false;

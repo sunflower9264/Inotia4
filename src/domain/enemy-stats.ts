@@ -1,6 +1,6 @@
 import { physicalResistanceFor } from './physical-hit.ts';
 
-export interface EnemyStatsSource {
+interface EnemyStatsSource {
   readonly level: number | null;
   readonly maxHealth: number;
   readonly attributes: EnemyAttributes;

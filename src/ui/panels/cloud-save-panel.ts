@@ -21,7 +21,7 @@ interface CloudSavePageAssets {
   closePressed: string;
 }
 
-export interface CloudSaveDomOutput {
+interface CloudSaveDomOutput {
   texts: MenuTextSpec[];
   controls: UiNode[];
   scroll?: ScrollArea;

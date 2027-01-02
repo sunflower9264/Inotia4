@@ -1,8 +1,7 @@
 import { deviceStorage, readJsonStorage, writeJsonStorage, type StorageLike } from '../application/device-storage.ts';
 import { CONTROL_LAYOUT_STORAGE_KEY } from '../application/game-config.ts';
 import { GAME_WIDTH, GAME_HEIGHT, type ControlViewport } from './viewport.ts';
-export type { ControlViewport, StorageLike };
-export { CONTROL_LAYOUT_STORAGE_KEY };
+export type { ControlViewport };
 
 export const CONTROL_IDS = ['move', 'attack', 'slot-0', 'slot-1', 'slot-2', 'slot-3', 'slot-4', 'slot-5', 'swap'] as const;
 export type ControlId = typeof CONTROL_IDS[number];

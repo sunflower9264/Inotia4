@@ -31,7 +31,7 @@ export function breakableKindOf(catalog: Pick<DropCatalog, 'breakables'>, enemyI
   return BREAKABLE_ENEMY_KINDS.find(kind => catalog.breakables?.[kind]?.enemyId === enemyId);
 }
 interface DropChoice { weight: number; item?: string | null; tiers?: { item: string | null; level: number }[] }
-export interface EnemyDropRule {
+interface EnemyDropRule {
   level: number;
   pool: string;
   rolls: number;
@@ -68,7 +68,7 @@ interface ReservedDropEntry {
   once: boolean;
   softMax?: boolean;
 }
-export interface ReservedDropConfig {
+interface ReservedDropConfig {
   version: 1;
   sources: Record<ReservedDropSource, { chancePer10000: number }>;
   pity: { unlockGuaranteeAfter: number };
@@ -91,7 +91,7 @@ export interface DropCatalog {
   epicDrops?: EpicDropsConfig;
   reservedDrops?: ReservedDropConfig;
 }
-export interface ChestDropRule extends Omit<EnemyDropRule, 'level' | 'threat' | 'noNormalDrops'> {
+interface ChestDropRule extends Omit<EnemyDropRule, 'level' | 'threat' | 'noNormalDrops'> {
   uniqueChance: { numerator: number; levelOffset: number };
   spawn?: { enemyId: string; chance: number };
   rarityProfile?: string;
@@ -99,7 +99,7 @@ export interface ChestDropRule extends Omit<EnemyDropRule, 'level' | 'threat' | 
 }
 export interface BreakableDropRule extends ChestDropRule { enemyId?: string }
 export interface ChestOpenResult { rewards: DropReward[]; enemies: string[] }
-export interface DropRoll extends EquipmentGradeSeed { rarity: number; sockets: boolean }
+interface DropRoll extends EquipmentGradeSeed { rarity: number; sockets: boolean }
 export type DropReward =
   | { kind: 'item'; item: string; quantity: 1; instance?: ItemInstance; roll?: DropRoll; lootLevel?: number }
   | { kind: 'money'; amount: number };
@@ -690,7 +690,7 @@ function rollDropRule(catalog: DropCatalog, rule: EnemyDropRule, playerLevel: nu
   return result;
 }
 
-export function chapterBand(catalog: DropCatalog, level: number): ChapterBand | undefined {
+function chapterBand(catalog: DropCatalog, level: number): ChapterBand | undefined {
   return catalog.chapterBands?.find(band => level >= band.minLevel && level <= band.maxLevel);
 }
 

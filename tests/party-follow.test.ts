@@ -18,7 +18,7 @@ function setup(blocked=(_p:Point)=>false){
   const follower=new PartyFollow(actor.id,port);
   const step=(move=true)=>{budget.reset();follower.tick(actor,leader,60);follower.move(actor,leader,'support',60);
     const p=next?.();if(p&&move){const dx=p.x-actor.position.x,dy=p.y-actor.position.y,d=Math.hypot(dx,dy),n=Math.min(d,6*scale);if(d)actor.position={x:actor.position.x+dx/d*n,y:actor.position.y+dy/d*n};}};
-  return {actor,leader,follower,port,step,rescues:()=>rescues};
+  return {actor,leader,follower,port,step,nextWaypoint:()=>next?.(),rescues:()=>rescues};
 }
 
 function setupOccupiedFollow(
@@ -265,7 +265,7 @@ test('a front-row melee companion advances smoothly ahead of a walking leader wi
     const before=f.actor.position.x;
     f.follower.tick(f.actor,f.leader,60);
     f.follower.move(f.actor,f.leader,'front',60);
-    const stepPoint=(f.follower as unknown as {next():Point|undefined}).next();
+    const stepPoint=f.nextWaypoint();
     if(stepPoint){
       const dx=stepPoint.x-f.actor.position.x,dy=stepPoint.y-f.actor.position.y,d=Math.hypot(dx,dy);
       if(d)f.actor.position={x:f.actor.position.x+dx/d*Math.min(d,5),y:f.actor.position.y+dy/d*Math.min(d,5)};

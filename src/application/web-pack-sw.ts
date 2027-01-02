@@ -37,31 +37,31 @@ export interface SwCacheStorageLike {
   delete(cacheName: string): Promise<boolean>;
 }
 
-export interface SwMessagePortLike {
+interface SwMessagePortLike {
   postMessage(message: unknown): void;
 }
 
-export interface SwExtendableEventLike {
+interface SwExtendableEventLike {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-export interface SwFetchEventLike {
+interface SwFetchEventLike {
   readonly request: Request;
   respondWith(response: Promise<Response> | Response): void;
 }
 
-export interface SwMessageEventLike {
+interface SwMessageEventLike {
   readonly data: unknown;
   readonly ports?: readonly SwMessagePortLike[];
   waitUntil?(promise: Promise<unknown>): void;
 }
 
-export interface SwClientsLike {
+interface SwClientsLike {
   claim(): Promise<void>;
   matchAll(options?: { type?: string; includeUncontrolled?: boolean }): Promise<readonly unknown[]>;
 }
 
-export interface SwGlobalScopeLike {
+interface SwGlobalScopeLike {
   readonly location: { readonly origin: string };
   readonly navigator?: { readonly onLine?: boolean };
   readonly caches?: SwCacheStorageLike;
@@ -75,7 +75,7 @@ export interface SwGlobalScopeLike {
   addEventListener(type: 'message', listener: (event: SwMessageEventLike) => void): void;
 }
 
-export interface SwRuntimeEnv {
+interface SwRuntimeEnv {
   readonly origin: string;
   readonly isOnline: () => boolean;
   readonly fetch: (request: Request) => Promise<Response>;
@@ -88,7 +88,7 @@ export interface SwRuntimeEnv {
   readonly onDiagnostic?: (kind: string, details: Record<string, unknown>) => void;
 }
 
-export interface WebPackSwHandlers {
+interface WebPackSwHandlers {
   handleInstall(event: SwExtendableEventLike): void;
   handleActivate(event: SwExtendableEventLike): void;
   handleMessage(event: SwMessageEventLike): void;
@@ -534,7 +534,7 @@ export function createWebPackSwHandlers(env: SwRuntimeEnv): WebPackSwHandlers {
   };
 }
 
-export function installWebPackServiceWorker(scope: SwGlobalScopeLike): WebPackSwHandlers {
+function installWebPackServiceWorker(scope: SwGlobalScopeLike): WebPackSwHandlers {
   const handlers = createWebPackSwHandlers({
     origin: scope.location.origin,
     isOnline: () => scope.navigator?.onLine !== false,

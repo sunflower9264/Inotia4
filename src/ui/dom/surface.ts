@@ -10,7 +10,7 @@ const FRAME_BORDER_SIZE = 24;
 const FRAME_FILL_INSET = 10;
 const FRAME_FILL_RADIUS = 5;
 
-export interface UiFocusSurface {
+interface UiFocusSurface {
   readonly buttons: readonly UiNode[];
   readonly root: { readonly shown: boolean };
   readonly scene: UiSceneHost;
@@ -47,7 +47,7 @@ export function routeSurfaceKey(surface: UiFocusSurface, event: KeyboardEvent): 
   return false;
 }
 
-export interface ScrollBarOptions { offset?: number; insetY?: number; width?: number }
+interface ScrollBarOptions { offset?: number; insetY?: number; width?: number }
 export class UiSurface {
   readonly scene: UiSceneHost; readonly depth: number;
   readonly root: UiNode; readonly staticRoot: UiNode;

@@ -29,7 +29,7 @@ import { WorldShortcutController } from './world-shortcuts.ts';
 import { WorldStoryProjectionSync } from './world-story-projection.ts';
 import { WorldTriggerCoordinator } from './world-triggers.ts';
 
-export interface WorldCollaborators {
+interface WorldCollaborators {
   readonly readiness: WorldReadiness<SceneOptions>;
   readonly outfits: WorldOutfits;
   readonly shortcuts: WorldShortcutController;
@@ -41,7 +41,7 @@ export interface WorldCollaborators {
   readonly storyProjection: WorldStoryProjectionSync;
 }
 
-export interface WorldCollaboratorScene {
+interface WorldCollaboratorScene {
   readonly phaserScene: Phaser.Scene;
   readonly app: StoryContext;
   readonly request: AbortController;
@@ -116,7 +116,7 @@ export interface WorldCollaboratorScene {
   exitAvailable(exit: MapExit): boolean;
 }
 
-export interface WorldCollaboratorHooks {
+interface WorldCollaboratorHooks {
   worldObjectsReady(): boolean;
   stageWorldCovered(): boolean;
   syncQuestMarker(character: WorldCharacter): void;

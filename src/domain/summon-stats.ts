@@ -41,7 +41,7 @@ export function summonLifetimeFrames(rule: { perPoint: number; base: number }, o
  * 自然之精灵那一条链的换算：直接在上限帧上乘 (1000+主人比例)/1000，只取整一次。
  * 与兽的两次取整顺序不同，所以两者不能共用一个函数。
  */
-export function ownerRateFrames(baseFrames: number, ownerRate: number): number {
+function ownerRateFrames(baseFrames: number, ownerRate: number): number {
   return Math.trunc(baseFrames * (PER_THOUSAND + ownerRate) / PER_THOUSAND);
 }
 

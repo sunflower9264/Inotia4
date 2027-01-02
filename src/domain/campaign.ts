@@ -62,7 +62,7 @@ export type OwnedCampaignQuest = CampaignQuest & {
   nextQuestIds: string[];
 };
 export type OwnedStoryEvent = StoryEvent & { questIds: string[]; storyQuestIds: string[] };
-export type OwnedStoryScript = StoryScript & { owner: ScriptOwner };
+type OwnedStoryScript = StoryScript & { owner: ScriptOwner };
 /** 通过 parseCampaign 校验后的内容；归属字段由 schema 与校验器保证存在。 */
 export type ParsedCampaign = Omit<Campaign, 'quests' | 'events' | 'scripts'> & {
   quests: OwnedCampaignQuest[];

@@ -28,7 +28,7 @@ import {
 } from './combat-test-harness.ts';
 import { FakeSprite } from './fake-sprite.ts';
 
-export const PHASER_STUB_SOURCE = `
+const PHASER_STUB_SOURCE = `
 export default {
   BlendModes: { NORMAL: 0, ADD: 1, MULTIPLY: 2, SCREEN: 3 },
   TintModes: { FILL: 0, OVERLAY: 1 },
@@ -57,7 +57,7 @@ let cachedWorldCombatCtor: typeof WorldCombat | undefined;
  * 注册最小 Phaser 运行时桩并动态加载 `WorldCombat` 构造函数。
  * 纯领域测试不要调用此函数；只有场景级 `WorldCombat` 集成测试才使用。
  */
-export async function loadWorldCombatClass(): Promise<typeof WorldCombat> {
+async function loadWorldCombatClass(): Promise<typeof WorldCombat> {
   if (cachedWorldCombatCtor) return cachedWorldCombatCtor;
   const hook = registerHooks({
     resolve(specifier, context, next) {
@@ -124,7 +124,7 @@ export interface FakeDisplayNode extends EventEmitter {
   destroy(): void;
 }
 
-export function createFakeContainer(x = 0, y = 0): FakeDisplayNode {
+function createFakeContainer(x = 0, y = 0): FakeDisplayNode {
   const node = new EventEmitter() as FakeDisplayNode;
   node.x = x;
   node.y = y;
@@ -294,7 +294,7 @@ export function createFakePhaserScene(overrides: Record<string, unknown> = {}): 
   return scene as unknown as Phaser.Scene;
 }
 
-export interface FakeCombatPhaserScene {
+interface FakeCombatPhaserScene {
   scene: Phaser.Scene;
   containers: FakeDisplayNode[];
   images: { key: string; node: FakeDisplayNode }[];
@@ -349,7 +349,7 @@ export function createFakeCombatPhaserScene(): FakeCombatPhaserScene {
   return { scene, containers, images };
 }
 
-export function createFakeMovementWorld(navigation: NavigationWorld): MovementWorld & {
+function createFakeMovementWorld(navigation: NavigationWorld): MovementWorld & {
   positions: Map<CharacterVisual, Point>;
   moved: Point[];
 } {
@@ -445,7 +445,7 @@ export function createFakeMovementWorld(navigation: NavigationWorld): MovementWo
   return Object.assign(movement, { positions, moved });
 }
 
-export interface TestWorldCombatOptions {
+interface TestWorldCombatOptions {
   phaserScene?: Phaser.Scene;
   sceneOverrides?: Partial<CombatWorldHost>;
   appOverrides?: Partial<StoryContext>;

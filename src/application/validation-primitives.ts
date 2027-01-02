@@ -4,7 +4,7 @@ import { DIRECT_BLENDS, EFFECT_OPERATIONS } from '../domain/effect-colors.ts';
 export const EQUIPMENT_GRADE_COUNT = 15;
 export const CONCEALED_PRICE_LEVEL_COUNT = 128;
 export const SHOP_WEIGHT_TOTAL = 10_000;
-export const MAX_DICE_FACE = 99;
+const MAX_DICE_FACE = 99;
 export const CHANGELOG_FORMAT_VERSION = 2;
 
 export type Check = (value: unknown, path: string) => void;
@@ -97,7 +97,7 @@ export const descriptionParts = array(object({
   }),
 }));
 
-export const effectLayer = shape<EffectLayer>({
+const effectLayer = shape<EffectLayer>({
   key: text,
   file,
   operations: array(oneOf(...EFFECT_OPERATIONS)),
@@ -118,7 +118,7 @@ export const effectClip = shape<EffectClip>({
 
 export const box = { x: number, y: number, width: positive, height: positive };
 
-export const clip = shape<AnimationClip>({
+const clip = shape<AnimationClip>({
   frameWidth: positive,
   frameHeight: positive,
   frames: positive,

@@ -17,7 +17,7 @@ export const SNOW_MELT_FRAME_COUNT = 4;
 export const SNOW_MELT_LIFESPAN_MS = 420;
 export const SNOW_MELT_MAX_ALIVE = 120;
 export const SNOW_FADE_IN_END = 0.14;
-export const PRECIPITATION_REFERENCE_WIDTH = 640;
+const PRECIPITATION_REFERENCE_WIDTH = 640;
 
 export interface SnowDepthTier {
   readonly id: 'far' | 'mid-small' | 'mid-cross' | 'near';
@@ -60,7 +60,7 @@ export interface PrecipitationTuning {
 
 export type PrecipitationNumericTuningKey = 'intensity' | 'scale' | 'opacity' | 'wind' | 'fallSpeed';
 
-export interface PrecipitationTuningRange {
+interface PrecipitationTuningRange {
   min: number;
   max: number;
   step: number;

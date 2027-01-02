@@ -6,10 +6,8 @@ import { encounterSpawnId, type StoryEncounter } from './story-world.ts';
 import type { BreakableKind, BreakableDropRule, DropCatalog } from './drops.ts';
 import { emitDomainDiagnostic } from './domain-diagnostics.ts';
 
-export { encounterSpawnId } from './story-world.ts';
-
 /** 地图敌人名册所需的最小会话端口；由 `Session` 结构兼容，保持零双向导入。 */
-export interface WorldEnemySessionPort {
+interface WorldEnemySessionPort {
   enterMap(map: string, questItemSpawns?: readonly QuestItemSpawn[], boundary?: WorldMap, mapSpawns?: readonly EnemySpawn[]): void;
   readonly party?: { readonly activeSize: number };
   readonly hero?: { readonly level: number };
@@ -42,7 +40,7 @@ export interface WorldEnemySessionPort {
 }
 
 /** 剧情批量清怪所需的最小会话端口；由 `Session` 结构兼容。 */
-export interface StoryEnemyRemovalSessionPort {
+interface StoryEnemyRemovalSessionPort {
   readonly storyWorld: {
     readonly activeEncounters: readonly StoryEncounter[];
     readonly pendingEnemyRemovals: readonly { enemyId: string; map?: string; all: boolean }[];
@@ -69,7 +67,7 @@ export interface QuestEnemyProvider {
 }
 
 /** 主镜头的地图坐标范围；边缘缓冲也以地图像素计。 */
-export interface EnemyRespawnView { x: number; y: number; width: number; height: number }
+interface EnemyRespawnView { x: number; y: number; width: number; height: number }
 const ENEMY_RESPAWN_VIEW_MARGIN_PX = 48;
 /** One map's enemy roster. Stable spawn IDs and combat resources live in Session. */
 export class WorldEnemyRoster extends EnemyRoster {

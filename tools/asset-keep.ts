@@ -21,7 +21,7 @@ import type { PendingAsset } from '../src/rendering/scene-assets.ts';
 
 export type AssetAtlasKind = 'ui-atlas' | 'icon-atlas' | 'effect-atlas' | 'prop-atlas' | 'character-atlas';
 
-export interface AssetKeepResult {
+interface AssetKeepResult {
   keep: Set<string>;
   covered: Map<string, AssetAtlasKind>;
   missing: string[];

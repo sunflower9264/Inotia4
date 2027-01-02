@@ -10,6 +10,7 @@ import { generateMapEntities } from '../src/domain/scene-visit.ts';
 import { Session } from '../src/domain/session.ts';
 import { findSceneActor } from '../src/domain/story-scene.ts';
 import { createFakePhaserScene, installPhaserStubHooks } from './support/world-combat-fixture.ts';
+import { loadCompanionCatalog } from './support/combat-test-harness.ts';
 import {
   type FakeWorldCharacter,
   loadRealItems as realItems,
@@ -198,25 +199,43 @@ test('destroying a materialized chest during fade stops its tween and clears the
   };
   const campaign = makeCampaign({ placements: [placement] });
   const map = makeMap('arena');
-  const session = new Session(campaign, undefined, undefined, makeItemCatalog());
+  const items = realItems();
+  const stats = makeStats();
+  const hero = new BattleCharacter('vanguard', stats, items);
+  const session = new Session(campaign, undefined, { classId: 'vanguard', appearance: makeActor('hero') }, items, hero, undefined, stats);
   session.enterMap('arena');
   session.mark('chest-visible');
   const created: FakeWorldCharacter[] = [];
+  let stopped = 0;
+  let fadeTweensCreated = 0;
   const scene = buildTestWorldScene(WorldScene, {
     map,
     characters: [],
     entities: [],
-    player: { entity: { id: 'player' }, container: { x: 16, y: 16, active: true } },
+    dropCatalog: makeDrops(),
+    player: { entity: { id: 'player' }, container: { x: 80, y: 48, active: true } },
     app: {
+      locked: false,
+      suspended: false,
       session,
       campaign,
+      characterStats: stats,
       storyInterface: { assets: {} },
-      director: {},
+      director: { busy: false },
       world: { actors: { chest: chestActor } },
-      ui: {},
+      ui: { ready: true, controlLayoutEditing: false, keyBindingEditing: false },
     },
     movement: { setEnabled() {}, remove() {}, placeAll() {}, register() {} },
     sceneOverrides: {
+      tweens: {
+        add() {
+          fadeTweensCreated++;
+          return { stop() { stopped++; }, pause() {}, resume() {} };
+        },
+      },
+      refreshGroundLoot() {},
+      lootLanding: () => ({ x: 80, y: 48 }),
+      updateInteractionTarget() {},
       refreshLoadout() {},
       noticeQuestChanges() {},
       syncHud() {},
@@ -231,12 +250,13 @@ test('destroying a materialized chest during fade stops its tween and clears the
   scene.baseEntities = generateMapEntities(map, campaign, makeSprings(), 1, () => 0.99, entity => !placementMayBeInactive(entity));
   scene.refreshState();
   const chest = created[0]!;
-  let stopped = 0;
-  scene.chestFades.set('chest-cond', { stop() { stopped++; }, pause() {}, resume() {} } as never);
+  scene.openChest(chest as never);
+  assert.equal(fadeTweensCreated, 1, '开箱后生产代码应创建渐隐补间');
+  assert.equal(scene.characters.includes(chest as never), true, '渐隐期间宝箱仍保留在场景中');
+
   session.storyWorld.apply({ kind: 'flag', id: 'chest-visible', value: false });
   scene.refreshState();
   assert.equal(stopped, 1, '回收渐隐宝箱前必须停止 tween');
-  assert.equal(scene.chestFades.has('chest-cond'), false, '回收后渐隐登记必须清空');
   assert.equal(scene.characters.includes(chest as never), false);
 });
 
@@ -318,20 +338,18 @@ test('on-demand materialization in refreshState handles conditional placements, 
   const items = realItems();
   const stats = makeStats();
   const hero = new BattleCharacter('vanguard', stats, items);
-  const partyMembers = new Set<string>();
-  let partyRevision = 0;
-  const session = new Session(campaign, undefined, { classId: 'vanguard', appearance: makeActor('hero') }, items, hero, undefined, stats);
-  Object.defineProperty(session, 'party', {
-    configurable: true,
-    value: {
-      controlledId: 'player',
-      get activeRevision() { return partyRevision; },
-      get activeIds() { return ['player', ...partyMembers]; },
-      ownedMembers: () => [],
-      get: (id: string) => partyMembers.has(id) ? { id } : undefined,
-      groupModifiers: () => ({}),
-    },
-  });
+  const companions = structuredClone(loadCompanionCatalog());
+  const templateCompanion = Object.values(companions.definitions)[0]!;
+  companions.definitions['ally'] = {
+    ...templateCompanion,
+    id: 'ally',
+    name: 'ally',
+    actor: 'ally-npc',
+    classId: templateCompanion.classId,
+    source: 'story',
+    elite: false,
+  };
+  const session = new Session(campaign, undefined, { classId: 'vanguard', appearance: makeActor('hero') }, items, hero, undefined, stats, companions);
   session.enterMap('arena');
 
   const actors: Record<string, ActorDefinition> = {
@@ -342,18 +360,23 @@ test('on-demand materialization in refreshState handles conditional placements, 
   };
   const createdIds: string[] = [];
   const destroyedIds: string[] = [];
+  let finishChestFade: (() => void) | undefined;
   const scene = buildTestWorldScene(WorldScene, {
     map,
     characters: [],
     entities: [],
-    player: { entity: { id: 'player' }, container: { x: 16, y: 16, active: true } },
+    dropCatalog: makeDrops(),
+    player: { entity: { id: 'player' }, container: { x: 80, y: 48, active: true } },
     app: {
+      locked: false,
+      suspended: false,
       session,
       campaign,
+      characterStats: stats,
       storyInterface: { assets: {} },
-      director: {},
+      director: { busy: false },
       world: { actors },
-      ui: {},
+      ui: { ready: true, controlLayoutEditing: false, keyBindingEditing: false },
     },
     movement: {
       setEnabled() {},
@@ -362,6 +385,15 @@ test('on-demand materialization in refreshState handles conditional placements, 
       register() {},
     },
     sceneOverrides: {
+      tweens: {
+        add(config: { onComplete?: () => void }) {
+          finishChestFade = config.onComplete;
+          return { stop() {}, pause() {}, resume() {} };
+        },
+      },
+      refreshGroundLoot() {},
+      lootLanding: () => ({ x: 80, y: 48 }),
+      updateInteractionTarget() {},
       refreshLoadout() {},
       noticeQuestChanges() {},
       syncHud() {},
@@ -384,24 +416,13 @@ test('on-demand materialization in refreshState handles conditional placements, 
   scene.refreshState();
   assert.deepEqual(scene.characters.map(c => c.entity.id).sort(), ['ally-standin', 'chest-1', 'cond-placement', 'static-gated', 'sword-1']);
 
-  assert.equal(
-    session.openChest({
-      map,
-      entity: 'chest-1',
-      kind: 'ordinary',
-      position: { x: 80, y: 48 },
-      catalog: makeDrops(),
-      stats,
-      landing: () => ({ x: 80, y: 48 }),
-    }),
-    true,
-  );
-  scene.chestFades.set('chest-1', { stop() {}, pause() {}, resume() {} } as never);
+  const chestChar = scene.characters.find(c => c.entity.id === 'chest-1')!;
+  scene.openChest(chestChar);
+  assert.ok(finishChestFade, '开箱后应挂载渐隐完成回调');
   scene.refreshState();
   assert.equal(scene.characters.some(c => c.entity.id === 'chest-1'), true, '渐隐中的宝箱必须保留在场景中');
 
-  scene.chestFades.delete('chest-1');
-  scene.refreshState();
+  finishChestFade!();
   assert.equal(scene.characters.some(c => c.entity.id === 'chest-1'), false, '渐隐结束后宝箱必须回收');
   assert.equal(destroyedIds.includes('chest-1'), true);
 
@@ -409,13 +430,13 @@ test('on-demand materialization in refreshState handles conditional placements, 
   scene.refreshState();
   assert.equal(scene.characters.some(c => c.entity.id === 'sword-1'), false, '已拔古剑必须回收');
 
-  partyMembers.add('story-ally');
-  partyRevision++;
+  session.applyStoryCommands([{ type: 'party-join', companion: 'ally' }]);
+  assert.ok(session.party?.get('story-ally'), '伙伴应已通过真实剧情命令入队');
   scene.refreshState();
   assert.equal(scene.characters.some(c => c.entity.id === 'ally-standin'), false, '伙伴入队后世界替身必须回收');
 
-  partyMembers.delete('story-ally');
-  partyRevision++;
+  session.applyStoryCommands([{ type: 'party-leave', companion: 'ally' }]);
+  assert.equal(session.party?.get('story-ally'), undefined, '伙伴应已通过真实剧情命令离队');
   scene.refreshState();
   assert.equal(scene.characters.some(c => c.entity.id === 'ally-standin'), true, '伙伴离队后世界替身按需重新实例化');
   assert.ok(createdIds.includes('cond-placement'));

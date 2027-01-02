@@ -73,11 +73,11 @@ export interface TriggerCharacter {
   readonly collisionEnabled?: () => boolean;
 }
 
-export interface WorldTriggerStepInput {
+interface WorldTriggerStepInput {
   readonly map: Pick<WorldMap, 'id'>;
   readonly campaign: Campaign;
   readonly session: StoryContext['session'];
-  readonly director: Pick<StoryContext['director'], 'allowsAutomaticEvent' | 'runtime' | 'enterRegion'>;
+  readonly director: Pick<StoryContext['director'], 'runtime' | 'enterRegion'>;
   readonly characters: readonly TriggerCharacter[];
   readonly pos: { readonly x: number; readonly y: number };
   readonly previousPos?: { readonly x: number; readonly y: number };
@@ -166,7 +166,7 @@ export class WorldTriggerCoordinator {
     map: Pick<WorldMap, 'id'> | undefined,
     campaign: Campaign,
     session: StoryContext['session'],
-    director: Pick<StoryContext['director'], 'allowsAutomaticEvent' | 'runtime'> | undefined,
+    director: Pick<StoryContext['director'], 'runtime'> | undefined,
     characters: readonly TriggerCharacter[],
     excludeAt?: Point,
   ): readonly GameRectangle[] {
@@ -178,7 +178,6 @@ export class WorldTriggerCoordinator {
       const region = event.region;
       if (!region) continue;
       if (excludeAt && overlapsFootRect(excludeAt, region)) continue;
-      if (!director.allowsAutomaticEvent(event)) continue;
       if (event.condition && !session.evaluateCondition(event.condition)) continue;
       const status = director.runtime.eventStatus(event.id);
       if (status !== 'idle' && !(status === 'completed' && event.repeat)) continue;
@@ -243,7 +242,7 @@ export class WorldTriggerCoordinator {
     const { map, campaign, session, director, characters, pos, previousPos, moving, playStory, onExit } = input;
     const triggerIndex = this.triggerIndex ?? buildStoryTriggerIndex(campaign, map.id, characters);
     const availability = (event: StoryEvent) => {
-      if (!director.allowsAutomaticEvent(event) || (event.condition && !session.evaluateCondition(event.condition))) {
+      if (event.condition && !session.evaluateCondition(event.condition)) {
         return;
       }
       return director.runtime.eventStatus(event.id);

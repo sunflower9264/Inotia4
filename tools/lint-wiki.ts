@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export type WikiPageType = 'architecture' | 'subsystem' | 'operations' | 'governance';
+type WikiPageType = 'architecture' | 'subsystem' | 'operations' | 'governance';
 
-export interface WikiFrontmatter {
+interface WikiFrontmatter {
   type: WikiPageType;
   title: string;
   updated: string;
@@ -12,14 +12,14 @@ export interface WikiFrontmatter {
   related: string[];
 }
 
-export interface WikiLintResult {
+interface WikiLintResult {
   ok: boolean;
   errors: string[];
   wikiPages: string[];
   agentFiles: string[];
 }
 
-export const MAX_ROOT_AGENTS_LINES = 220;
+const MAX_ROOT_AGENTS_LINES = 220;
 export const MAX_SUBDIR_AGENTS_LINES = 60;
 
 const VALID_TYPES = new Set<string>(['architecture', 'subsystem', 'operations', 'governance']);
@@ -69,7 +69,7 @@ function countLines(content: string): number {
   return normalized.replace(/\n$/, '').split('\n').length;
 }
 
-export function parseWikiFrontmatter(
+function parseWikiFrontmatter(
   content: string,
   relFile: string,
 ): { frontmatter?: WikiFrontmatter; errors: string[] } {

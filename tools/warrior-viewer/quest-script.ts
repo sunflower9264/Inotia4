@@ -11,7 +11,7 @@ import {
   itemLabel, mapLabel, plainText, questTitle, type NameBook,
 } from './quest-format.ts';
 
-export interface TextRunView {
+interface TextRunView {
   text: string;
   color: string;
 }
@@ -30,38 +30,38 @@ export function dialogueSpeakerLabel(block: Pick<DialogueBlock, 'speaker' | 'pre
   return block.speaker.trim() || '旁白';
 }
 
-export interface DirectionBlock {
+interface DirectionBlock {
   type: 'direction';
   label: string;
   text: string;
 }
 
-export interface ChoiceOptionView {
+interface ChoiceOptionView {
   label: string;
   value: string;
   lines: DialogueBlock[];
 }
 
-export interface ChoiceBlock {
+interface ChoiceBlock {
   type: 'choice';
   prompt: string;
   description?: string;
   options: ChoiceOptionView[];
 }
 
-export interface NoteBlock {
+interface NoteBlock {
   type: 'note';
   text: string;
 }
 
-export interface EffectBlock {
+interface EffectBlock {
   type: 'effect';
   text: string;
 }
 
-export type BranchKind = 'condition' | 'won' | 'lost' | 'otherwise';
+type BranchKind = 'condition' | 'won' | 'lost' | 'otherwise';
 
-export interface BranchBlock {
+interface BranchBlock {
   type: 'branch';
   kind: BranchKind;
   condition: string;
@@ -79,7 +79,7 @@ export interface ScriptView {
   truncated: boolean;
 }
 
-export const MAX_SCRIPT_DEPTH = 32;
+const MAX_SCRIPT_DEPTH = 32;
 const MAX_SCRIPT_BLOCKS = 1200;
 
 const FACING_LABELS: Record<Facing, string> = {

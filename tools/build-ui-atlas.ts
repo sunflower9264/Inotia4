@@ -52,7 +52,7 @@ function contentPaths(value: unknown): unknown[] {
   return value && typeof value === 'object' ? Object.values(value) : [];
 }
 
-export interface UiAtlasGroup {
+interface UiAtlasGroup {
   name: string;
   batches: string[][];
   files: string[];
@@ -181,7 +181,7 @@ interface AtlasBuild {
   canonical: Map<string, string>;
 }
 
-export function packUiAtlas(): AtlasBuild {
+function packUiAtlas(): AtlasBuild {
   const plan = planUiAtlas();
   const pages: PageBuild[] = [];
   const canonical = new Map<string, string>();
@@ -235,7 +235,7 @@ interface UiAtlasWriteResult {
   groups: { name: string; files: number; pages: number; bytes: number }[];
 }
 
-export async function writeUiAtlas(): Promise<UiAtlasWriteResult> {
+async function writeUiAtlas(): Promise<UiAtlasWriteResult> {
   const groups = uiAtlasGroups();
   const packed = packUiAtlas();
   const pageInfo = await Promise.all(packed.pages.map(async (page, index) => {

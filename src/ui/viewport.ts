@@ -30,7 +30,7 @@ export interface CanvasSceneViewport {
   readonly scale: { readonly width: number; readonly height: number };
 }
 
-export interface CanvasGameViewport {
+interface CanvasGameViewport {
   readonly scale: { readonly width: number; readonly height: number; readonly zoom: number; resize(width: number, height: number): unknown; setZoom(zoom: number): unknown };
   readonly canvas: { readonly style: { imageRendering: string }; getBoundingClientRect(): { width: number } };
 }

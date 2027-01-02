@@ -7,7 +7,6 @@ import {
   cloudLockedMessage,
   cloudRateLimitedMessage,
   cloudSaveSlotId,
-  cloudSlotLabel,
   cloudWrongPasswordMessage,
   normalizeCloudAccount,
   parseCloudSaveSlotId,
@@ -15,7 +14,7 @@ import {
   validateCloudAccount,
   validateCloudPassword,
 } from '../src/domain/cloud-save.ts';
-import { AUTO_SAVE_SLOT, SAVE_FORMAT, saveFormatStatus } from '../src/domain/save-game.ts';
+import { AUTO_SAVE_SLOT, SAVE_FORMAT, saveFormatStatus, saveSlotLabel } from '../src/domain/save-game.ts';
 
 test('account rules allow Chinese, letters, digits and underscore but not spaces',()=>{
   assert.equal(validateCloudAccount('玩家一'),undefined);
@@ -55,8 +54,8 @@ test('cloud slot ids round-trip and reject out-of-range values',()=>{
   assert.equal(parseCloudSaveSlotId('10'),undefined);
   assert.equal(parseCloudSaveSlotId('-1'),undefined);
   assert.equal(parseCloudSaveSlotId('01'),undefined);
-  assert.equal(cloudSlotLabel(AUTO_SAVE_SLOT),'自动存档');
-  assert.equal(cloudSlotLabel(3),'存档槽 4');
+  assert.equal(saveSlotLabel(AUTO_SAVE_SLOT),'自动存档');
+  assert.equal(saveSlotLabel(3),'存档槽 4');
 });
 
 test('lock and retry messages name the number of attempts and the wait',()=>{

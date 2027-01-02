@@ -15,13 +15,13 @@ function waitForAbort<T>(work: Promise<T>, signal?: AbortSignal): Promise<T> {
   });
 }
 
-export interface WorldReadinessOptions {
+interface WorldReadinessOptions {
   signal?: AbortSignal;
   onReady?: () => void;
   onError?: (error: unknown) => void;
 }
 
-export interface WorldReadinessHost<TOptions extends WorldReadinessOptions> {
+interface WorldReadinessHost<TOptions extends WorldReadinessOptions> {
   worldReady(): boolean;
   isDestroyed(): boolean;
   currentOptions(): TOptions | undefined;

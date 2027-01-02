@@ -44,4 +44,4 @@ const BY_FILE_ROWS: readonly string[] = [
 const byFile: Record<string, CharacterAtlasEntry> = {};
 eachRow(BY_FILE_ROWS, (file, [prefix, pages]) => { byFile[file] = { pages: runs(pages!), prefix: prefix! }; });
 export const CHARACTER_ATLAS_BY_FILE: Readonly<Record<string, CharacterAtlasEntry>> = byFile;
-export const CHARACTER_ATLAS_SOURCE_DIGEST = "5e2d32e86a07ea87a186cc7aea6aa6cf295345651f47285a282ea837f7d383d7";
+export const CHARACTER_ATLAS_SOURCE_DIGEST = "9bbd934fb756a8455e823981cdf9acb6bdacd6dc51248cc4b93807f9e81dac37";

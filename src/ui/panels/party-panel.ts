@@ -39,7 +39,7 @@ function storyRoleLabel(id: string, active: readonly string[]): string {
   return id === 'player' ? '主角' : active.includes(id) ? '上阵' : '候补';
 }
 
-export type PartyCharacterPreview = BorrowedCharacterPreview;
+type PartyCharacterPreview = BorrowedCharacterPreview;
 
 export class PartyPanel {
   private readonly session: Session;

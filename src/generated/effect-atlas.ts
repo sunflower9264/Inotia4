@@ -53,4 +53,4 @@ eachRow(BY_FILE_ROWS, (file, [base, pages]) => {
   byFile[file] = runs(pages!).map((page, index) => ({ page, frame: `${base}-${index}` }));
 });
 export const EFFECT_ATLAS_BY_FILE: Readonly<Record<string, readonly EffectAtlasFrame[]>> = byFile;
-export const EFFECT_ATLAS_SOURCE_DIGEST = "5268fd78dbb7db0ada709f33070511e86563c2d76bd13d7b5ea131ca0d50c4e1";
+export const EFFECT_ATLAS_SOURCE_DIGEST = "6f1c83e32bf04d9ea828ae217e6ca678cc31567de82b5f20abb368de7496603c";

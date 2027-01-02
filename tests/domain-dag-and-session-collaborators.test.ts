@@ -237,12 +237,6 @@ test('SessionEnemyStore separates vitals revision from spawnRevision and handles
   assert.equal(store.raw('cap-1'), undefined, '过期的捕捉记录随切图清除');
   assert.equal(store.raw('breakable:box:1'), undefined, '可破坏物永久死亡仅限当次地图访问');
   assert.equal(store.raw('boss-1')?.deadUntil, 'permanent', '非可破坏一次性怪物保持永久死亡');
-
-  const beforePrefixRev = store.spawnRevision;
-  store.setVitals('story-located-1', 100, 0);
-  store.markStoryRemoved('story-located-2');
-  assert.equal(store.forgetByPrefix('story-located-'), 2);
-  assert.ok(store.spawnRevision > beforePrefixRev);
 });
 
 function minimalQuest(id: string, patch: Partial<CampaignQuest> = {}): CampaignQuest {
@@ -310,12 +304,6 @@ test('SessionQuestCoordinator caches projections by quest version and enforces o
   );
   assert.equal(exp, 50);
   assert.equal(money, 25);
-
-  coordinator.retainSettlements(new Set(['q-main']));
-  assert.equal(coordinator.receiptRevision, 1);
-  coordinator.retainSettlements(new Set());
-  assert.equal(coordinator.receiptRevision, 2);
-  assert.equal(coordinator.rewardReceiptFor('q-main'), undefined);
 });
 
 test('session-state-validation rejects corrupted shortcut owners, duplicate enemies, and invalid captures', () => {

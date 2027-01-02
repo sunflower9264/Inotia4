@@ -22,13 +22,13 @@ const MAX_BUCKET_BYTES = Math.floor(5.5 * 1024 * 1024);
 const INITIAL_MAP_BUCKET_BYTES = Math.floor(4.5 * 1024 * 1024);
 const INITIAL_BGM_BUCKET_BYTES = Math.floor(5.2 * 1024 * 1024);
 
-export interface BuildWebPacksOptions {
+interface BuildWebPacksOptions {
   buildId: string;
   assetVersion: string;
   contentVersion: string;
 }
 
-export interface BuildWebPacksResult {
+interface BuildWebPacksResult {
   manifest: WebPackManifest;
   totalFiles: number;
   totalBytes: number;

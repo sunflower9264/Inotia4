@@ -9,7 +9,7 @@ export const WEATHER_WRAP_MARGIN = 50;
 
 export type WeatherBlendStrategy = 'screen' | 'multiply' | 'add' | 'color-dodge' | 'color-dodge-2x';
 
-export interface WeatherVisualSpec {
+interface WeatherVisualSpec {
   readonly width: number;
   readonly height: number;
   readonly originX: number;

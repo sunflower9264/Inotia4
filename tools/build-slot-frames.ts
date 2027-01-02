@@ -49,7 +49,7 @@ function recolorFrame(source: PNG, color: Rgb): PNG {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const source = PNG.sync.read(fs.readFileSync(sourceAssetPath(SOURCE)));
   for (const frame of FRAMES) {
-    const file = path.join(ROOT, 'public/assets/ui/menus', frame.file);
+    const file = sourceAssetPath(path.posix.join('assets/ui/menus', frame.file));
     fs.writeFileSync(file, PNG.sync.write(recolorFrame(source, frame.color)));
     console.log('写入', path.relative(ROOT, file));
   }

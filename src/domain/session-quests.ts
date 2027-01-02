@@ -14,7 +14,7 @@ function placeMaps(place: StoryPlace | undefined): ReadonlySet<string> | undefin
   return undefined;
 }
 
-export type WaitingGoalEntry = {
+type WaitingGoalEntry = {
   kind: 'talk' | 'interact';
   target: string;
   quest: CampaignQuest;
@@ -235,16 +235,6 @@ export class SessionQuestCoordinator {
     if (receipt.reward.money) grantReward.gainMoney(receipt.reward.money);
     this.receipts.set(receipt.quest, structuredClone(receipt));
     this.receiptRevisionValue++;
-  }
-
-  /** 回到所选剧情阶段时，已领取的资产继续归玩家，后续任务重新取得正式交付资格。 */
-  retainSettlements(delivered: ReadonlySet<string>): void {
-    for (const id of this.receipts.keys()) {
-      if (!delivered.has(id)) {
-        this.receipts.delete(id);
-        this.receiptRevisionValue++;
-      }
-    }
   }
 
   private itemGoal(questBook: QuestBook, quest: string, item: string): QuestGoal | undefined {

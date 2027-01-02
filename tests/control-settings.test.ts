@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  ControlSettings, nextControlMode, type ControlMode, type MoveControlStyle, type StorageLike
+  ControlSettings, nextControlMode, type ControlMode, type MoveControlStyle
 } from '../src/application/control-settings.ts';
+import type { StorageLike } from '../src/application/device-storage.ts';
 import { CONTROL_SETTINGS_STORAGE_KEY } from '../src/application/game-config.ts';
 
 class MemoryStorage implements StorageLike {
@@ -46,7 +47,7 @@ test('style subscription ignores keyboard mode, mode subscription sees every cha
   settings.subscribeMode(mode => modes.push(mode));
   settings.setMode('dpad');
   settings.setMode('keyboard');
-  settings.setMoveStyle('stick');
+  settings.setMode('stick');
   assert.deepEqual(styles, ['dpad', 'stick']);
   assert.deepEqual(modes, ['dpad', 'keyboard', 'stick']);
 });

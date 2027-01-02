@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EventEmitter } from 'node:events';
-import { registerHooks } from 'node:module';
+import fs from 'node:fs';
 import type Phaser from 'phaser';
 import type { StoryContext } from '../src/application/ports.ts';
 import type { ActorDefinition, MapWeatherPlacement, WorldMap } from '../src/domain/content.ts';
+import { BattleCharacter } from '../src/domain/character-stats.ts';
+import { Session } from '../src/domain/session.ts';
 import {
   advanceWeatherInstances,
   createWeatherInstances,
@@ -29,58 +30,20 @@ import {
   MAP_WEATHER_PRECIPITATION_DEPTH,
 } from '../src/rendering/depths.ts';
 import { stageSnapshot } from './helpers/story-stage.ts';
+import { createStoryStageHost, installStoryStagePhaserHooks } from './support/story-stage-fixture.ts';
+import {
+  loadRealItems,
+  makeTestActor,
+  makeTestCampaign,
+  makeTestDrops,
+  makeTestMap,
+  makeTestSprings,
+  makeTestStats,
+  makeTestWorldIndex,
+} from './support/world-entity-fixtures.ts';
+import { loadWardrobeCatalog } from './support/combat-test-harness.ts';
 
-const PHASER_TEST_STUB = `
-export default {
-  BlendModes: { NORMAL: 0, ADD: 1, MULTIPLY: 2, SCREEN: 3 },
-  TintModes: { FILL: 0, OVERLAY: 1 },
-  Math: {
-    DegToRad: (degrees) => (degrees * Math.PI) / 180,
-    RadToDeg: (radians) => (radians * 180) / Math.PI,
-  },
-  GameObjects: {
-    Particles: {
-      ParticleProcessor: class {
-        constructor(x = 0, y = 0, active = true) {
-          this.x = x;
-          this.y = y;
-          this.active = active;
-          this.emitter = null;
-        }
-        update() {}
-        destroy() {
-          this.emitter = null;
-        }
-      },
-    },
-  },
-  Geom: {
-    Rectangle: class {
-      constructor(x = 0, y = 0, width = 0, height = 0) {
-        this.x = x; this.y = y; this.width = width; this.height = height;
-      }
-      static Contains(area, x, y) {
-        if (!area || typeof area !== 'object') return true;
-        return x >= area.x && y >= area.y && x <= area.x + area.width && y <= area.y + area.height;
-      }
-    },
-  },
-  Core: { Events: { POST_RENDER: 'postrender' } },
-  Scenes: { Events: { CREATE: 'create', SHUTDOWN: 'shutdown', PRE_UPDATE: 'preupdate', POST_UPDATE: 'postupdate', PRE_RENDER: 'prerender', RENDER: 'render' } },
-  Cameras: { Scene2D: { Events: { PAN_COMPLETE: 'pancomplete' } } },
-  Input: { Events: { POINTER_DOWN: 'pointerdown' } },
-  Scene: class { constructor(config) { this.config = config; } },
-  Physics: { Arcade: { Body: class {} } },
-};
-`;
-
-const hook = registerHooks({
-  resolve(specifier, context, next) {
-    return specifier === 'phaser'
-      ? { shortCircuit: true, url: `data:text/javascript,${encodeURIComponent(PHASER_TEST_STUB)}` }
-      : next(specifier, context);
-  },
-});
+const hook = installStoryStagePhaserHooks();
 const {
   ensureWeatherTexture,
   resolveColorDodgeBlendMode,
@@ -92,7 +55,6 @@ const {
 } = await import('../src/rendering/weather-precipitation.ts');
 const { createMapWeather } = await import('../src/rendering/map-weather.ts');
 const { StoryStageScene } = await import('../src/scenes/story-stage-scene.ts');
-const { MovementWorld } = await import('../src/rendering/movement-world.ts');
 const { WorldScene } = await import('../src/scenes/world-scene.ts');
 hook.deregister();
 
@@ -702,108 +664,11 @@ test('StoryStageScene renders static weather, skips weatherless subscription, to
     tileSize: 16, blocked: [], ground: 'ground.png', canopy: 'canopy.png', features: [], entities: [],
   } as unknown as WorldMap;
 
-  function createFakeStageHost() {
-    const events = new EventEmitter();
-    const images: FakeWeatherImage[] = [];
-    const textures = new Map<string, { width: number; height: number }>();
-    const addImage = (x = 0, y = 0, key = '') => {
-      const image: FakeWeatherImage & { setFlipX(): FakeWeatherImage } = {
-        key, x, y, originX: 0, originY: 0, depth: 0, blend: null, visible: true,
-        crop: null, cropCalls: 0, scene: {}, destroyed: false,
-        setOrigin(ox = 0, oy = 0) { image.originX = ox; image.originY = oy; return image; },
-        setDepth(value) { image.depth = value; return image; },
-        setFlipX() { return image; },
-        setBlendMode(value) { image.blend = value; return image; },
-        setVisible(value) { image.visible = value; return image; },
-        setCrop(cx?: number, cy?: number, cw?: number, ch?: number) {
-          image.cropCalls++;
-          image.crop = cx === undefined ? null : { x: cx, y: cy!, width: cw!, height: ch! };
-          return image;
-        },
-        destroy() { image.destroyed = true; image.scene = undefined; },
-      };
-      images.push(image);
-      return image;
-    };
-    const container = () => {
-      const value: Record<string, any> = { x: 0, y: 0, scene: {}, visible: true };
-      value.setDepth = () => value;
-      value.setVisible = (next: boolean) => { value.visible = next; return value; };
-      value.setAlpha = () => value;
-      value.addAt = () => {};
-      value.destroy = () => { value.scene = undefined; };
-      return value;
-    };
-    const sprite = () => {
-      const value: Record<string, any> = { anims: {} };
-      value.setOrigin = () => value;
-      value.setBlendMode = () => value;
-      value.setScale = () => value;
-      value.destroy = () => {};
-      return value;
-    };
-    const camera = {
-      scrollX: 0, scrollY: 0, width: 960, height: 640, zoom: 1,
-      setBackgroundColor() { return camera; }, setZoom() { return camera; }, setRoundPixels() { return camera; },
-      setBounds() { return camera; }, centerOn() { return camera; },
-    };
-    return {
-      events,
-      images,
-      host: {
-        events,
-        scale: { width: 960, height: 640, on() {}, off() {} },
-        game: { canvas: { getBoundingClientRect: () => ({ width: 960, height: 640 }) }, renderer: {} },
-        sys: { isActive: () => true },
-        cameras: { main: camera },
-        scene: { get: () => undefined },
-        add: { image: addImage, container, sprite, group: () => ({ add() {} }) },
-        physics: { world: { on() {}, add() {} }, add: { collider: () => ({}) } },
-        textures: {
-          exists: (key: string) => !key.startsWith('weather-proc:') || textures.has(key),
-          get: () => ({ has: () => true }),
-          remove: (key: string) => { textures.delete(key); },
-          createCanvas: (key: string, width: number, height: number) => {
-            textures.set(key, { width, height });
-            return {
-              key,
-              context: {
-                createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
-                putImageData() {},
-              },
-              refresh() {},
-            };
-          },
-        },
-        anims: { exists: () => false, remove() {}, create() {}, generateFrameNumbers: () => [] },
-        input: { enabled: true },
-        load: { image() {}, start() {}, on() {}, once() {}, off() {} },
-      },
-    };
-  }
-
-  const saved = {
-    register: MovementWorld.prototype.register,
-    setEnabled: MovementWorld.prototype.setEnabled,
-    setGhost: MovementWorld.prototype.setGhost,
-    remove: MovementWorld.prototype.remove,
-    destroy: MovementWorld.prototype.destroy,
-  };
-  let failRegister = false;
-  MovementWorld.prototype.register = function () {
-    if (failRegister) throw new Error('模拟舞台搭建失败');
-    return {} as never;
-  };
-  MovementWorld.prototype.setEnabled = function () {};
-  MovementWorld.prototype.setGhost = function () {};
-  MovementWorld.prototype.remove = function () {};
-  MovementWorld.prototype.destroy = function () {};
-  t.after(() => {
-    MovementWorld.prototype.register = saved.register;
-    MovementWorld.prototype.setEnabled = saved.setEnabled;
-    MovementWorld.prototype.setGhost = saved.setGhost;
-    MovementWorld.prototype.remove = saved.remove;
-    MovementWorld.prototype.destroy = saved.destroy;
+  let failContainer = false;
+  const stageHost = createStoryStageHost({
+    onAddContainer: () => {
+      if (failContainer) throw new Error('模拟舞台搭建失败');
+    },
   });
 
   const subscribeSpy = t.mock.method(displaySettings, 'subscribeWeather');
@@ -827,19 +692,22 @@ test('StoryStageScene renders static weather, skips weatherless subscription, to
   } as unknown as StoryContext;
 
   const scene = new StoryStageScene(app);
-  const fake = createFakeStageHost();
-  Object.assign(scene, fake.host);
+  stageHost.attach(scene);
+  t.after(() => {
+    scene.releaseStage();
+    stageHost.destroy();
+  });
   scene.create();
 
   const plainStage = stageSnapshot({ type: 'stage', map: 'plain', x: 64, y: 64, facing: 'south', playerVisible: true, cast: [] });
   await scene.showStage(plainStage, new AbortController().signal, playerAppearance);
   assert.equal(subscribeSpy.mock.callCount(), 0, '无天气地图不订阅 displaySettings.weather');
-  assert.equal(fake.images.filter(image => image.depth === MAP_WEATHER_DEPTH).length, 0);
+  assert.equal(stageHost.images.filter(image => image.depth === MAP_WEATHER_DEPTH).length, 0);
 
   const weatherStage = stageSnapshot({ type: 'stage', map: 'camp', x: 64, y: 64, facing: 'south', playerVisible: true, cast: [] });
   await scene.showStage(weatherStage, new AbortController().signal, playerAppearance);
   assert.equal(subscribeSpy.mock.callCount(), 1);
-  const fogImages = fake.images.filter(image => image.depth === MAP_WEATHER_DEPTH && !image.destroyed);
+  const fogImages = stageHost.images.filter(image => image.depth === MAP_WEATHER_DEPTH && !image.destroyed);
   assert.equal(fogImages.length, 1);
   assert.deepEqual(fogImages[0]!.crop, { x: 0, y: 0, width: 166, height: 159 });
   displaySettings.setWeather(false);
@@ -847,114 +715,292 @@ test('StoryStageScene renders static weather, skips weatherless subscription, to
   displaySettings.setWeather(true);
   assert.equal(fogImages[0]!.visible, true);
 
-  failRegister = true;
+  failContainer = true;
   await assert.rejects(
     () => scene.showStage(weatherStage, new AbortController().signal, playerAppearance),
     /模拟舞台搭建失败/,
   );
-  failRegister = false;
-  const leakedWeather = fake.images.filter(image => image.depth === MAP_WEATHER_DEPTH && !image.destroyed);
+  failContainer = false;
+  const leakedWeather = stageHost.images.filter(image => image.depth === MAP_WEATHER_DEPTH && !image.destroyed);
   assert.equal(leakedWeather.length, 1, '失败的新天气层已销毁，旧舞台天气层保持完整');
   assert.equal(leakedWeather[0], fogImages[0]);
 
-  fake.events.emit('shutdown');
+  stageHost.events.emit('shutdown');
   assert.equal(fogImages[0]!.destroyed, true);
   displaySettings.setWeather(false);
   displaySettings.setWeather(true);
   assert.equal(fogImages[0]!.destroyed, true);
 });
 
-test('WorldScene advances weather only while canCombatControl is true and cleans up weather and subscription on init and shutdown', t => {
+const battleCatalogFixture = JSON.parse(fs.readFileSync(new URL('../public/content/battle.json', import.meta.url), 'utf8'));
+const statusHudFixture = JSON.parse(fs.readFileSync(new URL('../public/content/status-hud.json', import.meta.url), 'utf8'));
+const worldCatalogFixture = JSON.parse(fs.readFileSync(new URL('../public/content/world.json', import.meta.url), 'utf8')) as { actors: Record<string, ActorDefinition> };
+const campaignCatalogFixture = JSON.parse(fs.readFileSync(new URL('../public/content/campaign.json', import.meta.url), 'utf8')) as { start: { actor: string } };
+const wardrobeCatalogFixture = loadWardrobeCatalog();
+
+function createWeatherWorldHarness(t: test.TestContext, mapPatch: Partial<WorldMap>) {
   const prevWeather = displaySettings.weather;
   displaySettings.setWeather(true);
   t.after(() => displaySettings.setWeather(prevWeather));
 
-  const fake = createFakeScene();
-  const events = new EventEmitter();
+  let activeWeatherSubscriptions = 0;
+  let totalWeatherSubscriptions = 0;
+  const origSubscribe = displaySettings.subscribeWeather.bind(displaySettings);
+  t.mock.method(displaySettings, 'subscribeWeather', (listener: (enabled: boolean) => void) => {
+    activeWeatherSubscriptions++;
+    totalWeatherSubscriptions++;
+    const unsub = origSubscribe(listener);
+    let released = false;
+    return () => {
+      if (!released) {
+        released = true;
+        activeWeatherSubscriptions--;
+      }
+      unsub();
+    };
+  });
+
+  const map = makeTestMap('weather-arena', {
+    width: 400,
+    height: 480,
+    columns: 25,
+    rows: 30,
+    blocked: new Array(25 * 30).fill(false),
+    ...mapPatch,
+  });
+  const heroActor = worldCatalogFixture.actors[campaignCatalogFixture.start.actor]!;
+  const campaign = makeTestCampaign({
+    start: { map: map.id, x: 100, y: 100, actor: heroActor.id, facing: 'south', script: 'intro' },
+  });
+  const items = loadRealItems();
+  const stats = makeTestStats();
+  const drops = makeTestDrops();
+  const springs = makeTestSprings();
+  const hero = new BattleCharacter('vanguard', stats, items);
+  const session = new Session(campaign, undefined, { classId: 'vanguard', appearance: heroActor }, items, hero, battleCatalogFixture, stats);
+
   let locked = false;
   const app = {
+    world: makeTestWorldIndex([map.id], { [heroActor.id]: heroActor, 'spring-empty': makeTestActor('spring-empty') }),
+    campaign,
+    items,
+    battleCatalog: battleCatalogFixture,
+    characterStats: stats,
+    session,
+    shops: { shops: {} },
+    statusHud: statusHudFixture,
+    controlSkin: { assets: {} },
+    storyInterface: { assets: {}, portraits: {} },
+    content: {
+      map: async () => map,
+      drops: async () => drops,
+      springs: async () => springs,
+      wardrobePoses: async (ids: readonly string[]) => Object.fromEntries(ids.map(id => [id, wardrobeCatalogFixture.poses[id] ?? { mirrorX: false, frameRate: 10, frames: [[]] }])),
+    },
+    wardrobe: wardrobeCatalogFixture,
+    outfits: undefined,
+    checkpoint: { available: true },
+    residentCombatReady: true,
+    residentCombatClassId: 'vanguard',
+    companions: { definitions: {} },
+    releaseStoryPrefetch() {},
+    clearMapPrefetch() {},
+    retainMapAssets() {},
     locked: false,
     suspended: false,
-    ui: { ready: true, controlLayoutEditing: false, keyBindingEditing: false, closeDefeat() {} },
-    director: { busy: false },
-    domUi: { setLayerVisible() {} },
+    ui: {
+      ready: true,
+      loadingState: false,
+      controlLayoutEditing: false,
+      keyBindingEditing: false,
+      loading() {},
+      loaded() {},
+      resetInput() {},
+      closeDefeat() {},
+      setMode() {},
+      setWorldRebuildCover() {},
+      preloadPortraits: async () => {},
+      error() {},
+    },
+    director: { busy: false, onSkipProgress() {} },
+    domUi: {
+      setLayerVisible() {},
+      label() {
+        return {
+          setStyle() { return this; },
+          setVisible() { return this; },
+          setPosition() { return this; },
+          setText() { return this; },
+          remove() {},
+        };
+      },
+    },
   };
   Object.defineProperty(app, 'locked', { get: () => locked, set: (v: boolean) => { locked = v; } });
 
+  const weatherFake = createFakeScene();
+  const stageHost = createStoryStageHost({ width: 640, height: 360 });
+  const stageAdd = stageHost.host.add as Record<string, unknown>;
+  const weatherAdd = weatherFake.scene.add as unknown as {
+    image: (...args: unknown[]) => unknown;
+    particles: (...args: unknown[]) => unknown;
+  };
+  const weatherTextures = weatherFake.scene.textures as unknown as {
+    exists(key: string): boolean;
+    get(key: string): unknown;
+    remove(key: string): void;
+    createCanvas(key: string, width: number, height: number): unknown;
+  };
+  const graphicsStub = () => ({
+    setDepth() { return this; },
+    setVisible() { return this; },
+    clear() { return this; },
+    fillStyle() { return this; },
+    fillRect() { return this; },
+    fillCircle() { return this; },
+    lineStyle() { return this; },
+    strokeRect() { return this; },
+    strokeCircle() { return this; },
+    destroy() {},
+  });
+  const textStub = () => ({
+    setOrigin() { return this; },
+    setDepth() { return this; },
+    setVisible() { return this; },
+    setPosition() { return this; },
+    setText() { return this; },
+    setAlpha() { return this; },
+    destroy() {},
+  });
+
+  const weatherRenderer = (weatherFake.scene.game as unknown as { renderer: Record<string, unknown> }).renderer;
+  const weatherGl = (weatherRenderer.gl as Record<string, unknown> | undefined) ?? {};
   const scene = new WorldScene(app as unknown as StoryContext);
   Object.assign(scene, {
-    events,
-    game: fake.scene.game,
-    textures: fake.scene.textures,
-    add: fake.scene.add,
-    cameras: { main: { setBackgroundColor() {}, setVisible() {} } },
-    scale: { width: 640, height: 360, on() {}, off() {} },
+    ...stageHost.host,
+    game: {
+      canvas: { getBoundingClientRect: () => ({ width: 640, height: 360 }) },
+      renderer: {
+        ...weatherRenderer,
+        gl: { ...weatherGl, getParameter: () => 4096, isContextLost: () => false },
+        on() {},
+        off() {},
+      },
+    },
+    time: { now: 0, addEvent: () => ({ remove() {} }), delayedCall: () => ({ remove() {} }) },
+    tweens: { add: () => ({ stop() {}, pause() {}, resume() {} }) },
     input: { on() {}, off() {}, keyboard: null },
-    sys: { isActive: () => true, isPaused: () => false },
+    sys: { isActive: () => true, isPaused: () => false, scale: { width: 640, height: 360 }, settings: { key: 'world' } },
     scene: { isActive: () => false, isPaused: () => false, get: () => undefined, restart() {}, stop() {} },
-    loadingWorld: false,
-    destroyed: false,
-    stageOccluded: false,
-    player: { container: { x: 100, y: 100 } },
-    movement: { stop() {}, position: () => ({ x: 100, y: 100 }) },
-    options: {},
-    syncHud() {},
-    refreshCombatHudIfTickChanged() {},
-    layoutHud() {},
-    updateQuestMarkerPositions() {},
+    add: {
+      ...stageAdd,
+      image: (...args: unknown[]) => {
+        const image = weatherAdd.image(...args) as FakeWeatherImage & Record<string, unknown>;
+        image.setPosition = (nx: number, ny: number) => { image.x = nx; image.y = ny; return image; };
+        image.setAlpha = () => image;
+        image.setScale = () => image;
+        image.setFlipX = () => image;
+        image.setDisplaySize = () => image;
+        return image;
+      },
+      particles: weatherAdd.particles,
+      graphics: graphicsStub,
+      text: textStub,
+    },
+    textures: {
+      exists: (key: string) =>
+        typeof key === 'string' && (key.startsWith('weather-proc:') || key.startsWith('weather-precip:'))
+          ? weatherTextures.exists(key)
+          : true,
+      get: (key: string) =>
+        typeof key === 'string' && (key.startsWith('weather-proc:') || key.startsWith('weather-precip:'))
+          ? weatherTextures.get(key)
+          : { has: () => true, add() {}, getSourceImage: () => ({ width: 16, height: 16 }) },
+      remove: (key: string) => weatherTextures.remove(key),
+      createCanvas: (key: string, width: number, height: number) => weatherTextures.createCanvas(key, width, height),
+      addDynamicTexture: (stageHost.host.textures as { addDynamicTexture: (key: string) => unknown }).addDynamicTexture,
+    },
   });
 
-  const handle = createMapWeather(scene as unknown as Phaser.Scene, {
-    width: 400,
-    height: 480,
+  const makeStubWorldHud = () => ({
+    minimap: undefined,
+    axis: { x: 0, y: 0 },
+    ready: true,
+    mount() {},
+    mountMinimap() {},
+    layout() {},
+    sync() {},
+    updateFps() {},
+    updateStatus() {},
+    setShortcutPage() {},
+    setTarget() {},
+    resetInput() {},
+    destroy() {},
+  });
+
+  const openEntry = async () => {
+    const entryOptions = { map: map.id, x: 100, y: 100, facing: 'south' as const, suppressEntry: true, fromCheckpoint: true };
+    scene.init(entryOptions);
+    scene.create();
+    scene.worldHud = makeStubWorldHud() as never;
+    await scene.waitWorldReady();
+  };
+
+  t.after(() => {
+    if (!scene.destroyed) stageHost.events.emit('shutdown');
+    stageHost.destroy();
+  });
+
+  return {
+    scene,
+    events: stageHost.events,
+    images: weatherFake.images,
+    emitters: weatherFake.emitters,
+    setLocked(value: boolean) { locked = value; },
+    activeWeatherSubscriptions: () => activeWeatherSubscriptions,
+    totalWeatherSubscriptions: () => totalWeatherSubscriptions,
+    openEntry,
+  };
+}
+
+test('WorldScene advances weather only while canCombatControl is true and cleans up weather and subscription on init and shutdown', async t => {
+  const h = createWeatherWorldHarness(t, {
     climate: 'sheltered',
     weather: [{ kind: 'fog', x: 160, y: 240 }],
-  }, { enabled: displaySettings.weather });
-  let unsubscribed = 0;
-  const rawUnsub = displaySettings.subscribeWeather(enabled => handle.setEnabled(enabled));
-  const trackedUnsub = () => { unsubscribed++; rawUnsub(); };
-
-  Object.assign(scene as unknown as Record<string, unknown>, {
-    mapWeather: handle,
-    unsubscribeWeather: trackedUnsub,
   });
 
-  scene.update(0, 120);
-  assert.ok(Math.abs(fake.images[0]!.x - 161) < 1e-6);
+  await h.openEntry();
+  assert.equal(h.totalWeatherSubscriptions(), 1, 'openWorldEntry 生产路径必须订阅 displaySettings.weather');
+  assert.equal(h.activeWeatherSubscriptions(), 1);
+  const firstFog = h.images.find(image => image.depth === MAP_WEATHER_DEPTH && !image.destroyed)!;
+  assert.ok(firstFog, 'openWorldEntry 生产路径必须创建雾气天气图');
 
-  locked = true;
-  scene.update(120, 120);
-  assert.ok(Math.abs(fake.images[0]!.x - 161) < 1e-6);
-  locked = false;
+  h.scene.update(0, 120);
+  assert.ok(Math.abs(firstFog.x - 161) < 1e-6);
+
+  h.setLocked(true);
+  h.scene.update(120, 120);
+  assert.ok(Math.abs(firstFog.x - 161) < 1e-6);
+  h.setLocked(false);
 
   displaySettings.setWeather(false);
-  assert.equal(fake.images[0]!.visible, false);
+  assert.equal(firstFog.visible, false, '生产代码订阅的 displaySettings.weather 切换应实时隐藏天气');
   displaySettings.setWeather(true);
-  assert.equal(fake.images[0]!.visible, true);
+  assert.equal(firstFog.visible, true);
 
-  scene.init({ map: 'next', x: 16, y: 16, facing: 'south' });
-  assert.equal(unsubscribed, 1);
-  assert.equal(fake.images[0]!.destroyed, true);
+  h.scene.init({ map: 'next', x: 16, y: 16, facing: 'south' });
+  assert.equal(h.activeWeatherSubscriptions(), 0, 'init 必须退订旧天气开关监听');
+  assert.equal(firstFog.destroyed, true);
 
-  const secondHandle = createMapWeather(scene as unknown as Phaser.Scene, {
-    width: 400,
-    height: 480,
-    climate: 'sheltered',
-    weather: [{ kind: 'fog', x: 160, y: 240 }],
-  });
-  let secondUnsubscribed = 0;
-  const secondRawUnsub = displaySettings.subscribeWeather(enabled => secondHandle.setEnabled(enabled));
-  Object.assign(scene as unknown as Record<string, unknown>, {
-    open: () => new Promise<void>(() => {}),
-  });
-  scene.create();
-  Object.assign(scene as unknown as Record<string, unknown>, {
-    mapWeather: secondHandle,
-    unsubscribeWeather: () => { secondUnsubscribed++; secondRawUnsub(); },
-  });
-  events.emit('shutdown');
-  assert.equal(secondUnsubscribed, 1);
-  assert.equal(fake.images[1]!.destroyed, true);
+  await h.openEntry();
+  assert.equal(h.totalWeatherSubscriptions(), 2);
+  assert.equal(h.activeWeatherSubscriptions(), 1);
+  const secondFog = h.images.find(image => image.depth === MAP_WEATHER_DEPTH && !image.destroyed)!;
+  assert.ok(secondFog && secondFog !== firstFog);
+
+  h.events.emit('shutdown');
+  assert.equal(h.activeWeatherSubscriptions(), 0, 'shutdown 必须通过 disposeWorldScene 退订天气监听');
+  assert.equal(secondFog.destroyed, true);
 });
 
 test('resolveMapPrecipitation makes snow permanent, outdoor rain probabilistic and toggleable, and sheltered maps dry', () => {
@@ -1150,87 +1196,52 @@ test('createMapWeather handles precipitation-only snow maps, depths, lazy alloca
   }
 });
 
-test('WorldScene.update pauses mapWeather while locked (!canCombatControl) and resumes when unlocked', t => {
-  const prevWeather = displaySettings.weather;
-  displaySettings.setWeather(true);
-  t.after(() => displaySettings.setWeather(prevWeather));
-
-  const fake = createFakeScene();
-  const events = new EventEmitter();
-  let locked = false;
-  const app = {
-    locked: false,
-    suspended: false,
-    ui: { ready: true, controlLayoutEditing: false, keyBindingEditing: false, closeDefeat() {} },
-    director: { busy: false },
-    domUi: { setLayerVisible() {} },
-  };
-  Object.defineProperty(app, 'locked', { get: () => locked, set: (v: boolean) => { locked = v; } });
-
-  const scene = new WorldScene(app as unknown as StoryContext);
-  Object.assign(scene, {
-    events,
-    game: fake.scene.game,
-    textures: fake.scene.textures,
-    add: fake.scene.add,
-    cameras: { main: { setBackgroundColor() {}, setVisible() {} } },
-    scale: { width: 640, height: 360, on() {}, off() {} },
-    input: { on() {}, off() {}, keyboard: null },
-    sys: { isActive: () => true, isPaused: () => false },
-    scene: { isActive: () => false, isPaused: () => false, get: () => undefined, restart() {}, stop() {} },
-    loadingWorld: false,
-    destroyed: false,
-    stageOccluded: false,
-    player: { container: { x: 100, y: 100 } },
-    movement: { stop() {}, position: () => ({ x: 100, y: 100 }) },
-    options: {},
-    syncHud() {},
-    refreshCombatHudIfTickChanged() {},
-    layoutHud() {},
-    updateQuestMarkerPositions() {},
-  });
-
-  const handle = createMapWeather(scene as unknown as Phaser.Scene, {
+test('WorldScene.update pauses mapWeather while locked (!canCombatControl) and resumes when unlocked', async t => {
+  const h = createWeatherWorldHarness(t, {
     climate: 'snow',
     width: 480,
     height: 360,
+    columns: 30,
+    rows: 23,
+    blocked: new Array(30 * 23).fill(false),
     weather: undefined,
-  }, { enabled: true });
-  const pauseCalls: boolean[] = [];
-  const origSetPaused = handle.setPaused.bind(handle);
-  const wrappedHandle = {
-    ...handle,
-    setPaused(paused: boolean) {
-      pauseCalls.push(paused);
-      origSetPaused(paused);
-    },
-  };
-  Object.assign(scene as unknown as Record<string, unknown>, { mapWeather: wrappedHandle });
+  });
 
-  assert.equal(fake.emitters.length, 2);
-  scene.update(0, 16);
-  assert.equal(fake.emitters[0]!.active, true);
-  assert.equal(fake.emitters[1]!.active, true);
+  await h.openEntry();
+  assert.equal(h.emitters.length, 2, 'openWorldEntry 生产路径必须为雪地地图创建双层降水发射器');
+  assert.equal(h.activeWeatherSubscriptions(), 1);
 
-  locked = true;
-  scene.update(16, 16);
-  assert.equal(pauseCalls[pauseCalls.length - 1], true);
-  assert.equal(fake.emitters[0]!.active, false);
-  assert.equal(fake.emitters[1]!.active, false);
-  assert.equal(fake.emitters[0]!.visible, true);
+  h.scene.update(0, 16);
+  assert.equal(h.emitters[0]!.active, true);
+  assert.equal(h.emitters[1]!.active, true);
 
-  locked = false;
-  scene.update(32, 16);
-  assert.equal(pauseCalls[pauseCalls.length - 1], false);
-  assert.equal(fake.emitters[0]!.active, true);
-  assert.equal(fake.emitters[1]!.active, true);
+  h.setLocked(true);
+  h.scene.update(16, 16);
+  assert.equal(h.emitters[0]!.active, false);
+  assert.equal(h.emitters[1]!.active, false);
+  assert.equal(h.emitters[0]!.visible, true);
 
-  scene.setStageOccluded(true);
-  assert.equal(fake.emitters[0]!.active, false);
-  assert.equal(fake.emitters[1]!.active, false);
-  scene.setStageOccluded(false);
-  assert.equal(fake.emitters[0]!.active, true);
-  assert.equal(fake.emitters[1]!.active, true);
+  h.setLocked(false);
+  h.scene.update(32, 16);
+  assert.equal(h.emitters[0]!.active, true);
+  assert.equal(h.emitters[1]!.active, true);
 
-  wrappedHandle.destroy();
+  h.scene.setStageOccluded(true);
+  assert.equal(h.emitters[0]!.active, false);
+  assert.equal(h.emitters[1]!.active, false);
+  h.scene.setStageOccluded(false);
+  assert.equal(h.emitters[0]!.active, true);
+  assert.equal(h.emitters[1]!.active, true);
+
+  displaySettings.setWeather(false);
+  assert.equal(h.emitters[0]!.visible, false);
+  assert.equal(h.emitters[0]!.active, false);
+  displaySettings.setWeather(true);
+  assert.equal(h.emitters[0]!.visible, true);
+  assert.equal(h.emitters[0]!.active, true);
+
+  h.events.emit('shutdown');
+  assert.equal(h.emitters[0]!.destroyed, true);
+  assert.equal(h.emitters[1]!.destroyed, true);
+  assert.equal(h.activeWeatherSubscriptions(), 0);
 });

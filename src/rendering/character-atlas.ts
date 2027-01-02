@@ -12,7 +12,7 @@ import {
  * 生成物只存「每个文件每一帧在哪一页」和帧名前缀，不逐帧存字符串。
  * 换装合成的动态纹理 `file` 为空，没有映射，继续按原来的纹理键取。
  */
-export interface CharacterAtlasFrameRef {
+interface CharacterAtlasFrameRef {
   key: string;
   frame: string;
 }
@@ -60,17 +60,5 @@ export function characterFrameList(file: string | undefined, count: number): Cha
     if (frame) frames.push(frame);
   }
   return frames;
-}
-
-/** 该文件的帧分布在哪些页；用于动画记账和资源保留。 */
-export function characterAtlasPageKeys(file: string | undefined): string[] {
-  const entry = characterAtlasEntry(file);
-  if (!entry) return [];
-  const keys = new Set<string>();
-  for (const index of entry.pages) {
-    const page: CharacterAtlasPage | undefined = CHARACTER_ATLAS_PAGES[index];
-    if (page) keys.add(page.key);
-  }
-  return [...keys];
 }
 

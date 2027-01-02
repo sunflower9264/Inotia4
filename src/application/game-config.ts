@@ -1,20 +1,20 @@
 import rawGameConfig from '../../config/game.config.json' with { type: 'json' };
 
-export interface GameConfigStorage {
+interface GameConfigStorage {
   readonly prefix: string;
   readonly saveDbName: string;
   readonly packDbName: string;
   readonly shellCachePrefix: string;
 }
 
-export interface GameConfigAndroid {
+interface GameConfigAndroid {
   readonly applicationId: string;
   readonly appName: string;
   readonly contentHost: string;
   readonly rootProjectName: string;
 }
 
-export interface GameConfig {
+interface GameConfig {
   readonly schema: number;
   readonly appId: string;
   readonly title: string;

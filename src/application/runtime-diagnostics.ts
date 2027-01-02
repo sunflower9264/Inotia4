@@ -11,40 +11,40 @@ const TEXTURE_COUNT_TTL_MS = 1000;
 const TEXTURE_BYTES_TTL_MS = 60_000;
 const STORAGE_ESTIMATE_TTL_MS = 300_000;
 
-export interface DiagnosticRendererHost {
+interface DiagnosticRendererHost {
   readonly gl?: WebGL2RenderingContext | WebGLRenderingContext | null;
 }
 
-export interface DiagnosticTextureManagerHost {
+interface DiagnosticTextureManagerHost {
   getTextureKeys(): string[];
   get(key: string): unknown;
 }
 
-export interface DiagnosticSoundItemHost {
+interface DiagnosticSoundItemHost {
   readonly key: string;
   readonly isPlaying: boolean;
   readonly isPaused: boolean;
 }
 
-export interface DiagnosticSoundManagerHost {
+interface DiagnosticSoundManagerHost {
   readonly locked?: boolean;
   readonly mute?: boolean;
   readonly context?: { readonly state?: string } | null;
   getAll(key: string): ReadonlyArray<DiagnosticSoundItemHost>;
 }
 
-export interface DiagnosticGameHost {
+interface DiagnosticGameHost {
   readonly renderer?: DiagnosticRendererHost | object | null;
   readonly textures?: DiagnosticTextureManagerHost;
   readonly sound?: DiagnosticSoundManagerHost;
 }
 
-export interface DiagnosticWorldSceneHost {
+interface DiagnosticWorldSceneHost {
   readonly map?: { readonly id: string };
   diagnosticSnapshot(): unknown;
 }
 
-export interface RuntimeDiagnosticsApp {
+interface RuntimeDiagnosticsApp {
   readonly mode: GameMode;
   readonly ready: boolean;
   readonly locked: boolean;
@@ -80,7 +80,7 @@ export interface RuntimeDiagnosticsApp {
   };
 }
 
-export interface RuntimeDiagnosticsHost {
+interface RuntimeDiagnosticsHost {
   readonly app: RuntimeDiagnosticsApp;
   readonly game: () => DiagnosticGameHost | undefined;
   readonly worldScene: () => DiagnosticWorldSceneHost | undefined;

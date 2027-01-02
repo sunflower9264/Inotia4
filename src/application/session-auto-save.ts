@@ -8,12 +8,12 @@ import type { GameMode } from './control-state.ts';
 import { captureSessionSave } from './saved-game.ts';
 import type { SaveWorldResult, StoryWorldViewSnapshot } from './world-snapshot.ts';
 
-export interface AutoSaveThumbnailPort {
+interface AutoSaveThumbnailPort {
   capture(): Promise<string | undefined>;
   reset(): void;
 }
 
-export interface SessionAutoSaveApp {
+interface SessionAutoSaveApp {
   readonly mode: GameMode;
   readonly suspended: boolean;
   readonly locked: boolean;
@@ -26,7 +26,7 @@ export interface SessionAutoSaveApp {
   captureSaveWorld?: () => SaveWorldResult;
 }
 
-export interface SessionAutoSaveHost {
+interface SessionAutoSaveHost {
   readonly app: SessionAutoSaveApp;
   readonly thumbnails: AutoSaveThumbnailPort;
   readonly inCombat?: () => boolean;

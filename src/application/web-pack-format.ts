@@ -6,7 +6,6 @@
 
 import { PACK_DB_NAME, SHELL_CACHE_NAME, SHELL_CACHE_PREFIX } from './game-config.ts';
 
-export const INPK_MAGIC = 'INPK';
 export const INPK_VERSION = 1;
 export const INPK_PREFIX_BYTES = 12;
 
@@ -71,9 +70,9 @@ const COMPRESSIBLE_EXTENSIONS = new Set([
   '.xml',
 ]);
 
-export type WebPackGzipFlag = 0 | 1;
+type WebPackGzipFlag = 0 | 1;
 
-export type WebPackEntry = readonly [
+type WebPackEntry = readonly [
   path: string,
   offset: number,
   length: number,
@@ -134,13 +133,13 @@ export interface InpkInputEntry {
   gzip: WebPackGzipFlag;
 }
 
-export interface InpkPrefix {
+interface InpkPrefix {
   version: number;
   headerLen: number;
   payloadStart: number;
 }
 
-export interface DecodedInpkHeader extends InpkPrefix {
+interface DecodedInpkHeader extends InpkPrefix {
   entries: WebPackEntry[];
 }
 
@@ -167,7 +166,7 @@ export function shouldGzipPath(relPath: string): boolean {
   return COMPRESSIBLE_EXTENSIONS.has(extensionOf(relPath));
 }
 
-export function assertSafePackPath(relPath: string): void {
+function assertSafePackPath(relPath: string): void {
   if (!relPath) throw new Error('资源包内路径为空');
   if (relPath.startsWith('/') || /^[A-Za-z]:\//.test(relPath)) throw new Error(`资源包路径不能是绝对路径：${relPath}`);
   if (relPath.includes('\\')) throw new Error(`资源包路径不能包含反斜杠：${relPath}`);

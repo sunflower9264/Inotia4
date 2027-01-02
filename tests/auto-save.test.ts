@@ -11,15 +11,16 @@ const save=(id:string)=>({ format:SAVE_FORMAT, summary:{ classId:'x', className:
 
 function harness(options:{enabled?:boolean;locked?:boolean;game?:SaveGame<{id:string}>|undefined;writeThrows?:boolean}={}) {
   const writes:SaveGame<{id:string}>[]=[];
+  let attempts=0;
   const state={enabled:options.enabled??true,locked:options.locked??false,
     game:'game' in options?options.game:save('auto'),writeThrows:options.writeThrows??false};
   const saver=new AutoSaver<{id:string}>({
     enabled:()=>state.enabled,
     locked:()=>state.locked,
     capture:()=>state.game,
-    writeAsync:async game=>{ if(state.writeThrows)throw new Error('存储已满'); writes.push(game); },
+    writeAsync:async game=>{ attempts++; if(state.writeThrows)throw new Error('存储已满'); writes.push(game); },
   },{debounceMs:5,retryMs:5,minGapMs:0});
-  return {saver,writes,state};
+  return {saver,writes,state,get attempts(){return attempts;}};
 }
 
 test('a stale async screenshot write is discarded when a newer save starts',async()=>{
@@ -84,10 +85,14 @@ test('story presentation defers the write instead of saving mid-performance',asy
 });
 
 test('a failing storage never throws and stops retrying in a loop',async t=>{
+  const warn=t.mock.method(console,'warn',()=>{});
   const f=harness({writeThrows:true});t.after(()=>f.saver.stop());
   assert.doesNotThrow(()=>f.saver.request());
-  await wait(20);
+  assert.ok(await waitFor(()=>f.attempts>=1),'应尝试写入一次');
+  await wait(30);
+  assert.equal(f.attempts,1,'写入失败后不再进入重试循环');
   assert.equal(f.writes.length,0);
+  assert.equal(warn.mock.callCount(),1);
 });
 
 test('stop cancels a pending write',async ()=>{

@@ -53,17 +53,6 @@ export class SessionEnemyStore {
     this.deleteState(id);
   }
 
-  /** 按前缀清理历史剧情敌怪状态（如跨时间点跳转清理 `story-located-`），避免触发整份会话深拷贝。 */
-  forgetByPrefix(prefix: string): number {
-    let removed = 0;
-    for (const id of [...this.states.keys()]) {
-      if (!id.startsWith(prefix)) continue;
-      this.deleteState(id);
-      removed++;
-    }
-    return removed;
-  }
-
   /** 一次性剧情遭遇被有界历史淘汰后，同步删除对应生成点状态。 */
   forgetEncounters(encounters: readonly StoryEncounter[]): void {
     for (const encounter of encounters) {

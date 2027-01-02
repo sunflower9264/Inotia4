@@ -1,5 +1,4 @@
 import type { ControlSkin } from '../../domain/control-skin.ts';
-import type { Cooldown } from '../../domain/combat.ts';
 import { SHORTCUT_SLOT_COUNT } from '../../domain/shortcut-bar.ts';
 import { CONTROL_SIZES, resolveControlLayout, type ControlViewport, type ControlLayoutOverrides, type ControlId } from '../control-layout.ts';
 import { SLOT_ICON_SIZE, ITEM_ICON_SIZE, type ActionControlsHandlers, type ShortcutSlot } from '../shortcut-view.ts';
@@ -37,7 +36,6 @@ export class DomActionControls extends DomComponent {
   private readonly shieldLayer: DomComponent;
   private readonly shields: readonly DomComponent[];
   private page: readonly ShortcutSlot[] = [];
-  private cooldowns: Readonly<Record<string, Cooldown>> = {};
   private readonly skin: ControlSkin;
   private readonly handlers: ActionControlsHandlers;
   private readonly failed: (error: unknown) => void;
@@ -100,12 +98,8 @@ export class DomActionControls extends DomComponent {
     else if (entry) this.handlers.item?.(entry.id);
   }
   setShortcutPage(page: readonly ShortcutSlot[]): void { this.page = page.map(slot => ({ ...slot })); this.paint(); }
-  setCooldowns(cooldowns: Readonly<Record<string, Cooldown>>): void { this.cooldowns = cooldowns; this.paint(); }
   snapshot(): readonly ShortcutSlot[] {
-    return this.page.map(slot => { const cooldown = this.cooldown(slot); return { ...slot, entry: slot.entry ? { ...slot.entry } : null, cooldown: cooldown ? { ...cooldown } : undefined }; });
-  }
-  private cooldown(slot: ShortcutSlot): Cooldown | undefined {
-    return slot.cooldown ?? (slot.entry?.kind === 'skill' ? this.cooldowns[slot.entry.id] : undefined);
+    return this.page.map(slot => ({ ...slot, entry: slot.entry ? { ...slot.entry } : null, cooldown: slot.cooldown ? { ...slot.cooldown } : undefined }));
   }
   setAttack(enabled: boolean): void {
     this.attack.usable = enabled; this.attack.button.element.style.opacity = enabled ? '1' : '.4';
@@ -115,7 +109,7 @@ export class DomActionControls extends DomComponent {
       const slot = this.page[index], item = slot?.entry?.kind === 'item';
       const size = item ? ITEM_ICON_SIZE : SLOT_ICON_SIZE;
       const file = slot?.entry ? slot.icon : undefined;
-      const cooldown = slot ? this.cooldown(slot) : undefined, cooling = !!cooldown && cooldown.remainingMs > 0;
+      const cooldown = slot?.cooldown, cooling = !!cooldown && cooldown.remainingMs > 0;
       const usable = !!slot?.entry && !cooling && (item ? slot.quantity > 0 : slot.enabled);
       const opacity = slot?.entry && !usable && !cooling ? '.4' : '1';
       control.cooldown.update(cooldown, size / 2);

@@ -3,7 +3,8 @@ import test from 'node:test';
 import type { Campaign, CampaignQuest } from '../src/domain/campaign.ts';
 import type { TravelDestination } from '../src/domain/content.ts';
 import { Session } from '../src/domain/session.ts';
-import { StoryDirector, type StoryUI, type StoryWorldPort } from '../src/domain/story-director.ts';
+import { StoryDirector, type StoryWorldPort } from '../src/domain/story-director.ts';
+import type { StoryUI } from '../src/domain/story-presentation-driver.ts';
 import type { StoryEvent, StoryScript } from '../src/domain/story-graph.ts';
 
 const tick = () => new Promise<void>(resolve => setImmediate(resolve));

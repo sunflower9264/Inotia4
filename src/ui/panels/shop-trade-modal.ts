@@ -74,7 +74,7 @@ export function drawMoneyCounters(
   return icons;
 }
 
-export interface ShopTradeModalHost {
+interface ShopTradeModalHost {
   readonly store: Storefront;
   readonly session: Session;
   readonly catalog: ShopCatalog;

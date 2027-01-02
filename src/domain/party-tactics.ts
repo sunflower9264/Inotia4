@@ -10,7 +10,7 @@ import { RECT_RANGE_SLACK_UNITS, rectDistance } from './rect-distance.ts';
 import { needsTarget } from './skill-action.ts';
 import { MAX_SKILL_TARGETS } from './skill-unit-sequence.ts';
 
-export type PartyAction = { skill: EnemyPlayableSkill; targetId?: string; urgent?: boolean } | { rescue: Combatant; range: number };
+type PartyAction = { skill: EnemyPlayableSkill; targetId?: string; urgent?: boolean } | { rescue: Combatant; range: number };
 type TacticsPort = SkillMovementPort & Pick<PartyPort, 'skills' | 'skillUses' | 'vitals' | 'actor' | 'targetOf' | 'isTank' | 'attacking' | 'attackRange' | 'candidates'
   | 'nearbyCandidates' | 'partySlots' | 'healScore' | 'healCandidates' | 'rangeBonusUnits' | 'canSpendMana'
   | 'ownedSummons' | 'isBoss' | 'hasBuff'>;

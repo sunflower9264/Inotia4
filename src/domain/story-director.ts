@@ -12,10 +12,8 @@ import type { StoryPreparationCursor } from './story-preparation.ts';
 import { StoryPresentationDriver, type StorySkipPhase, type StoryUI } from './story-presentation-driver.ts';
 import { StoryRuntime, type StoryNodeCommit, type StoryOccurrence, type StoryPlaybackContext } from './story-runtime.ts';
 
-export type { StorySkipPhase, StoryUI } from './story-presentation-driver.ts';
-
 /** 只接受不倒退的接管通知：旧的 false 或更旧的 true 直接丢弃。 */
-export function acceptsTakeover(busy: boolean, takeover: number, current: number): boolean {
+function acceptsTakeover(busy: boolean, takeover: number, current: number): boolean {
   return busy ? takeover >= current : takeover === current;
 }
 
@@ -55,7 +53,6 @@ export class StoryDirector {
   private readonly deferredAutomaticRuns: (() => void)[] = [];
   private automaticTriggersDeferred = false;
   private triggersHeld = false;
-  private automaticEventFilter?: (event: StoryEvent) => boolean;
   private context?: StoryPlaybackContext;
   private locked = false;
   private runtimeBusy = false;
@@ -185,7 +182,6 @@ export class StoryDirector {
         return active;
       },
       isEncounterSpawnDefeated: (encounterId, spawnId) => this.session.isEncounterSpawnDefeated(encounterId, spawnId),
-      eventAllowed: event => this.allowsAutomaticEvent(event),
       onBusy: (busy, takeover) => {
         if (!acceptsTakeover(busy, takeover, this.takeover)) return;
         this.takeover = takeover;
@@ -324,7 +320,6 @@ export class StoryDirector {
     this.disposed = true;
     this.deferredTriggers.length = 0;
     this.deferredAutomaticRuns.length = 0;
-    this.automaticEventFilter = undefined;
     this.unsubscribe();
     this.unsubscribeDefeats();
     this.cancel();
@@ -521,7 +516,6 @@ export class StoryDirector {
     return this.eventWatcher.checkHealthChanged(enemy, before, after, maximum, source, {
       session: this.session,
       runtime: this.runtime,
-      allowsAutomaticEvent: event => this.allowsAutomaticEvent(event),
       queueProjection: () => this.queueProjection(),
       notifyBattle: (key, map) => {
         void this.notify('battle', key, map).catch(error => this.notifyError(error));
@@ -548,7 +542,6 @@ export class StoryDirector {
     this.deferredTriggers.length = 0;
     this.deferredAutomaticRuns.length = 0;
   }
-  releaseTriggers(): void { this.triggersHeld = false; }
 
   /** 打开菜单手动存档时暂挂自动剧情，菜单关闭后再补演，避免剧情在存档界面背后起演。 */
   deferAutomaticTriggers(): void { this.automaticTriggersDeferred = true; }
@@ -557,8 +550,6 @@ export class StoryDirector {
     this.automaticTriggersDeferred = false;
     for (const run of this.deferredAutomaticRuns.splice(0)) run();
   }
-  setAutomaticEventFilter(filter?: (event: StoryEvent) => boolean): void { this.automaticEventFilter = filter; }
-  allowsAutomaticEvent(event: StoryEvent): boolean { return this.automaticEventFilter?.(event) !== false; }
 
   notify(source: StoryTriggerSource, key?: string, map?: string, entity?: string): Promise<boolean> {
     if (this.disposed || this.triggersHeld) return Promise.resolve(false);
@@ -629,18 +620,6 @@ export class StoryDirector {
     return this.run(show).then(() => {});
   }
 
-  /** 在导演事务内执行同步任务结算并展示完成弹窗，锁住输入并延后后续自动剧情直到关闭弹窗。 */
-  runSessionQuestCompletion(quest: CampaignQuest, complete: () => boolean): { ok: boolean; done: Promise<boolean> } {
-    let completed = false;
-    const done = this.run(async () => {
-      completed = complete();
-      if (!completed) return;
-      this.manualCheckpoint = true;
-      await this.driver.showQuestNotice('complete', quest, this.manual.signal);
-    });
-    return { ok: completed, done };
-  }
-
   async run(work: () => Promise<unknown>): Promise<boolean> {
     if (this.busy || this.disposed || this.deferManualTriggers) return false;
     const manual = new AbortController();
@@ -702,7 +681,6 @@ export class StoryDirector {
         director.driver.showQuestNotice(kind, quest, director.context?.signal ?? director.manual.signal),
       notifyInteraction: (actorId, map, entityId) => director.notify('interaction', actorId, map, entityId),
       approach: (event, entity, map) => director.approach(event, entity, map),
-      allowsAutomaticEvent: event => director.allowsAutomaticEvent(event),
       script: name => director.script(name),
       markManualCheckpoint: () => { director.manualCheckpoint = true; },
       projectTargetInteraction: async signal => {

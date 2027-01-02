@@ -2,7 +2,7 @@
  * 伙伴衣柜的默认上限。世界场景按「上阵佣兵数 + 当前预览」传入更小的值，
  * 让缓存只保留正在用的成员；这个默认值只给没有上阵人数概念的调用方兜底。
  */
-export const COMPANION_WARDROBE_LIMIT = 8;
+const COMPANION_WARDROBE_LIMIT = 8;
 
 interface CompanionWardrobeCacheEntry { destroy(): void }
 

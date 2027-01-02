@@ -10,7 +10,7 @@ import { flattenStoryActions } from '../src/domain/story-script.ts';
 import { SAVE_FORMAT } from '../src/domain/save-format.ts';
 import { indexFor } from '../src/debug/quest-jump-index.ts';
 
-export interface QuestContractEntry {
+interface QuestContractEntry {
   groupId: string;
   eventIds: string[];
   storyEventIds: string[];
@@ -33,7 +33,7 @@ export interface QuestContractEntry {
   nextAccepted: string[];
 }
 
-export interface EventContractEntry {
+interface EventContractEntry {
   questIds: string[];
   storyQuestIds: string[];
   storyRole: string | null;
@@ -51,7 +51,7 @@ export interface EventContractEntry {
   script: string;
 }
 
-export interface NodeContractEntry {
+interface NodeContractEntry {
   stages?: string[];
   walks?: string[];
   appears?: string[];
@@ -61,13 +61,13 @@ export interface NodeContractEntry {
   exit: string;
 }
 
-export interface ScriptContractEntry {
+interface ScriptContractEntry {
   owner: string;
   entry: string;
   nodes: Record<string, NodeContractEntry>;
 }
 
-export interface StoryContractSnapshot {
+interface StoryContractSnapshot {
   version: 1;
   /** 快照生成时的存档格式；引用 ID 被删改却没递增它时，更新会被拒绝。 */
   saveFormat: number;
@@ -88,7 +88,7 @@ export interface StoryContractSnapshot {
   barriers?: Record<string, string>;
 }
 
-export interface StoryContractDiff {
+interface StoryContractDiff {
   section: 'saveFormat' | 'saveIdentity' | 'summary' | 'quests' | 'events' | 'scripts' | 'enemyPlacements'
     | 'enemyRules' | 'entityRules' | 'itemDropRules' | 'placements' | 'mapEntryPlacements' | 'barriers';
   id: string;
@@ -426,7 +426,7 @@ function goalDefinitionQuestId(definition: string): string | undefined {
   return slash < 0 ? undefined : body.slice(0, slash);
 }
 
-export function buildStoryContractSnapshot(campaign: ParsedCampaign): StoryContractSnapshot {
+function buildStoryContractSnapshot(campaign: ParsedCampaign): StoryContractSnapshot {
   const index = indexFor(campaign);
   const quests: Record<string, QuestContractEntry> = {};
   for (const quest of [...campaign.quests].sort((a, b) => a.id.localeCompare(b.id))) {
@@ -586,7 +586,7 @@ export function buildStoryContractSnapshot(campaign: ParsedCampaign): StoryContr
   };
 }
 
-export interface ContractUpdateReview {
+interface ContractUpdateReview {
   ok: boolean;
   reason?: string;
 }
@@ -626,7 +626,7 @@ function reviewGoalDefinitionUpdate(
  * 更新基线前的门禁：删掉快照里已有的存档引用 ID 必须递增 SAVE_FORMAT。
  * 新增任务允许，给已有任务加目标不允许。
  */
-export function reviewContractUpdate(
+function reviewContractUpdate(
   previous: StoryContractSnapshot,
   actual: StoryContractSnapshot,
 ): ContractUpdateReview {
@@ -693,7 +693,7 @@ function diffRecord<T extends object>(
   return diffs;
 }
 
-export function diffStoryContractSnapshots(
+function diffStoryContractSnapshots(
   expected: StoryContractSnapshot,
   actual: StoryContractSnapshot,
 ): StoryContractDiff[] {
@@ -731,7 +731,7 @@ export function diffStoryContractSnapshots(
   return diffs;
 }
 
-export function formatStoryContractDiffs(diffs: readonly StoryContractDiff[], limit = 40): string {
+function formatStoryContractDiffs(diffs: readonly StoryContractDiff[], limit = 40): string {
   const lines = diffs.slice(0, limit).map(diff =>
     `  [${diff.section}] ${diff.id}.${diff.field}: ${JSON.stringify(diff.expected)} -> ${JSON.stringify(diff.actual)}`);
   if (diffs.length > limit) lines.push(`  ... 其余 ${diffs.length - limit} 处差异已省略`);

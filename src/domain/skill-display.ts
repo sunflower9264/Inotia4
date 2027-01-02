@@ -68,7 +68,7 @@ function compileDetail(detail: SkillDetail): SkillDisplayRow {
 }
 
 /** 运行时按模板还原展示文本；highlight 时整段值使用原版蓝色。 */
-export function formatSkillDetail(row: SkillDisplayRow, value: number): { text: string; parts: DescriptionTextPart[] } {
+function formatSkillDetail(row: SkillDisplayRow, value: number): { text: string; parts: DescriptionTextPart[] } {
   const text = row.template.replace('{v}', value.toFixed(row.decimals));
   return { text, parts: row.highlight ? [{ text, color: VALUE_COLOR }] : [{ text }] };
 }

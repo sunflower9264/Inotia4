@@ -1,7 +1,7 @@
 import type { ActorDefinition, EntityPlacement } from './content.ts';
 import type { ActorVisibilityTarget } from './session-world-rules.ts';
 
-export interface WorldEntityVisibilityPort {
+interface WorldEntityVisibilityPort {
   isActorVisible(map: string, entity: ActorVisibilityTarget): boolean;
   visible(entity: Pick<EntityPlacement, 'id' | 'condition'>): boolean;
   isOneTimeChest(map: string, entityId: string): boolean;
@@ -13,7 +13,7 @@ export interface WorldEntityVisibilityPort {
   };
 }
 
-export interface WorldEntityVisibilityInput {
+interface WorldEntityVisibilityInput {
   mapId?: string;
   entity: Pick<EntityPlacement, 'id' | 'actor' | 'characterId' | 'authority' | 'condition'>;
   actor?: Pick<ActorDefinition, 'chest' | 'service'>;

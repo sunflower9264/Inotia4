@@ -31,13 +31,9 @@ test('mana cost applies the difference of native thousandth rates and truncates 
 test('recovery first fires strictly after the native 30-frame deadline and repeats every 31 frames',()=>{
   const clock=new CombatResourceRecovery(),actors=[actor('player')];
   assert.equal(RESOURCE_RECOVERY_INTERVAL_MS,1860);
-  assert.equal(clock.millisecondsUntilNextPulse,1860);
   assert.deepEqual(clock.advance(1800,actors),[]);
-  assert.equal(clock.millisecondsUntilNextPulse,60);
   assert.deepEqual(clock.advance(59,actors),[]);
-  assert.equal(clock.millisecondsUntilNextPulse,1);
   assert.deepEqual(clock.advance(1,actors),[{atMs:1860,amounts:[{actorId:'player',healthAmount:99,manaAmount:8}]}]);
-  assert.equal(clock.millisecondsUntilNextPulse,1860);
   assert.deepEqual(clock.advance(1859,actors),[]);
   assert.equal(clock.advance(1,actors)[0].atMs,3720);
 });
@@ -71,7 +67,6 @@ test('capture and restore retain a partially elapsed deadline across actor chang
   clock.advance(2100,[actor('player')]);
   const saved=clock.captureState();
   const restored=new CombatResourceRecovery();restored.restoreState(saved);
-  assert.equal(restored.millisecondsUntilNextPulse,1620);
   saved.deadlineTick=999;
   assert.deepEqual(restored.advance(1619,[actor('new-ally')]),[]);
   assert.deepEqual(restored.advance(1,[actor('new-ally',{healthRecoveryPerPulse:12,manaRecoveryPerPulse:3})]),[

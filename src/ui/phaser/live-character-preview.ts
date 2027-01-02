@@ -7,8 +7,6 @@ import type { UiSurface } from '../dom/surface.ts';
 import type { CharacterPreviewPort, PreviewRect } from '../character-preview-port.ts';
 import { screenRectToCanvas } from '../viewport.ts';
 
-export type { CharacterPreviewPort, PreviewRect } from '../character-preview-port.ts';
-
 export class LiveCharacterPreview implements CharacterPreviewPort {
   private readonly scene: Phaser.Scene;
   private readonly hole: (rect?: PreviewRect) => void;

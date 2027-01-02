@@ -43,7 +43,6 @@ function makeBlocker(options: { visible?: boolean; collisionEnabled?: boolean })
 function stepWithBlocker(character: TriggerCharacter): 'region' | 'exit' | 'none' {
   const coordinator = new WorldTriggerCoordinator();
   const director = {
-    allowsAutomaticEvent: () => true,
     runtime: { eventStatus: () => 'idle' },
     enterRegion: async () => true,
   };

@@ -14,7 +14,7 @@ const INTERVAL_SAMPLES = 120;
 const SECOND_SAMPLES = 60;
 const IDLE_RESET_MS = 2000;
 
-export interface FrameSnapshot {
+interface FrameSnapshot {
   /** 最近一秒交付的帧数。 */
   fps: number;
   /** 最近一分钟的每秒帧率平均值、最低值、最高值。 */
@@ -169,7 +169,7 @@ export function installDiagnosticMetrics(metrics: () => unknown): () => void {
 }
 
 /** 读档期间的下载量与主线程占用，用来对比图集格式、页大小等改动对加载的影响。 */
-export interface LoadResourceSummary {
+interface LoadResourceSummary {
   /** 本次加载请求的图片：数量、按格式计数、网络传输字节（命中缓存为 0）、文件体字节、首个请求到最后一个响应的跨度。 */
   images: { count: number; png: number; webp: number; other: number; transferBytes: number; bodyBytes: number; networkMs: number };
   /** 全部资源（含内容 JSON、音频、图集 JSON）。 */
@@ -187,7 +187,7 @@ interface MeterObserver {
   disconnect(): void;
   takeRecords?(): MeterEntry[];
 }
-export type LoadMeterObserverConstructor = new (callback: (list: { getEntries(): MeterEntry[] }) => void) => MeterObserver;
+type LoadMeterObserverConstructor = new (callback: (list: { getEntries(): MeterEntry[] }) => void) => MeterObserver;
 
 const IMAGE_FORMAT = /\.(png|webp|jpe?g|gif|avif)(?:[?#]|$)/i;
 const roundMs = (value: number): number => Math.round(value * 10) / 10;

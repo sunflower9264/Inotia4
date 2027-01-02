@@ -308,14 +308,6 @@ export class NavigationWorld {
     return true;
   }
   /**
-   * 整组落位是否都站得住，**包括没动的那些**。判定「一次挪动之后这一组是否成立」用它。
-   * 与 `canSettleAll` 的区别就在这里：地图自带实体保持原位时允许贴墙或与相邻实体重叠，
-   * 那种位置过不了这一关——想校验「重放地图数据是否成立」要用 `canSettleAll`。
-   */
-  canPlaceAll(placements: readonly Placement[]): boolean {
-    return placements.every(p => !(p.enabled ?? p.actor.enabled()) || this.canPlace(p.actor.shape(), p.position, p.actor, placements));
-  }
-  /**
    * 只校验位置真正变了的落位。地图自带实体（火把、泉水、宝箱、按阶段显隐的人物）保持原位时，
    * 位置来自地图数据本身，本来就允许贴在墙上、摆在阻挡格或与相邻实体重叠；重放它们不该失败。
    * 队伍单位（`strictTerrain`）例外：位置没变或当前隐藏也要求整盒落点成立，堵住

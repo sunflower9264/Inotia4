@@ -5,7 +5,7 @@
  * 服务器返回响应头后卡住响应体时，连接不会被一直晾着。
  */
 
-export interface TimedFetch {
+interface TimedFetch {
   readonly response: Response;
   /** abort 底层请求与响应体；超时或外部取消时调用。 */
   abort(reason?: unknown): void;
@@ -205,7 +205,7 @@ async function readBodyBytes(response: Response, options: ReadBodyOptions): Prom
   return combined;
 }
 
-export interface StreamResponseOptions {
+interface StreamResponseOptions {
   expectedBytes: number;
   idleTimeoutMs: number;
   label: string;
@@ -219,7 +219,7 @@ export function streamResponseBytes(response: Response, options: StreamResponseO
   return readBodyBytes(response, options);
 }
 
-export interface ReadJsonOptions {
+interface ReadJsonOptions {
   idleTimeoutMs: number;
   label: string;
   signal?: AbortSignal;

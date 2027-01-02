@@ -37,7 +37,7 @@ export function pickupMessageAssets(): PendingAsset[] {
   return units.map(unit => ({ kind: 'image', key: textureKey(unit), file: `assets/ui/items/pickup-money-${unit}.png` }));
 }
 
-export interface PickupAnchor { x: number; y: number; headAnchor: { x: number; y: number } }
+interface PickupAnchor { x: number; y: number; headAnchor: { x: number; y: number } }
 interface PendingMessage { reward: DropReward; recipientId: string }
 interface PooledItemRow {
   kind: 'item';

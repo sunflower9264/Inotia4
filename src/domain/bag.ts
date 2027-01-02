@@ -20,7 +20,7 @@ export interface BagRules {
   odds?: (source: ItemInstance, target: ItemInstance) => EnhancementOdds | undefined;
 }
 
-export interface SkillUnlockRules {
+interface SkillUnlockRules {
   has(skill: string): boolean;
   unlock(skill: string): string;
   atomic<T>(operation: () => T): T;
@@ -127,7 +127,6 @@ export class Bag {
   private equipmentChanged?: (owner: string) => void;
   private equipmentOwnerLevel?: (owner: string) => number | undefined;
   private countsCache?: { revision: number; value: Map<string, number> };
-  private countsRebuilds = 0;
 
   constructor(changed: () => void, catalog: ItemCatalog = emptyCatalog, classId = '', seed: 'none' | 'game' = 'none', rules?: BagRules) {
     this.catalog = catalog; this.classId = classId; this.changed = changed; this.rules = rules;
@@ -159,7 +158,6 @@ export class Bag {
       this.lastResult = result; this.notify(); return result;
     });
   }
-  verifyConsistency(): void { verifyBagState(this.snapshot(), this.catalog); }
   captureState(): BagState {
     const state = this.snapshot();
     verifyBagState(state, this.catalog);
@@ -285,7 +283,6 @@ export class Bag {
     const value = new Map<string, number>();
     for (const id of this.orderedIds()) { const entry = this.instances.get(id)!; value.set(entry.item, (value.get(entry.item) ?? 0) + entry.quantity); }
     this.countsCache = { revision: this.revision, value };
-    this.countsRebuilds++;
     return value;
   }
   count(item: string): number { return this.counts.get(item) ?? 0; }

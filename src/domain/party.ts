@@ -33,7 +33,7 @@ export interface CompanionCatalog {
   groupSkills: Record<CompanionGroupEffect, CompanionGroupSkill>;
   autoSkills: Record<string, { uses: PartySkillUse[] }>;
 }
-export interface PartySnapshot {
+interface PartySnapshot {
   active: readonly string[];
   living: readonly string[];
   rosterSlots: readonly (string | null)[];

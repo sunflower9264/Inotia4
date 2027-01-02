@@ -385,12 +385,6 @@ export class BattleCharacter {
     for (const stat of PRIMARY_STATS) this.allocation[stat] += delta[stat];
     this.changed();
   }
-  allocate(stat: PrimaryStat, delta: 1 | -1): void {
-    if (!PRIMARY_STATS.includes(stat) || (delta !== 1 && delta !== -1)) throw new Error('属性操作无效');
-    if (delta === 1 && this.statPoints < 1) throw new Error('没有可分配的属性点');
-    if (delta === -1 && this.allocation[stat] < 1) throw new Error('该属性没有已分配的点数');
-    this.allocation[stat] += delta; this.changed();
-  }
   resetAttributes(): void { this.allocation = emptyAttributes(); this.changed(); }
   private initializeItem(entry: ItemInstance, drop?: { grade?: EquipmentGradeSeed; sockets?: boolean }): void {
     const random = itemRandom(`battle:${this.classId}:${entry.item}:${entry.id}`);

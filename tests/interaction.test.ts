@@ -126,7 +126,6 @@ test('runEntityInteraction skips checkpoint and questNotice when accept or compl
       questNotice: async kind => { notices.push(kind); },
       notifyInteraction: async () => false,
       approach: async () => false,
-      allowsAutomaticEvent: () => true,
       script: async () => true,
       markManualCheckpoint: () => { checkpoints++; },
       projectTargetInteraction: async () => {},

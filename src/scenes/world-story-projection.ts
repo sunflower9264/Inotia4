@@ -39,7 +39,7 @@ export function filterVisibleWorldEntities(
   });
 }
 
-export interface WorldRestartOptions {
+interface WorldRestartOptions {
   map: string;
   x: number;
   y: number;
@@ -51,7 +51,7 @@ export interface WorldRestartOptions {
   triggerContacts?: StoryWorldViewSnapshot['triggerContacts'];
 }
 
-export interface WorldStoryProjectionHost {
+interface WorldStoryProjectionHost {
   readonly app: StoryContext;
   readonly map?: WorldMap;
   readonly player?: WorldCharacter;

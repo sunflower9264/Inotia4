@@ -18,7 +18,7 @@ import { CombatStatusVisuals } from '../rendering/combat-status-visuals.ts';
 import { CombatSkillAssetManager } from './combat-skill-assets.ts';
 import type { CombatServices, MapEnemy, WorldCombatHost } from './world-combat-types.ts';
 
-export interface WorldCombatSubsystemHooks {
+interface WorldCombatSubsystemHooks {
   readonly host: WorldCombatHost;
   readonly hero: BattleCharacter;
   readonly services: CombatServices;
@@ -34,7 +34,7 @@ export interface WorldCombatSubsystemHooks {
   readonly followUpPort: (casterId: string) => CombatFollowUpPort;
 }
 
-export interface WorldCombatSubsystems {
+interface WorldCombatSubsystems {
   conditions: CombatConditions;
   skillAssets: CombatSkillAssetManager;
   stats: CombatActorStats;

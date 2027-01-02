@@ -8,6 +8,7 @@ import type {CharacterVisual} from '../src/rendering/characters.ts';
 import {CHARACTER_FOOT_DEPTH_OFFSET} from '../src/rendering/depths.ts';
 
 const require=createRequire(import.meta.url);
+const PhaserEventEmitter=require('../node_modules/phaser/src/events/EventEmitter.js') as typeof Phaser.Events.EventEmitter;
 const World=require('../node_modules/phaser/src/physics/arcade/World.js') as typeof Phaser.Physics.Arcade.World;
 const bodyUrl=new URL('../node_modules/phaser/src/physics/arcade/Body.js',import.meta.url).href;
 const shim=`import Body from ${JSON.stringify(bodyUrl)};export default {Physics:{Arcade:{Body}},Scenes:{Events:{PRE_UPDATE:'preupdate',POST_UPDATE:'postupdate',PRE_RENDER:'prerender',RENDER:'render'}}};`;
@@ -16,7 +17,7 @@ const hook=registerHooks({resolve(specifier,context,next){return specifier==='ph
 const {MovementWorld}=await import('../src/rendering/movement-world.ts');hook.deregister();
 
 test('stopping a walking static content actor refreshes the content index and depth without place',t=>{
-  const events=new EventEmitter();
+  const events=new PhaserEventEmitter();
   const group={scene:{},add(){},remove(){},destroy(){}};
   const scene={sys:{scale:{width:640,height:480}},events,add:{group:()=>group}} as unknown as Phaser.Scene;
   const world=new World(scene,{gravity:{x:0,y:0},debug:false});
@@ -42,13 +43,12 @@ test('stopping a walking static content actor refreshes the content index and de
   const route=movement.walkTo(walker,{x:240,y:240},160);
 
   let time=0;
-  const internals=movement as unknown as {beginFrame(time:number,delta:number):void;syncDepth():void};
   const step=(delta=1000/60)=>{
     time+=delta;
-    internals.beginFrame(time,delta);
+    events.emit('preupdate',time,delta);
     world.update(time,delta);
     world.postUpdate();
-    internals.syncDepth();
+    events.emit('postupdate',time,delta);
   };
   for(let index=0;index<600&&route.state==='walking';index++)step();
   assert.equal(route.state,'arrived');

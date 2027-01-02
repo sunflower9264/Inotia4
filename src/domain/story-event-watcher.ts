@@ -3,15 +3,14 @@ import type { Session } from './session.ts';
 import { battleTriggerKey, eventBattleKey, type StoryEvent, type StoryTriggerSource } from './story-graph.ts';
 import type { StoryRuntime } from './story-runtime.ts';
 
-export interface StoryTriggerChange {
+interface StoryTriggerChange {
   source: StoryTriggerSource;
   key: string;
 }
 
-export interface StoryHealthWatchHost {
+interface StoryHealthWatchHost {
   readonly session: Session;
   readonly runtime: StoryRuntime;
-  allowsAutomaticEvent(event: StoryEvent): boolean;
   queueProjection(): void;
   notifyBattle(key: string, map?: string): void;
 }
@@ -131,8 +130,7 @@ export class StoryEventWatcher {
     for (const event of this.healthEventsByEnemy.get(enemy) ?? []) {
       const trigger = event.battleTrigger;
       if (trigger?.kind !== 'health-below') continue;
-      if (!host.allowsAutomaticEvent(event)
-        || event.map && currentMap && event.map !== currentMap
+      if (event.map && currentMap && event.map !== currentMap
         || event.condition && !host.session.evaluateCondition(event.condition)) continue;
       const status = host.runtime.eventStatus(event.id);
       if (status === 'completed' && !event.repeat) continue;

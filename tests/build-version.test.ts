@@ -5,25 +5,36 @@ import path from 'node:path';
 import test from 'node:test';
 import { computeVersions, hashTree, versionHtmlAssets } from '../tools/build-version.ts';
 
-async function tree(): Promise<string> {
+async function tree(reverseOrder = false): Promise<string> {
   const root = await mkdtemp(path.join(tmpdir(), 'story-build-version-'));
   await mkdir(path.join(root, 'assets', 'ui'), { recursive: true });
   await mkdir(path.join(root, 'content'), { recursive: true });
-  await writeFile(path.join(root, 'assets', 'ui', 'a.png'), 'a');
-  await writeFile(path.join(root, 'assets', 'b.png'), 'b');
+  const assetWrites: [string, string][] = [
+    [path.join(root, 'assets', 'ui', 'a.png'), 'a'],
+    [path.join(root, 'assets', 'b.png'), 'b'],
+  ];
+  if (reverseOrder) assetWrites.reverse();
+  for (const [file, body] of assetWrites) await writeFile(file, body);
   await writeFile(path.join(root, 'content', 'world.json'), '{}');
   return root;
 }
 
 test('the same file tree hashes identically regardless of write order', async () => {
-  const root = await tree();
+  const dirA = await tree(false);
+  const dirB = await tree(true);
   try {
-    const first = hashTree(path.join(root, 'assets'));
-    const second = hashTree(path.join(root, 'assets'));
+    const first = hashTree(path.join(dirA, 'assets'));
+    const second = hashTree(path.join(dirB, 'assets'));
     assert.equal(first, second);
     assert.match(first, /^[0-9a-f]{16}$/);
-    assert.notEqual(computeVersions(root).contentVersion, computeVersions(root).assetVersion);
-  } finally { await rm(root, { recursive: true, force: true }); }
+    assert.equal(computeVersions(dirA).assetVersion, computeVersions(dirB).assetVersion);
+    assert.notEqual(computeVersions(dirA).contentVersion, computeVersions(dirA).assetVersion);
+  } finally {
+    await Promise.all([
+      rm(dirA, { recursive: true, force: true }),
+      rm(dirB, { recursive: true, force: true }),
+    ]);
+  }
 });
 
 test('content and file set changes change the version', async () => {

@@ -101,7 +101,7 @@ export function storyCommandSubsystems(command: StoryCommand): readonly StorySub
   }
 }
 
-export interface ActorStoryCommandContext {
+interface ActorStoryCommandContext {
   bag: Bag;
   hero?: BattleCharacter;
   party?: PartyRoster;
@@ -174,7 +174,7 @@ export function applyActorStoryCommand(command: StoryCommand, context: ActorStor
   }
 }
 
-export interface LeaveCompanionContext {
+interface LeaveCompanionContext {
   party?: PartyRoster;
   cooldowns: CombatCooldownStore;
   frenzyAnimations: FrenzyAnimationMemory;
@@ -184,7 +184,7 @@ export interface LeaveCompanionContext {
   performanceBaseline: StoryCommandBaseline;
 }
 
-export function leaveStoryCompanionWithBaseline(
+function leaveStoryCompanionWithBaseline(
   companion: string,
   baseline: StoryCommandBaseline,
   context: LeaveCompanionContext,
@@ -207,7 +207,7 @@ export function leaveStoryCompanionWithBaseline(
   lootPity.removeMember(actorId);
 }
 
-export interface StoryCommandExecutionContext {
+interface StoryCommandExecutionContext {
   readonly campaignStartMap: string;
   readonly bag: Bag;
   readonly hero?: BattleCharacter;
@@ -239,7 +239,7 @@ export interface StoryCommandExecutionContext {
 }
 
 /** Command Pattern 单条剧情命令分发执行器。 */
-export function executeStoryCommand(command: StoryCommand, ctx: StoryCommandExecutionContext): void {
+function executeStoryCommand(command: StoryCommand, ctx: StoryCommandExecutionContext): void {
   if (command.type === 'quest' || command.type === 'interaction' || command.type === 'talk') ctx.refresh();
   switch (command.type) {
     case 'quest':
@@ -455,7 +455,7 @@ export function resolveNearStoryEvent(
   return replay;
 }
 
-export interface ApplyStoryCommandsHost {
+interface ApplyStoryCommandsHost {
   readonly campaign: Campaign;
   readonly bag: Bag;
   readonly hero?: BattleCharacter;

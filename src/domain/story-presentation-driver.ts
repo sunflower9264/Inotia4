@@ -28,7 +28,7 @@ export type StorySkipPhase =
   | 'outfit-ready'
   | 'objects-ready';
 
-export interface StoryPresentationHost {
+interface StoryPresentationHost {
   readonly session: Session;
   readonly ui: StoryUI;
   readonly presentation?: StoryPresentationPort;

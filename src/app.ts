@@ -44,7 +44,7 @@ import type { ShortcutSlot } from './ui/hud/action-controls.ts';
 import type { StoryUI } from './ui/story-ui.ts';
 import type { UiAssetHost } from './ui/ui-asset-host.ts';
 
-export interface StoryAppCatalogs {
+interface StoryAppCatalogs {
   storyClasses: StoryClassCatalog;
   world: WorldIndex;
   campaign: Campaign;

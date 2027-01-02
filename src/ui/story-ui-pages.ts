@@ -377,7 +377,7 @@ export function renderMenuNow(h: StoryUiPagesHost, overlays: StoryUiOverlayContr
   h.sync();
 }
 
-export function renderActiveMenuPage(h: StoryUiPagesHost): void {
+function renderActiveMenuPage(h: StoryUiPagesHost): void {
   const { pages, surfaces, overlays } = h;
   const textScroll = (name: string, x: number, y: number, width: number, height: number, surface?: UiSurface) =>
     overlays.scroll(name, x, y, width, height, surface ?? surfaces.body!);

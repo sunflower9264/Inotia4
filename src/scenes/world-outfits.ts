@@ -9,7 +9,7 @@ import type { Outfit, WardrobePrepareOptions } from '../rendering/outfit-pool.ts
 import type { PendingAsset } from '../rendering/scene-assets.ts';
 import { acquireCompanionWardrobe, pruneCompanionWardrobes } from '../rendering/wardrobe-cache.ts';
 
-export interface WardrobePort {
+interface WardrobePort {
   prepare(
     base: ActorDefinition,
     equipment: Partial<Record<EquipmentSlot, string>>,
@@ -21,7 +21,7 @@ export interface WardrobePort {
   destroy(): void;
 }
 
-export interface WorldOutfitsHost {
+interface WorldOutfitsHost {
   readonly app: Pick<StoryContext, 'session' | 'wardrobe' | 'items' | 'world' | 'battleCatalog'>;
   readonly destroyed: boolean;
   readonly loadingWorld: boolean;
@@ -40,7 +40,7 @@ export interface WorldOutfitsHost {
 const sortedSkillSignature = (ids: ReadonlySet<string>): string => [...ids].sort().join('|');
 
 /** 异步外观准备期间被更新的状态或请求取代时抛出；属于正常并发失效，而非素材加载故障。 */
-export class StaleAppearanceError extends Error {
+class StaleAppearanceError extends Error {
   readonly staleAppearance = true;
   constructor(message: string) {
     super(message);

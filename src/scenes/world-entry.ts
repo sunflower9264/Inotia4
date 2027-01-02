@@ -55,7 +55,7 @@ export interface SceneOptions {
   facing?: ExitFacing;
 }
 
-export interface WorldEntryHost extends CombatWorldHost {
+interface WorldEntryHost extends CombatWorldHost {
   readonly phaserScene: Phaser.Scene;
   readonly app: StoryContext;
   readonly request: AbortController;
@@ -111,7 +111,7 @@ export interface WorldEntryHost extends CombatWorldHost {
   switchControlled(id: string): boolean;
 }
 
-export interface WorldEntryHooks {
+interface WorldEntryHooks {
   applyNoclip(actor: CharacterVisual | undefined): void;
   rebuildTriggerIndex(): void;
   restoreDrainedSprings(): void;
@@ -121,7 +121,7 @@ export interface WorldEntryHooks {
   playStory(work: () => Promise<boolean>): Promise<boolean>;
 }
 
-export interface WorldShutdownHost {
+interface WorldShutdownHost {
   readonly app: StoryContext;
   readonly map?: WorldMap;
   readonly loadingWorld: boolean;
@@ -164,13 +164,13 @@ export interface WorldShutdownHost {
   removeQuestMarker(character: WorldCharacter): void;
 }
 
-export interface WorldShutdownHooks {
+interface WorldShutdownHooks {
   resizeView(): void;
   afterMovement(): void;
   onPointerDown(pointer: Phaser.Input.Pointer, objects: Phaser.GameObjects.GameObject[]): void;
 }
 
-export interface WorldDiagnosticHost {
+interface WorldDiagnosticHost {
   readonly app: StoryContext;
   readonly map?: WorldMap;
   readonly loadingWorld: boolean;

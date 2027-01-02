@@ -65,7 +65,7 @@ const SELF_TANK_STANCE_BUFFS: readonly BattleBuffKey[] = [
   'molten-armor',
 ];
 
-export interface ReactionSkillEntry {
+interface ReactionSkillEntry {
   configuration: StorySkillProgression | CompanionSkillProgression;
   version: number;
   catalog: BattleCatalog;
@@ -77,7 +77,7 @@ export interface ReactionSkillEntry {
   reactions: readonly SkillReaction[];
 }
 
-export interface CombatActorStatsPort {
+interface CombatActorStatsPort {
   readonly battleCatalog: BattleCatalog;
   readonly characterStats?: CharacterStatsCatalog;
   readonly items: ItemCatalog;
@@ -542,15 +542,6 @@ export class CombatActorStats {
     const defaultShield =
       member === this.port.hero ? this.port.wardrobe.defaultShield : (member as CompanionMember).definition?.defaultShield;
     return hasOffhandShield(this.port.items, equipment, defaultShield);
-  }
-
-  skillSlotAvailable(controlledId: string, skillId: string): boolean {
-    const skill = skillForMember(this.port.battleCatalog, controlledId, skillId);
-    return (
-      !!skill?.action &&
-      this.port.conditions.canUseSkillShortcuts(controlledId) &&
-      this.canSelectSkill(controlledId, { id: skillId, action: skill.action }, skill.action)
-    );
   }
 
   skillShortcutState(controlledId: string, skillId: string, level: number | undefined): { cost: number; enabled: boolean } {

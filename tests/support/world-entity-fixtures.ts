@@ -123,7 +123,7 @@ export function makeTestSprings(): SpringCatalog {
   return { version: 1, empty: 'spring-empty', springs: [], effects: [] };
 }
 
-export interface FakeWorldCharacterContainer {
+interface FakeWorldCharacterContainer {
   x: number;
   y: number;
   visible: boolean;

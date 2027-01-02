@@ -8,7 +8,7 @@ import type { Point } from './navigation.ts';
 import type { CollisionBox } from './content.ts';
 import { CombatRuntime, type FlightEvent } from './combat-runtime.ts';
 
-export type ActionDispatchRunner = (definition: ActionDispatchDefinition, work: () => void, after?: () => void) => void;
+type ActionDispatchRunner = (definition: ActionDispatchDefinition, work: () => void, after?: () => void) => void;
 interface CombatActionPort {
   runtime: CombatRuntime;
   catalog: BattleCatalog;

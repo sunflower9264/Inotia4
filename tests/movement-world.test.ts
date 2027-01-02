@@ -7,9 +7,9 @@ import {NavigationWorld} from '../src/domain/navigation-world.ts';
 import type {CharacterVisual} from '../src/rendering/characters.ts';
 import {CHARACTER_FOOT_DEPTH_OFFSET} from '../src/rendering/depths.ts';
 import type {MovementBody} from '../src/rendering/arcade-movement.ts';
-import type {MovementWorld as MovementWorldType} from '../src/rendering/movement-world.ts';
 
 const require=createRequire(import.meta.url);
+const PhaserEventEmitter=require('../node_modules/phaser/src/events/EventEmitter.js') as typeof Phaser.Events.EventEmitter;
 const World=require('../node_modules/phaser/src/physics/arcade/World.js') as typeof Phaser.Physics.Arcade.World;
 const bodyUrl=new URL('../node_modules/phaser/src/physics/arcade/Body.js',import.meta.url).href;
 const shim=`import Body from ${JSON.stringify(bodyUrl)};export default {Physics:{Arcade:{Body}},Scenes:{Events:{PRE_UPDATE:'preupdate',POST_UPDATE:'postupdate',PRE_RENDER:'prerender',RENDER:'render'}}};`;
@@ -18,15 +18,24 @@ const hook=registerHooks({resolve(specifier,context,next){return specifier==='ph
 const {MovementWorld}=await import('../src/rendering/movement-world.ts');hook.deregister();
 type CollisionObject=Parameters<NonNullable<Phaser.Physics.Arcade.Collider['processCallback']>>[0];
 
+const STEP_DELTA_S=1/60;
+const STEP_DELTA_MS=1000/60;
+
 function harness(worldElapsedMs=0){
-  const events=new EventEmitter(),members=new Set<unknown>();
+  const events=new PhaserEventEmitter(),members=new Set<unknown>();
   const group={scene:{},add(value:unknown){members.add(value)},remove(value:unknown){members.delete(value)},destroy(){members.clear()}};
   const scene={sys:{scale:{width:640,height:480}},events,add:{group:()=>group}} as unknown as Phaser.Scene;
   const world=new World(scene,{gravity:{x:0,y:0},debug:false});
-  // 模拟换幕瞬间：物理世界已经积累了本帧余量，新移动世界随后才接管。
-  if(worldElapsedMs)Reflect.set(world,'_elapsed',worldElapsedMs);
   scene.physics={world,add:{collider:(...args:Parameters<typeof world.addCollider>)=>world.addCollider(...args)}} as Phaser.Physics.Arcade.ArcadePhysics;
   const navigation=new NavigationWorld({name:'arena',bounds:{x:0,y:0,width:400,height:400}});
+  // 模拟换幕瞬间：前一个移动世界已在物理世界积累了本帧余量，新移动世界随后才接管。
+  if(worldElapsedMs){
+    const previous=new MovementWorld(scene,navigation);
+    const seed=testVisual('seed',20,20);
+    previous.register(seed.visual,true);
+    world.update(worldElapsedMs,worldElapsedMs);
+    previous.destroy();
+  }
   const movement=new MovementWorld(scene,navigation);
   return {events,world,navigation,movement,members};
 }
@@ -41,18 +50,15 @@ function testVisual(id:string,x:number,y:number,depthWrites:number[]=[]){
   return {visual:{actor:{collision:{x:-4,y:-4,width:8,height:8}},entity:{id},container} as unknown as CharacterVisual,container,depthWrites};
 }
 
-function samplesOf(movement:MovementWorldType):Map<unknown,unknown>{
-  return (movement as unknown as {interpolation:{samples:Map<unknown,unknown>}}).interpolation.samples;
-}
-function settle(movement:MovementWorldType):void{
-  (movement as unknown as {settleStep(delta:number):void}).settleStep(16);
+function settle(world:Phaser.Physics.Arcade.World,deltaSec=STEP_DELTA_S):void{
+  world.emit('worldstep',deltaSec);
 }
 function moveFoot(body:MovementBody,container:{x:number;y:number},x:number,y:number):void{
   body.position.set(x-4,y-4);body.updateCenter();container.x=x;container.y=y;
 }
 
 test('the installed collision filter follows registered bodies, current visibility and shape, and removal',t=>{
-  const members=new Set<unknown>(),events=new EventEmitter();
+  const members=new Set<unknown>(),events=new PhaserEventEmitter();
   const group={scene:{},add:(value:unknown)=>members.add(value),remove:(value:unknown)=>members.delete(value),destroy:()=>members.clear()};
   const scene={sys:{scale:{width:640,height:480}},events,add:{group:()=>group}} as unknown as Phaser.Scene;
   const world=new World(scene,{gravity:{x:0,y:0},debug:false});
@@ -85,7 +91,7 @@ test('the installed collision filter follows registered bodies, current visibili
 });
 
 test('a separation that pushes the foot into terrain returns to the step start; when the start is illegal too it recovers to the nearest body-free spot',t=>{
-  const events=new EventEmitter();
+  const events=new PhaserEventEmitter();
   const group={scene:{},add(){},remove(){},destroy(){}};
   const scene={sys:{scale:{width:640,height:480}},events,add:{group:()=>group}} as unknown as Phaser.Scene;
   const world=new World(scene,{gravity:{x:0,y:0},debug:false});
@@ -95,26 +101,30 @@ test('a separation that pushes the foot into terrain returns to the step start; 
   const movement=new MovementWorld(scene,navigation);
   t.after(()=>{movement.destroy();world.destroy();});
   const collision={x:-8,y:-8,width:16,height:16};
-  const visual={actor:{collision},entity:{id:'hero'},container:Object.assign(new EventEmitter(),{
-    x:40,y:40,scaleX:1,scaleY:1,angle:0,rotation:0,displayOriginX:0,displayOriginY:0,active:true,visible:true,
-    setPosition(x:number,y:number){this.x=x;this.y=y;return this;},setDepth(){return this;},setVisible(value:boolean){this.visible=value;return this;}
-  })} as unknown as CharacterVisual;
+  const makeHero=(id:string,x:number,y:number)=>({actor:{collision},entity:{id},container:Object.assign(new EventEmitter(),{
+    x,y,scaleX:1,scaleY:1,angle:0,rotation:0,displayOriginX:0,displayOriginY:0,active:true,visible:true,
+    setPosition(nx:number,ny:number){this.x=nx;this.y=ny;return this;},setDepth(){return this;},setVisible(value:boolean){this.visible=value;return this;}
+  })}) as unknown as CharacterVisual;
+
+  const visual=makeHero('hero',40,40);
   const body=movement.register(visual,true);
-  const settle=()=>(movement as unknown as {settleStep(delta:number):void}).settleStep(16);
-  body.update(.016);
+  body.update(STEP_DELTA_S);
   body.position.set(40+collision.x,88+collision.y);body.updateCenter();
-  settle();
+  settle(world);
   assert.deepEqual(movement.position(visual),{x:40,y:40},'分离造成的位移应退回本帧起点');
-  (body as unknown as {stepStart:{x:number;y:number}}).stepStart={x:40,y:88};
-  body.position.set(40+collision.x,88+collision.y);body.updateCenter();
-  settle();
-  const foot=movement.position(visual);
+
+  // 角色本身起始就在阻挡格上：经过真实物理步后，自愈逻辑必须把它搬回最近的整盒合法点。
+  const trapped=makeHero('trapped-hero',40,88);
+  const trappedBody=movement.register(trapped,true);
+  trappedBody.update(STEP_DELTA_S);
+  settle(world);
+  const foot=movement.position(trapped);
   assert.ok(navigation.terrainFree(foot),`自愈后的脚点仍不可站：${JSON.stringify(foot)}`);
   assert.ok(navigation.bodyTerrainFree({collision},foot),`自愈后的整盒仍压墙：${JSON.stringify(foot)}`);
 });
 
 test('content actors placed on blocked terrain are never relocated by physics',t=>{
-  const events=new EventEmitter();
+  const events=new PhaserEventEmitter();
   const group={scene:{},add(){},remove(){},destroy(){}};
   const scene={sys:{scale:{width:640,height:480}},events,add:{group:()=>group}} as unknown as Phaser.Scene;
   const world=new World(scene,{gravity:{x:0,y:0},debug:false});
@@ -128,15 +138,15 @@ test('content actors placed on blocked terrain are never relocated by physics',t
     setPosition(x:number,y:number){this.x=x;this.y=y;return this;},setDepth(){return this;},setVisible(value:boolean){this.visible=value;return this;}
   })} as unknown as CharacterVisual;
   const body=movement.register(visual,false);
-  body.update(.016);
-  (movement as unknown as {settleStep(delta:number):void}).settleStep(16);
+  body.update(STEP_DELTA_S);
+  settle(world);
   assert.deepEqual(movement.position(visual),{x:40,y:88},'内容坐标必须原样保留');
   assert.equal(movement.state(visual)!.wallRecoveries,0,'原地写回不算一次回退');
   assert.equal(navigation.canSettleAll([{actor:movement.actor(visual),position:{x:40,y:88},enabled:true}]),true);
   movement.placeContent(visual,{x:72,y:88},true);
   assert.deepEqual(movement.position(visual),{x:72,y:88},'机关按脚本移到另一阻挡格，坐标不能被人物落位规则修正');
-  body.update(.016);
-  (movement as unknown as {settleStep(delta:number):void}).settleStep(16);
+  body.update(STEP_DELTA_S);
+  settle(world);
   assert.deepEqual(movement.position(visual),{x:72,y:88});
   movement.placeContent(visual,{x:72,y:88},false);
   assert.equal(body.enable,false);
@@ -164,7 +174,7 @@ test('content placements and shape changes refresh the content index at the new 
 });
 
 test('a movable actor without terrain recovery is not relocated when its start is illegal',t=>{
-  const events=new EventEmitter();
+  const events=new PhaserEventEmitter();
   const group={scene:{},add(){},remove(){},destroy(){}};
   const scene={sys:{scale:{width:640,height:480}},events,add:{group:()=>group}} as unknown as Phaser.Scene;
   const world=new World(scene,{gravity:{x:0,y:0},debug:false});
@@ -178,14 +188,14 @@ test('a movable actor without terrain recovery is not relocated when its start i
     setPosition(x:number,y:number){this.x=x;this.y=y;return this;},setDepth(){return this;},setVisible(value:boolean){this.visible=value;return this;}
   })} as unknown as CharacterVisual;
   const body=movement.register(visual,true,false);
-  body.update(.016);
-  (movement as unknown as {settleStep(delta:number):void}).settleStep(16);
+  body.update(STEP_DELTA_S);
+  settle(world);
   assert.deepEqual(movement.position(visual),{x:40,y:88},'敌人/非恢复角色不搬迁内容异常点');
   assert.equal(movement.state(visual)!.terrainRecovery,false);
 });
 
 test('placeAll repairs a strict actor out of a blocked cell instead of aborting the performance',t=>{
-  const events=new EventEmitter(),group={scene:{},add(){},remove(){},destroy(){}};
+  const events=new PhaserEventEmitter(),group={scene:{},add(){},remove(){},destroy(){}};
   const scene={sys:{scale:{width:640,height:480}},events,add:{group:()=>group}} as unknown as Phaser.Scene;
   const world=new World(scene,{gravity:{x:0,y:0},debug:false});
   scene.physics={world,add:{collider:(...args:Parameters<typeof world.addCollider>)=>world.addCollider(...args)}} as Phaser.Physics.Arcade.ArcadePhysics;
@@ -206,7 +216,7 @@ test('placeAll repairs a strict actor out of a blocked cell instead of aborting 
 });
 
 test('placeAll keeps the performance alive when the map has no legal body spot',t=>{
-  const events=new EventEmitter(),group={scene:{},add(){},remove(){},destroy(){}};
+  const events=new PhaserEventEmitter(),group={scene:{},add(){},remove(){},destroy(){}};
   const scene={sys:{scale:{width:640,height:480}},events,add:{group:()=>group}} as unknown as Phaser.Scene;
   const world=new World(scene,{gravity:{x:0,y:0},debug:false});
   scene.physics={world,add:{collider:(...args:Parameters<typeof world.addCollider>)=>world.addCollider(...args)}} as Phaser.Physics.Arcade.ArcadePhysics;
@@ -233,37 +243,37 @@ test('movable actors sample their steps and stop at the live position; static ac
   const body=h.movement.register(hero.visual,true);
   assert.equal(h.movement.body(hero.visual),body);
   assert.equal(h.members.has(hero.container),true,'会动角色仍进入物理 group');
-  assert.equal(samplesOf(h.movement).has(hero.container),true,'会动角色进入采样表');
 
-  moveFoot(body,hero.container,50,40);settle(h.movement);
-  moveFoot(body,hero.container,60,40);settle(h.movement);
-  settle(h.movement);
+  moveFoot(body,hero.container,50,40);settle(h.world);
+  assert.deepEqual(h.movement.displayPosition(hero.visual),{x:40,y:40},'会动角色进入采样，步进后从上一位置插值');
+  moveFoot(body,hero.container,60,40);settle(h.world);
+  settle(h.world);
   assert.deepEqual(h.movement.position(hero.visual),{x:60,y:40});
   assert.deepEqual(h.movement.displayPosition(hero.visual),{x:60,y:40},'停步后显示读当前位置，不回退到 50');
 
   h.movement.setEnabled(hero.visual,false);
-  moveFoot(body,hero.container,70,40);settle(h.movement);
+  moveFoot(body,hero.container,70,40);settle(h.world);
   assert.deepEqual(h.movement.displayPosition(hero.visual),{x:70,y:40},'禁用时也收敛到当前脚点');
   h.movement.setEnabled(hero.visual,true);
-  moveFoot(body,hero.container,80,40);settle(h.movement);
+  moveFoot(body,hero.container,80,40);settle(h.world);
   assert.deepEqual(h.movement.displayPosition(hero.visual),{x:70,y:40},'重新启用后从 70 出发，不滑回 40');
 
   h.movement.place(hero.visual,{x:160,y:120});
   assert.deepEqual(h.movement.displayPosition(hero.visual),{x:160,y:120},'瞬移后立即读新位置');
-  moveFoot(body,hero.container,170,120);settle(h.movement);
+  moveFoot(body,hero.container,170,120);settle(h.world);
   assert.deepEqual(h.movement.displayPosition(hero.visual),{x:160,y:120},'瞬移后的下一段从新位置插值，不拖旧尾');
   hero.container.y=60;
-  (h.movement as unknown as {syncDepth():void}).syncDepth();
+  h.events.emit('postupdate',0,STEP_DELTA_MS);
   assert.equal(heroWrites.at(-1),60+CHARACTER_FOOT_DEPTH_OFFSET,'会动角色仍每帧同步深度');
 
   const torchWrites:number[]=[];
   const torch=testVisual('torch',40,80,torchWrites);
-  h.movement.register(torch.visual,false);
+  const torchBody=h.movement.register(torch.visual,false);
   assert.equal(h.members.has(torch.container),true,'静态角色仍进入物理 group');
-  assert.equal(samplesOf(h.movement).has(torch.container),false,'静态角色不进采样表');
   assert.deepEqual(torchWrites,[80+CHARACTER_FOOT_DEPTH_OFFSET],'静态角色注册时写一次深度');
-  torch.container.y=128;
-  (h.movement as unknown as {syncDepth():void}).syncDepth();
+  moveFoot(torchBody,torch.container,40,128);settle(h.world);
+  assert.deepEqual(h.movement.displayPosition(torch.visual),{x:40,y:128},'静态角色不进插值采样，直接读当前容器位置');
+  h.events.emit('postupdate',STEP_DELTA_MS,STEP_DELTA_MS);
   assert.deepEqual(torchWrites,[80+CHARACTER_FOOT_DEPTH_OFFSET],'静态深度不再每帧遍历');
   h.movement.place(torch.visual,{x:40,y:128});
   assert.equal(torchWrites.at(-1),128+CHARACTER_FOOT_DEPTH_OFFSET,'落位时写一次深度');
@@ -275,10 +285,11 @@ test('a movement world created mid-performance inherits the physics frame remain
   const hero=testVisual('hero',40,40);
   const body=h.movement.register(hero.visual,true);
   moveFoot(body,hero.container,50,40);
-  let time=0;
-  const beginFrame=(delta:number)=>(h.movement as unknown as {beginFrame(time:number,delta:number):void}).beginFrame(time,delta);
+  let time=12;
   const delta=1000/144;
-  time+=delta;beginFrame(delta);h.world.update(time,delta);
+  time+=delta;
+  h.events.emit('preupdate',time,delta);
+  h.world.update(time,delta);
   const display=h.movement.displayPosition(hero.visual);
   assert.ok(display.x>40&&display.x<50,`换幕后 144 Hz 应从 40 平滑走向 50，实际 ${display.x}`);
 });
@@ -288,22 +299,21 @@ test('repeated register toggles sampling membership and resumes smoothly from th
   t.after(()=>{h.movement.destroy();h.world.destroy();});
   const actor=testVisual('actor',40,40);
   const body=h.movement.register(actor.visual,false);
-  const samples=samplesOf(h.movement);
-  assert.equal(samples.has(actor.container),false);
+  moveFoot(body,actor.container,42,40);settle(h.world);
+  assert.deepEqual(h.movement.displayPosition(actor.visual),{x:42,y:40},'静态角色未采样，直接读当前位置');
+  moveFoot(body,actor.container,40,40);
 
   h.movement.register(actor.visual,true);
-  assert.equal(samples.has(actor.container),true,'静态转动态重新加入采样');
-  moveFoot(body,actor.container,50,40);settle(h.movement);
-  assert.deepEqual(h.movement.displayPosition(actor.visual),{x:40,y:40},'从登记位置平滑开始');
+  moveFoot(body,actor.container,50,40);settle(h.world);
+  assert.deepEqual(h.movement.displayPosition(actor.visual),{x:40,y:40},'静态转动态后从登记位置平滑开始');
   h.movement.register(actor.visual,true);
   assert.deepEqual(h.movement.displayPosition(actor.visual),{x:40,y:40},'重复登记为会动不会重置当前插值');
 
   h.movement.register(actor.visual,false);
-  assert.equal(samples.has(actor.container),false,'动态转静态移除采样');
-  assert.deepEqual(h.movement.displayPosition(actor.visual),{x:50,y:40},'静态直接读容器当前位置');
+  assert.deepEqual(h.movement.displayPosition(actor.visual),{x:50,y:40},'动态转静态移除采样，直接读容器当前位置');
 
   h.movement.register(actor.visual,true);
-  moveFoot(body,actor.container,60,40);settle(h.movement);
+  moveFoot(body,actor.container,60,40);settle(h.world);
   assert.deepEqual(h.movement.displayPosition(actor.visual),{x:50,y:40},'再次转动态从 50 出发，不跳回 40');
 });
 
@@ -313,23 +323,22 @@ test('a static actor with a walk intention is sampled and depth-sorted until it 
   const writes:number[]=[];
   const walker=testVisual('walker',40,40,writes);
   const body=h.movement.register(walker.visual,false);
-  const samples=samplesOf(h.movement);
-  assert.equal(samples.has(walker.container),false,'没有移动意图的静态角色不进采样');
   assert.deepEqual(writes,[40+CHARACTER_FOOT_DEPTH_OFFSET],'注册时写一次深度');
+  walker.container.y=48;
+  h.events.emit('postupdate',0,STEP_DELTA_MS);
+  assert.deepEqual(writes,[40+CHARACTER_FOOT_DEPTH_OFFSET],'没有移动意图的静态角色不进入动态深度同步');
+  walker.container.y=40;
 
   body.setImmovable(false);
   const route=h.movement.walkTo(walker.visual,{x:40,y:120},120);
-  assert.equal(samples.has(walker.container),true,'walkTo 给静态角色临时加入采样');
 
   let time=0;
-  const beginFrame=(delta:number)=>(h.movement as unknown as {beginFrame(time:number,delta:number):void}).beginFrame(time,delta);
-  const syncDepth=()=>(h.movement as unknown as {syncDepth():void}).syncDepth();
-  const step=(delta=1000/60)=>{
+  const step=(delta=STEP_DELTA_MS)=>{
     time+=delta;
-    beginFrame(delta);
+    h.events.emit('preupdate',time,delta);
     h.world.update(time,delta);
     h.world.postUpdate();
-    syncDepth();
+    h.events.emit('postupdate',time,delta);
   };
   step();
   const firstPhysical=h.movement.position(walker.visual);
@@ -343,33 +352,46 @@ test('a static actor with a walk intention is sampled and depth-sorted until it 
   const end=h.movement.position(walker.visual);
   assert.ok(end.y>40);
   h.movement.stop(walker.visual);
-  assert.equal(samples.has(walker.container),false,'停步后移出临时采样');
   assert.deepEqual(h.movement.displayPosition(walker.visual),end,'停步后显示停在当前脚点，不回到旧位置');
   const depthAfterStop=writes.at(-1);
-  syncDepth();
+  walker.container.y=end.y+12;
+  h.events.emit('postupdate',time+STEP_DELTA_MS,STEP_DELTA_MS);
   assert.equal(writes.at(-1),depthAfterStop,'停步后不再进入动态深度遍历');
 });
 
 test('drive, toward and followPath give a static actor temporary sampling until stop',t=>{
   const h=harness();
   t.after(()=>{h.movement.destroy();h.world.destroy();});
-  const actor=testVisual('actor',80,80);
-  h.movement.register(actor.visual,false);
-  const samples=samplesOf(h.movement);
+  const writes:number[]=[];
+  const actor=testVisual('actor',80,80,writes);
+  const body=h.movement.register(actor.visual,false);
+  let y=80;
   for(const start of [
     ()=>h.movement.drive(actor.visual,{x:1,y:0},60),
     ()=>h.movement.toward(actor.visual,{x:120,y:80},60),
     ()=>h.movement.followPath(actor.visual,()=>undefined,60)
   ]){
     start();
-    assert.equal(samples.has(actor.container),true,'移动意图让静态角色临时进入采样');
+    const startX=actor.container.x;
+    y+=10;
+    moveFoot(body,actor.container,startX+12,y);settle(h.world);
+    assert.equal(h.movement.displayPosition(actor.visual).x,startX,'移动意图让静态角色临时进入采样并插值');
+    const writesBefore=writes.length;
+    h.events.emit('postupdate',0,STEP_DELTA_MS);
+    assert.equal(writes.length,writesBefore+1,'移动意图期间每帧同步深度');
+
     h.movement.stop(actor.visual);
-    assert.equal(samples.has(actor.container),false,'stop 移出临时采样');
+    assert.equal(h.movement.displayPosition(actor.visual).x,startX+12,'stop 后移出临时采样，直接读当前位置');
+    const writesAfterStop=writes.length;
+    y+=10;
+    actor.container.y=y;
+    h.events.emit('postupdate',STEP_DELTA_MS,STEP_DELTA_MS);
+    assert.equal(writes.length,writesAfterStop,'stop 后不再每帧同步深度');
   }
 });
 
 test('story walks find a reachable tile when the blocked target is not walkable',t=>{
-  const events=new EventEmitter();
+  const events=new PhaserEventEmitter();
   const group={scene:{},add(){},remove(){},destroy(){}};
   const scene={sys:{scale:{width:640,height:480}},events,add:{group:()=>group}} as unknown as Phaser.Scene;
   const world=new World(scene,{gravity:{x:0,y:0},debug:false});
@@ -405,12 +427,21 @@ test('story walk origin repairs a standable cell occupied by another actor',()=>
 test('re-registering a walking actor as static keeps temporary sampling until stop',t=>{
   const h=harness();
   t.after(()=>{h.movement.destroy();h.world.destroy();});
-  const actor=testVisual('actor',80,80);
-  h.movement.register(actor.visual,true);
-  const samples=samplesOf(h.movement);
+  const writes:number[]=[];
+  const actor=testVisual('actor',80,80,writes);
+  const body=h.movement.register(actor.visual,true);
   h.movement.drive(actor.visual,{x:1,y:0},60);
   h.movement.register(actor.visual,false);
-  assert.equal(samples.has(actor.container),true,'走位中改为静态仍保留临时采样');
+  moveFoot(body,actor.container,92,86);settle(h.world);
+  assert.deepEqual(h.movement.displayPosition(actor.visual),{x:80,y:80},'走位中改为静态仍保留临时采样');
+  const writesBefore=writes.length;
+  h.events.emit('postupdate',0,STEP_DELTA_MS);
+  assert.equal(writes.length,writesBefore+1,'走位中改为静态仍继续同步深度');
+
   h.movement.stop(actor.visual);
-  assert.equal(samples.has(actor.container),false,'停步后移出临时采样');
+  assert.deepEqual(h.movement.displayPosition(actor.visual),{x:92,y:86},'停步后移出临时采样，直接读当前位置');
+  const writesAfterStop=writes.length;
+  actor.container.y=102;
+  h.events.emit('postupdate',STEP_DELTA_MS,STEP_DELTA_MS);
+  assert.equal(writes.length,writesAfterStop,'停步后不再同步深度');
 });

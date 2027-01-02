@@ -10,7 +10,7 @@ export const CHANGELOG_LAYOUT = {
   overscan: 320,
 } as const;
 
-export interface ChangelogMetrics {
+interface ChangelogMetrics {
   offsets: number[];
   total: number;
 }

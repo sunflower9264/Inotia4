@@ -15,7 +15,6 @@ export interface StoryNpcInteractionHost {
   questNotice(kind: 'start' | 'complete', quest: CampaignQuest): Promise<void>;
   notifyInteraction(actorId: string, map: string | undefined, entityId: string): Promise<boolean>;
   approach(event: StoryEvent, entity: Pick<EntityPlacement, 'actor' | 'characterId' | 'id'>, map?: string): Promise<boolean>;
-  allowsAutomaticEvent(event: StoryEvent): boolean;
   script(name: string): Promise<boolean>;
   markManualCheckpoint(): void;
   projectTargetInteraction(signal: AbortSignal): Promise<void>;
@@ -66,7 +65,7 @@ export async function runEntityInteraction(
   const map = host.session.storyWorld.currentLocation?.map;
   if (await host.notifyInteraction(entity.actor, map, entity.id)) return;
   const near = host.session.nearEvent(entity, map);
-  if (near && host.allowsAutomaticEvent(near) && await host.approach(near, entity, map)) return;
+  if (near && await host.approach(near, entity, map)) return;
   if (entity.objective) {
     if (!host.session.canInteract(entity.objective, entity.id)) {
       await host.dialogue({ actor: entity.actor, speaker: actor.name, text: '现在没有需要在这里完成的任务。' });

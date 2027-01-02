@@ -21,7 +21,7 @@ export function feedbackImpactEffects(definition: CombatFeedbackDefinition): str
   return [...new Set([...definition.normalImpacts, definition.skillImpact, definition.criticalImpact,
   definition.criticalRing, ...definition.criticalBursts, definition.missEffect])];
 }
-export interface CombatFeedbackPlan {
+interface CombatFeedbackPlan {
   digits: boolean;
   digitStyle: 'enemy' | 'enemyCritical' | 'party' | 'partyCritical' | 'miss';
   impact: 'miss' | 'normal' | 'critical' | null;

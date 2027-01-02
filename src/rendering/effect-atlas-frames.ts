@@ -1,12 +1,12 @@
 import { EFFECT_ATLAS_BY_FILE, EFFECT_ATLAS_PAGES, type EffectAtlasPage } from '../generated/effect-atlas.ts';
 
-export interface EffectAtlasFrameRef {
+interface EffectAtlasFrameRef {
   page: number;
   frame: string;
   key: string;
 }
 
-export interface EffectAtlasLayerFrames {
+interface EffectAtlasLayerFrames {
   frameRefs: readonly EffectAtlasFrameRef[];
   pages: readonly EffectAtlasPage[];
 }

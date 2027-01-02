@@ -4,7 +4,8 @@ import {
   DEFAULT_KEY_BINDINGS, KEY_ACTIONS, bindingFromEvent, bindingFromKey, bindingKey, formatBinding,
   reservedBindingReason, type KeyBinding
 } from '../src/domain/key-bindings.ts';
-import { KEY_BINDINGS_STORAGE_KEY, KeyBindingPreferences, type StorageLike } from '../src/application/key-bindings.ts';
+import type { StorageLike } from '../src/application/device-storage.ts';
+import { KEY_BINDINGS_STORAGE_KEY, KeyBindingPreferences } from '../src/application/key-bindings.ts';
 
 const binding = (code: string, modifiers: Partial<Pick<KeyBinding, 'shift' | 'ctrl' | 'alt' | 'meta'>> = {}): KeyBinding =>
   ({ code, shift: false, ctrl: false, alt: false, meta: false, ...modifiers });

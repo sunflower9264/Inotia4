@@ -3,7 +3,7 @@ import { blockedNormalAcquisitionIds, type ItemCatalog, type ItemInstance } from
 import { RARITY_UNIQUE } from './loot-pity.ts';
 
 /** 商店交易与货架状态所需的最小会话端口；由 `Session` 结构兼容，保持零双向导入。 */
-export interface ShopSessionHost {
+interface ShopSessionHost {
   readonly shops: ShopVisits;
   readonly campaign: { readonly start: { readonly map: string } };
   readonly money: number;
@@ -42,7 +42,7 @@ export interface ShopCatalog {
   grades: { name: string; armorName?: string; rarity: number; weight: number }[];
   rarityWeights: { ordinary: number[]; rare: number[] };
 }
-export interface EquipmentCleanupSettings { maximumLevel: number; rarities: readonly number[] }
+interface EquipmentCleanupSettings { maximumLevel: number; rarities: readonly number[] }
 export interface EquipmentSaleQuote { entries: { entry: ItemInstance; price: number }[]; total: number }
 interface ShopOffer { id: string; instance: ItemInstance; limited: boolean; concealed: boolean; sold: boolean }
 export interface ShopVisitsState { mapId?: string; stock: [string, ShopOffer[]][]; serial: number }
@@ -58,7 +58,7 @@ const PERCENT_SCALE = 100;
 const RANDOM_WEAPON_PERCENT = 20;
 const RANDOM_ARMOR_PERCENT = 70;
 
-export function itemValue(items: ItemCatalog, stats: CharacterStatsCatalog, id: string, instance?: ItemInstance): number {
+function itemValue(items: ItemCatalog, stats: CharacterStatsCatalog, id: string, instance?: ItemInstance): number {
   const item = items.items[id];
   if (!item) throw new Error('物品不存在');
   if (!item.equipment) return item.basePrice;
@@ -72,7 +72,7 @@ export function itemValue(items: ItemCatalog, stats: CharacterStatsCatalog, id: 
     whole((level + 5) * (level + 140 + options * 50) / 40);
   return item.pricePremium ? value * 8 + 30000 : value;
 }
-export function saleValue(value: number): number { return value ? Math.floor(value * 2 / 11) + 1 : 0; }
+function saleValue(value: number): number { return value ? Math.floor(value * 2 / 11) + 1 : 0; }
 
 /** Limited stock occupies up to sixteen slots across merchants until the map changes. */
 export class ShopVisits {

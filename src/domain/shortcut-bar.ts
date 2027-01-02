@@ -1,5 +1,5 @@
 /** 快捷栏所需的背包读写端口；由 `Bag` 结构满足，保持零向后依赖。 */
-export interface ShortcutBagHost {
+interface ShortcutBagHost {
   ensureShortcuts(owner: string, defaults: ShortcutRow): ShortcutRow;
   setShortcuts(owner: string, row: ShortcutRow): void;
 }

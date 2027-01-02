@@ -2,7 +2,6 @@ import { MAX_STORY_CALL_DEPTH, STORY_TRIGGER_SOURCES, battleTriggerEnemy, eventB
 import type { StoryCommand, StoryEvent, StoryGraph, StoryNode, StoryNodeRef, StoryTriggerSource } from './story-graph.ts';
 import type { StoryCondition } from './story-condition.ts';
 import { validateStoryStageSnapshot, type StoryStage, type StoryStageSnapshot } from './story-performance.ts';
-import { encounterSpawnId } from './story-world.ts';
 import { freezeSnapshot, storyDevMode } from './dev-mode.ts';
 
 const MAX_STORY_EXECUTION_STEPS = 1000;
@@ -84,8 +83,6 @@ export interface StoryRuntimePort {
   activeEncounters?(): ReadonlyMap<string, { map: string; status: string; spawns: readonly { id: string; enemyId: string }[] }>;
   /** 遭遇刷怪是否已在会话里确认阵亡（例如击杀同帧触发任务切图演出，世界帧尚未走完 `completedEncounters`）。 */
   isEncounterSpawnDefeated?(encounterId: string, spawnId: string): boolean;
-  /** 调试焦点：返回 false 的自动事件不参与这次发生；显式 `start` 不经过此判断。 */
-  eventAllowed?(event: StoryEvent): boolean;
   onBusy?(busy: boolean, takeover: number): void;
 }
 interface PendingWork { work: (signal: AbortSignal, epoch: number) => Promise<boolean>; resolve: (value: boolean) => void; reject: (error: unknown) => void }
@@ -130,7 +127,7 @@ function prepareStory(source: StoryGraph): PreparedStory {
 }
 
 /** 一个前台导演；提交后的节点与等待遭遇都可以独立恢复。 */
-export interface SupersededWaitingEncounter {
+interface SupersededWaitingEncounter {
   runId: string;
   eventId?: string;
   encounterId: string;
@@ -200,8 +197,6 @@ export function findSupersededWaitingEncounters(
   }
   return settled;
 }
-
-export { encounterSpawnId };
 
 export class StoryRuntime {
   private readonly graph: StoryGraph;
@@ -405,7 +400,6 @@ export class StoryRuntime {
           this.occurrenceKey(pending.occurrence) === key ? { ...pending, nextEventIndex: index + 1 } : pending)
       });
       if (this.port.validOccurrence?.(occurrence, event) === false) continue;
-      if (this.port.eventAllowed?.(event) === false) continue;
       const expectedKey = event.source === 'near' && occurrence.entity !== undefined ? event.id : eventBattleKey(event) ?? (event.source === 'near' ? event.nearCharacterId ?? event.near : event.source === 'region' ? event.id : undefined);
       if ((expectedKey !== undefined && expectedKey !== occurrence.key) || (event.map !== undefined && event.map !== occurrence.map)
         || (event.entity !== undefined && event.entity !== occurrence.entity) || this.handled(event, occurrence)

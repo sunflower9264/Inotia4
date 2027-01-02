@@ -3,12 +3,12 @@ import { UI_UNIT_HEIGHT, UI_UNIT_WIDTH } from '../viewport.ts';
 
 type DomLayerName = 'world' | 'hud' | 'screen' | 'overlay';
 
-export interface DomWorldGame {
+interface DomWorldGame {
   readonly canvas?: HTMLCanvasElement | null;
   readonly loop?: { readonly frame?: number };
 }
 
-export interface DomWorldCamera {
+interface DomWorldCamera {
   readonly zoom: number;
   readonly worldView: { readonly x: number; readonly y: number };
   readonly scene?: {
