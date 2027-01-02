@@ -40,7 +40,7 @@ interface OutfitEntry {
 }
 export const OUTFIT_CACHE_LIMIT = 8;
 /** 包含颜色与模板缓冲的估算预算；正在使用和合成的外观受保护。 */
-export const OUTFIT_CACHE_BYTES = 64 * 1024 * 1024;
+const OUTFIT_CACHE_BYTES = 64 * 1024 * 1024;
 class InterruptedComposition extends Error { }
 const STAMP_BATCH_SIZE = 128;
 let serial = 0;

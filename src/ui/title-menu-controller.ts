@@ -128,7 +128,6 @@ export class TitleMenuController {
       get modal() { return ctrl.modal; },
       get popupMask() { return ctrl.popupMask; },
       get menuText() { return ctrl.menuText; },
-      isSceneActive: () => ctrl.scene.sys.isActive(),
       getDomSpecs: () => ctrl.domSpecs,
       menuTextPoint: (x, y) => ctrl.menuTextPoint(x, y),
       menuScrollTop: (page, scroll) => ctrl.menuScrollTop(page, scroll),

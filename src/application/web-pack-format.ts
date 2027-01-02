@@ -4,7 +4,6 @@
  * 零外部依赖、零 Phaser/DOM 依赖，同时供构建脚本、浏览器主线程同步器与 Service Worker 复用。
  */
 
-export const INPK_MAGIC = 'INPK';
 export const INPK_VERSION = 1;
 export const INPK_PREFIX_BYTES = 12;
 
@@ -167,7 +166,7 @@ export function shouldGzipPath(relPath: string): boolean {
   return COMPRESSIBLE_EXTENSIONS.has(extensionOf(relPath));
 }
 
-export function assertSafePackPath(relPath: string): void {
+function assertSafePackPath(relPath: string): void {
   if (!relPath) throw new Error('资源包内路径为空');
   if (relPath.startsWith('/') || /^[A-Za-z]:\//.test(relPath)) throw new Error(`资源包路径不能是绝对路径：${relPath}`);
   if (relPath.includes('\\')) throw new Error(`资源包路径不能包含反斜杠：${relPath}`);

@@ -15,9 +15,6 @@ const QUALITY_STYLES: readonly QualityStyle[] = [
   { chaosTier: 'chaos', color: '#0000ff', frame: 'inventory-slot-chaos' },
   { chaosTier: 'epic-chaos', color: '#ff6c00', frame: 'inventory-slot-epic-chaos' }
 ];
-export function qualityFrameSpecs(): readonly { frame: string; color: string }[] {
-  return QUALITY_STYLES.map(style => ({ frame: style.frame, color: style.color }));
-}
 
 export function itemNameColor(rarity: number | undefined, chaosTier?: ChaosTier): string | undefined {
   if (chaosTier) return QUALITY_STYLES.find(style => style.chaosTier === chaosTier)?.color;

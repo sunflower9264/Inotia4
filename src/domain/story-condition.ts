@@ -1,6 +1,6 @@
 import type { QuestStatus, StoryCondition, StoryEncounterConditionStatus, StoryEventConditionStatus, StoryWorldValue } from './content.ts';
 
-export type { StoryCondition, StoryEncounterConditionStatus, StoryEventConditionStatus, StoryWorldValue } from './content.ts';
+export type { StoryCondition, StoryWorldValue } from './content.ts';
 
 export interface StoryConditionContext {
   questStatus(id: string): QuestStatus;

@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { PROP_ATLAS_BY_KEY, PROP_ATLAS_PAGES } from '../generated/prop-atlas.ts';
 import type { PendingAsset } from './scene-assets.ts';
 
-interface PropDefinition { key: string; file: string }
+interface PropDefinition { key: string }
 
 interface PropRef { texture: string; frame?: string }
 interface PropFrameSource {

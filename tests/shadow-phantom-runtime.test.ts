@@ -109,7 +109,6 @@ function fixture() {
         hitRate: 100,
         evasionRate: 0,
         physicalResistanceBonus: 0,
-        baseExperience: 0,
         experience: 0,
       }),
     },

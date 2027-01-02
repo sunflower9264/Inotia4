@@ -184,7 +184,7 @@ export interface LeaveCompanionContext {
   performanceBaseline: StoryCommandBaseline;
 }
 
-export function leaveStoryCompanionWithBaseline(
+function leaveStoryCompanionWithBaseline(
   companion: string,
   baseline: StoryCommandBaseline,
   context: LeaveCompanionContext,
@@ -239,7 +239,7 @@ export interface StoryCommandExecutionContext {
 }
 
 /** Command Pattern 单条剧情命令分发执行器。 */
-export function executeStoryCommand(command: StoryCommand, ctx: StoryCommandExecutionContext): void {
+function executeStoryCommand(command: StoryCommand, ctx: StoryCommandExecutionContext): void {
   if (command.type === 'quest' || command.type === 'interaction' || command.type === 'talk') ctx.refresh();
   switch (command.type) {
     case 'quest':

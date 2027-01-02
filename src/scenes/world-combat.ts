@@ -38,7 +38,7 @@ import type { CombatEffects } from '../rendering/combat-effects.ts';
 import type { CombatFeedback } from '../rendering/combat-feedback.ts';
 import type { CombatOutcomes } from '../rendering/combat-outcomes.ts';
 import { CombatPresenter } from '../rendering/combat-presenter.ts';
-import { CombatStatusVisuals, enemyTapRect } from '../rendering/combat-status-visuals.ts';
+import { CombatStatusVisuals } from '../rendering/combat-status-visuals.ts';
 import { bindEnemyTapHitbox } from '../rendering/enemy-tap-hitbox.ts';
 import { loadSceneAssets } from '../rendering/scene-assets.ts';
 import type { CombatSkillAssetManager } from './combat-skill-assets.ts';
@@ -62,7 +62,6 @@ import {
 } from './world-combat-types.ts';
 
 export type { WorldCombatState } from '../domain/combat-snapshot.ts';
-export { enemyTapRect };
 
 /** 正式地图的战斗装配、AI/物理/渲染协调与战斗会话门面。 */
 export class WorldCombat {
@@ -189,7 +188,7 @@ export class WorldCombat {
       movementSpeed: (id, base) => owner.movementSpeed(id, base),
       canPlaceBodyAt: (v, pos, cl) => owner.canPlaceBodyAt(v, pos, cl),
       relocateVisual: (v, pos, cl) => owner.relocateVisual(v, pos, cl),
-      makeSelectable: e => owner.makeSelectable(e), selectEnemy: k => owner.selectEnemy(k),
+      makeSelectable: e => owner.makeSelectable(e),
       removeEnemy: k => owner.removeEnemy(k),
       syncChestEnemies: () => owner.syncChestEnemies(),
       syncAllies: () => owner.syncAllies(),
@@ -377,10 +376,6 @@ export class WorldCombat {
       this.partyCoordinator.partyControllers.get(id) ?? combatActor(this.enemyManager.arena, id, actor => actor.key)?.controller?.combatController;
     if (controller) controller.resetSkillCooldowns();
     else this.app.session.cooldowns.resetActor(id);
-  }
-
-  skillManaCost(id: string, skillId: string, level: number | undefined): number | undefined {
-    return this.stats.skillManaCost(id, skillId, level);
   }
 
   private movementSpeed(actorId: string, baseSpeed: number): number {

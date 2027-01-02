@@ -9,7 +9,6 @@ const clipText = (value: string, limit: number): string =>
   value.length > limit ? `${value.slice(0, limit)}…` : value;
 
 interface GmPanelHooks {
-  close(): void;
   render(): void;
   runAction?<T>(action: () => T): T;
 }
@@ -17,15 +16,10 @@ interface GmPanelHooks {
 interface GmReferences {
   itemSlot?: string;
   itemSelected?: string;
-  assets?: Readonly<Record<string, string>>;
   itemDetail?(itemId: string, close: () => void): void;
   updateItemDetail?(itemId: string | undefined, close: () => void): void;
-  registerScroll?(name: string, scroll: ScrollArea): void;
   removeScroll?(scroll: ScrollArea): void;
-  active?(): boolean;
-  refresh?(): void;
   setText?(key: string, text: string): void;
-  moveText?(key: string, text: string, y: number): void;
 }
 
 type GmPage = 'status' | 'character' | 'items';

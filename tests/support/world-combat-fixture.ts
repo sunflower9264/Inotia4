@@ -473,7 +473,6 @@ export async function createTestWorldCombat(options: TestWorldCombatOptions = {}
     preparePlayerAppearance: async () => {},
     refreshCombatHud: () => {},
     refreshCombatTarget: () => {},
-    reviveMember: () => ({ ok: true }),
     lootLanding: (_map, x, y) => ({ x, y }),
     refreshGroundLoot: () => {},
     syncControlledCharacter: () => {},

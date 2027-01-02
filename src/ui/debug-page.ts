@@ -34,10 +34,8 @@ export interface DebugPageHost {
   classNames(): Record<string, string>;
   scroll(name: string, x: number, y: number, w: number, h: number, surface?: UiSurface): ScrollArea;
   finishScroll(name: string, scroll: ScrollArea, height: number): void;
-  registerScroll(name: string, scroll: ScrollArea): void;
   removeScroll(scroll: ScrollArea): void;
   removeDescriptionScrolls(): void;
-  close(): void;
   runAction<T>(action: () => T): T;
   commitSession(): void;
   sync(): void;
@@ -73,7 +71,6 @@ export class DebugPage {
       this.gmPanel = new GmPanel(
         gm,
         {
-          close: () => this.host.close(),
           render: () => {
             if (this.host.app.gm === gm && this.gmPanelOwner === gm) this.update();
           },
@@ -82,16 +79,6 @@ export class DebugPage {
         {
           itemSlot: assets['inventory-slot'],
           itemSelected: assets['inventory-selected'],
-          assets,
-          moveText: (key, text, y) => {
-            const spec = this.gmTextSpecs.find(value => value.key === key);
-            if (spec) {
-              spec.text = text;
-              spec.y = y;
-            }
-            this.host.menuText?.setText('debug', key, text);
-            this.host.menuText?.refresh();
-          },
           itemDetail: (itemId, close) => this.renderItemDetail(itemId, close),
           updateItemDetail: (itemId, close) => {
             if (!this.host.open || this.host.page !== 'debug' || this.gmPanelOwner !== gm) return;
@@ -103,10 +90,7 @@ export class DebugPage {
             this.host.menuText?.renderPage('debug');
             this.host.sync();
           },
-          registerScroll: (name, scroll) => this.host.registerScroll(name, scroll),
           removeScroll: scroll => this.host.removeScroll(scroll),
-          active: () => this.host.open && this.host.page === 'debug' && this.gmPanelOwner === gm,
-          refresh: () => this.host.menuText?.refresh(),
           setText: (key, text) => {
             const spec = this.gmTextSpecs.find(value => value.key === key);
             if (spec) spec.text = text;

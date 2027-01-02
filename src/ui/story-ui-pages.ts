@@ -58,7 +58,7 @@ export interface StoryUiPagesHost {
   updatePartyModal(): void;
   updateCraftingModal(): void;
   updateForgeModal(): void;
-  drawPartyColumn(v: UiSurface, nodes?: UiNode[]): void;
+  drawPartyColumn(v: UiSurface): void;
   cancelDrag(): void;
   startDrag(pointer: UiPointer, entry: string, scroll: ScrollArea): void;
   openForge(entry: string): void;
@@ -136,10 +136,8 @@ export function attachPersistentPages(h: StoryUiPagesHost): void {
     classNames: () => h.classNames(),
     scroll: (name, x, y, width, height, surface) => overlays.scroll(name, x, y, width, height, surface),
     finishScroll: (name, scroll, height) => overlays.finishScroll(name, scroll, height),
-    registerScroll: (name, scroll) => { overlays.scrollNames.set(name, scroll); },
     removeScroll: scroll => overlays.removeScroll(scroll),
     removeDescriptionScrolls: () => overlays.removeDescriptionScrolls(),
-    close: () => h.close(),
     runAction: action => h.runBusyAction(action),
     commitSession: () => { h.sessionSignature = h.sessionDataSignature() ?? h.sessionSignature; },
     sync: () => h.sync(),
@@ -200,7 +198,7 @@ export function bindSessionPages(h: StoryUiPagesHost, session: Session, world: W
       deleteScroll: name => overlays.scrollOffsets.delete('bag:' + name),
       removeScroll: name => overlays.scrollNames.delete(name),
       removeDescriptionScrolls: () => overlays.removeDescriptionScrolls(),
-      drawPartyColumn: (v, nodes) => h.drawPartyColumn(v, nodes),
+      drawPartyColumn: v => h.drawPartyColumn(v),
       beginModal: (w, hgt) => overlays.beginModal(w, hgt),
       renderTabsText: writer => overlays.renderTabsText(writer),
       renderNoticeText: writer => overlays.renderNoticeText(writer),
@@ -376,7 +374,7 @@ export function renderMenuNow(h: StoryUiPagesHost, overlays: StoryUiOverlayContr
   h.sync();
 }
 
-export function renderActiveMenuPage(h: StoryUiPagesHost): void {
+function renderActiveMenuPage(h: StoryUiPagesHost): void {
   const { pages, surfaces, overlays } = h;
   const textScroll = (name: string, x: number, y: number, width: number, height: number, surface?: UiSurface) =>
     overlays.scroll(name, x, y, width, height, surface ?? surfaces.body!);

@@ -22,7 +22,7 @@ function world(snapshot: Partial<StoryWorldSnapshot> = {}): StoryWorldState {
   return state;
 }
 function commit(commands: StoryNodeCommit['commands'] = [], stage?: StoryNodeCommit['stage']): StoryNodeCommit {
-  return { commands, checkpoint: runtime, node: { script: 'event-57', node: 'done' }, runId: 'run', stage };
+  return { commands, checkpoint: runtime, runId: 'run', stage };
 }
 const placesOf = (commands: readonly StoryCommand[], id = ENTITY.id): number =>
   commands.filter(command => command.type === 'world' && command.command.kind === 'place'
@@ -186,7 +186,7 @@ const atEntrance = () => world({ location: { map: 'silent-cave-depths', x: 40, y
 
 test('retained player position still writes back where the performance walks him', () => {
   const performed = caveStage(104, 184, 'east');
-  const node: StoryNodeCommit = { commands: [], checkpoint: committedRun(performed), node: { script: 'event-4', node: 'scene-1' }, runId: 'run', stage: performed };
+  const node: StoryNodeCommit = { commands: [], checkpoint: committedRun(performed), runId: 'run', stage: performed };
   const commands = storyCommitCommands(node, atEntrance(), []);
   const travel = commands.find(command => command.type === 'travel');
   assert.deepEqual(travel && travel.type === 'travel' && travel.destination,
@@ -196,7 +196,7 @@ test('retained player position still writes back where the performance walks him
 
 test('retained player position without a performance frame is not treated as a move', () => {
   const anchor = caveStage(200, 184);
-  const node: StoryNodeCommit = { commands: [], checkpoint: committedRun(anchor), node: { script: 'event-4', node: 'scene-1' }, runId: 'run', stage: undefined };
+  const node: StoryNodeCommit = { commands: [], checkpoint: committedRun(anchor), runId: 'run', stage: undefined };
   const commands = storyCommitCommands(node, atEntrance(), []);
   assert.equal(commands.some(command => command.type === 'travel'), false,
     '无表现层时只能拿到脚本兜底锚点，不能把主角传送过去');
@@ -204,14 +204,14 @@ test('retained player position without a performance frame is not treated as a m
 
 test('a retained stage that leaves the player standing still does not submit a move', () => {
   const performed = caveStage(40, 168, 'east');
-  const node: StoryNodeCommit = { commands: [], checkpoint: committedRun(performed), node: { script: 'event-4', node: 'scene-1' }, runId: 'run', stage: performed };
+  const node: StoryNodeCommit = { commands: [], checkpoint: committedRun(performed), runId: 'run', stage: performed };
   const commands = storyCommitCommands(node, atEntrance(), []);
   assert.equal(commands.some(command => command.type === 'travel'), false);
 });
 
 test('a retained stage played from another map travels the formal world to the stage map', () => {
   const performed = caveStage(200, 184, 'east');
-  const node: StoryNodeCommit = { commands: [], checkpoint: committedRun(performed), node: { script: 'event-4', node: 'scene-1' }, runId: 'run', stage: performed };
+  const node: StoryNodeCommit = { commands: [], checkpoint: committedRun(performed), runId: 'run', stage: performed };
   const fromCamp = world({ location: { map: 'shadow-camp', x: 264, y: 344, facing: 'south' } });
   const commands = storyCommitCommands(node, fromCamp, []);
   const travel = commands.find(command => command.type === 'travel');

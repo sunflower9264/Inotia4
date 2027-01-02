@@ -79,22 +79,16 @@ interface QuestPlan {
 interface QuestRestorePlan { readonly baseRevision: number; readonly nextState: QuestBookState }
 interface QuestPlanContext {
   readonly definitions: ReadonlyMap<string, QuestRules>;
-  readonly questDependents: ReadonlyMap<string, ReadonlySet<string>>;
   readonly sideQuests: ReadonlySet<string>;
-  readonly context: QuestContext;
-  readonly view: QuestEvaluationView;
   readonly states: Map<string, QuestProgress>;
   readonly runningIds: string[];
   readonly factSequences: Map<string, number>;
-  readonly grants: Map<string, number>;
   readonly removals: Map<string, number>;
   readonly balances: Map<string, number>;
-  readonly rewards: QuestSettlement[];
   readonly write: (id: string, patch: Partial<QuestProgress>) => void;
   readonly count: (item: string) => number;
   readonly add: (map: Map<string, number>, item: string, quantity: number) => void;
   readonly grant: (item: string, quantity: number) => void;
-  readonly refreshAll: () => void;
   readonly refreshAffected: (seed: Iterable<string>, flags?: QuestRefreshFlags) => void;
   readonly refreshQuest: (id: string, flags?: QuestRefreshFlags) => void;
   readonly settle: (quest: QuestRules, state: QuestProgress, options?: { skipHandover?: boolean }) => void;
@@ -390,7 +384,6 @@ export class QuestBook {
   definition(id: string): QuestRules | undefined { return this.definitions.get(id); }
   state(id: string): Readonly<QuestProgress> | undefined { return this.states.get(id); }
   status(id: string): QuestStatus { return this.states.get(id)?.status ?? 'locked'; }
-  accepted(id: string): boolean { return ACCEPTED_QUEST_STATUSES.includes(this.status(id)); }
   completedCycles(id: string): number { return this.states.get(id)?.completedCycles ?? 0; }
   forceAvailable(id: string, enabled: boolean): void {
     if (enabled) this.forcedAvailable.add(id); else this.forcedAvailable.delete(id);
@@ -582,9 +575,9 @@ export class QuestBook {
       } else write(quest.id, { completedCycles: state.completedCycles + 1, status: 'completed' });
     };
     const ctx: QuestPlanContext = {
-      definitions: this.definitions, questDependents: this.questDependents, sideQuests: this.sideQuests,
-      context, view, states, runningIds, factSequences, grants, removals, balances, rewards,
-      write, count, add, grant, refreshAll, refreshAffected, refreshQuest, settle,
+      definitions: this.definitions, sideQuests: this.sideQuests,
+      states, runningIds, factSequences, removals, balances,
+      write, count, add, grant, refreshAffected, refreshQuest, settle,
     };
     if (!options.stateIsCurrent && actions[0]?.type !== 'refresh') refreshAll();
     const releasedForced = new Set<string>();

@@ -106,7 +106,7 @@ test('atlas assets collapse one page and unknown props fail instead of drawing a
   const first = props[0]!;
   assert.deepEqual(propRef(first.key), { texture: PROP_ATLAS_BY_KEY[first.key]!.key, frame: PROP_ATLAS_BY_KEY[first.key]!.frame });
   assert.throws(() => propRef('not-a-prop'), /地图物件未进入图集/);
-  assert.throws(() => propAtlasAssets(['not-a-prop'], [{ key: 'not-a-prop', file: 'assets/props/not-a-prop.png' }]),
+  assert.throws(() => propAtlasAssets(['not-a-prop'], [{ key: 'not-a-prop' }]),
     /地图物件图集已过期：not-a-prop/);
   assert.throws(() => propAtlasAssets(['not-a-prop'], []), /场景物件缺少资源：not-a-prop/);
 });

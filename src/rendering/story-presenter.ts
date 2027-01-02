@@ -24,8 +24,6 @@ import {
   type VisualAction, type WalkAction,
 } from './story-presenter-types.ts';
 
-export type { StoryStageHost, StoryWorldHost };
-
 /** 独立剧情舞台协调器：与正式世界隔离执行演出并收集语义变更。 */
 export class StoryPresenter implements StoryPresentationPort {
   private readonly world: () => StoryWorldHost | undefined;

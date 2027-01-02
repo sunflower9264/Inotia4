@@ -1,42 +1,23 @@
-import type { Campaign, CampaignQuest } from '../domain/campaign.ts';
-import type { QuestItemSpawn, WorldMap } from '../domain/content.ts';
+import type { Campaign } from '../domain/campaign.ts';
+import type { WorldMap } from '../domain/content.ts';
 import type { DropCatalog } from '../domain/drops.ts';
 import type { QuestCommand } from '../domain/quest-book.ts';
 import type { StoryCondition } from '../domain/story-condition.ts';
 import type { StoryEvent } from '../domain/story-graph.ts';
 
 export interface HeadlessIndexes {
-  questById: Map<string, CampaignQuest>;
-  eventById: Map<string, StoryEvent>;
   eventsAcceptingQuest: Map<string, StoryEvent[]>;
   eventsReadyingQuest: Map<string, StoryEvent[]>;
   eventsCompletingQuest: Map<string, StoryEvent[]>;
-  eventsSettingFlag: Map<string, StoryEvent[]>;
-  eventsGivingItem: Map<string, StoryEvent[]>;
   eventsSpawningEnemy: Map<string, StoryEvent[]>;
   /** 会在剧情里摆放某个角色的正式事件；交付/接取 NPC 不在源状态里时靠它们补齐现场。 */
   eventsPlacingCharacter: Map<string, StoryEvent[]>;
-  /** 会弹出某个选择的事件；分支条件靠它去找能产生目标选择值的正式事件。 */
-  eventsOfferingChoice: Map<string, StoryEvent[]>;
-  droppersByQuestItem: Map<string, string[]>;
-  /** 完成哪个任务会发放这个物品；任务物品的兜底来源。 */
-  questsRewardingItem: Map<string, CampaignQuest[]>;
-  mapsByEnemy: Map<string, string[]>;
-  /** 任务道具的地面生成点，按任务+物品和按物品各索引一次。 */
-  questItemSpawnsByQuestItem: Map<string, QuestItemSpawnPlacement[]>;
-  questItemSpawnsByItem: Map<string, QuestItemSpawnPlacement[]>;
-  entrances: Map<string, { x: number; y: number }>;
-}
-
-export interface QuestItemSpawnPlacement {
-  mapId: string;
-  spawn: QuestItemSpawn;
 }
 
 export interface HeadlessIndexContent {
   campaign: Campaign;
-  maps: ReadonlyMap<string, WorldMap>;
-  drops: DropCatalog;
+  maps?: ReadonlyMap<string, WorldMap>;
+  drops?: DropCatalog;
 }
 
 function pushUnique<T>(map: Map<string, T[]>, key: string, value: T): void {
@@ -74,17 +55,13 @@ function indexDeclarativeCharacterPlacements(
 }
 
 export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessIndexes {
-  const { campaign, maps } = content;
-  const questById = new Map(campaign.quests.map(quest => [quest.id, quest]));
+  const { campaign } = content;
   const eventById = new Map(campaign.events.map(event => [event.id, event]));
   const eventsAcceptingQuest = new Map<string, StoryEvent[]>();
   const eventsReadyingQuest = new Map<string, StoryEvent[]>();
   const eventsCompletingQuest = new Map<string, StoryEvent[]>();
-  const eventsSettingFlag = new Map<string, StoryEvent[]>();
-  const eventsGivingItem = new Map<string, StoryEvent[]>();
   const eventsSpawningEnemy = new Map<string, StoryEvent[]>();
   const eventsPlacingCharacter = new Map<string, StoryEvent[]>();
-  const eventsOfferingChoice = new Map<string, StoryEvent[]>();
   const scriptCommands = new Map<string, QuestCommand[]>();
   for (const [scriptId, script] of Object.entries(campaign.scripts)) {
     scriptCommands.set(scriptId, script.nodes.flatMap(node => node.commands.flatMap(command => command.type === 'quest' ? [command.command] : [])));
@@ -93,21 +70,13 @@ export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessInd
     const commands = [...(scriptCommands.get(event.script) ?? [])];
     for (const node of campaign.scripts[event.script]?.nodes ?? []) {
       if (node.exit.type === 'choice') {
-        pushUnique(eventsOfferingChoice, node.exit.choice, event);
         for (const target of Object.values(node.exit.cases)) commands.push(...(scriptCommands.get(target.script) ?? []));
       }
       if (node.exit.type === 'waitEncounter') {
         for (const spawn of node.exit.encounter.spawns) pushUnique(eventsSpawningEnemy, spawn.enemyId, event);
       }
       for (const command of node.commands) {
-        if (command.type === 'item-give' || command.type === 'item-drop') pushUnique(eventsGivingItem, command.item, event);
         if (command.type === 'encounter') for (const spawn of command.encounter.spawns) pushUnique(eventsSpawningEnemy, spawn.enemyId, event);
-        if (command.type === 'flag') {
-          pushUnique(eventsSettingFlag, `${command.flag}=${command.value ?? true}`, event);
-        }
-        if (command.type === 'world' && command.command.kind === 'flag') {
-          pushUnique(eventsSettingFlag, `${command.command.id}=${command.command.value}`, event);
-        }
       }
     }
     for (const command of commands) {
@@ -116,24 +85,8 @@ export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessInd
       else if (command.type === 'complete' || command.type === 'script-complete') pushUnique(eventsCompletingQuest, command.quest, event);
     }
   }
-  const mapsByEnemy = new Map<string, string[]>();
-  const questItemSpawnsByQuestItem = new Map<string, QuestItemSpawnPlacement[]>();
-  const questItemSpawnsByItem = new Map<string, QuestItemSpawnPlacement[]>();
-  const entrances = new Map<string, { x: number; y: number }>([[campaign.start.map, { x: campaign.start.x, y: campaign.start.y }]]);
-  for (const map of maps.values()) {
-    for (const spawn of map.enemySpawns ?? []) pushUnique(mapsByEnemy, spawn.enemyId, map.id);
-    for (const spawn of map.questItemSpawns ?? []) {
-      const placement = { mapId: map.id, spawn };
-      pushUnique(questItemSpawnsByQuestItem, `${spawn.quest}\0${spawn.item}`, placement);
-      pushUnique(questItemSpawnsByItem, spawn.item, placement);
-    }
-    for (const exit of map.exits) {
-      if (!entrances.has(exit.destination) && maps.has(exit.destination)) entrances.set(exit.destination, { x: exit.spawn.x, y: exit.spawn.y });
-    }
-  }
   indexDeclarativeCharacterPlacements(campaign, eventById, eventsPlacingCharacter);
   for (const placement of campaign.enemyPlacements ?? []) {
-    pushUnique(mapsByEnemy, placement.enemyId, placement.map);
     for (const eventId of positiveEventRefs(placement.condition)) {
       const event = eventById.get(eventId);
       if (event) pushUnique(eventsSpawningEnemy, placement.enemyId, event);
@@ -145,30 +98,11 @@ export function buildHeadlessIndexes(content: HeadlessIndexContent): HeadlessInd
       if (event) pushUnique(eventsSpawningEnemy, rule.enemyId, event);
     }
   }
-  const droppersByQuestItem = new Map<string, string[]>();
-  for (const [enemyId, rules] of Object.entries(content.drops.questItems)) {
-    for (const rule of rules) pushUnique(droppersByQuestItem, rule.item, enemyId);
-  }
-  const questsRewardingItem = new Map<string, CampaignQuest[]>();
-  for (const quest of campaign.quests) {
-    for (const reward of quest.rewards?.items ?? []) pushUnique(questsRewardingItem, reward.item, quest);
-  }
   return {
-    questById,
-    eventById,
     eventsAcceptingQuest,
     eventsReadyingQuest,
     eventsCompletingQuest,
-    eventsSettingFlag,
-    eventsGivingItem,
     eventsSpawningEnemy,
     eventsPlacingCharacter,
-    eventsOfferingChoice,
-    droppersByQuestItem,
-    questsRewardingItem,
-    mapsByEnemy,
-    questItemSpawnsByQuestItem,
-    questItemSpawnsByItem,
-    entrances,
   };
 }

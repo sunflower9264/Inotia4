@@ -3,7 +3,7 @@ import type { AssetLease } from '../application/assets.ts';
 import type { StoryContext } from '../application/ports.ts';
 import { faceTarget } from '../domain/basic-attack.ts';
 import { canReachChest, CHEST_OPEN_MS } from '../domain/chests.ts';
-import type { ActorDefinition, ActorMarker, ClipName, EntityPlacement, Facing, WorldMap } from '../domain/content.ts';
+import type { ActorDefinition, ActorMarker, EntityPlacement, Facing, WorldMap } from '../domain/content.ts';
 import type { DropCatalog } from '../domain/drops.ts';
 import { pickNearestInteractionTarget, resolveWorldEntityInteraction } from '../domain/interaction.ts';
 import { innRestQuote, payForInnRest } from '../domain/inns.ts';
@@ -51,7 +51,6 @@ export interface WorldInteractionHost {
   readonly dropCatalog?: DropCatalog;
   readonly springCatalog?: SpringCatalog;
   readonly characters: WorldCharacter[];
-  readonly entities: EntityPlacement[];
   readonly chestFades: Map<string, Phaser.Tweens.Tween>;
   readonly storyEntityAssets: AssetLease[];
   readonly projectedActorIds: Set<string>;
@@ -64,11 +63,8 @@ export interface WorldInteractionHost {
   interactionRevision: number;
   charactersRevision: number;
   loadAssets(needed: PendingAsset[]): Promise<AssetLease>;
-  createActor(entity: EntityPlacement): WorldCharacter;
-  setClip(character: WorldCharacter, name: ClipName): void;
   drainSpring(character: WorldCharacter): void;
   openChest(character: WorldCharacter): void;
-  rebuildTriggerIndex(): void;
   refreshState(): void;
   syncHud(): void;
   lootLanding(map: string, x: number, y: number): { x: number; y: number };
@@ -268,7 +264,6 @@ export class WorldInteractionCoordinator {
         target.entity.id,
         map.lootLevel ?? 0,
         Math.random,
-        { x: target.entity.x, y: target.entity.y },
         uniqueBonus,
       );
       if (result.success) host.app.audio?.effect('UI_Ground_sword');

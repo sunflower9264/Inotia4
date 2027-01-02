@@ -48,7 +48,7 @@ export function legendaryStatGate(attributes: PrimaryAttributes, mapLevel: numbe
   return { stat, value, success: mapLevel > 0 && value >= 2 * mapLevel };
 }
 
-export function pullLegendaryWeapon(session: LegendaryWeaponSessionHost, stats: CharacterStatsCatalog, catalog: DropCatalog, mapId: string, entityId: string, mapLevel: number, random: () => number, _position: { x: number; y: number }, uniqueBonus = 0): LegendaryPullResult {
+export function pullLegendaryWeapon(session: LegendaryWeaponSessionHost, stats: CharacterStatsCatalog, catalog: DropCatalog, mapId: string, entityId: string, mapLevel: number, random: () => number, uniqueBonus = 0): LegendaryPullResult {
   session.legendaryWeapons.markPulled(mapId, entityId);
   const hero = session.hero;
   if (!hero) return { success: false, message: '能力不足，无法获得武器。' };

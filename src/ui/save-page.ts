@@ -72,7 +72,6 @@ export class SavePage {
   private loadRequest?: AbortController;
   get isSaving(): boolean { return this.saving || !!this.pendingSave; }
   get isBusy(): boolean { return this.isSaving || !!this.loadRequest; }
-  get isLoading(): boolean { return !!this.loadRequest; }
   private uiSerial = 0;
   private saveConfirm?: SaveSlotRef;
   private loadConfirm?: SaveSlotRef;
@@ -101,11 +100,10 @@ export class SavePage {
     return this.slotRename.active;
   }
 
-  render(view: UiSurface, loading: boolean, sink?: SaveBoardTextSink): void {
+  render(view: UiSurface, loading: boolean, sink: SaveBoardTextSink): void {
     const app = this.host.app;
     const title = loading ? '读取存档' : '存档槽';
-    if (sink) sink.add({ key: 'title', text: title, x: MENU_CANVAS_WIDTH / 2, y: 10, size: 28, color: GOLD, anchorX: 0.5, anchorY: 0 });
-    else view.text(title, MENU_CANVAS_WIDTH / 2, 10, 0, 28).setOrigin(.5, 0);
+    sink.add({ key: 'title', text: title, x: MENU_CANVAS_WIDTH / 2, y: 10, size: 28, color: GOLD, anchorX: 0.5, anchorY: 0 });
     const content = this.host.contentAssets();
     const assets = { frame: content['save-slot'], empty: content['save-empty'] };
     const origin = saveBoardOrigin(view.width);
@@ -113,7 +111,7 @@ export class SavePage {
     const scroll = this.host.scroll('slots', origin.x, IN_GAME_LIST_TOP, SAVE_BOARD.panelWidth, IN_GAME_LIST_HEIGHT, view);
     this.board = new SaveBoardList(view, scroll, assets, slot => this.saveRow(slot, loading));
     const specs = this.board.render(newestFirstSlots(slot => app.saves.peek(slot)));
-    if (sink) for (const spec of specs) sink.add(spec);
+    for (const spec of specs) sink.add(spec);
     this.host.finishScroll('slots', scroll, (MANUAL_SAVE_SLOT_COUNT - 1) * SAVE_BOARD.rowStep + SAVE_BOARD.frameHeight);
   }
 

@@ -17,14 +17,10 @@ export interface MaskedCopyOptions {
 export interface PatchContext {
   readonly ground: Canvas;
   readonly canopy: Canvas;
-  readonly externalGround: (mapId: string) => Canvas;
-  readonly externalCanopy: (mapId: string) => Canvas;
   readonly externalSprite: (relativePath: string) => Canvas;
 }
 
 export interface PaintDefinition {
-  readonly externalMaps?: readonly string[];
-  readonly externalCanopyMaps?: readonly string[];
   readonly externalSprites?: readonly string[];
   readonly editTiles?: (tilemap: TileMapEditor) => void;
   readonly paint?: (context: PatchContext) => void;
@@ -44,33 +40,6 @@ export interface RunePortalGateConfig {
   readonly energyColor: (core: number, swirl: number) => Rgb;
   readonly stoneScale: readonly [number, number, number];
   readonly runeTone: (r: number, g: number, b: number) => Rgb;
-}
-
-export interface SoftOvalDonorConfig {
-  readonly donorMapId: string;
-  readonly srcX: number;
-  readonly srcY: number;
-  readonly width: number;
-  readonly height: number;
-  readonly destX: number;
-  readonly destY: number;
-  readonly flipX?: boolean;
-  readonly innerRadius?: number;
-  readonly tone?: (r: number, g: number, b: number, x: number, y: number) => Rgb;
-  readonly clearCanopy?: boolean;
-  readonly copyCanopy?: boolean;
-}
-
-export interface SpriteDoorConfig {
-  readonly sprite: string;
-  readonly destX: number;
-  readonly destY: number;
-  readonly flipX?: boolean;
-  readonly canopyHeight?: number;
-  readonly shadowAlpha?: number;
-  readonly shadowColor?: Rgb;
-  readonly tone?: (r: number, g: number, b: number, x: number, y: number) => Rgb;
-  readonly clearCanopy?: boolean;
 }
 
 export function clampByte(value: number): number {
@@ -101,13 +70,6 @@ export class Canvas {
       .toBuffer({ resolveWithObject: true });
     if (info.channels !== 4) throw new Error(`图片解码通道数异常：${file}`);
     return new Canvas(info.width, info.height, data);
-  }
-
-  sampleRgb(x: number, y: number): Rgb {
-    const cx = Math.max(0, Math.min(this.width - 1, Math.round(x)));
-    const cy = Math.max(0, Math.min(this.height - 1, Math.round(y)));
-    const index = (cy * this.width + cx) * 4;
-    return [this.data[index]!, this.data[index + 1]!, this.data[index + 2]!];
   }
 
   blend(x: number, y: number, color: Rgb, amount: number): void {
@@ -168,124 +130,10 @@ export class Canvas {
       }
     }
   }
-
-  clearMask(
-    destX: number,
-    destY: number,
-    width: number,
-    height: number,
-    predicate: (x: number, y: number) => boolean,
-  ): void {
-    for (let y = 0; y < height; y++) {
-      const ty = destY + y;
-      if (ty < 0 || ty >= this.height) continue;
-      for (let x = 0; x < width; x++) {
-        const tx = destX + x;
-        if (tx < 0 || tx >= this.width) continue;
-        if (!predicate(x, y)) continue;
-        const index = (ty * this.width + tx) * 4;
-        this.data[index] = 0;
-        this.data[index + 1] = 0;
-        this.data[index + 2] = 0;
-        this.data[index + 3] = 0;
-      }
-    }
-  }
 }
 
 export function isRuneGemPixel(r: number, g: number, b: number): boolean {
   return (b - r > 28 && b > 120) || (g - r > 22 && b > 130);
-}
-
-export function paintSoftOvalDonor(context: PatchContext, config: SoftOvalDonorConfig): void {
-  const donor = context.externalGround(config.donorMapId);
-  const halfW = config.width / 2;
-  const halfH = config.height / 2;
-  const inner = config.innerRadius ?? 0.68;
-  context.ground.copyMasked(
-    donor,
-    config.srcX,
-    config.srcY,
-    config.width,
-    config.height,
-    config.destX,
-    config.destY,
-    {
-      flipX: config.flipX,
-      tone: config.tone,
-      weight(x, y) {
-        const ex = (x - halfW) / Math.max(1, halfW - 2);
-        const ey = (y - halfH) / Math.max(1, halfH - 2);
-        return 1 - smoothstep(inner, 1, Math.hypot(ex, ey));
-      },
-    },
-  );
-  if (config.clearCanopy) {
-    context.canopy.clearMask(
-      config.destX,
-      config.destY,
-      config.width,
-      config.height,
-      (x, y) => ((x - halfW) / Math.max(1, halfW - 4)) ** 2 + ((y - halfH) / Math.max(1, halfH - 4)) ** 2 < 1,
-    );
-  }
-  if (config.copyCanopy) {
-    const donorCanopy = context.externalCanopy(config.donorMapId);
-    context.canopy.copyMasked(
-      donorCanopy,
-      config.srcX,
-      config.srcY,
-      config.width,
-      config.height,
-      config.destX,
-      config.destY,
-      {
-        flipX: config.flipX,
-        useAlpha: true,
-        tone: config.tone,
-        weight(x, y) {
-          const ex = (x - halfW) / Math.max(1, halfW - 1);
-          const ey = (y - halfH) / Math.max(1, halfH - 1);
-          return 1 - smoothstep(inner, 1, Math.hypot(ex, ey));
-        },
-      },
-    );
-  }
-}
-
-export function paintSpriteDoor(context: PatchContext, config: SpriteDoorConfig): void {
-  const sprite = context.externalSprite(config.sprite);
-  const shadowColor = config.shadowColor ?? [10, 10, 14];
-  const shadowAlpha = config.shadowAlpha ?? 0.42;
-  if (shadowAlpha > 0) {
-    const cx = config.destX + Math.round(sprite.width / 2);
-    const cy = config.destY + sprite.height - 4;
-    const rx = Math.max(10, Math.round(sprite.width * 0.48));
-    const ry = 7;
-    for (let y = cy - ry; y <= cy + ry; y++) {
-      for (let x = cx - rx; x <= cx + rx; x++) {
-        const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
-        if (d >= 1) continue;
-        context.ground.blend(x, y, shadowColor, (1 - smoothstep(0.15, 1, d)) * shadowAlpha);
-      }
-    }
-  }
-  if (config.clearCanopy) {
-    context.canopy.clearMask(config.destX, config.destY, sprite.width, sprite.height, () => true);
-  }
-  context.ground.copyMasked(sprite, 0, 0, sprite.width, sprite.height, config.destX, config.destY, {
-    flipX: config.flipX,
-    useAlpha: true,
-    tone: config.tone,
-  });
-  if (config.canopyHeight && config.canopyHeight > 0) {
-    const h = Math.min(sprite.height, config.canopyHeight);
-    context.canopy.copyMasked(sprite, 0, 0, sprite.width, h, config.destX, config.destY, {
-      flipX: config.flipX,
-      useAlpha: true,
-      tone: config.tone,
-    });
-  }
 }
 
 export function paintRunePortalGate(context: PatchContext, config: RunePortalGateConfig): void {

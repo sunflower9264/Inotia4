@@ -32,7 +32,7 @@ interface EnemyStats extends EnemyAttributes {
   level: number; sceneLevel: boolean; elite: boolean; partySize: number;
   maxHealth: number; hitBase: number; evasionBase: number;
   hitRate: number; evasionRate: number; physicalResistance: number;
-  baseExperience: number; experience: number;
+  experience: number;
 }
 export interface EnemySnapshot extends EnemyStats { id: string; name: string; health: number; mana: number }
 interface EnemyStatsOptions { level?: number; sceneLevel?: number; elite?: boolean; partySize?: number; playerLevel?: number }
@@ -69,6 +69,6 @@ export function calculateEnemy(definition: EnemyStatsSource, options: EnemyStats
   return Object.freeze({
     ...attrs, level, sceneLevel: options.level === undefined && definition.level === null, elite, partySize,
     maxHealth, physicalAttack, magicAttack, defense, hitBase, evasionBase, hitRate, evasionBonus, evasionRate,
-    physicalResistance, magicResistance: Math.min(MAX_RESISTANCE_PER_MILLE, attrs.magicResistance), baseExperience, experience
+    physicalResistance, magicResistance: Math.min(MAX_RESISTANCE_PER_MILLE, attrs.magicResistance), experience
   });
 }

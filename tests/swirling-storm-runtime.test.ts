@@ -36,7 +36,6 @@ function fixture(targets: Combatant[] = []) {
       partySize: 1,
       hitRate: 100,
       evasionRate: 0,
-      baseExperience: 0,
       experience: 0,
       health: 10000,
       mana: 100,

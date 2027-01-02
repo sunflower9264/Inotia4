@@ -396,11 +396,14 @@ test('restoreCheckpoint fatal error button forces returnToMenu and starts menu s
   const worldMock = fakeWorldScene({
     loadingWorld: false,
     discardWorldWork() {},
+  });
+  const currentWorldScene: SessionSceneHandle = {
     sys: { isActive: () => worldActive, isPaused: () => false, settings: { key: 'world' } },
     events: { once() {} },
-  });
+    scene: { start() {} },
+  };
   const lifecycle = createSessionLifecycle(app, stubHooks({
-    currentScene: () => worldMock as never,
+    currentScene: () => currentWorldScene,
     worldScene: () => worldMock,
   }));
 

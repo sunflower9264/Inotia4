@@ -324,14 +324,6 @@ export class TileMapEditor {
     if (patch.top !== undefined) this.top[i] = patch.top;
   }
 
-  fillBase(col: number, row: number, cols: number, rows: number, tileId: number, flip = false): void {
-    for (let dy = 0; dy < rows; dy++) {
-      for (let dx = 0; dx < cols; dx++) {
-        this.setCell(col + dx, row + dy, { base: tileId, baseFlip: flip });
-      }
-    }
-  }
-
   clearRect(
     col: number,
     row: number,

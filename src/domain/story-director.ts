@@ -601,18 +601,6 @@ export class StoryDirector {
     return this.run(show).then(() => {});
   }
 
-  /** 在导演事务内执行同步任务结算并展示完成弹窗，锁住输入并延后后续自动剧情直到关闭弹窗。 */
-  runSessionQuestCompletion(quest: CampaignQuest, complete: () => boolean): { ok: boolean; done: Promise<boolean> } {
-    let completed = false;
-    const done = this.run(async () => {
-      completed = complete();
-      if (!completed) return;
-      this.manualCheckpoint = true;
-      await this.driver.showQuestNotice('complete', quest, this.manual.signal);
-    });
-    return { ok: completed, done };
-  }
-
   async run(work: () => Promise<unknown>): Promise<boolean> {
     if (this.busy || this.disposed || this.deferManualTriggers) return false;
     const manual = new AbortController();

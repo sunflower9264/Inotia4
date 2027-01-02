@@ -179,7 +179,6 @@ const sessionLifecycle = createSessionLifecycle(app, {
     () => app.game!.scene.getScene(SCENE_KEYS.storyStage) as StoryStageScene,
   ),
   recordStartPhase,
-  setScenePaused: (scene, paused) => pauseCoordinator.setPaused(scene, paused),
 });
 
 function syncViewportAndCanvas(game: Phaser.Game | undefined, keepSize: boolean): void {

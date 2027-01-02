@@ -87,7 +87,7 @@ function traitLines(item: ItemDefinition | undefined): string[] {
     .filter(line => line.trim().length > 0);
 }
 
-export function compareEquipment(catalog: CharacterStatsCatalog, viewed: EquipmentComparisonSide,
+function compareEquipment(catalog: CharacterStatsCatalog, viewed: EquipmentComparisonSide,
   current?: EquipmentComparisonSide): EquipmentComparison {
   const powerOf = (side: EquipmentComparisonSide | undefined) => {
     if (!side) return { attack: 0, magicAttack: 0, defense: 0 };

@@ -22,7 +22,6 @@ export {
 } from './item-catalog-validation.ts';
 export {
   parseCampaign,
-  parseTypedCampaign,
   parseCompanions,
   parseMap,
   parseWorld,

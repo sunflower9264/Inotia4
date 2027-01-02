@@ -147,7 +147,6 @@ export class StoryApp {
   set director(value: StoryDirector) { this.activeSession.director = value; }
   get hasActiveSession(): boolean { return !!this.activeSession.session; }
   saveSlot?: number;
-  storySignal?: AbortSignal;
   outfits?: OutfitPool;
   /** GM 调试开关关闭时保持 undefined，禁用一切调试路径。 */
   gm?: GmActions;
@@ -248,7 +247,6 @@ export class StoryApp {
     this.revivePartyMember = undefined;
     this.useRecoveryItem = undefined;
     this.reportStatus = undefined;
-    this.storySignal = undefined;
     this.activeSession.session = undefined;
     this.activeSession.director = undefined;
   }

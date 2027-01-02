@@ -3,8 +3,6 @@ import type { QuestRules } from './quest-book.ts';
 import type { QuestPlaces, ScriptOwner, StoryEvent, StoryGraph, StoryScript } from './story-graph.ts';
 import type { StoryCondition } from './story-condition.ts';
 
-type QuestAcceptance = 'automatic' | 'optional';
-
 interface ExitRule { id:string; map:string; condition:StoryCondition }
 export interface EnemyAvailabilityRule { id:string; map:string; enemyId:string; condition:StoryCondition }
 export interface EntityVisibilityRule { id:string; map:string; actor:string; characterId?:string; condition:StoryCondition }
@@ -29,7 +27,6 @@ export interface CampaignQuest extends QuestRules {
   nextQuestIds?:string[];
   targetChanges?:{goal:string;enemyId:string;actor:string;removeAfterInteraction:boolean;changedText:string;interactText:string;captureBelowPercent:number}[];
   guidance:QuestGuidance;
-  acceptance?:QuestAcceptance;
   offerScript?:string|null;
   completeScript?:string|null;
   progressText:string;

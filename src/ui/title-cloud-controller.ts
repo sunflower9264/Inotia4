@@ -165,7 +165,6 @@ export class TitleCloudController {
       this.state(),
       this.actions(),
       { frame: SLOT_FRAME, close: CLOSE_IMAGE, closePressed: CLOSE_PRESSED },
-      true,
       this.host.cloudBackLabel,
     );
     this.controls = controls;

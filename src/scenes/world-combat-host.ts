@@ -31,7 +31,6 @@ export interface CombatWorldHost {
   preparePlayerAppearance():Promise<void>;
   refreshCombatHud(cooldowns?:Readonly<Record<string,Cooldown>>):void;
   refreshCombatTarget():void;
-  reviveMember(id:string):{ok:boolean;reason?:string};
   lootLanding(map:string,x:number,y:number):{x:number;y:number};
   refreshGroundLoot():void;
   syncControlledCharacter(resetExitTrigger?:boolean):void;

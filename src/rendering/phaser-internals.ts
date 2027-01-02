@@ -25,7 +25,6 @@ export interface PhaserRendererInternals {
 }
 
 export interface PhaserLoaderMultiFile {
-  readonly state?: number;
   readonly files?: Phaser.Loader.File[];
 }
 

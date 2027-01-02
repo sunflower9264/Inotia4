@@ -163,7 +163,6 @@ function createZeroDefenseSnapshot(
     shieldBlock: 0,
     physicalResistance: 0,
     magicResistance: 0,
-    baseExperience: 0,
     experience: 0,
     ...overrides,
   };
@@ -1934,12 +1933,10 @@ test('WorldScene.combatAttribute and session handover app.combatAttribute preser
     lifetime: { current: new AbortController() },
     rawWorldScene: () => currentWorld,
     currentScene: () => undefined,
-    beginEntry: () => new AbortController().signal,
     stopStoryStage() {},
     stopCurrentWork() {},
     installSession() {},
     returnToMenu() {},
-    applyScenePaused() {},
   };
 
   try {

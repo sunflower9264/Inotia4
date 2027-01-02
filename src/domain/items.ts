@@ -123,7 +123,7 @@ export function reservedAcquisitionIds(catalog: ItemCatalog): ReadonlySet<string
   return reserved;
 }
 
-export function storyEquipmentAcquisitionIds(catalog: ItemCatalog): ReadonlySet<string> {
+function storyEquipmentAcquisitionIds(catalog: ItemCatalog): ReadonlySet<string> {
   const cached = storyEquipmentCache.get(catalog);
   if (cached) return cached;
   const blocked = acquisitionClosure(catalog, catalog.storyEquipment ?? []);

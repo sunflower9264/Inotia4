@@ -81,7 +81,6 @@ function fixture(count = 1) {
         shieldBlock: 0,
         physicalResistance: 0,
         magicResistance: 0,
-        baseExperience: 0,
         experience: 0,
       },
     ]),

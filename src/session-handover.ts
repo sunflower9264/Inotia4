@@ -92,7 +92,6 @@ export function installSessionRuntime(
     level: session.hero?.level ?? null,
   }, false);
   const signal = ctx.lifetime.current.signal;
-  app.storySignal = signal;
   const worldScene = (): LifecycleWorldScene | undefined =>
     app.session === session && !signal.aborted ? ctx.rawWorldScene() : undefined;
   const requireWorldScene = (): LifecycleWorldScene => {

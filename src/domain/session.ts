@@ -117,8 +117,6 @@ export class Session {
   /** 战斗目录只读访问：GM 拉满佣兵技能需要职业技能表与伙伴成长表的最高等级。 */
   get battleCatalog(): BattleCatalog | undefined { return this.battle; }
   get choiceWriteRevision(): number { return this.choiceWriteRevisionValue; }
-  get receiptRevision(): number { return this.questCoordinator.receiptRevision; }
-  get enemyRevision(): number { return this.enemyStore.revision; }
   get enemySpawnRevision(): number { return this.enemyStore.spawnRevision; }
   get restorationVersion(): number { return this.restoreRevision; }
   get runtimeRevision(): number { return this.runtimeRevisionValue; }
@@ -510,7 +508,6 @@ export class Session {
   enemyVitals(id: string): Readonly<EnemyState> { return this.enemyStore.vitals(id); }
   /** 召唤物离场时丢弃它的战斗状态；召唤实例的 key 不会被地图生成点复用。 */
   forgetEnemyVitals(id: string): void { this.enemyStore.forget(id); }
-  forgetEnemyVitalsByPrefix(prefix: string): number { return this.enemyStore.forgetByPrefix(prefix); }
   removeStoryEnemy(id: string): void {
     this.storyWorld.apply({ kind: 'remove', id });
     this.enemyStore.markStoryRemoved(id);
@@ -575,7 +572,6 @@ export class Session {
     return settleSessionEnemyDefeat({
       enemies: this.enemyStore,
       chests: this.chests,
-      bag: this.bag,
       groundLoot: groundLootFor(this),
       hero: this.hero,
       party: this.party,
@@ -682,7 +678,6 @@ export class Session {
   definition(id: string): CampaignQuest | undefined { return this.questCoordinator.definition(id); }
   status(id: string): QuestStatus { return this.questCoordinator.status(this.questBook, id); }
   rewardReceiptFor(id: string): QuestRewardReceipt | undefined { return this.questCoordinator.rewardReceiptFor(id); }
-  retainQuestSettlements(delivered: ReadonlySet<string>): void { this.questCoordinator.retainSettlements(delivered); }
 
   accept(id: string): boolean {
     this.refresh();

@@ -3,7 +3,6 @@ import { SAVE_FORMAT, saveFormatStatus } from './save-format.ts';
 
 export const MANUAL_SAVE_SLOT_COUNT = 10;
 export { SAVE_FORMAT } from './save-format.ts';
-export type { SaveFormatStatus } from './save-format.ts';
 export { saveFormatStatus } from './save-format.ts';
 
 function isRecord(value: unknown): value is Record<string, unknown> {

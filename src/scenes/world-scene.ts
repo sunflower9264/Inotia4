@@ -49,7 +49,6 @@ import type { WorldShortcutController } from './world-shortcuts.ts';
 import type { WorldStoryProjectionSync } from './world-story-projection.ts';
 import type { WorldTriggerCoordinator } from './world-triggers.ts';
 
-export type { CheckpointCaptureReason } from './world-checkpoint.ts';
 export type { SceneOptions } from './world-entry.ts';
 
 const MAX_FRAME_DELTA_MS = 120;
@@ -458,7 +457,6 @@ export class WorldScene extends Phaser.Scene implements CombatWorldHost {
   }
 
   interact(): boolean { return this.interactions.interact(); }
-  controlledPosition(): { x: number; y: number } { return this.interactions.controlledPosition(); }
   drainSpring(character: WorldCharacter): void { this.interactions.drainSpring(character, this); }
   private restoreDrainedSprings(): void { this.interactions.restoreDrainedSprings(character => this.drainSpring(character)); }
   openChest(character: WorldCharacter): void { this.interactions.openChest(character); }

@@ -228,7 +228,6 @@ export function executeSummonFromUnit(
     enemyId: unit.creature,
     bounds: creature.actor.collision,
     casterPosition: caster.position,
-    casterCollision: caster.bounds,
     casterFacing: caster.facing ?? 'south',
     placement: { searchGapPx: 32, searchExtentPx: 48, offsetChoices: [{ x: 0, y: 0 }], jitterPx: 0 },
     derivedStats: derived,

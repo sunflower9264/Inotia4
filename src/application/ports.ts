@@ -107,7 +107,6 @@ export interface StoryContext {
   readonly checkpoint: SessionCheckpoint<StoryWorldViewSnapshot>;
   /** 阵亡返回检查点：经会话生命周期原子准备并重建世界，与读档共用同一套干净交接。 */
   restoreCheckpoint?: (signal?: AbortSignal) => Promise<void>;
-  readonly storySignal?: AbortSignal;
   useRecoveryItem?: (entry: string, memberId?: string) => RecoveryResult;
   readonly audio?: GameAudio;
   readonly items: ItemCatalog;

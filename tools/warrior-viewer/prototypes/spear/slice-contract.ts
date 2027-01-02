@@ -315,8 +315,6 @@ export const SPEAR_SLICE_LAYOUTS: readonly SpearSliceLayout[] = [
   },
 ] as const;
 
-export const SPEAR_SLICE_IDS: readonly string[] = SPEAR_SLICE_LAYOUTS.map(entry => entry.id);
-
 export interface SpearHeadWidthBudget {
   readonly maxTip4Width: number;
   readonly maxHeadWidth: number;

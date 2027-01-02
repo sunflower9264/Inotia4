@@ -61,33 +61,11 @@ export async function paintChallengeMaps(options: PaintChallengeMapsOptions = {}
   const patches = onlySet
     ? CHALLENGE_MAP_PATCHES.filter(patch => onlySet.has(patch.mapId))
     : CHALLENGE_MAP_PATCHES;
-  const externalGroundCache = new Map<string, Canvas>();
-  const externalCanopyCache = new Map<string, Canvas>();
   const externalSpriteCache = new Map<string, Canvas>();
   let tileLibrary: TileLibrary | null = null;
   const getTileLibrary = (): TileLibrary => {
     if (!tileLibrary) tileLibrary = new TileLibrary(assetSourceDir);
     return tileLibrary;
-  };
-
-  const loadExternalGround = async (mapId: string): Promise<Canvas> => {
-    const cached = externalGroundCache.get(mapId);
-    if (cached) return cached;
-    const file = path.join(publicDir, 'assets', 'maps', mapId, 'ground.webp');
-    if (!fs.existsSync(file)) throw new Error(`找不到外部素材地图：${mapId}`);
-    const canvas = await Canvas.decode(file);
-    externalGroundCache.set(mapId, canvas);
-    return canvas;
-  };
-
-  const loadExternalCanopy = async (mapId: string): Promise<Canvas> => {
-    const cached = externalCanopyCache.get(mapId);
-    if (cached) return cached;
-    const file = path.join(publicDir, 'assets', 'maps', mapId, 'canopy.webp');
-    if (!fs.existsSync(file)) throw new Error(`找不到外部素材顶层图：${mapId}`);
-    const canvas = await Canvas.decode(file);
-    externalCanopyCache.set(mapId, canvas);
-    return canvas;
   };
 
   const loadExternalSprite = async (relativePath: string): Promise<Canvas> => {
@@ -101,8 +79,6 @@ export async function paintChallengeMaps(options: PaintChallengeMapsOptions = {}
   };
 
   for (const patch of patches) {
-    for (const mapId of patch.externalMaps ?? []) await loadExternalGround(mapId);
-    for (const mapId of patch.externalCanopyMaps ?? []) await loadExternalCanopy(mapId);
     for (const sprite of patch.externalSprites ?? []) await loadExternalSprite(sprite);
   }
 
@@ -131,16 +107,6 @@ export async function paintChallengeMaps(options: PaintChallengeMapsOptions = {}
       patch.paint({
         ground,
         canopy,
-        externalGround(mapId: string) {
-          const cached = externalGroundCache.get(mapId);
-          if (!cached) throw new Error(`未预加载外部素材地图：${mapId}`);
-          return cached;
-        },
-        externalCanopy(mapId: string) {
-          const cached = externalCanopyCache.get(mapId);
-          if (!cached) throw new Error(`未预加载外部素材顶层图：${mapId}`);
-          return cached;
-        },
         externalSprite(relativePath: string) {
           const cached = externalSpriteCache.get(relativePath);
           if (!cached) throw new Error(`未预加载外部素材精灵：${relativePath}`);

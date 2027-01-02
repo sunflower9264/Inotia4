@@ -341,14 +341,6 @@
   margin: 6px 0;
 }
 
-.warn-note {
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-border);
-  color: var(--warn-text);
-  padding: 8px 10px;
-  border-radius: 4px;
-}
-
 .script-card {
   border: 1px solid var(--line);
   border-radius: 5px;

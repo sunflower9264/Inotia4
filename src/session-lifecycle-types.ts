@@ -33,7 +33,6 @@ export interface SessionSceneHandle {
 
 export interface LifecycleWorldScene extends GmWorldScenePort {
   readonly map?: { readonly id: string };
-  worldReady(): boolean;
   captureStoryWorld(includeEnemyAppearance?: boolean): StoryWorldViewSnapshot;
   projectStoryWorld(
     stage: StoryStageSnapshot | undefined,
@@ -43,12 +42,6 @@ export interface LifecycleWorldScene extends GmWorldScenePort {
   restoreStoryWorld(snapshot: unknown, signal: AbortSignal): Promise<void>;
   checkpointStoryWorld(reason?: 'entry' | 'story' | 'manual-save' | 'legendary-sword' | 'periodic'): void;
   readonly loadingWorld?: boolean;
-  readonly sys?: SessionSceneHandle['sys'];
-  readonly events?: SessionSceneHandle['events'] & {
-    on?(event: string, listener: () => void): unknown;
-    off?(event: string, listener: () => void): unknown;
-  };
-  readonly scene?: Pick<SessionSceneHandle['scene'], 'pause' | 'resume'>;
   setPlayerIdleClip?(): void;
   discardWorldWork(): void;
   summonLampMerchant(entry: string, signal: AbortSignal): Promise<void>;
@@ -99,7 +92,6 @@ export interface SessionLifecycleHooks {
   createOutfits?: () => StoryApp['outfits'];
   createStoryPresentation?: (isWorldActive: () => boolean) => StoryPresentationPort | undefined;
   recordStartPhase?: (phase: string, details?: Record<string, unknown>) => void;
-  setScenePaused?: (scene: LifecycleWorldScene, paused: boolean) => void;
 }
 
 export interface SessionInstallOptions {
@@ -115,10 +107,8 @@ export interface SessionRuntimeContext {
   readonly lifetime: { current: AbortController };
   rawWorldScene(): LifecycleWorldScene | undefined;
   currentScene(): SessionSceneHandle | undefined;
-  beginEntry(): AbortSignal;
   stopStoryStage(): void;
   stopCurrentWork(): void;
   installSession(session: Session, options?: string | SessionInstallOptions): void;
   returnToMenu(options?: { force?: boolean }): void;
-  applyScenePaused(scene: LifecycleWorldScene, paused: boolean): void;
 }

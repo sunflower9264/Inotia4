@@ -20,7 +20,6 @@ export interface TitleChangelogHost {
   readonly modal?: UiSurface;
   readonly popupMask?: UiNode;
   readonly menuText?: MenuTextLayer;
-  isSceneActive(): boolean;
   getDomSpecs(): readonly MenuTextSpec[];
   menuTextPoint(x: number, y: number): MenuTextPoint;
   menuScrollTop(page: string, scroll: string): number | undefined;
@@ -48,13 +47,6 @@ export class TitleChangelogView {
 
   constructor(host: TitleChangelogHost) {
     this.host = host;
-  }
-
-  get scrollTopFor(): Record<'versions' | 'entries', number | undefined> {
-    return {
-      versions: this.versionsScroll?.scrollTop,
-      entries: this.scroll?.scrollTop,
-    };
   }
 
   scrollTopByName(scroll: string): number | undefined {

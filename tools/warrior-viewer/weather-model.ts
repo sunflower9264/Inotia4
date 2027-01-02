@@ -25,8 +25,6 @@ import {
   type PrecipitationNumericTuningKey,
   type PrecipitationParticlePlan,
   type PrecipitationTuning,
-  type PrecipitationTuningRange,
-  type SnowDepthTier,
 } from '../../src/domain/weather-precipitation.ts';
 import { WEATHER_MAX_COUNT } from '../../src/domain/weather.ts';
 
@@ -35,7 +33,6 @@ export type WeatherPreviewKind = WeatherKind | PrecipitationKind;
 export type ParticleWeatherKind = PrecipitationKind;
 export type WeatherTuning = PrecipitationTuning;
 export type WeatherNumericTuningKey = PrecipitationNumericTuningKey;
-export type WeatherTuningRange = PrecipitationTuningRange;
 export type WeatherParticlePlan = PrecipitationParticlePlan;
 
 export const WEATHER_TUNING_DEFAULTS = PRECIPITATION_TUNING_DEFAULTS;
@@ -60,7 +57,6 @@ export {
   SNOW_MELT_LIFESPAN_MS,
   SNOW_MELT_MAX_ALIVE,
   pickSnowDepthTier,
-  type SnowDepthTier,
 };
 
 export interface WeatherEffectDefinition {

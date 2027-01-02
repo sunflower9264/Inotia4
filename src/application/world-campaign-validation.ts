@@ -264,7 +264,6 @@ const entity = {
   name: optional(text),
   hint: optional(text),
   objective: optional(text),
-  collectible: optional(boolean),
   afterInteractScript: optional(text),
   appear: optional(object({ atMost: diceFace })),
   downgrade: optional(object({ atLeast: diceFace, actor: text })),
@@ -574,7 +573,6 @@ const campaignSchema = shape<Campaign>({
     onAcceptItems: optional(array(object({ item: text, quantity: count }))),
     handoverItems: optional(array(object({ item: text, quantity: count, removal: optional(oneOf('quantity', 'all-matching')) }))),
     itemCompletion: optional(oneOf('all', 'equipped-item-shortcut')),
-    acceptance: optional(oneOf('automatic', 'optional')),
     interactionEvent: optional(nonEmptyText),
     rewards: optional(object({ experience: rewardAmount, money: moneyRewardAmount, items: array(object({ item: text, quantity: count, classIds: optional(strings), allowReserved: optional(boolean) })) })),
     offerScript: optional(nullable(text)),
@@ -782,11 +780,6 @@ function validateQuestDependencies(result: Campaign, questIds: Set<string>): voi
     visited.add(id);
   };
   for (const id of questIds) visit(id);
-}
-
-/** 对已按 ParsedCampaign 构造的强类型战役夹具执行完整 schema 与归属校验，避免漏填必填字段逃过编译检查。 */
-export function parseTypedCampaign(value: ParsedCampaign): ParsedCampaign {
-  return parseCampaign(value);
 }
 
 export function parseCampaign(value: unknown): ParsedCampaign {

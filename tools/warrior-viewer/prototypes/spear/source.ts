@@ -1,38 +1,5 @@
-import {
-  DEFAULT_SPEAR_STYLE,
-  SPEAR_PALETTE,
-  SPEAR_WEAPON_STYLES,
-  rasterizePixelGrid,
-  resolveSpearWeaponStyle,
-  validatePixelGrid,
-} from './weapons.ts';
-import type {
-  PixelArtGrid,
-  PixelPalette,
-  PixelSliceSource,
-  RgbaColor,
-  SpearGroundSpec,
-  SpearIconSpec,
-  SpearWeaponStyle,
-} from './weapons.ts';
-
-export {
-  DEFAULT_SPEAR_STYLE,
-  SPEAR_PALETTE,
-  SPEAR_WEAPON_STYLES,
-  rasterizePixelGrid,
-  resolveSpearWeaponStyle,
-  validatePixelGrid,
-};
-export type {
-  PixelArtGrid,
-  PixelPalette,
-  PixelSliceSource,
-  RgbaColor,
-  SpearGroundSpec,
-  SpearIconSpec,
-  SpearWeaponStyle,
-};
+import { DEFAULT_SPEAR_STYLE } from './weapons.ts';
+import type { PixelSliceSource, SpearWeaponStyle } from './weapons.ts';
 
 export function getSpearSlicesForStyle(style: SpearWeaponStyle): readonly PixelSliceSource[] {
   return style.heldSlices;

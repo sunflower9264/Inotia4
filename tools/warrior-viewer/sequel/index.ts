@@ -7,27 +7,13 @@ import { CHAPTER3_PART_B_QUESTS } from './chapter3-b.ts';
 import { CHAPTER4_QUESTS } from './chapter4.ts';
 
 export type {
-  AxisDelta,
-  CharacterFateEntry,
-  DestinyAxis,
-  DestinyAxisEntry,
   EarlyChoiceHook,
-  EpilogueCard,
-  SequelBranchBlock,
   SequelChapterId,
-  SequelChapterMeta,
-  SequelChoiceBlock,
-  SequelChoiceOption,
-  SequelDialogueLine,
-  SequelDirectionLine,
   SequelEnding,
   SequelEndingId,
-  SequelNarrationLine,
   SequelQuest,
   SequelScene,
-  SequelScenePhase,
   SequelScriptBlock,
-  WorldTruthEntry,
 } from './types.ts';
 
 export {

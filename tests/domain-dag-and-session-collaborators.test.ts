@@ -291,11 +291,11 @@ test('SessionQuestCoordinator caches projections by quest version and enforces o
   const coordinator = new SessionQuestCoordinator(campaign);
 
   assert.equal(coordinator.npcQuestSlot(book, 'elder')?.id, 'q-main');
-  assert.equal(coordinator.markerActor(book, 'elder'), true);
-  assert.equal(coordinator.markerActor(book, 'guard'), false);
+  assert.equal(coordinator.marker(book, 'elder'), 'available');
+  assert.equal(coordinator.marker(book, 'guard'), null);
 
   book.commit(book.plan({ type: 'accept', quest: 'q-main', cycle: 0 }));
-  assert.equal(coordinator.markerActor(book, 'guard'), true, '接取后缓存失效并暴露进行中目标标记');
+  assert.equal(coordinator.marker(book, 'guard'), 'talk', '接取后缓存失效并暴露进行中目标标记');
 
   let exp = 0, money = 0;
   const grant = { addExperience: (amount: number) => { exp += amount; }, gainMoney: (amount: number) => { money += amount; } };

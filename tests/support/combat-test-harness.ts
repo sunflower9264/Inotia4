@@ -397,7 +397,6 @@ export function createCombatTestHarness(options: CombatTestHarnessOptions = {}) 
     shieldBlock: 0,
     physicalResistance: 0,
     magicResistance: 0,
-    baseExperience: 0,
     experience: 0,
   });
 

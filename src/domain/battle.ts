@@ -26,7 +26,6 @@ export type {
   BuffLoopEffect,
   BuffLoopPlacement,
   CombatOperation,
-  LearnedReactionSkillId,
   SkillGrowthProfile,
   SkillLoadout,
   StateDurationProfile,

@@ -480,7 +480,7 @@ test('a defeat restore refuses a checkpoint whose party has no living member',as
   let restore:undefined|(()=>Promise<void>);
   const scene=buildTestWorldScene(WorldScene,{
     map:{id:'home'},destroyed:false,
-    app:{storySignal:new AbortController().signal,
+    app:{
       checkpoint:{available:true,hasLivingParty:false},
       ui:{showDefeat(actions:{restore():Promise<void>}){restore=actions.restore;},closeDefeat(){}}},
     sceneOverrides:{resetInput(){},async restoreStoryWorld(){}},

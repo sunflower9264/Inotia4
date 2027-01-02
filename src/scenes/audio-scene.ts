@@ -27,9 +27,10 @@ export class AudioScene extends Phaser.Scene {
       },
     }, catalog => this.installAudio(catalog), catalog => catalog.version === AUDIO_CATALOG_VERSION);
     this.load.on(Phaser.Loader.Events.COMPLETE, this.onCatalogLoadSettled, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
     this.recovery.start();
   }
-  shutdown(): void {
+  private shutdown(): void {
     this.load.off(Phaser.Loader.Events.COMPLETE, this.onCatalogLoadSettled, this);
     this.recovery?.dispose();
     this.recovery = undefined;

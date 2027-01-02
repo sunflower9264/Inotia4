@@ -6,7 +6,6 @@ import { ACTIVE_PARTY_SLOT_COUNT } from '../domain/party-slots.ts';
 import type { Session } from '../domain/session.ts';
 import type { StoryInterface } from '../domain/story-interface.ts';
 import type { PreviewRect } from './character-preview-port.ts';
-import type { DomLabel } from './dom/dom-ui.ts';
 import { MenuTextLayer, type MenuTextOcclude, type MenuTextSpec, type MenuTextWriter } from './dom/menu-text.ts';
 import { UiNode } from './dom/node.ts';
 import {
@@ -409,7 +408,6 @@ export class StoryUiOverlayController {
   drawPartyColumn(
     v: UiSurface,
     selectMember: (id: string, page: StoryMenuPage) => void,
-    nodes?: UiNode[],
   ): void {
     const h = this.host;
     const panels = h.app.menuPanels;
@@ -418,7 +416,7 @@ export class StoryUiOverlayController {
     for (let index = 0; index < ACTIVE_PARTY_SLOT_COUNT; index++) {
       const id = ids[index];
       const top = Math.round((MENU_BODY_HEIGHT - 340) / 2) + index * 113;
-      nodes?.push(v.image(panels.assets['character-party-frame'], 8, top, 104, 114));
+      v.image(panels.assets['character-party-frame'], 8, top, 104, 114);
       if (!id) continue;
       const name = id === 'player'
         ? h.world!.actors[h.session!.campaign.start.actor].name
@@ -426,7 +424,6 @@ export class StoryUiOverlayController {
       const button = v.button('', 8, top, 104, 113, () => {
         if (id !== h.selectedMemberId) selectMember(id, h.page);
       }, { bare: true }).setData('label', name);
-      nodes?.push(button);
       v.imageCover(this.memberPartyIcon(id), 9, 9, 86, 96, button, .5, .2);
     }
   }
@@ -463,10 +460,6 @@ export class StoryUiOverlayController {
       [right, top, width - right, bottom - top],
     ];
     boxes.forEach(([x, y, w, h], index) => this.backdropPieces[index]!.setPosition(x, y).setSize(w, h).setVisible(true));
-  }
-
-  layoutBackdropPieces(hasPreview: boolean): void {
-    for (const piece of this.backdropPieces) piece.setVisible(hasPreview && piece.visible);
   }
 
   destroyBackdropPieces(): void {
@@ -507,5 +500,3 @@ export class StoryUiOverlayController {
 export function placeModalSurface(surface: UiSurface | undefined, modal: UiSurface | undefined, width: number, height: number): void {
   if (surface && modal) centerModal(modal, surface, width, height);
 }
-
-export type { DomLabel };

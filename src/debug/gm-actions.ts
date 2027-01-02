@@ -161,7 +161,6 @@ interface GmActionContext {
   readonly campaign: Campaign;
   readonly director?: StoryDirector;
   readonly log: GmActionLogEntry[];
-  readonly record: (call: string, args: readonly unknown[], result: GmResult) => void;
   readonly run: <T extends GmResult>(call: string, args: readonly unknown[], work: () => T) => T;
   readonly runAsync: <T extends GmResult>(call: string, args: readonly unknown[], work: () => Promise<T>) => Promise<T>;
 }
@@ -356,7 +355,7 @@ export function createGmActions(ports: GmPorts): GmActions {
 
   const ctx: GmActionContext = {
     ports, session, campaign: ports.campaign, director, log,
-    record, run, runAsync,
+    run, runAsync,
   };
 
   return {

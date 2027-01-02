@@ -13,7 +13,7 @@ import { loadSceneAssets } from '../rendering/scene-assets.ts';
 import { isAbortError, isStaleAppearanceError } from './world-outfits.ts';
 
 /** 技能素材补载失败后的指数退避：1 秒起，最多 30 秒，最多 5 次。 */
-export const SKILL_ASSET_MAX_ATTEMPTS = 5;
+const SKILL_ASSET_MAX_ATTEMPTS = 5;
 const SKILL_ASSET_RETRY_BASE_MS = 1000;
 const SKILL_ASSET_RETRY_MAX_MS = 30_000;
 

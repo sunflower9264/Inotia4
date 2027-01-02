@@ -66,7 +66,6 @@ function fixture(targets: Combatant[] = []) {
         sceneLevel: false,
         elite: false,
         partySize: 1,
-        baseExperience: 0,
         experience: 0,
         health: 10000,
         mana: 100,

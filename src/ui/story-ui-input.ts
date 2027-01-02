@@ -4,10 +4,9 @@ import type { StoryUIContext } from '../application/ports.ts';
 import type { StoryInterface } from '../domain/story-interface.ts';
 import type { Session } from '../domain/session.ts';
 import { HUD_SIDE_BUTTON_SIZE } from './control-layout.ts';
-import { uiPointer, type UiImage, type UiNode, type UiPointer, type UiSceneHost } from './dom/node.ts';
+import { uiPointer, type UiNode, type UiPointer, type UiSceneHost } from './dom/node.ts';
 import { controlPlacement } from './hud/action-controls.ts';
 import { CONTENT_ORIGIN, MENU_VIEWPORT_PADDING } from './menu-layout.ts';
-import type { SkillBookPanel } from './panels/skill-book-panel.ts';
 import { placeModalSurface, type StoryUiOverlayController } from './story-ui-overlays.ts';
 import type { StoryUiPageRegistry, StoryUiSurfaces } from './story-ui-registry.ts';
 import type { StoryMenuPage } from './story-ui-signature.ts';
@@ -21,9 +20,6 @@ export interface StoryMenuSceneInputHost extends UiSceneHost {
   };
   readonly game: {
     readonly events: NonNullable<NonNullable<UiSceneHost['game']>['events']>;
-  };
-  readonly time: {
-    delayedCall(delay: number, callback: () => void): { remove(): unknown };
   };
 }
 
@@ -60,11 +56,11 @@ export interface StoryUiInputHost {
   closeShortcutScreen(): void;
 }
 
-export function isMenuModalVisibleState(h: StoryUiInputHost): boolean {
+function isMenuModalVisibleState(h: StoryUiInputHost): boolean {
   return h.pages.isModalVisible(h.overlays.itemNotice);
 }
 
-export function isMenuModalTextState(h: StoryUiInputHost): boolean {
+function isMenuModalTextState(h: StoryUiInputHost): boolean {
   return h.pages.isModalTextVisible(h.page, h.overlays.itemNotice);
 }
 
@@ -296,5 +292,3 @@ function disposeAttachedMenuViews(h: StoryUiInputHost): void {
   surfaces.disposeSurfaces();
   pages.disposeEditors();
 }
-
-export type { UiImage, SkillBookPanel };

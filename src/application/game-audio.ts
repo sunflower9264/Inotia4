@@ -57,7 +57,6 @@ export interface AudioCatalog {
   combat: { weapons: Record<string, { normal: { sound: string; weight: number }[]; critical: string; miss: string | null; blocked: string }>; shieldBlock: string; periodicDamage: string };
   skills: Record<string, string>;
   ui: Record<'open' | 'move' | 'select' | 'questStart' | 'questComplete' | 'heal' | 'loot' | 'itemMove' | 'chestOpen' | 'enchant' | 'craft', string>;
-  unbound: string[];
 }
 
 /** 两个通道各自保存 0–1 的音量；0 表示静音。 */

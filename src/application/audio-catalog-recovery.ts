@@ -1,7 +1,7 @@
 import type { AudioCatalog } from './game-audio.ts';
 
 /** 音频目录加载失败后的重试间隔；网络恢复后最多等这么久就会再次拉取。 */
-export const AUDIO_CATALOG_RETRY_MS = 5000;
+const AUDIO_CATALOG_RETRY_MS = 5000;
 
 export interface AudioCatalogRecoveryPort {
   /** 读取当前缓存里的音频目录；首次加载失败时为空。 */

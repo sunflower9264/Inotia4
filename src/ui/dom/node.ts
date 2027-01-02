@@ -799,7 +799,6 @@ export class UiText extends UiNode {
   readonly context: CanvasRenderingContext2D;
   private readonly size: number;
   private readonly wrapWidth: number;
-  private align = 'left';
 
   constructor(scene: UiSceneHost, parent: UiNode, value: string, x: number, y: number, width: number, size: number, color: string) {
     super(scene, parent);
@@ -813,6 +812,7 @@ export class UiText extends UiNode {
       color,
       whiteSpace: 'pre',
       lineHeight: `${size + 5}px`,
+      textAlign: 'left',
     });
     this.setPosition(x, y);
     this.setText(value);
@@ -824,13 +824,6 @@ export class UiText extends UiNode {
     this.element.textContent = lines.join('\n');
     const width = Math.max(0, ...lines.map(line => this.context.measureText(line).width));
     super.setSize(width, Math.max(1, lines.length) * (this.size + 5) - 5);
-    this.element.style.textAlign = this.align;
-    return this;
-  }
-
-  setAlign(value: string): this {
-    this.align = value;
-    this.element.style.textAlign = value;
     return this;
   }
 }

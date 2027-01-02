@@ -128,7 +128,7 @@ export class StoryUI {
       updatePartyModal: () => ui.updatePartyModal(),
       updateCraftingModal: () => ui.updateCraftingModal(),
       updateForgeModal: () => ui.updateForgeModal(),
-      drawPartyColumn: (v, nodes) => ui.drawPartyColumn(v, nodes),
+      drawPartyColumn: v => ui.drawPartyColumn(v),
       cancelDrag: () => ui.cancelDrag(),
       moveDrag: pointer => ui.moveDrag(pointer),
       endDrag: pointer => ui.endDrag(pointer),
@@ -483,7 +483,7 @@ export class StoryUI {
 
   private member() { return this.selectedMemberId === 'player' ? this.session!.hero : this.session!.party?.get(this.selectedMemberId); }
   private classNames() { return Object.fromEntries(this.app.storyClasses.classes.map(value => [value.id, value.name])); }
-  private drawPartyColumn(v: UiSurface, nodes?: UiNode[]): void { this.overlays.drawPartyColumn(v, (id, page) => this.selectMember(id, page), nodes); }
+  private drawPartyColumn(v: UiSurface): void { this.overlays.drawPartyColumn(v, (id, page) => this.selectMember(id, page)); }
   private configuration() { return this.selectedMemberId === 'player' ? this.session!.skills : (this.member() as CompanionMember).skills; }
 
   private render(): void {

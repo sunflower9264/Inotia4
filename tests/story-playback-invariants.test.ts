@@ -104,7 +104,6 @@ function verifyStageLandingContract(campaign: Campaign): number {
       const committed = storyCommitCommands(
         {
           runId: 'run-probe',
-          node: { script: scriptId, node: node.id },
           commands: node.commands,
           stage: snapshot,
           checkpoint: {

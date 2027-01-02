@@ -68,7 +68,6 @@ function fixture() {
     sceneLevel: false,
     elite: false,
     partySize: 1,
-    baseExperience: 0,
     experience: 0,
     ...structuredClone(base),
     hitRate: 100,

@@ -172,7 +172,6 @@ export interface EntityPlacement extends VisibilityRules {
   name?: string;
   hint?: string;
   objective?: string;
-  collectible?: boolean;
   afterInteractScript?: string;
   appear?: { atMost: number };
   downgrade?: { atLeast: number; actor: string };

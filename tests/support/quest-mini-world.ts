@@ -196,7 +196,6 @@ export function createMiniQuestWorld(): QuestHarnessContent {
         title: '可选侦察委托',
         description: '吹响两处警戒号角。',
         guidance: { available: '询问队长', active: '吹响号角' },
-        acceptance: 'optional',
         giver: 'captain',
         giverCharacterId: 'npc-captain',
         delivery: 'captain',

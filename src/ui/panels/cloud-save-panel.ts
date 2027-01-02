@@ -27,33 +27,23 @@ export interface CloudSaveDomOutput {
   scroll?: ScrollArea;
 }
 
-interface CloudTextSink {
-  add(spec: MenuTextSpec): void;
-}
-
-function drawStatus(
-  view: UiSurface,
+function addStatusSpec(
+  texts: MenuTextSpec[],
   line: { text: string; color: string },
   left: number,
   y: number,
   width: number,
-  parent: UiNode,
   scroll: ScrollArea,
-  sink?: CloudTextSink,
 ): void {
-  if (sink) {
-    sink.add({
-      key: 'cloud-status',
-      text: line.text,
-      x: scroll.x + left,
-      y: scroll.y + y,
-      style: { size: CLOUD_STATUS_SIZE, color: line.color, width, wrap: 'word' },
-      scroll: 'cloud-note',
-      clip: { top: scroll.y, bottom: scroll.y + scroll.height },
-    });
-    return;
-  }
-  view.text(line.text, left, y, width, CLOUD_STATUS_SIZE, line.color, parent);
+  texts.push({
+    key: 'cloud-status',
+    text: line.text,
+    x: scroll.x + left,
+    y: scroll.y + y,
+    style: { size: CLOUD_STATUS_SIZE, color: line.color, width, wrap: 'word' },
+    scroll: 'cloud-note',
+    clip: { top: scroll.y, bottom: scroll.y + scroll.height },
+  });
 }
 
 /**
@@ -77,13 +67,11 @@ export function drawCloudSavePage(
   state: CloudPageState,
   actions: CloudPageActions,
   assets: CloudSavePageAssets,
-  domMode = false,
   backLabel = '返回存档',
 ): CloudSaveDomOutput {
   const texts: MenuTextSpec[] = [];
   const controls: UiNode[] = [];
   let serial = 0;
-  const sink: CloudTextSink | undefined = domMode ? { add: spec => texts.push(spec) } : undefined;
   const emitPageText = (
     key: string,
     value: string,
@@ -95,26 +83,21 @@ export function drawCloudSavePage(
     anchorX = 0,
     anchorY = 0,
   ): void => {
-    if (sink) {
-      sink.add({
-        key,
-        text: value,
-        x,
-        y,
-        style: {
-          size,
-          color,
-          anchorX,
-          anchorY,
-          align: anchorX === 0.5 ? 'center' : undefined,
-          width: width || undefined,
-          wrap: width ? 'word' : undefined,
-        },
-      });
-      return;
-    }
-    const label = view.text(value, x, y, width, size, color);
-    if (anchorX || anchorY) label.setOrigin(anchorX, anchorY);
+    texts.push({
+      key,
+      text: value,
+      x,
+      y,
+      style: {
+        size,
+        color,
+        anchorX,
+        anchorY,
+        align: anchorX === 0.5 ? 'center' : undefined,
+        width: width || undefined,
+        wrap: width ? 'word' : undefined,
+      },
+    });
   };
   const emitNoteText = (
     note: ScrollArea,
@@ -125,19 +108,15 @@ export function drawCloudSavePage(
     size: number,
     color: string,
   ): void => {
-    if (sink) {
-      sink.add({
-        key: `cloud-${serial++}`,
-        text: value,
-        x: note.x + x,
-        y: note.y + y,
-        style: { size, color, width, wrap: 'word' },
-        scroll: 'cloud-note',
-        clip: { top: note.y, bottom: note.y + note.height },
-      });
-      return;
-    }
-    view.text(value, x, y, width, size, color, note.content);
+    texts.push({
+      key: `cloud-${serial++}`,
+      text: value,
+      x: note.x + x,
+      y: note.y + y,
+      style: { size, color, width, wrap: 'word' },
+      scroll: 'cloud-note',
+      clip: { top: note.y, bottom: note.y + note.height },
+    });
   };
   const emitButton = (
     label: string,
@@ -148,7 +127,7 @@ export function drawCloudSavePage(
     action: () => void,
     options: { image?: string; pressed?: string; fontSize?: number; disabled?: boolean; accessibleLabel?: string } = {},
   ): UiNode => {
-    const node = view.button(domMode ? '' : label, x, y, width, height, action, {
+    const node = view.button('', x, y, width, height, action, {
       image: options.image,
       pressed: options.pressed,
       fontSize: options.fontSize,
@@ -157,8 +136,8 @@ export function drawCloudSavePage(
     if (options.accessibleLabel) node.setData('label', options.accessibleLabel);
     else if (label) node.setData('label', label);
     controls.push(node);
-    if (sink && label) {
-      sink.add({
+    if (label) {
+      texts.push({
         key: `cloud-button-${label}`,
         text: label,
         x: x + width / 2,
@@ -205,7 +184,7 @@ export function drawCloudSavePage(
       0, 0, width, 18, TEXT_COLORS.secondary,
     );
     const line = cloudStatusLine(state);
-    drawStatus(view, line, 0, CLOUD_STATUS_Y, width, note.content, note, sink);
+    addStatusSpec(texts, line, 0, CLOUD_STATUS_Y, width, note);
     fitCloudStatusScroll(view, note, line.text);
     return { texts, controls, scroll: note };
   }
@@ -231,7 +210,7 @@ export function drawCloudSavePage(
   emitNoteText(note, '上传：把本机现有存档上传到云端。', 0, 0, width, 20, TEXT_COLORS.secondary);
   emitNoteText(note, '下载：把云端存档写回本机同号槽位；覆盖后本机原内容无法恢复。', 0, 30, width, 20, TEXT_COLORS.secondary);
   const line = cloudStatusLine(state);
-  drawStatus(view, line, 0, CLOUD_STATUS_Y, width, note.content, note, sink);
+  addStatusSpec(texts, line, 0, CLOUD_STATUS_Y, width, note);
   fitCloudStatusScroll(view, note, line.text);
   return { texts, controls, scroll: note };
 }

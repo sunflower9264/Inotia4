@@ -93,7 +93,6 @@ export interface WebPackSwHandlers {
   handleMessage(event: SwMessageEventLike): void;
   handleFetch(event: SwFetchEventLike): boolean;
   resolveFetch(request: Request): Promise<Response> | undefined;
-  closeDatabase(): void;
 }
 
 function formatError(error: unknown): string {
@@ -529,11 +528,10 @@ export function createWebPackSwHandlers(env: SwRuntimeEnv): WebPackSwHandlers {
       return true;
     },
     resolveFetch,
-    closeDatabase: () => store.close(),
   };
 }
 
-export function installWebPackServiceWorker(scope: SwGlobalScopeLike): WebPackSwHandlers {
+function installWebPackServiceWorker(scope: SwGlobalScopeLike): WebPackSwHandlers {
   const handlers = createWebPackSwHandlers({
     origin: scope.location.origin,
     isOnline: () => scope.navigator?.onLine !== false,

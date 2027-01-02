@@ -78,7 +78,7 @@ export interface BagPageHost {
     scroll(name: string, x: number, y: number, w: number, h: number, surface?: UiSurface, bleed?: number, bar?: Parameters<UiSurface['scroll']>[5]): ScrollArea;
     finishScroll(name: string, scroll: ScrollArea, height: number): void;
     deleteScroll(name: string): void; removeScroll(name: string): void; removeDescriptionScrolls(): void;
-    drawPartyColumn(v: UiSurface, nodes?: UiNode[]): void;
+    drawPartyColumn(v: UiSurface): void;
     beginModal(width: number, height: number): void;
     renderTabsText(writer: MenuTextWriter): void; renderNoticeText(writer: MenuTextWriter): void;
   };
@@ -95,7 +95,7 @@ export class BagPage {
   private bagTextSpecs: MenuTextSpec[] = []; private operationTextSpecs: MenuTextSpec[] = []; private bagDetailTextSpecs: MenuTextSpec[] = []; private bagDetailOpen = false;
   private bagPreview?: UiNode; private bagPreviewFallback?: string; private bagSelection?: UiImage; private bagFilterHighlight?: UiNode; private bagFilterButtons: UiNode[] = [];
   private bagEquipment = new Map<EquipmentSlot, { button: UiNode; icon: UiImage; drop: { object: UiNode; entry?: string; slot: EquipmentSlot } }>();
-  private bagSlots: BagSlotView[] = []; private bagGrid?: ScrollArea; private bagFilterView: InventoryView = 'all'; private bagPartyNodes: UiNode[] = []; private bagPartyKey = '';
+  private bagSlots: BagSlotView[] = []; private bagGrid?: ScrollArea; private bagFilterView: InventoryView = 'all'; private bagPartyKey = '';
   private lastSignature = ''; private pendingSignature = '';
   constructor(session: Session, world: WorldIndex, app: BagPageContext, host: BagPageHost, content: StoryInterface) { this.content = content; this.session = session; this.world = world; this.app = app; this.host = host; }
   get signature(): string { return this.lastSignature; }
@@ -108,7 +108,7 @@ export class BagPage {
   get operationTexts(): readonly MenuTextSpec[] { return this.operationTextSpecs; }
   refresh(signature: string, force = false): void { if (this.busy) { this.pendingSignature = signature; return; } if (!force && this.lastSignature === signature) return; this.host.render(); this.lastSignature = signature; this.pendingSignature = ''; }
   rememberSignature(signature: string): void { this.lastSignature = signature; this.pendingSignature = ''; }
-  resetView(): void { this.bagPageCached = false; this.bagSlots = []; this.bagGrid = undefined; this.bagEquipment.clear(); this.bagPreview = undefined; this.bagPreviewFallback = undefined; this.bagSelection = undefined; this.bagFilterHighlight = undefined; this.bagFilterButtons = []; this.bagPartyNodes = []; }
+  resetView(): void { this.bagPageCached = false; this.bagSlots = []; this.bagGrid = undefined; this.bagEquipment.clear(); this.bagPreview = undefined; this.bagPreviewFallback = undefined; this.bagSelection = undefined; this.bagFilterHighlight = undefined; this.bagFilterButtons = []; }
   markCached(): void { this.bagPageCached = true; }
   cancel(): void { this.request.abort(); this.request = new AbortController(); this.busy = false; this.operation = undefined; this.pendingSignature = ''; }
   prepareChild(entry?: string): void { this.cancel(); this.selectedItem = entry; this.itemResult = undefined; }
@@ -166,7 +166,7 @@ export class BagPage {
   }
   renderBag(): void {
     this.bagTextSpecs = []; this.bagDetailTextSpecs = []; this.bagDetailOpen = false; this.bagEquipment.clear(); this.bagSelection = undefined;
-    this.bagSlots = []; this.bagGrid = undefined; this.bagPreview = undefined; this.bagPreviewFallback = undefined; this.bagFilterHighlight = undefined; this.bagFilterButtons = []; this.bagPartyNodes = [];
+    this.bagSlots = []; this.bagGrid = undefined; this.bagPreview = undefined; this.bagPreviewFallback = undefined; this.bagFilterHighlight = undefined; this.bagFilterButtons = [];
     const v = this.host.view.body!, bag = this.session!.bag, panels = this.app.menuPanels;
     v.staticLayer('bag', () => {
       v.border(panels.assets, 85, 0, 409, MENU_BODY_HEIGHT, v.staticRoot);
@@ -186,7 +186,7 @@ export class BagPage {
         v.image(panels.assets[`character-${corner}`], x, y, 41, 41, v.staticRoot);
       v.textPlate(panels.assets['text-plate-left'], panels.assets['text-plate-right'], 131, MENU_BODY_HEIGHT - 63, 323, v.staticRoot);
     });
-    this.host.view.drawPartyColumn(v, this.bagPartyNodes);
+    this.host.view.drawPartyColumn(v);
     this.bagPartyKey = this.bagPartyState();
     const showingResult = itemResultDetails(this.itemResult, bag.catalog, id => id, id => id).length > 0,
       describing = !showingResult && !!this.selectedItem && !!bag.get(this.selectedItem);

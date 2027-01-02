@@ -121,7 +121,6 @@ export function openSessionChest(
 export interface EnemyDefeatSettlementHost {
   enemies: SessionEnemyStore;
   chests: ChestVisits;
-  bag: Bag;
   groundLoot: GroundLootStore;
   hero?: BattleCharacter;
   party?: PartyRoster;

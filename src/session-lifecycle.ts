@@ -1,5 +1,4 @@
 import type { StoryApp } from './app.ts';
-import { createScenePauseCoordinator } from './application/browser-lifecycle.ts';
 import { detachGmSessionBridge } from './gm-session-bridge.ts';
 import { SavedGameLoader } from './application/saved-game-loader.ts';
 import { SCENE_KEYS } from './application/scene-keys.ts';
@@ -22,18 +21,12 @@ import {
   type SessionSceneHandle,
 } from './session-lifecycle-types.ts';
 
-export type { LifecycleWorldScene, SessionLifecycleHooks, SessionSceneHandle };
+export type { LifecycleWorldScene, SessionSceneHandle };
 
 /** 本局的装配、入口切换、读档交接和退出顺序共用同一入口。 */
 export function createSessionLifecycle(app: StoryApp, hooks: SessionLifecycleHooks) {
   const ui = app.ui;
-  const fallbackPause = hooks.setScenePaused ? undefined : createScenePauseCoordinator();
   const savedGameLoader = new SavedGameLoader();
-
-  const applyScenePaused = (scene: LifecycleWorldScene, paused: boolean): void => {
-    if (hooks.setScenePaused) hooks.setScenePaused(scene, paused);
-    else fallbackPause!.setPaused(scene, paused);
-  };
 
   const beginEntry = (): AbortSignal => {
     hooks.lifetime.current.abort();
@@ -102,12 +95,10 @@ export function createSessionLifecycle(app: StoryApp, hooks: SessionLifecycleHoo
     lifetime: hooks.lifetime,
     rawWorldScene: hooks.worldScene,
     currentScene: hooks.currentScene,
-    beginEntry,
     stopStoryStage,
     stopCurrentWork,
     installSession,
     returnToMenu,
-    applyScenePaused,
   };
 
   async function enterGame(slot?: number): Promise<void> {
@@ -202,18 +193,12 @@ export function createSessionLifecycle(app: StoryApp, hooks: SessionLifecycleHoo
   }
 
   return {
-    install: installSession,
     load: (slot: SaveSlotRef, signal?: AbortSignal) => resumeSavedSlot(ctx, slot, signal),
     restoreCheckpoint: (signal?: AbortSignal) => restoreSavedCheckpoint(ctx, signal),
     prepareCandidate: (game: SaveGame<StoryWorldViewSnapshot>, request: AbortSignal, slot?: SaveSlotRef) =>
       prepareSavedCandidate(app, hooks, game, request, slot),
-    beginEntry,
     enterGame,
     startStory,
     exit: returnToMenu,
-    stopCurrentWork,
-    get busy() {
-      return savedGameLoader.busy;
-    },
   };
 }

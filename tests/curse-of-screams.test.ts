@@ -39,7 +39,7 @@ function fixture(targets:Combatant[]=[]){
       enemySnapshot:id=>{
         const s=stats.get(id);
         return s?{...s,magicAttack:s.magicAttack??0,magicResistance:s.magicResistance??0,id:'enemy',name:'enemy',sceneLevel:false,elite:false,partySize:1,health:10000,maxHealth:s.maxHealth??10000,mana:0,maxMana:100,
-          defense:0,defenseRate:1000,physicalResistanceBonus:s.physicalResistance,hitRate:100,evasionRate:0,baseExperience:0,experience:0}:undefined;
+          defense:0,defenseRate:1000,physicalResistanceBonus:s.physicalResistance,hitRate:100,evasionRate:0,experience:0}:undefined;
       },
     },
     settlementOverrides:{

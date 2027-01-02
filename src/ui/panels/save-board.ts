@@ -72,18 +72,13 @@ function formatSavedAt(savedAt?: number): string {
 
 export function drawSaveBoardRow(
   view: UiSurface, assets: SaveBoardAssets, origin: { x: number; y: number }, top: number,
-  row: SaveBoardRow, parent?: UiNode, sink?: SaveBoardTextSink, scroll?: Pick<ScrollArea, 'x' | 'y' | 'height'>
+  row: SaveBoardRow, parent: UiNode | undefined, sink: SaveBoardTextSink, scroll?: Pick<ScrollArea, 'x' | 'y' | 'height'>
 ): UiNode | undefined {
   view.image(assets.frame, origin.x, top, SAVE_BOARD.frameWidth, SAVE_BOARD.frameHeight, parent);
   const left = origin.x + SAVE_BOARD.rowInset, bottom = top + SAVE_BOARD.rowInset;
   const key = parent ? `list-${top}` : `auto-${top}`;
   const text = (part: string, value: string, x: number, y: number, width: number, size: number, color: string,
     anchorX = 0, anchorY = 0): void => {
-    if (!sink) {
-      const result = view.text(value, x, y, width, size, color, parent);
-      if (anchorX || anchorY) result.setOrigin(anchorX, anchorY);
-      return;
-    }
     const list = parent
       ? (scroll ?? { x: saveBoardOrigin(view.width).x, y: SAVE_BOARD_LAYOUT.listTop, height: SAVE_BOARD_LAYOUT.listHeight })
       : undefined;

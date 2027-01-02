@@ -44,12 +44,12 @@ test('the consumed sword is tracked per map because entity ids repeat across map
 
 test('pulling a sword consumes it even on failure and grants a weapon on success',()=>{
   const failed=createSession(),before=failed.bag.entries.length;
-  const failure=pullLegendaryWeapon(failed,stats,drops,'map-a','sword-001',100,()=>0,{x:1,y:2});
+  const failure=pullLegendaryWeapon(failed,stats,drops,'map-a','sword-001',100,()=>0);
   assert.equal(failure.success,false);assert.equal(failure.message,'能力不足，无法获得武器。');
   assert.equal(failed.legendaryWeapons.isPulled('map-a','sword-001'),true);
   assert.equal(failed.bag.entries.length,before);
   const success=createSession();
-  const result=pullLegendaryWeapon(success,stats,drops,'map-a','sword-002',3,sequence([0,0.01,0.1,0,0,0]),{x:1,y:2});
+  const result=pullLegendaryWeapon(success,stats,drops,'map-a','sword-002',3,sequence([0,0.01,0.1,0,0,0]));
   assert.equal(result.success,true);assert.equal(result.message,'成功获得武器。');
   assert.equal(success.legendaryWeapons.isPulled('map-a','sword-002'),true);
   assert.equal(success.legendaryWeapons.isPulled('map-b','sword-002'),false);
@@ -58,7 +58,7 @@ test('pulling a sword consumes it even on failure and grants a weapon on success
 
 test('a level-zero map is clamped to level one for the pull',()=>{
   const session=createSession();
-  const result=pullLegendaryWeapon(session,stats,drops,'map-zero','sword-zero',0,sequence([0,0.01,0.1,0,0,0]),{x:1,y:2});
+  const result=pullLegendaryWeapon(session,stats,drops,'map-zero','sword-zero',0,sequence([0,0.01,0.1,0,0,0]));
   assert.equal(result.success,false);
   assert.equal(session.legendaryWeapons.isPulled('map-zero','sword-zero'),true);
 });
@@ -75,7 +75,7 @@ test('group skill 122 adds an extra unique upgrade roll',()=>{
 test('the pull passes the group skill bonus through to the reward roll',()=>{
   const session=createSession();session.hero!.addExperience(100000);
   session.hero!.commitAllocation({strength:10,dexterity:0,vitality:0,intelligence:0,mentality:0});
-  const result=pullLegendaryWeapon(session,stats,drops,'map-skill','sword-skill',10,sequence([0,0.01,0.1,0,0.029,0]),{x:1,y:2},30);
+  const result=pullLegendaryWeapon(session,stats,drops,'map-skill','sword-skill',10,sequence([0,0.01,0.1,0,0.029,0]),30);
   assert.equal(result.success,true);assert.equal(result.unique,true);
   assert.equal(result.message,'获得了传说中的武器。');
 });

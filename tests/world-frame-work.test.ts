@@ -338,7 +338,6 @@ test('lamp preparation cancels or rejects a blocked landing before creating a me
       map:{id:'map',name:'map'},player:{},destroyed:false,
       movement:{navigation:{nearestReachableBody:()=>undefined}},
       sceneOverrides:{
-        controlledPosition:()=>({x:80,y:80}),
         createActor:()=>{created++;throw new Error('must not create');},
         loadAssets:async()=>{
           if(failure==='load')throw new Error('load failed');

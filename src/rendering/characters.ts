@@ -97,7 +97,7 @@ export function playCharacterLayerSequence(scene: Phaser.Scene, character: Chara
 
 const FACING_SUFFIX = /-(north|south|east|west)$/;
 
-export function facingFromClip(clip: string | undefined): Facing | null {
+function facingFromClip(clip: string | undefined): Facing | null {
   if (!clip) return null;
   return (FACING_SUFFIX.exec(clip)?.[1] as Facing | undefined) ?? null;
 }

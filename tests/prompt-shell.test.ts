@@ -7,7 +7,7 @@ import { PasswordChangePrompt } from '../src/ui/password-change-prompt.ts';
 import { TextPrompt } from '../src/ui/text-prompt.ts';
 import { domAssets } from '../src/ui/dom/assets.ts';
 import { placePrompt } from '../src/ui/dom/prompt-shell.ts';
-import { PROMPT_IMAGES } from '../src/ui/prompt-assets.ts';
+import { PROMPT_IMAGES } from '../src/application/ui-common-assets.ts';
 import { COMMON_BUTTON } from '../src/ui/common-button.ts';
 
 const settle=async()=>{for(let n=0;n<20;n++)await Promise.resolve();};

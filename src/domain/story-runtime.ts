@@ -2,7 +2,6 @@ import { MAX_STORY_CALL_DEPTH, STORY_TRIGGER_SOURCES, battleTriggerEnemy, eventB
 import type { StoryCommand, StoryEvent, StoryGraph, StoryNode, StoryNodeRef, StoryTriggerSource } from './story-graph.ts';
 import type { StoryCondition } from './story-condition.ts';
 import { validateStoryStageSnapshot, type StoryStage, type StoryStageSnapshot } from './story-performance.ts';
-import { encounterSpawnId } from './story-world.ts';
 import { freezeSnapshot, storyDevMode } from './dev-mode.ts';
 
 const MAX_STORY_EXECUTION_STEPS = 1000;
@@ -50,7 +49,6 @@ export interface StoryRuntimeSnapshot {
 }
 export interface StoryPlaybackContext {
   signal: AbortSignal;
-  epoch: number;
   runId: string;
   stage?: StoryStage | StoryStageSnapshot;
 }
@@ -58,7 +56,6 @@ export interface StoryNodeCommit {
   commands: StoryCommand[];
   checkpoint: StoryRuntimeSnapshot;
   eventId?: string;
-  node: StoryNodeRef;
   runId: string;
   stage?: StoryStageSnapshot;
 }
@@ -200,8 +197,6 @@ export function findSupersededWaitingEncounters(
   }
   return settled;
 }
-
-export { encounterSpawnId };
 
 export class StoryRuntime {
   private readonly graph: StoryGraph;
@@ -440,7 +435,7 @@ export class StoryRuntime {
   resume(): Promise<boolean> {
     return this.enqueue(async (signal, epoch) => {
       if (this.state.runs.some(run => run.status === 'running')) this.enterPlayback();
-      await this.port.recover?.({ signal, epoch, runId: 'recovery' }); this.guard(epoch, signal);
+      await this.port.recover?.({ signal, runId: 'recovery' }); this.guard(epoch, signal);
       let played = false;
       for (const run of [...this.state.runs]) if (run.status === 'running') played = await this.execute(run.id, signal, epoch) || played;
       for (const pending of [...this.state.pendingOccurrences]) played = await this.processOccurrence(this.occurrenceKey(pending.occurrence), signal, epoch) || played;
@@ -491,7 +486,7 @@ export class StoryRuntime {
   private async executeNode(run: StoryRun, signal: AbortSignal, epoch: number): Promise<StoryRun> {
     const node = this.nodes.get(StoryRuntime.nodeKey(run.cursor))!;
     const context: StoryPlaybackContext = {
-      signal, epoch, runId: run.id, stage: node.stage ?? run.stage,
+      signal, runId: run.id, stage: node.stage ?? run.stage,
     };
     await this.port.prepare(node, context); this.guard(epoch, signal);
     const baseline = this.port.capture(); this.active = { baseline, context };
@@ -584,7 +579,7 @@ export class StoryRuntime {
       const stage = nextRun.stage;
       if (nextRun.status !== 'running' || commands.some(command => command.type === 'travel' || command.type === 'world' && command.command.kind === 'travel')) delete nextRun.stage;
       const next: StoryRuntimeSnapshot = freezeSnapshot({ ...this.state, runs, completedEvents, handledOccurrences, occurrenceSequences, encounterResults });
-      let commit: StoryNodeCommit = { commands, checkpoint: next, eventId: run.eventId, node: run.cursor, runId: run.id, stage };
+      let commit: StoryNodeCommit = { commands, checkpoint: next, eventId: run.eventId, runId: run.id, stage };
       if (node.exit.type === 'branch') {
         this.port.apply(commit);
         const takeThen = this.port.evaluate(node.exit.condition);
@@ -621,7 +616,7 @@ export class StoryRuntime {
       });
       const commands: StoryCommand[] = outcome === 'won' || outcome === 'lost' ? [{ type: 'world', command: { kind: 'encounter-result', id: encounter, result: outcome } }] : [];
       this.enterPlayback();
-      this.publish({ commands, checkpoint: next, eventId: run.eventId, node: run.cursor, runId: run.id });
+      this.publish({ commands, checkpoint: next, eventId: run.eventId, runId: run.id });
       return this.execute(run.id, signal, epoch);
     });
   }
