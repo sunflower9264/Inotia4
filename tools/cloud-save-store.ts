@@ -241,11 +241,10 @@ function normalizeSummary(value: unknown): SaveSummary | undefined {
   if (!classId || !mapId || level === undefined) return undefined;
   const className = textValue(record.className, 64) ?? classId;
   const mapName = textValue(record.mapName, 64) ?? mapId;
-  const portrait = textValue(record.portrait, 256) ?? '';
   const name = textValue(record.name, 24);
   const savedAt = typeof record.savedAt === 'number' && Number.isFinite(record.savedAt) ? record.savedAt : undefined;
   return {
-    classId, className, portrait, level, mapId, mapName,
+    classId, className, level, mapId, mapName,
     ...(name !== undefined ? { name } : {}),
     ...(savedAt !== undefined ? { savedAt } : {}),
   };

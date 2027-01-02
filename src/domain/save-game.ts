@@ -31,7 +31,7 @@ export function saveSlotLabel(ref: SaveSlotRef): string {
 }
 
 export interface SaveSummary {
-  classId: string; className: string; portrait: string;
+  classId: string; className: string;
   level: number;
   mapId: string; mapName: string;
   name?: string;
@@ -99,11 +99,11 @@ export function sessionClassId(session: Session): string | undefined {
 }
 
 export function saveSummary(session: Session, map: { id: string; name: string },
-  storyClass: { name: string; portrait: string }, screenshot?: string): SaveSummary {
+  storyClass: { name: string }, screenshot?: string): SaveSummary {
   const classId = sessionClassId(session);
   if (!classId) throw new Error('存档缺少职业');
   return {
-    classId, className: storyClass.name, portrait: storyClass.portrait,
+    classId, className: storyClass.name,
     level: session.player?.level ?? 1, mapId: map.id, mapName: map.name,
     ...(screenshot ? { screenshot } : {})
   };

@@ -31,7 +31,7 @@ function save(name = 'chapter'): unknown {
   return {
     format: SAVE_FORMAT,
     summary: {
-      classId: 'dark-knight', className: '黑暗骑士', portrait: 'portrait.png',
+      classId: 'dark-knight', className: '黑暗骑士',
       level: 3, mapId: 'camp-1', mapName: '营地', name,
     },
     session: { money: 1 },

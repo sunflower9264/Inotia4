@@ -24,8 +24,7 @@ const generalStore = 'merchandise-dealer-b09d9585';
 const createSession = () => new Session(campaign, undefined, undefined, items,
   new BattleCharacter('dark-knight', stats, items), battle, stats, companions);
 const record = (session: Session) => captureSaveGame(session, { location: { map: campaign.start.map } },
-  saveSummary(session, { id: campaign.start.map, name: '黑暗骑士团营地' },
-    { name: '黑暗骑士', portrait: 'assets/ui/menus/character-kiyan.png' }));
+  saveSummary(session, { id: campaign.start.map, name: '黑暗骑士团营地' }, { name: '黑暗骑士' }));
 
 test('技能书、神灯和礼盒获得两件时只占一格，使用按数量扣减', () => {
   const bag = new Bag(() => {}, catalog, 'dark-knight'), skill = catalog.classSkills['dark-knight']![0]!;

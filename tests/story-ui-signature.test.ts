@@ -41,7 +41,7 @@ function fixture() {
   };
   let slotsRead = 0;
   const readings = new Map<number | 'auto', SlotSummaryReading>([
-    ['auto', { kind: 'ok', summary: { classId: 'dark-knight', className: '暗骑士', portrait: 'a.png', level: 5, mapId: 'map', mapName: '地图', savedAt: 10 } }]
+    ['auto', { kind: 'ok', summary: { classId: 'dark-knight', className: '暗骑士', level: 5, mapId: 'map', mapName: '地图', savedAt: 10 } }]
   ]);
   const settings: StoryMenuSettingsView = { music: 0.5, effects: 0.8, fps: true, frameRateLimit: 60, renderScale: 1, textureBatching: 'auto', criticalDecorations: true, weather: true,
     fullscreen: 'available', fullscreenActive: false, controlMode: 'stick' };
@@ -113,7 +113,7 @@ test('存档页把每个槽的摘要算进签名，其他页不读存档', () =>
   assert.equal(f.reads(), 0, '背包页不读取存档槽');
   const before = storyMenuSignature(f.source('save'));
   assert.ok(f.reads() > 0, '存档页读取槽摘要');
-  f.readings.set(0, { kind: 'ok', summary: { classId: 'priest', className: '祭司', portrait: 'b.png', level: 8, mapId: 'map2', mapName: '另一张图', savedAt: 20 } });
+  f.readings.set(0, { kind: 'ok', summary: { classId: 'priest', className: '祭司', level: 8, mapId: 'map2', mapName: '另一张图', savedAt: 20 } });
   assert.notEqual(storyMenuSignature(f.source('save')), before, '槽内容变化要重绘');
   const afterSave = storyMenuSignature(f.source('save'));
   f.readings.set(0, { kind: 'unreadable', reason: '损坏' });

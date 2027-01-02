@@ -251,7 +251,6 @@ test('StoryEncounter.barriers project on active encounter, bypass absent-actor/l
   const save = captureSaveGame(session, { location: { map: 'arena', x: 64, y: 64, facing: 'south' } }, {
     classId: 'warrior',
     className: '战士',
-    portrait: 'hero',
     level: 1,
     mapId: 'arena',
     mapName: 'arena',

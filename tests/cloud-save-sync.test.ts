@@ -12,7 +12,7 @@ function storage(initial:Record<string,string>={}):SaveStorage & { entries:Map<s
 function save(format=SAVE_FORMAT,name='chapter'):string {
   return JSON.stringify({
     format,
-    summary:{classId:'dark-knight',className:'黑暗骑士',portrait:'p.png',level:1,mapId:'camp',mapName:'营地',name},
+    summary:{classId:'dark-knight',className:'黑暗骑士',level:1,mapId:'camp',mapName:'营地',name},
     session:{money:1},
     world:{location:{map:'camp'}},
   });
@@ -21,7 +21,7 @@ function save(format=SAVE_FORMAT,name='chapter'):string {
 function entry(slot:SaveSlotRef,format=SAVE_FORMAT):CloudSaveEntry {
   return {
     slot,format,bytes:100,updatedAt:1,
-    summary:{classId:'dark-knight',className:'黑暗骑士',portrait:'p.png',level:1,mapId:'camp',mapName:'营地'},
+    summary:{classId:'dark-knight',className:'黑暗骑士',level:1,mapId:'camp',mapName:'营地'},
   };
 }
 

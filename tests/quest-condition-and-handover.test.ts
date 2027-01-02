@@ -639,7 +639,7 @@ test('save/load roundtrips cleanly after skipHandover settlement and condition b
   const saved = captureSaveGame(
     session,
     { location: { map: realCampaign.start.map } },
-    saveSummary(session, { id: realCampaign.start.map, name: '营地' }, { name: '黑暗骑士', portrait: 'assets/ui/menus/character-kiyan.png' }),
+    saveSummary(session, { id: realCampaign.start.map, name: '营地' }, { name: '黑暗骑士' }),
   );
   assert.equal(saved.format, SAVE_FORMAT);
   slots.write(1, saved);

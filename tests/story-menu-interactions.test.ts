@@ -628,7 +628,7 @@ test('a story companion can be deployed after a full party is saved and a mercen
   assert.deepEqual(party.activeIds,['player',first.id,second.id]);
   assert.ok(party.snapshot().reserves.includes(id));
 
-  const summary=saveSummary(f.session,{id:campaign.start.map,name:'测试地图'},{name:'测试角色',portrait:''});
+  const summary=saveSummary(f.session,{id:campaign.start.map,name:'测试地图'},{name:'测试角色'});
   const saved=JSON.parse(JSON.stringify(captureSaveGame(f.session,{},summary)));
   restoreSaveGame(f.session,saved);
   assert.ok(party.snapshot().reserves.includes(id),'读档后剧情伙伴仍在候补');
@@ -2829,7 +2829,7 @@ test('save page writes the loaded world into the chosen slot and asks before ove
   const written=f.app.saves.inspect(1);
   assert.equal(written.kind,'ok');
   if(written.kind!=='ok')return;
-  assert.deepEqual({ ...written.game.summary, savedAt:undefined },{ classId:'dark-knight', className:'黑暗骑士', portrait:f.app.menuPanels.character.portraits.kiyan.image,
+  assert.deepEqual({ ...written.game.summary, savedAt:undefined },{ classId:'dark-knight', className:'黑暗骑士',
     level:1, mapId:campaign.start.map, mapName:'测试地图', savedAt:undefined });
   assert.ok(Number.isFinite(written.game.summary.savedAt),'手动保存写入了时间');
   assert.equal(written.game.world.location.x,16);
@@ -4199,7 +4199,7 @@ test('external save updates automatically re-render an already open in-game load
   const record=captureSaveGame(
     f.session,
     { location:{ map:campaign.start.map, x:16, y:24, facing:'south' as const }, generatedEntities:[] },
-    { ...saveSummary(f.session,{ id:campaign.start.map, name:'测试地图' },{ name:'暗骑士', portrait:'kiyan.png' }), name:'跨页新档' },
+    { ...saveSummary(f.session,{ id:campaign.start.map, name:'测试地图' },{ name:'暗骑士' }), name:'跨页新档' },
   );
   f.stored.set('inotia4.story.v1.slot0',JSON.stringify(record));
   f.notifyExternalSaveChange();

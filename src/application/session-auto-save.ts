@@ -1,6 +1,4 @@
 import { AUTO_SAVE_SLOT, type SaveSlots } from '../domain/save-game.ts';
-import type { WorldIndex } from '../domain/content.ts';
-import type { MenuPanels } from '../domain/menu-panels.ts';
 import type { Session } from '../domain/session.ts';
 import type { StoryClassCatalog } from '../domain/story-class.ts';
 import { AutoSaver } from './auto-save.ts';
@@ -19,9 +17,7 @@ export interface SessionAutoSaveApp {
   readonly locked: boolean;
   readonly session?: Session;
   readonly director?: { readonly busy: boolean };
-  readonly world?: WorldIndex;
   readonly storyClasses?: StoryClassCatalog;
-  readonly menuPanels?: Pick<MenuPanels, 'character'>;
   readonly saves: Pick<SaveSlots<StoryWorldViewSnapshot>, 'write'> & Partial<Pick<SaveSlots<StoryWorldViewSnapshot>, 'flush'>>;
   captureSaveWorld?: () => SaveWorldResult;
 }
@@ -84,10 +80,9 @@ export class SessionAutoSaveController {
       enabled: () => app.mode === 'game' && !app.suspended && !!app.session,
       locked: isDeferred,
       capture: () => {
-        if (!app.storyClasses || !app.menuPanels) return undefined;
-        const captured = captureSessionSave(session, app.world, {
+        if (!app.storyClasses) return undefined;
+        const captured = captureSessionSave(session, {
           storyClasses: app.storyClasses,
-          menuPanels: app.menuPanels,
           captureSaveWorld: app.captureSaveWorld,
         });
         return captured.ok ? captured.record : undefined;

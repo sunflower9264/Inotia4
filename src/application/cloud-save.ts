@@ -228,7 +228,6 @@ function normalizeEntry(value: unknown): CloudSaveEntry | undefined {
   const summary: SaveSummary = {
     classId,
     className: typeof summaryRecord.className === 'string' ? summaryRecord.className : classId,
-    portrait: typeof summaryRecord.portrait === 'string' ? summaryRecord.portrait : '',
     level,
     mapId,
     mapName: typeof summaryRecord.mapName === 'string' ? summaryRecord.mapName : mapId,

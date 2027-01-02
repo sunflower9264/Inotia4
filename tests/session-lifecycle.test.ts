@@ -48,7 +48,7 @@ test('cloud restore checks a real session and map before replacing each local sl
   const game = captureSaveGame(
     session,
     scene,
-    saveSummary(session, map, { name: selected.name, portrait: 'kiyan.png' }, 'data:image/jpeg;base64,AQ=='),
+    saveSummary(session, map, { name: selected.name }, 'data:image/jpeg;base64,AQ=='),
   );
   game.summary.name = '云端章节';
   const broken = structuredClone(game);
@@ -348,7 +348,7 @@ test('restoreCheckpoint fatal error button forces returnToMenu and starts menu s
   const snapshot = captureSaveGame(
     session,
     { location: { map: mapEntry.id, x: 32, y: 32, facing: 'south' as const }, generatedEntities: [] },
-    saveSummary(session, { id: mapEntry.id, name: mapEntry.name }, { name: storyClasses.classes[0]!.name, portrait: 'p.png' }),
+    saveSummary(session, { id: mapEntry.id, name: mapEntry.name }, { name: storyClasses.classes[0]!.name }),
   );
 
   const app = {

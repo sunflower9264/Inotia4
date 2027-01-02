@@ -3,7 +3,6 @@ import {
   type SaveGame, type SaveSlotRef
 } from '../domain/save-game.ts';
 import type { Session } from '../domain/session.ts';
-import type { WorldIndex } from '../domain/content.ts';
 import type { StoryUIContext } from '../application/ports.ts';
 import { captureSessionSave } from '../application/saved-game.ts';
 import type { SaveWorldReason, StoryWorldViewSnapshot } from '../application/world-snapshot.ts';
@@ -39,7 +38,6 @@ export interface SavePageHost {
     | 'resumeSlot'
   >;
   session(): Session | undefined;
-  world(): WorldIndex | undefined;
   contentAssets(): Record<string, string>;
   uiScale?(): number;
   render(): void;
@@ -257,7 +255,7 @@ export class SavePage {
 
   private saveToSlot(ref: SaveSlotRef): void {
     if (ref === AUTO_SAVE_SLOT || this.isSaving) return;
-    const captured = captureSessionSave(this.host.session(), this.host.world(), this.host.app);
+    const captured = captureSessionSave(this.host.session(), this.host.app);
     if (!captured.ok) {
       this.host.setItemNotice(saveUnavailableNotice(captured.reason));
       if (this.host.updateNotice) this.host.updateNotice(); else this.host.render();

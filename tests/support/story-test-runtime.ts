@@ -1115,20 +1115,8 @@ export function createStoryTestRuntime(content: QuestHarnessContent, options: Qu
   const saveGame = (): SaveGame<StoryWorldViewSnapshot> => {
     const loc = session.storyWorld.currentLocation ?? { ...content.campaign.start, facing: 'south' as const };
     const map = content.maps.get(loc.map)!;
-    const portraits = Object.fromEntries(
-      Object.keys(content.world.portraits).map(k => [k, { image: content.world.portraits[k]!.file, partyIcon: '' }]),
-    );
-    portraits.kiyan ??= { image: 'assets/portraits/kiyan.png', partyIcon: '' };
-    const res = captureSessionSave(session, content.world, {
+    const res = captureSessionSave(session, {
       storyClasses: content.storyClasses,
-      menuPanels: {
-        character: {
-          portraits,
-          classPortraits: {},
-          combatLabels: [],
-          labels: { statPoints: '', skillPoints: '', health: '', mana: '', experience: '' },
-        },
-      },
       captureSaveWorld: (): SaveWorldResult => ({
         ok: true,
         map: { id: map.id, name: map.name },

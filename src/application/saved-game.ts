@@ -11,7 +11,6 @@ import type { BattleCatalog } from '../domain/battle.ts';
 import type { CompanionCatalog } from '../domain/party.ts';
 import type { SaveWorldReason, SaveWorldResult, StoryWorldViewSnapshot } from './world-snapshot.ts';
 import type { Session } from '../domain/session.ts';
-import type { MenuPanels } from '../domain/menu-panels.ts';
 import { validateSceneSnapshot } from '../domain/scene-snapshot.ts';
 
 export interface SavedGameContent {
@@ -20,18 +19,15 @@ export interface SavedGameContent {
 }
 
 /** 从此次保存绑定的会话和世界现场生成一条完整的记录。 */
-export function captureSessionSave(session: Session | undefined, world: WorldIndex | undefined, source: {
-  storyClasses: StoryClassCatalog; menuPanels: Pick<MenuPanels, 'character'>; captureSaveWorld?(): SaveWorldResult;
+export function captureSessionSave(session: Session | undefined, source: {
+  storyClasses: StoryClassCatalog; captureSaveWorld?(): SaveWorldResult;
 }, screenshot?: string): { ok: true; record: SaveGame<StoryWorldViewSnapshot> } | { ok: false; reason: SaveWorldReason } {
-  if (!session || !world) return { ok: false, reason: 'not-ready' };
+  if (!session) return { ok: false, reason: 'not-ready' };
   const capture = source.captureSaveWorld?.();
   if (!capture?.ok) return { ok: false, reason: capture?.reason ?? 'not-ready' };
   const classId = sessionClassId(session) ?? '';
   const name = source.storyClasses.classes.find(value => value.id === classId)?.name ?? classId;
-  const actor = world.actors[session.campaign.start.actor];
-  const portraits = source.menuPanels.character.portraits;
-  const portrait = (portraits[actor.portrait ?? 'kiyan'] ?? portraits.kiyan).image;
-  const summary = saveSummary(session, capture.map, { name, portrait }, screenshot);
+  const summary = saveSummary(session, capture.map, { name }, screenshot);
   return { ok: true, record: captureSaveGame(session, capture.world, summary) };
 }
 

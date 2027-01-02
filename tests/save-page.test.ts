@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import type { StoryUIContext } from '../src/application/ports.ts';
 import type { Session } from '../src/domain/session.ts';
-import type { WorldIndex } from '../src/domain/content.ts';
 import type { SavePageHost } from '../src/ui/save-page.ts';
 import { AUTO_SAVE_SLOT } from '../src/domain/save-game.ts';
 
@@ -39,7 +38,7 @@ function fixture() {
     },
     saveSlot: undefined as number | undefined,
     storyClasses: { classes: [{ id: 'dark-knight', name: '暗骑士' }] },
-    menuPanels: { character: { portraits: { kiyan: { image: 'kiyan.png' } } }, assets: {} },
+    menuPanels: { assets: {} },
     captureSaveWorld: () => ({ ok: true as const, map: { id: 'map', name: '地图' }, world: { location: {} } }),
     audio: { ui(name: string) { audioCalls.push(name); } }
   } as unknown as StoryUIContext;
@@ -48,11 +47,9 @@ function fixture() {
     campaign: { start: { actor: 'kiyan' } },
     capturePersistentState: () => ({})
   } as unknown as Session;
-  const world = { actors: { kiyan: { portrait: 'kiyan' } } } as unknown as WorldIndex;
   const host: SavePageHost = {
     app,
     session: () => session,
-    world: () => world,
     contentAssets: () => ({ 'save-slot': 'slot.png', 'save-empty': 'empty.png' }),
     updateConfirmation:()=>{confirmations += 1;},
     render: () => { renders += 1; },
@@ -67,7 +64,7 @@ function fixture() {
     scroll: () => { throw new Error('测试不画滚动区'); },
     finishScroll: () => {}
   };
-  return { page: new SavePage(host), session, world, app, written, writtenRecords, savedRefs, audioCalls, instantMessages,
+  return { page: new SavePage(host), session, app, written, writtenRecords, savedRefs, audioCalls, instantMessages,
     renders: () => renders, confirmations:()=>confirmations, syncs: () => syncs, notice: () => notice };
 }
 
@@ -114,7 +111,7 @@ test('改名输入和确认框共同决定页面是否让出输入', () => {
   const f = fixture();
   const internals = f.page as unknown as SavePageInternals;
   assert.equal(f.page.blocksPage, false);
-  const captured=captureSessionSave(f.session,f.world,f.app);
+  const captured=captureSessionSave(f.session,f.app);
   assert.ok(captured.ok);
   f.app.saves.peek=()=>({kind:'ok',summary:captured.record.summary});
   f.app.promptText=()=>new Promise(()=>{});
@@ -156,11 +153,10 @@ test('保存截图等待期间存档页不接受删除或读取确认', () => {
 
 test('存档快照与摘要仍由同一入口生成', () => {
   const f = fixture();
-  const captured = captureSessionSave(f.session,f.world,f.app);
+  const captured = captureSessionSave(f.session,f.app);
   assert.equal(captured.ok, true);
   if (!captured.ok) return;
   assert.equal(captured.record.summary.className, '暗骑士');
-  assert.equal(captured.record.summary.portrait, 'kiyan.png');
   assert.equal(captured.record.summary.mapName, '地图');
   assert.equal(captured.record.summary.level, 5);
   assert.deepEqual(captured.record.world, { location: {} });
@@ -309,7 +305,7 @@ test('菜单关闭后落盘成功与失败均通过 showInstant 如实反馈并�
 test('改名已提交等待落盘期间切后台调用 closeInput 不会取消落盘回调或吞掉失败提示', async () => {
   const f = fixture();
   const internals = f.page as unknown as SavePageInternals;
-  const captured = captureSessionSave(f.session, f.world, f.app);
+  const captured = captureSessionSave(f.session, f.app);
   assert.ok(captured.ok);
   let storedName = '旧名字';
   f.app.saves.peek = () => ({ kind: 'ok', summary: { ...captured.record.summary, name: storedName } });
@@ -359,7 +355,7 @@ test('TitleMenuController 在场景暂停期间删除存档落盘完成不会造
     const entries = new Map<string, string>([
       ['inotia4.story.v1.slot0', JSON.stringify({
         format: SAVE_FORMAT,
-        summary: { classId: 'dark-knight', className: '暗骑士', portrait: 'p.png', level: 5, mapId: 'm', mapName: '营地', savedAt: 100 },
+        summary: { classId: 'dark-knight', className: '暗骑士', level: 5, mapId: 'm', mapName: '营地', savedAt: 100 },
         session: {},
         world: { location: { map: 'm' } },
       })],

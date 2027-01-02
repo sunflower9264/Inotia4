@@ -141,7 +141,7 @@ async function fixture(gmMode?:MenuContext['gmMode'],cloud?:CloudSavePort,option
   const setCredentials=(account:string,password:string)=>{credCallbacks?.onAccount(account);credCallbacks?.onPassword(password);};
   return {controller,app,entries,events,signals,view,modal,popupMask,click,clickModal:(label:string)=>clickIn(modal,label),key,route,saves,domLabels,domTexts,setCredentials,emitSaveChange};
 }
-const saved=(savedAt?:number,format=SAVE_FORMAT)=>JSON.stringify({format,summary:{...(savedAt===undefined?{}:{savedAt}),classId:'dark-knight',className:'黑暗骑士',level:1,mapId:'map',mapName:'营地',portrait:'portrait.png'},session:{},world:{location:{map:'map',x:0,y:0,facing:'south'},generatedEntities:[]}});
+const saved=(savedAt?:number,format=SAVE_FORMAT)=>JSON.stringify({format,summary:{...(savedAt===undefined?{}:{savedAt}),classId:'dark-knight',className:'黑暗骑士',level:1,mapId:'map',mapName:'营地'},session:{},world:{location:{map:'map',x:0,y:0,facing:'south'},generatedEntities:[]}});
 
 const panelCenterX=CHANGELOG_LAYOUT.panel.x+CHANGELOG_LAYOUT.panel.width/2;
 function assertPanelCentered(domLabels:readonly FakeDomLabel[],text:string):FakeDomLabel{
@@ -654,7 +654,7 @@ test('a rejected title load returns to usable slots after dismissing the loading
 const settle=async()=>{for(let index=0;index<12;index+=1)await new Promise(resolve=>setImmediate(resolve));};
 const cloudEntry=(slot:SaveSlotRef,format=SAVE_FORMAT):CloudSaveEntry=>({
   slot,format,bytes:100,updatedAt:1,
-  summary:{classId:'dark-knight',className:'黑暗骑士',portrait:'portrait.png',level:1,mapId:'map',mapName:'营地'},
+  summary:{classId:'dark-knight',className:'黑暗骑士',level:1,mapId:'map',mapName:'营地'},
 });
 interface CloudStubOptions {
   loggedIn?:boolean;

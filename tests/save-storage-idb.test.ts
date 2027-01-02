@@ -218,7 +218,7 @@ test('IndexedDbSaveStorage 突破 localStorage 5 MiB 配额写满 11 个带截�
   const baseSummary = saveSummary(
     session,
     { id: 'border-gateway-67e044a2', name: '边境关口' },
-    { name: '黑魔导', portrait: 'assets/ui/menus/character-kiyan.png' },
+    { name: '黑魔导' },
     'data:image/jpeg;base64,' + 'A'.repeat(320_000),
   );
   const legacyRecord = captureSaveGame(session, { location: { map: 'border-gateway-67e044a2' } }, {
@@ -281,14 +281,13 @@ test('IndexedDB 事务失败时回滚内存缓存，SavePage 如实报告保存�
     saves,
     saveSlot: undefined as number | undefined,
     storyClasses: { classes: [{ id: 'warlock', name: '黑魔导' }] },
-    menuPanels: { character: { portraits: { kiyan: { image: 'kiyan.png' } } }, assets: {} },
+    menuPanels: { assets: {} },
     captureSaveWorld: () => ({ ok: true as const, map: { id: 'border-gateway-67e044a2', name: '边境关口' }, world: { location: { map: 'border-gateway-67e044a2' } } }),
     audio: { ui() {} },
   } as unknown as StoryUIContext;
   const host: SavePageHost = {
     app,
     session: () => session,
-    world: () => worldIndex,
     contentAssets: () => ({ 'save-slot': 'slot.png', 'save-empty': 'empty.png' }),
     updateConfirmation: () => {},
     render: () => {},
@@ -324,7 +323,7 @@ test('IndexedDB 事务失败时回滚内存缓存，SavePage 如实报告保存�
   const baseRecord = captureSaveGame(
     session,
     { location: { map: 'border-gateway-67e044a2' } },
-    saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导', portrait: 'kiyan.png' }),
+    saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导' }),
   );
   saves.write(AUTO_SAVE_SLOT, baseRecord);
   const autoFlush = saves.flush(AUTO_SAVE_SLOT);
@@ -344,12 +343,12 @@ test('IndexedDbSaveStorage 在 ready() 完成前发起的同步写入不会被�
   const oldRecord = captureSaveGame(
     session,
     { location: { map: 'camp' } },
-    { ...saveSummary(session, { id: 'camp', name: '营地' }, { name: '黑魔导', portrait: 'kiyan.png' }), name: '旧数据库档' },
+    { ...saveSummary(session, { id: 'camp', name: '营地' }, { name: '黑魔导' }), name: '旧数据库档' },
   );
   const newRecord = captureSaveGame(
     session,
     { location: { map: 'border-gateway-67e044a2' } },
-    { ...saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导', portrait: 'kiyan.png' }), name: '预热期新档' },
+    { ...saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导' }), name: '预热期新档' },
   );
   const idb = createFakeIndexedDb();
   const seed = new SaveSlots(new IndexedDbSaveStorage({ indexedDB: idb.factory }));
@@ -374,7 +373,7 @@ test('IndexedDbSaveStorage 首次搬迁事务失败时保留旧档可读，且�
   const legacyRecord = captureSaveGame(
     session,
     { location: { map: 'border-gateway-67e044a2' } },
-    { ...saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导', portrait: 'kiyan.png' }), name: '保留旧档' },
+    { ...saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导' }), name: '保留旧档' },
   );
   const legacyRaw = JSON.stringify(legacyRecord);
   const legacyStorage = createCappedLocalStorage(1_000_000, {
@@ -407,7 +406,7 @@ test('IndexedDbSaveStorage 在 open 挂起超时后自动降级至 localStorage�
   const record = captureSaveGame(
     session,
     { location: { map: 'border-gateway-67e044a2' } },
-    { ...saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导', portrait: 'kiyan.png' }), name: '超时回退档' },
+    { ...saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导' }), name: '超时回退档' },
   );
   const legacyStorage = createCappedLocalStorage(1_000_000);
 
@@ -611,7 +610,7 @@ test('IndexedDbSaveStorage 遭遇后台 UnknownError 断连与事务挂起超时
   const makeRecord = (name: string) => captureSaveGame(
     session,
     { location: { map: 'border-gateway-67e044a2' } },
-    { ...saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导', portrait: 'kiyan.png' }), name },
+    { ...saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导' }), name },
   );
 
   const baseIdb = createFakeIndexedDb();
@@ -787,7 +786,7 @@ test('IndexedDbSaveStorage 跨标签页 BroadcastChannel 实时同步且不覆�
   const makeRecord = (name: string) => captureSaveGame(
     session,
     { location: { map: 'border-gateway-67e044a2' } },
-    { ...saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导', portrait: 'kiyan.png' }), name },
+    { ...saveSummary(session, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导' }), name },
   );
 
   const channelsByName = new Map<string, Set<{ emit(message: unknown): void }>>();

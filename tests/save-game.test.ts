@@ -24,7 +24,7 @@ function createSession():Session {
   return new Session(campaign,undefined,undefined,items,new BattleCharacter('dark-knight',stats,items),battle,stats,companions);
 }
 function record(session:Session, world:World = { location:{ map:campaign.start.map } }) {
-  return captureSaveGame(session,world,saveSummary(session,{ id:campaign.start.map, name:'黑暗骑士团营地' },{ name:'黑暗骑士', portrait:'assets/ui/menus/character-kiyan.png' }));
+  return captureSaveGame(session,world,saveSummary(session,{ id:campaign.start.map, name:'黑暗骑士团营地' },{ name:'黑暗骑士' }));
 }
 
 test('a save slot round-trips the whole session and the world view into a fresh session',()=>{
@@ -40,7 +40,7 @@ test('a save slot round-trips the whole session and the world view into a fresh 
   assert.equal(reading.kind,'ok');
   if(reading.kind!=='ok')return;
   assert.equal(reading.game.format,SAVE_FORMAT);
-  assert.deepEqual({ ...reading.game.summary, savedAt:undefined },{ classId:'dark-knight', className:'黑暗骑士', portrait:'assets/ui/menus/character-kiyan.png',
+  assert.deepEqual({ ...reading.game.summary, savedAt:undefined },{ classId:'dark-knight', className:'黑暗骑士',
     level:hero.player.level, mapId:campaign.start.map, mapName:'黑暗骑士团营地', savedAt:undefined });
   assert.ok(Number.isFinite(reading.game.summary.savedAt),'存档带上写入时间');
 

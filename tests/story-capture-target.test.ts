@@ -57,7 +57,7 @@ function roundTrip(session:Session,target: Campaign = content){
   const memory=new Map<string,string>(),storage:SaveStorage={getItem:key=>memory.get(key)??null,
     setItem:(key,value)=>{memory.set(key,value);},removeItem:key=>{memory.delete(key);}};
   const saves=new SaveSlots<{map:string}>(storage);
-  saves.write(1,captureSaveGame(session,{map:map.id},{classId:'dark-knight',className:'黑暗骑士',portrait:'kiyan.png',
+  saves.write(1,captureSaveGame(session,{map:map.id},{classId:'dark-knight',className:'黑暗骑士',
     level:session.hero!.level,mapId:map.id,mapName:map.name}));
   const saved=saves.inspect(1);assert.equal(saved.kind,'ok');if(saved.kind!=='ok')throw new Error('存档未写入');
   const restored=createSession(target);restored.restoreState(saved.game.session);restored.enterMap(map.id,map.questItemSpawns??[]);return restored;

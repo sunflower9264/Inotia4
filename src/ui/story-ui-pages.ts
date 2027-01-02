@@ -88,7 +88,6 @@ export function attachPersistentPages(h: StoryUiPagesHost): void {
   pages.savePage = new SavePage({
     app: h.app,
     session: () => h.session,
-    world: () => h.world,
     contentAssets: () => h.content?.assets ?? {},
     uiScale: () => surfaces.surface?.root.getWorldTransformMatrix().scaleX ?? 1,
     render: () => h.render(),

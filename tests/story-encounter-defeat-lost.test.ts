@@ -283,7 +283,6 @@ test('非重试遭遇团灭不写入 lost，恢复检查点后事件未完成并
       restored.world,
       saveSummary(restored.session, { id: restored.map.id, name: restored.map.name }, {
         name: savedClass?.name ?? restored.session.hero!.classId,
-        portrait: content.world.portraits.kiyan?.file ?? 'assets/portraits/kiyan.png',
       }),
     );
     const re = createStoryTestRuntime(content, { saved: savedRecord });

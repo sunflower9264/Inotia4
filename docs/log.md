@@ -4,6 +4,13 @@
 
 ---
 
+## [2027-01-02] refactor | 清理废弃的存档摘要 portrait 字段与 kiyan 兜底
+
+- **移除废弃字段与兜底（`src/domain/save-game.ts`、`src/application/saved-game.ts`、`src/application/session-auto-save.ts`、`src/application/cloud-save.ts`、`tools/cloud-save-store.ts`、`src/ui/save-page.ts`、`src/ui/story-ui-pages.ts`、`src/ui/story-ui-signature.ts`）**：存档槽界面已全面改用截图（`summary.screenshot`）不再渲染 `summary.portrait`，删除 `SaveSummary.portrait` 与 `captureSessionSave` 里的 `'kiyan'` 兜底头像查找；`captureSessionSave`、`SessionAutoSaveApp` 与 `SavePageHost` 同步移除不再需要的 `world` / `menuPanels` 依赖。读档校验仅依赖 `classId` / `mapId` / `level`，不破坏既有 102 格式存档兼容。
+- **文档与测试同步**：更新 [save-and-cloud.md](save-and-cloud.md) 摘要说明与全部存档/云存档/界面签名相关单测。
+
+---
+
 ## [2026-12-26] fix | 剧情前自动拾取原子化、魔法宝石表现合并与诊断补齐
 
 - **会话原子事务扩展（`src/domain/session-story-commands.ts`、`src/domain/session-transactions.ts`、`src/domain/session.ts`）**：将 `questItemGenerators` 纳入 `SessionCorePort` 与 `AtomicSubsystem`，使 `Session.atomic` 在回滚 `groundLoot` 后同步恢复任务生成点状态；`WorldLootCoordinator.collectAllOnMap` 改用 `Session.atomic` 替代非回滚的 `batchNotifications`，并在空图时前置早退避免无谓快照。

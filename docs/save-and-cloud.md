@@ -1,7 +1,7 @@
 ---
 type: subsystem
 title: 本地存档、检查点与云存档服务
-updated: 2026-12-23
+updated: 2027-01-02
 sources:
   - src/domain/save-format.ts
   - src/domain/save-game.ts
@@ -56,7 +56,7 @@ related:
 - **有效存档前提与体积裁剪**：
   - 仅在队伍至少有一人存活时允许写存档与检查点；读档遇到全灭存档、已删除任务/事件引用或散装剧情专属装备时直接拒绝。
   - **持久快照剥离可重建外观**：仅运行中的剧情舞台快照保留演员 `appearance` 引用（`StoryRuntimeSnapshot` v2）；写盘存档（`captureSaveWorld`）与内存检查点（`captureCheckpoint`）统一采用 `capturePersistentState()` + `captureStoryWorld(false)`（`StoryRuntimeSnapshot` v3），剥离主角、伙伴、怪物和地图实体的可重建外观，读档或回检查点重建场景时由衣柜与 `world.actors` 重新解析。
-  - `summary` 在保存时即展开职业名、地图名、等级、立绘路径、`savedAt`、手动槽名（仅保留中英文与数字，覆盖保存沿用原槽名）以及可选游戏画面缩略图（Phaser 画布 `postrender` 硬件缩放后 `toBlob` 异步编码 JPEG data URL，同局共享 `game-thumbnail.ts`，DOM 菜单不入镜），标题页无需加载世界目录即可渲染槽位列表。
+  - `summary` 在保存时即展开职业名、地图名、等级、`savedAt`、手动槽名（仅保留中英文与数字，覆盖保存沿用原槽名）以及可选游戏画面缩略图（Phaser 画布 `postrender` 硬件缩放后 `toBlob` 异步编码 JPEG data URL，同局共享 `game-thumbnail.ts`，DOM 菜单不入镜），标题页无需加载世界目录即可渲染槽位列表。
 
 ## 2. 本机 `IndexedDB` 镜像存储、检查点与自动存档
 

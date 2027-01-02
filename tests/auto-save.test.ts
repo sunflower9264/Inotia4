@@ -6,7 +6,7 @@ import { SAVE_FORMAT, type SaveGame } from '../src/domain/save-game.ts';
 const wait=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
 /** 全量测试并行时 30ms 可能不够一次定时器回调，按结果轮询，超时才判失败。 */
 const waitFor=async(check:()=>boolean,timeoutMs=1000)=>{const start=Date.now();while(!check()){if(Date.now()-start>timeoutMs)return false;await wait(5);}return true;};
-const save=(id:string)=>({ format:SAVE_FORMAT, summary:{ classId:'x', className:'x', portrait:'x', level:1, mapId:'m', mapName:'m' },
+const save=(id:string)=>({ format:SAVE_FORMAT, summary:{ classId:'x', className:'x', level:1, mapId:'m', mapName:'m' },
   session:{} as never, world:{ id } }) as SaveGame<{ id:string }>;
 
 function harness(options:{enabled?:boolean;locked?:boolean;game?:SaveGame<{id:string}>|undefined;writeThrows?:boolean}={}) {

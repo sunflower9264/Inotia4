@@ -41,7 +41,7 @@ const validToken='t'.repeat(43);
 
 const entry:CloudSaveEntry={
   slot:0,format:SAVE_FORMAT,bytes:10,updatedAt:1,
-  summary:{classId:'dark-knight',className:'黑暗骑士',portrait:'p.png',level:2,mapId:'camp',mapName:'营地'},
+  summary:{classId:'dark-knight',className:'黑暗骑士',level:2,mapId:'camp',mapName:'营地'},
 };
 const game={format:SAVE_FORMAT,summary:entry.summary,session:{money:1},world:{}};
 

@@ -120,7 +120,7 @@ function slotsShape(read: ((slot: SaveSlotRef) => SlotSummaryReading) | undefine
     if (reading.kind === 'empty') return 'empty';
     if (reading.kind === 'unreadable') return `unreadable:${reading.reason}`;
     const summary = reading.summary;
-    return `ok:${summary.name ?? ''}:${summary.level}:${summary.className}:${summary.mapName}:${summary.savedAt ?? ''}:${summary.portrait}:${summary.screenshot?.length ?? 0}`;
+    return `ok:${summary.name ?? ''}:${summary.level}:${summary.className}:${summary.mapName}:${summary.savedAt ?? ''}:${summary.screenshot?.length ?? 0}`;
   }).join('|');
 }
 

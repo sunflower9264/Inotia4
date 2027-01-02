@@ -3,7 +3,6 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {AutoSaver} from '../src/application/auto-save.ts';
 import {captureSessionSave,prepareSavedGame,type SavedGameContent} from '../src/application/saved-game.ts';
-import type {MenuPanels} from '../src/domain/menu-panels.ts';
 import {newStorySession} from '../src/domain/story-class.ts';
 import {SAVE_FORMAT,captureSaveGame,saveSummary} from '../src/domain/save-game.ts';
 import type {StoryWorldViewSnapshot} from '../src/application/world-snapshot.ts';
@@ -17,7 +16,7 @@ function record(index=0){
   const map=content.world.maps.find(entry=>entry.id!==content.campaign.start.map)!;
   const world:StoryWorldViewSnapshot={location:{map:map.id,x:16,y:24,facing:'west'},generatedEntities:[],scene:{map:map.id,
     actors:[{id:'player',ref:{source:'party',memberId:'player'},actor:content.campaign.start.actor,x:16,y:24,facing:'west',visible:true}]}};
-  return captureSaveGame(session,world,saveSummary(session,{id:map.id,name:map.name},{name:character.name,portrait:'assets/ui/menus/character-kiyan.png'}));
+  return captureSaveGame(session,world,saveSummary(session,{id:map.id,name:map.name},{name:character.name}));
 }
 
 test('each class restores into a fresh candidate and retains its destination, resources and inventory',()=>{
@@ -33,13 +32,13 @@ test('each class restores into a fresh candidate and retains its destination, re
 
 test('未创建菜单时也能捕获当前职业和地图并存回',()=>{
   const {session,map,world}=prepareSavedGame(record(1),content);
-  const source={storyClasses:content.storyClasses,menuPanels:read<MenuPanels>('menu-panels'),
+  const source={storyClasses:content.storyClasses,
     captureSaveWorld:()=>({ok:true as const,map,world})};
   const writes:ReturnType<typeof record>[]=[];
   const saver=new AutoSaver<StoryWorldViewSnapshot>({
     enabled:()=>true,
     capture:()=>{
-      const captured=captureSessionSave(session,content.world,source);
+      const captured=captureSessionSave(session,source);
       return captured.ok?captured.record:undefined;
     },
     writeAsync:async game=>{writes.push(game);},

@@ -70,7 +70,7 @@ function post(body:unknown,extra:Record<string,string>={}):RequestOptions{
 function game():unknown{
   return {
     format:SAVE_FORMAT,
-    summary:{classId:'dark-knight',className:'黑暗骑士',portrait:'portrait.png',level:2,mapId:'camp-1',mapName:'营地'},
+    summary:{classId:'dark-knight',className:'黑暗骑士',level:2,mapId:'camp-1',mapName:'营地'},
     session:{money:5},
     world:{location:{map:'camp-1',x:2,y:3,facing:'south'}},
   };

@@ -144,7 +144,7 @@ test('被 30% 锁血或击败剧情接管的挂起战斗在完成时与旧档恢
         const saved = captureSaveGame(
           sandbox,
           { map: 'border-gateway-67e044a2' },
-          saveSummary(sandbox, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导', portrait: 'p.png' }),
+          saveSummary(sandbox, { id: 'border-gateway-67e044a2', name: '边境关口' }, { name: '黑魔导' }),
         );
         restoreSaveGame(legacy.session, saved);
         assert.equal(legacy.session.hasWaitingStoryRun, false, '读档时幂等结清已由后续战斗剧情收尾的残留 waiting 运行');
